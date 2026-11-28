@@ -11,12 +11,21 @@ body is available as `canonicalBody` in the package's `functions.json` debug dum
 - Include a requirement-to-code mapping and test status.
 - Do not label a solution compiled, tested, or verified unless the corresponding tool actually ran and produced evidence.
 
+## Task contracts
+
+The program packages for [Hello World](0001-hello-world/README.md),
+[Echo](0002-echo/README.md), [Calculator](0003-calculator/README.md), and
+[Balance Transfer](0010-balance-transfer/README.md) link each task
+requirement to an executable observation stored in `contract_rules.json`.
+Calculator and Balance Transfer also have formal contracts on their
+computation functions. [Verify the exact workspace revision](../docs/server.md#verify-executable-contracts)
+
 ## Native package example
 
 [0001-hello-world](0001-hello-world/README.md) writes its greeting through
-[`builtin.write`](../builtin/README.md).
+[`builtin.write`](../packages/builtin/README.md).
 [0009-syscall-hello-world](0009-syscall-hello-world/README.md) writes the same
-greeting through `linux.syscalls.write`. Import `draft/builtin` first, then import `draft/examples/linux.syscalls`
+greeting through `linux.syscalls.write`. Import `draft/packages/builtin` first, then import `draft/packages/linux.syscalls`
 before the syscall variant.
 
 [0003-calculator](0003-calculator/README.md) reads one integer expression
@@ -25,10 +34,9 @@ import order as the syscall variant.
 
 [0010-balance-transfer](0010-balance-transfer/README.md) reconciles two
 candidate balances with a journal entry before publishing the transfer.
-Import `draft/builtin` before this package.
+Import `draft/packages/builtin` before this package.
 
-[linux.syscalls](linux.syscalls/README.md) contains a native Linux x86-64
-package in the current SPG repository format.
+See the [library package catalog](../packages/README.md) for package versions and dependencies.
 
 ## Linux syscall program packages
 

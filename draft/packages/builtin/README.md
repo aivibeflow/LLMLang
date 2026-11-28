@@ -2,7 +2,7 @@
 
 This native Linux x86-64 SPG package is `builtin` version `0.1.0`. It is
 the package allowed to reference compiler primitives whose names start with
-`builtin__`. [ADR-034](../adr/034-built-in-function-prefix.md)
+`builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)
 
 Function bodies appear as `canonicalBody` in [`functions.json`](functions.json).
 Their signatures are in [`function_signatures.json`](function_signatures.json).

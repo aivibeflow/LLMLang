@@ -18,6 +18,7 @@ from mcp_e2e import apply_request, read_object, scope, server
 
 DRAFT = Path(__file__).resolve().parents[3]
 EXAMPLES = DRAFT / "examples"
+PACKAGES = DRAFT / "packages"
 NATIVE_EXPORT = re.compile(r"pub unsafe fn llmlang_syscall_(\w+)__[0-9a-f]{64}\s*\(")
 FILE_LIMIT = 4096
 CLI_CASES = (
@@ -153,7 +154,7 @@ def check_native_edits(client, snapshot, main, before, callee):
     original = read_object(client, uri)
     dependency, pin = next(iter(json.loads(before["manifest.json"])["dependencies"].items()))
     old_version = json.loads(before["package.json"])["selection"]["version"]
-    set_version = {"op": "set_version", "version": "0.2.0", "expected_version": old_version}
+    set_version = {"op": "set_version", "version": "0.3.0", "expected_version": old_version}
     unpin = {"op": "unpin_dependency", "name": dependency, "expected_snapshot_id": pin}
     request = apply_request(workspace_id, 0, "native-edit", [set_version, unpin])
     rejected = client.call("apply_change_set", request, succeeds=False)
@@ -162,17 +163,19 @@ def check_native_edits(client, snapshot, main, before, callee):
     assert read_object(client, uri) == original
 
     revised = client.call("apply_change_set", {**request, "operations": [set_version]})
-    assert revised["revision"] == 1 and revised["version"] == "0.2.0", revised
+    assert revised["revision"] == 1 and revised["version"] == "0.3.0", revised
     assert {link["uri"].rsplit("/", 1)[-1].replace("%3A", ":")
             for link in read_object(client, uri)["outgoing"]
             if link["relation"] == "Callee"} == {callee}
     assert read_object(
         client, f"llmlang://snapshot/{snapshot}/object/functions/{main['implHash']}",
     )["row"] == original["row"]
-    verification = client.call("verify_workspace", scope(revised))["report"]["report"]
-    assert verification["status"] == "NO_OBLIGATIONS", verification
-    assert set(verification["no_behavioral_obligations"]) == {main["implHash"], callee}
-    committed = client.call("commit_workspace", scope(revised))
+    pending = client.call("commit_workspace", scope(revised), succeeds=False)
+    assert pending["verification"]["report"]["report"]["status"] == "PROCESS_CASES_PENDING"
+    request = {**scope(revised), "run_process_cases": True}
+    verification = client.call("verify_workspace", request)["report"]["report"]
+    assert verification["status"] == "TESTED", verification
+    committed = client.call("commit_workspace", request)
     assert Path(committed["package_path"], "functions.dump").is_file()
     assert client.call("inspect_workspace", {"workspace_id": workspace_id})["state"] == "committed"
 
@@ -200,18 +203,20 @@ def exercise(executable, directory):
     os.environ["TMPDIR"] = str(compile_tmp)
 
     with server(executable, Path(directory, "state"), "python3") as client:
-        builtin = DRAFT / "builtin"
-        dependency = EXAMPLES / "linux.syscalls"
+        builtin = PACKAGES / "builtin"
+        dependency = PACKAGES / "linux.syscalls"
+        stdlib = PACKAGES / "stdlib"
         hello = EXAMPLES / "0001-hello-world"
+        echo_args = EXAMPLES / "0002-echo"
         calculator = EXAMPLES / "0003-calculator"
         syscall_hello = EXAMPLES / "0009-syscall-hello-world"
         balance_transfer = EXAMPLES / "0010-balance-transfer"
-        original_dependencies = {path: read_package(path) for path in (builtin, dependency)}
+        original_dependencies = {path: read_package(path) for path in (builtin, dependency, stdlib)}
         programs = sorted(EXAMPLES.glob("000[4-8]-syscall-*"))
         assert len(programs) == 5
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
-        for package in [builtin, dependency, hello, calculator, syscall_hello,
+        for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
             before = read_package(package)
             manifest = json.loads(before["manifest.json"])
@@ -235,7 +240,7 @@ def exercise(executable, directory):
             generated = set(NATIVE_EXPORT.findall(generated_source))
             assert not list(compile_tmp.iterdir()), "temporary source directory survived the build"
             assert read_package(package) == before, package
-            if package in (builtin, dependency):
+            if package in (builtin, dependency, stdlib):
                 assert "debug_artifact" not in build, build
             else:
                 freestanding = package.name in {
@@ -283,6 +288,13 @@ def exercise(executable, directory):
                 linux_exports = selected_exports(before)
                 continue
 
+            if package == stdlib:
+                assert artifact.suffix == ".rlib"
+                assert generated == {"write"}
+                assert reachable_builtin == {"builtin.syscall"}
+                stdlib_write = selected_exports(before)["stdlib.write_bytes"]
+                continue
+
             functions = {row["implHash"]: row for row in json.loads(before["functions.json"])}
             main_binding, = json.loads(before["bindings.json"])
             main = functions[main_binding["implHash"]]
@@ -298,23 +310,30 @@ def exercise(executable, directory):
             assert signature["functionSignatureContent"].endswith(" -> ExitStatus")
             obligations = json.loads((package / "verification_obligations.json").read_bytes())
             assert all(row["kind"] == "call_compatibility"
-                       and row["callerImplHash"] == main["implHash"] for row in obligations)
+                       and row["callerImplHash"] in functions for row in obligations)
+            main_obligations = [row for row in obligations if row["callerImplHash"] == main["implHash"]]
+            if package == balance_transfer:
+                assert len(obligations) == len(main_obligations) + 1
+            else:
+                assert obligations == main_obligations
             main_object = read_object(
                 client, f"llmlang://snapshot/{imported['snapshot_id']}/object/functions/{main['implHash']}",
             )
             assert main_object["row"]["canonical_body"] == body
             assert {link["uri"].rsplit("/", 1)[-1].replace("%3A", ":")
                     for link in main_object["outgoing"] if link["relation"] == "Callee"} == {
-                        row["calleeImplHash"] for row in obligations
+                        row["calleeImplHash"] for row in main_obligations
                     }
-            callee_pins = {row["calleeImplHash"] for row in obligations}
+            callee_pins = {row["calleeImplHash"] for row in main_obligations}
             linux_calls = {name.rsplit(".", 1)[-1] for name, impl in linux_exports.items()
                            if impl in callee_pins}
             builtin_calls = {name for name, impl in builtin_exports.items() if impl in callee_pins}
             local_calls = callee_pins & functions.keys()
-            assert len(linux_calls) + len(builtin_calls) + len(local_calls) == len(callee_pins), (package, obligations)
-            assert generated == linux_calls, (package, generated, linux_calls)
-            expected_builtin = builtin_calls | ({"builtin.syscall"} if linux_calls else set())
+            calls_stdlib_write = stdlib_write in callee_pins
+            assert len(linux_calls) + len(builtin_calls) + len(local_calls) + calls_stdlib_write == len(callee_pins), (package, obligations)
+            reachable_linux = linux_calls | ({"write"} if calls_stdlib_write else set())
+            assert generated == reachable_linux, (package, generated, reachable_linux)
+            expected_builtin = builtin_calls | ({"builtin.syscall"} if reachable_linux else set())
             assert reachable_builtin == expected_builtin, (package, reachable_builtin, expected_builtin)
             payload = bytes(range(256)) * 83 + b"\x00\xff"
             if package == hello:
@@ -334,13 +353,16 @@ def exercise(executable, directory):
                     assert execute(artifact, stdout=write_end) == (1, None)
                 finally:
                     os.close(write_end)
+            elif package == echo_args:
+                assert callee_pins == {stdlib_write}
+                assert execute(artifact) == (0, b"\n")
+                assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
             elif package == calculator:
-                assert linux_calls == {"read", "write"}
+                assert linux_calls == {"read", "write"} and len(local_calls) == 4
                 check_calculator(artifact)
             elif package == balance_transfer:
                 assert builtin_calls == {"builtin.write"} and not linux_calls
-                helper, = local_calls
-                assert helper != main["implHash"]
+                assert len(local_calls) == 3 and main["implHash"] not in local_calls
                 check_balance_transfer(artifact)
             elif package.name == "0004-syscall-echo":
                 errno_impl = builtin_exports["builtin.errno_message"]

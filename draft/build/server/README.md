@@ -95,6 +95,8 @@ and validates it before advancing the revision. Each obligation records the
 caller, callee, and caller-required contract. An obligation has no verification
 outcome until it has been checked.
 `verify_workspace` produces a preview and identifies unsupported obligations.
+Pass `run_process_cases: true` to execute an entry point's finite behavioral
+cases. [Executable contract verification](../../docs/server.md#verify-executable-contracts)
 Workspaces persist across restart. `commit_workspace` verifies the exact
 revision again. A successful commit writes a source-backed package with
 per-table debug ProtoJSON to
@@ -130,7 +132,7 @@ built-in library, native syscall package, and native examples. Supported
 interface-only packages produce a Rust `rlib`.
 
 Compiler built-ins use the `builtin__` prefix. The server returns
-`ValidationFailed` for a direct reference outside the [`builtin` package](../../builtin/README.md).
+`ValidationFailed` for a direct reference outside the [`builtin` package](../../packages/builtin/README.md).
 It checks every function body in the package and its dependencies, including
 unbound implementations. The rule also covers scalar `fail` statements,
 which are the canonical form of `builtin__fail`. Packages call the exported

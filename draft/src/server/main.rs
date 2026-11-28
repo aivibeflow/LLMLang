@@ -345,12 +345,27 @@ fn body_schema() -> Value {
 }
 
 fn operation_schema() -> Value {
-    let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard"]});
+    let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard", "process_case"]});
     let rule = record(
         &[
             ("kind", kind),
             ("error_label", string()),
-            ("predicate", json!({"type": ["string", "boolean"]})),
+            (
+                "predicate",
+                json!({"oneOf": [
+                    {"type":"string"}, {"type":"boolean"},
+                    record(&[
+                        ("id", string()),
+                        ("requirements", json!({"type":"array", "minItems":1, "uniqueItems":true, "items":string()})),
+                        ("args", json!({"type":"array", "items":{"type":"string", "pattern":"^([0-9a-f]{2})*$"}})),
+                        ("stdin", json!({"type":"string", "pattern":"^([0-9a-f]{2})*$"})),
+                        ("stdout_sink", json!({"enum":["capture", "full", "broken_pipe"]})),
+                        ("stdout", json!({"type":"string", "pattern":"^([0-9a-f]{2})*$"})),
+                        ("stderr", json!({"type":"string", "pattern":"^([0-9a-f]{2})*$"})),
+                        ("exit", json!({"oneOf":[{"type":"integer","minimum":0,"maximum":255},{"const":"nonzero"}]})),
+                    ], &["stdout", "stderr"], false)
+                ]}),
+            ),
         ],
         &["error_label", "predicate"],
         false,
@@ -435,8 +450,12 @@ fn tools() -> Vec<Value> {
             &[
                 ("workspace_id", string()),
                 ("expected_revision", revision()),
+                (
+                    "run_process_cases",
+                    json!({"type":"boolean","default":false}),
+                ),
             ],
-            &[],
+            &["run_process_cases"],
             false,
         )
     };
@@ -523,7 +542,7 @@ fn tools() -> Vec<Value> {
                             "required": ["kind", "contract_role", "function", "contract", "evidence"],
                             "properties": {
                                 "kind": {"enum": ["body-postcondition", "provider-precondition",
-                                    "provider-guarantee", "callee-precondition", "empty-domain"]},
+                                    "provider-guarantee", "callee-precondition", "empty-domain", "process-case"]},
                                 "contract_role": {"enum": ["provided", "public_or_required", "required"]},
                                 "function": {"type": "object"}, "contract": {"type": "object"},
                                 "evidence": {"type": "object"}, "comparison_contract": {"type": "object"},
@@ -539,7 +558,7 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "commit_workspace",
-            "Verify and publish a persistable workspace. Scalar workspaces are in-memory only.",
+            "Verify and publish a persistable workspace.",
             mutation(),
             record(
                 &[

@@ -95,6 +95,41 @@ A `put_contract` operation takes an array of rules. The server takes the paramet
 
 Predicate values can be JSON Booleans or Boolean expression strings. The predicate language supports comparisons, including chains, `and`, `or`, `not`, and mathematical integer `+`, `-`, `*`, and unary minus. Use `quotient(a, b)` for the totalized quotient, which truncates toward zero and returns zero when `b` is zero. Program arithmetic can fail. The example rules apply to the `divide` signature with `left` and `right` as `I64`. The precondition excludes the signed division overflow case. [Historical Scalar Contract IR](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/CONTRACT-IR.md) · [Server rule adapter](../build/server/scalar.py)
 
+### Process cases
+
+An ordinary entry point can also have a provided or public `process_case`
+rule. Its `predicate` is an object containing a case ID, the IDs of the
+requirements it exercises, the exact argument vector, stdin, and the
+expected process observation.
+
+```json
+{
+  "kind": "process_case",
+  "predicate": {
+    "id": "T-0001-01",
+    "requirements": ["R-0001-01", "R-0001-02", "R-0001-03", "R-0001-05"],
+    "args": [],
+    "stdin": "",
+    "stdout_sink": "capture",
+    "stdout": "48656c6c6f2c20776f726c64210a",
+    "stderr": "",
+    "exit": 0
+  }
+}
+```
+
+Each stream or argument value is lowercase hexadecimal bytes. Arguments
+exclude the executable name and cannot contain NUL. An empty string
+denotes zero bytes. The stdout sink is `capture`, `full` for `/dev/full`,
+or `broken_pipe` for a pipe with no readers. Specify exact stdout for
+`capture` and omit it for a failing sink. Specify stderr when its contents
+are part of the expected result. A successful case must specify stderr.
+Use a numeric exit code or `nonzero`; the latter admits SIGPIPE only with
+the broken-pipe sink. IDs are unique within the selected entry point.
+Process cases supply finite evidence and can be combined with formal
+contracts for functions called by the entry point.
+[Running process cases](server.md#verify-executable-contracts)
+
 ### Contract IR and verification
 
 The server checks each rule against the function signature and produces

@@ -7,8 +7,8 @@ exports a parameterless `main() -> ExitStatus`.
 ## Build and run
 
 Start the [MCP server](../../docs/bootstrap.md#build-and-run-native-examples)
-on Linux x86-64. Use `import_package` to import `draft/builtin`,
-`draft/examples/linux.syscalls`, and `draft/examples/0003-calculator` in
+on Linux x86-64. Use `import_package` to import `draft/packages/builtin`,
+`draft/packages/linux.syscalls`, and `draft/examples/0003-calculator` in
 that order. Call `build_package` with the calculator's returned
 `snapshot_id` and target `linux-x86_64`. Run the returned artifact.
 
@@ -23,6 +23,13 @@ printf '20 / 4\n' | /path/to/artifact
 | R-0003-02, R-0003-03 | Parse optional signs and ASCII decimal digits with checked accumulation. Dispatch only the four supported operators. |
 | R-0003-04 to R-0003-07 | Use checked signed 64-bit operations. Division truncates toward zero. Zero divisors and arithmetic overflow produce distinct failures. |
 | R-0003-08, R-0003-09 | Write the canonical decimal result and LF to descriptor 1 with status 0, or the specified diagnostic and LF to descriptor 2 with status 1. |
+
+The four arithmetic functions are called through exact SPG pins. Their
+formal contracts check signed arithmetic, truncation toward zero,
+division by zero and overflow over the full input domain. Parsing,
+decimal formatting, stream selection and exit status are checked by the
+entry's finite [process cases](contract_rules.json).
+[Verify the workspace](../../docs/server.md#verify-executable-contracts)
 
 The [native MCP test](../../build/server/tests/native_build_e2e.py) builds the package
 and checks stdout, stderr and exit status for all thirteen task scenarios,

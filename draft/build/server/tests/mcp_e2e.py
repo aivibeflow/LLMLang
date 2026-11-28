@@ -8,6 +8,7 @@ import argparse
 from contextlib import contextmanager
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -427,39 +428,77 @@ def check_documentation(client):
             raise AssertionError(f"Unavailable document was returned: {path}")
 
 
-def check_balance_proof(client):
-    client.call("import_package", {"path": str(DRAFT / "builtin")})
-    package = DRAFT / "examples" / "0010-balance-transfer"
-    imported = client.call("import_package", {"path": str(package)})
-    workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
-    functions = json.loads((package / "functions.json").read_text())
-    core, = (row for row in functions if "if recipient" in row["canonicalBody"])
-    main, = (row for row in functions if row != core)
-    reply = client.call("verify_workspace", scope(workspace))
-    report = reply["report"]["report"]
-    assert report["status"] == "UNSUPPORTED", report
-    core_check, = report["checks"]
-    assert core_check["body"] == core_check["refinement"] == "verified", core_check
-    assert report["identities"][core_check["function"]]["implementation_hash"] == core["implHash"]
-    outstanding, = report["unsupported"]
-    assert outstanding["kind"] == "callee_precondition", outstanding
-    assert outstanding["implementation_hash"] == main["implHash"]
-    assert outstanding["callee_impl_hash"] == core["implHash"]
-    assert outstanding["contract_hash"] == core["providedContractHash"]
-    assert len(report["no_behavioral_obligations"]) == 1  # builtin.write
+def check_program_contracts(client):
+    for name in ("builtin", "linux.syscalls", "stdlib"):
+        client.call("import_package", {"path": str(DRAFT / "packages" / name)})
+    workspaces = {}
+    for name, proof_count in (
+        ("0001-hello-world", 0), ("0002-echo", 0),
+        ("0003-calculator", 4), ("0010-balance-transfer", 4),
+    ):
+        package = DRAFT / "examples" / name
+        imported = client.call("import_package", {"path": str(package)})
+        workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
+        workspaces[name] = workspace
+        result = client.call("verify_workspace", scope(workspace))["report"]
+        pending = result["report"]
+        assert not result["ok"] and pending["status"] == "PROCESS_CASES_PENDING", pending
+        assert pending["process_status"] == "NOT_RUN"
+        assert len(pending["checks"]) == proof_count, pending
+        assert all(row["body"] == row["refinement"] == "verified" for row in pending["checks"])
+        task = (DRAFT.parent / "examples" / f"{name}.md").read_text()
+        expected = set(re.findall(r"\*\*(R-[0-9]{4}-[0-9]{2})", task))
+        covered = {requirement for row in pending["process_cases"]
+                   for requirement in row["case"]["requirements"]}
+        assert covered == expected, (name, covered, expected)
+        scenarios = set(re.findall(r"\| (T-[0-9]{4}-[0-9]{2}) \|", task))
+        case_ids = {row["case"]["id"] for row in pending["process_cases"]}
+        assert scenarios <= {identifier[:9] for identifier in case_ids}, (name, case_ids, scenarios)
+        report = client.call("verify_workspace", {**scope(workspace), "run_process_cases": True})["report"]
+        assert report["ok"], report
+        assert report["report"]["status"] == ("VERIFIED_AND_TESTED" if proof_count else "TESTED"), report
+        assert report["report"]["process_status"] == "PASSED"
+        assert all(row["status"] == "PASSED" for row in report["report"]["process_cases"])
 
+    workspace = workspaces["0001-hello-world"]
+    main, = json.loads((DRAFT / "examples/0001-hello-world/functions.json").read_text())
+    binding, = json.loads((DRAFT / "examples/0001-hello-world/bindings.json").read_text())
+    changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "break-greeting", [
+        {"op": "put_function", "id": "wrong", "signature": "() -> ExitStatus",
+         "canonical_body": main["canonicalBody"].replace("Hello, world!", "Wrong greeting"),
+         "provided_contract": main["providedContractHash"]},
+        {"op": "bind", "interface": binding["interfaceHash"], "implementation": local("wrong"),
+         "expected_implementation": main["implHash"]},
+        {"op": "remove_object", "table": "functions", "identity": main["implHash"],
+         "expected_hash": read_object(client, f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{main['implHash']}")["content_hash"]},
+        {"op": "set_version", "version": "0.3.0", "expected_version": "0.2.0"},
+    ]))
+    request = {**scope(changed), "run_process_cases": True}
+    rejected = client.call("commit_workspace", request, succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    assert any(failure["kind"] == "process-case"
+               and failure["function"]["impl_hash"] == changed["identities"]["wrong"]
+               and failure["evidence"]["case"]["id"] == "T-0001-01"
+               for failure in rejected["verification"]["failures"]), rejected
+
+    workspace = workspaces["0010-balance-transfer"]
+    functions = json.loads((DRAFT / "examples/0010-balance-transfer/functions.json").read_text())
+    core, = (row for row in functions if "return destination + amount;" in row["canonicalBody"])
     body = core["canonicalBody"].replace("return destination + amount;", "return destination;")
     changes = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "break-conservation", [{
         "op":"put_function", "id":"broken",
         "signature":"(source: U64, destination: U64, amount: U64, recipient: Bool) -> U64",
         "canonical_body": body, "provided_contract": core["providedContractHash"],
-    }]))
-    rejected = client.call("verify_workspace", scope(changes))
+    }, {"op": "set_version", "version": "0.3.0", "expected_version": "0.2.0"}]))
+    refused = client.call("commit_workspace", scope(changes), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    rejected = refused["verification"]
     assert rejected["report"]["report"]["status"] == "REJECTED", rejected
     assert any(item["function"]["impl_hash"] == changes["identities"]["broken"]
                and item["kind"] == "body-postcondition"
                and item["contract"]["contract_hash"] == core["providedContractHash"]
                for item in rejected["failures"]), rejected
+    assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["state"] == "open"
 
 
 def check_committed_library(client, executable, root, python):
@@ -512,7 +551,7 @@ def exercise(executable, root, python):
     state = root / "author"
     with server(executable, state, python) as client:
         check_documentation(client)
-        check_balance_proof(client)
+        check_program_contracts(client)
         check_scalar_source(client)
         check_contract_reuse(client)
         check_source_arithmetic(client)
