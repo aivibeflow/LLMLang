@@ -3,6 +3,7 @@
 mod changes;
 mod native;
 mod obligations;
+mod process_contract;
 mod scalar_source;
 mod upgrade;
 mod verification_report;
@@ -325,6 +326,7 @@ impl Server {
         let revision = RevisionInput {
             workspace_id: args.workspace_id,
             expected_revision: args.expected_revision,
+            run_process_cases: false,
         };
         let id = &revision.workspace_id;
         if let Some(receipt) = self.workspace(id)?.requests.get(&args.idempotency_key) {
@@ -464,6 +466,7 @@ impl Server {
         changes::check_identities(&program.package(), &program.selection)?;
         self.validate_native(program, &package)?;
         self.validate_sources(program, &package)?;
+        process_contract::cases(program, &package)?;
         self.backend("validate", program, &package)?;
         Ok(package)
     }
@@ -810,9 +813,10 @@ impl Server {
         contracts.retain(|_, row| row["contract_kind"] == "function");
         let supported: BTreeSet<_> = contracts.keys().cloned().collect();
         tables.get_mut("contract_rules").unwrap().retain(|_, row| {
-            row["contract_hash"]
-                .as_str()
-                .is_some_and(|id| supported.contains(id))
+            row["kind"] != process_contract::KIND
+                && row["contract_hash"]
+                    .as_str()
+                    .is_some_and(|id| supported.contains(id))
         });
         let entry = program
             .selection
@@ -874,7 +878,44 @@ impl Server {
     fn verify_revision(&self, args: &RevisionInput) -> Result<Value> {
         let program = &self.checked_workspace(args)?.program;
         let package = self.validate(program)?;
-        let report = self.backend("verify", program, &package)?;
+        let mut report = self.backend("verify", program, &package)?;
+        let cases = process_contract::cases(program, &package)?;
+        if !cases.is_empty() {
+            let selected = &cases[0]["implementation_hash"];
+            if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
+                ids.retain(|id| id != selected);
+            }
+            report["report"]["formal_status"] = report["report"]["status"].clone();
+            report["report"]["process_target"] = json!("linux-x86_64");
+            if args.run_process_cases {
+                let results = process_contract::execute(self, program, &package, &cases)?;
+                let passed = results.as_array().is_some_and(|rows| {
+                    rows.len() == cases.len() && rows.iter().all(|row| row["status"] == "PASSED")
+                });
+                report["report"]["process_cases"] = results;
+                report["report"]["process_status"] =
+                    json!(if passed { "PASSED" } else { "FAILED" });
+                if !passed {
+                    report["ok"] = json!(false);
+                    report["report"]["status"] = json!("REJECTED");
+                    report["message"] = json!("a process contract case failed");
+                } else if report["ok"] == true {
+                    report["report"]["status"] = match report["report"]["status"].as_str() {
+                        Some("VERIFIED") => json!("VERIFIED_AND_TESTED"),
+                        _ => json!("TESTED"),
+                    };
+                }
+            } else {
+                report["report"]["process_cases"] = json!(cases);
+                report["report"]["process_status"] = json!("NOT_RUN");
+                if report["ok"] == true {
+                    report["report"]["status"] = json!("PROCESS_CASES_PENDING");
+                    report["ok"] = json!(false);
+                    report["message"] =
+                        json!("process cases require explicit permission to execute the candidate");
+                }
+            }
+        }
         let failures = verification_report::failures(&package, &report["report"])?;
         Ok(json!({
             "workspace_id": args.workspace_id,
@@ -903,7 +944,7 @@ impl Server {
         if report["ok"] != true
             || !matches!(
                 report["report"]["status"].as_str(),
-                Some("VERIFIED" | "NO_OBLIGATIONS")
+                Some("VERIFIED" | "NO_OBLIGATIONS" | "TESTED" | "VERIFIED_AND_TESTED")
             )
         {
             return Err(ServerError::new(
@@ -1454,6 +1495,8 @@ struct WorkspaceInput {
 struct RevisionInput {
     workspace_id: String,
     expected_revision: u64,
+    #[serde(default)]
+    run_process_cases: bool,
 }
 
 #[derive(Deserialize)]
@@ -1490,7 +1533,7 @@ mod tests {
         let draft = server_dir.join("../..");
         let mut server =
             Server::open(directory.path(), "python3", &server_dir.join("scalar.py")).unwrap();
-        let builtin_id = server.import(&draft.join("builtin")).unwrap()["snapshot_id"]
+        let builtin_id = server.import(&draft.join("packages/builtin")).unwrap()["snapshot_id"]
             .as_str()
             .unwrap()
             .to_owned();
@@ -1589,7 +1632,7 @@ mod tests {
         let mut server =
             Server::open(directory.path(), "python3", &server_dir.join("scalar.py")).unwrap();
         let package = llmlang_spg::load(
-            &server_dir.join("../../builtin"),
+            &server_dir.join("../../packages/builtin"),
             VERSIONS,
             LoadOptions::default(),
         )
@@ -1659,7 +1702,7 @@ mod tests {
         let server = Server::open(directory.path(), "python3", &backend).unwrap();
 
         let package = llmlang_spg::load(
-            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../builtin"),
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin"),
             VERSIONS,
             LoadOptions::default(),
         )

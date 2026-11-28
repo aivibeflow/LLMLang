@@ -11,6 +11,9 @@ pub(super) fn behavioral_checks<'a>(
     let mut ruled = BTreeSet::new();
     let mut preconditions = BTreeSet::new();
     for rule in package.tables["contract_rules"].values() {
+        if rule["kind"] == super::process_contract::KIND {
+            continue;
+        }
         if let Some(contract) = rule["contract_hash"].as_str() {
             ruled.insert(contract);
             if rule["kind"] == "requires" {
@@ -182,6 +185,19 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
                 }
                 failures.push(failure);
             }
+        }
+    }
+    for row in report["process_cases"].as_array().into_iter().flatten() {
+        if row["status"] == "FAILED" || row["status"] == "TIMEOUT" {
+            failures.push(resolved_failure(
+                package,
+                report,
+                row,
+                "process-case",
+                field(row, "contract_role")?,
+                field(row, "contract_hash")?,
+                row,
+            )?);
         }
     }
     Ok(failures)

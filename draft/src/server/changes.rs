@@ -62,6 +62,7 @@ enum RuleKind {
     Ensures,
     ErrorDeclaration,
     ErrorGuard,
+    ProcessCase,
 }
 
 #[derive(Debug, Deserialize)]
@@ -181,6 +182,9 @@ fn canonical_rule(rule: &Rule) -> Result<Value> {
     let predicate = rule.predicate.as_ref();
     let supported = predicate.is_some_and(|value| value.is_string() || value.is_boolean());
     match (rule.kind, label, predicate, supported) {
+        (RuleKind::ProcessCase, None, Some(case), _) => {
+            super::process_contract::validate_case(case)?
+        }
         (RuleKind::Requires | RuleKind::Ensures, None, Some(_), true)
         | (RuleKind::ErrorDeclaration, Some(_), None, _)
         | (RuleKind::ErrorGuard, Some(_), Some(_), true) => {}

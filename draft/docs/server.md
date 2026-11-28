@@ -249,10 +249,30 @@ SPG validation. A function without any behavioral obligations appears under
 and proof dependencies can still bring such a function into scope. A
 revision with `NO_OBLIGATIONS` can be committed after structural validation.
 
+### Verify executable contracts
+
+Open a workspace for the imported program. Call `verify_workspace` with
+its ID and exact revision. If it declares process cases, pass
+`run_process_cases: true` to compile the workspace revision and run the
+cases on Linux x86-64. This runs candidate code with the server user's
+permissions. Each invocation uses a temporary working directory, an
+empty environment, and a time and output limit. It leaves the package
+directory untouched.
+
+The report gives the exact implementation, contract, rule and requirement
+IDs for each case and lists the observed exit status, stdout and stderr.
+A failed case appears in `failures` with its source and contract. When
+execution is omitted, the report lists the cases and their pending status.
+The report keeps `formal_status` and `process_status` independently.
+`TESTED` means the process cases passed. `VERIFIED_AND_TESTED` means
+both the applicable formal obligations and the process cases passed.
+`commit_workspace` takes the same flag and rechecks the exact revision
+before publication.
+
 ### Build an existing native program
 
-1. Call `import_package` for [`draft/builtin`](../builtin/README.md).
-2. Call `import_package` with the absolute path to the checkout's [Linux syscall package](../examples/linux.syscalls/README.md) at `draft/examples/linux.syscalls`. This registers the dependency at version `v6.12`.
+1. Call `import_package` for [`draft/packages/builtin`](../packages/builtin/README.md).
+2. Call `import_package` with the absolute path to the checkout's [Linux syscall package](../packages/linux.syscalls/README.md) at `draft/packages/linux.syscalls`. This registers the dependency at version `v6.12`.
 3. Call `import_package` with the absolute path to `draft/examples/0004-syscall-echo`. Use its returned `snapshot_id` and `target: "linux-x86_64"` in `build_package`.
 4. Run the returned `artifact` and pass input on stdin. For example, `printf '%s\n' 'hello' | /path/to/artifact` prints the input unchanged. Building the dependency snapshot itself produces a Rust `rlib`.
 

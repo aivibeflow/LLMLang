@@ -5,6 +5,7 @@ on:
     paths:
       - "draft/build/library/**"
       - "draft/build/server/**"
+      - "draft/packages/**"
       - "draft/src/library/**"
       - "draft/src/server/**"
       - ".github/workflows/llmlang-scalar-server.yml"

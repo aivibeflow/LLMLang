@@ -270,7 +270,7 @@ impl VisitMut for SourceCalls {
                         self.error.get_or_insert(error);
                     }
                 }
-            } else {
+            } else if !matches!(name.as_str(), "Some" | "Ok" | "Err") {
                 self.names.insert(name);
             }
         }
@@ -616,6 +616,7 @@ impl VisitMut for Lower<'_> {
             self.requirements.builtins.insert(name.clone());
         }
         match name.as_str() {
+            "Some" | "Ok" | "Err" if call.args.len() == 1 => {}
             "builtin__size_of" if call.args.is_empty() => {
                 let generics = &callee.path.segments.last().unwrap().arguments;
                 call.func = Box::new(parse_quote!(core::mem::size_of #generics));

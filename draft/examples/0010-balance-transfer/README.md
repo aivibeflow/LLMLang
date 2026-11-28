@@ -8,7 +8,7 @@ The package exports `main(args: LaunchArgs) -> ExitStatus` and pins
 ## Build and run
 
 Start the [MCP server](../../docs/bootstrap.md#build-and-run-native-examples)
-on Linux x86-64. Call `import_package` with `draft/builtin` and then with
+on Linux x86-64. Call `import_package` with `draft/packages/builtin` and then with
 `draft/examples/0010-balance-transfer`. Pass the second import's
 `snapshot_id` and the target `linux-x86_64` to `build_package`. Run its
 returned artifact.
@@ -45,13 +45,12 @@ flowchart LR
 | R-0010-04 | Return the initial state on failed subtraction or addition, in that order. |
 | R-0010-05 | Report the selected state via `builtin.write` and propagate a report write failure as status 2. |
 
-The [native MCP test](../../build/server/tests/native_build_e2e.py) builds the
-package, checks the exact call pin to `builtin.write`, and exercises all
-task scenarios, including a sum above the balance type's range. The entry
-point calls the same private checked function for both balances. The
-[MCP verification test](../../build/server/tests/mcp_e2e.py) proves the private
-function's contract for all admissible inputs and checks a mutation that
-would fail to credit the recipient. The outstanding call obligation is to
-show that `main` passes a positive amount to the private function. The
-write function has an empty contract. The entry point checks the
-journal before reporting the committed state.
+The [formal contracts](contract_rules.json) cover the resulting balances,
+the journal reconciliation, conservation over mathematical integers, and
+the refusal conditions in their specified priority order. The main
+entry calls a total helper that formally proves the positive-amount
+precondition before calling the balance update. The entry point's input
+validation rejects zero before considering a transfer.
+Process cases check the published state and report bytes for the task
+scenarios, including a combined balance above the unsigned range and
+a report write failure. [Verify the workspace](../../docs/server.md#verify-executable-contracts)

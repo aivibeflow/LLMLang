@@ -1,3 +1,8 @@
 [
-{"contractHash":"3c64dce27bca6e7c47b65af8e46b64a1038e04f7254a859defc32abfcbf96211","contractKind":"function"}
+{"contractHash":"3a8720d04ed92cbc74907cb5d289661179cf074bf10956ec8da21622f225e6f0","contractKind":"function"},
+{"contractHash":"3c64dce27bca6e7c47b65af8e46b64a1038e04f7254a859defc32abfcbf96211","contractKind":"function"},
+{"contractHash":"56949257d4cdd37ba511b09565805d96630bdba26f54e29682afeb9b907a2d5b","contractKind":"function"},
+{"contractHash":"82fc32fa13a477fb6e08cc673761be67445632afa94d57ed4272881de79d39c9","contractKind":"function"},
+{"contractHash":"ca5f1cca774abe75627d4f4ad41bcd2fc757718141087fd3dd7fcb0547e93f16","contractKind":"function"},
+{"contractHash":"fe1cad2030f3cbcac0fe15f3953cf4be65a7a8df0074899c337ce7956ca7cee2","contractKind":"function","userRequestTexts":["R-0003-01: The program reads one expression from standard input and accepts exactly three tokens in the specified grammar.","R-0003-02: The program parses both operands as signed 64-bit decimal integers and rejects values outside the permitted range.","R-0003-03: The program accepts exactly the four operators `+`, `-`, `*`, and `/`.","R-0003-04: Addition, subtraction, and multiplication return the mathematical result when it is within the signed 64-bit range.","R-0003-05: Division truncates toward zero.","R-0003-06: Division by zero produces the specified error outcome.","R-0003-07: Any arithmetic result outside the signed 64-bit range produces the specified overflow outcome.","R-0003-08: On success, stdout contains exactly the canonical decimal result followed by one LF, stderr is empty, and exit status is 0.","R-0003-09: On failure, stdout is empty, stderr contains exactly the diagnostic corresponding to the failure followed by one LF, and exit status is nonzero.","R-0003-10: Whitespace between tokens is accepted as specified; missing or extra tokens are rejected."]}
 ]

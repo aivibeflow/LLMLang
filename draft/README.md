@@ -4,6 +4,7 @@ This directory contains the current candidate specification and its supporting t
 
 - [Agent bootstrap](docs/bootstrap.md) — entry point for working with LLMLang source and packages.
 - [Syntax reference](docs/lang.md) — implemented scalar source and structured MCP forms.
+- [Library packages](packages/README.md) — reusable SPG packages shipped in this repository.
 - [MCP server guide](docs/server.md) — setup, package authoring, verification, and build scenarios.
 - [LLMLang architecture RFC](RFC.md) — integrated description of the accepted architecture and its open boundaries.
 - [GLOSSARY.md](GLOSSARY.md) — shared terminology for semantic identities, operations, implementations, and conformance classes.

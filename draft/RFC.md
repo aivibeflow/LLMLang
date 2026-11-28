@@ -117,6 +117,14 @@ ordered `args`. Lowering expands comparison chains and flattens nested
 conjunctions or disjunctions of the same kind. The verifier checks the
 interface bounds separately.
 
+An ordinary executable entry point can also carry finite `process_case`
+rules. Each rule has a case ID, requirement IDs, exact input bytes,
+a stdout sink, expected output bytes where observable, and an allowed exit
+result. The server binds the case to the selected entry implementation
+and compiled candidate. Execution requires explicit consent. A passing
+case supplies evidence for that observation. Universal claims require
+separate proof obligations under a model that accounts for the effects.
+
 The body must conform to its provided contract. At an export or exact call,
 the public or caller-required precondition must imply the provided precondition,
 and every outcome allowed by the provider on that domain must meet the
