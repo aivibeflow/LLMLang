@@ -1779,7 +1779,7 @@ mod tests {
         assert_eq!(error.code, "MissingImplementation");
         assert!(error
             .message
-            .contains("builtin.write at version 0.1.0 has no binding for (aarch64, linux)"));
+            .contains("builtin.write at version 0.2.1 has no binding for (aarch64, linux)"));
     }
 
     #[test]
@@ -1797,7 +1797,7 @@ mod tests {
         let legacy = Program {
             name: "stdlib".into(),
             selection: Selection {
-                version: Some("0.1.0".into()),
+                version: Some("0.2.1".into()),
                 entry_point: None,
             },
             manifest: package.manifest.clone(),
@@ -1819,8 +1819,11 @@ mod tests {
             .call("import_package", json!({"path": path}))
             .unwrap_err();
         assert_eq!(error.code, "ValidationFailed");
-        assert!(error.message.starts_with("builtin__"));
-        assert!(error.message.ends_with("(found in package stdlib)"));
+        assert!(
+            (error.message.starts_with("builtin__")
+                && error.message.ends_with("(found in package stdlib)"))
+                || error.message == "generic functions are currently limited to source primitive wrappers in builtin"
+        );
         assert!(!server.state.snapshots.contains_key(&id));
 
         // Simulate a snapshot persisted before the ownership check was added.

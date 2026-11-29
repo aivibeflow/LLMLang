@@ -430,7 +430,7 @@ def check_documentation(client):
 
 
 def check_program_contracts(client, state):
-    for name in ("builtin", "linux.syscalls", "builtin-0.1.1", "stdlib"):
+    for name in ("builtin", "linux.syscalls", "stdlib"):
         imported = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
         if name == "builtin":
             check_primitive_boundaries(client, imported["snapshot_id"])
@@ -544,10 +544,9 @@ def check_primitive_boundaries(client, snapshot):
     report = accepted["report"]["report"]
     assert report["status"] == "ASSUMPTIONS_RECORDED" and not report["checks"], report
     boundaries = report["primitive_boundaries"]
-    assert {row["primitive"] for row in boundaries} == {
-        "builtin__syscall", "builtin__write_utf8", "builtin__errno_message",
-        "builtin__cstring_from_bytes", "builtin__trap", "builtin__sockaddr_in_loopback",
-        "builtin__size_of",
+    registry = json.loads((DRAFT / "src/server/primitive_contracts.json").read_text())["contracts"]
+    assert {row["implementation_hash"]: row["primitive"] for row in boundaries} == {
+        implementation: entry["primitive"] for implementation, entry in registry.items()
     }
     for row in boundaries:
         assert row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"], row
@@ -555,7 +554,7 @@ def check_primitive_boundaries(client, snapshot):
         assert re.fullmatch(r"sha256:[0-9a-f]{64}", row["primitive_contract_hash"]), row
     trap = next(row for row in boundaries if row["primitive"] == "builtin__trap")
     operations = [
-        {"op": "set_version", "version": "0.1.1", "expected_version": "0.1.0"},
+        {"op": "set_version", "version": "0.2.2", "expected_version": "0.2.1"},
         contract("answer_contract", 42),
         implementation("answer", constant(42), local("answer_contract")),
         {"op": "put_function", "id": "modified_trap", "signature": "() -> Never",
@@ -580,7 +579,7 @@ def check_primitive_boundaries(client, snapshot):
 
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
     claim = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "native-proof", [
-        {"op": "set_version", "version": "0.1.2", "expected_version": "0.1.0"},
+        {"op": "set_version", "version": "0.2.2", "expected_version": "0.2.1"},
         {"op": "put_contract", "id": "claim", "rules": [{"kind": "ensures", "predicate": True}]},
         {"op": "put_interface", "id": "trap_claim", "name": "builtin.trap_claim",
          "public_contract": local("claim")},
@@ -819,7 +818,7 @@ fn main() {{
 
 
 def check_floating_contracts(client, state):
-    primitive_package = client.call("import_package", {"path": str(DRAFT / "packages/builtin-0.2.1")})
+    primitive_package = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     operations = [{"op": "set_version", "version": "1", "expected_version": None},
                   {"op": "pin_dependency", "name": "builtin", "snapshot_id": primitive_package["snapshot_id"],
                    "expected_snapshot_id": None}]
@@ -980,7 +979,7 @@ def check_floating_contracts(client, state):
 
 
 def check_floating_calls(client):
-    primitives = client.call("import_package", {"path": str(DRAFT / "packages/builtin-0.2.1")})
+    primitives = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     dependency = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
     workspace = client.call("create_package", {"name": "floatcalls", "language_version": "0.4.4.0.0"})
     workspace_id = workspace["workspace_id"]

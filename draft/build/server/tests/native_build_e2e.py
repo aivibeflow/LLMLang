@@ -118,10 +118,10 @@ def check_executable(artifact, debug, freestanding):
 
 
 def check_builtin(artifact, exports, directory):
-    assert set(exports) == {
+    assert {
         "builtin.write", "builtin.syscall", "builtin.errno_message", "builtin.cstring_from_bytes",
         "builtin.trap", "builtin.sockaddr_in_loopback", "builtin.sockaddr_in_size",
-    }, exports
+    } <= exports.keys(), exports
     output = Path(directory, "utf8-output")
     harness = Path(directory, "builtin-test.rs")
     harness.write_text(
@@ -150,7 +150,7 @@ def check_builtin(artifact, exports, directory):
 def check_libm(client, directory):
     package = PACKAGES / "libm"
     original = read_package(package)
-    primitives = client.call("import_package", {"path": str(PACKAGES / "builtin-0.2.1")})
+    primitives = client.call("import_package", {"path": str(PACKAGES / "builtin")})
     imported = client.call("import_package", {"path": str(package)})
     built = client.call("build_package", {
         "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
@@ -352,7 +352,6 @@ def exercise(executable, directory):
     os.environ["TMPDIR"] = str(compile_tmp)
 
     with server(executable, Path(directory, "state"), "python3") as client:
-        check_libm(client, directory)
         builtin = PACKAGES / "builtin"
         dependency = PACKAGES / "linux.syscalls"
         stdlib = PACKAGES / "stdlib"
@@ -366,20 +365,18 @@ def exercise(executable, directory):
         assert len(programs) == 5
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
-        source_builtin = PACKAGES / "builtin-0.1.1"
-        client.call("import_package", {"path": str(source_builtin)})
-        source_exports = selected_exports(read_package(source_builtin))
+        check_libm(client, directory)
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
             before = read_package(package)
             manifest = json.loads(before["manifest.json"])
             assert manifest["profile"] == "llmlang.spg.tables.v9"
-            assert manifest["language_version"] == "0.1.0.0.0"
+            assert manifest["language_version"] == "0.4.4.0.0"
             assert all("profile" not in row and "typedSignature" not in row
                        for row in json.loads(before["contracts.json"]))
             assert re.fullmatch(r"sha256:[0-9a-f]{64}", manifest["language_component_registry_digest"])
             assert before["functions.dump"].startswith(b"LLSPG\x09\r\n")
-            assert all(row["functionSignatureContent"].startswith("(")
+            assert all(row["functionSignatureContent"].startswith(("(", "<"))
                        for row in json.loads(before["function_signatures.json"]))
             imported = client.call("import_package", {"path": str(package)})
             assert imported["verification_status"] == "unchecked"
@@ -405,8 +402,11 @@ def exercise(executable, directory):
                 assert artifact.suffix == ".rlib" and not generated
                 check_builtin(artifact, build["exports"], directory)
                 builtin_symbols = build["exports"]
-                builtin_exports = selected_exports(before)
-                assert set(builtin_symbols) == set(builtin_exports)
+                declared = selected_exports(before)
+                builtin_exports = {name: declared[name] for name in builtin_symbols}
+                source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
+                assert len(declared) == 66 and len(source_exports) == 23
+                assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
                         if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl}
