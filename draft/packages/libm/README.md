@@ -1,7 +1,7 @@
 # LLMLang math library
 
 `libm` version `0.5.3` is an SPG library for LLMLang `0.4.4.0.0`.
-Import [`builtin` version `0.2.1`](../builtin-0.2.1/README.md) first.
+Import [`builtin` version `0.2.1`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on

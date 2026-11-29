@@ -1,7 +1,0 @@
-[
-{"functionSignatureContent":"(value: F64) -> F64","functionSignatureHash":"sha256:3f257997431b54f4c3be24c5c845b0069ac936bc43108a65eb7755bf688c8535"},
-{"functionSignatureContent":"(value: F32) -> F32","functionSignatureHash":"sha256:575e0022cd63f9b705ba9f47a4a7a33d3b8ddbcf34518fa2f603980059c11601"},
-{"functionSignatureContent":"(value: F16) -> F16","functionSignatureHash":"sha256:76ba44d2bc24ad5b0cd812d2eae82e197a49d8b1e2fb9f625515d8e53664f760"},
-{"functionSignatureContent":"(value: F8E5M2) -> F8E5M2","functionSignatureHash":"sha256:7ba669e46ab60d53379c7c6c57e72b63ccd81d8b904d0776bba8ca45f27fdc06"},
-{"functionSignatureContent":"(value: F8E4M3FN) -> F8E4M3FN","functionSignatureHash":"sha256:ae8f32da866a147b1c7ac86c70ab722ee768eabcb4b0e90216260123cfa44cc4"}
-]
