@@ -294,12 +294,13 @@ counterexample to body conformance and any applicable contract refinement.
 It records results in `report.report.floating_checks`. Each result
 identifies the implementation, contract and obligation. A failed
 postcondition includes its rule hash, predicate, and the model's input
-and result bit patterns. Its `intermediates` array records arithmetic
-operations and explicit narrowings on the counterexample's execution
-path, with operation name, one-based body line and column, result type,
+and result bit patterns. When present, its `intermediates` array records
+arithmetic operations and explicit narrowings on the model's path,
+with operation name, one-based body line and column, result type,
 hexadecimal bits, and classification (`finite`, `infinite`, or `nan`).
 The outer `failures` array resolves the implementation and contract
-against the checked SPG.
+against the checked SPG. These witnesses are solver models. An
+unspecified NaN payload in a model is one possible encoding.
 
 A solver timeout is `UNKNOWN`. A required body outside the model is
 `UNSUPPORTED`. Both block `commit_workspace`, as does a counterexample.
