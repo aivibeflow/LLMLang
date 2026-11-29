@@ -1,17 +1,23 @@
 //! Project the checked native floating-point fragment for the proof backend.
 
-use super::{json, validation, Package, Result, Value};
+use super::{json, native, scalar_source, validation, Package, Result, Value};
+use std::collections::BTreeMap;
 use syn::spanned::Spanned;
 use syn::{BinOp, Expr, Lit, Pat, Path, PathArguments, Stmt, UnOp};
 
 pub(super) fn handles(check: &Value) -> bool {
     matches!(
         check["kind"].as_str(),
-        Some("body_conformance" | "public_refinement" | "call_refinement")
+        Some("body_conformance" | "public_refinement" | "call_refinement" | "callee_precondition")
     )
 }
 
 pub(super) fn signature(package: &Package, row: &Value) -> Option<Value> {
+    let (signature, has_float) = proof_signature(package, row)?;
+    has_float.then_some(signature)
+}
+
+fn proof_signature(package: &Package, row: &Value) -> Option<(Value, bool)> {
     let mut signature = package.function_signature(row).ok()?.typed;
     let mut has_float = false;
     fn normalize(kind: &mut Value, has_float: &mut bool) -> Option<()> {
@@ -38,7 +44,7 @@ pub(super) fn signature(package: &Package, row: &Value) -> Option<Value> {
         normalize(&mut parameter["type"], &mut has_float)?;
     }
     normalize(&mut signature["result"], &mut has_float)?;
-    has_float.then_some(signature)
+    Some((signature, has_float))
 }
 
 pub(super) fn job(
@@ -46,7 +52,7 @@ pub(super) fn job(
     implementation: &str,
     signature: Value,
     check: &Value,
-    lower_body: bool,
+    native_context: Option<(&str, &native::CallBindings)>,
 ) -> Result<Value> {
     let row = &package.tables["functions"][implementation];
     let provided = &row["provided_contract_hash"];
@@ -64,20 +70,60 @@ pub(super) fn job(
     job["signature"] = signature;
     job["provided_contract_hash"] = provided.clone();
     job["provided_rules"] = json!(rules(provided));
-    job["required_rules"] = json!(rules(required));
-    if lower_body
-        && check["kind"] == "body_conformance"
-        && !package.tables["verification_obligations"]
-            .values()
-            .any(|call| {
-                call["kind"] == "call_compatibility" && call["caller_impl_hash"] == implementation
-            })
+    let call_site = check["kind"] == "callee_precondition";
+    job["required_rules"] = if call_site {
+        json!([])
+    } else {
+        json!(rules(required))
+    };
+    if let Some((owner, catalogs)) =
+        native_context.filter(|_| check["kind"] == "body_conformance" || call_site)
     {
-        let source = row["canonical_body"]
-            .as_str()
-            .ok_or_else(|| validation("expected floating-point source"))?;
-        let syntax: syn::Block = syn::parse_str(source).map_err(validation)?;
-        job["body"] = block(&syntax, Tail::Function).unwrap_or(Value::Null);
+        let mut functions = BTreeMap::new();
+        let mut contracts = BTreeMap::new();
+        let mut pending = vec![implementation];
+        while let Some(hash) = pending.pop() {
+            if functions.contains_key(hash) {
+                continue;
+            }
+            let function = &package.tables["functions"][hash];
+            let Some((typed, _)) = proof_signature(package, function) else {
+                functions.insert(hash, Value::Null);
+                continue;
+            };
+            let source = function["canonical_body"]
+                .as_str()
+                .ok_or_else(|| validation("expected floating-point source"))?;
+            let syntax: syn::Block = syn::parse_str(source).map_err(validation)?;
+            let named_calls = native::proof_call_names(owner, package, function, catalogs)?;
+            let provided = function["provided_contract_hash"].as_str().unwrap();
+            contracts
+                .entry(provided)
+                .or_insert_with(|| rules(&function["provided_contract_hash"]));
+            functions.insert(
+                hash,
+                json!({
+                    "signature": typed,
+                    "body": block(&syntax, Tail::Function).unwrap_or(Value::Null),
+                    "named_calls": named_calls,
+                    "provided_contract": provided,
+                }),
+            );
+            for call in package.tables["verification_obligations"]
+                .values()
+                .filter(|call| {
+                    call["kind"] == "call_compatibility" && call["caller_impl_hash"] == hash
+                })
+            {
+                let required = &call["caller_required_contract_hash"];
+                contracts
+                    .entry(required.as_str().unwrap())
+                    .or_insert_with(|| rules(required));
+                pending.push(call["callee_impl_hash"].as_str().unwrap());
+            }
+        }
+        job["functions"] = json!(functions);
+        job["contracts"] = json!(contracts);
     }
     Ok(job)
 }
@@ -113,6 +159,10 @@ fn block(block: &syn::Block, tail: Tail) -> Option<Value> {
     for statement in bindings {
         let local = match statement {
             Stmt::Local(local) => local,
+            Stmt::Expr(expr @ Expr::Call(_), Some(_)) => {
+                locals.push(json!(["discard", expression(expr)?]));
+                continue;
+            }
             // The taken branch must explicitly return. Only the remaining
             // path reaches the subsequent statements in the enclosing block.
             Stmt::Expr(Expr::If(guard), _)
@@ -219,12 +269,25 @@ fn expression(expr: &Expr) -> Option<Value> {
                 return None;
             }
             let name = path_name(&path.path)?;
+            if name == "call" {
+                let mut args = call.args.iter();
+                let implementation =
+                    scalar_source::exact_hash(args.next(), call.span(), "implementation").ok()?;
+                let contract =
+                    scalar_source::exact_hash(args.next(), call.span(), "contract").ok()?;
+                let args = args.map(expression).collect::<Option<Vec<_>>>()?;
+                let start = call.func.span().start();
+                return Some(json!(["direct_call", implementation, contract, args,
+                    {"line": start.line, "column": start.column + 1}]));
+            }
             let args = call
                 .args
                 .iter()
                 .map(expression)
                 .collect::<Option<Vec<_>>>()?;
-            let expr = json!(["call", name, args]);
+            let start = call.func.span().start();
+            let expr =
+                json!(["call", name, args, {"line": start.line, "column": start.column + 1}]);
             if name.ends_with("::from_f32") || name.ends_with("::from_f64") {
                 Some(observed(expr, &name, call.func.span()))
             } else {
@@ -237,12 +300,17 @@ fn expression(expr: &Expr) -> Option<Value> {
                 .iter()
                 .map(expression)
                 .collect::<Option<Vec<_>>>()?;
-            Some(json!([
+            let expr = json!([
                 "method",
                 call.method.to_string(),
                 expression(&call.receiver)?,
                 args
-            ]))
+            ]);
+            if call.method == "sqrt" {
+                Some(observed(expr, "sqrt", call.method.span()))
+            } else {
+                Some(expr)
+            }
         }
         Expr::Binary(binary) if binary.attrs.is_empty() => {
             let op = match binary.op {

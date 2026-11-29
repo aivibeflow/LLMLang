@@ -52,6 +52,7 @@ ChangeSet validation.
 | `is_nan(x)` | `Bool`. True for the format's NaN encodings. E4M3 has NaN encodings `0x7f` and `0xff` and has no infinity. |
 | `abs(x)` | Same format. Clear the sign bit of `x`. |
 | `exact(x, y)` | `Bool`. Both values are finite, their numeric values agree, and their sign bits agree. Formats may differ. Opposite signed zeros fail this test. |
+| `sqrt(x)` | Same-format square root rounded once to nearest, ties to even. Preserve signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN. |
 
 Predicates support Boolean operations, same-type comparisons, unsigned
 word `&`, `|`, and `^`, and same-format floating-point `+`, `-`, `*`,
@@ -64,10 +65,11 @@ NaN compares unequal, and ordered comparisons with NaN are false.
 Each arithmetic node rounds to its destination format, to nearest with
 ties to even. Preserve each rounding in compound expressions. Preserve
 gradual underflow and use the format's specified overflow and NaN rules.
-Computed `F32` and `F64` NaNs have unspecified sign and payload. Predicate
-arithmetic on these types is available for numeric and classification
+Square root uses the same rounding and NaN rules as arithmetic.
+Computed `F32` and `F64` NaNs have unspecified sign and payload. Computed
+values of these types in predicates are available for numeric and classification
 tests. Direct bit observation of a computed wide arithmetic expression
-inside a predicate is unsupported. `bits(result)` remains available.
+or square root inside a predicate is unsupported. `bits(result)` remains available.
 If a body can return a wide arithmetic NaN, its bit guarantee must hold
 for every NaN encoding permitted by the proof model.
 
@@ -79,7 +81,7 @@ and `if condition { return value; }` guards. Model each branch under its
 path condition and respect short-circuit evaluation. Include bit
 reinterpretation, explicit conversion between wide and small formats,
 wide classification methods, supported absolute value and small-format
-sign-copy operations, comparisons, and the arithmetic above.
+sign-copy operations, comparisons, the arithmetic above, and `.sqrt()`.
 
 For example, a function taking `x: F64` and returning `F8E4M3FN` can
 establish `ensures is_finite(result)` with this body and no precondition:
@@ -101,10 +103,23 @@ caller-required contract applies, its precondition must imply the
 provided precondition. On that domain, every output allowed by the
 provided postconditions must satisfy the applicable postconditions.
 This refinement compares contracts using the checked implementation's
-signature. Proving the caller's actual arguments or modeling the
-execution of a call requires a separate proof obligation outside this
-body fragment. Calls, effects, loops, and operations such as `sqrt`
-remain outside the floating-point body proof fragment.
+signature.
+
+For direct calls, use the pinned implementation and required contract
+from `call("implementation_hash", "required_contract_hash", arguments...)`.
+For named calls, use the implementation selected from the caller's
+package and dependency bindings and the interface's required contract.
+Use the same resolution as the native toolchain for the verification
+target. The draft server verifies named calls for Linux x86-64.
+
+On every path reaching the call, check that the evaluated arguments
+satisfy the required and provided preconditions using the callee's
+parameter names and types. Model the caller's result by expanding the
+exact callee body on that path, including calls to dependencies. All
+expanded signatures and bodies must lie in the modeled fragment.
+Contract refinement remains a separate check. A callee with an empty
+contract can still contribute its exact modeled result to the caller.
+Recursive calls, effects, and loops remain outside the fragment.
 
 The verifier checks these obligations statically. The program retains
 its ordinary numeric conversion and arithmetic behavior at runtime.
@@ -115,8 +130,9 @@ its ordinary numeric conversion and arithmetic behavior at runtime.
 floating-point rows under `report.report.floating_checks`. A row
 identifies the implementation hash, contract hash, provided contract
 hash when present, and obligation kind (`body_conformance`,
-`public_refinement`, or `call_refinement`). Public and call refinement
-rows carry the applicable interface or caller implementation hash.
+`public_refinement`, `call_refinement`, or `callee_precondition`).
+Refinement rows carry the applicable interface or caller implementation
+hash. A call precondition row carries the callee implementation hash.
 
 | Status | Meaning |
 | --- | --- |
@@ -134,8 +150,12 @@ When the body records arithmetic or explicit narrowings, `intermediates`
 lists the evaluated operations along the witness path. Each entry has
 `operation`, one-based `line` and `column` in the canonical body,
 `type`, hexadecimal `bits`, and `classification` of `finite`,
-`infinite`, or `nan`. The outer `failures` resolves the rejected
-function and contracts from the checked SPG.
+`infinite`, or `nan`. Nested operations carry the implementation hash
+whose body contains that location. A failed call precondition also
+reports the actual caller and callee hashes, required and violated
+contract hashes, rule hash, call location, and typed argument values.
+The outer `failures` resolves the rejected function, callee where
+applicable, and contracts from the checked SPG.
 
 The current backend supplies model evidence. A model may choose the bits
 of an unspecified wide NaN, so an exact bit witness is a model choice.
@@ -146,8 +166,10 @@ required check that is refuted, inconclusive, unsupported, or fails to run.
 ## Validation
 
 Regression coverage exercises guarded narrowing, per-operation rounding,
-signed-zero division, FP8 boundaries, bit preservation, and refinement.
+signed-zero division, FP8 boundaries, bit preservation, refinement,
+and all FP8 square-root encodings.
 MCP tests cover rejected publication, intermediate overflow on the
-selected path, and a body outside the available fragment. This evidence
-supports the tested translation and cases. Broader translation validation,
-call-site proofs, and more library operations remain open.
+selected path, a body outside the available fragment, and calls through
+direct pins and dependency bindings. This evidence supports the tested
+translation and cases. Broader translation validation, recursive and
+modular call proofs, and more library operations remain open.

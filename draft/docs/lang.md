@@ -276,6 +276,7 @@ Preconditions read the parameter names. Postconditions can also read
 | `is_finite(x)`, `is_nan(x)` | Classification according to the operand's format. |
 | `abs(x)` | Clear the sign bit. |
 | `exact(x, y)` | Both operands are finite and have the same numeric value and sign, even across formats. |
+| `sqrt(x)` | Same-format square root rounded to nearest, ties to even. |
 
 The predicate grammar supports Boolean expressions, same-type
 comparisons and floating-point `+`, `-`, `*`, and `/`, and
@@ -323,9 +324,16 @@ intermediate even when the final result is finite on all paths.
 The fragment also models bit reinterpretation, `.abs()`, `F32`/`F64`
 methods `.is_finite()` and `.is_nan()`, and small-format numeric
 conversions and `.copysign()`. Use typed unsigned literals and decimal `F32`/`F64`
-literals with a suffix or a type supplied by their context. Calls to
-other functions and `sqrt` remain unsupported. Contracts do not insert
-runtime checks. [Verification reports](server.md#verify-floating-point-contracts)
+literals with a suffix or a type supplied by their context.
+
+Use `x.sqrt()` in a function body and `sqrt(x)` in a predicate. The
+operation preserves signed zero. Negative nonzero inputs yield NaN.
+The verifier follows direct calls and resolved interface bindings,
+including dependencies such as `libm::sqrt_f64(x)`, when the callee
+body and signature fit this fragment. It checks the call's actual
+arguments against the callee preconditions on the path that reaches
+the call. Recursive calls remain outside the fragment. Contracts do
+not insert runtime checks. [Verification reports](server.md#verify-floating-point-contracts)
 
 Place imports before function declarations. In an import, the last dot separates the package name from the function name. For example, write `import builtin.write` and call `builtin::write(...)`, or write `import linux.syscalls.write` and call `write(...)` in the function body. [Hello World](../examples/0001-hello-world/functions.json) · [Syscall Hello World](../examples/0009-syscall-hello-world/functions.json)
 

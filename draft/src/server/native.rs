@@ -450,6 +450,31 @@ pub(super) fn resolved_calls(
     Ok(resolve_source(owner, package, row, bindings, target)?.1)
 }
 
+pub(super) fn proof_call_names(
+    owner: &str,
+    package: &Package,
+    row: &Value,
+    bindings: &CallBindings,
+) -> Result<BTreeMap<String, (String, String)>> {
+    let hash = row["impl_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing implementation hash"))?;
+    let catalog = bindings
+        .get(hash)
+        .ok_or_else(|| validation("missing native interface catalog"))?;
+    let source = source_calls(owner, package, row)?;
+    interface_calls(source.names, catalog)?
+        .into_iter()
+        .map(|(name, binding)| {
+            let (_, implementation) = binding.select(LINUX_X86_64)?;
+            Ok((
+                name,
+                (implementation.into(), binding.pin.required_contract_hash.clone()),
+            ))
+        })
+        .collect()
+}
+
 #[derive(Default)]
 struct RuntimeRequirements {
     builtins: BTreeSet<String>,

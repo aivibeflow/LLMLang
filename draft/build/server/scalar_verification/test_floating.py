@@ -9,6 +9,31 @@ from . import floating
 
 
 class FloatingEncodingTests(unittest.TestCase):
+    def test_square_root_of_every_fp8_encoding(self):
+        for kind, fraction_bits, bias, maximum, nan in (
+            ("F8E4M3FN", 3, 7, 0x7e, 0x7f),
+            ("F8E5M2", 2, 15, 0x7b, 0x7e),
+        ):
+            def number(bits):
+                exponent, fraction = divmod(bits, 1 << fraction_bits)
+                if exponent == 0:
+                    return math.ldexp(fraction, 1 - bias - fraction_bits)
+                return math.ldexp((1 << fraction_bits) + fraction, exponent - bias - fraction_bits)
+
+            finite = tuple(map(number, range(maximum + 1)))
+            for bits in range(256):
+                with self.subTest(kind=kind, bits=bits):
+                    value = floating.Value(kind, z3.BitVecVal(bits, 8))
+                    actual = z3.simplify(floating.square_root(value).bits).as_long()
+                    if bits in (0, 0x80) or (kind == "F8E5M2" and bits == 0x7c):
+                        expected = bits
+                    elif bits > maximum:
+                        expected = nan
+                    else:
+                        root = math.sqrt(finite[bits])
+                        expected = min(range(maximum + 1), key=lambda code: (abs(finite[code] - root), code % 2))
+                    self.assertEqual(actual, expected)
+
     def test_arithmetic_rounds_before_using_the_value_again(self):
         for kind, above_one, below_one, one in (
             ("F16", 0x3c01, 0x3bfe, 0x3c00),
