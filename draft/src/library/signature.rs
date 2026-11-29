@@ -151,7 +151,9 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         .map(|parameter| &parameter["type"])
         .chain([&typed["result"]])
     {
-        if let Some(name @ ("F16" | "F32" | "F64" | "E4M3FN" | "E5M2")) = kind.as_str() {
+        if let Some(name @ ("F16" | "F32" | "F64" | "F8E4M3FN" | "F8E5M2" | "E4M3FN" | "E5M2")) =
+            kind.as_str()
+        {
             if super::float_kind(&manifest.language_version, name).is_none() {
                 return Err(invalid(format!(
                     "{name} is unavailable in LLMLang {}",

@@ -283,9 +283,9 @@ mod llmlang_small_float {
     }
 
     small_float!(F16, u16, 5, 10, false);
-    small_float!(E4M3FN, u8, 4, 3, true);
-    small_float!(E5M2, u8, 5, 2, false);
+    small_float!(F8E4M3FN, u8, 4, 3, true);
+    small_float!(F8E5M2, u8, 5, 2, false);
 }
 
 #[allow(unused_imports)]
-pub use llmlang_small_float::{E4M3FN, E5M2, F16};
+pub use llmlang_small_float::{F16, F8E4M3FN, F8E5M2};

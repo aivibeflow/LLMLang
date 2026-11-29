@@ -251,8 +251,8 @@ struct SourceCalls<'a> {
 fn float_constructor<'a>(version: &str, name: &'a str) -> Option<(&'static str, &'a str)> {
     let (kind, constructor) = name.split_once("::")?;
     let lowered = llmlang_spg::float_kind(version, kind)?;
-    match (kind, constructor) {
-        (_, "from_bits") | ("F16" | "E4M3FN" | "E5M2", "from_f32" | "from_f64") => {
+    match (lowered, constructor) {
+        (_, "from_bits") | ("F16" | "F8E4M3FN" | "F8E5M2", "from_f32" | "from_f64") => {
             Some((lowered, constructor))
         }
         _ => None,
@@ -1018,8 +1018,11 @@ pub(super) fn lower(
         translation_unit.push_str("#![no_std]\n#![no_main]\n");
     }
     translation_unit.push_str(include_str!("native_runtime.rs"));
-    if package.manifest.language_version == llmlang_spg::SMALL_FLOAT_LANGUAGE_VERSION {
+    if llmlang_spg::float_kind(&package.manifest.language_version, "F16").is_some() {
         translation_unit.push_str(include_str!("native_small_float.rs"));
+    }
+    if package.manifest.language_version == llmlang_spg::INITIAL_SMALL_FLOAT_LANGUAGE_VERSION {
+        translation_unit.push_str("pub use self::{F8E4M3FN as E4M3FN, F8E5M2 as E5M2};\n");
     }
     if freestanding {
         translation_unit.push_str(include_str!("native_start.rs"));

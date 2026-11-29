@@ -35,7 +35,7 @@ fn float_signatures_require_the_float_language_version() {
             signature
         );
     }
-    for kind in ["F16", "E4M3FN", "E5M2"] {
+    for kind in ["F16", "F8E4M3FN", "F8E5M2"] {
         let text = format!("(value: {kind}) -> {kind}");
         assert!(llmlang_spg::parse_function_signature(&package.manifest, &text).is_err());
         let mut small = package.clone();
@@ -48,6 +48,17 @@ fn float_signatures_require_the_float_language_version() {
                 .unwrap(),
             signature
         );
+    }
+    for (previous, current) in [("E4M3FN", "F8E4M3FN"), ("E5M2", "F8E5M2")] {
+        let previous = format!("(value: {previous}) -> {previous}");
+        let current = format!("(value: {current}) -> {current}");
+        package.manifest.language_version =
+            llmlang_spg::INITIAL_SMALL_FLOAT_LANGUAGE_VERSION.into();
+        assert!(llmlang_spg::parse_function_signature(&package.manifest, &previous).is_ok());
+        assert!(llmlang_spg::parse_function_signature(&package.manifest, &current).is_err());
+        package.manifest.language_version = llmlang_spg::SMALL_FLOAT_LANGUAGE_VERSION.into();
+        assert!(llmlang_spg::parse_function_signature(&package.manifest, &previous).is_err());
+        assert!(llmlang_spg::parse_function_signature(&package.manifest, &current).is_ok());
     }
 }
 

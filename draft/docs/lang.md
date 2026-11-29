@@ -221,20 +221,23 @@ nearest, ties to even for these operations. Use `value.to_bits()` and
 in either direction. For `F32`, use `value.to_bits()` and
 `F32::from_bits(bits)` with `UI32`.
 The scalar proof backend still supports fixed-width integers and `Bool`.
-[Math library](../packages/libm/README.md)
+[Floating-point formats and standards](../adr/043-versioned-binary-floating-point-formats.md) · [Math library](../packages/libm/README.md)
 
 ### Small floating-point formats
 
-LLMLang `0.4.3.0.0` adds three software-implemented native types.
+LLMLang `0.4.4.0.0` supports the following software-implemented native
+types. Packages using `0.4.3.0.0` use the FP8 type names `E4M3FN` and
+`E5M2`. The draft uses IEEE 754-2019 binary16 and OCP OFP8 revision 1.1
+E4M3 and E5M2. It selects non-saturating conversions for both FP8 types.
 
 | Type | Sign / exponent / fraction bits | Exponent bias | Smallest positive subnormal | Largest positive finite value | Bit representation |
 | --- | --- | --- | --- | --- | --- |
 | `F16` (IEEE 754 binary16) | 1 / 5 / 10 | 15 | 2⁻²⁴ | 65504 | `UI16` |
-| `E4M3FN` | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `UI8` |
-| `E5M2` | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `UI8` |
+| `F8E4M3FN` | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `UI8` |
+| `F8E5M2` | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `UI8` |
 
-All three have signed zero, subnormals and NaN. `F16` and `E5M2` use
-the all-ones exponent for infinities and NaNs. In `E4M3FN`, the two
+All three have signed zero, subnormals and NaN. `F16` and `F8E5M2` use
+the all-ones exponent for infinities and NaNs. In `F8E4M3FN`, the two
 encodings with an all-ones exponent and fraction are NaNs. Its other
 encodings are finite.
 
@@ -248,12 +251,12 @@ For example, `let half: F16 = F16::from_f32(0.5);`.
 The types support same-type `+`, `-`, `*`, and `/`, unary negation and
 IEEE comparisons. NaNs are unordered and signed zeros compare equal.
 Arithmetic and narrowing conversions round to nearest, ties to even.
-Overflow rounds to signed infinity for `F16` and `E5M2` at magnitudes
-65520 and 61440, respectively. For `E4M3FN`, magnitudes above 464
+Overflow rounds to signed infinity for `F16` and `F8E5M2` at magnitudes
+65520 and 61440, respectively. For `F8E4M3FN`, magnitudes above 464
 produce NaN, and an exact magnitude of 464 rounds to signed 448.
 Arithmetic and numeric conversions that produce NaN in these formats
 return the positive quiet NaN encodings `0x7e00`, `0x7f`, and `0x7e`,
-respectively for `F16`, `E4M3FN`, and `E5M2`. Bit operations and unary
+respectively for `F16`, `F8E4M3FN`, and `F8E5M2`. Bit operations and unary
 negation preserve payload bits. `libm` rounds square roots directly in
 the destination format and documents the behavior of its other
 operations. [Math library](../packages/libm/README.md)

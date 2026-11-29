@@ -257,7 +257,7 @@ fn check_f32() {
     )
     assert execute(tester) == (0, b"")
 
-    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "0.4.3.0.0"})
+    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "0.4.4.0.0"})
     edits = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "use-libm", [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "libm", "snapshot_id": imported["snapshot_id"],
@@ -269,8 +269,8 @@ fn check_f32() {
     let input: UI32 = 0x4180_0000ui32;
     let narrow: F32 = libm::sqrtf(F32::from_bits(input));
     let half: F16 = libm::sqrtf16(F16::from_bits(0x4400ui16));
-    let tiny: E4M3FN = libm::ceil_e4m3fn(E4M3FN::from_f32(1.5));
-    let wide: E5M2 = libm::round_ties_even_e5m2(E5M2::from_f64(2.5));
+    let tiny: F8E4M3FN = libm::ceil_e4m3fn(F8E4M3FN::from_f32(1.5));
+    let wide: F8E5M2 = libm::round_ties_even_e5m2(F8E5M2::from_f64(2.5));
     if root == 3.0 && narrow == 4.0 && half.to_f64() == 2.0
         && tiny.to_bits() == 0x40ui8 && wide.to_f32() == 2.0 { 0 } else { 1 }
 }""",

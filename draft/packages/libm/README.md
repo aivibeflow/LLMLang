@@ -1,10 +1,10 @@
 # LLMLang math library
 
-`libm` version `0.4.0` is an SPG library for LLMLang `0.4.3.0.0`.
+`libm` version `0.5.0` is an SPG library for LLMLang `0.4.4.0.0`.
 Import this directory with `import_package` and build the returned snapshot
 with `build_package` for `linux-x86_64`. The package has no dependencies.
 A consuming package uses the same language version and depends on
-release `0.4.0`. In an MCP Change Set, pass the snapshot ID returned by
+release `0.5.0`. In an MCP Change Set, pass the snapshot ID returned by
 import to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -23,7 +23,7 @@ arguments, magnitude and sign. Each other function takes one argument.
 
 All seven operations also have `_f16`, `_e4m3fn`, and `_e5m2` exports.
 For example, `libm::sqrt_f16(x)` takes and returns `F16`, and
-`libm::sqrt_e4m3fn(x)` takes and returns `E4M3FN`. They follow the behavior
+`libm::sqrt_e4m3fn(x)` takes and returns `F8E4M3FN`. They follow the behavior
 in the table, rounded in their own format. `F16` has the additional
 `_Float16` spellings `fabsf16`, `copysignf16`, `truncf16`, `floorf16`,
 `ceilf16`, `roundevenf16`, and `sqrtf16`.
@@ -35,10 +35,11 @@ implementation and public contract of its corresponding function.
 The four integer-rounding functions retain the sign of zero and pass
 infinities and NaNs through. The package records these specifications as
 contract text. The native end-to-end tests check the executable behavior.
-The tests enumerate every input encoding of `F16`, `E4M3FN`, and `E5M2`
+The tests enumerate every input encoding of `F16`, `F8E4M3FN`, and `F8E5M2`
 and every pair of encodings for the two eight-bit formats.
 Floating-point proofs and transcendental functions such as `sin`, `cos`,
 `exp`, and `log` remain open.
+[Floating-point formats and standards](../../adr/043-versioned-binary-floating-point-formats.md)
 
 C naming is supported for the operations listed above. The C ABI, dynamic
 rounding modes, floating-point exception flags and C `errno` behavior
