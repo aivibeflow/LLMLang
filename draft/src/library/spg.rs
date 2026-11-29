@@ -5,7 +5,10 @@ pub use graph::*;
 mod language_version;
 mod record;
 use language_version::check_manifest;
-pub use language_version::{language_component_registry_digest, LANGUAGE_VERSION};
+pub use language_version::{
+    float_kind, language_component_registry_digest, F32_LANGUAGE_VERSION, F64_LANGUAGE_VERSION,
+    LANGUAGE_VERSION, SMALL_FLOAT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS,
+};
 mod signature;
 pub use signature::{
     function_signature_text, parse_function_signature, resolve_function_signature,

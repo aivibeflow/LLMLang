@@ -14,6 +14,43 @@ fn package() -> Package {
     })
 }
 
+#[test]
+fn float_signatures_require_the_float_language_version() {
+    let mut package = package();
+    let f64_signature = "(value: F64) -> F64";
+    let f32_signature = "(value: F32) -> F32";
+    assert!(llmlang_spg::parse_function_signature(&package.manifest, f64_signature).is_err());
+    assert!(llmlang_spg::parse_function_signature(&package.manifest, f32_signature).is_err());
+    package.manifest.language_version = llmlang_spg::F64_LANGUAGE_VERSION.into();
+    assert!(llmlang_spg::parse_function_signature(&package.manifest, f64_signature).is_ok());
+    assert!(llmlang_spg::parse_function_signature(&package.manifest, f32_signature).is_err());
+    package.manifest.language_version = llmlang_spg::F32_LANGUAGE_VERSION.into();
+    for text in [f32_signature, f64_signature] {
+        let signature = llmlang_spg::parse_function_signature(&package.manifest, text).unwrap();
+        let id = package.stage_function_signature(&signature.typed).unwrap();
+        assert_eq!(
+            package
+                .function_signature(&json!({"function_signature_hash": id}))
+                .unwrap(),
+            signature
+        );
+    }
+    for kind in ["F16", "E4M3FN", "E5M2"] {
+        let text = format!("(value: {kind}) -> {kind}");
+        assert!(llmlang_spg::parse_function_signature(&package.manifest, &text).is_err());
+        let mut small = package.clone();
+        small.manifest.language_version = llmlang_spg::SMALL_FLOAT_LANGUAGE_VERSION.into();
+        let signature = llmlang_spg::parse_function_signature(&small.manifest, &text).unwrap();
+        let id = small.stage_function_signature(&signature.typed).unwrap();
+        assert_eq!(
+            small
+                .function_signature(&json!({"function_signature_hash": id}))
+                .unwrap(),
+            signature
+        );
+    }
+}
+
 fn insert(package: &mut Package, table: &str, key: &str, row: Value) {
     package
         .tables

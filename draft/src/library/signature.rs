@@ -111,7 +111,7 @@ fn read_type(input: &mut &str) -> Result<Value> {
 
 /// Parse canonical signature text under its owning package language definition.
 pub fn parse_function_signature(manifest: &Manifest, text: &str) -> Result<FunctionSignature> {
-    super::check_manifest(manifest, &[super::LANGUAGE_VERSION])?;
+    super::check_manifest(manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
     let mut input = text
         .strip_prefix('(')
         .ok_or_else(|| invalid("function signature requires a parameter list"))?;
@@ -138,7 +138,29 @@ pub fn parse_function_signature(manifest: &Manifest, text: &str) -> Result<Funct
     if !input.is_empty() || function_signature_text(&typed)? != text {
         return Err(invalid("noncanonical function signature text"));
     }
+    check_signature_types(manifest, &typed)?;
     Ok(FunctionSignature { typed })
+}
+
+fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
+    let parameters = typed["parameters"]
+        .as_array()
+        .expect("canonical parameters");
+    for kind in parameters
+        .iter()
+        .map(|parameter| &parameter["type"])
+        .chain([&typed["result"]])
+    {
+        if let Some(name @ ("F16" | "F32" | "F64" | "E4M3FN" | "E5M2")) = kind.as_str() {
+            if super::float_kind(&manifest.language_version, name).is_none() {
+                return Err(invalid(format!(
+                    "{name} is unavailable in LLMLang {}",
+                    manifest.language_version
+                )));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Map a scalar integer type name to its canonical verifier kind.
@@ -205,8 +227,9 @@ pub fn resolve_function_signature(
 impl Package {
     /// Stage a content-addressed signature, sharing rows across implementations.
     pub fn stage_function_signature(&mut self, typed: &Value) -> Result<String> {
-        super::check_manifest(&self.manifest, &[super::LANGUAGE_VERSION])?;
+        super::check_manifest(&self.manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
         let text = function_signature_text(typed)?;
+        check_signature_types(&self.manifest, typed)?;
         let hash = digest(&self.manifest, &text);
         let rows = self
             .tables
