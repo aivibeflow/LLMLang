@@ -37,8 +37,11 @@ infinities and NaNs through. The package records these specifications as
 contract text. The native end-to-end tests check the executable behavior.
 The tests enumerate every input encoding of `F16`, `F8E4M3FN`, and `F8E5M2`
 and every pair of encodings for the two eight-bit formats.
-Floating-point proofs and transcendental functions such as `sin`, `cos`,
-`exp`, and `log` remain open.
+The [floating-point proof fragment](../../docs/lang.md#floating-point-contracts)
+checks bit-level properties and explicit narrowing. The MCP tests verify
+the `abs` and `copysign` bodies with bit contracts. Proofs for the wider
+math API and transcendental functions such as `sin`, `cos`, `exp`, and
+`log` remain open.
 [Floating-point formats and standards](../../adr/043-versioned-binary-floating-point-formats.md)
 
 C naming is supported for the operations listed above. The C ABI, dynamic
