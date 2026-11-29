@@ -1,10 +1,10 @@
 # LLMLang syntax
 
-This reference covers the syntax implemented in the current checkout. The scalar verifier accepts braced source bodies and structured bodies through MCP Change Sets. The native profile uses Rust-shaped syntax with braced function bodies. A semantic profile defines the available constructs and their meaning. A dialect defines their source spelling. LLMLang supports versioned dialects that lower to a shared typed Semantic Program Graph (SPG), and the architecture leaves a default dialect open. [Architecture RFC](../RFC.md) · [Syntax dialects](../adr/022-syntax-dialects-and-shared-semantics.md)
+This reference covers the syntax implemented in the current checkout. The scalar verifier accepts braced source bodies and structured bodies through MCP Change Sets. Native source uses Rust-shaped syntax with braced function bodies. The owning package's language version selects the available constructs and their meaning. A dialect defines their source spelling and lowers to the shared typed Semantic Program Graph (SPG). [Architecture RFC](../RFC.md) · [Syntax dialects](../adr/022-syntax-dialects-and-shared-semantics.md)
 
 ## Scalar MCP authoring
 
-The Change Set operation `put_function` takes a `signature` string. Use `I64`, `U64`, and `Bool` with the spacing shown below. The server stores that canonical string and uses the owning package's manifest to select the language definition.
+The Change Set operation `put_function` takes a `signature` string. Use `I8`, `I16`, `I32`, `I64`, `UI8`, `UI16`, `UI32`, `UI64`, and `Bool` with the spacing shown below. The server stores that canonical string and uses the owning package's manifest to select the language definition.
 
 ```text
 (value: I64) -> Bool
@@ -39,8 +39,9 @@ For a function with signature `(value: I64) -> I64`, this body returns
 }
 ```
 
-The braced scalar dialect supports decimal I64 literals with optional digit
-separators, negative integer literals, Boolean literals `true` and `false`,
+The braced scalar dialect supports decimal integer literals with optional digit
+separators. Unsuffixed literals use I64. Use lowercase suffixes such as `i16`, `ui32`, and `ui64` for
+typed integer literals. The dialect also supports negative signed literals, Boolean literals `true` and `false`,
 parentheses, names, binary operators, immutable `let` bindings, explicit `return`,
 and `if` with optional `else` or `else if`. A `let` or `return` ends with a semicolon.
 Direct calls use `call("implementation_hash", "required_contract_hash", args...)`,
@@ -50,14 +51,45 @@ the explicit error statement for the `builtin` package. The server retains
 source text in `canonical_body` and uses its typed lowering for validation,
 verification, and dependency analysis. [MCP example](server.md#verify-a-scalar-workspace)
 
+### Fixed-width integer conversions
+
+An immutable binding converts its integer initializer to its annotated type.
+If the target range contains the whole source range, the conversion always
+preserves the value. Otherwise the verifier must prove that the value lies
+within the target range on this path. For example, `let b: I8 = a;` for an
+`I16` initializer must prove `-128 <= a <= 127`. Boogie uses the exact required contract of each
+pinned callee and the conditions that hold on the path to the binding.
+An unavailable or unsuccessful proof blocks both commit and native
+compilation. The proven conversion emits a cast without a range check.
+
+Use `narrow_<type>(value, mode)` for an explicit conversion, with the lowercase target type matching the binding. The mode selects one of two behaviors.
+
+| Body | Behavior |
+| --- | --- |
+| `let b: I32 = narrow_i32(a, runtime);` | Check the range and return `ArithmeticOverflow` if the initializer is outside it. Declare this error in the provided contract. |
+| `let b: I32 = narrow_i32(a, disable);` | Retain the low bits of the target width. Interpret them using the target's signedness. |
+
+Each explicit conversion requires a matching rule in the function's
+provided contract. Its binding name identifies exactly one explicit
+conversion in that body.
+
+```json
+{"kind":"conversion_check","predicate":{"binding":"b","level":"runtime"}}
+```
+
+The author selects the same level in the body and the contract. Calls,
+returns and arithmetic keep exact type matching. Assign a narrowed value to
+a named binding before using it at those sites.
+[Verification diagnostics](server.md#verify-a-scalar-workspace)
+
 ### Executable scalar semantics
 
 For an input tuple of the declared types, a function evaluates to either
 `Return(value)` of the declared result type or `Error(label)`. The executable
 profile has no mutable state, loops, recursion, or foreign effects. Evaluation
 of a supported typed body terminates because statement blocks are finite and
-the direct-call graph is acyclic. Each input value is a Boolean or a signed
-64-bit integer in `[-2^63, 2^63-1]`. There are no implicit conversions between them.
+the direct-call graph is acyclic. Input values use `Bool` or one of the signed and unsigned fixed-width integers.
+Arithmetic operands have the same type.
 
 1. Evaluate expressions left to right. A local initializer binds an immutable
    value in the remainder of its block. A local name cannot shadow an existing
@@ -140,7 +172,7 @@ the empty conjunction, which is true. A declared error admits just that
 label when its guards hold. Preconditions and error guards may read only
 inputs. Postconditions can also read `result` for a successful return.
 
-Unsigned scalar source literals carry the suffix `u64`. The verifier bounds `U64` from zero through `18446744073709551615`.
+Unsigned scalar source literals carry the suffix `ui64` for 64-bit values. The verifier bounds `UI64` from zero through `18446744073709551615`.
 
 Each expression has an `op` and a `type` of `Bool` or mathematical `Int`.
 Literals carry `value` and integer literals use decimal strings. Variables
@@ -171,7 +203,8 @@ The verifier checks that the public and provided domains are inhabited.
 
 `verify_workspace` reports the Contract IR keyed by implementation hash and
 then by SPG contract hash in `report.report.contract_ir`, alongside the verified revision and the exact
-caller/callee pins. `VERIFIED` is a result for the scoped profile and backend.
+caller/callee pins. `VERIFIED` is a result for the exact revision, resolved
+language definition and verification backend.
 Timeout, unsupported constructs, and solver failures retain their respective
 statuses. A fully verified source workspace can be committed and built.
 [Verifier](../build/server/scalar_verification/verify.py) · [Verification architecture](../adr/018-formal-verification-backends.md)
@@ -183,3 +216,8 @@ Place imports before function declarations. In an import, the last dot separates
 Function declarations use `fn`, parameter types follow their names, and a return type follows `->`. The public entry point is `pub fn main() -> ExitStatus` or `pub fn main(args: LaunchArgs) -> ExitStatus`. The function body is enclosed in braces. [Entry point](../adr/032-program-package-main.md) · [Copy example](../examples/0005-syscall-copy/functions.json)
 
 Built-in function names start with `builtin__`. Only code in the `builtin` package can reference them directly. Native calls such as `builtin::syscall` resolve through exact package bindings. [Built-in names and visibility](../adr/034-built-in-function-prefix.md)
+
+Target-dependent primitives have toolchain contracts for the selected
+native target. They appear as scoped assumptions in the verification
+report. The language version still determines how source and contract
+expressions are interpreted. [Read native primitive assumptions](server.md#read-native-primitive-assumptions)

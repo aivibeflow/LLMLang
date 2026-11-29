@@ -1,17 +1,18 @@
 # ADR-039 — Compile and verify one versioned LLMLang program
 
-- **Status** — Proposed
+- **Status** — Accepted
+- **Accepted** — 2026-11-29
 - **Date** — 2026-11-28
 - **Scope** — Language semantics, semantic graph construction, compilation, and body conformance
 - **Related decisions** — [MCP package authoring](031-llmlang-server-mcp-package-authoring.md) · [Platform bindings](036-canonical-platform-identifiers.md) · [Scalar function contracts](037-scalar-contract-language.md) · [Composite language version](038-composite-language-version.md)
 
 ## Context
 
-The draft server currently gives two packages with the same
+Before this change the draft server gave packages with the same
 `language_version` different treatment based on a label in their contract
-rows. One path proves scalar contracts. The other lowers native source to
-Rust and can produce an executable. In particular, a change to the label
-can affect whether a body reaches the verifier. A checked body and the
+rows. One path proved scalar contracts. The other lowered native source to
+Rust to produce an executable. The label could determine whether a body
+reached the verifier. A checked body and the
 body used for code generation need the same semantics, resolved signatures,
 and call relationships.
 
@@ -143,7 +144,13 @@ semantic models at those boundaries.
   executable behavior on the same target.
 
 The v9 draft removes the labels and supports a shared checked body for
-`I64`, `U64`, and `Bool` code. The balance transfer proves the private
+fixed-width integers and `Bool` code. The balance transfer proves the private
 function used to compute both resulting balances. The entry point checks
 journal reconciliation at runtime. Proof support for the full entry point,
 mutable state, and external effects remains open.
+
+Verification of mixed packages records unresolved native boundaries and
+checks independent scalar obligations. The native trust policy and the
+distinction between formal evidence and finite process observations are
+specified in [ADR-040](040-native-primitive-contracts.md) and
+[ADR-041](041-entry-point-process-cases.md).

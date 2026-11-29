@@ -92,6 +92,19 @@ pub(super) fn behavioral_checks<'a>(
 
 pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> {
     let mut failures = Vec::new();
+    for evidence in report["unsupported"].as_array().into_iter().flatten() {
+        if evidence["kind"] == "primitive_conformance" {
+            failures.push(resolved_failure(
+                package,
+                report,
+                evidence,
+                "primitive-conformance",
+                "provided",
+                field(evidence, "contract_hash")?,
+                evidence,
+            )?);
+        }
+    }
     for check in report["checks"].as_array().into_iter().flatten() {
         let alias = field(check, "function")?;
         let identity = &report["identities"][alias];
@@ -127,7 +140,7 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
                 }
                 let kind = field(evidence, "kind")?;
                 let (role, failed_contract, comparison, callee) = match kind {
-                    "body-postcondition" => (
+                    "body-postcondition" | "narrowing-range" => (
                         "provided",
                         field(identity, "provided_contract_hash")?,
                         None,

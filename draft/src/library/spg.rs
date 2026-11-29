@@ -9,7 +9,7 @@ pub use language_version::{language_component_registry_digest, LANGUAGE_VERSION}
 mod signature;
 pub use signature::{
     function_signature_text, parse_function_signature, resolve_function_signature,
-    FunctionSignature,
+    scalar_integer_kind, FunctionSignature,
 };
 
 pub use record::content_hash;

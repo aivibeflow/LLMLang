@@ -26,23 +26,31 @@ pub(super) fn referenced_builtin(source: &str) -> Result<Option<String>> {
     find_builtin(source, |name| name.starts_with("builtin__"))
 }
 
-fn find_builtin(source: &str, matches: impl Fn(&str) -> bool) -> Result<Option<String>> {
-    // The native profile includes syscall operands such as `type` that lex as
-    // identifiers but are not valid Rust expressions.
-    let tokens = source.parse().map_err(validation)?;
-    Ok(builtin_in_tokens(tokens, &matches))
+pub(super) fn primitive_references(source: &str) -> Result<BTreeSet<String>> {
+    fn collect(tokens: TokenStream, names: &mut BTreeSet<String>) {
+        for token in tokens {
+            match token {
+                TokenTree::Ident(identifier) => {
+                    let spelling = identifier.to_string();
+                    let name = spelling.strip_prefix("r#").unwrap_or(&spelling);
+                    if name.starts_with("builtin__") {
+                        names.insert(name.to_owned());
+                    }
+                }
+                TokenTree::Group(group) => collect(group.stream(), names),
+                _ => {}
+            }
+        }
+    }
+    let mut names = BTreeSet::new();
+    collect(source.parse().map_err(validation)?, &mut names);
+    Ok(names)
 }
 
-fn builtin_in_tokens(tokens: TokenStream, matches: &impl Fn(&str) -> bool) -> Option<String> {
-    tokens.into_iter().find_map(|token| match token {
-        TokenTree::Ident(identifier) => {
-            let spelling = identifier.to_string();
-            let name = spelling.strip_prefix("r#").unwrap_or(&spelling);
-            matches(name).then(|| name.to_owned())
-        }
-        TokenTree::Group(group) => builtin_in_tokens(group.stream(), matches),
-        _ => None,
-    })
+fn find_builtin(source: &str, matches: impl Fn(&str) -> bool) -> Result<Option<String>> {
+    Ok(primitive_references(source)?
+        .into_iter()
+        .find(|name| matches(name)))
 }
 
 #[derive(Clone)]
@@ -467,7 +475,9 @@ impl Lower<'_> {
             .and_then(|s| s.strip_suffix('>'))
             .unwrap_or(kind);
         match kind {
-            "U8" | "U16" | "U32" | "U64" | "Usize" | "I16" | "I32" | "I64" => {
+            kind if llmlang_spg::scalar_integer_kind(kind).is_some()
+                || matches!(kind, "U8" | "U16" | "U32" | "Usize") =>
+            {
                 parse_quote!((#arg) as usize)
             }
             "CString" => {
@@ -506,6 +516,21 @@ impl VisitMut for Lower<'_> {
     }
     fn visit_item_mut(&mut self, _: &mut Item) {
         self.reject("nested items are unsupported in native source");
+    }
+
+    fn visit_type_mut(&mut self, kind: &mut Type) {
+        if matches!(kind, Type::Path(path) if path.qself.is_none() && path.path.is_ident("UI64")) {
+            *kind = parse_quote!(u64);
+        }
+        visit_mut::visit_type_mut(self, kind);
+    }
+
+    fn visit_lit_int_mut(&mut self, literal: &mut syn::LitInt) {
+        if literal.suffix() == "ui64" {
+            let spelling = literal.to_string();
+            let value = spelling.strip_suffix("ui64").expect("UI64 literal suffix");
+            *literal = syn::LitInt::new(&format!("{value}u64"), literal.span());
+        }
     }
 
     fn visit_path_mut(&mut self, path: &mut syn::Path) {
@@ -708,11 +733,18 @@ fn lower_body(
 }
 
 fn library_type(kind: &Value, parameter: bool) -> Result<Type> {
+    if kind == "I32" {
+        return Ok(parse_quote!(I32));
+    }
+    if let Some(integer) = kind
+        .as_str()
+        .and_then(llmlang_spg::scalar_integer_kind)
+        .and_then(super::scalar_source::rust_integer)
+    {
+        return Ok(parse_quote!(#integer));
+    }
     match (kind.as_str(), parameter) {
-        (Some("I64"), _) => Ok(parse_quote!(i64)),
-        (Some("U64"), _) => Ok(parse_quote!(u64)),
         (Some("Bool"), _) => Ok(parse_quote!(bool)),
-        (Some("I32"), _) => Ok(parse_quote!(I32)),
         (Some("U16"), true) => Ok(parse_quote!(u16)),
         (Some("Usize"), _) => Ok(parse_quote!(Usize)),
         (Some("AbiResult"), _) => Ok(parse_quote!(AbiResult)),

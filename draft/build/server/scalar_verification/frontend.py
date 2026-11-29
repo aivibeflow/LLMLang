@@ -10,11 +10,18 @@ from collections.abc import Mapping
 
 
 SCHEMA = "llmlang-spg/v1"
-MIN_I64 = -(2**63)
-MAX_I64 = 2**63 - 1
-MAX_U64 = 2**64 - 1
-INTEGER_TYPES = {"i64": (MIN_I64, MAX_I64), "u64": (0, MAX_U64)}
-SOURCE_TYPES = {"int": "i64", "u64": "u64", "bool": "bool"}
+INTEGER_TYPES = {
+    "i8": (-(2**7), 2**7 - 1),
+    "i16": (-(2**15), 2**15 - 1),
+    "i32": (-(2**31), 2**31 - 1),
+    "i64": (-(2**63), 2**63 - 1),
+    "ui8": (0, 2**8 - 1),
+    "ui16": (0, 2**16 - 1),
+    "ui32": (0, 2**32 - 1),
+    "ui64": (0, 2**64 - 1),
+}
+MIN_I64, MAX_I64 = INTEGER_TYPES["i64"]
+SOURCE_TYPES = {kind: kind for kind in INTEGER_TYPES} | {"int": "i64", "bool": "bool"}
 ARITHMETIC_OPERATORS = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/"}
 COMPARISON_OPERATORS = {
     ast.Eq: "==",
@@ -46,7 +53,7 @@ def _identifier(node: ast.AST, name: str) -> str:
 def _source_type(annotation: ast.expr | None, node: ast.AST) -> str:
     if isinstance(annotation, ast.Name) and annotation.id in SOURCE_TYPES:
         return SOURCE_TYPES[annotation.id]
-    raise _error(annotation or node, "type annotation must be int, u64, or bool")
+    raise _error(annotation or node, "expected a fixed-width integer or bool annotation")
 
 
 def _signature(node: ast.FunctionDef) -> dict:
@@ -177,10 +184,31 @@ class _Lowerer:
                 ):
                     raise _error(node, "incompatible comparison operands")
                 return ["bin", COMPARISON_OPERATORS[type(op)], lhs, rhs], "bool"
-            case ast.Call(func=ast.Name(id="u64"), args=[ast.Constant(value=value)], keywords=[]) if type(value) is int:
-                if not 0 <= value <= MAX_U64:
-                    raise _error(node, "integer literal out of unsigned 64-bit range")
-                return ["u64", value], "u64"
+            case ast.Call(func=ast.Name(id=kind), args=[argument], keywords=[]) if kind in INTEGER_TYPES:
+                match argument:
+                    case ast.Constant(value=value) if type(value) is int:
+                        literal = value
+                    case ast.UnaryOp(op=ast.USub(), operand=ast.Constant(value=value)) if type(value) is int:
+                        literal = -value
+                    case _:
+                        raise _error(argument, f"expected a {kind} literal")
+                low, high = INTEGER_TYPES[kind]
+                if not low <= literal <= high:
+                    raise _error(argument, f"integer literal outside {kind} range")
+                return [kind, literal], kind
+            case ast.Call(func=ast.Name(id="integer_conversion"), args=[
+                argument, ast.Constant(value=target), ast.Constant(value=mode),
+                ast.Constant(value=line), ast.Constant(value=column),
+            ], keywords=[]):
+                if (target not in INTEGER_TYPES or mode not in ("proof", "runtime", "disable")
+                        or type(line) is not int or type(column) is not int or line < 1 or column < 1):
+                    raise _error(node, "invalid integer conversion")
+                operand, source = self.expression(argument, bindings)
+                if source not in INTEGER_TYPES:
+                    raise _error(argument, "integer conversion requires an integer value")
+                if source == target and mode == "proof":
+                    return operand, target
+                return ["integer_conversion", target, mode, line, column, operand], target
             case ast.Call(func=ast.Name(id=name), args=args, keywords=[]):
                 if name not in self.nodes:
                     raise _error(node, f"unknown function {name!r}")

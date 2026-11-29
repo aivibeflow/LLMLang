@@ -70,10 +70,14 @@ fn bare_type(value: &str) -> bool {
 }
 
 fn type_text(kind: &Value) -> Result<String> {
-    if matches!(kind.as_str(), Some("i64" | "u64" | "bool")) {
-        return Err(invalid(
-            "scalar signature types are spelled I64, U64, and Bool",
-        ));
+    if kind.as_str().is_some_and(|name| {
+        name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+            .any(|part| matches!(part, "U64" | "u64"))
+    }) {
+        return Err(invalid("unsigned 64-bit types are spelled UI64"));
+    }
+    if matches!(kind.as_str(), Some("i64" | "bool")) {
+        return Err(invalid("scalar signature types are spelled I64 and Bool"));
     }
     if let Some(name) = kind.as_str().filter(|name| bare_type(name)) {
         return Ok(name.into());
@@ -137,15 +141,30 @@ pub fn parse_function_signature(manifest: &Manifest, text: &str) -> Result<Funct
     Ok(FunctionSignature { typed })
 }
 
+/// Map a scalar integer type name to its canonical verifier kind.
+pub fn scalar_integer_kind(name: &str) -> Option<&'static str> {
+    match name {
+        "I8" => Some("i8"),
+        "I16" => Some("i16"),
+        "I32" => Some("i32"),
+        "I64" => Some("i64"),
+        "UI8" => Some("ui8"),
+        "UI16" => Some("ui16"),
+        "UI32" => Some("ui32"),
+        "UI64" => Some("ui64"),
+        _ => None,
+    }
+}
+
 impl FunctionSignature {
     /// Convert the common typed signature to the scalar verifier's input shape.
     pub fn into_scalar(mut self) -> Result<Self> {
         fn scalar_type(value: &Value) -> Result<&str> {
             match value.as_str() {
-                Some("I64") => Ok("i64"),
-                Some("U64") => Ok("u64"),
                 Some("Bool") => Ok("bool"),
-                _ => Err(invalid("unsupported scalar signature type")),
+                Some(name) => scalar_integer_kind(name)
+                    .ok_or_else(|| invalid("unsupported scalar signature type")),
+                None => Err(invalid("unsupported scalar signature type")),
             }
         }
         let parameters = self.typed["parameters"]

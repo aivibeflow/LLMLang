@@ -174,7 +174,12 @@ def check_native_edits(client, snapshot, main, before, callee):
     assert pending["verification"]["report"]["report"]["status"] == "PROCESS_CASES_PENDING"
     request = {**scope(revised), "run_process_cases": True}
     verification = client.call("verify_workspace", request)["report"]["report"]
-    assert verification["status"] == "TESTED", verification
+    assert verification["status"] == "TESTED_WITH_ASSUMPTIONS", verification
+    boundary, = verification["primitive_boundaries"]
+    assert boundary["primitive"] == "builtin__write_utf8" and boundary["status"] == "ASSUMED", boundary
+    assert any(call["caller_impl_hash"] == main["implHash"]
+               and call["callee_impl_hash"] == boundary["implementation_hash"]
+               for call in boundary["calls"]), boundary
     committed = client.call("commit_workspace", request)
     assert Path(committed["package_path"], "functions.dump").is_file()
     assert client.call("inspect_workspace", {"workspace_id": workspace_id})["state"] == "committed"

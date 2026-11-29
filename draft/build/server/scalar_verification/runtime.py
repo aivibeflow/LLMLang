@@ -29,6 +29,15 @@ class _ExecutionError(Exception):
     """Abort evaluation of an enclosing expression with a semantic error."""
 
 
+class NarrowingViolation(ValueError):
+    def __init__(self, function, line, column, value, source, target):
+        super().__init__(f"{source.upper()} value {value} is outside {target.upper()} at {line}:{column}")
+        self.function = function
+        self.line = line
+        self.column = column
+        self.value = value
+
+
 def _matches_type(value, kind):
     if kind in INTEGER_TYPES:
         low, high = INTEGER_TYPES[kind]
@@ -68,7 +77,7 @@ def _execute_binary(symbol, left, right, kind):
 
 def _expression(expr, locals_, functions, caller, observe_call):
     match expr:
-        case ["i64" | "u64" | "bool" as kind, value] if _matches_type(value, kind):
+        case [kind, value] if (kind in INTEGER_TYPES or kind == "bool") and _matches_type(value, kind):
             return value, kind
         case ["var", name]:
             if name not in locals_:
@@ -81,6 +90,18 @@ def _expression(expr, locals_, functions, caller, observe_call):
                 raise ValueError("inconsistent operand types")
             result = _execute_binary(symbol, lhs, rhs, left_kind)
             return result, "bool" if symbol in _COMPARISONS else left_kind
+        case ["integer_conversion", target, mode, line, column, value]:
+            result, source = _expression(value, locals_, functions, caller, observe_call)
+            if source not in INTEGER_TYPES or target not in INTEGER_TYPES:
+                raise ValueError("expected fixed-width integers at conversion")
+            if not _matches_type(result, target):
+                if mode == "proof":
+                    raise NarrowingViolation(caller, line, column, result, source, target)
+                if mode == "runtime":
+                    raise _ExecutionError("ArithmeticOverflow")
+                low, high = INTEGER_TYPES[target]
+                result = (result - low) % (high - low + 1) + low
+            return result, target
         case ["call", name, args, pin]:
             callee = functions.get(name)
             if callee is None or callee["impl_hash"] != pin:

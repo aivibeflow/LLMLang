@@ -63,6 +63,7 @@ enum RuleKind {
     ErrorDeclaration,
     ErrorGuard,
     ProcessCase,
+    ConversionCheck,
 }
 
 #[derive(Debug, Deserialize)]
@@ -184,6 +185,19 @@ fn canonical_rule(rule: &Rule) -> Result<Value> {
     match (rule.kind, label, predicate, supported) {
         (RuleKind::ProcessCase, None, Some(case), _) => {
             super::process_contract::validate_case(case)?
+        }
+        (RuleKind::ConversionCheck, None, Some(policy), _) => {
+            let Some(fields) = policy.as_object() else {
+                return Err(invalid("conversion_check requires a binding and level"));
+            };
+            if fields.len() != 2
+                || !matches!(policy["level"].as_str(), Some("runtime" | "disable"))
+                || !policy["binding"].as_str().is_some_and(|name| {
+                    syn::parse_str::<syn::Ident>(name).is_ok() && !name.starts_with("r#")
+                })
+            {
+                return Err(invalid("conversion_check requires an ordinary binding name and runtime or disable level"));
+            }
         }
         (RuleKind::Requires | RuleKind::Ensures, None, Some(_), true)
         | (RuleKind::ErrorDeclaration, Some(_), None, _)

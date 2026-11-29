@@ -17,7 +17,8 @@ from .frontend import IDENTIFIER, INTEGER_TYPES, _digest
 
 COMPARISONS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 ARITHMETIC = frozenset({"+", "-", "*"})
-BPL_TYPES = {"i64": "int", "u64": "int", "bool": "bool"}
+BPL_TYPES = {kind: "int" for kind in INTEGER_TYPES} | {"bool": "bool"}
+NARROW_REQUIREMENT = "integer conversion range: "
 CALL_REQUIREMENT = "callee public precondition: "
 PROVIDER_REQUIREMENT = "provider strengthens public preconditions"
 PROVIDER_GUARANTEE = "provider weakens public guarantees"
@@ -143,7 +144,9 @@ class Procedure:
         if kind in INTEGER_TYPES:
             low, high = INTEGER_TYPES[kind]
             if type(parts[0]) is not int or not low <= parts[0] <= high:
-                raise Unsupported(f"invalid {'signed' if kind == 'i64' else 'unsigned'} 64-bit SPG literal")
+                sign = "signed" if kind.startswith("i") else "unsigned"
+                width = kind.lstrip("ui")
+                raise Unsupported(f"invalid {sign} {width}-bit SPG literal")
             return str(parts[0]), kind
         if kind == "bool":
             if type(parts[0]) is not bool:
@@ -164,10 +167,35 @@ class Procedure:
                 f"{precondition(self.contracts[callee]['public'], args)};"
             )
             statements.append(
-                f"call {value}, {error} := {self.procedure_names[callee]}({', '.join(args)});"
+                f"call {value}, {error} := required_{self.procedure_names[callee]}({', '.join(args)});"
             )
             statements.append(f"if ({error} != 0) {{ result_error := {error}; return; }}")
             return value, target["result"]
+        if kind == "integer_conversion":
+            target, mode, line, column, operand = parts
+            value, source = self.emit_expr(operand, names, statements)
+            if source not in INTEGER_TYPES or target not in INTEGER_TYPES:
+                raise Unsupported("expected fixed-width integers at conversion")
+            if mode == "proof":
+                source_low, source_high = INTEGER_TYPES[source]
+                low, high = INTEGER_TYPES[target]
+                if low <= source_low and source_high <= high:
+                    return value, target
+                temporary = self.local(source)
+                statements.extend([
+                    f"{temporary} := {value};",
+                    f'assume {{:captureState "narrow_{line}_{column}"}} true;',
+                    f'assert {{:msg "{NARROW_REQUIREMENT}{line}:{column}:{temporary}:{source}:{target}"}} '
+                    f"{bounded(temporary, target)};",
+                ])
+                return temporary, target
+            if mode == "runtime":
+                self.fail_if(f"!{bounded(value, target)}", "ArithmeticOverflow", statements)
+                return value, target
+            if mode == "disable":
+                low, high = INTEGER_TYPES[target]
+                return f"((({value} - ({low})) mod {high - low + 1}) + ({low}))", target
+            raise Unsupported("unknown integer conversion mode")
         if kind == "bin":
             operator, lhs, rhs = parts
             left, left_type = self.emit_expr(lhs, names, statements)
@@ -296,6 +324,15 @@ def build_obligations(program, contracts):
             *proc.locals,
             *(f"  {line}" for line in statements),
             "}",
+        ]))
+        # Callers may rely only on the exact required contract. Its
+        # refinement and the provider body are proved as separate obligations.
+        declarations.append("\n".join([
+            f"procedure required_{procedure_name}({args}) returns (result_value: {return_type}, result_error: int);",
+            f"  requires {conjunction(ranges)};",
+            f"  requires {pre_public};",
+            f"  ensures {result_range};",
+            f"  ensures {post_public};",
         ]))
         refinement_name = procedure_name.replace("body_", "refinement_", 1)
         declarations.append("\n".join([
@@ -436,6 +473,25 @@ def _replay(program, contracts, error_tags, function, obligation, messages, mode
         else:
             if not holds(provided.requires, arguments):
                 raise ValueError("model inputs violate the provided precondition")
+            narrowing = next(
+                (re.fullmatch(r"([0-9]+):([0-9]+):(tmp_[0-9]+):([ui0-9]+):([ui0-9]+)", line.removeprefix(NARROW_REQUIREMENT))
+                 for line in messages if line.startswith(NARROW_REQUIREMENT)),
+                None,
+            )
+            if narrowing is not None:
+                line, column, symbol, source, target = narrowing.groups()
+                row.update(kind="narrowing-range", line=int(line), column=int(column))
+                state = _state(model, f"narrow_{line}_{column}")
+                value = _scalar(state, symbol, source, completed)
+                low, high = INTEGER_TYPES[target]
+                if not low <= value <= high:
+                    row.update(status="confirmed-contract", value=value, source_type=source.upper(), target=target.upper())
+                    try:
+                        runtime.evaluate(program, function, tuple(arguments.values()))
+                    except runtime.NarrowingViolation as exc:
+                        if (exc.function, exc.line, exc.column) == (function, int(line), int(column)):
+                            row.update(status="confirmed-source", observed_value=exc.value)
+                return row
             expected_callee = next(
                 (line.removeprefix(CALL_REQUIREMENT) for line in messages
                  if line.startswith(CALL_REQUIREMENT)),

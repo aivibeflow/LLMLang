@@ -12,8 +12,8 @@ if not __package__:
 
 from draft.build.server.scalar_verification import contract, frontend, verify
 
-TYPES = {"i64": "int", "u64": "u64", "bool": "bool"}
-CONTRACT_TYPES = {"i64": "I64", "u64": "U64", "bool": "Bool"}
+TYPES = {kind: kind for kind in frontend.INTEGER_TYPES} | {"i64": "int", "bool": "bool"}
+CONTRACT_TYPES = {kind: kind.upper() for kind in TYPES} | {"bool": "Bool"}
 OPERATORS = {*frontend.ARITHMETIC_OPERATORS.values(), *frontend.COMPARISON_OPERATORS.values()}
 CALL_FIELDS = {"callee_impl_hash", "required_contract_hash", "arguments"}
 
@@ -60,6 +60,8 @@ def clauses(rows):
         predicate = row.get("predicate")
         if row.get("check_boundary") is not None:
             raise ValueError("state contract check boundaries are outside the scalar profile")
+        if kind == "conversion_check":
+            continue
         if kind == "error_declaration" and isinstance(label, str) and predicate is None:
             if label in declarations:
                 raise ValueError(f"duplicate error declaration {label!r}")
@@ -131,6 +133,37 @@ def call_pins(node):
             yield from call_pins(child)
 
 
+def check_conversion_modes(body, rules):
+    declared = {}
+    for rule in rules:
+        if rule["kind"] != "conversion_check":
+            continue
+        binding, level = (rule["predicate"][key] for key in ("binding", "level"))
+        if binding in declared:
+            raise ValueError(f"duplicate conversion_check for {binding!r}")
+        declared[binding] = level
+
+    explicit = {}
+    def collect(statements):
+        for statement in statements:
+            match statement:
+                case ["let", binding, ["integer_conversion", _, "runtime" | "disable" as level, _, _, _]]:
+                    if binding in explicit:
+                        raise ValueError(f"explicit conversion binding {binding!r} must be unique")
+                    explicit[binding] = level
+                case ["if", _, yes, no]:
+                    collect(yes)
+                    collect(no)
+    collect(body)
+    if explicit != declared:
+        raise ValueError(f"explicit integer conversions must match provided conversion_check rules (code: {explicit}, contract: {declared})")
+    if "runtime" in explicit.values() and not any(
+        rule["kind"] == "error_declaration" and rule.get("error_label") == "ArithmeticOverflow"
+        for rule in rules
+    ):
+        raise ValueError("a runtime integer conversion must declare ArithmeticOverflow in its provided contract")
+
+
 def expression(node, aliases):
     match node:
         case {"callee_impl_hash": callee, "required_contract_hash": required,
@@ -138,10 +171,15 @@ def expression(node, aliases):
             name = aliases[callee, required]
             args = ", ".join(expression(child, aliases) for child in arguments)
             return f"{name}({args})"
+        case ["integer_conversion", target, mode, int(line), int(column), value]:
+            return f"integer_conversion({expression(value, aliases)}, {target!r}, {mode!r}, {line}, {column})"
         case ["i64", value] if type(value) is int and frontend.MIN_I64 <= value <= frontend.MAX_I64:
             return str(value)
-        case ["u64", value] if type(value) is int and 0 <= value <= frontend.MAX_U64:
-            return f"u64({value})"
+        case [kind, value] if kind in frontend.INTEGER_TYPES and type(value) is int:
+            low, high = frontend.INTEGER_TYPES[kind]
+            if low <= value <= high:
+                return f"{kind}({value})"
+            raise ValueError(f"integer literal outside {kind} range")
         case ["bool", value] if type(value) is bool:
             return str(value)
         case ["var", name]:
@@ -186,6 +224,8 @@ def view_package(package, version_hash):
     }
     calls = set()
     for caller, row in functions.items():
+        provided = row["provided_contract_hash"]
+        check_conversion_modes(row["canonical_body"], contracts.get(provided, ()))
         for callee, required in call_pins(row["canonical_body"]):
             pairs.add((callee, required))
             calls.add((caller, callee, required))
@@ -274,6 +314,13 @@ def handle(request):
         }
         for caller, callee, required in sorted(calls)
     ]
+    for check in report["checks"]:
+        for failure in check.get("body_counterexamples", ()):
+            if failure.get("kind") == "narrowing-range":
+                impl = report["identities"][check["function"]]["implementation_hash"]
+                failure["caller_requirements"] = [
+                    call for call in report["calls"] if call["caller_impl_hash"] == impl
+                ]
     if report["status"] == "VERIFIED":
         return {"ok": True, "report": report}
     return {

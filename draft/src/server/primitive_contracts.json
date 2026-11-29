@@ -1,0 +1,136 @@
+{
+  "schema": "llmlang-primitive-contracts/v1",
+  "target": {
+    "arch": "x86_64",
+    "os": "linux"
+  },
+  "contracts": {
+    "sha256:bb7203de972e9428de554a12473ba256bf1e5457fd19bded57fee9c45a24b474": {
+      "primitive": "builtin__syscall",
+      "provided_contract_hash": "3c64dce27bca6e7c47b65af8e46b64a1038e04f7254a859defc32abfcbf96211",
+      "requires": [
+        {
+          "kind": "linux_x86_64_syscall_arguments",
+          "number": "number",
+          "words": [
+            "arg0",
+            "arg1",
+            "arg2",
+            "arg3",
+            "arg4",
+            "arg5"
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "kind": "raw_linux_syscall_result",
+          "continuation_calls": [
+            15,
+            58,
+            335
+          ],
+          "continuation_result": -38
+        }
+      ],
+      "effects": [
+        "selected_syscall"
+      ]
+    },
+    "sha256:a281e4d02c82cf4441641263a501518bf80f41ce1a9745c1594dace6acbc7943": {
+      "primitive": "builtin__write_utf8",
+      "provided_contract_hash": "3c64dce27bca6e7c47b65af8e46b64a1038e04f7254a859defc32abfcbf96211",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "utf8_write_result",
+          "descriptor": "fd",
+          "bytes": "utf8",
+          "retry_errno": 4,
+          "no_progress_errno": 5,
+          "partial_write_on_error": true
+        }
+      ],
+      "effects": [
+        "write_descriptor"
+      ]
+    },
+    "sha256:912c5dfd89de8491c23aeeeb2448f74ede27836a7a83260e98b71f75c646f722": {
+      "primitive": "builtin__errno_message",
+      "provided_contract_hash": "3c64dce27bca6e7c47b65af8e46b64a1038e04f7254a859defc32abfcbf96211",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "formatted_errno_bytes",
+          "parameter": "errno",
+          "prefix": "Error: Kernel(Errno(",
+          "suffix": "))\n"
+        }
+      ],
+      "effects": [
+        "allocate"
+      ]
+    },
+    "sha256:22e3a6bd0c3a5052b17274c197fb6a09ec6f8844e170ad72651b8bae136adcd8": {
+      "primitive": "builtin__cstring_from_bytes",
+      "provided_contract_hash": "3c64dce27bca6e7c47b65af8e46b64a1038e04f7254a859defc32abfcbf96211",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "nul_terminated_copy",
+          "parameter": "bytes",
+          "reject_interior_nul": true
+        }
+      ],
+      "effects": [
+        "allocate"
+      ]
+    },
+    "sha256:c79a65cc9861518dd3df2060552efea59c5129d53579e190739a6e01cb2c25b0": {
+      "primitive": "builtin__trap",
+      "provided_contract_hash": "3c64dce27bca6e7c47b65af8e46b64a1038e04f7254a859defc32abfcbf96211",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "aborts_process"
+        }
+      ],
+      "effects": [
+        "terminate_process"
+      ]
+    },
+    "sha256:b008af9daf7b758663278110a487f0244d4767b0d448775dbd5bbdc83e35d7e4": {
+      "primitive": "builtin__sockaddr_in_loopback",
+      "provided_contract_hash": "3c64dce27bca6e7c47b65af8e46b64a1038e04f7254a859defc32abfcbf96211",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "ipv4_socket_address",
+          "family": 2,
+          "address": [
+            127,
+            0,
+            0,
+            1
+          ],
+          "port_parameter": "port",
+          "port_order": "network"
+        }
+      ],
+      "effects": []
+    },
+    "sha256:621ccd27d3fda549cd2b98474fad3d1772dc76839ca617882b35c4e12af2fdbf": {
+      "primitive": "builtin__size_of",
+      "provided_contract_hash": "3c64dce27bca6e7c47b65af8e46b64a1038e04f7254a859defc32abfcbf96211",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "exact_size_in_bytes",
+          "type": "sockaddr_in",
+          "value": 16
+        }
+      ],
+      "effects": []
+    }
+  }
+}
