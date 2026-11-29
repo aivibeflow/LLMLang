@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -92,7 +93,9 @@ def exercise(old, new, fixtures, directory, old_format):
         assert bad["status"] == "failed" and bad["version"] == old_release, bad
         assert state_file.read_text() == old_catalog
         assert json.loads((managed / "manifest.json").read_text())["profile"] == f"llmlang.spg.tables.{old_release}"
-        call(client, "build_package", {"snapshot_id": hello, "target": "linux-x86_64"})
+        before = call(client, "build_package", {"snapshot_id": hello, "target": "linux-x86_64"})
+        old_behavior = subprocess.run([before["artifact"]], capture_output=True, timeout=10)
+        assert old_behavior.returncode == 0 and old_behavior.stdout == b"Hello, world!\n", old_behavior
 
         request = {"version": "v9", "idempotency_key": "v9"}
         operation = call(client, "upgrade_server", request)
@@ -113,7 +116,10 @@ def exercise(old, new, fixtures, directory, old_format):
         assert (managed / "README.md").read_bytes() == (fixtures / "builtin/README.md").read_bytes()
         assert json.loads(state_file.read_text())["snapshots"][mapped[hello]]["manifest"]["dependencies"]["builtin"] == mapped[builtin]
         output = call(client, "build_package", {"snapshot_id": mapped[hello], "target": "linux-x86_64"})
-        assert Path(output["artifact"]).is_file()
+        new_behavior = subprocess.run([output["artifact"]], capture_output=True, timeout=10)
+        assert (new_behavior.returncode, new_behavior.stdout, new_behavior.stderr) == (
+            old_behavior.returncode, old_behavior.stdout, old_behavior.stderr,
+        ), (old_behavior, new_behavior)
         workspace = call(client, "create_package", {
             "name": "unsaved", "language_version": "0.1.0.0.0",
         })

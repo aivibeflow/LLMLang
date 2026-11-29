@@ -1,0 +1,95 @@
+# ADR-040 — Record native primitive contracts and trust at the verification boundary
+
+- **Status** — Accepted
+- **Accepted** — 2026-11-29
+- **Date** — 2026-11-29
+- **Scope** — Linux x86-64 compiler primitives and draft server admission
+- **Related decisions** — [Built-in names and visibility](034-built-in-function-prefix.md) · [Unified compilation and verification](039-unified-compilation-and-contract-verification.md)
+- **Design sources** — [RT-10 runtime architecture](../../research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md) · [RT-36 trust boundaries](../../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
+
+## Context
+
+Native wrappers in the `builtin` package can have empty SPG contracts.
+A caller can then reach native code even when the report contains zero
+behavioral proof checks. The toolchain owns the implementation of each
+compiler primitive and must declare the trust it places in that implementation.
+
+## Decision
+
+The toolchain embeds a registry of machine-readable contracts for the seven
+native primitives exposed by the checked-in `builtin` package. The registry
+governs the Linux x86-64 emitter. Package authors specify ordinary SPG
+contracts and call requirements. Trust authorization comes from the
+toolchain's reviewed registry.
+
+The JSON registry has a required string `schema` with value
+`llmlang-primitive-contracts/v1`, required `target` object with `arch` and
+`os` strings, and required `contracts` map keyed by exact wrapper
+`ImplHash`. Each entry has a string `primitive`, digest
+`provided_contract_hash`, arrays `requires` and `outcomes` of tagged facts,
+and string-array `effects`. Fact objects have a string `kind` and the
+operands specified by that fact. Parameter references use names from the
+wrapper's canonical signature. The v1 facts are:
+
+| Fact kind | Additional fields and meaning |
+| --- | --- |
+| `linux_x86_64_syscall_arguments` | `number` names the syscall number parameter and `words` lists the six ordered ABI word parameters. The caller must meet the selected syscall's kernel ABI, memory and resource requirements. |
+| `raw_linux_syscall_result` | `continuation_calls` is an integer list and `continuation_result` is its signed integer return. Other calls follow the raw kernel ABI, including negative errno on failure. |
+| `utf8_write_result` | `descriptor` and `bytes` name parameters. Success writes all UTF-8 bytes in order, with no added newline. Failure returns positive errno and may have written a prefix if `partial_write_on_error` is true. `retry_errno` and `no_progress_errno` specify the Linux error numbers used for interruption and a zero-length write result for nonempty input. The wrapper leaves the descriptor open. |
+| `formatted_errno_bytes` | `parameter` names the value to format as signed decimal, between string `prefix` and `suffix`. The result is the UTF-8 encoding. |
+| `nul_terminated_copy` | `parameter` names the input byte slice and Boolean `reject_interior_nul` requires an error on embedded NUL. Success returns a copy followed by a NUL terminator. |
+| `aborts_process` | No operands. The process aborts without a normal return. |
+| `ipv4_socket_address` | Integer `family`, four-byte integer list `address`, string `port_parameter`, and string `port_order` describe the returned address. |
+| `exact_size_in_bytes` | String `type` identifies the queried type and nonnegative integer `value` gives its size on the declared target. |
+
+Effects are `selected_syscall`, `write_descriptor`, `allocate`, or
+`terminate_process`. The facts describe the native boundary on the stated
+target. In particular they supply no general liveness, kernel correctness,
+or isolation guarantee. The scalar failure operation already has language
+semantics that the scalar verifier checks directly.
+
+## Verification and publication
+
+For each primitive referenced in the checked scope, resolve the exact
+wrapper and its provided contract. Derive caller reachability from the
+same resolved SPG call obligations as compilation, retaining the exact
+direct caller and required contract in the boundary report. A matching
+primitive, wrapper and provided contract at the Linux x86-64 target yields
+an `ASSUMED` boundary. Changes to wrapper source, signature or provided
+contract require an exact registry match. An unmatched primitive yields
+`UNSUPPORTED`, including the function and contract in the failure report.
+
+The `primitive_boundaries` report array contains `kind` with value
+`primitive_conformance`, `implementation_hash`, `contract_hash` for the
+wrapper's provided contract, `primitive`, `target`, `primitive_runtime_digest`,
+`calls` containing the applicable SPG call-compatibility rows, and
+`status`. An assumed entry adds `primitive_contract` and its
+`primitive_contract_hash`. An unsupported entry adds `reason`.
+The runtime digest is SHA-256 over the compact JSON tuple of
+`llmlang-primitive-runtime/v1` and the three UTF-8 source strings for the
+native emitter, the common runtime and the std runtime, in that order.
+The primitive contract digest covers the compact JSON tuple of registry
+schema, target, wrapper hash, runtime digest, language version, language
+registry digest, and the registry entry, in that order. Digest fields use
+`sha256:` followed by lowercase hexadecimal. Canonical objects in these
+tuples use lexicographically ordered keys.
+
+The draft verifier does not add these assumptions as axioms to Boogie.
+A formal obligation whose implementation reaches a primitive remains
+unsupported until the verifier can model the relevant behavior. The
+verifier checks independent obligations in the same candidate. For
+registered boundaries with no missing required checks, the aggregate is
+`ASSUMPTIONS_RECORDED` if there were no scalar proof checks or
+`PARTIALLY_VERIFIED` if the independent scalar checks all passed.
+Explicitly requested passing process cases produce
+`TESTED_WITH_ASSUMPTIONS` or `PARTIALLY_VERIFIED_AND_TESTED` respectively.
+The existing statuses apply when there are no open native primitive
+boundaries.
+
+The MVP publication policy accepts the toolchain's registered assumptions
+and separately requires all applicable formal proofs and requested process
+cases. A missing model or failed mandatory check blocks publication. The
+primitive registry and its verification report leave package record layouts
+and hashes unchanged. This decision supports a toolchain-owned trust
+boundary. User-defined foreign assumptions and proof discharge remain
+open work.

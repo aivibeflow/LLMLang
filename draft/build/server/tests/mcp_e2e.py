@@ -5,6 +5,7 @@ inherits the verifier and compiler tool paths from the test environment.
 """
 
 import argparse
+import hashlib
 from contextlib import contextmanager
 import json
 import os
@@ -428,9 +429,11 @@ def check_documentation(client):
             raise AssertionError(f"Unavailable document was returned: {path}")
 
 
-def check_program_contracts(client):
+def check_program_contracts(client, state):
     for name in ("builtin", "linux.syscalls", "stdlib"):
-        client.call("import_package", {"path": str(DRAFT / "packages" / name)})
+        imported = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
+        if name == "builtin":
+            check_primitive_boundaries(client, imported["snapshot_id"])
     workspaces = {}
     for name, proof_count in (
         ("0001-hello-world", 0), ("0002-echo", 0),
@@ -444,6 +447,9 @@ def check_program_contracts(client):
         pending = result["report"]
         assert not result["ok"] and pending["status"] == "PROCESS_CASES_PENDING", pending
         assert pending["process_status"] == "NOT_RUN"
+        assert pending["formal_status"] == ("PARTIALLY_VERIFIED" if proof_count else "ASSUMPTIONS_RECORDED"), pending
+        assert pending["primitive_boundaries"]
+        assert all(row["status"] == "ASSUMED" for row in pending["primitive_boundaries"])
         assert len(pending["checks"]) == proof_count, pending
         assert all(row["body"] == row["refinement"] == "verified" for row in pending["checks"])
         task = (DRAFT.parent / "examples" / f"{name}.md").read_text()
@@ -456,7 +462,9 @@ def check_program_contracts(client):
         assert scenarios <= {identifier[:9] for identifier in case_ids}, (name, case_ids, scenarios)
         report = client.call("verify_workspace", {**scope(workspace), "run_process_cases": True})["report"]
         assert report["ok"], report
-        assert report["report"]["status"] == ("VERIFIED_AND_TESTED" if proof_count else "TESTED"), report
+        assert report["report"]["status"] == (
+            "PARTIALLY_VERIFIED_AND_TESTED" if proof_count else "TESTED_WITH_ASSUMPTIONS"
+        ), report
         assert report["report"]["process_status"] == "PASSED"
         assert all(row["status"] == "PASSED" for row in report["report"]["process_cases"])
 
@@ -487,7 +495,7 @@ def check_program_contracts(client):
     body = core["canonicalBody"].replace("return destination + amount;", "return destination;")
     changes = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "break-conservation", [{
         "op":"put_function", "id":"broken",
-        "signature":"(source: U64, destination: U64, amount: U64, recipient: Bool) -> U64",
+        "signature":"(source: UI64, destination: UI64, amount: UI64, recipient: Bool) -> UI64",
         "canonical_body": body, "provided_contract": core["providedContractHash"],
     }, {"op": "set_version", "version": "0.3.0", "expected_version": "0.2.0"}]))
     refused = client.call("commit_workspace", scope(changes), succeeds=False)
@@ -499,6 +507,95 @@ def check_program_contracts(client):
                and item["contract"]["contract_hash"] == core["providedContractHash"]
                for item in rejected["failures"]), rejected
     assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["state"] == "open"
+
+    main = next(row for row in functions if "Reconcile the candidate balances" in row["canonicalBody"])
+    binding, = json.loads((DRAFT / "examples/0010-balance-transfer/bindings.json").read_text())
+    body = main["canonicalBody"].replace(
+        '("committed", (source_after, destination_after, &entry[..]), 0)',
+        '("committed", (source_after, destination, &entry[..]), 0)',
+    )
+    assert body != main["canonicalBody"]
+    workspace_uri = f"llmlang://workspace/{workspace['workspace_id']}"
+    broken = changes["identities"]["broken"]
+    inconsistent = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], changes["revision"], "publish-unreconciled-state", [
+            {"op": "remove_object", "table": "functions", "identity": broken,
+             "expected_hash": read_object(client, f"{workspace_uri}/object/functions/{broken}")["content_hash"]},
+            {"op": "put_function", "id": "inconsistent", "signature": "(args: LaunchArgs) -> ExitStatus",
+             "canonical_body": body, "provided_contract": main["providedContractHash"]},
+            {"op": "bind", "interface": binding["interfaceHash"], "implementation": local("inconsistent"),
+             "expected_implementation": main["implHash"]},
+            {"op": "remove_object", "table": "functions", "identity": main["implHash"],
+             "expected_hash": read_object(client, f"{workspace_uri}/object/functions/{main['implHash']}")["content_hash"]},
+        ],
+    ))
+    rejected = client.call("commit_workspace", {**scope(inconsistent), "run_process_cases": True}, succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    assert any(failure["kind"] == "process-case"
+               and failure["function"]["impl_hash"] == inconsistent["identities"]["inconsistent"]
+               for failure in rejected["verification"]["failures"]), rejected
+    assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["state"] == "open"
+    assert not (state / "packages" / "0010-balance-transfer" / "0.3.0").exists()
+
+
+def check_primitive_boundaries(client, snapshot):
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    accepted = client.call("verify_workspace", scope(workspace))
+    report = accepted["report"]["report"]
+    assert report["status"] == "ASSUMPTIONS_RECORDED" and not report["checks"], report
+    boundaries = report["primitive_boundaries"]
+    assert {row["primitive"] for row in boundaries} == {
+        "builtin__syscall", "builtin__write_utf8", "builtin__errno_message",
+        "builtin__cstring_from_bytes", "builtin__trap", "builtin__sockaddr_in_loopback",
+        "builtin__size_of",
+    }
+    for row in boundaries:
+        assert row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"], row
+        assert row["target"] == {"arch": "x86_64", "os": "linux"}, row
+        assert re.fullmatch(r"sha256:[0-9a-f]{64}", row["primitive_contract_hash"]), row
+    trap = next(row for row in boundaries if row["primitive"] == "builtin__trap")
+    operations = [
+        {"op": "set_version", "version": "0.1.1", "expected_version": "0.1.0"},
+        contract("answer_contract", 42),
+        implementation("answer", constant(42), local("answer_contract")),
+        {"op": "put_function", "id": "modified_trap", "signature": "() -> Never",
+         "canonical_body": "{\n    // This wrapper needs its own primitive contract.\n    builtin__trap()\n}",
+         "provided_contract": trap["contract_hash"]},
+    ]
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "mixed", operations))
+    rejected = client.call("commit_workspace", scope(edited), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    verification = rejected["verification"]
+    report = verification["report"]["report"]
+    assert report["status"] == "UNSUPPORTED" and len(report["checks"]) == 1, report
+    proved, = report["checks"]
+    assert proved["body"] == "verified", proved
+    assert report["identities"][proved["function"]]["implementation_hash"] == edited["identities"]["answer"]
+    failure, = verification["failures"]
+    assert failure["kind"] == "primitive-conformance", failure
+    assert failure["function"]["impl_hash"] == edited["identities"]["modified_trap"], failure
+    assert failure["contract"]["contract_hash"] == trap["contract_hash"], failure
+    assert failure["evidence"]["primitive"] == "builtin__trap", failure
+    assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["state"] == "open"
+
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    claim = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "native-proof", [
+        {"op": "set_version", "version": "0.1.2", "expected_version": "0.1.0"},
+        {"op": "put_contract", "id": "claim", "rules": [{"kind": "ensures", "predicate": True}]},
+        {"op": "put_interface", "id": "trap_claim", "name": "builtin.trap_claim",
+         "public_contract": local("claim")},
+        {"op": "bind", "interface": local("trap_claim"), "implementation": trap["implementation_hash"],
+         "expected_implementation": None},
+    ]))
+    refused = client.call("commit_workspace", scope(claim), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    blocked = refused["verification"]["report"]["report"]
+    assert blocked["status"] == "UNSUPPORTED", blocked
+    obligation, = blocked["unsupported"]
+    assert obligation["kind"] == "public_refinement", obligation
+    assert obligation["contract_hash"] == claim["identities"]["claim"], obligation
+    assert obligation["primitive_implementation_hashes"] == [trap["implementation_hash"]], obligation
+    assert trap in blocked["primitive_boundaries"]
 
 
 def check_committed_library(client, executable, root, python):
@@ -547,11 +644,185 @@ def check_committed_library(client, executable, root, python):
     subprocess.run([harness], check=True, timeout=10)
 
 
+def check_integer_narrowing(client, root, state, executable, python):
+    workspace = create(client, "narrowing")
+    wid = workspace["workspace_id"]
+
+    def rules(id, *rules):
+        return {"op": "put_contract", "id": id, "rules": list(rules)}
+
+    def function(id, signature, body, spec):
+        return {"op": "put_function", "id": id, "signature": signature,
+                "canonical_body": body, "provided_contract": spec}
+
+    def export(id, spec):
+        return [
+            {"op": "put_interface", "id": f"{id}_api", "name": f"narrowing.{id}",
+             "public_contract": spec},
+            {"op": "bind", "interface": local(f"{id}_api"), "implementation": local(id),
+             "expected_implementation": None},
+        ]
+
+    def mode(level):
+        return {"kind": "conversion_check", "predicate": {"binding": "b", "level": level}}
+
+    lower, upper = -2**31, 2**31 - 1
+    applied = client.call("apply_change_set", apply_request(wid, 0, "provider", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        rules("plain"), contract("provided", 42),
+        rules("required", {"kind": "ensures", "predicate": "0 <= result <= 1000"}),
+        rules("weak", {"kind": "ensures", "predicate": "result >= 0"}),
+        function("provider", "() -> I64", "{ return 42; }", local("provided")),
+    ]))
+    ids = applied["identities"]
+    legacy = client.call("apply_change_set", apply_request(wid, 1, "old-unsigned-name", [
+        function("legacy", "() -> U64", "{ return 0ui64; }", ids["plain"]),
+    ]), succeeds=False)
+    assert "spelled UI64" in legacy["message"], legacy
+    legacy = client.call("apply_change_set", apply_request(wid, 1, "old-unsigned-suffix", [
+        function("legacy", "() -> UI64", "{ return 0u64; }", ids["plain"]),
+    ]), succeeds=False)
+    assert "unsupported fixed-width integer suffix" in legacy["message"], legacy
+    called = ids["provider"]
+    expect = ids["required"]
+    proof_source = '{\n    let a = call("%s", "%s");\n    let b: I32 = a;\n    return b;\n}'
+
+    def narrowed(spec):
+        return proof_source % (called, spec)
+
+    signature = "(a: I64) -> I32"
+    body_runtime = "{ let b: I32 = narrow_i32(a, runtime); return b; }"
+    missing = client.call("apply_change_set", apply_request(wid, 1, "missing-mode", [
+        function("invalid", signature, body_runtime, ids["plain"]),
+    ]), succeeds=False)
+    assert "conversion_check" in missing["message"], missing
+    mismatched = client.call("apply_change_set", apply_request(wid, 1, "wrong-mode", [
+        rules("wrong_mode", mode("disable")),
+        function("invalid", signature, body_runtime, local("wrong_mode")),
+    ]), succeeds=False)
+    assert "must match provided conversion_check rules" in mismatched["message"], mismatched
+    missing = client.call("apply_change_set", apply_request(wid, 1, "missing-error", [
+        rules("runtime_invalid", mode("runtime")),
+        function("invalid", signature, body_runtime, local("runtime_invalid")),
+    ]), succeeds=False)
+    assert "declare ArithmeticOverflow" in missing["message"], missing
+
+    overflow = {"kind": "error_declaration", "error_label": "ArithmeticOverflow"}
+    guard = {"kind": "error_guard", "error_label": "ArithmeticOverflow",
+             "predicate": f"a < {lower} or a > {upper}"}
+    valid = client.call("apply_change_set", apply_request(wid, 1, "conversions", [
+        rules("runtime_rule", mode("runtime"), overflow, guard,
+              {"kind": "ensures", "predicate": "result == a"}),
+        rules("disable_rule", mode("disable")),
+        function("safe", "() -> I32", narrowed(expect), ids["plain"]), *export("safe", ids["plain"]),
+        function("guarded", signature, f"""{{ if a < {lower} {{ return 0i32; }}
+            if a > {upper} {{ return 0i32; }} let b: I32 = a; return b; }}""", ids["plain"]),
+        *export("guarded", ids["plain"]),
+        function("runtime", signature, body_runtime, local("runtime_rule")),
+        *export("runtime", local("runtime_rule")),
+        function("disabled", signature, "{ let b: I32 = narrow_i32(a, disable); return b; }",
+                 local("disable_rule")),
+        *export("disabled", local("disable_rule")),
+        function("signed_byte", "(a: I16) -> I8",
+                 "{ if a < -128i16 { return 0i8; } if a > 127i16 { return 0i8; } let b: I8 = a; return b; }",
+                 ids["plain"]),
+        *export("signed_byte", ids["plain"]),
+        rules("unsigned_check", mode("runtime"), overflow,
+              {"kind": "error_guard", "error_label": "ArithmeticOverflow", "predicate": "a > 65535"},
+              {"kind": "ensures", "predicate": "result == a"}),
+        function("unsigned_short", "(a: UI32) -> UI16",
+                 "{ let b: UI16 = narrow_ui16(a, runtime); return b; }", local("unsigned_check")),
+        *export("unsigned_short", local("unsigned_check")),
+        function("unsigned_byte", "(a: I8) -> UI8",
+                 "{ let b: UI8 = narrow_ui8(a, disable); return b; }", local("disable_rule")),
+        *export("unsigned_byte", local("disable_rule")),
+        function("widen", "(a: UI8) -> UI64", "{ let b: UI64 = a; return b; }", ids["plain"]),
+        *export("widen", ids["plain"]),
+        function("unsigned_max", "() -> UI64", "{ return 18446744073709551615ui64; }", ids["plain"]),
+        *export("unsigned_max", ids["plain"]),
+    ]))
+    certified = client.call("commit_workspace", scope(valid))
+    output = client.call("build_package", {
+        "snapshot_id": certified["snapshot_id"], "target": "linux-x86_64",
+    })
+    symbols = output["exports"]
+    source = root / "narrowing-harness.rs"
+    source.write_text(f"""
+fn main() {{
+    use llmlang_native::*;
+    assert_eq!({symbols['narrowing.safe']}(), Ok(42));
+    assert_eq!({symbols['narrowing.guarded']}(i32::MIN as i64), Ok(i32::MIN));
+    assert_eq!({symbols['narrowing.guarded']}(i32::MAX as i64 + 1), Ok(0));
+    assert_eq!({symbols['narrowing.runtime']}(i32::MAX as i64), Ok(i32::MAX));
+    assert_eq!({symbols['narrowing.runtime']}(i32::MAX as i64 + 1), Err(LlmlangError::ArithmeticOverflow));
+    assert_eq!({symbols['narrowing.runtime']}(i32::MIN as i64 - 1), Err(LlmlangError::ArithmeticOverflow));
+    assert_eq!({symbols['narrowing.disabled']}(i32::MAX as i64 + 1), Ok(i32::MIN));
+    assert_eq!({symbols['narrowing.disabled']}(i32::MIN as i64 - 1), Ok(i32::MAX));
+    assert_eq!({symbols['narrowing.disabled']}(i64::MIN), Ok(0));
+    assert_eq!({symbols['narrowing.signed_byte']}(-128), Ok(-128));
+    assert_eq!({symbols['narrowing.signed_byte']}(128), Ok(0));
+    assert_eq!({symbols['narrowing.unsigned_short']}(65535), Ok(65535));
+    assert_eq!({symbols['narrowing.unsigned_short']}(65536), Err(LlmlangError::ArithmeticOverflow));
+    assert_eq!({symbols['narrowing.unsigned_byte']}(-1), Ok(255));
+    assert_eq!({symbols['narrowing.widen']}(255), Ok(255u64));
+    assert_eq!({symbols['narrowing.unsigned_max']}(), Ok(u64::MAX));
+}}
+""")
+    harness = root / "narrowing-harness"
+    subprocess.run([os.environ.get("RUSTC", "rustc"), "--crate-name", "narrowing_harness",
+                    "--edition=2021", "--extern", f"llmlang_native={output['artifact']}",
+                    "-o", str(harness), str(source)], check=True, timeout=30)
+    subprocess.run([harness], check=True, timeout=10)
+
+    workspace = client.call("open_workspace", {"snapshot_id": certified["snapshot_id"]})
+    changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "range-failure", [
+        {"op": "set_version", "version": "2", "expected_version": "1"},
+        function("weak_result", "() -> I32", narrowed(ids["weak"]), ids["plain"]),
+        *export("weak_result", ids["plain"]),
+        function("too_large", "() -> I32", "{ let b: I32 = 2147483648; return b; }", ids["plain"]),
+        *export("too_large", ids["plain"]),
+        function("negative_unsigned", "() -> UI32", "{ let b: UI32 = -1i8; return b; }", ids["plain"]),
+        *export("negative_unsigned", ids["plain"]),
+    ]))
+    refused = client.call("commit_workspace", scope(changed), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    failures = {failure["function"]["impl_hash"]: failure
+                for failure in refused["verification"]["failures"]
+                if failure["kind"] == "narrowing-range"}
+    weak = failures[changed["identities"]["weak_result"]]["evidence"]
+    assert weak["line"] == 3 and weak["column"] == 18 and weak["value"] > upper, weak
+    assert weak["status"] == "confirmed-contract", weak
+    assert failures[changed["identities"]["too_large"]]["evidence"]["observed_value"] == upper + 1
+    unsigned = failures[changed["identities"]["negative_unsigned"]]["evidence"]
+    assert (unsigned["source_type"], unsigned["target"], unsigned["observed_value"]) == ("I8", "UI32", -1), unsigned
+    assert [row["required_contract_hash"] for row in weak["caller_requirements"]] == [ids["weak"]]
+
+    # A structurally valid snapshot can be available without a successful commit proof.
+    # Seed the exact snapshot in a separate catalog to exercise the compiler boundary.
+    stored = json.loads((state / "state.json").read_bytes())
+    program = stored["workspaces"][workspace["workspace_id"]]["program"]
+    identity = hashlib.sha256(json.dumps(
+        ["llmlang-server-snapshot/v1", program], ensure_ascii=False, separators=(",", ":"),
+    ).encode()).hexdigest()
+    unchecked = root / "unchecked-narrowing"
+    unchecked.mkdir(mode=0o700)
+    (unchecked / "state.json").write_text(json.dumps({
+        "sequence": 0, "snapshots": {identity: program}, "workspaces": {},
+    }))
+    with server(executable, unchecked, python) as fresh:
+        error = fresh.call("build_package", {
+            "snapshot_id": identity, "target": "linux-x86_64",
+        }, succeeds=False)
+        assert error["code"] == "VerificationFailed", error
+        assert error["verification"]["report"]["report"]["status"] == "REJECTED", error
+    assert not list((unchecked / "artifacts").iterdir())
+
+
 def exercise(executable, root, python):
     state = root / "author"
     with server(executable, state, python) as client:
         check_documentation(client)
-        check_program_contracts(client)
+        check_program_contracts(client, state)
         check_scalar_source(client)
         check_contract_reuse(client)
         check_source_arithmetic(client)
@@ -642,6 +913,10 @@ def exercise(executable, root, python):
         text=True, timeout=10,
     )
     assert json.loads(json.loads(saved)["contents"][0]["text"])["revision"] == removed["revision"]
+
+    narrowing_state = root / "narrowing-state"
+    with server(executable, narrowing_state, python) as client:
+        check_integer_narrowing(client, root, narrowing_state, executable, python)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 

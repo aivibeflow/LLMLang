@@ -54,7 +54,12 @@ pub(super) fn render(value: &Value) -> Result<String> {
             {
                 Ok(literal.to_string())
             }
-            Some([tag, value]) if tag == "u64" && value.is_u64() => Ok(format!("{value}u64")),
+            Some([tag, value])
+                if tag.as_str().and_then(rust_integer).is_some()
+                    && (value.is_i64() || value.is_u64()) =>
+            {
+                Ok(format!("{value}{}", tag.as_str().unwrap()))
+            }
             Some([tag, name]) if tag == "var" => {
                 let name = name
                     .as_str()
@@ -142,7 +147,22 @@ fn statements(block: &Block) -> Result<Vec<Value>> {
 fn statement(stmt: &Stmt) -> Result<Value> {
     match stmt {
         Stmt::Local(local) if local.attrs.is_empty() => {
-            let Pat::Ident(name) = &local.pat else {
+            let (pattern, target) = if let Pat::Type(typed) = &local.pat {
+                let target = match typed.ty.as_ref() {
+                    syn::Type::Path(path) if path.qself.is_none() => path
+                        .path
+                        .get_ident()
+                        .and_then(|name| llmlang_spg::scalar_integer_kind(&name.to_string())),
+                    _ => None,
+                }
+                .ok_or_else(|| {
+                    diagnostic(typed.ty.span(), "expected a fixed-width integer type")
+                })?;
+                (typed.pat.as_ref(), Some(target))
+            } else {
+                (&local.pat, None)
+            };
+            let Pat::Ident(name) = pattern else {
                 return Err(diagnostic(
                     local.pat.span(),
                     "expected an immutable local name",
@@ -163,11 +183,12 @@ fn statement(stmt: &Stmt) -> Result<Value> {
                 .as_ref()
                 .filter(|init| init.diverge.is_none())
                 .ok_or_else(|| diagnostic(local.span(), "expected one local initializer"))?;
-            Ok(json!([
-                "let",
-                name.ident.to_string(),
+            let value = if let Some(target) = target {
+                integer_initializer(&init.expr, target)?
+            } else {
                 expression(&init.expr)?
-            ]))
+            };
+            Ok(json!(["let", name.ident.to_string(), value]))
         }
         Stmt::Expr(Expr::Return(value), Some(_)) if value.attrs.is_empty() => {
             let value = value
@@ -196,6 +217,73 @@ fn statement(stmt: &Stmt) -> Result<Value> {
     }
 }
 
+fn integer_initializer(expr: &Expr, target: &str) -> Result<Value> {
+    let expr = if let Expr::Paren(parens) = expr {
+        if parens.attrs.is_empty() {
+            return integer_initializer(&parens.expr, target);
+        }
+        expr
+    } else {
+        expr
+    };
+    let (mode, value) = match expr {
+        Expr::Call(call)
+            if matches!(call.func.as_ref(), Expr::Path(path)
+            if path.path.get_ident().is_some_and(|name| name.to_string().starts_with("narrow_"))) =>
+        {
+            let Expr::Path(path) = call.func.as_ref() else {
+                unreachable!()
+            };
+            let name = path.path.get_ident().unwrap().to_string();
+            if integer_suffix(name.strip_prefix("narrow_").unwrap()).map(|(kind, _)| kind)
+                != Some(target)
+            {
+                return Err(diagnostic(
+                    call.span(),
+                    "conversion target must match the binding type",
+                ));
+            }
+            if !call.attrs.is_empty() || call.args.len() != 2 {
+                return Err(diagnostic(
+                    call.span(),
+                    "expected narrow_<type>(value, runtime|disable)",
+                ));
+            }
+            let mode = match &call.args[1] {
+                Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() => {
+                    if path.path.is_ident("runtime") {
+                        "runtime"
+                    } else if path.path.is_ident("disable") {
+                        "disable"
+                    } else {
+                        return Err(diagnostic(path.span(), "expected runtime or disable"));
+                    }
+                }
+                other => return Err(diagnostic(other.span(), "expected runtime or disable")),
+            };
+            (mode, &call.args[0])
+        }
+        _ => ("proof", expr),
+    };
+    let start = expr.span().start();
+    Ok(json!([
+        "integer_conversion",
+        target,
+        mode,
+        start.line,
+        start.column + 1,
+        expression(value)?
+    ]))
+}
+
+pub(super) fn requires_narrowing_proof(body: &Value) -> bool {
+    body.as_array().is_some_and(|items| {
+        (items.first().and_then(Value::as_str) == Some("integer_conversion")
+            && items.get(2).and_then(Value::as_str) == Some("proof"))
+            || items.iter().any(requires_narrowing_proof)
+    })
+}
+
 fn branch_statement(branch: &ExprIf) -> Result<Value> {
     if !branch.attrs.is_empty() || branch.then_branch.stmts.is_empty() {
         return Err(diagnostic(
@@ -219,37 +307,79 @@ fn branch_statement(branch: &ExprIf) -> Result<Value> {
     ]))
 }
 
+fn integer_suffix(suffix: &str) -> Option<(&'static str, u32)> {
+    let kind = match suffix {
+        "i8" => ("i8", 8),
+        "i16" => ("i16", 16),
+        "i32" => ("i32", 32),
+        "i64" => ("i64", 64),
+        "ui8" | "u8" => ("ui8", 8),
+        "ui16" | "u16" => ("ui16", 16),
+        "ui32" | "u32" => ("ui32", 32),
+        "ui64" => ("ui64", 64),
+        _ => return None,
+    };
+    Some(kind)
+}
+
+pub(super) fn rust_integer(kind: &str) -> Option<syn::Ident> {
+    let (kind, _) = integer_suffix(kind)?;
+    let spelling = if let Some(width) = kind.strip_prefix("ui") {
+        format!("u{width}")
+    } else {
+        kind.to_owned()
+    };
+    Some(quote::format_ident!("{spelling}"))
+}
+
 fn integer(lit: &LitInt, negated: bool) -> Result<Value> {
     let spelling = lit.to_string();
     let digits = spelling.strip_suffix(lit.suffix()).unwrap();
-    if !matches!(lit.suffix(), "" | "u64")
-        || !digits
-            .bytes()
-            .all(|byte| byte.is_ascii_digit() || byte == b'_')
+    if !digits
+        .bytes()
+        .all(|byte| byte.is_ascii_digit() || byte == b'_')
     {
-        return Err(diagnostic(
-            lit.span(),
-            "expected a decimal integer with an optional u64 suffix",
-        ));
+        return Err(diagnostic(lit.span(), "expected a decimal integer"));
     }
-    if lit.suffix() == "u64" {
+    let suffix = if lit.suffix().is_empty() {
+        "i64"
+    } else {
+        lit.suffix()
+    };
+    let (kind, width) = integer_suffix(suffix)
+        .ok_or_else(|| diagnostic(lit.span(), "unsupported fixed-width integer suffix"))?;
+    let magnitude = lit
+        .base10_parse::<u64>()
+        .map_err(|_| diagnostic(lit.span(), "integer literal out of range"))?;
+    if kind.starts_with('u') {
         if negated {
             return Err(diagnostic(
                 lit.span(),
                 "unsigned integer cannot be negative",
             ));
         }
-        return lit
-            .base10_parse::<u64>()
-            .map(|value| json!(["u64", value]))
-            .map_err(|_| diagnostic(lit.span(), "integer literal out of unsigned 64-bit range"));
+        if u128::from(magnitude) >= 1_u128 << width {
+            return Err(diagnostic(
+                lit.span(),
+                format!("integer literal outside {kind} range"),
+            ));
+        }
+        Ok(json!([kind, magnitude]))
+    } else {
+        let value = if negated {
+            -i128::from(magnitude)
+        } else {
+            i128::from(magnitude)
+        };
+        let limit = 1_i128 << (width - 1);
+        if !(-limit..limit).contains(&value) {
+            return Err(diagnostic(
+                lit.span(),
+                format!("integer literal outside {kind} range"),
+            ));
+        }
+        Ok(json!([kind, value as i64]))
     }
-    let value = lit
-        .base10_parse::<i128>()
-        .ok()
-        .and_then(|n| i64::try_from(if negated { -n } else { n }).ok())
-        .ok_or_else(|| diagnostic(lit.span(), "integer literal out of signed 64-bit range"))?;
-    Ok(json!(["i64", value]))
 }
 
 fn expression(expr: &Expr) -> Result<Value> {
@@ -360,17 +490,24 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
             return Ok(quote!(#symbol(#(#arguments),*)?));
         }
         match value.as_array().map(Vec::as_slice) {
-            Some([tag, value]) if tag == "i64" => {
-                let value = value
-                    .as_i64()
-                    .ok_or_else(|| validation("invalid integer"))?;
-                Ok(quote!(#value))
+            Some([tag, target, mode, _, _, value]) if tag == "integer_conversion" => {
+                let value = operand(value)?;
+                let target = target
+                    .as_str()
+                    .and_then(rust_integer)
+                    .ok_or_else(|| validation("invalid integer conversion target"))?;
+                match mode.as_str() {
+                    Some("proof" | "disable") => Ok(quote!((#value) as #target)),
+                    Some("runtime") => Ok(quote!(#target::try_from(#value)
+                        .map_err(|_| LlmlangError::ArithmeticOverflow)?)),
+                    _ => Err(validation("invalid integer conversion mode")),
+                }
             }
-            Some([tag, value]) if tag == "u64" => {
-                let value = value
-                    .as_u64()
-                    .ok_or_else(|| validation("invalid unsigned integer"))?;
-                Ok(quote!(#value))
+            Some([tag, value]) if tag.as_str().and_then(rust_integer).is_some() => {
+                let kind = tag.as_str().unwrap();
+                let name = rust_integer(kind).unwrap();
+                let text = format!("{value}{name}");
+                text.parse().map_err(validation)
             }
             Some([tag, value]) if tag == "bool" => {
                 let value = value

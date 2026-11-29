@@ -117,7 +117,7 @@ it restores the previous binary and directory. A supervisor restart recovers
 an interrupted switch from the adjacent upgrade journal. The retained backup
 contains the previous state and its verification history. An edited in-memory
 scalar workspace or an uncommitted edited native workspace blocks the upgrade.
-The current release migrates server state formats 6, 7, and 8 to format 9. Format 9 uses canonical contract signatures and identifies the language definition through the manifest.
+The current release migrates server state formats 6, 7, and 8 to format 9. Format 9 stores canonical function signatures in `function_signatures` and identifies the language definition through the manifest. The checked implementation supplies the signature when the server applies a contract.
 
 ## Tools and resources
 
@@ -136,8 +136,8 @@ Read successful values from `result.structuredContent`. The result also includes
 | `open_workspace` | `snapshot_id` | Open an isolated working revision from a known snapshot. |
 | `inspect_workspace` | `workspace_id` | Read the revision, package version, manifest, exports, and entry point. |
 | `apply_change_set` | `workspace_id`, `expected_revision`, `idempotency_key`, `operations` | Resolve the batch and derive call compatibility obligations. Validate the complete candidate SPG before advancing the workspace revision. Returns the new revision, local-to-canonical identity mappings, and affected function identities. |
-| `verify_workspace` | `workspace_id`, `expected_revision` | Preview the verification report for an exact open revision. The status is `VERIFIED` when required checks pass or `NO_OBLIGATIONS` when none apply. The outer `report` is the backend reply, with `ok` and a nested verifier `report`. |
-| `commit_workspace` | `workspace_id`, `expected_revision` | Run contract verification for the exact revision before writing any package data. Publish the source-backed package after all required obligations succeed. |
+| `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Preview verification for the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. |
+| `commit_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Recheck the exact revision and its evidence before writing any package data. Publish the source-backed package when it meets the evidence policy. |
 | `build_package` | `snapshot_id`, `target` | Build a committed or imported snapshot for `linux-x86_64`. Returns an `artifact` path, `verification_status`, and an `exports` map of public names to Rust symbols. Executables also return `debug_artifact`, an adjacent file with the extracted debug information. |
 | `upgrade_server` | `version` and `idempotency_key`, or `operation_id` | Start or poll an approved upgrade through the MCP supervisor. |
 
@@ -150,7 +150,7 @@ Call `resources/read` with a URI. Parse the JSON in `result.contents[0].text`.
 | `llmlang://snapshot/{snapshot_id}/object/{table}/{id}` | The corresponding object view in a fixed snapshot. |
 | `llmlang://workspace/{workspace_id}/verification/{revision}` | A report saved by preview or successful commit for that revision. |
 
-For a function use the `functions` table and its implementation identity as `id`. Follow the returned links to inspect signature, call, and contract references. Stored functions reference shared canonical signature text in the `function_signatures` table. In scalar Change Sets, send `signature` as a string such as `() -> I64`. The server reads the language definition from the owning manifest and stores the canonical text in the function signature row or in the contract record. A stored call compatibility obligation records the caller, callee, and caller-required contract. Its presence records an obligation to check. Use percent encoding for URI path segments where needed.
+For a function use the `functions` table and its implementation identity as `id`. Follow the returned links to inspect signature, call, and contract references. In `put_function`, send `signature` as a string such as `() -> I64`. The server uses the owning manifest's language definition to interpret the canonical text stored in `function_signatures`. A call compatibility obligation records the caller, callee, and caller-required contract. Its presence records an obligation to check. Use percent encoding for URI path segments where needed.
 
 Every Change Set validates the resulting graph, including its dependencies,
 object identities, exports, entry point, and resolved calls. A rejected batch
@@ -249,6 +249,38 @@ SPG validation. A function without any behavioral obligations appears under
 and proof dependencies can still bring such a function into scope. A
 revision with `NO_OBLIGATIONS` can be committed after structural validation.
 
+#### Read native primitive assumptions
+
+Read `report.report.primitive_boundaries` when verifying a native package
+or a consumer of its interfaces. Each row identifies the primitive,
+the exact wrapper and provided contract, the target and runtime digest,
+and the direct call obligations with their required contract hashes.
+An `ASSUMED` row includes the toolchain's machine-readable contract and
+its digest. A wrapper revision missing from the registry produces
+`UNSUPPORTED` with the resolved function and contract in `failures`.
+
+| Formal status | Meaning |
+| --- | --- |
+| `VERIFIED` | All due proof checks passed with no open native primitive boundary. |
+| `NO_OBLIGATIONS` | No formal proof check or native primitive boundary applied. |
+| `ASSUMPTIONS_RECORDED` | Registered native assumptions applied, with no formal proof checks. |
+| `PARTIALLY_VERIFIED` | Independent proofs passed and registered native assumptions remain open. |
+| `UNSUPPORTED` | A required check or primitive model is unavailable. Other supported checks may appear in the report. |
+
+The publication policy permits registered assumptions. If a required
+proof reaches a native primitive, the current proof backend reports it
+as unsupported. That blocks commit even when the primitive has a
+registered machine contract. Successful build or import alone provides
+no verification run.
+
+When an implicit integer conversion fails proof, the report uses
+`narrowing-range` and gives the source line and column, the solver value
+and the required contracts pinned by the caller. A contract-level witness
+can describe a value allowed by the caller's assumptions. The report marks
+a source-level witness when replay observes the violation. Native builds
+with proof-requiring conversions check the emitted call graph before
+invoking the compiler. [Narrowing syntax and policies](lang.md#fixed-width-integer-conversions)
+
 ### Verify executable contracts
 
 Open a workspace for the imported program. Call `verify_workspace` with
@@ -264,8 +296,11 @@ IDs for each case and lists the observed exit status, stdout and stderr.
 A failed case appears in `failures` with its source and contract. When
 execution is omitted, the report lists the cases and their pending status.
 The report keeps `formal_status` and `process_status` independently.
-`TESTED` means the process cases passed. `VERIFIED_AND_TESTED` means
-both the applicable formal obligations and the process cases passed.
+`TESTED` and `VERIFIED_AND_TESTED` mean the process cases passed with
+formal status `NO_OBLIGATIONS` or `VERIFIED`, respectively.
+`TESTED_WITH_ASSUMPTIONS` and `PARTIALLY_VERIFIED_AND_TESTED` mean
+the process cases passed with registered native assumptions still open.
+The latter also records that the independent formal checks passed.
 `commit_workspace` takes the same flag and rechecks the exact revision
 before publication.
 

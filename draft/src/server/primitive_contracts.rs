@@ -1,0 +1,208 @@
+//! Reviewable assumptions on exact compiler-primitive wrappers for the native target.
+
+use super::{hash, native, scalar_source, BTreeMap, BTreeSet, Package, Result, ServerError};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Registry {
+    schema: String,
+    target: Target,
+    contracts: BTreeMap<String, PrimitiveContract>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Target {
+    arch: String,
+    os: String,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct PrimitiveContract {
+    primitive: String,
+    provided_contract_hash: String,
+    requires: Vec<Premise>,
+    outcomes: Vec<Outcome>,
+    effects: Vec<Effect>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+enum Premise {
+    LinuxX86_64SyscallArguments { number: String, words: [String; 6] },
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+enum Outcome {
+    RawLinuxSyscallResult {
+        continuation_calls: Vec<u64>,
+        continuation_result: i64,
+    },
+    Utf8WriteResult {
+        descriptor: String,
+        bytes: String,
+        retry_errno: u32,
+        no_progress_errno: u32,
+        partial_write_on_error: bool,
+    },
+    FormattedErrnoBytes {
+        parameter: String,
+        prefix: String,
+        suffix: String,
+    },
+    NulTerminatedCopy {
+        parameter: String,
+        reject_interior_nul: bool,
+    },
+    AbortsProcess,
+    Ipv4SocketAddress {
+        family: u16,
+        address: [u8; 4],
+        port_parameter: String,
+        port_order: PortOrder,
+    },
+    ExactSizeInBytes {
+        r#type: String,
+        value: u64,
+    },
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum PortOrder {
+    Network,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Effect {
+    SelectedSyscall,
+    WriteDescriptor,
+    Allocate,
+    TerminateProcess,
+}
+
+#[derive(Default)]
+pub(super) struct Boundaries<'a> {
+    pub rows: Vec<Value>,
+    pub missing: Vec<Value>,
+    pub dependencies: BTreeMap<&'a str, BTreeSet<&'a str>>,
+}
+
+pub(super) fn resolve<'a>(
+    package: &'a Package,
+    reachable: &BTreeSet<&'a str>,
+    edges: &BTreeMap<&'a str, Vec<&'a str>>,
+    (arch, os): native::Target<'_>,
+) -> Result<Boundaries<'a>> {
+    let mut reverse = BTreeMap::<_, BTreeSet<_>>::new();
+    for (&caller, callees) in edges {
+        if reachable.contains(caller) {
+            for &callee in callees {
+                reverse.entry(callee).or_default().insert(caller);
+            }
+        }
+    }
+    let registry: Registry = serde_json::from_str(include_str!("primitive_contracts.json"))
+        .map_err(|error| {
+            ServerError::new("ToolError", format!("invalid primitive registry: {error}"))
+        })?;
+    if registry.schema != "llmlang-primitive-contracts/v1" {
+        return Err(ServerError::new(
+            "ToolError",
+            "unknown primitive registry schema",
+        ));
+    }
+    let target = json!({"arch": arch, "os": os});
+    let runtime = hash(&(
+        "llmlang-primitive-runtime/v1",
+        include_str!("native.rs"),
+        include_str!("native_runtime.rs"),
+        include_str!("native_runtime_std.rs"),
+    ))?;
+    let runtime = format!("sha256:{runtime}");
+    let mut result = Boundaries::default();
+    for &implementation in reachable {
+        let function = &package.tables["functions"][implementation];
+        let Some(source) = function["canonical_body"].as_str() else {
+            continue;
+        };
+        let mut primitives = native::primitive_references(source)?;
+        if primitives.contains("builtin__fail")
+            && scalar_source::supported_signature(package, function)
+        {
+            // Scalar failure already has executable and proof semantics.
+            primitives.remove("builtin__fail");
+        }
+        if primitives.is_empty() {
+            continue;
+        }
+
+        let mut affected = BTreeSet::new();
+        let mut pending = vec![implementation];
+        while let Some(caller) = pending.pop() {
+            if affected.insert(caller) {
+                pending.extend(reverse.get(caller).into_iter().flatten().copied());
+                result
+                    .dependencies
+                    .entry(caller)
+                    .or_default()
+                    .insert(implementation);
+            }
+        }
+        let calls: Vec<_> = package.tables["verification_obligations"]
+            .values()
+            .filter(|row| {
+                row["kind"] == "call_compatibility"
+                    && row["callee_impl_hash"] == implementation
+                    && row["caller_impl_hash"]
+                        .as_str()
+                        .is_some_and(|caller| reachable.contains(caller))
+            })
+            .collect();
+        for primitive in primitives {
+            let provided = &function["provided_contract_hash"];
+            let model = registry.contracts.get(implementation).filter(|entry| {
+                (registry.target.arch.as_str(), registry.target.os.as_str()) == (arch, os)
+                    && entry.primitive == primitive
+                    && provided.as_str() == Some(entry.provided_contract_hash.as_str())
+                    && !entry.outcomes.is_empty()
+            });
+            let mut row = json!({
+                "kind": "primitive_conformance",
+                "implementation_hash": implementation,
+                "contract_hash": provided,
+                "primitive": primitive,
+                "target": target,
+                "primitive_runtime_digest": runtime,
+                "calls": calls,
+            });
+            if let Some(entry) = model {
+                let entry = serde_json::to_value(entry)?;
+                let identity = hash(&(
+                    &registry.schema,
+                    &target,
+                    implementation,
+                    &runtime,
+                    &package.manifest.language_version,
+                    &package.manifest.language_component_registry_digest,
+                    &entry,
+                ))?;
+                row["primitive_contract_hash"] = json!(format!("sha256:{identity}"));
+                row["primitive_contract"] = entry;
+                row["status"] = json!("ASSUMED");
+            } else {
+                row["status"] = json!("UNSUPPORTED");
+                row["reason"] =
+                    json!("no toolchain primitive contract for this implementation and target");
+                result.missing.push(row.clone());
+            }
+            result.rows.push(row);
+        }
+    }
+    Ok(result)
+}

@@ -13,6 +13,12 @@ the updated v9 contract and interface records.
 
 ## Context
 
+[ADR-039](039-unified-compilation-and-contract-verification.md) replaces
+the stored profile, contract signature, and contract identity described
+here. [ADR-041](041-entry-point-process-cases.md) and
+[ADR-042](042-fixed-width-integer-conversions.md) add process cases, fixed-width
+types, and conversion policies to the rules below.
+
 A coding agent needs to state what a function guarantees, inspect the exact
 contract a caller relies on, and see why a proposed change violates it.
 The draft server already implements a scalar contract checker and verifier.

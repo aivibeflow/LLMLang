@@ -25,3 +25,7 @@
 - [ADR-036 — Split binding targets into architecture and operating system](adr/036-canonical-platform-identifiers.md) — Accepted on 2026-11-27.
 - [ADR-037 — Define the scalar function contract language](adr/037-scalar-contract-language.md) — Accepted on 2026-11-28.
 - [ADR-038 — Version LLMLang through language components](adr/038-composite-language-version.md) — Accepted on 2026-11-28.
+- [ADR-039 — Compile and verify one versioned LLMLang program](adr/039-unified-compilation-and-contract-verification.md) — Accepted on 2026-11-29.
+- [ADR-040 — Record native primitive contracts and trust at the verification boundary](adr/040-native-primitive-contracts.md) — Accepted on 2026-11-29.
+- [ADR-041 — Record executable entry-point observations as process cases](adr/041-entry-point-process-cases.md) — Accepted on 2026-11-29.
+- [ADR-042 — Require proofs for implicit fixed-width integer narrowing](adr/042-fixed-width-integer-conversions.md) — Accepted on 2026-11-29.

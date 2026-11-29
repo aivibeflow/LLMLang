@@ -6,6 +6,8 @@ the package allowed to reference compiler primitives whose names start with
 
 Function bodies appear as `canonicalBody` in [`functions.json`](functions.json).
 Their signatures are in [`function_signatures.json`](function_signatures.json).
+The server links each wrapper to an exact [machine-readable primitive contract](../../src/server/primitive_contracts.json)
+and reports its conformance as a scoped assumption.
 
 | Interface | Compiler primitive | Behavior |
 | --- | --- | --- |

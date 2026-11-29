@@ -77,6 +77,12 @@ examples, the calculator, and all five other syscall programs. This workflow use
 or from `RUSTC`. Boogie and Z3 are needed for the scalar workflow
 below.
 
+To inspect the evidence for a native example, open a workspace on the
+imported snapshot and call `verify_workspace` at its exact revision.
+Look for `primitive_boundaries` in the verification report. Pass
+`run_process_cases: true` when you also want the server to run the
+entry point's recorded cases. [Native assumptions and process evidence](server.md#read-native-primitive-assumptions)
+
 To build one package with your MCP client, configure it to launch
 `$PWD/draft/build/server/target/debug/llmlang-server` over stdio with
 `--state-dir` followed by an absolute path to a private directory. On Linux,

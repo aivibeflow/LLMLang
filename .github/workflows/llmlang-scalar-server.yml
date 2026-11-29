@@ -35,7 +35,10 @@ jobs:
           command -v z3
           echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
       - name: Test the scalar verifier
-        run: python -B -m unittest -v draft.build.server.scalar_verification.test_counterexamples
+        run: |
+          python -B -m unittest -v \
+            draft.build.server.scalar_verification.test_counterexamples \
+            draft.build.server.scalar_verification.test_narrowing_arithmetic
       - name: Exercise scalar package authoring through MCP
         run: |
           rustup toolchain install 1.85.1 --profile minimal

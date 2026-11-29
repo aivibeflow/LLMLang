@@ -1,6 +1,6 @@
 """Scalar Contract IR and a checked controlled natural-language projection.
 
-The scalar-v1 profile uses Bool, I64, and U64 for values crossing the interface.
+The scalar-v1 profile uses Bool and the supported fixed-width integers for values crossing the interface.
 Predicate arithmetic is mathematical integer arithmetic. The total quotient
 truncates toward zero and returns zero for a zero divisor. Program errors
 are represented separately as outcomes with explicit guards.
@@ -21,7 +21,7 @@ import re
 
 PROFILE = "scalar-v1"
 IR_SCHEMA = "llmlang-contract-ir/scalar-v1"
-VALUE_TYPES = frozenset({"Bool", "I64", "U64"})
+VALUE_TYPES = frozenset(kind.upper() for kind in INTEGER_TYPES) | {"Bool"}
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*", re.ASCII)
 
 # Each phrase is a production in the controlled language. Parentheses

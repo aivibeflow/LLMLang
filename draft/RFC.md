@@ -9,7 +9,7 @@ LLMLang is a language and toolchain for developing software with coding agents. 
 
 ## From repository to accepted program
 
-The diagram follows two ways to produce a candidate SPG. The Toolchain can reconstruct one from versioned inputs and pinned dependencies, or apply a structured Change Set to an immutable base Snapshot. Acceptance checks the candidate and its evidence before publishing a new Snapshot. Export produces repository files for that exact Snapshot. A subsequent Git commit or push has its own lifecycle. Compilation uses the selected Snapshot and the target profile. The diagram describes architecture rather than implementation coverage.
+The Toolchain reconstructs a candidate SPG from versioned inputs and pinned dependencies, or applies a structured Change Set to an immutable base snapshot. Verification and compilation consume the same typed semantics and resolved calls. Acceptance publishes a snapshot and its package files after the candidate satisfies the applicable evidence policy. A subsequent Git commit or push has its own lifecycle.
 
 ```mermaid
 flowchart LR
@@ -17,10 +17,12 @@ flowchart LR
     I --> C["Candidate typed SPG"]
     S["Immutable base snapshot"] --> W["Isolated workspace and Change Set"]
     W --> C
-    C --> V["Required validation, evidence, and policy checks"]
-    V --> A["Accepted immutable snapshot"]
-    A --> E["Deterministic export for Git review"]
-    A --> B["Build for the declared target profile"]
+    C --> V["Verify the exact revision"]
+    T["Target and selected bindings"] --> V
+    V --> A["Publish under the applicable evidence policy"]
+    A --> E["Immutable snapshot and package files"]
+    E --> B["Compile reachable functions"]
+    T --> B
 ```
 
 ### Program entry points
@@ -32,7 +34,7 @@ A package is a program for the selected startup mode when the corresponding publ
 - **Built-in functions.** Every LLMLang built-in function name starts with `builtin__`, with two underscores after `builtin`. For example, the system call built-in is named `builtin__syscall`. Only code in the package named `builtin` may reference or call a built-in function directly. The toolchain checks the owning package of each implementation, including dependency and unbound implementations. The `builtin` library wraps supported primitives in typed interfaces. Consumers call those interfaces through bindings and retain their required contracts.
 - **Source dialects.** A build declares dialect and frontend versions. Conforming dialects lower their supported constructs into the same typed SPG with the same observable semantics, exact call bindings and applicable semantic identities. Source locations and formatting can be retained for tooling. A renderer can emit a dialect for the subset it supports, with a reparse and equivalence check.
 - **Immutable objects and calls.** Changes produce new semantic objects or component versions. `ImplHash` identifies a canonical implementation with its provided contract and hash-relevant dependencies. A caller retains its required contract reference. A direct call pins an exact, platform-independent callee. A qualified public name resolves to an interface revision in a pinned version. The build selects its implementation through a binding for the target. The build rejects missing pins and incompatible calls. Build-time callable compatibility is scoped to one coherent Toolchain version.
-- **Behavioral verification.** A public interface revision specifies the contract callers can rely on. Provider admission checks the callable signature and two distinct obligations. The body must satisfy the provided contract, and that contract must refine the public contract for the applicable profile and assumptions. Evidence binds to the exact revisions.
+- **Behavioral verification.** A public interface revision specifies the contract callers can rely on. Provider admission checks the callable signature and two distinct obligations. The body must satisfy the provided contract, and that contract must refine the public contract under the owning language definition and applicable assumptions. Evidence binds to the exact revisions.
 - **Structures and managed state.** Structures have named typed fields and a canonical member sequence. Identity Hash describes shape, Type Hash adds representation requirements, Layout Hash binds the resolved target layout, and Function ABI Hash describes the call boundary. Structure and domain contracts add state invariants and permitted transitions. All due obligations must hold together. Inconclusive static compatibility is rejected by default, with explicit profile-dependent options for compatibility analysis that preserve individual invariant obligations. A contract can defer a check to a defined boundary while intermediate state stays private. Managed-state commit publishes the whole verified change or retains the previous state. Applicable contract guarantees survive supported inheritance, composition, and template specialization.
 
 ### Composite language version
@@ -73,7 +75,7 @@ identities.
 
 ### Scalar function contracts
 
-Scalar contracts use `I64`, `U64`, and `Bool` parameters and success
+Scalar contracts use fixed-width signed and unsigned integers and `Bool` parameters and success
 results. The `put_contract` operation takes rules. The `put_function`
 operation takes a canonical signature string such as
 `(value: I64) -> Bool`. The owning package's language definition selects
@@ -89,6 +91,8 @@ type-check in each context. Parameters exclude `result`, `quotient`, and the
 | `ensures` | `predicate` | Constrains a successful return on admissible inputs. |
 | `error_declaration` | `error_label` | Declares a unique error label within the contract. |
 | `error_guard` | `error_label`, `predicate` | Constrains when the declared error may occur. |
+| `conversion_check` | `predicate` object | Authorizes the explicit conversion policy for an initializer binding. |
+| `process_case` | `predicate` object | Declares a finite observation of the selected ordinary entry point. |
 
 Predicates are expression strings or JSON Booleans. They can read
 parameters, and `ensures` can also read the typed success value `result`.
@@ -102,7 +106,8 @@ variables, parentheses, unary minus, `*`, `+`, `-`, `quotient(a, b)`,
 comparisons, and `not`, `and`, and `or`. Equality and inequality require
 matching operand types. Ordered comparisons and arithmetic require integers.
 A comparison chain forms a conjunction of adjacent comparisons. At the function
-boundary, `I64` and `U64` use their signed and unsigned 64-bit ranges. Predicate
+boundary, `I8`, `I16`, `I32`, and `I64` use their signed ranges.
+`UI8`, `UI16`, `UI32`, and `UI64` use their unsigned ranges. Predicate
 arithmetic uses mathematical integers, and `quotient` truncates toward zero
 and returns zero at a zero divisor. Program arithmetic can produce checked
 errors independently of predicate arithmetic.
@@ -117,13 +122,41 @@ ordered `args`. Lowering expands comparison chains and flattens nested
 conjunctions or disjunctions of the same kind. The verifier checks the
 interface bounds separately.
 
-An ordinary executable entry point can also carry finite `process_case`
-rules. Each rule has a case ID, requirement IDs, exact input bytes,
-a stdout sink, expected output bytes where observable, and an allowed exit
-result. The server binds the case to the selected entry implementation
-and compiled candidate. Execution requires explicit consent. A passing
-case supplies evidence for that observation. Universal claims require
-separate proof obligations under a model that accounts for the effects.
+A fixed-width integer initializer generates a range proof obligation
+whenever the binding's target type cannot represent the full source range. The verifier uses path conditions and the
+postconditions of the required contracts pinned by calls. A sufficient
+static proof is required before the compiler emits the cast. For an
+explicit `narrow_<type>(value, runtime)`, the out-of-range outcome is
+`ArithmeticOverflow`. The explicit `disable` mode instead interprets
+the low bits at the target width using the target signedness. Both explicit modes require
+a `conversion_check` rule on the function's provided contract. Its
+`predicate` object has exactly two strings, `binding` with the ordinary
+binding identifier and `level` with the matching `runtime` or `disable`
+level. The rule applies to exactly one explicit conversion in the body.
+A failed static proof blocks publication and native compilation of the
+affected implementation.
+
+An ordinary Linux x86-64 `main` binding can carry finite `process_case`
+rules in its provided or public contract. A case cannot be used in a
+callable contract or as a call requirement. The rule's `predicate` object
+has these fields.
+
+| Field | Type and constraint |
+| --- | --- |
+| `id` | Nonempty string, unique among the selected entry point's cases. |
+| `requirements` | Nonempty array of distinct nonempty requirement IDs. |
+| `args` | Ordered array of lowercase hexadecimal argument bytes without NUL or the executable name. |
+| `stdin` | Lowercase hexadecimal input bytes. |
+| `stdout_sink` | `capture`, `full`, or `broken_pipe`. |
+| `stdout` | Lowercase hexadecimal output bytes, required for `capture` and absent otherwise. |
+| `stderr` | Optional lowercase hexadecimal error output, required when expecting exit code zero. |
+| `exit` | Integer in 0–255 or `nonzero`. Failing sinks cannot expect code zero. Only a broken-pipe case with `nonzero` can accept termination by SIGPIPE. |
+
+All byte strings use two digits per byte. The selected entry implementation,
+rule, and compiled revision identify each observation. The client must set
+`run_process_cases: true` to execute candidate code. The report distinguishes
+formal evidence, process observations and native assumptions. A failed or
+unrun required case blocks publication.
 
 The body must conform to its provided contract. At an export or exact call,
 the public or caller-required precondition must imply the provided precondition,
@@ -146,7 +179,7 @@ or inconclusive proof supplies insufficient evidence for publication.
 
 `apply_change_set` applies typed operations for versions, dependencies, contracts, implementations, interfaces, bindings, calls, and entry points. A batch can refer to objects created in the same request. The server checks the expected revision and object or binding preconditions, resolves references, and validates the complete candidate before advancing the revision. A failed batch leaves the workspace untouched. A retry with the same request and idempotency key returns the stored result.
 
-`verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes an immutable snapshot and writes its package directory to the configured destination. It returns the snapshot ID and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The MVP server enables per-table ProtoJSON by default on successful commits for debugging. Commit requires a source-backed workspace and verification for its profile. `build_package` builds a selected committed snapshot for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
+`verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes an immutable snapshot and writes its package directory to the configured destination. It returns the snapshot ID and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The MVP server enables per-table ProtoJSON by default on successful commits for debugging. Commit requires a source-backed workspace and evidence under the applicable publication policy. `build_package` builds a selected committed snapshot for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
 
 ### Repository package format
 
@@ -165,8 +198,13 @@ digests, malformed tuples, and unsupported combinations reject the load.
 The repository profile defines the physical encodings, file names, and
 deterministic record order. Repository profile v9 implements this manifest
 format. Its migration maps the v6 and v7 draft version `0.1.0` to
-`0.1.0.0.0` under the initial registry and rebuilds signature references
-before regenerating managed packages.
+`0.1.0.0.0` under the initial registry. Conversion from v8 removes the
+semantic profile and function-contract signatures and consolidates
+function contracts with identical rules under the same language
+definition. Migration preserves package versions, rebuilds affected
+hashes, references, indexes and snapshot IDs, and validates the
+reconstructed dependency graph and bindings before regenerating managed
+packages. Evidence must apply to the migrated identities and semantics.
 
 Each table in that profile has one binary dump and one companion index, including empty tables. A dump stores the table's Protobuf records in independently compressed frames, initially using LZ4. The index maps each Content Hash to the zero-based byte offset of its frame. The companion dump identifies the data file, and the frame header supplies the compressed length. The loader can consult a validated cache by hash before reading the payload. On a miss, it checks the frame bounds, decodes the record, and verifies its hash. Scanning verified records can reconstruct the index. A fixed repository profile produces identical package bytes for identical logical content.
 
@@ -262,7 +300,7 @@ erDiagram
         hash rule_hash PK
         text kind
         text error_label "for error rules"
-        ir predicate "for predicate rules"
+        ir predicate "expression or rule-specific object"
         ir check_boundary "for state rules where applicable"
     }
     BINDINGS {
@@ -390,10 +428,63 @@ across targets.
 
 ## Verification, bootstrap, and native artifacts
 
+Resolve the owning package's language version and registry digest before
+parsing source or interpreting contracts. The compiler and verifier share
+the resolved typed SPG, including callable semantics, control flow,
+observable outcomes, and exact call pins. The package compiler selects the
+entry point and public roots for the requested target, follows reachable
+calls, and emits a target artifact. Target selection supplies architecture,
+OS and bindings, while the language definition supplies predicate semantics.
+A target-specific obligation uses the exact target, binding and provider
+selected by the build. Shared checked scalar bodies currently feed both
+proof generation and the Rust emitter.
+
 - **Verification routes.** Typed obligations retain backend-independent meaning. The initial routes are Boogie with Z3 for supported automated obligations, Lean for supported kernel-checked proofs and cvc5 with Logos for supported certificate checks. TLA+ remains a candidate for bounded concurrent and progress models. Evidence records source and dependency revisions, assumptions, profile and tool versions. Reports distinguish proved and conditional claims, source-confirmed counterexamples, inconclusive or unsupported cases, tool errors and bounded results.
 - **Compiler bootstrap.** Stage 0 is a Rust compiler for a declared LLMLang subset that emits Rust. It translates the LLMLang compiler sources for the Stage 1 build. Stage 1 rebuilds the same sources to obtain Stage 2. The bootstrap suite checks the self-hosted stages and their outputs.
 - **Native interoperability.** Import OS or third-party libraries using explicit provider, ABI and linkage declarations. Compile exported LLMLang interfaces as native libraries for supported target profiles, starting from the target C ABI. Verify representation, callable ABI and provider provenance. Behavioral conformance requires its own evidence.
 - **Embedded library contracts.** A supported shared-library build embeds `llmlang_contract` by default, with an explicit per-output opt-out. Its records describe each implemented public interface revision and its target ABI binding. The initial carriers are an ELF note, a PE resource, and a Mach-O section in each applicable slice. Embed before signing and check the final artifact so consumers can inspect contracts without running library code.
+
+### Native compiler primitive contracts
+
+The toolchain embeds a registry for the Linux x86-64 primitives implemented
+by the native emitter. Its JSON root has string `schema` equal to
+`llmlang-primitive-contracts/v1`, `target` with string `arch` and `os`,
+and a `contracts` map keyed by wrapper `ImplHash`. Each entry has a primitive
+name `primitive`, digest `provided_contract_hash`, arrays `requires` and
+`outcomes` of tagged facts, and an `effects` array of strings. The effect
+tags specify selected syscall effects, descriptor writes, allocation, or
+process termination. Facts identify operands by the wrapper's canonical
+signature names.
+
+| Fact `kind` | Operands |
+| --- | --- |
+| `linux_x86_64_syscall_arguments` | `number` and six ordered `words` parameter names subject to the selected syscall's ABI. |
+| `raw_linux_syscall_result` | Integer `continuation_calls` and signed `continuation_result` for calls requiring a dedicated continuation. Other outcomes follow the raw Linux ABI. |
+| `utf8_write_result` | Parameter names `descriptor` and `bytes`, integer `retry_errno` and `no_progress_errno`, and Boolean `partial_write_on_error`. Success writes all bytes. Failure may leave a written prefix. |
+| `formatted_errno_bytes` | `parameter`, `prefix`, and `suffix` strings specifying UTF-8 signed decimal formatting. |
+| `nul_terminated_copy` | `parameter` string and `reject_interior_nul` Boolean. |
+| `aborts_process` | No operands. |
+| `ipv4_socket_address` | Integer `family`, four-byte integer `address`, and strings `port_parameter` and `port_order`. |
+| `exact_size_in_bytes` | `type` string and nonnegative integer `value`. |
+
+A native primitive requires an exact registry match on target, wrapper and
+provided contract. The revision report's `primitive_boundaries` rows
+identify the primitive, target, wrapper, provided contract, runtime source
+digest, and the resolved direct call obligations. Each modeled boundary
+exposes its primitive contract and digest with status `ASSUMED`. The
+digest binds the model to the wrapper, runtime sources, target and language
+definition. An unmatched primitive reports `UNSUPPORTED` and blocks
+publication. Scalar failure has checked language semantics.
+
+Boogie does not consume native primitive facts as axioms. Required proofs
+that reach these primitives are unsupported. Independent checks can pass
+in the same candidate. With no missing required checks, an open native
+boundary results in `ASSUMPTIONS_RECORDED` or `PARTIALLY_VERIFIED` if
+independent scalar checks passed. Passing process cases add
+`TESTED_WITH_ASSUMPTIONS` or `PARTIALLY_VERIFIED_AND_TESTED` respectively.
+The MVP publication policy accepts the exact registered assumptions
+and requires all applicable formal checks and process cases. An assumed
+boundary supplies no claim of proved conformance.
 
 ## Boundaries and open work
 
@@ -401,23 +492,8 @@ JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in na
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
-### Proposed unified compilation and contract verification
-
-The owning manifest's language version and registry digest select the
-semantics of source and contract rules. A common typed SPG would supply
-the compiler and the verifier with the same bodies, outcome semantics, and
-exact call relationships. The compiler would lower the reachable functions
-through one package path using the requested target and bindings. The
-verifier would check body conformance, refinement, and applicable state
-invariants against those same semantics, and report unsupported
-constructs or provider evidence at the affected obligation.
-
-The v9 draft implements the removal of the semantic `profile` column and
-package creation argument and migrates the existing packages. The same
-checked scalar body feeds proof generation and Rust code generation in
-the package compiler. Unsupported obligations name their functions and
-contracts. General proof support for external effects and mutable state
-remains open.
+General proofs for mutable state and external effects, author-defined
+foreign assumptions, and discharge of native assumptions remain open.
 
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
@@ -448,4 +524,7 @@ remains open.
 - [ADR-036 — Split binding targets into architecture and operating system](adr/036-canonical-platform-identifiers.md)
 - [ADR-037 — Define the scalar function contract language](adr/037-scalar-contract-language.md)
 - [ADR-038 — Version LLMLang through language components](adr/038-composite-language-version.md)
-- [ADR-039 — Compile and verify one versioned LLMLang program (proposed)](adr/039-unified-compilation-and-contract-verification.md)
+- [ADR-039 — Compile and verify one versioned LLMLang program](adr/039-unified-compilation-and-contract-verification.md)
+- [ADR-040 — Record native primitive contracts and trust at the verification boundary](adr/040-native-primitive-contracts.md)
+- [ADR-041 — Record executable entry-point observations as process cases](adr/041-entry-point-process-cases.md)
+- [ADR-042 — Require proofs for implicit fixed-width integer narrowing](adr/042-fixed-width-integer-conversions.md)

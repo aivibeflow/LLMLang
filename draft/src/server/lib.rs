@@ -3,6 +3,7 @@
 mod changes;
 mod native;
 mod obligations;
+mod primitive_contracts;
 mod process_contract;
 mod scalar_source;
 mod upgrade;
@@ -466,8 +467,24 @@ impl Server {
         changes::check_identities(&program.package(), &program.selection)?;
         self.validate_native(program, &package)?;
         self.validate_sources(program, &package)?;
+        let conversion_contracts: BTreeSet<_> = package.tables["contract_rules"]
+            .values()
+            .filter(|rule| rule["kind"] == "conversion_check")
+            .filter_map(|rule| rule["contract_hash"].as_str())
+            .collect();
+        for function in program.tables["functions"].values() {
+            if function["provided_contract_hash"]
+                .as_str()
+                .is_some_and(|hash| conversion_contracts.contains(hash))
+                && !scalar_source::supported_signature(&package, function)
+            {
+                return Err(validation(
+                    "conversion_check requires a scalar function signature",
+                ));
+            }
+        }
         process_contract::cases(program, &package)?;
-        self.backend("validate", program, &package)?;
+        self.backend("validate", program, &package, None)?;
         Ok(package)
     }
 
@@ -628,6 +645,29 @@ impl Server {
         let rows = obligations::rows(package, &output.calls)?;
         obligations::replace(package, rows);
         self.check_graph(package)?;
+        let emitted = output
+            .calls
+            .keys()
+            .map(String::as_str)
+            .collect::<BTreeSet<_>>();
+        for &hash in &emitted {
+            let body = scalar_source::body(package, &package.tables["functions"][hash])?;
+            if scalar_source::requires_narrowing_proof(&body) {
+                let report = self.backend("verify", program, package, Some(&emitted))?;
+                if !matches!(
+                    report["report"]["status"].as_str(),
+                    Some("VERIFIED" | "PARTIALLY_VERIFIED")
+                ) {
+                    let failures = verification_report::failures(package, &report["report"])?;
+                    return Err(ServerError::new(
+                        "VerificationFailed",
+                        "integer narrowing requires a proof before compilation",
+                    )
+                    .with_verification(json!({"report": report, "failures": failures})));
+                }
+                break;
+            }
+        }
         Ok(output)
     }
 
@@ -684,7 +724,13 @@ impl Server {
         obligations::rows(package, &calls)
     }
 
-    fn backend(&self, action: &str, program: &Program, package: &Package) -> Result<Value> {
+    fn backend(
+        &self,
+        action: &str,
+        program: &Program,
+        package: &Package,
+        roots: Option<&BTreeSet<&str>>,
+    ) -> Result<Value> {
         let version_hash = program.tables["versions"]
             .values()
             .find(|row| row["version"].as_str() == program.selection.version.as_deref())
@@ -700,15 +746,19 @@ impl Server {
                 }
             }
         }
-        let mut pending: Vec<_> = program.tables["functions"]
-            .keys()
-            .map(String::as_str)
-            .chain(
-                program.tables["bindings"]
-                    .values()
-                    .filter_map(|row| row["impl_hash"].as_str()),
-            )
-            .collect();
+        let mut pending: Vec<_> = if let Some(roots) = roots {
+            roots.iter().copied().collect()
+        } else {
+            program.tables["functions"]
+                .keys()
+                .map(String::as_str)
+                .chain(
+                    program.tables["bindings"]
+                        .values()
+                        .filter_map(|row| row["impl_hash"].as_str()),
+                )
+                .collect()
+        };
         let mut checked = BTreeSet::new();
         while let Some(hash) = pending.pop() {
             if checked.insert(hash) {
@@ -718,21 +768,50 @@ impl Server {
         let reachable = checked.clone();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
+        let mut boundaries = primitive_contracts::Boundaries::default();
         if action == "verify" {
+            boundaries =
+                primitive_contracts::resolve(package, &checked, &edges, native::LINUX_X86_64)?;
+            unsupported.append(&mut boundaries.missing);
             let obligations = verification_report::behavioral_checks(package, &checked);
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
             for (&hash, checks) in &obligations {
                 let row = &package.tables["functions"][hash];
-                if scalar_source::supported_signature(package, row) {
+                let dependencies = boundaries.dependencies.get(hash);
+                if dependencies.is_none() && scalar_source::supported_signature(package, row) {
                     pending.push(hash);
                 } else {
                     unsupported.extend(checks.iter().cloned().map(|mut check| {
                         check["implementation_hash"] = json!(hash);
-                        check["reason"] =
-                            json!("the verifier has no model for this callable signature and body");
+                        if let Some(primitives) = dependencies {
+                            check["primitive_implementation_hashes"] = json!(primitives);
+                            check["reason"] = json!(
+                                "the verifier cannot use native primitive contracts in proofs"
+                            );
+                        } else {
+                            check["reason"] = json!(
+                                "the verifier has no model for this callable signature and body"
+                            );
+                        }
                         check
                     }));
+                }
+            }
+            for &hash in &checked {
+                let body = scalar_source::body(package, &package.tables["functions"][hash])?;
+                if scalar_source::requires_narrowing_proof(&body) {
+                    if let Some(primitives) = boundaries.dependencies.get(hash) {
+                        unsupported.push(json!({
+                            "kind": "narrowing_range",
+                            "implementation_hash": hash,
+                            "contract_hash": package.tables["functions"][hash]["provided_contract_hash"],
+                            "primitive_implementation_hashes": primitives,
+                            "reason": "the verifier cannot use native primitive contracts in proofs",
+                        }));
+                    } else {
+                        pending.push(hash);
+                    }
                 }
             }
             // A proof can also depend on a callee whose own contract has no rules.
@@ -741,15 +820,15 @@ impl Server {
                     pending.extend(edges.get(hash).into_iter().flatten().copied());
                 }
             }
-            no_behavioral_obligations.extend(
-                checked
-                    .iter()
-                    .copied()
-                    .filter(|hash| !obligations.contains_key(hash) && !proof_scope.contains(hash)),
-            );
+            no_behavioral_obligations.extend(checked.iter().copied().filter(|hash| {
+                !obligations.contains_key(hash)
+                    && !proof_scope.contains(hash)
+                    && !boundaries.dependencies.contains_key(hash)
+            }));
             checked = proof_scope;
             for (hash, row) in &program.tables["contracts"] {
-                if row["contract_kind"] != "function"
+                if roots.is_none()
+                    && row["contract_kind"] != "function"
                     && program.tables["contract_rules"]
                         .values()
                         .any(|rule| rule["contract_hash"] == *hash)
@@ -762,16 +841,23 @@ impl Server {
             }
             if checked.is_empty() {
                 return Ok(if unsupported.is_empty() {
+                    let status = if boundaries.rows.is_empty() {
+                        "NO_OBLIGATIONS"
+                    } else {
+                        "ASSUMPTIONS_RECORDED"
+                    };
                     json!({
                         "ok": true,
-                        "report": {"status": "NO_OBLIGATIONS", "checks": [],
-                                   "no_behavioral_obligations": no_behavioral_obligations},
+                        "report": {"status": status, "checks": [],
+                                   "no_behavioral_obligations": no_behavioral_obligations,
+                                   "primitive_boundaries": boundaries.rows},
                     })
                 } else {
                     json!({
                         "ok": false, "message": "required obligations are unsupported",
                         "report": {"status": "UNSUPPORTED", "checks": [], "unsupported": unsupported,
-                                   "no_behavioral_obligations": no_behavioral_obligations},
+                                   "no_behavioral_obligations": no_behavioral_obligations,
+                                   "primitive_boundaries": boundaries.rows},
                     })
                 });
             }
@@ -863,14 +949,17 @@ impl Server {
         }
         if action == "verify" {
             reply["report"]["no_behavioral_obligations"] = json!(no_behavioral_obligations);
-        }
-        if action == "verify" && !unsupported.is_empty() {
-            reply["report"]["unsupported"] = json!(unsupported);
-            if reply["ok"] == true {
-                reply["ok"] = json!(false);
-                reply["report"]["status"] = json!("UNSUPPORTED");
-                reply["message"] = json!("required obligations are unsupported");
+            if !unsupported.is_empty() {
+                reply["report"]["unsupported"] = json!(unsupported);
+                if reply["ok"] == true {
+                    reply["ok"] = json!(false);
+                    reply["report"]["status"] = json!("UNSUPPORTED");
+                    reply["message"] = json!("required obligations are unsupported");
+                }
+            } else if reply["ok"] == true && !boundaries.rows.is_empty() {
+                reply["report"]["status"] = json!("PARTIALLY_VERIFIED");
             }
+            reply["report"]["primitive_boundaries"] = json!(boundaries.rows);
         }
         Ok(reply)
     }
@@ -878,7 +967,7 @@ impl Server {
     fn verify_revision(&self, args: &RevisionInput) -> Result<Value> {
         let program = &self.checked_workspace(args)?.program;
         let package = self.validate(program)?;
-        let mut report = self.backend("verify", program, &package)?;
+        let mut report = self.backend("verify", program, &package, None)?;
         let cases = process_contract::cases(program, &package)?;
         if !cases.is_empty() {
             let selected = &cases[0]["implementation_hash"];
@@ -887,7 +976,7 @@ impl Server {
             }
             report["report"]["formal_status"] = report["report"]["status"].clone();
             report["report"]["process_target"] = json!("linux-x86_64");
-            if args.run_process_cases {
+            if args.run_process_cases && report["ok"] == true {
                 let results = process_contract::execute(self, program, &package, &cases)?;
                 let passed = results.as_array().is_some_and(|rows| {
                     rows.len() == cases.len() && rows.iter().all(|row| row["status"] == "PASSED")
@@ -902,6 +991,8 @@ impl Server {
                 } else if report["ok"] == true {
                     report["report"]["status"] = match report["report"]["status"].as_str() {
                         Some("VERIFIED") => json!("VERIFIED_AND_TESTED"),
+                        Some("ASSUMPTIONS_RECORDED") => json!("TESTED_WITH_ASSUMPTIONS"),
+                        Some("PARTIALLY_VERIFIED") => json!("PARTIALLY_VERIFIED_AND_TESTED"),
                         _ => json!("TESTED"),
                     };
                 }
@@ -944,7 +1035,16 @@ impl Server {
         if report["ok"] != true
             || !matches!(
                 report["report"]["status"].as_str(),
-                Some("VERIFIED" | "NO_OBLIGATIONS" | "TESTED" | "VERIFIED_AND_TESTED")
+                Some(
+                    "VERIFIED"
+                        | "NO_OBLIGATIONS"
+                        | "TESTED"
+                        | "VERIFIED_AND_TESTED"
+                        | "ASSUMPTIONS_RECORDED"
+                        | "PARTIALLY_VERIFIED"
+                        | "TESTED_WITH_ASSUMPTIONS"
+                        | "PARTIALLY_VERIFIED_AND_TESTED"
+                )
             )
         {
             return Err(ServerError::new(

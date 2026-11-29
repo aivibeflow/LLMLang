@@ -316,6 +316,13 @@ fn body_schema() -> Value {
             tuple(&[tag("i64"), json!({
                 "type": "integer", "minimum": i64::MIN, "maximum": i64::MAX
             })]),
+            tuple(&[tag("i8"), json!({"type":"integer", "minimum":i8::MIN, "maximum":i8::MAX})]),
+            tuple(&[tag("i16"), json!({"type":"integer", "minimum":i16::MIN, "maximum":i16::MAX})]),
+            tuple(&[tag("i32"), json!({"type":"integer", "minimum":i32::MIN, "maximum":i32::MAX})]),
+            tuple(&[tag("ui8"), json!({"type":"integer", "minimum":0, "maximum":u8::MAX})]),
+            tuple(&[tag("ui16"), json!({"type":"integer", "minimum":0, "maximum":u16::MAX})]),
+            tuple(&[tag("ui32"), json!({"type":"integer", "minimum":0, "maximum":u32::MAX})]),
+            tuple(&[tag("ui64"), json!({"type":"integer", "minimum":0, "maximum":u64::MAX})]),
             tuple(&[tag("bool"), json!({"type": "boolean"})]),
             tuple(&[tag("var"), string()]),
             tuple(&[
@@ -345,7 +352,7 @@ fn body_schema() -> Value {
 }
 
 fn operation_schema() -> Value {
-    let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard", "process_case"]});
+    let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard", "process_case", "conversion_check"]});
     let rule = record(
         &[
             ("kind", kind),
@@ -354,6 +361,7 @@ fn operation_schema() -> Value {
                 "predicate",
                 json!({"oneOf": [
                     {"type":"string"}, {"type":"boolean"},
+                    record(&[("binding", string()), ("level", json!({"enum":["runtime","disable"]}))], &[], false),
                     record(&[
                         ("id", string()),
                         ("requirements", json!({"type":"array", "minItems":1, "uniqueItems":true, "items":string()})),
@@ -542,7 +550,7 @@ fn tools() -> Vec<Value> {
                             "required": ["kind", "contract_role", "function", "contract", "evidence"],
                             "properties": {
                                 "kind": {"enum": ["body-postcondition", "provider-precondition",
-                                    "provider-guarantee", "callee-precondition", "empty-domain", "process-case"]},
+                                    "provider-guarantee", "callee-precondition", "empty-domain", "process-case", "narrowing-range"]},
                                 "contract_role": {"enum": ["provided", "public_or_required", "required"]},
                                 "function": {"type": "object"}, "contract": {"type": "object"},
                                 "evidence": {"type": "object"}, "comparison_contract": {"type": "object"},
