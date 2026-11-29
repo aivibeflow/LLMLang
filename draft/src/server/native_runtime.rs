@@ -3,6 +3,81 @@
 
 use core::arch::asm;
 
+trait LlmlangChecked: Sized {
+    type Integer;
+    fn checked_add(&self, rhs: Self::Integer) -> Option<Self::Integer>;
+    fn checked_sub(&self, rhs: Self::Integer) -> Option<Self::Integer>;
+    fn checked_mul(&self, rhs: Self::Integer) -> Option<Self::Integer>;
+}
+
+macro_rules! llmlang_checked {
+    ($($kind:ty),+) => {$(
+        impl LlmlangChecked for $kind {
+            type Integer = Self;
+            fn checked_add(&self, rhs: Self) -> Option<Self> { <$kind>::checked_add(*self, rhs) }
+            fn checked_sub(&self, rhs: Self) -> Option<Self> { <$kind>::checked_sub(*self, rhs) }
+            fn checked_mul(&self, rhs: Self) -> Option<Self> { <$kind>::checked_mul(*self, rhs) }
+        }
+    )+};
+}
+
+llmlang_checked!(i8, i16, i32, i64, u8, u16, u32, u64);
+
+impl<T: LlmlangChecked> LlmlangChecked for &mut T {
+    type Integer = T::Integer;
+    fn checked_add(&self, rhs: Self::Integer) -> Option<Self::Integer> {
+        (**self).checked_add(rhs)
+    }
+    fn checked_sub(&self, rhs: Self::Integer) -> Option<Self::Integer> {
+        (**self).checked_sub(rhs)
+    }
+    fn checked_mul(&self, rhs: Self::Integer) -> Option<Self::Integer> {
+        (**self).checked_mul(rhs)
+    }
+}
+
+trait LlmlangFloatBits: Sized {
+    type Bits;
+    fn to_bits(self) -> Self::Bits;
+    fn abs(self) -> Self;
+}
+
+trait LlmlangWideFloat {
+    fn is_finite(self) -> bool;
+    fn is_nan(self) -> bool;
+}
+
+macro_rules! llmlang_float_bits {
+    ($kind:ty, $word:ty) => {
+        impl LlmlangFloatBits for $kind {
+            type Bits = $word;
+            fn to_bits(self) -> Self::Bits {
+                <$kind>::to_bits(self)
+            }
+            fn abs(self) -> Self {
+                <$kind>::abs(self)
+            }
+        }
+    };
+}
+
+macro_rules! llmlang_wide_float {
+    ($kind:ty, $word:ty) => {
+        llmlang_float_bits!($kind, $word);
+        impl LlmlangWideFloat for $kind {
+            fn is_finite(self) -> bool {
+                <$kind>::is_finite(self)
+            }
+            fn is_nan(self) -> bool {
+                <$kind>::is_nan(self)
+            }
+        }
+    };
+}
+
+llmlang_wide_float!(f32, u32);
+llmlang_wide_float!(f64, u64);
+
 type ExitStatus = i32;
 type I32 = i32;
 type AbiResult = isize;

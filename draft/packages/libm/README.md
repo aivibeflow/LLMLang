@@ -1,10 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.5.0` is an SPG library for LLMLang `0.4.4.0.0`.
-Import this directory with `import_package` and build the returned snapshot
-with `build_package` for `linux-x86_64`. The package has no dependencies.
+`libm` version `0.5.2` is an SPG library for LLMLang `0.4.4.0.0`.
+Import [`builtin` version `0.2.0`](../builtin-0.2.0/README.md) first.
+Then import this directory with `import_package` and build the returned
+snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.5.0`. In an MCP Change Set, pass the snapshot ID returned by
+release `0.5.2`. In an MCP Change Set, pass the snapshot ID returned by
 import to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -33,14 +34,16 @@ implementation and public contract of its corresponding function.
 `libm::abs` and `libm::round_ties_even` remain available for `F64`.
 
 The four integer-rounding functions retain the sign of zero and pass
-infinities and NaNs through. The package records these specifications as
+infinities and NaNs through. Small formats widen finite operands exactly,
+call the binary64 rounding implementation, and narrow the result. Sign
+operations use each format's bit word. The package records these specifications as
 contract text. The native end-to-end tests check the executable behavior.
 The tests enumerate every input encoding of `F16`, `F8E4M3FN`, and `F8E5M2`
 and every pair of encodings for the two eight-bit formats.
 The [floating-point proof fragment](../../docs/lang.md#floating-point-contracts)
 checks bit-level properties, explicit narrowing, and square roots.
 The MCP tests verify the `abs` and `copysign` bodies with bit contracts
-and follow `sqrt` calls through dependency bindings. Proofs for the wider
+and follow `sqrt` calls to the registered `builtin` interfaces. Proofs for the wider
 math API and transcendental functions such as `sin`, `cos`, `exp`, and
 `log` remain open.
 [Floating-point formats and standards](../../adr/043-versioned-binary-floating-point-formats.md)

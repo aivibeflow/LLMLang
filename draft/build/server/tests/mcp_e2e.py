@@ -970,13 +970,15 @@ def check_floating_contracts(client, state):
 
     workspace = client.call("create_package", {"name": "floating", "language_version": "0.4.4.0.0"})
     operations = [{"op": "set_version", "version": "3", "expected_version": None}]
-    declare("unknown_math", "(x: F32) -> F32", "{ x.floor() }", "is_finite(result)", "x == 4")
+    declare("unknown_math", "(x: F32) -> F32", "{ let mut value = x; value = x; value }",
+            "is_finite(result)", "x == 4")
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "unsupported-float-body", operations))
     report = client.call("verify_workspace", scope(edited))["report"]
     assert not report["ok"] and report["report"]["status"] == "UNSUPPORTED", report
 
 
 def check_floating_calls(client):
+    primitives = client.call("import_package", {"path": str(DRAFT / "packages/builtin-0.2.0")})
     dependency = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
     workspace = client.call("create_package", {"name": "floatcalls", "language_version": "0.4.4.0.0"})
     workspace_id = workspace["workspace_id"]
@@ -989,9 +991,28 @@ def check_floating_calls(client):
             {"kind": "ensures", "predicate": "exact(result, sqrt(input)) and result == 2"},
         ]},
         {"op": "put_function", "id": "root", "signature": "(input: F32) -> F32",
-         "canonical_body": "{ input.sqrt() }", "provided_contract": local("root_contract")},
+         "canonical_body": "{ libm::sqrt_f32(input) }", "provided_contract": local("root_contract")},
     ]))
     callee, required = (first["identities"][name] for name in ("root", "root_contract"))
+    for key, source, message in [
+        ("method-bypass", "{ input.sqrt() }", "unsupported LLMLang method"),
+        ("raw-method-bypass", "{ input.r#sqrt() }", "unsupported LLMLang method"),
+        ("function-value-bypass", "{ let operation = f32::sqrt; input }", "qualified value path"),
+        ("undeclared-method", "{ input.recip() }", "unsupported LLMLang method"),
+        ("wrong-method-arity", "{ input.to_bits(0) }", "unsupported LLMLang method"),
+        ("host-function", "{ std::convert::identity(input) }", "has no interface"),
+        ("host-macro", "{ vec![input][0] }", "macros are unsupported"),
+        ("host-type", "{ let other: std::primitive::f32 = input; other }", "type is outside"),
+        ("host-record", "{ let range = std::ops::Range { start: 0, end: 1 }; input }",
+         "record is outside"),
+        ("host-function-value", "{ (|value| value)(input) }", "require a direct source name"),
+        ("primitive-bypass", "{ builtin__sqrt_f32(input) }", "builtin__sqrt_f32"),
+    ]:
+        denied = client.call("apply_change_set", apply_request(workspace_id, 1, key, [
+            {"op": "put_function", "id": "bypass", "signature": "(input: F32) -> F32",
+             "canonical_body": source, "provided_contract": required},
+        ]), succeeds=False)
+        assert message in denied["message"], denied
 
     def export(name, signature, body, rules):
         return [
@@ -1012,7 +1033,7 @@ def check_floating_calls(client):
             {"kind": "requires", "predicate": "x == 16"},
             {"kind": "ensures", "predicate": "result == 4"},
         ]),
-        *export("half_root", "(x: F16) -> F16", "{ x.sqrt() }", [
+        *export("half_root", "(x: F16) -> F16", "{ libm::sqrt_f16(x) }", [
             {"kind": "requires", "predicate": "bits(x) == 0x4000"},
             {"kind": "ensures", "predicate": "bits(result) == 0x3da8"},
         ]),
@@ -1020,15 +1041,32 @@ def check_floating_calls(client):
             {"kind": "requires", "predicate": "is_finite(x) and (bits(x) & 0x80) == 0"},
             {"kind": "ensures", "predicate": "is_finite(result) and bits(result) == bits(sqrt(x))"},
         ]),
+        *export("e5m2_root", "(x: F8E5M2) -> F8E5M2", "{ libm::sqrt_e5m2(x) }", [
+            {"kind": "requires", "predicate": "bits(x) == 0x44"},
+            {"kind": "ensures", "predicate": "bits(result) == 0x40"},
+        ]),
     ]))
     verified = client.call("verify_workspace", scope(applied))
     assert verified["report"]["ok"] and verified["failures"] == [], verified
-    checks = verified["report"]["report"]["floating_checks"]
+    report = verified["report"]["report"]
+    assert report["status"] == "PARTIALLY_VERIFIED", report
+    assumptions = {row["primitive_contract_hash"]: row for row in report["primitive_boundaries"]}
+    assert {row["primitive"] for row in assumptions.values()} == {
+        f"builtin__sqrt_{suffix}" for suffix in ("f64", "f32", "f16", "e4m3fn", "e5m2")
+    }, assumptions
+    assert all(row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"] == [
+        {"kind": "floating_square_root", "parameter": "value"}
+    ] for row in assumptions.values()), assumptions
+    checks = report["floating_checks"]
+    proof = next(row for row in checks if row["kind"] == "body_conformance"
+                 and row["implementation_hash"] == applied["identities"]["half_root"])
+    assumption, = proof["primitive_assumptions"]
+    assert assumptions[assumption]["primitive"] == "builtin__sqrt_f16", proof
     assert any(row["kind"] == "callee_precondition" and row["callee_impl_hash"] == callee
                and row["status"] == "VERIFIED" for row in checks), checks
     committed = client.call("commit_workspace", scope(applied))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
-    assert len(built["exports"]) == 4, built
+    assert len(built["exports"]) == 5, built
 
     workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
     bad_source = f'{{\n    call("{callee}", "{required}", x)\n}}'
@@ -1053,7 +1091,20 @@ def check_floating_calls(client):
     failure = next(row for row in errors if row["function"]["impl_hash"] == applied["identities"]["negative_root"])
     trace, = failure["evidence"]["intermediates"]
     assert trace["operation"] == "sqrt" and trace["classification"] == "nan", trace
-    assert trace["implementation_hash"] != failure["function"]["impl_hash"], trace
+    builtin = next(row for row in assumptions.values() if row["primitive"] == "builtin__sqrt_f64")
+    assert trace["implementation_hash"] == builtin["implementation_hash"], trace
+
+    workspace = client.call("open_workspace", {"snapshot_id": primitives["snapshot_id"]})
+    changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "modified-sqrt", [
+        {"op": "set_version", "version": "0.2.1", "expected_version": "0.2.0"},
+        {"op": "put_function", "id": "modified", "signature": "(value: F64) -> F64",
+         "canonical_body": "{ builtin__sqrt_f64(-value) }", "provided_contract": builtin["contract_hash"]},
+    ]))
+    rejected = client.call("commit_workspace", scope(changed), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    failure, = rejected["verification"]["failures"]
+    assert failure["kind"] == "primitive-conformance", failure
+    assert failure["function"]["impl_hash"] == changed["identities"]["modified"], failure
 
 
 def exercise(executable, root, python):

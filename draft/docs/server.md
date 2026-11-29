@@ -264,14 +264,16 @@ its digest. A wrapper revision missing from the registry produces
 | `VERIFIED` | All due proof checks passed with no open native primitive boundary. |
 | `NO_OBLIGATIONS` | No formal proof check or native primitive boundary applied. |
 | `ASSUMPTIONS_RECORDED` | Registered native assumptions applied, with no formal proof checks. |
-| `PARTIALLY_VERIFIED` | Independent proofs passed and registered native assumptions remain open. |
+| `PARTIALLY_VERIFIED` | Formal checks passed and registered native assumptions remain open. |
 | `UNSUPPORTED` | A required check or primitive model is unavailable. Other supported checks may appear in the report. |
 
-The publication policy permits registered assumptions. If a required
-proof reaches a native primitive, the current proof backend reports it
-as unsupported. That blocks commit even when the primitive has a
-registered machine contract. Successful build or import alone provides
-no verification run.
+The publication policy permits exact registered assumptions. The
+floating-point backend consumes the registered square-root outcome
+when expanding a call to the associated wrapper. Each check that uses
+this model lists the digest from the boundary row in
+`primitive_assumptions`. A required proof that reaches a primitive
+without an applicable model blocks commit. Build and import can return
+unchecked results.
 
 When an implicit integer conversion fails proof, the report uses
 `narrowing-range` and gives the source line and column, the solver value

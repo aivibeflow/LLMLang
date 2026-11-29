@@ -509,6 +509,19 @@ A target-specific obligation uses the exact target, binding and provider
 selected by the build. Shared checked scalar bodies currently feed both
 proof generation and the Rust emitter.
 
+The native source boundary admits a closed set of expressions, types,
+constructors, and operations. A source method selects a declared
+operation and its explicit lowering over the supported receiver family.
+These operations cover sequence length and iteration, byte and text
+construction, checked fixed-width arithmetic, option and result
+helpers, and floating-point representation and classification.
+ChangeSet validation and import reject unknown methods, host types
+and values, macros, nested items, and indirect calls. Ordinary function
+calls resolve through bindings or exact implementation pins. Raw
+compiler primitives use `builtin__*` only in the owning `builtin`
+package. Code generation follows source admission. The draft still uses
+Rust to check native receiver types and borrowing during compilation.
+
 - **Verification routes.** Typed obligations retain backend-independent meaning. The initial routes are Boogie with Z3 for supported automated obligations, Lean for supported kernel-checked proofs and cvc5 with Logos for supported certificate checks. TLA+ remains a candidate for bounded concurrent and progress models. Evidence records source and dependency revisions, assumptions, profile and tool versions. Reports distinguish proved and conditional claims, source-confirmed counterexamples, inconclusive or unsupported cases, tool errors and bounded results.
 - **Compiler bootstrap.** Stage 0 is a Rust compiler for a declared LLMLang subset that emits Rust. It translates the LLMLang compiler sources for the Stage 1 build. Stage 1 rebuilds the same sources to obtain Stage 2. The bootstrap suite checks the self-hosted stages and their outputs.
 - **Native interoperability.** Import OS or third-party libraries using explicit provider, ABI and linkage declarations. Compile exported LLMLang interfaces as native libraries for supported target profiles, starting from the target C ABI. Verify representation, callable ABI and provider provenance. Behavioral conformance requires its own evidence.
@@ -536,6 +549,7 @@ signature names.
 | `aborts_process` | No operands. |
 | `ipv4_socket_address` | Integer `family`, four-byte integer `address`, and strings `port_parameter` and `port_order`. |
 | `exact_size_in_bytes` | `type` string and nonnegative integer `value`. |
+| `floating_square_root` | `parameter` names the floating operand. The same-format result rounds the square root once to nearest, ties to even, preserving signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN with the result format's specified encoding or allowed payloads. |
 
 A native primitive requires an exact registry match on target, wrapper and
 provided contract. The revision report's `primitive_boundaries` rows
@@ -543,14 +557,19 @@ identify the primitive, target, wrapper, provided contract, runtime source
 digest, and the resolved direct call obligations. Each modeled boundary
 exposes its primitive contract and digest with status `ASSUMED`. The
 digest binds the model to the wrapper, runtime sources, target and language
-definition. An unmatched primitive reports `UNSUPPORTED` and blocks
+definition. The runtime digest hashes the compact JSON tuple of
+`llmlang-primitive-runtime/v2` followed by the native emitter, common
+runtime, std runtime, and small-float runtime source texts in that order.
+An unmatched primitive reports `UNSUPPORTED` and blocks
 publication. Scalar failure has checked language semantics.
 
-Boogie does not consume native primitive facts as axioms. Required proofs
-that reach these primitives are unsupported. Independent checks can pass
-in the same candidate. With no missing required checks, an open native
-boundary results in `ASSUMPTIONS_RECORDED` or `PARTIALLY_VERIFIED` if
-independent scalar checks passed. Passing process cases add
+Boogie does not consume native primitive facts as axioms. The floating
+proof route uses the exact registry's `floating_square_root` model for
+an entry with this single outcome and empty `requires` and `effects`.
+A required proof reaching a primitive outside its route's model is
+unsupported. With no missing required checks, an open native boundary
+results in `ASSUMPTIONS_RECORDED` or `PARTIALLY_VERIFIED` if all formal
+checks passed. Passing process cases add
 `TESTED_WITH_ASSUMPTIONS` or `PARTIALLY_VERIFIED_AND_TESTED` respectively.
 The MVP publication policy accepts the exact registered assumptions
 and requires all applicable formal checks and process cases. An assumed
@@ -593,8 +612,7 @@ available via `bits(result)` when returned by the body.
 The initial body fragment supports immutable locals, value-producing
 `if/else`, early return guards, short-circuit evaluation, bit
 reinterpretation, explicit small-format numeric conversions, and the
-supported arithmetic and classification operations, including `.sqrt()`.
-The verifier
+supported arithmetic and classification operations. The verifier
 uses each branch condition on its corresponding path. It checks
 that contracts admit inputs, the body meets provided postconditions,
 and the provided contract refines applicable public and pinned
@@ -607,7 +625,11 @@ server verifies named calls for Linux x86-64. At every call, prove the
 required and provided preconditions on the evaluated arguments and
 the caller's path. Expand the selected implementation to model the
 result, even when the callee has no contract rules. Each expanded
-signature and body must fit the fragment. Recursive calls, loops, and
+signature and body must fit the fragment or have an applicable
+registered primitive model. Square-root calls in `libm` use typed
+`builtin` interfaces, which wrap the `builtin__sqrt_*` primitives.
+Only their exact registered outcomes supply runtime semantics to the
+proof. Recursive calls, loops, and
 effects remain outside the fragment. Verification adds no runtime
 checks or SPG records.
 
@@ -615,7 +637,8 @@ The revision report exposes these checks in
 `report.report.floating_checks`. Each row identifies its
 implementation, checked contract, provided contract when present, and
 obligation kind. Refinement rows identify the interface or caller.
-Call precondition rows identify the callee.
+Call precondition rows identify the callee. Rows that use a native
+model list its contract digest in `primitive_assumptions`.
 An inhabited domain and proved obligation yield `VERIFIED`. An empty
 domain or refutation yields `REJECTED`. An inconclusive check yields
 `UNKNOWN`, and a check without a supported proof route yields

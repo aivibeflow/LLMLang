@@ -807,7 +807,9 @@ impl Server {
                     continue;
                 }
                 let float_signature = dependencies
-                    .is_none()
+                    .is_none_or(|primitives| {
+                        primitives.iter().all(|id| boundaries.floating_models.contains_key(id))
+                    })
                     .then(|| float_verification::signature(package, row))
                     .flatten();
                 for mut check in checks.iter().cloned() {
@@ -820,14 +822,14 @@ impl Server {
                             hash,
                             signature.clone(),
                             &check,
-                            Some((&program.name, &catalogs)),
+                            Some((&program.name, &catalogs, &boundaries.floating_models)),
                         )?);
                     } else {
                         check["implementation_hash"] = json!(hash);
                         if let Some(primitives) = dependencies {
                             check["primitive_implementation_hashes"] = json!(primitives);
                             check["reason"] = json!(
-                                "the verifier cannot use native primitive contracts in proofs"
+                                "the verifier has no applicable model for the reachable native primitives"
                             );
                         } else {
                             check["reason"] = json!(
@@ -847,7 +849,7 @@ impl Server {
                             "implementation_hash": hash,
                             "contract_hash": package.tables["functions"][hash]["provided_contract_hash"],
                             "primitive_implementation_hashes": primitives,
-                            "reason": "the verifier cannot use native primitive contracts in proofs",
+                            "reason": "the integer verifier cannot use native primitive contracts",
                         }));
                     } else {
                         pending.push(hash);

@@ -16,8 +16,8 @@ compiler primitive and must declare the trust it places in that implementation.
 
 ## Decision
 
-The toolchain embeds a registry of machine-readable contracts for the seven
-native primitives exposed by the checked-in `builtin` package. The registry
+The toolchain embeds a registry of machine-readable contracts for the
+native primitives exposed by the checked-in `builtin` releases. The registry
 governs the Linux x86-64 emitter. Package authors specify ordinary SPG
 contracts and call requirements. Trust authorization comes from the
 toolchain's reviewed registry.
@@ -41,6 +41,7 @@ wrapper's canonical signature. The v1 facts are:
 | `aborts_process` | No operands. The process aborts without a normal return. |
 | `ipv4_socket_address` | Integer `family`, four-byte integer list `address`, string `port_parameter`, and string `port_order` describe the returned address. |
 | `exact_size_in_bytes` | String `type` identifies the queried type and nonnegative integer `value` gives its size on the declared target. |
+| `floating_square_root` | String `parameter` names the floating-point operand. The result has the same type and rounds the square root once to nearest, ties to even. It preserves signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN with the result format's specified encoding or allowed payloads. |
 
 Effects are `selected_syscall`, `write_descriptor`, `allocate`, or
 `terminate_process`. The facts describe the native boundary on the stated
@@ -66,21 +67,25 @@ wrapper's provided contract, `primitive`, `target`, `primitive_runtime_digest`,
 `status`. An assumed entry adds `primitive_contract` and its
 `primitive_contract_hash`. An unsupported entry adds `reason`.
 The runtime digest is SHA-256 over the compact JSON tuple of
-`llmlang-primitive-runtime/v1` and the three UTF-8 source strings for the
-native emitter, the common runtime and the std runtime, in that order.
+`llmlang-primitive-runtime/v2` and the four UTF-8 source strings for the
+native emitter, the common runtime, the std runtime, and the small-float
+runtime, in that order.
 The primitive contract digest covers the compact JSON tuple of registry
 schema, target, wrapper hash, runtime digest, language version, language
 registry digest, and the registry entry, in that order. Digest fields use
 `sha256:` followed by lowercase hexadecimal. Canonical objects in these
 tuples use lexicographically ordered keys.
 
-The draft verifier does not add these assumptions as axioms to Boogie.
-A formal obligation whose implementation reaches a primitive remains
-unsupported until the verifier can model the relevant behavior. The
-verifier checks independent obligations in the same candidate. For
-registered boundaries with no missing required checks, the aggregate is
-`ASSUMPTIONS_RECORDED` if there were no scalar proof checks or
-`PARTIALLY_VERIFIED` if the independent scalar checks all passed.
+Boogie does not consume these assumptions as axioms. The floating-point
+verifier can use a matched registry entry with an empty `requires` and
+`effects` and a single `floating_square_root` outcome to model a call
+to that exact wrapper. The resulting proof lists the used registry
+contract digests in `primitive_assumptions`. Wrapper conformance still
+appears as `ASSUMED`. A required proof reaching a primitive outside
+its proof route's model is unsupported. For registered boundaries with
+no missing required checks, the aggregate is `ASSUMPTIONS_RECORDED`
+when there were no formal proof checks, or `PARTIALLY_VERIFIED` when
+those checks passed.
 Explicitly requested passing process cases produce
 `TESTED_WITH_ASSUMPTIONS` or `PARTIALLY_VERIFIED_AND_TESTED` respectively.
 The existing statuses apply when there are no open native primitive
