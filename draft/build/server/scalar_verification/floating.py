@@ -1,0 +1,579 @@
+"""Bit-level floating-point proofs for the checked native source fragment."""
+
+import ast
+from dataclasses import dataclass
+from decimal import Decimal
+import re
+import time
+
+import z3
+
+
+IEEE = {"F16": (5, 11), "F32": (8, 24), "F64": (11, 53), "F8E5M2": (5, 3)}
+WIDTHS = {kind: sum(fields) for kind, fields in IEEE.items()} | {"F8E4M3FN": 8}
+WORDS = {f"UI{width}": width for width in (8, 16, 32, 64)}
+SMALL = {"F16", "F8E4M3FN", "F8E5M2"}
+CANONICAL_NAN = {"F16": 0x7e00, "F8E4M3FN": 0x7f, "F8E5M2": 0x7e}
+ALIASES = {"E4M3FN": "F8E4M3FN", "E5M2": "F8E5M2"}
+COMPARISONS = {
+    ast.Eq: "==", ast.NotEq: "!=", ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">", ast.GtE: ">=",
+}
+BIT_OPERATORS = {ast.BitAnd: "&", ast.BitOr: "|", ast.BitXor: "^"}
+ARITHMETIC = {"+": z3.fpAdd, "-": z3.fpSub, "*": z3.fpMul, "/": z3.fpDiv}
+ARITHMETIC_OPERATORS = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/"}
+RNE = z3.RNE()
+
+
+class Unsupported(ValueError):
+    """A construct outside the floating proof fragment."""
+
+
+@dataclass(frozen=True)
+class Value:
+    kind: str
+    bits: z3.ExprRef
+    bit_observable: bool = True
+
+
+@dataclass(frozen=True)
+class Literal:
+    spelling: str
+    integer: bool
+    source: bool = False
+
+
+def bool_value(expression):
+    return Value("Bool", expression)
+
+
+def condition(value):
+    if not isinstance(value, Value) or value.kind != "Bool":
+        raise ValueError("expected a Bool predicate")
+    return value.bits
+
+
+def word(kind, number):
+    width = WORDS[kind]
+    if not 0 <= number < 1 << width:
+        raise ValueError(f"literal {number} is outside {kind}")
+    return Value(kind, z3.BitVecVal(number, width))
+
+
+def magnitude_bits(value):
+    return value.bits & ((1 << (WIDTHS[value.kind] - 1)) - 1)
+
+
+def sign_bit(value):
+    index = WIDTHS[value.kind] - 1
+    return z3.Extract(index, index, value.bits)
+
+
+def is_nan(value):
+    if value.kind not in WIDTHS:
+        raise ValueError("expected a floating-point operand")
+    if value.kind == "F8E4M3FN":
+        return magnitude_bits(value) == 0x7f
+    return z3.fpIsNaN(as_float(value))
+
+
+def is_finite(value):
+    if value.kind == "F8E4M3FN":
+        return z3.Not(is_nan(value))
+    if value.kind not in IEEE:
+        raise ValueError("expected a floating-point operand")
+    number = as_float(value)
+    return z3.Not(z3.Or(z3.fpIsNaN(number), z3.fpIsInf(number)))
+
+
+def as_float(value):
+    if value.kind in IEEE:
+        return z3.fpBVToFP(value.bits, z3.FPSort(*IEEE[value.kind]))
+    if value.kind != "F8E4M3FN":
+        raise ValueError("expected a floating-point operand")
+    # OFP8 E4M3 uses the IEEE encodings up to 240 and repurposes seven
+    # all-ones exponent encodings for 256 through 448.
+    magnitude = magnitude_bits(value)
+    decoded = z3.fpToFP(RNE, z3.fpBVToFP(magnitude, z3.FPSort(4, 4)), z3.Float64())
+    for encoding in range(0x78, 0x7f):
+        decoded = z3.If(magnitude == encoding,
+                        z3.FPVal(256 + 32 * (encoding - 0x78), z3.Float64()), decoded)
+    return z3.If(sign_bit(value) == 1, z3.fpNeg(decoded), decoded)
+
+
+def wide_float(value):
+    number = as_float(value)
+    return number if number.sort() == z3.Float64() else z3.fpToFP(RNE, number, z3.Float64())
+
+
+def encode_e4m3(number):
+    magnitude = z3.fpAbs(number)
+    constant = lambda value: z3.FPVal(value, magnitude.sort())
+    encoding = z3.BitVecVal(0x78, 8)
+    for upper in range(0x79, 0x7f):
+        midpoint = constant(256 + 32 * (upper - 0x78) - 16)
+        pass_midpoint = z3.fpGT(magnitude, midpoint)
+        if upper % 2 == 0:
+            pass_midpoint = z3.Or(pass_midpoint, z3.fpEQ(magnitude, midpoint))
+        encoding = z3.If(pass_midpoint, z3.BitVecVal(upper, 8), encoding)
+    ieee = z3.fpToIEEEBV(z3.fpToFP(RNE, magnitude, z3.FPSort(4, 4)))
+    sign = z3.If(z3.fpIsNegative(number), z3.BitVecVal(0x80, 8), z3.BitVecVal(0, 8))
+    magnitude_bits = z3.If(z3.fpLT(magnitude, constant(248)), ieee, encoding)
+    return z3.If(z3.Or(z3.fpIsNaN(number), z3.fpGT(magnitude, constant(464))),
+                 z3.BitVecVal(0x7f, 8), sign | magnitude_bits)
+
+
+def decimal_literal(spelling, source=False):
+    spelling = spelling.replace("_", "")
+    parts = re.split(r"[eE]", spelling)
+    if len(spelling) > 128 or (len(parts) == 2 and abs(int(parts[1])) > 400):
+        raise ValueError("floating-point literal exceeds the supported range")
+    return Literal(spelling, False, source)
+
+
+def literal_at(literal, kind):
+    if kind in WORDS and literal.integer:
+        return word(kind, int(literal.spelling))
+    if kind in {"F32", "F64"}:
+        # Parse the decimal exactly before applying the operand format's
+        # rounding. Handle negative zero separately from the rational zero.
+        try:
+            decimal = Decimal(literal.spelling)
+            sort = z3.FPSort(*IEEE[kind])
+            if decimal.is_zero():
+                number = z3.fpMinusZero(sort) if decimal.is_signed() else z3.fpPlusZero(sort)
+            else:
+                numerator, denominator = decimal.as_integer_ratio()
+                number = z3.fpToFP(RNE, z3.Q(numerator, denominator), sort)
+        except (ValueError, ArithmeticError) as error:
+            raise ValueError(f"invalid floating-point literal {literal.spelling!r}") from error
+        if literal.source and z3.is_true(z3.simplify(z3.fpIsInf(number))):
+            raise ValueError(f"literal {literal.spelling!r} is outside {kind}")
+        return Value(kind, z3.fpToIEEEBV(number))
+    raise ValueError("numeric literals need a matching unsigned word, F32, or F64 operand")
+
+
+def operands(left, right):
+    if isinstance(left, Literal) and isinstance(right, Value):
+        left = literal_at(left, right.kind)
+    if isinstance(right, Literal) and isinstance(left, Value):
+        right = literal_at(right, left.kind)
+    if not isinstance(left, Value) or not isinstance(right, Value) or left.kind != right.kind:
+        raise ValueError("operands must have the same type")
+    return left, right
+
+
+def binary(operator, left, right):
+    left, right = operands(left, right)
+    kind, a, b = left.kind, left.bits, right.bits
+    if operator in {"&", "|", "^"} and kind in WORDS:
+        return Value(kind, {"&": a.__and__, "|": a.__or__, "^": a.__xor__}[operator](b))
+    if operator in {"and", "or"} and kind == "Bool":
+        return bool_value({"and": z3.And, "or": z3.Or}[operator](a, b))
+    if kind in WIDTHS:
+        a, b = as_float(left), as_float(right)
+        operations = {"==": z3.fpEQ, "!=": lambda x, y: z3.Not(z3.fpEQ(x, y)),
+                      "<": z3.fpLT, "<=": z3.fpLEQ, ">": z3.fpGT, ">=": z3.fpGEQ}
+    else:
+        operations = {"==": lambda x, y: x == y, "!=": lambda x, y: x != y}
+        if kind in WORDS:
+            operations.update({"<": z3.ULT, "<=": z3.ULE, ">": z3.UGT, ">=": z3.UGE})
+    if operator not in operations:
+        raise ValueError(f"operator {operator!r} is unavailable on {kind}")
+    return bool_value(operations[operator](a, b))
+
+
+def encode(kind, number, nan_bits=None):
+    if kind == "F8E4M3FN":
+        return Value(kind, encode_e4m3(number))
+    if number.sort() != z3.FPSort(*IEEE[kind]):
+        number = z3.fpToFP(RNE, number, z3.FPSort(*IEEE[kind]))
+    bit_observable = kind in SMALL or nan_bits is not None
+    if nan_bits is None:
+        # Native arithmetic NaN payloads are unspecified. Predicate arithmetic
+        # compares numeric values only, so its placeholder NaN bits are hidden.
+        encoding = CANONICAL_NAN.get(kind, 0x7fc00000 if kind == "F32" else 0x7ff8000000000000)
+        nan_bits = z3.BitVecVal(encoding, WIDTHS[kind])
+    return Value(kind, z3.If(z3.fpIsNaN(number), nan_bits, z3.fpToIEEEBV(number)), bit_observable)
+
+
+def arithmetic(operator, left, right, allocate_nan=None):
+    left, right = operands(left, right)
+    kind = left.kind
+    if kind not in WIDTHS:
+        raise ValueError(f"floating-point arithmetic requires a float operand, got {kind}")
+    # OFP8 E4M3 uses the native software implementation's binary64
+    # intermediate. F16 and E5M2 use the IEEE result sort directly. Their
+    # dyadic sums, differences and products fit in binary64, and division
+    # cannot round across a destination midpoint (see native_small_float.rs).
+    number = ARITHMETIC[operator](RNE, as_float(left), as_float(right))
+    nan = allocate_nan(kind) if allocate_nan and kind not in SMALL else None
+    return encode(kind, number, nan)
+
+
+def negate(value):
+    if isinstance(value, Literal):
+        spelling = value.spelling[1:] if value.spelling.startswith("-") else "-" + value.spelling
+        return Literal(spelling, value.integer, value.source)
+    if value.kind not in WIDTHS:
+        raise ValueError("negation requires a floating-point operand")
+    return Value(value.kind, value.bits ^ (1 << (WIDTHS[value.kind] - 1)), value.bit_observable)
+
+
+def bits(value):
+    if value.kind not in WIDTHS:
+        raise ValueError("bits expects a floating-point operand")
+    if not value.bit_observable:
+        raise ValueError("bits cannot observe NaN payloads of F32/F64 arithmetic inside a predicate")
+    return Value(f"UI{WIDTHS[value.kind]}", value.bits)
+
+
+def abs_bits(value):
+    if value.kind not in WIDTHS:
+        raise ValueError("abs expects a floating-point operand")
+    return Value(value.kind, magnitude_bits(value), value.bit_observable)
+
+
+def exact(left, right):
+    return bool_value(z3.And(is_finite(left), is_finite(right),
+                             z3.fpEQ(wide_float(left), wide_float(right)),
+                             sign_bit(left) == sign_bit(right)))
+
+
+PREDICATES = {
+    "bits": (1, bits),
+    "is_finite": (1, lambda value: bool_value(is_finite(value))),
+    "is_nan": (1, lambda value: bool_value(is_nan(value))),
+    "abs": (1, abs_bits),
+    "exact": (2, exact),
+}
+
+
+def predicate(source, environment):
+    if type(source) is bool:
+        return z3.BoolVal(source)
+    if not isinstance(source, str):
+        raise ValueError("expected a floating-point predicate")
+    try:
+        tree = ast.parse(source, mode="eval")
+    except SyntaxError as error:
+        raise ValueError("invalid floating-point predicate syntax") from error
+
+    def visit(node):
+        match node:
+            case ast.Name(id=name) if name in environment:
+                return environment[name]
+            case ast.Constant(value=value) if type(value) is bool:
+                return bool_value(z3.BoolVal(value))
+            case ast.Constant(value=value) if type(value) is int:
+                return Literal(str(value), True)
+            case ast.Constant(value=value) if type(value) is float:
+                return decimal_literal(ast.get_source_segment(source, node))
+            case ast.UnaryOp(op=ast.USub(), operand=inner):
+                return negate(visit(inner))
+            case ast.UnaryOp(op=ast.Not(), operand=inner):
+                return bool_value(z3.Not(condition(visit(inner))))
+            case ast.BoolOp(op=operator, values=terms):
+                choose = z3.And if isinstance(operator, ast.And) else z3.Or
+                return bool_value(choose(*(condition(visit(term)) for term in terms)))
+            case ast.BinOp(left=left, op=operator, right=right) if type(operator) in BIT_OPERATORS:
+                return binary(BIT_OPERATORS[type(operator)], visit(left), visit(right))
+            case ast.BinOp(left=left, op=operator, right=right) if type(operator) in ARITHMETIC_OPERATORS:
+                return arithmetic(ARITHMETIC_OPERATORS[type(operator)], visit(left), visit(right))
+            case ast.Compare(left=left, ops=operators, comparators=right):
+                values = [visit(node) for node in [left, *right]]
+                if all(type(op) in COMPARISONS for op in operators):
+                    return bool_value(z3.And(*(condition(binary(COMPARISONS[type(op)], a, b))
+                                               for op, a, b in zip(operators, values, values[1:]))))
+            case ast.Call(func=ast.Name(id=name), args=args, keywords=[]) if name in PREDICATES:
+                arity, function = PREDICATES[name]
+                values = [visit(arg) for arg in args]
+                if len(values) == arity and all(isinstance(item, Value) for item in values):
+                    return function(*values)
+        raise ValueError(f"unsupported floating-point predicate near {ast.get_source_segment(source, node)!r}")
+
+    return condition(visit(tree.body))
+
+
+class Body:
+    def __init__(self):
+        self.constraints = []
+        self.observations = []
+
+    def nan_bits(self, kind):
+        # IEEE arithmetic and widening to a NaN have no portable sign or
+        # payload guarantee. Keep the encoded result symbolic.
+        raw = z3.FreshConst(z3.BitVecSort(WIDTHS[kind]), "nan")
+        self.constraints.append(is_nan(Value(kind, raw)))
+        return raw
+
+    def expression(self, node, locals_, path):
+        def evaluate(child, reachable=path):
+            return self.expression(child, locals_, reachable)
+
+        match node:
+            case ["name", name] if name in locals_:
+                return locals_[name]
+            case ["bool", value]:
+                return bool_value(z3.BoolVal(value))
+            case ["integer", kind, value]:
+                return word(kind, int(value))
+            case ["float", kind, spelling]:
+                literal = decimal_literal(spelling, source=True)
+                return literal_at(literal, kind) if kind else literal
+            case ["observe", site, child]:
+                value = evaluate(child)
+                self.observations.append((site, path, value))
+                return value
+            case ["block", block]:
+                return self.block(block, locals_, path)
+            case ["if", test, yes, no]:
+                taken = condition(evaluate(test))
+                return merge(taken, evaluate(yes, z3.And(path, taken)),
+                             evaluate(no, z3.And(path, z3.Not(taken))))
+            case ["binary", operator, left, right]:
+                first = evaluate(left)
+                if operator in {"and", "or"}:
+                    branch = condition(first)
+                    right_path = z3.And(path, branch if operator == "and" else z3.Not(branch))
+                    return binary(operator, first, evaluate(right, right_path))
+                second = evaluate(right)
+                if operator in ARITHMETIC:
+                    return arithmetic(operator, first, second, self.nan_bits)
+                return binary(operator, first, second)
+            case ["negate", operand]:
+                return negate(evaluate(operand))
+            case ["not", operand]:
+                value = evaluate(operand)
+                if not isinstance(value, Value):
+                    raise ValueError("negation requires a Bool or unsigned-word operand")
+                if value.kind == "Bool":
+                    return bool_value(z3.Not(value.bits))
+                if value.kind in WORDS:
+                    return Value(value.kind, ~value.bits)
+            case ["call", name, [argument]] if "::" in name:
+                kind, method = name.split("::", 1)
+                kind = ALIASES.get(kind, kind)
+                value = evaluate(argument)
+                if method == "from_bits" and kind in WIDTHS and isinstance(value, Value):
+                    if value.kind == f"UI{WIDTHS[kind]}":
+                        return Value(kind, value.bits)
+                if kind in SMALL and method in {"from_f32", "from_f64"}:
+                    source = method[5:].upper()
+                    value = typed(value, source)
+                    return encode(kind, as_float(value))
+            case ["method", method, receiver, args]:
+                value = evaluate(receiver)
+                if not isinstance(value, Value):
+                    raise ValueError("a floating-point method receiver needs an explicit type")
+                if method == "to_bits" and not args and value.kind in WIDTHS:
+                    return bits(value)
+                if value.kind in {"F32", "F64"} and not args:
+                    if method == "is_finite":
+                        return bool_value(is_finite(value))
+                    if method == "is_nan":
+                        return bool_value(is_nan(value))
+                    if method == "abs":
+                        return encode(value.kind, z3.fpAbs(as_float(value)), self.nan_bits(value.kind))
+                if value.kind in SMALL:
+                    if method == "abs" and not args:
+                        return abs_bits(value)
+                    if method == "copysign" and len(args) == 1:
+                        sign = typed(evaluate(args[0]), value.kind)
+                        mask = 1 << (WIDTHS[value.kind] - 1)
+                        return Value(value.kind, abs_bits(value).bits | (sign.bits & mask))
+                    if method in {"to_f32", "to_f64"} and not args:
+                        kind = method[3:].upper()
+                        return encode(kind, as_float(value), self.nan_bits(kind))
+        raise Unsupported("the source uses an expression outside the floating-point proof fragment")
+
+    def block(self, body, inputs, path):
+        statements, result = body
+        locals_ = inputs.copy()
+        early_returns = []
+        for statement in statements:
+            match statement:
+                case ["let", name, annotation, initializer]:
+                    value = self.expression(initializer, locals_, path)
+                    if annotation is not None:
+                        value = typed(value, ALIASES.get(annotation, annotation))
+                    if isinstance(value, Literal):
+                        raise ValueError(f"binding {name!r} needs a floating-point type annotation")
+                    locals_[name] = value
+                case ["guard", test, block]:
+                    taken = condition(self.expression(test, locals_, path))
+                    early_returns.append((taken, self.block(block, locals_, z3.And(path, taken))))
+                    path = z3.And(path, z3.Not(taken))
+                case _:
+                    raise Unsupported("unsupported floating-point statement")
+        output = self.expression(result, locals_, path)
+        for taken, value in reversed(early_returns):
+            output = merge(taken, value, output)
+        return output
+
+    def evaluate(self, body, inputs, result_kind):
+        if body is None:
+            raise Unsupported("the source is outside the floating-point proof fragment")
+        return typed(self.block(body, inputs, z3.BoolVal(True)), result_kind)
+
+    def trace(self, model):
+        evaluated = []
+        for site, path, value in self.observations:
+            if not z3.is_true(model.eval(path, model_completion=True)):
+                continue
+            encoded = describe_value(model, value)
+            if z3.is_true(model.eval(is_nan(value), model_completion=True)):
+                classification = "nan"
+            elif z3.is_true(model.eval(is_finite(value), model_completion=True)):
+                classification = "finite"
+            else:
+                classification = "infinite"
+            evaluated.append(dict(site, **encoded, classification=classification))
+        return evaluated
+
+
+def merge(taken, yes, no):
+    yes, no = operands(yes, no)
+    return Value(yes.kind, z3.If(taken, yes.bits, no.bits))
+
+
+def typed(value, kind):
+    if isinstance(value, Literal):
+        return literal_at(value, kind)
+    if value.kind != kind:
+        raise ValueError(f"expected {kind}, got {value.kind}")
+    return value
+
+
+def symbol(kind, name):
+    if kind == "Bool":
+        return bool_value(z3.Bool(name))
+    width = WIDTHS[kind] if kind in WIDTHS else WORDS[kind]
+    return Value(kind, z3.BitVec(name, width))
+
+
+def clauses(rules, kind, environment):
+    return [
+        (rule, predicate(rule["predicate"], environment))
+        for rule in rules if rule["kind"] == kind
+    ]
+
+
+def conjunction(clauses_):
+    return z3.And(*(term for _, term in clauses_))
+
+
+def describe_value(model, value):
+    actual = model.eval(value.bits, model_completion=True)
+    if value.kind == "Bool":
+        return {"type": value.kind, "value": z3.is_true(actual)}
+    width = WIDTHS[value.kind] if value.kind in WIDTHS else WORDS[value.kind]
+    return {"type": value.kind, "bits": f"0x{actual.as_long():0{width // 4}x}"}
+
+
+def run_job(job, action, deadline):
+    row = {field: job[field] for field in (
+        "implementation_hash", "contract_hash", "provided_contract_hash", "kind",
+    )}
+    for optional in ("interface_hash", "caller_impl_hash"):
+        if optional in job:
+            row[optional] = job[optional]
+    provided, required = job["provided_rules"], job["required_rules"]
+    signature = job["signature"]
+    inputs = {}
+    for index, parameter in enumerate(signature["parameters"]):
+        name = parameter["name"]
+        if name == "result":
+            raise ValueError("result is reserved for floating-point postconditions")
+        inputs[name] = symbol(parameter["type"], f"input_{index}")
+    result_kind = signature["result"]
+    output = symbol(result_kind, "result")
+    environment = dict(inputs, result=output)
+    provided_domain = conjunction(clauses(provided, "requires", inputs))
+    required_domain = conjunction(clauses(required, "requires", inputs))
+    provided_guarantees = clauses(provided, "ensures", environment)
+    required_guarantees = clauses(required, "ensures", environment)
+    if action == "validate":
+        return None
+
+    try:
+        if any(rule["kind"] not in {"requires", "ensures"} for rule in provided + required):
+            raise Unsupported("floating-point proofs support requires and ensures rules")
+        if job["kind"] not in {"body_conformance", "public_refinement", "call_refinement"}:
+            raise Unsupported("the floating-point proof fragment has no call-site argument model")
+        body = Body()
+        if job["kind"] == "body_conformance":
+            output = body.evaluate(job.get("body"), inputs, result_kind)
+            provided_guarantees = clauses(provided, "ensures", dict(inputs, result=output))
+    except (Unsupported, ValueError) as error:
+        return dict(row, status="UNSUPPORTED", diagnostic=str(error))
+
+    def query(*terms):
+        remaining = int((deadline - time.monotonic()) * 1000)
+        if remaining <= 0:
+            return z3.unknown, "floating-point verification deadline exceeded"
+        solver = z3.Solver()
+        solver.set(timeout=min(remaining, 5000))
+        solver.add(*body.constraints, *terms)
+        status = solver.check()
+        if status == z3.unknown:
+            return status, solver.reason_unknown()
+        return status, solver.model() if status == z3.sat else None
+
+    domains = [("provided", provided_domain, job["provided_contract_hash"])]
+    if job["kind"] != "body_conformance" and job["contract_hash"] != job["provided_contract_hash"]:
+        domains.append(("required", required_domain, job["contract_hash"]))
+    for domain, formula, contract_hash in domains:
+        status, detail = query(formula)
+        if status == z3.unknown:
+            return dict(row, status="UNKNOWN", diagnostic=detail)
+        if status == z3.unsat:
+            return dict(row, status="REJECTED", contract_hash=contract_hash, failed="empty-domain",
+                        diagnostic=f"the {domain} contract has no admissible inputs")
+
+    def prove(assumptions, guarantee, failure, values, rule=None):
+        status, detail = query(assumptions, z3.Not(guarantee))
+        if status == z3.unknown:
+            return dict(row, status="UNKNOWN", diagnostic=detail)
+        if status == z3.sat:
+            evidence = dict(row, status="REJECTED", failed=failure, counterexample={
+                name: describe_value(detail, value) for name, value in values.items()
+            })
+            if body.observations:
+                evidence["intermediates"] = body.trace(detail)
+            if rule is not None:
+                evidence.update(rule_hash=rule["rule_hash"], predicate=rule["predicate"])
+            return evidence
+        return None
+
+    if job["kind"] == "body_conformance":
+        for rule, guarantee in provided_guarantees:
+            failed = prove(provided_domain, guarantee, "body-postcondition",
+                           dict(inputs, result=output), rule)
+            if failed:
+                return failed
+    else:
+        failed = prove(required_domain, provided_domain, "provider-precondition", inputs)
+        if failed:
+            return failed
+        assumptions = z3.And(required_domain, conjunction(provided_guarantees))
+        for rule, guarantee in required_guarantees:
+            failed = prove(assumptions, guarantee, "provider-guarantee",
+                           dict(inputs, result=output), rule)
+            if failed:
+                return failed
+    return dict(row, status="VERIFIED")
+
+
+def run(jobs, action):
+    deadline = time.monotonic() + 30
+    checks = []
+    for job in jobs:
+        try:
+            result = run_job(job, action, deadline)
+        except (ValueError, z3.Z3Exception) as error:
+            raise ValueError(
+                f"floating contract {job['contract_hash']} on {job['implementation_hash']}: {error}"
+            ) from error
+        if result is not None:
+            checks.append(result)
+    return checks

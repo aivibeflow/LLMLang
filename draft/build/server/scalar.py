@@ -274,7 +274,7 @@ def view_package(package, version_hash):
     return program, definitions, aliases, functions, calls, instances
 
 
-def handle(request):
+def scalar_handle(request):
     action = request["action"]
     if action not in {"validate", "verify"}:
         return {"ok": False, "code": "InvalidArguments", "message": "unknown scalar action"}
@@ -327,6 +327,41 @@ def handle(request):
         "ok": False, "code": "VerificationFailed",
         "message": f"scalar verification returned {report['status']}", "report": report,
     }
+
+
+def handle(request):
+    jobs = request.get("floating_jobs", [])
+    if not jobs:
+        return scalar_handle(request)
+    try:
+        from draft.build.server.scalar_verification import floating
+    except ImportError as error:
+        return {"ok": False, "code": "ToolError",
+                "message": f"floating-point contracts require the z3-solver Python package: {error}"}
+    action = request["action"]
+    if action == "validate":
+        floating.run(jobs, action)
+        return scalar_handle(request)
+    if action != "verify":
+        return scalar_handle(request)
+
+    if request["package"]["tables"]["functions"]:
+        reply = scalar_handle(request)
+        if "report" not in reply:
+            return reply
+        report = reply["report"]
+    else:
+        report = {"status": "NO_OBLIGATIONS", "checks": []}
+    checks = floating.run(jobs, action)
+    report["floating_checks"] = checks
+    report["floating_solver"] = {"name": "Z3", "version": floating.z3.get_version_string()}
+    statuses = {report["status"], *(row["status"] for row in checks)}
+    order = ("REJECTED", "ERROR", "UNKNOWN", "UNSUPPORTED", "VERIFIED")
+    report["status"] = next((status for status in order if status in statuses), "ERROR")
+    if report["status"] == "VERIFIED":
+        return {"ok": True, "report": report}
+    return {"ok": False, "code": "VerificationFailed",
+            "message": f"verification returned {report['status']}", "report": report}
 
 
 def main():

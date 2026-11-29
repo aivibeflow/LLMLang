@@ -92,6 +92,36 @@ pub(super) fn behavioral_checks<'a>(
 
 pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> {
     let mut failures = Vec::new();
+    for evidence in report["floating_checks"].as_array().into_iter().flatten() {
+        if evidence["status"] == "REJECTED" {
+            let failed = field(evidence, "failed")?;
+            let required = field(evidence, "contract_hash")?;
+            let provided = field(evidence, "provided_contract_hash")?;
+            let (hash, role) = if failed == "provider-precondition" || required == provided {
+                (provided, "provided")
+            } else if evidence["kind"] == "public_refinement" {
+                (required, "public")
+            } else {
+                (required, "required")
+            };
+            let mut failure =
+                resolved_failure(package, report, evidence, failed, role, hash, evidence)?;
+            if matches!(failed, "provider-precondition" | "provider-guarantee") {
+                let comparison = if failed == "provider-precondition" {
+                    required
+                } else {
+                    provided
+                };
+                failure["comparison_contract"] = contract(
+                    package,
+                    report,
+                    field(evidence, "implementation_hash")?,
+                    comparison,
+                )?;
+            }
+            failures.push(failure);
+        }
+    }
     for evidence in report["unsupported"].as_array().into_iter().flatten() {
         if evidence["kind"] == "primitive_conformance" {
             failures.push(resolved_failure(

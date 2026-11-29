@@ -38,6 +38,7 @@ jobs:
         run: |
           python -B -m unittest -v \
             draft.build.server.scalar_verification.test_counterexamples \
+            draft.build.server.scalar_verification.test_floating \
             draft.build.server.scalar_verification.test_narrowing_arithmetic
       - name: Exercise scalar package authoring through MCP
         run: |

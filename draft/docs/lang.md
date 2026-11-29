@@ -220,7 +220,8 @@ nearest, ties to even for these operations. Use `value.to_bits()` and
 `F64::from_bits(bits)` to reinterpret `F64` and `UI64` bit patterns
 in either direction. For `F32`, use `value.to_bits()` and
 `F32::from_bits(bits)` with `UI32`.
-The scalar proof backend still supports fixed-width integers and `Bool`.
+The scalar Boogie proof backend supports fixed-width integers and `Bool`.
+The native floating-point proof fragment uses Z3.
 [Floating-point formats and standards](../adr/043-versioned-binary-floating-point-formats.md) · [Math library](../packages/libm/README.md)
 
 ### Small floating-point formats
@@ -260,6 +261,71 @@ respectively for `F16`, `F8E4M3FN`, and `F8E5M2`. Bit operations and unary
 negation preserve payload bits. `libm` rounds square roots directly in
 the destination format and documents the behavior of its other
 operations. [Math library](../packages/libm/README.md)
+
+### Floating-point contracts
+
+A native signature with at least one floating-point parameter or result
+can use floating-point `requires` and `ensures` rules. The other supported
+types in that signature are `Bool` and the fixed-width unsigned words.
+Preconditions read the parameter names. Postconditions can also read
+`result`.
+
+| Predicate expression | Meaning |
+| --- | --- |
+| `bits(x)` | The exact unsigned word for a floating-point value. |
+| `is_finite(x)`, `is_nan(x)` | Classification according to the operand's format. |
+| `abs(x)` | Clear the sign bit. |
+| `exact(x, y)` | Both operands are finite and have the same numeric value and sign, even across formats. |
+
+The predicate grammar supports Boolean expressions, same-type
+comparisons and floating-point `+`, `-`, `*`, and `/`, and
+unsigned-word `&`, `|`, and `^`. Numeric literals use the other
+operand's unsigned word, `F32`, or `F64` type. A direct bit comparison
+can specify any small-format value, including a NaN payload. For
+`F32` and `F64`, use classification or a numeric comparison on
+arithmetic expressions in predicates. Use `bits(result)` to check the
+bit pattern of a value returned by the function.
+
+For `(x: F64) -> F8E4M3FN` with body `{ F8E4M3FN::from_f64(x) }`,
+the following rules prove that the explicit narrowing returns a finite
+value, including at magnitude 464.
+
+```json
+[
+  {"kind": "requires", "predicate": "is_finite(x) and abs(x) <= 464"},
+  {"kind": "ensures", "predicate": "is_finite(result)"}
+]
+```
+
+Use `exact(x, result)` when the contract must preserve the value. The
+finite-result contract alone admits values that round, such as 464 to
+448. For a bit contract, `bits(result) == (bits(value) & 0x7fff)` checks
+that a function on `F16` clears only the sign bit.
+
+The proof fragment accepts immutable bindings, `if/else` expressions,
+and guards of the form `if condition { return value; }`. It uses the
+condition to prove obligations on each path. In this body, the
+`is_finite(result)` postcondition holds without a precondition.
+
+```text
+{
+    if x.is_finite() && x.abs() <= 464.0 {
+        F8E4M3FN::from_f64(x)
+    } else {
+        F8E4M3FN::from_bits(0ui8)
+    }
+}
+```
+
+Each arithmetic operation rounds separately to nearest, ties to even.
+A postcondition such as `is_finite(x * x)` can require a finite
+intermediate even when the final result is finite on all paths.
+The fragment also models bit reinterpretation, `.abs()`, `F32`/`F64`
+methods `.is_finite()` and `.is_nan()`, and small-format numeric
+conversions and `.copysign()`. Use typed unsigned literals and decimal `F32`/`F64`
+literals with a suffix or a type supplied by their context. Calls to
+other functions and `sqrt` remain unsupported. Contracts do not insert
+runtime checks. [Verification reports](server.md#verify-floating-point-contracts)
 
 Place imports before function declarations. In an import, the last dot separates the package name from the function name. For example, write `import builtin.write` and call `builtin::write(...)`, or write `import linux.syscalls.write` and call `write(...)` in the function body. [Hello World](../examples/0001-hello-world/functions.json) · [Syscall Hello World](../examples/0009-syscall-hello-world/functions.json)
 

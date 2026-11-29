@@ -818,6 +818,164 @@ fn main() {{
     assert not list((unchecked / "artifacts").iterdir())
 
 
+def check_floating_contracts(client, state):
+    operations = [{"op": "set_version", "version": "1", "expected_version": None}]
+
+    def declare(name, signature, source, ensures, requires=None, public=None):
+        rules = [{"kind": "ensures", "predicate": ensures}]
+        if requires is not None:
+            rules.append({"kind": "requires", "predicate": requires})
+        operations.extend([
+            {"op": "put_contract", "id": f"{name}_contract", "rules": rules},
+            {"op": "put_function", "id": name, "signature": signature, "canonical_body": source,
+             "provided_contract": local(f"{name}_contract")},
+            {"op": "put_interface", "id": f"{name}_api", "name": f"floating.{name}",
+             "public_contract": public or local(f"{name}_contract")},
+            {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(name),
+             "expected_implementation": None},
+        ])
+
+    math = DRAFT / "packages/libm"
+    interfaces = {row["interfaceHash"]: row["name"]
+                  for row in json.loads((math / "interfaces.json").read_text())}
+    bindings = {interfaces[row["interfaceHash"]]: row["implHash"]
+                for row in json.loads((math / "bindings.json").read_text())}
+    bodies = {row["implHash"]: row["canonicalBody"]
+              for row in json.loads((math / "functions.json").read_text())}
+    for suffix, kind, width in [
+        ("f64", "F64", 64), ("f32", "F32", 32), ("f16", "F16", 16),
+        ("e4m3fn", "F8E4M3FN", 8), ("e5m2", "F8E5M2", 8),
+    ]:
+        label = f"abs_{suffix}"
+        source = bodies[bindings[f"libm.{label}"]]
+        mask = (1 << (width - 1)) - 1
+        declare(label, f"(value: {kind}) -> {kind}", source,
+                f"bits(result) == (bits(value) & {mask:#x})")
+        label = f"copysign_{suffix}"
+        source = bodies[bindings[f"libm.{label}"]]
+        sign = 1 << (width - 1)
+        declare(label, f"(magnitude: {kind}, sign: {kind}) -> {kind}", source,
+                f"bits(result) == ((bits(magnitude) & {mask:#x}) | (bits(sign) & {sign:#x}))")
+        declare(f"reinterpret_{suffix}", f"(word: UI{width}) -> {kind}",
+                f"{{ let value: {kind} = {kind}::from_bits(word); value }}", "bits(result) == word")
+
+    for suffix, kind, operator, bound in [
+        ("f16", "F16", "<", 65520), ("e4m3fn", "F8E4M3FN", "<=", 464), ("e5m2", "F8E5M2", "<", 61440),
+    ]:
+        declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ {kind}::from_f64(x) }}",
+                "is_finite(result)", f"is_finite(x) and abs(x) {operator} {bound}")
+        declare(f"widen_{suffix}", f"(x: {kind}) -> F32", "{ x.to_f32() }",
+                "exact(x, result)", "is_finite(x)")
+
+    declare("exact_e4m3fn", "(x: F64) -> F8E4M3FN", "{ F8E4M3FN::from_f64(x) }",
+            "exact(x, result)", "x == 448 or x == -448 or x == 0")
+    declare("guarded_e4m3fn", "(x: F64) -> F8E4M3FN",
+            """{
+                if x.is_finite() && x.abs() <= 464.0 {
+                    F8E4M3FN::from_f64(x)
+                } else {
+                    F8E4M3FN::from_bits(0ui8)
+                }
+            }""", "is_finite(result)")
+    declare("guarded_f16", "(x: F64) -> F16",
+            """{
+                if !x.is_finite() || x.abs() >= 65520.0 {
+                    return F16::from_bits(0ui16);
+                }
+                F16::from_f64(x)
+            }""", "is_finite(result)")
+    declare("separate_rounding", "(a: F32, b: F32, c: F32) -> F32",
+            "{ let product = a * b; product + c }", "bits(result) == 0",
+            "bits(a) == 0x3f800001 and bits(b) == 0x3f7ffffe and bits(c) == 0xbf800000")
+    for kind, two, one in [
+        ("F16", 0x4000, 0x3c00), ("F8E4M3FN", 0x40, 0x38), ("F8E5M2", 0x40, 0x3c),
+    ]:
+        declare(f"arithmetic_{kind.lower()}", f"(a: {kind}, b: {kind}) -> {kind}",
+                "{ (a + b) / b - (a * b) }", "bits(result) == bits(b)",
+                f"bits(a) == {two:#x} and bits(b) == {one:#x}")
+    declare("scalar_answer", "() -> I64", "{ return 42; }", "result == 42")
+
+    workspace = client.call("create_package", {"name": "floating", "language_version": "0.4.4.0.0"})
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "float-proof", operations))
+    preview = client.call("verify_workspace", scope(edited))["report"]
+    assert preview["ok"] and preview["report"]["status"] == "VERIFIED", preview
+    assert len(preview["report"]["floating_checks"]) == 56
+    assert all(row["status"] == "VERIFIED" for row in preview["report"]["floating_checks"])
+    assert len(preview["report"]["checks"]) == 1
+    committed = client.call("commit_workspace", scope(edited))
+    built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
+    assert len(built["exports"]) == 29
+
+    workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
+    operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
+    declare("lost_value", "(x: F64) -> F8E4M3FN", "{ F8E4M3FN::from_f64(x) }",
+            "exact(x, result)", "x == 464")
+    declare("overflow", "(x: F32) -> F16", "{ F16::from_f32(x) }",
+            "is_finite(result)", "x == 65520")
+    declare("overflow_e5m2", "(x: F64) -> F8E5M2", "{ F8E5M2::from_f64(x) }",
+            "is_finite(result)", "x == 61440")
+    declare("spurious_mask", "(value: F16) -> F16", "{ value.abs() }",
+            "bits(result) == bits(value)", "bits(value) == 0x8000")
+    overflow_source = """{
+    let product = x * x;
+    if product.is_finite() {
+        product + x
+    } else {
+        1.0f32
+    }
+}"""
+    declare("intermediate_overflow", "(x: F32) -> F32", overflow_source,
+            "is_finite(result) and is_finite(x * x)", "bits(x) == 0x7f7fffff")
+    operations.append({"op": "put_contract", "id": "wide_public", "rules": [
+        {"kind": "requires", "predicate": "is_finite(x) and abs(x) <= 464"},
+        {"kind": "ensures", "predicate": "is_finite(result)"},
+    ]})
+    declare("narrow_provider", "(x: F64) -> F8E4M3FN", "{ F8E4M3FN::from_f64(x) }",
+            "is_finite(result)", "x == 464", public=local("wide_public"))
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "bad-float-proof", operations))
+    refused = client.call("commit_workspace", scope(edited), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    failures = {failure["function"]["impl_hash"]: failure for failure in refused["verification"]["failures"]}
+    for name, result_type, result_bits in [
+        ("lost_value", "F8E4M3FN", "0x7e"), ("overflow", "F16", "0x7c00"),
+        ("overflow_e5m2", "F8E5M2", "0x7c"),
+        ("spurious_mask", "F16", "0x0000"),
+    ]:
+        failure = failures[edited["identities"][name]]
+        assert failure["kind"] == "body-postcondition", failure
+        assert failure["contract"]["contract_hash"] == edited["identities"][f"{name}_contract"], failure
+        assert failure["evidence"]["counterexample"]["result"] == {"type": result_type, "bits": result_bits}
+    assert failures[edited["identities"]["overflow"]]["evidence"]["intermediates"] == [{
+        "operation": "F16::from_f32", "line": 1, "column": 3, "type": "F16",
+        "bits": "0x7c00", "classification": "infinite",
+    }]
+    refinement = failures[edited["identities"]["narrow_provider"]]
+    assert refinement["kind"] == "provider-precondition", refinement
+    assert refinement["contract"]["contract_hash"] == edited["identities"]["narrow_provider_contract"]
+    assert refinement["comparison_contract"]["contract_hash"] == edited["identities"]["wide_public"]
+    overflow = failures[edited["identities"]["intermediate_overflow"]]["evidence"]
+    assert overflow["counterexample"]["result"] == {"type": "F32", "bits": "0x3f800000"}, overflow
+    assert overflow["intermediates"] == [{
+        "operation": "*", "line": 2, "column": overflow_source.splitlines()[1].index("*") + 1,
+        "type": "F32", "bits": "0x7f800000", "classification": "infinite",
+    }], overflow
+    assert not (state / "packages/floating/2").exists()
+
+    operations = []
+    declare("bad_predicate", "(value: F16) -> F16", "{ value }", "bits(missing) == 0")
+    rejected = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], edited["revision"], "invalid-float-predicate", operations,
+    ), succeeds=False)
+    assert rejected["code"] == "ValidationFailed", rejected
+
+    workspace = client.call("create_package", {"name": "floating", "language_version": "0.4.4.0.0"})
+    operations = [{"op": "set_version", "version": "3", "expected_version": None}]
+    declare("unknown_math", "(x: F32) -> F32", "{ x.sqrt() }", "is_finite(result)", "x == 4")
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "unsupported-float-body", operations))
+    report = client.call("verify_workspace", scope(edited))["report"]
+    assert not report["ok"] and report["report"]["status"] == "UNSUPPORTED", report
+
+
 def exercise(executable, root, python):
     state = root / "author"
     with server(executable, state, python) as client:
@@ -917,6 +1075,10 @@ def exercise(executable, root, python):
     narrowing_state = root / "narrowing-state"
     with server(executable, narrowing_state, python) as client:
         check_integer_narrowing(client, root, narrowing_state, executable, python)
+
+    floating_state = root / "floating-state"
+    with server(executable, floating_state, python) as client:
+        check_floating_contracts(client, floating_state)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 

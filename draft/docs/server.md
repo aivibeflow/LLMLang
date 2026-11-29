@@ -281,6 +281,31 @@ a source-level witness when replay observes the violation. Native builds
 with proof-requiring conversions check the emitted call graph before
 invoking the compiler. [Narrowing syntax and policies](lang.md#fixed-width-integer-conversions)
 
+### Verify floating-point contracts
+
+Install the Python package `z3-solver==4.13.3.0` in the interpreter
+configured for the server. It provides the floating-point prover. The
+scalar Boogie workflow continues to use the Boogie and Z3 executables.
+
+Use `put_contract` with the floating-point rule predicates and bind it
+to a supported native implementation. The server type-checks the rules
+during `apply_change_set`. During `verify_workspace`, Z3 searches for a
+counterexample to body conformance and any applicable contract refinement.
+It records results in `report.report.floating_checks`. Each result
+identifies the implementation, contract and obligation. A failed
+postcondition includes its rule hash, predicate, and the model's input
+and result bit patterns. Its `intermediates` array records arithmetic
+operations and explicit narrowings on the counterexample's execution
+path, with operation name, one-based body line and column, result type,
+hexadecimal bits, and classification (`finite`, `infinite`, or `nan`).
+The outer `failures` array resolves the implementation and contract
+against the checked SPG.
+
+A solver timeout is `UNKNOWN`. A required body outside the model is
+`UNSUPPORTED`. Both block `commit_workspace`, as does a counterexample.
+Explicit floating-point conversions retain their numeric behavior at
+runtime. [Floating-point contract syntax](lang.md#floating-point-contracts)
+
 ### Verify executable contracts
 
 Open a workspace for the imported program. Call `verify_workspace` with

@@ -1,6 +1,7 @@
 //! Local, single-principal LLMLang package authoring service.
 
 mod changes;
+mod float_verification;
 mod native;
 mod obligations;
 mod primitive_contracts;
@@ -766,14 +767,35 @@ impl Server {
             }
         }
         let reachable = checked.clone();
+        let obligations = verification_report::behavioral_checks(package, &checked);
+        let mut floating_jobs = Vec::new();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
         let mut boundaries = primitive_contracts::Boundaries::default();
+        if action == "validate" {
+            for (&hash, checks) in &obligations {
+                if let Some(signature) =
+                    float_verification::signature(package, &package.tables["functions"][hash])
+                {
+                    for check in checks
+                        .iter()
+                        .filter(|check| float_verification::handles(check))
+                    {
+                        floating_jobs.push(float_verification::job(
+                            package,
+                            hash,
+                            signature.clone(),
+                            check,
+                            false,
+                        )?);
+                    }
+                }
+            }
+        }
         if action == "verify" {
             boundaries =
                 primitive_contracts::resolve(package, &checked, &edges, native::LINUX_X86_64)?;
             unsupported.append(&mut boundaries.missing);
-            let obligations = verification_report::behavioral_checks(package, &checked);
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
             for (&hash, checks) in &obligations {
@@ -781,8 +803,25 @@ impl Server {
                 let dependencies = boundaries.dependencies.get(hash);
                 if dependencies.is_none() && scalar_source::supported_signature(package, row) {
                     pending.push(hash);
-                } else {
-                    unsupported.extend(checks.iter().cloned().map(|mut check| {
+                    continue;
+                }
+                let float_signature = dependencies
+                    .is_none()
+                    .then(|| float_verification::signature(package, row))
+                    .flatten();
+                for mut check in checks.iter().cloned() {
+                    if let Some(signature) = float_signature
+                        .as_ref()
+                        .filter(|_| float_verification::handles(&check))
+                    {
+                        floating_jobs.push(float_verification::job(
+                            package,
+                            hash,
+                            signature.clone(),
+                            &check,
+                            true,
+                        )?);
+                    } else {
                         check["implementation_hash"] = json!(hash);
                         if let Some(primitives) = dependencies {
                             check["primitive_implementation_hashes"] = json!(primitives);
@@ -794,8 +833,8 @@ impl Server {
                                 "the verifier has no model for this callable signature and body"
                             );
                         }
-                        check
-                    }));
+                        unsupported.push(check);
+                    }
                 }
             }
             for &hash in &checked {
@@ -839,7 +878,7 @@ impl Server {
                     }));
                 }
             }
-            if checked.is_empty() {
+            if checked.is_empty() && floating_jobs.is_empty() {
                 return Ok(if unsupported.is_empty() {
                     let status = if boundaries.rows.is_empty() {
                         "NO_OBLIGATIONS"
@@ -914,6 +953,7 @@ impl Server {
             "package": {"manifest": package.manifest, "tables": tables},
             "entry_impl_hash": entry,
             "version_hash": version_hash,
+            "floating_jobs": floating_jobs,
         });
         let input = serde_json::to_vec(&request)?;
         let mut child = Command::new(&self.python)
