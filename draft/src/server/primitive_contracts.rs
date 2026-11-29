@@ -3,6 +3,7 @@
 use super::{hash, native, scalar_source, BTreeMap, BTreeSet, Package, Result, ServerError};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::sync::OnceLock;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -72,6 +73,9 @@ enum Outcome {
     FloatingSquareRoot {
         parameter: String,
     },
+    SourceOperation {
+        operation: String,
+    },
 }
 
 #[derive(Deserialize, Serialize)]
@@ -87,6 +91,7 @@ enum Effect {
     WriteDescriptor,
     Allocate,
     TerminateProcess,
+    MutateReceiver,
 }
 
 #[derive(Default)]
@@ -95,6 +100,47 @@ pub(super) struct Boundaries<'a> {
     pub missing: Vec<Value>,
     pub dependencies: BTreeMap<&'a str, BTreeSet<&'a str>>,
     pub floating_models: BTreeMap<&'a str, Value>,
+}
+
+fn registry() -> Result<&'static Registry> {
+    static REGISTRY: OnceLock<std::result::Result<Registry, String>> = OnceLock::new();
+    REGISTRY
+        .get_or_init(|| {
+            let registry: Registry = serde_json::from_str(include_str!("primitive_contracts.json"))
+                .map_err(|error| format!("invalid primitive registry: {error}"))?;
+            if registry.schema != "llmlang-primitive-contracts/v1" {
+                return Err("unknown primitive registry schema".into());
+            }
+            Ok(registry)
+        })
+        .as_ref()
+        .map_err(|error| ServerError::new("ToolError", error.clone()))
+}
+
+pub(super) fn operation(
+    row: &Value,
+    target: native::Target<'_>,
+) -> Result<Option<native::SourceOperation>> {
+    let registry = registry()?;
+    if target != (&registry.target.arch, &registry.target.os) {
+        return Ok(None);
+    }
+    let entry = row["impl_hash"]
+        .as_str()
+        .and_then(|id| registry.contracts.get(id));
+    Ok(entry.and_then(|model| {
+        if row["provided_contract_hash"] != model.provided_contract_hash {
+            return None;
+        }
+        match model.outcomes.as_slice() {
+            [Outcome::SourceOperation { operation }]
+                if model.primitive.strip_prefix("builtin__") == Some(operation) =>
+            {
+                native::source_operation(operation)
+            }
+            _ => None,
+        }
+    }))
 }
 
 pub(super) fn resolve<'a>(
@@ -111,16 +157,7 @@ pub(super) fn resolve<'a>(
             }
         }
     }
-    let registry: Registry = serde_json::from_str(include_str!("primitive_contracts.json"))
-        .map_err(|error| {
-            ServerError::new("ToolError", format!("invalid primitive registry: {error}"))
-        })?;
-    if registry.schema != "llmlang-primitive-contracts/v1" {
-        return Err(ServerError::new(
-            "ToolError",
-            "unknown primitive registry schema",
-        ));
-    }
+    let registry = registry()?;
     let target = json!({"arch": arch, "os": os});
     let runtime = hash(&(
         "llmlang-primitive-runtime/v2",
@@ -191,10 +228,13 @@ pub(super) fn resolve<'a>(
                 let floating = single_primitive
                     && entry.effects.is_empty()
                     && entry.requires.is_empty()
-                    && matches!(
-                        entry.outcomes.as_slice(),
-                        [Outcome::FloatingSquareRoot { .. }]
-                    );
+                    && match entry.outcomes.as_slice() {
+                        [Outcome::FloatingSquareRoot { .. }] => true,
+                        [Outcome::SourceOperation { operation }] => {
+                            native::source_operation(operation).is_some_and(|model| model.floating)
+                        }
+                        _ => false,
+                    };
                 let entry = serde_json::to_value(entry)?;
                 let identity = hash(&(
                     &registry.schema,

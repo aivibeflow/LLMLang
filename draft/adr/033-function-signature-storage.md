@@ -58,6 +58,15 @@ erDiagram
 
 ### Package storage and migration
 
+Generic builtin signatures start with an ordered angle-bracket list of
+distinct type variables, such as `<T, U>(value: Iterator<T>,
+other: Iterator<U>) -> Iterator<Pair<T,U>>`. Nested type arguments use
+commas without spaces. Parameter declarations and quantified variable
+names use comma-space separators. The full signature text, including
+the generic prefix, participates in both signature and implementation
+identity. The stored table layout is shared with monomorphic functions.
+[Generic builtin interfaces](045-generic-builtin-interfaces.md)
+
 Under the per-table package layout, a profile adopting this schema includes a `FUNCTION_SIGNATURES` dump and companion index, including an empty pair when the table is empty. Select the record layout and signature text encoding through the repository profile. To upgrade existing packages, validate their records under the original profile, render signature text from each inline typed signature, and rebuild the function rows with verified references. Publish the converted package only after it reconstructs the same typed signatures, implementation identities, and exact bindings.
 
 ## Alternatives and consequences

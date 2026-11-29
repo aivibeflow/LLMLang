@@ -232,25 +232,29 @@ The backend validates this source fragment before emitting Rust.
 Qualified runtime values, host types, attributes, macros, nested
 items, and indirect calls are outside the fragment.
 
-Each method below has a fixed receiver family and argument count.
-The backend translates it to a fixed operation.
+Source operations use the `builtin::` namespace and resolve through an
+interface binding. Pass the value that the operation acts on as its
+first argument. Sequence and iterator operations are generic. For
+example, the canonical signature of `builtin.len` is
+`<T>(value: Sequence<T>) -> Usize`. The backend borrows the value when
+the operation requires it. A mutating operation such as
+`builtin::push(output, byte)` requires a mutable receiver.
 
-| Receiver | Operations |
+| Receiver | Builtin interfaces and behavior |
 | --- | --- |
-| Array, slice, or vector | `len()` and `is_empty()` measure the element count. `iter()` and `iter_mut()` visit elements in order by shared or mutable reference. `to_vec()` copies the elements into an owned vector. |
-| Byte slice | `split(predicate)` yields slices between matching bytes. Leading, trailing, and adjacent delimiters yield empty slices. |
-| Iterator | `zip(other)` pairs elements until either iterator ends. `filter(predicate)` yields matching elements. `next()` advances by one element or returns `None`. `position(predicate)` advances through the first match and returns its relative index, or `None`. |
-| Launch arguments | `join(separator)` concatenates byte arguments with a byte separator between each pair. |
-| Vector | `extend_from_slice(slice)` appends copies of the elements. `push(byte)` appends a byte to a byte vector. |
-| UTF-8 text | `to_owned()` copies text into an owned string. `push(character)` and `push_str(text)` append a Unicode scalar or text. |
-| Integer | `checked_add(right)`, `checked_sub(right)`, and `checked_mul(right)` yield `Some(result)` if it fits, or `None`. `I64.unsigned_abs()` returns a `UI64` magnitude. `UI64.to_string()` formats a decimal integer. `UI8.is_ascii_digit()` tests for bytes `0` through `9`. |
-| Option or result | `and_then(function)` calls the function with the contents of `Some` or yields `None`. `ok()` maps `Ok(value)` to `Some(value)` and errors to `None`. |
-| Float | `to_bits()` reinterprets the bit word. `abs()` computes the absolute value. `F32` and `F64` support `is_finite()` and `is_nan()`. Small formats support `to_f32()` and `to_f64()` as defined below. |
+| Array, slice, or vector | `len` and `is_empty` measure the element count. `iter` and `iter_mut` visit elements in order by shared or mutable reference. `to_vec` copies the elements into an owned vector. |
+| Byte slice | `split` yields slices between bytes matching a predicate. Leading, trailing, and adjacent delimiters yield empty slices. |
+| Iterator | `zip` pairs elements until either iterator ends. `filter` yields matching elements. `next` advances by one element or returns `None`. `position` advances through the first match and returns its relative index, or `None`. |
+| Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
+| Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
+| UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
+| Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `unsigned_abs` returns the magnitude of an `I64` as `UI64`. `to_string` formats a `UI64` in decimal. `is_ascii_digit` tests a `UI8` for bytes `0` through `9`. |
+| Option or result | `and_then` invokes the function on the contents of `Some` or yields `None`. `ok` maps `Ok(value)` to `Some(value)` and errors to `None`. |
+| Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. `abs_*` computes the absolute value. `is_finite_*` and `is_nan_*` classify `F32` and `F64`. Small formats have `to_f32_*`, `to_f64_*`, `from_f32_*`, and `from_f64_*` with a suffix naming the small format. |
 
-Float type constructors are `T::from_bits(word)` and, for small
-formats, `T::from_f32(value)` and `T::from_f64(value)`. The sum-type
-constructors are `Some(value)`, `Ok(value)`, and `Err(error)`.
-Use `libm` functions for integral rounding, sign copying, and square roots.
+The sum-type constructors are `Some(value)`, `Ok(value)`, and
+`Err(error)`. Use `libm` for integral rounding, sign copying, and
+square roots.
 
 ### Small floating-point formats
 
@@ -270,12 +274,12 @@ the all-ones exponent for infinities and NaNs. In `F8E4M3FN`, the two
 encodings with an all-ones exponent and fraction are NaNs. Its other
 encodings are finite.
 
-Use `T::from_bits(bits)` and `value.to_bits()` for exact bit
-reinterpretation, including the NaN and signed-zero encodings.
-Use `T::from_f32(value)` or `T::from_f64(value)` for arithmetic
-conversion with rounding to nearest, ties to even. The methods
-`value.to_f32()` and `value.to_f64()` widen finite values exactly.
-For example, `let half: F16 = F16::from_f32(0.5);`.
+For exact bit reinterpretation, including NaN and signed-zero encodings,
+use functions such as `builtin::from_bits_f16(bits)` and
+`builtin::to_bits_f16(value)`. Narrowing rounds to nearest, ties to even.
+For example, write `let half: F16 = builtin::from_f32_f16(0.5);`.
+Widening through `builtin::to_f32_f16(half)` or
+`builtin::to_f64_f16(half)` preserves finite values exactly.
 
 The types support same-type `+`, `-`, `*`, and `/`, unary negation and
 IEEE comparisons. NaNs are unordered and signed zeros compare equal.
@@ -315,7 +319,7 @@ can specify any small-format value, including a NaN payload. For
 arithmetic expressions in predicates. Use `bits(result)` to check the
 bit pattern of a value returned by the function.
 
-For `(x: F64) -> F8E4M3FN` with body `{ F8E4M3FN::from_f64(x) }`,
+For `(x: F64) -> F8E4M3FN` with body `{ builtin::from_f64_e4m3fn(x) }`,
 the following rules prove that the explicit narrowing returns a finite
 value, including at magnitude 464.
 
@@ -338,10 +342,10 @@ condition to prove obligations on each path. In this body, the
 
 ```text
 {
-    if x.is_finite() && x.abs() <= 464.0 {
-        F8E4M3FN::from_f64(x)
+    if builtin::is_finite_f64(x) && builtin::abs_f64(x) <= 464.0 {
+        builtin::from_f64_e4m3fn(x)
     } else {
-        F8E4M3FN::from_bits(0ui8)
+        builtin::from_bits_e4m3fn(0ui8)
     }
 }
 ```
@@ -349,9 +353,8 @@ condition to prove obligations on each path. In this body, the
 Each arithmetic operation rounds separately to nearest, ties to even.
 A postcondition such as `is_finite(x * x)` can require a finite
 intermediate even when the final result is finite on all paths.
-The fragment also models bit reinterpretation, `.abs()`, `F32`/`F64`
-methods `.is_finite()` and `.is_nan()`, and small-format numeric
-conversions. Use typed unsigned literals and decimal `F32`/`F64`
+Registered builtin models cover bit reinterpretation, absolute value,
+wide-float classification, and small-format numeric conversions. Use typed unsigned literals and decimal `F32`/`F64`
 literals with a suffix or a type supplied by their context.
 
 Use a typed function such as `libm::sqrt_f64(x)` in a body and

@@ -80,19 +80,20 @@ fragment supports immutable bindings, expressions, `if/else` values,
 and `if condition { return value; }` guards. Model each branch under its
 path condition and respect short-circuit evaluation. Include bit
 reinterpretation, explicit conversion between wide and small formats,
-wide classification methods, supported absolute value, comparisons,
-and the arithmetic above. Library sign copying uses bit operations
-expressed in its body.
+comparisons and the arithmetic above. Bit reinterpretation, absolute
+value, float classification, and numeric conversions call registered
+builtin interfaces. Library sign copying uses bit operations expressed
+in its body.
 
 For example, a function taking `x: F64` and returning `F8E4M3FN` can
 establish `ensures is_finite(result)` with this body and no precondition:
 
 ```text
 {
-    if x.is_finite() && x.abs() <= 464.0 {
-        F8E4M3FN::from_f64(x)
+    if builtin::is_finite_f64(x) && builtin::abs_f64(x) <= 464.0 {
+        builtin::from_f64_e4m3fn(x)
     } else {
-        F8E4M3FN::from_bits(0ui8)
+        builtin::from_bits_e4m3fn(0ui8)
     }
 }
 ```

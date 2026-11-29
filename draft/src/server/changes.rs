@@ -1,5 +1,5 @@
 //! Typed workspace changes and their canonical identities.
-use crate::{scalar_source, ServerError};
+use crate::{native, scalar_source, ServerError};
 use llmlang_spg::{content_hash, parse_function_signature, Package};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -598,7 +598,7 @@ fn put(
                 .map_err(|error| invalid(error.to_string()))?;
             let mut body = canonical_body.clone();
             if let Some(source) = body.as_str() {
-                if parsed.clone().into_scalar().is_ok() {
+                if parsed.clone().into_scalar().is_ok() && !native::uses_source_primitive(source) {
                     scalar_source::lower(source)?;
                 }
             } else {

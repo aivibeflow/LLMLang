@@ -31,3 +31,5 @@
 - [ADR-042 — Require proofs for implicit fixed-width integer narrowing](adr/042-fixed-width-integer-conversions.md) — Accepted on 2026-11-29.
 - [ADR-043 — Specify versioned binary floating-point formats](adr/043-versioned-binary-floating-point-formats.md) — Accepted on 2026-11-29.
 - [ADR-044 — Verify floating-point function contracts](adr/044-floating-point-contract-verification.md) — Accepted on 2026-11-29.
+- [ADR-045 — Bind and specialize generic builtin interfaces](adr/045-generic-builtin-interfaces.md) — Accepted on 2026-11-29.
+- [ADR-046 — Define parametric user functions](adr/046-generic-user-functions.md) — Proposed.

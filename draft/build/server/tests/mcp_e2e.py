@@ -430,7 +430,7 @@ def check_documentation(client):
 
 
 def check_program_contracts(client, state):
-    for name in ("builtin", "linux.syscalls", "stdlib"):
+    for name in ("builtin", "linux.syscalls", "builtin-0.1.1", "stdlib"):
         imported = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
         if name == "builtin":
             check_primitive_boundaries(client, imported["snapshot_id"])
@@ -497,7 +497,7 @@ def check_program_contracts(client, state):
         "op":"put_function", "id":"broken",
         "signature":"(source: UI64, destination: UI64, amount: UI64, recipient: Bool) -> UI64",
         "canonical_body": body, "provided_contract": core["providedContractHash"],
-    }, {"op": "set_version", "version": "0.3.0", "expected_version": "0.2.0"}]))
+    }, {"op": "set_version", "version": "0.3.0", "expected_version": "0.2.1"}]))
     refused = client.call("commit_workspace", scope(changes), succeeds=False)
     assert refused["code"] == "VerificationFailed", refused
     rejected = refused["verification"]
@@ -819,7 +819,10 @@ fn main() {{
 
 
 def check_floating_contracts(client, state):
-    operations = [{"op": "set_version", "version": "1", "expected_version": None}]
+    primitive_package = client.call("import_package", {"path": str(DRAFT / "packages/builtin-0.2.1")})
+    operations = [{"op": "set_version", "version": "1", "expected_version": None},
+                  {"op": "pin_dependency", "name": "builtin", "snapshot_id": primitive_package["snapshot_id"],
+                   "expected_snapshot_id": None}]
 
     def declare(name, signature, source, ensures, requires=None, public=None):
         rules = [{"kind": "ensures", "predicate": ensures}]
@@ -857,32 +860,32 @@ def check_floating_contracts(client, state):
         declare(label, f"(magnitude: {kind}, sign: {kind}) -> {kind}", source,
                 f"bits(result) == ((bits(magnitude) & {mask:#x}) | (bits(sign) & {sign:#x}))")
         declare(f"reinterpret_{suffix}", f"(word: UI{width}) -> {kind}",
-                f"{{ let value: {kind} = {kind}::from_bits(word); value }}", "bits(result) == word")
+                f"{{ let value: {kind} = builtin::from_bits_{suffix}(word); value }}", "bits(result) == word")
 
     for suffix, kind, operator, bound in [
         ("f16", "F16", "<", 65520), ("e4m3fn", "F8E4M3FN", "<=", 464), ("e5m2", "F8E5M2", "<", 61440),
     ]:
-        declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ {kind}::from_f64(x) }}",
+        declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ builtin::from_f64_{suffix}(x) }}",
                 "is_finite(result)", f"is_finite(x) and abs(x) {operator} {bound}")
-        declare(f"widen_{suffix}", f"(x: {kind}) -> F32", "{ x.to_f32() }",
+        declare(f"widen_{suffix}", f"(x: {kind}) -> F32", f"{{ builtin::to_f32_{suffix}(x) }}",
                 "exact(x, result)", "is_finite(x)")
 
-    declare("exact_e4m3fn", "(x: F64) -> F8E4M3FN", "{ F8E4M3FN::from_f64(x) }",
+    declare("exact_e4m3fn", "(x: F64) -> F8E4M3FN", "{ builtin::from_f64_e4m3fn(x) }",
             "exact(x, result)", "x == 448 or x == -448 or x == 0")
     declare("guarded_e4m3fn", "(x: F64) -> F8E4M3FN",
             """{
-                if x.is_finite() && x.abs() <= 464.0 {
-                    F8E4M3FN::from_f64(x)
+                if builtin::is_finite_f64(x) && builtin::abs_f64(x) <= 464.0 {
+                    builtin::from_f64_e4m3fn(x)
                 } else {
-                    F8E4M3FN::from_bits(0ui8)
+                    builtin::from_bits_e4m3fn(0ui8)
                 }
             }""", "is_finite(result)")
     declare("guarded_f16", "(x: F64) -> F16",
             """{
-                if !x.is_finite() || x.abs() >= 65520.0 {
-                    return F16::from_bits(0ui16);
+                if !builtin::is_finite_f64(x) || builtin::abs_f64(x) >= 65520.0 {
+                    return builtin::from_bits_f16(0ui16);
                 }
-                F16::from_f64(x)
+                builtin::from_f64_f16(x)
             }""", "is_finite(result)")
     declare("separate_rounding", "(a: F32, b: F32, c: F32) -> F32",
             "{ let product = a * b; product + c }", "bits(result) == 0",
@@ -898,7 +901,7 @@ def check_floating_contracts(client, state):
     workspace = client.call("create_package", {"name": "floating", "language_version": "0.4.4.0.0"})
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "float-proof", operations))
     preview = client.call("verify_workspace", scope(edited))["report"]
-    assert preview["ok"] and preview["report"]["status"] == "VERIFIED", preview
+    assert preview["ok"] and preview["report"]["status"] == "PARTIALLY_VERIFIED", preview
     assert len(preview["report"]["floating_checks"]) == 56
     assert all(row["status"] == "VERIFIED" for row in preview["report"]["floating_checks"])
     assert len(preview["report"]["checks"]) == 1
@@ -908,17 +911,17 @@ def check_floating_contracts(client, state):
 
     workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
     operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
-    declare("lost_value", "(x: F64) -> F8E4M3FN", "{ F8E4M3FN::from_f64(x) }",
+    declare("lost_value", "(x: F64) -> F8E4M3FN", "{ builtin::from_f64_e4m3fn(x) }",
             "exact(x, result)", "x == 464")
-    declare("overflow", "(x: F32) -> F16", "{ F16::from_f32(x) }",
+    declare("overflow", "(x: F32) -> F16", "{ builtin::from_f32_f16(x) }",
             "is_finite(result)", "x == 65520")
-    declare("overflow_e5m2", "(x: F64) -> F8E5M2", "{ F8E5M2::from_f64(x) }",
+    declare("overflow_e5m2", "(x: F64) -> F8E5M2", "{ builtin::from_f64_e5m2(x) }",
             "is_finite(result)", "x == 61440")
-    declare("spurious_mask", "(value: F16) -> F16", "{ value.abs() }",
+    declare("spurious_mask", "(value: F16) -> F16", "{ builtin::abs_f16(value) }",
             "bits(result) == bits(value)", "bits(value) == 0x8000")
     overflow_source = """{
     let product = x * x;
-    if product.is_finite() {
+    if builtin::is_finite_f32(product) {
         product + x
     } else {
         1.0f32
@@ -930,7 +933,7 @@ def check_floating_contracts(client, state):
         {"kind": "requires", "predicate": "is_finite(x) and abs(x) <= 464"},
         {"kind": "ensures", "predicate": "is_finite(result)"},
     ]})
-    declare("narrow_provider", "(x: F64) -> F8E4M3FN", "{ F8E4M3FN::from_f64(x) }",
+    declare("narrow_provider", "(x: F64) -> F8E4M3FN", "{ builtin::from_f64_e4m3fn(x) }",
             "is_finite(result)", "x == 464", public=local("wide_public"))
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "bad-float-proof", operations))
     refused = client.call("commit_workspace", scope(edited), succeeds=False)
@@ -945,10 +948,9 @@ def check_floating_contracts(client, state):
         assert failure["kind"] == "body-postcondition", failure
         assert failure["contract"]["contract_hash"] == edited["identities"][f"{name}_contract"], failure
         assert failure["evidence"]["counterexample"]["result"] == {"type": result_type, "bits": result_bits}
-    assert failures[edited["identities"]["overflow"]]["evidence"]["intermediates"] == [{
-        "operation": "F16::from_f32", "line": 1, "column": 3, "type": "F16",
-        "bits": "0x7c00", "classification": "infinite",
-    }]
+    narrowing, = failures[edited["identities"]["overflow"]]["evidence"]["intermediates"]
+    assert narrowing["operation"] == "from_f32_f16" and narrowing["bits"] == "0x7c00", narrowing
+    assert narrowing["classification"] == "infinite" and narrowing["implementation_hash"], narrowing
     refinement = failures[edited["identities"]["narrow_provider"]]
     assert refinement["kind"] == "provider-precondition", refinement
     assert refinement["contract"]["contract_hash"] == edited["identities"]["narrow_provider_contract"]
@@ -978,13 +980,15 @@ def check_floating_contracts(client, state):
 
 
 def check_floating_calls(client):
-    primitives = client.call("import_package", {"path": str(DRAFT / "packages/builtin-0.2.0")})
+    primitives = client.call("import_package", {"path": str(DRAFT / "packages/builtin-0.2.1")})
     dependency = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
     workspace = client.call("create_package", {"name": "floatcalls", "language_version": "0.4.4.0.0"})
     workspace_id = workspace["workspace_id"]
     first = client.call("apply_change_set", apply_request(workspace_id, 0, "sqrt-provider", [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "libm", "snapshot_id": dependency["snapshot_id"],
+         "expected_snapshot_id": None},
+        {"op": "pin_dependency", "name": "builtin", "snapshot_id": primitives["snapshot_id"],
          "expected_snapshot_id": None},
         {"op": "put_contract", "id": "root_contract", "rules": [
             {"kind": "requires", "predicate": "input == 4"},
@@ -1000,6 +1004,8 @@ def check_floating_calls(client):
         ("function-value-bypass", "{ let operation = f32::sqrt; input }", "qualified value path"),
         ("undeclared-method", "{ input.recip() }", "unsupported LLMLang method"),
         ("wrong-method-arity", "{ input.to_bits(0) }", "unsupported LLMLang method"),
+        ("old-constructor", "{ F32::from_bits(0ui32) }", "has no interface"),
+        ("wrong-builtin-arity", "{ builtin::abs_f32(input, 0) }", "wrong builtin argument count"),
         ("host-function", "{ std::convert::identity(input) }", "has no interface"),
         ("host-macro", "{ vec![input][0] }", "macros are unsupported"),
         ("host-type", "{ let other: std::primitive::f32 = input; other }", "type is outside"),
@@ -1096,7 +1102,7 @@ def check_floating_calls(client):
 
     workspace = client.call("open_workspace", {"snapshot_id": primitives["snapshot_id"]})
     changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "modified-sqrt", [
-        {"op": "set_version", "version": "0.2.1", "expected_version": "0.2.0"},
+        {"op": "set_version", "version": "0.2.2", "expected_version": "0.2.1"},
         {"op": "put_function", "id": "modified", "signature": "(value: F64) -> F64",
          "canonical_body": "{ builtin__sqrt_f64(-value) }", "provided_contract": builtin["contract_hash"]},
     ]))

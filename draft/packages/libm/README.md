@@ -1,11 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.5.2` is an SPG library for LLMLang `0.4.4.0.0`.
-Import [`builtin` version `0.2.0`](../builtin-0.2.0/README.md) first.
+`libm` version `0.5.3` is an SPG library for LLMLang `0.4.4.0.0`.
+Import [`builtin` version `0.2.1`](../builtin-0.2.1/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.5.2`. In an MCP Change Set, pass the snapshot ID returned by
+release `0.5.3`. In an MCP Change Set, pass the snapshot ID returned by
 import to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 

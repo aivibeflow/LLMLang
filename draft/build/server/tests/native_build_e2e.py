@@ -150,7 +150,7 @@ def check_builtin(artifact, exports, directory):
 def check_libm(client, directory):
     package = PACKAGES / "libm"
     original = read_package(package)
-    client.call("import_package", {"path": str(PACKAGES / "builtin-0.2.0")})
+    primitives = client.call("import_package", {"path": str(PACKAGES / "builtin-0.2.1")})
     imported = client.call("import_package", {"path": str(package)})
     built = client.call("build_package", {
         "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
@@ -263,17 +263,20 @@ fn check_f32() {
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "libm", "snapshot_id": imported["snapshot_id"],
          "expected_snapshot_id": None},
+        {"op": "pin_dependency", "name": "builtin", "snapshot_id": primitives["snapshot_id"],
+         "expected_snapshot_id": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
          "canonical_body": """{
     let root: F64 = libm::sqrt_f64(libm::fabs(-9.0));
     let input: UI32 = 0x4180_0000ui32;
-    let narrow: F32 = libm::sqrtf(F32::from_bits(input));
-    let half: F16 = libm::sqrtf16(F16::from_bits(0x4400ui16));
-    let tiny: F8E4M3FN = libm::ceil_e4m3fn(F8E4M3FN::from_f32(1.5));
-    let wide: F8E5M2 = libm::round_ties_even_e5m2(F8E5M2::from_f64(2.5));
-    if root == 3.0 && narrow == 4.0 && half.to_f64() == 2.0
-        && tiny.to_bits() == 0x40ui8 && wide.to_f32() == 2.0 { 0 } else { 1 }
+    let narrow: F32 = libm::sqrtf(builtin::from_bits_f32(input));
+    let half: F16 = libm::sqrtf16(builtin::from_bits_f16(0x4400ui16));
+    let tiny: F8E4M3FN = libm::ceil_e4m3fn(builtin::from_f32_e4m3fn(1.5));
+    let wide: F8E5M2 = libm::round_ties_even_e5m2(builtin::from_f64_e5m2(2.5));
+    if root == 3.0 && narrow == 4.0 && builtin::to_f64_f16(half) == 2.0
+        && builtin::to_bits_e4m3fn(tiny) == 0x40ui8 && builtin::to_f32_e5m2(wide) == 2.0
+        && builtin::len([narrow]) == 1 && builtin::len([half, half]) == 2 { 0 } else { 1 }
 }""",
          "provided_contract": local("plain")},
         {"op": "put_interface", "id": "entry", "name": "mathcheck.main", "public_contract": local("plain")},
@@ -363,6 +366,9 @@ def exercise(executable, directory):
         assert len(programs) == 5
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
+        source_builtin = PACKAGES / "builtin-0.1.1"
+        client.call("import_package", {"path": str(source_builtin)})
+        source_exports = selected_exports(read_package(source_builtin))
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
             before = read_package(package)
@@ -475,9 +481,16 @@ def exercise(executable, directory):
             linux_calls = {name.rsplit(".", 1)[-1] for name, impl in linux_exports.items()
                            if impl in callee_pins}
             builtin_calls = {name for name, impl in builtin_exports.items() if impl in callee_pins}
+            source_calls = {name for name, impl in source_exports.items()
+                            if name not in builtin_exports and impl in callee_pins}
+            assert source_calls == {
+                f"builtin.{name}" for name in re.findall(r"\bbuiltin::(\w+)\(", body)
+                if f"builtin.{name}" not in builtin_exports
+            }, (package, source_calls)
             local_calls = callee_pins & functions.keys()
             calls_stdlib_write = stdlib_write in callee_pins
-            assert len(linux_calls) + len(builtin_calls) + len(local_calls) + calls_stdlib_write == len(callee_pins), (package, obligations)
+            assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(local_calls)
+                    + calls_stdlib_write == len(callee_pins)), (package, obligations)
             reachable_linux = linux_calls | ({"write"} if calls_stdlib_write else set())
             assert generated == reachable_linux, (package, generated, reachable_linux)
             expected_builtin = builtin_calls | ({"builtin.syscall"} if reachable_linux else set())
@@ -488,7 +501,7 @@ def exercise(executable, directory):
                 check_native_edits(client, imported["snapshot_id"], main, before,
                                    builtin_exports["builtin.write"])
             elif package == syscall_hello:
-                assert callee_pins == {linux_exports["linux.syscalls.write"]}
+                assert callee_pins == {linux_exports["linux.syscalls.write"], source_exports["builtin.len"]}
             if package in (hello, syscall_hello):
                 assert execute(artifact) == (0, b"Hello, world!\n")
                 assert execute(artifact, "ignored", data=b"ignored") == (0, b"Hello, world!\n")
@@ -501,7 +514,7 @@ def exercise(executable, directory):
                 finally:
                     os.close(write_end)
             elif package == echo_args:
-                assert callee_pins == {stdlib_write}
+                assert callee_pins == {stdlib_write, source_exports["builtin.join"], source_exports["builtin.push"]}
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
             elif package == calculator:
@@ -512,10 +525,10 @@ def exercise(executable, directory):
                 assert len(local_calls) == 3 and main["implHash"] not in local_calls
                 check_balance_transfer(artifact)
             elif package.name == "0004-syscall-echo":
-                errno_impl = builtin_exports["builtin.errno_message"]
+                read_impl = linux_exports["linux.syscalls.read"]
                 wrapper = next(link for link in main_object["outgoing"]
                                if link["relation"] == "Callee"
-                               and link["uri"].rsplit("/", 1)[-1].replace("%3A", ":") != errno_impl)
+                               and link["uri"].rsplit("/", 1)[-1].replace("%3A", ":") == read_impl)
                 wrapper_object = read_object(client, wrapper["uri"])
                 assert any(link["relation"] == "Callee"
                            and link["uri"].rsplit("/", 1)[-1].replace("%3A", ":") == syscall_impl

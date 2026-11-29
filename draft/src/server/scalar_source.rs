@@ -28,6 +28,9 @@ pub(super) fn lower(source: &str) -> Result<Value> {
 
 /// Is the callable boundary supported by checked scalar lowering?
 pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
+    if row["canonical_body"].as_str().is_some_and(super::native::uses_source_primitive) {
+        return false;
+    }
     package
         .function_signature(row)
         .and_then(llmlang_spg::FunctionSignature::into_scalar)

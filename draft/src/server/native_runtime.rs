@@ -36,48 +36,6 @@ impl<T: LlmlangChecked> LlmlangChecked for &mut T {
     }
 }
 
-trait LlmlangFloatBits: Sized {
-    type Bits;
-    fn to_bits(self) -> Self::Bits;
-    fn abs(self) -> Self;
-}
-
-trait LlmlangWideFloat {
-    fn is_finite(self) -> bool;
-    fn is_nan(self) -> bool;
-}
-
-macro_rules! llmlang_float_bits {
-    ($kind:ty, $word:ty) => {
-        impl LlmlangFloatBits for $kind {
-            type Bits = $word;
-            fn to_bits(self) -> Self::Bits {
-                <$kind>::to_bits(self)
-            }
-            fn abs(self) -> Self {
-                <$kind>::abs(self)
-            }
-        }
-    };
-}
-
-macro_rules! llmlang_wide_float {
-    ($kind:ty, $word:ty) => {
-        llmlang_float_bits!($kind, $word);
-        impl LlmlangWideFloat for $kind {
-            fn is_finite(self) -> bool {
-                <$kind>::is_finite(self)
-            }
-            fn is_nan(self) -> bool {
-                <$kind>::is_nan(self)
-            }
-        }
-    };
-}
-
-llmlang_wide_float!(f32, u32);
-llmlang_wide_float!(f64, u64);
-
 type ExitStatus = i32;
 type I32 = i32;
 type AbiResult = isize;
