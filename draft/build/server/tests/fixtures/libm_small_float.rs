@@ -1,5 +1,5 @@
 // The MCP test appends this harness after importing the generated export symbols.
-use llmlang_native::{E4M3FN, E5M2, F16};
+use llmlang_native::{F16, F8E4M3FN, F8E5M2};
 
 struct Reference {
     finite: Vec<f64>,
@@ -221,7 +221,7 @@ fn check_small_floats() {
         sqrt_f16
     );
     exercise_small_float!(
-        E4M3FN,
+        F8E4M3FN,
         u8,
         Reference::new(4, 3, 0x7e, 0x7f, 464.0),
         true,
@@ -234,7 +234,7 @@ fn check_small_floats() {
         sqrt_e4m3fn
     );
     exercise_small_float!(
-        E5M2,
+        F8E5M2,
         u8,
         Reference::new(5, 2, 0x7b, 0x7e, 61440.0),
         true,

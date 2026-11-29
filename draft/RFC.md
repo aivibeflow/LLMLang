@@ -495,6 +495,16 @@ The repository profile must specify the exact signature text grammar, digest enc
 General proofs for mutable state and external effects, author-defined
 foreign assumptions, and discharge of native assumptions remain open.
 
+### Proposed binary floating-point formats
+
+The draft native implementation uses the proposed IEEE 754-2019
+binary16, binary32, and binary64 encodings for `F16`, `F32`, and
+`F64`. It uses OCP OFP8 revision 1.1 E4M3 and E5M2 encodings for
+`F8E4M3FN` and `F8E5M2`. The proposal fixes round to nearest, ties to
+even, and selects non-saturating FP8 conversions. It also specifies
+LLMLang arithmetic for FP8. Formal floating-point verification and
+the C floating-point environment remain open.
+
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
 ## Sources
@@ -528,3 +538,4 @@ foreign assumptions, and discharge of native assumptions remain open.
 - [ADR-040 — Record native primitive contracts and trust at the verification boundary](adr/040-native-primitive-contracts.md)
 - [ADR-041 — Record executable entry-point observations as process cases](adr/041-entry-point-process-cases.md)
 - [ADR-042 — Require proofs for implicit fixed-width integer narrowing](adr/042-fixed-width-integer-conversions.md)
+- [ADR-043 — Specify versioned binary floating-point formats (proposed)](adr/043-versioned-binary-floating-point-formats.md)
