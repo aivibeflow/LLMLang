@@ -23,7 +23,7 @@ use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-const VERSIONS: &[&str] = &[llmlang_spg::LANGUAGE_VERSION];
+const VERSIONS: &[&str] = llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS;
 const BUILTIN: &str = "builtin";
 type Result<T> = std::result::Result<T, ServerError>;
 
@@ -219,7 +219,7 @@ impl Server {
                 if !VERSIONS.contains(&args.language_version.as_str()) {
                     return Err(ServerError::new(
                         "UnsupportedProfile",
-                        format!("expected LLMLang {}", llmlang_spg::LANGUAGE_VERSION),
+                        format!("expected LLMLang {}", VERSIONS.join(" or ")),
                     ));
                 }
                 let package = Package::empty(Manifest {
@@ -1405,7 +1405,7 @@ fn check_current_state(state: &State) -> Result<()> {
                 .map(|workspace| &workspace.program),
         )
         .any(|program| {
-            program.manifest.language_version != llmlang_spg::LANGUAGE_VERSION
+            !VERSIONS.contains(&program.manifest.language_version.as_str())
                 || program.manifest.language_component_registry_digest != registry
                 || program.tables["contracts"]
                     .values()

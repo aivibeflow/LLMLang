@@ -1,0 +1,45 @@
+# LLMLang math library
+
+`libm` version `0.4.0` is an SPG library for LLMLang `0.4.3.0.0`.
+Import this directory with `import_package` and build the returned snapshot
+with `build_package` for `linux-x86_64`. The package has no dependencies.
+A consuming package uses the same language version and depends on
+release `0.4.0`. In an MCP Change Set, pass the snapshot ID returned by
+import to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
+for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
+
+All exports take and return the type in their column. `copysign` takes two
+arguments, magnitude and sign. Each other function takes one argument.
+
+| `F64` export | `F32` export | C names for `F64`, `F32` | Behavior |
+| --- | --- | --- | --- |
+| `abs_f64` | `abs_f32` | `fabs`, `fabsf` | Clear the sign bit and preserve all other bits. |
+| `copysign_f64` | `copysign_f32` | `copysign`, `copysignf` | Replace the sign bit of `magnitude` with that of `sign`. |
+| `trunc_f64` | `trunc_f32` | `trunc`, `truncf` | Round toward zero. |
+| `floor_f64` | `floor_f32` | `floor`, `floorf` | Round toward negative infinity. |
+| `ceil_f64` | `ceil_f32` | `ceil`, `ceilf` | Round toward positive infinity. |
+| `round_ties_even_f64` | `round_ties_even_f32` | `roundeven`, `roundevenf` (C23) | Round to the nearest integer, choosing the even integer on a tie. |
+| `sqrt_f64` | `sqrt_f32` | `sqrt`, `sqrtf` | Compute the correctly rounded square root in the argument's format. Preserve signed zero and positive infinity. Negative nonzero inputs and NaNs produce NaN. |
+
+All seven operations also have `_f16`, `_e4m3fn`, and `_e5m2` exports.
+For example, `libm::sqrt_f16(x)` takes and returns `F16`, and
+`libm::sqrt_e4m3fn(x)` takes and returns `E4M3FN`. They follow the behavior
+in the table, rounded in their own format. `F16` has the additional
+`_Float16` spellings `fabsf16`, `copysignf16`, `truncf16`, `floorf16`,
+`ceilf16`, `roundevenf16`, and `sqrtf16`.
+
+These names are under the `libm` namespace. Each alias shares the
+implementation and public contract of its corresponding function.
+`libm::abs` and `libm::round_ties_even` remain available for `F64`.
+
+The four integer-rounding functions retain the sign of zero and pass
+infinities and NaNs through. The package records these specifications as
+contract text. The native end-to-end tests check the executable behavior.
+The tests enumerate every input encoding of `F16`, `E4M3FN`, and `E5M2`
+and every pair of encodings for the two eight-bit formats.
+Floating-point proofs and transcendental functions such as `sin`, `cos`,
+`exp`, and `log` remain open.
+
+C naming is supported for the operations listed above. The C ABI, dynamic
+rounding modes, floating-point exception flags and C `errno` behavior
+remain deferred.

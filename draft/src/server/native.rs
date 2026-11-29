@@ -241,10 +241,22 @@ fn call_spelling(path: &syn::Path) -> String {
 }
 
 #[derive(Default)]
-struct SourceCalls {
+struct SourceCalls<'a> {
     names: BTreeSet<String>,
     direct: BTreeSet<ResolvedCall>,
     error: Option<ServerError>,
+    language_version: &'a str,
+}
+
+fn float_constructor<'a>(version: &str, name: &'a str) -> Option<(&'static str, &'a str)> {
+    let (kind, constructor) = name.split_once("::")?;
+    let lowered = llmlang_spg::float_kind(version, kind)?;
+    match (kind, constructor) {
+        (_, "from_bits") | ("F16" | "E4M3FN" | "E5M2", "from_f32" | "from_f64") => {
+            Some((lowered, constructor))
+        }
+        _ => None,
+    }
 }
 
 fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
@@ -265,7 +277,7 @@ fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
     })
 }
 
-impl VisitMut for SourceCalls {
+impl VisitMut for SourceCalls<'_> {
     fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
         if let Expr::Path(path) = call.func.as_ref() {
             let name = call_spelling(&path.path);
@@ -278,6 +290,11 @@ impl VisitMut for SourceCalls {
                         self.error.get_or_insert(error);
                     }
                 }
+            } else if float_constructor(self.language_version, &name).is_some() {
+                if call.args.len() != 1 {
+                    self.error
+                        .get_or_insert_with(|| invalid(format!("{name} requires one argument")));
+                }
             } else if !matches!(name.as_str(), "Some" | "Ok" | "Err") {
                 self.names.insert(name);
             }
@@ -286,11 +303,14 @@ impl VisitMut for SourceCalls {
     }
 }
 
-fn source_calls(owner: &str, row: &Value) -> Result<SourceCalls> {
+fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value) -> Result<SourceCalls<'a>> {
     let source = row["canonical_body"]
         .as_str()
         .ok_or_else(|| invalid("native implementation requires plain source"))?;
-    let mut calls = SourceCalls::default();
+    let mut calls = SourceCalls {
+        language_version: &package.manifest.language_version,
+        ..SourceCalls::default()
+    };
     if is_syscall_wrapper(owner, row) {
         // Some ABI operand names are reserved Rust words.
         calls.names.insert("builtin::syscall".into());
@@ -339,7 +359,7 @@ pub(super) fn implementation_identity(
     row: &Value,
     catalog: &Catalog,
 ) -> Result<String> {
-    let calls = interface_calls(source_calls(owner, row)?.names, catalog)?;
+    let calls = interface_calls(source_calls(owner, package, row)?.names, catalog)?;
     let material = json!({
         "typed_signature": package.function_signature(row).map_err(validation)?.typed,
         "canonical_body": row["canonical_body"],
@@ -363,7 +383,7 @@ fn resolve_source(
         .get(row["impl_hash"].as_str().unwrap())
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let mut calls = BTreeMap::new();
-    let source = source_calls(owner, row)?;
+    let source = source_calls(owner, package, row)?;
     let mut resolved = source.direct;
     for pin in &resolved {
         let callee = package.tables["functions"]
@@ -456,6 +476,7 @@ struct Lower<'a> {
     calls: &'a BTreeMap<String, Call>,
     used: BTreeSet<String>,
     requirements: &'a mut RuntimeRequirements,
+    language_version: &'a str,
     error: Option<ServerError>,
 }
 
@@ -519,17 +540,30 @@ impl VisitMut for Lower<'_> {
     }
 
     fn visit_type_mut(&mut self, kind: &mut Type) {
-        if matches!(kind, Type::Path(path) if path.qself.is_none() && path.path.is_ident("UI64")) {
-            *kind = parse_quote!(u64);
+        if let Type::Path(path) = kind {
+            if let Some(name) = path.path.get_ident().filter(|_| path.qself.is_none()) {
+                let lowered = match name.to_string().as_str() {
+                    "UI8" => Some("u8"),
+                    "UI16" => Some("u16"),
+                    "UI32" => Some("u32"),
+                    "UI64" => Some("u64"),
+                    name => llmlang_spg::float_kind(self.language_version, name),
+                };
+                if let Some(lowered) = lowered {
+                    let ident = syn::Ident::new(lowered, name.span());
+                    *kind = parse_quote!(#ident);
+                }
+            }
         }
         visit_mut::visit_type_mut(self, kind);
     }
 
     fn visit_lit_int_mut(&mut self, literal: &mut syn::LitInt) {
-        if literal.suffix() == "ui64" {
+        if let Some(width @ ("8" | "16" | "32" | "64")) = literal.suffix().strip_prefix("ui") {
             let spelling = literal.to_string();
-            let value = spelling.strip_suffix("ui64").expect("UI64 literal suffix");
-            *literal = syn::LitInt::new(&format!("{value}u64"), literal.span());
+            let offset = spelling.len() - literal.suffix().len();
+            let value = &spelling[..offset];
+            *literal = syn::LitInt::new(&format!("{value}u{width}"), literal.span());
         }
     }
 
@@ -637,6 +671,12 @@ impl VisitMut for Lower<'_> {
             *expr = parse_quote!(unsafe { #func(#(#words),*) });
             return;
         }
+        if let Some((kind, constructor)) = float_constructor(self.language_version, &name) {
+            let kind = format_ident!("{kind}");
+            let constructor = format_ident!("{constructor}");
+            call.func = Box::new(parse_quote!(#kind::#constructor));
+            return;
+        }
         if name.starts_with("builtin__") {
             self.requirements.builtins.insert(name.clone());
         }
@@ -704,6 +744,7 @@ fn lower_body(
         calls: &calls,
         used: BTreeSet::new(),
         requirements,
+        language_version: &package.manifest.language_version,
         error: None,
     };
     lower.visit_block_mut(&mut body);
@@ -732,7 +773,7 @@ fn lower_body(
     Ok((body, resolved))
 }
 
-fn library_type(kind: &Value, parameter: bool) -> Result<Type> {
+fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
     if kind == "I32" {
         return Ok(parse_quote!(I32));
     }
@@ -742,6 +783,13 @@ fn library_type(kind: &Value, parameter: bool) -> Result<Type> {
         .and_then(super::scalar_source::rust_integer)
     {
         return Ok(parse_quote!(#integer));
+    }
+    if let Some(float) = kind
+        .as_str()
+        .and_then(|name| llmlang_spg::float_kind(version, name))
+    {
+        let float = format_ident!("{float}");
+        return Ok(parse_quote!(#float));
     }
     match (kind.as_str(), parameter) {
         (Some("Bool"), _) => Ok(parse_quote!(bool)),
@@ -932,11 +980,16 @@ pub(super) fn lower(
             .map(|parameter| {
                 let name: syn::Ident =
                     syn::parse_str(parameter["name"].as_str().unwrap_or("")).map_err(validation)?;
-                let kind = library_type(&parameter["type"], true)?;
+                let kind =
+                    library_type(&package.manifest.language_version, &parameter["type"], true)?;
                 Ok(quote!(#name: #kind))
             })
             .collect::<Result<Vec<_>>>()?;
-        let mut result = library_type(&signature["result"], false)?;
+        let mut result = library_type(
+            &package.manifest.language_version,
+            &signature["result"],
+            false,
+        )?;
         if super::scalar_source::supported_signature(package, row) {
             checked_arithmetic = true;
             result = parse_quote!(core::result::Result<#result, LlmlangError>);
@@ -965,6 +1018,9 @@ pub(super) fn lower(
         translation_unit.push_str("#![no_std]\n#![no_main]\n");
     }
     translation_unit.push_str(include_str!("native_runtime.rs"));
+    if package.manifest.language_version == llmlang_spg::SMALL_FLOAT_LANGUAGE_VERSION {
+        translation_unit.push_str(include_str!("native_small_float.rs"));
+    }
     if freestanding {
         translation_unit.push_str(include_str!("native_start.rs"));
     } else {

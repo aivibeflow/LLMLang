@@ -14,7 +14,7 @@ import tempfile
 
 import json
 
-from mcp_e2e import apply_request, read_object, scope, server
+from mcp_e2e import apply_request, local, read_object, scope, server
 
 DRAFT = Path(__file__).resolve().parents[3]
 EXAMPLES = DRAFT / "examples"
@@ -147,6 +147,146 @@ def check_builtin(artifact, exports, directory):
     assert output.read_bytes() == "Привет!\n".encode()
 
 
+def check_libm(client, directory):
+    package = PACKAGES / "libm"
+    original = read_package(package)
+    imported = client.call("import_package", {"path": str(package)})
+    built = client.call("build_package", {
+        "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+    })
+    operations = {"abs", "ceil", "copysign", "floor", "round_ties_even", "sqrt", "trunc"}
+    names = operations | {
+        f"{name}_{suffix}" for name in operations for suffix in ("f32", "f16", "e4m3fn", "e5m2")
+    }
+    aliases = {f"{name}_f64": name for name in operations}
+    aliases.update({
+        "fabs": "abs", "fabsf": "abs_f32", "ceilf": "ceil_f32", "copysignf": "copysign_f32",
+        "floorf": "floor_f32", "roundeven": "round_ties_even", "roundevenf": "round_ties_even_f32",
+        "sqrtf": "sqrt_f32", "truncf": "trunc_f32",
+    })
+    c_names = {"abs": "fabs", "round_ties_even": "roundeven"}
+    aliases.update({f"{c_names.get(name, name)}f16": f"{name}_f16" for name in operations})
+    exports = built["exports"]
+    assert set(exports) == {f"libm.{name}" for name in names | aliases.keys()}, exports
+    implementations = selected_exports(original)
+    for alias, operation in aliases.items():
+        assert implementations[f"libm.{alias}"] == implementations[f"libm.{operation}"]
+        assert exports[f"libm.{alias}"] == exports[f"libm.{operation}"]
+    harness = Path(directory, "libm-test.rs")
+    small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")
+    imports = "\n".join(f"use llmlang_native::{exports[f'libm.{name}']} as {name};"
+                        for name in sorted(names))
+    harness.write_text(imports + """
+fn main() {
+    check_f32();
+    check_small_floats();
+    let negative_nan = f64::from_bits(0xfff8_0000_0000_1234);
+    assert_eq!(abs(negative_nan).to_bits(), 0x7ff8_0000_0000_1234);
+    assert_eq!(copysign(negative_nan, 0.0).to_bits(), 0x7ff8_0000_0000_1234);
+    assert_eq!(copysign(0.0, -0.0).to_bits(), (-0.0f64).to_bits());
+    assert_eq!(sqrt(2.0).to_bits(), 0x3ff6_a09e_667f_3bcd);
+    assert_eq!(sqrt(f64::from_bits(1)).to_bits(), 0x1e60_0000_0000_0000);
+    assert_eq!(sqrt(-0.0).to_bits(), (-0.0f64).to_bits());
+    assert_eq!(sqrt(f64::INFINITY), f64::INFINITY);
+    assert!(sqrt(-1.0).is_nan() && sqrt(negative_nan).is_nan());
+
+    let rounding: [(fn(f64) -> f64, fn(f64) -> f64); 4] = [
+        (trunc, f64::trunc), (floor, f64::floor), (ceil, f64::ceil),
+        (round_ties_even, f64::round_ties_even),
+    ];
+    let samples = [
+        0.0, -0.0, 0.5, -0.5, 1.5, -1.5, 2.5, -2.5, f64::from_bits(1),
+        -f64::from_bits(1), f64::MIN_POSITIVE, f64::MAX, 4503599627370495.5,
+        f64::INFINITY, f64::NEG_INFINITY, negative_nan, f64::from_bits(0x7ff0_0000_0000_0001),
+    ];
+    let mut bits = 123456789u64;
+    let random_values = std::iter::from_fn(|| {
+        bits ^= bits << 13;
+        bits ^= bits >> 7;
+        bits ^= bits << 17;
+        Some(f64::from_bits(bits))
+    });
+    for value in samples.into_iter().chain(random_values.take(8192)) {
+        for (actual, reference) in rounding {
+            let expected = if value.is_nan() { value } else { reference(value) };
+            assert_eq!(actual(value).to_bits(), expected.to_bits(), "input {:x}", value.to_bits());
+        }
+    }
+}
+
+fn check_f32() {
+    let negative_nan = f32::from_bits(0xffc0_1234);
+    assert_eq!(abs_f32(negative_nan).to_bits(), 0x7fc0_1234);
+    assert_eq!(copysign_f32(negative_nan, 0.0).to_bits(), 0x7fc0_1234);
+    assert_eq!(copysign_f32(0.0, -0.0).to_bits(), (-0.0f32).to_bits());
+    assert_eq!(sqrt_f32(2.0).to_bits(), 0x3fb5_04f3);
+    assert_eq!(sqrt_f32(f32::from_bits(1)).to_bits(), 0x1a35_04f3);
+    assert_eq!(sqrt_f32(-0.0).to_bits(), (-0.0f32).to_bits());
+    assert_eq!(sqrt_f32(f32::INFINITY), f32::INFINITY);
+    assert!(sqrt_f32(-1.0).is_nan() && sqrt_f32(negative_nan).is_nan());
+
+    let rounding: [(fn(f32) -> f32, fn(f32) -> f32); 4] = [
+        (trunc_f32, f32::trunc), (floor_f32, f32::floor), (ceil_f32, f32::ceil),
+        (round_ties_even_f32, f32::round_ties_even),
+    ];
+    let samples = [
+        0.0, -0.0, 0.5, -0.5, 1.5, -1.5, 2.5, -2.5, f32::from_bits(1),
+        -f32::from_bits(1), f32::MIN_POSITIVE, f32::MAX, 8388607.5,
+        f32::INFINITY, f32::NEG_INFINITY, negative_nan, f32::from_bits(0x7f80_0001),
+    ];
+    let mut bits = 123456789u32;
+    let random_values = std::iter::from_fn(|| {
+        bits ^= bits << 13;
+        bits ^= bits >> 17;
+        bits ^= bits << 5;
+        Some(f32::from_bits(bits))
+    });
+    for value in samples.into_iter().chain(random_values.take(8192)) {
+        for (actual, reference) in rounding {
+            let expected = if value.is_nan() { value } else { reference(value) };
+            assert_eq!(actual(value).to_bits(), expected.to_bits(), "input {:x}", value.to_bits());
+        }
+    }
+}
+""" + small_float_cases, encoding="utf-8")
+    tester = Path(directory, "libm-test")
+    subprocess.run(
+        [os.environ["LLMLANG_REAL_RUSTC"], "--edition=2021", "--crate-name", "libm_test",
+         "--extern", f"llmlang_native={built['artifact']}", "-o", tester, harness],
+        check=True, timeout=30,
+    )
+    assert execute(tester) == (0, b"")
+
+    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "0.4.3.0.0"})
+    edits = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "use-libm", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "libm", "snapshot_id": imported["snapshot_id"],
+         "expected_snapshot_id": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+         "canonical_body": """{
+    let root: F64 = libm::sqrt_f64(libm::fabs(-9.0));
+    let input: UI32 = 0x4180_0000ui32;
+    let narrow: F32 = libm::sqrtf(F32::from_bits(input));
+    let half: F16 = libm::sqrtf16(F16::from_bits(0x4400ui16));
+    let tiny: E4M3FN = libm::ceil_e4m3fn(E4M3FN::from_f32(1.5));
+    let wide: E5M2 = libm::round_ties_even_e5m2(E5M2::from_f64(2.5));
+    if root == 3.0 && narrow == 4.0 && half.to_f64() == 2.0
+        && tiny.to_bits() == 0x40ui8 && wide.to_f32() == 2.0 { 0 } else { 1 }
+}""",
+         "provided_contract": local("plain")},
+        {"op": "put_interface", "id": "entry", "name": "mathcheck.main", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("entry"), "implementation": local("main"),
+         "expected_implementation": None},
+    ]))
+    committed = client.call("commit_workspace", scope(edits))
+    executable = client.call("build_package", {
+        "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
+    })
+    assert execute(executable["artifact"]) == (0, b"")
+    assert read_package(package) == original
+
+
 def check_native_edits(client, snapshot, main, before, callee):
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
     workspace_id = workspace["workspace_id"]
@@ -208,6 +348,7 @@ def exercise(executable, directory):
     os.environ["TMPDIR"] = str(compile_tmp)
 
     with server(executable, Path(directory, "state"), "python3") as client:
+        check_libm(client, directory)
         builtin = PACKAGES / "builtin"
         dependency = PACKAGES / "linux.syscalls"
         stdlib = PACKAGES / "stdlib"

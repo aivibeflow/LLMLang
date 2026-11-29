@@ -6,6 +6,7 @@ Runnable examples are in [draft/examples](../examples/README.md).
 | Package | Version | Dependency |
 | --- | --- | --- |
 | [builtin](builtin/README.md) | `0.1.0` | |
+| [libm](libm/README.md) | `0.4.0` | |
 | [linux.syscalls](linux.syscalls/README.md) | `v6.12` | `builtin` `0.1.0` |
 | [stdlib](stdlib/README.md) | `0.2.0` | `linux.syscalls` `v6.12` |
 

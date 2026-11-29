@@ -4,6 +4,29 @@ use super::{invalid, Manifest, Result};
 use sha2::{Digest, Sha256};
 
 pub const LANGUAGE_VERSION: &str = "0.1.0.0.0";
+pub const F64_LANGUAGE_VERSION: &str = "0.2.1.0.0";
+pub const F32_LANGUAGE_VERSION: &str = "0.3.2.0.0";
+pub const SMALL_FLOAT_LANGUAGE_VERSION: &str = "0.4.3.0.0";
+pub const SUPPORTED_LANGUAGE_VERSIONS: &[&str] = &[
+    LANGUAGE_VERSION,
+    F64_LANGUAGE_VERSION,
+    F32_LANGUAGE_VERSION,
+    SMALL_FLOAT_LANGUAGE_VERSION,
+];
+
+/// Resolve a floating-point type under an exact language version.
+pub fn float_kind(version: &str, name: &str) -> Option<&'static str> {
+    match (version, name) {
+        (F64_LANGUAGE_VERSION | F32_LANGUAGE_VERSION | SMALL_FLOAT_LANGUAGE_VERSION, "F64") => {
+            Some("f64")
+        }
+        (F32_LANGUAGE_VERSION | SMALL_FLOAT_LANGUAGE_VERSION, "F32") => Some("f32"),
+        (SMALL_FLOAT_LANGUAGE_VERSION, "F16") => Some("F16"),
+        (SMALL_FLOAT_LANGUAGE_VERSION, "E4M3FN") => Some("E4M3FN"),
+        (SMALL_FLOAT_LANGUAGE_VERSION, "E5M2") => Some("E5M2"),
+        _ => None,
+    }
+}
 
 const COMPONENTS: &[&str] = &[
     "syntax",
@@ -37,7 +60,7 @@ pub(crate) fn check_manifest(manifest: &Manifest, supported_versions: &[&str]) -
     {
         return Err(invalid("invalid manifest language_version"));
     }
-    if manifest.language_version != LANGUAGE_VERSION
+    if !SUPPORTED_LANGUAGE_VERSIONS.contains(&manifest.language_version.as_str())
         || !supported_versions.contains(&manifest.language_version.as_str())
     {
         return Err(invalid(format!(

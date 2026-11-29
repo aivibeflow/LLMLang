@@ -211,6 +211,53 @@ statuses. A fully verified source workspace can be committed and built.
 
 ## Native source syntax
 
+LLMLang `0.2.1.0.0` adds `F64` (IEEE 754 binary64) parameters, results,
+and locals to the native compiler. LLMLang `0.3.2.0.0` also supports
+`F32` (IEEE 754 binary32). Native source uses decimal float literals
+such as `1.5`. The operations used by the math package include IEEE comparisons,
+addition and subtraction, and `sqrt`. The native build uses round to
+nearest, ties to even for these operations. Use `value.to_bits()` and
+`F64::from_bits(bits)` to reinterpret `F64` and `UI64` bit patterns
+in either direction. For `F32`, use `value.to_bits()` and
+`F32::from_bits(bits)` with `UI32`.
+The scalar proof backend still supports fixed-width integers and `Bool`.
+[Math library](../packages/libm/README.md)
+
+### Small floating-point formats
+
+LLMLang `0.4.3.0.0` adds three software-implemented native types.
+
+| Type | Sign / exponent / fraction bits | Exponent bias | Smallest positive subnormal | Largest positive finite value | Bit representation |
+| --- | --- | --- | --- | --- | --- |
+| `F16` (IEEE 754 binary16) | 1 / 5 / 10 | 15 | 2⁻²⁴ | 65504 | `UI16` |
+| `E4M3FN` | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `UI8` |
+| `E5M2` | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `UI8` |
+
+All three have signed zero, subnormals and NaN. `F16` and `E5M2` use
+the all-ones exponent for infinities and NaNs. In `E4M3FN`, the two
+encodings with an all-ones exponent and fraction are NaNs. Its other
+encodings are finite.
+
+Use `T::from_bits(bits)` and `value.to_bits()` for exact bit
+reinterpretation, including the NaN and signed-zero encodings.
+Use `T::from_f32(value)` or `T::from_f64(value)` for arithmetic
+conversion with rounding to nearest, ties to even. The methods
+`value.to_f32()` and `value.to_f64()` widen finite values exactly.
+For example, `let half: F16 = F16::from_f32(0.5);`.
+
+The types support same-type `+`, `-`, `*`, and `/`, unary negation and
+IEEE comparisons. NaNs are unordered and signed zeros compare equal.
+Arithmetic and narrowing conversions round to nearest, ties to even.
+Overflow rounds to signed infinity for `F16` and `E5M2` at magnitudes
+65520 and 61440, respectively. For `E4M3FN`, magnitudes above 464
+produce NaN, and an exact magnitude of 464 rounds to signed 448.
+Arithmetic and numeric conversions that produce NaN in these formats
+return the positive quiet NaN encodings `0x7e00`, `0x7f`, and `0x7e`,
+respectively for `F16`, `E4M3FN`, and `E5M2`. Bit operations and unary
+negation preserve payload bits. `libm` rounds square roots directly in
+the destination format and documents the behavior of its other
+operations. [Math library](../packages/libm/README.md)
+
 Place imports before function declarations. In an import, the last dot separates the package name from the function name. For example, write `import builtin.write` and call `builtin::write(...)`, or write `import linux.syscalls.write` and call `write(...)` in the function body. [Hello World](../examples/0001-hello-world/functions.json) · [Syscall Hello World](../examples/0009-syscall-hello-world/functions.json)
 
 Function declarations use `fn`, parameter types follow their names, and a return type follows `->`. The public entry point is `pub fn main() -> ExitStatus` or `pub fn main(args: LaunchArgs) -> ExitStatus`. The function body is enclosed in braces. [Entry point](../adr/032-program-package-main.md) · [Copy example](../examples/0005-syscall-copy/functions.json)
