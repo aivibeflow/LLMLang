@@ -30,3 +30,4 @@
 - [ADR-041 — Record executable entry-point observations as process cases](adr/041-entry-point-process-cases.md) — Accepted on 2026-11-29.
 - [ADR-042 — Require proofs for implicit fixed-width integer narrowing](adr/042-fixed-width-integer-conversions.md) — Accepted on 2026-11-29.
 - [ADR-043 — Specify versioned binary floating-point formats](adr/043-versioned-binary-floating-point-formats.md) — Accepted on 2026-11-29.
+- [ADR-044 — Verify floating-point function contracts](adr/044-floating-point-contract-verification.md) — Accepted on 2026-11-29.

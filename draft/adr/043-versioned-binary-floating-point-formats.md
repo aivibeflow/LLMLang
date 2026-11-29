@@ -142,8 +142,9 @@ C ABI compatibility and C `errno` are outside the package's scope.
 The Linux x86-64 draft backend uses native binary32 and binary64. It
 represents `F16` as a 16-bit word and the FP8 types as eight-bit words,
 with software arithmetic and conversions. A backend must preserve the
-specified observations to use a different implementation. The scalar
-proof backend has no floating-point proof model yet.
+specified observations to use a different implementation.
+[Floating-point contract verification](044-floating-point-contract-verification.md)
+uses these semantics for the supported body and predicate fragment.
 
 ## Validation
 
@@ -153,5 +154,5 @@ conversion midpoints with adjacent inputs. Also cover signed zeros,
 NaNs, infinities, subnormals, and ties in the native package tests for
 `F32` and `F64`. Check import, signature resolution and calls from a
 dependent package through MCP. This evidence covers the tested
-semantics and target. Formal proof support and broader conformance
-remain open.
+semantics and target. Formal proof coverage is defined by the
+verification decision linked above. Broader conformance remains open.

@@ -163,10 +163,10 @@ the public or caller-required precondition must imply the provided precondition,
 and every outcome allowed by the provider on that domain must meet the
 public or caller-required guarantees. Actual call arguments must meet the
 pinned required precondition. Each checked input domain must be inhabited.
-Boogie and Z3 check these obligations in the draft server. A reference
-evaluator replays candidate counterexamples, and the revision-bound report
-relates confirmed failures to the exact functions and contracts. A missing
-or inconclusive proof supplies insufficient evidence for publication.
+The scalar proof route uses Boogie and Z3. A reference evaluator replays
+scalar counterexample candidates when supported. The revision-bound report
+relates the evidence to the exact functions and contracts. A missing or
+inconclusive proof supplies insufficient evidence for publication.
 
 ### Binary floating-point types
 
@@ -556,15 +556,79 @@ The MVP publication policy accepts the exact registered assumptions
 and requires all applicable formal checks and process cases. An assumed
 boundary supplies no claim of proved conformance.
 
+### Floating-point contract verification
+
+Interpret the checked implementation under its owning package manifest.
+The verification fragment supports the float types and spellings in the
+registered language versions listed in the binary floating-point section.
+A signature must have at least one float parameter or result. Its other
+types may be `Bool`, `UI8`, `UI16`, `UI32`, and `UI64`. Reuse the
+existing `requires` and `ensures` rules and their Boolean or string
+predicates. Preconditions read named parameters. Postconditions also
+read `result`, the reserved name for the return value. ChangeSet
+validation checks predicates against the implementation signature.
+
+| Expression | Meaning |
+| --- | --- |
+| `bits(x)` | Exact bit word of the float, as `UI64`, `UI32`, `UI16`, or `UI8` for the corresponding format width. |
+| `is_finite(x)` | True for zero, subnormal, or normal values. |
+| `is_nan(x)` | True for the format's NaN encodings. |
+| `abs(x)` | Return the same format with its sign bit cleared. |
+| `exact(x, y)` | The operands are finite and have the same numeric value and sign bit, even across formats. |
+
+Predicates use Boolean operations, same-type comparisons, unsigned
+word bit operations `&`, `|`, and `^`, and floating-point `+`, `-`,
+`*`, `/`, and unary negation. A numeric literal takes its matching
+`F32`, `F64`, or unsigned integer type from the other operand, with
+integer literals required for unsigned words. IEEE comparisons treat
+opposite signed zeros as equal. `bits` and `exact` distinguish them.
+NaNs are unordered and unequal to every value. Arithmetic preserves
+each rounding boundary and the overflow and NaN behavior of the
+destination format. The proof allows unspecified wide NaN bits for
+body arithmetic. Predicates can classify or compare computed
+`F32` and `F64` arithmetic values, with bit observation of those values
+available via `bits(result)` when returned by the body.
+
+The initial body fragment supports immutable locals, value-producing
+`if/else`, early return guards, short-circuit evaluation, bit
+reinterpretation, explicit small-format numeric conversions, and the
+supported arithmetic and classification operations. The verifier
+uses each branch condition on its corresponding path. It checks
+that contracts admit inputs, the body meets provided postconditions,
+and the provided contract refines applicable public and pinned
+caller-required contracts. Contract refinement compares preconditions
+and guarantees using the checked provider's signature. Call argument
+proofs, calls in bodies, loops, effects, and operations such as
+`sqrt` are outside this fragment. Verification adds no runtime
+checks or SPG records.
+
+The revision report exposes these checks in
+`report.report.floating_checks`. Each row identifies its
+implementation, checked contract, provided contract when present, and
+obligation kind. Refinement rows identify the interface or caller.
+An inhabited domain and proved obligation yield `VERIFIED`. An empty
+domain or refutation yields `REJECTED`. An inconclusive check yields
+`UNKNOWN`, and a check without a supported proof route yields
+`UNSUPPORTED`. A witness records typed inputs and, when applicable,
+the result, failing rule hash and predicate. For body arithmetic
+and explicit narrowing on the model path, the witness lists the
+operation, one-based body line and column, type, hexadecimal bits,
+and class (`finite`, `infinite`, or `nan`). A solver witness is model
+evidence. Independent replay is needed to establish source-execution
+evidence. The outer failures resolve the rejected implementation and
+contracts against the SPG. `commit_workspace` requires successful
+verification for mandatory checks on the published revision.
+
 ## Boundaries and open work
 
 JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in native binaries belong to different boundaries. They serve agent-facing exchange, repository reconstruction, and native library inspection, respectively. Open work includes the complete language grammar, hash encodings, several runtime semantics including nested transactions and reentrancy, full target coverage, and validation of the database implementation and migration. The [draft server](build/server/README.md) supports contract proofs for the checked scalar fragment. The [standalone scalar MVP release] records earlier evidence for the CLI and its Stage 0 compiler. Broader conformance depends on the relevant semantics, implementation and evidence.
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
-General proofs for mutable state, external effects and floating-point
-arithmetic remain open, as do author-defined foreign assumptions and
-discharge of native assumptions. Floating-point work also includes
+General proofs for mutable state and external effects remain open, as do
+author-defined foreign assumptions and discharge of native assumptions.
+Floating-point proof work includes independent translation validation,
+call-site proofs, and additional math operations. Other work includes
 saturating FP8 conversions, dynamic rounding, exception flags and traps,
 and C ABI and `errno` compatibility for `libm`.
 
@@ -602,5 +666,6 @@ and C ABI and `errno` compatibility for `libm`.
 - [ADR-041 — Record executable entry-point observations as process cases](adr/041-entry-point-process-cases.md)
 - [ADR-042 — Require proofs for implicit fixed-width integer narrowing](adr/042-fixed-width-integer-conversions.md)
 - [ADR-043 — Specify versioned binary floating-point formats](adr/043-versioned-binary-floating-point-formats.md)
+- [ADR-044 — Verify floating-point function contracts](adr/044-floating-point-contract-verification.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
