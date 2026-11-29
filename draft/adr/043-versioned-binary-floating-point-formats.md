@@ -1,6 +1,7 @@
 # ADR-043 — Specify versioned binary floating-point formats
 
-- **Status** — Proposed
+- **Status** — Accepted
+- **Accepted** — 2026-11-29
 - **Date** — 2026-11-29
 - **Scope** — Native floating-point types, encoding, arithmetic, conversions, and the corresponding `libm` operations
 - **Related decisions** — [Language component versions](038-composite-language-version.md) · [Unified compilation and verification](039-unified-compilation-and-contract-verification.md) · [Fixed-width integer conversions](042-fixed-width-integer-conversions.md)

@@ -168,6 +168,76 @@ evaluator replays candidate counterexamples, and the revision-bound report
 relates confirmed failures to the exact functions and contracts. A missing
 or inconclusive proof supplies insufficient evidence for publication.
 
+### Binary floating-point types
+
+`F16`, `F32`, and `F64` use the binary16, binary32, and binary64 interchange
+formats of IEEE 754-2019 and the operation rules below. `F8E4M3FN` and
+`F8E5M2` use E4M3 and E5M2 from OCP OFP8 revision 1.1, including its
+non-saturating conversion rule. LLMLang specifies arithmetic for these
+two FP8 formats. A change to the referenced editions requires a separate
+compatibility decision.
+
+| Type | Sign / exponent / fraction bits | Exponent bias | Smallest positive subnormal | Largest finite magnitude | Unsigned bit type | First language version with this spelling |
+| --- | --- | --- | --- | --- | --- | --- |
+| `F64` | 1 / 11 / 52 | 1023 | 2⁻¹⁰⁷⁴ | (2 − 2⁻⁵²) × 2¹⁰²³ | `UI64` | `0.2.1.0.0` |
+| `F32` | 1 / 8 / 23 | 127 | 2⁻¹⁴⁹ | (2 − 2⁻²³) × 2¹²⁷ | `UI32` | `0.3.2.0.0` |
+| `F16` | 1 / 5 / 10 | 15 | 2⁻²⁴ | 65504 | `UI16` | `0.4.3.0.0` |
+| `F8E4M3FN` | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `UI8` | `0.4.4.0.0` |
+| `F8E5M2` | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `UI8` | `0.4.4.0.0` |
+
+Each listed language version retains the types of the preceding version.
+Version `0.4.3.0.0` spells the FP8 types `E4M3FN` and `E5M2`. Version
+`0.4.4.0.0` replaces those spellings with the prefixed names. The owning
+manifest selects the exact language version for interpreting canonical
+signatures. Existing SPG signature records store the type names.
+
+The bit word has the sign `s` at the most significant end, followed by
+the biased exponent `e` and fraction `f`. For a fraction width `m` and
+bias `b`, a finite normal is `(-1)^s × (1 + f × 2^(-m)) × 2^(e-b)`.
+An exponent of zero encodes a signed zero if the fraction is zero,
+otherwise a subnormal `(-1)^s × f × 2^(1-b-m)`. In the IEEE formats
+and `F8E5M2`, an all-ones exponent encodes infinity when the fraction
+is zero and NaN otherwise. In `F8E4M3FN`, only `0x7f` and `0xff` encode
+NaN, and the rest of the all-ones exponent encodings remain finite.
+
+`T::from_bits(bits)` and `value.to_bits()` are inverses on every pattern
+of the corresponding unsigned word. They preserve signed zero and NaN
+payloads. Wire byte order is specified by the serialization format.
+
+Same-type `+`, `-`, `*`, and `/` use IEEE value rules and round each
+result in its destination precision to nearest, ties to even. A multiply
+followed by an add retains both roundings. Subnormals preserve gradual
+underflow. Signed zeros compare equal. A NaN compares unequal to every
+value, and ordered comparisons with a NaN are false. Unary negation
+flips the sign bit and preserves the remaining bits.
+
+For `F16`, `F8E4M3FN`, and `F8E5M2`, `T::from_f32(value)` and
+`T::from_f64(value)` round directly to the destination format.
+`value.to_f32()` and `value.to_f64()` widen finite values exactly and
+preserve signed zero and infinities. A widened NaN remains a NaN.
+
+| Small destination | Finite input overflow with nearest-even rounding | Infinite input or result | NaN produced by arithmetic or a numeric conversion to this format |
+| --- | --- | --- | --- |
+| `F16` | Magnitude at or above 65520 yields signed infinity. | Signed infinity | `0x7e00` |
+| `F8E4M3FN` | Magnitude above 464 yields NaN. Exactly 464 rounds to signed magnitude 448. | NaN | `0x7f` |
+| `F8E5M2` | Magnitude at or above 61440 yields signed infinity. | Signed infinity | `0x7e` |
+
+Arithmetic in `F32` and `F64` uses IEEE overflow rules and leaves the
+sign and payload of arithmetic NaNs unspecified. The Linux x86-64 draft
+backend uses native binary32 and binary64, a 16-bit storage word for
+`F16`, and eight-bit words for FP8 with software operations.
+
+The `libm` package exposes same-format `abs` and `copysign` as sign-bit
+operations. Its `trunc`, `floor`, `ceil`, and `round_ties_even` round to
+integral values in the original format toward zero, toward negative
+infinity, toward positive infinity, and to nearest with even ties,
+respectively. They preserve the sign of a zero result and pass non-finite
+input bits through. `sqrt` rounds directly in the argument's format,
+preserves signed zero and positive infinity, and yields NaN for negative
+nonzero arguments and NaNs. Format suffixes are `_f64`, `_f32`, `_f16`,
+`_e4m3fn`, and `_e5m2`. C-style names for the IEEE formats alias the
+corresponding LLMLang interfaces.
+
 ## Development and storage
 
 - **Git and semantic merge.** Git versions and distributes the authoritative program inputs. The content-addressed semantic store is reconstructible from the checkout and declared dependencies. Git IDs describe physical history, semantic hashes describe logical content, and action keys describe computations and their inputs. Merge compares base, ours, and theirs as semantic states. A Git driver can invoke the merge, and repository-wide validation gates acceptance. Ambiguous or invalid merges produce diagnostics.
@@ -492,18 +562,11 @@ JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in na
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
-General proofs for mutable state and external effects, author-defined
-foreign assumptions, and discharge of native assumptions remain open.
-
-### Proposed binary floating-point formats
-
-The draft native implementation uses the proposed IEEE 754-2019
-binary16, binary32, and binary64 encodings for `F16`, `F32`, and
-`F64`. It uses OCP OFP8 revision 1.1 E4M3 and E5M2 encodings for
-`F8E4M3FN` and `F8E5M2`. The proposal fixes round to nearest, ties to
-even, and selects non-saturating FP8 conversions. It also specifies
-LLMLang arithmetic for FP8. Formal floating-point verification and
-the C floating-point environment remain open.
+General proofs for mutable state, external effects and floating-point
+arithmetic remain open, as do author-defined foreign assumptions and
+discharge of native assumptions. Floating-point work also includes
+saturating FP8 conversions, dynamic rounding, exception flags and traps,
+and C ABI and `errno` compatibility for `libm`.
 
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
@@ -538,4 +601,6 @@ the C floating-point environment remain open.
 - [ADR-040 — Record native primitive contracts and trust at the verification boundary](adr/040-native-primitive-contracts.md)
 - [ADR-041 — Record executable entry-point observations as process cases](adr/041-entry-point-process-cases.md)
 - [ADR-042 — Require proofs for implicit fixed-width integer narrowing](adr/042-fixed-width-integer-conversions.md)
-- [ADR-043 — Specify versioned binary floating-point formats (proposed)](adr/043-versioned-binary-floating-point-formats.md)
+- [ADR-043 — Specify versioned binary floating-point formats](adr/043-versioned-binary-floating-point-formats.md)
+- [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
+- [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
