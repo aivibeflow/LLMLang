@@ -26,6 +26,16 @@ pub(super) fn referenced_builtin(source: &str) -> Result<Option<String>> {
     find_builtin(source, |name| name.starts_with("builtin__"))
 }
 
+pub(super) fn uses_source_primitive(source: &str) -> bool {
+    primitive_references(source).is_ok_and(|names| {
+        names.iter().any(|name| {
+            name.strip_prefix("builtin__")
+                .and_then(source_operation)
+                .is_some()
+        })
+    })
+}
+
 pub(super) fn primitive_references(source: &str) -> Result<BTreeSet<String>> {
     fn collect(tokens: TokenStream, names: &mut BTreeSet<String>) {
         for token in tokens {
@@ -74,6 +84,7 @@ impl Syscall {
 #[derive(Clone)]
 enum Call {
     Syscall(Syscall),
+    Operation(SourceOperation),
     Source {
         implementation: String,
         arity: usize,
@@ -243,12 +254,13 @@ fn call_spelling(path: &syn::Path) -> String {
 #[derive(Default)]
 struct SourceCalls<'a> {
     names: BTreeSet<String>,
+    arities: BTreeMap<String, BTreeSet<usize>>,
     direct: BTreeSet<ResolvedCall>,
     error: Option<ServerError>,
     language_version: &'a str,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 enum Receiver {
     Value,
     Shared,
@@ -257,11 +269,18 @@ enum Receiver {
     MutableSlice,
 }
 
-// The source names are LLMLang operations. Each entry selects an explicit
-// lowering and the receiver convention for this edition of the language.
-fn source_method(call: &syn::ExprMethodCall) -> Option<(&'static str, Receiver, bool)> {
+#[derive(Clone, Debug)]
+pub(super) struct SourceOperation {
+    target: String,
+    receiver: Receiver,
+    arity: usize,
+    needs_std: bool,
+    pub floating: bool,
+}
+
+pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     use Receiver::{Mutable, MutableSlice, Shared, Slice, Value};
-    let (lowered, receiver, arity, needs_std) = match call.method.to_string().as_str() {
+    let (target, receiver, arity, needs_std) = match name {
         "len" => ("<[_]>::len", Slice, 0, false),
         "is_empty" => ("<[_]>::is_empty", Slice, 0, false),
         "iter" => ("<[_]>::iter", Slice, 0, false),
@@ -285,26 +304,40 @@ fn source_method(call: &syn::ExprMethodCall) -> Option<(&'static str, Receiver, 
         "checked_mul" => ("LlmlangChecked::checked_mul", Shared, 1, false),
         "and_then" => ("Option::and_then", Value, 1, false),
         "ok" => ("Result::ok", Value, 0, false),
-        "to_bits" => ("LlmlangFloatBits::to_bits", Value, 0, false),
-        "abs" => ("LlmlangFloatBits::abs", Value, 0, false),
-        "is_finite" => ("LlmlangWideFloat::is_finite", Value, 0, false),
-        "is_nan" => ("LlmlangWideFloat::is_nan", Value, 0, false),
-        "to_f32" => ("LlmlangSmallFloat::to_f32", Value, 0, false),
-        "to_f64" => ("LlmlangSmallFloat::to_f64", Value, 0, false),
-        _ => return None,
+        _ => return floating_source_operation(name),
     };
-    (call.turbofish.is_none() && call.args.len() == arity).then_some((lowered, receiver, needs_std))
+    Some(SourceOperation {
+        target: target.into(),
+        receiver,
+        arity: arity + 1,
+        needs_std,
+        floating: false,
+    })
 }
 
-fn float_constructor<'a>(version: &str, name: &'a str) -> Option<(&'static str, &'a str)> {
-    let (kind, constructor) = name.split_once("::")?;
-    let lowered = llmlang_spg::float_kind(version, kind)?;
-    match (lowered, constructor) {
-        (_, "from_bits") | ("F16" | "F8E4M3FN" | "F8E5M2", "from_f32" | "from_f64") => {
-            Some((lowered, constructor))
-        }
-        _ => None,
+fn floating_source_operation(name: &str) -> Option<SourceOperation> {
+    let (method, suffix) = name.rsplit_once('_')?;
+    let (kind, small) = match suffix {
+        "f32" => ("f32", false),
+        "f64" => ("f64", false),
+        "f16" => ("F16", true),
+        "e4m3fn" => ("F8E4M3FN", true),
+        "e5m2" => ("F8E5M2", true),
+        _ => return None,
+    };
+    match (small, method) {
+        (_, "from_bits" | "to_bits" | "abs")
+        | (false, "is_finite" | "is_nan")
+        | (true, "from_f32" | "from_f64" | "to_f32" | "to_f64") => {}
+        _ => return None,
     }
+    Some(SourceOperation {
+        target: format!("{kind}::{method}"),
+        receiver: Receiver::Value,
+        arity: 1,
+        needs_std: false,
+        floating: true,
+    })
 }
 
 fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
@@ -471,11 +504,12 @@ impl VisitMut for SourceCalls<'_> {
     }
 
     fn visit_expr_method_call_mut(&mut self, call: &mut syn::ExprMethodCall) {
-        if source_method(call).is_none() {
-            self.error.get_or_insert_with(|| {
-                invalid(format!("unsupported LLMLang method {}", call.method))
-            });
-        }
+        self.error.get_or_insert_with(|| {
+            invalid(format!(
+                "unsupported LLMLang method {}. Use a builtin interface",
+                call.method
+            ))
+        });
         visit_mut::visit_expr_method_call_mut(self, call);
     }
 
@@ -527,17 +561,16 @@ impl VisitMut for SourceCalls<'_> {
                         self.error.get_or_insert(error);
                     }
                 }
-            } else if float_constructor(self.language_version, &name).is_some() {
-                if call.args.len() != 1 {
-                    self.error
-                        .get_or_insert_with(|| invalid(format!("{name} requires one argument")));
-                }
             } else if matches!(name.as_str(), "Some" | "Ok" | "Err") {
                 if call.args.len() != 1 {
                     self.error
                         .get_or_insert_with(|| invalid(format!("{name} requires one argument")));
                 }
             } else {
+                self.arities
+                    .entry(name.clone())
+                    .or_default()
+                    .insert(call.args.len());
                 self.names.insert(name);
             }
             // The callee path itself is checked by the binding resolver.
@@ -644,6 +677,9 @@ fn resolve_source(
         let callee = package.tables["functions"]
             .get(&pin.callee_impl_hash)
             .ok_or_else(|| validation("missing direct callee"))?;
+        if super::primitive_contracts::operation(callee, target)?.is_some() {
+            return Err(validation("source builtins require an interface binding"));
+        }
         if is_syscall_wrapper("linux.syscalls", callee)
             || requires_platform(super::BUILTIN, callee)?
         {
@@ -669,6 +705,23 @@ fn resolve_source(
             .typed;
         let call = if is_syscall_wrapper(namespace, callee) {
             Call::Syscall(native_call(name, package, callee)?)
+        } else if let Some(operation) = super::primitive_contracts::operation(callee, target)? {
+            if source.arities[&source_name]
+                .iter()
+                .any(|count| *count != operation.arity)
+            {
+                return Err(validation(format!(
+                    "{source_name}: wrong builtin argument count"
+                )));
+            }
+            Call::Operation(operation)
+        } else if callee["canonical_body"]
+            .as_str()
+            .is_some_and(uses_source_primitive)
+        {
+            return Err(validation(format!(
+                "no registered source operation for {source_name}"
+            )));
         } else {
             let params = signature["parameters"]
                 .as_array()
@@ -867,26 +920,6 @@ impl VisitMut for Lower<'_> {
     fn visit_expr_mut(&mut self, expr: &mut Expr) {
         visit_mut::visit_expr_mut(self, expr);
 
-        if let Expr::MethodCall(call) = expr {
-            let Some((target, mode, needs_std)) = source_method(call) else {
-                self.reject(format!("unsupported LLMLang method {}", call.method));
-                return;
-            };
-            self.requirements.requires_std |= needs_std;
-            let target: Expr = syn::parse_str(target).expect("valid compiler operation");
-            let receiver = &call.receiver;
-            let receiver = match mode {
-                Receiver::Value => quote!(#receiver),
-                Receiver::Shared => quote!(&(#receiver)),
-                Receiver::Mutable => quote!(&mut (#receiver)),
-                Receiver::Slice => quote!(&(#receiver)[..]),
-                Receiver::MutableSlice => quote!(&mut (#receiver)[..]),
-            };
-            let arguments = call.args.iter();
-            *expr = parse_quote!(#target(#receiver #(, #arguments)*));
-            return;
-        }
-
         if matches!(expr, Expr::Unsafe(_) | Expr::Verbatim(_)) {
             self.reject("unsupported native source expression");
             return;
@@ -915,6 +948,16 @@ impl VisitMut for Lower<'_> {
             return;
         };
         let name = call_spelling(&callee.path);
+        if let Some(Call::Operation(operation)) = self.calls.get(&name) {
+            if call.args.len() != operation.arity {
+                self.reject(format!("{name}: wrong builtin argument count"));
+                return;
+            }
+            self.used.insert(name);
+            self.requirements.requires_std |= operation.needs_std;
+            *expr = operation.lower(&call.args);
+            return;
+        }
         if name == "call" {
             match direct_pin(call) {
                 Ok(pin) => {
@@ -976,10 +1019,13 @@ impl VisitMut for Lower<'_> {
             *expr = parse_quote!(unsafe { #func(#(#words),*) });
             return;
         }
-        if let Some((kind, constructor)) = float_constructor(self.language_version, &name) {
-            let kind = format_ident!("{kind}");
-            let constructor = format_ident!("{constructor}");
-            call.func = Box::new(parse_quote!(#kind::#constructor));
+        if let Some(operation) = name.strip_prefix("builtin__").and_then(source_operation) {
+            if call.args.len() != operation.arity {
+                self.reject(format!("{name}: wrong primitive argument count"));
+                return;
+            }
+            self.requirements.requires_std |= operation.needs_std;
+            *expr = operation.lower(&call.args);
             return;
         }
         if name.starts_with("builtin__") {
@@ -1032,6 +1078,22 @@ impl VisitMut for Lower<'_> {
     }
 }
 
+impl SourceOperation {
+    fn lower(&self, args: &syn::punctuated::Punctuated<Expr, syn::Token![,]>) -> Expr {
+        let target: Expr = syn::parse_str(&self.target).expect("valid compiler operation");
+        let mut args = args.iter();
+        let receiver = args.next().expect("primitive arity was checked");
+        let receiver = match self.receiver {
+            Receiver::Value => quote!(#receiver),
+            Receiver::Shared => quote!(&(#receiver)),
+            Receiver::Mutable => quote!(&mut (#receiver)),
+            Receiver::Slice => quote!(&(#receiver)[..]),
+            Receiver::MutableSlice => quote!(&mut (#receiver)[..]),
+        };
+        parse_quote!(#target(#receiver #(, #args)*))
+    }
+}
+
 pub(super) struct Output {
     pub source: String,
     pub executable: bool,
@@ -1074,6 +1136,7 @@ fn lower_body(
     }
     for call in calls.into_values() {
         match call {
+            Call::Operation(_) => {}
             Call::Syscall(call) => {
                 syscalls.insert(call.symbol(), call);
             }
@@ -1193,6 +1256,12 @@ pub(super) fn lower(
     for (export, implementation) in exports {
         let row = &package.tables["functions"][implementation];
         let signature = package.function_signature(row).map_err(validation)?.typed;
+        if super::primitive_contracts::operation(row, target)?.is_some_and(|model| !model.floating)
+        {
+            // Source operations are instantiated in LLMLang callers. The
+            // native library export table describes ABI-ready symbols.
+            continue;
+        }
         if export == &main_name {
             let (body, resolved) = lower_body(
                 package,

@@ -90,7 +90,8 @@ To build one package with your MCP client, configure it to launch
 before calling tools. [Client configuration and handshake](server.md#build-and-connect)
 
 1. Call `import_package` with a `path` containing the absolute path to
-   `draft/packages/builtin` (version `0.1.0`).
+   `draft/packages/builtin` (version `0.1.0`) and
+   `draft/packages/builtin-0.1.1` (version `0.1.1`).
 2. For a syscall example, import `draft/packages/linux.syscalls` (version
    `v6.12`) in the same session. For the argument Echo example, also
    import `draft/packages/stdlib` after `linux.syscalls`.

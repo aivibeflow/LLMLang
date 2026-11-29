@@ -15,7 +15,9 @@ pub struct FunctionSignature {
 pub fn function_signature_text(typed: &Value) -> Result<String> {
     let fields = typed
         .as_object()
-        .filter(|fields| fields.len() == 2)
+        .filter(|fields| {
+            fields.len() == 2 || (fields.len() == 3 && fields.contains_key("type_parameters"))
+        })
         .ok_or_else(|| invalid("expected ordered parameters and a function result"))?;
     let parameters = fields
         .get("parameters")
@@ -44,8 +46,27 @@ pub fn function_signature_text(typed: &Value) -> Result<String> {
         }
         entries.push(format!("{name}: {}", type_text(kind)?));
     }
+    let prefix = if let Some(parameters) = fields.get("type_parameters") {
+        let parameters = parameters
+            .as_array()
+            .filter(|items| !items.is_empty())
+            .ok_or_else(|| invalid("empty type parameter list"))?;
+        let mut unique = BTreeSet::new();
+        let mut names = Vec::new();
+        for parameter in parameters {
+            let name = parameter
+                .as_str()
+                .filter(|name| identifier(name))
+                .filter(|name| unique.insert(*name))
+                .ok_or_else(|| invalid("invalid or duplicate type parameter"))?;
+            names.push(name);
+        }
+        format!("<{}>", names.join(", "))
+    } else {
+        String::new()
+    };
     Ok(format!(
-        "({}) -> {}",
+        "{prefix}({}) -> {}",
         entries.join(", "),
         type_text(result)?
     ))
@@ -66,7 +87,7 @@ fn bare_type(value: &str) -> bool {
         .is_some_and(|byte| byte.is_ascii_alphabetic() || *byte == b'_')
         && value
             .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || b"_.:<>-".contains(&byte))
+            .all(|byte| byte.is_ascii_alphanumeric() || b"_.:<>-,".contains(&byte))
 }
 
 fn type_text(kind: &Value) -> Result<String> {
@@ -100,7 +121,26 @@ fn read_type(input: &mut &str) -> Result<Value> {
         *input = &input[value.byte_offset()..];
         return Ok(decoded);
     }
-    let end = input.find([',', ')']).unwrap_or(input.len());
+    let mut depth = 0u32;
+    let mut end = input.len();
+    for (index, byte) in input.bytes().enumerate() {
+        match byte {
+            b'<' => depth += 1,
+            b'>' => {
+                depth = depth
+                    .checked_sub(1)
+                    .ok_or_else(|| invalid("unbalanced type arguments"))?
+            }
+            b',' | b')' if depth == 0 => {
+                end = index;
+                break;
+            }
+            _ => {}
+        }
+    }
+    if depth != 0 {
+        return Err(invalid("unbalanced type arguments"));
+    }
     let (kind, rest) = input.split_at(end);
     if !bare_type(kind) {
         return Err(invalid("invalid function type"));
@@ -112,7 +152,15 @@ fn read_type(input: &mut &str) -> Result<Value> {
 /// Parse canonical signature text under its owning package language definition.
 pub fn parse_function_signature(manifest: &Manifest, text: &str) -> Result<FunctionSignature> {
     super::check_manifest(manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
-    let mut input = text
+    let (type_parameters, body) = if let Some(generic) = text.strip_prefix('<') {
+        let (parameters, body) = generic
+            .split_once('>')
+            .ok_or_else(|| invalid("expected type parameters"))?;
+        (Some(parameters.split(", ").collect::<Vec<_>>()), body)
+    } else {
+        (None, text)
+    };
+    let mut input = body
         .strip_prefix('(')
         .ok_or_else(|| invalid("function signature requires a parameter list"))?;
     let mut parameters = Vec::new();
@@ -134,7 +182,10 @@ pub fn parse_function_signature(manifest: &Manifest, text: &str) -> Result<Funct
         .strip_prefix(") -> ")
         .ok_or_else(|| invalid("missing function result"))?;
     let result = read_type(&mut input)?;
-    let typed = json!({"parameters": parameters, "result": result});
+    let mut typed = json!({"parameters": parameters, "result": result});
+    if let Some(type_parameters) = type_parameters {
+        typed["type_parameters"] = json!(type_parameters);
+    }
     if !input.is_empty() || function_signature_text(&typed)? != text {
         return Err(invalid("noncanonical function signature text"));
     }
@@ -183,6 +234,11 @@ pub fn scalar_integer_kind(name: &str) -> Option<&'static str> {
 impl FunctionSignature {
     /// Convert the common typed signature to the scalar verifier's input shape.
     pub fn into_scalar(mut self) -> Result<Self> {
+        if self.typed.get("type_parameters").is_some() {
+            return Err(invalid(
+                "generic signatures are outside the scalar fragment",
+            ));
+        }
         fn scalar_type(value: &Value) -> Result<&str> {
             match value.as_str() {
                 Some("Bool") => Ok("bool"),

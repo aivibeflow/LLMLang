@@ -18,13 +18,28 @@ Only code in the package named `builtin` may reference or call a built-in functi
 The `builtin` library exposes typed interfaces for the primitives it wraps. A call such as `builtin::syscall` is an ordinary call through an interface pinned to an implementation and its required contract. Consumers call the `builtin` interfaces directly. The standard library may depend on them when implementing higher-level operations.
 
 The native source validator admits calls through bindings and exact
-implementation pins, built-in calls scoped to their owning package,
-type constructors, and the closed set of LLMLang source operations.
-The [native source operations](../docs/lang.md#native-source-operations)
-have fixed receiver families, arities, and backend lowerings.
-An arbitrary Rust method, function, or type cannot add an operation.
-Apply the boundary during ChangeSet validation and package import,
-before code generation.
+implementation pins, calls to raw primitives inside `builtin`, and
+the sum-type constructors. The source operations over collections,
+iterators, options, integers and floats resolve through interfaces in
+`builtin`. Each selects an exact implementation and contract before
+native specialization. Source method calls, arbitrary Rust function
+paths, and direct implementation pins to these registered source
+operations are invalid. Apply the boundary during ChangeSet validation
+and package import, before code generation.
+
+The generic interface signature quantifies its type variables and
+declares the operation's admissible argument and result families.
+The current edition restricts generic implementations to registered
+compiler primitive wrappers. The backend infers the concrete types
+from the arguments and the use of the result. It implements implicit
+receiver borrows as declared by each operation. An inlined operation
+retains its exact binding and contract in the SPG call obligation.
+Generic source operations are instantiated in the caller and have no
+standalone native ABI export. [Source operations](../docs/lang.md#native-source-operations)
+
+The [builtin specialization decision](045-generic-builtin-interfaces.md)
+defines the signature identity, resolution order and verification
+provenance in more detail.
 
 ## Consequences
 

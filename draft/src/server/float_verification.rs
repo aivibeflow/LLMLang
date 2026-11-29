@@ -300,26 +300,7 @@ fn expression(expr: &Expr) -> Option<Value> {
                 .map(expression)
                 .collect::<Option<Vec<_>>>()?;
             let start = call.func.span().start();
-            let expr =
-                json!(["call", name, args, {"line": start.line, "column": start.column + 1}]);
-            if name.ends_with("::from_f32") || name.ends_with("::from_f64") {
-                Some(observed(expr, &name, call.func.span()))
-            } else {
-                Some(expr)
-            }
-        }
-        Expr::MethodCall(call) if call.attrs.is_empty() && call.turbofish.is_none() => {
-            let args = call
-                .args
-                .iter()
-                .map(expression)
-                .collect::<Option<Vec<_>>>()?;
-            Some(json!([
-                "method",
-                call.method.to_string(),
-                expression(&call.receiver)?,
-                args
-            ]))
+            Some(json!(["call", name, args, {"line": start.line, "column": start.column + 1}]))
         }
         Expr::Binary(binary) if binary.attrs.is_empty() => {
             let op = match binary.op {

@@ -200,7 +200,7 @@ and `F8E5M2`, an all-ones exponent encodes infinity when the fraction
 is zero and NaN otherwise. In `F8E4M3FN`, only `0x7f` and `0xff` encode
 NaN, and the rest of the all-ones exponent encodings remain finite.
 
-`T::from_bits(bits)` and `value.to_bits()` are inverses on every pattern
+The typed `builtin` bit constructors and extractors are inverses on every pattern
 of the corresponding unsigned word. They preserve signed zero and NaN
 payloads. Wire byte order is specified by the serialization format.
 
@@ -211,9 +211,9 @@ underflow. Signed zeros compare equal. A NaN compares unequal to every
 value, and ordered comparisons with a NaN are false. Unary negation
 flips the sign bit and preserves the remaining bits.
 
-For `F16`, `F8E4M3FN`, and `F8E5M2`, `T::from_f32(value)` and
-`T::from_f64(value)` round directly to the destination format.
-`value.to_f32()` and `value.to_f64()` widen finite values exactly and
+For `F16`, `F8E4M3FN`, and `F8E5M2`, the corresponding `builtin::from_f32_*` interface and
+`builtin::from_f64_*` round directly to the destination format.
+`builtin::to_f32_*` and `builtin::to_f64_*` widen finite values exactly and
 preserve signed zero and infinities. A widened NaN remains a NaN.
 
 | Small destination | Finite input overflow with nearest-even rounding | Infinite input or result | NaN produced by arithmetic or a numeric conversion to this format |
@@ -509,18 +509,34 @@ A target-specific obligation uses the exact target, binding and provider
 selected by the build. Shared checked scalar bodies currently feed both
 proof generation and the Rust emitter.
 
-The native source boundary admits a closed set of expressions, types,
-constructors, and operations. A source method selects a declared
-operation and its explicit lowering over the supported receiver family.
-These operations cover sequence length and iteration, byte and text
-construction, checked fixed-width arithmetic, option and result
-helpers, and floating-point representation and classification.
-ChangeSet validation and import reject unknown methods, host types
-and values, macros, nested items, and indirect calls. Ordinary function
-calls resolve through bindings or exact implementation pins. Raw
-compiler primitives use `builtin__*` only in the owning `builtin`
-package. Code generation follows source admission. The draft still uses
-Rust to check native receiver types and borrowing during compilation.
+The native source boundary admits a closed set of expressions, types
+and constructors. Operations over sequences, iterators, bytes, text,
+fixed-width integers, options, results and floating-point
+representations resolve through the bound interfaces in `builtin`.
+Ordinary functions can also use exact implementation pins. Raw
+compiler primitives use `builtin__*` only inside `builtin`.
+ChangeSet validation and import reject method calls, host types and
+values, macros, nested items, and indirect calls.
+
+Generic builtin signatures quantify distinct, ordered type variables in
+an angle-bracket prefix, for example `<T>(value: Sequence<T>) -> Usize`.
+The prefix separates binder names with commas and spaces. Nested type
+arguments use commas without spaces. Preserve the complete canonical
+text in the signature hash and include the ordered binders in the typed
+signature used for implementation identity. Generic implementations in
+the MVP are source primitive wrappers owned by `builtin`.
+
+A source operation call selects an exact interface revision and binding
+for the target. Resolve the implementation and required contract before
+specialization. Match the wrapper, provided contract and operation
+against the target registry and check arity. Direct implementation pins
+to registered source operations are rejected. Record the exact callee
+and required contract in a call-compatibility obligation whose
+verification context identifies the selected binding and target.
+Inlining retains that obligation. The Rust backend checks concrete
+types and borrowing and instantiates generic operations in the caller.
+The SPG records binding provenance. Backend-inferred builtin type
+arguments are local to code generation.
 
 - **Verification routes.** Typed obligations retain backend-independent meaning. The initial routes are Boogie with Z3 for supported automated obligations, Lean for supported kernel-checked proofs and cvc5 with Logos for supported certificate checks. TLA+ remains a candidate for bounded concurrent and progress models. Evidence records source and dependency revisions, assumptions, profile and tool versions. Reports distinguish proved and conditional claims, source-confirmed counterexamples, inconclusive or unsupported cases, tool errors and bounded results.
 - **Compiler bootstrap.** Stage 0 is a Rust compiler for a declared LLMLang subset that emits Rust. It translates the LLMLang compiler sources for the Stage 1 build. Stage 1 rebuilds the same sources to obtain Stage 2. The bootstrap suite checks the self-hosted stages and their outputs.
@@ -535,8 +551,8 @@ by the native emitter. Its JSON root has string `schema` equal to
 and a `contracts` map keyed by wrapper `ImplHash`. Each entry has a primitive
 name `primitive`, digest `provided_contract_hash`, arrays `requires` and
 `outcomes` of tagged facts, and an `effects` array of strings. The effect
-tags specify selected syscall effects, descriptor writes, allocation, or
-process termination. Facts identify operands by the wrapper's canonical
+tags specify selected syscall effects, descriptor writes, allocation,
+receiver mutation, or process termination. Facts identify operands by the wrapper's canonical
 signature names.
 
 | Fact `kind` | Operands |
@@ -550,6 +566,7 @@ signature names.
 | `ipv4_socket_address` | Integer `family`, four-byte integer `address`, and strings `port_parameter` and `port_order`. |
 | `exact_size_in_bytes` | `type` string and nonnegative integer `value`. |
 | `floating_square_root` | `parameter` names the floating operand. The same-format result rounds the square root once to nearest, ties to even, preserving signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN with the result format's specified encoding or allowed payloads. |
+| `source_operation` | `operation` names the registered operation. The exact builtin signature defines admissible operands and result. The effect tags record allocation and receiver mutation where applicable. |
 
 A native primitive requires an exact registry match on target, wrapper and
 provided contract. The revision report's `primitive_boundaries` rows
@@ -564,8 +581,9 @@ An unmatched primitive reports `UNSUPPORTED` and blocks
 publication. Scalar failure has checked language semantics.
 
 Boogie does not consume native primitive facts as axioms. The floating
-proof route uses the exact registry's `floating_square_root` model for
-an entry with this single outcome and empty `requires` and `effects`.
+proof route uses exact registered square-root and floating source
+operations with a single supported outcome and empty `requires` and
+`effects`.
 A required proof reaching a primitive outside its route's model is
 unsupported. With no missing required checks, an open native boundary
 results in `ASSUMPTIONS_RECORDED` or `PARTIALLY_VERIFIED` if all formal
@@ -661,6 +679,12 @@ JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in na
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
+User-defined parametric functions remain open. Proposed work covers
+explicit type parameters, LLMLang-owned call-site inference,
+specialization identity, and contract instantiation. Evidence for a
+concrete type tuple and evidence for a public parametric guarantee need
+distinct scopes. Generic native ABI exports remain open.
+
 General proofs for mutable state and external effects remain open, as do
 author-defined foreign assumptions and discharge of native assumptions.
 Floating-point proof work includes independent translation validation,
@@ -703,5 +727,7 @@ and C ABI and `errno` compatibility for `libm`.
 - [ADR-042 — Require proofs for implicit fixed-width integer narrowing](adr/042-fixed-width-integer-conversions.md)
 - [ADR-043 — Specify versioned binary floating-point formats](adr/043-versioned-binary-floating-point-formats.md)
 - [ADR-044 — Verify floating-point function contracts](adr/044-floating-point-contract-verification.md)
+- [ADR-045 — Bind and specialize generic builtin interfaces](adr/045-generic-builtin-interfaces.md)
+- [ADR-046 — Define parametric user functions (proposed)](adr/046-generic-user-functions.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

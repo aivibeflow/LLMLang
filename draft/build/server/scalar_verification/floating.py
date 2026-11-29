@@ -397,13 +397,38 @@ class Body:
                     site = dict(site, implementation_hash=self.active[-1])
                 self.observations.append((site, path, value))
                 return value
-            case ["primitive", model, site] if model["outcome"]["kind"] == "floating_square_root":
-                operand = locals_[model["outcome"]["parameter"]]
-                value = square_root(operand, self.nan_bits)
+            case ["primitive", model, site]:
+                outcome = model["outcome"]
+                result_kind = self.functions[self.active[-1]]["signature"]["result"]
+                if outcome["kind"] == "floating_square_root":
+                    operation = "sqrt"
+                    value = square_root(locals_[outcome["parameter"]], self.nan_bits)
+                else:
+                    operation = outcome["operation"]
+                    method, _ = operation.rsplit("_", 1)
+                    operand = locals_["value"]
+                    if method == "from_bits":
+                        value = Value(result_kind, operand.bits)
+                    elif method == "to_bits":
+                        value = bits(operand)
+                    elif method == "abs":
+                        if operand.kind in SMALL:
+                            value = abs_bits(operand)
+                        else:
+                            value = encode(operand.kind, z3.fpAbs(as_float(operand)),
+                                           self.nan_bits(operand.kind))
+                    elif method in {"is_finite", "is_nan"}:
+                        value = PREDICATES[method][1](operand)
+                    elif method in {"from_f32", "from_f64", "to_f32", "to_f64"}:
+                        nan = self.nan_bits(result_kind) if result_kind not in SMALL else None
+                        value = encode(result_kind, as_float(operand), nan)
+                    else:
+                        raise Unsupported(f"unmodeled builtin operation {operation}")
                 self.primitive_assumptions.add(model["contract_hash"])
-                self.observations.append((
-                    dict(site, operation="sqrt", implementation_hash=self.active[-1]), path, value,
-                ))
+                if operation == "sqrt" or operation.startswith(("from_f32_", "from_f64_")):
+                    self.observations.append((
+                        dict(site, operation=operation, implementation_hash=self.active[-1]), path, value,
+                    ))
                 return value
             case ["block", block]:
                 return self.block(block, locals_, path)
@@ -436,36 +461,6 @@ class Body:
             case ["call", name, args, site] if name in self.functions[self.active[-1]]["named_calls"]:
                 implementation, contract = self.functions[self.active[-1]]["named_calls"][name]
                 return self.invoke(implementation, contract, [evaluate(arg) for arg in args], path, site)
-            case ["call", name, [argument], _] if "::" in name:
-                kind, method = name.split("::", 1)
-                kind = ALIASES.get(kind, kind)
-                value = evaluate(argument)
-                if method == "from_bits" and kind in WIDTHS and isinstance(value, Value):
-                    if value.kind == f"UI{WIDTHS[kind]}":
-                        return Value(kind, value.bits)
-                if kind in SMALL and method in {"from_f32", "from_f64"}:
-                    source = method[5:].upper()
-                    value = typed(value, source)
-                    return encode(kind, as_float(value))
-            case ["method", method, receiver, args]:
-                value = evaluate(receiver)
-                if not isinstance(value, Value):
-                    raise ValueError("a floating-point method receiver needs an explicit type")
-                if method == "to_bits" and not args and value.kind in WIDTHS:
-                    return bits(value)
-                if value.kind in {"F32", "F64"} and not args:
-                    if method == "is_finite":
-                        return bool_value(is_finite(value))
-                    if method == "is_nan":
-                        return bool_value(is_nan(value))
-                    if method == "abs":
-                        return encode(value.kind, z3.fpAbs(as_float(value)), self.nan_bits(value.kind))
-                if value.kind in SMALL:
-                    if method == "abs" and not args:
-                        return abs_bits(value)
-                    if method in {"to_f32", "to_f64"} and not args:
-                        kind = method[3:].upper()
-                        return encode(kind, as_float(value), self.nan_bits(kind))
         raise Unsupported("the source uses an expression outside the floating-point proof fragment")
 
     def block(self, body, inputs, path):

@@ -42,9 +42,10 @@ wrapper's canonical signature. The v1 facts are:
 | `ipv4_socket_address` | Integer `family`, four-byte integer list `address`, string `port_parameter`, and string `port_order` describe the returned address. |
 | `exact_size_in_bytes` | String `type` identifies the queried type and nonnegative integer `value` gives its size on the declared target. |
 | `floating_square_root` | String `parameter` names the floating-point operand. The result has the same type and rounds the square root once to nearest, ties to even. It preserves signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN with the result format's specified encoding or allowed payloads. |
+| `source_operation` | String `operation` names the registered source operation. Its builtin signature determines the operand and result families. Backend specialization occurs at the resolved call site. |
 
-Effects are `selected_syscall`, `write_descriptor`, `allocate`, or
-`terminate_process`. The facts describe the native boundary on the stated
+Effects are `selected_syscall`, `write_descriptor`, `allocate`,
+`mutate_receiver`, or `terminate_process`. The facts describe the native boundary on the stated
 target. In particular they supply no general liveness, kernel correctness,
 or isolation guarantee. The scalar failure operation already has language
 semantics that the scalar verifier checks directly.
@@ -78,8 +79,9 @@ tuples use lexicographically ordered keys.
 
 Boogie does not consume these assumptions as axioms. The floating-point
 verifier can use a matched registry entry with an empty `requires` and
-`effects` and a single `floating_square_root` outcome to model a call
-to that exact wrapper. The resulting proof lists the used registry
+`effects` and a single `floating_square_root` or supported floating
+`source_operation` outcome to model a call to that exact wrapper.
+The resulting proof lists the used registry
 contract digests in `primitive_assumptions`. Wrapper conformance still
 appears as `ASSUMED`. A required proof reaching a primitive outside
 its proof route's model is unsupported. For registered boundaries with

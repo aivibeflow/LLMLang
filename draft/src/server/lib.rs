@@ -689,6 +689,13 @@ impl Server {
     fn call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
         let catalogs = self.native_catalogs(program)?;
         let mut calls = obligations::from_ir(&program.package())?;
+        for call in calls.values().flatten() {
+            if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
+                if primitive_contracts::operation(callee, native::LINUX_X86_64)?.is_some() {
+                    return Err(validation("source builtins require an interface binding"));
+                }
+            }
+        }
         for (implementation, row) in &program.tables["functions"] {
             let signature = package.function_signature(row).map_err(validation)?;
             let contract = row["provided_contract_hash"]
@@ -1405,11 +1412,18 @@ impl Server {
 }
 
 fn check_builtin_access(program: &Program) -> Result<()> {
-    if program.name == BUILTIN {
-        return Ok(());
-    }
     for row in program.tables["functions"].values() {
         let body = &row["canonical_body"];
+        let generic = row["function_signature_hash"].as_str()
+            .and_then(|id| program.tables["function_signatures"].get(id))
+            .and_then(|signature| signature["function_signature_content"].as_str())
+            .is_some_and(|signature| signature.starts_with('<'));
+        if generic && (program.name != BUILTIN || !body.as_str().is_some_and(native::uses_source_primitive)) {
+            return Err(validation("generic functions are currently limited to source primitive wrappers in builtin"));
+        }
+        if program.name == BUILTIN {
+            continue;
+        }
         let builtin = if let Some(source) = body.as_str() {
             native::referenced_builtin(source)?
         } else {

@@ -64,7 +64,7 @@ fraction field, `m` its width and `b` the exponent bias.
 - In `F8E4M3FN`, `0x7f` and `0xff` encode NaN. The remaining all-ones
   exponent encodings are finite normals. `F8E4M3FN` has no infinities.
 
-`T::from_bits(bits)` and `value.to_bits()` are inverses for every
+The typed `builtin` bit constructors and extractors are inverses for every
 pattern of the corresponding unsigned bit type. They preserve the NaN
 payload and signed zero. They operate on a bit word. Wire byte order
 belongs to the caller's serialization format.
@@ -87,10 +87,10 @@ The floating-point environment exposed here uses a fixed rounding
 mode. Dynamic rounding, floating-point exception flags and traps
 remain open.
 
-For a destination `F16`, `F8E4M3FN` or `F8E5M2`, use `T::from_f32(value)`
-or `T::from_f64(value)` to round directly to that format. Every finite
+For a destination `F16`, `F8E4M3FN` or `F8E5M2`, use the corresponding `builtin::from_f32_*` interface
+or `builtin::from_f64_*` to round directly to that format. Every finite
 value in those three destination formats widens exactly through
-`value.to_f32()` and `value.to_f64()`. Widening also retains signed zero
+`builtin::to_f32_*` and `builtin::to_f64_*`. Widening also retains signed zero
 and infinities where present. Widening NaN guarantees a NaN result.
 
 | Destination | Overflow boundary for a finite input rounded to nearest | Infinite source or result |
@@ -113,9 +113,9 @@ NaN classification where appropriate and leaves the arithmetic NaN sign
 and payload unspecified. Bit reinterpretation and sign-bit operations
 retain their separate bit-level guarantees.
 
-For example, `F8E4M3FN::from_f64(464.0).to_bits()` returns `0x7eui8`,
-`F8E4M3FN::from_f64(465.0).to_bits()` returns `0x7fui8`, and
-`F8E5M2::from_f64(61440.0).to_bits()` returns `0x7cui8`.
+For example, `builtin::to_bits_e4m3fn(builtin::from_f64_e4m3fn(464.0))` returns `0x7eui8`,
+`builtin::to_bits_e4m3fn(builtin::from_f64_e4m3fn(465.0))` returns `0x7fui8`, and
+`builtin::to_bits_e5m2(builtin::from_f64_e5m2(61440.0))` returns `0x7cui8`.
 
 ### Math package and implementation boundary
 

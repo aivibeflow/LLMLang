@@ -15,6 +15,23 @@ fn package() -> Package {
 }
 
 #[test]
+fn generic_builtin_signature_round_trips() {
+    let mut package = package();
+    let text = "<T, U>(value: Iterator<T>, other: Iterator<U>) -> Iterator<Pair<T,U>>";
+    let signature = llmlang_spg::parse_function_signature(&package.manifest, text).unwrap();
+    assert_eq!(signature.typed["type_parameters"], json!(["T", "U"]));
+    assert_eq!(llmlang_spg::function_signature_text(&signature.typed).unwrap(), text);
+    let id = package.stage_function_signature(&signature.typed).unwrap();
+    assert_eq!(
+        package.function_signature(&json!({"function_signature_hash": id})).unwrap(),
+        signature
+    );
+    assert!(llmlang_spg::parse_function_signature(
+        &package.manifest, "<T, T>(value: T) -> T"
+    ).is_err());
+}
+
+#[test]
 fn float_signatures_require_the_float_language_version() {
     let mut package = package();
     let f64_signature = "(value: F64) -> F64";

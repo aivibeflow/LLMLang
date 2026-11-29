@@ -238,26 +238,3 @@ mod llmlang_small_float {
 
 #[allow(unused_imports)]
 pub use llmlang_small_float::{F16, F8E4M3FN, F8E5M2};
-
-trait LlmlangSmallFloat {
-    fn to_f32(self) -> f32;
-    fn to_f64(self) -> f64;
-}
-
-macro_rules! llmlang_small_operations {
-    ($kind:ty, $word:ty) => {
-        llmlang_float_bits!($kind, $word);
-        impl LlmlangSmallFloat for $kind {
-            fn to_f32(self) -> f32 {
-                <$kind>::to_f32(self)
-            }
-            fn to_f64(self) -> f64 {
-                <$kind>::to_f64(self)
-            }
-        }
-    };
-}
-
-llmlang_small_operations!(F16, u16);
-llmlang_small_operations!(F8E4M3FN, u8);
-llmlang_small_operations!(F8E5M2, u8);
