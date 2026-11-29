@@ -150,6 +150,7 @@ def check_builtin(artifact, exports, directory):
 def check_libm(client, directory):
     package = PACKAGES / "libm"
     original = read_package(package)
+    client.call("import_package", {"path": str(PACKAGES / "builtin-0.2.0")})
     imported = client.call("import_package", {"path": str(package)})
     built = client.call("build_package", {
         "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",

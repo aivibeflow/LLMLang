@@ -341,6 +341,7 @@ class Body:
         self.contracts = contracts
         self.deadline = deadline
         self.active = []
+        self.primitive_assumptions = set()
         self.preconditions = []
         self.constraints = []
         self.observations = []
@@ -396,6 +397,14 @@ class Body:
                     site = dict(site, implementation_hash=self.active[-1])
                 self.observations.append((site, path, value))
                 return value
+            case ["primitive", model, site] if model["outcome"]["kind"] == "floating_square_root":
+                operand = locals_[model["outcome"]["parameter"]]
+                value = square_root(operand, self.nan_bits)
+                self.primitive_assumptions.add(model["contract_hash"])
+                self.observations.append((
+                    dict(site, operation="sqrt", implementation_hash=self.active[-1]), path, value,
+                ))
+                return value
             case ["block", block]:
                 return self.block(block, locals_, path)
             case ["if", test, yes, no]:
@@ -444,8 +453,6 @@ class Body:
                     raise ValueError("a floating-point method receiver needs an explicit type")
                 if method == "to_bits" and not args and value.kind in WIDTHS:
                     return bits(value)
-                if method == "sqrt" and not args:
-                    return square_root(value, self.nan_bits)
                 if value.kind in {"F32", "F64"} and not args:
                     if method == "is_finite":
                         return bool_value(is_finite(value))
@@ -456,10 +463,6 @@ class Body:
                 if value.kind in SMALL:
                     if method == "abs" and not args:
                         return abs_bits(value)
-                    if method == "copysign" and len(args) == 1:
-                        sign = typed(evaluate(args[0]), value.kind)
-                        mask = 1 << (WIDTHS[value.kind] - 1)
-                        return Value(value.kind, abs_bits(value).bits | (sign.bits & mask))
                     if method in {"to_f32", "to_f64"} and not args:
                         kind = method[3:].upper()
                         return encode(kind, as_float(value), self.nan_bits(kind))
@@ -588,6 +591,8 @@ def run_job(job, action, deadline):
         checks_body = job["kind"] in {"body_conformance", "callee_precondition"}
         if checks_body:
             output = body.evaluate(job["implementation_hash"], inputs, z3.BoolVal(True))
+            if body.primitive_assumptions:
+                row["primitive_assumptions"] = sorted(body.primitive_assumptions)
         if job["kind"] == "body_conformance":
             provided_guarantees = clauses(provided, "ensures", dict(inputs, result=output))
     except (Unsupported, ValueError) as error:

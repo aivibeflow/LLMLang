@@ -69,6 +69,9 @@ enum Outcome {
         r#type: String,
         value: u64,
     },
+    FloatingSquareRoot {
+        parameter: String,
+    },
 }
 
 #[derive(Deserialize, Serialize)]
@@ -91,6 +94,7 @@ pub(super) struct Boundaries<'a> {
     pub rows: Vec<Value>,
     pub missing: Vec<Value>,
     pub dependencies: BTreeMap<&'a str, BTreeSet<&'a str>>,
+    pub floating_models: BTreeMap<&'a str, Value>,
 }
 
 pub(super) fn resolve<'a>(
@@ -119,10 +123,11 @@ pub(super) fn resolve<'a>(
     }
     let target = json!({"arch": arch, "os": os});
     let runtime = hash(&(
-        "llmlang-primitive-runtime/v1",
+        "llmlang-primitive-runtime/v2",
         include_str!("native.rs"),
         include_str!("native_runtime.rs"),
         include_str!("native_runtime_std.rs"),
+        include_str!("native_small_float.rs"),
     ))?;
     let runtime = format!("sha256:{runtime}");
     let mut result = Boundaries::default();
@@ -164,6 +169,7 @@ pub(super) fn resolve<'a>(
                         .is_some_and(|caller| reachable.contains(caller))
             })
             .collect();
+        let single_primitive = primitives.len() == 1;
         for primitive in primitives {
             let provided = &function["provided_contract_hash"];
             let model = registry.contracts.get(implementation).filter(|entry| {
@@ -182,6 +188,13 @@ pub(super) fn resolve<'a>(
                 "calls": calls,
             });
             if let Some(entry) = model {
+                let floating = single_primitive
+                    && entry.effects.is_empty()
+                    && entry.requires.is_empty()
+                    && matches!(
+                        entry.outcomes.as_slice(),
+                        [Outcome::FloatingSquareRoot { .. }]
+                    );
                 let entry = serde_json::to_value(entry)?;
                 let identity = hash(&(
                     &registry.schema,
@@ -192,7 +205,16 @@ pub(super) fn resolve<'a>(
                     &package.manifest.language_component_registry_digest,
                     &entry,
                 ))?;
-                row["primitive_contract_hash"] = json!(format!("sha256:{identity}"));
+                let identity = format!("sha256:{identity}");
+                if floating {
+                    result.floating_models.insert(
+                        implementation,
+                        json!({
+                            "outcome": entry["outcomes"][0], "contract_hash": identity,
+                        }),
+                    );
+                }
+                row["primitive_contract_hash"] = json!(identity);
                 row["primitive_contract"] = entry;
                 row["status"] = json!("ASSUMED");
             } else {

@@ -80,8 +80,9 @@ fragment supports immutable bindings, expressions, `if/else` values,
 and `if condition { return value; }` guards. Model each branch under its
 path condition and respect short-circuit evaluation. Include bit
 reinterpretation, explicit conversion between wide and small formats,
-wide classification methods, supported absolute value and small-format
-sign-copy operations, comparisons, the arithmetic above, and `.sqrt()`.
+wide classification methods, supported absolute value, comparisons,
+and the arithmetic above. Library sign copying uses bit operations
+expressed in its body.
 
 For example, a function taking `x: F64` and returning `F8E4M3FN` can
 establish `ensures is_finite(result)` with this body and no precondition:
@@ -116,7 +117,13 @@ On every path reaching the call, check that the evaluated arguments
 satisfy the required and provided preconditions using the callee's
 parameter names and types. Model the caller's result by expanding the
 exact callee body on that path, including calls to dependencies. All
-expanded signatures and bodies must lie in the modeled fragment.
+expanded signatures and bodies must lie in the modeled fragment or
+have an applicable registered primitive model. The square-root
+interfaces in `builtin` use typed `builtin__sqrt_*` primitives.
+Expand library wrappers as ordinary calls. At the primitive boundary
+use the exact registry's `floating_square_root` outcome for the
+runtime result. The predicate `sqrt(x)` expresses the mathematical
+operation rounded to its format.
 Contract refinement remains a separate check. A callee with an empty
 contract can still contribute its exact modeled result to the caller.
 Recursive calls, effects, and loops remain outside the fragment.
@@ -133,6 +140,9 @@ hash when present, and obligation kind (`body_conformance`,
 `public_refinement`, `call_refinement`, or `callee_precondition`).
 Refinement rows carry the applicable interface or caller implementation
 hash. A call precondition row carries the callee implementation hash.
+Rows that use registered primitive models list their contract
+digests in `primitive_assumptions`. The primitive boundary report
+retains the runtime conformance assumption.
 
 | Status | Meaning |
 | --- | --- |

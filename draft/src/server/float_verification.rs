@@ -5,6 +5,12 @@ use std::collections::BTreeMap;
 use syn::spanned::Spanned;
 use syn::{BinOp, Expr, Lit, Pat, Path, PathArguments, Stmt, UnOp};
 
+type NativeContext<'a> = (
+    &'a str,
+    &'a native::CallBindings,
+    &'a BTreeMap<&'a str, Value>,
+);
+
 pub(super) fn handles(check: &Value) -> bool {
     matches!(
         check["kind"].as_str(),
@@ -52,7 +58,7 @@ pub(super) fn job(
     implementation: &str,
     signature: Value,
     check: &Value,
-    native_context: Option<(&str, &native::CallBindings)>,
+    native_context: Option<NativeContext<'_>>,
 ) -> Result<Value> {
     let row = &package.tables["functions"][implementation];
     let provided = &row["provided_contract_hash"];
@@ -76,7 +82,7 @@ pub(super) fn job(
     } else {
         json!(rules(required))
     };
-    if let Some((owner, catalogs)) =
+    if let Some((owner, catalogs, primitive_models)) =
         native_context.filter(|_| check["kind"] == "body_conformance" || call_site)
     {
         let mut functions = BTreeMap::new();
@@ -95,17 +101,25 @@ pub(super) fn job(
                 .as_str()
                 .ok_or_else(|| validation("expected floating-point source"))?;
             let syntax: syn::Block = syn::parse_str(source).map_err(validation)?;
-            let named_calls = native::proof_call_names(owner, package, function, catalogs)?;
             let provided = function["provided_contract_hash"].as_str().unwrap();
             contracts
                 .entry(provided)
                 .or_insert_with(|| rules(&function["provided_contract_hash"]));
+            let body = match (primitive_models.get(hash), syntax.stmts.as_slice()) {
+                (Some(model), [Stmt::Expr(expr, None)]) => {
+                    let start = expr.span().start();
+                    json!([[], ["primitive", model, {
+                        "line": start.line, "column": start.column + 1
+                    }]])
+                }
+                _ => block(&syntax, Tail::Function).unwrap_or(Value::Null),
+            };
             functions.insert(
                 hash,
                 json!({
                     "signature": typed,
-                    "body": block(&syntax, Tail::Function).unwrap_or(Value::Null),
-                    "named_calls": named_calls,
+                    "body": body,
+                    "named_calls": native::proof_call_names(owner, package, function, catalogs)?,
                     "provided_contract": provided,
                 }),
             );
@@ -300,17 +314,12 @@ fn expression(expr: &Expr) -> Option<Value> {
                 .iter()
                 .map(expression)
                 .collect::<Option<Vec<_>>>()?;
-            let expr = json!([
+            Some(json!([
                 "method",
                 call.method.to_string(),
                 expression(&call.receiver)?,
                 args
-            ]);
-            if call.method == "sqrt" {
-                Some(observed(expr, "sqrt", call.method.span()))
-            } else {
-                Some(expr)
-            }
+            ]))
         }
         Expr::Binary(binary) if binary.attrs.is_empty() => {
             let op = match binary.op {

@@ -10,13 +10,6 @@ mod llmlang_small_float {
         finite_only: bool,
     }
 
-    enum Rounding {
-        Trunc,
-        Floor,
-        Ceil,
-        NearestEven,
-    }
-
     impl Format {
         fn exponent_mask(self) -> u16 {
             (1 << self.exponent_bits) - 1
@@ -136,26 +129,6 @@ mod llmlang_small_float {
             sign | self.choose(upper, magnitude, |midpoint| midpoint)
         }
 
-        fn round_integral(self, bits: u16, rounding: Rounding) -> u16 {
-            let value = self.decode(bits);
-            if !value.is_finite() {
-                return bits;
-            }
-            let magnitude = value.abs();
-            // Every finite value in the supported formats has magnitude below 2^16.
-            let integral = magnitude as u32;
-            let remainder = magnitude - f64::from(integral);
-            let negative = value.is_sign_negative();
-            let increment = match rounding {
-                Rounding::Trunc => false,
-                Rounding::Floor => negative && remainder != 0.0,
-                Rounding::Ceil => !negative && remainder != 0.0,
-                Rounding::NearestEven => remainder > 0.5 || (remainder == 0.5 && integral & 1 != 0),
-            };
-            let rounded = f64::from(integral + u32::from(increment));
-            self.encode(if negative { -rounded } else { rounded })
-        }
-
         fn sqrt(self, bits: u16) -> u16 {
             let value = self.decode(bits);
             if value.is_nan() || value < 0.0 {
@@ -223,30 +196,6 @@ mod llmlang_small_float {
                     Self(self.0 & !(Self::FORMAT.sign_bit() as $storage))
                 }
 
-                pub fn copysign(self, sign: Self) -> Self {
-                    Self(self.abs().0 | (sign.0 & Self::FORMAT.sign_bit() as $storage))
-                }
-
-                pub fn trunc(self) -> Self {
-                    self.round_integral(Rounding::Trunc)
-                }
-
-                pub fn floor(self) -> Self {
-                    self.round_integral(Rounding::Floor)
-                }
-
-                pub fn ceil(self) -> Self {
-                    self.round_integral(Rounding::Ceil)
-                }
-
-                pub fn round_ties_even(self) -> Self {
-                    self.round_integral(Rounding::NearestEven)
-                }
-
-                fn round_integral(self, rounding: Rounding) -> Self {
-                    Self(Self::FORMAT.round_integral(u16::from(self.0), rounding) as $storage)
-                }
-
                 pub fn sqrt(self) -> Self {
                     Self(Self::FORMAT.sqrt(u16::from(self.0)) as $storage)
                 }
@@ -289,3 +238,26 @@ mod llmlang_small_float {
 
 #[allow(unused_imports)]
 pub use llmlang_small_float::{F16, F8E4M3FN, F8E5M2};
+
+trait LlmlangSmallFloat {
+    fn to_f32(self) -> f32;
+    fn to_f64(self) -> f64;
+}
+
+macro_rules! llmlang_small_operations {
+    ($kind:ty, $word:ty) => {
+        llmlang_float_bits!($kind, $word);
+        impl LlmlangSmallFloat for $kind {
+            fn to_f32(self) -> f32 {
+                <$kind>::to_f32(self)
+            }
+            fn to_f64(self) -> f64 {
+                <$kind>::to_f64(self)
+            }
+        }
+    };
+}
+
+llmlang_small_operations!(F16, u16);
+llmlang_small_operations!(F8E4M3FN, u8);
+llmlang_small_operations!(F8E5M2, u8);

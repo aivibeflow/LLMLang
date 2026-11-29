@@ -224,6 +224,34 @@ The scalar Boogie proof backend supports fixed-width integers and `Bool`.
 The native floating-point proof fragment uses Z3.
 [Floating-point formats and standards](../adr/043-versioned-binary-floating-point-formats.md) · [Math library](../packages/libm/README.md)
 
+### Native source operations
+
+Ordinary functions use a resolved interface or an exact `call(...)` pin.
+Native primitives use the typed interfaces of the `builtin` package.
+The backend validates this source fragment before emitting Rust.
+Qualified runtime values, host types, attributes, macros, nested
+items, and indirect calls are outside the fragment.
+
+Each method below has a fixed receiver family and argument count.
+The backend translates it to a fixed operation.
+
+| Receiver | Operations |
+| --- | --- |
+| Array, slice, or vector | `len()` and `is_empty()` measure the element count. `iter()` and `iter_mut()` visit elements in order by shared or mutable reference. `to_vec()` copies the elements into an owned vector. |
+| Byte slice | `split(predicate)` yields slices between matching bytes. Leading, trailing, and adjacent delimiters yield empty slices. |
+| Iterator | `zip(other)` pairs elements until either iterator ends. `filter(predicate)` yields matching elements. `next()` advances by one element or returns `None`. `position(predicate)` advances through the first match and returns its relative index, or `None`. |
+| Launch arguments | `join(separator)` concatenates byte arguments with a byte separator between each pair. |
+| Vector | `extend_from_slice(slice)` appends copies of the elements. `push(byte)` appends a byte to a byte vector. |
+| UTF-8 text | `to_owned()` copies text into an owned string. `push(character)` and `push_str(text)` append a Unicode scalar or text. |
+| Integer | `checked_add(right)`, `checked_sub(right)`, and `checked_mul(right)` yield `Some(result)` if it fits, or `None`. `I64.unsigned_abs()` returns a `UI64` magnitude. `UI64.to_string()` formats a decimal integer. `UI8.is_ascii_digit()` tests for bytes `0` through `9`. |
+| Option or result | `and_then(function)` calls the function with the contents of `Some` or yields `None`. `ok()` maps `Ok(value)` to `Some(value)` and errors to `None`. |
+| Float | `to_bits()` reinterprets the bit word. `abs()` computes the absolute value. `F32` and `F64` support `is_finite()` and `is_nan()`. Small formats support `to_f32()` and `to_f64()` as defined below. |
+
+Float type constructors are `T::from_bits(word)` and, for small
+formats, `T::from_f32(value)` and `T::from_f64(value)`. The sum-type
+constructors are `Some(value)`, `Ok(value)`, and `Err(error)`.
+Use `libm` functions for integral rounding, sign copying, and square roots.
+
 ### Small floating-point formats
 
 LLMLang `0.4.4.0.0` supports the following software-implemented native
@@ -323,14 +351,16 @@ A postcondition such as `is_finite(x * x)` can require a finite
 intermediate even when the final result is finite on all paths.
 The fragment also models bit reinterpretation, `.abs()`, `F32`/`F64`
 methods `.is_finite()` and `.is_nan()`, and small-format numeric
-conversions and `.copysign()`. Use typed unsigned literals and decimal `F32`/`F64`
+conversions. Use typed unsigned literals and decimal `F32`/`F64`
 literals with a suffix or a type supplied by their context.
 
-Use `x.sqrt()` in a function body and `sqrt(x)` in a predicate. The
-operation preserves signed zero. Negative nonzero inputs yield NaN.
+Use a typed function such as `libm::sqrt_f64(x)` in a body and
+`sqrt(x)` in a predicate. Square root preserves signed zero.
+Negative nonzero inputs yield NaN.
 The verifier follows direct calls and resolved interface bindings,
 including dependencies such as `libm::sqrt_f64(x)`, when the callee
-body and signature fit this fragment. It checks the call's actual
+body and signature fit this fragment or have a registered primitive
+model. It checks the call's actual
 arguments against the callee preconditions on the path that reaches
 the call. Recursive calls remain outside the fragment. Contracts do
 not insert runtime checks. [Verification reports](server.md#verify-floating-point-contracts)

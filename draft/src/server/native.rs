@@ -248,6 +248,54 @@ struct SourceCalls<'a> {
     language_version: &'a str,
 }
 
+#[derive(Clone, Copy)]
+enum Receiver {
+    Value,
+    Shared,
+    Mutable,
+    Slice,
+    MutableSlice,
+}
+
+// The source names are LLMLang operations. Each entry selects an explicit
+// lowering and the receiver convention for this edition of the language.
+fn source_method(call: &syn::ExprMethodCall) -> Option<(&'static str, Receiver, bool)> {
+    use Receiver::{Mutable, MutableSlice, Shared, Slice, Value};
+    let (lowered, receiver, arity, needs_std) = match call.method.to_string().as_str() {
+        "len" => ("<[_]>::len", Slice, 0, false),
+        "is_empty" => ("<[_]>::is_empty", Slice, 0, false),
+        "iter" => ("<[_]>::iter", Slice, 0, false),
+        "iter_mut" => ("<[_]>::iter_mut", MutableSlice, 0, false),
+        "to_vec" => ("<[_]>::to_vec", Slice, 0, true),
+        "split" => ("<[u8]>::split", Slice, 1, false),
+        "zip" => ("core::iter::Iterator::zip", Value, 1, false),
+        "filter" => ("core::iter::Iterator::filter", Value, 1, false),
+        "position" => ("core::iter::Iterator::position", Mutable, 1, false),
+        "next" => ("core::iter::Iterator::next", Mutable, 0, false),
+        "join" => ("llmlang_join_args", Shared, 1, true),
+        "extend_from_slice" => ("Vec::extend_from_slice", Mutable, 1, true),
+        "push" => ("LlmlangPush::push", Mutable, 1, true),
+        "push_str" => ("String::push_str", Mutable, 1, true),
+        "to_owned" => ("llmlang_owned_text", Shared, 0, true),
+        "to_string" => ("llmlang_decimal", Value, 0, true),
+        "is_ascii_digit" => ("u8::is_ascii_digit", Shared, 0, false),
+        "unsigned_abs" => ("i64::unsigned_abs", Value, 0, false),
+        "checked_add" => ("LlmlangChecked::checked_add", Shared, 1, false),
+        "checked_sub" => ("LlmlangChecked::checked_sub", Shared, 1, false),
+        "checked_mul" => ("LlmlangChecked::checked_mul", Shared, 1, false),
+        "and_then" => ("Option::and_then", Value, 1, false),
+        "ok" => ("Result::ok", Value, 0, false),
+        "to_bits" => ("LlmlangFloatBits::to_bits", Value, 0, false),
+        "abs" => ("LlmlangFloatBits::abs", Value, 0, false),
+        "is_finite" => ("LlmlangWideFloat::is_finite", Value, 0, false),
+        "is_nan" => ("LlmlangWideFloat::is_nan", Value, 0, false),
+        "to_f32" => ("LlmlangSmallFloat::to_f32", Value, 0, false),
+        "to_f64" => ("LlmlangSmallFloat::to_f64", Value, 0, false),
+        _ => return None,
+    };
+    (call.turbofish.is_none() && call.args.len() == arity).then_some((lowered, receiver, needs_std))
+}
+
 fn float_constructor<'a>(version: &str, name: &'a str) -> Option<(&'static str, &'a str)> {
     let (kind, constructor) = name.split_once("::")?;
     let lowered = llmlang_spg::float_kind(version, kind)?;
@@ -278,9 +326,198 @@ fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
 }
 
 impl VisitMut for SourceCalls<'_> {
+    fn visit_attribute_mut(&mut self, _: &mut syn::Attribute) {
+        self.error
+            .get_or_insert_with(|| invalid("attributes are unsupported in LLMLang source"));
+    }
+
+    fn visit_macro_mut(&mut self, _: &mut syn::Macro) {
+        self.error
+            .get_or_insert_with(|| invalid("macros are unsupported in LLMLang source"));
+    }
+
+    fn visit_item_mut(&mut self, _: &mut Item) {
+        self.error
+            .get_or_insert_with(|| invalid("nested items are unsupported in LLMLang source"));
+    }
+
+    fn visit_expr_mut(&mut self, expr: &mut Expr) {
+        if !matches!(
+            expr,
+            Expr::Array(_)
+                | Expr::Assign(_)
+                | Expr::Binary(_)
+                | Expr::Block(_)
+                | Expr::Break(_)
+                | Expr::Call(_)
+                | Expr::Cast(_)
+                | Expr::Closure(_)
+                | Expr::Continue(_)
+                | Expr::Field(_)
+                | Expr::ForLoop(_)
+                | Expr::Group(_)
+                | Expr::If(_)
+                | Expr::Index(_)
+                | Expr::Let(_)
+                | Expr::Lit(_)
+                | Expr::Loop(_)
+                | Expr::Macro(_)
+                | Expr::Match(_)
+                | Expr::MethodCall(_)
+                | Expr::Paren(_)
+                | Expr::Path(_)
+                | Expr::Range(_)
+                | Expr::Reference(_)
+                | Expr::Repeat(_)
+                | Expr::Return(_)
+                | Expr::Struct(_)
+                | Expr::Tuple(_)
+                | Expr::Unary(_)
+                | Expr::While(_)
+        ) {
+            self.error.get_or_insert_with(|| {
+                invalid("expression is outside the LLMLang native source fragment")
+            });
+        }
+        visit_mut::visit_expr_mut(self, expr);
+    }
+
+    fn visit_expr_struct_mut(&mut self, record: &mut syn::ExprStruct) {
+        if record.qself.is_some()
+            || !(record.path.is_ident("pollfd") || record.path.is_ident("sockaddr_in"))
+        {
+            self.error.get_or_insert_with(|| {
+                invalid("record is outside the LLMLang native source fragment")
+            });
+        }
+        visit_mut::visit_expr_struct_mut(self, record);
+    }
+
+    fn visit_type_mut(&mut self, kind: &mut Type) {
+        let supported = match kind {
+            Type::Path(path) if path.qself.is_none() && path.path.leading_colon.is_none() => {
+                if let Some(part) = path
+                    .path
+                    .segments
+                    .first()
+                    .filter(|_| path.path.segments.len() == 1)
+                {
+                    let name = part.ident.to_string();
+                    match &part.arguments {
+                        syn::PathArguments::None => {
+                            llmlang_spg::float_kind(self.language_version, &name).is_some()
+                                || llmlang_spg::scalar_integer_kind(&name).is_some()
+                                || matches!(
+                                    name.as_str(),
+                                    "Bool"
+                                        | "bool"
+                                        | "char"
+                                        | "str"
+                                        | "i8"
+                                        | "i16"
+                                        | "i32"
+                                        | "i64"
+                                        | "u8"
+                                        | "u16"
+                                        | "u32"
+                                        | "u64"
+                                        | "U32"
+                                        | "Usize"
+                                        | "ExitStatus"
+                                        | "AbiResult"
+                                        | "IoResult"
+                                        | "LaunchArgs"
+                                        | "String"
+                                        | "CString"
+                                        | "pollfd"
+                                        | "sockaddr"
+                                        | "sockaddr_in"
+                                )
+                        }
+                        syn::PathArguments::AngleBracketed(args) => {
+                            let arity = match name.as_str() {
+                                "Vec" | "Option" | "MutPtr" => 1,
+                                "Result" => 2,
+                                _ => 0,
+                            };
+                            arity != 0
+                                && args.args.len() == arity
+                                && args
+                                    .args
+                                    .iter()
+                                    .all(|arg| matches!(arg, syn::GenericArgument::Type(_)))
+                        }
+                        _ => false,
+                    }
+                } else {
+                    false
+                }
+            }
+            Type::Array(_)
+            | Type::Group(_)
+            | Type::Infer(_)
+            | Type::Paren(_)
+            | Type::Reference(_)
+            | Type::Slice(_)
+            | Type::Tuple(_) => true,
+            _ => false,
+        };
+        if !supported {
+            self.error.get_or_insert_with(|| {
+                invalid("type is outside the LLMLang native source fragment")
+            });
+        }
+        visit_mut::visit_type_mut(self, kind);
+    }
+
+    fn visit_expr_method_call_mut(&mut self, call: &mut syn::ExprMethodCall) {
+        if source_method(call).is_none() {
+            self.error.get_or_insert_with(|| {
+                invalid(format!("unsupported LLMLang method {}", call.method))
+            });
+        }
+        visit_mut::visit_expr_method_call_mut(self, call);
+    }
+
+    fn visit_expr_path_mut(&mut self, path: &mut syn::ExprPath) {
+        let error_variant = path.qself.is_none()
+            && path.path.leading_colon.is_none()
+            && matches!(
+                call_spelling(&path.path).as_str(),
+                "LlmlangError::ArithmeticOverflow"
+                    | "LlmlangError::DivisionByZero"
+                    | "LlmlangError::InvalidInput"
+            );
+        if (path.qself.is_some()
+            || path.path.leading_colon.is_some()
+            || path.path.segments.len() > 1)
+            && !error_variant
+        {
+            self.error.get_or_insert_with(|| {
+                invalid(format!(
+                    "qualified value path is outside LLMLang: {}",
+                    call_spelling(&path.path)
+                ))
+            });
+        }
+        visit_mut::visit_expr_path_mut(self, path);
+    }
+
     fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
         if let Expr::Path(path) = call.func.as_ref() {
             let name = call_spelling(&path.path);
+            if path.qself.is_some()
+                || path.path.leading_colon.is_some()
+                || (name != "builtin__size_of"
+                    && path
+                        .path
+                        .segments
+                        .iter()
+                        .any(|part| !part.arguments.is_empty()))
+            {
+                self.error
+                    .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
+            }
             if name == "call" {
                 match direct_pin(call) {
                     Ok(pin) => {
@@ -295,10 +532,28 @@ impl VisitMut for SourceCalls<'_> {
                     self.error
                         .get_or_insert_with(|| invalid(format!("{name} requires one argument")));
                 }
-            } else if !matches!(name.as_str(), "Some" | "Ok" | "Err") {
+            } else if matches!(name.as_str(), "Some" | "Ok" | "Err") {
+                if call.args.len() != 1 {
+                    self.error
+                        .get_or_insert_with(|| invalid(format!("{name} requires one argument")));
+                }
+            } else {
                 self.names.insert(name);
             }
+            // The callee path itself is checked by the binding resolver.
+            for attr in &mut call.attrs {
+                self.visit_attribute_mut(attr);
+            }
+            if let Expr::Path(path) = call.func.as_mut() {
+                visit_mut::visit_expr_path_mut(self, path);
+            }
+            for argument in &mut call.args {
+                self.visit_expr_mut(argument);
+            }
+            return;
         }
+        self.error
+            .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
         visit_mut::visit_expr_call_mut(self, call);
     }
 }
@@ -469,7 +724,10 @@ pub(super) fn proof_call_names(
             let (_, implementation) = binding.select(LINUX_X86_64)?;
             Ok((
                 name,
-                (implementation.into(), binding.pin.required_contract_hash.clone()),
+                (
+                    implementation.into(),
+                    binding.pin.required_contract_hash.clone(),
+                ),
             ))
         })
         .collect()
@@ -567,16 +825,18 @@ impl VisitMut for Lower<'_> {
     fn visit_type_mut(&mut self, kind: &mut Type) {
         if let Type::Path(path) = kind {
             if let Some(name) = path.path.get_ident().filter(|_| path.qself.is_none()) {
-                let lowered = match name.to_string().as_str() {
-                    "UI8" => Some("u8"),
-                    "UI16" => Some("u16"),
-                    "UI32" => Some("u32"),
-                    "UI64" => Some("u64"),
-                    name => llmlang_spg::float_kind(self.language_version, name),
-                };
+                let spelling = name.to_string();
+                let lowered = llmlang_spg::scalar_integer_kind(&spelling)
+                    .and_then(super::scalar_source::rust_integer)
+                    .or_else(|| {
+                        let lowered = match spelling.as_str() {
+                            "Bool" => Some("bool"),
+                            name => llmlang_spg::float_kind(self.language_version, name),
+                        };
+                        lowered.map(|target| syn::Ident::new(target, name.span()))
+                    });
                 if let Some(lowered) = lowered {
-                    let ident = syn::Ident::new(lowered, name.span());
-                    *kind = parse_quote!(#ident);
+                    *kind = parse_quote!(#lowered);
                 }
             }
         }
@@ -606,6 +866,26 @@ impl VisitMut for Lower<'_> {
 
     fn visit_expr_mut(&mut self, expr: &mut Expr) {
         visit_mut::visit_expr_mut(self, expr);
+
+        if let Expr::MethodCall(call) = expr {
+            let Some((target, mode, needs_std)) = source_method(call) else {
+                self.reject(format!("unsupported LLMLang method {}", call.method));
+                return;
+            };
+            self.requirements.requires_std |= needs_std;
+            let target: Expr = syn::parse_str(target).expect("valid compiler operation");
+            let receiver = &call.receiver;
+            let receiver = match mode {
+                Receiver::Value => quote!(#receiver),
+                Receiver::Shared => quote!(&(#receiver)),
+                Receiver::Mutable => quote!(&mut (#receiver)),
+                Receiver::Slice => quote!(&(#receiver)[..]),
+                Receiver::MutableSlice => quote!(&mut (#receiver)[..]),
+            };
+            let arguments = call.args.iter();
+            *expr = parse_quote!(#target(#receiver #(, #arguments)*));
+            return;
+        }
 
         if matches!(expr, Expr::Unsafe(_) | Expr::Verbatim(_)) {
             self.reject("unsupported native source expression");
@@ -704,6 +984,19 @@ impl VisitMut for Lower<'_> {
         }
         if name.starts_with("builtin__") {
             self.requirements.builtins.insert(name.clone());
+        }
+        let sqrt_type = match name.as_str() {
+            "builtin__sqrt_f64" => Some("f64"),
+            "builtin__sqrt_f32" => Some("f32"),
+            "builtin__sqrt_f16" => Some("F16"),
+            "builtin__sqrt_e4m3fn" => Some("F8E4M3FN"),
+            "builtin__sqrt_e5m2" => Some("F8E5M2"),
+            _ => None,
+        };
+        if let (Some(kind), 1) = (sqrt_type, call.args.len()) {
+            let kind = format_ident!("{kind}");
+            call.func = Box::new(parse_quote!(#kind::sqrt));
+            return;
         }
         match name.as_str() {
             "Some" | "Ok" | "Err" if call.args.len() == 1 => {}

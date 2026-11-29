@@ -17,6 +17,15 @@ Only code in the package named `builtin` may reference or call a built-in functi
 
 The `builtin` library exposes typed interfaces for the primitives it wraps. A call such as `builtin::syscall` is an ordinary call through an interface pinned to an implementation and its required contract. Consumers call the `builtin` interfaces directly. The standard library may depend on them when implementing higher-level operations.
 
+The native source validator admits calls through bindings and exact
+implementation pins, built-in calls scoped to their owning package,
+type constructors, and the closed set of LLMLang source operations.
+The [native source operations](../docs/lang.md#native-source-operations)
+have fixed receiver families, arities, and backend lowerings.
+An arbitrary Rust method, function, or type cannot add an operation.
+Apply the boundary during ChangeSet validation and package import,
+before code generation.
+
 ## Consequences
 
 Built-in function names share a visible marker in source text. Existing built-ins with names that lack the prefix need to adopt the new spelling. A convention based on a list of individual names would avoid renaming existing built-ins but would require readers and tools to consult that list.
