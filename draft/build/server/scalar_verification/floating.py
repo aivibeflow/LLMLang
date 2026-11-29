@@ -1,6 +1,7 @@
 """Bit-level floating-point proofs for the checked native source fragment."""
 
 import ast
+from bisect import bisect_left
 from dataclasses import dataclass
 from decimal import Decimal
 import re
@@ -210,6 +211,45 @@ def arithmetic(operator, left, right, allocate_nan=None):
     return encode(kind, number, nan)
 
 
+def e4m3_sqrt(value):
+    # Positive magnitudes are integer multiples of 2^-9. Compare them
+    # against the exact squared midpoints of consecutive output encodings.
+    def units(bits):
+        exponent, fraction = divmod(bits, 8)
+        return (8 + fraction) << (exponent - 1) if exponent else fraction
+
+    scale = 4 * 512
+    midpoints = [(units(i - 1) + units(i)) ** 2 for i in range(1, 127)]
+    rounded = []
+    for encoding in range(127):
+        scaled_input = units(encoding) * scale
+        lower = bisect_left(midpoints, scaled_input)
+        if lower < len(midpoints) and scaled_input == midpoints[lower] and lower % 2:
+            lower += 1
+        rounded.append(lower)
+    rounded.append(CANONICAL_NAN["F8E4M3FN"])
+    magnitude = z3.Extract(6, 0, value.bits)
+
+    def lookup(start, values):
+        if len(values) == 1:
+            return z3.BitVecVal(values[0], 8)
+        middle = len(values) // 2
+        return z3.If(z3.ULT(magnitude, start + middle),
+                     lookup(start, values[:middle]), lookup(start + middle, values[middle:]))
+
+    return Value(value.kind, z3.If(magnitude == 0, value.bits, z3.If(
+        sign_bit(value) == 1, z3.BitVecVal(0x7f, 8), lookup(0, rounded))))
+
+
+def square_root(value, allocate_nan=None):
+    if value.kind == "F8E4M3FN":
+        return e4m3_sqrt(value)
+    if value.kind not in IEEE:
+        raise ValueError("sqrt expects a floating-point operand")
+    nan = allocate_nan(value.kind) if allocate_nan and value.kind not in SMALL else None
+    return encode(value.kind, z3.fpSqrt(RNE, as_float(value)), nan)
+
+
 def negate(value):
     if isinstance(value, Literal):
         spelling = value.spelling[1:] if value.spelling.startswith("-") else "-" + value.spelling
@@ -223,7 +263,7 @@ def bits(value):
     if value.kind not in WIDTHS:
         raise ValueError("bits expects a floating-point operand")
     if not value.bit_observable:
-        raise ValueError("bits cannot observe NaN payloads of F32/F64 arithmetic inside a predicate")
+        raise ValueError("bits cannot observe NaN payloads of computed F32/F64 expressions inside a predicate")
     return Value(f"UI{WIDTHS[value.kind]}", value.bits)
 
 
@@ -245,6 +285,7 @@ PREDICATES = {
     "is_nan": (1, lambda value: bool_value(is_nan(value))),
     "abs": (1, abs_bits),
     "exact": (2, exact),
+    "sqrt": (1, square_root),
 }
 
 
@@ -295,9 +336,38 @@ def predicate(source, environment):
 
 
 class Body:
-    def __init__(self):
+    def __init__(self, functions, contracts, deadline):
+        self.functions = functions
+        self.contracts = contracts
+        self.deadline = deadline
+        self.active = []
+        self.preconditions = []
         self.constraints = []
         self.observations = []
+
+    def invoke(self, implementation, required, arguments, path, site):
+        if time.monotonic() >= self.deadline:
+            raise TimeoutError("floating-point call expansion exceeded the verification deadline")
+        function = self.functions.get(implementation)
+        if function is None or implementation in self.active:
+            raise Unsupported(f"unsupported or recursive floating-point call to {implementation}")
+        signature = function["signature"]
+        parameters = signature["parameters"]
+        if len(parameters) != len(arguments):
+            raise ValueError("floating-point call argument count does not match its signature")
+        inputs = {param["name"]: typed(value, param["type"])
+                  for param, value in zip(parameters, arguments)}
+        site = dict(site, caller_impl_hash=self.active[-1], callee_impl_hash=implementation,
+                    required_contract_hash=required)
+        for contract in dict.fromkeys((required, function["provided_contract"])):
+            if contract not in self.contracts:
+                raise Unsupported(f"unresolved floating-point call contract {contract}")
+            rules = self.contracts[contract]
+            if any(rule["kind"] not in {"requires", "ensures"} for rule in rules):
+                raise Unsupported("floating-point calls support requires and ensures rules")
+            for rule, premise in clauses(rules, "requires", inputs):
+                self.preconditions.append((path, premise, rule, inputs, site))
+        return self.evaluate(implementation, inputs, path)
 
     def nan_bits(self, kind):
         # IEEE arithmetic and widening to a NaN have no portable sign or
@@ -322,6 +392,8 @@ class Body:
                 return literal_at(literal, kind) if kind else literal
             case ["observe", site, child]:
                 value = evaluate(child)
+                if len(self.active) > 1:
+                    site = dict(site, implementation_hash=self.active[-1])
                 self.observations.append((site, path, value))
                 return value
             case ["block", block]:
@@ -350,7 +422,12 @@ class Body:
                     return bool_value(z3.Not(value.bits))
                 if value.kind in WORDS:
                     return Value(value.kind, ~value.bits)
-            case ["call", name, [argument]] if "::" in name:
+            case ["direct_call", implementation, contract, args, site]:
+                return self.invoke(implementation, contract, [evaluate(arg) for arg in args], path, site)
+            case ["call", name, args, site] if name in self.functions[self.active[-1]]["named_calls"]:
+                implementation, contract = self.functions[self.active[-1]]["named_calls"][name]
+                return self.invoke(implementation, contract, [evaluate(arg) for arg in args], path, site)
+            case ["call", name, [argument], _] if "::" in name:
                 kind, method = name.split("::", 1)
                 kind = ALIASES.get(kind, kind)
                 value = evaluate(argument)
@@ -367,6 +444,8 @@ class Body:
                     raise ValueError("a floating-point method receiver needs an explicit type")
                 if method == "to_bits" and not args and value.kind in WIDTHS:
                     return bits(value)
+                if method == "sqrt" and not args:
+                    return square_root(value, self.nan_bits)
                 if value.kind in {"F32", "F64"} and not args:
                     if method == "is_finite":
                         return bool_value(is_finite(value))
@@ -403,6 +482,8 @@ class Body:
                     taken = condition(self.expression(test, locals_, path))
                     early_returns.append((taken, self.block(block, locals_, z3.And(path, taken))))
                     path = z3.And(path, z3.Not(taken))
+                case ["discard", expression]:
+                    self.expression(expression, locals_, path)
                 case _:
                     raise Unsupported("unsupported floating-point statement")
         output = self.expression(result, locals_, path)
@@ -410,10 +491,15 @@ class Body:
             output = merge(taken, value, output)
         return output
 
-    def evaluate(self, body, inputs, result_kind):
-        if body is None:
+    def evaluate(self, implementation, inputs, path):
+        function = self.functions.get(implementation)
+        if function is None or function["body"] is None:
             raise Unsupported("the source is outside the floating-point proof fragment")
-        return typed(self.block(body, inputs, z3.BoolVal(True)), result_kind)
+        self.active.append(implementation)
+        try:
+            return typed(self.block(function["body"], inputs, path), function["signature"]["result"])
+        finally:
+            self.active.pop()
 
     def trace(self, model):
         evaluated = []
@@ -474,7 +560,7 @@ def run_job(job, action, deadline):
     row = {field: job[field] for field in (
         "implementation_hash", "contract_hash", "provided_contract_hash", "kind",
     )}
-    for optional in ("interface_hash", "caller_impl_hash"):
+    for optional in ("interface_hash", "caller_impl_hash", "callee_impl_hash"):
         if optional in job:
             row[optional] = job[optional]
     provided, required = job["provided_rules"], job["required_rules"]
@@ -498,14 +584,16 @@ def run_job(job, action, deadline):
     try:
         if any(rule["kind"] not in {"requires", "ensures"} for rule in provided + required):
             raise Unsupported("floating-point proofs support requires and ensures rules")
-        if job["kind"] not in {"body_conformance", "public_refinement", "call_refinement"}:
-            raise Unsupported("the floating-point proof fragment has no call-site argument model")
-        body = Body()
+        body = Body(job.get("functions", {}), job.get("contracts", {}), deadline)
+        checks_body = job["kind"] in {"body_conformance", "callee_precondition"}
+        if checks_body:
+            output = body.evaluate(job["implementation_hash"], inputs, z3.BoolVal(True))
         if job["kind"] == "body_conformance":
-            output = body.evaluate(job.get("body"), inputs, result_kind)
             provided_guarantees = clauses(provided, "ensures", dict(inputs, result=output))
     except (Unsupported, ValueError) as error:
         return dict(row, status="UNSUPPORTED", diagnostic=str(error))
+    except (TimeoutError, RecursionError) as error:
+        return dict(row, status="UNKNOWN", diagnostic=str(error))
 
     def query(*terms):
         remaining = int((deadline - time.monotonic()) * 1000)
@@ -520,7 +608,7 @@ def run_job(job, action, deadline):
         return status, solver.model() if status == z3.sat else None
 
     domains = [("provided", provided_domain, job["provided_contract_hash"])]
-    if job["kind"] != "body_conformance" and job["contract_hash"] != job["provided_contract_hash"]:
+    if not checks_body and job["contract_hash"] != job["provided_contract_hash"]:
         domains.append(("required", required_domain, job["contract_hash"]))
     for domain, formula, contract_hash in domains:
         status, detail = query(formula)
@@ -530,7 +618,7 @@ def run_job(job, action, deadline):
             return dict(row, status="REJECTED", contract_hash=contract_hash, failed="empty-domain",
                         diagnostic=f"the {domain} contract has no admissible inputs")
 
-    def prove(assumptions, guarantee, failure, values, rule=None):
+    def prove(assumptions, guarantee, failure, values, rule=None, call=None):
         status, detail = query(assumptions, z3.Not(guarantee))
         if status == z3.unknown:
             return dict(row, status="UNKNOWN", diagnostic=detail)
@@ -542,10 +630,33 @@ def run_job(job, action, deadline):
                 evidence["intermediates"] = body.trace(detail)
             if rule is not None:
                 evidence.update(rule_hash=rule["rule_hash"], predicate=rule["predicate"])
+            if call is not None:
+                site, arguments = call
+                evidence["call"] = dict(site, contract_hash=rule["contract_hash"], arguments={
+                    name: describe_value(detail, value) for name, value in arguments.items()
+                })
             return evidence
         return None
 
-    if job["kind"] == "body_conformance":
+    if checks_body:
+        obligations = body.preconditions
+        if job["kind"] == "callee_precondition":
+            obligations = [
+                (path, premise, rule, arguments, site)
+                for path, premise, rule, arguments, site in obligations
+                if site["caller_impl_hash"] == row["implementation_hash"]
+                and site["callee_impl_hash"] == row["callee_impl_hash"]
+                and rule["contract_hash"] == row["contract_hash"]
+            ]
+            if not obligations:
+                return dict(row, status="UNSUPPORTED", diagnostic="unresolved floating-point call site")
+        for path, premise, rule, arguments, site in obligations:
+            failed = prove(z3.And(provided_domain, path), premise, "callee-precondition",
+                           inputs, rule, (site, arguments))
+            if failed:
+                return failed
+        if job["kind"] == "callee_precondition":
+            return dict(row, status="VERIFIED")
         for rule, guarantee in provided_guarantees:
             failed = prove(provided_domain, guarantee, "body-postcondition",
                            dict(inputs, result=output), rule)

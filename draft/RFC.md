@@ -575,6 +575,7 @@ validation checks predicates against the implementation signature.
 | `is_nan(x)` | True for the format's NaN encodings. |
 | `abs(x)` | Return the same format with its sign bit cleared. |
 | `exact(x, y)` | The operands are finite and have the same numeric value and sign bit, even across formats. |
+| `sqrt(x)` | Same-format square root rounded once to nearest, ties to even. Preserve signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN. |
 
 Predicates use Boolean operations, same-type comparisons, unsigned
 word bit operations `&`, `|`, and `^`, and floating-point `+`, `-`,
@@ -586,26 +587,35 @@ NaNs are unordered and unequal to every value. Arithmetic preserves
 each rounding boundary and the overflow and NaN behavior of the
 destination format. The proof allows unspecified wide NaN bits for
 body arithmetic. Predicates can classify or compare computed
-`F32` and `F64` arithmetic values, with bit observation of those values
+`F32` and `F64` arithmetic and square-root values, with bit observation of those values
 available via `bits(result)` when returned by the body.
 
 The initial body fragment supports immutable locals, value-producing
 `if/else`, early return guards, short-circuit evaluation, bit
 reinterpretation, explicit small-format numeric conversions, and the
-supported arithmetic and classification operations. The verifier
+supported arithmetic and classification operations, including `.sqrt()`.
+The verifier
 uses each branch condition on its corresponding path. It checks
 that contracts admit inputs, the body meets provided postconditions,
 and the provided contract refines applicable public and pinned
 caller-required contracts. Contract refinement compares preconditions
-and guarantees using the checked provider's signature. Call argument
-proofs, calls in bodies, loops, effects, and operations such as
-`sqrt` are outside this fragment. Verification adds no runtime
+and guarantees using the checked provider's signature. A direct call
+uses its exact implementation and required contract hashes. A named
+call uses the caller's package and dependency bindings for the proof
+target and the selected interface's required contract. The draft
+server verifies named calls for Linux x86-64. At every call, prove the
+required and provided preconditions on the evaluated arguments and
+the caller's path. Expand the selected implementation to model the
+result, even when the callee has no contract rules. Each expanded
+signature and body must fit the fragment. Recursive calls, loops, and
+effects remain outside the fragment. Verification adds no runtime
 checks or SPG records.
 
 The revision report exposes these checks in
 `report.report.floating_checks`. Each row identifies its
 implementation, checked contract, provided contract when present, and
 obligation kind. Refinement rows identify the interface or caller.
+Call precondition rows identify the callee.
 An inhabited domain and proved obligation yield `VERIFIED`. An empty
 domain or refutation yields `REJECTED`. An inconclusive check yields
 `UNKNOWN`, and a check without a supported proof route yields
@@ -613,7 +623,10 @@ domain or refutation yields `REJECTED`. An inconclusive check yields
 the result, failing rule hash and predicate. For body arithmetic
 and explicit narrowing on the model path, the witness lists the
 operation, one-based body line and column, type, hexadecimal bits,
-and class (`finite`, `infinite`, or `nan`). A solver witness is model
+and class (`finite`, `infinite`, or `nan`). Nested operations identify
+the implementation that contains them. A failed call precondition
+also records the caller and callee, required and violated contracts,
+failing rule, call location, and typed argument values. A solver witness is model
 evidence. Independent replay is needed to establish source-execution
 evidence. The outer failures resolve the rejected implementation and
 contracts against the SPG. `commit_workspace` requires successful
@@ -628,7 +641,7 @@ The repository profile must specify the exact signature text grammar, digest enc
 General proofs for mutable state and external effects remain open, as do
 author-defined foreign assumptions and discharge of native assumptions.
 Floating-point proof work includes independent translation validation,
-call-site proofs, and additional math operations. Other work includes
+recursive and modular call proofs, and additional math operations. Other work includes
 saturating FP8 conversions, dynamic rounding, exception flags and traps,
 and C ABI and `errno` compatibility for `libm`.
 

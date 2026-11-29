@@ -95,6 +95,25 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
     for evidence in report["floating_checks"].as_array().into_iter().flatten() {
         if evidence["status"] == "REJECTED" {
             let failed = field(evidence, "failed")?;
+            if failed == "callee-precondition" {
+                let call = &evidence["call"];
+                let callee = field(call, "callee_impl_hash")?;
+                let hash = field(call, "contract_hash")?;
+                let role = if call["contract_hash"] == call["required_contract_hash"] {
+                    "required"
+                } else {
+                    "provided"
+                };
+                failures.push(json!({
+                    "kind": failed,
+                    "contract_role": role,
+                    "function": function(package, report, evidence)?,
+                    "callee": function(package, report, &json!({"implementation_hash": callee}))?,
+                    "contract": contract(package, report, callee, hash)?,
+                    "evidence": evidence,
+                }));
+                continue;
+            }
             let required = field(evidence, "contract_hash")?;
             let provided = field(evidence, "provided_contract_hash")?;
             let (hash, role) = if failed == "provider-precondition" || required == provided {

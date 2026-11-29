@@ -970,10 +970,90 @@ def check_floating_contracts(client, state):
 
     workspace = client.call("create_package", {"name": "floating", "language_version": "0.4.4.0.0"})
     operations = [{"op": "set_version", "version": "3", "expected_version": None}]
-    declare("unknown_math", "(x: F32) -> F32", "{ x.sqrt() }", "is_finite(result)", "x == 4")
+    declare("unknown_math", "(x: F32) -> F32", "{ x.floor() }", "is_finite(result)", "x == 4")
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "unsupported-float-body", operations))
     report = client.call("verify_workspace", scope(edited))["report"]
     assert not report["ok"] and report["report"]["status"] == "UNSUPPORTED", report
+
+
+def check_floating_calls(client):
+    dependency = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
+    workspace = client.call("create_package", {"name": "floatcalls", "language_version": "0.4.4.0.0"})
+    workspace_id = workspace["workspace_id"]
+    first = client.call("apply_change_set", apply_request(workspace_id, 0, "sqrt-provider", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "libm", "snapshot_id": dependency["snapshot_id"],
+         "expected_snapshot_id": None},
+        {"op": "put_contract", "id": "root_contract", "rules": [
+            {"kind": "requires", "predicate": "input == 4"},
+            {"kind": "ensures", "predicate": "exact(result, sqrt(input)) and result == 2"},
+        ]},
+        {"op": "put_function", "id": "root", "signature": "(input: F32) -> F32",
+         "canonical_body": "{ input.sqrt() }", "provided_contract": local("root_contract")},
+    ]))
+    callee, required = (first["identities"][name] for name in ("root", "root_contract"))
+
+    def export(name, signature, body, rules):
+        return [
+            {"op": "put_contract", "id": f"{name}_contract", "rules": rules},
+            {"op": "put_function", "id": name, "signature": signature, "canonical_body": body,
+             "provided_contract": local(f"{name}_contract")},
+            {"op": "put_interface", "id": f"{name}_api", "name": f"floatcalls.{name}",
+             "public_contract": local(f"{name}_contract")},
+            {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(name),
+             "expected_implementation": None},
+        ]
+
+    guarded = f'{{ if x == 4.0 {{ call("{callee}", "{required}", x) }} else {{ 2.0f32 }} }}'
+    applied = client.call("apply_change_set", apply_request(workspace_id, 1, "verified-calls", [
+        *export("guarded", "(x: F32) -> F32", guarded,
+                [{"kind": "ensures", "predicate": "result == 2"}]),
+        *export("library_root", "(x: F64) -> F64", "{ libm::sqrt_f64(x) }", [
+            {"kind": "requires", "predicate": "x == 16"},
+            {"kind": "ensures", "predicate": "result == 4"},
+        ]),
+        *export("half_root", "(x: F16) -> F16", "{ x.sqrt() }", [
+            {"kind": "requires", "predicate": "bits(x) == 0x4000"},
+            {"kind": "ensures", "predicate": "bits(result) == 0x3da8"},
+        ]),
+        *export("fp8_root", "(x: F8E4M3FN) -> F8E4M3FN", "{ libm::sqrt_e4m3fn(x) }", [
+            {"kind": "requires", "predicate": "is_finite(x) and (bits(x) & 0x80) == 0"},
+            {"kind": "ensures", "predicate": "is_finite(result) and bits(result) == bits(sqrt(x))"},
+        ]),
+    ]))
+    verified = client.call("verify_workspace", scope(applied))
+    assert verified["report"]["ok"] and verified["failures"] == [], verified
+    checks = verified["report"]["report"]["floating_checks"]
+    assert any(row["kind"] == "callee_precondition" and row["callee_impl_hash"] == callee
+               and row["status"] == "VERIFIED" for row in checks), checks
+    committed = client.call("commit_workspace", scope(applied))
+    built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
+    assert len(built["exports"]) == 4, built
+
+    workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
+    bad_source = f'{{\n    call("{callee}", "{required}", x)\n}}'
+    applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "invalid-call", [
+        {"op": "set_version", "version": "2", "expected_version": "1"},
+        *export("unguarded", "(x: F32) -> F32", bad_source, []),
+        *export("negative_root", "(x: F64) -> F64", "{ libm::sqrt_f64(x) }", [
+            {"kind": "requires", "predicate": "x == -4"},
+            {"kind": "ensures", "predicate": "is_finite(result)"},
+        ]),
+    ]))
+    failure = client.call("commit_workspace", scope(applied), succeeds=False)
+    assert failure["code"] == "VerificationFailed", failure
+    errors = failure["verification"]["failures"]
+    failure = next(row for row in errors if row["kind"] == "callee-precondition")
+    assert failure["function"]["impl_hash"] == applied["identities"]["unguarded"], failure
+    assert failure["callee"]["impl_hash"] == callee, failure
+    assert failure["contract"]["contract_hash"] == required, failure
+    evidence = failure["evidence"]
+    assert (evidence["call"]["line"], evidence["call"]["column"]) == (2, 5), evidence
+    assert evidence["call"]["arguments"]["input"]["bits"] != "0x40800000", evidence
+    failure = next(row for row in errors if row["function"]["impl_hash"] == applied["identities"]["negative_root"])
+    trace, = failure["evidence"]["intermediates"]
+    assert trace["operation"] == "sqrt" and trace["classification"] == "nan", trace
+    assert trace["implementation_hash"] != failure["function"]["impl_hash"], trace
 
 
 def exercise(executable, root, python):
@@ -1079,6 +1159,7 @@ def exercise(executable, root, python):
     floating_state = root / "floating-state"
     with server(executable, floating_state, python) as client:
         check_floating_contracts(client, floating_state)
+        check_floating_calls(client)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 

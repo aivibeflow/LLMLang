@@ -290,7 +290,8 @@ scalar Boogie workflow continues to use the Boogie and Z3 executables.
 Use `put_contract` with the floating-point rule predicates and bind it
 to a supported native implementation. The server type-checks the rules
 during `apply_change_set`. During `verify_workspace`, Z3 searches for a
-counterexample to body conformance and any applicable contract refinement.
+counterexample to body conformance, call preconditions, and any
+applicable contract refinement.
 It records results in `report.report.floating_checks`. Each result
 identifies the implementation, contract and obligation. A failed
 postcondition includes its rule hash, predicate, and the model's input
@@ -301,6 +302,10 @@ hexadecimal bits, and classification (`finite`, `infinite`, or `nan`).
 The outer `failures` array resolves the implementation and contract
 against the checked SPG. These witnesses are solver models. An
 unspecified NaN payload in a model is one possible encoding.
+For intermediate operations in a callee, `implementation_hash`
+identifies the body containing the location. A failed call precondition
+includes `evidence.call` with the caller, callee, required and violated
+contract hashes, call location, and evaluated arguments.
 
 A solver timeout is `UNKNOWN`. A required body outside the model is
 `UNSUPPORTED`. Both block `commit_workspace`, as does a counterexample.

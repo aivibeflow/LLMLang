@@ -786,13 +786,14 @@ impl Server {
                             hash,
                             signature.clone(),
                             check,
-                            false,
+                            None,
                         )?);
                     }
                 }
             }
         }
         if action == "verify" {
+            let catalogs = self.native_catalogs(program)?;
             boundaries =
                 primitive_contracts::resolve(package, &checked, &edges, native::LINUX_X86_64)?;
             unsupported.append(&mut boundaries.missing);
@@ -819,7 +820,7 @@ impl Server {
                             hash,
                             signature.clone(),
                             &check,
-                            true,
+                            Some((&program.name, &catalogs)),
                         )?);
                     } else {
                         check["implementation_hash"] = json!(hash);
