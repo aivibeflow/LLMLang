@@ -162,7 +162,7 @@ fn native_call(name: &str, package: &Package, row: &Value) -> Result<Syscall> {
     })
 }
 
-fn is_syscall_wrapper(package_name: &str, row: &Value) -> bool {
+pub(super) fn is_syscall_wrapper(package_name: &str, row: &Value) -> bool {
     package_name == "linux.syscalls"
         && row["canonical_body"].as_str().is_some_and(|body| {
             body.trim()

@@ -1,0 +1,539 @@
+//! Convert the retired unsigned spelling in v9 catalogs.
+
+use super::*;
+use proc_macro2::Span;
+use std::ops::Range;
+use syn::visit_mut::{self, VisitMut};
+
+#[derive(Default)]
+pub(super) struct Migration {
+    affected: BTreeSet<String>,
+    identities: BTreeMap<String, Identities>,
+}
+
+#[derive(Default)]
+struct Identities {
+    contracts: BTreeMap<String, String>,
+    functions: BTreeMap<String, String>,
+}
+
+impl Migration {
+    pub(super) fn new(old: &State, dependencies: &BTreeMap<String, Vec<String>>) -> Result<Self> {
+        let mut affected = BTreeSet::new();
+        for (id, program) in &old.snapshots {
+            if has_legacy_spelling(program)? {
+                affected.insert(id.clone());
+            }
+        }
+        // A package and its dependencies must use the same language tuple.
+        let mut neighbors = BTreeMap::<_, Vec<_>>::new();
+        for (id, pins) in dependencies {
+            for pin in pins {
+                neighbors.entry(id).or_default().push(pin);
+                neighbors.entry(pin).or_default().push(id);
+            }
+        }
+        let mut pending: Vec<_> = affected.iter().cloned().collect();
+        while let Some(id) = pending.pop() {
+            for neighbor in neighbors.get(&id).into_iter().flatten() {
+                if affected.insert((*neighbor).clone()) {
+                    pending.push((*neighbor).clone());
+                }
+            }
+        }
+        Ok(Self {
+            affected,
+            ..Self::default()
+        })
+    }
+
+    pub(super) fn includes(&self, id: &str) -> bool {
+        self.affected.contains(id)
+    }
+
+    pub(super) fn convert(
+        &mut self,
+        server: &Server,
+        id: &str,
+        dependencies: &[String],
+        program: &mut Program,
+    ) -> Result<()> {
+        let mut identities = Identities::default();
+        for dependency in dependencies {
+            let provider = &self.identities[dependency];
+            for (from, to) in &provider.contracts {
+                record_mapping(&mut identities.contracts, from.clone(), to.clone())?;
+            }
+            for (from, to) in &provider.functions {
+                record_mapping(&mut identities.functions, from.clone(), to.clone())?;
+            }
+        }
+        let old_manifest = program.manifest.clone();
+        program.manifest.language_version = llmlang_spg::UNSIGNED_LANGUAGE_VERSION.into();
+        let update_fp8 =
+            old_manifest.language_version == llmlang_spg::INITIAL_SMALL_FLOAT_LANGUAGE_VERSION;
+        convert_signatures(program, &old_manifest, update_fp8)?;
+        convert_contracts(program, &mut identities.contracts)?;
+        convert_functions(server, program, update_fp8, &mut identities)?;
+        convert_verification(program, &identities)?;
+        self.identities.insert(id.into(), identities);
+        Ok(())
+    }
+}
+
+fn record_mapping(map: &mut BTreeMap<String, String>, from: String, to: String) -> Result<()> {
+    if map
+        .insert(from, to.clone())
+        .is_some_and(|previous| previous != to)
+    {
+        return Err(validation("conflicting v9 identity mappings"));
+    }
+    Ok(())
+}
+
+fn text<'a>(row: &'a Value, field: &str) -> Result<&'a str> {
+    row[field]
+        .as_str()
+        .ok_or_else(|| validation(format!("missing v9 {field}")))
+}
+
+fn mapped(value: &mut Value, ids: &BTreeMap<String, String>) {
+    if let Some(new) = value.as_str().and_then(|old| ids.get(old)) {
+        *value = json!(new);
+    }
+}
+
+fn insert_row(rows: &mut BTreeMap<String, Value>, key: String, row: Value) -> Result<()> {
+    if rows.get(&key).is_some_and(|previous| previous != &row) {
+        return Err(validation("conflicting v9 rows after identity migration"));
+    }
+    rows.insert(key, row);
+    Ok(())
+}
+
+fn unsigned_width(name: &str, prefix: &str) -> Option<&'static str> {
+    match name.strip_prefix(prefix)? {
+        "8" => Some("8"),
+        "16" => Some("16"),
+        "32" => Some("32"),
+        "64" => Some("64"),
+        _ => None,
+    }
+}
+
+fn type_name(name: &str, update_fp8: bool) -> Option<String> {
+    if let Some(width) = unsigned_width(name, "UI") {
+        Some(format!("U{width}"))
+    } else if update_fp8 && matches!(name, "E4M3FN" | "E5M2") {
+        Some(format!("F8{name}"))
+    } else {
+        None
+    }
+}
+
+fn rewrite_type(kind: &mut Value, update_fp8: bool) {
+    if let Some(name) = kind.as_str() {
+        let separator = |c: char| !c.is_ascii_alphanumeric() && c != '_';
+        let converted: String = name
+            .split_inclusive(separator)
+            .map(|part| {
+                let token = part.trim_end_matches(separator);
+                match type_name(token, update_fp8) {
+                    Some(new) => format!("{new}{}", &part[token.len()..]),
+                    None => part.to_owned(),
+                }
+            })
+            .collect();
+        *kind = json!(converted);
+    }
+}
+
+fn rewrite_signature(typed: &mut Value, update_fp8: bool) {
+    for param in typed["parameters"].as_array_mut().unwrap() {
+        rewrite_type(&mut param["type"], update_fp8);
+    }
+    rewrite_type(&mut typed["result"], update_fp8);
+}
+
+fn has_legacy_spelling(program: &Program) -> Result<bool> {
+    for (hash, row) in &program.tables["function_signatures"] {
+        let source = text(row, "function_signature_content")?;
+        if source.contains("UI") {
+            let old = llmlang_spg::decode_v9_signature(&program.manifest, hash, source)
+                .map_err(validation)?;
+            let mut current = old.clone();
+            rewrite_signature(&mut current, false);
+            if current != old {
+                return Ok(true);
+            }
+        }
+    }
+    for row in program.tables["functions"].values() {
+        if let Some(source) = row["canonical_body"].as_str() {
+            if (source.contains("UI") || source.contains("ui"))
+                && !native::is_syscall_wrapper(&program.name, row)
+            {
+                let edits = source_edits(source, false, program.name == BUILTIN)?;
+                if !edits.edits.is_empty() {
+                    return Ok(true);
+                }
+            }
+        }
+    }
+    for row in program.tables["contract_rules"].values() {
+        if predicate_edits(row)?.is_some() {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn convert_signatures(
+    program: &mut Program,
+    old_manifest: &llmlang_spg::Manifest,
+    update_fp8: bool,
+) -> Result<()> {
+    let mut package = program.package();
+    let mut ids = BTreeMap::new();
+    for (old, row) in std::mem::take(package.tables.get_mut("function_signatures").unwrap()) {
+        let source = text(&row, "function_signature_content")?;
+        let mut typed =
+            llmlang_spg::decode_v9_signature(old_manifest, &old, source).map_err(validation)?;
+        rewrite_signature(&mut typed, update_fp8);
+        let new = package
+            .stage_function_signature(&typed)
+            .map_err(validation)?;
+        ids.insert(old, new);
+    }
+    for row in package.tables.get_mut("functions").unwrap().values_mut() {
+        row["function_signature_hash"] =
+            json!(mapped_id(&ids, text(row, "function_signature_hash")?)?);
+    }
+    program.tables = package.tables;
+    Ok(())
+}
+
+fn canonical_builtin(name: &str) -> Option<String> {
+    let (direction, kind) = name.strip_suffix("_f80")?.rsplit_once('_')?;
+    if !matches!(direction, "from" | "to" | "try_to") {
+        return None;
+    }
+    let width = unsigned_width(kind, "ui")?;
+    Some(format!("{direction}_u{width}_f80"))
+}
+
+type Pin = (Span, String);
+
+#[derive(Default)]
+struct SourceEdits {
+    edits: Vec<(Range<usize>, String)>,
+    functions: Vec<Pin>,
+    contracts: Vec<Pin>,
+    update_fp8: bool,
+    builtin: bool,
+    predicate: bool,
+}
+
+impl SourceEdits {
+    fn edit(&mut self, span: Span, replacement: String) {
+        self.edits.push((span.byte_range(), replacement));
+    }
+
+    fn rewrite(mut self, source: &str, ids: &Identities) -> String {
+        for (pins, map) in [
+            (std::mem::take(&mut self.functions), &ids.functions),
+            (std::mem::take(&mut self.contracts), &ids.contracts),
+        ] {
+            for (span, old) in pins {
+                if let Some(new) = map.get(&old) {
+                    self.edit(span, format!("{new:?}"));
+                }
+            }
+        }
+        self.edits.sort_by_key(|(range, _)| range.start);
+        let mut result = source.to_owned();
+        for (range, replacement) in self.edits.into_iter().rev() {
+            result.replace_range(range, &replacement);
+        }
+        result
+    }
+}
+
+impl VisitMut for SourceEdits {
+    fn visit_lit_int_mut(&mut self, literal: &mut syn::LitInt) {
+        if let Some(width) = unsigned_width(literal.suffix(), "ui") {
+            let old = literal.to_string();
+            self.edit(
+                literal.span(),
+                format!("{}u{width}", &old[..old.len() - literal.suffix().len()]),
+            );
+        }
+    }
+
+    fn visit_type_path_mut(&mut self, kind: &mut syn::TypePath) {
+        if let Some(name) = kind.path.get_ident() {
+            if let Some(new) = type_name(&name.to_string(), self.update_fp8) {
+                self.edit(name.span(), new);
+            }
+        }
+        visit_mut::visit_type_path_mut(self, kind);
+    }
+
+    fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
+        if let syn::Expr::Path(path) = call.func.as_ref() {
+            let segments = &path.path.segments;
+            let name = &segments.last().unwrap().ident;
+            let old = name.to_string();
+            let new = match segments.len() {
+                1 if self.predicate => old
+                    .strip_prefix("fits_")
+                    .and_then(|kind| unsigned_width(kind, "ui"))
+                    .map(|width| format!("fits_u{width}")),
+                1 if self.builtin => old
+                    .strip_prefix("builtin__")
+                    .and_then(canonical_builtin)
+                    .map(|symbol| format!("builtin__{symbol}")),
+                2 if segments[0].ident == BUILTIN => canonical_builtin(&old),
+                _ => None,
+            };
+            if let Some(new) = new {
+                self.edit(name.span(), new);
+            }
+            if path.path.is_ident("call") {
+                let mut args = call.args.iter();
+                for pins in [&mut self.functions, &mut self.contracts] {
+                    if let Some(syn::Expr::Lit(syn::ExprLit {
+                        lit: syn::Lit::Str(pin),
+                        ..
+                    })) = args.next()
+                    {
+                        pins.push((pin.span(), pin.value()));
+                    }
+                }
+            }
+        }
+        visit_mut::visit_expr_call_mut(self, call);
+    }
+}
+
+fn source_edits(source: &str, update_fp8: bool, builtin: bool) -> Result<SourceEdits> {
+    let mut edits = SourceEdits {
+        update_fp8,
+        builtin,
+        ..SourceEdits::default()
+    };
+    edits.visit_block_mut(&mut syn::parse_str(source).map_err(validation)?);
+    Ok(edits)
+}
+
+fn predicate_edits(row: &Value) -> Result<Option<SourceEdits>> {
+    let Some(source) = row["predicate"]
+        .as_str()
+        .filter(|source| source.contains("ui") || source.contains("UI"))
+    else {
+        return Ok(None);
+    };
+    if !matches!(
+        row["kind"].as_str(),
+        Some("requires" | "ensures" | "error_guard")
+    ) {
+        return Ok(None);
+    }
+    let mut edits = SourceEdits {
+        predicate: true,
+        ..SourceEdits::default()
+    };
+    edits.visit_expr_mut(&mut syn::parse_str(source).map_err(validation)?);
+    Ok((!edits.edits.is_empty()).then_some(edits))
+}
+
+fn convert_contracts(program: &mut Program, ids: &mut BTreeMap<String, String>) -> Result<()> {
+    let mut rules = BTreeMap::<String, BTreeMap<String, Value>>::new();
+    for (_, mut row) in std::mem::take(program.tables.get_mut("contract_rules").unwrap()) {
+        let owner = text(&row, "contract_hash")?.to_owned();
+        if let Some(edits) = predicate_edits(&row)? {
+            row["predicate"] =
+                json!(edits.rewrite(text(&row, "predicate")?, &Identities::default()));
+            let mut material = row.as_object().unwrap().clone();
+            material.remove("contract_hash");
+            material.remove("rule_hash");
+            row["rule_hash"] = json!(changes::rule_identity(&Value::Object(material))?);
+        }
+        insert_row(
+            rules.entry(owner).or_default(),
+            text(&row, "rule_hash")?.into(),
+            row,
+        )?;
+    }
+    let contracts = program.tables.get_mut("contracts").unwrap();
+    let mut converted_rules = BTreeMap::new();
+    for (old, mut row) in std::mem::take(contracts) {
+        let owned_rules = rules.remove(&old).unwrap_or_default();
+        let new = changes::contract_identity(
+            &program.manifest,
+            text(&row, "contract_kind")?,
+            &row["state_signature"],
+            owned_rules.keys(),
+        )?;
+        row["contract_hash"] = json!(new);
+        if let Some(previous) = contracts.get(&new) {
+            for field in ["user_request_texts", "review_records"] {
+                let entries = row[field]
+                    .as_array_mut()
+                    .ok_or_else(|| validation("invalid contract metadata"))?;
+                for entry in previous[field].as_array().into_iter().flatten() {
+                    if !entries.contains(entry) {
+                        entries.push(entry.clone());
+                    }
+                }
+            }
+        }
+        contracts.insert(new.clone(), row);
+        for (hash, mut rule) in owned_rules {
+            rule["contract_hash"] = json!(new);
+            insert_row(&mut converted_rules, format!("{new}:{hash}"), rule)?;
+        }
+        record_mapping(ids, old, new)?;
+    }
+    if !rules.is_empty() {
+        return Err(validation("v9 contract rule has no local contract"));
+    }
+    program
+        .tables
+        .insert("contract_rules".into(), converted_rules);
+
+    let interfaces = program.tables.get_mut("interfaces").unwrap();
+    let mut interface_ids = BTreeMap::new();
+    for (old, mut row) in std::mem::take(interfaces) {
+        mapped(&mut row["public_contract_hash"], ids);
+        if program.name == BUILTIN {
+            let name = text(&row, "name")?;
+            if let Some(new) = canonical_builtin(name.strip_prefix("builtin.").unwrap_or(name)) {
+                row["name"] = json!(if name.starts_with("builtin.") {
+                    format!("builtin.{new}")
+                } else {
+                    new
+                });
+            }
+        }
+        let new =
+            changes::interface_identity(text(&row, "name")?, text(&row, "public_contract_hash")?)?;
+        row["interface_hash"] = json!(new);
+        insert_row(interfaces, new.clone(), row)?;
+        interface_ids.insert(old, new);
+    }
+    for row in program.tables.get_mut("bindings").unwrap().values_mut() {
+        mapped(&mut row["interface_hash"], &interface_ids);
+    }
+    for row in program.tables.get_mut("structures").unwrap().values_mut() {
+        if let Some(contract) = row.get_mut("contract_hash") {
+            mapped(contract, ids);
+        }
+    }
+    Ok(())
+}
+
+fn convert_functions(
+    server: &Server,
+    program: &mut Program,
+    update_fp8: bool,
+    ids: &mut Identities,
+) -> Result<()> {
+    let combined = server.combined_package(program)?;
+    let catalogs = server.native_catalogs(program)?;
+    let functions = program.tables.get_mut("functions").unwrap();
+    let mut pending = BTreeMap::new();
+    for (old, mut row) in std::mem::take(functions) {
+        mapped(&mut row["provided_contract_hash"], &ids.contracts);
+        let edits = if native::is_syscall_wrapper(&program.name, &row) {
+            SourceEdits::default()
+        } else {
+            source_edits(
+                text(&row, "canonical_body")?,
+                update_fp8,
+                program.name == BUILTIN,
+            )?
+        };
+        if requires_v9_scope(&program.name, &row)? {
+            row["arch"] = json!(native::LINUX_X86_64.0);
+            row["os"] = json!(native::LINUX_X86_64.1);
+        }
+        pending.insert(old, (row, edits));
+    }
+
+    while !pending.is_empty() {
+        // An exact call embeds the callee identity in its caller's source.
+        let old = pending
+            .iter()
+            .find(|(_, (_, edits))| {
+                edits
+                    .functions
+                    .iter()
+                    .all(|(_, callee)| ids.functions.contains_key(callee))
+            })
+            .map(|(old, _)| old.clone())
+            .ok_or_else(|| validation("unresolved v9 direct call during migration"))?;
+        let (mut row, edits) = pending.remove(&old).unwrap();
+        row["canonical_body"] = json!(edits.rewrite(text(&row, "canonical_body")?, ids));
+        // V9 linked source identities use a sha256: prefix. Authored identities are bare.
+        let new = if old.starts_with("sha256:") {
+            native::implementation_identity(&program.name, &combined, &row, &catalogs[&old])?
+        } else {
+            let signature = combined.function_signature(&row).map_err(validation)?;
+            changes::function_identity(
+                &signature.typed,
+                &row["canonical_body"],
+                text(&row, "provided_contract_hash")?,
+                llmlang_spg::target_scope(&row).map_err(validation)?,
+            )?
+        };
+        row["impl_hash"] = json!(new);
+        insert_row(functions, new.clone(), row)?;
+        record_mapping(&mut ids.functions, old, new)?;
+    }
+    for row in program.tables.get_mut("bindings").unwrap().values_mut() {
+        mapped(&mut row["impl_hash"], &ids.functions);
+    }
+    if let Some(entry) = program.selection.entry_point.as_mut() {
+        *entry = mapped_id(&ids.functions, entry)?.into();
+    }
+    let mut package = program.package();
+    changes::rebuild_selection(&mut package, &program.selection)?;
+    program.tables = package.tables;
+    Ok(())
+}
+
+fn convert_verification(program: &mut Program, ids: &Identities) -> Result<()> {
+    let rows = program.tables.get_mut("verification_obligations").unwrap();
+    for (_, mut row) in std::mem::take(rows) {
+        // validate_edit derives call obligations from the converted source and bindings.
+        if row["kind"] == "call_compatibility" {
+            continue;
+        }
+        mapped(&mut row["caller_impl_hash"], &ids.functions);
+        if let Some(contract) = row.get_mut("public_contract_hash") {
+            mapped(contract, &ids.contracts);
+        }
+        let material = row
+            .as_object_mut()
+            .ok_or_else(|| validation("invalid v9 obligation"))?;
+        material.remove("obligation_hash");
+        row["verification_context_hash"] = json!(format!(
+            "sha256:{}",
+            hash(&(
+                "llmlang-upgrade-v9-verification-context/v1",
+                &program.manifest,
+                &row,
+            ))?
+        ));
+        let id = format!(
+            "sha256:{}",
+            hash(&("llmlang-verification-obligation/v1", &row))?
+        );
+        row["obligation_hash"] = json!(id);
+        insert_row(rows, id, row)?;
+    }
+    // The backup retains runs for the original, pre-migration identities.
+    program.tables.get_mut("verification_runs").unwrap().clear();
+    Ok(())
+}

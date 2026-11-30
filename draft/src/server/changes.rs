@@ -215,7 +215,7 @@ fn canonical_rule(rule: &Rule) -> Result<Value> {
     Ok(json!(rule))
 }
 
-fn rule_identity(rule: &Value) -> Result<String> {
+pub(super) fn rule_identity(rule: &Value) -> Result<String> {
     hash("llmlang-server-rule-v1", rule)
 }
 
