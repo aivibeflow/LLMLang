@@ -19,7 +19,12 @@
 //!   partially initialized values are rejected), Copy derivation from
 //!   components and `copy_policy`, and package-restricted field access. Exact
 //!   hash pins give no additional source access: every projection and
-//!   construction is checked against the declaring package.
+//!   construction is checked against the declaring package. Stage C04 adds
+//!   receiver operations (`value.operation(args)`, resolved through the
+//!   owning package's selected operation catalog by
+//!   [`super::operations::resolve`]) and explicit bound method values (the
+//!   exact operation plus a captured receiver, with capture-scoped freezes
+//!   so no receiver borrow escapes its bound value).
 //!
 //! The runtime guarantees (moves, initialization before use, exclusive
 //! mutation) are additionally enforced by the emitted Rust translation unit;
@@ -99,7 +104,7 @@ impl StructureContext {
 
     /// The ordered members of one revision: parent aliases first, then own
     /// fields, each with its member kind.
-    fn members(&self, hash: &str) -> Result<Vec<(String, MemberKind)>> {
+    pub(super) fn members(&self, hash: &str) -> Result<Vec<(String, MemberKind)>> {
         let declaration = self.declaration(hash)?;
         let mut members = Vec::new();
         for parent in &declaration.parents {
@@ -114,7 +119,7 @@ impl StructureContext {
         Ok(members)
     }
 
-    fn member(&self, hash: &str, name: &str) -> Result<MemberKind> {
+    pub(super) fn member(&self, hash: &str, name: &str) -> Result<MemberKind> {
         self.members(hash)?
             .into_iter()
             .find(|(member, _)| member == name)
@@ -165,7 +170,7 @@ impl StructureContext {
 
 /// The kind of one record member: a nested revision or a scalar value.
 #[derive(Clone, Debug, PartialEq, Eq)]
-enum MemberKind {
+pub(super) enum MemberKind {
     Record(String),
     Plain,
 }
@@ -462,6 +467,21 @@ enum ValueKind {
         borrowed: bool,
     },
     Plain,
+    /// An explicit bound method value: the exact operation plus the captured
+    /// receiver root (C04). The capture lives and dies with the receiver
+    /// place, under the ordinary ownership rules of its mode.
+    Bound(BoundValue),
+}
+
+/// One bound method value: the receiver root it captured and the resolved
+/// operation whose code the value carries.
+#[derive(Clone, Debug)]
+struct BoundValue {
+    /// The captured receiver's place root.
+    root: String,
+    /// The resolved operation (qualified name, typed signature, receiver
+    /// mode, and required receiver revision).
+    operation: super::operations::Operation,
 }
 
 /// One tracked local or parameter place.
@@ -478,6 +498,9 @@ struct Place {
     members: usize,
     /// The `init` set is a lower bound (a branch or loop join).
     partial: bool,
+    /// A bound method value over this place: the captured root and the
+    /// resolved operation.
+    bound: Option<BoundValue>,
 }
 
 impl Place {
@@ -492,6 +515,7 @@ impl Place {
             init,
             members: 1,
             partial: false,
+            bound: None,
         }
     }
 
@@ -504,6 +528,7 @@ impl Place {
             init: BTreeSet::new(),
             members,
             partial: false,
+            bound: None,
         }
     }
 
@@ -519,6 +544,16 @@ impl Place {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Mode {
     Owned,
+    Shared,
+    Exclusive,
+}
+
+/// The strongest live bound-method capture over a place: none, one that
+/// forbids moves and mutation (shared), or one that forbids every use
+/// (exclusive).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Freeze {
+    None,
     Shared,
     Exclusive,
 }
@@ -551,10 +586,16 @@ impl Checker<'_> {
         let block: Block = syn::parse_str(source)
             .map_err(|error| validation(format!("invalid function body text: {error}")))?;
         // Signature descriptors must resolve in the closure; parameters arrive
-        // as places with their declared modes.
+        // as places with their declared modes. The `llmlang_` prefix is
+        // reserved for the compiler's emitted spellings.
         let mut parameters = BTreeMap::new();
         for parameter in signature["parameters"].as_array().expect("typed parameters") {
             let name = parameter["name"].as_str().expect("parameter name").to_owned();
+            if name.starts_with("llmlang_") {
+                return Err(validation(format!(
+                    "parameter {name:?} uses the reserved llmlang_ prefix"
+                )));
+            }
             let place = self.parameter_place(&parameter["type"])?;
             parameters.insert(name, place);
         }
@@ -682,6 +723,11 @@ impl Checker<'_> {
                 }
                 let name = binding.ident.to_string();
                 let mutable = binding.mutability.is_some();
+                if name.starts_with("llmlang_") {
+                    return Err(validation(format!(
+                        "local {name:?} uses the reserved llmlang_ prefix"
+                    )));
+                }
                 let Some(init) = local.init.as_ref().filter(|init| init.diverge.is_none())
                 else {
                     return Err(validation(format!(
@@ -709,6 +755,21 @@ impl Checker<'_> {
                         return Err(validation(
                             "a borrowed value cannot initialize an owned local",
                         ))
+                    }
+                    ValueKind::Bound(bound) => {
+                        // A fresh capture binds a new bound method value; a
+                        // value bound to another name cannot move away from
+                        // its binding.
+                        if matches!(init.expr.as_ref(), Expr::Field(field) if field.attrs.is_empty())
+                        {
+                            let mut place = Place::scalar(mutable);
+                            place.bound = Some(bound);
+                            place
+                        } else {
+                            return Err(validation(
+                                "a bound method value stays in its binding; call it instead of moving it",
+                            ));
+                        }
                     }
                     ValueKind::Plain => Place::scalar(mutable),
                 };
@@ -800,6 +861,14 @@ impl Checker<'_> {
         if name.starts_with("builtin__") || matches!(name.as_str(), "Some" | "Ok" | "Err") {
             return Ok(false);
         }
+        // A bound method value call never terminates the path in this slice.
+        if path.path.get_ident().is_some()
+            && self
+                .lookup(&name)
+                .is_some_and(|place| place.bound.is_some())
+        {
+            return Ok(false);
+        }
         let signature = if name == "call" {
             self.direct_signature(call)?
         } else {
@@ -812,6 +881,11 @@ impl Checker<'_> {
         let condition = self.expression(&looped.cond, Usage::Read)?;
         if matches!(condition, ValueKind::Record { .. }) {
             return Err(validation("loop conditions are scalar in this slice"));
+        }
+        if matches!(condition, ValueKind::Bound(_)) {
+            return Err(validation(
+                "a bound method value is not a condition; call it",
+            ));
         }
         self.loop_statement(&looped.body)
     }
@@ -848,6 +922,24 @@ impl Checker<'_> {
                 .ok_or_else(|| validation(format!("unknown local {root}")))?;
             if place.moved {
                 return Err(validation(format!("use after move: {root}")));
+            }
+            if place.bound.is_some() {
+                return Err(validation(format!(
+                    "bound method value {root} has no members; call it instead"
+                )));
+            }
+            match self.frozen(&root) {
+                Freeze::Exclusive => {
+                    return Err(deny(assign.span(), format!(
+                        "cannot use {root} while a bound method value holds it exclusively"
+                    )));
+                }
+                Freeze::Shared => {
+                    return Err(deny(assign.span(), format!(
+                        "cannot change {root} while a bound method value borrows it"
+                    )));
+                }
+                Freeze::None => {}
             }
             if place.mode == Mode::Shared {
                 return Err(deny(assign.span(), format!(
@@ -952,6 +1044,16 @@ impl Checker<'_> {
         if place.moved {
             return Err(validation(format!("use after move: {root}")));
         }
+        if place.bound.is_some() {
+            return Err(validation(format!(
+                "bound method value {root} is not a place; call it"
+            )));
+        }
+        if let Freeze::Exclusive = self.frozen(root) {
+            return Err(validation(format!(
+                "cannot use {root} while a bound method value holds it exclusively"
+            )));
+        }
         let mut kind = place.kind.clone();
         for (index, member) in members.iter().enumerate() {
             let MemberKind::Record(hash) = &kind else {
@@ -1030,6 +1132,15 @@ impl Checker<'_> {
             }
             Expr::Field(field) if field.attrs.is_empty() => {
                 if let Some((root, members)) = self.place_path(expr) {
+                    // A member access on a whole local record place names a
+                    // bound method value when the member is not declared but
+                    // resolves as an operation; declared members win, so
+                    // there is no field-to-method fallback.
+                    if members.len() == 1 {
+                        if let Some(bound) = self.try_bound_value(&root, &members[0])? {
+                            return Ok(ValueKind::Bound(bound));
+                        }
+                    }
                     let target = self.resolve_place(&root, &members, false)?;
                     return match &target.kind {
                         MemberKind::Plain => Ok(ValueKind::Plain),
@@ -1045,6 +1156,27 @@ impl Checker<'_> {
                 let syn::Member::Named(member) = &field.member else {
                     return Err(validation("record projections name members"));
                 };
+                // A bound method value over a temporary would capture a
+                // borrow or a move of a value that dies with the statement;
+                // only whole local places can back a bound value.
+                if let ValueKind::Record { hash, .. } = &base {
+                    if self.context.member(hash, &member.to_string()).is_err()
+                        && super::operations::resolve(
+                            self.context,
+                            self.package,
+                            self.bindings,
+                            &self.caller,
+                            native::LINUX_X86_64,
+                            hash,
+                            &member.to_string(),
+                        )
+                        .is_ok()
+                    {
+                        return Err(validation(
+                            "the receiver of a bound method value must be a local place; a temporary's capture would escape its scope",
+                        ));
+                    }
+                }
                 self.project_value(&base, &member.to_string())
             }
             Expr::Struct(record) if record.attrs.is_empty() => self.literal(record),
@@ -1056,12 +1188,14 @@ impl Checker<'_> {
                         "borrows may only be passed directly to a call in this slice",
                     ));
                 }
+                if matches!(inner, ValueKind::Bound(_)) {
+                    return Err(validation(
+                        "a bound method value cannot be referenced; call it instead",
+                    ));
+                }
                 Ok(ValueKind::Plain)
             }
-            Expr::MethodCall(call) => Err(validation(format!(
-                "method calls on records arrive with bound receivers ({}); use an explicit operation",
-                call.method
-            ))),
+            Expr::MethodCall(call) => self.method_call(call),
             Expr::Assign(_) => Err(validation(
                 "assignment is a statement; it cannot appear in an expression position",
             )),
@@ -1086,6 +1220,11 @@ impl Checker<'_> {
                 if matches!(scrutinee, ValueKind::Record { .. }) {
                     return Err(validation(
                         "match on record values is outside this slice; use explicit operations",
+                    ));
+                }
+                if matches!(scrutinee, ValueKind::Bound(_)) {
+                    return Err(validation(
+                        "match on bound method values is outside this slice; call the value",
                     ));
                 }
                 let base = self.scopes.last().expect("open scope").clone();
@@ -1148,6 +1287,11 @@ impl Checker<'_> {
                             "record values do not cross break in this slice",
                         ));
                     }
+                    if matches!(kind, ValueKind::Bound(_)) {
+                        return Err(validation(
+                            "bound method values do not cross break in this slice; call the value",
+                        ));
+                    }
                 }
                 Ok(ValueKind::Plain)
             }
@@ -1158,6 +1302,11 @@ impl Checker<'_> {
                     if matches!(kind, ValueKind::Record { .. }) {
                         return Err(validation("record values do not enter tuples in this slice"));
                     }
+                    if matches!(kind, ValueKind::Bound(_)) {
+                        return Err(validation(
+                            "bound method values do not enter tuples in this slice; call the value",
+                        ));
+                    }
                 }
                 Ok(ValueKind::Plain)
             }
@@ -1166,6 +1315,11 @@ impl Checker<'_> {
                     let kind = self.expression(element, Usage::Read)?;
                     if matches!(kind, ValueKind::Record { .. }) {
                         return Err(validation("record values do not enter arrays in this slice"));
+                    }
+                    if matches!(kind, ValueKind::Bound(_)) {
+                        return Err(validation(
+                            "bound method values do not enter arrays in this slice; call the value",
+                        ));
                     }
                 }
                 Ok(ValueKind::Plain)
@@ -1187,6 +1341,12 @@ impl Checker<'_> {
         {
             return Err(deny(span, format!("{what} do not accept record values in this slice")));
         }
+        if values
+            .iter()
+            .any(|value| matches!(value, ValueKind::Bound(_)))
+        {
+            return Err(deny(span, format!("{what} do not accept bound method values; call the value")));
+        }
         Ok(())
     }
 
@@ -1199,6 +1359,13 @@ impl Checker<'_> {
         if place.moved {
             return Err(validation(format!("use after move: {name}")));
         }
+        if let Some(bound) = place.bound.clone() {
+            // A bound method value is used only by calling it; reads keep the
+            // value for the caller's record checks, which reject the
+            // non-call positions.
+            let _ = usage;
+            return Ok(ValueKind::Bound(bound));
+        }
         let MemberKind::Record(hash) = &place.kind else {
             return Ok(ValueKind::Plain);
         };
@@ -1207,6 +1374,11 @@ impl Checker<'_> {
                 if usage == Usage::Value {
                     return Err(validation(format!(
                         "cannot move the borrowed place {name}; move the owning value"
+                    )));
+                }
+                if let Freeze::Exclusive = self.frozen(name) {
+                    return Err(validation(format!(
+                        "cannot use {name} while a bound method value holds it exclusively"
                     )));
                 }
                 Ok(ValueKind::Record {
@@ -1224,6 +1396,19 @@ impl Checker<'_> {
                                 "cannot expose {name}: the record is not fully initialized"
                             )));
                         }
+                    }
+                    match self.frozen(name) {
+                        Freeze::Exclusive => {
+                            return Err(validation(format!(
+                                "cannot move {name} while a bound method value holds it exclusively"
+                            )));
+                        }
+                        Freeze::Shared if !copyable => {
+                            return Err(validation(format!(
+                                "cannot move {name} while a bound method value borrows it"
+                            )));
+                        }
+                        _ => {}
                     }
                     if !copyable {
                         self.lookup_mut(name).expect("tracked place").moved = true;
@@ -1257,6 +1442,284 @@ impl Checker<'_> {
     fn borrowed_root(&self, root: &str) -> bool {
         self.lookup(root)
             .is_some_and(|place| place.mode != Mode::Owned)
+    }
+
+    // -- receiver operations and bound method values (C04) ------------------
+
+    /// The strongest live bound-method capture over one root place: an
+    /// exclusive capture freezes every use, a shared capture forbids moves
+    /// and mutation. Captures end when their scope ends.
+    fn frozen(&self, root: &str) -> Freeze {
+        let mut shared = false;
+        for scope in &self.scopes {
+            for place in scope.values() {
+                let Some(bound) = &place.bound else {
+                    continue;
+                };
+                if bound.root != root {
+                    continue;
+                }
+                match bound.operation.mode {
+                    super::operations::ReceiverMode::Exclusive => return Freeze::Exclusive,
+                    super::operations::ReceiverMode::Shared => shared = true,
+                    // An owning capture moved the root at capture time.
+                    super::operations::ReceiverMode::Owning => {}
+                }
+            }
+        }
+        if shared {
+            Freeze::Shared
+        } else {
+            Freeze::None
+        }
+    }
+
+    /// One dot call `value.operation(args)`. The receiver resolves first,
+    /// exactly once, then the remaining arguments in order; both source
+    /// forms lower to the same typed call of the qualified operation.
+    fn method_call(&mut self, call: &syn::ExprMethodCall) -> Result<ValueKind> {
+        if !call.attrs.is_empty() {
+            return Err(validation(
+                "attributes are outside the record source fragment",
+            ));
+        }
+        let operation = call.method.to_string();
+        if let Some((root, members)) = self.place_path(&call.receiver) {
+            // A place receiver: the ownership rules of the rooted place
+            // supply the borrow or the move.
+            let target = self.resolve_place(&root, &members, false)?;
+            let MemberKind::Record(hash) = &target.kind else {
+                return Err(validation(format!(
+                    "method {operation} applies to record receivers; {root} is not one"
+                )));
+            };
+            let hash = hash.clone();
+            let place = self.lookup(&root).expect("place resolved").clone();
+            let resolved = super::operations::resolve(
+                self.context,
+                self.package,
+                self.bindings,
+                &self.caller,
+                native::LINUX_X86_64,
+                &hash,
+                &operation,
+            )?;
+            self.check_receiver_place(&root, &members, &place, &hash, &resolved)?;
+            if resolved.mode == super::operations::ReceiverMode::Owning
+                && members.is_empty()
+                && !self
+                    .context
+                    .copyable(&hash, &mut self.copyable)?
+            {
+                // An owning receiver consumes the rooted place.
+                self.lookup_mut(&root).expect("place resolved").moved = true;
+            }
+            let arguments = call.args.iter().collect::<Vec<_>>();
+            self.arguments(&arguments, resolved.parameters())?;
+            return self.result_kind(&resolved.signature["result"]);
+        }
+        // An expression receiver: evaluate it once, then the arguments.
+        let kind = self.expression(&call.receiver, Usage::Read)?;
+        let ValueKind::Record { hash, .. } = kind else {
+            return Err(validation(format!(
+                "method {operation} applies to record receivers"
+            )));
+        };
+        let resolved = super::operations::resolve(
+            self.context,
+            self.package,
+            self.bindings,
+            &self.caller,
+            native::LINUX_X86_64,
+            &hash,
+            &operation,
+        )?;
+        // A temporary receiver supplies shared borrows and ownership only.
+        if resolved.mode == super::operations::ReceiverMode::Exclusive {
+            return Err(deny(
+                call.receiver.span(),
+                "an exclusive receiver needs a mutable place path, not a temporary value",
+            ));
+        }
+        let arguments = call.args.iter().collect::<Vec<_>>();
+        self.arguments(&arguments, resolved.parameters())?;
+        self.result_kind(&resolved.signature["result"])
+    }
+
+    /// The place-level permissions of one place receiver: the borrow or move
+    /// the selected receiver mode needs must be available under the
+    /// ordinary rules, and no live bound method value may conflict with it.
+    fn check_receiver_place(
+        &self,
+        root: &str,
+        members: &[String],
+        place: &Place,
+        hash: &str,
+        resolved: &super::operations::Operation,
+    ) -> Result<()> {
+        use super::operations::ReceiverMode;
+        match resolved.mode {
+            ReceiverMode::Shared => {
+                if members.is_empty() && !place.complete() {
+                    return Err(validation(format!(
+                        "cannot borrow {root}: the record is not fully initialized"
+                    )));
+                }
+            }
+            ReceiverMode::Exclusive => {
+                match place.mode {
+                    Mode::Shared => {
+                        return Err(validation(format!(
+                            "cannot take a mutable receiver of {root} through a shared borrow"
+                        )));
+                    }
+                    // Only the whole exclusive place supplies an exclusive
+                    // receiver (an explicit reborrow); a member path through
+                    // it would need the rejected &mut-of-member form.
+                    Mode::Exclusive if !members.is_empty() => {
+                        return Err(validation(format!(
+                            "cannot take a mutable receiver through a member path of the exclusive borrow {root}"
+                        )));
+                    }
+                    Mode::Owned if !place.mutable => {
+                        return Err(validation(format!(
+                            "cannot take a mutable receiver of immutable local {root}; declare it with let mut"
+                        )));
+                    }
+                    _ => {}
+                }
+                if let Freeze::Shared = self.frozen(root) {
+                    return Err(validation(format!(
+                        "cannot take a mutable receiver of {root} while a bound method value borrows it"
+                    )));
+                }
+            }
+            ReceiverMode::Owning => {
+                if place.mode != Mode::Owned {
+                    return Err(validation(format!(
+                        "cannot move the borrowed place {root}; move the owning value"
+                    )));
+                }
+                if members.is_empty() && !place.complete() {
+                    return Err(validation(format!(
+                        "cannot expose {root}: the record is not fully initialized"
+                    )));
+                }
+                if !members.is_empty()
+                    && !self.context.copyable(hash, &mut BTreeMap::new())?
+                {
+                    return Err(validation(
+                        "an owning receiver cannot move out of a record member; bind the member to a local first",
+                    ));
+                }
+                let copyable = members.is_empty()
+                    && self.context.copyable(hash, &mut BTreeMap::new())?;
+                match self.frozen(root) {
+                    Freeze::Exclusive => {
+                        return Err(validation(format!(
+                            "cannot use {root} while a bound method value holds it exclusively"
+                        )));
+                    }
+                    Freeze::Shared if !copyable => {
+                        return Err(validation(format!(
+                            "cannot move {root} while a bound method value borrows it"
+                        )));
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// A member access on a whole local record place that names no declared
+    /// member but resolves as an operation produces an explicit bound method
+    /// value: the exact operation plus the captured receiver, under the
+    /// ordinary ownership rules of the receiver mode.
+    fn try_bound_value(&mut self, root: &str, member: &str) -> Result<Option<BoundValue>> {
+        let Some(place) = self.lookup(root).cloned() else {
+            return Ok(None);
+        };
+        if place.moved {
+            return Err(validation(format!("use after move: {root}")));
+        }
+        let MemberKind::Record(hash) = &place.kind else {
+            return Ok(None);
+        };
+        let hash = hash.clone();
+        // A declared member wins: no field-to-method fallback.
+        if self.context.member(&hash, member).is_ok() {
+            return Ok(None);
+        }
+        let Ok(resolved) = super::operations::resolve(
+            self.context,
+            self.package,
+            self.bindings,
+            &self.caller,
+            native::LINUX_X86_64,
+            &hash,
+            member,
+        ) else {
+            // Not an operation: the projection error path reports the
+            // unknown member.
+            return Ok(None);
+        };
+        if let Freeze::Exclusive = self.frozen(root) {
+            return Err(validation(format!(
+                "cannot capture {root} while a bound method value holds it exclusively"
+            )));
+        }
+        match resolved.mode {
+            super::operations::ReceiverMode::Shared => {
+                if !place.complete() {
+                    return Err(validation(format!(
+                        "cannot borrow {root}: the record is not fully initialized"
+                    )));
+                }
+            }
+            super::operations::ReceiverMode::Exclusive => {
+                if place.mode == Mode::Shared {
+                    return Err(validation(format!(
+                        "cannot capture {root} exclusively through a shared borrow"
+                    )));
+                }
+                if place.mode == Mode::Owned && !place.mutable {
+                    return Err(validation(format!(
+                        "cannot capture immutable local {root} exclusively; declare it with let mut"
+                    )));
+                }
+                if let Freeze::Shared = self.frozen(root) {
+                    return Err(validation(format!(
+                        "cannot capture {root} exclusively while a bound method value borrows it"
+                    )));
+                }
+            }
+            super::operations::ReceiverMode::Owning => {
+                if place.mode != Mode::Owned {
+                    return Err(validation(format!(
+                        "cannot move the borrowed place {root} into a bound method value"
+                    )));
+                }
+                if !place.complete() {
+                    return Err(validation(format!(
+                        "cannot expose {root}: the record is not fully initialized"
+                    )));
+                }
+                if let Freeze::Shared = self.frozen(root) {
+                    return Err(validation(format!(
+                        "cannot move {root} while a bound method value borrows it"
+                    )));
+                }
+                if !self.context.copyable(&hash, &mut self.copyable)? {
+                    // The capture moves the receiver at binding time.
+                    self.lookup_mut(root).expect("tracked place").moved = true;
+                }
+            }
+        }
+        Ok(Some(BoundValue {
+            root: root.to_owned(),
+            operation: resolved,
+        }))
     }
 
     /// One record literal: declaration-ordered initializers, all members,
@@ -1355,8 +1818,9 @@ impl Checker<'_> {
         })
     }
 
-    /// One call: bound names, exact `call(...)` pins, and the sum-type
-    /// constructors of the existing fragment (record values stay outside).
+    /// One call: bound method values, bound names, exact `call(...)` pins,
+    /// and the sum-type constructors of the existing fragment (record values
+    /// stay outside).
     fn call(&mut self, call: &syn::ExprCall) -> Result<ValueKind> {
         let Expr::Path(path) = call.func.as_ref() else {
             return Err(validation("record bodies call plain source names"));
@@ -1371,6 +1835,15 @@ impl Checker<'_> {
             .map(|segment| segment.ident.to_string())
             .collect::<Vec<_>>()
             .join("::");
+        // A single name resolving to a bound method value place invokes the
+        // captured receiver with the captured operation (C04).
+        if path.path.get_ident().is_some() {
+            if let Some(place) = self.lookup(&name).cloned() {
+                if let Some(bound) = place.bound.clone() {
+                    return self.bound_call(call, name, place.mutable, place.moved, bound);
+                }
+            }
+        }
         let signature = if name == "call" {
             self.direct_signature(call)?
         } else if matches!(name.as_str(), "Some" | "Ok" | "Err") {
@@ -1383,19 +1856,58 @@ impl Checker<'_> {
                     "record values do not enter sum-type constructors in this slice",
                 ));
             }
+            if matches!(kind, ValueKind::Bound(_)) {
+                return Err(validation(
+                    "bound method values do not enter sum-type constructors in this slice",
+                ));
+            }
             return Ok(ValueKind::Plain);
         } else if name.starts_with("builtin__") {
             return Ok(ValueKind::Plain);
         } else {
             self.bound_signature(&name)?
         };
+        let parameters = signature["parameters"]
+            .as_array()
+            .expect("typed parameters")
+            .as_slice();
         let arguments = if name == "call" {
             call.args.iter().skip(2).collect::<Vec<_>>()
         } else {
             call.args.iter().collect::<Vec<_>>()
         };
-        self.arguments(&arguments, &signature)?;
+        self.arguments(&arguments, parameters)?;
         self.result_kind(&signature["result"])
+    }
+
+    /// Invoke a bound method value: the remaining arguments go to the
+    /// captured operation after its receiver, and an owning capture consumes
+    /// the value once.
+    fn bound_call(
+        &mut self,
+        call: &syn::ExprCall,
+        name: String,
+        mutable: bool,
+        moved: bool,
+        bound: BoundValue,
+    ) -> Result<ValueKind> {
+        if moved {
+            return Err(validation(format!(
+                "use after move: the owning bound method value {name} is consumed by its call"
+            )));
+        }
+        if bound.operation.mode == super::operations::ReceiverMode::Exclusive && !mutable {
+            return Err(validation(format!(
+                "declare {name} with let mut; the exclusive capture requires a mutable binding"
+            )));
+        }
+        let parameters = bound.operation.parameters().to_vec();
+        let arguments = call.args.iter().collect::<Vec<_>>();
+        self.arguments(&arguments, &parameters)?;
+        if bound.operation.mode == super::operations::ReceiverMode::Owning {
+            self.lookup_mut(&name).expect("bound place").moved = true;
+        }
+        self.result_kind(&bound.operation.signature["result"])
     }
 
     /// The typed signature of a direct exact call pin.
@@ -1461,8 +1973,7 @@ impl Checker<'_> {
     }
 
     /// Check the arguments of one call against the callee parameter modes.
-    fn arguments(&mut self, arguments: &[&Expr], signature: &Value) -> Result<()> {
-        let parameters = signature["parameters"].as_array().expect("typed parameters");
+    fn arguments(&mut self, arguments: &[&Expr], parameters: &[Value]) -> Result<()> {
         if arguments.len() != parameters.len() {
             return Err(validation(format!(
                 "call expects {} arguments, found {}",
@@ -1514,6 +2025,12 @@ impl Checker<'_> {
                             parameter["name"].as_str().unwrap_or("?")
                         )));
                     }
+                    if matches!(kind, ValueKind::Bound(_)) {
+                        return Err(deny(argument.span(), format!(
+                            "parameter {}: a bound method value is not a value; call it",
+                            parameter["name"].as_str().unwrap_or("?")
+                        )));
+                    }
                 }
             }
         }
@@ -1522,12 +2039,57 @@ impl Checker<'_> {
 
     /// One borrow-form argument: `&place` for shared, `&mut place` for
     /// exclusive. The place is an owned local or a member path through one;
-    /// the borrow is a temporary call argument and cannot escape.
+    /// the borrow is a temporary call argument and cannot escape. An
+    /// already-borrowed whole place passes through under its plain spelling
+    /// (C04): the call copies or reborrow it, which is the same supply the
+    /// dot form uses for its receivers.
     fn borrow_argument(&mut self, argument: &Expr, mode: &str, expected: &Value) -> Result<()> {
         let Expr::Reference(reference) = argument else {
-            return Err(deny(argument.span(), format!(
-                "this parameter takes a {mode} borrow; pass & or &mut of a place"
-            )));
+            let Some((root, members)) = self.place_path(argument) else {
+                return Err(deny(argument.span(), format!(
+                    "this parameter takes a {mode} borrow; pass & or &mut of a place"
+                )));
+            };
+            if !members.is_empty() {
+                return Err(deny(argument.span(), format!(
+                    "this parameter takes a {mode} borrow; pass & or &mut of a place"
+                )));
+            }
+            let place = self
+                .lookup(&root)
+                .ok_or_else(|| validation(format!("unknown local {root}")))?
+                .clone();
+            if place.moved {
+                return Err(validation(format!("use after move: {root}")));
+            }
+            match (place.mode, mode) {
+                (Mode::Owned, _) => {
+                    return Err(deny(argument.span(), format!(
+                        "this parameter takes a {mode} borrow; pass & or &mut of a place"
+                    )));
+                }
+                (Mode::Shared, "exclusive") => {
+                    return Err(deny(argument.span(), format!(
+                        "this parameter takes an exclusive borrow; the argument's borrow mode differs"
+                    )));
+                }
+                _ => {}
+            }
+            let target = self.resolve_place(&root, &members, false)?;
+            let MemberKind::Record(hash) = &target.kind else {
+                return Err(validation("borrows of scalar places keep their existing forms"));
+            };
+            let expected = structure_reference_hash(expected)
+                .map_err(|error| invalid(error.to_string()))?
+                .ok_or_else(|| {
+                    invalid("borrow parameters wrap exact structure references in this slice")
+                })?;
+            if hash != &expected {
+                return Err(validation(
+                    "borrowed argument has another structure revision than the parameter",
+                ));
+            }
+            return Ok(());
         };
         if reference.mutability.is_some() != (mode == "exclusive") {
             return Err(deny(argument.span(), format!(
@@ -1543,6 +2105,26 @@ impl Checker<'_> {
             .clone();
         if place.moved {
             return Err(validation(format!("use after move: {root}")));
+        }
+        if place.bound.is_some() {
+            return Err(validation(format!(
+                "bound method value {root} is not a place; call it"
+            )));
+        }
+        if mode == "exclusive" {
+            match self.frozen(&root) {
+                Freeze::Exclusive => {
+                    return Err(deny(reference.span(), format!(
+                        "cannot use {root} while a bound method value holds it exclusively"
+                    )));
+                }
+                Freeze::Shared => {
+                    return Err(deny(reference.span(), format!(
+                        "cannot take &mut of {root} while a bound method value borrows it"
+                    )));
+                }
+                Freeze::None => {}
+            }
         }
         match place.mode {
             Mode::Shared => {
@@ -1602,6 +2184,11 @@ impl Checker<'_> {
         if matches!(condition, ValueKind::Record { .. }) {
             return Err(validation("branch conditions are scalar in this slice"));
         }
+        if matches!(condition, ValueKind::Bound(_)) {
+            return Err(validation(
+                "a bound method value is not a condition; call it",
+            ));
+        }
         let outer_terminated = self.terminated;
         let base = self.scopes.last().expect("open scope").clone();
         self.scopes.push(base.clone());
@@ -1644,15 +2231,17 @@ impl Checker<'_> {
     }
 
     /// Conservative capture scan: names used inside a closure body that
-    /// resolve to record places in the enclosing scopes.
+    /// resolve to record places or bound method values in the enclosing
+    /// scopes.
     fn record_captures(&self, body: &Expr) -> Vec<String> {
         let mut names = BTreeSet::new();
         collect_idents(body, &mut names);
         names
             .into_iter()
             .filter(|name| {
-                self.lookup(name)
-                    .is_some_and(|place| matches!(place.kind, MemberKind::Record(_)))
+                self.lookup(name).is_some_and(|place| {
+                    matches!(place.kind, MemberKind::Record(_)) || place.bound.is_some()
+                })
             })
             .collect()
     }
@@ -2370,5 +2959,652 @@ mod tests {
         // A version without selections carries an empty catalog.
         let unbound = structure_context(Some("other"), &package, &owners).unwrap();
         assert_eq!(unbound.catalog.resolve("trace.Pair"), None);
+    }
+
+    // -- receiver operations and bound method values (C04) ------------------
+
+    use std::sync::Arc;
+
+    /// Stage one associated operation and return its binding under the
+    /// qualified operation name `<owner-package>.<local-structure-name>.<op>`.
+    fn stage_operation(
+        package: &mut Package,
+        name: &str,
+        signature: Value,
+        body: &str,
+    ) -> native::InterfaceBinding {
+        let implementation = stage_function(package, &signature, body);
+        native::InterfaceBinding {
+            pin: native::InterfacePin {
+                name: name.to_owned(),
+                version_hash: "1".into(),
+                interface_hash: format!("sha256:{}", llmlang_spg::content_hash(name, &signature).unwrap()),
+                required_contract_hash: format!("sha256:{}", "0".repeat(64)),
+            },
+            version: "1".into(),
+            implementations: BTreeMap::from([(
+                "".to_owned(),
+                BTreeMap::from([("".to_owned(), implementation)]),
+            )]),
+        }
+    }
+
+    /// Check one caller body against a catalog of staged operations; the
+    /// catalog is the caller's resolved interface surface.
+    fn check_operations(
+        package: &Package,
+        context: &StructureContext,
+        signature: &Value,
+        body: &str,
+        operations: &[native::InterfaceBinding],
+    ) -> Result<()> {
+        let mut package = package.clone();
+        let caller = stage_function(&mut package, signature, body);
+        let mut catalog = native::Catalog::new();
+        for binding in operations {
+            let name = binding.pin.name.clone();
+            if catalog.insert(name, binding.clone()).is_some() {
+                panic!("duplicate operation name");
+            }
+        }
+        let mut bindings = BTreeMap::new();
+        bindings.insert(caller, Arc::new(catalog));
+        let tables = package.tables.clone();
+        check_functions(context, OWNER, &tables, &package, &bindings).map(|_| ())
+    }
+
+    /// The shared fixture operations: a shared reader, an exclusive mutator,
+    /// an owning consumer, and a receiver-free factory, all bound under the
+    /// qualified operation names of the owning package.
+    fn operations_fixture() -> (Package, StructureContext, Vec<native::InterfaceBinding>) {
+        let (mut package, context) = fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap().to_owned();
+        let seal = context.catalog.resolve("trace.Seal").unwrap().to_owned();
+        let shared = |hash: &str| {
+            json!({"parameters": [
+                {"name": "self", "type": {"borrow": "shared", "type": {"struct_impl_hash": hash}}}
+            ], "result": "I64"})
+        };
+        let exclusive = |hash: &str| {
+            json!({"parameters": [
+                {"name": "self", "type": {"borrow": "exclusive", "type": {"struct_impl_hash": hash}}},
+                {"name": "amount", "type": "I64"}
+            ], "result": "I64"})
+        };
+        let owning = |hash: &str| {
+            json!({"parameters": [
+                {"name": "self", "type": {"struct_impl_hash": hash}}
+            ], "result": "I64"})
+        };
+        let operations = vec![
+            stage_operation(
+                &mut package,
+                "records.Pair.sum",
+                shared(&pair),
+                r"{ self.left + self.right }",
+            ),
+            stage_operation(
+                &mut package,
+                "records.Pair.bump",
+                exclusive(&pair),
+                r"{ self.left = self.left + amount; self.left }",
+            ),
+            stage_operation(
+                &mut package,
+                "records.Seal.consume",
+                owning(&seal),
+                r"{ self.id }",
+            ),
+            stage_operation(
+                &mut package,
+                "records.Seal.id_of",
+                shared(&seal),
+                r"{ self.id }",
+            ),
+            stage_operation(
+                &mut package,
+                "records.Pair.make",
+                json!({"parameters": [
+                    {"name": "left", "type": "I64"},
+                    {"name": "right", "type": "I64"}
+                ], "result": {"struct_impl_hash": pair}}),
+                r"{ trace::Pair { left: left, right: right } }",
+            ),
+        ];
+        (package, context, operations)
+    }
+
+    #[test]
+    fn dot_and_qualified_forms_check_the_same_operation() {
+        let (package, context, operations) = operations_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let seal = context.catalog.resolve("trace.Seal").unwrap();
+        let signature = json!({"parameters": [
+            {"name": "pair", "type": {"borrow": "shared", "type": {"struct_impl_hash": pair}}}
+        ], "result": "I64"});
+        // The dot form and the qualified form resolve the same way.
+        check_operations(
+            &package,
+            &context,
+            &signature,
+            r"{ pair.sum() }",
+            &operations,
+        )
+        .unwrap();
+        check_operations(
+            &package,
+            &context,
+            &signature,
+            r"{ records::Pair::sum(pair) }",
+            &operations,
+        )
+        .unwrap();
+        // An exclusive receiver through a `let mut` local is admitted. The
+        // guard parameter keeps the caller on the record checker path.
+        let owned = json!({"parameters": [
+            {"name": "guard", "type": {"struct_impl_hash": seal}}
+        ], "result": "I64"});
+        check_operations(
+            &package,
+            &context,
+            &owned,
+            r"{
+                let mut pair = trace::Pair { left: 1i64, right: 2i64 };
+                let used = guard.consume();
+                pair.bump(3i64) + used
+            }",
+            &operations,
+        )
+        .unwrap();
+        check_operations(
+            &package,
+            &context,
+            &owned,
+            r"{
+                let mut pair = trace::Pair { left: 1i64, right: 2i64 };
+                let used = guard.consume();
+                records::Pair::bump(&mut pair, 3i64) + used
+            }",
+            &operations,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn receiver_modes_reject_insufficient_permissions() {
+        let (mut package, context, mut operations) = operations_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        // A provider bound under the Seal operation name whose self names
+        // another revision: the derived path does not resolve uniquely for a
+        // Seal receiver (the ambiguity diagnostic).
+        let shared_pair = json!({"parameters": [
+            {"name": "self", "type": {"borrow": "shared", "type": {"struct_impl_hash": pair}}}
+        ], "result": "I64"});
+        operations.push(stage_operation(
+            &mut package,
+            "records.Seal.misbound",
+            shared_pair,
+            r"{ self.left + self.right }",
+        ));
+        let seal = context.catalog.resolve("trace.Seal").unwrap();
+        // An exclusive receiver through a shared borrow.
+        let shared_param = json!({"parameters": [
+            {"name": "pair", "type": {"borrow": "shared", "type": {"struct_impl_hash": pair}}}
+        ], "result": "I64"});
+        let error = check_operations(
+            &package,
+            &context,
+            &shared_param,
+            r"{ pair.bump(1i64) }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("cannot take a mutable receiver"),
+            "{}",
+            error.message
+        );
+        // An exclusive receiver through an immutable local.
+        let owned = json!({"parameters": [
+            {"name": "guard", "type": {"struct_impl_hash": seal}}
+        ], "result": "I64"});
+        let error = check_operations(
+            &package,
+            &context,
+            &owned,
+            r"{
+                let pair = trace::Pair { left: 1i64, right: 2i64 };
+                let used = guard.consume();
+                pair.bump(1i64) + used
+            }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("immutable local"), "{}", error.message);
+        // An owning receiver through a shared borrow.
+        let shared_seal = json!({"parameters": [
+            {"name": "seal", "type": {"borrow": "shared", "type": {"struct_impl_hash": seal}}}
+        ], "result": "I64"});
+        let error = check_operations(
+            &package,
+            &context,
+            &shared_seal,
+            r"{ seal.consume() }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("cannot move the borrowed place"), "{}", error.message);
+        // A receiver revision the provider does not accept (an ambiguous
+        // path or a stale receiver) is a diagnostic.
+        let error = check_operations(
+            &package,
+            &context,
+            &shared_seal,
+            r"{ seal.misbound() }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("does not accept this receiver"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
+    fn owning_methods_consume_their_receiver() {
+        let (package, context, operations) = operations_fixture();
+        let seal = context.catalog.resolve("trace.Seal").unwrap();
+        let owned = json!({"parameters": [
+            {"name": "seal", "type": {"struct_impl_hash": seal}}
+        ], "result": "I64"});
+        // Consuming once is admitted.
+        check_operations(
+            &package,
+            &context,
+            &owned,
+            r"{ seal.consume() }",
+            &operations,
+        )
+        .unwrap();
+        // Any later use is a use after move.
+        let error = check_operations(
+            &package,
+            &context,
+            &owned,
+            r"{
+                let first = seal.consume();
+                let second = seal.consume();
+                first + second
+            }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("use after move"), "{}", error.message);
+        // An owning receiver cannot move out of a member path: the fixture's
+        // trace.Hold holds forbidden-Copy components.
+        let hold = context.catalog.resolve("trace.Hold").unwrap();
+        let holder_signature = json!({"parameters": [
+            {"name": "hold", "type": {"struct_impl_hash": hold}}
+        ], "result": "I64"});
+        let error = check_operations(
+            &package,
+            &context,
+            &holder_signature,
+            r"{ hold.first.consume() }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("cannot move out of a record member"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
+    fn operation_lookup_follows_the_declared_revision_and_name() {
+        let (package, context, operations) = operations_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let signature = json!({"parameters": [
+            {"name": "pair", "type": {"borrow": "shared", "type": {"struct_impl_hash": pair}}}
+        ], "result": "I64"});
+        // An operation name the catalog does not select.
+        let error = check_operations(
+            &package,
+            &context,
+            &signature,
+            r"{ pair.missing() }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("has no selected operation"),
+            "{}",
+            error.message
+        );
+        // A factory has no receiver and cannot be called in dot form.
+        let owned = json!({"parameters": [], "result": {"struct_impl_hash": pair}});
+        check_operations(
+            &package,
+            &context,
+            &owned,
+            r"{ records::Pair::make(1i64, 2i64) }",
+            &operations,
+        )
+        .unwrap();
+        let error = check_operations(
+            &package,
+            &context,
+            &owned,
+            r"{ trace::Pair { left: 1i64, right: 2i64 }.make(1i64) }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("must be named self"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
+    fn bound_method_values_follow_the_capture_rules() {
+        let (package, context, operations) = operations_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let seal = context.catalog.resolve("trace.Seal").unwrap();
+        // A shared capture stays callable and leaves the receiver usable.
+        let shared_seal = json!({"parameters": [
+            {"name": "seal", "type": {"borrow": "shared", "type": {"struct_impl_hash": seal}}}
+        ], "result": "I64"});
+        check_operations(
+            &package,
+            &context,
+            &shared_seal,
+            r"{
+                let bound = seal.id_of;
+                bound() + bound()
+            }",
+            &operations,
+        )
+        .unwrap();
+        // An owning capture moves the receiver at binding time.
+        let owned_seal = json!({"parameters": [
+            {"name": "seal", "type": {"struct_impl_hash": seal}}
+        ], "result": "I64"});
+        check_operations(
+            &package,
+            &context,
+            &owned_seal,
+            r"{
+                let bound = seal.consume;
+                bound()
+            }",
+            &operations,
+        )
+        .unwrap();
+        let error = check_operations(
+            &package,
+            &context,
+            &owned_seal,
+            r"{
+                let bound = seal.consume;
+                let after = seal.id_of;
+                after
+            }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("use after move"), "{}", error.message);
+        // An owning bound value is consumed by its call.
+        let error = check_operations(
+            &package,
+            &context,
+            &owned_seal,
+            r"{
+                let bound = seal.consume;
+                let first = bound();
+                let second = bound();
+                first + second
+            }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("use after move"), "{}", error.message);
+        // A receiver that moves while a bound value borrows it is an
+        // escaping receiver borrow.
+        let owned_body = r"{
+            let bound = seal.id_of;
+            let moved = seal;
+            bound()
+        }";
+        let error = check_operations(
+            &package,
+            &context,
+            &json!({"parameters": [
+                {"name": "seal", "type": {"struct_impl_hash": seal}}
+            ], "result": "I64"}),
+            owned_body,
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("while a bound method value borrows it"),
+            "{}",
+            error.message
+        );
+        // A temporary receiver cannot back a bound value: its capture would
+        // escape the scope of the temporary.
+        let factory_body = r"{
+            let bound = records::Pair::make(1i64, 2i64).sum;
+            bound()
+        }";
+        let error = check_operations(
+            &package,
+            &context,
+            &json!({"parameters": [
+                {"name": "guard", "type": {"struct_impl_hash": seal}}
+            ], "result": "I64"}),
+            factory_body,
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error
+                .message
+                .contains("the receiver of a bound method value must be a local place"),
+            "{}",
+            error.message
+        );
+        // An exclusive capture freezes the receiver and needs a mutable
+        // binding.
+        let owned_pair = json!({"parameters": [
+            {"name": "guard", "type": {"struct_impl_hash": seal}}
+        ], "result": "I64"});
+        let error = check_operations(
+            &package,
+            &context,
+            &owned_pair,
+            r"{
+                let mut pair = trace::Pair { left: 1i64, right: 2i64 };
+                let used = guard.consume();
+                let bound = pair.bump;
+                let value = bound(1i64);
+                value + used
+            }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("declare bound with let mut"),
+            "{}",
+            error.message
+        );
+        check_operations(
+            &package,
+            &context,
+            &owned_pair,
+            r"{
+                let mut pair = trace::Pair { left: 1i64, right: 2i64 };
+                let used = guard.consume();
+                let mut bound = pair.bump;
+                let first = bound(1i64);
+                let second = bound(2i64);
+                first + second + used
+            }",
+            &operations,
+        )
+        .unwrap();
+        let error = check_operations(
+            &package,
+            &context,
+            &owned_pair,
+            r"{
+                let mut pair = trace::Pair { left: 1i64, right: 2i64 };
+                let used = guard.consume();
+                let mut bound = pair.bump;
+                pair.left = 5i64;
+                bound(1i64) + used
+            }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("while a bound method value holds it exclusively"),
+            "{}",
+            error.message
+        );
+        // A bound value cannot move away from its binding.
+        let error = check_operations(
+            &package,
+            &context,
+            &shared_seal,
+            r"{
+                let bound = seal.id_of;
+                let moved = bound;
+                moved()
+            }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("stays in its binding"),
+            "{}",
+            error.message
+        );
+        // Fields win over operations: there is no field-to-method fallback.
+        let error = check_operations(
+            &package,
+            &context,
+            &json!({"parameters": [
+                {"name": "pair", "type": {"borrow": "shared", "type": {"struct_impl_hash": pair}}}
+            ], "result": "I64"}),
+            r"{
+                let read = pair.left;
+                read
+            }",
+            &operations,
+        );
+        assert!(error.is_ok());
+    }
+
+    #[test]
+    fn lowering_rewrites_dot_calls_and_bound_values() {
+        use crate::operations;
+        let (package, context, operations) = operations_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let seal = context.catalog.resolve("trace.Seal").unwrap();
+        let mut catalog = native::Catalog::new();
+        for binding in &operations {
+            let name = binding.pin.name.clone();
+            if catalog.insert(name, binding.clone()).is_some() {
+                panic!("duplicate operation name");
+            }
+        }
+        let mut bindings = BTreeMap::new();
+        bindings.insert("caller".to_owned(), Arc::new(catalog));
+        let signature = json!({"parameters": [
+            {"name": "pair", "type": {"borrow": "shared", "type": {"struct_impl_hash": pair}}},
+            {"name": "seal", "type": {"struct_impl_hash": seal}}
+        ], "result": "I64"});
+        // The dot call lowers to the qualified spelling with the shared
+        // receiver; the owning bound value becomes a moving closure over the
+        // same qualified call; the qualified form passes through.
+        let rewritten = operations::lower_operations(
+            &context,
+            &package,
+            &bindings,
+            "caller",
+            &signature,
+            native::LINUX_X86_64,
+            r"{
+                let bound = seal.consume;
+                pair.sum() + records::Pair::sum(pair) + bound()
+            }",
+        )
+        .unwrap();
+        assert!(
+            rewritten.0.contains("records :: Pair :: sum (pair"),
+            "{}",
+            rewritten.0
+        );
+        assert!(
+            rewritten
+                .0
+                .contains("move | | records :: Seal :: consume (seal)"),
+            "{}",
+            rewritten.0
+        );
+        assert_eq!(rewritten.1, BTreeSet::from(["bound".to_owned()]));
+        // An exclusive bound value lowers to a forwarding closure over the
+        // mutably captured receiver.
+        let owned_pair_signature = json!({"parameters": [
+            {"name": "pair", "type": {"struct_impl_hash": pair}}
+        ], "result": "I64"});
+        let rewritten = operations::lower_operations(
+            &context,
+            &package,
+            &bindings,
+            "caller",
+            &owned_pair_signature,
+            native::LINUX_X86_64,
+            r"{
+                let mut add = pair.bump;
+                add(1i64)
+            }",
+        )
+        .unwrap();
+        assert!(
+            rewritten
+                .0
+                .contains("mut add = | amount | records :: Pair :: bump (& mut pair , amount)"),
+            "{}",
+            rewritten.0
+        );
+        assert_eq!(rewritten.1, BTreeSet::from(["add".to_owned()]));
+        // A shared bound value over an already-borrowed place lowers to a
+        // pass-through capture (the place itself is the shared reference).
+        let shared_signature = json!({"parameters": [
+            {"name": "seal", "type": {"borrow": "shared", "type": {"struct_impl_hash": seal}}}
+        ], "result": "I64"});
+        let rewritten = operations::lower_operations(
+            &context,
+            &package,
+            &bindings,
+            "caller",
+            &shared_signature,
+            native::LINUX_X86_64,
+            r"{
+                let read = seal.id_of;
+                read()
+            }",
+        )
+        .unwrap();
+        assert!(
+            rewritten.0.contains("| | records :: Seal :: id_of (seal)"),
+            "{}",
+            rewritten.0
+        );
+        assert_eq!(rewritten.1, BTreeSet::from(["read".to_owned()]));
     }
 }

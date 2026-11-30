@@ -5,6 +5,7 @@ mod f80_literal;
 mod float_verification;
 mod native;
 mod obligations;
+mod operations;
 mod primitive_contracts;
 mod process_contract;
 mod records;
@@ -601,8 +602,17 @@ impl Server {
             let contract = interface["public_contract_hash"]
                 .as_str()
                 .ok_or_else(|| validation("missing public contract pin"))?;
+            // The interface namespace is the package name, possibly with
+            // further structure segments: the associated-operation convention
+            // `<package>.<local-structure-name>.<operation>` (ADR-054 C04)
+            // publishes operations under `probe.Pair.sum` from package probe.
             let name = match name.rsplit_once('.') {
-                Some((namespace, _)) if namespace == program.name => name.to_owned(),
+                Some((namespace, _))
+                    if namespace == program.name
+                        || namespace.starts_with(&format!("{}.", program.name)) =>
+                {
+                    name.to_owned()
+                }
                 Some(_) => return Err(validation("export must belong to the package namespace")),
                 None => format!("{}.{name}", program.name),
             };

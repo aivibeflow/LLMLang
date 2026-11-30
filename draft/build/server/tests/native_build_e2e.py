@@ -865,6 +865,170 @@ def check_structure_records(executable, directory):
         assert observed == expected, observed
 
 
+def check_structure_operations(executable, directory):
+    """C04 acceptance: committed, built, and executed receiver operations.
+    The dot and qualified forms produce the same result, the receiver
+    evaluates once before the arguments, an owning method consumes its
+    receiver, two receivers keep independent state, and bound method values
+    call their captured receivers under the ordinary rules."""
+    root = Path(directory, "operation-state")
+
+    def structure(op_id, name, fields, policy="structural"):
+        return {"op": "put_structure", "id": op_id,
+                "declaration": {"name": name, "fields": fields, "parents": [],
+                                "field_access": "open", "copy_policy": policy},
+                "representation_requirements": {"representation": "c"}}
+
+    def operation(op_id, structure_local, signature, body):
+        """A contract-free operation bound under its qualified name."""
+        return [
+            {"op": "put_contract", "id": f"{op_id}_contract", "rules": []},
+            {"op": "put_function", "id": op_id, "signature": signature,
+             "canonical_body": body, "provided_contract": local(f"{op_id}_contract")},
+            {"op": "put_interface", "id": f"{op_id}_api",
+             "name": f"probe.{structure_local}.{op_id}",
+             "public_contract": local(f"{op_id}_contract")},
+            {"op": "bind", "interface": local(f"{op_id}_api"),
+             "implementation": local(op_id), "expected_implementation": None},
+        ]
+
+    def function(op_id, signature, body):
+        return [
+            {"op": "put_contract", "id": f"{op_id}_contract", "rules": []},
+            {"op": "put_function", "id": op_id, "signature": signature,
+             "canonical_body": body, "provided_contract": local(f"{op_id}_contract")},
+            {"op": "put_interface", "id": f"{op_id}_api", "name": f"probe.{op_id}",
+             "public_contract": local(f"{op_id}_contract")},
+            {"op": "bind", "interface": local(f"{op_id}_api"),
+             "implementation": local(op_id), "expected_implementation": None},
+        ]
+
+    declarations = [
+        structure("pair", "probe.Pair",
+                  [{"name": "left", "type": "I64"}, {"name": "right", "type": "I64"}]),
+        structure("seal", "probe.Seal", [{"name": "id", "type": "I64"}], policy="forbidden"),
+        {"op": "bind_structure", "name": "probe.Pair", "structure": local("pair"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "probe.Seal", "structure": local("seal"),
+         "expected_structure": None},
+    ]
+    marked = [
+        *function("marked", "(marker: I64) -> IoResult", """{
+    let leak = [0u8];
+    Err(leak[marker as Usize] as I32)
+}"""),
+    ]
+
+    program = marked + [
+        # Associated operations: a shared reader, an exclusive mutator, an
+        # owning consumer, a shared read of a forbidden-Copy record, a
+        # snapshot factory over a shared receiver, an accumulator, and an
+        # owning converter; plus the receiver-free factory.
+        *operation("sum", "Pair", "(self: &probe.Pair) -> I64",
+                   "{ self.left + self.right }"),
+        *operation("bump", "Pair", "(self: &mut probe.Pair, amount: I64) -> I64",
+                   "{ self.left = self.left + amount; self.left }"),
+        *operation("snapshot", "Pair", "(self: &probe.Pair) -> probe.Pair",
+                   "{ probe::Pair { left: self.left, right: self.right } }"),
+        *operation("total_plus", "Pair", "(self: &probe.Pair, other: I64) -> I64",
+                   "{ self.left + self.right + other }"),
+        *operation("consume", "Seal", "(self: probe.Seal) -> I64", "{ self.id }"),
+        *operation("recycle", "Seal", "(self: probe.Seal) -> probe.Pair",
+                   "{ probe::Pair { left: self.id, right: 0 } }"),
+        *operation("make", "Pair", "(left: I64, right: I64) -> probe.Pair",
+                   "{ probe::Pair { left: left, right: right } }"),
+        # The dot and qualified forms of one operation.
+        *function("via_dot", "(p: &probe.Pair) -> I64", r"{ p.sum() }"),
+        *function("via_qualified", "(p: &probe.Pair) -> I64", r"{ operations::Pair::sum(p) }"),
+        *function("main", "() -> ExitStatus", """{
+    // Both forms select the same provider, contract, and result.
+    let shared = operations::Pair::make(20, 22);
+    let dot_total = via_dot(&shared);
+    let qualified_total = via_qualified(&shared);
+    if dot_total != 42 { marked(40); }
+    if qualified_total != dot_total { marked(41); }
+
+    // The receiver evaluates once, before the arguments: the snapshot
+    // observes the pre-bump state (10 + 0) while the argument observes the
+    // post-bump return (15), so the ordered sum is 25, not 30.
+    let mut p = operations::Pair::make(10, 0);
+    let ordered = p.snapshot().total_plus(p.bump(5));
+    if ordered != 25 { marked(42); }
+
+    // An owning method consumes its receiver exactly once.
+    let seal = probe::Seal { id: 7 };
+    let consumed = seal.consume();
+    if consumed != 7 { marked(43); }
+
+    // The same code binds to two separate receivers: mutating one changes
+    // only that one.
+    let mut first = operations::Pair::make(1, 0);
+    let mut second = operations::Pair::make(2, 0);
+    let bumped_first = first.bump(5);
+    let bumped_second = second.bump(7);
+    if bumped_first != 6 { marked(44); }
+    if bumped_second != 9 { marked(45); }
+    if first.sum() != 6 { marked(46); }
+    if second.sum() != 9 { marked(47); }
+
+    // A bound method value over a shared capture stays callable and leaves
+    // the receiver usable.
+    let read = first.sum;
+    let once = read();
+    let twice = read();
+    if once + twice != 12 { marked(48); }
+
+    // An exclusive bound value rewrites its captured receiver across calls;
+    // the receiver stays frozen while the bound value is live, so the
+    // mutation is observed through the bound calls alone.
+    let mut add = second.bump;
+    let step = add(1);
+    let again = add(2);
+    if step != 10 { marked(49); }
+    if again != 12 { marked(50); }
+
+    // An owning bound value consumes its captured receiver once, and the
+    // consuming receiver expression of a dot call is evaluated exactly once
+    // (the recycle below compiles and runs only under single evaluation).
+    let retiring = probe::Seal { id: 3 };
+    let retired = retiring.recycle().total_plus(0);
+    if retired != 3 { marked(52); }
+    let disposable = probe::Seal { id: 9 };
+    let consume = disposable.consume;
+    let finished = consume();
+    if finished != 9 { marked(53); }
+    0
+}"""),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ]
+
+    def qualify(operations, name):
+        fixed = []
+        for operation in operations:
+            operation = json.loads(json.dumps(operation))
+            if operation.get("op") == "put_interface":
+                operation["name"] = f"{name}.{operation['name'].split('.', 1)[1]}"
+            fixed.append(operation)
+        return fixed
+
+    with server(executable, root, "python3") as client:
+        workspace = client.call("create_package", {"name": "operations", "language_version": "1.5.8.0.0"})
+        wid = workspace["workspace_id"]
+        applied = client.call("apply_change_set", apply_request(wid, 0, "declarations", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            *declarations,
+        ]))
+        revision = applied["revision"]
+        applied = client.call("apply_change_set",
+                              apply_request(wid, revision, "functions", qualify(program, "operations")))
+        report = client.call("verify_workspace", scope(workspace, applied["revision"]))["report"]
+        assert report["ok"], report
+        committed = client.call("commit_workspace", scope(workspace, applied["revision"]))
+        built = client.call("build_package", {"snapshot_id": committed["snapshot_id"],
+                                              "target": "linux-x86_64"})
+        assert execute(built["artifact"]) == (0, b""), "receiver operations failed"
+
+
 def exercise(executable, directory):
     compiler = Path(directory, "rustc")
     capture = Path(directory, "captured.rs")
@@ -1106,6 +1270,7 @@ def exercise(executable, directory):
                 assert execute(artifact) == (0, b"")
         check_simd(client, directory, capture)
         check_structure_records(executable, directory)
+        check_structure_operations(executable, directory)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
 
 

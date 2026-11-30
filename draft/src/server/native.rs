@@ -291,6 +291,9 @@ struct SourceCalls<'a> {
     error: Option<ServerError>,
     language_version: &'a str,
     structures: Option<&'a super::records::StructureContext>,
+    /// Bound-value local names (C04): calls of these names are ordinary
+    /// local closure calls and bypass interface resolution.
+    locals: BTreeSet<String>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -706,6 +709,9 @@ impl VisitMut for SourceCalls<'_> {
                     ));
                 }
             }
+            let bound_local = path.qself.is_none()
+                && path.path.leading_colon.is_none()
+                && path.path.get_ident().is_some_and(|ident| self.locals.contains(&ident.to_string()));
             if path.qself.is_some()
                 || path.path.leading_colon.is_some()
                 || (name != "builtin__size_of"
@@ -727,6 +733,9 @@ impl VisitMut for SourceCalls<'_> {
                         self.error.get_or_insert(error);
                     }
                 }
+            } else if bound_local {
+                // A bound method value invoked in place (C04): the lowering
+                // pass produced this local closure call.
             } else if matches!(name.as_str(), "Some" | "Ok" | "Err") {
                 if call.args.len() != 1 {
                     self.error
@@ -739,12 +748,18 @@ impl VisitMut for SourceCalls<'_> {
                     .insert(call.args.len());
                 self.names.insert(name);
             }
-            // The callee path itself is checked by the binding resolver.
+            // The callee path itself is checked by the binding resolver;
+            // multi-segment callees resolve as qualified interface names for
+            // structure editions (the inline checks above reject the
+            // remaining path shapes), and single-segment callees keep the
+            // plain path check.
             for attr in &mut call.attrs {
                 self.visit_attribute_mut(attr);
             }
             if let Expr::Path(path) = call.func.as_mut() {
-                visit_mut::visit_expr_path_mut(self, path);
+                if path.path.segments.len() == 1 {
+                    visit_mut::visit_expr_path_mut(self, path);
+                }
             }
             for argument in &mut call.args {
                 self.visit_expr_mut(argument);
@@ -762,13 +777,13 @@ fn source_calls<'a>(
     package: &'a Package,
     row: &Value,
     structures: Option<&'a super::records::StructureContext>,
+    source: &str,
+    locals: &BTreeSet<String>,
 ) -> Result<SourceCalls<'a>> {
-    let source = row["canonical_body"]
-        .as_str()
-        .ok_or_else(|| invalid("native implementation requires plain source"))?;
     let mut calls = SourceCalls {
         language_version: &package.manifest.language_version,
         structures,
+        locals: locals.clone(),
         ..SourceCalls::default()
     };
     if is_syscall_wrapper(owner, row) {
@@ -785,6 +800,46 @@ fn source_calls<'a>(
         return Err(error);
     }
     Ok(calls)
+}
+
+/// The lowered C04 operation forms of one native-path body: the rewritten
+/// source text plus the callable bound-value local names. Structure editions
+/// rewrite dot calls and bound method values through the resolved operation
+/// catalog; earlier editions keep the body byte-for-byte. Syscall wrappers
+/// carry no record forms and stay untouched.
+fn prepared_body(
+    owner: &str,
+    package: &Package,
+    row: &Value,
+    bindings: &CallBindings,
+    target: Target<'_>,
+    structures: Option<&super::records::StructureContext>,
+) -> Result<(String, BTreeSet<String>)> {
+    let Some(source) = row["canonical_body"].as_str() else {
+        return Err(invalid("native implementation requires plain source"));
+    };
+    let Some(context) = structures else {
+        return Ok((source.to_owned(), BTreeSet::new()));
+    };
+    if is_syscall_wrapper(owner, row) {
+        return Ok((source.to_owned(), BTreeSet::new()));
+    }
+    let caller = row["impl_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing implementation identity"))?;
+    let signature = package
+        .function_signature(row)
+        .map_err(validation)?
+        .typed;
+    super::operations::lower_operations(
+        context,
+        package,
+        bindings,
+        caller,
+        &signature,
+        target,
+        source,
+    )
 }
 
 fn interface_calls<'a>(
@@ -819,7 +874,10 @@ pub(super) fn implementation_identity(
     row: &Value,
     catalog: &Catalog,
 ) -> Result<String> {
-    let calls = interface_calls(source_calls(owner, package, row, None)?.names, catalog)?;
+    let calls = interface_calls(
+        source_calls(owner, package, row, None, row["canonical_body"].as_str().unwrap_or_default(), &BTreeSet::new())?.names,
+        catalog,
+    )?;
     let mut material = json!({
         "typed_signature": package.function_signature(row).map_err(validation)?.typed,
         "canonical_body": row["canonical_body"],
@@ -849,7 +907,8 @@ fn resolve_source(
         .get(row["impl_hash"].as_str().unwrap())
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let mut calls = BTreeMap::new();
-    let source = source_calls(owner, package, row, structures)?;
+    let (rewritten, locals) = prepared_body(owner, package, row, bindings, target, structures)?;
+    let source = source_calls(owner, package, row, structures, &rewritten, &locals)?;
     let mut resolved = source.direct;
     for pin in &resolved {
         let callee = package.tables["functions"]
@@ -961,7 +1020,7 @@ pub(super) fn proof_call_names(
     let catalog = bindings
         .get(hash)
         .ok_or_else(|| validation("missing native interface catalog"))?;
-    let source = source_calls(owner, package, row, None)?;
+    let source = source_calls(owner, package, row, None, row["canonical_body"].as_str().unwrap_or_default(), &BTreeSet::new())?;
     let (target, _) = authoring_resolution(owner, package, row, bindings, None)?;
     interface_calls(source.names, catalog)?
         .into_iter()
@@ -1006,7 +1065,22 @@ struct Lower<'a, 'b, 'c> {
     requirements: &'a mut RuntimeRequirements,
     language_version: &'a str,
     emitter: Option<&'b mut StructureEmitter<'c>>,
+    /// Bound-value local names (C04): their calls stay ordinary local
+    /// closure calls in the emitted Rust.
+    locals: BTreeSet<String>,
     error: Option<ServerError>,
+}
+
+/// The emitted spelling of a source parameter named `self`: the receiver
+/// keyword renames to the compiler-reserved prefix, and the body's `self`
+/// expressions rename to the same spelling. The record checker rejects
+/// source locals and parameters under the `llmlang_` prefix, so the rename
+/// cannot collide.
+fn parameter_ident(name: &str) -> Result<syn::Ident> {
+    if name == "self" {
+        return syn::parse_str("llmlang_self").map_err(validation);
+    }
+    syn::parse_str(name).map_err(validation)
 }
 
 /// Collects the exact structure revisions a translation unit needs: every
@@ -1155,6 +1229,15 @@ impl VisitMut for Lower<'_, '_, '_> {
     }
 
     fn visit_expr_mut(&mut self, expr: &mut Expr) {
+        // A receiver parameter named `self` renames to the reserved
+        // spelling, which the parameter declaration above spells the same
+        // way.
+        if let Expr::Path(path) = expr {
+            if path.qself.is_none() && path.path.is_ident("self") {
+                path.path = parse_quote!(llmlang_self);
+                return;
+            }
+        }
         visit_mut::visit_expr_mut(self, expr);
 
         if let Expr::Lit(literal) = expr {
@@ -1198,6 +1281,13 @@ impl VisitMut for Lower<'_, '_, '_> {
             return;
         };
         let name = call_spelling(&callee.path);
+        if callee.qself.is_none()
+            && callee.path.get_ident().is_some_and(|ident| self.locals.contains(&ident.to_string()))
+        {
+            // A bound method value call: the local closure is already the
+            // ordinary target form.
+            return;
+        }
         if let Some(Call::Operation(operation)) = self.calls.get(&name) {
             if call.args.len() != operation.arity {
                 self.reject(format!("{name}: wrong builtin argument count"));
@@ -1404,13 +1494,18 @@ fn lower_body(
         return Ok((super::scalar_source::compile(&body)?, resolved));
     }
     let (calls, resolved) = resolve_source("", package, row, bindings, target, emitter.as_ref().map(|emitter| emitter.context))?;
-    let mut body = syn::parse_str(row["canonical_body"].as_str().unwrap()).map_err(validation)?;
+    // The emitter sees the same lowered operation forms the resolution saw:
+    // dot calls are already qualified calls and bound values are already
+    // local closures, so the whitelist admission and the emitted Rust agree.
+    let (source, locals) = prepared_body("", package, row, bindings, target, emitter.as_ref().map(|emitter| emitter.context))?;
+    let mut body = syn::parse_str(&source).map_err(validation)?;
     let mut lower = Lower {
         calls: &calls,
         used: BTreeSet::new(),
         requirements,
         language_version: &package.manifest.language_version,
         emitter,
+        locals,
         error: None,
     };
     lower.visit_block_mut(&mut body);
@@ -1450,14 +1545,8 @@ fn lowered_type(
     kind: &Value,
     parameter: bool,
 ) -> Result<Type> {
-    let reference = llmlang_spg::structure_reference_hash(kind)
-        .map_err(|error| invalid(error.to_string()))?;
-    if let Some(hash) = reference {
-        let emitter = emitter
-            .ok_or_else(|| invalid("record types require the structure context"))?;
-        let ident = emitter.record(hash)?;
-        return Ok(parse_quote!(#ident));
-    }
+    // Borrow descriptors first: a two-key borrow object is not a structure
+    // reference, and the reference check rejects it outright.
     if let Some(fields) = kind.as_object().filter(|fields| fields.len() == 2) {
         if let (Some(mode), Some(inner)) =
             (fields.get("borrow").and_then(Value::as_str), fields.get("type"))
@@ -1479,6 +1568,14 @@ fn lowered_type(
                 _ => Err(invalid(format!("unknown borrow mode {mode:?}"))),
             };
         }
+    }
+    let reference = llmlang_spg::structure_reference_hash(kind)
+        .map_err(|error| invalid(error.to_string()))?;
+    if let Some(hash) = reference {
+        let emitter = emitter
+            .ok_or_else(|| invalid("record types require the structure context"))?;
+        let ident = emitter.record(hash)?;
+        return Ok(parse_quote!(#ident));
     }
     library_type(version, kind, parameter)
 }
@@ -1723,8 +1820,7 @@ pub(super) fn lower(
             .ok_or_else(|| invalid("missing native library parameters"))?
             .iter()
             .map(|parameter| {
-                let name: syn::Ident =
-                    syn::parse_str(parameter["name"].as_str().unwrap_or("")).map_err(validation)?;
+                let name = parameter_ident(parameter["name"].as_str().unwrap_or(""))?;
                 let kind = lowered_type(
                     emitter.as_mut(),
                     &package.manifest.language_version,

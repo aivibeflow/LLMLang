@@ -798,6 +798,246 @@ def check_structure_records(executable, root, python):
             assert view["revision"] == foreign_revision, (label, view)
 
 
+OPERATION_DECLARATIONS = [
+    {"op": "put_structure", "id": "pair",
+     "declaration": {"name": "probe.Pair",
+                     "fields": [{"name": "left", "type": "I64"}, {"name": "right", "type": "I64"}],
+                     "parents": [], "field_access": "open", "copy_policy": "structural"},
+     "representation_requirements": {"representation": "c"}},
+    {"op": "put_structure", "id": "seal",
+     "declaration": {"name": "probe.Seal", "fields": [{"name": "id", "type": "I64"}],
+                     "parents": [], "field_access": "open", "copy_policy": "forbidden"},
+     "representation_requirements": {"representation": "c"}},
+    {"op": "put_structure", "id": "mate",
+     "declaration": {"name": "probe.Mate",
+                     "fields": [{"name": "left", "type": "I64"}, {"name": "right", "type": "I64"}],
+                     "parents": [], "field_access": "open", "copy_policy": "structural"},
+     "representation_requirements": {"representation": "c"}},
+]
+
+OPERATION_BINDINGS = [
+    {"op": "bind_structure", "name": "probe.Pair", "structure": local("pair"),
+     "expected_structure": None},
+    {"op": "bind_structure", "name": "probe.Seal", "structure": local("seal"),
+     "expected_structure": None},
+    {"op": "bind_structure", "name": "probe.Mate", "structure": local("mate"),
+     "expected_structure": None},
+]
+
+
+def operation_function(op_id, structure_local, signature, body, package="probe"):
+    """A contract-free associated operation bound under the qualified
+    operation name `<package>.<local-structure-name>.<operation>`."""
+    return [
+        {"op": "put_contract", "id": f"{op_id}_contract", "rules": []},
+        {"op": "put_function", "id": op_id, "signature": signature,
+         "canonical_body": body, "provided_contract": local(f"{op_id}_contract")},
+        {"op": "put_interface", "id": f"{op_id}_api",
+         "name": f"{package}.{structure_local}.{op_id}",
+         "public_contract": local(f"{op_id}_contract")},
+        {"op": "bind", "interface": local(f"{op_id}_api"),
+         "implementation": local(op_id), "expected_implementation": None},
+    ]
+
+
+def caller_function(op_id, signature, body, interface_name=None, package="probe"):
+    """A plain caller with its own contract-free interface."""
+    return [
+        {"op": "put_contract", "id": f"{op_id}_contract", "rules": []},
+        {"op": "put_function", "id": op_id, "signature": signature,
+         "canonical_body": body, "provided_contract": local(f"{op_id}_contract")},
+        {"op": "put_interface", "id": f"{op_id}_api",
+         "name": interface_name or f"{package}.{op_id}",
+         "public_contract": local(f"{op_id}_contract")},
+        {"op": "bind", "interface": local(f"{op_id}_api"),
+         "implementation": local(op_id), "expected_implementation": None},
+    ]
+
+
+def check_structure_operations(executable, root, python):
+    """C04 acceptance: dot and qualified forms select one provider and
+    contract, receiver modes follow the ownership rules, and every reject
+    case (stale receiver revision, incompatible borrow, ambiguous operation,
+    escaping bound receiver) fails its ChangeSet and leaves the revision
+    intact."""
+    with server(executable, root / "operation-state", python) as client:
+        workspace = client.call("create_package", {"name": "probe", "language_version": "1.5.8.0.0"})
+        wid = workspace["workspace_id"]
+        applied = client.call("apply_change_set", apply_request(wid, 0, "declarations", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            *OPERATION_DECLARATIONS,
+            *OPERATION_BINDINGS,
+        ]))
+        revision = applied["revision"]
+
+        accepted = client.call("apply_change_set", apply_request(wid, revision, "operations", [
+            *operation_function("sum", "Pair", "(self: &probe.Pair) -> I64",
+                                "{ self.left + self.right }"),
+            *operation_function("bump", "Pair", "(self: &mut probe.Pair, amount: I64) -> I64",
+                                "{ self.left = self.left + amount; self.left }"),
+            *operation_function("consume", "Seal", "(self: probe.Seal) -> I64",
+                                "{ self.id }"),
+            *operation_function("read_id", "Seal", "(self: &probe.Seal) -> I64",
+                                "{ self.id }"),
+            *operation_function("make", "Pair", "(left: I64, right: I64) -> probe.Pair",
+                                "{ probe::Pair { left: left, right: right } }"),
+            # The dot form and the qualified form of one operation.
+            *caller_function("via_dot", "(p: &probe.Pair) -> I64", r"{ p.sum() }"),
+            *caller_function("via_qualified", "(p: &probe.Pair) -> I64",
+                             r"{ probe::Pair::sum(p) }"),
+            # Constructors stay ordinary factories without a receiver.
+            *caller_function("make_pair", "(l: I64, r: I64) -> probe.Pair",
+                             r"{ probe::Pair::make(l, r) }"),
+            # A receiver-free read of a consuming operation result.
+            *caller_function("read_consumed", "(s: probe.Seal) -> I64",
+                             r"{ s.consume() }"),
+        ]))
+        revision = accepted["revision"]
+        sum_impl = accepted["identities"]["sum"]
+
+        # The two forms resolve the same provider and the same required
+        # contract: both callers carry exactly one call obligation and the
+        # Callee and RequiredContract links agree with the operation's.
+        uri = f"llmlang://workspace/{wid}"
+        edges = {}
+        for caller in ("via_dot", "via_qualified"):
+            view = read_object(client, object_uri(uri, "functions", accepted["identities"][caller]))
+            callees = {link["uri"] for link in view["outgoing"] if link["relation"] == "Callee"}
+            contracts = {link["uri"] for link in view["outgoing"]
+                         if link["relation"] == "RequiredContract"}
+            assert len(callees) == 1 and len(contracts) == 1, view
+            edges[caller] = (callees.pop(), contracts.pop())
+        assert edges["via_dot"][0].endswith(f"/functions/{sum_impl}"), edges
+        assert edges["via_dot"] == edges["via_qualified"], edges
+
+        # Each reject case fails its batch and leaves the revision intact.
+        guard = {"struct_impl_hash": applied["identities"]["seal"]}
+        cases = {
+            "incompatible-borrow-shared": caller_function(
+                "bad_shared", "(p: &probe.Pair) -> I64", r"{ p.bump(1) }"),
+            "incompatible-borrow-owning": caller_function(
+                "bad_move", "(s: &probe.Seal) -> I64", r"{ s.consume() }"),
+            "incompatible-borrow-immutable": caller_function(
+                "bad_immutable", '(guard: {"struct_impl_hash":"%s"}) -> I64' % guard["struct_impl_hash"],
+                """{
+    let p = probe::Pair::make(1, 2);
+    let used = guard.consume();
+    p.bump(1) + used
+}"""),
+            "ambiguous-operation": [
+                *operation_function("ghost", "Mate", "(self: &probe.Mate) -> I64",
+                                    "{ self.left + self.right }"),
+                *caller_function("ghost_call", "(p: &probe.Pair) -> I64", r"{ p.ghost() }"),
+            ],
+            "missing-operation": caller_function(
+                "lost", "(p: &probe.Pair) -> I64", r"{ p.nothere() }"),
+            "factory-is-no-receiver": caller_function(
+                "factory_dot", "(p: &probe.Pair) -> probe.Pair", r"{ p.make(1, 2) }"),
+            "bound-value-temporary-escape": caller_function(
+                "escape_temp", '(guard: {"struct_impl_hash":"%s"}) -> I64' % guard["struct_impl_hash"],
+                """{
+    let b = probe::Pair::make(1, 2).sum;
+    let used = guard.consume();
+    b() + used
+}"""),
+            "bound-value-receiver-moves": caller_function(
+                "escape_move", "(s: probe.Seal) -> I64",
+                """{
+    let b = s.read_id;
+    let moved = s;
+    b()
+}"""),
+            "bound-value-needs-mut": caller_function(
+                "needs_mut", '(guard: {"struct_impl_hash":"%s"}) -> I64' % guard["struct_impl_hash"],
+                """{
+    let p = probe::Pair::make(1, 2);
+    let used = guard.consume();
+    let b = p.bump;
+    b(1) + used
+}"""),
+        }
+        for label, operations in cases.items():
+            error = client.call("apply_change_set", apply_request(wid, revision, label, operations),
+                                succeeds=False)
+            assert error["code"] in {"ValidationFailed", "InvalidArguments", "MissingReference"}, \
+                (label, error)
+            view = client.call("inspect_workspace", {"workspace_id": wid})
+            assert view["revision"] == revision, (label, view)
+
+        verified = client.call("verify_workspace", scope(workspace, revision))
+        assert verified["report"]["ok"] and verified["failures"] == [], verified
+        committed = client.call("commit_workspace", scope(workspace, revision))
+
+        # A stale receiver revision, in a package whose bodies carry no
+        # record literals (literal names resolve through the selected
+        # catalog at every validation, so a rebind invalidates them by
+        # design): the pinned callers keep their exact receiver revision,
+        # and the rebind batch is rejected until they are re-authored.
+        alias = client.call("create_package", {"name": "alias", "language_version": "1.5.8.0.0"})
+        alias_id = alias["workspace_id"]
+        # The selection applies in its own batch; authored names resolve
+        # against the selected catalog of the batch that stages them.
+        selected = client.call("apply_change_set", apply_request(alias_id, 0, "declarations", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_structure", "id": "target",
+             "declaration": {"name": "alias.Target",
+                             "fields": [{"name": "left", "type": "I64"},
+                                        {"name": "right", "type": "I64"}],
+                             "parents": [], "field_access": "open",
+                             "copy_policy": "structural"},
+             "representation_requirements": {"representation": "c"}},
+            {"op": "bind_structure", "name": "alias.Target", "structure": local("target"),
+             "expected_structure": None},
+        ]))
+        target = selected["identities"]["target"]
+        base = client.call("apply_change_set", apply_request(alias_id, selected["revision"], "callers", [
+            *operation_function("total", "Target", "(self: &alias.Target) -> I64",
+                                "{ self.left + self.right }", package="alias"),
+            *caller_function("run", "(p: &alias.Target) -> I64", r"{ p.total() }",
+                             package="alias"),
+        ]))
+        revision = base["revision"]
+        verified = client.call("verify_workspace", {"workspace_id": alias_id,
+                                                    "expected_revision": revision})
+        assert verified["report"]["ok"], verified
+        committed = client.call("commit_workspace", {"workspace_id": alias_id,
+                                                     "expected_revision": revision})
+
+        reopened = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
+        fresh_id = reopened["workspace_id"]
+        # The selection applies first: the pinned callers still resolve, because
+        # the operation's self parameter still accepts their exact revision.
+        rebound = client.call("apply_change_set", apply_request(fresh_id, 0, "rebind", [
+            {"op": "put_structure", "id": "target2",
+             "declaration": {"name": "alias.Target",
+                             "fields": [{"name": "left", "type": "I64"},
+                                        {"name": "right", "type": "I64"},
+                                        {"name": "tag", "type": "I64"}],
+                             "parents": [], "field_access": "open",
+                             "copy_policy": "structural"},
+             "representation_requirements": {"representation": "c"}},
+            {"op": "bind_structure", "name": "alias.Target", "structure": local("target2"),
+             "expected_structure": target},
+        ]))
+        assert rebound["revision"] == 1, rebound
+        # Re-binding the provider under the same operation name strands the
+        # callers, whose receivers are pinned to the original revision.
+        stale = client.call("apply_change_set", apply_request(fresh_id, rebound["revision"], "provider", [
+            {"op": "put_contract", "id": "total2_contract", "rules": []},
+            {"op": "put_function", "id": "total2", "signature": "(self: &alias.Target) -> I64",
+             "canonical_body": "{ self.left + self.right + self.tag }",
+             "provided_contract": local("total2_contract")},
+            {"op": "put_interface", "id": "total2_api", "name": "alias.Target.total",
+             "public_contract": local("total2_contract")},
+            {"op": "bind", "interface": local("total2_api"), "implementation": local("total2"),
+             "expected_implementation": base["identities"]["total"]},
+        ]), succeeds=False)
+        assert "does not accept this receiver" in stale["message"], stale
+        view = client.call("inspect_workspace", {"workspace_id": fresh_id})
+        assert view["revision"] == rebound["revision"], view
+        assert view["structures"]["alias.Target"] == rebound["identities"]["target2"], view
+
+
 def check_documentation(client):
     prefix = "llmlang://doc/"
     pages = {
@@ -1835,6 +2075,7 @@ def exercise(executable, root, python):
         check_source_arithmetic(client)
         check_structure_authoring(executable, root, python)
         check_structure_records(executable, root, python)
+        check_structure_operations(executable, root, python)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")

@@ -381,6 +381,106 @@ outside this slice. Borrows of records differ from the built-in
 `ReadBlock`/`WriteBlock` borrows, which stay typed against fixed-size
 arrays.
 
+#### Receiver operations and bound methods
+
+LLMLang `1.5.8.0.0` adds receiver operations and explicit bound method values
+for structure editions. Everything in this section is edition-gated;
+packages on earlier editions reject the forms. A method is an ordinary
+LLMLang function with an explicit first parameter named `self`, and a
+constructor is an ordinary factory with no receiver.
+[ADR-054](../adr/054-structure-operations-and-object-behavior.md) · [Bound receiver study](../../research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md)
+
+The version-selected public spelling of an operation is the interface name
+`<package>.<local-structure-name>.<operation>`: the declaring package of
+the receiver's exact revision supplies the first two segments (the package
+name and the last segment of the declared structure name), and the
+operation spelling supplies the third. Package `probe` publishing an
+operation for the structure `probe.Pair` binds the interface
+`probe.Pair.sum`. The selected provider must name its first parameter
+`self`, declare the exact receiver revision, and take it in a mode the call
+can supply.
+
+Both source forms lower to the same typed call, so they carry the same
+resolved implementation hash, the same required contract, and the same
+obligation rows:
+
+```text
+pair.sum()                     // dot form: receiver resolved from its type
+probe::Pair::sum(&pair)        // qualified form: the borrow spelled by hand
+probe::Pair::sum(p)            // a place that is already a borrow passes through
+probe::Pair::make(1, 2)        // a factory is an ordinary qualified call
+```
+
+The receiver is evaluated exactly once, before the remaining arguments in
+source order. The dot form supplies the checked borrow or move according to
+the selected signature: a shared receiver borrows or reads, an exclusive
+receiver needs an owned `let mut` place (or the whole place of an exclusive
+borrow), and an owning receiver moves the value. The qualified form spells
+the same borrows by hand under the ordinary borrow-argument rules. Local
+names inside operation bodies may use `self`; the emitted translation unit
+renames the receiver under the compiler-reserved `llmlang_` prefix, which
+source names cannot use.
+
+Invalid operation forms:
+
+```text
+pair.nothere()          // rejected: no selected operation for the receiver
+pair.make(1, 2)         // rejected: a factory's first parameter is not self
+pair.bump(1)            // rejected under `p: &probe.Pair`: the mode differs
+pair.bump(1)            // rejected for an immutable local: needs let mut
+s.consume()             // rejected under `s: &probe.Seal`: cannot move it
+p.ghost()               // rejected: `probe.Pair.ghost` is bound for probe.Mate
+```
+
+The last case is the ambiguity diagnostic: the derived operation path does
+not resolve uniquely for the receiver, because the selected provider's
+`self` names another revision (a stale receiver after a rebind) or another
+structure that shares the local name. There is no lookup through parent
+methods, no argument overloading, and no field-to-method fallback: a
+declared member always wins over an operation in member position.
+
+An explicit bound method value combines the exact operation with a captured
+receiver. The spelling is a member access on a whole local record place
+whose member is not a declared member but names a selected operation:
+
+```text
+let read = pair.sum;               // shared capture: the value stays callable
+let once = read();
+let again = read();
+let mut add = pair.bump;           // exclusive capture: `let mut` required
+let step = add(1);                 // forwarded arguments follow the receiver
+let moved = seal.consume;          // owning capture: the receiver moves here
+let value = moved();               // an owning value is consumed by its call
+```
+
+The capture follows the ordinary ownership rules of the receiver mode. A
+shared capture borrows the receiver for the bound value's scope: the
+receiver cannot move (unless copyable) and cannot take exclusive receivers
+while the value is live. An exclusive capture freezes the receiver
+entirely until the bound value's scope ends. An owning capture moves the
+receiver at binding time, and the value is consumed by its call. A bound
+value cannot be moved away from its binding, and a capture of a temporary
+receiver is rejected because the borrow would escape the temporary's
+scope:
+
+```text
+let moved = pair;                  // rejected while a shared capture is live
+let b = probe::Pair::make(1, 2).sum;
+                                   // rejected: the temporary's capture escapes
+```
+
+Both forms are built with ordinary target bindings: the dot call lowers to
+the qualified interface call, and a bound value lowers to a local closure
+over the same qualified call. No new ABI mechanism exists.
+
+Intentionally shared mutable backing state between two receivers is not
+expressible in this edition: a record field is by-value (a borrow
+descriptor is a parameter mode and cannot be stored), borrows are temporary
+call arguments, and no interior-mutability abstraction is declared yet
+(ADR-054 admits writes through a shared receiver only through such declared
+abstractions). Two receivers over one mutable cell therefore require a
+separate design decision.
+
 #### Layout
 
 The `c` representation derives the target layout: members occupy consecutive
@@ -396,9 +496,8 @@ defines; the default representation claims no descriptor because its
 placement stays a compiler decision. `F80` fields and the SIMD vector kinds
 are outside the supported C-layout slice in this stage.
 
-Receiver operations and bound methods, state obligations, composition, and
-managed regions arrive with their own stages and keep this reference
-spelling. [Class plan](../../plan-classes.md)
+State obligations, composition, and managed regions arrive with their own
+stages and keep this reference spelling. [Class plan](../../plan-classes.md)
 
 ## Native source syntax
 
