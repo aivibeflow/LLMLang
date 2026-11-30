@@ -80,6 +80,26 @@ registry digest, a NUL byte, and the UTF-8 signature text, in that order.
 In the debug dump, `canonicalBody` is a JSON string containing the original body block.
 The server renders structured Change Set shorthand to source before storing the function.
 
+## Structure declarations
+
+[ADR-054] structure authoring is available in language edition `1.5.8.0.0`
+(`STRUCTURE_LANGUAGE_VERSION`). `StructureDeclaration` decodes and validates the
+canonical payload with exactly the ADR's named fields. `Package::stage_structure`
+derives the `structure_types` and `structures` rows and returns the three
+identities: structural (representation-independent shape), type (shape plus
+normalized representation requirements), and declaration (`struct_impl_hash`).
+`Package::stage_structure_layout` records a resolved target layout separately;
+`Package::stage_structure_binding` selects an exact declaration for a name in a
+version. `Package::version_selection_digest` covers a version's function and
+structure selections and keeps the published scalar function-binding identity
+when no structure selections exist. `canonicalize_declaration` and
+`canonicalize_type_descriptor` resolve authored names against a
+`StructureCatalog` to the exact reference `{"struct_impl_hash":"sha256:…"}`.
+`load_graph` recomputes every structure identity from the stored rows, validates
+type-row agreement, contract attachments, binding name agreement, copy
+propagation, layout uniqueness, and version selection digests, and rejects
+missing pins. Earlier scalar packages load unchanged.
+
 ## Platform-specific bindings
 
 `BindingRecord.arch` and `BindingRecord.os` are required strings in fields 6
@@ -122,6 +142,7 @@ The directory publication implementation is tested on Linux.
 Run `cargo test --locked --manifest-path draft/build/library/Cargo.toml` from the repository root.
 
 [architecture RFC]: https://github.com/aivibeflow/LLMLang/blob/main/draft/RFC.md
+[ADR-054]: https://github.com/aivibeflow/LLMLang/blob/main/draft/adr/054-structure-operations-and-object-behavior.md
 [ADR-029]: https://github.com/aivibeflow/LLMLang/blob/main/draft/adr/029-caller-scoped-verification-obligations.md
 [ADR-036]: ../adr/036-canonical-platform-identifiers.md
 [ADR-030]: https://github.com/aivibeflow/LLMLang/blob/main/draft/adr/030-per-table-package-dumps.md

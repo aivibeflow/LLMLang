@@ -212,6 +212,62 @@ Timeout, unsupported constructs, and solver failures retain their respective
 statuses. A fully verified source workspace can be committed and built.
 [Verifier](../build/server/scalar_verification/verify.py) · [Verification architecture](../adr/018-formal-verification-backends.md)
 
+## Structure declarations
+
+LLMLang `1.5.8.0.0` defines structure declarations, their canonical references, and
+version-selected structure catalogs. The owning package's manifest must use that
+language edition; earlier editions reject structure rows and canonicalization.
+[ADR-054](../adr/054-structure-operations-and-object-behavior.md) · [Structure layout](../adr/021-structures-and-data-layout.md) · [Relational projection](../adr/028-structure-relational-projection.md)
+
+A canonical declaration payload is stored in the `structures` table under the
+exact declaration identity (`struct_impl_hash`). It has exactly the fields
+`name`, `fields`, `parents`, `field_access`, `copy_policy`, and `contract_hash`;
+lists keep declaration order and are empty when a category has no entries.
+
+| Field | Form |
+| --- | --- |
+| `name` | Qualified identifier with at least one dot, for example `geom.Point`. Unique among the structure names selected in its package version. |
+| `fields` | Ordered entries `{"name": Identifier, "type": TypeDescriptor}`. Own names are unique and distinct from every parent alias. |
+| `parents` | Ordered entries `{"name": Identifier, "struct_impl_hash": Hash}`. Aliases are unique. The by-value parent graph is acyclic. |
+| `field_access` | `open` or `owner`. |
+| `copy_policy` | `structural` or `forbidden`. Parent prohibitions propagate. |
+| `contract_hash` | Optional exact reference to a `structure` contract; present exactly when the row column is set. |
+
+A `TypeDescriptor` is either a registered scalar kind of the edition (`Bool`,
+`Unit`, the fixed-width integers, the edition's floating-point kinds, and the
+SIMD edition's fixed-shape types such as `Vector<U8,16>`) or an exact structure
+reference object. The chosen hash-reference spelling is the canonical JSON
+object `{"struct_impl_hash":"sha256:<64 lowercase hex digits>"}`. In canonical
+signature text the same spelling appears as the compact JSON descriptor, for
+example a receiver-shaped parameter
+`(self: {"struct_impl_hash":"<64 hex digits>"}, amount: I64) -> I64` with no
+spaces inside the descriptor. Authored names resolve
+once against the version-selected catalog (`structure_bindings`) and are
+canonicalized to exact references before staging; names that the catalog does
+not select are rejected.
+
+The declaration carries three identities. The structural identity hashes the
+aggregate kind and the ordered member kinds (parent structural identities
+followed by own field kinds) and is independent of names, contracts, and
+representation. The type identity hashes the structural identity plus the
+normalized representation requirements (`representation` `default` or `c`,
+optional power-of-two `alignment`, optional `packed` requiring `c`). The
+declaration identity hashes the type identity and the canonical payload
+including its parent pins, nested references, and contract pin. Target layouts
+are derived separately per build profile and do not change the language
+declaration.
+
+Round trip through the golden spelling: a declaration whose field type names a
+catalog-selected structure stores the exact reference; a signature parameter
+that receives the structure spells the same object; a child declaration pins
+its parent by the same object; and a nested field repeats it through the
+referenced declaration. Import validates every pin against the dependency
+closure and recomputes all three identities from the stored rows.
+
+Field construction, receiver modes, method lookup, and layout derivation are
+not part of this edition slice; they arrive with their own stages and keep
+this reference spelling. [Class plan](../../plan-classes.md)
+
 ## Native source syntax
 
 LLMLang `0.2.1.0.0` adds `F64` (IEEE 754 binary64) parameters, results,
