@@ -119,7 +119,9 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
 
 pub(super) fn replace(package: &mut Package, expected: BTreeMap<String, Value>) {
     let obligations = package.tables.get_mut("verification_obligations").unwrap();
-    obligations.retain(|_, row| row["kind"] != "call_compatibility");
+    obligations.retain(|_, row| {
+        row["kind"] != "call_compatibility" && row["kind"] != super::state_obligations::OBLIGATION_KIND
+    });
     obligations.extend(expected);
     let active: BTreeSet<_> = obligations.keys().cloned().collect();
     package

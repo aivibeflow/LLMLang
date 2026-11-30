@@ -2065,6 +2065,605 @@ def check_function_targets(client):
     assert rejected["code"] == "MissingImplementation", rejected
 
 
+def state_signature(compatibility="static"):
+    return {
+        "roles": [{"name": "self", "shape": {"fields": [{"name": "balance", "type": "I64"}]}}],
+        "compatibility": compatibility,
+    }
+
+
+def state_rule(kind, predicate, boundary):
+    return {"kind": kind, "predicate": predicate, "check_boundary": boundary}
+
+
+def bound_reader(op_id, struct_name, field="balance"):
+    """A read-only bound operation: no writes, so no state obligations
+    derive; the package still selects an export for publication."""
+    return [
+        {"op": "put_contract", "id": f"{op_id}_contract", "rules": []},
+        {"op": "put_function", "id": op_id, "signature": f"(t: &{struct_name}) -> I64",
+         "canonical_body": "{ t." + field + " }",
+         "provided_contract": local(f"{op_id}_contract")},
+        {"op": "put_interface", "id": f"{op_id}_api", "name": op_id.replace("_", "."),
+         "public_contract": local(f"{op_id}_contract")},
+        {"op": "bind", "interface": local(f"{op_id}_api"),
+         "implementation": local(op_id), "expected_implementation": None},
+    ]
+
+
+def check_valid_account(client):
+    """C05 acceptance: a valid account initializes with a nonnegative
+    balance, a verified mutator updates it under bounded domains, and the
+    package verifies and commits through the production pipeline."""
+    workspace = client.call("create_package", {"name": "bank", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "bank-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+         "state_signature": state_signature(),
+         "rules": [state_rule("invariant", "self.balance >= 0", "operation_exit")]},
+        {"op": "put_structure", "id": "account",
+         "declaration": {"name": "bank.Account", "fields": [{"name": "balance", "type": "I64"}],
+                         "parents": [], "field_access": "owner", "copy_policy": "structural"},
+         "contract_hash": local("account_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "bank.Account", "structure": local("account"),
+         "expected_structure": None},
+        # A two-sided invariant keeps the mutator's checked addition inside
+        # the verified range: the fragment's runtime aborts on overflow, so
+        # the proof discharges the operation bounds against the same
+        # premises.
+        {"op": "put_state_contract", "id": "account_bounded", "kind": "structure",
+         "state_signature": state_signature(),
+         "rules": [state_rule("invariant", "self.balance >= 0 && self.balance <= 1000000000",
+                              "operation_exit")]},
+        {"op": "put_structure", "id": "vault",
+         "declaration": {"name": "bank.Vault", "fields": [{"name": "balance", "type": "I64"}],
+                         "parents": [], "field_access": "owner", "copy_policy": "structural"},
+         "contract_hash": local("account_bounded"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "bank.Vault", "structure": local("vault"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "bank-writers", [
+        {"op": "put_contract", "id": "make_contract",
+         "rules": [{"kind": "requires", "predicate": "amount >= 0"}]},
+        {"op": "put_function", "id": "make", "signature": "(amount: I64) -> bank.Account",
+         "canonical_body": "{ bank::Account { balance: amount } }",
+         "provided_contract": local("make_contract")},
+        {"op": "put_interface", "id": "make_api", "name": "bank.Account.make",
+         "public_contract": local("make_contract")},
+        {"op": "bind", "interface": local("make_api"), "implementation": local("make"),
+         "expected_implementation": None},
+        # The mutator guards its addition, so invariant preservation is
+        # provable: the receiver's bound plus the required amount bound
+        # keep every write inside the invariant's range.
+        {"op": "put_contract", "id": "init_contract",
+         "rules": [{"kind": "requires", "predicate": "amount >= 0 && amount <= 1000"}]},
+        {"op": "put_function", "id": "deposit_vault",
+         "signature": "(self: &mut bank.Vault, amount: I64) -> I64",
+         "canonical_body": "{ if self.balance <= 999999000 { self.balance = self.balance + amount; } self.balance }",
+         "provided_contract": local("init_contract")},
+        {"op": "put_interface", "id": "deposit_vault_api", "name": "bank.Vault.deposit",
+         "public_contract": local("init_contract")},
+        {"op": "bind", "interface": local("deposit_vault_api"),
+         "implementation": local("deposit_vault"), "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    assert verification["report"]["ok"], verification
+    assert verification["failures"] == [], verification
+    state_checks = verification["report"]["report"]["state_checks"]
+    assert state_checks["status"] == "VERIFIED", state_checks
+    verified_functions = {row["impl_hash"]: row["body"] for row in state_checks["functions"]}
+    assert verified_functions.get(applied["identities"]["make"]) == "verified", state_checks
+    assert verified_functions.get(applied["identities"]["deposit_vault"]) == "verified", state_checks
+    assert {row["status"] for row in state_checks["compatibility"]} == {"compatible"}, state_checks
+    committed = client.call("commit_workspace", scope(workspace, revision))
+    assert committed["snapshot_id"], committed
+
+
+def check_negative_constructor(client):
+    """C05 acceptance: a constructor that admits a negative balance fails
+    verification and blocks commit; the report names the exact function,
+    structure revision, contract, rule, boundary, and affected field."""
+    workspace = client.call("create_package", {"name": "mint", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "mint-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+         "state_signature": state_signature(),
+         "rules": [state_rule("invariant", "self.balance >= 0", "operation_exit")]},
+        {"op": "put_structure", "id": "account",
+         "declaration": {"name": "mint.Account", "fields": [{"name": "balance", "type": "I64"}],
+                         "parents": [], "field_access": "owner", "copy_policy": "structural"},
+         "contract_hash": local("account_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "mint.Account", "structure": local("account"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "mint-writer", [
+        {"op": "put_contract", "id": "loose_contract", "rules": []},
+        {"op": "put_function", "id": "make_bad", "signature": "(amount: I64) -> mint.Account",
+         "canonical_body": "{ mint::Account { balance: amount } }",
+         "provided_contract": local("loose_contract")},
+        {"op": "put_interface", "id": "make_api", "name": "mint.Account.make_bad",
+         "public_contract": local("loose_contract")},
+        {"op": "bind", "interface": local("make_api"), "implementation": local("make_bad"),
+         "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    report = verification["report"]
+    assert not report["ok"], report
+    assert report["report"]["status"] == "REJECTED", report
+    failure, = verification["failures"]
+    assert failure["kind"] == "state-invariant", failure
+    assert failure["function"]["impl_hash"] == applied["identities"]["make_bad"], failure
+    assert failure["structure"]["struct_impl_hash"] == declarations["identities"]["account"], failure
+    assert failure["contract"]["contract_hash"] == declarations["identities"]["account_contract"], failure
+    assert failure["rule"]["predicate"] == "self.balance >= 0", failure
+    assert failure["boundary"] == "operation_exit", failure
+    assert failure["affected"] == ["self.balance"], failure
+    witness = failure["evidence"]
+    assert witness["status"] == "confirmed-contract", failure
+    assert witness["arguments"]["amount"] < 0, failure
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+
+
+def check_negative_mutator(client):
+    """C05 acceptance: a mutator that can store a negative balance fails
+    verification and blocks commit."""
+    workspace = client.call("create_package", {"name": "corrupt", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "corrupt-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+         "state_signature": state_signature(),
+         "rules": [state_rule("invariant", "self.balance >= 0", "operation_exit")]},
+        {"op": "put_structure", "id": "account",
+         "declaration": {"name": "corrupt.Account", "fields": [{"name": "balance", "type": "I64"}],
+                         "parents": [], "field_access": "owner", "copy_policy": "structural"},
+         "contract_hash": local("account_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "corrupt.Account", "structure": local("account"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "corrupt-writer", [
+        {"op": "put_contract", "id": "loose_contract", "rules": []},
+        {"op": "put_function", "id": "set_bad",
+         "signature": "(self: &mut corrupt.Account, next: I64) -> I64",
+         "canonical_body": "{ self.balance = next; next }",
+         "provided_contract": local("loose_contract")},
+        {"op": "put_interface", "id": "set_api", "name": "corrupt.Account.set_bad",
+         "public_contract": local("loose_contract")},
+        {"op": "bind", "interface": local("set_api"), "implementation": local("set_bad"),
+         "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    report = verification["report"]
+    assert not report["ok"], report
+    assert report["report"]["status"] == "REJECTED", report
+    failure, = verification["failures"]
+    assert failure["kind"] == "state-invariant", failure
+    assert failure["function"]["impl_hash"] == applied["identities"]["set_bad"], failure
+    assert failure["boundary"] == "operation_exit", failure
+    witness = failure["evidence"]
+    assert witness["status"] == "confirmed-contract", failure
+    assert witness["arguments"]["next"] < 0, failure
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+
+
+def check_transitions(client):
+    """C05 acceptance: a passing write-boundary transition and a
+    counterexample carrying the old and the new state."""
+    workspace = client.call("create_package", {"name": "timer", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "timer-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "ticks_contract", "kind": "structure",
+         "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+             {"name": "ticks", "type": "I64"}]}}], "compatibility": "static"},
+         "rules": [
+             state_rule("invariant", "self.ticks >= 0 && self.ticks <= 4000000000",
+                        "operation_exit"),
+             state_rule("transition", "after.self.ticks >= before.self.ticks", "write"),
+         ]},
+        {"op": "put_structure", "id": "timer",
+         "declaration": {"name": "timer.Timer", "fields": [{"name": "ticks", "type": "I64"}],
+                         "parents": [], "field_access": "owner", "copy_policy": "structural"},
+         "contract_hash": local("ticks_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "timer.Timer", "structure": local("timer"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "timer-writers", [
+        {"op": "put_contract", "id": "step_contract",
+         "rules": [{"kind": "requires", "predicate": "step >= 0 && step <= 1000000"}]},
+        {"op": "put_function", "id": "tick",
+         "signature": "(self: &mut timer.Timer, step: I64) -> I64",
+         "canonical_body": "{ if self.ticks <= 3999000000 { self.ticks = self.ticks + step; } self.ticks }",
+         "provided_contract": local("step_contract")},
+        {"op": "put_interface", "id": "tick_api", "name": "timer.Timer.tick",
+         "public_contract": local("step_contract")},
+        {"op": "bind", "interface": local("tick_api"), "implementation": local("tick"),
+         "expected_implementation": None},
+        {"op": "put_contract", "id": "loose_contract", "rules": []},
+        {"op": "put_function", "id": "rewind",
+         "signature": "(self: &mut timer.Timer) -> I64",
+         "canonical_body": "{ self.ticks = self.ticks - 1; self.ticks }",
+         "provided_contract": local("loose_contract")},
+        {"op": "put_interface", "id": "rewind_api", "name": "timer.Timer.rewind",
+         "public_contract": local("loose_contract")},
+        {"op": "bind", "interface": local("rewind_api"), "implementation": local("rewind"),
+         "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    report = verification["report"]
+    assert not report["ok"], report
+    assert report["report"]["status"] == "REJECTED", report
+    failures = {(row["function"]["impl_hash"], row["kind"]): row
+                for row in verification["failures"]}
+    assert (applied["identities"]["tick"], "state-transition") not in failures, failures
+    rewind = failures.get((applied["identities"]["rewind"], "state-transition"))
+    assert rewind is not None, failures
+    assert rewind["boundary"] == "write", rewind
+    assert rewind["affected"] == ["after.self.ticks", "before.self.ticks"], rewind
+    witness = rewind["evidence"]
+    assert witness["status"] == "confirmed-contract", rewind
+    assert witness["after"]["self.ticks"] < witness["before"]["self.ticks"], rewind
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+
+
+def check_contradiction(client):
+    """C05 acceptance: contradictory rules are rejected."""
+    workspace = client.call("create_package",
+                            {"name": "contra", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "contra", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "broken_contract", "kind": "structure",
+         "state_signature": state_signature(),
+         "rules": [
+             state_rule("invariant", "self.balance >= 0", "operation_exit"),
+             state_rule("invariant", "self.balance <= -1", "operation_exit"),
+         ]},
+        {"op": "put_structure", "id": "account",
+         "declaration": {"name": "contra.Account", "fields": [{"name": "balance", "type": "I64"}],
+                         "parents": [], "field_access": "owner", "copy_policy": "structural"},
+         "contract_hash": local("broken_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "contra.Account", "structure": local("account"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "reader", [
+        *bound_reader("peek", "contra.Account"),
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    report = verification["report"]
+    assert not report["ok"], report
+    assert report["report"]["status"] == "REJECTED", report
+    state_checks = report["report"]["state_checks"]
+    probe, = state_checks["compatibility"]
+    assert probe["status"] == "contradiction", state_checks
+    failure = next(row for row in verification["failures"]
+                   if row["kind"] == "state-contradiction")
+    assert failure["contract"]["contract_hash"] == declarations["identities"]["broken_contract"], failure
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+
+
+def check_unknown_compatibility(client, mode, expect_ok):
+    """C05 acceptance: an unknown static compatibility result is not a
+    silent success; the explicitly requested runtime alternative tolerates
+    the unknown probe while every individual rule remains due."""
+    name = f"u{mode}"
+    workspace = client.call("create_package", {"name": name, "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    signature = {"roles": [{"name": "self", "shape": {"fields": [
+        {"name": "a", "type": "I64"}, {"name": "b", "type": "I64"}, {"name": "c", "type": "I64"},
+    ]}}], "compatibility": mode}
+    # The conjunction has no integer solution (Fermat n=3), which the solver
+    # cannot decide: the compatibility analysis is genuinely unknown.
+    hard = ("self.a * self.a * self.a + self.b * self.b * self.b"
+            " == self.c * self.c * self.c")
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "fermat_contract", "kind": "structure",
+         "state_signature": signature,
+         "rules": [
+             state_rule("invariant", "self.a > 0", "operation_exit"),
+             state_rule("invariant", "self.b > 0", "operation_exit"),
+             state_rule("invariant", "self.c > 0", "operation_exit"),
+             state_rule("invariant", hard, "operation_exit"),
+         ]},
+        {"op": "put_structure", "id": "triple",
+         "declaration": {"name": f"{name}.Triple",
+                         "fields": [{"name": "a", "type": "I64"},
+                                    {"name": "b", "type": "I64"},
+                                    {"name": "c", "type": "I64"}],
+                         "parents": [], "field_access": "owner", "copy_policy": "structural"},
+         "contract_hash": local("fermat_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": f"{name}.Triple", "structure": local("triple"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "reader", [
+        *bound_reader("peek", f"{name}.Triple", field="a"),
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    report = verification["report"]
+    state_checks = report["report"]["state_checks"]
+    probe, = state_checks["compatibility"]
+    assert probe["status"] == "unknown", state_checks
+    if expect_ok:
+        assert report["ok"], report
+        committed = client.call("commit_workspace", scope(workspace, revision))
+        assert committed["snapshot_id"], committed
+    else:
+        assert not report["ok"], report
+        assert report["report"]["status"] == "UNKNOWN", report
+        failure = next(row for row in verification["failures"]
+                       if row["kind"] == "state-compatibility-unknown")
+        assert failure["compatibility_mode"] == "static", failure
+        blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+        assert blocked["code"] == "VerificationFailed", blocked
+
+
+def check_disabled_mode(client):
+    """C05 acceptance: disabling the compatibility analysis keeps every
+    individual rule due."""
+    def build(name, body, signature):
+        workspace = client.call("create_package", {"name": name, "language_version": "1.5.8.0.0"})
+        wid = workspace["workspace_id"]
+        declarations = client.call("apply_change_set",
+                                   apply_request(wid, 0, name + "-declarations", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+             "state_signature": state_signature("disabled"),
+             "rules": [state_rule("invariant", "self.balance >= 0", "operation_exit")]},
+            {"op": "put_structure", "id": "account",
+             "declaration": {"name": f"{name}.Account",
+                             "fields": [{"name": "balance", "type": "I64"}],
+                             "parents": [], "field_access": "owner",
+                             "copy_policy": "structural"},
+             "contract_hash": local("account_contract"), "representation_requirements": {}},
+            {"op": "bind_structure", "name": f"{name}.Account", "structure": local("account"),
+             "expected_structure": None},
+        ]))
+        writer = [
+            {"op": "put_contract", "id": "make_contract",
+             "rules": [{"kind": "requires", "predicate": "amount >= 0"}]},
+            {"op": "put_function", "id": "make",
+             "signature": f"(amount: I64) -> {name}.Account",
+             "canonical_body": "{ " + name.replace(".", "::") + "::Account { balance: amount } }",
+             "provided_contract": local("make_contract")},
+            {"op": "put_interface", "id": "make_api", "name": f"{name}.Account.make",
+             "public_contract": local("make_contract")},
+            {"op": "bind", "interface": local("make_api"), "implementation": local("make"),
+             "expected_implementation": None},
+        ]
+        if body:
+            writer.extend([
+                {"op": "put_contract", "id": "set_contract", "rules": []},
+                {"op": "put_function", "id": "set_bad", "signature": signature,
+                 "canonical_body": body, "provided_contract": local("set_contract")},
+                {"op": "put_interface", "id": "set_api", "name": f"{name}.Account.set_bad",
+                 "public_contract": local("set_contract")},
+                {"op": "bind", "interface": local("set_api"),
+                 "implementation": local("set_bad"), "expected_implementation": None},
+            ])
+        applied = client.call("apply_change_set",
+                              apply_request(wid, declarations["revision"], name + "-writers",
+                                            writer))
+        return workspace, applied
+
+    workspace, applied = build("offok", None, None)
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    assert verification["report"]["ok"], verification
+    state_checks = verification["report"]["report"]["state_checks"]
+    assert state_checks["compatibility"] == [], state_checks
+    client.call("commit_workspace", scope(workspace, revision))
+
+    workspace, applied = build(
+        "offbad", "{ self.balance = next; next }",
+        "(self: &mut offbad.Account, next: I64) -> I64")
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    assert not verification["report"]["ok"], verification
+    assert verification["report"]["report"]["status"] == "REJECTED", verification
+    failure, = verification["failures"]
+    assert failure["kind"] == "state-invariant", failure
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+
+
+def state_obligations(stored, workspace_id):
+    """The state-contract obligation rows of one workspace."""
+    tables = stored["workspaces"][workspace_id]["program"]["tables"]
+    return {key: row for key, row in tables["verification_obligations"].items()
+            if row["kind"] == "state_contract"}
+
+
+def check_stale_evidence(client, root):
+    """C05 acceptance: changing a rule, provider, or footprint makes stale
+    evidence ineligible — the obligations re-derive with new identities and
+    exact verification contexts, and no prior run applies."""
+    state = root / "verification-state"
+    workspace = client.call("create_package", {"name": "ledger", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "ledger", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "rec_contract", "kind": "structure",
+         "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+             {"name": "x", "type": "I64"}, {"name": "y", "type": "I64"}]}}],
+             "compatibility": "static"},
+         "rules": [state_rule("invariant", "self.x >= 0", "operation_exit")]},
+        {"op": "put_structure", "id": "rec",
+         "declaration": {"name": "ledger.Rec",
+                         "fields": [{"name": "x", "type": "I64"}, {"name": "y", "type": "I64"}],
+                         "parents": [], "field_access": "owner", "copy_policy": "structural"},
+         "contract_hash": local("rec_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "ledger.Rec", "structure": local("rec"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "writers", [
+        {"op": "put_contract", "id": "write_contract",
+         "rules": [{"kind": "requires", "predicate": "v >= 0"}]},
+        {"op": "put_function", "id": "setx",
+         "signature": "(self: &mut ledger.Rec, v: I64) -> I64",
+         "canonical_body": "{ self.x = v; v }",
+         "provided_contract": local("write_contract")},
+        {"op": "put_function", "id": "setxy",
+         "signature": "(self: &mut ledger.Rec, v: I64) -> I64",
+         "canonical_body": "{ self.x = v; self.y = v; v }",
+         "provided_contract": local("write_contract")},
+        {"op": "put_interface", "id": "setx_api", "name": "ledger.Rec.setx",
+         "public_contract": local("write_contract")},
+        {"op": "bind", "interface": local("setx_api"), "implementation": local("setx"),
+         "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    assert verification["report"]["ok"], verification
+    stored = json.loads((state / "state.json").read_bytes())
+    before = state_obligations(stored, wid)
+    by_caller = {}
+    for row in before.values():
+        by_caller.setdefault(row["caller_impl_hash"], []).append(row)
+    assert set(by_caller) == {applied["identities"]["setx"],
+                              applied["identities"]["setxy"]}, before
+    setx_row, = by_caller[applied["identities"]["setx"]]
+    setxy_row, = by_caller[applied["identities"]["setxy"]]
+    # The exact-footprint contexts differ: the same rule derives different
+    # verification contexts for the two writers.
+    assert setx_row["verification_context_hash"] != setxy_row["verification_context_hash"], before
+    contract_column = "public_contract_hash"
+
+    # Rule change: a new contract over a new structure revision; the writers
+    # are re-authored against the re-bound name, the provider is replaced,
+    # and the old revisions are removed.
+    rec = declarations["identities"]["rec"]
+    uri = f"llmlang://workspace/{wid}"
+    hashes = {
+        identity: read_object(client, object_uri(uri, "functions", identity))["content_hash"]
+        for identity in (applied["identities"]["setx"], applied["identities"]["setxy"])
+    }
+    write_contract = applied["identities"]["write_contract"]
+    rule_batch = client.call("apply_change_set", apply_request(wid, revision, "rule-v2", [
+        {"op": "put_state_contract", "id": "rec_contract_v2", "kind": "structure",
+         "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+             {"name": "x", "type": "I64"}, {"name": "y", "type": "I64"}]}}],
+             "compatibility": "static"},
+         "rules": [state_rule("invariant", "self.x >= 1", "operation_exit")]},
+        {"op": "put_structure", "id": "rec2",
+         "declaration": {"name": "ledger.Rec",
+                         "fields": [{"name": "x", "type": "I64"}, {"name": "y", "type": "I64"}],
+                         "parents": [], "field_access": "owner", "copy_policy": "structural"},
+         "contract_hash": local("rec_contract_v2"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "ledger.Rec", "structure": local("rec2"),
+         "expected_structure": rec},
+    ]))
+    revision = rule_batch["revision"]
+    writers = client.call("apply_change_set", apply_request(wid, revision, "writers-v2", [
+        {"op": "put_contract", "id": "write_contract_v2",
+         "rules": [{"kind": "requires", "predicate": "v >= 1"}]},
+        {"op": "put_function", "id": "setx2",
+         "signature": "(self: &mut ledger.Rec, v: I64) -> I64",
+         "canonical_body": "{ self.x = v; v }",
+         "provided_contract": local("write_contract_v2")},
+        {"op": "put_function", "id": "setxy2",
+         "signature": "(self: &mut ledger.Rec, v: I64) -> I64",
+         "canonical_body": "{ self.x = v; self.y = v; v }",
+         "provided_contract": local("write_contract_v2")},
+        {"op": "bind", "interface": applied["identities"]["setx_api"],
+         "implementation": local("setx2"),
+         "expected_implementation": applied["identities"]["setx"]},
+        {"op": "remove_object", "table": "functions",
+         "identity": applied["identities"]["setx"], "expected_hash": hashes[applied["identities"]["setx"]]},
+        {"op": "remove_object", "table": "functions",
+         "identity": applied["identities"]["setxy"], "expected_hash": hashes[applied["identities"]["setxy"]]},
+    ]))
+    revision = writers["revision"]
+    write_contract_v2 = writers["identities"]["write_contract_v2"]
+    stored = json.loads((state / "state.json").read_bytes())
+    after = state_obligations(stored, wid)
+    # The old evidence is gone: no obligation row names the old rule, the
+    # old structure revision, or the removed writers.
+    for old in (applied["identities"]["setx"], applied["identities"]["setxy"]):
+        assert all(row["caller_impl_hash"] != old for row in after.values()), after
+    assert all(row[contract_column] != declarations["identities"]["rec_contract"]
+               for row in after.values()), after
+    assert all(row["struct_impl_hash"] != rec for row in after.values()), after
+    # The new writers carry fresh obligations with fresh contexts.
+    new_by_caller = {}
+    for row in after.values():
+        new_by_caller.setdefault(row["caller_impl_hash"], []).append(row)
+    assert set(new_by_caller) == {writers["identities"]["setx2"],
+                                  writers["identities"]["setxy2"]}, after
+    new_setx, = new_by_caller[writers["identities"]["setx2"]]
+    assert new_setx[contract_column] == rule_batch["identities"]["rec_contract_v2"], after
+    assert new_setx["verification_context_hash"] != setx_row["verification_context_hash"], after
+    assert stored["workspaces"][wid]["program"]["tables"]["verification_runs"] == {}, stored
+
+    # Provider change: rebinding the operation to a different implementation
+    # invalidates the provider's obligations and derives fresh ones.
+    provider = client.call("apply_change_set", apply_request(wid, revision, "provider-v3", [
+        # A distinct provider: the narrowed precondition changes the
+        # provided contract, so the implementation identity differs.
+        {"op": "put_contract", "id": "setx3_contract",
+         "rules": [{"kind": "requires", "predicate": "v >= 1 && v <= 999999999"}]},
+        {"op": "put_function", "id": "setx3",
+         "signature": "(self: &mut ledger.Rec, v: I64) -> I64",
+         "canonical_body": "{ self.x = v; v }",
+         "provided_contract": local("setx3_contract")},
+        {"op": "put_interface", "id": "setx3_api", "name": "ledger.Rec.setx3",
+         "public_contract": local("setx3_contract")},
+        {"op": "unbind", "name": "ledger.Rec.setx", "arch": "", "os": "",
+         "expected_implementation": writers["identities"]["setx2"]},
+        {"op": "bind", "interface": local("setx3_api"),
+         "implementation": local("setx3"), "expected_implementation": None},
+    ]))
+    removal = client.call("apply_change_set", apply_request(wid, provider["revision"], "remove-v2", [
+        {"op": "remove_object", "table": "functions",
+         "identity": writers["identities"]["setx2"],
+         "expected_hash": read_object(client, object_uri(
+             uri, "functions", writers["identities"]["setx2"]))["content_hash"]},
+    ]))
+    stored = json.loads((state / "state.json").read_bytes())
+    final = state_obligations(stored, wid)
+    final_by_caller = {row["caller_impl_hash"] for row in final.values()}
+    assert writers["identities"]["setx2"] not in final_by_caller, final
+    assert provider["identities"]["setx3"] in final_by_caller, final
+    assert stored["workspaces"][wid]["program"]["tables"]["verification_runs"] == {}, stored
+    verification = client.call("verify_workspace", scope(workspace, removal["revision"]))
+    assert verification["report"]["ok"], verification
+
+
+def check_state_verification(executable, root, python):
+    """C05 acceptance: state-contract obligations derive from exact
+    footprints, discharge at the ADR boundaries through the Boogie/Z3
+    verifier, and gate publication fail-closed."""
+    with server(executable, root / "verification-state", python) as client:
+        check_valid_account(client)
+        check_negative_constructor(client)
+        check_negative_mutator(client)
+        check_transitions(client)
+        check_contradiction(client)
+        check_unknown_compatibility(client, "static", expect_ok=False)
+        check_unknown_compatibility(client, "runtime", expect_ok=True)
+        check_disabled_mode(client)
+        check_stale_evidence(client, root)
+
+
 def exercise(executable, root, python):
     state = root / "author"
     with server(executable, state, python) as client:
@@ -2076,6 +2675,7 @@ def exercise(executable, root, python):
         check_structure_authoring(executable, root, python)
         check_structure_records(executable, root, python)
         check_structure_operations(executable, root, python)
+        check_state_verification(executable, root, python)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")

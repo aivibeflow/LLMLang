@@ -12,6 +12,7 @@ mod records;
 mod scalar_source;
 mod simd;
 mod state_contracts;
+mod state_obligations;
 mod syscall_contracts;
 mod upgrade;
 mod verification_report;
@@ -769,19 +770,28 @@ impl Server {
     }
 
     fn validate_sources(&self, program: &Program, package: &Package) -> Result<()> {
+        let derived = self.call_rows(program, package)?;
         let actual: BTreeMap<_, _> = program.tables["verification_obligations"]
             .iter()
-            .filter(|(_, row)| row["kind"] == "call_compatibility")
+            .filter(|(_, row)| {
+                matches!(
+                    row["kind"].as_str(),
+                    Some("call_compatibility") | Some(state_obligations::OBLIGATION_KIND)
+                )
+            })
             .map(|(key, row)| (key.clone(), row.clone()))
             .collect();
-        if self.call_rows(program, package)? != actual {
+        if derived != actual {
             return Err(validation(
-                "call obligations disagree with the resolved source",
+                "verification obligations disagree with the resolved source",
             ));
         }
         Ok(())
     }
 
+    /// The derived obligation rows of one program over the combined closure:
+    /// call-compatibility rows from the resolved calls, and state-contract
+    /// rows from the state footprints (C05).
     fn call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
         let catalogs = self.native_catalogs(program)?;
         let context = self.structure_context(program, package)?;
@@ -835,7 +845,10 @@ impl Server {
                 );
             }
         }
-        obligations::rows(package, &calls)
+        let mut rows = obligations::rows(package, &calls)?;
+        let state = state_obligations::derive(&program.tables, package, &context, &catalogs)?;
+        rows.extend(state.rows);
+        Ok(rows)
     }
 
     fn backend(
@@ -884,6 +897,11 @@ impl Server {
         let mut floating_jobs = Vec::new();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
+        let mut state_program = Value::Null;
+        // Borrowed by the proof scope until the request is built; the
+        // verify branch always assigns it.
+        #[allow(unused_assignments)]
+        let mut state = state_obligations::Derived::default();
         let mut boundaries = primitive_contracts::Boundaries::default();
         let mut syscalls = syscall_contracts::Boundaries::default();
         let mut syscall_checks = Vec::new();
@@ -909,6 +927,16 @@ impl Server {
         }
         if action == "verify" {
             let catalogs = self.native_catalogs(program)?;
+            // C05: derive the state program (footprints, due rules, and the
+            // verifier's lowering) for this revision. Unsupported required
+            // state proofs join the unsupported list and block publication.
+            let context = self.structure_context(program, package)?;
+            state = state_obligations::derive(
+                &program.tables,
+                package,
+                &context,
+                &catalogs,
+            )?;
             boundaries =
                 primitive_contracts::resolve(package, &checked, &edges, native::LINUX_X86_64)?;
             unsupported.append(&mut boundaries.missing);
@@ -945,6 +973,24 @@ impl Server {
                     .then(|| float_verification::signature(package, row))
                     .flatten();
                 for mut check in checks.iter().cloned() {
+                    // The state verifier proves the provided contract
+                    // conformance of a state-scope callable, and the public
+                    // refinement of a binding whose public contract equals
+                    // the provided one; any other check stays unsupported.
+                    let kind = check["kind"].as_str().unwrap_or_default();
+                    if state.scope.contains(hash) {
+                        if kind == "body_conformance" {
+                            continue;
+                        }
+                        if kind == "public_refinement" {
+                            let provided = row["provided_contract_hash"]
+                                .as_str()
+                                .unwrap_or_default();
+                            if check["contract_hash"].as_str() == Some(provided) {
+                                continue;
+                            }
+                        }
+                    }
                     let rules = check["contract_hash"].as_str()
                         .and_then(|id| rules_by_contract.get(id))
                         .map(Vec::as_slice)
@@ -1000,18 +1046,24 @@ impl Server {
                     pending.extend(edges.get(hash).into_iter().flatten().copied());
                 }
             }
+            // State proofs join the scope: their procedures must reach the
+            // verifier, and a callable with state duties is never "without
+            // behavioral obligations".
+            unsupported.extend(state.unsupported.iter().cloned());
+            proof_scope.extend(state.scope.iter().map(String::as_str));
             no_behavioral_obligations.extend(checked.iter().copied().filter(|hash| {
                 !obligations.contains_key(hash)
                     && !proof_scope.contains(hash)
                     && !boundaries.dependencies.contains_key(hash)
             }));
             checked = proof_scope;
-            // State contracts are recorded but derive no verification
-            // obligations yet: stage C05 extends obligation derivation with
-            // state footprints and boundaries. Until then no callable can
-            // access structure state, so no required state proof can be due
-            // here; C05 blocks publication once obligations become derivable.
-            if checked.is_empty() && floating_jobs.is_empty() {
+            state_program = state.program.clone();
+            // The publication gate (restored by C05): a required state proof
+            // that is missing, unknown, unsupported, or failed blocks the
+            // revision. The early return only covers revisions with no
+            // scalar, floating, or state duties at all.
+            let state_active = !state.is_empty();
+            if checked.is_empty() && floating_jobs.is_empty() && !state_active {
                 let mut reply = if unsupported.is_empty() {
                     let status = if boundaries.rows.is_empty() {
                         "NO_OBLIGATIONS"
@@ -1089,6 +1141,7 @@ impl Server {
             "entry_impl_hash": entry,
             "version_hash": version_hash,
             "floating_jobs": floating_jobs,
+            "state_program": state_program,
         });
         let input = serde_json::to_vec(&request)?;
         let mut child = Command::new(&self.python)

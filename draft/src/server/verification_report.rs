@@ -278,7 +278,141 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
             )?);
         }
     }
+    failures.extend(state_failures(package, report)?);
     Ok(failures)
+}
+
+/// Resolve the state-contract verification failures (C05): every confirmed
+/// witness names the exact function, structure revision, violated contract
+/// and rule, the boundary, and the affected fields or roles; a proven
+/// contradiction names the contract and its rules; an unknown static
+/// compatibility result is a failure, not a silent success.
+fn state_failures(package: &Package, report: &Value) -> Result<Vec<Value>> {
+    let mut failures = Vec::new();
+    let Some(state) = report["state_checks"].as_object() else {
+        return Ok(failures);
+    };
+    let empty = Vec::new();
+    for check in state.get("functions").and_then(Value::as_array).unwrap_or(&empty) {
+        for witness in check
+            .get("witnesses")
+            .and_then(Value::as_array)
+            .unwrap_or(&empty)
+        {
+            if witness["status"] != "confirmed-contract" {
+                continue;
+            }
+            let kind = match witness["kind"].as_str() {
+                Some("invariant") => "state-invariant",
+                Some("transition") => "state-transition",
+                Some("arithmetic") => "state-arithmetic",
+                _ => continue,
+            };
+            let identity = json!({
+                "implementation_hash": check["impl_hash"],
+            });
+            if kind == "state-arithmetic" {
+                let provided = field(&identity, "implementation_hash")?;
+                let provided = package.tables["functions"][provided]["provided_contract_hash"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned();
+                failures.push(json!({
+                    "kind": kind, "contract_role": "provided",
+                    "function": function(package, report, &identity)?,
+                    "contract": contract(package, report,
+                                         field(&identity, "implementation_hash")?, &provided)?,
+                    "evidence": witness,
+                }));
+                continue;
+            }
+            let contract = field(witness, "contract_hash")?;
+            failures.push(json!({
+                "kind": kind, "contract_role": "state",
+                "function": function(package, report, &identity)?,
+                "contract": state_contract(package, contract)?,
+                "structure": state_structure(package, contract)?,
+                "rule": rule(package, contract, field(witness, "rule_hash")?)?,
+                "boundary": witness["boundary"].clone(),
+                "affected": witness["paths"].clone(),
+                "before": witness["before"].clone(),
+                "after": witness["after"].clone(),
+                "evidence": witness,
+            }));
+        }
+    }
+    for probe in state
+        .get("compatibility")
+        .and_then(Value::as_array)
+        .unwrap_or(&empty)
+    {
+        let mode = probe["mode"].as_str().unwrap_or("static");
+        match probe["status"].as_str() {
+            Some("contradiction") => {
+                let contract = field(probe, "compatibility")?;
+                failures.push(json!({
+                    "kind": "state-contradiction", "contract_role": "state",
+                    "contract": state_contract(package, contract)?,
+                    "compatibility_mode": mode,
+                    "evidence": probe,
+                }));
+            }
+            Some("unknown") | Some("unreported") | None if mode == "static" => {
+                let contract = field(probe, "compatibility")?;
+                failures.push(json!({
+                    "kind": "state-compatibility-unknown", "contract_role": "state",
+                    "contract": state_contract(package, contract)?,
+                    "compatibility_mode": mode,
+                    "evidence": probe,
+                }));
+            }
+            _ => {}
+        }
+    }
+    Ok(failures)
+}
+
+/// The stored state contract row with its rules.
+fn state_contract(package: &Package, hash: &str) -> Result<Value> {
+    let mut resolved = row(package, "contracts", hash)?.clone();
+    resolved["rules"] = json!(package.tables["contract_rules"]
+        .values()
+        .filter(|rule| rule["contract_hash"] == hash)
+        .collect::<Vec<_>>());
+    Ok(resolved)
+}
+
+/// The structure revision a state contract violation affected: the revision
+/// whose declaration attaches the contract.
+fn state_structure(package: &Package, contract: &str) -> Result<Value> {
+    package
+        .tables["structures"]
+        .values()
+        .find(|row| row["contract_hash"].as_str() == Some(contract))
+        .cloned()
+        .ok_or_else(|| {
+            ServerError::new(
+                "ToolError",
+                format!("verification refers to absent structures/{contract}"),
+            )
+        })
+}
+
+fn rule(package: &Package, contract: &str, rule: &str) -> Result<Value> {
+    package
+        .tables["contract_rules"]
+        .values()
+        .find(|row| {
+            row["contract_hash"].as_str() == Some(contract)
+                && row["rule_hash"].as_str() == Some(rule)
+        })
+        .cloned()
+        .ok_or_else(|| {
+            ServerError::new(
+                "ToolError",
+                format!("verification refers to absent contract_rules/{rule}"),
+            )
+        })
 }
 
 fn resolved_failure(

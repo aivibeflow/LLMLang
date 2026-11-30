@@ -1,110 +1,127 @@
-# TODO — stage C04 (plan-classes.md) known limitations and deferred work
+# TODO — stage C05 (plan-classes.md) known limitations and deferred work
 
-Stage C04 implements receiver operations and bound methods
-(plan-classes.md C04, ADR-054's static operation slice) on top of C01
-(identities), C02 (MCP authoring), and C03 (records, ownership, layout).
-Stages C05+ must address the items below; none of them is silently missing
-from the implemented surface.
+Stage C05 implements state-contract obligation derivation and verifier
+integration (plan-classes.md C05, ADR-054's invariant boundaries and
+ADR-026's compatibility policy) on top of C01 (identities), C02 (MCP
+authoring), C03 (records, ownership, layout), and C04 (receiver
+operations). Stages C06+ must address the items below; none of them is
+silently missing from the implemented surface.
 
-## Delivered in C04
+## Delivered in C05
 
-- Operation resolution (`draft/src/server/operations.rs`): `value.operation`
-  resolves through `<package>.<local-structure-name>.<operation>` in the
-  owning package's selected operation catalog (the caller's resolved
-  interface bindings carry it through the dependency closure). The selected
-  provider must name its first parameter `self`, declare the exact receiver
-  revision, and take shared/exclusive/owning mode. Stale receiver revisions
-  (provider re-bound after a rebind) and ambiguous operation paths (another
-  structure sharing the local name) are diagnostics.
-- Dot calls lower to the same typed call as the qualified form
-  (`records::lower_operations` rewrites the body before the whitelist and
-  emitter see it), so both forms carry the same resolved `ImplHash`,
-  required contract, and obligation rows. The receiver evaluates exactly
-  once, before the arguments in order.
-- Explicit bound method values: `pair.operation` produces the exact
-  operation plus a captured receiver. Shared captures stay callable and
-  leave the receiver readable, exclusive captures freeze the receiver for
-  the bound value's scope, owning captures move the receiver and are
-  consumed by their call. A bound value cannot move away from its binding,
-  and a temporary receiver's capture is rejected (the borrow would escape).
-  The lowering emits an ordinary local closure that forwards the operation's
-  remaining parameters.
-- Rejects: incompatible borrow modes on receivers (shared place under an
-  exclusive receiver, borrowed place under an owning receiver, immutable
-  local under an exclusive receiver), member-path owning receivers of
-  non-copyable records (untracked partial move), stale receiver revisions,
-  ambiguous operations, and escaping bound receiver borrows.
-- Constructors are ordinary factories without a receiver; the qualified
-  call form covers them, and the dot form rejects them ("first parameter
-  must be named self").
-- A borrowed whole place passes through a borrow parameter under its plain
-  spelling (`f(p)` for `p: &probe.Pair`), which is the supply the dot form
-  uses for its receivers and the shape the qualified form needs.
-- Interface namespaces admit the operation convention: `probe.Pair.sum`
-  publishes from package `probe` (`native_catalog` accepts namespaces under
-  the package prefix).
-- Acceptance cases as Rust unit tests (`records.rs`) and the
-  `check_structure_operations` blocks in `mcp_e2e.py` (dot/qualified
-  obligation equality, authoring negatives, stale-receiver rebind flow) and
-  `native_build_e2e.py` (committed, built, executed packages: form
-  equality, receiver-once ordering, owning consumption, independent
-  receivers, bound values).
+- **Footprints and obligations** (`draft/src/server/state_obligations.rs`):
+  typed access and write footprints derive from each callable's source —
+  direct writes to tracked state places, record-literal constructions,
+  whole-record copies, and mutations through calls (exact pins, qualified
+  operations, dot calls). One `state_contract` obligation row derives per
+  (callable, affected revision, contract, rule); the row reuses the SPG
+  obligation columns (`public_contract_hash` carries the state contract,
+  `struct_impl_hash` the affected revision) and a verification context hash
+  over the language edition, the exact access/write footprints, the
+  contract's declared boundaries, and the verifier semantics tag
+  (`llmlang-state-verifier/v1`). Any rule, provider, or footprint change
+  yields new obligation identities and contexts, so prior evidence is
+  ineligible; the ChangeSet flow re-derives rows and drops runs for
+  inactive obligations. Domain contracts whose rules span view-shaped
+  roles (no exact structure reference) are rejected as underivable.
+- **Verifier integration** (`draft/build/server/scalar_verification/state.py`,
+  wired through `scalar.py`): each state-scope callable lowers to Boogie —
+  parameters of contracted revisions carry per-field symbols (exclusive
+  receivers add current-state out symbols), the entry assumes the invariant
+  of published parameters (construction establishes the invariant without
+  assuming it at entry), arithmetic keeps the fragment's overflow-abort
+  discipline (bounds and divisor asserted at each operation), and the exit
+  ensures the invariant plus the operation-interval transitions for every
+  observable instance. Write-boundary rules assert after each write over
+  that write's interval, with per-write snapshots of the transition reads.
+  Callees verify as modular `required_` spec procedures; a caller's proof
+  observes the callee's ensured post-state. Counterexamples replay against
+  the Contract IR with the entry premises and report confirmed
+  before/after states.
+- **Compatibility modes** (ADR-026 with the fail-closed static default): a
+  per-contract probe havocs the role state and checks the invariant
+  conjunction for satisfiability (`assume conj; assert false;`). A probe
+  that verifies is a proven contradiction and rejects in every mode. An
+  unknown or timed-out probe blocks under `static` and is tolerated only
+  when the contract explicitly requested `runtime` (individual rules
+  remain due in every mode). `disabled` skips the probe entirely.
+- **Publication gate**: the C02 interim blanket gate is gone; a missing,
+  unknown, unsupported, or failed required state proof blocks commit.
+  Unsupported required proofs (bodies outside the modeled fragment) are
+  reported per callable with the reason and block publication.
+- **Failure resolution** (`draft/src/server/verification_report.rs`): a
+  state failure names the exact function, structure revision, violated
+  contract and rule, boundary, and the affected role/field paths, with the
+  counterexample's before/after states; contradictions name the contract
+  and its mode; unknown static compatibility is a failure, not a silent
+  success.
+- Acceptance cases as Rust unit tests (`state_obligations.rs`: predicate
+  lowering and type checking, exact-footprint context hashing, revision
+  and domain role binding, provided-rule operands) and the
+  `check_state_verification` blocks in `mcp_e2e.py` (valid account,
+  negative constructor and mutator, passing and failing transitions with
+  before/after counterexamples, contradiction, unknown static
+  compatibility, the runtime and disabled alternatives, stale evidence on
+  rule/provider/footprint changes).
 
-## Deferred to later stages (do not implement in C04)
+## Deferred to later stages (do not implement in C05)
 
-- **C05 — state obligations.** Operation fixtures stay contract-free; a
-  mutating operation does not yet derive or discharge state footprints and
-  boundary obligations. C05 extends obligation derivation over the same
-  resolved calls.
-- **C06 — composition and observation checks.** Effect footprints through
-  receiver calls, callback exposure, and suspension are C06.
-- **C08 — inherited operations.** There is no lookup through parent
-  operations; an inherited name resolves only through explicit parent
-  projections once C08 lands them.
-- **C09/C10 — protocols and dynamic dispatch.** Bound methods here are
-  exact-resolved static calls with captured receivers, not dynamic
-  dispatch; protocol slots and handles are later stages.
-- **Intentionally shared mutable backing state.** Not expressible under the
-  published rules: record fields are by-value, borrow descriptors are
-  transient parameter modes, and ADR-054's interior-mutability abstractions
-  are undeclared in this edition. Minimal conflicting program: two
-  receivers of RT-05's shared-cell shape
-  (`Shared { cell: &Cell }` as a stored field) are rejected because a
-  borrow descriptor is not a field type and no abstraction authorizes
-  writes through a shared receiver. Two receivers sharing state requires
-  an explicit interior-mutability design decision.
-- **Borrow scoping.** Unchanged from C03: borrows are direct call
-  arguments; an exclusive pass-through argument is not frozen against a
-  second pass-through in the same call (`f(p, p)` passes authoring and is
-  rejected by the Rust compiler at build, fail-closed).
-- **Bound-value lifetime precision.** A capture freezes its receiver until
-  the bound value's scope ends (matching a live closure), not until its
-  last use; NLL-style precision stays with the threads-plan ownership work.
-- **Never-returning operations in dot form.** `terminates` tracks direct
-  and qualified calls with `Never` results; a dot-form call with a `Never`
-  operation does not end the path (use the qualified spelling or
-  `loop {}`).
+- **C06 — composition and observation checks.** Enclosing obligations over
+  component writes, exposure by callback/reference escape/shared
+  publication/suspension, and per-observation placement (instead of the
+  conservative every-write and every-exit placement) are C06. Minimal
+  conflicting program for the conservative placement:
+  `{ self.balance = -1; self.balance = 0; }` under an `operation_exit`
+  invariant is rejected today; C06's observation analysis admits the
+  private transient state.
+- **C07 — managed regions and atomic publication.** `transaction_commit`
+  rules currently discharge at the operation exit (every earlier
+  observation of the affected state); the managed-commit boundary with
+  staged candidates and all-or-nothing publication is C07.
+- **State functions with an error channel.** A callable whose result is
+  `Result<…>` is unsupported (the record fragment has no error lowering
+  yet). Minimal conflicting program: `(self: &mut bank.Account, amount:
+  I64) -> Result<Unit, TransferError>` under any attached invariant. The
+  relevant rule: ADR-054's operation_exit table row ("both success and
+  error must expose valid state") requires an outcome model the C05
+  fragment does not carry.
+- **Scalar callees from state functions.** A state callable calling a
+  scalar (source-dialect) callee is unsupported: the scalar pipeline's
+  two-outcome model has no counterpart in the record fragment. Minimal
+  conflicting program: a mutator body containing
+  `call("<scalar-impl>", "<contract>", x)`. The relevant rule: the call
+  pin's contract obligations require the callee's verified procedure.
+- **Loops, matches, closures, bound values, and `%` arithmetic** in state
+  callables are unsupported (fail-closed with a report reason); C06/C08
+  refine the modeled fragment as the ownership surface grows.
+- **Writes through shared borrows or owned record parameters** are
+  unsupported (an exclusive receiver or a local is required); the
+  verifier reports the callable instead of guessing alias intent.
+- **Structure-typed (nested) shape fields** in predicates or tracked
+  writes are unsupported; composition footprints are C06.
 
-## Known limitations within C01–C04
+## Known limitations within C01–C05
 
+- **Overflow is a proof failure, matching the runtime.** The record
+  fragment compiles with `-C overflow-checks=yes`, so the verifier asserts
+  the bounds at every `+`, `-`, `*`, and `/`. A mutator whose addition can
+  overflow the invariant's range fails verification; passing mutators
+  either guard their writes with a branch or operate under two-sided
+  invariants (see the `bank.Vault` and `timer.Timer` fixtures). Requires
+  rules cannot reference receiver fields, so an unguarded unconditional
+  addition under a one-sided invariant is unprovable in this slice.
+- **Refinement for re-bound providers.** A provider whose provided
+  contract differs from the bound interface's public contract stays
+  unsupported (the state verifier proves conformance, not refinement);
+  equal public/provided pairs verify. The stale-evidence fixture re-binds
+  under a new interface name instead.
 - **Authored catalog names resolve against the batch's selected version at
-  creation time** (C03 limitation, unchanged). A rebind therefore
-  invalidates name-spelled record literals at the next validation: the
-  stale-receiver fixture (`mcp_e2e.py`) authors its scenario in a package
-  whose bodies carry no record literals, and stages a new provider only
-  after the selection batch.
-- **`self` receivers rename in the emitted translation unit.** A source
-  parameter named `self` and its body references emit under the
-  compiler-reserved `llmlang_` prefix; source locals and parameters are
-  rejected under that prefix, so the rename cannot collide.
-- **Scalar-signature functions cannot mention records** (C03 limitation,
-  unchanged); every operation takes the native source path, whose
-  behavioral obligations stay unproved (contract-free) until C05.
-- **Same-batch consume-then-assemble** (C03 limitation, unchanged).
-- **Layout staging happens at build time** (C03 limitation, unchanged).
-- **Cross-package literal construction** (C03 limitation, unchanged);
-  cross-package dot calls work through the pinned dependency's operation
-  catalog.
+  creation time** (C03 limitation, unchanged); declaration batches are
+  separate from writer batches throughout the fixtures.
+- **`self` receivers rename in the emitted translation unit** (C03/C04
+  limitation, unchanged).
+- **Borrow scoping** (C03 limitation, unchanged): borrows remain direct
+  call arguments.
 
 ## Server daemon mode
 
@@ -136,5 +153,10 @@ from the implemented surface.
   Python e2e suites, and `~/.cargo/bin` on `PATH` so the native build uses
   rustc 1.95 (the system rustc 1.75 rejects `core::mem::offset_of!`, which
   the record layout assertions emit). Without them the suites fail at
-  solver or layout steps; both reproduce on the C03 base revision for the
+  solver or layout steps; both reproduce on the C04 base revision for the
   solver case.
+- The state verifier shares the scalar route's 30-second Boogie deadline.
+  A genuinely undecidable compatibility probe (the `ustatic` fixture uses
+  Fermat n=3 over unconstrained integers, which z3 4.8.12 cannot settle
+  within the deadline) blocks publication as UNKNOWN; the explicitly
+  requested `runtime` alternative tolerates the same outcome.

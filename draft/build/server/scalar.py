@@ -329,39 +329,67 @@ def scalar_handle(request):
     }
 
 
-def handle(request):
-    jobs = request.get("floating_jobs", [])
-    if not jobs:
-        return scalar_handle(request)
-    try:
-        from draft.build.server.scalar_verification import floating
-    except ImportError as error:
-        return {"ok": False, "code": "ToolError",
-                "message": f"floating-point contracts require the z3-solver Python package: {error}"}
-    action = request["action"]
-    if action == "validate":
-        floating.run(jobs, action)
-        return scalar_handle(request)
-    if action != "verify":
-        return scalar_handle(request)
+STATUS_ORDER = ("REJECTED", "ERROR", "UNKNOWN", "UNSUPPORTED", "VERIFIED")
 
-    if request["package"]["tables"]["functions"]:
+
+def handle(request):
+    """Verify one package snapshot: the scalar route, the floating-point
+    jobs, and (C05) the state-contract program, under one status policy."""
+    action = request["action"]
+    state_program = request.get("state_program")
+    jobs = request.get("floating_jobs", [])
+    if not jobs and state_program is None:
+        return scalar_handle(request)
+    if action not in {"validate", "verify"}:
+        return {"ok": False, "code": "InvalidArguments", "message": "unknown scalar action"}
+    if action == "validate":
+        if jobs:
+            from draft.build.server.scalar_verification import floating
+            floating.run(jobs, action)
+        if state_program is not None:
+            from draft.build.server.scalar_verification import state
+            state.build_obligations(state_program)
+        return {"ok": True}
+
+    functions = request["package"]["tables"]["functions"]
+    if functions:
         reply = scalar_handle(request)
         if "report" not in reply:
             return reply
         report = reply["report"]
     else:
         report = {"status": "NO_OBLIGATIONS", "checks": []}
-    checks = floating.run(jobs, action)
-    report["floating_checks"] = checks
-    report["floating_solver"] = {"name": "Z3", "version": floating.z3.get_version_string()}
-    statuses = {report["status"], *(row["status"] for row in checks)}
-    order = ("REJECTED", "ERROR", "UNKNOWN", "UNSUPPORTED", "VERIFIED")
-    report["status"] = next((status for status in order if status in statuses), "ERROR")
+    statuses = {report["status"]}
+    if jobs:
+        try:
+            from draft.build.server.scalar_verification import floating
+        except ImportError as error:
+            return {"ok": False, "code": "ToolError",
+                    "message": f"floating-point contracts require the z3-solver Python package: {error}"}
+        checks = floating.run(jobs, action)
+        report["floating_checks"] = checks
+        report["floating_solver"] = {"name": "Z3", "version": floating.z3.get_version_string()}
+        statuses.update(row["status"] for row in checks)
+    if state_program is not None:
+        try:
+            from draft.build.server.scalar_verification import state
+        except ImportError as error:
+            return {"ok": False, "code": "ToolError",
+                    "message": f"state verification requires the z3-solver Python package: {error}"}
+        state_report = state.verify(
+            state_program, boogie=os.environ.get("BOOGIE", "boogie"),
+            z3=os.environ.get("Z3"), timeout=30,
+        )
+        report["state_checks"] = state_report
+        statuses.add(state_report["status"])
+    report["status"] = next((status for status in STATUS_ORDER if status in statuses),
+                            "ERROR")
     if report["status"] == "VERIFIED":
         return {"ok": True, "report": report}
-    return {"ok": False, "code": "VerificationFailed",
-            "message": f"verification returned {report['status']}", "report": report}
+    return {
+        "ok": False, "code": "VerificationFailed",
+        "message": f"verification returned {report['status']}", "report": report,
+    }
 
 
 def main():

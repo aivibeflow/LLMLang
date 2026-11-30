@@ -118,6 +118,11 @@ pub(super) struct Operation {
     pub signature: Value,
     /// The receiver mode declared by the provider's first parameter.
     pub mode: ReceiverMode,
+    /// The selected provider implementation (C05: state call modeling needs
+    /// the exact callee identity and its required contract pin).
+    pub impl_hash: String,
+    /// The required contract pin of the selected binding.
+    pub required_contract_hash: String,
 }
 
 impl Operation {
@@ -194,9 +199,81 @@ pub(super) fn resolve(
             "operation {name} does not accept a receiver: its first parameter must be named self"
         )));
     }
-    let descriptor = &self_parameter["type"];
+    let (mode, expected) = receiver_parameter(&name, &self_parameter["type"])?;
+    if expected != receiver {
+        // The operation path does not resolve uniquely for this receiver: the
+        // selected provider is pinned to another revision of the structure
+        // name (a stale receiver after a rebind) or to another structure that
+        // shares the local name.
+        return Err(validation(format!(
+            "operation {name} does not accept this receiver: its self parameter expects {expected}, not {receiver}"
+        )));
+    }
+    Ok(Operation {
+        name,
+        signature,
+        mode,
+        impl_hash: implementation.to_owned(),
+        required_contract_hash: binding.pin.required_contract_hash.clone(),
+    })
+}
+
+/// Resolve one qualified operation spelling (`probe.Pair.sum` in its dotted
+/// or `::` form) through the caller's binding catalog. The provider must
+/// name a `self` first parameter pinned to its exact receiver revision; the
+/// resolved operation carries the selected implementation and the required
+/// contract pin. C05 uses this for state call modeling of the qualified
+/// form; the dot form resolves through [`resolve`].
+pub(super) fn resolve_qualified(
+    package: &Package,
+    bindings: &native::CallBindings,
+    caller: &str,
+    target: native::Target<'_>,
+    name: &str,
+) -> Result<Operation> {
+    let catalog = bindings
+        .get(caller)
+        .ok_or_else(|| validation("missing native interface catalog"))?;
+    let binding = catalog.get(name).ok_or_else(|| {
+        validation(format!(
+            "no selected interface {name:?} in the caller's bindings"
+        ))
+    })?;
+    let (_, implementation) = binding
+        .select(target, &package.tables["functions"])
+        .map_err(|error| validation(error.to_string()))?;
+    let signature = package
+        .function_signature(&package.tables["functions"][implementation])
+        .map(|signature| signature.typed)
+        .map_err(|error| invalid(error.to_string()))?;
+    let parameters = signature["parameters"]
+        .as_array()
+        .ok_or_else(|| invalid("missing operation parameters"))?;
+    let self_parameter = parameters.first().ok_or_else(|| {
+        validation(format!(
+            "operation {name} has no parameters; the qualified receiver form needs a matching self"
+        ))
+    })?;
+    if self_parameter["name"].as_str() != Some("self") {
+        return Err(validation(format!(
+            "operation {name} does not accept a receiver: its first parameter must be named self"
+        )));
+    }
+    let (mode, revision) = receiver_parameter(name, &self_parameter["type"])?;
+    let _ = revision;
+    Ok(Operation {
+        name: name.to_owned(),
+        signature,
+        mode,
+        impl_hash: implementation.to_owned(),
+        required_contract_hash: binding.pin.required_contract_hash.clone(),
+    })
+}
+
+/// The receiver mode and exact revision of one `self` parameter descriptor.
+fn receiver_parameter(name: &str, descriptor: &Value) -> Result<(ReceiverMode, String)> {
     let borrowed = descriptor.as_object().filter(|fields| fields.len() == 2);
-    let (mode, expected) = if let Some(fields) = borrowed {
+    if let Some(fields) = borrowed {
         let mode = match fields.get("borrow").and_then(Value::as_str) {
             Some("shared") => ReceiverMode::Shared,
             Some("exclusive") => ReceiverMode::Exclusive,
@@ -214,31 +291,16 @@ pub(super) fn resolve(
                     "operation {name} does not accept a receiver: the borrow does not wrap a structure reference"
                 ))
             })?;
-        (mode, hash.to_owned())
-    } else {
-        let hash = llmlang_spg::structure_reference_hash(descriptor)
-            .map_err(|error| invalid(error.to_string()))?
-            .ok_or_else(|| {
-                validation(format!(
-                    "operation {name} does not accept a receiver: its first parameter is not a structure"
-                ))
-            })?;
-        (ReceiverMode::Owning, hash.to_owned())
-    };
-    if expected != receiver {
-        // The operation path does not resolve uniquely for this receiver: the
-        // selected provider is pinned to another revision of the structure
-        // name (a stale receiver after a rebind) or to another structure that
-        // shares the local name.
-        return Err(validation(format!(
-            "operation {name} does not accept this receiver: its self parameter expects {expected}, not {receiver}"
-        )));
+        return Ok((mode, hash.to_owned()));
     }
-    Ok(Operation {
-        name,
-        signature,
-        mode,
-    })
+    let hash = llmlang_spg::structure_reference_hash(descriptor)
+        .map_err(|error| invalid(error.to_string()))?
+        .ok_or_else(|| {
+            validation(format!(
+                "operation {name} does not accept a receiver: its first parameter is not a structure"
+            ))
+        })?;
+    Ok((ReceiverMode::Owning, hash.to_owned()))
 }
 
 /// How a receiver is supplied to the lowered call: borrowed, mutably

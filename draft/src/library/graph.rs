@@ -612,6 +612,16 @@ impl Row {
                     ("structure_contract_check", None, Some(structure), None, None) => {
                         add(Structure, "structures", structure)
                     }
+                    // C05: one due state rule per callable and affected
+                    // revision. The state contract rides in
+                    // `public_contract_hash` with the `OwningContract`
+                    // relation (state contracts are not function-contract
+                    // references), and the rule identity lives in the exact
+                    // verification context hash.
+                    ("state_contract", None, Some(structure), Some(contract), None) => {
+                        add(Structure, "structures", structure);
+                        add(OwningContract, "contracts", contract);
+                    }
                     _ => {
                         return Err(invalid(
                             "verification obligation kind and references do not agree",

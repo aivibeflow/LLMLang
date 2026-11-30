@@ -1,0 +1,2636 @@
+//! State-contract obligations and verifier integration (plan-classes.md C05).
+//!
+//! This module is the C05 surface over the frozen C02 authoring vocabulary
+//! ([`super::state_contracts`]) and the C03/C04 ownership core
+//! ([`super::records`], [`super::operations`]). It owns four responsibilities:
+//!
+//! # 1. State contracts and predicates
+//!
+//! [`load_contracts`] collects every stored state contract (`structure` or
+//! `domain` kind) with its ordered rules. Rule predicates are lowered to the
+//! shared Contract-IR term shape (`{"op", "type", "args"}`) by
+//! [`predicate_ir`], which type-checks every state path against the declared
+//! role shapes: an invariant reads one state (`role.field`), a transition
+//! reads the declared interval (`before.role.field` / `after.role.field`).
+//! Predicate arithmetic is mathematical integer arithmetic plus the
+//! totalized `quotient`, mirroring the scalar contract profile. A predicate
+//! that does not type-check is an authoring error, not an unsupported proof:
+//! obligation derivation rejects the ChangeSet.
+//!
+//! # 2. Typed access and write footprints
+//!
+//! [`Footprint`] is derived per callable from its source with the same
+//! syn-based surface the ownership core checks: direct writes to tracked
+//! state places (exclusive receivers, `let mut` locals, deferred
+//! declarations), record-literal constructions, whole-record copies, and
+//! mutations through calls (resolved exact pins, qualified operations, and
+//! dot calls). Reads are recorded as the access footprint. Calls contribute
+//! the callee's own writes to the caller's *context* footprint; the proof of
+//! a through-call mutation is charged to the callable that performs the
+//! write, and the caller observes the callee's ensured post-state (modular
+//! reasoning). A footprint is exact: it is part of every obligation's
+//! verification context.
+//!
+//! # 3. Obligation rows
+//!
+//! [`rows`] derives one `state_contract` obligation per (callable, contract,
+//! rule) whose affected state the callable writes. The row carries the exact
+//! structure revision, contract and rule hashes, the rule kind, the declared
+//! check boundary, and a [`verification_context_hash`] over the language
+//! edition, the exact access/write footprints, the contract's declared
+//! boundaries, and the verifier semantics tag
+//! (`llmlang-state-verifier/v1`). Any change to a rule, provider, or
+//! footprint changes the context hash, so evidence pinned to the previous
+//! obligation identity is ineligible (the ChangeSet flow re-derives every
+//! row and drops runs for inactive obligations).
+//!
+//! # 4. The verifier's state program
+//!
+//! [`program`] lowers each callable with state duties to the JSON IR the
+//! Python verifier lowers to Boogie (`scalar_verification/state.py`). The
+//! verifier contract is fail-closed on both sides:
+//!
+//! - Every tracked state place is a bundle of scalar shape fields; shapes
+//!   are exactly the attached contract's role views, which the staging rules
+//!   pin to the declaration's fields.
+//! - A callable establishes the invariant on construction without assuming
+//!   it at entry: fresh instances get no entry premise, while parameters of
+//!   contracted revisions are assumed to satisfy the invariant (they were
+//!   published valid).
+//! - Boundary placement follows the ADR-054 table: `write` rules assert
+//!   after each direct write over that write's interval; `operation_exit`
+//!   rules hold at every observable return (procedure ensures);
+//!   `transaction_commit` rules hold at every earlier observation, which in
+//!   this slice is the operation exit (managed commits are C07). A rule due
+//!   at a later boundary therefore remains subject to the exit observation.
+//! - Transitions bind the states before and after the declared interval:
+//!   `before` symbols are the entry parameters at exit, and a per-write
+//!   snapshot at write boundaries. Fresh instances (constructions, copies)
+//!   have no before-state, so only invariants are asserted over them.
+//! - Compatibility modes follow ADR-026 with the fail-closed static
+//!   default: a per-contract probe havocs the role state and asserts the
+//!   negation of the invariant conjunction. A probe that verifies is a
+//!   proven contradiction and rejects publication in every mode. An unknown
+//!   or timed-out probe blocks publication under the static default and is
+//!   tolerated only when the contract explicitly requested `runtime`;
+//!   `disabled` skips the probe while every individual rule remains due.
+//! - Unsupported required proofs (bodies outside the modeled fragment:
+//!   loops, matches, closures, bound values, non-scalar shapes, calls to
+//!   scalar callees, writes through shared or owned parameters, and so on)
+//!   are reported per callable and block publication; nothing degrades to a
+//!   runtime check.
+//!
+//! The module never proves a predicate itself; it derives exact duties and
+//! feeds the existing Boogie/Z3 route.
+
+use super::{
+    hash, invalid, native, operations, records, scalar_source, state_contracts, validation,
+    Package, Result, ServerError,
+};
+use llmlang_spg::{scalar_integer_kind, structure_reference_hash, supports_structures};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// The verifier semantics tag inside every state verification context. A
+/// change of the lowering itself invalidates all prior state evidence.
+pub(super) const VERIFIER_SEMANTICS: &str = "llmlang-state-verifier/v1";
+
+/// The obligation kind stored in `verification_obligations` for state rules.
+pub(super) const OBLIGATION_KIND: &str = "state_contract";
+
+/// One role view: ordered scalar fields, or an exact structure reference for
+/// domain roles whose shape names a revision.
+#[derive(Clone, Debug)]
+pub(super) struct RoleShape {
+    pub name: String,
+    pub fields: Vec<(String, String)>,
+    pub struct_hash: Option<String>,
+}
+
+/// One loaded state contract with its ordered rules.
+#[derive(Clone, Debug)]
+pub(super) struct StateContract {
+    pub hash: String,
+    pub kind: state_contracts::StateContractKind,
+    pub compatibility: String,
+    pub roles: Vec<RoleShape>,
+    /// (rule hash, rule kind, boundary, predicate source)
+    pub rules: Vec<(String, String, String, Value)>,
+}
+
+/// Every stored state contract of the package keyed by contract hash.
+///
+/// A contract is loaded when its row declares a `structure` or `domain`
+/// kind and every rule row resolves. Function contracts are ignored.
+pub(super) fn load_contracts(package: &Package) -> Result<BTreeMap<String, StateContract>> {
+    let mut by_contract: BTreeMap<&str, Vec<&Value>> = BTreeMap::new();
+    for row in package.tables["contract_rules"].values() {
+        if state_contracts::is_state_rule_kind(row["kind"].as_str().unwrap_or_default()) {
+            if let Some(contract) = row["contract_hash"].as_str() {
+                by_contract.entry(contract).or_default().push(row);
+            }
+        }
+    }
+    let mut contracts = BTreeMap::new();
+    for (hash_value, row) in &package.tables["contracts"] {
+        let Some(kind) = row["contract_kind"].as_str() else {
+            continue;
+        };
+        let kind = match kind {
+            "structure" => state_contracts::StateContractKind::Structure,
+            "domain" => state_contracts::StateContractKind::Domain,
+            _ => continue,
+        };
+        let signature: state_contracts::StateSignature =
+            serde_json::from_value(row["state_signature"].clone())
+                .map_err(|error| invalid(format!("invalid state signature: {error}")))?;
+        let mut roles = Vec::new();
+        for role in &signature.roles {
+            let shape = &role.shape;
+            if let Some(reference) = shape.get("struct_impl_hash").and_then(Value::as_str) {
+                roles.push(RoleShape {
+                    name: role.name.clone(),
+                    fields: Vec::new(),
+                    struct_hash: Some(reference.to_owned()),
+                });
+                continue;
+            }
+            let mut fields = Vec::new();
+            for entry in shape["fields"].as_array().expect("validated shape fields") {
+                let name = entry["name"].as_str().expect("validated field name");
+                let descriptor = &entry["type"];
+                let kind_name = match descriptor.as_str() {
+                    Some("Bool") => "bool".to_owned(),
+                    Some(name) => scalar_integer_kind(name)
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| "struct".to_owned()),
+                    // A structure-referencing field type: the C05 model
+                    // tracks scalar shape fields only; derivation of an
+                    // obligation over such a shape reports unsupported.
+                    None => "struct".to_owned(),
+                };
+                fields.push((name.to_owned(), kind_name));
+            }
+            roles.push(RoleShape {
+                name: role.name.clone(),
+                fields,
+                struct_hash: None,
+            });
+        }
+        let mut rules = Vec::new();
+        for rule in by_contract.get(hash_value.as_str()).into_iter().flatten() {
+            let parsed: state_contracts::StateRule = serde_json::from_value(json!({
+                "kind": rule["kind"], "predicate": rule["predicate"],
+                "check_boundary": rule["check_boundary"],
+            }))
+            .map_err(|error| invalid(format!("invalid state rule: {error}")))?;
+            rules.push((
+                rule["rule_hash"].as_str().expect("staged rule hash").to_owned(),
+                rule["kind"].as_str().expect("staged rule kind").to_owned(),
+                rule["check_boundary"]
+                    .as_str()
+                    .expect("staged rule boundary")
+                    .to_owned(),
+                parsed.predicate,
+            ));
+        }
+        rules.sort_by(|left, right| left.0.cmp(&right.0));
+        contracts.insert(
+            hash_value.clone(),
+            StateContract {
+                hash: hash_value.clone(),
+                kind,
+                compatibility: signature.compatibility,
+                roles,
+                rules,
+            },
+        );
+    }
+    Ok(contracts)
+}
+
+/// The contract obligations a structure revision carries: the attached
+/// `structure` contract and every `domain` contract role whose shape pins
+/// the revision.
+pub(super) fn revision_contracts<'a>(
+    contracts: &'a BTreeMap<String, StateContract>,
+    attached: Option<&str>,
+    revision: &str,
+) -> Vec<&'a StateContract> {
+    let mut found = Vec::new();
+    if let Some(contract) = attached.and_then(|hash| contracts.get(hash)) {
+        found.push(contract);
+    }
+    for contract in contracts.values() {
+        if contract.kind != state_contracts::StateContractKind::Domain {
+            continue;
+        }
+        if contract
+            .roles
+            .iter()
+            .any(|role| role.struct_hash.as_deref() == Some(revision))
+        {
+            found.push(contract);
+        }
+    }
+    found.sort_by_key(|contract| contract.hash.clone());
+    found.dedup_by_key(|contract| contract.hash.clone());
+    found
+}
+
+// ---------------------------------------------------------------------------
+// Predicate lowering: source text to the shared Contract-IR term shape
+// ---------------------------------------------------------------------------
+
+/// The typed state path a predicate reads: the optional `before`/`after`
+/// transition view, the role, and the field within its shape.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct StatePath {
+    view: Option<String>,
+    role: String,
+    field: String,
+}
+
+impl StatePath {
+    /// The canonical variable name of the path, for example
+    /// `before.self.balance`.
+    fn name(&self) -> String {
+        match &self.view {
+            Some(view) => format!("{view}.{}.{}", self.role, self.field),
+            None => format!("{}.{}", self.role, self.field),
+        }
+    }
+}
+
+/// The symbolic term kinds of a lowered predicate.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TermType {
+    Int,
+    Bool,
+}
+
+impl TermType {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Int => "Int",
+            Self::Bool => "Bool",
+        }
+    }
+}
+
+/// Lower one state-rule predicate source to the Contract-IR term shape the
+/// verifier shares with the scalar profile (`{"op", "type", "args"}`), with
+/// state paths spelled as their canonical variable names. Type-checks every
+/// operand: arithmetic is Int, logic is Bool, comparisons compare two Int
+/// operands (equality also compares Bool), and the whole term is Bool.
+///
+/// A predicate that does not type-check against the declared shapes is an
+/// authoring error: it rejects the ChangeSet rather than deferring an
+/// unsupported proof.
+pub(super) fn predicate_ir(
+    kind: state_contracts::StateRuleKind,
+    source: &str,
+    contract: &StateContract,
+) -> Result<Value> {
+    let mut parser = PredicateParser {
+        bytes: source.as_bytes(),
+        source,
+        position: 0,
+    };
+    let term = parser.disjunction(kind, contract)?;
+    parser.expect_end()?;
+    require_type(&term, TermType::Bool, source)?;
+    Ok(term.value)
+}
+
+fn require_type(term: &Term, expected: TermType, source: &str) -> Result<()> {
+    if term.kind == expected {
+        Ok(())
+    } else {
+        Err(invalid(format!(
+            "state rule predicate must be Bool: {source:?}"
+        )))
+    }
+}
+
+#[derive(Clone, Debug)]
+struct Term {
+    kind: TermType,
+    value: Value,
+}
+
+fn term(op: &str, kind: TermType, args: Vec<Term>) -> Term {
+    Term {
+        kind,
+        value: json!({
+            "op": op, "type": kind.name(),
+            "args": args.into_iter().map(|arg| arg.value).collect::<Vec<_>>(),
+        }),
+    }
+}
+
+fn literal_int(value: i128) -> Term {
+    Term {
+        kind: TermType::Int,
+        value: json!({"op": "literal", "type": "Int", "value": value.to_string()}),
+    }
+}
+
+fn literal_bool(value: bool) -> Term {
+    Term {
+        kind: TermType::Bool,
+        value: json!({"op": "literal", "type": "Bool", "value": value}),
+    }
+}
+
+fn variable(path: &StatePath, kind: TermType) -> Term {
+    Term {
+        kind,
+        value: json!({"op": "variable", "type": kind.name(), "name": path.name()}),
+    }
+}
+
+struct PredicateParser<'a> {
+    bytes: &'a [u8],
+    source: &'a str,
+    position: usize,
+}
+
+impl PredicateParser<'_> {
+    fn skip_spaces(&mut self) {
+        while matches!(self.bytes.get(self.position), Some(b' ' | b'\t')) {
+            self.position += 1;
+        }
+    }
+
+    fn take(&mut self, token: &str) -> bool {
+        self.skip_spaces();
+        if self.source[self.position..].starts_with(token) {
+            self.position += token.len();
+            true
+        } else {
+            false
+        }
+    }
+
+    fn expect(&mut self, token: &str) -> Result<()> {
+        if self.take(token) {
+            Ok(())
+        } else {
+            Err(invalid(format!(
+                "state rule predicate expected {token:?} at offset {}: {:?}",
+                self.position, self.source
+            )))
+        }
+    }
+
+    fn expect_end(&mut self) -> Result<()> {
+        self.skip_spaces();
+        if self.position == self.bytes.len() {
+            Ok(())
+        } else {
+            Err(invalid(format!(
+                "state rule predicate has trailing input at offset {}: {:?}",
+                self.position, self.source
+            )))
+        }
+    }
+
+    /// `or` < `and` < comparison < additive < multiplicative < unary < primary.
+    fn disjunction(
+        &mut self,
+        rule: state_contracts::StateRuleKind,
+        contract: &StateContract,
+    ) -> Result<Term> {
+        let mut left = self.conjunction(rule, contract)?;
+        loop {
+            if self.take("||") {
+                let right = self.conjunction(rule, contract)?;
+                left = binary("or", left, right, TermType::Bool)?;
+            } else {
+                return Ok(left);
+            }
+        }
+    }
+
+    fn conjunction(
+        &mut self,
+        rule: state_contracts::StateRuleKind,
+        contract: &StateContract,
+    ) -> Result<Term> {
+        let mut left = self.comparison(rule, contract)?;
+        loop {
+            if self.take("&&") {
+                let right = self.comparison(rule, contract)?;
+                left = binary("and", left, right, TermType::Bool)?;
+            } else {
+                return Ok(left);
+            }
+        }
+    }
+
+    fn comparison(
+        &mut self,
+        rule: state_contracts::StateRuleKind,
+        contract: &StateContract,
+    ) -> Result<Term> {
+        let left = self.additive(rule, contract)?;
+        let operator = [">=", "<=", "==", "!=", ">", "<"]
+            .into_iter()
+            .find(|token| {
+                let saved = self.position;
+                let matched = self.take(token);
+                self.position = if matched { saved + token.len() } else { saved };
+                matched
+            });
+        let Some(operator) = operator else {
+            return Ok(left);
+        };
+        let right = self.additive(rule, contract)?;
+        if left.kind != right.kind {
+            return Err(invalid(format!(
+                "state rule predicate compares {} with {}: {:?}",
+                left.kind.name(),
+                right.kind.name(),
+                self.source
+            )));
+        }
+        Ok(term(operator, TermType::Bool, vec![left, right]))
+    }
+
+    fn additive(
+        &mut self,
+        rule: state_contracts::StateRuleKind,
+        contract: &StateContract,
+    ) -> Result<Term> {
+        let mut left = self.multiplicative(rule, contract)?;
+        loop {
+            let operator = if self.take("+") {
+                "+"
+            } else if self.take("-") {
+                "-"
+            } else {
+                return Ok(left);
+            };
+            let right = self.multiplicative(rule, contract)?;
+            require_type(&left, TermType::Int, self.source)?;
+            require_type(&right, TermType::Int, self.source)?;
+            left = term(operator, TermType::Int, vec![left, right]);
+        }
+    }
+
+    fn multiplicative(
+        &mut self,
+        rule: state_contracts::StateRuleKind,
+        contract: &StateContract,
+    ) -> Result<Term> {
+        let mut left = self.unary(rule, contract)?;
+        loop {
+            let operator = if self.take("*") {
+                "*"
+            } else {
+                return Ok(left);
+            };
+            let right = self.unary(rule, contract)?;
+            require_type(&left, TermType::Int, self.source)?;
+            require_type(&right, TermType::Int, self.source)?;
+            left = term(operator, TermType::Int, vec![left, right]);
+        }
+    }
+
+    fn unary(
+        &mut self,
+        rule: state_contracts::StateRuleKind,
+        contract: &StateContract,
+    ) -> Result<Term> {
+        if self.take("!") {
+            let operand = self.unary(rule, contract)?;
+            require_type(&operand, TermType::Bool, self.source)?;
+            return Ok(term("not", TermType::Bool, vec![operand]));
+        }
+        if self.take("-") {
+            let operand = self.unary(rule, contract)?;
+            require_type(&operand, TermType::Int, self.source)?;
+            return Ok(term("negate", TermType::Int, vec![operand]));
+        }
+        self.primary(rule, contract)
+    }
+
+    fn primary(
+        &mut self,
+        rule: state_contracts::StateRuleKind,
+        contract: &StateContract,
+    ) -> Result<Term> {
+        if self.take("(") {
+            let inner = self.disjunction(rule, contract)?;
+            self.expect(")")?;
+            return Ok(inner);
+        }
+        self.skip_spaces();
+        let rest = &self.source[self.position..];
+        if rest.starts_with("true") {
+            self.position += 4;
+            return Ok(literal_bool(true));
+        }
+        if rest.starts_with("false") {
+            self.position += 5;
+            return Ok(literal_bool(false));
+        }
+        if rest.starts_with("quotient(") {
+            self.position += "quotient(".len();
+            let numerator = self.additive(rule, contract)?;
+            self.expect(",")?;
+            let denominator = self.additive(rule, contract)?;
+            self.expect(")")?;
+            require_type(&numerator, TermType::Int, self.source)?;
+            require_type(&denominator, TermType::Int, self.source)?;
+            return Ok(term("quotient", TermType::Int, vec![numerator, denominator]));
+        }
+        if let Some(digits) = self.integer_literal() {
+            return Ok(literal_int(digits));
+        }
+        let path = self.state_path()?;
+        let kind = resolve_path_kind(rule, contract, &path)?;
+        Ok(variable(&path, kind))
+    }
+
+    fn integer_literal(&mut self) -> Option<i128> {
+        self.skip_spaces();
+        let start = self.position;
+        let mut end = start;
+        while matches!(self.bytes.get(end), Some(byte) if byte.is_ascii_digit()) {
+            end += 1;
+        }
+        if end == start {
+            return None;
+        }
+        // An identifier may not start where a number ends without a break.
+        if matches!(self.bytes.get(end), Some(byte) if byte.is_ascii_alphabetic() || *byte == b'_') {
+            return None;
+        }
+        self.position = end;
+        self.source[start..end].parse().ok()
+    }
+
+    fn state_path(&mut self) -> Result<StatePath> {
+        self.skip_spaces();
+        let start = self.position;
+        let mut end = start;
+        while matches!(self.bytes.get(end), Some(byte) if byte.is_ascii_alphanumeric() || *byte == b'_' || *byte == b'.')
+        {
+            end += 1;
+        }
+        if end == start {
+            return Err(invalid(format!(
+                "state rule predicate expected a value at offset {}: {:?}",
+                start, self.source
+            )));
+        }
+        let spelling = &self.source[start..end];
+        self.position = end;
+        let mut segments = spelling.split('.');
+        let mut view = None;
+        let mut head = segments.next().expect("nonempty spelling").to_owned();
+        if matches!(head.as_str(), "before" | "after") && spelling.contains('.') {
+            view = Some(head);
+            head = segments.next().expect("view names a role").to_owned();
+        }
+        let Some(field) = segments.next() else {
+            return Err(invalid(format!(
+                "state rule predicate reads whole role {:?}; name a field of its shape",
+                head
+            )));
+        };
+        if segments.next().is_some() {
+            return Err(invalid(format!(
+                "state access {spelling:?} is deeper than a role field"
+            )));
+        }
+        Ok(StatePath {
+            view,
+            role: head,
+            field: field.to_owned(),
+        })
+    }
+}
+
+fn binary(op: &str, left: Term, right: Term, kind: TermType) -> Result<Term> {
+    require_type(&left, kind, "predicate")?;
+    require_type(&right, kind, "predicate")?;
+    Ok(term(op, kind, vec![left, right]))
+}
+
+/// The term type of one state path against the contract's declared roles.
+fn resolve_path_kind(
+    rule: state_contracts::StateRuleKind,
+    contract: &StateContract,
+    path: &StatePath,
+) -> Result<TermType> {
+    if path.view.is_some() && rule == state_contracts::StateRuleKind::Invariant {
+        return Err(invalid(
+            "invariant predicates read one state; the before and after views are transition-only",
+        ));
+    }
+    if path.view.is_none() && rule == state_contracts::StateRuleKind::Transition {
+        return Err(invalid(format!(
+            "transition predicates read the before and after views; qualify {:?} with before or after",
+            path.name()
+        )));
+    }
+    let Some(shape) = contract.roles.iter().find(|shape| shape.name == path.role) else {
+        return Err(invalid(format!(
+            "state contract has no role {:?}",
+            path.role
+        )));
+    };
+    let field_type = shape
+        .fields
+        .iter()
+        .find(|(name, _)| name == &path.field)
+        .map(|(_, kind)| kind.clone())
+        .ok_or_else(|| {
+            invalid(format!(
+                "state role {:?} has no field {:?}",
+                path.role, path.field
+            ))
+        })?;
+    if field_type == "bool" {
+        Ok(TermType::Bool)
+    } else if field_type == "struct" {
+        Err(invalid(
+            "state rule predicates read scalar shape fields; structure-typed fields are outside the C05 verifier profile",
+        ))
+    } else {
+        Ok(TermType::Int)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Footprints and the state program: the per-callable source walk
+// ---------------------------------------------------------------------------
+
+/// Why one callable's state proof is unsupported. Unsupported required
+/// proofs block publication; the reason travels to the verification report.
+#[derive(Debug)]
+struct UnsupportedState(String);
+
+impl From<UnsupportedState> for ServerError {
+    fn from(error: UnsupportedState) -> Self {
+        validation(error.0)
+    }
+}
+
+fn unsupported<T>(reason: impl Into<String>) -> Result<T> {
+    Err(UnsupportedState(reason.into()).into())
+}
+
+/// The unsupported-proof error form for `map_err` sites.
+fn uns(reason: impl std::fmt::Display) -> ServerError {
+    UnsupportedState(reason.to_string()).into()
+}
+
+/// The derived state surface of one callable.
+#[derive(Clone, Debug, Default)]
+struct StateFunction {
+    impl_hash: String,
+    /// Ordered parameters: `{"name", "type": {"kind"} | {"record", "mode"}}`.
+    params: Vec<Value>,
+    /// `{"kind"} | {"record"} | {"kind": "none"}`.
+    result: Value,
+    /// Provided contract scalar rules: `{"requires": [ir], "ensures": [ir]}`.
+    provided: Option<Value>,
+    body: Vec<Value>,
+    /// Write footprint entries: `{"path": "root.field", "struct": hash,
+    /// "construction": bool}` with source-level spellings.
+    writes: Vec<Value>,
+    /// Access footprint entries (source-level spellings).
+    reads: BTreeSet<String>,
+    /// Contracts due at this callable's observations, from its writes.
+    due: BTreeSet<String>,
+}
+
+/// Derive state obligation rows, the verifier's state program, and the
+/// unsupported entries for one program over its combined closure.
+///
+/// `program` is the local package's tables (rows derive per local callable);
+/// `package` is the combined authoring closure that resolves revisions,
+/// contracts, and call bindings.
+pub(super) fn derive(
+    program_tables: &llmlang_spg::Tables,
+    package: &Package,
+    context: &records::StructureContext,
+    catalogs: &native::CallBindings,
+) -> Result<Derived> {
+    let mut derived = Derived::default();
+    if !supports_structures(&package.manifest.language_version) || context.declarations.is_empty() {
+        return Ok(derived);
+    }
+    let contracts = load_contracts(package)?;
+    // The contract attached to each structure revision, and the revisions
+    // every contract's roles bind.
+    let mut attached: BTreeMap<&str, &str> = BTreeMap::new();
+    for (revision, row) in &package.tables["structures"] {
+        if let Some(contract) = row["contract_hash"].as_str() {
+            if contracts.contains_key(contract) {
+                attached.insert(revision.as_str(), contract);
+            }
+        }
+    }
+    // Every revision that carries contract duties: structure attachments
+    // and domain role bindings. A callable whose lowering fails but whose
+    // surface touches contracted state must block publication, because its
+    // write footprint could hide behind the unsupported form.
+    let mut contracted_revisions = BTreeSet::new();
+    for (revision, contract) in &attached {
+        contracted_revisions.insert(revision.to_string());
+        let _ = contract;
+    }
+    for contract in contracts.values() {
+        for role in &contract.roles {
+            if let Some(revision) = &role.struct_hash {
+                contracted_revisions.insert(revision.clone());
+            }
+        }
+    }
+    // Domain contracts with rules over view-shaped roles cannot bind their
+    // roles to exact revisions, so per-callable duties would silently go
+    // underived. That is an authoring error in the C05 verifier profile,
+    // not an unsupported proof.
+    for contract in contracts.values() {
+        if contract.kind != state_contracts::StateContractKind::Domain
+            || contract.rules.is_empty()
+        {
+            continue;
+        }
+        if contract.roles.iter().any(|role| role.struct_hash.is_none()) {
+            return Err(invalid(format!(
+                "domain contract {} declares rules over a role without an exact structure reference; the C05 verifier profile cannot derive those duties",
+                contract.hash
+            )));
+        }
+    }
+    let touches_contracts = |signature: &Value| -> bool {
+        let mut descriptors: Vec<&Value> = signature["parameters"]
+            .as_array()
+            .map(|parameters| {
+                parameters
+                    .iter()
+                    .map(|parameter| &parameter["type"])
+                    .collect()
+            })
+            .unwrap_or_default();
+        descriptors.push(&signature["result"]);
+        for descriptor in descriptors {
+            let revision = llmlang_spg::structure_reference_hash(descriptor)
+                .ok()
+                .flatten()
+                .or_else(|| {
+                    descriptor
+                        .get("type")
+                        .and_then(|inner| llmlang_spg::structure_reference_hash(inner).ok().flatten())
+                });
+            if let Some(revision) = revision {
+                if contracted_revisions.contains(revision) {
+                    return true;
+                }
+            }
+        }
+        false
+    };
+
+    // First pass: lower every native-path callable and collect its duties.
+    let mut lowerings: BTreeMap<String, Result<StateFunction>> = BTreeMap::new();
+    for (hash_value, row) in &program_tables["functions"] {
+        if scalar_source::supported_signature(package, row) {
+            continue;
+        }
+        let Some(source) = row["canonical_body"].as_str() else {
+            continue;
+        };
+        let signature = match package.function_signature(row) {
+            Ok(signature) => signature.typed.clone(),
+            Err(error) => {
+                lowerings.insert(
+                    hash_value.clone(),
+                    Err(uns(format!(
+                        "the callable signature does not resolve: {error}"
+                    ))),
+                );
+                continue;
+            }
+        };
+        let lowered = StateWalker::run(context, package, catalogs, hash_value, &signature, source);
+        let lowered = lowered.map(|mut function| {
+            let mut due = BTreeSet::new();
+            for write in &function.writes {
+                let revision = write["struct"].as_str().unwrap_or_default();
+                for contract in revision_contracts(&contracts, attached.get(revision).copied(), revision)
+                {
+                    due.insert(contract.hash.clone());
+                }
+            }
+            function.due = due;
+            function
+        });
+        lowerings.insert(hash_value.clone(), lowered);
+    }
+    // A lowering failure over a callable whose surface mentions a contracted
+    // revision blocks publication: the write footprint could hide behind the
+    // unsupported form.
+    let mut unsupported: BTreeMap<String, String> = BTreeMap::new();
+    for (hash_value, row) in &program_tables["functions"] {
+        if scalar_source::supported_signature(package, row) {
+            continue;
+        }
+        if lowerings
+            .get(hash_value)
+            .is_some_and(|lowered| lowered.is_err())
+            && touches_contracts(&signature_value(package, row))
+        {
+            unsupported.insert(
+                hash_value.clone(),
+                lowerings[hash_value].as_ref().unwrap_err().to_string(),
+            );
+        }
+    }
+
+    // The proof scope: every callable with duties plus its transitive
+    // state-callee closure (callees need procedures for modular reasoning).
+    let mut calls: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for (hash_value, lowered) in &lowerings {
+        if let Ok(function) = lowered {
+            calls.insert(
+                hash_value.clone(),
+                function
+                    .body
+                    .iter()
+                    .flat_map(|statement| call_callees(statement))
+                    .collect(),
+            );
+        }
+    }
+    let mut scope: BTreeSet<String> = BTreeSet::new();
+    for (hash_value, lowered) in &lowerings {
+        if lowered.as_ref().is_ok_and(|function| !function.due.is_empty()) {
+            scope.insert(hash_value.clone());
+        }
+    }
+    let mut pending: Vec<_> = scope.iter().cloned().collect();
+    while let Some(hash_value) = pending.pop() {
+        for callee in calls.get(&hash_value).into_iter().flatten() {
+            if lowerings.contains_key(callee) && scope.insert(callee.clone()) {
+                pending.push(callee.clone());
+            }
+        }
+    }
+
+    // Assemble the program and the rows; unsupported duties block.
+    let mut functions = BTreeMap::new();
+    for hash_value in &scope {
+        match lowerings.get(hash_value) {
+            Some(Ok(function)) => {
+                functions.insert(hash_value.clone(), function.clone());
+            }
+            Some(Err(error)) => {
+                unsupported.entry(hash_value.clone()).or_insert_with(|| error.to_string());
+            }
+            None => {}
+        }
+    }
+    for (hash_value, reason) in &unsupported {
+        derived.unsupported.push(json!({
+            "kind": "state_program",
+            "implementation_hash": hash_value,
+            "contract_hash": Value::Null,
+            "reason": reason,
+        }));
+    }
+
+    // Obligation rows: one per (callable, affected revision, contract, rule).
+    for hash_value in scope.iter() {
+        let Some(Ok(function)) = lowerings.get(hash_value) else {
+            continue;
+        };
+        let mut revisions = BTreeSet::new();
+        for write in &function.writes {
+            if let Some(revision) = write["struct"].as_str() {
+                revisions.insert(revision.to_owned());
+            }
+        }
+        for revision in &revisions {
+            for contract in revision_contracts(&contracts, attached.get(revision.as_str()).copied(), revision) {
+                for (rule_hash, rule_kind, _rule_boundary, predicate) in &contract.rules {
+                    let _ = predicate_ir(
+                        if rule_kind == "invariant" {
+                            state_contracts::StateRuleKind::Invariant
+                        } else {
+                            state_contracts::StateRuleKind::Transition
+                        },
+                        predicate.as_str().unwrap_or_default(),
+                        contract,
+                    )
+                    .map_err(|error| invalid(format!("rule {rule_hash}: {}", error.message)))?;
+                    let mut boundaries = contract
+                        .rules
+                        .iter()
+                        .map(|(_, _, boundary, _)| boundary.as_str())
+                        .collect::<Vec<_>>();
+                    boundaries.sort_unstable();
+                    boundaries.dedup();
+                    // The row keeps the SPG's obligation columns: the state
+                    // contract rides in `public_contract_hash` (the contract
+                    // whose rule is due), the affected revision in
+                    // `struct_impl_hash`, and the rule identity inside the
+                    // exact verification context hash.
+                    let mut row = json!({
+                        "kind": OBLIGATION_KIND,
+                        "caller_impl_hash": hash_value,
+                        "struct_impl_hash": revision,
+                        "public_contract_hash": contract.hash,
+                        "verification_context_hash": verification_context_hash(
+                            package,
+                            hash_value,
+                            revision.as_str(),
+                            &contract.hash,
+                            rule_hash,
+                            &boundaries,
+                            &function.writes,
+                            &function.reads,
+                        )?,
+                    });
+                    let id = format!(
+                        "sha256:{}",
+                        hash(&("llmlang-verification-obligation/v1", &row))?
+                    );
+                    row["obligation_hash"] = json!(id);
+                    derived.rows.insert(id, row);
+                }
+            }
+        }
+    }
+
+    // The program: every scoped callable plus every contract (compatibility
+    // probes run for contracts without callable writers too).
+    let mut attached_by_contract = BTreeMap::new();
+    for (revision, contract) in &attached {
+        attached_by_contract.insert(contract.to_string(), revision.to_string());
+    }
+    let mut program_contracts = Vec::new();
+    for contract in contracts.values() {
+        let mut rules = Vec::new();
+        for (rule_hash, rule_kind, _rule_boundary, predicate) in &contract.rules {
+            let predicate = match predicate.as_str() {
+                Some(source) => predicate_ir(
+                    if rule_kind == "invariant" {
+                        state_contracts::StateRuleKind::Invariant
+                    } else {
+                        state_contracts::StateRuleKind::Transition
+                    },
+                    source,
+                    contract,
+                )
+                .map_err(|error| invalid(format!("rule {rule_hash}: {}", error.message)))?,
+                None => json!(rule_kind == "invariant"),
+            };
+            rules.push(json!({
+                "rule_hash": rule_hash, "kind": rule_kind,
+                "boundary": _rule_boundary, "predicate": predicate,
+            }));
+        }
+        program_contracts.push(json!({
+            "contract_hash": contract.hash,
+            "kind": contract.kind.as_str(),
+            "compatibility": contract.compatibility,
+            "roles": contract.roles.iter().map(|role| {
+                let struct_binding = role.struct_hash.clone().or_else(|| {
+                    attached_by_contract.get(&contract.hash).cloned()
+                });
+                json!({
+                    "name": role.name,
+                    "struct": struct_binding,
+                    "fields": role.fields.iter().map(|(name, kind)| json!({
+                        "name": name, "type": kind,
+                    })).collect::<Vec<_>>(),
+                })
+            }).collect::<Vec<_>>(),
+            "rules": rules,
+        }));
+    }
+    derived.program = json!({
+        "semantics": VERIFIER_SEMANTICS,
+        "contracts": program_contracts,
+        "functions": functions.values().map(|function| json!({
+            "impl_hash": function.impl_hash,
+            "params": function.params,
+            "result": function.result,
+            "provided": function.provided,
+            "body": function.body,
+            "writes": function.writes,
+        })).collect::<Vec<_>>(),
+    });
+    derived.scope = scope;
+    Ok(derived)
+}
+
+fn signature_value(package: &Package, row: &Value) -> Value {
+    package
+        .function_signature(row)
+        .map(|signature| signature.typed)
+        .unwrap_or(Value::Null)
+}
+
+fn call_callees(statement: &Value) -> Vec<String> {
+    let mut found = Vec::new();
+    fn walk(value: &Value, found: &mut Vec<String>) {
+        match value {
+            Value::Array(items) if items.first().and_then(Value::as_str) == Some("call") => {
+                if let Some(callee) = items.get(1).and_then(Value::as_str) {
+                    found.push(callee.to_owned());
+                }
+                for item in items.iter().skip(3) {
+                    walk(item, found);
+                }
+            }
+            Value::Array(items) => items.iter().for_each(|item| walk(item, found)),
+            Value::Object(fields) => fields.values().for_each(|item| walk(item, found)),
+            _ => {}
+        }
+    }
+    walk(statement, &mut found);
+    found
+}
+
+fn verification_context_hash(
+    package: &Package,
+    caller: &str,
+    revision: &str,
+    contract: &str,
+    rule: &str,
+    declared_boundaries: &[&str],
+    writes: &[Value],
+    reads: &BTreeSet<String>,
+) -> Result<String> {
+    let context = json!({
+        "semantics": VERIFIER_SEMANTICS,
+        "language_version": package.manifest.language_version,
+        "language_component_registry_digest": package.manifest.language_component_registry_digest,
+        "caller_impl_hash": caller,
+        "struct_impl_hash": revision,
+        "contract_hash": contract,
+        "rule_hash": rule,
+        "declared_boundaries": declared_boundaries,
+        "write_footprint": writes,
+        "access_footprint": reads.iter().collect::<Vec<_>>(),
+    });
+    Ok(format!(
+        "sha256:{}",
+        hash(&("llmlang-verification-context/v1", &context))?
+    ))
+}
+
+/// The derived C05 surface: obligation rows for the SPG, the verifier's
+/// state program, unsupported entries, and the proof scope.
+#[derive(Debug, Default)]
+pub(super) struct Derived {
+    pub rows: BTreeMap<String, Value>,
+    pub program: Value,
+    pub unsupported: Vec<Value>,
+    /// The callables whose state procedures participate in verification.
+    pub scope: BTreeSet<String>,
+}
+
+impl Derived {
+    pub(super) fn is_empty(&self) -> bool {
+        self.program["contracts"].as_array().is_none_or(Vec::is_empty)
+            && self.program["functions"].as_array().is_none_or(Vec::is_empty)
+            && self.unsupported.is_empty()
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The state walker: source body to the verifier's IR
+// ---------------------------------------------------------------------------
+
+/// One tracked slot of the state walk: a scalar local (with its verifier
+/// kind) or a record place (exact revision, IR name, place mode).
+#[derive(Clone, Debug)]
+enum Slot {
+    Scalar { ir: String, kind: String },
+    Record { hash: String, ir: String, mode: SlotMode, param: bool },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SlotMode {
+    Owned,
+    Shared,
+    Exclusive,
+}
+
+/// The kind an expression produces: a scalar verifier kind or a record
+/// revision.
+#[derive(Clone, Debug)]
+enum ExprKind {
+    Scalar(String),
+    Record(String),
+}
+
+/// The syn-based lowering walk over one callable body. The walk rejects any
+/// form outside the C05 verifier fragment with [`UnsupportedState`]; the
+/// ownership core ([`super::records`]) still runs its own full check in the
+/// same validation pass, so a rejected body never reaches compilation.
+struct StateWalker<'a> {
+    context: &'a records::StructureContext,
+    package: &'a Package,
+    bindings: &'a native::CallBindings,
+    caller: String,
+    scopes: Vec<BTreeMap<String, Slot>>,
+    body: Vec<Value>,
+    writes: Vec<Value>,
+    reads: BTreeSet<String>,
+    fresh: usize,
+    terminated: bool,
+}
+
+impl StateWalker<'_> {
+    fn run(
+        context: &records::StructureContext,
+        package: &Package,
+        bindings: &native::CallBindings,
+        caller: &str,
+        signature: &Value,
+        source: &str,
+    ) -> Result<StateFunction> {
+        let block: syn::Block = syn::parse_str(source)
+            .map_err(|error| UnsupportedState(format!("the body does not parse: {error}")))
+            ?;
+        let mut walker = StateWalker {
+            context,
+            package,
+            bindings,
+            caller: caller.to_owned(),
+            scopes: Vec::new(),
+            body: Vec::new(),
+            writes: Vec::new(),
+            reads: BTreeSet::new(),
+            fresh: 0,
+            terminated: false,
+        };
+        let mut params = Vec::new();
+        let mut entry = BTreeMap::new();
+        for (index, parameter) in signature["parameters"]
+            .as_array()
+            .ok_or_else(|| uns("missing parameters"))?
+            .iter()
+            .enumerate()
+        {
+            let name = parameter["name"].as_str().unwrap_or_default().to_owned();
+            let descriptor = &parameter["type"];
+            let slot = match Self::descriptor(descriptor)? {
+                Descriptor::Scalar(kind) => {
+                    let ir = format!("arg{index}");
+                    params.push(json!({"name": ir, "source": name, "type": {"kind": kind}}));
+                    Slot::Scalar { ir, kind }
+                }
+                Descriptor::Record(hash, mode) => {
+                    let ir = format!("p{index}");
+                    params.push(json!({
+                        "name": ir, "source": name,
+                        "type": {"record": hash, "mode": mode_name(mode)},
+                    }));
+                    Slot::Record { hash, ir, mode, param: true }
+                }
+            };
+            entry.insert(name, slot);
+        }
+        let result = match Self::descriptor(&signature["result"])? {
+            Descriptor::Scalar(kind) => json!({"kind": kind}),
+            Descriptor::Record(hash, _) => {
+                // The declared shape of the result must be a contracted
+                // scalar view when a contract is attached; the result model
+                // is uniform either way.
+                json!({"record": hash})
+            }
+        };
+        walker.scopes.push(entry);
+        walker.block(&block.stmts)?;
+        // A body must end in a return or a tail expression; the fragment's
+        // checker rejects falling off the end for non-unit results.
+        if !walker.terminated {
+            return unsupported("the body has no reachable return; the result value is undefined");
+        }
+        let provided = walker.provided_rules(package)?;
+        Ok(StateFunction {
+            impl_hash: caller.to_owned(),
+            params,
+            result,
+            provided,
+            body: walker.body,
+            writes: walker.writes,
+            reads: walker.reads,
+            due: BTreeSet::new(),
+        })
+    }
+
+    /// One signature type descriptor: a scalar kind, an owned record, or a
+    /// borrowed record.
+    fn descriptor(descriptor: &Value) -> Result<Descriptor> {
+        if let Some(name) = descriptor.as_str() {
+            if name == "Bool" {
+                return Ok(Descriptor::Scalar("bool".to_owned()));
+            }
+            if let Some(kind) = scalar_integer_kind(name) {
+                return Ok(Descriptor::Scalar(kind.to_owned()));
+            }
+            return unsupported(format!("signature type {name:?} is outside the state verifier profile"));
+        }
+        if let Some(fields) = descriptor.as_object().filter(|fields| fields.len() == 2) {
+            if let (Some(mode), Some(inner)) =
+                (fields.get("borrow").and_then(Value::as_str), fields.get("type"))
+            {
+                let mode = match mode {
+                    "shared" => SlotMode::Shared,
+                    "exclusive" => SlotMode::Exclusive,
+                    other => {
+                        return unsupported(format!("unknown borrow mode {other:?}"));
+                    }
+                };
+                let hash = structure_reference_hash(inner)
+                    .map_err(|error| uns(&error))?
+                    .ok_or_else(|| uns("a borrow must wrap a structure reference"))?;
+                return Ok(Descriptor::Record(hash.to_owned(), mode));
+            }
+        }
+        if let Some(hash) = structure_reference_hash(descriptor)
+            .map_err(|error| uns(&error))?
+        {
+            return Ok(Descriptor::Record(hash.to_owned(), SlotMode::Owned));
+        }
+        unsupported("signature descriptor is outside the state verifier profile")
+    }
+
+    /// The scalar rules of the callable's provided function contract, if it
+    /// carries any. State functions with rule-bearing contracts must prove
+    /// them; a rule outside the scalar profile (error outcomes, record
+    /// operands) is unsupported.
+    fn provided_rules(&self, package: &Package) -> Result<Option<Value>> {
+        let row = &package.tables["functions"][&self.caller];
+        let Some(provided) = row["provided_contract_hash"].as_str() else {
+            return unsupported("the callable has no provided contract");
+        };
+        let contract = &package.tables["contracts"][provided];
+        if contract.get("contract_kind").and_then(Value::as_str) != Some("function") {
+            return unsupported("the provided contract is not a function contract");
+        }
+        let signature = package
+            .function_signature(row)
+            .map_err(|error| uns(&error))?
+            .typed;
+        let mut names = BTreeMap::new();
+        for parameter in signature["parameters"].as_array().expect("typed parameters") {
+            let name = parameter["name"].as_str().expect("parameter name");
+            if let Descriptor::Scalar(kind) = Self::descriptor(&parameter["type"])? {
+                names.insert(name.to_owned(), kind);
+            }
+            // Record parameters carry no rule operands: a rule that names
+            // one fails to resolve below (fail-closed).
+        }
+        let has_scalar_result = self::scalar_kind_of(&signature["result"]).is_some();
+        let mut requires = Vec::new();
+        let mut ensures = Vec::new();
+        let mut rules = BTreeMap::new();
+        for rule in package.tables["contract_rules"].values() {
+            if rule["contract_hash"].as_str() != Some(provided) {
+                continue;
+            }
+            rules.insert(rule["rule_hash"].as_str().unwrap_or_default().to_owned(), rule.clone());
+        }
+        for (_, rule) in rules {
+            let kind = rule["kind"].as_str().unwrap_or_default();
+            let predicate = rule["predicate"].as_str().unwrap_or_default();
+            match kind {
+                "requires" => requires.push(plain_predicate_ir(predicate, &names, has_scalar_result)?),
+                "ensures" => {
+                    if !has_scalar_result {
+                        return unsupported(
+                            "ensures rules require a scalar result in the state verifier profile",
+                        );
+                    }
+                    ensures.push(plain_predicate_ir(predicate, &names, true)?);
+                }
+                "conversion_check" | "error_declaration" | "error_guard" | "process_case" => {
+                    return unsupported(format!(
+                        "the provided contract rule {kind:?} is outside the state verifier profile"
+                    ));
+                }
+                other => {
+                    return unsupported(format!("unknown contract rule {other:?}"));
+                }
+            }
+        }
+        if requires.is_empty() && ensures.is_empty() {
+            return Ok(None);
+        }
+        Ok(Some(json!({"requires": requires, "ensures": ensures})))
+    }
+
+    fn lookup(&self, name: &str) -> Option<&Slot> {
+        self.scopes
+            .iter()
+            .rev()
+            .find_map(|scope| scope.get(name))
+    }
+
+    fn fresh_name(&mut self) -> String {
+        self.fresh += 1;
+        format!("v{}", self.fresh)
+    }
+
+    fn block(&mut self, statements: &[syn::Stmt]) -> Result<()> {
+        self.terminated = false;
+        for statement in statements {
+            if self.terminated {
+                break;
+            }
+            self.statement(statement)?;
+        }
+        Ok(())
+    }
+
+    fn statement(&mut self, statement: &syn::Stmt) -> Result<()> {
+        match statement {
+            syn::Stmt::Local(local) => self.local(local),
+            syn::Stmt::Expr(syn::Expr::Assign(assign), _) => {
+                self.assign(assign)?;
+                Ok(())
+            }
+            syn::Stmt::Expr(syn::Expr::Return(value), _) => {
+                let Some(value) = &value.expr else {
+                    return unsupported("a bare return has no value in the state verifier profile");
+                };
+                let expression = self.expression(value, true)?;
+                self.body.push(json!(["return", expression.0]));
+                self.terminated = true;
+                Ok(())
+            }
+            syn::Stmt::Expr(syn::Expr::If(branch), None) => {
+                let condition = self.condition(&branch.cond)?;
+                let mut yes = Vec::new();
+                let mut no = Vec::new();
+                self.branch(&branch.then_branch, &mut yes)?;
+                match branch.else_branch.as_ref().map(|(_, body)| body.as_ref()) {
+                    Some(syn::Expr::Block(body)) => self.branch(&body.block, &mut no)?,
+                    Some(syn::Expr::If(nested)) => {
+                        // Fold an else-if into the nested statement form.
+                        self.terminated = false;
+                        let saved = std::mem::take(&mut self.body);
+                        self.statement(&syn::Stmt::Expr(
+                            syn::Expr::If(nested.clone()),
+                            None,
+                        ))?;
+                        no = std::mem::replace(&mut self.body, saved);
+                        if !self.terminated {
+                            // The nested if is itself the else branch.
+                            let nested_body = self.body.pop().expect("nested if statement");
+                            no = vec![nested_body];
+                            self.terminated = false;
+                        }
+                    }
+                    Some(_) => return unsupported("expected an else block"),
+                    None => {}
+                }
+                self.body.push(json!(["if", condition, yes, no]));
+                Ok(())
+            }
+            syn::Stmt::Expr(expr, None) => {
+                // A tail expression is the block's value: the return form.
+                let (expression, _) = self.expression(expr, true)?;
+                self.body.push(json!(["return", expression]));
+                self.terminated = true;
+                Ok(())
+            }
+            syn::Stmt::Expr(expr, Some(_)) => {
+                let (_, _) = self.expression(expr, false)?;
+                Ok(())
+            }
+            _ => unsupported("the statement is outside the state verifier profile"),
+        }
+    }
+
+    fn branch(&mut self, block: &syn::Block, out: &mut Vec<Value>) -> Result<()> {
+        self.scopes.push(self.scopes.last().expect("open scope").clone());
+        self.terminated = false;
+        let saved = std::mem::take(&mut self.body);
+        let result = self.block(&block.stmts);
+        *out = std::mem::replace(&mut self.body, saved);
+        let terminated = self.terminated;
+        self.scopes.pop();
+        self.terminated = false;
+        result?;
+        let _ = terminated;
+        Ok(())
+    }
+
+    fn condition(&mut self, condition: &syn::Expr) -> Result<Value> {
+        let (expression, kind) = self.expression(condition, false)?;
+        match kind {
+            ExprKind::Scalar(_) => Ok(expression),
+            ExprKind::Record(_) => unsupported("loop and branch conditions are scalar"),
+        }
+    }
+
+    fn local(&mut self, local: &syn::Local) -> Result<()> {
+        let syn::Pat::Type(typed) = &local.pat else {
+            return self.bound_local(local);
+        };
+        let syn::Pat::Ident(binding) = typed.pat.as_ref() else {
+            return unsupported("record bodies bind plain local names");
+        };
+        if local.init.is_some() {
+            return unsupported("deferred declarations take no initializer");
+        }
+        let name = binding.ident.to_string();
+        let syn::Type::Path(path) = typed.ty.as_ref() else {
+            return unsupported("deferred initialization is only available for records");
+        };
+        let spelling = path
+            .path
+            .segments
+            .iter()
+            .map(|segment| segment.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::");
+        let Some(hash) = self.context.resolve(&spelling) else {
+            return unsupported(format!("type {spelling:?} does not name a structure"));
+        };
+        let ir = self.fresh_name();
+        self.bind(name, Slot::Record {
+            hash,
+            ir,
+            mode: SlotMode::Owned,
+            param: false,
+        });
+        Ok(())
+    }
+
+    fn bound_local(&mut self, local: &syn::Local) -> Result<()> {
+        let syn::Pat::Ident(binding) = &local.pat else {
+            return unsupported("record bodies bind plain local names");
+        };
+        if binding.by_ref.is_some() || binding.subpat.is_some() {
+            return unsupported("record bodies bind plain local names");
+        }
+        let Some(init) = local.init.as_ref() else {
+            return unsupported("locals require an initializer");
+        };
+        let name = binding.ident.to_string();
+        let (expression, kind) = self.expression(&init.expr, true)?;
+        let ir = self.fresh_name();
+        match &kind {
+            ExprKind::Scalar(_) => {
+                self.body.push(json!(["let", ir, expression]));
+                let kind = match &expression[0] {
+                    Value::String(tag) => scalar_kind_of_tag(tag).unwrap_or_else(|| "bool".to_owned()),
+                    _ => "i64".to_owned(),
+                };
+                self.bind(name, Slot::Scalar { ir, kind });
+            }
+            ExprKind::Record(hash) => {
+                self.body.push(json!(["let", ir, expression]));
+                self.bind(name, Slot::Record {
+                    hash: hash.clone(),
+                    ir,
+                    mode: SlotMode::Owned,
+                    param: false,
+                });
+            }
+        }
+        Ok(())
+    }
+
+    fn bind(&mut self, name: String, slot: Slot) {
+        self.scopes
+            .last_mut()
+            .expect("open scope")
+            .insert(name, slot);
+    }
+
+    fn assign(&mut self, assign: &syn::ExprAssign) -> Result<()> {
+        let Some((root, members)) = place_path(&assign.left) else {
+            return unsupported("assignment targets a place path rooted at a local");
+        };
+        let slot = self
+            .lookup(&root)
+            .cloned()
+            .ok_or_else(|| uns(format!("unknown local {root}")))?;
+        let (expression, _) = self.expression(&assign.right, true)?;
+        match &slot {
+            Slot::Scalar { ir, kind: _ } if members.is_empty() => {
+                self.body.push(json!(["assign", [ir.clone()], expression]));
+            }
+            Slot::Record { hash, ir, mode, param } => {
+                if *mode == SlotMode::Shared || (*mode == SlotMode::Owned && *param) {
+                    return unsupported(
+                        "writes through shared borrows or owned record parameters are outside the state verifier profile; use an exclusive receiver or a local",
+                    );
+                }
+                if members.is_empty() {
+                    // A whole-record write copies every tracked field.
+                    self.body
+                        .push(json!(["assign_record", [ir.clone()], expression]));
+                    self.writes.push(json!({
+                        "path": root, "struct": hash, "construction": false,
+                    }));
+                    return Ok(());
+                }
+                if members.len() != 1 {
+                    return unsupported(
+                        "field paths deeper than one member are outside the state verifier profile",
+                    );
+                }
+                let member = &members[0];
+                let shape = self
+                    .context
+                    .members(hash)
+                    .map_err(|error| uns(&error))?;
+                let Some((_, member_kind)) = shape.iter().find(|(name, _)| name == member) else {
+                    return unsupported(format!("structure has no member {member:?}"));
+                };
+                let records::MemberKind::Plain = member_kind else {
+                    return unsupported(
+                        "writes to structure-typed members are outside the state verifier profile",
+                    );
+                };
+                self.body
+                    .push(json!(["assign", [ir.clone(), member.clone()], expression]));
+                self.writes.push(json!({
+                    "path": format!("{root}.{member}"), "struct": hash, "construction": false,
+                }));
+            }
+            Slot::Scalar { .. } => {
+                return unsupported("projection through a scalar value");
+            }
+        }
+        Ok(())
+    }
+
+    fn expression(&mut self, expr: &syn::Expr, consumed: bool) -> Result<(Value, ExprKind)> {
+        match expr {
+            syn::Expr::Lit(literal) if literal.attrs.is_empty() => match &literal.lit {
+                syn::Lit::Int(value) => {
+                    let spelling = value.to_string();
+                    let digits = spelling
+                        .trim_end_matches(|c: char| c.is_ascii_alphanumeric() && !c.is_ascii_digit()
+                            || c == '_');
+                    let suffix = spelling.trim_start_matches(|c: char| c.is_ascii_digit() || c == '_');
+                    let kind = scalar_integer_kind(if suffix.is_empty() { "I64" } else { suffix })
+                        .ok_or_else(|| uns(format!("unsupported integer suffix {suffix:?}")))?;
+                    let magnitude: i128 = value
+                        .base10_parse()
+                        .map_err(|_| uns("integer literal out of range"))
+                        ?;
+                    let negative = digits.starts_with('-');
+                    let _ = negative;
+                    Ok((json!([kind, magnitude]), ExprKind::Scalar(kind.to_owned())))
+                }
+                syn::Lit::Bool(value) => Ok((
+                    json!(["bool", value.value]),
+                    ExprKind::Scalar("bool".to_owned()),
+                )),
+                _ => unsupported("expected a scalar literal"),
+            },
+            syn::Expr::Paren(group) if group.attrs.is_empty() => self.expression(&group.expr, consumed),
+            syn::Expr::Group(group) if group.attrs.is_empty() => self.expression(&group.expr, consumed),
+            syn::Expr::Unary(unary) if unary.attrs.is_empty() => match unary.op {
+                syn::UnOp::Neg(_) => {
+                    if let syn::Expr::Lit(literal) = unary.expr.as_ref() {
+                        if let syn::Lit::Int(value) = &literal.lit {
+                            let magnitude: i128 = value
+                                .base10_parse()
+                                .map_err(|_| uns("integer literal out of range"))
+                                ?;
+                            let (kind, _) = signed_kind(&value.to_string())?;
+                            return Ok((
+                                json!([kind, -magnitude]),
+                                ExprKind::Scalar(kind.to_owned()),
+                            ));
+                        }
+                    }
+                    let (operand, kind) = self.expression(&unary.expr, false)?;
+                    match kind {
+                        ExprKind::Scalar(_) => {
+                            Ok((json!(["un", "-", operand]), ExprKind::Scalar(scalar_kind_of_expr(&operand).unwrap_or_else(|| "i64".to_owned()))))
+                        }
+                        ExprKind::Record(_) => unsupported("unary minus applies to scalars"),
+                    }
+                }
+                syn::UnOp::Not(_) => {
+                    let (operand, kind) = self.expression(&unary.expr, false)?;
+                    match kind {
+                        ExprKind::Scalar(_) => Ok((json!(["un", "!", operand]), ExprKind::Scalar("bool".to_owned()))),
+                        ExprKind::Record(_) => unsupported("not applies to booleans"),
+                    }
+                }
+                _ => unsupported("unsupported unary operator"),
+            },
+            syn::Expr::Binary(binary) if binary.attrs.is_empty() => {
+                let (left, left_kind) = self.expression(&binary.left, false)?;
+                let (right, right_kind) = self.expression(&binary.right, false)?;
+                let operator = match binary.op {
+                    syn::BinOp::Add(_) => "+",
+                    syn::BinOp::Sub(_) => "-",
+                    syn::BinOp::Mul(_) => "*",
+                    syn::BinOp::Div(_) => "/",
+                    syn::BinOp::Eq(_) => "==",
+                    syn::BinOp::Ne(_) => "!=",
+                    syn::BinOp::Lt(_) => "<",
+                    syn::BinOp::Le(_) => "<=",
+                    syn::BinOp::Gt(_) => ">",
+                    syn::BinOp::Ge(_) => ">=",
+                    syn::BinOp::And(_) => "&&",
+                    syn::BinOp::Or(_) => "||",
+                    _ => {
+                        return unsupported(
+                            "the operator is outside the state verifier profile",
+                        )
+                    }
+                };
+                let ExprKind::Scalar(kind) = left_kind else {
+                    return unsupported("binary operands are scalars");
+                };
+                let ExprKind::Scalar(right_kind) = right_kind else {
+                    return unsupported("binary operands are scalars");
+                };
+                if kind != right_kind {
+                    return unsupported(format!(
+                        "inconsistent operand types {kind:?} and {right_kind:?}"
+                    ));
+                }
+                let result_kind = match operator {
+                    "==" | "!=" | "<" | "<=" | ">" | ">=" | "&&" | "||" => "bool".to_owned(),
+                    _ => kind,
+                };
+                Ok((
+                    json!(["bin", operator, left, right]),
+                    ExprKind::Scalar(result_kind),
+                ))
+            }
+            syn::Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() => {
+                if path.path.get_ident().is_none() {
+                    return unsupported("qualified value paths are outside the state verifier profile");
+                }
+                let name = path.path.get_ident().unwrap().to_string();
+                match self.lookup(&name).cloned() {
+                    Some(Slot::Scalar { ir, kind }) => {
+                        Ok((json!(["var", ir]), ExprKind::Scalar(kind)))
+                    }
+                    Some(Slot::Record { hash, ir, mode, param: _ }) => {
+                        if consumed && mode != SlotMode::Owned {
+                            return unsupported("cannot move a borrowed place");
+                        }
+                        let _ = consumed;
+                        Ok((json!(["place", ir]), ExprKind::Record(hash)))
+                    }
+                    None => unsupported(format!("unknown local {name}")),
+                }
+            }
+            syn::Expr::Field(field) if field.attrs.is_empty() => {
+                let Some((root, members)) = place_path(expr) else {
+                    return unsupported("projections of temporary values are outside the state verifier profile");
+                };
+                let slot = self
+                    .lookup(&root)
+                    .cloned()
+                    .ok_or_else(|| uns(format!("unknown local {root}")))?;
+                let Slot::Record { hash, ir, mode: _, param: _ } = slot else {
+                    return unsupported("projection through a scalar value");
+                };
+                if members.len() != 1 {
+                    return unsupported(
+                        "field paths deeper than one member are outside the state verifier profile",
+                    );
+                }
+                let member = &members[0];
+                let shape = self
+                    .context
+                    .members(&hash)
+                    .map_err(|error| uns(&error))?;
+                let Some((_, member_kind)) = shape.iter().find(|(name, _)| name == member) else {
+                    return unsupported(format!("structure has no member {member:?}"));
+                };
+                self.reads
+                    .insert(format!("{root}.{member}"));
+                let records::MemberKind::Plain = member_kind else {
+                    return unsupported(
+                        "reads of structure-typed members are outside the state verifier profile",
+                    );
+                };
+                let kind = member_scalar_kind(&self.context, &hash, member)?;
+                Ok((
+                    json!(["field", [ir.clone(), member.clone()]]),
+                    ExprKind::Scalar(kind),
+                ))
+            }
+            syn::Expr::Struct(record) if record.attrs.is_empty() => {
+                let spelling = record
+                    .path
+                    .segments
+                    .iter()
+                    .map(|segment| segment.ident.to_string())
+                    .collect::<Vec<_>>()
+                    .join("::");
+                let Some(hash) = self.context.resolve(&spelling) else {
+                    return unsupported(format!(
+                        "record literal {spelling:?} does not name a structure"
+                    ));
+                };
+                let shape = self
+                    .context
+                    .members(&hash)
+                    .map_err(|error| uns(&error))?;
+                let mut fields = Vec::new();
+                for (index, field) in record.fields.iter().enumerate() {
+                    let syn::Member::Named(member) = &field.member else {
+                        return unsupported("record literals name members");
+                    };
+                    let member = member.to_string();
+                    let Some((expected, _)) = shape.get(index) else {
+                        return unsupported("record literal initializes more members than declared");
+                    };
+                    if expected != &member {
+                        return unsupported(format!(
+                            "record literal initializes {member:?} out of declaration order"
+                        ));
+                    }
+                    let (expression, _) = self.expression(&field.expr, true)?;
+                    fields.push(json!([member.clone(), expression]));
+                }
+                if fields.len() != shape.len() {
+                    return unsupported("record literal is missing initializers");
+                }
+                self.writes.push(json!({
+                    "path": spelling.replace("::", "."), "struct": hash.clone(),
+                    "construction": true,
+                }));
+                Ok((json!(["construct", hash.clone(), fields]), ExprKind::Record(hash)))
+            }
+            syn::Expr::Call(call) if call.attrs.is_empty() => self.call(call),
+            syn::Expr::MethodCall(call) => self.method_call(call),
+            syn::Expr::Reference(reference) if reference.attrs.is_empty() => {
+                // Borrowed call arguments resolve inside [`StateWalker::call`];
+                // a reference anywhere else is outside the profile.
+                unsupported("borrows may only be passed directly to a call")
+            }
+            _ => unsupported("the expression is outside the state verifier profile"),
+        }
+    }
+
+    /// One call: an exact pin, a bound (short or qualified) interface name,
+    /// or a builtin trap. State callees lower to the verifier's modular call
+    /// form; scalar callees and every other builtin are unsupported.
+    fn call(&mut self, call: &syn::ExprCall) -> Result<(Value, ExprKind)> {
+        let syn::Expr::Path(path) = call.func.as_ref() else {
+            return unsupported("record bodies call plain source names");
+        };
+        if path.qself.is_some() || !path.attrs.is_empty() {
+            return unsupported("record bodies call plain source names");
+        }
+        let name = path
+            .path
+            .segments
+            .iter()
+            .map(|segment| segment.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::");
+        if name == "builtin__trap" {
+            if !call.args.is_empty() {
+                return unsupported("builtin__trap takes no arguments");
+            }
+            self.terminated = true;
+            return Ok((json!(["trap"]), ExprKind::Scalar("never".to_owned())));
+        }
+        // Resolve the callee: exact pin, qualified spelling, or the unique
+        // short bound name (the same resolution order the ownership core
+        // uses).
+        let resolved = if name == "call" {
+            let mut args = call.args.iter();
+            let callee = scalar_source::exact_hash(
+                args.next(),
+                proc_macro2::Span::call_site(),
+                "implementation",
+            )
+            .map_err(|error| uns(&error))?;
+            let required = scalar_source::exact_hash(
+                args.next(),
+                proc_macro2::Span::call_site(),
+                "contract",
+            )
+            .map_err(|error| uns(&error))?;
+            (callee, required, call.args.iter().skip(2).collect::<Vec<_>>())
+        } else if path.path.get_ident().is_none() {
+            let dotted = name.replace("::", ".");
+            let operation = operations::resolve_qualified(
+                self.package,
+                self.bindings,
+                &self.caller,
+                native::LINUX_X86_64,
+                &dotted,
+            )
+            .map_err(|error| uns(&error))?;
+            (
+                operation.impl_hash,
+                operation.required_contract_hash,
+                call.args.iter().collect::<Vec<_>>(),
+            )
+        } else {
+            let dotted = self.bound_name(&name)?;
+            let operation = operations::resolve_qualified(
+                self.package,
+                self.bindings,
+                &self.caller,
+                native::LINUX_X86_64,
+                &dotted,
+            )
+            .map_err(|error| uns(&error))?;
+            (
+                operation.impl_hash,
+                operation.required_contract_hash,
+                call.args.iter().collect::<Vec<_>>(),
+            )
+        };
+        let (callee, required, arguments) = resolved;
+        let callee_row = self.package.tables["functions"]
+            .get(&callee)
+            .ok_or_else(|| uns("the callee does not resolve in the closure"))?;
+        if scalar_source::supported_signature(self.package, callee_row) {
+            return unsupported("calls to scalar callees are outside the state verifier profile");
+        }
+        let signature = self
+            .package
+            .function_signature(callee_row)
+            .map_err(|error| uns(&error))?
+            .typed;
+        let parameters = signature["parameters"]
+            .as_array()
+            .ok_or_else(|| uns("missing callee parameters"))?;
+        if parameters.len() != arguments.len() {
+            return unsupported("the call arity disagrees with the callee");
+        }
+        let mut lowered = Vec::new();
+        for (parameter, argument) in parameters.iter().zip(arguments) {
+            lowered.push(self.argument(parameter, argument)?);
+        }
+        let result = match Self::descriptor(&signature["result"])? {
+            Descriptor::Scalar(kind) => ExprKind::Scalar(kind),
+            Descriptor::Record(hash, _) => ExprKind::Record(hash),
+        };
+        Ok((
+            json!(["call", callee, required, lowered]),
+            result,
+        ))
+    }
+
+    /// The dotted interface spelling of one short bound name, uniquely
+    /// matched like the ownership core's [`super::records`] bound calls.
+    fn bound_name(&self, name: &str) -> Result<String> {
+        let catalog = self
+            .bindings
+            .get(&self.caller)
+            .ok_or_else(|| uns("missing native interface catalog"))?;
+        let mut matches = catalog.values().filter(|binding| {
+            let (namespace, symbol) = binding.pin.name.rsplit_once('.').unwrap();
+            name == binding.pin.name.replace('.', "::")
+                || (namespace != crate::BUILTIN && name == symbol)
+        });
+        let binding = matches
+            .next()
+            .ok_or_else(|| uns(format!("call has no interface binding: {name}")))?;
+        if matches.next().is_some() {
+            return unsupported(format!("ambiguous interface call {name}"));
+        }
+        Ok(binding.pin.name.clone())
+    }
+
+    /// One call argument: a scalar expression, a borrowed place, or a moved
+    /// record value, matching the callee parameter mode.
+    fn argument(&mut self, parameter: &Value, argument: &syn::Expr) -> Result<Value> {
+        if let Some(fields) = parameter["type"].as_object().filter(|fields| fields.len() == 2) {
+            if let (Some(mode), Some(inner)) =
+                (fields.get("borrow").and_then(Value::as_str), fields.get("type"))
+            {
+                let expected = structure_reference_hash(inner)
+                    .map_err(|error| invalid(error.to_string()))?
+                    .ok_or_else(|| uns("a borrow parameter must wrap a structure"))?;
+                let (place, slot_hash, members_len) = self.borrowed_place(argument)?;
+                if slot_hash != expected {
+                    return unsupported("the borrowed argument has another structure revision");
+                }
+                let _ = members_len;
+                return Ok(json!(["arg_borrow", place, mode]));
+            }
+        }
+        match Self::descriptor(&parameter["type"])? {
+            Descriptor::Scalar(_) => {
+                let (expression, kind) = self.expression(argument, false)?;
+                match kind {
+                    ExprKind::Scalar(_) => Ok(json!(["arg_expr", expression])),
+                    ExprKind::Record(_) => unsupported("the parameter expects a scalar value"),
+                }
+            }
+            Descriptor::Record(expected, _) => {
+                let (expression, kind) = self.expression(argument, true)?;
+                match kind {
+                    ExprKind::Record(actual) if actual == expected => {
+                        Ok(json!(["arg_value", expression]))
+                    }
+                    ExprKind::Record(_) => {
+                        unsupported("the argument has another structure revision")
+                    }
+                    ExprKind::Scalar(_) => unsupported("the parameter expects a record value"),
+                }
+            }
+        }
+    }
+
+    /// The borrowed place of a `&place` / `&mut place` argument, or a
+    /// pass-through of a whole borrowed place.
+    fn borrowed_place(&mut self, argument: &syn::Expr) -> Result<(Value, String, usize)> {
+        let place_expr = match argument {
+            syn::Expr::Reference(reference) if reference.attrs.is_empty() => {
+                match reference.mutability {
+                    Some(_) => unreachable!("checked by the caller's mode"),
+                    None => &reference.expr,
+                }
+            }
+            other => other,
+        };
+        let Some((root, members)) = place_path(place_expr) else {
+            return unsupported("borrow arguments take a place rooted at a local");
+        };
+        let slot = self
+            .lookup(&root)
+            .cloned()
+            .ok_or_else(|| uns(format!("unknown local {root}")))?;
+        let Slot::Record { hash, ir, .. } = slot else {
+            return unsupported("borrow arguments borrow record places");
+        };
+        if members.is_empty() {
+            self.reads.insert(root.clone());
+            return Ok((json!([ir]), hash, 0));
+        }
+        if members.len() != 1 {
+            return unsupported("borrowed member paths deeper than one member are outside the profile");
+        }
+        let member = &members[0];
+        let shape = self
+            .context
+            .members(&hash)
+            .map_err(|error| uns(&error))?;
+        let Some((_, records::MemberKind::Plain)) = shape.iter().find(|(name, _)| name == member)
+        else {
+            return unsupported("only scalar member borrows are modeled");
+        };
+        let kind = member_scalar_kind(&self.context, &hash, member)?;
+        let _ = kind;
+        self.reads.insert(format!("{root}.{member}"));
+        Ok((json!([ir.clone(), member.clone()]), hash, 1))
+    }
+
+    /// One dot call `value.operation(args)`: the receiver resolves to its
+    /// exact revision, the operation through the owning package's catalog.
+    fn method_call(&mut self, call: &syn::ExprMethodCall) -> Result<(Value, ExprKind)> {
+        let operation_name = call.method.to_string();
+        let Some((root, members)) = place_path(&call.receiver) else {
+            return unsupported("the receiver of a dot call must be a place path");
+        };
+        let slot = self
+            .lookup(&root)
+            .cloned()
+            .ok_or_else(|| uns(format!("unknown local {root}")))?;
+        let Slot::Record { hash, ir, mode: _, param: _ } = slot else {
+            return unsupported("method calls apply to record receivers");
+        };
+        if !members.is_empty() {
+            return unsupported("receiver member paths are outside the state verifier profile");
+        }
+        let operation = operations::resolve(
+            self.context,
+            self.package,
+            self.bindings,
+            &self.caller,
+            native::LINUX_X86_64,
+            &hash,
+            &operation_name,
+        )
+        .map_err(|error| uns(&error))?;
+        let callee_row = &self.package.tables["functions"][&operation.impl_hash];
+        if scalar_source::supported_signature(self.package, callee_row) {
+            return unsupported("calls to scalar callees are outside the state verifier profile");
+        }
+        let parameters = operation.signature["parameters"]
+            .as_array()
+            .expect("typed parameters");
+        let mut lowered = vec![json!(["arg_borrow", json!([ir.clone()]), match operation.mode {
+            super::operations::ReceiverMode::Shared => "shared",
+            super::operations::ReceiverMode::Exclusive => "exclusive",
+            super::operations::ReceiverMode::Owning => "owning",
+        }])];
+        let arguments = call.args.iter().collect::<Vec<_>>();
+        let remaining = &parameters[1..];
+        if remaining.len() != arguments.len() {
+            return unsupported("the call arity disagrees with the operation");
+        }
+        for (parameter, argument) in remaining.iter().zip(arguments) {
+            lowered.push(self.argument(parameter, argument)?);
+        }
+        let result = match Self::descriptor(&operation.signature["result"])? {
+            Descriptor::Scalar(kind) => ExprKind::Scalar(kind),
+            Descriptor::Record(hash, _) => ExprKind::Record(hash),
+        };
+        Ok((
+            json!(["call", operation.impl_hash, operation.required_contract_hash, lowered]),
+            result,
+        ))
+    }
+}
+
+enum Descriptor {
+    Scalar(String),
+    Record(String, SlotMode),
+}
+
+fn mode_name(mode: SlotMode) -> &'static str {
+    match mode {
+        SlotMode::Owned => "owned",
+        SlotMode::Shared => "shared",
+        SlotMode::Exclusive => "exclusive",
+    }
+}
+
+/// The source-level root and member path of a place expression.
+fn place_path(expr: &syn::Expr) -> Option<(String, Vec<String>)> {
+    match expr {
+        syn::Expr::Path(path)
+            if path.qself.is_none() && path.attrs.is_empty() && path.path.get_ident().is_some() =>
+        {
+            Some((path.path.get_ident().unwrap().to_string(), Vec::new()))
+        }
+        syn::Expr::Field(field) if field.attrs.is_empty() => {
+            let (root, mut members) = place_path(&field.base)?;
+            members.push(match &field.member {
+                syn::Member::Named(ident) => ident.to_string(),
+                syn::Member::Unnamed(_) => return None,
+            });
+            Some((root, members))
+        }
+        _ => None,
+    }
+}
+
+fn scalar_kind_of(descriptor: &Value) -> Option<String> {
+    match descriptor.as_str() {
+        Some("Bool") => Some("bool".to_owned()),
+        Some(name) => scalar_integer_kind(name).map(str::to_owned),
+        None => None,
+    }
+}
+
+fn scalar_kind_of_tag(tag: &str) -> Option<String> {
+    scalar_integer_kind(tag).map(str::to_owned).or({
+        if tag == "bool" {
+            Some("bool".to_owned())
+        } else {
+            None
+        }
+    })
+}
+
+fn scalar_kind_of_expr(expression: &Value) -> Option<String> {
+    match expression.as_array().map(Vec::as_slice) {
+        Some([tag, _]) if tag.as_str().and_then(scalar_kind_of_tag).is_some() => {
+            tag.as_str().and_then(scalar_kind_of_tag)
+        }
+        _ => None,
+    }
+}
+
+fn signed_kind(spelling: &str) -> Result<(String, bool)> {
+    let suffix = spelling.trim_start_matches(|c: char| c.is_ascii_digit() || c == '_');
+    let kind = scalar_integer_kind(if suffix.is_empty() { "I64" } else { suffix })
+        .filter(|kind| kind.starts_with('i'))
+        .ok_or_else(|| uns("negated literals must be signed integers"))?;
+    Ok((kind.to_owned(), true))
+}
+
+/// The scalar verifier kind of one record member, resolved through the
+/// declaration's field types.
+fn member_scalar_kind(
+    context: &records::StructureContext,
+    hash: &str,
+    member: &str,
+) -> Result<String> {
+    let declaration = context
+        .declaration(hash)
+        .map_err(|error| uns(&error))?;
+    let field = declaration
+        .fields
+        .iter()
+        .find(|field| field.name == member)
+        .ok_or_else(|| uns(format!("structure has no field {member:?}")))?;
+    scalar_kind_of(&field.r#type).ok_or_else(|| uns("member types must be scalars"))
+}
+
+/// Lower one provided-contract rule: operands are scalar parameters and
+/// `result`, with the shared Contract-IR term shape.
+fn plain_predicate_ir(
+    source: &str,
+    names: &BTreeMap<String, String>,
+    has_result: bool,
+) -> Result<Value> {
+    let mut parser = PlainParser {
+        bytes: source.as_bytes(),
+        source,
+        position: 0,
+    };
+    let term = parser.disjunction(names, has_result)?;
+    parser.expect_end()?;
+    if term.kind != TermType::Bool {
+        return Err(invalid(format!(
+            "contract rule must be Bool: {source:?}"
+        )));
+    }
+    Ok(term.value)
+}
+
+struct PlainParser<'a> {
+    bytes: &'a [u8],
+    source: &'a str,
+    position: usize,
+}
+
+impl PlainParser<'_> {
+    fn skip_spaces(&mut self) {
+        while matches!(self.bytes.get(self.position), Some(b' ' | b'\t')) {
+            self.position += 1;
+        }
+    }
+
+    fn take(&mut self, token: &str) -> bool {
+        self.skip_spaces();
+        if self.source[self.position..].starts_with(token) {
+            self.position += token.len();
+            true
+        } else {
+            false
+        }
+    }
+
+    fn expect(&mut self, token: &str) -> Result<()> {
+        if self.take(token) {
+            Ok(())
+        } else {
+            Err(invalid(format!(
+                "contract rule expected {token:?} at offset {}: {:?}",
+                self.position, self.source
+            )))
+        }
+    }
+
+    fn expect_end(&mut self) -> Result<()> {
+        self.skip_spaces();
+        if self.position == self.bytes.len() {
+            Ok(())
+        } else {
+            Err(invalid(format!(
+                "contract rule has trailing input at offset {}: {:?}",
+                self.position, self.source
+            )))
+        }
+    }
+
+    fn disjunction(&mut self, names: &BTreeMap<String, String>, has_result: bool) -> Result<Term> {
+        let mut left = self.conjunction(names, has_result)?;
+        loop {
+            if self.take("||") {
+                let right = self.conjunction(names, has_result)?;
+                left = plain_binary("or", left, right, TermType::Bool)?;
+            } else {
+                return Ok(left);
+            }
+        }
+    }
+
+    fn conjunction(&mut self, names: &BTreeMap<String, String>, has_result: bool) -> Result<Term> {
+        let mut left = self.comparison(names, has_result)?;
+        loop {
+            if self.take("&&") {
+                let right = self.comparison(names, has_result)?;
+                left = plain_binary("and", left, right, TermType::Bool)?;
+            } else {
+                return Ok(left);
+            }
+        }
+    }
+
+    fn comparison(&mut self, names: &BTreeMap<String, String>, has_result: bool) -> Result<Term> {
+        let left = self.additive(names, has_result)?;
+        let operator = [">=", "<=", "==", "!=", ">", "<"]
+            .into_iter()
+            .find(|token| self.source[self.position..].trim_start().starts_with(token)
+                && {
+                    let saved = self.position;
+                    let matched = self.take(token);
+                    if !matched {
+                        self.position = saved;
+                    }
+                    matched
+                });
+        let Some(operator) = operator else {
+            return Ok(left);
+        };
+        let right = self.additive(names, has_result)?;
+        if left.kind != right.kind {
+            return Err(invalid(format!(
+                "contract rule compares {} with {}: {:?}",
+                left.kind.name(),
+                right.kind.name(),
+                self.source
+            )));
+        }
+        Ok(term(operator, TermType::Bool, vec![left, right]))
+    }
+
+    fn additive(&mut self, names: &BTreeMap<String, String>, has_result: bool) -> Result<Term> {
+        let mut left = self.multiplicative(names, has_result)?;
+        loop {
+            let operator = if self.take("+") {
+                "+"
+            } else if self.take("-") {
+                "-"
+            } else {
+                return Ok(left);
+            };
+            let right = self.multiplicative(names, has_result)?;
+            require_int(&left)?;
+            require_int(&right)?;
+            left = term(operator, TermType::Int, vec![left, right]);
+        }
+    }
+
+    fn multiplicative(&mut self, names: &BTreeMap<String, String>, has_result: bool) -> Result<Term> {
+        let mut left = self.unary(names, has_result)?;
+        loop {
+            if !self.take("*") {
+                return Ok(left);
+            }
+            let right = self.unary(names, has_result)?;
+            require_int(&left)?;
+            require_int(&right)?;
+            left = term("*", TermType::Int, vec![left, right]);
+        }
+    }
+
+    fn unary(&mut self, names: &BTreeMap<String, String>, has_result: bool) -> Result<Term> {
+        if self.take("!") {
+            let operand = self.unary(names, has_result)?;
+            if operand.kind != TermType::Bool {
+                return Err(invalid("contract rule operand must be Bool"));
+            }
+            return Ok(term("not", TermType::Bool, vec![operand]));
+        }
+        if self.take("-") {
+            let operand = self.unary(names, has_result)?;
+            require_int(&operand)?;
+            return Ok(term("negate", TermType::Int, vec![operand]));
+        }
+        self.primary(names, has_result)
+    }
+
+    fn primary(&mut self, names: &BTreeMap<String, String>, has_result: bool) -> Result<Term> {
+        if self.take("(") {
+            let inner = self.disjunction(names, has_result)?;
+            self.expect(")")?;
+            return Ok(inner);
+        }
+        self.skip_spaces();
+        let rest = &self.source[self.position..];
+        if rest.starts_with("true") {
+            self.position += 4;
+            return Ok(literal_bool(true));
+        }
+        if rest.starts_with("false") {
+            self.position += 5;
+            return Ok(literal_bool(false));
+        }
+        if let Some(digits) = self.integer_literal() {
+            return Ok(literal_int(digits));
+        }
+        let start = self.position;
+        let mut end = start;
+        while matches!(self.bytes.get(end), Some(byte) if byte.is_ascii_alphanumeric() || *byte == b'_')
+        {
+            end += 1;
+        }
+        if end == start {
+            return Err(invalid(format!(
+                "contract rule expected a value at offset {}: {:?}",
+                start, self.source
+            )));
+        }
+        let name = self.source[start..end].to_owned();
+        self.position = end;
+        if name == "result" {
+            if !has_result {
+                return Err(invalid("contract rule references result without a scalar result"));
+            }
+            return Ok(Term {
+                kind: TermType::Int,
+                value: json!({"op": "variable", "type": "Int", "name": "result"}),
+            });
+        }
+        let Some(kind) = names.get(&name) else {
+            return Err(invalid(format!(
+                "contract rule operand {name:?} is not a scalar parameter"
+            )));
+        };
+        Ok(Term {
+            kind: if kind == "bool" { TermType::Bool } else { TermType::Int },
+            value: json!({
+                "op": "variable", "type": if kind == "bool" { "Bool" } else { "Int" },
+                "name": name,
+            }),
+        })
+    }
+
+    fn integer_literal(&mut self) -> Option<i128> {
+        self.skip_spaces();
+        let start = self.position;
+        let mut end = start;
+        while matches!(self.bytes.get(end), Some(byte) if byte.is_ascii_digit()) {
+            end += 1;
+        }
+        if end == start {
+            return None;
+        }
+        if matches!(self.bytes.get(end), Some(byte) if byte.is_ascii_alphabetic() || *byte == b'_') {
+            return None;
+        }
+        self.position = end;
+        self.source[start..end].parse().ok()
+    }
+}
+
+fn require_int(term: &Term) -> Result<()> {
+    require_type(term, TermType::Int, "rule")
+}
+
+fn plain_binary(op: &str, left: Term, right: Term, kind: TermType) -> Result<Term> {
+    require_type(&left, kind, "rule")?;
+    require_type(&right, kind, "rule")?;
+    Ok(term(op, kind, vec![left, right]))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use llmlang_spg::{Manifest, STRUCTURE_LANGUAGE_VERSION};
+
+    fn manifest() -> Manifest {
+        Manifest {
+            language_version: STRUCTURE_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        }
+    }
+
+    fn contract_with_rules(rules: &[(&str, &str, &str)]) -> StateContract {
+        StateContract {
+            hash: format!("sha256:{}", "a".repeat(64)),
+            kind: state_contracts::StateContractKind::Structure,
+            compatibility: "static".into(),
+            roles: vec![RoleShape {
+                name: "self".into(),
+                fields: vec![("balance".into(), "i64".into())],
+                struct_hash: Some(format!("sha256:{}", "b".repeat(64))),
+            }],
+            rules: rules
+                .iter()
+                .map(|(hash, kind, source)| {
+                    (
+                        format!("sha256:{hash}"),
+                        kind.to_string(),
+                        "operation_exit".to_string(),
+                        Value::String(source.to_string()),
+                    )
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn lowers_and_type_checks_state_predicates() {
+        let contract = contract_with_rules(&[("r1", "invariant", "self.balance >= 0")]);
+        let term = predicate_ir(
+            state_contracts::StateRuleKind::Invariant,
+            "self.balance >= 0",
+            &contract,
+        )
+        .unwrap();
+        assert_eq!(term["op"], ">=");
+        assert_eq!(term["args"][0]["name"], "self.balance");
+
+        let transition = contract_with_rules(&[(
+            "r1",
+            "transition",
+            "after.self.balance >= before.self.balance",
+        )]);
+        let term = predicate_ir(
+            state_contracts::StateRuleKind::Transition,
+            "after.self.balance >= before.self.balance + 1",
+            &transition,
+        )
+        .unwrap();
+        assert_eq!(term["args"][1]["op"], "+");
+        assert_eq!(term["args"][1]["args"][0]["name"], "before.self.balance");
+        assert_eq!(term["args"][0]["name"], "after.self.balance");
+
+        // An invariant may not read the transition views.
+        let error = predicate_ir(
+            state_contracts::StateRuleKind::Invariant,
+            "before.self.balance >= 0",
+            &contract,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("transition-only"), "{}", error.message);
+        // A transition must qualify with a view.
+        let error = predicate_ir(
+            state_contracts::StateRuleKind::Transition,
+            "self.balance >= 0",
+            &transition,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("before or after"), "{}", error.message);
+        // Unknown roles, fields, and type mismatches are authoring errors.
+        let error = predicate_ir(
+            state_contracts::StateRuleKind::Invariant,
+            "other.balance >= 0",
+            &contract,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("no role"), "{}", error.message);
+        let error = predicate_ir(
+            state_contracts::StateRuleKind::Invariant,
+            "self.balanc >= 0",
+            &contract,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("no field"), "{}", error.message);
+        let error = predicate_ir(
+            state_contracts::StateRuleKind::Invariant,
+            "self.balance",
+            &contract,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("Bool"), "{}", error.message);
+        let error = predicate_ir(
+            state_contracts::StateRuleKind::Invariant,
+            "self.balance && true",
+            &contract,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("Bool"), "{}", error.message);
+        // The totalized quotient shares the scalar profile's arithmetic.
+        let term = predicate_ir(
+            state_contracts::StateRuleKind::Invariant,
+            "quotient(self.balance, 2) >= 0",
+            &contract,
+        )
+        .unwrap();
+        assert_eq!(term["op"], ">=");
+        assert_eq!(term["args"][0]["op"], "quotient");
+    }
+
+    #[test]
+    fn context_hashes_track_rules_and_footprints() {
+        let package = Package {
+            manifest: manifest(),
+            tables: llmlang_spg::Tables::default(),
+        };
+        let writes = vec![json!({"path": "self.balance", "construction": false})];
+        let mut reads = BTreeSet::new();
+        reads.insert("self.balance".to_owned());
+        let first = verification_context_hash(
+            &package,
+            format!("sha256:{}", "c".repeat(64)).as_str(),
+            format!("sha256:{}", "b".repeat(64)).as_str(),
+            format!("sha256:{}", "a".repeat(64)).as_str(),
+            "rule-one",
+            &["operation_exit"],
+            &writes,
+            &reads,
+        )
+        .unwrap();
+        let same = verification_context_hash(
+            &package,
+            format!("sha256:{}", "c".repeat(64)).as_str(),
+            format!("sha256:{}", "b".repeat(64)).as_str(),
+            format!("sha256:{}", "a".repeat(64)).as_str(),
+            "rule-one",
+            &["operation_exit"],
+            &writes,
+            &reads,
+        )
+        .unwrap();
+        assert_eq!(first, same);
+        // A different rule or footprint invalidates the context.
+        let other_rule = verification_context_hash(
+            &package,
+            format!("sha256:{}", "c".repeat(64)).as_str(),
+            format!("sha256:{}", "b".repeat(64)).as_str(),
+            format!("sha256:{}", "a".repeat(64)).as_str(),
+            "rule-two",
+            &["operation_exit"],
+            &writes,
+            &reads,
+        )
+        .unwrap();
+        assert_ne!(first, other_rule);
+        let mut wider_writes = writes.clone();
+        wider_writes.push(json!({"path": "self.extra", "construction": false}));
+        let wider = verification_context_hash(
+            &package,
+            format!("sha256:{}", "c".repeat(64)).as_str(),
+            format!("sha256:{}", "b".repeat(64)).as_str(),
+            format!("sha256:{}", "a".repeat(64)).as_str(),
+            "rule-one",
+            &["operation_exit"],
+            &wider_writes,
+            &reads,
+        )
+        .unwrap();
+        assert_ne!(first, wider);
+        let mut wider_reads = reads.clone();
+        wider_reads.insert("self.extra".to_owned());
+        let read_wider = verification_context_hash(
+            &package,
+            format!("sha256:{}", "c".repeat(64)).as_str(),
+            format!("sha256:{}", "b".repeat(64)).as_str(),
+            format!("sha256:{}", "a".repeat(64)).as_str(),
+            "rule-one",
+            &["operation_exit"],
+            &writes,
+            &wider_reads,
+        )
+        .unwrap();
+        assert_ne!(first, read_wider);
+    }
+
+    #[test]
+    fn revision_contracts_bind_attachments_and_domain_roles() {
+        let structure = StateContract {
+            hash: format!("sha256:{}", "1".repeat(64)),
+            kind: state_contracts::StateContractKind::Structure,
+            compatibility: "static".into(),
+            roles: vec![RoleShape {
+                name: "self".into(),
+                fields: vec![("balance".into(), "i64".into())],
+                struct_hash: Some(format!("sha256:{}", "b".repeat(64))),
+            }],
+            rules: Vec::new(),
+        };
+        let mut domain = structure.clone();
+        let domain_hash = format!("sha256:{}", "2".repeat(64));
+        domain.hash = domain_hash.clone();
+        domain.kind = state_contracts::StateContractKind::Domain;
+        let mut contracts = BTreeMap::new();
+        contracts.insert(structure.hash.clone(), structure);
+        contracts.insert(domain_hash.clone(), domain);
+        let revision = format!("sha256:{}", "b".repeat(64));
+        let bound = revision_contracts(
+            &contracts,
+            Some(contracts.keys().next().unwrap().as_str()),
+            revision.as_str(),
+        );
+        // The attached structure contract and the domain role both bind.
+        assert_eq!(bound.len(), 2, "{:?}", bound.iter().map(|c| &c.hash).collect::<Vec<_>>());
+        // Without an attachment only the domain role binds.
+        let bound = revision_contracts(&contracts, None, &revision);
+        assert_eq!(bound.len(), 1);
+        assert_eq!(bound[0].hash, domain_hash);
+    }
+
+    #[test]
+    fn provided_rules_lower_scalar_operands() {
+        // plain_predicate_ir accepts parameter names and `result` only.
+        let mut names = BTreeMap::new();
+        names.insert("amount".to_owned(), "i64".to_owned());
+        let term = plain_predicate_ir("amount >= 0", &names, true).unwrap();
+        assert_eq!(term["op"], ">=");
+        let term = plain_predicate_ir("result == 0", &names, true).unwrap();
+        assert_eq!(term["op"], "==");
+        assert_eq!(term["args"][0]["name"], "result");
+        let error = plain_predicate_ir("missing >= 0", &names, true).unwrap_err();
+        assert!(error.message.contains("not a scalar parameter"), "{}", error.message);
+        let error = plain_predicate_ir("result == 0", &names, false).unwrap_err();
+        assert!(error.message.contains("without a scalar result"), "{}", error.message);
+    }
+}
