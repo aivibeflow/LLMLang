@@ -1,6 +1,6 @@
 # LLMLang Server over MCP
 
-The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages over MCP stdio. It supports language versions `0.1.0.0.0`, `0.2.1.0.0` with native `F64`, `0.3.2.0.0` with native `F32` and `F64`, `0.4.3.0.0` with software `F16` and FP8, `0.4.4.0.0` with the FP8 type names `F8E4M3FN` and `F8E5M2`, `0.5.5.0.0` with x87 `F80`, `1.5.6.0.0` with canonical unsigned names `U8`, `U16`, `U32`, and `U64`, and `1.5.7.0.0` with fixed-width SIMD. The client launches a local subprocess. The server validates structured changes against the semantic graph, verifies a specific workspace revision, and registers immutable snapshots on native package import. The current transport is stdio, and the build target is `linux-x86_64`. [Server README](../build/server/README.md) · [MVP requirements](../adr/031-llmlang-server-mcp-package-authoring.md)
+The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages over MCP. It supports language versions `0.1.0.0.0`, `0.2.1.0.0` with native `F64`, `0.3.2.0.0` with native `F32` and `F64`, `0.4.3.0.0` with software `F16` and FP8, `0.4.4.0.0` with the FP8 type names `F8E4M3FN` and `F8E5M2`, `0.5.5.0.0` with x87 `F80`, `1.5.6.0.0` with canonical unsigned names `U8`, `U16`, `U32`, and `U64`, and `1.5.7.0.0` with fixed-width SIMD. A client launches a local subprocess over stdio or connects to a Unix socket. The server validates structured changes against the semantic graph, verifies a specific workspace revision, and registers immutable snapshots on native package import. The build target is `linux-x86_64`. [Server README](../build/server/README.md) · [MVP requirements](../adr/031-llmlang-server-mcp-package-authoring.md)
 
 ## Build and connect
 
@@ -62,6 +62,75 @@ documents. Request each page by URI using `resources/read`.
 Read the Markdown directly from `result.contents[0].text`. Documentation
 resources use `text/markdown`, and workspace and snapshot resources use
 `application/json`.
+
+## Run the server as a daemon
+
+The stdio transport ties the server's lifetime to one MCP client process.
+The socket transport keeps one server process running with its in-memory
+workspaces, so several independent client sessions can share the same state
+directory over time. The wire protocol is unchanged: one JSON-RPC 2.0
+message per line over a Unix domain socket. The socket file is created with
+mode `0600`, the state directory keeps its owner-private `0700` discipline,
+and a pidfile is written next to the socket at `<socket-path>.pid`.
+
+Start the server with `--socket` and an absolute socket path. The server
+then runs in the foreground; `nohup`, `systemd`, or a shell job owns the
+process lifetime.
+
+```sh
+draft/build/server/target/debug/llmlang-server \
+  --state-dir /path/to/private/llmlang-state \
+  --socket /path/to/private/llmlang.sock
+```
+
+With `--daemon` the process detaches instead: a detached child writes the
+pidfile and appends its diagnostics to `<socket-path>.log`, and the original
+invocation exits successfully once the socket accepts connections. A failed
+detach is loud: the parent exits nonzero and points at the log file.
+
+```sh
+draft/build/server/target/debug/llmlang-server \
+  --state-dir /path/to/private/llmlang-state \
+  --socket /path/to/private/llmlang.sock \
+  --daemon
+```
+
+Startup refuses loudly, with a nonzero exit and a message on stderr, when
+another live server already holds the state directory (one exclusive lock
+per state directory, shared with stdio servers) or serves the requested
+socket path. A dead socket file and its stale pidfile are removed at
+startup, so a crashed daemon never blocks the next start.
+
+Every connection is an independent MCP session with its own `initialize`
+handshake. Requests from all connections are serialized through one
+in-process lock, so the semantics are identical to the stdio transport,
+while in-memory workspaces live as long as the daemon does.
+
+`SIGTERM` or `SIGINT` stops the server cleanly: the listener closes first,
+active connections finish their in-flight requests until they disconnect or
+a 30-second grace period passes, and the socket file and pidfile are
+removed.
+
+Connect the bundled client to a running server with the `unix://` form.
+The stdio forms remain unchanged.
+
+```sh
+python3 draft/build/server/mcp_client.py tools/list \
+  --server unix:///path/to/private/llmlang.sock
+```
+
+```python
+from mcp_client import connect
+
+with connect("unix:///path/to/private/llmlang.sock") as client:
+    tools = client.request("tools/list")["tools"]
+```
+
+The MCP supervisor does not manage socket daemons in this release.
+`upgrade_server` and the supervisor's child management keep applying to
+stdio servers only. To move a state directory to a new server version, stop
+the daemon cleanly and start the new binary on the same `--state-dir`; the
+released directory lock makes the handover safe. [Daemon end-to-end test](../build/server/tests/mcp_daemon_e2e.py)
 
 ## Upgrade through MCP
 
@@ -360,11 +429,12 @@ The native build resolves `<package>.main` through the selected version's bindin
 - On `MissingDependency`, import the required snapshot or named version and its transitive dependencies. On a verification failure, inspect the preview report and revise the contract or implementation according to the intended behavior. Check the Boogie and Z3 paths if the report indicates a tool error.
 - After an interrupted commit, reconnect to the same state directory and inspect the workspace for `state: "committed"` and its `snapshot_id`. The server recovers pending publication on startup. For further edits, open a workspace from the committed snapshot.
 
-Run the repository's end-to-end check from the root with `BOOGIE` and `Z3` available to the test process. The tests cover scalar editing, verification, publication, and reload, as well as import, build, and execution of native package examples.
+Run the repository's end-to-end check from the root with `BOOGIE` and `Z3` available to the test process. The tests cover scalar editing, verification, publication, and reload, as well as import, build, and execution of native package examples, and the daemon socket transport.
 
 ```sh
 python3 -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server
 python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/mcp_daemon_e2e.py draft/build/server/target/debug/llmlang-server
 ```
 
 [End-to-end client and fixtures](../build/server/tests/mcp_e2e.py)

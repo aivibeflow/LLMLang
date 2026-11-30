@@ -1,7 +1,7 @@
 # LLMLang Server MVP
 
 This Linux server edits, verifies, publishes, imports, and compiles packages
-over MCP stdio. Run a
+over MCP stdio or a Unix socket. Run a
 server per local OS principal with an owner-private state directory. Its
 Toolchain operations are also available through the Rust `Server` API.
 The service serializes operations within one process and holds an exclusive
@@ -26,15 +26,32 @@ draft/build/server/target/debug/llmlang-server --state-dir /path/to/private-stat
 ```
 
 Configure the MCP client to launch that last command. The server creates its
-state directory if it is missing. It accepts `--python` and `--backend`
-overrides for the trusted scalar toolchain. Its default backend is
-[scalar.py](scalar.py), which uses the [scalar verifier](scalar_verification/verify.py). The MCP stream uses one JSON-RPC message per line.
+state directory if it is missing. Its flags:
 
-## Python stdio client
+| Flag | Meaning |
+| --- | --- |
+| `--state-dir PATH` | The private state directory; required. |
+| `--python PROGRAM` | Interpreter for the scalar backend; default `python3`. |
+| `--backend PATH` | Scalar backend script; default [scalar.py](scalar.py) at the build's recorded checkout path, which uses the [scalar verifier](scalar_verification/verify.py). |
+| `--socket ABSOLUTE_PATH` | Serve MCP on a Unix domain socket instead of stdio. |
+| `--daemon` | Detach a `--socket` server into the background. |
+| `--migrate-v6-copy` through `--migrate-v9-copy` | Convert an offline state copy; incompatible with `--socket` and `--daemon`. |
+
+The MCP stream uses one JSON-RPC message per line on both transports. For
+the socket transport, the socket file and the adjacent pidfile
+(`<socket-path>.pid`) are created with mode `0600`; a daemon appends its
+diagnostics to `<socket-path>.log`. See
+[Run the server as a daemon](../../docs/server.md#run-the-server-as-a-daemon)
+for the lifecycle, the loud refusal of a second server on the same state
+directory or live socket, and clean `SIGTERM`/`SIGINT` shutdown.
+
+## Python client
 
 The bundled [client](mcp_client.py) uses the Python 3.10+ standard library.
-It launches the server with the command after `--server` and inherits the
-toolchain environment set above. List tools with their input and output
+Pass `--server unix://<socket-path>` to reach a server started with
+`--socket`, or pass a server executable and its arguments after `--server`
+to launch a stdio server. Either way, it inherits the toolchain environment
+set above. List tools with their input and output
 schemas, then pass any advertised tool name and its arguments as JSON.
 
 ```sh
@@ -44,7 +61,7 @@ python3 draft/build/server/mcp_client.py tools/call \
   '{"name":"create_package","arguments":{"name":"demo","language_version":"0.1.0.0.0"}}' \
   --server draft/build/server/target/debug/llmlang-server --state-dir /path/to/private-state
 python3 draft/build/server/mcp_client.py resources/templates/list \
-  --server draft/build/server/target/debug/llmlang-server --state-dir /path/to/private-state
+  --server unix:///path/to/private-state.sock
 ```
 
 The first argument is an MCP method. Pass `-` in place of the JSON object to
@@ -56,7 +73,8 @@ It prints JSON-RPC errors to stderr and exits with status 1 for either kind
 of error. Set `--timeout` before `--server` to change the 180-second response
 timeout.
 
-Each CLI invocation starts a new server process. To work with scalar workspaces
+Each CLI invocation starts a new stdio server process or opens a fresh
+session. To work with scalar workspaces
 or imported packages across multiple requests, keep a single connection open
 with `connect` from `mcp_client.py` (with `draft/build/server` on Python's module search path).
 
@@ -70,7 +88,10 @@ with connect(["draft/build/server/target/debug/llmlang-server", "--state-dir", "
     })
 ```
 
-Tool names, schemas, and resource templates come from the running server.
+The same `connect` accepts a `"unix://<socket-path>"` string to open a
+session against a running daemon; the daemon keeps running when the session
+closes. Tool names, schemas, and resource templates come from the running
+server.
 New tools and argument changes are available through the same API. The
 scalar and native end-to-end tests exercise this client against the server
 built from the same checkout.
@@ -168,11 +189,15 @@ cargo test --locked --manifest-path draft/build/server/Cargo.toml
 python3 -B -m unittest draft.build.server.scalar_verification.test_counterexamples
 python3 -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server
 python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/mcp_daemon_e2e.py draft/build/server/target/debug/llmlang-server
 ```
 
 The end-to-end tests run the bundled Python client against the server process.
 The verifier test uses Boogie and Z3 and checks publication, import, and compilation.
 The native test imports packages, builds artifacts, and executes the binaries.
+The daemon test starts detached and foreground socket servers and checks
+shared state, parallel sessions, refusals, shutdown, and the client's
+`unix://` transport.
 
 For an upgrade test, provide the previous executable, the current executable,
 and the `draft` directory from the previous source checkout. Pass

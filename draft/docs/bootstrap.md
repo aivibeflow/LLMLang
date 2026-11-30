@@ -27,7 +27,7 @@ requests, tool arguments, and resource reads. Use the
 
 ## Run the Python MCP client
 
-Build the server and set up the toolchain environment first. From the repository root, use the bundled Python 3.10+ client to discover the current tool schemas and resource URI templates. Each CLI invocation starts a server process. Use one Python API session for related requests that share a workspace. [Build and connection instructions](server.md#build-and-connect) · [Client source](../build/server/mcp_client.py) · [CLI and API reference](../build/server/README.md#python-stdio-client)
+Build the server and set up the toolchain environment first. From the repository root, use the bundled Python 3.10+ client to discover the current tool schemas and resource URI templates. Each CLI invocation starts a server process. Use one Python API session for related requests that share a workspace. To keep one long-lived server with its in-memory workspaces across sessions, start it once with `--socket` and point clients at `unix://<socket-path>`. [Build and connection instructions](server.md#build-and-connect) · [Run the server as a daemon](server.md#run-the-server-as-a-daemon) · [Client source](../build/server/mcp_client.py) · [CLI and API reference](../build/server/README.md#python-client)
 
 ```sh
 state_dir=$(mktemp -d)

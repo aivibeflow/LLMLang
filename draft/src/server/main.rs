@@ -1,3 +1,4 @@
+mod daemon;
 mod documentation;
 
 use llmlang_server::{Server, ServerError};
@@ -6,25 +7,35 @@ use std::env;
 use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::{Arc, Mutex};
 
 const PROTOCOL_VERSION: &str = "2025-11-25";
 const SUPPORTED_VERSIONS: &[&str] = &[PROTOCOL_VERSION, "2025-06-18"];
-const USAGE: &str = "Usage: llmlang-server --state-dir PATH [--python PROGRAM] [--backend PATH] [--migrate-v6-copy | --migrate-v7-copy | --migrate-v8-copy | --migrate-v9-copy]";
+const USAGE: &str = "Usage: llmlang-server --state-dir PATH [--python PROGRAM] [--backend PATH] [--migrate-v6-copy | --migrate-v7-copy | --migrate-v8-copy | --migrate-v9-copy] [--socket ABSOLUTE_PATH [--daemon]]";
 
+#[derive(Debug)]
 struct Options {
     state_dir: PathBuf,
     python: String,
     backend: PathBuf,
     migrate_from: Option<u8>,
+    socket: Option<PathBuf>,
+    daemonize: bool,
 }
 
 impl Options {
     fn parse() -> Result<Option<Self>, String> {
+        Self::parse_from(env::args_os().skip(1))
+    }
+
+    fn parse_from(args: impl Iterator<Item = std::ffi::OsString>) -> Result<Option<Self>, String> {
+        let mut args = args;
         let mut state_dir = None;
         let mut python = None;
         let mut backend = None;
         let mut migrate_from = None;
-        let mut args = env::args_os().skip(1);
+        let mut socket = None;
+        let mut daemonize = false;
         while let Some(flag) = args.next() {
             match flag.to_str() {
                 Some("--help" | "-h") => return Ok(None),
@@ -46,8 +57,22 @@ impl Options {
                 Some("--migrate-v7-copy") if migrate_from.is_none() => migrate_from = Some(7),
                 Some("--migrate-v8-copy") if migrate_from.is_none() => migrate_from = Some(8),
                 Some("--migrate-v9-copy") if migrate_from.is_none() => migrate_from = Some(9),
+                Some("--socket") if socket.is_none() => {
+                    let path = PathBuf::from(args.next().ok_or("missing socket path")?);
+                    if !path.is_absolute() {
+                        return Err("--socket requires an absolute path".into());
+                    }
+                    socket = Some(path);
+                }
+                Some("--daemon") if !daemonize => daemonize = true,
                 _ => return Err(format!("unexpected argument {}", flag.to_string_lossy())),
             }
+        }
+        if daemonize && socket.is_none() {
+            return Err("--daemon requires --socket".into());
+        }
+        if migrate_from.is_some() && (socket.is_some() || daemonize) {
+            return Err("--socket and --daemon do not apply to offline migrations".into());
         }
         Ok(Some(Self {
             state_dir: state_dir.ok_or("--state-dir is required")?,
@@ -55,6 +80,8 @@ impl Options {
             backend: backend
                 .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("scalar.py")),
             migrate_from,
+            socket,
+            daemonize,
         }))
     }
 }
@@ -109,12 +136,22 @@ enum Session {
 }
 
 struct Adapter {
-    server: Server,
+    // Shared behind one mutex so socket connections serialize their state
+    // access; the stdio transport is the only holder and never contends.
+    server: Arc<Mutex<Server>>,
     session: Session,
     tools: Vec<Value>,
 }
 
 impl Adapter {
+    fn new(server: Arc<Mutex<Server>>) -> Self {
+        Self {
+            server,
+            session: Session::default(),
+            tools: tools(),
+        }
+    }
+
     fn request(&mut self, line: &str) -> Option<Value> {
         let request: Value = match serde_json::from_str(line) {
             Ok(request) => request,
@@ -199,7 +236,7 @@ impl Adapter {
                     Some(value) if value.is_object() => value.clone(),
                     Some(_) => return Err(INVALID_PARAMS),
                 };
-                Ok(tool_result(self.server.call(name, arguments)))
+                Ok(tool_result(lock_server(&self.server).call(name, arguments)))
             }
             "resources/list" => Ok(json!({"resources": documentation::list()})),
             "resources/templates/list" => Ok(json!({"resourceTemplates": resource_templates()})),
@@ -213,7 +250,9 @@ impl Adapter {
                         ))
                     });
                 }
-                let value = self.server.read_resource(uri).map_err(RpcError::resource)?;
+                let value = lock_server(&self.server)
+                    .read_resource(uri)
+                    .map_err(RpcError::resource)?;
                 Ok(json!({"contents": [{
                     "uri": uri, "mimeType": "application/json", "text": value.to_string()
                 }]}))
@@ -221,6 +260,15 @@ impl Adapter {
             _ => Err(METHOD_NOT_FOUND),
         }
     }
+}
+
+/// Lock the shared server state, recovering from a poisoned mutex so one
+/// panicked request cannot take down every other connection.
+fn lock_server(server: &Arc<Mutex<Server>>) -> std::sync::MutexGuard<'_, Server> {
+    server.lock().unwrap_or_else(|error| {
+        eprintln!("llmlang-server: recovering from a panicked request: {error}");
+        error.into_inner()
+    })
 }
 
 fn required_string<'a>(params: &'a Map<String, Value>, key: &str) -> Result<&'a str, RpcError> {
@@ -624,13 +672,18 @@ fn run(options: Options) -> Result<(), String> {
         println!("{result}");
         return Ok(());
     }
+    if options.socket.is_some() {
+        return daemon::run(daemon::DaemonConfig {
+            state_dir: options.state_dir,
+            python: options.python,
+            backend: options.backend,
+            socket: options.socket.unwrap(),
+            daemonize: options.daemonize,
+        });
+    }
     let server = Server::open(&options.state_dir, &options.python, &options.backend)
         .map_err(|error| format!("{}: {}", error.code, error.message))?;
-    let mut adapter = Adapter {
-        server,
-        session: Session::default(),
-        tools: tools(),
-    };
+    let mut adapter = Adapter::new(Arc::new(Mutex::new(server)));
     let mut stdout = io::stdout().lock();
     for line in io::stdin().lock().lines() {
         if let Some(reply) = adapter.request(&line.map_err(|error| error.to_string())?) {
@@ -661,5 +714,80 @@ fn main() -> ExitCode {
             eprintln!("llmlang-server: {error}\n{USAGE}");
             ExitCode::from(2)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::ffi::OsString;
+    use std::path::Path;
+
+    fn parse(args: &[&str]) -> Result<Option<Options>, String> {
+        Options::parse_from(args.iter().map(OsString::from))
+    }
+
+    #[test]
+    fn stdio_defaults_stay_unchanged() {
+        let options = parse(&["--state-dir", "/tmp/state"]).unwrap().unwrap();
+        assert!(options.socket.is_none());
+        assert!(!options.daemonize);
+        assert_eq!(options.migrate_from, None);
+        assert_eq!(options.python, "python3");
+    }
+
+    #[test]
+    fn socket_and_daemon_flags_parse_together() {
+        let options = parse(&[
+            "--state-dir",
+            "/tmp/state",
+            "--python",
+            "py",
+            "--socket",
+            "/run/llmlang/test.sock",
+            "--daemon",
+        ])
+        .unwrap()
+        .unwrap();
+        assert_eq!(
+            options.socket.as_deref(),
+            Some(Path::new("/run/llmlang/test.sock"))
+        );
+        assert!(options.daemonize);
+    }
+
+    #[test]
+    fn daemon_requires_socket() {
+        let error = parse(&["--state-dir", "/tmp/state", "--daemon"]).unwrap_err();
+        assert!(error.contains("--daemon requires --socket"), "{error}");
+    }
+
+    #[test]
+    fn socket_requires_an_absolute_path() {
+        for path in ["relative.sock", "./local.sock", "sock"] {
+            let error = parse(&["--state-dir", "/tmp/state", "--socket", path]).unwrap_err();
+            assert!(error.contains("absolute path"), "{path}: {error}");
+        }
+    }
+
+    #[test]
+    fn socket_flags_do_not_apply_to_offline_migrations() {
+        for extra in [
+            vec!["--socket", "/run/llmlang.sock"],
+            vec!["--socket", "/run/llmlang.sock", "--daemon"],
+        ] {
+            let mut args = vec!["--state-dir", "/tmp/state", "--migrate-v8-copy"];
+            args.extend(extra);
+            let error = parse(&args).unwrap_err();
+            assert!(error.contains("do not apply to offline migrations"), "{error}");
+        }
+    }
+
+    #[test]
+    fn duplicate_and_unknown_flags_are_rejected() {
+        assert!(parse(&["--state-dir", "/a", "--socket", "/b.sock", "--socket", "/c.sock"]).is_err());
+        assert!(parse(&["--state-dir", "/a", "--migrate-v8-copy", "--migrate-v9-copy"]).is_err());
+        assert!(parse(&["--state-dir", "/a", "--unix-socket", "/b.sock"]).is_err());
+        assert!(parse(&["--socket"]).is_err());
     }
 }

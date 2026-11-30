@@ -1980,4 +1980,18 @@ mod tests {
             .unwrap();
         assert_eq!(error.code, "AccessDenied");
     }
+
+    #[test]
+    fn rejects_a_second_server_on_the_same_state_directory() {
+        let directory = private_state_directory();
+        let backend = Path::new(env!("CARGO_MANIFEST_DIR")).join("scalar.py");
+        let first = Server::open(directory.path(), "python3", &backend).unwrap();
+        let error = Server::open(directory.path(), "python3", &backend).err().unwrap();
+        assert_eq!(error.code, "Conflict");
+        assert!(error.message.contains("already in use"), "{}", error.message);
+        // The daemon mode relies on the same fail-closed lock being released
+        // on drop, so the next server can take over after a clean shutdown.
+        drop(first);
+        Server::open(directory.path(), "python3", &backend).unwrap();
+    }
 }
