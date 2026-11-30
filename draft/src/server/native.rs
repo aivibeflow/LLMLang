@@ -162,13 +162,19 @@ fn native_call(name: &str, package: &Package, row: &Value) -> Result<Syscall> {
     })
 }
 
-fn is_syscall_wrapper(package_name: &str, row: &Value) -> bool {
+pub(super) fn is_syscall_wrapper(package_name: &str, row: &Value) -> bool {
     package_name == "linux.syscalls"
         && row["canonical_body"].as_str().is_some_and(|body| {
             body.trim()
                 .strip_prefix('{')
                 .is_some_and(|body| body.trim_start().starts_with("builtin::syscall("))
         })
+}
+
+pub(super) fn matches_syscall(
+    package: &Package, row: &Value, name: &str, number: u16,
+) -> Result<bool> {
+    Ok(native_call(name, package, row)?.number == number)
 }
 
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {

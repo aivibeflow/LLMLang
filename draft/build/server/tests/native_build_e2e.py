@@ -358,6 +358,105 @@ def check_native_edits(client, snapshot, main, before, callee):
     assert client.call("inspect_workspace", {"workspace_id": workspace_id})["state"] == "committed"
 
 
+def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, exports):
+    read = exports["linux.syscalls.read"]
+    write = exports["linux.syscalls.write"]
+    workspace = client.call("open_workspace", {"snapshot_id": syscall_snapshot})
+    report = client.call("verify_workspace", scope(workspace))["report"]["report"]
+    assert report["status"] == "ASSUMPTIONS_RECORDED", report["status"]
+    boundaries = {row["implementation_hash"]: row for row in report["syscall_boundaries"]}
+    recorded = {key for key, row in boundaries.items() if row["status"] == "ASSUMED"}
+    assert len(boundaries) == 358 and recorded == {read, write}
+    assert sum(row["status"] == "UNMODELED" for row in boundaries.values()) == 356
+    for impl, access in [(read, "writable"), (write, "readable_initialized")]:
+        fact = boundaries[impl]["syscall_contract"]["entry"]
+        assert (fact["max_errno"], fact["max_success"]) == (4095, 2147479552)
+        assert (fact["count_parameter"], fact["buffer_parameter"], fact["buffer_access"]) == (
+            "count", "buf", access,
+        )
+
+    hello = client.call("open_workspace", {"snapshot_id": hello_snapshot})
+    report = client.call("verify_workspace", scope(hello))["report"]["report"]
+    assert report["status"] == "ASSUMPTIONS_RECORDED", report
+    boundary, = report["syscall_boundaries"]
+    assert boundary["syscall_contract_hash"] == boundaries[write]["syscall_contract_hash"]
+    call, = boundary["calls"]
+    assert (call["caller_impl_hash"], call["callee_impl_hash"]) == (main["implHash"], write)
+    assert call["caller_required_contract_hash"] == boundary["contract_hash"]
+
+    def rebind(version, predicate):
+        return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, version, [
+            {"op": "set_version", "version": version, "expected_version": "v6.12"},
+            {"op": "put_contract", "id": "domain", "rules": [
+                {"kind": "ensures", "predicate": predicate},
+            ]},
+            {"op": "put_interface", "id": "write_api", "name": "linux.syscalls.write",
+             "public_contract": local("domain")},
+            {"op": "bind", "interface": local("write_api"), "implementation": write,
+             "arch": "x86_64", "os": "linux", "expected_implementation": write},
+        ]))
+
+    bad = rebind("v6.12-rejected-domain", "abi_result_range(-4095, 0)")
+    failure = client.call("commit_workspace", scope(bad), succeeds=False)
+    assert failure["code"] == "VerificationFailed", failure
+    verification = failure["verification"]
+    assert verification["report"]["report"]["status"] == "REJECTED", verification
+    rejected, = verification["failures"]
+    assert rejected["kind"] == "syscall-result-domain" and rejected["contract_role"] == "public"
+    assert rejected["evidence"]["counterexample"] == {"result": 1}, rejected
+    assert rejected["function"]["impl_hash"] == write, rejected
+    assert client.call("inspect_workspace", {"workspace_id": bad["workspace_id"]})["state"] == "open"
+
+    workspace = client.call("open_workspace", {"snapshot_id": syscall_snapshot})
+    valid = rebind("v6.12-recorded-domain", "abi_result_range(-4095, 2147479552)")
+    committed = client.call("commit_workspace", scope(valid))
+    repinned = client.call("apply_change_set", apply_request(hello["workspace_id"], 0, "domain-pin", [
+        {"op": "pin_dependency", "name": "linux.syscalls", "snapshot_id": committed["snapshot_id"],
+         "expected_snapshot_id": "v6.12"},
+    ]))
+    report = client.call("verify_workspace", scope(repinned))["report"]["report"]
+    assert report["status"] == "ASSUMPTIONS_RECORDED", report
+    check, = report["syscall_checks"]
+    assert (check["kind"], check["status"]) == ("call_refinement", "PROVED_UNDER_ASSUMPTION")
+    assert check["caller_impl_hash"] == main["implHash"] and check["implementation_hash"] == write
+    assert check["contract_hash"] == valid["identities"]["domain"]
+    assert check["syscall_contract_hash"] == boundary["syscall_contract_hash"]
+
+
+def check_syscall_words(artifact, exports, directory):
+    source = Path(directory, "syscall-words.rs")
+    source.write_text(f"""
+use llmlang_native::{{{exports['linux.syscalls.read']} as read, {exports['linux.syscalls.write']} as write}};
+use std::{{fs::File, os::fd::AsRawFd}};
+
+fn main() {{
+    let paths: Vec<_> = std::env::args_os().skip(1).collect();
+    let input = File::open(&paths[0]).unwrap();
+    let output = File::create(&paths[1]).unwrap();
+    let mut bytes = [0u8; 8];
+    let ptr = bytes.as_mut_ptr() as usize;
+    let bad_fd = u32::MAX as usize;
+    unsafe {{
+        assert_eq!(read(bad_fd, ptr, bytes.len()), -9);
+        assert_eq!(read(input.as_raw_fd() as usize, ptr, bytes.len()), 3);
+        assert_eq!(read(input.as_raw_fd() as usize, ptr, bytes.len()), 0);
+        assert_eq!(write(bad_fd, ptr, 3), -9);
+        assert_eq!(write(output.as_raw_fd() as usize, ptr, 3), 3);
+    }}
+}}
+""", encoding="utf-8")
+    program = Path(directory, "syscall-words")
+    subprocess.run(
+        [os.environ["LLMLANG_REAL_RUSTC"], "--edition=2021", "--crate-name", "syscall_words",
+         "--extern", f"llmlang_native={artifact}", "-o", program, source],
+        check=True, timeout=30,
+    )
+    input_file, output_file = (Path(directory, name) for name in ("raw-input", "raw-output"))
+    input_file.write_bytes(b"abc")
+    assert execute(program, input_file, output_file) == (0, b"")
+    assert output_file.read_bytes() == b"abc"
+
+
 def check_simd(client, directory, capture):
     workspace = client.call("create_package", {"name": "simdcheck", "language_version": "1.5.7.0.0"})
     operations = [{"op": "set_version", "version": "1", "expected_version": None},
@@ -573,6 +672,7 @@ def exercise(executable, directory):
             reachable_builtin = {name for name, symbol in builtin_symbols.items()
                                  if re.search(rf"\bfn {symbol}\s*\(", generated_source)}
             if package == dependency:
+                syscall_snapshot = imported["snapshot_id"]
                 assert {(row["arch"], row["os"]) for row in json.loads(before["bindings.json"])} == {("x86_64", "linux")}
                 assert reachable_builtin == {"builtin.syscall"}
                 raw_functions = json.loads((package / "functions.json").read_bytes())
@@ -594,6 +694,7 @@ def exercise(executable, directory):
                 assert artifact.suffix == ".rlib"
                 assert len(generated) == 355
                 assert {"rt_sigreturn", "vfork", "uretprobe"}.isdisjoint(generated)
+                check_syscall_words(artifact, build["exports"], directory)
                 linux_exports = selected_exports(before)
                 continue
 
@@ -658,6 +759,7 @@ def exercise(executable, directory):
                                    builtin_exports["builtin.write"])
             elif package == syscall_hello:
                 assert callee_pins == {linux_exports["linux.syscalls.write"], source_exports["builtin.len"]}
+                check_syscall_contracts(client, syscall_snapshot, imported["snapshot_id"], main, linux_exports)
             if package in (hello, syscall_hello):
                 assert execute(artifact) == (0, b"Hello, world!\n")
                 assert execute(artifact, "ignored", data=b"ignored") == (0, b"Hello, world!\n")

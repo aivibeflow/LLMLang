@@ -9,6 +9,7 @@ mod primitive_contracts;
 mod process_contract;
 mod scalar_source;
 mod simd;
+mod syscall_contracts;
 mod upgrade;
 mod verification_report;
 
@@ -809,6 +810,8 @@ impl Server {
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
         let mut boundaries = primitive_contracts::Boundaries::default();
+        let mut syscalls = syscall_contracts::Boundaries::default();
+        let mut syscall_checks = Vec::new();
         if action == "validate" {
             for (&hash, checks) in &obligations {
                 if let Some(signature) =
@@ -834,6 +837,23 @@ impl Server {
             boundaries =
                 primitive_contracts::resolve(package, &checked, &edges, native::LINUX_X86_64)?;
             unsupported.append(&mut boundaries.missing);
+            let dependencies = self.dependency_packages(program)?;
+            let wrappers = std::iter::once(program)
+                .chain(dependencies.values().copied())
+                .flat_map(|owner| {
+                    owner.tables["functions"].iter().filter_map(|(id, function)| {
+                        native::is_syscall_wrapper(&owner.name, function).then_some(id.as_str())
+                    })
+                })
+                .collect();
+            syscalls = syscall_contracts::resolve(package, &checked, &wrappers, &boundaries)?;
+            unsupported.append(&mut syscalls.missing);
+            let mut rules_by_contract = BTreeMap::<&str, Vec<&Value>>::new();
+            for rule in package.tables["contract_rules"].values() {
+                if let Some(id) = rule["contract_hash"].as_str() {
+                    rules_by_contract.entry(id).or_default().push(rule);
+                }
+            }
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
             for (&hash, checks) in &obligations {
@@ -850,7 +870,13 @@ impl Server {
                     .then(|| float_verification::signature(package, row))
                     .flatten();
                 for mut check in checks.iter().cloned() {
-                    if let Some(signature) = float_signature
+                    let rules = check["contract_hash"].as_str()
+                        .and_then(|id| rules_by_contract.get(id))
+                        .map(Vec::as_slice)
+                        .unwrap_or_default();
+                    if let Some(evidence) = syscalls.check(hash, rules, &check)? {
+                        syscall_checks.push(evidence);
+                    } else if let Some(signature) = float_signature
                         .as_ref()
                         .filter(|_| float_verification::handles(&check))
                     {
@@ -919,7 +945,7 @@ impl Server {
                 }
             }
             if checked.is_empty() && floating_jobs.is_empty() {
-                return Ok(if unsupported.is_empty() {
+                let mut reply = if unsupported.is_empty() {
                     let status = if boundaries.rows.is_empty() {
                         "NO_OBLIGATIONS"
                     } else {
@@ -938,7 +964,9 @@ impl Server {
                                    "no_behavioral_obligations": no_behavioral_obligations,
                                    "primitive_boundaries": boundaries.rows},
                     })
-                });
+                };
+                syscalls.attach(&mut reply, syscall_checks);
+                return Ok(reply);
             }
         }
         let mut tables = package.tables.clone();
@@ -1040,6 +1068,7 @@ impl Server {
                 reply["report"]["status"] = json!("PARTIALLY_VERIFIED");
             }
             reply["report"]["primitive_boundaries"] = json!(boundaries.rows);
+            syscalls.attach(&mut reply, syscall_checks);
         }
         Ok(reply)
     }

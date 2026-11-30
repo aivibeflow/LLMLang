@@ -1,0 +1,51 @@
+{
+  "schema": "llmlang-linux-syscall-contracts/v1",
+  "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+  "assumptions": ["native_linux_x86_64", "no_return_interposition", "conforming_kernel_io"],
+  "wrappers": {
+    "26f12b39e82b7d42e88ae9b879db311ab622ab6cb4dc261ef32d29f9c50d4014": {
+      "state": "recorded",
+      "syscall": "write",
+      "number": 1,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "max_errno": 4095,
+      "max_success": 2147479552,
+      "count_parameter": "count",
+      "buffer_parameter": "buf",
+      "buffer_access": "readable_initialized",
+      "effects": ["read_user_buffer", "write_descriptor", "may_advance_file_offset"],
+      "sources": [
+        "arch/x86/entry/syscalls/syscall_64.tbl#L13",
+        "fs/read_write.c#L663-L691",
+        "fs/read_write.c#L725-L749",
+        "include/linux/fs.h#L2681",
+        "include/linux/err.h#L18-L28",
+        "tools/include/nolibc/sys.h#L40-L48",
+        "tools/include/nolibc/sys.h#L1233-L1242"
+      ]
+    },
+    "384d1660eaf6673e108c3d7d5f25a4627401b7da9166ca4609ca68243eb69c74": {
+      "state": "recorded",
+      "syscall": "read",
+      "number": 0,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "max_errno": 4095,
+      "max_success": 2147479552,
+      "count_parameter": "count",
+      "buffer_parameter": "buf",
+      "buffer_access": "writable",
+      "effects": ["read_descriptor", "modify_user_buffer", "may_advance_file_offset"],
+      "sources": [
+        "arch/x86/entry/syscalls/syscall_64.tbl#L12",
+        "fs/read_write.c#L549-L578",
+        "fs/read_write.c#L701-L723",
+        "include/linux/fs.h#L2681",
+        "include/linux/err.h#L18-L28",
+        "tools/include/nolibc/sys.h#L40-L48",
+        "tools/include/nolibc/sys.h#L873-L882"
+      ]
+    }
+  }
+}
