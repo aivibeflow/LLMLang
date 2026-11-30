@@ -1,6 +1,7 @@
 # RT-26 — Hierarchical Resource Accounting, Limits, Throttlers, and Handlers
 
-**Status:** Partially validated in two cooperative cumulative-budget models (reservation and cancellation settlement); mandatory resource dimensions and real-time enforcement remain open. See [cooperative reservation](RT-26-COOPERATIVE-BUDGET-RESERVATION.md) and [cancellation settlement](RT-26-CANCELLATION-ACCOUNTING.md).  
+**Status:** Partial evidence from cooperative cumulative-budget models and a fixed-tree native concurrency experiment. Mandatory resource dimensions and real-time enforcement remain open. See [cooperative reservation](RT-26-COOPERATIVE-BUDGET-RESERVATION.md), [cancellation settlement](RT-26-CANCELLATION-ACCOUNTING.md), and [atomic and lock-free reservation](RT-26-ATOMIC-AND-LOCK-FREE-RESERVATION-2026-11-30.md).
+
 **Research area:** RT-26  
 **Priority:** P1  
 **Scope:** LLMLang language semantics, runtime, task/coroutine model, native targets, and Toolchain Server workloads  
@@ -116,6 +117,8 @@ Do not claim that a language-level per-coroutine limit can be enforced by an OS 
 The [three-mode performance study plan](RT-26-ACCOUNTING-OVERHEAD-STUDY-PLAN.md) specifies comparable Off, Metrics, and Metrics + limits runs, and the required plots for every resource dimension.
 
 A bounded model compares split check-and-charge with serialized ancestor reservation, including duplicate attempts and cancellation after settlement. [Cooperative budget reservation](RT-26-COOPERATIVE-BUDGET-RESERVATION.md)
+
+The native follow-up compares a mutex with a lock-free 64-bit CAS covering all four nodes of a fixed tree. Both matched the final-charge checks. A separate root-first per-node CAS with rollback refused a sibling that would be admitted in either serial order. The follow-up reports grant throughput, budget denials and CAS retry counts with raw data and charts. Its fixed-width encoding and single-host timings constrain the result to a small cooperative ledger. [Atomic and lock-free reservation](RT-26-ATOMIC-AND-LOCK-FREE-RESERVATION-2026-11-30.md)
 
 Build a reproducible comparison using representative LLMLang workloads and task trees. Include nested tasks, sibling contention, high fan-out, task migration, blocking I/O, native/FFI work, cancellation, cleanup, and detached/background operations.
 

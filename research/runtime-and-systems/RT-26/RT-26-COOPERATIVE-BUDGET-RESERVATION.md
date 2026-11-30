@@ -22,6 +22,8 @@ This model assumes a fixed, acyclic hierarchy and a single serialized admission 
 
 The split schedule gives a counterexample to separate unsynchronized checks. An implementation with one serialized ledger would match the model assumptions. An implementation with finer-grained locks or a transactional mechanism would need evidence that observers see an equivalent transition under its target memory model. Reservation is viable when the cooperating runtime knows the units before admitting work. Sampling CPU or I/O counters after work occurs would require an explicit overshoot and attribution model. These fixtures do not measure timing, operating-system enforcement, fairness, or throughput. [Evidence and exact schedules](../PROTOTYPES/BUDGET-RESERVATION-01/test_budget_reservation.py)
 
+The [native follow-up](RT-26-ATOMIC-AND-LOCK-FREE-RESERVATION-2026-11-30.md) measures a fixed-tree mutex and packed-CAS ledger and checks a false refusal caused by per-node atomic updates with rollback.
+
 ## Reproduction
 
 From the repository root, run with CPython 3.12.14 and the standard library. Expect four passing tests.
