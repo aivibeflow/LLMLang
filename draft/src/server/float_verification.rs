@@ -20,7 +20,7 @@ pub(super) fn handles(check: &Value) -> bool {
 
 pub(super) fn signature(package: &Package, row: &Value) -> Option<Value> {
     let (signature, has_float) = proof_signature(package, row)?;
-    (has_float || row["canonical_body"].as_str().is_some_and(native::uses_f80_source))
+    (has_float || row["canonical_body"].as_str().is_some_and(native::uses_native_numeric_source))
         .then_some(signature)
 }
 

@@ -1,4 +1,4 @@
 [
-{"contractHash":"8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5","contractKind":"function"},
-{"contractHash":"d549a5b6070ac988dfe56ae86ecc866630d409ac5fcb1006f9411c1cd810f34b","contractKind":"function","userRequestTexts":["R-0001-01: On a successful run, standard output consists of exactly `Hello, world!\\n` encoded as UTF-8.","R-0001-02: On a successful run, standard error is empty.","R-0001-03: On a successful run, the process exits with status code `0`.","R-0001-04: If the required output cannot be written, the process exits with a nonzero status.","R-0001-05: The program does not require command-line arguments or standard-input data."]}
+{"contractHash":"0e8b312485f0f07ccc6e7884a7a98a159f2178187176a2dcab40b392a90620f7","contractKind":"function","userRequestTexts":["R-0001-01: On a successful run, standard output consists of exactly `Hello, world!\\n` encoded as UTF-8.","R-0001-02: On a successful run, standard error is empty.","R-0001-03: On a successful run, the process exits with status code `0`.","R-0001-04: If the required output cannot be written, the process exits with a nonzero status.","R-0001-05: The program does not require command-line arguments or standard-input data."]},
+{"contractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4","contractKind":"function"}
 ]

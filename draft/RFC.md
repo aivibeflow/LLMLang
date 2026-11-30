@@ -295,6 +295,50 @@ nonzero arguments and NaNs. Format suffixes are `_f64`, `_f32`, `_f16`,
 LLMLang interfaces. The `F80` aliases are `fabsl`, `copysignl`, `truncl`,
 `floorl`, `ceill`, `roundevenl`, and `sqrtl`.
 
+### Fixed-width vector operations
+
+Language version `1.5.7.0.0` admits `Vector<U8,16>`,
+`Vector<I16,8>`, and `Vector<I32,4>` as distinct initialized
+lane values. Stored signatures use the exact spelling with no spaces
+between type arguments. `ReadBlock<T,N>` and `WriteBlock<T,N>` are
+shared and exclusive borrows of fixed-size arrays in those same shapes.
+They are parameter types. A store returns `Unit`. Scalar alignment
+suffices. Every load or store accesses exactly one block in lane order.
+The backend validates length, initialization and borrow validity through
+the fixed-size array reference type. A slice kernel handles only full
+blocks with those interfaces and processes the remainder lane by lane.
+
+The ordinary `stdlib` interfaces call typed `builtin` interfaces. Only
+`builtin` implementations can reference raw `builtin__simd_*` primitives.
+The first portable catalog supplies splats, loads, stores and wrapping
+addition for each shape, signed saturating addition for `I16×8`,
+unsigned saturating addition for `U8×16`, and an `I32×4` shuffle.
+Wrapping addition uses modulo 2 to the power of the lane width.
+Saturation clamps to the lane's signed or unsigned range. Shuffle
+control is an unsigned byte. Output lane `i` selects input lane
+`(control >> (2*i)) & 3`.
+
+| Additional builtin form | Required native feature | Contract |
+| --- | --- | --- |
+| `simd_shufps_bits_i32x4` | SSE | Select low two lanes from the first operand and high two from the second using the packed two-bit selectors. Preserve all bits. |
+| `simd_haddpd_bits_i32x4` | SSE3 | Transport two binary64 values per input as low word then high word. Return the two per-input sums in the same layout. Round to nearest-even, keep subnormals and use positive canonical quiet NaN. Preserve the caller's floating-point environment. |
+| `simd_pshufb_u8x16` | SSSE3 | Zero lanes whose selector has bit 7 set. Otherwise index the source by the low four bits. |
+| `simd_mul_wrap_i32x4` | SSE4.1 | Multiply corresponding lanes modulo 2³². |
+| `simd_crc32c_u32` | SSE4.2 | Update an accumulator from the least significant byte first using reflected polynomial `0x82f63b78` without complements. |
+| `simd_extrq_u64` | AMD SSE4a | Use the low six bits of index and length. Treat zero length as 64 and clamp to the remaining width. Return the field in the low bits. |
+
+The draft Linux x86-64 baseline guarantees SSE2 and XMM preservation.
+Optional features are detected individually and cached with thread-safe
+initialization. One artifact dispatches to isolated native instructions
+when supported and to baseline SSE2 or scalar emulation otherwise.
+Constant shuffle control can be passed as an immediate. Both paths
+must preserve the published operation contract. The resolved binding
+and caller-scoped obligation retain the exact primitive and contract
+even when lowering inlines the wrapper. Primitive conformance is a
+scoped assumption. Unsupported required proofs block publication.
+The SPG schema carries the types in canonical signature text under the
+package's language version.
+
 ## Development and storage
 
 - **Git and semantic merge.** Git versions and distributes the authoritative program inputs. The content-addressed semantic store is reconstructible from the checkout and declared dependencies. Git IDs describe physical history, semantic hashes describe logical content, and action keys describe computations and their inputs. Merge compares base, ours, and theirs as semantic states. A Git driver can invoke the merge, and repository-wide validation gates acceptance. Ambiguous or invalid merges produce diagnostics.
@@ -773,17 +817,9 @@ specialization identity, and contract instantiation. Evidence for a
 concrete type tuple and evidence for a public parametric guarantee need
 distinct scopes. Generic native ABI exports remain open.
 
-Portable SIMD remains open. The proposal gives fixed-width vectors
-language-level types and exposes portable operations through ordinary standard
-library interfaces. The `builtin` package would provide registered intrinsics
-across SSE, SSE2, SSE3, SSSE3, SSE4.1, SSE4.2, and AMD SSE4a under the existing
-builtin visibility rule. One executable would run across CPU generations
-above its declared baseline. Each intrinsic would select the native
-implementation when the required feature is available in the execution
-environment and otherwise emulate its contract with available instructions.
-The compiler could move this choice to kernel entry. The initial x86-64
-baseline includes SSE2. Initial execution checks use the current Linux x86-64
-backend. Vector proof models and MMX compatibility remain open.
+The remaining SIMD work includes a larger instruction-form inventory,
+additional build targets, vector and borrow proof models, foreign ABI
+and layout, and MMX compatibility.
 
 General proofs for mutable state and external effects remain open, as do
 author-defined foreign assumptions and discharge of native assumptions.
@@ -834,7 +870,7 @@ verification of the explicit runtime conversion's `Option` result.
 - [ADR-046 — Define parametric user functions (proposed)](adr/046-generic-user-functions.md)
 - [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md)
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
-- [ADR-049 — Expose portable SIMD through builtin primitives (proposed)](adr/049-simd-through-builtin.md)
+- [ADR-049 — Expose portable SIMD through builtin primitives](adr/049-simd-through-builtin.md)
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

@@ -1,6 +1,6 @@
 [
-{"functionSignatureContent":"(source: U64, destination: U64, amount: U64, recipient: Bool) -> U64","functionSignatureHash":"sha256:bf22b198feebf8a7fbb0ff1c3c8749d59a7018eea1005c8802ca8da8a2fad48c"},
-{"functionSignatureContent":"(args: LaunchArgs) -> ExitStatus","functionSignatureHash":"sha256:ce96400c461ded107af484e2a9a802b3e8606d5283bdad2c17aaf8032bfbd31d"},
-{"functionSignatureContent":"(source: U64, destination: U64, source_after: U64, destination_after: U64, debit: U64, credit: U64) -> Bool","functionSignatureHash":"sha256:deb0d5d8781b69c1c78b8af61b1aef2c75f13454c7c8ea2ff9287e8143cb46cb"},
-{"functionSignatureContent":"(source: U64, destination: U64, amount: U64) -> I64","functionSignatureHash":"sha256:f0ef6c55c0f1eb3c41e50a5edea370c3bc1b60b61e42f69444d682d7c9da1899"}
+{"functionSignatureContent":"(args: LaunchArgs) -> ExitStatus","functionSignatureHash":"sha256:1722a605187da249e25a5497e84cb3f3076d7bdcc4decee36e9be18d004a4292"},
+{"functionSignatureContent":"(source: U64, destination: U64, source_after: U64, destination_after: U64, debit: U64, credit: U64) -> Bool","functionSignatureHash":"sha256:69d1d0bbee31eaa0863a86ce698e46f0ca72895c65cec5f59b527fc442b1d3eb"},
+{"functionSignatureContent":"(source: U64, destination: U64, amount: U64, recipient: Bool) -> U64","functionSignatureHash":"sha256:81c16fea4feadcb1171c414b4148a19101c765a719a0032da61f842cefcf343a"},
+{"functionSignatureContent":"(source: U64, destination: U64, amount: U64) -> I64","functionSignatureHash":"sha256:a047df82f36952c97430c40ac10ec541e2df5a6f51b976320ae3c9b25857656b"}
 ]

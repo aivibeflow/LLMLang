@@ -284,7 +284,7 @@ fn check_f32() {
     )
     assert execute(tester) == (0, b"")
 
-    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "1.5.6.0.0"})
+    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "1.5.7.0.0"})
     edits = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "use-libm", [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "libm", "snapshot_id": imported["snapshot_id"],
@@ -358,6 +358,131 @@ def check_native_edits(client, snapshot, main, before, callee):
     assert client.call("inspect_workspace", {"workspace_id": workspace_id})["state"] == "committed"
 
 
+def check_simd(client, directory, capture):
+    workspace = client.call("create_package", {"name": "simdcheck", "language_version": "1.5.7.0.0"})
+    operations = [{"op": "set_version", "version": "1", "expected_version": None},
+                  {"op": "put_contract", "id": "plain", "rules": []}]
+    for name in ("builtin", "stdlib"):
+        dependency = client.call("import_package", {"path": str(PACKAGES / name)})
+        operations.append({"op": "pin_dependency", "name": name, "snapshot_id": dependency["snapshot_id"],
+                           "expected_snapshot_id": None})
+    cases = [
+        ("sat", "(a: ReadBlock<U8,16>, b: ReadBlock<U8,16>, out: WriteBlock<U8,16>) -> Unit", """{
+    let x: Vector<U8,16> = stdlib::simd_load_u8x16(a);
+    let y: Vector<U8,16> = builtin::simd_load_u8x16(b);
+    stdlib::simd_store_u8x16(out, stdlib::simd_add_sat_u8x16(x, y))
+}"""),
+        ("reverse", "(source: ReadBlock<I32,4>, out: WriteBlock<I32,4>) -> Unit", """{
+    let value = builtin::simd_load_i32x4(source);
+    let reversed = builtin::simd_shuffle_i32x4(value, 0x1bu8);
+    builtin::simd_store_i32x4(out, reversed)
+}"""),
+        ("crc", "(word: U32) -> U32", "{ builtin::simd_crc32c_u32(0u32, word) }"),
+    ]
+    for name, signature, body in cases:
+        operations.extend([
+            {"op": "put_function", "id": name, "signature": signature, "canonical_body": body,
+             "provided_contract": local("plain")},
+            {"op": "put_interface", "id": f"{name}_api", "name": f"simdcheck.{name}",
+             "public_contract": local("plain")},
+            {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(name),
+             "expected_implementation": None},
+        ])
+    applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "simd", operations))
+    ids = applied["identities"]
+    for case, signature, source in [
+        ("raw", "(value: U8) -> Vector<U8,16>", "{ builtin__simd_splat_u8x16(value) }"),
+        ("unsupported", "(value: Vector<I16,16>) -> Unit", "{ () }"),
+    ]:
+        rejected = client.call("apply_change_set", apply_request(workspace["workspace_id"], 1, case, [
+            {"op": "put_function", "id": case, "signature": signature, "canonical_body": source,
+             "provided_contract": ids["plain"]},
+        ]), succeeds=False)
+        expected = "ValidationFailed" if case == "raw" else "InvalidArguments"
+        assert rejected["code"] == expected, rejected
+    report = client.call("verify_workspace", scope(applied))["report"]["report"]
+    boundary = next(row for row in report["primitive_boundaries"] if row["primitive"] == "builtin__simd_add_sat_u8x16")
+    assert boundary["status"] == "ASSUMED" and boundary["calls"], boundary
+    store = next(row for row in report["primitive_boundaries"] if row["primitive"] == "builtin__simd_store_u8x16")
+    assert "mutate_receiver" in store["primitive_contract"]["effects"], store
+    load = next(row for row in report["primitive_boundaries"] if row["primitive"] == "builtin__simd_load_u8x16")
+    assert "read_block" in load["primitive_contract"]["effects"], load
+    committed = client.call("commit_workspace", scope(applied))
+    built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
+    rustc = os.environ["LLMLANG_REAL_RUSTC"]
+    optimized = Path(directory, "libsimd_optimized.rlib")
+    subprocess.run([rustc, "--edition=2021", "--crate-type", "rlib", "--crate-name", "llmlang_native",
+                    "-C", "opt-level=3", capture, "-o", optimized], check=True, timeout=40)
+    harness = Path(directory, "simd-interface.rs")
+    imports = [f"use llmlang_native::{symbol} as {name.split('.')[-1]};"
+               for name, symbol in built["exports"].items()]
+    harness.write_text("\n".join(imports) + """
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_sat(a: &[u8; 16], b: &[u8; 16], out: &mut [u8; 16]) {
+    sat(a, b, out);
+}
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_reverse(input: &[i32; 4], out: &mut [i32; 4]) {
+    reverse(input, out);
+}
+fn main() {
+    let mut bytes = [0u8; 16];
+    simd_check_sat(std::hint::black_box(&[250; 16]), &[10; 16], &mut bytes);
+    assert_eq!(bytes, [255; 16]);
+    let mut ints = [0i32; 4];
+    simd_check_reverse(std::hint::black_box(&[3, 1, 4, 2]), &mut ints);
+    assert_eq!(ints, [2, 4, 1, 3]);
+    assert_eq!(crc(0x12345678), 0xfa745634);
+}
+""")
+    for label, artifact, level in [("draft", built["artifact"], "0"), ("optimized", optimized, "3")]:
+        program = Path(directory, f"simd-{label}")
+        subprocess.run([rustc, "--edition=2021", "--extern", f"llmlang_native={artifact}",
+                        "-C", f"opt-level={level}", harness, "-o", program], check=True, timeout=30)
+        assert execute(program) == (0, b"")
+        if level == "3":
+            asm = subprocess.check_output(["objdump", "-d", program], text=True)
+            sections = re.split(r"(?m)^\s*[0-9a-f]+ <([^>]+)>:\s*$", asm)
+            for name, mnemonic in [("sat", "paddusb"), ("reverse", "pshufd|shufps")]:
+                kernel, = (body for symbol, body in zip(sections[1::2], sections[2::2])
+                           if symbol == f"simd_check_{name}")
+                assert re.search(rf"\b(?:{mnemonic})\b", kernel), kernel
+                assert re.search(r"\b(?:movdqu|movups|movupd)\b", kernel), kernel
+                assert not re.search(r"\bcallq?\b", kernel), kernel
+
+    workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
+    after_lowering = client.call("verify_workspace", scope(workspace))["report"]["report"]
+    assert after_lowering["primitive_boundaries"] == report["primitive_boundaries"]
+    applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "simd-unmodeled-proof", [
+        {"op": "set_version", "version": "2", "expected_version": "1"},
+        {"op": "put_contract", "id": "prove", "rules": [{"kind": "ensures", "predicate": True}]},
+        {"op": "put_function", "id": "unproved", "signature": "(value: U8) -> Vector<U8,16>",
+         "canonical_body": "{ builtin::simd_splat_u8x16(value) }", "provided_contract": local("prove")},
+    ]))
+    rejected = client.call("commit_workspace", scope(applied), succeeds=False)
+    assert rejected["verification"]["report"]["report"]["status"] == "UNSUPPORTED", rejected
+
+    workspace = client.call("create_package", {"name": "builtin", "language_version": "1.5.7.0.0"})
+    applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "unregistered-simd", [
+        {"op": "set_version", "version": "0.3.1", "expected_version": None},
+        {"op": "put_contract", "id": "other_contract", "rules": [{"kind": "requires", "predicate": True}]},
+        {"op": "put_function", "id": "wrapper", "signature": "(value: U8) -> Vector<U8,16>",
+         "arch": "x86_64", "os": "linux", "canonical_body": "{ builtin__simd_splat_u8x16(value) }",
+         "provided_contract": local("other_contract")},
+        {"op": "put_interface", "id": "api", "name": "builtin.simd_splat_u8x16",
+         "public_contract": local("other_contract")},
+        {"op": "bind", "interface": local("api"), "implementation": local("wrapper"),
+         "arch": "x86_64", "os": "linux", "expected_implementation": None},
+    ]))
+    rejected = client.call("commit_workspace", scope(applied), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    failures = rejected["verification"]["failures"]
+    assert any(row["kind"] == "primitive-conformance"
+               and row["function"]["impl_hash"] == applied["identities"]["wrapper"] for row in failures), rejected
+
+
 def exercise(executable, directory):
     compiler = Path(directory, "rustc")
     capture = Path(directory, "captured.rs")
@@ -400,7 +525,7 @@ def exercise(executable, directory):
             before = read_package(package)
             manifest = json.loads(before["manifest.json"])
             assert manifest["profile"] == "llmlang.spg.tables.v10"
-            assert manifest["language_version"] == "1.5.6.0.0"
+            assert manifest["language_version"] == "1.5.7.0.0"
             assert all("profile" not in row and "typedSignature" not in row
                        for row in json.loads(before["contracts.json"]))
             assert re.fullmatch(r"sha256:[0-9a-f]{64}", manifest["language_component_registry_digest"])
@@ -434,11 +559,13 @@ def exercise(executable, directory):
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
-                assert len(declared) == 107 and len(source_exports) == 31
+                assert len(declared) == 128 and len(source_exports) == 52
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
+                scoped = {impl for name, impl in source_exports.items() if name.startswith("builtin.simd_")}
+                assert len(scoped) == 21
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
-                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl}
+                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl} | scoped
                 assert all("builtin__" in row["canonicalBody"]
                            for row in json.loads(before["functions.json"]))
                 continue
@@ -592,6 +719,7 @@ def exercise(executable, directory):
                 assert execute(artifact) == (0, b"LLMLang TCP echo\x00\xff\n")
             else:
                 assert execute(artifact) == (0, b"")
+        check_simd(client, directory, capture)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
 
 

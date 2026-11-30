@@ -91,6 +91,7 @@ enum Effect {
     WriteDescriptor,
     Allocate,
     TerminateProcess,
+    ReadBlock,
     MutateReceiver,
 }
 
@@ -118,6 +119,7 @@ fn registry() -> Result<&'static Registry> {
 }
 
 pub(super) fn operation(
+    package: &Package,
     row: &Value,
     target: native::Target<'_>,
 ) -> Result<Option<native::SourceOperation>> {
@@ -128,19 +130,24 @@ pub(super) fn operation(
     let entry = row["impl_hash"]
         .as_str()
         .and_then(|id| registry.contracts.get(id));
-    Ok(entry.and_then(|model| {
-        if row["provided_contract_hash"] != model.provided_contract_hash {
-            return None;
+    let Some(model) = entry.filter(|model| row["provided_contract_hash"] == model.provided_contract_hash) else {
+        return Ok(None);
+    };
+    let [Outcome::SourceOperation { operation }] = model.outcomes.as_slice() else {
+        return Ok(None);
+    };
+    if model.primitive.strip_prefix("builtin__") != Some(operation) {
+        return Ok(None);
+    }
+    if let Some(simd) = super::simd::operation(operation) {
+        simd.validate(package, row)?;
+        let source = row["canonical_body"].as_str().unwrap_or_default();
+        let primitives = native::primitive_references(source)?;
+        if primitives.len() != 1 || !primitives.contains(&model.primitive) {
+            return Err(super::validation("SIMD wrapper does not match its registered primitive"));
         }
-        match model.outcomes.as_slice() {
-            [Outcome::SourceOperation { operation }]
-                if model.primitive.strip_prefix("builtin__") == Some(operation) =>
-            {
-                native::source_operation(operation)
-            }
-            _ => None,
-        }
-    }))
+    }
+    Ok(native::source_operation(operation))
 }
 
 pub(super) fn resolve<'a>(
@@ -166,6 +173,8 @@ pub(super) fn resolve<'a>(
         include_str!("native_runtime_std.rs"),
         include_str!("native_small_float.rs"),
         include_str!("native_f80.rs"),
+        include_str!("native_simd.rs"),
+        include_str!("simd.rs"),
     ))?;
     let runtime = format!("sha256:{runtime}");
     let mut result = Boundaries::default();
@@ -226,6 +235,9 @@ pub(super) fn resolve<'a>(
                 "calls": calls,
             });
             if let Some(entry) = model {
+                if let Some(simd) = primitive.strip_prefix("builtin__").and_then(super::simd::operation) {
+                    simd.validate(package, function)?;
+                }
                 let floating = single_primitive
                     && entry.effects.is_empty()
                     && entry.requires.is_empty()

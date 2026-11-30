@@ -113,6 +113,30 @@ fn signatures_use_only_canonical_unsigned_types() {
     }
 }
 
+#[test]
+fn simd_signatures_require_a_registered_shape_and_language_definition() {
+    let mut package = package();
+    let text = "(block: ReadBlock<U8,16>) -> Vector<U8,16>";
+    assert!(llmlang_spg::parse_function_signature(&package.manifest, text).is_err());
+    package.manifest.language_version = llmlang_spg::SIMD_LANGUAGE_VERSION.into();
+    for text in [
+        "(block: ReadBlock<U8,16>) -> Vector<U8,16>",
+        "(block: WriteBlock<I16,8>, vector: Vector<I16,8>) -> Unit",
+        "(value: Vector<I32,4>) -> Vector<I32,4>",
+    ] {
+        let sig = llmlang_spg::parse_function_signature(&package.manifest, text).unwrap();
+        let id = package.stage_function_signature(&sig.typed).unwrap();
+        assert_eq!(llmlang_spg::resolve_function_signature(&package.manifest, &id, text).unwrap(), sig);
+    }
+    for text in [
+        "() -> Vector<U8,016>", "() -> Vector<U8,0>", "() -> Vector<U8, 16>",
+        "() -> Vector<I16,16>", "() -> Vector<I64,2>", "() -> ReadBlock<U8,16>",
+        "(input: WriteBlock<U8,15>) -> Unit",
+    ] {
+        assert!(llmlang_spg::parse_function_signature(&package.manifest, text).is_err(), "{text}");
+    }
+}
+
 fn insert(package: &mut Package, table: &str, key: &str, row: Value) {
     package
         .tables
