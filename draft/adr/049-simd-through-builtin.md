@@ -3,7 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-30
 - **Date** — 2026-11-30
-- **Scope** — Portable SIMD, the SSE intrinsic families, runtime selection with instruction emulation, and conditions for future MMX support
+- **Scope** — Portable SIMD, SSE intrinsics, a proposed AVX through AVX-512 extension, runtime selection with instruction emulation, and conditions for future MMX support
 - **Related decisions** — [Exact calls](020-immutable-objects-and-implhash-calls.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [Builtin visibility](034-built-in-function-prefix.md) · [Binding targets](036-canonical-platform-identifiers.md) · [Language components](038-composite-language-version.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Floating-point formats](043-versioned-binary-floating-point-formats.md) · [x87 extended floating-point type](047-x87-extended-floating-point.md) · [Builtin specialization](045-generic-builtin-interfaces.md)
 - **Design sources** — [Provider identity and specialization](../../research/semantic-representation/RT-05/RT-05-GENERIC-PROVIDER-BINDING-2026-11-25.md) · [Backend semantic preservation](../../research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md) · [Native floating-point extrema](../../research/semantic-representation/RT-05/RT-05-NATIVE-F64-MINMAX-2026-11-25.md) · [Intel instruction reference](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html)
 
@@ -33,8 +33,8 @@ flowchart LR
     U -->|ordinary interface call| B
     B -->|raw builtin__simd operation| C["Toolchain registry and lowering"]
     C --> D["Intrinsic dispatch in one binary"]
-    D -->|feature available| X["Native SSE implementation"]
-    D -->|feature unavailable| R["Emulation using available instructions"]
+    D -->|CPU and OS state permit| X["Native intrinsic implementation"]
+    D -->|native path unavailable| R["Emulation using available instructions"]
     C --> E["SPG obligations and primitive evidence"]
 ```
 
@@ -168,6 +168,137 @@ Build one executable for a declared minimum feature set. Include both the native
 4. The compiler may move dispatch to the entry of a whole kernel or cache the selected implementation pointer. A kernel-level transformation must preserve the intrinsic contract and keep the guard in force for the whole specialized path. Inlining and link-time optimization must keep optional instructions out of all paths reachable on the baseline.
 
 SSE and SSE2 are guaranteed in the initial x86-64 build baseline. Exercising emulation for later extensions does not require changing that minimum. A supported profile with an earlier baseline would use the same selection and emulation rules for any features it lacks. The package binds to one implementation and contract. Native and emulated variants remain internal to the generated artifact. Verification evidence covers every reachable variant and the feature guard that controls entry to it.
+
+### AVX through AVX-512 (proposed extension)
+
+The extension uses the same typed wrappers, exact bindings, and
+`source_operation` contracts as SSE. The Linux x86-64 artifact targets
+the SSE2 baseline and can execute the AVX, AVX2, or AVX-512 variants that
+its execution context permits. The current registered forms remain the
+SSE catalog described above. The wider types and new forms below require
+implementation and validation before publication.
+
+#### Wide vectors and initial contracts
+
+| Width | Admitted `(T,N)` pairs for `Vector<T,N>`, `ReadBlock<T,N>`, and `WriteBlock<T,N>` |
+| --- | --- |
+| 256 bits | `(U8,32)`, `(I16,16)`, `(I32,8)` |
+| 512 bits | `(U8,64)`, `(I16,32)`, `(I32,16)` |
+
+Register these additional shapes in a subsequent type-system component
+version. The canonical spelling and SPG signature representation carry
+over. Existing packages retain the shape set of their language version.
+Provide `splat`, `add_wrap`, `load`, and `store` for every new shape
+and `add_sat` for the `U8` and `I16` shapes. Use the existing concrete
+name scheme, such as `stdlib::simd_add_sat_u8x64` calling
+`builtin::simd_add_sat_u8x64`. Loads and stores still access exactly
+`N` consecutive initialized scalars in lane order. Scalar alignment
+suffices for both widths. A 256-bit full-block move can use VEX
+`VMOVUPS` as a bit-preserving transfer under AVX. A 512-bit move can use
+EVEX `VMOVDQU32` under AVX-512F. Wrapping and saturating byte and word
+addition use AVX2 forms at 256 bits and AVX-512BW forms at 512 bits.
+Wrapping dword addition uses AVX2 and AVX-512F forms, respectively.
+Elementwise operations can split into guarded narrower operations and
+reassemble in lane order. Permutations that cross those boundaries
+must preserve the original selectors.
+
+The following pure additions to the `builtin` catalog use only value
+operands. Here `T×N` abbreviates `Vector<T,N>`. A mask is an unsigned
+integer in which bit `i` controls lane `i`, starting at bit zero.
+Every mask value is valid. A zero mask selects no lanes. Native lowering
+must preserve that meaning when choosing an EVEX mask register, since
+the unmasked encoding executes all lanes.
+
+| Builtin interface | Signature shape | Native register form and feature | Contract and emulation |
+| --- | --- | --- | --- |
+| `simd_vxorps_bits_i32x8` | `(I32×8, I32×8) -> I32×8` | VEX.256 `VXORPS`, AVX | XOR corresponding 32-bit words. Treat every input as bits, including floating-point NaN encodings. Emulate with two 128-bit XORs or scalar XOR. |
+| `simd_permute_i32x8` | `(I32×8, I32×8) -> I32×8` | VEX.256 `VPERMD`, AVX2 | The second vector supplies indices. Output lane `i` selects lane `indices[i] & 7` of the first vector. Selection spans all eight lanes. Emulate by indexing the full input. |
+| `simd_mask_add_wrap_i32x16` | `(I32×16, U16, I32×16, I32×16) -> I32×16` | EVEX.512 `VPADDD {k}`, AVX-512F | Arguments are passthrough, mask, left, and right. Add active lanes modulo 2³² and copy the passthrough in inactive lanes. Emulate by per-lane addition and selection. |
+| `simd_maskz_add_wrap_i32x16` | `(U16, I32×16, I32×16) -> I32×16` | EVEX.512 `VPADDD {k}{z}`, AVX-512F | Add active lanes modulo 2³² and return zero in inactive lanes. Emulate by per-lane addition and selection. |
+| `simd_maskz_add_sat_u8x32` | `(U32, U8×32, U8×32) -> U8×32` | EVEX.256 `VPADDUSB {k}{z}`, AVX-512F + BW + VL | Clamp active lane sums to 255 and return zero in inactive lanes. Emulate by per-lane saturation and selection. |
+
+#### Instruction-form inventory
+
+Use the pinned decoder tables to enumerate VEX and AVX-512 EVEX forms
+in the families below. Each entry must identify the exact encoding,
+operand kinds and widths, architectural state effects, valid immediate
+and modifier combinations, feature predicate, and coverage. Record
+which forms have native lowering and equivalent emulation and which
+await a contract, a model, or an implementation. The table provides
+representative forms. Reconcile the encoding inventory and feature
+predicates against the vendor manuals.
+[Pinned Intel XED instruction and CPUID tables](https://github.com/intelxed/xed/tree/65b44abb914477fa25fbe78f0dcc6abd4d6586f1/datafiles) · [Intel instruction reference](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html) · [AMD media instructions](https://www.amd.com/content/dam/amd/en/documents/processor-tech-docs/programmer-references/26568.pdf)
+
+| Family or independently detected extension | Representative forms |
+| --- | --- |
+| AVX | `VADDPS`, `VXORPS`, `VSHUFPS`, `VPERM2F128`, `VMOVUPS`, `VMASKMOVPS`, `VZEROUPPER`, `VZEROALL` |
+| AVX2 | YMM `VPADDD`, `VPADDUSB`, `VPSHUFB`, `VPERMD`, `VPSLLVD`, `VPGATHERDD` |
+| FMA3 and F16C | VEX `VFMADD132PS`, `VCVTPH2PS`, `VCVTPS2PH` |
+| AVX-512F | ZMM `VPADDD`, `VADDPS`, `VPTERNLOGD`, `VPCMPD`, `VCOMPRESSPS`, `VEXPANDPS`, `VPGATHERDD`, `VPSCATTERDD`, `VMOVDQU32`, and `KANDW` |
+| AVX-512CD, DQ, BW, VL | `VPCONFLICTD`, `VPMULLQ`, ZMM `VPADDUSB`, and the narrower EVEX `VPADDD` or `VPADDUSB` forms that require VL |
+| AVX-512IFMA, VBMI, VBMI2 | `VPMADD52LUQ`, `VPERMB`, `VPSHLDVD` |
+| AVX-512VNNI, BITALG, VPOPCNTDQ | `VPDPBUSD`, `VPOPCNTB`, `VPOPCNTD` |
+| AVX-512BF16, FP16, VP2INTERSECT | `VCVTNEPS2BF16`, `VADDPH`, `VP2INTERSECTD` |
+| AVX-512ER, PF, 4FMAPS, 4VNNIW | `VEXP2PS`, `VGATHERPF0DPS`, `V4FMADDPS`, `VP4DPWSSD` |
+| GFNI, VAES, VPCLMULQDQ | VEX and EVEX `VGF2P8AFFINEQB`, `VAESENC`, `VPCLMULQDQ`, with per-form feature checks |
+
+For each permutation specify whether indexing is within each 128-bit
+group or across the vector. For instance, VEX.256 `VPSHUFB` takes the
+source group from the output position and uses the low four bits of
+each selector within that group, with bit 7 selecting zero. VEX.256
+`VPERMD` has a different selector domain. Record which destination
+lanes and upper register bits are written, preserved, or cleared by
+each encoding. Upper-register cleanup such as `VZEROUPPER` belongs
+inside a feature-gated compiler-owned region and must preserve all
+values live according to the calling convention.
+
+Memory forms need their own footprint and fault rules, including
+alignment, broadcast width, inactive lanes, and any partial progress or
+restart semantics. A masked store, gather, or scatter may use only
+addresses justified by its own contract. Emulation may not read an
+inactive address to blend the result later. A full-block borrow still
+requires all `N` scalars to exist, even when a separate instruction form
+can suppress some accesses. Exposure of masked tails and indexed
+memory operations requires separate range, borrow, overlap, and fault
+contracts. Floating-point forms require rules for the observable
+rounding, subnormals, NaNs, signed zero, exceptions, and approximation
+where applicable. A fused multiply-add contract rounds once. An
+unfused multiply followed by add cannot serve as its emulation.
+
+#### CPU features and OS state
+
+Read CPUID only for supported leaves and subleaves. On x86-64, AVX
+requires the XSAVE, OSXSAVE, and AVX bits in `CPUID.1:ECX[26:28]`.
+Execute `XGETBV(0)` only after confirming XSAVE and OSXSAVE. The AVX
+path requires `(XCR0 & 0x06) == 0x06` for XMM and upper YMM state.
+AVX2 adds `CPUID.7.0:EBX[5]`. VEX FMA3 and F16C use their own bits in
+`CPUID.1:ECX[12]` and `[29]`, respectively, with the AVX state check.
+
+For an AVX-512 path, require AVX usability, `AVX512F`
+(`CPUID.7.0:EBX[16]`), and `(XCR0 & 0xe6) == 0xe6`. Bits 5, 6, and 7
+enable opmask, upper ZMM, and high-16 ZMM state. Check the additional
+features for the selected form and any instructions in its helper.
+For example, EVEX.256 `VPADDUSB` requires BW and VL
+(`CPUID.7.0:EBX[30]` and `[31]`). It needs the AVX-512 state even at
+256 bits. Derive VL requirements from the encoding. For example,
+scalar EVEX `VADDSS` does not require VL. An AVX2 or AVX-512 CPUID
+bit alone provides no OS-state guarantee.
+
+The dispatcher and baseline emulation use the baseline ABI and
+instruction set. Pass wide values across the dispatch boundary in
+baseline-compatible storage and construct native register values inside
+the gated helpers. Each helper runs only under a guarantee covering all
+its instructions, including compiler-generated code. Cache positive
+results only where the CPU features and OS state remain valid for the
+scope of reuse, including thread migration. Cross-builds derive any
+static feature guarantees from the requested execution profile.
+
+#### Acceptance for the extension
+
+1. Check wide signature round-trips and version gating, and verify all new forms through the public package entry points and exact registry contracts.
+2. Compare native and fallback results against an independent oracle. Exercise all-zero, all-one, and single-bit masks, both inactive-lane policies, arithmetic boundaries, and selectors crossing 128-bit groups. Test 32- and 64-byte blocks at scalar-aligned offsets and guard pages. Require separate inactive-access and fault tests for any admitted masked memory form.
+3. Run the same baseline artifact with AVX unavailable, AVX only, AVX2, and AVX-512 feature combinations including F without BW or VL. Exercise OSXSAVE absent, missing YMM state, and each missing AVX-512 state bit in feature-predicate tests. Use execution targets or emulators that enforce the features and state being tested. Record simulation coverage separately from execution coverage.
+4. Audit the optimized linked artifact, including LTO, from startup and dispatch through every reachable helper. Match each optional encoding to a dominating feature and state guard or a build-profile guarantee. Bind the contract and evidence to the exact form, path, target, ISA model, and artifact. Keep native ISA conformance scoped as `ASSUMED` where no checked correspondence discharges it.
 
 ### MMX compatibility
 

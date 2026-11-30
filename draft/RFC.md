@@ -817,18 +817,75 @@ specialization identity, and contract instantiation. Evidence for a
 concrete type tuple and evidence for a public parametric guarantee need
 distinct scopes. Generic native ABI exports remain open.
 
+The proposed AVX through AVX-512 extension uses a subsequent
+type-system component version to admit `(U8,32)`, `(I16,16)`, and
+`(I32,8)` at 256 bits, and `(U8,64)`, `(I16,32)`, and `(I32,16)`
+at 512 bits. The same pairs apply to `Vector<T,N>`, `ReadBlock<T,N>`,
+and `WriteBlock<T,N>`. Splats, wrapping addition, and full-block loads
+and stores extend to all six shapes. Saturating addition extends to the
+byte and word shapes with their existing numeric rules. Loads and
+stores retain scalar alignment and access exactly the declared block.
+SSE2 and scalar instructions can emulate the wider operations.
+
+| Proposed builtin form | Native register form | Contract |
+| --- | --- | --- |
+| `simd_vxorps_bits_i32x8` | VEX.256 `VXORPS`, AVX | XOR corresponding 32-bit words bit for bit. |
+| `simd_permute_i32x8` | VEX.256 `VPERMD`, AVX2 | The second vector supplies indices. Output lane `i` takes input lane `indices[i] & 7` from the first vector. |
+| `simd_mask_add_wrap_i32x16` | EVEX.512 `VPADDD`, AVX-512F | Add active lanes modulo 2³². Copy inactive lanes from a separate passthrough vector. |
+| `simd_maskz_add_wrap_i32x16` | EVEX.512 `VPADDD`, AVX-512F | Add active lanes modulo 2³². Zero inactive lanes. |
+| `simd_maskz_add_sat_u8x32` | EVEX.256 `VPADDUSB`, AVX-512F + BW + VL | Clamp active lane sums to 255. Zero inactive lanes. |
+
+Mask bit `i` controls lane `i`. The 16-lane forms use `U16` and the
+32-lane form uses `U32`. All mask values are valid. The portable
+block-borrow rules still apply to full blocks. Masked memory and indexed
+gather and scatter need separate contracts for active addresses, fault
+suppression and partial progress. Further floating-point forms need
+rounding, subnormal, NaN, signed-zero and exception rules. Fused
+multiply-add emulation must round once.
+
+The same x86-64 artifact would retain the SSE2 baseline. AVX dispatch
+checks XSAVE, OSXSAVE, and AVX in `CPUID.1:ECX[26:28]`, then requires
+`(XCR0 & 0x06) == 0x06` for XMM and YMM state. `XGETBV(0)` runs only
+after checking XSAVE and OSXSAVE. AVX2 additionally requires
+`CPUID.7.0:EBX[5]`. AVX-512 additionally requires AVX512F
+(`CPUID.7.0:EBX[16]`) and `(XCR0 & 0xe6) == 0xe6` for opmask and
+ZMM state as well. Check CPUID leaf and subleaf availability before
+reading them. Each encoding and generated helper requires its exact
+feature set, including the applicable AVX-512 subsets and VL when
+specified by the form. VEX FMA3 and F16C also have independent bits.
+Wide values cross the dispatch boundary in baseline-compatible
+storage. Feature caching requires a guarantee that holds throughout
+reuse, including thread migration.
+
+The proposed verifier checks each exact VEX or EVEX form and each
+native and emulated implementation against the same typed contract.
+Check per-lane values, cross-group selectors, merging and zeroing,
+and the upper-register and opmask effects that are observable or
+live across the lowering. An unmasked EVEX encoding with optional
+writemasking enables every lane, so a public zero mask must select
+none by using a real zero-valued mask or an equivalent sequence.
+For each admitted memory form, check access widths, active addresses,
+fault suppression, and the allowed partial effects and progress mask
+of any gather or scatter. Full-block transfers still cover exactly
+32 or 64 bytes at scalar alignment.
+
+Proposed SSE and AVX verification tracks exact operands, CPU features,
+OS state and architectural effects by instruction form. Check detector
+queries and prove that valid feature and state facts dominate every
+reachable optional instruction in the linked artifact, including after
+link-time optimization. A cached choice needs evidence that these
+facts hold through execution and across any permitted migration.
+Exercise the same baseline artifact with features enabled and masked,
+including AVX-512F with optional subsets independently withheld.
+Check missing CPUID leaves, missing OSXSAVE and independently missing
+XCR0 bits. Record detector simulations separately from executions
+that enforce those restrictions. Reports identify the checked layer,
+exact encoding and effect clauses, covered dispatch paths, and any
+remaining ISA or environment assumptions.
+
 The remaining SIMD work includes a larger instruction-form inventory,
 additional build targets, vector and borrow proof models, foreign ABI
 and layout, and MMX compatibility.
-
-Proposed SSE verification tracks every instruction form by its exact
-operands, feature requirements, and architectural effects. Each admitted
-form has one contract for its native and emulated implementations. Required
-evidence covers value and state semantics, memory and ordering where
-applicable, and feature-guard reachability in the linked artifact. Reports
-identify the checked compilation layer, unresolved ISA and environment
-premises, and coverage by instruction form. Testing complements the checked
-claims with observations from feature-enabled and feature-masked runs.
 
 General proofs for mutable state and external effects remain open, as do
 author-defined foreign assumptions and discharge of native assumptions.
@@ -908,7 +965,7 @@ records are proposed pending review and implementation evidence.
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
 - [ADR-049 — Expose portable SIMD through builtin primitives](adr/049-simd-through-builtin.md)
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
-- [ADR-051 — Verify SSE intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
+- [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
 - [ADR-052 — Define ownership and the shared-memory model (proposed)](adr/052-ownership-and-memory-model.md)
 - [ADR-053 — Define threads, coroutines, and local storage (proposed)](adr/053-threads-coroutines-and-local-storage.md)
 - [ADR-054 — Define structure operations and object behavior (proposed)](adr/054-structure-operations-and-object-behavior.md)
