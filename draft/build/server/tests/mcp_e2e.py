@@ -978,6 +978,100 @@ def check_floating_contracts(client, state):
     assert not report["ok"] and report["report"]["status"] == "UNSUPPORTED", report
 
 
+def check_f80(client, root):
+    version = "0.5.5.0.0"
+    workspace = client.call("create_package", {"name": "extended", "language_version": version})
+    workspace_id = workspace["workspace_id"]
+    operations = [{"op": "set_version", "version": "1", "expected_version": None}]
+
+    def declare(name, signature, source, ensures=None):
+        rules = [] if ensures is None else [{"kind": "ensures", "predicate": ensures}]
+        operations.extend([
+            {"op": "put_contract", "id": f"{name}_contract", "rules": rules},
+            {"op": "put_function", "id": name, "signature": signature, "canonical_body": source,
+             "provided_contract": local(f"{name}_contract")},
+            {"op": "put_interface", "id": f"{name}_api", "name": f"extended.{name}",
+             "public_contract": local(f"{name}_contract")},
+            {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(name),
+             "expected_implementation": None},
+        ])
+
+    for name, operator in [("add", "+"), ("sub", "-"), ("mul", "*"), ("div", "/")]:
+        declare(name, "(a: F80, b: F80) -> F80", f"{{ a {operator} b }}")
+    declare("negate", "(a: F80) -> F80", "{ -a }")
+    declare("less", "(a: F80, b: F80) -> Bool", "{ a < b }", "result == (a < b)")
+    declare("one", "() -> F80", "{ 1.0f80 }", "result == 1.0")
+    declare("two", "() -> F80", "{ 2.0f80 }")
+    ulp = "1.08420217248550443400745280086994171142578125e-19"
+    half_ulp = "5.42101086242752217003726400434970855712890625e-20"
+    tie = "1.0000000000000000000542101086242752217003726400434970855712890625"
+    declare("ulp", "() -> F80", f"{{ (1.0f80 + {ulp}f80) - 1.0f80 }}", f"result == {ulp}")
+    declare("half_ulp", "() -> F80", f"{{ {half_ulp}f80 }}")
+    declare("tie", "() -> F80", f"{{ {tie}f80 }}", "result == 1.0")
+    declare("large", "() -> F80", "{ 1.0e4932f80 }", "is_finite(result) and result > 1.0e308")
+    declare("tiny", "() -> F80", "{ 1.0e-4950f80 }", "is_finite(result) and result > 0.0")
+    edited = client.call("apply_change_set", apply_request(workspace_id, 0, "f80", operations))
+    committed = client.call("commit_workspace", scope(edited))
+    built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
+    harness = root / "f80.rs"
+    imports = [f'use llmlang_native::{symbol} as {name.split(".")[1]};'
+               for name, symbol in built["exports"].items()]
+    harness.write_text("\n".join(imports) + """
+fn main() {
+    assert!(less(one(), two()));
+    assert_eq!(add(one(), one()), two());
+    assert_eq!(sub(two(), one()), one());
+    assert_eq!(div(two(), two()), one());
+    assert_eq!(mul(two(), div(one(), two())), one());
+    assert!(ulp() > tiny() && tiny() > sub(one(), one()));
+    assert!(large() > two());
+    assert_eq!(tiny(), div(mul(two(), tiny()), two()));
+    let zero = sub(one(), one());
+    assert_eq!(zero, negate(zero));
+    assert!(div(one(), negate(zero)) < zero);
+    assert!(div(one(), zero) > large());
+    let nan = div(zero, zero);
+    assert_ne!(nan, nan);
+    assert!(!less(nan, one()) && !less(one(), nan));
+
+    let mut saved = 0u16;
+    unsafe { core::arch::asm!("fnstcw [{ptr}]", ptr = in(reg) &mut saved) };
+    let altered = (saved & !0x0f00) | 0x0a00;
+    unsafe { core::arch::asm!("fldcw [{ptr}]", ptr = in(reg) &altered) };
+    let rounded = add(one(), half_ulp());
+    let mut observed = 0u16;
+    unsafe { core::arch::asm!("fnstcw [{ptr}]", ptr = in(reg) &mut observed) };
+    unsafe { core::arch::asm!("fldcw [{ptr}]", ptr = in(reg) &saved) };
+    assert_eq!(observed, altered);
+    assert_eq!(rounded, one());
+    assert_eq!(tie(), one());
+}
+""", encoding="utf-8")
+    artifact = root / "f80-harness"
+    subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
+                    f"llmlang_native={built['artifact']}", "-o", artifact, harness], check=True, timeout=30)
+    subprocess.run([artifact], check=True, timeout=10)
+
+    workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
+    workspace_id = workspace["workspace_id"]
+    operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
+    declare("incorrect", "() -> F80", "{ 0.0f80 / 0.0f80 }", "is_finite(result)")
+    edited = client.call("apply_change_set", apply_request(workspace_id, 0, "f80-rejected", operations))
+    rejected = client.call("commit_workspace", scope(edited), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    failure, = rejected["verification"]["failures"]
+    assert failure["evidence"]["counterexample"]["result"] == {
+        "type": "F80", "bits": "0x7fffc000000000000000",
+    }, failure
+
+    operations = []
+    declare("overflow_literal", "() -> F80", "{ 1.0e4933f80 }")
+    rejected = client.call("apply_change_set", apply_request(
+        workspace_id, edited["revision"], "f80-overflow", operations,
+    ), succeeds=False)
+    assert "F80 literal overflows" in rejected["message"], rejected
+
+
 def check_floating_calls(client):
     primitives = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     dependency = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
@@ -1216,6 +1310,7 @@ def exercise(executable, root, python):
     with server(executable, floating_state, python) as client:
         check_floating_contracts(client, floating_state)
         check_floating_calls(client)
+        check_f80(client, root)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 
