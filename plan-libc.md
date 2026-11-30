@@ -1,0 +1,89 @@
+# LLMLang libc implementation plan
+
+The first target is Linux x86-64 with the System V C ABI. Build an ELF shared library from LLMLang and reuse the same library implementations from LLMLang programs. The first end-to-end slice covers `read`, `write`, and `__errno_location`, including calls made inside coroutines that can move between worker threads.
+
+This plan schedules implementation work under the accepted native interoperability decision. The proposed coroutine and memory-model rules need to be specified and reviewed as part of the relevant steps. [ADR-019](draft/adr/019-bidirectional-native-library-abi.md) · [POSIX runtime architecture study](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md)
+
+## Execution and storage invariants
+
+- `linux.syscalls` returns raw kernel results. The libc implementation applies the operation's C contract and sets `errno` when required. A successful `read` or `write` does not clear `errno`.
+- Each OS thread has a TLS fallback slot. Each LLMLang coroutine has a separate FLS slot with a stable address for the lifetime of the coroutine. Migration carries the slot's ownership and address along with the coroutine state.
+- The scheduler sets a thread-local pointer to the active coroutine before executing it and restores the previous pointer when execution returns to the scheduler. The LLMLang accessor and the C export `__errno_location()` both use this selection. A synchronous C call and any synchronous callback see the same active context.
+- The executable and its libc shared library must resolve the context accessor to a single runtime instance. Loading a library does not create a second scheduler context or a second fallback slot for the same runtime.
+- A live C call chain remains on its calling OS thread and in its originating context. A pointer returned by `__errno_location()` is valid only for the lifetime of its context and must be used within that context. C-facing asynchronous APIs can expose task handles with explicit poll or wait operations.
+
+## 1. Define data representation at the C boundary
+
+**Work.** Specify raw pointer operations, nullability, alignment, initialization, and the operations that require `unsafe`. Add C-compatible structure layout and the representation of function pointers. Resolve the widths and signedness of C types such as `int`, `size_t`, and `ssize_t` from the build target. LLMLang's fixed-width types keep their language semantics. Use a single target-specific layout calculation for type checking, code generation, and header generation.
+
+**Success criteria**
+
+- An independently compiled C fixture and LLMLang agree on sizes, alignments, and field offsets for the supported scalar, pointer, and structure cases. Round-trip each supported structure passing mode.
+- The compiler diagnoses a type that cannot be represented in a declared C signature, an invalid layout, and a raw-pointer operation outside an allowed unsafe context.
+- The target and representation rules are explicit in the ABI declarations and tests. [RT-09 layout and C ABI proposal](research/compiler-and-translation/RT-09/RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md)
+
+## 2. Import and export C functions and build a shared library
+
+**Depends on step 1.** Extend the server's build path to produce a position-independent ELF shared object from explicit SPG ABI declarations. Generate the C header from the same declarations. Define exported names, symbol visibility, import provider and linkage, function-pointer calls, and the behavior at the boundary if LLMLang execution fails. Confine panics and other unwinding to their supported side of the boundary. Temporary build inputs and artifacts stay outside the package directory.
+
+**Success criteria**
+
+- A C program built with an independent toolchain links to the generated library. A second fixture loads it dynamically and resolves an exported function. A reverse fixture calls a C implementation from LLMLang and exercises a synchronous C-to-LLMLang callback.
+- ELF inspection verifies the intended dynamic symbols, relocations, and required libraries. Negative fixtures exercise unsupported signatures, a missing symbol, and a mismatch detected by the available ABI declarations.
+- The generated header builds as C, and building leaves the package dump unchanged. [ADR-019](draft/adr/019-bidirectional-native-library-abi.md)
+
+## 3. Add TLS and build the first libc slice
+
+**Depends on steps 1 and 2.** Specify thread-local initialization, access, and lifetime. Implement `read`, `write`, `__errno_location`, and the `errno` header macro. Keep error conversion in the shared LLMLang implementation and use `linux.syscalls` for kernel access. Implement the common accessor with a TLS slot. Exercise ELF TLS in the hosted shared-object fixture and provide startup initialization for the independent native slice.
+
+**Success criteria**
+
+- C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.
+- Two concurrently live C threads outside any coroutine have distinct `errno` addresses and independent values. Repeated lookup on one thread returns the same address.
+- An independent native executable uses the slice with TLS initialized before its first access. Artifact inspection verifies the absence of a host libc dependency in the independent artifact. In the hosted fixture, verify which shared object supplies the tested functions and accessor so symbol interposition cannot mask results.
+
+## 4. Add native OS threads and shared-memory semantics
+
+**Depends on step 3.** Specify which values may be transferred or shared, the synchronization relationships that publish data between threads, and the memory orders supported by the initial atomic operations. Implement thread creation, TLS initialization, termination, and joining in one runtime. Use it for LLMLang threads and the initial `pthread_create` and `pthread_join` adapters. Define stack and TLS ownership through exit and join.
+
+**Success criteria**
+
+- A thread created through either API executes its entry function, sees an independent TLS slot, and returns a result that the joining thread can observe.
+- Synchronization tests exercise safe publication, a wait racing with notification, and notification without a satisfied wait predicate. Negative language tests reject unsupported transfers or sharing through the safe API.
+- Tests cover creation failure and cleanup after normal exit. A failed POSIX thread operation returns the documented error number through its own return convention. [RT-04 shared memory and concurrency](research/language-design/RT-04/RESEARCH-SCENARIO-61-CONCURRENT-MUTABLE-STATE-AND-MEMORY-MODEL.md) · [RT-10 wait predicates](research/runtime-and-systems/RT-10/RT-10-WAIT-PREDICATES-AND-CANCELLATION-2026-11-25.md)
+
+## 5. Lower coroutines and run them on one thread
+
+**Depends on the lifetime and synchronization rules in step 4.** Specify coroutine creation, task start, explicit suspension, resumption, completion, and cooperative cancellation. Lower locals that survive suspension into compiler-owned coroutine state. Build a single-thread executor first and define when cancellation publishes its terminal result relative to cleanup. Keep C exports and callbacks synchronous. An async entry exposed to C uses explicit task handles.
+
+**Success criteria**
+
+- A deterministic fixture interleaves two tasks at explicit suspension points and checks the order of visible effects and the preservation of task-local values.
+- Cancellation tests distinguish a request, task termination, and completed cleanup. The terminal result becomes observable only after required cleanup, and each owned resource is released once.
+- The compiler rejects suspension through a synchronous C entry point. A synchronous C callback completes on the originating thread and sees the expected context. [RT-10 async scheduling](research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-58-ASYNC-FUNCTION-TYPES-AND-SCHEDULING.md) · [RT-10 terminal settlement](research/runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md)
+
+## 6. Add FLS and use it for errno
+
+**Depends on steps 3 and 5.** Give each coroutine a stable FLS allocation and initialize its `errno` slot. Register the active coroutine in TLS during each execution interval and restore the previous context on each return path. Route the LLMLang accessor and `__errno_location()` through the shared runtime selector. Specify the lifetime and context of the resulting pointers, and the scope in which a C compiler may reuse a lookup.
+
+**Success criteria**
+
+- Two coroutines interleaved on the same worker obtain different `errno` values and addresses from the same `libc.so`. After suspension, each observes its own value and address through both the LLMLang accessor and a C test function.
+- A synchronous round trip from LLMLang through C and back to LLMLang preserves the selected address. On return to the scheduler, outside any coroutine, the worker's original TLS `errno` is visible.
+- The tests exercise the real shared-library boundary under optimization. The executable and shared object must agree on the active context and storage address. An ordinary C thread outside the scheduler continues to use its TLS slot.
+
+## 7. Add worker pools and coroutine migration
+
+**Depends on steps 4–6.** Implement a pool with synchronized task handoff and state the rules that make a suspended coroutine eligible to move between workers. Keep thread-affine work on its owning thread. For delegated blocking C work, perform the call and capture its result and `errno` on the blocking worker before handing the outcome back. Any update to the resumed coroutine's `errno` uses its FLS slot and follows the operation contract.
+
+**Success criteria**
+
+- A test forces a coroutine to suspend on one worker and resume on a different worker, with both identities observed. Its FLS `errno` retains both value and address through the move. The source and destination workers keep their own distinct TLS values.
+- The scheduler never executes one coroutine simultaneously on two workers. Negative cases exercise ineligible migration and a live synchronous C call. A delegated failing C call delivers the captured error even when the receiving worker has a different TLS value.
+- The end-to-end CI fixture drives both the LLMLang and independently compiled C paths through the production library artifact and reruns the TLS, FLS, and migration cases with compiler optimization enabled.
+
+## Follow-up compatibility work
+
+After the end-to-end slice, extend the API and its test matrix to variadic calls, allocation, signals, standard I/O, and POSIX thread cancellation. Define cancellation races and partial I/O outcomes explicitly. A raw Linux syscall and a libc cancellation point can leave different observable effects. [RT-10 libc syscall cancellation](research/runtime-and-systems/RT-10/RT-10-LIBC-SYSCALL-CANCELLATION-2026-11-25.md)
+
+Treat binary compatibility with a pinned glibc release as a separate milestone. Audit symbol versions, startup objects, dynamic loading, public data layouts, and assumptions behind cached `__errno_location()` results. The success criterion for any claimed compatibility subset is an isolated run of C binaries built against that glibc release, with explicit coverage of the claimed symbols and behaviors, including the supported interactions with coroutine execution.
