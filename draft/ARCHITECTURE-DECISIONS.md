@@ -37,7 +37,7 @@
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md) — Accepted on 2026-11-30.
 - [ADR-049 — Expose portable SIMD through builtin primitives](adr/049-simd-through-builtin.md) — Accepted on 2026-11-30.
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md) — Accepted on 2026-11-30.
-- [ADR-051 — Verify SSE intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md) — Proposed.
+- [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md) — Proposed.
 - [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md) — Proposed.
 - [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Proposed.
 - [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Proposed.
