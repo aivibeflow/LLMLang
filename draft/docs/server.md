@@ -88,7 +88,7 @@ its first managed launch.
   "initial_version": "v8",
   "releases": {
     "v8": {"binary": "/opt/llmlang/v8/llmlang-server", "state_format": 8},
-    "v9": {"binary": "/opt/llmlang/v9/llmlang-server", "state_format": 9}
+    "v10": {"binary": "/opt/llmlang/v10/llmlang-server", "state_format": 10}
   }
 }
 ```
@@ -98,7 +98,7 @@ Poll the same tool with the returned `operation_id`. A retry with the same
 key and version returns the same operation, including after reconnecting.
 
 ```json
-{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"upgrade_server","arguments":{"version":"v9","idempotency_key":"switch-to-v9"}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"upgrade_server","arguments":{"version":"v10","idempotency_key":"switch-to-v10"}}}
 ```
 
 The result has status `running`, `succeeded`, or `failed`, and includes the
@@ -117,7 +117,7 @@ it restores the previous binary and directory. A supervisor restart recovers
 an interrupted switch from the adjacent upgrade journal. The retained backup
 contains the previous state and its verification history. An edited in-memory
 scalar workspace or an uncommitted edited native workspace blocks the upgrade.
-The current release migrates server state formats 6, 7, and 8 to format 9. Format 9 stores canonical function signatures in `function_signatures` and identifies the language definition through the manifest. The checked implementation supplies the signature when the server applies a contract.
+The current release migrates server state formats 6 through 9 to format 10. It preserves each old binding scope. The new function columns `arch` and `os` default to empty strings. Migration from v9 marks the Linux syscall implementations and the raw syscall primitive as Linux x86-64. Canonical function signatures remain in `function_signatures`.
 
 ## Tools and resources
 
@@ -150,7 +150,7 @@ Call `resources/read` with a URI. Parse the JSON in `result.contents[0].text`.
 | `llmlang://snapshot/{snapshot_id}/object/{table}/{id}` | The corresponding object view in a fixed snapshot. |
 | `llmlang://workspace/{workspace_id}/verification/{revision}` | A report saved by preview or successful commit for that revision. |
 
-For a function use the `functions` table and its implementation identity as `id`. Follow the returned links to inspect signature, call, and contract references. In `put_function`, send `signature` as a string such as `() -> I64`. The server uses the owning manifest's language definition to interpret the canonical text stored in `function_signatures`. A call compatibility obligation records the caller, callee, and caller-required contract. Its presence records an obligation to check. Use percent encoding for URI path segments where needed.
+For a function use the `functions` table and its implementation identity as `id`. Follow the returned links to inspect signature, call, and contract references. In `put_function`, send `signature` as a string such as `() -> I64`. Optional `arch` and `os` default to the empty string in `put_function`. A binding must repeat every nonempty target field of the function and may further restrict an empty field. The build selects a binding and implementation that both match its target. The server uses the owning manifest's language definition to interpret the canonical text stored in `function_signatures`. A call compatibility obligation records the caller, callee, and caller-required contract. Its presence records an obligation to check. Use percent encoding for URI path segments where needed.
 
 Every Change Set validates the resulting graph, including its dependencies,
 object identities, exports, entry point, and resolved calls. A rejected batch

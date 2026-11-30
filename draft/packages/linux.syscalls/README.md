@@ -1,10 +1,11 @@
 # Native Linux syscalls SPG package
 
-This Linux x86-64 library uses repository profile `llmlang.spg.tables.v9`
+This Linux x86-64 library uses repository profile `llmlang.spg.tables.v10`
 and language version `1.5.6.0.0`. It includes a manifest and a Protobuf/LZ4 dump,
 Content Hash index, and debug ProtoJSON file for each of the thirteen tables.
 Package metadata selects version `v6.12`, the pinned Linux kernel tag. Every
 binding references that version and specifies `arch: "x86_64", os: "linux"`.
+Each implementation carries the same target in `functions`.
 
 The function table contains the 358 native declarations from the pinned
 [archived Linux syscall source](https://github.com/aivibeflow/LLMLang/blob/744aaf3f98e357a5375b55a67a538d7295d3608c/packages/linux.syscalls/provider/src/native.llmlang).

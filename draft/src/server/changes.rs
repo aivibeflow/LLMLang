@@ -96,6 +96,10 @@ enum Operation {
         id: String,
         signature: String,
         canonical_body: Value,
+        #[serde(default)]
+        arch: String,
+        #[serde(default)]
+        os: String,
         provided_contract: Reference,
         previous: Option<String>,
         expected_hash: Option<String>,
@@ -232,11 +236,15 @@ pub(super) fn contract_identity<'a>(
     )
 }
 
-pub(super) fn function_identity(signature: &Value, body: &Value, provided: &str) -> Result<String> {
-    hash(
-        "llmlang-server-implementation-v1",
-        &json!({"signature": signature, "body": body, "provided_contract_hash": provided}),
-    )
+pub(super) fn function_identity(
+    signature: &Value, body: &Value, provided: &str, (arch, os): (&str, &str),
+) -> Result<String> {
+    let mut material = json!({"signature": signature, "body": body, "provided_contract_hash": provided});
+    if !arch.is_empty() || !os.is_empty() {
+        material["arch"] = json!(arch);
+        material["os"] = json!(os);
+    }
+    hash("llmlang-server-implementation-v1", &material)
 }
 
 pub(super) fn interface_identity(name: &str, public: &str) -> Result<String> {
@@ -587,12 +595,17 @@ fn put(
         Operation::PutFunction {
             signature,
             canonical_body,
+            arch,
+            os,
             provided_contract,
             previous,
             expected_hash,
             ..
         } => {
             check_edit(baseline, Table::Functions, previous, expected_hash)?;
+            if !llmlang_spg::valid_binding_target(arch, os) {
+                return Err(invalid("unregistered function architecture or OS target"));
+            }
             let provided = locals.resolve(provided_contract, Table::Contracts)?;
             let parsed = parse_function_signature(&package.manifest, signature)
                 .map_err(|error| invalid(error.to_string()))?;
@@ -615,14 +628,14 @@ fn put(
             let signature = package
                 .stage_function_signature(&parsed.typed)
                 .map_err(|error| invalid(error.to_string()))?;
-            let identity = function_identity(&parsed.typed, &body, &provided)?;
+            let identity = function_identity(&parsed.typed, &body, &provided, (arch, os))?;
             insert_row(
                 package,
                 "functions",
                 &identity,
                 json!({
                     "impl_hash": identity, "function_signature_hash": signature, "canonical_body": body,
-                    "provided_contract_hash": provided
+                    "provided_contract_hash": provided, "arch": arch, "os": os
                 }),
             )?;
             Ok(identity)

@@ -1,10 +1,10 @@
-//! One-time conversion of an offline copy of pre-composite server state.
+//! One-time conversion of an offline copy of an earlier server state.
 
 use super::*;
 
 pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
-    if !matches!(format, 6..=8) {
-        return Err(invalid("expected v6, v7, or v8 state format"));
+    if !matches!(format, 6..=9) {
+        return Err(invalid("expected v6, v7, v8, or v9 state format"));
     }
     let old = &server.state;
     for (id, workspace) in &old.workspaces {
@@ -61,7 +61,19 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
         if format < 8 {
             convert_language(&mut program, &mut signature_ids)?;
         }
-        convert_contracts(server, &mut program)?;
+        for function in program.tables.get_mut("functions").unwrap().values_mut() {
+            let fields = function.as_object_mut().ok_or_else(|| validation("invalid function"))?;
+            if fields.contains_key("arch") || fields.contains_key("os") {
+                return Err(validation("old function unexpectedly has target fields"));
+            }
+            fields.insert("arch".into(), json!(""));
+            fields.insert("os".into(), json!(""));
+        }
+        if format < 9 {
+            convert_contracts(server, &mut program)?;
+        } else {
+            scope_v9_syscalls(server, &mut program)?;
+        }
         server.validate_edit(&mut program)?;
         let id = snapshot_id(&program)?;
         server.check_version(&program, &id)?;
@@ -355,6 +367,60 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
     }
     if let Some(old) = &mut program.selection.entry_point {
         *old = mapped_id(&mapped, old)?.into();
+    }
+    let mut package = program.package();
+    changes::rebuild_selection(&mut package, &program.selection)?;
+    program.tables = package.tables;
+    Ok(())
+}
+
+fn scope_v9_syscalls(server: &Server, program: &mut Program) -> Result<()> {
+    if !matches!(program.name.as_str(), "linux.syscalls" | BUILTIN) {
+        return Ok(());
+    }
+    let combined = server.combined_package(program)?;
+    let catalogs = server.native_catalogs(program)?;
+    let functions = program.tables.get_mut("functions").unwrap();
+    let mut replacements = BTreeMap::new();
+    for (old, mut row) in std::mem::take(functions) {
+        if program.name != "linux.syscalls" && !native::requires_platform(&program.name, &row)? {
+            functions.insert(old, row);
+            continue;
+        }
+        let signature = combined.function_signature(&row).map_err(validation)?;
+        let previous = |scope| changes::function_identity(
+            &signature.typed, &row["canonical_body"],
+            row["provided_contract_hash"].as_str().unwrap_or_default(), scope,
+        );
+        let authored = previous(("", ""))? == old;
+        if !authored
+            && native::implementation_identity(&program.name, &combined, &row, &catalogs[&old])? != old
+        {
+            return Err(validation("invalid v9 syscall implementation identity"));
+        }
+        let hash = if authored {
+            previous(native::LINUX_X86_64)?
+        } else {
+            let mut scoped = row.clone();
+            scoped["arch"] = json!(native::LINUX_X86_64.0);
+            scoped["os"] = json!(native::LINUX_X86_64.1);
+            native::implementation_identity(&program.name, &combined, &scoped, &catalogs[&old])?
+        };
+        row["arch"] = json!(native::LINUX_X86_64.0);
+        row["os"] = json!(native::LINUX_X86_64.1);
+        row["impl_hash"] = json!(hash);
+        if functions.insert(hash.clone(), row).is_some() {
+            return Err(validation("conflicting migrated syscall implementation"));
+        }
+        replacements.insert(old, hash);
+    }
+    for binding in program.tables.get_mut("bindings").unwrap().values_mut() {
+        if let Some(new) = binding["impl_hash"].as_str().and_then(|id| replacements.get(id)) {
+            binding["impl_hash"] = json!(new);
+        }
+    }
+    if let Some(new) = program.selection.entry_point.as_ref().and_then(|id| replacements.get(id)) {
+        program.selection.entry_point = Some(new.clone());
     }
     let mut package = program.package();
     changes::rebuild_selection(&mut package, &program.selection)?;

@@ -35,6 +35,7 @@ rows! {
     "interfaces" => Interface { interface_hash: String, name: String, public_contract_hash: String },
     "functions" => Function {
         impl_hash: String, function_signature_hash: String, canonical_body: Value, provided_contract_hash: String,
+        arch: String, os: String,
     },
     "function_signatures" => SignatureRow { function_signature_hash: String, function_signature_content: String },
     "contracts" => Contract {
@@ -388,9 +389,27 @@ impl Graph {
         let mut bound_names = BTreeMap::new();
         let mut obligation_calls = Vec::new();
         for (source, object) in self.objects.iter().enumerate() {
+            if let Row::Function(function) = &object.row {
+                if !super::valid_binding_target(&function.arch, &function.os) {
+                    return Err(invalid("functions: unregistered architecture or OS target"));
+                }
+            }
             if let Row::Binding(binding) = &object.row {
                 if !super::valid_binding_target(&binding.arch, &binding.os) {
                     return Err(invalid("bindings: unregistered architecture or OS target"));
+                }
+                if let Some(implementation) = self.get("functions", &[&binding.impl_hash]) {
+                    if let Row::Function(function) = &implementation.object().row {
+                        if !super::target_matches(
+                            (&function.arch, &function.os),
+                            (&binding.arch, &binding.os),
+                        ) {
+                            return Err(invalid(format!(
+                                "binding scope ({:?}, {:?}) must preserve function {} scope ({:?}, {:?})",
+                                binding.arch, binding.os, function.impl_hash, function.arch, function.os,
+                            )));
+                        }
+                    }
                 }
                 if let Some(interface) = self.get("interfaces", &[&binding.interface_hash]) {
                     if let Row::Interface(interface) = &interface.object().row {

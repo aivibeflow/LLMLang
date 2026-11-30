@@ -1,0 +1,59 @@
+# ADR-050 — Scope function implementations to build targets
+
+- **Status** — Accepted
+- **Accepted** — 2026-11-30
+- **Date** — 2026-11-30
+- **Scope** — Function rows, binding compatibility, and target-specific compilation
+- **Related decisions** — [Platform-specific bindings](035-platform-specific-bindings.md) · [Canonical platform identifiers](036-canonical-platform-identifiers.md) · [Per-table package dumps](030-per-table-package-dumps.md)
+
+## Decision
+
+Add `arch` and `os` to `FUNCTIONS`. Each uses the same registered
+values and independent empty-string wildcard as `BINDINGS`. A scope
+must match at least one registered architecture and operating system
+pair. In `put_function`, an omitted column defaults to the empty string.
+
+| Required column | Type | Meaning |
+| --- | --- | --- |
+| `impl_hash` | Hash | Primary key of the immutable implementation. |
+| `function_signature_hash` | Hash | Foreign key to the canonical function signature. |
+| `canonical_body` | UTF-8 string | Source block. |
+| `provided_contract_hash` | Hash | Foreign key to the provided function contract. |
+| `arch` | Case-sensitive ASCII string | Registered architecture or the empty string. |
+| `os` | Case-sensitive ASCII string | Registered operating system or the empty string. |
+
+The repository profile is `llmlang.spg.tables.v10`. The Protobuf
+`FunctionRecord` adds `arch` as field 7 and `os` as field 8. Both
+columns are present in the logical row and its dump even when empty.
+The Content Hash covers both. The implementation identity includes
+both fields for a restricted function. A function with two empty fields
+retains the portable implementation identity encoding.
+
+A binding must preserve every nonempty target field of its
+implementation. It may add a restriction where the function leaves a
+field empty. For a function scoped to `("x86_64", "")`, valid bindings
+include `("x86_64", "")` and `("x86_64", "linux")`. An OS-only Linux
+binding leaves the required architecture unspecified. The Toolchain
+checks both columns during authoring and graph resolution.
+
+At build time, both the binding and the implementation must match
+the requested pair. Among eligible bindings, retain the existing
+binding specificity and ambiguity rules. A required entry point or
+call with no eligible implementation fails the build. Omit library
+exports with no eligible implementation when other exports match.
+The backend checks every reached function before lowering, including
+helpers and primitive wrappers. Exact direct calls remain limited to
+platform-independent functions. The current executable backend
+supports Linux x86-64.
+
+The state upgrade to profile v10 preserves existing binding scopes.
+It populates both function columns with empty strings by default.
+When migrating v9, the toolchain assigns Linux x86-64 scopes to the
+known syscall package implementations and the raw syscall primitive.
+The bundled packages record the same syscall scopes.
+
+## Validation
+
+Check exact and stricter bindings, refusal of wider or conflicting
+bindings, and failure to build an incompatible entry point. Round-trip both columns and check that identical source
+with different scopes has different implementation identities.

@@ -16,11 +16,11 @@ fn fixture() -> Package {
     let rows = package.tables.get_mut("functions").unwrap();
     rows.insert(
         "second".into(),
-        json!({"impl_hash": "second", "function_signature_hash": signature, "canonical_body": "{ 2 }", "provided_contract_hash": "contract"}),
+        json!({"impl_hash": "second", "function_signature_hash": signature, "canonical_body": "{ 2 }", "arch": "", "os": "", "provided_contract_hash": "contract"}),
     );
     rows.insert(
         "first".into(),
-        json!({"impl_hash": "first", "function_signature_hash": signature, "canonical_body": "{ -9223372036854775808 }", "provided_contract_hash": "contract"}),
+        json!({"impl_hash": "first", "function_signature_hash": signature, "canonical_body": "{ -9223372036854775808 }", "arch": "", "os": "", "provided_contract_hash": "contract"}),
     );
     package.tables.get_mut("versions").unwrap().insert(
         "v".into(),
@@ -133,7 +133,7 @@ fn rejects_invalid_versions_indexes_and_frames() {
         .contains("unknown language component registry digest"));
     let old_manifest = String::from_utf8(manifest.clone())
         .unwrap()
-        .replace("llmlang.spg.tables.v9", "llmlang.spg.tables.v6");
+        .replace("llmlang.spg.tables.v10", "llmlang.spg.tables.v6");
     fs::write(path.join("manifest.json"), old_manifest).unwrap();
     let error = load(&path, VERSIONS, LoadOptions::default()).unwrap_err();
     assert!(error.to_string().contains("unsupported repository profile"));

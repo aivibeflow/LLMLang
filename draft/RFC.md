@@ -302,7 +302,7 @@ LLMLang interfaces. The `F80` aliases are `fabsl`, `copysignl`, `truncl`,
 
 ### MVP package authoring through MCP
 
-`llmlang-server` supports creating and editing a scalar package through its Toolchain API. The MCP adapter exposes structured JSON tools and read-only Resources for scoped graph objects, dependencies, and reports. `create_package` opens a workspace on an empty snapshot. `import_package` reconstructs a snapshot from its manifest and verified table files, and `open_workspace` opens an isolated view of that snapshot for editing. `inspect_workspace` returns the revision and current package selection. The v9 draft retains source-backed workspaces and snapshots across restart.
+`llmlang-server` supports creating and editing a scalar package through its Toolchain API. The MCP adapter exposes structured JSON tools and read-only Resources for scoped graph objects, dependencies, and reports. `create_package` opens a workspace on an empty snapshot. `import_package` reconstructs a snapshot from its manifest and verified table files, and `open_workspace` opens an isolated view of that snapshot for editing. `inspect_workspace` returns the revision and current package selection. The v10 draft retains source-backed workspaces and snapshots across restart.
 
 `apply_change_set` applies typed operations for versions, dependencies, contracts, implementations, interfaces, bindings, calls, and entry points. A batch can refer to objects created in the same request. The server checks the expected revision and object or binding preconditions, resolves references, and validates the complete candidate before advancing the revision. A failed batch leaves the workspace untouched. A retry with the same request and idempotency key returns the stored result.
 
@@ -323,7 +323,7 @@ The loader resolves both fields before interpreting language-dependent records.
 Each dependency supplies its own manifest. Missing fields, unknown registry
 digests, malformed tuples, and unsupported combinations reject the load.
 The repository profile defines the physical encodings, file names, and
-deterministic record order. Repository profile v9 implements this manifest
+deterministic record order. Repository profile v10 implements this manifest
 format. Its migration maps the v6 and v7 draft version `0.1.0` to
 `0.1.0.0.0` under the initial registry. Conversion from v8 removes the
 semantic profile and function-contract signatures and consolidates
@@ -335,7 +335,7 @@ packages. Evidence must apply to the migrated identities and semantics.
 
 Each table in that profile has one binary dump and one companion index, including empty tables. A dump stores the table's Protobuf records in independently compressed frames, initially using LZ4. The index maps each Content Hash to the zero-based byte offset of its frame. The companion dump identifies the data file, and the frame header supplies the compressed length. The loader can consult a validated cache by hash before reading the payload. On a miss, it checks the frame bounds, decodes the record, and verifies its hash. Scanning verified records can reconstruct the index. A fixed repository profile produces identical package bytes for identical logical content.
 
-The function signature table has its own dump and companion index. In repository profile v9, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. The corresponding ProtoJSON field is a JSON string. Scalar structured bodies stay in memory. When converting a package with inline signatures, validate the original records under their profile, produce canonical signature strings, and rebuild function rows with verified references. Publish the converted package only after checking the reconstructed typed signatures, implementation identities, and bindings.
+The function signature table has its own dump and companion index. In repository profile v10, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. The corresponding ProtoJSON field is a JSON string. Scalar structured bodies stay in memory. When converting a package with inline signatures, validate the original records under their profile, produce canonical signature strings, and rebuild function rows with verified references. Publish the converted package only after checking the reconstructed typed signatures, implementation identities, and bindings.
 
 The persistence library accepts `write_text_dump` on save and load. It defaults to `false`. When enabled, save exports the same Protobuf messages used to write each binary table, and load exports the validated decoded messages. Both emit one additional ProtoJSON file per table in record order. Load writes the text files to a separate output location. Text exports leave canonical package bytes and semantic identities unchanged.
 
@@ -352,7 +352,7 @@ flowchart LR
 
 The Toolchain builds the projection from validated canonical package inputs. Versions select exact structure declarations and provide the bindings used to select exact interface implementations for a build target. A structure declaration stores its ordered named field types and can pin its own contract. Functions refer to exact structure declarations by `StructImplHash` in their signatures or bodies. Structural types share representation requirements and resolve layouts for particular target profiles.
 
-Each `FUNCTIONS` row references one `FUNCTION_SIGNATURES` row through `function_signature_hash`. The signature row stores `function_signature_content` as canonical text encoding ordered parameter names and types, the result type, and exact type references. Its primary key is a digest computed under the applicable signature encoding. In repository profile v9, the signature digest covers the canonical UTF-8 text, language version, and registry digest from the owning package. The signature text carries the parameter and result syntax, and the manifest supplies the grammar and type rules. Several functions can share one signature row. Reusing a hash requires a byte-for-byte match. Publish each function and its signature reference atomically.
+Each `FUNCTIONS` row references one `FUNCTION_SIGNATURES` row through `function_signature_hash`. The signature row stores `function_signature_content` as canonical text encoding ordered parameter names and types, the result type, and exact type references. Its primary key is a digest computed under the applicable signature encoding. In repository profile v10, the signature digest covers the canonical UTF-8 text, language version, and registry digest from the owning package. The signature text carries the parameter and result syntax, and the manifest supplies the grammar and type rules. Several functions can share one signature row. Reusing a hash requires a byte-for-byte match. Publish each function and its signature reference atomically.
 
 `FUNCTIONS.canonical_body` in a stored package contains only the function's source block as a UTF-8 string. Verification obligations record resolved call pins. The Toolchain resolves the signature from the package or its pinned dependencies, verifies the hash and canonical text, and parses the text into a typed signature with validated type references. A missing signature or unresolved pin rejects the import. The recovered signature supplies parameter declarations for body checking and callable compatibility and participates in computing `ImplHash` from the reconstructed canonical implementation. The provided contract reference resolves to a function contract.
 
@@ -410,6 +410,8 @@ erDiagram
         hash function_signature_hash FK
         string canonical_body "source block only"
         hash provided_contract_hash FK
+        text arch
+        text os
     }
     FUNCTION_SIGNATURES {
         hash function_signature_hash PK
@@ -506,7 +508,7 @@ erDiagram
 `INTERFACES`, and `FUNCTIONS`, respectively. Each key is unique. A qualified
 name identifies one interface revision per version across its binding rows.
 The version's `binding_hash` covers both target columns and the implementation
-hash of each row. Repository profile v9 stores both columns in Protobuf
+hash of each row. Repository profile v10 stores both columns in Protobuf
 fields 6 and 7 and includes both in the key used for the record Content Hash.
 
 `arch` and `os` are required, case-sensitive ASCII strings. Each value must
@@ -514,6 +516,27 @@ fully match `[A-Za-z0-9_-]*`. Each empty string `""` matches any registered
 value in its column. The build request supplies a nonempty registered target
 pair. A binding with two nonempty values must use a registered pair. A binding
 with one nonempty value must use a registered value from that column.
+
+`FUNCTIONS` also has two required string columns, `arch` and `os`, with
+the same registration and wildcard rules. Its primary key remains
+`impl_hash`. The remaining required columns are the foreign keys
+`function_signature_hash` and `provided_contract_hash`, and the source
+string `canonical_body`. The `FunctionRecord` fields for `arch` and `os`
+are 7 and 8. Both participate in the row Content Hash. Restricted
+implementations include both columns in their implementation identity.
+Portable implementations retain the existing identity encoding.
+
+A binding must repeat every nonempty target field of its
+implementation. It may add a restriction where the function has an
+empty field. For example, an x86-64 function can be bound for all
+registered x86-64 targets or for x86-64 Linux alone. The Toolchain
+checks both fields during a Change Set and graph resolution.
+During selection, both scopes must match the requested target. Apply
+the binding priority below to the eligible rows. A missing entry
+point or called implementation fails the build. An interface with no
+eligible binding can be omitted from the other exports of a library.
+Every function reached by lowering must match the target. Exact
+direct calls remain limited to platform-independent implementations.
 
 | `arch` | `os` |
 | --- | --- |
@@ -812,5 +835,6 @@ verification of the explicit runtime conversion's `Option` result.
 - [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md)
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
 - [ADR-049 — Expose portable SIMD through builtin primitives (proposed)](adr/049-simd-through-builtin.md)
+- [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

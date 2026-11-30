@@ -244,38 +244,6 @@
       ],
       "effects": []
     },
-    "2e3465ac579d4e5c3d8f946c895da70928cc9923eec89f5d6c6d147ed74f0463": {
-      "primitive": "builtin__syscall",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [
-        {
-          "kind": "linux_x86_64_syscall_arguments",
-          "number": "number",
-          "words": [
-            "arg0",
-            "arg1",
-            "arg2",
-            "arg3",
-            "arg4",
-            "arg5"
-          ]
-        }
-      ],
-      "outcomes": [
-        {
-          "kind": "raw_linux_syscall_result",
-          "continuation_calls": [
-            15,
-            58,
-            335
-          ],
-          "continuation_result": -38
-        }
-      ],
-      "effects": [
-        "selected_syscall"
-      ]
-    },
     "2efbc28b92e07f0e842e62a642ea4ee4f045672d2991b7d466ae93f7938cb72d": {
       "primitive": "builtin__checked_add",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -1254,6 +1222,38 @@
         }
       ],
       "effects": []
+    },
+    "dea03f748b0d4159bc2b4e81faa564a3853f9c7e56338e0b0d8e75af20c21546": {
+      "primitive": "builtin__syscall",
+      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
+      "requires": [
+        {
+          "kind": "linux_x86_64_syscall_arguments",
+          "number": "number",
+          "words": [
+            "arg0",
+            "arg1",
+            "arg2",
+            "arg3",
+            "arg4",
+            "arg5"
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "kind": "raw_linux_syscall_result",
+          "continuation_calls": [
+            15,
+            58,
+            335
+          ],
+          "continuation_result": -38
+        }
+      ],
+      "effects": [
+        "selected_syscall"
+      ]
     },
     "e3be710f44bf1ff078455efd8609f3897c12197e50849dce458104612de7f1a6": {
       "primitive": "builtin__is_nan_f64",

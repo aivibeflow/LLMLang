@@ -53,6 +53,8 @@ message FunctionRecord {
   optional string function_signature_hash = 6;
   optional string canonical_body = 4;
   optional string provided_contract_hash = 5;
+  optional string arch = 7;
+  optional string os = 8;
 }
 
 message FunctionSignatureRecord {

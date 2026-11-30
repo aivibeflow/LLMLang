@@ -9,7 +9,7 @@ use std::process::ExitCode;
 
 const PROTOCOL_VERSION: &str = "2025-11-25";
 const SUPPORTED_VERSIONS: &[&str] = &[PROTOCOL_VERSION, "2025-06-18"];
-const USAGE: &str = "Usage: llmlang-server --state-dir PATH [--python PROGRAM] [--backend PATH] [--migrate-v6-copy | --migrate-v7-copy | --migrate-v8-copy]";
+const USAGE: &str = "Usage: llmlang-server --state-dir PATH [--python PROGRAM] [--backend PATH] [--migrate-v6-copy | --migrate-v7-copy | --migrate-v8-copy | --migrate-v9-copy]";
 
 struct Options {
     state_dir: PathBuf,
@@ -45,6 +45,7 @@ impl Options {
                 Some("--migrate-v6-copy") if migrate_from.is_none() => migrate_from = Some(6),
                 Some("--migrate-v7-copy") if migrate_from.is_none() => migrate_from = Some(7),
                 Some("--migrate-v8-copy") if migrate_from.is_none() => migrate_from = Some(8),
+                Some("--migrate-v9-copy") if migrate_from.is_none() => migrate_from = Some(9),
                 _ => return Err(format!("unexpected argument {}", flag.to_string_lossy())),
             }
         }
@@ -402,7 +403,9 @@ fn operation_schema() -> Value {
         put("put_function", &[
             ("signature", string()), ("canonical_body", json!({"oneOf": [string(), {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/statement"}}]})),
             ("provided_contract", object_ref()),
-        ], &[]),
+            ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
+            ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
+        ], &["arch", "os"]),
         put("put_interface", &[("name", string()), ("public_contract", object_ref())], &[]),
         operation("bind", &[
             ("interface", object_ref()), ("implementation", object_ref()), ("expected_implementation", nullable(string())),

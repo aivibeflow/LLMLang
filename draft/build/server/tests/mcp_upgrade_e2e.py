@@ -1,4 +1,4 @@
-"""Upgrade a live MCP session from a real v6, v7, or v8 server and verify rollback."""
+"""Upgrade a live MCP session from a real v6, v7, v8, or v9 server and verify rollback."""
 
 import argparse
 import hashlib
@@ -43,14 +43,16 @@ def snapshot_id(program):
 def exercise(old, new, fixtures, directory, old_format):
     old_release = f"v{old_format}"
     state = directory / "state"
+    builtin_path = fixtures / ("packages/builtin" if old_format == 9 else "builtin")
+    builtin_version = json.loads((builtin_path / "package.json").read_text())["selection"]["version"]
     with connect([str(old), "--state-dir", str(state)]) as client:
-        builtin = call(client, "import_package", {"path": str(fixtures / "builtin")})["snapshot_id"]
+        builtin = call(client, "import_package", {"path": str(builtin_path)})["snapshot_id"]
         hello_path = fixtures / "examples/0001-hello-world"
         hello = call(client, "import_package", {"path": str(hello_path)})["snapshot_id"]
 
     # Simulate a managed package and use an exact dependency pin in the imported snapshot.
-    managed = state / "packages/builtin/0.1.0"
-    shutil.copytree(fixtures / "builtin", managed)
+    managed = state / "packages/builtin" / builtin_version
+    shutil.copytree(builtin_path, managed)
     state_file = state / "state.json"
     catalog = json.loads(state_file.read_text())
     program = catalog["snapshots"].pop(hello)
@@ -76,9 +78,9 @@ def exercise(old, new, fixtures, directory, old_format):
         "initial_version": old_release,
         "releases": {
             old_release: {"binary": str(old), "state_format": old_format},
-            "bad": {"binary": str(failing), "state_format": 9},
-            "v9": {"binary": str(new), "state_format": 9},
-            "v9-next": {"binary": str(new), "state_format": 9},
+            "bad": {"binary": str(failing), "state_format": 10},
+            "v10": {"binary": str(new), "state_format": 10},
+            "v10-next": {"binary": str(new), "state_format": 10},
         },
     }))
     command = [sys.executable, "-B", str(SERVER / "mcp_supervisor.py"),
@@ -97,13 +99,13 @@ def exercise(old, new, fixtures, directory, old_format):
         old_behavior = subprocess.run([before["artifact"]], capture_output=True, timeout=10)
         assert old_behavior.returncode == 0 and old_behavior.stdout == b"Hello, world!\n", old_behavior
 
-        request = {"version": "v9", "idempotency_key": "v9"}
+        request = {"version": "v10", "idempotency_key": "v10"}
         operation = call(client, "upgrade_server", request)
         assert operation["status"] == "running"
         repeated = call(client, "upgrade_server", request)
         assert repeated["operation_id"] == operation["operation_id"]
         operation = finished(client, operation)
-        assert operation["status"] == "succeeded" and operation["version"] == "v9", operation
+        assert operation["status"] == "succeeded" and operation["version"] == "v10", operation
         bootstrap = "llmlang://doc/bootstrap.md"
         assert any(item["uri"] == bootstrap for item in client.request("resources/list")["resources"])
         assert client.request("resources/read", uri=bootstrap)["contents"][0]["mimeType"] == "text/markdown"
@@ -111,9 +113,9 @@ def exercise(old, new, fixtures, directory, old_format):
         assert set(mapped) == {hello, builtin} and all(a != b for a, b in mapped.items())
         assert operation["smoke_snapshot_id"] == mapped[hello], operation
         assert (Path(operation["backup_path"]) / "state.json").read_text() == old_catalog
-        assert json.loads((managed / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v9"
+        assert json.loads((managed / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v10"
         assert json.loads((managed / "package.json").read_text())["snapshot_id"] == mapped[builtin]
-        assert (managed / "README.md").read_bytes() == (fixtures / "builtin/README.md").read_bytes()
+        assert (managed / "README.md").read_bytes() == (builtin_path / "README.md").read_bytes()
         assert json.loads(state_file.read_text())["snapshots"][mapped[hello]]["manifest"]["dependencies"]["builtin"] == mapped[builtin]
         output = call(client, "build_package", {"snapshot_id": mapped[hello], "target": "linux-x86_64"})
         new_behavior = subprocess.run([output["artifact"]], capture_output=True, timeout=10)
@@ -131,7 +133,7 @@ def exercise(old, new, fixtures, directory, old_format):
         })
         saved_workspace = workspace["workspace_id"]
     with connect(command) as client:
-        assert client.server["serverInfo"]["version"] == "v9"
+        assert client.server["serverInfo"]["version"] == "v10"
         assert "llmlang://doc/bootstrap.md" in client.server["instructions"]
         assert call(client, "upgrade_server", request) == operation
         assert call(client, "inspect_workspace", {"workspace_id": saved_workspace})["revision"] == 1
@@ -143,7 +145,7 @@ def exercise(old, new, fixtures, directory, old_format):
     record = json.loads(journal.read_text())
     record["pending"] = interrupted
     record["operations"][interrupted] = {
-        "operation_id": interrupted, "requested_version": "v9-next", "version": "v9",
+        "operation_id": interrupted, "requested_version": "v10-next", "version": "v10",
         "idempotency_key": interrupted, "status": "running",
     }
     journal.write_text(json.dumps(record))
@@ -154,9 +156,9 @@ def exercise(old, new, fixtures, directory, old_format):
         recovered = call(client, "upgrade_server", {"operation_id": interrupted})
         assert recovered["status"] == "failed" and recovered["error"]["code"] == "UpgradeInterrupted"
         call(client, "build_package", {"snapshot_id": mapped[hello], "target": "linux-x86_64"})
-        next_release = call(client, "upgrade_server", {"version": "v9-next", "idempotency_key": "next"})
+        next_release = call(client, "upgrade_server", {"version": "v10-next", "idempotency_key": "next"})
         next_release = finished(client, next_release)
-        assert next_release["status"] == "succeeded" and next_release["version"] == "v9-next"
+        assert next_release["status"] == "succeeded" and next_release["version"] == "v10-next"
         assert all(next_release["snapshot_ids"][identifier] == identifier
                    for identifier in mapped.values())
         assert call(client, "inspect_workspace", {"workspace_id": saved_workspace})["revision"] == 1
@@ -167,7 +169,7 @@ def main():
     parser.add_argument("old", type=Path)
     parser.add_argument("new", type=Path)
     parser.add_argument("old_draft", type=Path)
-    parser.add_argument("--old-format", type=int, choices=(6, 7, 8), default=8)
+    parser.add_argument("--old-format", type=int, choices=(6, 7, 8, 9), default=8)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="llmlang-upgrade-e2e-") as directory:
         exercise(args.old.resolve(), args.new.resolve(), args.old_draft.resolve(),
