@@ -1,6 +1,6 @@
 # RT-26 study plan — Performance of resource accounting and limits
 
-**Status** — Planned experiment. Figures in the measurement report will be generated from recorded runs.
+**Status** — [Native prototype results](ACCOUNTING-OVERHEAD-01/README.md) cover representative workloads in all six categories. Production runtime and remaining provider and policy experiments are pending. The results include figures generated from retained measurements.
 
 **Scope** — Compare resource accounting and enforcement overhead for CPU, memory, file and disk I/O, network I/O, task switches, and hardware and software performance counters. Start on Linux x86-64. Run a native prototype first, then repeat supported cases on the LLMLang runtime as its executor and providers become available.
 
