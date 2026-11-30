@@ -41,6 +41,7 @@
 - [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md) — Proposed.
 - [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Proposed.
 - [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Proposed.
+- [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md) — Proposed.
 
 ## Acceptance order for memory, concurrency, and object semantics
 
