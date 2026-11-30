@@ -1,0 +1,2374 @@
+//! The record source surface for the structure edition (plan-classes.md C03).
+//!
+//! This module owns the compiler sides of the minimal ownership core:
+//!
+//! - [`StructureContext`] resolves the exact structure revisions a package can
+//!   name: the version-selected catalog, the declarations of the authoring
+//!   closure, their type hashes and representation requirements, and the
+//!   package that declared each revision (the visibility owner).
+//! - [`canonicalize_signature`] lowers authored signature text to the
+//!   canonical spelling: a catalog name becomes the exact structure reference
+//!   descriptor, and `&name` / `&mut name` become the shared/exclusive borrow
+//!   descriptors. Signatures without record slots return their input
+//!   unchanged, so stored signatures of existing packages are untouched.
+//! - [`check_functions`] is the authoring-time ownership checker for function
+//!   bodies: record literal validation, affine moves (use after move is
+//!   rejected), shared and exclusive borrows (borrowed arguments are direct
+//!   call arguments only, so no borrow escapes its call), per-field
+//!   initialization tracking (reads of uninitialized members and exposures of
+//!   partially initialized values are rejected), Copy derivation from
+//!   components and `copy_policy`, and package-restricted field access. Exact
+//!   hash pins give no additional source access: every projection and
+//!   construction is checked against the declaring package.
+//!
+//! The runtime guarantees (moves, initialization before use, exclusive
+//! mutation) are additionally enforced by the emitted Rust translation unit;
+//! this checker supplies the source-level diagnostics and the policies Rust
+//! cannot see (visibility, literal order, borrow modes of the dialect).
+//! Atomics, `Send`/`Sync`, data races, tasks, and escaping borrows stay
+//! outside this slice (ADR-052 remains the semantic reference; this is the
+//! minimal synchronous subset).
+
+use crate::{invalid, native, scalar_source, validation, Package, Result, ServerError, BUILTIN};
+use llmlang_spg::{
+    structure_reference, structure_reference_hash, supports_structures, validate_structure_hash,
+    CopyPolicy, FieldAccess, StructureCatalog, StructureDeclaration,
+};
+use serde_json::{json, Map, Value};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+use syn::{spanned::Spanned, Block, Expr, Pat, Stmt};
+
+/// The resolved structure surface of one authoring closure. Packages outside
+/// the structure edition carry the empty context.
+#[derive(Clone)]
+pub(super) struct StructureContext {
+    /// The owning package manifest; the edition selects diagnostics.
+    pub manifest: llmlang_spg::Manifest,
+    /// Qualified name to the exact selected declaration of the candidate
+    /// version. Authored record literal names resolve through this catalog.
+    pub catalog: StructureCatalog,
+    /// Exact declaration of every revision in the combined closure.
+    pub declarations: BTreeMap<String, StructureDeclaration>,
+    /// Structure revision to its type row identity.
+    pub types: BTreeMap<String, String>,
+    /// Type row identity to the normalized representation requirements.
+    pub representations: BTreeMap<String, Value>,
+    /// Structure revision to the name of the package that declared it. The
+    /// owner decides `field_access: owner` enforcement.
+    pub owners: BTreeMap<String, String>,
+}
+
+impl StructureContext {
+    /// Resolve a structure name against the catalog. Signature text may spell
+    /// catalog names with dots (`bank.Point`); body source uses the dialect's
+    /// `::` spelling (`bank::Point`), and both resolve to the same entry.
+    pub(super) fn resolve(&self, name: &str) -> Option<String> {
+        self.catalog
+            .resolve(name)
+            .or_else(|| self.catalog.resolve(&name.replace("::", ".")))
+            .map(str::to_owned)
+    }
+}
+
+impl Default for StructureContext {
+    fn default() -> Self {
+        Self {
+            manifest: llmlang_spg::Manifest {
+                language_version: String::new(),
+                language_component_registry_digest: String::new(),
+                dependencies: Default::default(),
+            },
+            catalog: StructureCatalog::new(),
+            declarations: Default::default(),
+            types: Default::default(),
+            representations: Default::default(),
+            owners: Default::default(),
+        }
+    }
+}
+
+impl StructureContext {
+    pub fn declaration(&self, hash: &str) -> Result<&StructureDeclaration> {
+        self.declarations.get(hash).ok_or_else(|| {
+            invalid(format!(
+                "structure reference {hash} does not resolve in the authoring closure"
+            ))
+        })
+    }
+
+    /// The ordered members of one revision: parent aliases first, then own
+    /// fields, each with its member kind.
+    pub fn members(&self, hash: &str) -> Result<Vec<(String, MemberKind)>> {
+        let declaration = self.declaration(hash)?;
+        let mut members = Vec::new();
+        for parent in &declaration.parents {
+            members.push((
+                parent.name.clone(),
+                MemberKind::Record(parent.struct_impl_hash.clone()),
+            ));
+        }
+        for field in &declaration.fields {
+            members.push((field.name.clone(), member_kind(&field.r#type)));
+        }
+        Ok(members)
+    }
+
+    fn member(&self, hash: &str, name: &str) -> Result<MemberKind> {
+        self.members(hash)?
+            .into_iter()
+            .find(|(member, _)| member == name)
+            .map(|(_, kind)| kind)
+            .ok_or_else(|| {
+                invalid(format!(
+                    "structure {} has no member {:?}",
+                    self.name(hash),
+                    name
+                ))
+            })
+    }
+
+    fn name(&self, hash: &str) -> String {
+        self.declarations
+            .get(hash)
+            .map(|declaration| declaration.name.clone())
+            .unwrap_or_else(|| hash.to_owned())
+    }
+
+    /// Whether one revision is copyable: `copy_policy: structural` and every
+    /// parent and field copyable (scalar kinds are copyable; nested revisions
+    /// derive recursively). Memoized per checker run.
+    fn copyable(&self, hash: &str, memo: &mut BTreeMap<String, bool>) -> Result<bool> {
+        if let Some(copyable) = memo.get(hash) {
+            return Ok(*copyable);
+        }
+        memo.insert(hash.to_owned(), false); // cycle guard; by-value cycles are rejected at staging
+        let declaration = self.declaration(hash)?;
+        let mut copyable = declaration.copy_policy == CopyPolicy::Structural;
+        for parent in &declaration.parents {
+            copyable &= self.copyable(&parent.struct_impl_hash, memo)?;
+        }
+        for field in &declaration.fields {
+            if let MemberKind::Record(child) = member_kind(&field.r#type) {
+                copyable &= self.copyable(&child, memo)?;
+            }
+        }
+        memo.insert(hash.to_owned(), copyable);
+        Ok(copyable)
+    }
+
+    /// Whether projecting into this revision requires the declaring package.
+    fn restricted(&self, hash: &str) -> Result<bool> {
+        Ok(self.declaration(hash)?.field_access == FieldAccess::Owner)
+    }
+}
+
+/// The kind of one record member: a nested revision or a scalar value.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum MemberKind {
+    Record(String),
+    Plain,
+}
+
+fn member_kind(descriptor: &Value) -> MemberKind {
+    match structure_reference_hash(descriptor) {
+        Ok(Some(hash)) => MemberKind::Record(hash.to_owned()),
+        _ => MemberKind::Plain,
+    }
+}
+
+/// Build the context for one program over its combined authoring closure.
+/// `owners` maps every structure revision to the package that declared it;
+/// the server derives it from the program and its dependency snapshots.
+pub(super) fn structure_context(
+    version_hash: Option<&str>,
+    package: &Package,
+    owners: &BTreeMap<String, String>,
+) -> Result<StructureContext> {
+    if !supports_structures(&package.manifest.language_version) {
+        return Ok(StructureContext::default());
+    }
+    let catalog = match version_hash {
+        Some(version_hash) => StructureCatalog::from_version(package, version_hash)
+            .map_err(|error| invalid(error.to_string()))?,
+        None => StructureCatalog::new(),
+    };
+    let mut declarations = BTreeMap::new();
+    let mut types = BTreeMap::new();
+    let mut representations = BTreeMap::new();
+    for (hash, row) in &package.tables["structures"] {
+        let declaration = StructureDeclaration::decode(
+            &package.manifest,
+            &row["canonical_declaration"],
+        )
+        .map_err(|error| invalid(error.to_string()))?;
+        let type_hash = row["type_hash"]
+            .as_str()
+            .ok_or_else(|| invalid("missing type hash"))?
+            .to_owned();
+        let representation = package.tables["structure_types"]
+            .get(&type_hash)
+            .and_then(|row| row.get("representation_requirements"))
+            .cloned()
+            .ok_or_else(|| invalid(format!("structure {hash} has no type row")))?;
+        declarations.insert(hash.clone(), declaration);
+        types.insert(hash.clone(), type_hash.clone());
+        representations.insert(type_hash, representation);
+    }
+    Ok(StructureContext {
+        manifest: package.manifest.clone(),
+        catalog,
+        declarations,
+        types,
+        representations,
+        owners: owners.clone(),
+    })
+}
+
+/// The Rust symbol of one exact structure revision in the translation unit.
+pub(super) fn structure_symbol(hash: &str) -> proc_macro2::Ident {
+    quote::format_ident!("llmlang_structure_{}", hash.trim_start_matches("sha256:"))
+}
+
+/// Copyability of one revision over the context (shared by the checker and
+/// the native emitter).
+pub(super) fn is_copyable(context: &StructureContext, hash: &str) -> Result<bool> {
+    context.copyable(hash, &mut BTreeMap::new())
+}
+
+// ---------------------------------------------------------------------------
+// Signature canonicalization
+// ---------------------------------------------------------------------------
+
+/// Lower authored signature text to the canonical spelling. A slot spelling a
+/// catalog-selected structure name becomes the exact reference descriptor;
+/// `&name` and `&mut name` become the shared/exclusive borrow descriptors.
+pub(super) fn canonicalize_signature(
+    manifest: &llmlang_spg::Manifest,
+    catalog: &StructureCatalog,
+    text: &str,
+) -> Result<String> {
+    if !supports_structures(&manifest.language_version) || text.starts_with('<') {
+        // Generic signatures cannot use records in this slice.
+        return Ok(text.to_owned());
+    }
+    let mut typed = decode_authored_signature(text)?;
+    let mut changed = false;
+    let parameters = typed["parameters"].as_array_mut().expect("authored parameters");
+    for parameter in parameters {
+        let value = parameter.get_mut("type").expect("parameter type");
+        if let Some(descriptor) = rewrite_authored_type(catalog, value, true)? {
+            *value = descriptor;
+            changed = true;
+        }
+    }
+    let result = typed.get_mut("result").expect("authored result");
+    if let Some(descriptor) = rewrite_authored_type(catalog, result, false)? {
+        *result = descriptor;
+        changed = true;
+    }
+    if !changed {
+        return Ok(text.to_owned());
+    }
+    llmlang_spg::function_signature_text(&typed).map_err(|error| invalid(error.to_string()))
+}
+
+/// Reconstruct the typed signature from authored text, marking authored
+/// catalog names and borrow forms with marker objects for canonicalization.
+fn decode_authored_signature(text: &str) -> Result<Value> {
+    let rest = text
+        .strip_prefix('(')
+        .ok_or_else(|| invalid("function signature requires a parameter list"))?;
+    let mut parameters = Vec::new();
+    let mut input = rest;
+    if !input.starts_with(')') {
+        loop {
+            let (name, remainder) = input
+                .split_once(": ")
+                .ok_or_else(|| invalid("missing parameter type"))?;
+            input = remainder;
+            let (authored, remainder) = authored_type(input)?;
+            input = remainder;
+            parameters.push(json!({"name": name, "type": authored}));
+            match input.strip_prefix(", ") {
+                Some(rest) => input = rest,
+                None => break,
+            }
+        }
+    }
+    input = input
+        .strip_prefix(") -> ")
+        .ok_or_else(|| invalid("missing function result"))?;
+    let (result, input) = authored_type(input)?;
+    if !input.is_empty() {
+        return Err(invalid("noncanonical function signature text"));
+    }
+    Ok(json!({"parameters": parameters, "result": result}))
+}
+
+/// Parse one authored type slot: a JSON value, a `&`/`&mut` borrow form, or a
+/// bare type token. Borrow forms carry a marker object; everything else keeps
+/// its parsed value.
+fn authored_type(input: &str) -> Result<(Value, &str)> {
+    if input.starts_with(['{', '[', '"']) {
+        let mut stream = serde_json::Deserializer::from_str(input).into_iter::<Value>();
+        let decoded = stream
+            .next()
+            .transpose()?
+            .ok_or_else(|| invalid("missing function type"))?;
+        return Ok((decoded, &input[stream.byte_offset()..]));
+    }
+    if let Some(rest) = input.strip_prefix('&') {
+        let (exclusive, rest) = match rest.strip_prefix("mut ") {
+            Some(rest) => (true, rest),
+            None => (false, rest),
+        };
+        let end = bare_name_end(rest)?;
+        return Ok((
+            json!({"&": if exclusive { "exclusive" } else { "shared" },
+                   "name": &rest[..end]}),
+            &rest[end..],
+        ));
+    }
+    let end = bare_name_end(input)?;
+    Ok((json!(&input[..end]), &input[end..]))
+}
+
+/// Scan one bare token: identifiers joined by dots or `::`. Generic arguments
+/// never name a record here, so a token containing `<` fails this scanner and
+/// the canonical parser reports it.
+fn bare_name_end(input: &str) -> Result<usize> {
+    let bytes = input.as_bytes();
+    let is_start = |byte: u8| byte.is_ascii_alphabetic() || byte == b'_';
+    let is_byte = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'_';
+    if !bytes.first().is_some_and(|&byte| is_start(byte)) {
+        return Err(invalid("invalid function type"));
+    }
+    let mut end = 0;
+    while end < bytes.len() && (is_byte(bytes[end]) || bytes[end] == b'.' || bytes[end] == b':') {
+        end += 1;
+    }
+    Ok(end)
+}
+
+fn rewrite_authored_type(
+    catalog: &StructureCatalog,
+    value: &Value,
+    allow_borrow: bool,
+) -> Result<Option<Value>> {
+    if let Some(name) = value.as_str() {
+        let normalized = name.replace("::", ".");
+        if !normalized.contains('.') {
+            return Ok(None); // registered scalars and native types stay verbatim
+        }
+        return match catalog.resolve(&normalized) {
+            Some(hash) => Ok(Some(
+                structure_reference(hash).map_err(|error| invalid(error.to_string()))?,
+            )),
+            // Authored structure names must resolve once against the selected
+            // catalog; keeping an unresolved name would silently degrade the
+            // record checks downstream.
+            None => Err(invalid(format!(
+                "authored structure name {normalized:?} is not selected by the catalog"
+            ))),
+        };
+    }
+    if let Some(fields) = value.as_object().filter(|fields| fields.len() == 2) {
+        if let (Some(mode), Some(name)) = (
+            fields.get("&").and_then(Value::as_str),
+            fields.get("name").and_then(Value::as_str),
+        ) {
+            if !allow_borrow {
+                return Err(invalid(
+                    "borrowed record results are outside this slice; return the owned record",
+                ));
+            }
+            let Some(hash) = catalog.resolve(&name.replace("::", ".")) else {
+                return Err(invalid(format!(
+                    "borrowed type {name:?} does not name a structure selected by the catalog"
+                )));
+            };
+            let mut borrow = Map::new();
+            borrow.insert("borrow".into(), json!(mode));
+            borrow.insert(
+                "type".into(),
+                structure_reference(hash).map_err(|error| invalid(error.to_string()))?,
+            );
+            return Ok(Some(Value::Object(borrow)));
+        }
+    }
+    Ok(None)
+}
+
+// ---------------------------------------------------------------------------
+// Ownership checking
+// ---------------------------------------------------------------------------
+
+/// Check every function of the program against the record rules. The package
+/// supplies the combined closure; the bindings resolve bound calls to their
+/// exact callee signatures.
+pub(super) fn check_functions(
+    context: &StructureContext,
+    package_name: &str,
+    program_tables: &llmlang_spg::Tables,
+    package: &Package,
+    bindings: &native::CallBindings,
+) -> Result<()> {
+    if context.declarations.is_empty() {
+        return Ok(());
+    }
+    for (hash, row) in &program_tables["functions"] {
+        // Scalar functions keep their own verified fragment; only the native
+        // source path carries record forms.
+        if scalar_source::supported_signature(package, row) {
+            continue;
+        }
+        let Some(source) = row["canonical_body"].as_str() else {
+            continue;
+        };
+        let signature = package
+            .function_signature(row)
+            .map_err(|error| invalid(error.to_string()))?
+            .typed;
+        let mut checker = Checker {
+            context,
+            package_name,
+            package,
+            bindings,
+            caller: hash.clone(),
+            scopes: Vec::new(),
+            copyable: BTreeMap::new(),
+            terminated: false,
+        };
+        checker.check_function(&signature, source)?;
+    }
+    Ok(())
+}
+
+/// The kind of use an expression is put to. `Value` moves (or copies) its
+/// operand; `Read` inspects it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Usage {
+    Value,
+    Read,
+}
+
+/// The value type an expression produces.
+#[derive(Clone, Debug)]
+enum ValueKind {
+    Record {
+        hash: String,
+        /// The value is a projection of a borrowed place; it cannot move.
+        borrowed: bool,
+    },
+    Plain,
+}
+
+/// One tracked local or parameter place.
+#[derive(Clone, Debug)]
+struct Place {
+    kind: MemberKind,
+    mode: Mode,
+    mutable: bool,
+    /// Affine state: an owned non-copyable record that moved away.
+    moved: bool,
+    /// Initialized member names; scalar places use the empty-name sentinel.
+    init: BTreeSet<String>,
+    /// Total member count (one for a scalar place).
+    members: usize,
+    /// The `init` set is a lower bound (a branch or loop join).
+    partial: bool,
+}
+
+impl Place {
+    fn scalar(mutable: bool) -> Self {
+        let mut init = BTreeSet::new();
+        init.insert(String::new());
+        Self {
+            kind: MemberKind::Plain,
+            mode: Mode::Owned,
+            mutable,
+            moved: false,
+            init,
+            members: 1,
+            partial: false,
+        }
+    }
+
+    fn record(hash: String, mode: Mode, mutable: bool, members: usize) -> Self {
+        Self {
+            kind: MemberKind::Record(hash),
+            mode,
+            mutable,
+            moved: false,
+            init: BTreeSet::new(),
+            members,
+            partial: false,
+        }
+    }
+
+    fn initialized(&self, member: &str) -> bool {
+        self.init.contains(member)
+    }
+
+    fn complete(&self) -> bool {
+        self.init.len() == self.members && !self.partial
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Mode {
+    Owned,
+    Shared,
+    Exclusive,
+}
+
+fn deny(span: proc_macro2::Span, message: impl fmt::Display) -> ServerError {
+    let start = span.start();
+    validation(format!(
+        "record body line {}, column {}: {message}",
+        start.line,
+        start.column + 1
+    ))
+}
+
+/// The ownership checker for one function body.
+struct Checker<'a> {
+    context: &'a StructureContext,
+    package_name: &'a str,
+    package: &'a Package,
+    bindings: &'a native::CallBindings,
+    caller: String,
+    scopes: Vec<BTreeMap<String, Place>>,
+    copyable: BTreeMap<String, bool>,
+    /// The current path ended (a `return` or a call that never returns);
+    /// subsequent statements of the block are unreachable.
+    terminated: bool,
+}
+
+impl Checker<'_> {
+    fn check_function(&mut self, signature: &Value, source: &str) -> Result<()> {
+        let block: Block = syn::parse_str(source)
+            .map_err(|error| validation(format!("invalid function body text: {error}")))?;
+        // Signature descriptors must resolve in the closure; parameters arrive
+        // as places with their declared modes.
+        let mut parameters = BTreeMap::new();
+        for parameter in signature["parameters"].as_array().expect("typed parameters") {
+            let name = parameter["name"].as_str().expect("parameter name").to_owned();
+            let place = self.parameter_place(&parameter["type"])?;
+            parameters.insert(name, place);
+        }
+        if let Some(hash) = structure_reference_hash(&signature["result"])
+            .map_err(|error| invalid(error.to_string()))?
+        {
+            self.context.declaration(hash)?;
+        }
+        self.scopes.push(parameters);
+        self.statements(&block.stmts)?;
+        self.scopes.pop();
+        Ok(())
+    }
+
+    /// Build the tracked place of one signature parameter; record and borrow
+    /// descriptors must resolve in the closure. Parameters arrive fully
+    /// initialized.
+    fn parameter_place(&mut self, descriptor: &Value) -> Result<Place> {
+        if let Some(fields) = descriptor.as_object().filter(|fields| fields.len() == 2) {
+            if let (Some(mode), Some(inner)) =
+                (fields.get("borrow").and_then(Value::as_str), fields.get("type"))
+            {
+                let mode = match mode {
+                    "shared" => Mode::Shared,
+                    "exclusive" => Mode::Exclusive,
+                    other => return Err(invalid(format!("unknown borrow mode {other:?}"))),
+                };
+                let inner_reference = structure_reference_hash(inner)
+                    .map_err(|error| invalid(error.to_string()))?;
+                let hash = inner_reference.ok_or_else(|| {
+                    invalid("borrow descriptors wrap exact structure references in this slice")
+                })?;
+                let mut members = self.context.members(hash)?;
+                let count = members.len();
+                return Ok(Place {
+                    init: members.drain(..).map(|(member, _)| member).collect(),
+                    ..Place::record(hash.to_owned(), mode, false, count)
+                });
+            }
+        }
+        let reference = structure_reference_hash(descriptor)
+            .map_err(|error| invalid(error.to_string()))?;
+        if let Some(hash) = reference {
+            let members = self.context.members(hash)?;
+            let count = members.len();
+            return Ok(Place {
+                init: members.into_iter().map(|(member, _)| member).collect(),
+                ..Place::record(hash.to_owned(), Mode::Owned, false, count)
+            });
+        }
+        Ok(Place::scalar(false))
+    }
+
+    fn lookup(&self, name: &str) -> Option<&Place> {
+        self.scopes
+            .iter()
+            .rev()
+            .find_map(|scope| scope.get(name))
+    }
+
+    fn lookup_mut(&mut self, name: &str) -> Option<&mut Place> {
+        self.scopes
+            .iter_mut()
+            .rev()
+            .find_map(|scope| scope.get_mut(name))
+    }
+
+    fn bind(&mut self, name: String, place: Place) {
+        self.scopes
+            .last_mut()
+            .expect("open scope")
+            .insert(name, place);
+    }
+
+    // -- statements ---------------------------------------------------------
+
+    fn statements(&mut self, statements: &[Stmt]) -> Result<()> {
+        self.terminated = false;
+        for statement in statements {
+            if self.terminated {
+                break; // unreachable after a return or a never-returning call
+            }
+            self.statement(statement)?;
+        }
+        Ok(())
+    }
+
+    fn statement(&mut self, statement: &Stmt) -> Result<()> {
+        match statement {
+            Stmt::Local(local) if !local.attrs.is_empty() => Err(validation(
+                "attributes are outside the record source fragment",
+            )),
+            Stmt::Local(local) => {
+                if let Pat::Type(typed) = &local.pat {
+                    let Pat::Ident(binding) = typed.pat.as_ref() else {
+                        return Err(validation("record bodies bind plain local names"));
+                    };
+                    if binding.by_ref.is_some() || binding.subpat.is_some() {
+                        return Err(validation("record bodies bind plain local names"));
+                    }
+                    let name = binding.ident.to_string();
+                    let hash = self.type_hash(&typed.ty)?;
+                    let members = self.context.members(&hash)?.len();
+                    if local.init.is_some() {
+                        return Err(validation(
+                            "deferred record declarations take no initializer; assign members instead",
+                        ));
+                    }
+                    self.bind(name, Place::record(hash, Mode::Owned, binding.mutability.is_some(), members));
+                    return Ok(());
+                }
+                if matches!(&local.pat, Pat::Wild(_)) {
+                    let Some(init) = local.init.as_ref().filter(|init| init.diverge.is_none())
+                    else {
+                        return Err(validation("wildcard bindings require an initializer"));
+                    };
+                    self.expression(&init.expr, Usage::Read)?;
+                    return Ok(());
+                }
+                let Pat::Ident(binding) = &local.pat else {
+                    return Err(validation("record bodies bind plain local names"));
+                };
+                if binding.by_ref.is_some() || binding.subpat.is_some() {
+                    return Err(validation("record bodies bind plain local names"));
+                }
+                let name = binding.ident.to_string();
+                let mutable = binding.mutability.is_some();
+                let Some(init) = local.init.as_ref().filter(|init| init.diverge.is_none())
+                else {
+                    return Err(validation(format!(
+                        "local {name} requires an initializer; only record declarations may defer initialization"
+                    )));
+                };
+                let kind = self.expression(&init.expr, Usage::Value)?;
+                let place = match kind {
+                    ValueKind::Record { hash, borrowed: false } => {
+                        let members = self.context.members(&hash)?.len();
+                        let mut place = Place::record(hash, Mode::Owned, mutable, members);
+                        let hash = match &place.kind {
+                            MemberKind::Record(hash) => hash.clone(),
+                            MemberKind::Plain => String::new(),
+                        };
+                        place.init = self
+                            .context
+                            .members(&hash)?
+                            .into_iter()
+                            .map(|(member, _)| member)
+                            .collect();
+                        place
+                    }
+                    ValueKind::Record { borrowed: true, .. } => {
+                        return Err(validation(
+                            "a borrowed value cannot initialize an owned local",
+                        ))
+                    }
+                    ValueKind::Plain => Place::scalar(mutable),
+                };
+                self.bind(name, place);
+                Ok(())
+            }
+            Stmt::Item(_) => Err(validation(
+                "nested items are outside the record source fragment",
+            )),
+            Stmt::Expr(expr, _) => match expr {
+                Expr::Assign(assign) => self.assign(assign),
+                Expr::While(looped) => self.while_statement(looped),
+                Expr::Loop(looped) => self.loop_statement(&looped.body),
+                Expr::ForLoop(looped) => self.loop_statement(&looped.body),
+                Expr::Return(value) => {
+                    if let Some(value) = &value.expr {
+                        self.expression(value, Usage::Value)?;
+                    }
+                    self.terminated = true;
+                    Ok(())
+                }
+                _ => {
+                    // A tail expression is the block's value; a terminated
+                    // statement only reads.
+                    let usage = if matches!(statement, Stmt::Expr(_, None)) {
+                        Usage::Value
+                    } else {
+                        Usage::Read
+                    };
+                    self.expression(expr, usage)?;
+                    if self.terminates(expr)? {
+                        self.terminated = true;
+                    }
+                    Ok(())
+                }
+            },
+            Stmt::Macro(mac) => Err(validation(format!(
+                "macros are outside the record source fragment: {}",
+                mac.mac.path
+                    .get_ident()
+                    .map(ToString::to_string)
+                    .unwrap_or_default()
+            ))),
+        }
+    }
+
+    /// Resolve a source type spelling to its structure revision.
+    fn type_hash(&self, kind: &syn::Type) -> Result<String> {
+        let syn::Type::Path(path) = kind else {
+            return Err(validation(
+                "deferred initialization is only available for record types in this slice",
+            ));
+        };
+        if path.qself.is_some() || path.path.leading_colon.is_some() {
+            return Err(validation("deferred initialization requires a plain record name"));
+        }
+        let name = path
+            .path
+            .segments
+            .iter()
+            .map(|segment| segment.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::");
+        self.context.resolve(&name).ok_or_else(|| {
+            validation(format!(
+                "type {name:?} does not name a structure selected by the catalog"
+            ))
+        })
+    }
+
+    /// Whether the statement's call never returns, so the path ends here.
+    fn terminates(&mut self, expr: &Expr) -> Result<bool> {
+        let Expr::Call(call) = expr else {
+            return Ok(false);
+        };
+        let Expr::Path(path) = call.func.as_ref() else {
+            return Ok(false);
+        };
+        let name = path
+            .path
+            .segments
+            .iter()
+            .map(|segment| segment.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::");
+        if name == "builtin__trap" {
+            return Ok(true);
+        }
+        if name.starts_with("builtin__") || matches!(name.as_str(), "Some" | "Ok" | "Err") {
+            return Ok(false);
+        }
+        let signature = if name == "call" {
+            self.direct_signature(call)?
+        } else {
+            self.bound_signature(&name)?
+        };
+        Ok(signature["result"].as_str() == Some("Never"))
+    }
+
+    fn while_statement(&mut self, looped: &syn::ExprWhile) -> Result<()> {
+        let condition = self.expression(&looped.cond, Usage::Read)?;
+        if matches!(condition, ValueKind::Record { .. }) {
+            return Err(validation("loop conditions are scalar in this slice"));
+        }
+        self.loop_statement(&looped.body)
+    }
+
+    /// A loop body runs zero or more times: the state after the loop joins
+    /// the entry state with the body-exit state, so a move or initialization
+    /// inside the loop is only guaranteed when it happens before the loop.
+    fn loop_statement(&mut self, body: &Block) -> Result<()> {
+        let base = self.scopes.last().expect("open scope").clone();
+        let outer_terminated = self.terminated;
+        self.scopes.push(base.clone());
+        self.terminated = false;
+        self.statements(&body.stmts)?;
+        let body_terminated = self.terminated;
+        self.terminated = outer_terminated;
+        let after = self.scopes.pop().expect("loop scope");
+        // A body that always exits runs at most once; the state after the
+        // loop is then the state before it.
+        let after = if body_terminated { base.clone() } else { after };
+        let joined = join_after(base, &after);
+        *self.scopes.last_mut().expect("open scope") = joined;
+        Ok(())
+    }
+
+    // -- assignment ---------------------------------------------------------
+
+    fn assign(&mut self, assign: &syn::ExprAssign) -> Result<()> {
+        let Some((root, members)) = self.place_path(&assign.left) else {
+            return Err(validation("assignment targets a place path rooted at a local"));
+        };
+        {
+            let place = self
+                .lookup(&root)
+                .ok_or_else(|| validation(format!("unknown local {root}")))?;
+            if place.moved {
+                return Err(validation(format!("use after move: {root}")));
+            }
+            if place.mode == Mode::Shared {
+                return Err(deny(assign.span(), format!(
+                    "cannot mutate {root} through a shared borrow; an exclusive borrow authorizes writes"
+                )));
+            }
+            if members.is_empty() {
+                if place.mode != Mode::Owned {
+                    return Err(validation("a borrowed place cannot be reassigned as a whole"));
+                }
+                if !place.mutable {
+                    return Err(deny(assign.span(), format!(
+                        "cannot assign to immutable local {root}; declare it with let mut"
+                    )));
+                }
+            }
+        }
+        let target = self.resolve_place(&root, &members, true)?;
+        let value = self.expression(&assign.right, Usage::Value)?;
+        match (&target.kind, &value) {
+            (MemberKind::Plain, ValueKind::Plain) => {}
+            (
+                MemberKind::Record(expected),
+                ValueKind::Record {
+                    hash: actual,
+                    borrowed: false,
+                },
+            ) => {
+                if expected != actual {
+                    return Err(deny(assign.span(), format!(
+                        "record field {}: assigned value has another structure revision",
+                        members.join(".")
+                    )));
+                }
+            }
+            (MemberKind::Record(_), ValueKind::Record { borrowed: true, .. }) => {
+                return Err(validation("a borrowed value cannot initialize an owned place"));
+            }
+            _ => {
+                return Err(deny(assign.span(), format!(
+                    "record member {}: assigned value has another type",
+                    members.join(".")
+                )))
+            }
+        }
+        let initialized = match &target.kind {
+            MemberKind::Plain => vec![String::new()],
+            MemberKind::Record(hash) => self
+                .context
+                .members(hash)?
+                .into_iter()
+                .map(|(member, _)| member)
+                .collect(),
+        };
+        let place = self.lookup_mut(&root).expect("root resolved for assignment");
+        if members.is_empty() {
+            place.init = initialized.into_iter().collect();
+            place.partial = false;
+            place.moved = false;
+            return Ok(());
+        }
+        // Only a direct member of the tracked place updates its init set;
+        // deeper writes address a stored sub-record, which is complete.
+        if members.len() == 1 {
+            place.init.insert(target.member);
+        }
+        Ok(())
+    }
+
+    // -- place paths --------------------------------------------------------
+
+    /// The root local and member path of a place expression, if it is one.
+    fn place_path(&self, expr: &Expr) -> Option<(String, Vec<String>)> {
+        match expr {
+            Expr::Path(path)
+                if path.qself.is_none()
+                    && path.attrs.is_empty()
+                    && path.path.get_ident().is_some() =>
+            {
+                Some((path.path.get_ident().unwrap().to_string(), Vec::new()))
+            }
+            Expr::Field(field) if field.attrs.is_empty() => {
+                let (root, mut members) = self.place_path(&field.base)?;
+                members.push(match &field.member {
+                    syn::Member::Named(ident) => ident.to_string(),
+                    syn::Member::Unnamed(_) => return None,
+                });
+                Some((root, members))
+            }
+            _ => None,
+        }
+    }
+
+    /// Walk a place path, checking initialization and visibility along the
+    /// whole path. A write to the addressed member does not require it to be
+    /// initialized yet. Returns the kind of the addressed member.
+    fn resolve_place(&mut self, root: &str, members: &[String], write: bool) -> Result<MemberTarget> {
+        let place = self
+            .lookup(root)
+            .ok_or_else(|| validation(format!("unknown local {root}")))?
+            .clone();
+        if place.moved {
+            return Err(validation(format!("use after move: {root}")));
+        }
+        let mut kind = place.kind.clone();
+        for (index, member) in members.iter().enumerate() {
+            let MemberKind::Record(hash) = &kind else {
+                return Err(validation(format!(
+                    "member {:?} projects through a scalar value",
+                    members[..=index].join(".")
+                )));
+            };
+            let hash = hash.clone();
+            self.check_visibility(
+                &hash,
+                &format!("{}.{}", root, members[..=index].join(".")),
+            )?;
+            let member_kind = self.context.member(&hash, member)?;
+            let last = index + 1 == members.len();
+            let place = self.lookup(root).expect("root tracked");
+            // Only the root composite tracks per-member initialization; a
+            // stored sub-record arrived through a move or a copy and is
+            // therefore complete by construction.
+            if index == 0 && !place.initialized(member) && !(write && last) {
+                return Err(deny(
+                    proc_macro2::Span::call_site(),
+                    format!("read of uninitialized member {}.{}", root, member),
+                ));
+            }
+            kind = member_kind;
+        }
+        Ok(MemberTarget {
+            member: members.last().cloned().unwrap_or_default(),
+            kind,
+        })
+    }
+
+    /// Package-restricted representation: the declaring package only. Exact
+    /// hash pins and imported dumps grant no additional access.
+    fn check_visibility(&self, hash: &str, path: &str) -> Result<()> {
+        if self.context.restricted(hash)?
+            && self.context.owners.get(hash).map(String::as_str) != Some(self.package_name)
+        {
+            return Err(validation(format!(
+                "field projection {path} requires the declaring package; {} restricts its representation",
+                self.context.name(hash)
+            )));
+        }
+        Ok(())
+    }
+
+    // -- expressions --------------------------------------------------------
+
+    fn expression(&mut self, expr: &Expr, usage: Usage) -> Result<ValueKind> {
+        match expr {
+            Expr::Lit(literal) if literal.attrs.is_empty() => Ok(ValueKind::Plain),
+            Expr::Paren(group) if group.attrs.is_empty() => self.expression(&group.expr, usage),
+            Expr::Group(group) if group.attrs.is_empty() => self.expression(&group.expr, usage),
+            Expr::Unary(unary) if unary.attrs.is_empty() => {
+                let value = self.expression(&unary.expr, Usage::Read)?;
+                self.require_plain(unary.span(), &[value], "unary operands")?;
+                Ok(ValueKind::Plain)
+            }
+            Expr::Binary(binary) if binary.attrs.is_empty() => {
+                let left = self.expression(&binary.left, Usage::Read)?;
+                let right = self.expression(&binary.right, Usage::Read)?;
+                self.require_plain(binary.span(), &[left, right], "binary operands")?;
+                Ok(ValueKind::Plain)
+            }
+            Expr::Cast(cast) if cast.attrs.is_empty() => {
+                let value = self.expression(&cast.expr, Usage::Read)?;
+                self.require_plain(cast.span(), &[value], "cast operands")?;
+                Ok(ValueKind::Plain)
+            }
+            Expr::Path(path)
+                if path.qself.is_none() && path.attrs.is_empty() && path.path.get_ident().is_some() =>
+            {
+                let name = path.path.get_ident().unwrap().to_string();
+                self.use_place(&name, usage)
+            }
+            Expr::Field(field) if field.attrs.is_empty() => {
+                if let Some((root, members)) = self.place_path(expr) {
+                    let target = self.resolve_place(&root, &members, false)?;
+                    return match &target.kind {
+                        MemberKind::Plain => Ok(ValueKind::Plain),
+                        MemberKind::Record(hash) => Ok(ValueKind::Record {
+                            hash: hash.clone(),
+                            borrowed: self.borrowed_root(&root),
+                        }),
+                    };
+                }
+                // A projection of a temporary value, for example
+                // `make_pair(1).left`: the temporary is always complete.
+                let base = self.expression(&field.base, Usage::Read)?;
+                let syn::Member::Named(member) = &field.member else {
+                    return Err(validation("record projections name members"));
+                };
+                self.project_value(&base, &member.to_string())
+            }
+            Expr::Struct(record) if record.attrs.is_empty() => self.literal(record),
+            Expr::Call(call) if call.attrs.is_empty() => self.call(call),
+            Expr::Reference(reference) if reference.attrs.is_empty() => {
+                let inner = self.expression(&reference.expr, Usage::Read)?;
+                if matches!(inner, ValueKind::Record { .. }) {
+                    return Err(validation(
+                        "borrows may only be passed directly to a call in this slice",
+                    ));
+                }
+                Ok(ValueKind::Plain)
+            }
+            Expr::MethodCall(call) => Err(validation(format!(
+                "method calls on records arrive with bound receivers ({}); use an explicit operation",
+                call.method
+            ))),
+            Expr::Assign(_) => Err(validation(
+                "assignment is a statement; it cannot appear in an expression position",
+            )),
+            Expr::Closure(closure) => {
+                // Conservative capture check: closures must not capture
+                // record places (no escaping borrows or moves in this slice).
+                let captured = self.record_captures(&closure.body);
+                if !captured.is_empty() {
+                    return Err(validation(format!(
+                        "a closure cannot capture record values: {}",
+                        captured.join(", ")
+                    )));
+                }
+                Ok(ValueKind::Plain)
+            }
+            Expr::If(branch) => {
+                self.if_expression(branch)?;
+                Ok(ValueKind::Plain)
+            }
+            Expr::Match(m) if m.attrs.is_empty() => {
+                let scrutinee = self.expression(&m.expr, Usage::Read)?;
+                if matches!(scrutinee, ValueKind::Record { .. }) {
+                    return Err(validation(
+                        "match on record values is outside this slice; use explicit operations",
+                    ));
+                }
+                let base = self.scopes.last().expect("open scope").clone();
+                let outer_terminated = self.terminated;
+                let mut joined: Option<BTreeMap<String, Place>> = None;
+                let mut all_terminated = true;
+                for arm in &m.arms {
+                    if let Some((_, guard)) = &arm.guard {
+                        self.expression(guard, Usage::Read)?;
+                    }
+                    self.scopes.push(base.clone());
+                    self.terminated = false;
+                    let body = match arm.body.as_ref() {
+                        Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() => {
+                            self.statements(&block.block.stmts)
+                        }
+                        other => self.expression(other, Usage::Read).map(|_| ()),
+                    };
+                    let arm_terminated = self.terminated;
+                    all_terminated &= arm_terminated;
+                    let after = self.scopes.pop().expect("arm scope");
+                    if !arm_terminated {
+                        joined = Some(match joined {
+                            Some(joined) => join_after(joined, &after),
+                            None => after,
+                        });
+                    }
+                    body?;
+                }
+                if let Some(joined) = joined {
+                    *self.scopes.last_mut().expect("open scope") = joined;
+                } else {
+                    *self.scopes.last_mut().expect("open scope") = base;
+                }
+                self.terminated = outer_terminated || all_terminated;
+                Ok(ValueKind::Plain)
+            }
+            Expr::Block(block) if block.attrs.is_empty() => {
+                self.scopes
+                    .push(self.scopes.last().expect("open scope").clone());
+                let result = self.statements(&block.block.stmts);
+                self.scopes.pop();
+                result?;
+                Ok(ValueKind::Plain)
+            }
+            Expr::While(_) | Expr::Loop(_) | Expr::ForLoop(_) => {
+                Err(validation("use a statement for loops"))
+            }
+            Expr::Return(value) => {
+                if let Some(value) = &value.expr {
+                    self.expression(value, Usage::Value)?;
+                }
+                Ok(ValueKind::Plain)
+            }
+            Expr::Break(value) => {
+                if let Some(value) = &value.expr {
+                    let kind = self.expression(value, Usage::Read)?;
+                    if matches!(kind, ValueKind::Record { .. }) {
+                        return Err(validation(
+                            "record values do not cross break in this slice",
+                        ));
+                    }
+                }
+                Ok(ValueKind::Plain)
+            }
+            Expr::Continue(_) => Ok(ValueKind::Plain),
+            Expr::Tuple(tuple) => {
+                for element in &tuple.elems {
+                    let kind = self.expression(element, Usage::Read)?;
+                    if matches!(kind, ValueKind::Record { .. }) {
+                        return Err(validation("record values do not enter tuples in this slice"));
+                    }
+                }
+                Ok(ValueKind::Plain)
+            }
+            Expr::Array(array) => {
+                for element in &array.elems {
+                    let kind = self.expression(element, Usage::Read)?;
+                    if matches!(kind, ValueKind::Record { .. }) {
+                        return Err(validation("record values do not enter arrays in this slice"));
+                    }
+                }
+                Ok(ValueKind::Plain)
+            }
+            Expr::Index(index) => {
+                let base = self.expression(&index.expr, Usage::Read)?;
+                self.expression(&index.index, Usage::Read)?;
+                self.require_plain(index.span(), &[base], "indexed operands")?;
+                Ok(ValueKind::Plain)
+            }
+            _ => Err(validation("expression is outside the record source fragment")),
+        }
+    }
+
+    fn require_plain(&self, span: proc_macro2::Span, values: &[ValueKind], what: &str) -> Result<()> {
+        if values
+            .iter()
+            .any(|value| matches!(value, ValueKind::Record { .. }))
+        {
+            return Err(deny(span, format!("{what} do not accept record values in this slice")));
+        }
+        Ok(())
+    }
+
+    /// By-value or read use of a named place.
+    fn use_place(&mut self, name: &str, usage: Usage) -> Result<ValueKind> {
+        let place = self
+            .lookup(name)
+            .ok_or_else(|| validation(format!("unknown local {name}")))?
+            .clone();
+        if place.moved {
+            return Err(validation(format!("use after move: {name}")));
+        }
+        let MemberKind::Record(hash) = &place.kind else {
+            return Ok(ValueKind::Plain);
+        };
+        match place.mode {
+            Mode::Shared | Mode::Exclusive => {
+                if usage == Usage::Value {
+                    return Err(validation(format!(
+                        "cannot move the borrowed place {name}; move the owning value"
+                    )));
+                }
+                Ok(ValueKind::Record {
+                    hash: hash.clone(),
+                    borrowed: true,
+                })
+            }
+            Mode::Owned => {
+                if usage == Usage::Value {
+                    let copyable = self.context.copyable(hash, &mut self.copyable)?;
+                    {
+                        let place = self.lookup(name).expect("tracked place");
+                        if !place.complete() {
+                            return Err(validation(format!(
+                                "cannot expose {name}: the record is not fully initialized"
+                            )));
+                        }
+                    }
+                    if !copyable {
+                        self.lookup_mut(name).expect("tracked place").moved = true;
+                    }
+                }
+                Ok(ValueKind::Record {
+                    hash: hash.clone(),
+                    borrowed: false,
+                })
+            }
+        }
+    }
+
+    /// Project a member of an already-evaluated value.
+    fn project_value(&mut self, base: &ValueKind, member: &str) -> Result<ValueKind> {
+        let ValueKind::Record { hash, borrowed } = base else {
+            return Err(validation("projections apply to record values"));
+        };
+        let hash = hash.clone();
+        self.check_visibility(&hash, member)?;
+        match self.context.member(&hash, member)? {
+            MemberKind::Plain => Ok(ValueKind::Plain),
+            MemberKind::Record(child) => Ok(ValueKind::Record {
+                hash: child,
+                borrowed: *borrowed,
+            }),
+        }
+    }
+
+    /// Whether the named root place is behind a borrow.
+    fn borrowed_root(&self, root: &str) -> bool {
+        self.lookup(root)
+            .is_some_and(|place| place.mode != Mode::Owned)
+    }
+
+    /// One record literal: declaration-ordered initializers, all members,
+    /// construction restricted to the declaring owner.
+    fn literal(&mut self, record: &syn::ExprStruct) -> Result<ValueKind> {
+        if record.qself.is_some() || record.rest.is_some() {
+            return Err(validation("record literals initialize every member exactly once"));
+        }
+        let name = record
+            .path
+            .segments
+            .iter()
+            .map(|segment| segment.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::");
+        let hash = self.context.resolve(&name).ok_or_else(|| {
+            deny(
+                record.path.span(),
+                format!(
+                    "record literal {name:?} does not name a structure selected by the catalog"
+                ),
+            )
+        })?;
+        if self.context.restricted(&hash)?
+            && self.context.owners.get(&hash).map(String::as_str) != Some(self.package_name)
+        {
+            return Err(validation(format!(
+                "record construction requires the declaring package; {} restricts its representation",
+                self.context.name(&hash)
+            )));
+        }
+        let members = self.context.members(&hash)?;
+        let mut seen = BTreeSet::new();
+        for (index, field) in record.fields.iter().enumerate() {
+            let syn::Member::Named(member) = &field.member else {
+                return Err(validation("record literals name members"));
+            };
+            let member = member.to_string();
+            let Some((expected, expected_kind)) = members.get(index) else {
+                return Err(deny(field.span(), format!(
+                    "record literal {name:?} initializes more members than declared ({member:?})"
+                )));
+            };
+            if !seen.insert(member.clone()) {
+                return Err(deny(field.span(), format!(
+                    "duplicate initializer for {member:?} in record literal {name:?}"
+                )));
+            }
+            if expected != &member {
+                return Err(deny(field.span(), format!(
+                    "record literal {name:?} initializes {member:?} out of declaration order; expected {expected:?}"
+                )));
+            }
+            let kind = self.expression(&field.expr, Usage::Value)?;
+            match (expected_kind, &kind) {
+                (MemberKind::Plain, ValueKind::Plain) => {}
+                (
+                    MemberKind::Record(expected),
+                    ValueKind::Record {
+                        hash: actual,
+                        borrowed: false,
+                    },
+                ) => {
+                    if expected != actual {
+                        return Err(deny(field.span(), format!(
+                            "record member {member:?}: initialized value has another structure revision"
+                        )));
+                    }
+                }
+                (MemberKind::Record(_), ValueKind::Record { borrowed: true, .. }) => {
+                    return Err(deny(field.span(), format!(
+                        "record member {member:?}: a borrowed value cannot initialize an owned member"
+                    )))
+                }
+                _ => {
+                    return Err(deny(field.span(), format!(
+                        "record member {member:?}: initialized value has another type"
+                    )))
+                }
+            }
+        }
+        if seen.len() != members.len() {
+            let missing: Vec<_> = members
+                .iter()
+                .filter(|(member, _)| !seen.contains(member))
+                .map(|(member, _)| member.clone())
+                .collect();
+            return Err(deny(record.span(), format!(
+                "record literal {name:?} is missing initializers for {}",
+                missing.join(", ")
+            )));
+        }
+        Ok(ValueKind::Record {
+            hash,
+            borrowed: false,
+        })
+    }
+
+    /// One call: bound names, exact `call(...)` pins, and the sum-type
+    /// constructors of the existing fragment (record values stay outside).
+    fn call(&mut self, call: &syn::ExprCall) -> Result<ValueKind> {
+        let Expr::Path(path) = call.func.as_ref() else {
+            return Err(validation("record bodies call plain source names"));
+        };
+        if path.qself.is_some() || !path.attrs.is_empty() {
+            return Err(validation("record bodies call plain source names"));
+        }
+        let name = path
+            .path
+            .segments
+            .iter()
+            .map(|segment| segment.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::");
+        let signature = if name == "call" {
+            self.direct_signature(call)?
+        } else if matches!(name.as_str(), "Some" | "Ok" | "Err") {
+            let argument = call.args.first().ok_or_else(|| {
+                validation(format!("{name} requires one argument"))
+            })?;
+            let kind = self.expression(argument, Usage::Value)?;
+            if matches!(kind, ValueKind::Record { .. }) {
+                return Err(validation(
+                    "record values do not enter sum-type constructors in this slice",
+                ));
+            }
+            return Ok(ValueKind::Plain);
+        } else if name.starts_with("builtin__") {
+            return Ok(ValueKind::Plain);
+        } else {
+            self.bound_signature(&name)?
+        };
+        let arguments = if name == "call" {
+            call.args.iter().skip(2).collect::<Vec<_>>()
+        } else {
+            call.args.iter().collect::<Vec<_>>()
+        };
+        self.arguments(&arguments, &signature)?;
+        self.result_kind(&signature["result"])
+    }
+
+    /// The typed signature of a direct exact call pin.
+    fn direct_signature(&mut self, call: &syn::ExprCall) -> Result<Value> {
+        let mut args = call.args.iter();
+        let Some(Expr::Lit(literal)) = args.next() else {
+            return Err(validation("call requires a literal implementation hash"));
+        };
+        let syn::Lit::Str(text) = &literal.lit else {
+            return Err(validation("call requires a literal implementation hash"));
+        };
+        let spelled = text.value();
+        validate_structure_hash(&spelled)
+            .or_else(|_| {
+                let bare = spelled.trim_start_matches("sha256:");
+                if bare.len() == 64
+                    && bare.bytes().all(|byte| byte.is_ascii_digit() || byte.is_ascii_hexdigit())
+                {
+                    Ok(())
+                } else {
+                    Err(invalid("direct call requires a lowercase SHA-256 hash"))
+                }
+            })
+            .map_err(|error| invalid(error.to_string()))?;
+        let key = if spelled.starts_with("sha256:") {
+            spelled.clone()
+        } else {
+            format!("sha256:{spelled}")
+        };
+        let row = self.package.tables["functions"]
+            .get(&key)
+            .ok_or_else(|| validation("direct call pins an unknown implementation"))?;
+        self.package
+            .function_signature(row)
+            .map(|signature| signature.typed)
+            .map_err(|error| invalid(error.to_string()))
+    }
+
+    /// The typed signature of a bound source name under the pinned target.
+    fn bound_signature(&mut self, name: &str) -> Result<Value> {
+        let catalog = self
+            .bindings
+            .get(&self.caller)
+            .ok_or_else(|| validation("missing native interface catalog"))?;
+        let mut matches = catalog.values().filter(|binding| {
+            let (namespace, symbol) = binding.pin.name.rsplit_once('.').unwrap();
+            name == binding.pin.name.replace('.', "::")
+                || (namespace != BUILTIN && name == symbol)
+        });
+        let binding = matches
+            .next()
+            .ok_or_else(|| validation(format!("call has no interface binding: {name}")))?;
+        if matches.next().is_some() {
+            return Err(validation(format!("ambiguous interface call {name}")));
+        }
+        let (_, implementation) = binding
+            .select(native::LINUX_X86_64, &self.package.tables["functions"])
+            .map_err(|error| validation(error.to_string()))?;
+        self.package
+            .function_signature(&self.package.tables["functions"][implementation])
+            .map(|signature| signature.typed)
+            .map_err(|error| invalid(error.to_string()))
+    }
+
+    /// Check the arguments of one call against the callee parameter modes.
+    fn arguments(&mut self, arguments: &[&Expr], signature: &Value) -> Result<()> {
+        let parameters = signature["parameters"].as_array().expect("typed parameters");
+        if arguments.len() != parameters.len() {
+            return Err(validation(format!(
+                "call expects {} arguments, found {}",
+                parameters.len(),
+                arguments.len()
+            )));
+        }
+        for (parameter, argument) in parameters.iter().zip(arguments.iter().map(|expr| *expr)) {
+            if let Some(fields) = parameter["type"].as_object().filter(|fields| fields.len() == 2) {
+                if let (Some(mode), Some(inner)) =
+                    (fields.get("borrow").and_then(Value::as_str), fields.get("type"))
+                {
+                    self.borrow_argument(argument, mode, inner)?;
+                    continue;
+                }
+            }
+            let expected = self.parameter_place(&parameter["type"])?.kind;
+            match &expected {
+                MemberKind::Record(hash) => {
+                    let kind = self.expression(argument, Usage::Value)?;
+                    let ValueKind::Record {
+                        hash: actual,
+                        borrowed,
+                    } = kind
+                    else {
+                        return Err(deny(argument.span(), format!(
+                            "parameter {}: expected a record value",
+                            parameter["name"].as_str().unwrap_or("?")
+                        )));
+                    };
+                    if borrowed {
+                        return Err(validation(format!(
+                            "parameter {}: cannot move a borrowed value",
+                            parameter["name"].as_str().unwrap_or("?")
+                        )));
+                    }
+                    if &actual != hash {
+                        return Err(deny(argument.span(), format!(
+                            "parameter {}: argument has another structure revision",
+                            parameter["name"].as_str().unwrap_or("?")
+                        )));
+                    }
+                }
+                MemberKind::Plain => {
+                    let kind = self.expression(argument, Usage::Read)?;
+                    if matches!(kind, ValueKind::Record { .. }) {
+                        return Err(deny(argument.span(), format!(
+                            "parameter {}: expected a scalar value",
+                            parameter["name"].as_str().unwrap_or("?")
+                        )));
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// One borrow-form argument: `&place` for shared, `&mut place` for
+    /// exclusive. The place is an owned local or a member path through one;
+    /// the borrow is a temporary call argument and cannot escape.
+    fn borrow_argument(&mut self, argument: &Expr, mode: &str, expected: &Value) -> Result<()> {
+        let Expr::Reference(reference) = argument else {
+            return Err(deny(argument.span(), format!(
+                "this parameter takes a {mode} borrow; pass & or &mut of a place"
+            )));
+        };
+        if reference.mutability.is_some() != (mode == "exclusive") {
+            return Err(deny(argument.span(), format!(
+                "this parameter takes a {mode} borrow; the argument's borrow mode differs"
+            )));
+        }
+        let Some((root, members)) = self.place_path(&reference.expr) else {
+            return Err(validation("borrow arguments take a place path rooted at a local"));
+        };
+        let place = self
+            .lookup(&root)
+            .ok_or_else(|| validation(format!("unknown local {root}")))?
+            .clone();
+        if place.moved {
+            return Err(validation(format!("use after move: {root}")));
+        }
+        match place.mode {
+            Mode::Shared => {
+                return Err(deny(reference.span(), format!(
+                    "cannot borrow {root} through a shared borrow"
+                )))
+            }
+            Mode::Exclusive if mode == "exclusive" => {
+                return Err(deny(
+                    reference.span(),
+                    format!("cannot take &mut of {root} through an exclusive borrow"),
+                ))
+            }
+            Mode::Owned if mode == "exclusive" && !place.mutable => {
+                return Err(deny(reference.span(), format!(
+                    "cannot take &mut of immutable local {root}; declare it with let mut"
+                )));
+            }
+            _ => {}
+        }
+        let target = self.resolve_place(&root, &members, false)?;
+        let MemberKind::Record(hash) = &target.kind else {
+            return Err(validation("borrows of scalar places keep their existing forms"));
+        };
+        if members.is_empty() && !place.complete() {
+            return Err(validation(format!(
+                "cannot borrow {root}: the record is not fully initialized"
+            )));
+        }
+        let expected = structure_reference_hash(expected)
+            .map_err(|error| invalid(error.to_string()))?
+            .ok_or_else(|| {
+                invalid("borrow parameters wrap exact structure references in this slice")
+            })?;
+        if hash != expected {
+            return Err(validation(
+                "borrowed argument has another structure revision than the parameter",
+            ));
+        }
+        Ok(())
+    }
+
+    fn result_kind(&self, descriptor: &Value) -> Result<ValueKind> {
+        if let Some(hash) = structure_reference_hash(descriptor)
+            .map_err(|error| invalid(error.to_string()))?
+        {
+            return Ok(ValueKind::Record {
+                hash: hash.to_owned(),
+                borrowed: false,
+            });
+        }
+        Ok(ValueKind::Plain)
+    }
+
+    fn if_expression(&mut self, branch: &syn::ExprIf) -> Result<()> {
+        let condition = self.expression(&branch.cond, Usage::Read)?;
+        if matches!(condition, ValueKind::Record { .. }) {
+            return Err(validation("branch conditions are scalar in this slice"));
+        }
+        let outer_terminated = self.terminated;
+        let base = self.scopes.last().expect("open scope").clone();
+        self.scopes.push(base.clone());
+        self.terminated = false;
+        self.statements(&branch.then_branch.stmts)?;
+        let after_then = self.scopes.pop().expect("branch scope");
+        let then_terminated = self.terminated;
+        let after_else = if let Some((_, otherwise)) = &branch.else_branch {
+            self.scopes.push(base.clone());
+            self.terminated = false;
+            match otherwise.as_ref() {
+                Expr::If(nested) => self.if_expression(nested)?,
+                Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() => {
+                    self.statements(&block.block.stmts)?
+                }
+                _ => return Err(validation("expected else block")),
+            }
+            let after_else = self.scopes.pop().expect("branch scope");
+            (after_else, self.terminated)
+        } else {
+            (base.clone(), false)
+        };
+        let (after_else, else_terminated) = after_else;
+        // A terminated branch contributes no state after the branches; when
+        // both terminate, the code after the branches is unreachable.
+        let joined = match (then_terminated, else_terminated) {
+            (true, true) => {
+                self.terminated = outer_terminated || true;
+                base
+            }
+            (true, false) => after_else,
+            (false, true) => after_then,
+            (false, false) => {
+                self.terminated = outer_terminated;
+                join_branches(&after_then, &after_else)
+            }
+        };
+        *self.scopes.last_mut().expect("open scope") = joined;
+        Ok(())
+    }
+
+    /// Conservative capture scan: names used inside a closure body that
+    /// resolve to record places in the enclosing scopes.
+    fn record_captures(&self, body: &Expr) -> Vec<String> {
+        let mut names = BTreeSet::new();
+        collect_idents(body, &mut names);
+        names
+            .into_iter()
+            .filter(|name| {
+                self.lookup(name)
+                    .is_some_and(|place| matches!(place.kind, MemberKind::Record(_)))
+            })
+            .collect()
+    }
+}
+
+struct MemberTarget {
+    member: String,
+    kind: MemberKind,
+}
+
+/// The conservative state intersection of two paths that share the same
+/// places: a move or an initialization on either path alone becomes a lower
+/// bound after the join.
+fn join_after(
+    mut after: BTreeMap<String, Place>,
+    other: &BTreeMap<String, Place>,
+) -> BTreeMap<String, Place> {
+    for (name, place) in after.iter_mut() {
+        let Some(state) = other.get(name) else {
+            continue;
+        };
+        place.moved |= state.moved;
+        let before = place.init.clone();
+        place.init = before.intersection(&state.init).cloned().collect();
+        place.partial |= state.partial || before != state.init;
+    }
+    after
+}
+
+/// The state after `if`/`else`: the intersection of the two branch states,
+/// which need not agree with the state before the branches.
+fn join_branches(
+    after_then: &BTreeMap<String, Place>,
+    after_else: &BTreeMap<String, Place>,
+) -> BTreeMap<String, Place> {
+    join_after(after_then.clone(), after_else)
+}
+
+fn collect_idents(expr: &Expr, names: &mut BTreeSet<String>) {
+    use quote::ToTokens;
+    fn collect(tokens: proc_macro2::TokenStream, names: &mut BTreeSet<String>) {
+        for token in tokens {
+            match token {
+                proc_macro2::TokenTree::Ident(ident) => {
+                    names.insert(ident.to_string());
+                }
+                proc_macro2::TokenTree::Group(group) => collect(group.stream(), names),
+                _ => {}
+            }
+        }
+    }
+    collect(expr.to_token_stream(), names);
+}
+
+// ---------------------------------------------------------------------------
+// Layout validation and staging
+// ---------------------------------------------------------------------------
+
+/// Staged layout rows must agree with the derivation on the pinned target
+/// (fail-closed import check). A row for a type whose representation derives
+/// no descriptor is rejected outright.
+pub(super) fn check_layouts(package: &Package, context: &StructureContext) -> Result<()> {
+    if context.declarations.is_empty() {
+        return Ok(());
+    }
+    let mut by_type = BTreeMap::new();
+    for (hash, type_hash) in &context.types {
+        by_type.insert(type_hash.clone(), hash.clone());
+    }
+    let mut layouts = BTreeMap::new();
+    for (layout_hash, row) in &package.tables["structure_layouts"] {
+        let Some(profile) = row["target_abi_profile"].as_object() else {
+            return Err(invalid("layout rows carry a target ABI profile object"));
+        };
+        if profile.get("arch").and_then(Value::as_str) != Some("x86_64")
+            || profile.get("os").and_then(Value::as_str) != Some("linux")
+        {
+            continue; // only the pinned build target is re-derived here
+        }
+        let type_hash = row["type_hash"].as_str().ok_or_else(|| invalid("missing type hash"))?;
+        let Some(hash) = by_type.get(type_hash) else {
+            return Err(invalid(format!(
+                "layout row {layout_hash} names a structure type outside the authoring closure"
+            )));
+        };
+        if !layouts.contains_key(hash) {
+            derive_into(context, hash, &mut layouts)?;
+        }
+        let declaration = context.declaration(hash)?;
+        let representation = context
+            .representations
+            .get(type_hash)
+            .cloned()
+            .ok_or_else(|| invalid(format!("structure type {type_hash} has no representation")))?;
+        let derived = llmlang_spg::derive_c_layout(
+            &context.manifest,
+            declaration,
+            &representation,
+            &|child| {
+                layouts.get(child).cloned().ok_or_else(|| {
+                    llmlang_spg::Error::Invalid(format!(
+                        "nested structure {child} has no derived layout"
+                    ))
+                })
+            },
+        )
+        .map_err(|error| invalid(error.to_string()))?;
+        let Some(derived) = derived else {
+            return Err(invalid(format!(
+                "layout row {layout_hash} claims a descriptor for a default-representation structure"
+            )));
+        };
+        if derived.descriptor() != row["layout_descriptor"] {
+            return Err(invalid(format!(
+                "layout row {layout_hash} disagrees with the derived target layout of {}",
+                declaration.name
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// Derive and stage the target layout of every reachable structure with the
+/// `c` representation. Returns the descriptor of each such revision keyed by
+/// its declared name; the default representation claims no descriptor.
+pub(super) fn stage_layouts(
+    package: &mut Package,
+    context: &StructureContext,
+    reachable: &[String],
+    target: (&str, &str),
+) -> Result<BTreeMap<String, Value>> {
+    if reachable.is_empty() {
+        return Ok(BTreeMap::new());
+    }
+    let layouts = structure_layouts(context, reachable)?;
+    let profile = json!({"arch": target.0, "os": target.1});
+    let mut staged = BTreeMap::new();
+    for hash in reachable {
+        let Some(layout) = layouts.get(hash) else {
+            continue; // default representation: the placement stays a compiler decision
+        };
+        let declaration = context.declaration(hash)?;
+        let type_hash = context.types.get(hash).cloned().ok_or_else(|| {
+            invalid(format!("structure {hash} has no type row in the authoring closure"))
+        })?;
+        let descriptor = layout.descriptor();
+        package
+            .stage_structure_layout(&type_hash, &profile, &descriptor)
+            .map_err(|error| invalid(error.to_string()))?;
+        staged.insert(declaration.name.clone(), descriptor);
+    }
+    Ok(staged)
+}
+
+/// The derived C layout of every requested revision, including the nested
+/// components the derivation needs. Only `c` representations participate;
+/// a revision with the default representation derives no descriptor.
+pub(super) fn structure_layouts(
+    context: &StructureContext,
+    reachable: &[String],
+) -> Result<BTreeMap<String, llmlang_spg::DerivedLayout>> {
+    let mut layouts = BTreeMap::new();
+    for hash in reachable {
+        derive_into(context, hash, &mut layouts)?;
+    }
+    Ok(layouts)
+}
+
+fn derive_into(
+    context: &StructureContext,
+    hash: &str,
+    layouts: &mut BTreeMap<String, llmlang_spg::DerivedLayout>,
+) -> Result<()> {
+    if layouts.contains_key(hash) {
+        return Ok(());
+    }
+    let declaration = context.declaration(hash)?;
+    let representation = context
+        .types
+        .get(hash)
+        .and_then(|type_hash| context.representations.get(type_hash))
+        .cloned()
+        .ok_or_else(|| invalid(format!("structure {hash} has no type row")))?;
+    let components: Vec<String> = declaration
+        .parents
+        .iter()
+        .map(|parent| parent.struct_impl_hash.clone())
+        .chain(declaration.fields.iter().filter_map(|field| match member_kind(&field.r#type) {
+            MemberKind::Record(child) => Some(child),
+            MemberKind::Plain => None,
+        }))
+        .collect();
+    for component in components {
+        derive_into(context, &component, layouts)?;
+    }
+    let layout = llmlang_spg::derive_c_layout(
+        &context.manifest,
+        declaration,
+        &representation,
+        &|child| {
+            layouts.get(child).cloned().ok_or_else(|| {
+                llmlang_spg::Error::Invalid(format!(
+                    "nested structure {child} has no derived layout"
+                ))
+            })
+        },
+    )
+    .map_err(|error| invalid(error.to_string()))?;
+    if let Some(layout) = layout {
+        layouts.insert(hash.to_owned(), layout);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use llmlang_spg::{Manifest, STRUCTURE_LANGUAGE_VERSION};
+    use sha2::Digest;
+
+    const OWNER: &str = "records";
+
+    fn manifest() -> Manifest {
+        Manifest {
+            language_version: STRUCTURE_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        }
+    }
+
+    fn declaration(name: &str, fields: Value, field_access: &str, copy_policy: &str) -> Value {
+        json!({
+            "name": name,
+            "fields": fields,
+            "parents": [],
+            "field_access": field_access,
+            "copy_policy": copy_policy
+        })
+    }
+
+    fn stage(package: &mut Package, authored: &Value, representation: &Value) -> String {
+        let declaration = llmlang_spg::canonicalize_declaration(
+            &package.manifest,
+            &StructureCatalog::new(),
+            authored,
+        )
+        .unwrap();
+        let mut resolved = llmlang_spg::StructureResolver::new();
+        resolved.insert_package(package).unwrap();
+        package
+            .stage_structure(&declaration, representation, &resolved)
+            .unwrap()
+            .struct_impl_hash
+    }
+
+    /// A package with the staged fixture declarations:
+    /// - `trace.Event`: copyable, open;
+    /// - `trace.Seal`: forbidden Copy, open;
+    /// - `trace.Hold`: two `Seal` members, structural policy (derived
+    ///   non-copyable);
+    /// - `trace.Pair`: two `I64` members, open, `c` representation;
+    /// - `bank.Vault`: owner-restricted member, declared by another package.
+    fn fixture() -> (Package, StructureContext) {
+        let mut package = Package::empty(manifest());
+        let c = json!({"representation": "c"});
+        let seal = stage(
+            &mut package,
+            &declaration("trace.Seal", json!([{"name": "id", "type": "I64"}]), "open", "forbidden"),
+            &c,
+        );
+        let mut hashes = BTreeMap::from([
+            (
+                "trace.Event".to_owned(),
+                stage(
+                    &mut package,
+                    &declaration("trace.Event", json!([{"name": "id", "type": "I64"}]), "open", "structural"),
+                    &c,
+                ),
+            ),
+            ("trace.Seal".to_owned(), seal.clone()),
+            (
+                "trace.Pair".to_owned(),
+                stage(
+                    &mut package,
+                    &declaration(
+                        "trace.Pair",
+                        json!([
+                            {"name": "left", "type": "I64"},
+                            {"name": "right", "type": "I64"}
+                        ]),
+                        "open",
+                        "structural",
+                    ),
+                    &c,
+                ),
+            ),
+            (
+                "bank.Vault".to_owned(),
+                stage(
+                    &mut package,
+                    &declaration("bank.Vault", json!([{"name": "secret", "type": "I64"}]), "owner", "structural"),
+                    &c,
+                ),
+            ),
+        ]);
+        hashes.insert(
+            "trace.Hold".to_owned(),
+            stage(
+                &mut package,
+                &declaration(
+                    "trace.Hold",
+                    json!([
+                        {"name": "first", "type": {"struct_impl_hash": seal}},
+                        {"name": "second", "type": {"struct_impl_hash": seal}}
+                    ]),
+                    "open",
+                    "structural",
+                ),
+                &c,
+            ),
+        );
+        let mut context = StructureContext {
+            manifest: package.manifest.clone(),
+            ..Default::default()
+        };
+        for (name, hash) in &hashes {
+            context.catalog.insert(name, hash).unwrap();
+            let declaration = StructureDeclaration::decode(
+                &package.manifest,
+                &package.tables["structures"][hash]["canonical_declaration"],
+            )
+            .unwrap();
+            let type_hash = package.tables["structures"][hash]["type_hash"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+            let representation = package.tables["structure_types"][&type_hash]
+                ["representation_requirements"]
+                .clone();
+            context.types.insert(hash.clone(), type_hash.clone());
+            context.representations.insert(type_hash, representation);
+            context.declarations.insert(hash.clone(), declaration);
+            // `bank.Vault` is declared by another package; the rest by OWNER.
+            context.owners.insert(
+                hash.clone(),
+                if name == "bank.Vault" { "bank".into() } else { OWNER.into() },
+            );
+        }
+        (package, context)
+    }
+
+    fn stage_function(package: &mut Package, signature: &Value, body: &str) -> String {
+        let signature = package.stage_function_signature(signature).unwrap();
+        let identity = format!(
+            "sha256:{}",
+            sha2::Sha256::new()
+                .chain_update(format!("{body}{signature}").as_bytes())
+                .finalize()
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>()
+        );
+        package.tables.get_mut("functions").expect("functions").insert(
+            identity.clone(),
+            json!({
+                "impl_hash": identity, "function_signature_hash": signature,
+                "canonical_body": body, "arch": "", "os": "",
+                "provided_contract_hash": format!("sha256:{}", "0".repeat(64)),
+            }),
+        );
+        identity
+    }
+
+    fn check(package: &Package, context: &StructureContext, body: &str, signature: &Value) -> Result<()> {
+        let mut package = package.clone();
+        stage_function(&mut package, signature, body);
+        let bindings = BTreeMap::new();
+        let tables = package.tables.clone();
+        check_functions(context, OWNER, &tables, &package, &bindings).map(|_| ())
+    }
+
+    #[test]
+    fn literals_require_declaration_order_without_duplicates_or_gaps() {
+        let (package, context) = fixture();
+        let signature = json!({"parameters": [], "result": {"struct_impl_hash": context.catalog.resolve("trace.Pair").unwrap()}});
+        let hash = context.catalog.resolve("trace.Pair").unwrap();
+        let dbg = context.members(&hash).unwrap();
+        eprintln!("MEMBERS {dbg:?}");
+        check(&package, &context, r#"{ trace::Pair { left: 1i64, right: 2i64 } }"#, &signature).unwrap();
+
+        let out_of_order = r#"{ trace::Pair { right: 2i64, left: 1i64 } }"#;
+        let error = check(&package, &context, out_of_order, &signature).unwrap_err();
+        assert!(error.message.contains("out of declaration order"), "{}", error.message);
+
+        let duplicate = r#"{ trace::Pair { left: 1i64, left: 2i64, right: 3i64 } }"#;
+        let error = check(&package, &context, duplicate, &signature).unwrap_err();
+        assert!(error.message.contains("duplicate initializer"), "{}", error.message);
+
+        let missing = r#"{ trace::Pair { left: 1i64 } }"#;
+        let error = check(&package, &context, missing, &signature).unwrap_err();
+        assert!(error.message.contains("missing initializers"), "{}", error.message);
+
+        let extra = r#"{ trace::Pair { left: 1i64, right: 2i64, third: 3i64 } }"#;
+        let error = check(&package, &context, extra, &signature).unwrap_err();
+        assert!(error.message.contains("more members than declared"), "{}", error.message);
+
+        let unselected = r#"{ trace::Missing { } }"#;
+        let error = check(&package, &context, unselected, &signature).unwrap_err();
+        assert!(error.message.contains("does not name a structure"), "{}", error.message);
+    }
+
+    #[test]
+    fn move_once_and_copy_freely() {
+        let (package, context) = fixture();
+        // A forbidden-Copy record moves once; use after move is rejected.
+        let seal_result = json!({"parameters": [], "result": {"struct_impl_hash": context.catalog.resolve("trace.Seal").unwrap()}});
+        let moving = r#"{
+            let seal = trace::Seal { id: 7i64 };
+            let moved = seal;
+            moved
+        }"#;
+        check(&package, &context, moving, &seal_result).unwrap();
+        let after_move = r#"{
+            let seal = trace::Seal { id: 7i64 };
+            let moved = seal;
+            seal
+        }"#;
+        let error = check(&package, &context, after_move, &seal_result).unwrap_err();
+        assert!(error.message.contains("use after move"), "{}", error.message);
+
+        // A copyable record stays usable after a by-value use.
+        let event_result = json!({"parameters": [], "result": {"struct_impl_hash": context.catalog.resolve("trace.Event").unwrap()}});
+        let copying = r#"{
+            let event = trace::Event { id: 3i64 };
+            let copy = event;
+            let _ = copy.id;
+            event
+        }"#;
+        check(&package, &context, copying, &event_result).unwrap();
+
+        // A structural record over forbidden members derives no Copy.
+        let hold_signature = json!({"parameters": [], "result": {"struct_impl_hash": context.catalog.resolve("trace.Hold").unwrap()}});
+        let derived = r#"{
+            let first = trace::Seal { id: 1i64 };
+            let second = trace::Seal { id: 2i64 };
+            trace::Hold { first: first, second: second }
+        }"#;
+        check(&package, &context, derived, &hold_signature).unwrap();
+        let copied = r#"{
+            let first = trace::Seal { id: 1i64 };
+            let second = trace::Seal { id: 2i64 };
+            let hold = trace::Hold { first: first, second: second };
+            let copy = hold;
+            hold.first.id
+        }"#;
+        let error = check(&package, &context, copied, &hold_signature).unwrap_err();
+        assert!(error.message.contains("use after move"), "{}", error.message);
+    }
+
+    #[test]
+    fn deferred_initialization_tracks_members() {
+        let (package, context) = fixture();
+        let signature = json!({"parameters": [], "result": {"struct_impl_hash": context.catalog.resolve("trace.Pair").unwrap()}});
+        let partial_read = r#"{
+            let mut pair: trace::Pair;
+            pair.left = 1i64;
+            pair.left
+        }"#;
+        check(&package, &context, partial_read, &signature).unwrap();
+        let uninit_read = r#"{
+            let mut pair: trace::Pair;
+            pair.right
+        }"#;
+        let error = check(&package, &context, uninit_read, &signature).unwrap_err();
+        assert!(error.message.contains("uninitialized"), "{}", error.message);
+        let partial_expose = r#"{
+            let mut pair: trace::Pair;
+            pair.left = 1i64;
+            pair
+        }"#;
+        let error = check(&package, &context, partial_expose, &signature).unwrap_err();
+        assert!(error.message.contains("not fully initialized"), "{}", error.message);
+        let complete = r#"{
+            let mut pair: trace::Pair;
+            pair.left = 1i64;
+            pair.right = 2i64;
+            pair
+        }"#;
+        check(&package, &context, complete, &signature).unwrap();
+    }
+
+    #[test]
+    fn owner_visibility_gates_projection_and_construction() {
+        let (package, context) = fixture();
+        let vault = context.catalog.resolve("bank.Vault").unwrap().to_owned();
+        // An exact hash pin in the signature grants no projection access.
+        let signature = json!({"parameters": [
+            {"name": "vault", "type": {"struct_impl_hash": vault.clone()}}
+        ], "result": "I64"});
+        let projection = r#"{ vault.secret }"#;
+        let error = check(&package, &context, projection, &signature).unwrap_err();
+        assert!(error.message.contains("requires the declaring package"), "{}", error.message);
+        // The declaring owner projects its own restricted members.
+        let mut owner_context = context.clone();
+        owner_context.owners.insert(vault.clone(), OWNER.into());
+        check(&package, &owner_context, projection, &signature).unwrap();
+        // Construction from the restricted fields is also owner-reserved.
+        let constructor = json!({"parameters": [], "result": {"struct_impl_hash": vault}});
+        let error = check(&package, &context, r#"{ bank::Vault { secret: 1i64 } }"#, &constructor)
+            .unwrap_err();
+        assert!(error.message.contains("requires the declaring package"), "{}", error.message);
+        check(&package, &owner_context, r#"{ bank::Vault { secret: 1i64 } }"#, &constructor).unwrap();
+    }
+
+    #[test]
+    fn shared_receivers_permit_reads_and_reject_writes() {
+        let (package, context) = fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap().to_owned();
+        let shared = json!({"parameters": [
+            {"name": "pair", "type": {"borrow": "shared", "type": {"struct_impl_hash": pair.clone()}}}
+        ], "result": "I64"});
+        check(&package, &context, r#"{ pair.left + pair.right }"#, &shared).unwrap();
+        let mutation = r#"{
+            pair.left = 1i64;
+            pair.left
+        }"#;
+        let error = check(&package, &context, mutation, &shared).unwrap_err();
+        assert!(error.message.contains("shared borrow"), "{}", error.message);
+
+        let exclusive = json!({"parameters": [
+            {"name": "pair", "type": {"borrow": "exclusive", "type": {"struct_impl_hash": pair}}}
+        ], "result": "I64"});
+        check(&package, &context, mutation, &exclusive).unwrap();
+    }
+
+    #[test]
+    fn borrows_are_call_arguments_with_exact_modes() {
+        let (mut package, context) = fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap().to_owned();
+        // A callee taking an exclusive borrow, pinned by exact hash.
+        let callee_signature = json!({"parameters": [
+            {"name": "pair", "type": {"borrow": "exclusive", "type": {"struct_impl_hash": pair}}}
+        ], "result": "I64"});
+        let callee = stage_function(&mut package, &callee_signature, r#"{ 1i64 }"#);
+        let caller_signature = json!({"parameters": [], "result": {"struct_impl_hash": context.catalog.resolve("trace.Pair").unwrap()}});
+        let mismatch = format!(
+            r#"{{
+                let pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                call("{callee}", "{callee}", &pair)
+            }}"#
+        );
+        let error = check(&package, &context, &mismatch, &caller_signature).unwrap_err();
+        assert!(error.message.contains("borrow mode differs"), "{}", error.message);
+
+        let exclusive_argument = format!(
+            r#"{{
+                let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                call("{callee}", "{callee}", &mut pair)
+            }}"#
+        );
+        check(&package, &context, &exclusive_argument, &caller_signature).unwrap();
+
+        // An immutable local cannot back an exclusive borrow.
+        let immutable = format!(
+            r#"{{
+                let pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                call("{callee}", "{callee}", &mut pair)
+            }}"#
+        );
+        let error = check(&package, &context, &immutable, &caller_signature).unwrap_err();
+        assert!(error.message.contains("immutable local"), "{}", error.message);
+
+        // A moved place cannot back a borrow: the copyable record above
+        // copies, so move a forbidden-Copy record instead.
+        let seal = context.catalog.resolve("trace.Seal").unwrap().to_owned();
+        let seal_callee_signature = json!({"parameters": [
+            {"name": "seal", "type": {"borrow": "exclusive", "type": {"struct_impl_hash": seal}}}
+        ], "result": "I64"});
+        let seal_callee = stage_function(&mut package, &seal_callee_signature, r#"{ 1i64 }"#);
+        let moved = format!(
+            r#"{{
+                let mut seal = trace::Seal {{ id: 1i64 }};
+                let other = seal;
+                call("{seal_callee}", "{seal_callee}", &mut seal)
+            }}"#
+        );
+        let error = check(&package, &context, &moved, &caller_signature).unwrap_err();
+        assert!(error.message.contains("use after move"), "{}", error.message);
+    }
+
+    #[test]
+    fn closures_cannot_capture_records() {
+        let (package, context) = fixture();
+        let signature = json!({"parameters": [], "result": {"struct_impl_hash": context.catalog.resolve("trace.Pair").unwrap()}});
+        let capture = r#"{
+            let pair = trace::Pair { left: 1i64, right: 2i64 };
+            let read = || pair.left;
+            pair
+        }"#;
+        let error = check(&package, &context, capture, &signature).unwrap_err();
+        assert!(error.message.contains("cannot capture record"), "{}", error.message);
+    }
+
+    #[test]
+    fn signatures_canonicalize_authored_names_and_borrow_forms() {
+        let (_, context) = fixture();
+        let manifest = manifest();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let canonical = canonicalize_signature(
+            &manifest,
+            &context.catalog,
+            "(p: &trace.Pair, owned: trace.Pair) -> trace.Pair",
+        )
+        .unwrap();
+        assert_eq!(
+            canonical,
+            format!(
+                r#"(p: {{"borrow":"shared","type":{{"struct_impl_hash":"{pair}"}}}}, owned: {{"struct_impl_hash":"{pair}"}}) -> {{"struct_impl_hash":"{pair}"}}"#
+            )
+        );
+        let exclusive =
+            canonicalize_signature(&manifest, &context.catalog, "(p: &mut trace.Pair) -> I64")
+                .unwrap();
+        assert!(exclusive.contains(r#""borrow":"exclusive""#), "{}", exclusive);
+        // The canonical text round-trips through the canonicalizer unchanged.
+        let again = canonicalize_signature(&manifest, &context.catalog, &canonical).unwrap();
+        assert_eq!(again, canonical);
+        // The dialect's `::` spelling canonicalizes to the same descriptor.
+        let colon_form = canonicalize_signature(
+            &manifest,
+            &context.catalog,
+            "(p: &mut trace::Pair) -> trace::Pair",
+        )
+        .unwrap();
+        assert_eq!(
+            colon_form,
+            format!(
+                r#"(p: {{"borrow":"exclusive","type":{{"struct_impl_hash":"{pair}"}}}}) -> {{"struct_impl_hash":"{pair}"}}"#
+            )
+        );
+        // Scalar signatures stay untouched.
+        assert_eq!(
+            canonicalize_signature(&manifest, &context.catalog, "(v: I64) -> Bool").unwrap(),
+            "(v: I64) -> Bool"
+        );
+        // Borrowed results are outside the slice.
+        let error = canonicalize_signature(
+            &manifest,
+            &context.catalog,
+            "(p: trace.Pair) -> &trace.Pair",
+        )
+        .unwrap_err();
+        assert!(error.message.contains("borrowed record results"), "{}", error.message);
+        // An unresolved borrow form is an error.
+        let error =
+            canonicalize_signature(&manifest, &context.catalog, "(p: &trace.Missing) -> I64")
+                .unwrap_err();
+        assert!(error.message.contains("does not name a structure"), "{}", error.message);
+    }
+
+    #[test]
+    fn layout_staging_reports_c_descriptors_and_skips_defaults() {
+        let (mut package, context) = fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap().to_owned();
+        let layouts = structure_layouts(&context, &[pair.clone()]).unwrap();
+        assert!(layouts.contains_key(&pair), "the c representation derives a descriptor");
+        assert_eq!(layouts[&pair].size, 16);
+        let staged =
+            stage_layouts(&mut package, &context, &[pair.clone()], ("x86_64", "linux")).unwrap();
+        assert_eq!(package.tables["structure_layouts"].len(), 1);
+        assert_eq!(staged["trace.Pair"]["alignment"], json!(8));
+        // Restaging the identical descriptor is idempotent.
+        stage_layouts(&mut package, &context, &[pair.clone()], ("x86_64", "linux")).unwrap();
+        assert_eq!(package.tables["structure_layouts"].len(), 1);
+        // A structure with the default representation derives no descriptor.
+        let mut default_package = Package::empty(manifest());
+        let plain = stage(
+            &mut default_package,
+            &declaration("plain.Thing", json!([{"name": "x", "type": "I64"}]), "open", "structural"),
+            &json!({}),
+        );
+        let mut plain_context = StructureContext {
+            manifest: default_package.manifest.clone(),
+            ..Default::default()
+        };
+        let declaration = StructureDeclaration::decode(
+            &default_package.manifest,
+            &default_package.tables["structures"][&plain]["canonical_declaration"],
+        )
+        .unwrap();
+        let type_hash = default_package.tables["structures"][&plain]["type_hash"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        plain_context.types.insert(plain.clone(), type_hash.clone());
+        plain_context
+            .representations
+            .insert(type_hash, json!({}));
+        plain_context.declarations.insert(plain.clone(), declaration);
+        let layouts = structure_layouts(&plain_context, &[plain]).unwrap();
+        assert!(layouts.is_empty(), "the default representation claims no descriptor");
+    }
+
+    #[test]
+    fn context_selection_follows_version_bindings() {
+        let (mut package, _) = fixture();
+        let pair = fixture().1.catalog.resolve("trace.Pair").unwrap().to_owned();
+        let version = llmlang_spg::content_hash("test-version", &json!({"version": "1"})).unwrap();
+        package
+            .stage_structure_binding(&version, "trace.Pair", &pair)
+            .unwrap();
+        let owners = BTreeMap::new();
+        let context = structure_context(Some(&version), &package, &owners).unwrap();
+        assert_eq!(context.catalog.resolve("trace.Pair"), Some(pair.as_str()));
+        // A version without selections carries an empty catalog.
+        let unbound = structure_context(Some("other"), &package, &owners).unwrap();
+        assert_eq!(unbound.catalog.resolve("trace.Pair"), None);
+    }
+}

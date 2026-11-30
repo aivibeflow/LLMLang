@@ -2,9 +2,13 @@
 
 mod graph;
 pub use graph::*;
+mod layout;
 mod language_version;
 mod record;
 use language_version::check_manifest;
+pub use layout::{
+    derive_c_layout, scalar_field_layout, DerivedLayout, FieldPlacement,
+};
 pub use language_version::{
     float_kind, language_component_registry_digest, F32_LANGUAGE_VERSION, F64_LANGUAGE_VERSION,
     F80_LANGUAGE_VERSION, INITIAL_SMALL_FLOAT_LANGUAGE_VERSION, LANGUAGE_VERSION,

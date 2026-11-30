@@ -616,6 +616,255 @@ fn main() {
                and row["function"]["impl_hash"] == applied["identities"]["wrapper"] for row in failures), rejected
 
 
+def check_structure_records(executable, directory):
+    """C03 acceptance: construct and read records through committed and built
+    packages; observe declaration-ordered initializers, reverse-order cleanup
+    after a failed path, move-once semantics for forbidden-Copy records; and
+    compare the derived C layout with an independently compiled C fixture."""
+    root = Path(directory, "record-state")
+
+    def structure(op_id, name, fields, policy="structural"):
+        return {"op": "put_structure", "id": op_id,
+                "declaration": {"name": name, "fields": fields, "parents": [],
+                                "field_access": "open", "copy_policy": policy},
+                "representation_requirements": {"representation": "c"}}
+
+    def function(op_id, signature, body):
+        return [
+            {"op": "put_contract", "id": f"{op_id}_contract", "rules": []},
+            {"op": "put_function", "id": op_id, "signature": signature,
+             "canonical_body": body, "provided_contract": local(f"{op_id}_contract")},
+        ]
+
+    def binding(op_id, function_id):
+        return [
+            {"op": "put_interface", "id": f"{op_id}_api", "name": f"probe.{op_id}",
+             "public_contract": local(f"{op_id}_contract")},
+            {"op": "bind", "interface": local(f"{op_id}_api"),
+             "implementation": local(function_id), "expected_implementation": None},
+        ]
+
+    declarations = [
+        structure("seal", "trace.Seal", [{"name": "id", "type": "I64"}], policy="forbidden"),
+        structure("pair", "trace.Pair",
+                  [{"name": "left", "type": "I64"}, {"name": "right", "type": "I64"}]),
+        structure("hold", "trace.Hold",
+                  [{"name": "first", "type": {"local": "seal"}},
+                   {"name": "second", "type": {"local": "seal"}}]),
+        # Internal and trailing padding, plus a nested case in the C fixture.
+        structure("padded", "geom.Padded",
+                  [{"name": "tag", "type": "U8"}, {"name": "whole", "type": "I64"},
+                   {"name": "half", "type": "I16"}, {"name": "flag", "type": "Bool"}]),
+        structure("nested", "geom.Nested",
+                  [{"name": "flag", "type": "Bool"},
+                   {"name": "inside", "type": {"local": "padded"}}]),
+    ]
+    bindings = [
+        {"op": "bind_structure", "name": "trace.Seal", "structure": local("seal"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "trace.Pair", "structure": local("pair"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "trace.Hold", "structure": local("hold"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "geom.Padded", "structure": local("padded"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "geom.Nested", "structure": local("nested"),
+         "expected_structure": None},
+    ]
+    # The effect marker: marked(n) aborts with the marker on stderr, so a
+    # marker reached in the output proves everything sequenced before it ran.
+    marked = [
+        *function("marked", "(marker: I64) -> IoResult", """{
+    let leak = [0u8];
+    Err(leak[marker as Usize] as I32)
+}"""),
+        *binding("marked", "marked"),
+    ]
+
+    def author(client, name, extra):
+        def qualify(operations):
+            fixed = []
+            for operation in operations:
+                operation = json.loads(json.dumps(operation))
+                if operation.get("op") == "put_interface":
+                    operation["name"] = f"{name}.{operation['name'].split('.', 1)[1]}"
+                fixed.append(operation)
+            return fixed
+
+        extra = qualify(extra)
+        workspace = client.call("create_package", {"name": name, "language_version": "1.5.8.0.0"})
+        wid = workspace["workspace_id"]
+        applied = client.call("apply_change_set", apply_request(wid, 0, "declarations", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            *declarations,
+            *bindings,
+        ]))
+        revision = applied["revision"]
+        applied = client.call("apply_change_set", apply_request(wid, revision, "functions", extra))
+        report = client.call("verify_workspace", scope(workspace, applied["revision"]))["report"]
+        assert report["ok"], (name, report)
+        committed = client.call("commit_workspace", scope(workspace, applied["revision"]))
+        return client.call("build_package", {"snapshot_id": committed["snapshot_id"],
+                                             "target": "linux-x86_64"})
+
+    success = marked + [
+        # Declaration-ordered initializers: the second initializer reads the
+        # member the first one initialized, so the aggregate values depend on
+        # the order.
+        *function("make_pair", "(a: I64) -> trace.Pair", """{
+    let left = a;
+    let right = left + 5;
+    trace::Pair { left: left, right: right }
+}"""),
+        *binding("make_pair", "make_pair"),
+        *function("read_sum", "(p: trace.Pair) -> I64", r"{ p.left + p.right }"),
+        *binding("read_sum", "read_sum"),
+        # A consuming operation over a forbidden-Copy record: the value moves
+        # in exactly once and each component is destroyed once.
+        *function("retire", "(s: trace.Seal) -> I64", r"{ s.id }"),
+        *binding("retire", "retire"),
+        *function("assemble", "(first: trace.Seal, second: trace.Seal) -> trace.Hold",
+                  r"{ trace::Hold { first: first, second: second } }"),
+        *binding("assemble", "assemble"),
+        *function("main", "() -> ExitStatus", """{
+    let pair = make_pair(5);
+    let copy = pair;
+    let total = read_sum(copy) + read_sum(pair);
+    let seal = trace::Seal { id: 7 };
+    let retired = retire(seal);
+    let first = trace::Seal { id: 1 };
+    let second = trace::Seal { id: 2 };
+    let hold = assemble(first, second);
+    let padded = geom::Padded { tag: 1, whole: 2, half: 3, flag: true };
+    let nested = geom::Nested { flag: true, inside: padded };
+    if total != 30 { marked(91); }
+    if retired != 7 { marked(92); }
+    if hold.first.id != 1 { marked(93); }
+    if hold.second.id != 2 { marked(94); }
+    if padded.whole != 2 { marked(95); }
+    if nested.inside.half != 3 { marked(96); }
+    0
+}"""),
+        *binding("main", "main"),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ]
+    cleanup = marked + [
+        *function("terminate", "(marker: I64) -> Never", """{
+    marked(marker);
+    loop {}
+}"""),
+        *binding("terminate", "terminate"),
+        *function("discard", "(s: trace.Seal) -> I64", r"{ s.id }"),
+        *binding("discard", "discard"),
+        # The failure path consumes the initialized components in reverse
+        # declaration order, exactly once, and proves the completed cleanup
+        # with the terminal marker: the guards would abort with 78 and 79 if
+        # either consuming operation had observed the wrong component.
+        *function("checked", "(bad: Bool) -> trace.Hold", """{
+    let first = trace::Seal { id: 1 };
+    let second = trace::Seal { id: 2 };
+    if bad {
+        let after_second = discard(second);
+        let after_first = discard(first);
+        if after_second != 2 { marked(78); }
+        if after_first != 1 { marked(79); }
+        terminate(77);
+    }
+    trace::Hold { first: first, second: second }
+}"""),
+        *binding("checked", "checked"),
+        *function("main", "() -> ExitStatus", """{
+    let hold = checked(true);
+    if hold.first.id == 1 {
+        0
+    } else {
+        1
+    }
+}"""),
+        *binding("main", "main"),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ]
+    failed_init = marked + [
+        # The failing initializer aborts at the second member; the first
+        # initialized component is destroyed once and no later effect runs.
+        *function("checked", "(divisor: I64) -> trace.Hold", """{
+    let first = trace::Seal { id: 1 };
+    let second = trace::Seal { id: 2 / divisor };
+    trace::Hold { first: first, second: second }
+}"""),
+        *binding("checked", "checked"),
+        *function("main", "() -> ExitStatus", """{
+    let hold = checked(0);
+    if hold.first.id == 1 {
+        0
+    } else {
+        1
+    }
+}"""),
+        *binding("main", "main"),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ]
+
+    def panics_with(artifact, needle):
+        result = subprocess.run([artifact], capture_output=True, timeout=10)
+        assert result.returncode == 101, (artifact, result.returncode, result.stderr)
+        stderr = result.stderr.decode()
+        assert needle in stderr, (needle, stderr)
+
+    with server(executable, root, "python3") as client:
+        success = author(client, "records", success)
+        assert execute(success["artifact"]) == (0, b""), "record construction and reads failed"
+        cleanup = author(client, "records-cleanup", cleanup)
+        # The cleanup run must show the terminal marker (77) and not the
+        # diagnostic guards (78, 79).
+        panics_with(cleanup["artifact"], "index is 77")
+        failed = author(client, "records-failed-init", failed_init)
+        # The failed-initializer run must show the division failure at the
+        # failing initializer.
+        panics_with(failed["artifact"], "divide by zero")
+
+        # The derived C layout against an independently compiled fixture.
+        layouts = success["structures"]
+        padded = layouts["geom.Padded"]
+        assert padded == {"alignment": 8, "size": 24, "stride": 24, "fields": [
+            {"name": "tag", "offset": 0}, {"name": "whole", "offset": 8},
+            {"name": "half", "offset": 16}, {"name": "flag", "offset": 18},
+        ]}, padded
+        nested = layouts["geom.Nested"]
+        assert nested["fields"] == [
+            {"name": "flag", "offset": 0}, {"name": "inside", "offset": 8},
+        ] and (nested["size"], nested["alignment"]) == (32, 8), nested
+
+        source = Path(directory, "layout-fixture.c")
+        source.write_text(
+            "#include <stddef.h>\n"
+            "#include <stdint.h>\n"
+            "#include <stdio.h>\n"
+            "struct Padded { uint8_t tag; int64_t whole; int16_t half; _Bool flag; };\n"
+            "struct Nested { _Bool flag; struct Padded inside; };\n"
+            "int main(void) {\n"
+            '    printf("size=%zu align=%zu stride=%zu\\n", sizeof(struct Padded),\n'
+            "            _Alignof(struct Padded), sizeof(struct Padded));\n"
+            '    printf("tag=%zu whole=%zu half=%zu flag=%zu\\n",\n'
+            "            offsetof(struct Padded, tag), offsetof(struct Padded, whole),\n"
+            "            offsetof(struct Padded, half), offsetof(struct Padded, flag));\n"
+            '    printf("nested=%zu inside=%zu\\n", _Alignof(struct Nested),\n'
+            "            offsetof(struct Nested, inside));\n"
+            "    return 0;\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        program = Path(directory, "layout-fixture")
+        subprocess.run(["gcc", str(source), "-o", program], check=True, timeout=30)
+        observed = subprocess.check_output([program], text=True, timeout=10)
+        expected = (
+            "size=24 align=8 stride=24\n"
+            "tag=0 whole=8 half=16 flag=18\n"
+            "nested=8 inside=8\n"
+        )
+        assert observed == expected, observed
+
+
 def exercise(executable, directory):
     compiler = Path(directory, "rustc")
     capture = Path(directory, "captured.rs")
@@ -856,6 +1105,7 @@ def exercise(executable, directory):
             else:
                 assert execute(artifact) == (0, b"")
         check_simd(client, directory, capture)
+        check_structure_records(executable, directory)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
 
 

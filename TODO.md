@@ -1,108 +1,119 @@
-# TODO — stage C02 (plan-classes.md) known limitations and deferred work
+# TODO — stage C03 (plan-classes.md) known limitations and deferred work
 
-Stage C02 implements MCP structure and state-contract authoring
-(plan-classes.md C02) on top of the C01 library staging (versioned structure
-records, canonical structure references, and identities). Stages C03+ must
-address the items below; none of them is silently missing from the implemented
-surface.
+Stage C03 implements record construction, field access, the minimal
+ownership core, and target layout (plan-classes.md C03) on top of C01
+(identities) and C02 (MCP authoring). Stages C04+ must address the items
+below; none of them is silently missing from the implemented surface.
 
-## Delivered in C02
+## Delivered in C03
 
-- `put_state_contract`, `put_structure`, `bind_structure`, and
-  `unbind_structure` ChangeSet operations with typed local IDs, exact
-  reference validation, server-computed identities, and the required nullable
-  expected binding (`draft/src/server/changes.rs`).
-- State-contract authoring validation (kinds, roles, shapes, compatibility
-  modes, `invariant`/`transition` rules, declared boundaries, predicate
-  role/field membership) in `draft/src/server/state_contracts.rs`.
-- Revision-scoped structure selections in `Selection`, rebuilt
-  `structure_bindings` rows, and the v4 selection digest in
-  `write_selection`; `check_identities` covers the state-contract/rule hash
-  domains and the structure selection.
-- Binding-name agreement for structure selections at graph load
-  (`validate_graph` in `draft/src/library/structure.rs`).
-- Positive, negative, and unbind acceptance cases as Rust unit tests and as
-  the `check_structure_authoring` MCP e2e block, including commit, fresh
-  import, and exact selection/identity comparison.
+- Record source surface in the native source dialect
+  (`draft/src/server/records.rs`, `draft/src/server/native.rs`): record
+  literals with declaration-order validation, checked field projections,
+  member writes, deferred (`let mut pair: trace.Pair;`) initialization, owned
+  and borrowed record values, and the authored signature forms `name`, `&name`,
+  `&mut name` canonicalized to the exact-reference and borrow descriptors.
+- The authoring-time ownership checker (`records::check_functions`): affine
+  moves (use after move rejected), shared and exclusive borrows as direct
+  call arguments (no escaping forms), per-member initialization tracking
+  (uninitialized reads and partial exposures rejected), Copy derivation from
+  components and `copy_policy`, branch and loop state joins, and closure
+  capture rejection.
+- Package-restricted fields (`field_access: owner`): construction from
+  fields and every projection are checked against the declaring package,
+  across project, dependency (pinned snapshot), exact-call, and
+  imported-dump paths; exact hash pins grant no additional access.
+- Target layout (`draft/src/library/layout.rs`): the C-compatible derivation
+  for the pinned Linux x86-64 profile (internal and trailing padding,
+  `packed`, explicit `alignment`), staged at build time as
+  `structure_layouts` rows, verified against staged rows on import
+  (`records::check_layouts`), asserted statically in the emitted translation
+  unit, and compared against an independently compiled gcc fixture
+  (`native_build_e2e.py`).
+- Native lowering emits `#[repr(C)]` struct definitions with derived
+  `Clone, Copy` only for copyable revisions, and `build_package` reports the
+  layout descriptors of its defined structures.
+- Acceptance cases as Rust unit tests (`records.rs`, `layout.rs`) and as the
+  `check_structure_records` blocks in `mcp_e2e.py` (authoring negatives,
+  cross-package visibility) and `native_build_e2e.py` (committed, built, and
+  executed packages; C fixture comparison with gcc).
 
-## Deferred to later stages (do not implement in C02)
+## Deferred to later stages (do not implement in C03)
 
-- **C05 — state obligations and their discharge.** C02 authors state
-  contracts and validates their payloads structurally; it derives no
-  obligations and proves no predicates. Consequently the earlier blanket
-  "state contract verification is unavailable" gate in the server verify path
-  was removed: with no runtime instances and no callable that can access
-  structure state, no required state proof can be due in this slice, and the
-  acceptance case requires commit and fresh import to succeed. C05 must
-  derive state obligations at the ADR boundaries and block publication when a
-  required proof is missing, fails, or is unsupported.
-- **C05 — full predicate checking.** C02 validates role-qualified accesses
-  (invariants read one state, transitions read `before`/`after`, roles and
-  fields must exist in the declared shapes). Unqualified identifiers inside
-  predicates, purity, and contradictions are C05 verifier work.
-- **C05 — role shapes referencing exact structure revisions.** Their
-  reference spelling is validated at authoring; the referenced revision's
-  fields are resolved only at attachment (structure contracts, C01 rules) and
-  at obligation derivation (domain roles).
-- **C03 — record construction, field access, ownership, and physical layout
-  derivation.** Runtime instances do not exist in C02; the acceptance fixture
-  intentionally creates none (no factory/reader yet). The layout identity
-  accepts a caller-supplied resolved descriptor; deriving offsets, size, and
-  alignment from a target ABI profile is C03 work with the C ABI plan
-  fixtures. Package-restricted field access (`field_access: owner`)
-  enforcement across packages is C03; C01 stores and validates the policy but
-  does not police projections (none exist yet).
-- **C03/C04 — body-source canonicalization.** Authored structure names in
-  `canonical_body` source are canonicalized when the typed lowering lands;
-  C01+C02 canonicalize declaration payloads, state signatures, and signature
-  type descriptors.
-- **C04 — method implementation pins and operation catalogs.** Operation
-  catalogs do not exist yet. A canonical declaration cannot express method
-  pins by construction (the payload rejects unknown keys), and the declaration
-  identity covers its pins, so hash-consistent pin cycles cannot be
-  constructed; the defensive cycle scan in `validate_graph` also guards
-  future descriptor forms.
-- **C08 — inherited-name resolution and parent projections** on top of the
-  C01 parent pins.
-- **Cross-package structure references.** `put_structure` resolves parent
-  pins and nested field references against structures staged in the local
-  package (plus the batch). Referencing a dependency-declared revision fails
-  closed at staging ("does not resolve in the authoring closure") because the
-  ChangeSet apply path does not build a resolver over dependency packages
-  yet; the import/validation path does (the combined graph). Re-exporting an
-  imported declaration under a local name is likewise unsupported (structure
-  bindings still select local declarations only).
-- **Structure removal.** `remove_object` rejects `structures` loudly;
-  revision removal with retained-reference reporting is not specified for
-  this slice (declarations stay addressable by exact identity).
+- **C05 — state obligations.** C03 exposes only fully initialized values;
+  the obligations from C05 (invariants at construction, transitions at the
+  declared boundaries) are not derived or discharged. Record fixtures are
+  contract-free (as the plan permits); a record function whose provided
+  contract carries rules is unsupported and blocks publication, which keeps
+  the fail-closed rule intact until C05 derives the real footprints.
+- **C04 — receivers and bound methods.** `value.operation(...)` spellings,
+  receiver modes on calls, and operation catalogs do not exist; a method
+  call on a record is rejected loudly. Explicit operations remain ordinary
+  functions with owned or borrowed parameters.
+- **C06 — composition and observation checks.** Write footprints, affected
+  paths, and callback/suspension exposure are C06. The checker tracks
+  initialization and moves per path but derives no effect footprints.
+- **C08 — parent projections.** Parents initialize first (the type row
+  order) and copy prohibitions propagate from parents, but inherited-name
+  resolution, qualified parent paths, and inheritance diagnostics are C08.
+- **Borrow scoping.** Borrows exist only as direct call arguments (temporary,
+  non-escaping). Let-bound borrows (`let r = &p;`), reborrow chains, nested
+  borrows of borrowed places, and borrow lifetimes beyond one statement are
+  outside this slice; NLL-style lifetime inference is T02 threads-plan work.
+- **Sum types and composites of records.** Record values do not enter
+  `Option`, `Result`, tuples, arrays, slices, or generic collections in this
+  slice; such uses are rejected with diagnostics. Partial moves out of a
+  record member are rejected as well; consume the whole record instead.
+- **Match on records.** `match` keeps its existing fragment behavior for
+  scalars, but a record-typed scrutinee is rejected; C04+ stages decide the
+  record-aware form.
+- **Field kinds outside the C-layout and lowering slices.** `F80` fields and
+  the SIMD vector kinds are rejected in `c`-representation layout derivation
+  and in the emitted struct definitions (the `Vector` runtime type is not
+  included for structure editions). `F32`/`F64`/`F16`/FP8 fields lower and
+  lay out, but no C fixture covers them yet.
+- **Cross-package literal construction.** Record literals resolve against
+  the declaring package's version catalog, so an external package cannot
+  construct even an `open` structure by name; it references the revision by
+  its exact hash and holds, moves, borrows, and (for open access) projects
+  it. A cross-package construction form needs an authoring decision.
+- **Observable stdout traces for cleanup.** The Linux x86-64 primitive
+  registry (`primitive_contracts.json`) pins the 1.5.7 builtin hashes, so no
+  1.5.8 package can yet admit a syscall boundary; the C03 runtime fixtures
+  observe effects through exit codes and panic diagnostics (an index marker
+  reached in the output proves the sequenced prefix ran). The stdout-traced
+  cleanup fixture (init/destroy lines in order) lands with the toolchain
+  registry release (C11), using the consuming-operation shape already
+  present in `native_build_e2e.py`.
+- **Loop-carried borrow analysis.** Loops join the entry and body-exit
+  states conservatively; borrow lifetimes inside loops are not tracked
+  across iterations.
 
-## Known limitations within C01+C02
+## Known limitations within C01–C03
 
-- **SIMD/float editions and structures are single-valued.** A package
-  manifest names one edition; `1.5.8.0.0` carries the accumulated scalar,
-  float, unsigned, and SIMD features, so structure fields can use them, but a
-  package cannot combine an older edition with structure rows. A future
-  combined-edition policy is a language-versioning decision, not a stage gap.
-- **State contract identities use the golden `sha256:` spelling.** They are
-  referenced by canonical structure payloads, so they carry the structure
-  hash-reference spelling; function contract identities keep their published
-  bare-hex convention. The two identity domains are separate
-  (`llmlang-server-state-contract-v1`, `llmlang-server-state-rule-v1`).
-- **Authored structure names resolve against the batch's selected version.**
-  `set_version` operations are applied before creations, so a batch that
-  changes the version and authors declarations in the same batch resolves
-  catalog names against the new selection. Catalog names cannot be used
-  before a version is selected; exact references and local IDs work in every
-  order.
-- **A structure contract with an empty rule set is accepted.** Rules are
-  optional at authoring; C05 derives obligations from rules and structure
-  usage.
-- **Composite field descriptors (arrays, options) are rejected loudly.** Only
-  registered scalar kinds and exact structure references are accepted; the
-  descriptor grammar grows with the type-system stages.
-- **`structure_reference_hash` accepts only the golden spelling.** Bare 64-hex
-  strings without the `sha256:` prefix are rejected in structure payloads and
-  references (existing scalar identities elsewhere keep their conventions).
+- **Authored catalog names resolve against the batch's selected version at
+  creation time.** `bind_structure` is a selection operation and applies
+  after creations, so a function that spells `trace.Pair` must be authored
+  in a batch after the binding exists; exact `{"struct_impl_hash":…}`
+  references work in every order. An unresolved dotted name is an error
+  (fail-closed) rather than a silently opaque type.
+- **Same-batch consume-then-assemble.** Consuming a component on one branch
+  and moving it into a literal after the branches is rejected (the join
+  treats the move as possible). Author the failure path with an early exit
+  (a `return` or a `Never`-typed call) so the branch terminates; the
+  checker drops terminated branches from the join.
+- **Layout staging happens at build time.** Committed packages carry
+  structure rows but not layout rows; the descriptors are staged into the
+  build's transient package and reported in the build result. Import-time
+  validation re-derives and compares any staged rows (fail-closed on
+  disagreement), but an un-built package carries no layout evidence.
+- **`structure_layouts` rows for other targets.** Import validation
+  re-derives only the pinned `{"arch":"x86_64","os":"linux"}` rows; rows for
+  other profiles are preserved and hashed but not re-derived here.
+- **`scalar_source` bodies cannot mention records.** A scalar-signature
+  function is verified and lowered by the scalar fragment, which rejects the
+  record forms; every record function takes the native source path, whose
+  behavioral obligations stay unproved (contract-free) until C05.
 
 ## Server daemon mode
 
@@ -131,10 +142,8 @@ surface.
   --break-system-packages z3-solver`), Boogie 3.5.8 (dotnet tool at
   `~/.dotnet/tools/boogie`), and the environment variables
   `DOTNET_ROOT=~/.dotnet` plus `~/.dotnet/tools` on `PATH` when running the
-  Python e2e suites. Without them the floating-point verification checks
-  report solver `ERROR` statuses and `mcp_e2e.py` fails at
-  `check_primitive_boundaries`; this reproduces on the C01 base revision too.
-- `tests::native_build_resolves_the_same_caller_for_each_platform` in the
-  server crate requires the `z3-solver` Python package; it failed on the base
-  revision too until `pip3 install --user --break-system-packages z3-solver`
-  was run (installed z3-solver 5.4.1.0 for python3.12).
+  Python e2e suites, and `~/.cargo/bin` on `PATH` so the native build uses
+  rustc 1.95 (the system rustc 1.75 rejects `core::mem::offset_of!`, which
+  the record layout assertions emit). Without them the suites fail at
+  solver or layout steps; both reproduce on the C02 base revision for the
+  solver case.

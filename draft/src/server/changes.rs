@@ -901,7 +901,20 @@ fn put(
                 return Err(invalid("unregistered function architecture or OS target"));
             }
             let provided = locals.resolve(provided_contract, Table::Contracts)?;
-            let parsed = parse_function_signature(&package.manifest, signature)
+            // Authored record slots canonicalize first: a catalog name becomes
+            // the exact structure reference, and the & / &mut borrow forms
+            // become the shared/exclusive borrow descriptors. Earlier editions
+            // keep their signature text byte-for-byte.
+            let signature = if supports_structures(&package.manifest.language_version) {
+                crate::records::canonicalize_signature(
+                    &package.manifest,
+                    &structure_catalog(package, version)?,
+                    &signature,
+                )?
+            } else {
+                signature.clone()
+            };
+            let parsed = parse_function_signature(&package.manifest, &signature)
                 .map_err(|error| invalid(error.to_string()))?;
             let mut body = canonical_body.clone();
             if let Some(source) = body.as_str() {

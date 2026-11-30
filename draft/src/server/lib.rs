@@ -7,6 +7,7 @@ mod native;
 mod obligations;
 mod primitive_contracts;
 mod process_contract;
+mod records;
 mod scalar_source;
 mod simd;
 mod state_contracts;
@@ -386,6 +387,43 @@ impl Server {
         Ok(())
     }
 
+    /// The declared owner of every structure revision in the combined
+    /// closure: the local program wins, then each dependency in pin order.
+    /// The owner decides `field_access: owner` enforcement, so exact pins and
+    /// imported dumps grant no additional access.
+    fn structure_owners(&self, program: &Program) -> Result<BTreeMap<String, String>> {
+        let mut owners = BTreeMap::new();
+        for dependency in self.dependency_packages(program)?.values() {
+            for hash in dependency.tables["structures"].keys() {
+                owners
+                    .entry(hash.clone())
+                    .or_insert_with(|| dependency.name.clone());
+            }
+        }
+        for hash in program.tables["structures"].keys() {
+            owners.insert(hash.clone(), program.name.clone());
+        }
+        Ok(owners)
+    }
+
+    /// The resolved structure surface of one program over its closure.
+    fn structure_context(
+        &self,
+        program: &Program,
+        package: &Package,
+    ) -> Result<records::StructureContext> {
+        if !llmlang_spg::supports_structures(&program.manifest.language_version) {
+            return Ok(records::StructureContext::default());
+        }
+        let version_hash = program.tables["versions"]
+            .values()
+            .find(|row| row["version"].as_str() == program.selection.version.as_deref())
+            .and_then(|row| row["version_hash"].as_str())
+            .map(str::to_owned);
+        let owners = self.structure_owners(program)?;
+        records::structure_context(version_hash.as_deref(), package, &owners)
+    }
+
     fn dependency<'a>(&'a self, name: &str, pin: &str) -> Result<(&'a String, &'a Program)> {
         self.state
             .snapshots
@@ -472,6 +510,17 @@ impl Server {
         changes::check_identities(&program.package(), &program.selection)?;
         self.validate_native(program, &package)?;
         self.validate_sources(program, &package)?;
+        if llmlang_spg::supports_structures(&program.manifest.language_version) {
+            let context = self.structure_context(program, &package)?;
+            records::check_functions(
+                &context,
+                &program.name,
+                &program.tables,
+                &package,
+                &self.native_catalogs(program)?,
+            )?;
+            records::check_layouts(&package, &context)?;
+        }
         let conversion_contracts: BTreeSet<_> = package.tables["contract_rules"]
             .values()
             .filter(|rule| rule["kind"] == "conversion_check")
@@ -653,13 +702,20 @@ impl Server {
                 return Err(error);
             }
         }
-        let output = native::lower(
+        let context = self.structure_context(program, package)?;
+        let mut output = native::lower(
             &program.name,
             package,
             &exports,
             &self.native_catalogs(program)?,
             target,
+            Some(&context),
         )?;
+        // Derive and stage the target layout of every reachable structure
+        // with the c representation (ADR-021); the descriptor travels with
+        // the build result for independent conformance checks.
+        let layouts = records::stage_layouts(package, &context, &output.structures, target)?;
+        output.structure_layouts = json!(layouts);
         // Keep the selected call graph in the build's transient SPG.
         let rows = obligations::rows(package, &output.calls)?;
         obligations::replace(package, rows);
@@ -718,6 +774,7 @@ impl Server {
 
     fn call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
         let catalogs = self.native_catalogs(program)?;
+        let context = self.structure_context(program, package)?;
         let mut calls = obligations::from_ir(&program.package())?;
         for call in calls.values().flatten() {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
@@ -741,14 +798,20 @@ impl Server {
                     return Err(validation("function source identity mismatch"));
                 }
             } else {
-                let linked = native::implementation_identity(
-                    &program.name,
-                    package,
-                    row,
-                    &catalogs[implementation],
-                )?;
-                if authored != *implementation && linked != *implementation {
-                    return Err(validation("function source or interface identity mismatch"));
+                // The linked identity re-derives the implementation from its
+                // interface pins; it only arbitrates when the authored source
+                // identity disagrees with the row, which never happens for
+                // functions authored through the Change Set.
+                if authored != *implementation {
+                    let linked = native::implementation_identity(
+                        &program.name,
+                        package,
+                        row,
+                        &catalogs[implementation],
+                    )?;
+                    if linked != *implementation {
+                        return Err(validation("function source or interface identity mismatch"));
+                    }
                 }
                 calls.insert(
                     implementation.clone(),
@@ -757,6 +820,7 @@ impl Server {
                         package,
                         row,
                         &catalogs,
+                        Some(&context),
                     )?,
                 );
             }
@@ -1300,7 +1364,8 @@ impl Server {
         };
         let artifact = self.root.join("artifacts").join(&name);
         let mut response = json!({"snapshot_id": args.snapshot_id, "target": args.target,
-            "artifact": artifact, "exports": exports, "verification_status": "unchecked"});
+            "artifact": artifact, "exports": exports, "verification_status": "unchecked",
+            "structures": output.structure_layouts});
         if executable {
             let debug = native::split_debug(&staged, &name)?;
             let destination = artifact.with_file_name(debug.file_name().unwrap());

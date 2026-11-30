@@ -290,6 +290,7 @@ struct SourceCalls<'a> {
     direct: BTreeSet<ResolvedCall>,
     error: Option<ServerError>,
     language_version: &'a str,
+    structures: Option<&'a super::records::StructureContext>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -554,8 +555,22 @@ impl VisitMut for SourceCalls<'_> {
     }
 
     fn visit_expr_struct_mut(&mut self, record: &mut syn::ExprStruct) {
-        if record.qself.is_some()
-            || !(record.path.is_ident("pollfd") || record.path.is_ident("sockaddr_in"))
+        let user_record = record.qself.is_none()
+            && record
+                .path
+                .segments
+                .iter()
+                .all(|segment| matches!(segment.arguments, syn::PathArguments::None))
+            && self
+                .structures
+                .is_some_and(|structures| {
+                    structures
+                        .resolve(&call_spelling(&record.path))
+                        .is_some()
+                });
+        if !user_record
+            && (record.qself.is_some()
+                || !(record.path.is_ident("pollfd") || record.path.is_ident("sockaddr_in")))
         {
             self.error.get_or_insert_with(|| {
                 invalid("record is outside the LLMLang native source fragment")
@@ -742,12 +757,18 @@ impl VisitMut for SourceCalls<'_> {
     }
 }
 
-fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value) -> Result<SourceCalls<'a>> {
+fn source_calls<'a>(
+    owner: &str,
+    package: &'a Package,
+    row: &Value,
+    structures: Option<&'a super::records::StructureContext>,
+) -> Result<SourceCalls<'a>> {
     let source = row["canonical_body"]
         .as_str()
         .ok_or_else(|| invalid("native implementation requires plain source"))?;
     let mut calls = SourceCalls {
         language_version: &package.manifest.language_version,
+        structures,
         ..SourceCalls::default()
     };
     if is_syscall_wrapper(owner, row) {
@@ -798,7 +819,7 @@ pub(super) fn implementation_identity(
     row: &Value,
     catalog: &Catalog,
 ) -> Result<String> {
-    let calls = interface_calls(source_calls(owner, package, row)?.names, catalog)?;
+    let calls = interface_calls(source_calls(owner, package, row, None)?.names, catalog)?;
     let mut material = json!({
         "typed_signature": package.function_signature(row).map_err(validation)?.typed,
         "canonical_body": row["canonical_body"],
@@ -822,12 +843,13 @@ fn resolve_source(
     row: &Value,
     bindings: &CallBindings,
     target: Target<'_>,
+    structures: Option<&super::records::StructureContext>,
 ) -> Result<(BTreeMap<String, Call>, BTreeSet<ResolvedCall>)> {
     let catalog = bindings
         .get(row["impl_hash"].as_str().unwrap())
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let mut calls = BTreeMap::new();
-    let source = source_calls(owner, package, row)?;
+    let source = source_calls(owner, package, row, structures)?;
     let mut resolved = source.direct;
     for pin in &resolved {
         let callee = package.tables["functions"]
@@ -902,13 +924,14 @@ fn resolve_source(
 
 fn authoring_resolution(
     owner: &str, package: &Package, row: &Value, bindings: &CallBindings,
+    structures: Option<&super::records::StructureContext>,
 ) -> Result<(Target<'static>, BTreeSet<ResolvedCall>)> {
     let scope = llmlang_spg::target_scope(row).map_err(validation)?;
     let mut missing = None;
     for target in llmlang_spg::BUILD_TARGETS.iter().copied()
         .filter(|&target| llmlang_spg::target_matches(scope, target))
     {
-        match resolve_source(owner, package, row, bindings, target) {
+        match resolve_source(owner, package, row, bindings, target, structures) {
             Ok((_, calls)) => return Ok((target, calls)),
             Err(error) if error.code == "MissingImplementation" => {
                 missing.get_or_insert(error);
@@ -921,8 +944,9 @@ fn authoring_resolution(
 
 pub(super) fn resolved_calls(
     owner: &str, package: &Package, row: &Value, bindings: &CallBindings,
+    structures: Option<&super::records::StructureContext>,
 ) -> Result<BTreeSet<ResolvedCall>> {
-    Ok(authoring_resolution(owner, package, row, bindings)?.1)
+    Ok(authoring_resolution(owner, package, row, bindings, structures)?.1)
 }
 
 pub(super) fn proof_call_names(
@@ -937,8 +961,8 @@ pub(super) fn proof_call_names(
     let catalog = bindings
         .get(hash)
         .ok_or_else(|| validation("missing native interface catalog"))?;
-    let source = source_calls(owner, package, row)?;
-    let (target, _) = authoring_resolution(owner, package, row, bindings)?;
+    let source = source_calls(owner, package, row, None)?;
+    let (target, _) = authoring_resolution(owner, package, row, bindings, None)?;
     interface_calls(source.names, catalog)?
         .into_iter()
         .map(|(name, binding)| {
@@ -976,15 +1000,34 @@ impl RuntimeRequirements {
     }
 }
 
-struct Lower<'a> {
+struct Lower<'a, 'b, 'c> {
     calls: &'a BTreeMap<String, Call>,
     used: BTreeSet<String>,
     requirements: &'a mut RuntimeRequirements,
     language_version: &'a str,
+    emitter: Option<&'b mut StructureEmitter<'c>>,
     error: Option<ServerError>,
 }
 
-impl Lower<'_> {
+/// Collects the exact structure revisions a translation unit needs: every
+/// structure named by a lowered signature or a record literal, transitively
+/// through nested members.
+struct StructureEmitter<'a> {
+    context: &'a super::records::StructureContext,
+    reachable: BTreeMap<String, String>,
+}
+
+impl StructureEmitter<'_> {
+    fn record(&mut self, hash: &str) -> Result<syn::Ident> {
+        let declaration = self.context.declaration(hash)?;
+        self.reachable
+            .entry(hash.to_owned())
+            .or_insert_with(|| declaration.name.clone());
+        Ok(super::records::structure_symbol(hash))
+    }
+}
+
+impl Lower<'_, '_, '_> {
     fn reject(&mut self, message: impl Into<String>) {
         if self.error.is_none() {
             self.error = Some(invalid(message));
@@ -1032,7 +1075,7 @@ impl Lower<'_> {
     }
 }
 
-impl VisitMut for Lower<'_> {
+impl VisitMut for Lower<'_, '_, '_> {
     fn visit_attribute_mut(&mut self, _: &mut syn::Attribute) {
         self.reject("attributes are unsupported in native source");
     }
@@ -1044,6 +1087,28 @@ impl VisitMut for Lower<'_> {
     }
 
     fn visit_type_mut(&mut self, kind: &mut Type) {
+        if let Some(emitter) = self.emitter.as_deref_mut() {
+            // Deferred record declarations name their structure in the body;
+            // resolve the spelling to the translation-unit symbol.
+            if let Type::Path(path) = kind {
+                if path.qself.is_none() && path.path.leading_colon.is_none() {
+                    let spelling = path
+                        .path
+                        .segments
+                        .iter()
+                        .map(|segment| segment.ident.to_string())
+                        .collect::<Vec<_>>()
+                        .join("::");
+                    if let Some(hash) = emitter.context.resolve(&spelling) {
+                        match emitter.record(&hash) {
+                            Ok(ident) => *kind = parse_quote!(#ident),
+                            Err(error) => self.reject(error.to_string()),
+                        }
+                        return;
+                    }
+                }
+            }
+        }
         if let Type::Path(path) = kind {
             if let Some(name) = path.path.get_ident().filter(|_| path.qself.is_none()) {
                 let spelling = name.to_string();
@@ -1062,6 +1127,19 @@ impl VisitMut for Lower<'_> {
             }
         }
         visit_mut::visit_type_mut(self, kind);
+    }
+
+    fn visit_expr_struct_mut(&mut self, record: &mut syn::ExprStruct) {
+        if let Some(emitter) = self.emitter.as_deref_mut() {
+            let name = call_spelling(&record.path);
+            if let Some(hash) = emitter.context.resolve(&name) {
+                match emitter.record(&hash) {
+                    Ok(ident) => record.path = parse_quote!(#ident),
+                    Err(error) => self.reject(error.to_string()),
+                }
+            }
+        }
+        visit_mut::visit_expr_struct_mut(self, record);
     }
 
     fn visit_path_mut(&mut self, path: &mut syn::Path) {
@@ -1287,6 +1365,11 @@ pub(super) struct Output {
     freestanding: bool,
     pub exports: Value,
     pub calls: CallsByCaller,
+    /// Exact structure revisions the translation unit defines, sorted.
+    pub structures: Vec<String>,
+    /// The staged layout descriptors of the c-representation structures,
+    /// keyed by declared name; empty for the default representation.
+    pub structure_layouts: Value,
 }
 
 fn lower_body(
@@ -1297,6 +1380,7 @@ fn lower_body(
     syscalls: &mut BTreeMap<syn::Ident, Syscall>,
     pending: &mut BTreeSet<String>,
     requirements: &mut RuntimeRequirements,
+    emitter: Option<&mut StructureEmitter<'_>>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
     if row["canonical_body"].as_str().is_some_and(|source| {
@@ -1319,13 +1403,14 @@ fn lower_body(
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((super::scalar_source::compile(&body)?, resolved));
     }
-    let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
+    let (calls, resolved) = resolve_source("", package, row, bindings, target, emitter.as_ref().map(|emitter| emitter.context))?;
     let mut body = syn::parse_str(row["canonical_body"].as_str().unwrap()).map_err(validation)?;
     let mut lower = Lower {
         calls: &calls,
         used: BTreeSet::new(),
         requirements,
         language_version: &package.manifest.language_version,
+        emitter,
         error: None,
     };
     lower.visit_block_mut(&mut body);
@@ -1353,6 +1438,49 @@ fn lower_body(
             .map(|call| call.callee_impl_hash.clone()),
     );
     Ok((body, resolved))
+}
+
+/// The Rust type of one signature type slot, including the record forms:
+/// an exact structure reference lowers to the translation-unit struct, and a
+/// borrow descriptor lowers to a shared or exclusive reference (parameter
+/// positions only).
+fn lowered_type(
+    emitter: Option<&mut StructureEmitter<'_>>,
+    version: &str,
+    kind: &Value,
+    parameter: bool,
+) -> Result<Type> {
+    let reference = llmlang_spg::structure_reference_hash(kind)
+        .map_err(|error| invalid(error.to_string()))?;
+    if let Some(hash) = reference {
+        let emitter = emitter
+            .ok_or_else(|| invalid("record types require the structure context"))?;
+        let ident = emitter.record(hash)?;
+        return Ok(parse_quote!(#ident));
+    }
+    if let Some(fields) = kind.as_object().filter(|fields| fields.len() == 2) {
+        if let (Some(mode), Some(inner)) =
+            (fields.get("borrow").and_then(Value::as_str), fields.get("type"))
+        {
+            if !parameter {
+                return Err(invalid("borrowed record results are outside this slice"));
+            }
+            let emitter = emitter
+                .ok_or_else(|| invalid("record types require the structure context"))?;
+            let hash = llmlang_spg::structure_reference_hash(inner)
+                .map_err(|error| invalid(error.to_string()))?
+                .ok_or_else(|| {
+                    invalid("borrow descriptors wrap exact structure references in this slice")
+                })?;
+            let ident = emitter.record(hash)?;
+            return match mode {
+                "shared" => Ok(parse_quote!(&#ident)),
+                "exclusive" => Ok(parse_quote!(&mut #ident)),
+                _ => Err(invalid(format!("unknown borrow mode {mode:?}"))),
+            };
+        }
+    }
+    library_type(version, kind, parameter)
 }
 
 fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
@@ -1416,8 +1544,9 @@ fn syscall_target(
     row: &Value,
     bindings: &CallBindings,
     target: Target<'_>,
+    structures: Option<&super::records::StructureContext>,
 ) -> Result<(String, BTreeSet<ResolvedCall>)> {
-    let (calls, resolved) = resolve_source("linux.syscalls", package, row, bindings, target)?;
+    let (calls, resolved) = resolve_source("linux.syscalls", package, row, bindings, target, structures)?;
     let Some(Call::Source {
         implementation,
         arity: 7,
@@ -1457,6 +1586,7 @@ pub(super) fn lower(
     exports: &BTreeMap<String, String>,
     bindings: &CallBindings,
     target: Target<'_>,
+    structures: Option<&super::records::StructureContext>,
 ) -> Result<Output> {
     if exports.is_empty() {
         return Err(invalid("package has no public bindings"));
@@ -1474,6 +1604,8 @@ pub(super) fn lower(
     let mut public_sources = BTreeSet::new();
     let mut checked_arithmetic = false;
     let mut emitted_syscalls = BTreeSet::new();
+    let mut emitter = structures
+        .map(|context| StructureEmitter { context, reachable: BTreeMap::new() });
     for (export, implementation) in exports {
         let row = &package.tables["functions"][implementation];
         require_function_target(row, target)?;
@@ -1493,6 +1625,7 @@ pub(super) fn lower(
                 &mut reachable,
                 &mut pending,
                 &mut requirements,
+                emitter.as_mut(),
             )?;
             resolved_calls.insert(implementation.clone(), resolved);
             let params = signature["parameters"]
@@ -1545,7 +1678,8 @@ pub(super) fn lower(
             }
             let row = &package.tables["functions"][&call.implementation];
             require_function_target(row, target)?;
-            let (implementation, resolved) = syscall_target(package, row, bindings, target)?;
+            let (implementation, resolved) =
+                syscall_target(package, row, bindings, target, structures)?;
             let target = source_symbol(&implementation);
             pending.insert(implementation);
             resolved_calls.insert(call.implementation, resolved);
@@ -1581,6 +1715,7 @@ pub(super) fn lower(
             &mut reachable,
             &mut pending,
             &mut requirements,
+            emitter.as_mut(),
         )?;
         let signature = package.function_signature(row).map_err(validation)?.typed;
         let parameters = signature["parameters"]
@@ -1590,12 +1725,17 @@ pub(super) fn lower(
             .map(|parameter| {
                 let name: syn::Ident =
                     syn::parse_str(parameter["name"].as_str().unwrap_or("")).map_err(validation)?;
-                let kind =
-                    library_type(&package.manifest.language_version, &parameter["type"], true)?;
+                let kind = lowered_type(
+                    emitter.as_mut(),
+                    &package.manifest.language_version,
+                    &parameter["type"],
+                    true,
+                )?;
                 Ok(quote!(#name: #kind))
             })
             .collect::<Result<Vec<_>>>()?;
-        let mut result = library_type(
+        let mut result = lowered_type(
+            emitter.as_mut(),
             &package.manifest.language_version,
             &signature["result"],
             false,
@@ -1624,6 +1764,12 @@ pub(super) fn lower(
         source.push_str(
             &quote!(#inline #visibility #safety fn #symbol(#(#parameters),*) -> #result #body).to_string(),
         );
+    }
+    if let Some(emitter) = &mut emitter {
+        // A literal or signature references register structures in any order;
+        // nested members must also be emitted for the definitions to compile.
+        expand_structure_reach(emitter)?;
+        source.push_str(&emit_structures(emitter)?);
     }
     let freestanding = main.is_some() && requirements.freestanding();
     let mut translation_unit = String::new();
@@ -1659,13 +1805,193 @@ pub(super) fn lower(
         );
     }
     translation_unit.push_str(&source);
+    let structures = emitter
+        .map(|emitter| emitter.reachable.into_keys().collect())
+        .unwrap_or_default();
     Ok(Output {
         source: translation_unit,
         executable: main.is_some(),
         freestanding,
         exports: json!(symbols),
         calls: resolved_calls,
+        structures,
+        structure_layouts: Value::Null,
     })
+}
+
+/// Register every nested member revision of the reachable structures so the
+/// emitted definitions are complete.
+fn expand_structure_reach(emitter: &mut StructureEmitter<'_>) -> Result<()> {
+    let mut pending: Vec<String> = emitter.reachable.keys().cloned().collect();
+    while let Some(hash) = pending.pop() {
+        let declaration = emitter.context.declaration(&hash)?;
+        let mut nested = Vec::new();
+        for parent in &declaration.parents {
+            nested.push(parent.struct_impl_hash.clone());
+        }
+        for field in &declaration.fields {
+            if let Some(child) = llmlang_spg::structure_reference_hash(&field.r#type)
+                .map_err(|error| invalid(error.to_string()))?
+            {
+                nested.push(child.to_owned());
+            }
+        }
+        for child in nested {
+            if !emitter.reachable.contains_key(&child) {
+                emitter.record(&child)?;
+                pending.push(child);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The Rust scalar spelling of a registered field kind, or `None` for kinds
+/// outside the record lowering (SIMD vectors in this slice).
+fn record_scalar_type(version: &str, name: &str) -> Option<Type> {
+    if let Some(kind) = llmlang_spg::scalar_integer_kind(name) {
+        let ident = super::scalar_source::rust_integer(kind)?;
+        return Some(parse_quote!(#ident));
+    }
+    match name {
+        "Bool" => Some(parse_quote!(bool)),
+        "Unit" => Some(parse_quote!(())),
+        "Usize" => Some(parse_quote!(Usize)),
+        name => {
+            let spelling = llmlang_spg::float_kind(version, name)?;
+            Some(parse_quote!(#spelling))
+        }
+    }
+}
+
+/// Emit the structure definitions of the translation unit: `#[repr(C)]`
+/// declarations for the `c` representation with static layout assertions
+/// against the derived descriptor, and plain structs for the default
+/// representation whose placement stays a compiler decision.
+fn emit_structures(emitter: &mut StructureEmitter<'_>) -> Result<String> {
+    let version = emitter.context.manifest.language_version.clone();
+    let hashes: Vec<String> = emitter.reachable.keys().cloned().collect();
+    let layouts = super::records::structure_layouts(emitter.context, &hashes)?;
+    let mut source = String::new();
+    for (hash, _) in &emitter.reachable {
+        let declaration = emitter.context.declaration(hash)?;
+        let type_hash = emitter
+            .context
+            .types
+            .get(hash)
+            .ok_or_else(|| invalid(format!("structure {hash} has no type row")))?;
+        let representation = emitter
+            .context
+            .representations
+            .get(type_hash)
+            .cloned()
+            .ok_or_else(|| invalid(format!("structure type {type_hash} has no representation")))?;
+        let ident = super::records::structure_symbol(hash);
+        let copyable = super::records::is_copyable(emitter.context, hash)?;
+        let derives = if copyable {
+            quote!(#[derive(Clone, Copy)])
+        } else {
+            quote!()
+        };
+        // Member fields: parent aliases first, then own fields.
+        let mut fields = Vec::new();
+        for parent in &declaration.parents {
+            let nested = super::records::structure_symbol(&parent.struct_impl_hash);
+            let alias = syn::parse_str::<syn::Ident>(&parent.name).map_err(validation)?;
+            fields.push(quote!(#alias: #nested));
+        }
+        for field in &declaration.fields {
+            let name: syn::Ident =
+                syn::parse_str(&field.name).map_err(validation)?;
+            let kind = match llmlang_spg::structure_reference_hash(&field.r#type)
+                .map_err(|error| invalid(error.to_string()))?
+            {
+                Some(child) => {
+                    let nested = super::records::structure_symbol(child);
+                    parse_quote!(#nested)
+                }
+                None => {
+                    let spelling = field.r#type.as_str().ok_or_else(|| {
+                        invalid(format!(
+                            "field {} of {}: unsupported composite descriptor",
+                            field.name, declaration.name
+                        ))
+                    })?;
+                    record_scalar_type(&version, spelling).ok_or_else(|| {
+                        invalid(format!(
+                            "field kind {spelling:?} is outside the record lowering in this slice"
+                        ))
+                    })?
+                }
+            };
+            fields.push(quote!(#name: #kind));
+        }
+        let derived = llmlang_spg::derive_c_layout(
+            &emitter.context.manifest,
+            declaration,
+            &representation,
+            &|child| {
+                layouts.get(child).cloned().ok_or_else(|| {
+                    llmlang_spg::Error::Invalid(format!(
+                        "nested structure {child} has no derived layout"
+                    ))
+                })
+            },
+        )
+        .map_err(|error| invalid(error.to_string()))?;
+        let (attributes, assertions) = match derived {
+            Some(layout) => {
+                let packed = representation.get("packed").and_then(Value::as_bool) == Some(true);
+                let alignment = representation.get("alignment").and_then(Value::as_u64);
+                let repr = if packed {
+                    quote!(#[repr(C, packed)])
+                } else if let Some(alignment) = alignment {
+                    quote!(#[repr(C, align(#alignment))])
+                } else {
+                    quote!(#[repr(C)])
+                };
+                let size = layout.size as usize;
+                let alignment = layout.alignment as usize;
+                let name = &declaration.name;
+                let mut assertions = vec![
+                    quote!(const _: () = assert!(
+                        core::mem::size_of::<#ident>() == #size,
+                        concat!("size of ", #name)
+                    );),
+                    quote!(const _: () = assert!(
+                        core::mem::align_of::<#ident>() == #alignment,
+                        concat!("alignment of ", #name)
+                    );),
+                ];
+                for field in &layout.fields {
+                    let member: syn::Ident =
+                        syn::parse_str(&field.name).map_err(validation)?;
+                    let offset = field.offset as usize;
+                    let label = format!("{}.{}", declaration.name, field.name);
+                    assertions.push(quote!(const _: () = assert!(
+                        core::mem::offset_of!(#ident, #member) == #offset,
+                        concat!("offset of ", #label)
+                    );));
+                }
+                (quote!(#repr), assertions)
+            }
+            None => (quote!(), Vec::new()),
+        };
+        source.push_str(
+            &quote! {
+                #attributes
+                #derives
+                #[allow(dead_code)]
+                struct #ident {
+                    #(#fields),*
+                }
+                #(#assertions)*
+            }
+            .to_string(),
+        );
+        source.push('\n');
+    }
+    Ok(source)
 }
 
 pub(super) fn compile(output: &Output, artifact: &Path) -> Result<()> {

@@ -264,9 +264,141 @@ its parent by the same object; and a nested field repeats it through the
 referenced declaration. Import validates every pin against the dependency
 closure and recomputes all three identities from the stored rows.
 
-Field construction, receiver modes, method lookup, and layout derivation are
-not part of this edition slice; they arrive with their own stages and keep
-this reference spelling. [Class plan](../../plan-classes.md)
+### Records, field access, and ownership
+
+LLMLang `1.5.8.0.0` adds the record surface for structure editions: record
+literals, checked field projections, reads and writes, owned and borrowed
+record values, and derived target layouts. Everything in this section is
+edition-gated; packages on earlier editions reject the forms. The record
+surface lives in the native source dialect, so a record function is any
+function whose signature names a structure or a borrow of one.
+
+#### Record literals
+
+A record literal names the structure by its catalog spelling (`::` instead of
+the declaration's dots) and initializes every member, parents first, in
+declaration order:
+
+```text
+let pair = trace::Pair { left: a, right: left + 1 };
+```
+
+Valid literal members are exactly the declared members (parent aliases first,
+then own fields), in declaration order, each initialized exactly once. The
+value of a member may be any expression of that member's type, including
+another literal, and consumes (moves or copies) its operand. Later
+initializers can read earlier initialized members through their locals:
+
+```text
+let left = a;
+let right = left + 1;              // reads the initialized left
+trace::Pair { left: left, right: right }
+```
+
+Invalid literals:
+
+```text
+trace::Pair { right: a, left: a }              // out of declaration order
+trace::Pair { left: a, left: a, right: a }     // duplicate initializer
+trace::Pair { left: a }                        // missing initializer
+trace::Pair { left: a, right: a, extra: a }    // unknown member
+trace::Missing { }                             // name the catalog does not select
+```
+
+Construction from the fields is reserved to the declaring package when the
+declaration carries `field_access: owner`; other packages hold, move, and
+borrow such values, and only project them through the owner's operations.
+An exact `{"struct_impl_hash":"…"}` reference in a signature grants no
+additional access: every projection and construction is checked against the
+declaring package of the pinned revision, in the project, dependency,
+exact-call, and imported-dump paths alike.
+
+#### Field access and writes
+
+A projection `place.member` requires the member to exist and to be
+initialized. Projections through several restricted declarations must
+satisfy each restriction on the path. Writes take the form of an assignment
+statement whose target is a member path rooted at a `let mut` local or an
+exclusive-borrow parameter:
+
+```text
+let mut pair: trace.Pair;          // deferred (uninitialized) declaration
+pair.left = 1;
+pair.right = pair.left + 1;        // reads the initialized left
+```
+
+A read of an uninitialized member is rejected, and a record that is not
+fully initialized cannot be exposed (returned, passed by value, or copied):
+
+```text
+let mut pair: trace.Pair;
+pair.right                         // rejected: read of uninitialized member
+let mut pair: trace.Pair;
+pair.left = 1;
+pair                               // rejected: not fully initialized
+```
+
+Only record types may defer initialization; scalar bindings require an
+initializer.
+
+#### Moves, copies, and borrows
+
+An owned record value moves once. A record is Copy when its `copy_policy` is
+`structural` and every parent and field is copyable; `forbidden` propagates
+from the components. Copyable records stay usable after a by-value use;
+non-copyable records reject any later use:
+
+```text
+let seal = trace::Seal { id: 1 };  // copy_policy forbidden
+let moved = seal;
+seal                               // rejected: use after move
+```
+
+Borrowed record values appear as parameter types and as direct call
+arguments. The authored signature spelling is `&name` for a shared borrow
+and `&mut name` for an exclusive borrow; the canonical text stores the
+descriptors `{"borrow":"shared","type":{…}}` and
+`{"borrow":"exclusive","type":{…}}`. Borrow arguments take `&place` or
+`&mut place` rooted at a local, and the argument's borrow mode must match
+the parameter exactly:
+
+```text
+fn read(p: &trace.Pair) -> I64 { p.left + p.right }     // shared: reads only
+fn write(p: &mut trace.Pair) -> I64 {                    // exclusive: writes
+    p.left = 1;
+    p.left
+}
+read(&pair);                                             // shared argument
+write(&mut pair);                                        // exclusive argument
+write(&pair);                                            // rejected: borrow mode differs
+```
+
+A shared borrow authorizes reads only; a write through it is rejected. A
+borrow is a temporary call argument and cannot escape its call: reference
+forms outside call arguments, closures capturing record values, and moving
+a borrowed place are rejected. Declaring a borrow as a result type is also
+outside this slice. Borrows of records differ from the built-in
+`ReadBlock`/`WriteBlock` borrows, which stay typed against fixed-size
+arrays.
+
+#### Layout
+
+The `c` representation derives the target layout: members occupy consecutive
+slots in declaration order, each aligned to its natural alignment (or to one
+byte when `packed` is required), the record alignment is the largest member
+alignment raised to an explicit `alignment` requirement, and the size ends
+on that alignment with the array stride equal to the size. The derivation
+runs at build time, stages a `structure_layouts` row keyed by the type,
+target profile, and descriptor, and emits static assertions so the emitted
+translation unit cannot disagree with the descriptor. The `build_package`
+result carries the descriptor of each `c`-representation structure it
+defines; the default representation claims no descriptor because its
+placement stays a compiler decision. `F80` fields and the SIMD vector kinds
+are outside the supported C-layout slice in this stage.
+
+Receiver operations and bound methods, state obligations, composition, and
+managed regions arrive with their own stages and keep this reference
+spelling. [Class plan](../../plan-classes.md)
 
 ## Native source syntax
 

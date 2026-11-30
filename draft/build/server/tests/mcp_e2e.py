@@ -620,6 +620,184 @@ def run_structure_authoring(client, executable, root, python):
         assert view["structures"] == {"bank.Account": account}, view
 
 
+RECORD_DECLARATIONS = [
+    {"op": "put_structure", "id": "seal",
+     "declaration": {"name": "trace.Seal", "fields": [{"name": "id", "type": "I64"}],
+                     "parents": [], "field_access": "open", "copy_policy": "forbidden"},
+     "representation_requirements": {"representation": "c"}},
+    {"op": "put_structure", "id": "pair",
+     "declaration": {"name": "trace.Pair",
+                     "fields": [{"name": "left", "type": "I64"}, {"name": "right", "type": "I64"}],
+                     "parents": [], "field_access": "open", "copy_policy": "structural"},
+     "representation_requirements": {"representation": "c"}},
+    {"op": "put_structure", "id": "hold",
+     "declaration": {"name": "trace.Hold",
+                     "fields": [{"name": "first", "type": {"local": "seal"}},
+                                {"name": "second", "type": {"local": "seal"}}],
+                     "parents": [], "field_access": "open", "copy_policy": "structural"},
+     "representation_requirements": {"representation": "c"}},
+    {"op": "put_structure", "id": "vault",
+     "declaration": {"name": "trace.Vault", "fields": [{"name": "secret", "type": "I64"}],
+                     "parents": [], "field_access": "owner", "copy_policy": "structural"},
+     "representation_requirements": {"representation": "c"}},
+]
+
+RECORD_BINDINGS = [
+    {"op": "bind_structure", "name": "trace.Seal", "structure": local("seal"),
+     "expected_structure": None},
+    {"op": "bind_structure", "name": "trace.Pair", "structure": local("pair"),
+     "expected_structure": None},
+    {"op": "bind_structure", "name": "trace.Hold", "structure": local("hold"),
+     "expected_structure": None},
+    {"op": "bind_structure", "name": "trace.Vault", "structure": local("vault"),
+     "expected_structure": None},
+]
+
+
+def record_function(op_id, signature, body):
+    """A contract-free record function (interim C03 fixtures carry no rules)."""
+    return [
+        {"op": "put_contract", "id": f"{op_id}_contract", "rules": []},
+        {"op": "put_function", "id": op_id, "signature": signature,
+         "canonical_body": body, "provided_contract": local(f"{op_id}_contract")},
+    ]
+
+
+def check_structure_records(executable, root, python):
+    """C03 acceptance negatives: authoring rejections leave the revision
+    intact, and the exact hash pin grants no projection access."""
+    with server(executable, root / "record-state", python) as client:
+        workspace = client.call("create_package", {"name": "probe", "language_version": "1.5.8.0.0"})
+        wid = workspace["workspace_id"]
+        applied = client.call("apply_change_set", apply_request(wid, 0, "declarations", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            *RECORD_DECLARATIONS,
+            *RECORD_BINDINGS,
+        ]))
+        revision = applied["revision"]
+        assert applied["structures"] == {"trace.Seal": applied["identities"]["seal"],
+                                         "trace.Pair": applied["identities"]["pair"],
+                                         "trace.Hold": applied["identities"]["hold"],
+                                         "trace.Vault": applied["identities"]["vault"]}, applied
+        vault = applied["identities"]["vault"]
+
+        cases = {
+            # Record literal validation: declaration-ordered, complete, no
+            # duplicates, no unknown members.
+            "duplicate-initializer": record_function("case", "(a: I64) -> trace.Pair",
+                                                     r"{ trace::Pair { left: a, left: a, right: a } }"),
+            "missing-initializer": record_function("case", "(a: I64) -> trace.Pair",
+                                                   r"{ trace::Pair { left: a } }"),
+            "out-of-order-initializer": record_function("case", "(a: I64) -> trace.Pair",
+                                                        r"{ trace::Pair { right: a, left: a } }"),
+            "unknown-initializer": record_function("case", "(a: I64) -> trace.Pair",
+                                                   r"{ trace::Pair { left: a, right: a, third: a } }"),
+            "unselected-record-name": record_function("case", "(a: I64) -> trace.Pair",
+                                                      r"{ trace::Missing { } }"),
+            # Initialization tracking: deferred declarations and exposures.
+            "uninitialized-read": record_function("case", "() -> trace.Pair", """{
+    let mut pair: trace.Pair;
+    pair.right
+}"""),
+            "partially-initialized-exposure": record_function("case", "() -> trace.Pair", """{
+    let mut pair: trace.Pair;
+    pair.left = 1;
+    pair
+}"""),
+            # Affine moves: a forbidden-Copy record moves once.
+            "use-after-move": record_function("case", "() -> trace.Seal", """{
+    let seal = trace::Seal { id: 1 };
+    let moved = seal;
+    seal
+}"""),
+            "use-after-aggregate-move": record_function("case", "() -> trace.Seal", """{
+    let first = trace::Seal { id: 1 };
+    let second = trace::Seal { id: 2 };
+    let hold = trace::Hold { first: first, second: second };
+    let copy = hold;
+    hold.first
+}"""),
+            # Borrow modes: shared receivers permit reads, not writes; borrow
+            # arguments take a place rooted at a local.
+            "shared-receiver-mutation": record_function("case",
+                                                        "(pair: &trace.Pair) -> I64", """{
+    pair.left = 1;
+    pair.left
+}"""),
+            "borrow-of-plain": record_function("case", "(value: I64) -> I64", r"{ value.left }"),
+            "closure-capture": record_function("case", "() -> trace.Pair", """{
+    let pair = trace::Pair { left: 1, right: 2 };
+    let read = || pair.left;
+    pair
+}"""),
+        }
+        for label, operations in cases.items():
+            error = client.call("apply_change_set", apply_request(wid, revision, label, operations),
+                                succeeds=False)
+            assert error["code"] in {"ValidationFailed", "InvalidArguments"}, (label, error)
+            view = client.call("inspect_workspace", {"workspace_id": wid})
+            assert view["revision"] == revision, (label, view)
+
+        # Positive control: the declaring owner projects its restricted
+        # representation, and the package commits.
+        owner_batch = client.call("apply_change_set", apply_request(wid, revision, "owner-read", [
+            *record_function("open_vault", "(v: trace.Vault) -> I64", r"{ v.secret }"),
+            {"op": "put_interface", "id": "open_api", "name": "probe.open_vault",
+             "public_contract": local("open_vault_contract")},
+            {"op": "bind", "interface": local("open_api"),
+             "implementation": local("open_vault"), "expected_implementation": None},
+        ]))
+        assert owner_batch["revision"] == revision + 1, owner_batch
+        verified = client.call("verify_workspace", {"workspace_id": wid,
+                                                    "expected_revision": owner_batch["revision"]})
+        assert verified["report"]["ok"], verified
+        committed = client.call("commit_workspace", {"workspace_id": wid,
+                                                     "expected_revision": owner_batch["revision"]})
+
+        # Package-restricted representation across packages: an external
+        # package holds and moves the value under the ordinary ownership
+        # rules, but an exact hash pin grants no projection or construction
+        # access. The pin arrives through the dependency closure, which is
+        # the same surface an imported dump presents.
+        foreign_workspace = client.call("create_package",
+                                        {"name": "external", "language_version": "1.5.8.0.0"})
+        foreign_id = foreign_workspace["workspace_id"]
+        pin = client.call("apply_change_set", apply_request(foreign_id, 0, "pin", [
+            {"op": "pin_dependency", "name": "probe", "expected_snapshot_id": None,
+             "snapshot_id": committed["snapshot_id"]},
+        ]))
+        foreign_revision = pin["revision"]
+        carry = client.call("apply_change_set", apply_request(foreign_id, foreign_revision, "carry", [
+            *record_function("carry",
+                             '(v: {"struct_impl_hash":"%s"}) -> {"struct_impl_hash":"%s"}'
+                             % (vault, vault), r"{ v }"),
+        ]))
+        assert carry["revision"] == foreign_revision + 1, carry
+        foreign_revision = carry["revision"]
+        for label, operations in {
+            "external-projection": record_function(
+                "peek",
+                '(v: {"struct_impl_hash":"%s"}) -> I64' % vault,
+                r"{ v.secret }",
+            ),
+            "external-construction": record_function(
+                "mint",
+                '() -> {"struct_impl_hash":"%s"}' % vault,
+                r"{ trace::Vault { secret: 1 } }",
+            ),
+        }.items():
+            error = client.call("apply_change_set",
+                                apply_request(foreign_id, foreign_revision, label, operations),
+                                succeeds=False)
+            # The projection is refused by visibility; the construction is
+            # refused because the external package's catalog cannot name the
+            # restricted revision at all (fail-closed either way).
+            assert ("requires the declaring package" in error["message"]
+                    or "outside the LLMLang native source fragment" in error["message"]), (label, error)
+            view = client.call("inspect_workspace", {"workspace_id": foreign_id})
+            assert view["revision"] == foreign_revision, (label, view)
+
+
 def check_documentation(client):
     prefix = "llmlang://doc/"
     pages = {
@@ -1656,6 +1834,7 @@ def exercise(executable, root, python):
         check_contract_reuse(client)
         check_source_arithmetic(client)
         check_structure_authoring(executable, root, python)
+        check_structure_records(executable, root, python)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")
