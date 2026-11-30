@@ -840,6 +840,33 @@ and C ABI and `errno` compatibility for `libm`.
 Open work for `F80` includes other targets, raw bit interfaces, and
 verification of the explicit runtime conversion's `Option` result.
 
+Concurrent execution remains open. The proposed memory model uses affine
+ownership, shared and exclusive borrows, structural `Send` and `Sync`,
+and explicit atomic ordering and fences. Safe shared mutation requires
+synchronization. Concurrent proofs and target lowering need evidence for
+publication, coherence, and the exact synchronization operations.
+
+The proposed runtime uses OS threads and a shared executor interface for
+stackless computations and stackful fibers. It separates wait readiness,
+cancellation requests, and terminal settlement. OS threads own TLS.
+Each task owns stable FLS across suspension and any permitted migration.
+The libc accessor selects task FLS inside a task and thread TLS otherwise.
+Initial stackful execution stays on its owning thread. Stack transfer
+requires separately validated backend and live-state support. Live C
+frames cannot cross suspension. These choices remain proposals pending
+review and implementation evidence.
+
+Structure authoring and object behavior remain open. The proposed
+extension adds version-selected structure authoring and state contracts
+through MCP, explicit receiver modes and method call syntax, checked
+initialization, structural drop, and package-scoped representation
+access. It defines observation and transaction boundaries for field
+updates, including aliases, callbacks and suspension. Composition and
+explicit parent subobjects preserve applicable state obligations. A
+separate dynamic protocol handle carries an exact receiver and verified
+provider selection. These operations, runtime semantics, and protocol
+records are proposed pending review and implementation evidence.
+
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
 ## Sources
@@ -882,5 +909,8 @@ verification of the explicit runtime conversion's `Option` result.
 - [ADR-049 — Expose portable SIMD through builtin primitives](adr/049-simd-through-builtin.md)
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
 - [ADR-051 — Verify SSE intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
+- [ADR-052 — Define ownership and the shared-memory model (proposed)](adr/052-ownership-and-memory-model.md)
+- [ADR-053 — Define threads, coroutines, and local storage (proposed)](adr/053-threads-coroutines-and-local-storage.md)
+- [ADR-054 — Define structure operations and object behavior (proposed)](adr/054-structure-operations-and-object-behavior.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
