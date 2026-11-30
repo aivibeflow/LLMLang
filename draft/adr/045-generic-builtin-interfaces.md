@@ -42,7 +42,7 @@ in the canonical form.
 
 | Existing record field | Logical type and constraint |
 | --- | --- |
-| `FUNCTION_SIGNATURES.function_signature_hash` | Required digest and primary key. SHA-256 of `llmlang-function-signature/v2`, a zero byte, the owning language version, a zero byte, the owning component registry digest, a zero byte, and the full canonical signature text. Strings use UTF-8. Render the digest as lowercase hex prefixed by `sha256:`. |
+| `FUNCTION_SIGNATURES.function_signature_hash` | Required digest and primary key. SHA-256 of `llmlang-function-signature/v2`, a zero byte, the owning language version, a zero byte, the owning component registry digest, a zero byte, and the full canonical signature text. Strings use UTF-8. For these hash input bytes only, encode the registry digest as the ASCII literal `sha256:` followed by its 64 lowercase hexadecimal digits to preserve the v2 calculation. Store the resulting signature digest as 64 lowercase hexadecimal digits without a prefix. |
 | `FUNCTION_SIGNATURES.function_signature_content` | Required UTF-8 string, including any generic prefix. |
 | `FUNCTIONS.function_signature_hash` | Required foreign key to the signature row. Resolve it under the implementation's owning package manifest. |
 

@@ -32,6 +32,14 @@ flowchart LR
     L -. "Load flag enabled" .-> J
 ```
 
+Repository profile `llmlang.spg.tables.v11` stores each textual SHA-256
+digest as exactly 64 lowercase hexadecimal digits. This encoding applies to
+manifest digests, package snapshot IDs and pins, table hash columns and their
+references, and index keys. Prefixes are invalid. Each binary frame stores its
+Content Hash as 32 raw bytes. ProtoJSON preserves the text stored in Protobuf
+string fields. A profile migration regenerates affected record hashes and
+indexes from the converted rows.
+
 ## Alternatives and consequences
 
 A shared dump can reduce file count, at the cost of tracking the table or record kind for each lookup. Per-table files allow independent reads and index rebuilds and increase the number of files in a package. An always-on JSON export would make every save and load perform additional serialization and I/O. The flag lets tests and debugging tools request the readable output explicitly.

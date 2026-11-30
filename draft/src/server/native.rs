@@ -76,7 +76,7 @@ impl Syscall {
         format_ident!(
             "llmlang_syscall_{}__{}",
             self.name,
-            self.implementation.trim_start_matches("sha256:")
+            self.implementation
         )
     }
 }
@@ -95,7 +95,7 @@ enum Call {
 pub(super) fn source_symbol(implementation: &str) -> syn::Ident {
     format_ident!(
         "llmlang_source_{}",
-        implementation.trim_start_matches("sha256:")
+        implementation
     )
 }
 
@@ -798,10 +798,20 @@ pub(super) fn implementation_identity(
     row: &Value,
     catalog: &Catalog,
 ) -> Result<String> {
+    implementation_identity_for_body(owner, package, row, catalog, &row["canonical_body"])
+}
+
+pub(super) fn implementation_identity_for_body(
+    owner: &str,
+    package: &Package,
+    row: &Value,
+    catalog: &Catalog,
+    body: &Value,
+) -> Result<String> {
     let calls = interface_calls(source_calls(owner, package, row)?.names, catalog)?;
     let mut material = json!({
         "typed_signature": package.function_signature(row).map_err(validation)?.typed,
-        "canonical_body": row["canonical_body"],
+        "canonical_body": body,
         "provided_contract_hash": row["provided_contract_hash"],
         "interface_calls": calls.iter().map(|(name, binding)| (name, &binding.pin)).collect::<BTreeMap<_, _>>(),
     });
@@ -810,10 +820,7 @@ pub(super) fn implementation_identity(
         material["arch"] = json!(arch);
         material["os"] = json!(os);
     }
-    Ok(format!(
-        "sha256:{}",
-        super::hash(&("llmlang-native-source-impl/v2", material))?
-    ))
+    super::hash(&("llmlang-native-source-impl/v2", material))
 }
 
 fn resolve_source(

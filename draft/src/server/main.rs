@@ -9,7 +9,7 @@ use std::process::ExitCode;
 
 const PROTOCOL_VERSION: &str = "2025-11-25";
 const SUPPORTED_VERSIONS: &[&str] = &[PROTOCOL_VERSION, "2025-06-18"];
-const USAGE: &str = "Usage: llmlang-server --state-dir PATH [--python PROGRAM] [--backend PATH] [--migrate-v6-copy | --migrate-v7-copy | --migrate-v8-copy | --migrate-v9-copy]";
+const USAGE: &str = "Usage: llmlang-server --state-dir PATH [--python PROGRAM] [--backend PATH] [--migrate-v6-copy | --migrate-v7-copy | --migrate-v8-copy | --migrate-v9-copy | --migrate-v10-copy]";
 
 struct Options {
     state_dir: PathBuf,
@@ -46,6 +46,7 @@ impl Options {
                 Some("--migrate-v7-copy") if migrate_from.is_none() => migrate_from = Some(7),
                 Some("--migrate-v8-copy") if migrate_from.is_none() => migrate_from = Some(8),
                 Some("--migrate-v9-copy") if migrate_from.is_none() => migrate_from = Some(9),
+                Some("--migrate-v10-copy") if migrate_from.is_none() => migrate_from = Some(10),
                 _ => return Err(format!("unexpected argument {}", flag.to_string_lossy())),
             }
         }

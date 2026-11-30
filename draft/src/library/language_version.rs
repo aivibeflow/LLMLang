@@ -90,7 +90,7 @@ pub fn language_component_registry_digest() -> String {
         digest.update((component.len() as u32).to_be_bytes());
         digest.update(component.as_bytes());
     }
-    format!("sha256:{:x}", digest.finalize())
+    format!("{:x}", digest.finalize())
 }
 
 pub(crate) fn check_manifest(manifest: &Manifest, supported_versions: &[&str]) -> Result<()> {

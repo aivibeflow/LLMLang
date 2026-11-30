@@ -60,8 +60,8 @@ evidence.
 Compute the registry digest as SHA-256 over the ASCII bytes
 `LLMLANG\0language-component-registry\0` followed by each identifier's
 unsigned 32-bit big-endian byte length and ASCII bytes in registry order.
-Each `\0` denotes a single zero byte. Encode the result as `sha256:`
-followed by lowercase hexadecimal.
+Each `\0` denotes a single zero byte. Store the result as 64 lowercase
+hexadecimal digits without a prefix.
 
 The language version and registry digest identify the language definition.
 Toolchain identity, target profile, package release, standard-library
@@ -346,7 +346,7 @@ package's language version.
 
 ### MVP package authoring through MCP
 
-`llmlang-server` supports creating and editing a scalar package through its Toolchain API. The MCP adapter exposes structured JSON tools and read-only Resources for scoped graph objects, dependencies, and reports. `create_package` opens a workspace on an empty snapshot. `import_package` reconstructs a snapshot from its manifest and verified table files, and `open_workspace` opens an isolated view of that snapshot for editing. `inspect_workspace` returns the revision and current package selection. The v10 draft retains source-backed workspaces and snapshots across restart.
+`llmlang-server` supports creating and editing a scalar package through its Toolchain API. The MCP adapter exposes structured JSON tools and read-only Resources for scoped graph objects, dependencies, and reports. `create_package` opens a workspace on an empty snapshot. `import_package` reconstructs a snapshot from its manifest and verified table files, and `open_workspace` opens an isolated view of that snapshot for editing. `inspect_workspace` returns the revision and current package selection. The draft retains source-backed workspaces and snapshots across restart.
 
 `apply_change_set` applies typed operations for versions, dependencies, contracts, implementations, interfaces, bindings, calls, and entry points. A batch can refer to objects created in the same request. The server checks the expected revision and object or binding preconditions, resolves references, and validates the complete candidate before advancing the revision. A failed batch leaves the workspace untouched. A retry with the same request and idempotency key returns the stored result.
 
@@ -367,8 +367,17 @@ The loader resolves both fields before interpreting language-dependent records.
 Each dependency supplies its own manifest. Missing fields, unknown registry
 digests, malformed tuples, and unsupported combinations reject the load.
 The repository profile defines the physical encodings, file names, and
-deterministic record order. Repository profile v10 implements this manifest
-format. Its migration maps the v6 and v7 draft version `0.1.0` to
+deterministic record order. Repository profile `llmlang.spg.tables.v11`
+stores every textual SHA-256 digest as 64 lowercase hexadecimal digits.
+Prefixes are invalid. This applies to manifest digests, package snapshot IDs
+and exact snapshot pins, table hash fields and references, and index keys.
+The binary frame Content Hash uses 32 raw bytes. ProtoJSON preserves the
+text stored in the Protobuf messages.
+
+The v11 migration updates manifest and signature digest encodings, remaps
+implementation references when their identities change, and regenerates
+binding digests, call obligations, snapshot IDs, dumps and indexes in
+dependency order. Old verification evidence is invalidated. Migration maps the v6 and v7 draft version `0.1.0` to
 `0.1.0.0.0` under the initial registry. Conversion from v8 removes the
 semantic profile and function-contract signatures and consolidates
 function contracts with identical rules under the same language
@@ -379,7 +388,7 @@ packages. Evidence must apply to the migrated identities and semantics.
 
 Each table in that profile has one binary dump and one companion index, including empty tables. A dump stores the table's Protobuf records in independently compressed frames, initially using LZ4. The index maps each Content Hash to the zero-based byte offset of its frame. The companion dump identifies the data file, and the frame header supplies the compressed length. The loader can consult a validated cache by hash before reading the payload. On a miss, it checks the frame bounds, decodes the record, and verifies its hash. Scanning verified records can reconstruct the index. A fixed repository profile produces identical package bytes for identical logical content.
 
-The function signature table has its own dump and companion index. In repository profile v10, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. The corresponding ProtoJSON field is a JSON string. Scalar structured bodies stay in memory. When converting a package with inline signatures, validate the original records under their profile, produce canonical signature strings, and rebuild function rows with verified references. Publish the converted package only after checking the reconstructed typed signatures, implementation identities, and bindings.
+The function signature table has its own dump and companion index. In repository profile v11, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. The corresponding ProtoJSON field is a JSON string. Scalar structured bodies stay in memory. When converting a package with inline signatures, validate the original records under their profile, produce canonical signature strings, and rebuild function rows with verified references. Publish the converted package only after checking the reconstructed typed signatures, implementation identities, and bindings.
 
 The persistence library accepts `write_text_dump` on save and load. It defaults to `false`. When enabled, save exports the same Protobuf messages used to write each binary table, and load exports the validated decoded messages. Both emit one additional ProtoJSON file per table in record order. Load writes the text files to a separate output location. Text exports leave canonical package bytes and semantic identities unchanged.
 
@@ -396,7 +405,7 @@ flowchart LR
 
 The Toolchain builds the projection from validated canonical package inputs. Versions select exact structure declarations and provide the bindings used to select exact interface implementations for a build target. A structure declaration stores its ordered named field types and can pin its own contract. Functions refer to exact structure declarations by `StructImplHash` in their signatures or bodies. Structural types share representation requirements and resolve layouts for particular target profiles.
 
-Each `FUNCTIONS` row references one `FUNCTION_SIGNATURES` row through `function_signature_hash`. The signature row stores `function_signature_content` as canonical text encoding ordered parameter names and types, the result type, and exact type references. Its primary key is a digest computed under the applicable signature encoding. In repository profile v10, the signature digest covers the canonical UTF-8 text, language version, and registry digest from the owning package. The signature text carries the parameter and result syntax, and the manifest supplies the grammar and type rules. Several functions can share one signature row. Reusing a hash requires a byte-for-byte match. Publish each function and its signature reference atomically.
+Each `FUNCTIONS` row references one `FUNCTION_SIGNATURES` row through `function_signature_hash`. The signature row stores `function_signature_content` as canonical text encoding ordered parameter names and types, the result type, and exact type references. Its primary key is a digest computed under the applicable signature encoding. Its SHA-256 input concatenates the ASCII domain `llmlang-function-signature/v2`, the owning language version, the registry digest and the canonical UTF-8 signature text, with one zero byte between adjacent parts. In this input only, the registry digest consists of the ASCII literal `sha256:` followed by the 64 lowercase hexadecimal digits from the manifest. This preserves the existing digest calculation. The signature text carries the parameter and result syntax, and the manifest supplies the grammar and type rules. Several functions can share one signature row. Reusing a hash requires a byte-for-byte match. Publish each function and its signature reference atomically.
 
 `FUNCTIONS.canonical_body` in a stored package contains only the function's source block as a UTF-8 string. Verification obligations record resolved call pins. The Toolchain resolves the signature from the package or its pinned dependencies, verifies the hash and canonical text, and parses the text into a typed signature with validated type references. A missing signature or unresolved pin rejects the import. The recovered signature supplies parameter declarations for body checking and callable compatibility and participates in computing `ImplHash` from the reconstructed canonical implementation. The provided contract reference resolves to a function contract.
 
@@ -420,7 +429,9 @@ A scalar rule hash covers its kind and applicable payload fields under
 `llmlang-server-rule-v1`. The contract hash covers `kind`, `state_signature`
 (null for a function contract), `language_version`,
 `language_component_registry_digest`, and lexicographically sorted distinct
-rule hashes in `rules` under `llmlang-server-contract-v3`. The interface
+rule hashes in `rules` under `llmlang-server-contract-v3`. For this
+contract hash input only, prepend the ASCII literal `sha256:` to the
+manifest registry digest to preserve the existing v3 calculation. The interface
 hash uses `llmlang-server-interface-v1` with `name` and
 `public_contract_hash`. These hashes are
 lowercase hexadecimal SHA-256 over `llmlang-spg-content/v1\0` followed by
@@ -552,7 +563,7 @@ erDiagram
 `INTERFACES`, and `FUNCTIONS`, respectively. Each key is unique. A qualified
 name identifies one interface revision per version across its binding rows.
 The version's `binding_hash` covers both target columns and the implementation
-hash of each row. Repository profile v10 stores both columns in Protobuf
+hash of each row. Repository profile v11 stores both columns in Protobuf
 fields 6 and 7 and includes both in the key used for the record Content Hash.
 
 `arch` and `os` are required, case-sensitive ASCII strings. Each value must
@@ -937,7 +948,7 @@ verification for mandatory checks on the published revision.
 
 ## Boundaries and open work
 
-JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in native binaries belong to different boundaries. They serve agent-facing exchange, repository reconstruction, and native library inspection, respectively. Open work includes the complete language grammar, hash encodings, several runtime semantics including nested transactions and reentrancy, full target coverage, and validation of the database implementation and migration. The [draft server](build/server/README.md) supports contract proofs for the checked scalar fragment. The [standalone scalar MVP release] records earlier evidence for the CLI and its Stage 0 compiler. Broader conformance depends on the relevant semantics, implementation and evidence.
+JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in native binaries belong to different boundaries. They serve agent-facing exchange, repository reconstruction, and native library inspection, respectively. Open work includes the complete language grammar, hash inputs for additional object types, several runtime semantics including nested transactions and reentrancy, full target coverage, and validation of the database implementation and migration. The [draft server](build/server/README.md) supports contract proofs for the checked scalar fragment. The [standalone scalar MVP release] records earlier evidence for the CLI and its Stage 0 compiler. Broader conformance depends on the relevant semantics, implementation and evidence.
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 

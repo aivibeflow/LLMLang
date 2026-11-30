@@ -43,9 +43,8 @@ Compute the registry digest over the ordered identifiers. Begin with the
 ASCII bytes `LLMLANG`, one zero byte, the ASCII bytes
 `language-component-registry`, and one zero byte. For each identifier,
 append its byte length as an unsigned 32-bit big-endian integer and then its
-ASCII bytes. Use SHA-256 and write the digest as `sha256:` followed by 64
-lowercase hexadecimal digits. TOML formatting and comments have no effect
-on this digest. This adopts the encoding used by the RT-18 prototype.
+ASCII bytes. Store the SHA-256 result as 64 lowercase hexadecimal digits
+without a prefix. TOML formatting and comments have no effect on this digest.
 
 ### Composite version
 

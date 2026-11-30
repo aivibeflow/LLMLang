@@ -5,6 +5,14 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, fs, sync::Arc};
 
 const VERSIONS: &[&str] = &[llmlang_spg::LANGUAGE_VERSION];
+const CALLEE: &str = "0000000000000000000000000000000000000000000000000000000000000000";
+const CALLER: &str = "1111111111111111111111111111111111111111111111111111111111111111";
+const REMOVED: &str = "2222222222222222222222222222222222222222222222222222222222222222";
+const CONTRACT: &str = "3333333333333333333333333333333333333333333333333333333333333333";
+const CALL: &str = "4444444444444444444444444444444444444444444444444444444444444444";
+const CONTEXT: &str = "5555555555555555555555555555555555555555555555555555555555555555";
+const MISSING: &str = "6666666666666666666666666666666666666666666666666666666666666666";
+const FUNCTION: &str = "7777777777777777777777777777777777777777777777777777777777777777";
 
 fn package() -> Package {
     Package::empty(Manifest {
@@ -149,9 +157,9 @@ fn contract(package: &mut Package) {
     insert(
         package,
         "contracts",
-        "contract",
+        CONTRACT,
         json!({
-            "contract_hash": "contract", "contract_kind": "function",
+            "contract_hash": CONTRACT, "contract_kind": "function",
             "user_request_texts": [], "review_records": []
         }),
     );
@@ -167,7 +175,7 @@ fn function(package: &mut Package, key: &str, body: Value) {
         key,
         json!({
             "impl_hash": key, "function_signature_hash": signature, "canonical_body": body, "arch": "", "os": "",
-            "provided_contract_hash": "contract"
+            "provided_contract_hash": CONTRACT
         }),
     );
 }
@@ -176,12 +184,12 @@ fn call(package: &mut Package, callee: &str) {
     insert(
         package,
         "verification_obligations",
-        "call",
+        CALL,
         json!({
-            "obligation_hash": "call", "kind": "call_compatibility",
-            "caller_impl_hash": "caller", "callee_impl_hash": callee,
-            "caller_required_contract_hash": "contract",
-            "verification_context_hash": "context"
+            "obligation_hash": CALL, "kind": "call_compatibility",
+            "caller_impl_hash": CALLER, "callee_impl_hash": callee,
+            "caller_required_contract_hash": CONTRACT,
+            "verification_context_hash": CONTEXT
         }),
     );
 }
@@ -193,8 +201,8 @@ fn reload_shares_cached_objects_and_resolves_new_edges() {
     let updated_path = directory.path().join("updated");
     let mut data = package();
     contract(&mut data);
-    function(&mut data, "callee", json!("{ 1 }"));
-    function(&mut data, "removed", json!("{ 2 }"));
+    function(&mut data, CALLEE, json!("{ 1 }"));
+    function(&mut data, REMOVED, json!("{ 2 }"));
     save(&initial_path, &data, SaveOptions::default()).unwrap();
     let initial = load_graph(&initial_path, VERSIONS, GraphLoadOptions::default()).unwrap();
     assert_eq!(data.tables["function_signatures"].len(), 1);
@@ -208,13 +216,13 @@ fn reload_shares_cached_objects_and_resolves_new_edges() {
             .1
     };
     assert!(Arc::ptr_eq(
-        shared("callee").object(),
-        shared("removed").object()
+        shared(CALLEE).object(),
+        shared(REMOVED).object()
     ));
 
-    data.tables.get_mut("functions").unwrap().remove("removed");
-    function(&mut data, "caller", json!("{ callee() }"));
-    call(&mut data, "callee");
+    data.tables.get_mut("functions").unwrap().remove(REMOVED);
+    function(&mut data, CALLER, json!("{ callee() }"));
+    call(&mut data, CALLEE);
     save(&updated_path, &data, SaveOptions::default()).unwrap();
     // A fully cached table must work without opening its dump at all.
     fs::remove_file(updated_path.join("contracts.dump")).unwrap();
@@ -233,8 +241,8 @@ fn reload_shares_cached_objects_and_resolves_new_edges() {
         },
     )
     .unwrap();
-    assert!(updated.get("functions", &["removed"]).is_none());
-    let call = updated.get("verification_obligations", &["call"]).unwrap();
+    assert!(updated.get("functions", &[REMOVED]).is_none());
+    let call = updated.get("verification_obligations", &[CALL]).unwrap();
     let callee = call
         .outgoing()
         .find(|(relation, _)| *relation == Relation::Callee)
@@ -248,11 +256,11 @@ fn reload_shares_cached_objects_and_resolves_new_edges() {
     assert!(matches!(callee.object().row, Row::Function(_)));
     assert!(Arc::ptr_eq(
         callee.object(),
-        initial.get("functions", &["callee"]).unwrap().object()
+        initial.get("functions", &[CALLEE]).unwrap().object()
     ));
     assert!(Arc::ptr_eq(
         required.object(),
-        initial.get("contracts", &["contract"]).unwrap().object()
+        initial.get("contracts", &[CONTRACT]).unwrap().object()
     ));
     assert!(callee
         .incoming()
@@ -276,7 +284,7 @@ fn resolves_declared_dependency_and_rejects_missing_targets() {
     data.manifest
         .dependencies
         .insert("stdlib".into(), "exact-pin".into());
-    function(&mut data, "caller", json!("{ 0 }"));
+    function(&mut data, CALLER, json!("{ 0 }"));
     data.tables
         .get_mut("function_signatures")
         .unwrap()
@@ -289,7 +297,7 @@ fn resolves_declared_dependency_and_rejects_missing_targets() {
         ..Default::default()
     };
     let graph = load_graph(&path, VERSIONS, resolve()).unwrap();
-    let caller = graph.get("functions", &["caller"]).unwrap();
+    let caller = graph.get("functions", &[CALLER]).unwrap();
     let signature = caller
         .outgoing()
         .find(|(relation, _)| *relation == Relation::Signature)
@@ -306,25 +314,25 @@ fn resolves_declared_dependency_and_rejects_missing_targets() {
     assert_eq!(relation, Relation::ProvidedContract);
     assert!(Arc::ptr_eq(
         target.object(),
-        dependency.get("contracts", &["contract"]).unwrap().object()
+        dependency.get("contracts", &[CONTRACT]).unwrap().object()
     ));
 
     contract(&mut data);
     data.tables
         .get_mut("contracts")
         .unwrap()
-        .get_mut("contract")
+        .get_mut(CONTRACT)
         .unwrap()["user_request_texts"] = json!(["local request"]);
     let local = directory.path().join("local_metadata");
     save(&local, &data, SaveOptions::default()).unwrap();
     let graph = load_graph(&local, VERSIONS, resolve()).unwrap();
-    let contract = graph.get("contracts", &["contract"]).unwrap();
+    let contract = graph.get("contracts", &[CONTRACT]).unwrap();
     let Row::Contract(contract) = &contract.object().row else {
         panic!("expected a contract");
     };
     assert_eq!(contract.user_request_texts, ["local request"]);
 
-    call(&mut data, "missing");
+    call(&mut data, MISSING);
     let invalid = directory.path().join("invalid");
     save(&invalid, &data, SaveOptions::default()).unwrap();
     assert!(load_graph(&invalid, VERSIONS, resolve())
@@ -377,9 +385,9 @@ fn canonical_signatures_validate_exact_type_pins_and_hashes() {
         data.stage_function_signature(&right).unwrap()
     );
 
-    let row = json!({"impl_hash": "f", "function_signature_hash": hash,
-        "provided_contract_hash": "contract", "canonical_body": "{ value }", "arch": "", "os": ""});
-    insert(&mut data, "functions", "f", row.clone());
+    let row = json!({"impl_hash": FUNCTION, "function_signature_hash": hash,
+        "provided_contract_hash": CONTRACT, "canonical_body": "{ value }", "arch": "", "os": ""});
+    insert(&mut data, "functions", FUNCTION, row.clone());
     let missing_type = directory.path().join("missing-type");
     save(&missing_type, &data, SaveOptions::default()).unwrap();
     assert!(
@@ -391,19 +399,19 @@ fn canonical_signatures_validate_exact_type_pins_and_hashes() {
 
     let mut embedded = row.clone();
     embedded["canonical_body"] = json!("fn f(value: I64) -> I64 { value }");
-    insert(&mut data, "functions", "f", embedded);
+    insert(&mut data, "functions", FUNCTION, embedded);
     let invalid_body = directory.path().join("invalid-body");
     assert!(save(&invalid_body, &data, SaveOptions::default()).is_err());
 
     let mut structured = row.clone();
     structured["canonical_body"] = json!([["return", ["i64", 1]]]);
-    insert(&mut data, "functions", "f", structured);
+    insert(&mut data, "functions", FUNCTION, structured);
     assert!(save(&invalid_body, &data, SaveOptions::default())
         .unwrap_err()
         .to_string()
         .contains("canonical body must be source text"));
 
-    insert(&mut data, "functions", "f", row);
+    insert(&mut data, "functions", FUNCTION, row);
     data.tables
         .get_mut("function_signatures")
         .unwrap()

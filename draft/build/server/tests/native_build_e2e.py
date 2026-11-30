@@ -657,12 +657,12 @@ def exercise(executable, directory):
                         balance_transfer, *programs]:
             before = read_package(package)
             manifest = json.loads(before["manifest.json"])
-            assert manifest["profile"] == "llmlang.spg.tables.v10"
+            assert manifest["profile"] == "llmlang.spg.tables.v11"
             assert manifest["language_version"] == "1.5.7.0.0"
             assert all("profile" not in row and "typedSignature" not in row
                        for row in json.loads(before["contracts.json"]))
-            assert re.fullmatch(r"sha256:[0-9a-f]{64}", manifest["language_component_registry_digest"])
-            assert before["functions.dump"].startswith(b"LLSPG\x0a\r\n")
+            assert re.fullmatch(r"[0-9a-f]{64}", manifest["language_component_registry_digest"])
+            assert before["functions.dump"].startswith(b"LLSPG\x0b\r\n")
             assert all(row["functionSignatureContent"].startswith(("(", "<"))
                        for row in json.loads(before["function_signatures.json"]))
             imported = client.call("import_package", {"path": str(package)})

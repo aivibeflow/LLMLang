@@ -5,8 +5,8 @@ use super::*;
 mod unsigned;
 
 pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
-    if !matches!(format, 6..=9) {
-        return Err(invalid("expected v6, v7, v8, or v9 state format"));
+    if !matches!(format, 6..=10) {
+        return Err(invalid("expected a state format between v6 and v10"));
     }
     let old = &server.state;
     for (id, workspace) in &old.workspaces {
@@ -42,6 +42,7 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
 
     let mut converted = BTreeMap::new();
     let mut signature_ids = BTreeMap::new();
+    let mut implementation_ids = BTreeMap::new();
     let mut remaining = old.snapshots.keys().collect::<BTreeSet<_>>();
     let mut smoke_snapshot = None;
     let mut smoke_executable = false;
@@ -65,23 +66,34 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
         if format == 6 {
             convert_bindings(&mut program)?;
         }
+        let migrate_unsigned = unsigned.includes(old_id);
         if format < 8 {
             convert_language(&mut program, &mut signature_ids)?;
-        }
-        for function in program.tables.get_mut("functions").unwrap().values_mut() {
-            let fields = function.as_object_mut().ok_or_else(|| validation("invalid function"))?;
-            if fields.contains_key("arch") || fields.contains_key("os") {
-                return Err(validation("old function unexpectedly has target fields"));
-            }
-            fields.insert("arch".into(), json!(""));
-            fields.insert("os".into(), json!(""));
-        }
-        if format < 9 {
-            convert_contracts(server, &mut program)?;
-        } else if unsigned.includes(old_id) {
-            unsigned.convert(server, old_id, &dependencies[old_id], &mut program)?;
         } else {
-            scope_v9_syscalls(server, &mut program)?;
+            convert_registry_digest(&mut program.manifest)?;
+            if !migrate_unsigned {
+                convert_signature_ids(&mut program)?;
+            }
+        }
+        if format < 10 {
+            for function in program.tables.get_mut("functions").unwrap().values_mut() {
+                let fields = function.as_object_mut().ok_or_else(|| validation("invalid function"))?;
+                if fields.contains_key("arch") || fields.contains_key("os") {
+                    return Err(validation("old function unexpectedly has target fields"));
+                }
+                fields.insert("arch".into(), json!(""));
+                fields.insert("os".into(), json!(""));
+            }
+            if format < 9 {
+                convert_contracts(server, &mut program)?;
+            } else if migrate_unsigned {
+                unsigned.convert(server, old_id, &dependencies[old_id], &mut program)?;
+            } else {
+                scope_v9_syscalls(server, &mut program)?;
+            }
+        }
+        if !migrate_unsigned {
+            convert_implementation_ids(server, &mut program, &mut implementation_ids)?;
         }
         server.validate_edit(&mut program)?;
         let id = snapshot_id(&program)?;
@@ -121,15 +133,180 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
     }
 
     regenerate_packages(server, &old.snapshots, &converted)?;
-    write_atomic(&server.root.join("state.json"), &server.state)?;
     Ok(json!({"snapshot_ids": converted, "smoke_snapshot_id": smoke_snapshot}))
+}
+
+fn convert_registry_digest(manifest: &mut Manifest) -> Result<()> {
+    let registry = llmlang_spg::language_component_registry_digest();
+    if manifest.language_component_registry_digest.strip_prefix("sha256:") != Some(&registry) {
+        return Err(validation("unknown legacy language component registry digest"));
+    }
+    manifest.language_component_registry_digest = registry;
+    Ok(())
+}
+
+fn convert_signature_ids(program: &mut Program) -> Result<()> {
+    let signatures = program.tables.get_mut("function_signatures").unwrap();
+    for (old, mut row) in std::mem::take(signatures) {
+        let hash = old
+            .strip_prefix("sha256:")
+            .filter(|_| row["function_signature_hash"] == old)
+            .ok_or_else(|| validation("invalid legacy signature key"))?;
+        let text = row["function_signature_content"]
+            .as_str()
+            .ok_or_else(|| validation("missing legacy signature text"))?;
+        llmlang_spg::resolve_function_signature(&program.manifest, hash, text)
+            .map_err(validation)?;
+        row["function_signature_hash"] = json!(hash);
+        signatures.insert(hash.into(), row);
+    }
+    for row in program.tables.get_mut("functions").unwrap().values_mut() {
+        let hash = row["function_signature_hash"]
+            .as_str()
+            .and_then(|hash| hash.strip_prefix("sha256:"))
+            .ok_or_else(|| validation("invalid legacy signature reference"))?;
+        row["function_signature_hash"] = json!(hash);
+    }
+    Ok(())
+}
+
+fn convert_implementation_ids(
+    server: &Server,
+    program: &mut Program,
+    migrated: &mut BTreeMap<String, String>,
+) -> Result<()> {
+    let package = server.combined_package(program)?;
+    let catalogs = server.native_catalogs(program)?;
+    let functions = program.tables.get_mut("functions").unwrap();
+    let mut pending = BTreeMap::new();
+    for (old, row) in std::mem::take(functions) {
+        let source = row["canonical_body"]
+            .as_str()
+            .ok_or_else(|| validation("missing legacy function body"))?;
+        let pins = if source.contains("call") && !native::is_syscall_wrapper(&program.name, &row) {
+            exact_call_pins(source)?
+        } else {
+            Vec::new()
+        };
+        pending.insert(old, (row, pins));
+    }
+
+    let local: BTreeSet<_> = pending.keys().cloned().collect();
+    let mut converted = BTreeMap::new();
+    while !pending.is_empty() {
+        let old = pending
+            .iter()
+            .find(|(_, (_, pins))| {
+                pins.iter()
+                    .all(|(_, callee)| !local.contains(callee) || converted.contains_key(callee))
+            })
+            .map(|(id, _)| id.clone())
+            .ok_or_else(|| validation("cycle among legacy exact calls"))?;
+        let (mut row, mut pins) = pending.remove(&old).unwrap();
+        let original = row["canonical_body"].clone();
+        let mut source = original.as_str().unwrap().to_owned();
+        pins.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
+        for (range, callee) in pins {
+            let new = converted
+                .get(&callee)
+                .or_else(|| migrated.get(&callee))
+                .ok_or_else(|| validation(format!("unresolved legacy exact call {callee}")))?;
+            if &callee != new {
+                source.replace_range(range, &format!("\"{new}\""));
+            }
+        }
+        row["canonical_body"] = json!(source);
+        let signature = package.function_signature(&row).map_err(validation)?;
+        let contract = row["provided_contract_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing legacy provided contract"))?;
+        let target = llmlang_spg::target_scope(&row).map_err(validation)?;
+        let hash = if old
+            == changes::function_identity(&signature.typed, &original, contract, target)?
+        {
+            changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)?
+        } else {
+            let catalog = &catalogs[&old];
+            let expected = native::implementation_identity_for_body(
+                &program.name,
+                &package,
+                &row,
+                catalog,
+                &original,
+            )?;
+            if old.strip_prefix("sha256:").unwrap_or(&old) != expected {
+                return Err(validation("legacy function implementation hash mismatch"));
+            }
+            native::implementation_identity(&program.name, &package, &row, catalog)?
+        };
+        row["impl_hash"] = json!(hash);
+        if let Some(existing) = functions.insert(hash.clone(), row.clone()) {
+            if existing != row {
+                return Err(conflict("legacy implementations map to conflicting rows"));
+            }
+        }
+        converted.insert(old, hash);
+    }
+    for (old, new) in converted {
+        if migrated.get(&old).is_some_and(|previous| previous != &new) {
+            return Err(conflict(
+                "legacy implementation maps to different identities",
+            ));
+        }
+        migrated.insert(old, new);
+    }
+
+    for row in program.tables.get_mut("bindings").unwrap().values_mut() {
+        let old = row["impl_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing binding implementation"))?;
+        row["impl_hash"] = json!(mapped_id(migrated, old)?);
+    }
+    if let Some(old) = &mut program.selection.entry_point {
+        *old = mapped_id(migrated, old)?.into();
+    }
+    let package = program.package();
+    for (version, row) in program.tables.get_mut("versions").unwrap() {
+        row["binding_hash"] = json!(changes::binding_identity(&package, version)?);
+    }
+    // Old evidence certifies old identities and context. Call obligations are derived again.
+    for table in ["verification_obligations", "verification_runs"] {
+        program.tables.get_mut(table).unwrap().clear();
+    }
+    Ok(())
+}
+
+fn exact_call_pins(source: &str) -> Result<Vec<(std::ops::Range<usize>, String)>> {
+    use syn::spanned::Spanned;
+    use syn::visit_mut::{self, VisitMut};
+
+    #[derive(Default)]
+    struct Pins(Vec<(std::ops::Range<usize>, String)>);
+
+    impl VisitMut for Pins {
+        fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
+            if matches!(call.func.as_ref(), syn::Expr::Path(path) if path.path.is_ident("call")) {
+                if let Some(syn::Expr::Lit(literal)) = call.args.first() {
+                    if let syn::Lit::Str(text) = &literal.lit {
+                        self.0.push((literal.span().byte_range(), text.value()));
+                    }
+                }
+            }
+            visit_mut::visit_expr_call_mut(self, call);
+        }
+    }
+
+    let mut block: syn::Block = syn::parse_str(source).map_err(validation)?;
+    let mut pins = Pins::default();
+    pins.visit_block_mut(&mut block);
+    Ok(pins.0)
 }
 
 fn mapped_id<'a>(converted: &'a BTreeMap<String, String>, old: &str) -> Result<&'a str> {
     converted
         .get(old)
         .map(String::as_str)
-        .ok_or_else(|| validation(format!("missing migrated snapshot {old}")))
+        .ok_or_else(|| validation(format!("no migration mapping for identity {old}")))
 }
 
 fn convert_bindings(program: &mut Program) -> Result<()> {
@@ -407,7 +584,8 @@ fn scope_v9_syscalls(server: &Server, program: &mut Program) -> Result<()> {
         );
         let authored = previous(("", ""))? == old;
         if !authored
-            && native::implementation_identity(&program.name, &combined, &row, &catalogs[&old])? != old
+            && native::implementation_identity(&program.name, &combined, &row, &catalogs[&old])?
+                != old.strip_prefix("sha256:").unwrap_or(&old)
         {
             return Err(validation("invalid v9 syscall implementation identity"));
         }
@@ -491,12 +669,96 @@ fn regenerate_packages(
                 let entry = entry?;
                 let target = destination.join(entry.file_name());
                 if !target.try_exists()? {
-                    fs::rename(entry.path(), target)?;
+                    copy_package_entry(&entry.path(), &target)?;
                 }
             }
         }
     }
-    fs::rename(&root, scratch.path().join("old-packages"))?;
-    fs::rename(fresh, root)?;
+    let state = scratch.path().join("state.json");
+    write_atomic(&state, &server.state)?;
+    let previous = scratch.path().join("old-packages");
+    fs::rename(&root, &previous)?;
+    if let Err(error) = fs::rename(&fresh, &root) {
+        fs::rename(previous, root)?;
+        return Err(error.into());
+    }
+    if let Err(error) = fs::rename(state, server.root.join("state.json")) {
+        fs::rename(&root, fresh)?;
+        fs::rename(previous, root)?;
+        return Err(error.into());
+    }
     Ok(())
+}
+
+fn copy_package_entry(source: &Path, destination: &Path) -> Result<()> {
+    let kind = fs::symlink_metadata(source)?.file_type();
+    if kind.is_symlink() {
+        std::os::unix::fs::symlink(fs::read_link(source)?, destination)?;
+    } else if kind.is_dir() {
+        fs::create_dir(destination)?;
+        for entry in fs::read_dir(source)? {
+            let entry = entry?;
+            copy_package_entry(&entry.path(), &destination.join(entry.file_name()))?;
+        }
+    } else {
+        fs::copy(source, destination)?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tests::private_state_directory;
+
+    #[test]
+    fn remaps_legacy_native_ids_and_rehashes_exact_callers() {
+        let directory = private_state_directory();
+        let backend = Path::new(env!("CARGO_MANIFEST_DIR")).join("scalar.py");
+        let server = Server::open(directory.path(), "python3", &backend).unwrap();
+        let mut package = Package::empty(Manifest {
+            language_version: llmlang_spg::LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let signature = json!({"parameters": [], "result": "Unit"});
+        let signature_hash = package.stage_function_signature(&signature).unwrap();
+        let contract = "a".repeat(64);
+        let mut callee = json!({
+            "canonical_body": "{ () }", "provided_contract_hash": contract,
+            "function_signature_hash": signature_hash, "arch": "", "os": "",
+        });
+        let hash =
+            native::implementation_identity("test", &package, &callee, &BTreeMap::new()).unwrap();
+        let old_callee = format!("sha256:{hash}");
+        callee["impl_hash"] = json!(old_callee);
+        let mut caller = callee.clone();
+        caller["canonical_body"] = json!(format!(
+            "{{ /* π */ call(r#\"{old_callee}\"#, \"{contract}\"); }}"
+        ));
+        let old_caller =
+            changes::function_identity(&signature, &caller["canonical_body"], &contract, ("", ""))
+                .unwrap();
+        caller["impl_hash"] = json!(old_caller);
+        package.tables.insert(
+            "functions".into(),
+            BTreeMap::from([(old_callee.clone(), callee), (old_caller.clone(), caller)]),
+        );
+        let mut program = Program {
+            name: "test".into(),
+            selection: Selection::default(),
+            manifest: package.manifest,
+            tables: package.tables,
+        };
+
+        let mut migrated = BTreeMap::new();
+        convert_implementation_ids(&server, &mut program, &mut migrated).unwrap();
+        assert_eq!(migrated[&old_callee], hash);
+        let caller = &program.tables["functions"][&migrated[&old_caller]];
+        assert_ne!(caller["impl_hash"], old_caller);
+        assert_eq!(
+            caller["canonical_body"],
+            format!("{{ /* π */ call(\"{hash}\", \"{contract}\"); }}")
+        );
+    }
 }

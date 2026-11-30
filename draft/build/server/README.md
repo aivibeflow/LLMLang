@@ -143,11 +143,15 @@ removes the directory when compilation ends. Executables and libraries go
 under `<state-dir>/artifacts/`. Package directories are read-only during
 import and build.
 
-The checked-in packages use repository profile `llmlang.spg.tables.v10`.
-The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates an existing
-v6, v7, v8, or v9 state directory and returns the new snapshot IDs. For standalone server
-use, start with a fresh state directory and reimport dependencies before
-their consumers.
+The checked-in packages use repository profile `llmlang.spg.tables.v11`.
+The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates state
+formats 6 through 10 and returns the old-to-new snapshot ID map. For a
+standalone server, run `llmlang-server --state-dir PATH --migrate-v10-copy`
+on a private offline copy of a v10 state directory. The command rewrites
+the copied catalog and managed packages. For standalone v10 package
+directories, import them with a v10 server in dependency order and place
+copies under `<state-dir>/packages/<name>/<version>/` before migrating the
+offline copy. The command returns the new snapshot IDs as JSON.
 
 The native backend collects built-in calls while lowering reachable functions.
 A parameterless entry point reaching `builtin__syscall` can use a Linux

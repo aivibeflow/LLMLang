@@ -1,8 +1,9 @@
-"""Upgrade a live MCP session from a real v6, v7, v8, or v9 server and verify rollback."""
+"""Upgrade a live MCP session from a real v6 through v10 server and verify rollback."""
 
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -43,7 +44,7 @@ def snapshot_id(program):
 def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     old_release = f"v{old_format}"
     state = directory / "state"
-    builtin_path = fixtures / ("packages/builtin" if old_format == 9 else "builtin")
+    builtin_path = fixtures / ("packages/builtin" if old_format >= 9 else "builtin")
     builtin_version = json.loads((builtin_path / "package.json").read_text())["selection"]["version"]
     snapshots = {}
     with connect([str(old), "--state-dir", str(state)]) as client:
@@ -97,9 +98,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         "initial_version": old_release,
         "releases": {
             old_release: {"binary": str(old), "state_format": old_format},
-            "bad": {"binary": str(failing), "state_format": 10},
-            "v10": {"binary": str(new), "state_format": 10},
-            "v10-next": {"binary": str(new), "state_format": 10},
+            "bad": {"binary": str(failing), "state_format": 11},
+            "v11": {"binary": str(new), "state_format": 11},
+            "v11-next": {"binary": str(new), "state_format": 11},
         },
     }))
     releases.chmod(0o644)
@@ -120,7 +121,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         old_behavior = subprocess.run([before["artifact"]], capture_output=True, timeout=10)
         assert old_behavior.returncode == 0 and old_behavior.stdout == b"Hello, world!\n", old_behavior
 
-        request = {"version": "v10", "idempotency_key": "v10"}
+        request = {"version": "v11", "idempotency_key": "v11"}
         operation = call(client, "upgrade_server", request)
         assert operation["status"] == "running"
         repeated = call(client, "upgrade_server", request)
@@ -128,7 +129,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         operation = finished(client, operation)
         if ui_era:
             print(json.dumps(operation, sort_keys=True, indent=2), flush=True)
-        assert operation["status"] == "succeeded" and operation["version"] == "v10", operation
+        assert operation["status"] == "succeeded" and operation["version"] == "v11", operation
         assert live_attempt.is_file(), bad
         bootstrap = "llmlang://doc/bootstrap.md"
         assert any(item["uri"] == bootstrap for item in client.request("resources/list")["resources"])
@@ -139,8 +140,13 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         assert operation["smoke_snapshot_id"] in executables, operation
         backup = Path(operation["backup_path"])
         assert (backup / "state.json").read_text() == old_catalog
-        assert json.loads((managed / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v10"
+        assert json.loads((managed / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v11"
         assert json.loads((managed / "package.json").read_text())["snapshot_id"] == mapped[builtin]
+        registry = json.loads((managed / "manifest.json").read_text())["language_component_registry_digest"]
+        assert re.fullmatch(r"[0-9a-f]{64}", registry)
+        for function in json.loads((managed / "functions.json").read_text()):
+            assert re.fullmatch(r"[0-9a-f]{64}", function["functionSignatureHash"])
+        assert call(client, "import_package", {"path": str(managed)})["snapshot_id"] == mapped[builtin]
         assert (managed / "README.md").read_bytes() == (builtin_path / "README.md").read_bytes()
         assert artifact.read_bytes() == (backup / artifact.relative_to(state)).read_bytes()
         assert artifact.read_bytes() == b"\x00retained artifact\xff"
@@ -183,7 +189,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         })
         saved_workspace = workspace["workspace_id"]
     with connect(command) as client:
-        assert client.server["serverInfo"]["version"] == "v10"
+        assert client.server["serverInfo"]["version"] == "v11"
         assert "llmlang://doc/bootstrap.md" in client.server["instructions"]
         assert call(client, "upgrade_server", request) == operation
         assert call(client, "inspect_workspace", {"workspace_id": saved_workspace})["revision"] == 1
@@ -195,7 +201,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     record = json.loads(journal.read_text())
     record["pending"] = interrupted
     record["operations"][interrupted] = {
-        "operation_id": interrupted, "requested_version": "v10-next", "version": "v10",
+        "operation_id": interrupted, "requested_version": "v11-next", "version": "v11",
         "idempotency_key": interrupted, "status": "running",
     }
     journal.write_text(json.dumps(record))
@@ -206,9 +212,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         recovered = call(client, "upgrade_server", {"operation_id": interrupted})
         assert recovered["status"] == "failed" and recovered["error"]["code"] == "UpgradeInterrupted"
         call(client, "build_package", {"snapshot_id": mapped[hello], "target": "linux-x86_64"})
-        next_release = call(client, "upgrade_server", {"version": "v10-next", "idempotency_key": "next"})
+        next_release = call(client, "upgrade_server", {"version": "v11-next", "idempotency_key": "next"})
         next_release = finished(client, next_release)
-        assert next_release["status"] == "succeeded" and next_release["version"] == "v10-next"
+        assert next_release["status"] == "succeeded" and next_release["version"] == "v11-next"
         assert all(next_release["snapshot_ids"][identifier] == identifier
                    for identifier in mapped.values())
         assert call(client, "inspect_workspace", {"workspace_id": saved_workspace})["revision"] == 1
@@ -219,7 +225,7 @@ def main():
     parser.add_argument("old", type=Path)
     parser.add_argument("new", type=Path)
     parser.add_argument("old_draft", type=Path)
-    parser.add_argument("--old-format", type=int, choices=(6, 7, 8, 9), default=8)
+    parser.add_argument("--old-format", type=int, choices=(6, 7, 8, 9, 10), default=8)
     parser.add_argument("--ui-era", action="store_true", help="seed the v9 catalog from the UI-spelling era")
     args = parser.parse_args()
     if args.ui_era and args.old_format != 9:
