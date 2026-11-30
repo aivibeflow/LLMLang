@@ -174,16 +174,18 @@ inconclusive proof supplies insufficient evidence for publication.
 formats of IEEE 754-2019 and the operation rules below. `F8E4M3FN` and
 `F8E5M2` use E4M3 and E5M2 from OCP OFP8 revision 1.1, including its
 non-saturating conversion rule. LLMLang specifies arithmetic for these
-two FP8 formats. A change to the referenced editions requires a separate
-compatibility decision.
+two FP8 formats. `F80` uses the canonical encodings of the x87 double-extended
+format, named `x86_fp80` in LLVM. A change to the referenced editions
+requires a separate compatibility decision.
 
-| Type | Sign / exponent / fraction bits | Exponent bias | Smallest positive subnormal | Largest finite magnitude | Unsigned bit type | First language version with this spelling |
+| Type | Sign / exponent / stored significand bits | Exponent bias | Smallest positive subnormal | Largest finite magnitude | Unsigned bit type | First language version with this spelling |
 | --- | --- | --- | --- | --- | --- | --- |
 | `F64` | 1 / 11 / 52 | 1023 | 2⁻¹⁰⁷⁴ | (2 − 2⁻⁵²) × 2¹⁰²³ | `UI64` | `0.2.1.0.0` |
 | `F32` | 1 / 8 / 23 | 127 | 2⁻¹⁴⁹ | (2 − 2⁻²³) × 2¹²⁷ | `UI32` | `0.3.2.0.0` |
 | `F16` | 1 / 5 / 10 | 15 | 2⁻²⁴ | 65504 | `UI16` | `0.4.3.0.0` |
 | `F8E4M3FN` | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `UI8` | `0.4.4.0.0` |
 | `F8E5M2` | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `UI8` | `0.4.4.0.0` |
+| `F80` | 1 / 15 / 1 explicit integer + 63 fraction | 16383 | 2⁻¹⁶⁴⁴⁵ | (2 − 2⁻⁶³) × 2¹⁶³⁸³ | None | `0.5.5.0.0` |
 
 Each listed language version retains the types of the preceding version.
 Version `0.4.3.0.0` spells the FP8 types `E4M3FN` and `E5M2`. Version
@@ -200,7 +202,22 @@ and `F8E5M2`, an all-ones exponent encodes infinity when the fraction
 is zero and NaN otherwise. In `F8E4M3FN`, only `0x7f` and `0xff` encode
 NaN, and the rest of the all-ones exponent encodings remain finite.
 
-The typed `builtin` bit constructors and extractors are inverses on every pattern
+In `F80` the integer bit follows the exponent and precedes the fraction.
+It is zero for exponent zero and one otherwise. The same normal and
+subnormal formulas apply with a 63-bit fraction and bias 16383. The
+smallest positive normal is 2⁻¹⁶³⁸². An all-ones exponent encodes
+signed infinity with a zero fraction and NaN with a nonzero fraction.
+The canonical arithmetic NaN is `0x7fffc000000000000000`.
+
+An `F80` source literal uses the `f80` suffix and includes a decimal
+point or exponent, as in `1.0f80` and `1e4932f80`. After discarding
+underscores, its spelling before the suffix has at most 128 characters
+and its decimal exponent is in `-5000..=5000`. The compiler rounds the
+exact decimal value directly to `F80`, to nearest with ties to even.
+It rejects a literal that rounds to infinity. A tiny value rounds
+to a subnormal or zero. Unary minus supplies the sign.
+
+For formats with an unsigned bit type, the typed `builtin` bit constructors and extractors are inverses on every pattern
 of the corresponding unsigned word. They preserve signed zero and NaN
 payloads. Wire byte order is specified by the serialization format.
 
@@ -225,7 +242,12 @@ preserve signed zero and infinities. A widened NaN remains a NaN.
 Arithmetic in `F32` and `F64` uses IEEE overflow rules and leaves the
 sign and payload of arithmetic NaNs unspecified. The Linux x86-64 draft
 backend uses native binary32 and binary64, a 16-bit storage word for
-`F16`, and eight-bit words for FP8 with software operations.
+`F16`, and eight-bit words for FP8 with software operations. It uses a
+ten-byte Rust wrapper and x87 instructions for `F80`. Each x87 operation
+saves the caller's x87 state and uses 64-bit significand precision,
+nearest-even rounding, and masked exceptions. It stores an extended
+result and restores the saved state. This implementation defines no
+public C or Rust primitive ABI or wire layout for `F80`.
 
 The `libm` package exposes same-format `abs` and `copysign` as sign-bit
 operations. Its `trunc`, `floor`, `ceil`, and `round_ties_even` round to
@@ -607,7 +629,7 @@ validation checks predicates against the implementation signature.
 
 | Expression | Meaning |
 | --- | --- |
-| `bits(x)` | Exact bit word of the float, as `UI64`, `UI32`, `UI16`, or `UI8` for the corresponding format width. |
+| `bits(x)` | Exact bit word of the float for formats with an unsigned bit type. `F80` has no `bits` overload. |
 | `is_finite(x)` | True for zero, subnormal, or normal values. |
 | `is_nan(x)` | True for the format's NaN encodings. |
 | `abs(x)` | Return the same format with its sign bit cleared. |
@@ -617,15 +639,18 @@ validation checks predicates against the implementation signature.
 Predicates use Boolean operations, same-type comparisons, unsigned
 word bit operations `&`, `|`, and `^`, and floating-point `+`, `-`,
 `*`, `/`, and unary negation. A numeric literal takes its matching
-`F32`, `F64`, or unsigned integer type from the other operand, with
+`F32`, `F64`, `F80`, or unsigned integer type from the other operand, with
 integer literals required for unsigned words. IEEE comparisons treat
 opposite signed zeros as equal. `bits` and `exact` distinguish them.
 NaNs are unordered and unequal to every value. Arithmetic preserves
 each rounding boundary and the overflow and NaN behavior of the
-destination format. The proof allows unspecified wide NaN bits for
-body arithmetic. Predicates can classify or compare computed
+destination format. The proof allows unspecified NaN bits for
+`F32` and `F64` body arithmetic. Predicates can classify or compare computed
 `F32` and `F64` arithmetic and square-root values, with bit observation of those values
-available via `bits(result)` when returned by the body.
+available via `bits(result)` when returned by the body. The `F80` model
+uses the SMT floating-point sort with 15 exponent and 64 significand
+bits. Its leading bit is implicit. Cross-format `exact(x, y)` compares at
+full `F80` precision when either operand is `F80`.
 
 The initial body fragment supports immutable locals, value-producing
 `if/else`, early return guards, short-circuit evaluation, bit
@@ -664,7 +689,9 @@ domain or refutation yields `REJECTED`. An inconclusive check yields
 the result, failing rule hash and predicate. For body arithmetic
 and explicit narrowing on the model path, the witness lists the
 operation, one-based body line and column, type, hexadecimal bits,
-and class (`finite`, `infinite`, or `nan`). Nested operations identify
+and class (`finite`, `infinite`, or `nan`). The witness encodes an `F80`
+value with the canonical explicit integer bit and 20 hexadecimal
+digits. Nested operations identify
 the implementation that contains them. A failed call precondition
 also records the caller and callee, required and violated contracts,
 failing rule, call location, and typed argument values. A solver witness is model
@@ -691,6 +718,9 @@ Floating-point proof work includes independent translation validation,
 recursive and modular call proofs, and additional math operations. Other work includes
 saturating FP8 conversions, dynamic rounding, exception flags and traps,
 and C ABI and `errno` compatibility for `libm`.
+
+Open work for `F80` includes other targets, raw bit interfaces,
+cross-format numeric conversions, and math package interfaces.
 
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
@@ -729,5 +759,6 @@ and C ABI and `errno` compatibility for `libm`.
 - [ADR-044 — Verify floating-point function contracts](adr/044-floating-point-contract-verification.md)
 - [ADR-045 — Bind and specialize generic builtin interfaces](adr/045-generic-builtin-interfaces.md)
 - [ADR-046 — Define parametric user functions (proposed)](adr/046-generic-user-functions.md)
+- [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

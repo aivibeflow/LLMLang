@@ -294,6 +294,30 @@ negation preserve payload bits. `libm` rounds square roots directly in
 the destination format and documents the behavior of its other
 operations. [Math library](../packages/libm/README.md)
 
+### Extended floating point
+
+The draft Linux x86-64 compiler supports `F80` in LLMLang `0.5.5.0.0`.
+This is the x87 extended format with 64 bits of precision and a 15-bit
+exponent. Use an explicit `f80` suffix. Each arithmetic operation and
+decimal literal rounds directly to `F80` to nearest, ties to even.
+
+```text
+(x: F80) -> F80
+```
+
+```text
+{
+    let offset: F80 = 1.0e-19f80;
+    x + offset
+}
+```
+
+The checked floating-point fragment supports `F80` numeric predicates
+and reports its canonical 80-bit encoding in counterexamples. The
+`bits(x)` predicate is available for formats with an unsigned word type.
+F80 conversions and math-package interfaces remain open.
+[F80 semantics](../adr/047-x87-extended-floating-point.md)
+
 ### Floating-point contracts
 
 A native signature with at least one floating-point parameter or result
@@ -304,7 +328,7 @@ Preconditions read the parameter names. Postconditions can also read
 
 | Predicate expression | Meaning |
 | --- | --- |
-| `bits(x)` | The exact unsigned word for a floating-point value. |
+| `bits(x)` | The exact unsigned word for `F16`, `F32`, `F64`, or an FP8 value. |
 | `is_finite(x)`, `is_nan(x)` | Classification according to the operand's format. |
 | `abs(x)` | Clear the sign bit. |
 | `exact(x, y)` | Both operands are finite and have the same numeric value and sign, even across formats. |
@@ -313,7 +337,7 @@ Preconditions read the parameter names. Postconditions can also read
 The predicate grammar supports Boolean expressions, same-type
 comparisons and floating-point `+`, `-`, `*`, and `/`, and
 unsigned-word `&`, `|`, and `^`. Numeric literals use the other
-operand's unsigned word, `F32`, or `F64` type. A direct bit comparison
+operand's unsigned word, `F32`, `F64`, or `F80` type. A direct bit comparison
 can specify any small-format value, including a NaN payload. For
 `F32` and `F64`, use classification or a numeric comparison on
 arithmetic expressions in predicates. Use `bits(result)` to check the

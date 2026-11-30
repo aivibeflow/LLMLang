@@ -202,10 +202,13 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         .map(|parameter| &parameter["type"])
         .chain([&typed["result"]])
     {
-        if let Some(name @ ("F16" | "F32" | "F64" | "F8E4M3FN" | "F8E5M2" | "E4M3FN" | "E5M2")) =
-            kind.as_str()
-        {
-            if super::float_kind(&manifest.language_version, name).is_none() {
+        let Some(kind) = kind.as_str() else { continue };
+        for name in kind.split(['<', '>', ',']).map(str::trim) {
+            if matches!(
+                name,
+                "F16" | "F32" | "F64" | "F80" | "F8E4M3FN" | "F8E5M2" | "E4M3FN" | "E5M2"
+            ) && super::float_kind(&manifest.language_version, name).is_none()
+            {
                 return Err(invalid(format!(
                     "{name} is unavailable in LLMLang {}",
                     manifest.language_version

@@ -7,8 +7,8 @@ mod record;
 use language_version::check_manifest;
 pub use language_version::{
     float_kind, language_component_registry_digest, F32_LANGUAGE_VERSION, F64_LANGUAGE_VERSION,
-    INITIAL_SMALL_FLOAT_LANGUAGE_VERSION, LANGUAGE_VERSION, SMALL_FLOAT_LANGUAGE_VERSION,
-    SUPPORTED_LANGUAGE_VERSIONS,
+    F80_LANGUAGE_VERSION, INITIAL_SMALL_FLOAT_LANGUAGE_VERSION, LANGUAGE_VERSION,
+    SMALL_FLOAT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS,
 };
 mod signature;
 pub use signature::{

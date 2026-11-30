@@ -66,6 +66,20 @@ fn float_signatures_require_the_float_language_version() {
             signature
         );
     }
+    let mut extended = package.clone();
+    extended.manifest.language_version = llmlang_spg::F80_LANGUAGE_VERSION.into();
+    for text in ["(value: F80) -> F80", "(values: Vec<F80>) -> F80"] {
+        assert!(llmlang_spg::parse_function_signature(&package.manifest, text).is_err());
+        let signature = llmlang_spg::parse_function_signature(&extended.manifest, text).unwrap();
+        let id = extended.stage_function_signature(&signature.typed).unwrap();
+        assert_eq!(
+            extended
+                .function_signature(&json!({"function_signature_hash": id}))
+                .unwrap(),
+            signature
+        );
+    }
+    assert!(llmlang_spg::parse_function_signature(&extended.manifest, "(x: F8E5M2) -> F64").is_ok());
     for (previous, current) in [("E4M3FN", "F8E4M3FN"), ("E5M2", "F8E5M2")] {
         let previous = format!("(value: {previous}) -> {previous}");
         let current = format!("(value: {current}) -> {current}");

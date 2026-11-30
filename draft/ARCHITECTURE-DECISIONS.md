@@ -33,3 +33,4 @@
 - [ADR-044 — Verify floating-point function contracts](adr/044-floating-point-contract-verification.md) — Accepted on 2026-11-29.
 - [ADR-045 — Bind and specialize generic builtin interfaces](adr/045-generic-builtin-interfaces.md) — Accepted on 2026-11-29.
 - [ADR-046 — Define parametric user functions](adr/046-generic-user-functions.md) — Proposed.
+- [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md) — Accepted on 2026-11-30.

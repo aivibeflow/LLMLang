@@ -34,7 +34,7 @@ fn proof_signature(package: &Package, row: &Value) -> Option<(Value, bool)> {
                 name => name,
             };
             match canonical {
-                "F16" | "F32" | "F64" | "F8E4M3FN" | "F8E5M2" => {
+                "F16" | "F32" | "F64" | "F80" | "F8E4M3FN" | "F8E5M2" => {
                     *has_float = true;
                     *kind = json!(canonical);
                 }
@@ -261,7 +261,7 @@ fn expression(expr: &Expr) -> Option<Value> {
         ])),
         Expr::Lit(literal) if literal.attrs.is_empty() => match &literal.lit {
             Lit::Bool(value) => Some(json!(["bool", value.value])),
-            Lit::Float(value) if matches!(value.suffix(), "" | "f32" | "f64") => Some(json!([
+            Lit::Float(value) if matches!(value.suffix(), "" | "f32" | "f64" | "f80") => Some(json!([
                 "float",
                 value.suffix().to_uppercase(),
                 value.base10_digits()

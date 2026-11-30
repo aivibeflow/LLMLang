@@ -1,6 +1,7 @@
 //! Local, single-principal LLMLang package authoring service.
 
 mod changes;
+mod f80_literal;
 mod float_verification;
 mod native;
 mod obligations;

@@ -415,6 +415,25 @@ impl VisitMut for SourceCalls<'_> {
         visit_mut::visit_expr_mut(self, expr);
     }
 
+    fn visit_lit_mut(&mut self, literal: &mut syn::Lit) {
+        let result = match literal {
+            syn::Lit::Float(value) if value.suffix() == "f80" => {
+                if llmlang_spg::float_kind(self.language_version, "F80").is_none() {
+                    Err("F80 literals require LLMLang 0.5.5.0.0")
+                } else {
+                    super::f80_literal::encode(value.base10_digits()).map(|_| ())
+                }
+            }
+            syn::Lit::Int(value) if value.suffix() == "f80" => {
+                Err("F80 literals require a decimal point or an exponent")
+            }
+            _ => Ok(()),
+        };
+        if let Err(error) = result {
+            self.error.get_or_insert_with(|| invalid(error));
+        }
+    }
+
     fn visit_expr_struct_mut(&mut self, record: &mut syn::ExprStruct) {
         if record.qself.is_some()
             || !(record.path.is_ident("pollfd") || record.path.is_ident("sockaddr_in"))
@@ -920,6 +939,19 @@ impl VisitMut for Lower<'_> {
     fn visit_expr_mut(&mut self, expr: &mut Expr) {
         visit_mut::visit_expr_mut(self, expr);
 
+        if let Expr::Lit(literal) = expr {
+            if let syn::Lit::Float(value) = &literal.lit {
+                if value.suffix() == "f80" {
+                    match super::f80_literal::encode(value.base10_digits()) {
+                        Ok((exponent, significand)) => {
+                            *expr = parse_quote!(F80::from_words(#exponent, #significand));
+                        }
+                        Err(error) => self.reject(error),
+                    }
+                    return;
+                }
+            }
+        }
         if matches!(expr, Expr::Unsafe(_) | Expr::Verbatim(_)) {
             self.reject("unsupported native source expression");
             return;
@@ -1407,6 +1439,9 @@ pub(super) fn lower(
     translation_unit.push_str(include_str!("native_runtime.rs"));
     if llmlang_spg::float_kind(&package.manifest.language_version, "F16").is_some() {
         translation_unit.push_str(include_str!("native_small_float.rs"));
+    }
+    if llmlang_spg::float_kind(&package.manifest.language_version, "F80").is_some() {
+        translation_unit.push_str(include_str!("native_f80.rs"));
     }
     if package.manifest.language_version == llmlang_spg::INITIAL_SMALL_FLOAT_LANGUAGE_VERSION {
         translation_unit.push_str("pub use self::{F8E4M3FN as E4M3FN, F8E5M2 as E5M2};\n");

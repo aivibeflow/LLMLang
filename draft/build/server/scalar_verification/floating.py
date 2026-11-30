@@ -10,11 +10,14 @@ import time
 import z3
 
 
-IEEE = {"F16": (5, 11), "F32": (8, 24), "F64": (11, 53), "F8E5M2": (5, 3)}
+# SMT-LIB encodes the leading significand bit implicitly, even for F80.
+IEEE = {"F16": (5, 11), "F32": (8, 24), "F64": (11, 53), "F80": (15, 64), "F8E5M2": (5, 3)}
 WIDTHS = {kind: sum(fields) for kind, fields in IEEE.items()} | {"F8E4M3FN": 8}
 WORDS = {f"UI{width}": width for width in (8, 16, 32, 64)}
 SMALL = {"F16", "F8E4M3FN", "F8E5M2"}
-CANONICAL_NAN = {"F16": 0x7e00, "F8E4M3FN": 0x7f, "F8E5M2": 0x7e}
+CANONICAL_NAN = {
+    "F16": 0x7e00, "F80": (0x7fff << 63) | (1 << 62), "F8E4M3FN": 0x7f, "F8E5M2": 0x7e,
+}
 ALIASES = {"E4M3FN": "F8E4M3FN", "E5M2": "F8E5M2"}
 COMPARISONS = {
     ast.Eq: "==", ast.NotEq: "!=", ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">", ast.GtE: ">=",
@@ -101,9 +104,9 @@ def as_float(value):
     return z3.If(sign_bit(value) == 1, z3.fpNeg(decoded), decoded)
 
 
-def wide_float(value):
+def widened(value, sort):
     number = as_float(value)
-    return number if number.sort() == z3.Float64() else z3.fpToFP(RNE, number, z3.Float64())
+    return number if number.sort() == sort else z3.fpToFP(RNE, number, sort)
 
 
 def encode_e4m3(number):
@@ -126,7 +129,7 @@ def encode_e4m3(number):
 def decimal_literal(spelling, source=False):
     spelling = spelling.replace("_", "")
     parts = re.split(r"[eE]", spelling)
-    if len(spelling) > 128 or (len(parts) == 2 and abs(int(parts[1])) > 400):
+    if len(spelling) > 128 or (len(parts) == 2 and abs(int(parts[1])) > 5000):
         raise ValueError("floating-point literal exceeds the supported range")
     return Literal(spelling, False, source)
 
@@ -134,7 +137,10 @@ def decimal_literal(spelling, source=False):
 def literal_at(literal, kind):
     if kind in WORDS and literal.integer:
         return word(kind, int(literal.spelling))
-    if kind in {"F32", "F64"}:
+    if kind in {"F32", "F64", "F80"}:
+        parts = re.split(r"[eE]", literal.spelling)
+        if kind != "F80" and len(parts) == 2 and abs(int(parts[1])) > 400:
+            raise ValueError("floating-point literal exceeds the supported range")
         # Parse the decimal exactly before applying the operand format's
         # rounding. Handle negative zero separately from the rational zero.
         try:
@@ -143,14 +149,13 @@ def literal_at(literal, kind):
             if decimal.is_zero():
                 number = z3.fpMinusZero(sort) if decimal.is_signed() else z3.fpPlusZero(sort)
             else:
-                numerator, denominator = decimal.as_integer_ratio()
-                number = z3.fpToFP(RNE, z3.Q(numerator, denominator), sort)
+                number = z3.fpToFP(RNE, z3.RealVal(literal.spelling), sort)
         except (ValueError, ArithmeticError) as error:
             raise ValueError(f"invalid floating-point literal {literal.spelling!r}") from error
         if literal.source and z3.is_true(z3.simplify(z3.fpIsInf(number))):
             raise ValueError(f"literal {literal.spelling!r} is outside {kind}")
         return Value(kind, z3.fpToIEEEBV(number))
-    raise ValueError("numeric literals need a matching unsigned word, F32, or F64 operand")
+    raise ValueError("numeric literals need a matching unsigned word, F32, F64, or F80 operand")
 
 
 def operands(left, right):
@@ -188,7 +193,7 @@ def encode(kind, number, nan_bits=None):
         return Value(kind, encode_e4m3(number))
     if number.sort() != z3.FPSort(*IEEE[kind]):
         number = z3.fpToFP(RNE, number, z3.FPSort(*IEEE[kind]))
-    bit_observable = kind in SMALL or nan_bits is not None
+    bit_observable = kind in CANONICAL_NAN or nan_bits is not None
     if nan_bits is None:
         # Native arithmetic NaN payloads are unspecified. Predicate arithmetic
         # compares numeric values only, so its placeholder NaN bits are hidden.
@@ -207,7 +212,7 @@ def arithmetic(operator, left, right, allocate_nan=None):
     # dyadic sums, differences and products fit in binary64, and division
     # cannot round across a destination midpoint (see native_small_float.rs).
     number = ARITHMETIC[operator](RNE, as_float(left), as_float(right))
-    nan = allocate_nan(kind) if allocate_nan and kind not in SMALL else None
+    nan = allocate_nan(kind) if allocate_nan and kind not in CANONICAL_NAN else None
     return encode(kind, number, nan)
 
 
@@ -246,7 +251,7 @@ def square_root(value, allocate_nan=None):
         return e4m3_sqrt(value)
     if value.kind not in IEEE:
         raise ValueError("sqrt expects a floating-point operand")
-    nan = allocate_nan(value.kind) if allocate_nan and value.kind not in SMALL else None
+    nan = allocate_nan(value.kind) if allocate_nan and value.kind not in CANONICAL_NAN else None
     return encode(value.kind, z3.fpSqrt(RNE, as_float(value)), nan)
 
 
@@ -262,6 +267,8 @@ def negate(value):
 def bits(value):
     if value.kind not in WIDTHS:
         raise ValueError("bits expects a floating-point operand")
+    if value.kind == "F80":
+        raise ValueError("bits is unavailable for F80 because there is no UI80 type")
     if not value.bit_observable:
         raise ValueError("bits cannot observe NaN payloads of computed F32/F64 expressions inside a predicate")
     return Value(f"UI{WIDTHS[value.kind]}", value.bits)
@@ -274,8 +281,9 @@ def abs_bits(value):
 
 
 def exact(left, right):
+    sort = z3.FPSort(*IEEE["F80"]) if "F80" in (left.kind, right.kind) else z3.Float64()
     return bool_value(z3.And(is_finite(left), is_finite(right),
-                             z3.fpEQ(wide_float(left), wide_float(right)),
+                             z3.fpEQ(widened(left, sort), widened(right, sort)),
                              sign_bit(left) == sign_bit(right)))
 
 
@@ -551,7 +559,14 @@ def describe_value(model, value):
     if value.kind == "Bool":
         return {"type": value.kind, "value": z3.is_true(actual)}
     width = WIDTHS[value.kind] if value.kind in WIDTHS else WORDS[value.kind]
-    return {"type": value.kind, "bits": f"0x{actual.as_long():0{width // 4}x}"}
+    encoding = actual.as_long()
+    if value.kind == "F80":
+        exponent = (encoding >> 63) & 0x7fff
+        significand = encoding & ((1 << 63) - 1)
+        # Each canonical normal, infinity and NaN has the explicit integer bit set.
+        encoding = ((encoding >> 63) << 64) | (bool(exponent) << 63) | significand
+        width = 80
+    return {"type": value.kind, "bits": f"0x{encoding:0{width // 4}x}"}
 
 
 def run_job(job, action, deadline):

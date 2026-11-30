@@ -13,6 +13,7 @@ path = "../../src/server/main.rs"
 
 [dependencies]
 fs2 = "0.4"
+num-bigint = "0.4"
 rustix = { version = "0.38", features = ["fs"] }
 llmlang-spg = { path = "../library" }
 serde = { version = "1", features = ["derive"] }
