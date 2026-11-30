@@ -911,7 +911,13 @@ The libc accessor selects task FLS inside a task and thread TLS otherwise.
 Initial stackful execution stays on its owning thread. Stack transfer
 requires separately validated backend and live-state support. Live C
 frames cannot cross suspension. These choices remain proposals pending
-review and implementation evidence.
+review and implementation evidence. Accept the memory model before
+the runtime and object model. Synchronous structure work can proceed
+independently of coroutine implementation. Suspension integration uses
+the accepted task and effect rules. Ordinary `main` remains
+synchronous. It can drive tasks through an explicit runtime call.
+Process cases retain their selected-entry attachment and observe
+process results independently of task cancellation and formal proof.
 
 Structure authoring and object behavior remain open. The proposed
 extension adds version-selected structure authoring and state contracts

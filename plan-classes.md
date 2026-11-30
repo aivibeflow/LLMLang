@@ -2,7 +2,7 @@
 
 Implement the proposed [ADR-054](draft/adr/054-structure-operations-and-object-behavior.md) in the current LLMLang package, server, compiler, and verification pipeline. The first deliverable is a real structure and verified operation authored through MCP. The final deliverable adds inherited subobjects and instance-based dynamic dispatch. Structure declarations, function implementations, and contracts keep separate identities.
 
-ADR-054 is Proposed. This plan assigns implementation work and does not change the decision's status. Follow the existing [structure layout](draft/adr/021-structures-and-data-layout.md), [state contract](draft/adr/026-structure-contracts-and-invariant-verification.md), and [SPG projection](draft/adr/028-structure-relational-projection.md) decisions. Reuse common ownership and effect work from [plan-threads.md](plan-threads.md) and native ABI work from [plan-libc.md](plan-libc.md).
+ADR-054 is Proposed. This plan assigns implementation work and does not change the decision's status. Follow the existing [structure layout](draft/adr/021-structures-and-data-layout.md), [state contract](draft/adr/026-structure-contracts-and-invariant-verification.md), and [SPG projection](draft/adr/028-structure-relational-projection.md) decisions. Reuse common ownership and effect work from [plan-threads.md](plan-threads.md) and native ABI work from [plan-libc.md](plan-libc.md). The [ADR acceptance order](draft/ARCHITECTURE-DECISIONS.md#acceptance-order-for-memory-concurrency-and-object-semantics) distinguishes synchronous object semantics from coroutine-dependent acceptance.
 
 ## How to execute the plan
 
