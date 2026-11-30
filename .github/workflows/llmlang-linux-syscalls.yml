@@ -38,6 +38,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Python solver
+        run: python -m pip install z3-solver==4.13.3.0
       - name: Install Rust
         run: rustup toolchain install 1.85.1 --profile minimal
       - name: Test the draft SPG library
@@ -75,7 +77,6 @@ jobs:
       - name: Migrate and build the v9 unsigned spelling fixtures
         run: |
           export RUSTUP_TOOLCHAIN=1.85.1
-          python -m pip install z3-solver==4.13.3.0
           cargo build --locked --manifest-path llmlang-v9-ui-baseline/draft/build/server/Cargo.toml
           python -B draft/build/server/tests/mcp_upgrade_e2e.py \
             llmlang-v9-ui-baseline/draft/build/server/target/debug/llmlang-server \
