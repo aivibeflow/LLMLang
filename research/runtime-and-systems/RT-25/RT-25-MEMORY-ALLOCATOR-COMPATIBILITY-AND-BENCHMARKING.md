@@ -79,6 +79,8 @@ Control machine, OS, kernel, libc, CPU affinity where applicable, Rust/toolchain
 
 [The dependency-graph workload](RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md) records a first comparative Rust time and RSS run on one Linux host. It distinguishes live, peak and post-drop memory and leaves selection open.
 
+[The TCMalloc churn benchmark](RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md) controls object sizes, worker count and the thread that frees each object. It compares both TCMalloc implementations with glibc and jemalloc, including throughput, peak RSS and RSS after release.
+
 ## 6. Correctness and regression gates
 
 - Run the same functional and stress test suites under every candidate.
