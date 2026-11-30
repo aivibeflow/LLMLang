@@ -33,11 +33,11 @@ separate compatibility decision.
 
 | LLMLang type | Standard format | Sign / exponent / fraction bits | Exponent bias | Smallest positive subnormal | Largest finite magnitude | Bit type | First supported language version |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `F64` | IEEE binary64 | 1 / 11 / 52 | 1023 | 2⁻¹⁰⁷⁴ | (2 − 2⁻⁵²) × 2¹⁰²³ | `UI64` | `0.2.1.0.0` |
-| `F32` | IEEE binary32 | 1 / 8 / 23 | 127 | 2⁻¹⁴⁹ | (2 − 2⁻²³) × 2¹²⁷ | `UI32` | `0.3.2.0.0` |
-| `F16` | IEEE binary16 | 1 / 5 / 10 | 15 | 2⁻²⁴ | 65504 | `UI16` | `0.4.3.0.0` |
-| `F8E4M3FN` | OFP8 E4M3 | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `UI8` | `0.4.4.0.0` |
-| `F8E5M2` | OFP8 E5M2 | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `UI8` | `0.4.4.0.0` |
+| `F64` | IEEE binary64 | 1 / 11 / 52 | 1023 | 2⁻¹⁰⁷⁴ | (2 − 2⁻⁵²) × 2¹⁰²³ | `U64` | `0.2.1.0.0` |
+| `F32` | IEEE binary32 | 1 / 8 / 23 | 127 | 2⁻¹⁴⁹ | (2 − 2⁻²³) × 2¹²⁷ | `U32` | `0.3.2.0.0` |
+| `F16` | IEEE binary16 | 1 / 5 / 10 | 15 | 2⁻²⁴ | 65504 | `U16` | `0.4.3.0.0` |
+| `F8E4M3FN` | OFP8 E4M3 | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `U8` | `0.4.4.0.0` |
+| `F8E5M2` | OFP8 E5M2 | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `U8` | `0.4.4.0.0` |
 
 The listed tuples are exact supported package language definitions.
 `0.3.2.0.0` includes `F64` and `F32`. Version `0.4.3.0.0` introduced
@@ -113,9 +113,9 @@ NaN classification where appropriate and leaves the arithmetic NaN sign
 and payload unspecified. Bit reinterpretation and sign-bit operations
 retain their separate bit-level guarantees.
 
-For example, `builtin::to_bits_e4m3fn(builtin::from_f64_e4m3fn(464.0))` returns `0x7eui8`,
-`builtin::to_bits_e4m3fn(builtin::from_f64_e4m3fn(465.0))` returns `0x7fui8`, and
-`builtin::to_bits_e5m2(builtin::from_f64_e5m2(61440.0))` returns `0x7cui8`.
+For example, `builtin::to_bits_e4m3fn(builtin::from_f64_e4m3fn(464.0))` returns `0x7eu8`,
+`builtin::to_bits_e4m3fn(builtin::from_f64_e4m3fn(465.0))` returns `0x7fu8`, and
+`builtin::to_bits_e5m2(builtin::from_f64_e5m2(61440.0))` returns `0x7cu8`.
 
 ### Math package and implementation boundary
 

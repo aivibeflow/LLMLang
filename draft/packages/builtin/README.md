@@ -1,6 +1,6 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.2.2` for LLMLang `0.5.5.0.0`.
+This SPG package is `builtin` version `0.2.2` for LLMLang `1.5.6.0.0`.
 It defines 107 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, checked integers, options, and results.
@@ -40,4 +40,4 @@ For fixed-width integer formats, `from_<integer>_f80` widens exactly.
 Use `to_<integer>_f80(libm::trunc_f80(value))` for a proven conversion
 or `try_to_<integer>_f80(libm::trunc_f80(value))` for an explicit runtime
 check that returns an option. Suffixes are `i8`, `i16`, `i32`, `i64`,
-`ui8`, `ui16`, `ui32`, and `ui64`.
+`u8`, `u16`, `u32`, and `u64`.

@@ -93,6 +93,26 @@ fn float_signatures_require_the_float_language_version() {
     }
 }
 
+#[test]
+fn signatures_use_only_canonical_unsigned_types() {
+    let mut package = package();
+    package.manifest.language_version = llmlang_spg::UNSIGNED_LANGUAGE_VERSION.into();
+    for width in [8, 16, 32, 64] {
+        let text = format!("(value: U{width}) -> Option<U{width}>");
+        let parsed = llmlang_spg::parse_function_signature(&package.manifest, &text).unwrap();
+        let hash = package.stage_function_signature(&parsed.typed).unwrap();
+        assert_eq!(
+            llmlang_spg::resolve_function_signature(&package.manifest, &hash, &text).unwrap(),
+            parsed
+        );
+        for obsolete in [format!("UI{width}"), format!("ui{width}")] {
+            let text = format!("() -> Option<{obsolete}>");
+            assert!(llmlang_spg::parse_function_signature(&package.manifest, &text).is_err());
+            assert!(llmlang_spg::scalar_integer_kind(&obsolete).is_none());
+        }
+    }
+}
+
 fn insert(package: &mut Package, table: &str, key: &str, row: Value) {
     package
         .tables

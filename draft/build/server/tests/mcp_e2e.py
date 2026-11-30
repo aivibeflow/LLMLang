@@ -495,7 +495,7 @@ def check_program_contracts(client, state):
     body = core["canonicalBody"].replace("return destination + amount;", "return destination;")
     changes = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "break-conservation", [{
         "op":"put_function", "id":"broken",
-        "signature":"(source: UI64, destination: UI64, amount: UI64, recipient: Bool) -> UI64",
+        "signature":"(source: U64, destination: U64, amount: U64, recipient: Bool) -> U64",
         "canonical_body": body, "provided_contract": core["providedContractHash"],
     }, {"op": "set_version", "version": "0.3.0", "expected_version": "0.2.1"}]))
     refused = client.call("commit_workspace", scope(changes), succeeds=False)
@@ -675,11 +675,11 @@ def check_integer_narrowing(client, root, state, executable, python):
     ]))
     ids = applied["identities"]
     legacy = client.call("apply_change_set", apply_request(wid, 1, "old-unsigned-name", [
-        function("legacy", "() -> U64", "{ return 0ui64; }", ids["plain"]),
-    ]), succeeds=False)
-    assert "spelled UI64" in legacy["message"], legacy
-    legacy = client.call("apply_change_set", apply_request(wid, 1, "old-unsigned-suffix", [
         function("legacy", "() -> UI64", "{ return 0u64; }", ids["plain"]),
+    ]), succeeds=False)
+    assert "spelled U8, U16, U32, or U64" in legacy["message"], legacy
+    legacy = client.call("apply_change_set", apply_request(wid, 1, "old-unsigned-suffix", [
+        function("legacy", "() -> U64", "{ return 0ui64; }", ids["plain"]),
     ]), succeeds=False)
     assert "unsupported fixed-width integer suffix" in legacy["message"], legacy
     called = ids["provider"]
@@ -729,15 +729,15 @@ def check_integer_narrowing(client, root, state, executable, python):
         rules("unsigned_check", mode("runtime"), overflow,
               {"kind": "error_guard", "error_label": "ArithmeticOverflow", "predicate": "a > 65535"},
               {"kind": "ensures", "predicate": "result == a"}),
-        function("unsigned_short", "(a: UI32) -> UI16",
-                 "{ let b: UI16 = narrow_ui16(a, runtime); return b; }", local("unsigned_check")),
+        function("unsigned_short", "(a: U32) -> U16",
+                 "{ let b: U16 = narrow_u16(a, runtime); return b; }", local("unsigned_check")),
         *export("unsigned_short", local("unsigned_check")),
-        function("unsigned_byte", "(a: I8) -> UI8",
-                 "{ let b: UI8 = narrow_ui8(a, disable); return b; }", local("disable_rule")),
+        function("unsigned_byte", "(a: I8) -> U8",
+                 "{ let b: U8 = narrow_u8(a, disable); return b; }", local("disable_rule")),
         *export("unsigned_byte", local("disable_rule")),
-        function("widen", "(a: UI8) -> UI64", "{ let b: UI64 = a; return b; }", ids["plain"]),
+        function("widen", "(a: U8) -> U64", "{ let b: U64 = a; return b; }", ids["plain"]),
         *export("widen", ids["plain"]),
-        function("unsigned_max", "() -> UI64", "{ return 18446744073709551615ui64; }", ids["plain"]),
+        function("unsigned_max", "() -> U64", "{ return 18446744073709551615u64; }", ids["plain"]),
         *export("unsigned_max", ids["plain"]),
     ]))
     certified = client.call("commit_workspace", scope(valid))
@@ -780,7 +780,7 @@ fn main() {{
         *export("weak_result", ids["plain"]),
         function("too_large", "() -> I32", "{ let b: I32 = 2147483648; return b; }", ids["plain"]),
         *export("too_large", ids["plain"]),
-        function("negative_unsigned", "() -> UI32", "{ let b: UI32 = -1i8; return b; }", ids["plain"]),
+        function("negative_unsigned", "() -> U32", "{ let b: U32 = -1i8; return b; }", ids["plain"]),
         *export("negative_unsigned", ids["plain"]),
     ]))
     refused = client.call("commit_workspace", scope(changed), succeeds=False)
@@ -793,7 +793,7 @@ fn main() {{
     assert weak["status"] == "confirmed-contract", weak
     assert failures[changed["identities"]["too_large"]]["evidence"]["observed_value"] == upper + 1
     unsigned = failures[changed["identities"]["negative_unsigned"]]["evidence"]
-    assert (unsigned["source_type"], unsigned["target"], unsigned["observed_value"]) == ("I8", "UI32", -1), unsigned
+    assert (unsigned["source_type"], unsigned["target"], unsigned["observed_value"]) == ("I8", "U32", -1), unsigned
     assert [row["required_contract_hash"] for row in weak["caller_requirements"]] == [ids["weak"]]
 
     # A structurally valid snapshot can be available without a successful commit proof.
@@ -858,7 +858,7 @@ def check_floating_contracts(client, state):
         sign = 1 << (width - 1)
         declare(label, f"(magnitude: {kind}, sign: {kind}) -> {kind}", source,
                 f"bits(result) == ((bits(magnitude) & {mask:#x}) | (bits(sign) & {sign:#x}))")
-        declare(f"reinterpret_{suffix}", f"(word: UI{width}) -> {kind}",
+        declare(f"reinterpret_{suffix}", f"(word: U{width}) -> {kind}",
                 f"{{ let value: {kind} = builtin::from_bits_{suffix}(word); value }}", "bits(result) == word")
 
     for suffix, kind, operator, bound in [
@@ -876,13 +876,13 @@ def check_floating_contracts(client, state):
                 if builtin::is_finite_f64(x) && builtin::abs_f64(x) <= 464.0 {
                     builtin::from_f64_e4m3fn(x)
                 } else {
-                    builtin::from_bits_e4m3fn(0ui8)
+                    builtin::from_bits_e4m3fn(0u8)
                 }
             }""", "is_finite(result)")
     declare("guarded_f16", "(x: F64) -> F16",
             """{
                 if !builtin::is_finite_f64(x) || builtin::abs_f64(x) >= 65520.0 {
-                    return builtin::from_bits_f16(0ui16);
+                    return builtin::from_bits_f16(0u16);
                 }
                 builtin::from_f64_f16(x)
             }""", "is_finite(result)")
@@ -897,7 +897,7 @@ def check_floating_contracts(client, state):
                 f"bits(a) == {two:#x} and bits(b) == {one:#x}")
     declare("scalar_answer", "() -> I64", "{ return 42; }", "result == 42")
 
-    workspace = client.call("create_package", {"name": "floating", "language_version": "0.5.5.0.0"})
+    workspace = client.call("create_package", {"name": "floating", "language_version": "1.5.6.0.0"})
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "float-proof", operations))
     preview = client.call("verify_workspace", scope(edited))["report"]
     assert preview["ok"] and preview["report"]["status"] == "PARTIALLY_VERIFIED", preview
@@ -969,7 +969,7 @@ def check_floating_contracts(client, state):
     ), succeeds=False)
     assert rejected["code"] == "ValidationFailed", rejected
 
-    workspace = client.call("create_package", {"name": "floating", "language_version": "0.5.5.0.0"})
+    workspace = client.call("create_package", {"name": "floating", "language_version": "1.5.6.0.0"})
     operations = [{"op": "set_version", "version": "3", "expected_version": None}]
     declare("unknown_math", "(x: F32) -> F32", "{ let mut value = x; value = x; value }",
             "is_finite(result)", "x == 4")
@@ -979,7 +979,7 @@ def check_floating_contracts(client, state):
 
 
 def check_f80(client, root):
-    version = "0.5.5.0.0"
+    version = "1.5.6.0.0"
     workspace = client.call("create_package", {"name": "extended", "language_version": version})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
@@ -1105,7 +1105,7 @@ fn main() {
 
 
 def check_f80_integer(client, executable, root, state, python):
-    workspace = client.call("create_package", {"name": "integral", "language_version": "0.5.5.0.0"})
+    workspace = client.call("create_package", {"name": "integral", "language_version": "1.5.6.0.0"})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
     for name in ("builtin", "libm"):
@@ -1132,10 +1132,10 @@ def check_f80_integer(client, executable, root, state, python):
             requires="value >= -2147483648.0 and value < 2147483648.0")
     declare("negative", "() -> I32", "builtin::to_i32_f80(libm::truncl(-1.75f80))", ensures="result == -1")
     declare("low_edge", "() -> I8", "builtin::to_i8_f80(libm::trunc_f80(-128.75f80))", ensures="result == -128")
-    declare("negative_unsigned", "() -> UI32", "builtin::to_ui32_f80(libm::trunc_f80(-0.75f80))",
+    declare("negative_unsigned", "() -> U32", "builtin::to_u32_f80(libm::trunc_f80(-0.75f80))",
             ensures="result == 0")
-    declare("max_unsigned", "() -> UI64",
-            "builtin::to_ui64_f80(libm::trunc_f80(builtin::from_ui64_f80(18446744073709551615ui64)))",
+    declare("max_unsigned", "() -> U64",
+            "builtin::to_u64_f80(libm::trunc_f80(builtin::from_u64_f80(18446744073709551615u64)))",
             ensures="result == 18446744073709551615")
     declare("min_signed", "() -> I64",
             "builtin::to_i64_f80(libm::trunc_f80(builtin::from_i64_f80(-9223372036854775808i64)))",
@@ -1181,6 +1181,18 @@ fn main() {
         rejected = client.call("apply_change_set", apply_request(workspace_id, 0, name, operations), succeeds=False)
         assert "requires an explicit libm::trunc_f80" in rejected["message"], rejected
 
+    operations = []
+    declare("old_suffix", "() -> F80", "{ let value = 1ui64; 1.0f80 }")
+    rejected = client.call("apply_change_set", apply_request(workspace_id, 0, "old-suffix", operations),
+                           succeeds=False)
+    assert "unsigned integer literals use u8, u16, u32, or u64 suffixes" in rejected["message"], rejected
+
+    operations = []
+    declare("old_interface", "() -> F80", "builtin::from_ui64_f80(1u64)")
+    rejected = client.call("apply_change_set", apply_request(workspace_id, 0, "old-interface", operations),
+                           succeeds=False)
+    assert "has no interface: builtin::from_ui64_f80" in rejected["message"], rejected
+
     operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
     declare("out_of_range", "() -> I8", "builtin::to_i8_f80(libm::trunc_f80(128.0f80))")
     applied = client.call("apply_change_set", apply_request(workspace_id, 0, "out-of-range", operations))
@@ -1209,7 +1221,7 @@ fn main() {
 def check_floating_calls(client):
     primitives = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     dependency = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
-    workspace = client.call("create_package", {"name": "floatcalls", "language_version": "0.5.5.0.0"})
+    workspace = client.call("create_package", {"name": "floatcalls", "language_version": "1.5.6.0.0"})
     workspace_id = workspace["workspace_id"]
     first = client.call("apply_change_set", apply_request(workspace_id, 0, "sqrt-provider", [
         {"op": "set_version", "version": "1", "expected_version": None},
@@ -1231,7 +1243,7 @@ def check_floating_calls(client):
         ("function-value-bypass", "{ let operation = f32::sqrt; input }", "qualified value path"),
         ("undeclared-method", "{ input.recip() }", "unsupported LLMLang method"),
         ("wrong-method-arity", "{ input.to_bits(0) }", "unsupported LLMLang method"),
-        ("old-constructor", "{ F32::from_bits(0ui32) }", "has no interface"),
+        ("old-constructor", "{ F32::from_bits(0u32) }", "has no interface"),
         ("wrong-builtin-arity", "{ builtin::abs_f32(input, 0) }", "wrong builtin argument count"),
         ("host-function", "{ std::convert::identity(input) }", "has no interface"),
         ("host-macro", "{ vec![input][0] }", "macros are unsupported"),

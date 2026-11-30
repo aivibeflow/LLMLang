@@ -1,7 +1,7 @@
 # Library packages
 
 This directory contains the repository's reusable LLMLang SPG packages.
-All checked-in packages use LLMLang `0.5.5.0.0`.
+All checked-in packages use LLMLang `1.5.6.0.0`.
 Runnable examples are in [draft/examples](../examples/README.md).
 
 | Package | Version | Dependency |

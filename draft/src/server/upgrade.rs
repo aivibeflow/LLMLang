@@ -60,8 +60,6 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
         }
         if format < 8 {
             convert_language(&mut program, &mut signature_ids)?;
-        } else {
-            migrate_unsigned_signatures(&mut program)?;
         }
         convert_contracts(server, &mut program)?;
         server.validate_edit(&mut program)?;
@@ -201,11 +199,8 @@ fn convert_language(
         if old_hash != format!("sha256:{:x}", digest.finalize()) {
             return Err(validation("old function signature hash mismatch"));
         }
-        let signature = llmlang_spg::parse_function_signature(
-            &program.manifest,
-            &rename_unsigned_type(new_text),
-        )
-        .map_err(validation)?;
+        let signature = llmlang_spg::parse_function_signature(&program.manifest, new_text)
+            .map_err(validation)?;
         let new_hash = package
             .stage_function_signature(&signature.typed)
             .map_err(validation)?;
@@ -216,56 +211,6 @@ fn convert_language(
             .as_str()
             .ok_or_else(|| validation("missing old function signature hash"))?;
         row["function_signature_hash"] = json!(mapped_id(signature_ids, old_hash)?);
-    }
-    program.tables = package.tables;
-    Ok(())
-}
-
-fn rename_unsigned_type(text: &str) -> String {
-    let separator = |c: char| !c.is_ascii_alphanumeric() && c != '_';
-    text.split_inclusive(separator)
-        .map(|part| {
-            let token = part.trim_end_matches(separator);
-            if token == "U64" && !part.ends_with(':') {
-                format!("UI64{}", &part[token.len()..])
-            } else {
-                part.to_owned()
-            }
-        })
-        .collect()
-}
-
-fn migrate_unsigned_signatures(program: &mut Program) -> Result<()> {
-    let mut package = program.package();
-    let old_signatures = std::mem::take(package.tables.get_mut("function_signatures").unwrap());
-    let mut changed = BTreeMap::new();
-    for (hash, row) in old_signatures {
-        let text = row["function_signature_content"]
-            .as_str()
-            .ok_or_else(|| validation("missing function signature text"))?;
-        let updated = rename_unsigned_type(text);
-        if updated == text {
-            package
-                .tables
-                .get_mut("function_signatures")
-                .unwrap()
-                .insert(hash, row);
-            continue;
-        }
-        let signature = llmlang_spg::parse_function_signature(&program.manifest, &updated)
-            .map_err(validation)?;
-        let current = package
-            .stage_function_signature(&signature.typed)
-            .map_err(validation)?;
-        changed.insert(hash, current);
-    }
-    for row in package.tables.get_mut("functions").unwrap().values_mut() {
-        if let Some(current) = row["function_signature_hash"]
-            .as_str()
-            .and_then(|id| changed.get(id))
-        {
-            row["function_signature_hash"] = json!(current);
-        }
     }
     program.tables = package.tables;
     Ok(())

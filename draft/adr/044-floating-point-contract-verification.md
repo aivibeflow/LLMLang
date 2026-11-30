@@ -22,8 +22,8 @@ language actually computes.
 Use the exact language definition from the owning package manifest to
 interpret the checked function's canonical signature and body. A
 signature in this proof fragment has at least one floating-point
-parameter or result. Its other types are `Bool`, `UI8`, `UI16`, `UI32`,
-and `UI64`.
+parameter or result. Its other types are `Bool`, `U8`, `U16`, `U32`,
+and `U64`.
 
 | Registered language version | Floating-point types available to the fragment |
 | --- | --- |
@@ -47,7 +47,7 @@ ChangeSet validation.
 
 | Expression | Type and meaning |
 | --- | --- |
-| `bits(x)` | Exact encoding as `UI64` for `F64`, `UI32` for `F32`, `UI16` for `F16`, and `UI8` for either FP8 format. It distinguishes signed zeros and observes NaN signs and payloads. |
+| `bits(x)` | Exact encoding as `U64` for `F64`, `U32` for `F32`, `U16` for `F16`, and `U8` for either FP8 format. It distinguishes signed zeros and observes NaN signs and payloads. |
 | `is_finite(x)` | `Bool`. True for zeros, subnormals, and finite normals. False for infinity and NaN. |
 | `is_nan(x)` | `Bool`. True for the format's NaN encodings. E4M3 has NaN encodings `0x7f` and `0xff` and has no infinity. |
 | `abs(x)` | Same format. Clear the sign bit of `x`. |
@@ -93,7 +93,7 @@ establish `ensures is_finite(result)` with this body and no precondition:
     if builtin::is_finite_f64(x) && builtin::abs_f64(x) <= 464.0 {
         builtin::from_f64_e4m3fn(x)
     } else {
-        builtin::from_bits_e4m3fn(0ui8)
+        builtin::from_bits_e4m3fn(0u8)
     }
 }
 ```

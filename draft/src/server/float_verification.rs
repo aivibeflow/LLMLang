@@ -39,7 +39,7 @@ fn proof_signature(package: &Package, row: &Value) -> Option<(Value, bool)> {
                     *has_float = true;
                     *kind = json!(canonical);
                 }
-                "Bool" | "I8" | "I16" | "I32" | "I64" | "UI8" | "UI16" | "UI32" | "UI64" => {}
+                "Bool" | "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" => {}
                 "ExitStatus" => *kind = json!("I32"),
                 _ => return None,
             }
@@ -268,7 +268,7 @@ fn expression(expr: &Expr) -> Option<Value> {
                 value.suffix().to_uppercase(),
                 value.base10_digits()
             ])),
-            Lit::Int(value) if matches!(value.suffix(), "" | "i8" | "i16" | "i32" | "i64" | "ui8" | "ui16" | "ui32" | "ui64") => {
+            Lit::Int(value) if matches!(value.suffix(), "" | "i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64") => {
                 Some(json!([
                     "integer",
                     value.suffix().to_uppercase(),

@@ -4,7 +4,7 @@ This reference covers the syntax implemented in the current checkout. The scalar
 
 ## Scalar MCP authoring
 
-The Change Set operation `put_function` takes a `signature` string. Use `I8`, `I16`, `I32`, `I64`, `UI8`, `UI16`, `UI32`, `UI64`, and `Bool` with the spacing shown below. The server stores that canonical string and uses the owning package's manifest to select the language definition.
+The Change Set operation `put_function` takes a `signature` string. Use `I8`, `I16`, `I32`, `I64`, `U8`, `U16`, `U32`, `U64`, and `Bool` with the spacing shown below. The server stores that canonical string and uses the owning package's manifest to select the language definition.
 
 ```text
 (value: I64) -> Bool
@@ -40,7 +40,7 @@ For a function with signature `(value: I64) -> I64`, this body returns
 ```
 
 The braced scalar dialect supports decimal integer literals with optional digit
-separators. Unsuffixed literals use I64. Use lowercase suffixes such as `i16`, `ui32`, and `ui64` for
+separators. Unsuffixed literals use I64. Use lowercase suffixes such as `i16`, `u32`, and `u64` for
 typed integer literals. The dialect also supports negative signed literals, Boolean literals `true` and `false`,
 parentheses, names, binary operators, immutable `let` bindings, explicit `return`,
 and `if` with optional `else` or `else if`. A `let` or `return` ends with a semicolon.
@@ -172,7 +172,10 @@ the empty conjunction, which is true. A declared error admits just that
 label when its guards hold. Preconditions and error guards may read only
 inputs. Postconditions can also read `result` for a successful return.
 
-Unsigned scalar source literals carry the suffix `ui64` for 64-bit values. The verifier bounds `UI64` from zero through `18446744073709551615`.
+Unsigned type names are `U8`, `U16`, `U32`, and `U64`.
+Explicit unsigned literals use `u8`, `u16`, `u32`, or `u64`.
+For example, `255u8` has type `U8`, and `U64` ranges from zero
+through `18446744073709551615`.
 
 Each expression has an `op` and a `type` of `Bool` or mathematical `Int`.
 Literals carry `value` and integer literals use decimal strings. Variables
@@ -217,9 +220,9 @@ and locals to the native compiler. LLMLang `0.3.2.0.0` also supports
 such as `1.5`. The operations used by the math package include IEEE comparisons,
 addition and subtraction, and `sqrt`. The native build uses round to
 nearest, ties to even for these operations. Use `value.to_bits()` and
-`F64::from_bits(bits)` to reinterpret `F64` and `UI64` bit patterns
+`F64::from_bits(bits)` to reinterpret `F64` and `U64` bit patterns
 in either direction. For `F32`, use `value.to_bits()` and
-`F32::from_bits(bits)` with `UI32`.
+`F32::from_bits(bits)` with `U32`.
 The scalar Boogie proof backend supports fixed-width integers and `Bool`.
 The native floating-point proof fragment uses Z3.
 [Floating-point formats and standards](../adr/043-versioned-binary-floating-point-formats.md) · [Math library](../packages/libm/README.md)
@@ -248,7 +251,7 @@ the operation requires it. A mutating operation such as
 | Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
-| Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `unsigned_abs` returns the magnitude of an `I64` as `UI64`. `to_string` formats a `UI64` in decimal. `is_ascii_digit` tests a `UI8` for bytes `0` through `9`. |
+| Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `unsigned_abs` returns the magnitude of an `I64` as `U64`. `to_string` formats a `U64` in decimal. `is_ascii_digit` tests a `U8` for bytes `0` through `9`. |
 | Option or result | `and_then` invokes the function on the contents of `Some` or yields `None`. `ok` maps `Ok(value)` to `Some(value)` and errors to `None`. |
 | Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. `abs_*` computes the absolute value. `is_finite_*` and `is_nan_*` classify `F32` and `F64`. Small formats have `to_f32_*`, `to_f64_*`, `from_f32_*`, and `from_f64_*` with a suffix naming the small format. |
 
@@ -265,9 +268,9 @@ E4M3 and E5M2. It selects non-saturating conversions for both FP8 types.
 
 | Type | Sign / exponent / fraction bits | Exponent bias | Smallest positive subnormal | Largest positive finite value | Bit representation |
 | --- | --- | --- | --- | --- | --- |
-| `F16` (IEEE 754 binary16) | 1 / 5 / 10 | 15 | 2⁻²⁴ | 65504 | `UI16` |
-| `F8E4M3FN` | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `UI8` |
-| `F8E5M2` | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `UI8` |
+| `F16` (IEEE 754 binary16) | 1 / 5 / 10 | 15 | 2⁻²⁴ | 65504 | `U16` |
+| `F8E4M3FN` | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `U8` |
+| `F8E5M2` | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `U8` |
 
 All three have signed zero, subnormals and NaN. `F16` and `F8E5M2` use
 the all-ones exponent for infinities and NaNs. In `F8E4M3FN`, the two
@@ -381,7 +384,7 @@ condition to prove obligations on each path. In this body, the
     if builtin::is_finite_f64(x) && builtin::abs_f64(x) <= 464.0 {
         builtin::from_f64_e4m3fn(x)
     } else {
-        builtin::from_bits_e4m3fn(0ui8)
+        builtin::from_bits_e4m3fn(0u8)
     }
 }
 ```

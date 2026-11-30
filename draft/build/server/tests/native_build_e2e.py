@@ -284,7 +284,7 @@ fn check_f32() {
     )
     assert execute(tester) == (0, b"")
 
-    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "0.5.5.0.0"})
+    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "1.5.6.0.0"})
     edits = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "use-libm", [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "libm", "snapshot_id": imported["snapshot_id"],
@@ -295,13 +295,13 @@ fn check_f32() {
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
          "canonical_body": """{
     let root: F64 = libm::sqrt_f64(libm::fabs(-9.0));
-    let input: UI32 = 0x4180_0000ui32;
+    let input: U32 = 0x4180_0000u32;
     let narrow: F32 = libm::sqrtf(builtin::from_bits_f32(input));
-    let half: F16 = libm::sqrtf16(builtin::from_bits_f16(0x4400ui16));
+    let half: F16 = libm::sqrtf16(builtin::from_bits_f16(0x4400u16));
     let tiny: F8E4M3FN = libm::ceil_e4m3fn(builtin::from_f32_e4m3fn(1.5));
     let wide: F8E5M2 = libm::round_ties_even_e5m2(builtin::from_f64_e5m2(2.5));
     if root == 3.0 && narrow == 4.0 && builtin::to_f64_f16(half) == 2.0
-        && builtin::to_bits_e4m3fn(tiny) == 0x40ui8 && builtin::to_f32_e5m2(wide) == 2.0
+        && builtin::to_bits_e4m3fn(tiny) == 0x40u8 && builtin::to_f32_e5m2(wide) == 2.0
         && builtin::to_f64_f80(libm::sqrtl(builtin::from_f32_f80(9.0))) == 3.0
         && libm::truncl(-1.5f80) == -1.0f80 && libm::floorl(-1.5f80) == -2.0f80
         && libm::ceill(-1.5f80) == -1.0f80 && libm::fabsl(-2.0f80) == 2.0f80
@@ -400,7 +400,7 @@ def exercise(executable, directory):
             before = read_package(package)
             manifest = json.loads(before["manifest.json"])
             assert manifest["profile"] == "llmlang.spg.tables.v9"
-            assert manifest["language_version"] == "0.5.5.0.0"
+            assert manifest["language_version"] == "1.5.6.0.0"
             assert all("profile" not in row and "typedSignature" not in row
                        for row in json.loads(before["contracts.json"]))
             assert re.fullmatch(r"sha256:[0-9a-f]{64}", manifest["language_component_registry_digest"])

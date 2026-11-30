@@ -367,8 +367,8 @@ f80_integer_conversions! {
     i16, from_i16, to_i16, try_to_i16;
     i32, from_i32, to_i32, try_to_i32;
     i64, from_i64, to_i64, try_to_i64;
-    u8, from_ui8, to_ui8, try_to_ui8;
-    u16, from_ui16, to_ui16, try_to_ui16;
-    u32, from_ui32, to_ui32, try_to_ui32;
-    u64, from_ui64, to_ui64, try_to_ui64;
+    u8, from_u8, to_u8, try_to_u8;
+    u16, from_u16, to_u16, try_to_u16;
+    u32, from_u32, to_u32, try_to_u32;
+    u64, from_u64, to_u64, try_to_u64;
 }

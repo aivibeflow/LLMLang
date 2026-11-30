@@ -107,7 +107,7 @@ comparisons, and `not`, `and`, and `or`. Equality and inequality require
 matching operand types. Ordered comparisons and arithmetic require integers.
 A comparison chain forms a conjunction of adjacent comparisons. At the function
 boundary, `I8`, `I16`, `I32`, and `I64` use their signed ranges.
-`UI8`, `UI16`, `UI32`, and `UI64` use their unsigned ranges. Predicate
+`U8`, `U16`, `U32`, and `U64` use their unsigned ranges. Predicate
 arithmetic uses mathematical integers, and `quotient` truncates toward zero
 and returns zero at a zero divisor. Program arithmetic can produce checked
 errors independently of predicate arithmetic.
@@ -168,6 +168,13 @@ scalar counterexample candidates when supported. The revision-bound report
 relates the evidence to the exact functions and contracts. A missing or
 inconclusive proof supplies insufficient evidence for publication.
 
+The canonical unsigned names are `U8`, `U16`, `U32`, and `U64`.
+Explicit literal and numeric interface suffixes use `u8`, `u16`,
+`u32`, and `u64`. LLMLang `1.5.6.0.0` records the syntax and type-system
+revisions for these spellings. The draft toolchain rejects the retired
+`UI` spellings. Bundled packages use the new language tuple and
+regenerated SPG identities.
+
 ### Binary floating-point types
 
 `F16`, `F32`, and `F64` use the binary16, binary32, and binary64 interchange
@@ -180,11 +187,11 @@ requires a separate compatibility decision.
 
 | Type | Sign / exponent / stored significand bits | Exponent bias | Smallest positive subnormal | Largest finite magnitude | Unsigned bit type | First language version with this spelling |
 | --- | --- | --- | --- | --- | --- | --- |
-| `F64` | 1 / 11 / 52 | 1023 | 2⁻¹⁰⁷⁴ | (2 − 2⁻⁵²) × 2¹⁰²³ | `UI64` | `0.2.1.0.0` |
-| `F32` | 1 / 8 / 23 | 127 | 2⁻¹⁴⁹ | (2 − 2⁻²³) × 2¹²⁷ | `UI32` | `0.3.2.0.0` |
-| `F16` | 1 / 5 / 10 | 15 | 2⁻²⁴ | 65504 | `UI16` | `0.4.3.0.0` |
-| `F8E4M3FN` | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `UI8` | `0.4.4.0.0` |
-| `F8E5M2` | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `UI8` | `0.4.4.0.0` |
+| `F64` | 1 / 11 / 52 | 1023 | 2⁻¹⁰⁷⁴ | (2 − 2⁻⁵²) × 2¹⁰²³ | `U64` | `0.2.1.0.0` |
+| `F32` | 1 / 8 / 23 | 127 | 2⁻¹⁴⁹ | (2 − 2⁻²³) × 2¹²⁷ | `U32` | `0.3.2.0.0` |
+| `F16` | 1 / 5 / 10 | 15 | 2⁻²⁴ | 65504 | `U16` | `0.4.3.0.0` |
+| `F8E4M3FN` | 1 / 4 / 3 | 7 | 2⁻⁹ | 448 | `U8` | `0.4.4.0.0` |
+| `F8E5M2` | 1 / 5 / 2 | 15 | 2⁻¹⁶ | 57344 | `U8` | `0.4.4.0.0` |
 | `F80` | 1 / 15 / 1 explicit integer + 63 fraction | 16383 | 2⁻¹⁶⁴⁴⁵ | (2 − 2⁻⁶³) × 2¹⁶³⁸³ | None | `0.5.5.0.0` |
 
 Each listed language version retains the types of the preceding version.
@@ -248,7 +255,7 @@ integer types exactly. For the reverse direction, the source argument
 of `builtin::to_<integer>_f80` or `builtin::try_to_<integer>_f80` must be
 an explicit `libm::trunc_f80(x)` or `libm::truncl(x)` call. Truncation
 rounds toward zero before either conversion. The destination names are
-`i8`, `i16`, `i32`, `i64`, `ui8`, `ui16`, `ui32`, and `ui64`.
+`i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, and `u64`.
 
 The proof-only conversion has a required precondition
 `fits_<integer>(value)`. It accepts a finite integral argument in the
@@ -791,5 +798,6 @@ verification of the explicit runtime conversion's `Option` result.
 - [ADR-045 — Bind and specialize generic builtin interfaces](adr/045-generic-builtin-interfaces.md)
 - [ADR-046 — Define parametric user functions (proposed)](adr/046-generic-user-functions.md)
 - [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md)
+- [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
