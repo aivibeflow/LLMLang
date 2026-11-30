@@ -318,10 +318,10 @@ fn integer_suffix(suffix: &str) -> Option<(&'static str, u32)> {
         "i16" => ("i16", 16),
         "i32" => ("i32", 32),
         "i64" => ("i64", 64),
-        "ui8" | "u8" => ("ui8", 8),
-        "ui16" | "u16" => ("ui16", 16),
-        "ui32" | "u32" => ("ui32", 32),
-        "ui64" => ("ui64", 64),
+        "u8" => ("u8", 8),
+        "u16" => ("u16", 16),
+        "u32" => ("u32", 32),
+        "u64" => ("u64", 64),
         _ => return None,
     };
     Some(kind)
@@ -329,12 +329,7 @@ fn integer_suffix(suffix: &str) -> Option<(&'static str, u32)> {
 
 pub(super) fn rust_integer(kind: &str) -> Option<syn::Ident> {
     let (kind, _) = integer_suffix(kind)?;
-    let spelling = if let Some(width) = kind.strip_prefix("ui") {
-        format!("u{width}")
-    } else {
-        kind.to_owned()
-    };
-    Some(quote::format_ident!("{spelling}"))
+    Some(quote::format_ident!("{kind}"))
 }
 
 fn integer(lit: &LitInt, negated: bool) -> Result<Value> {

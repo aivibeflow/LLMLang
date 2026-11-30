@@ -10,9 +10,9 @@
 ## Decision
 
 The fixed-width scalar integers are `I8`, `I16`, `I32`, `I64`,
-`UI8`, `UI16`, `UI32`, and `UI64`. A signed width W has range
+`U8`, `U16`, `U32`, and `U64`. A signed width W has range
 −2^(W−1) through 2^(W−1)−1. An unsigned width W has range 0 through
-2^W−1. The canonical unsigned 64-bit spelling is `UI64`. Predicate
+2^W−1. Unsigned types use the `U` prefix and lowercase literal and interface suffixes. Predicate
 arithmetic uses mathematical integers. Execution checks arithmetic at
 the operand's type. Signed division truncates toward zero.
 

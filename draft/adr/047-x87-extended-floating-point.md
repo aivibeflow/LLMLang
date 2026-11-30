@@ -76,15 +76,15 @@ for `F64`.
 
 The `builtin` interfaces `from_<integer>_f80` convert each signed or
 unsigned fixed-width integer to `F80` exactly. The suffixes are `i8`,
-`i16`, `i32`, `i64`, `ui8`, `ui16`, `ui32`, and `ui64`. The 64-bit
-significand preserves every value of these types, including `UI64`'s
+`i16`, `i32`, `i64`, `u8`, `u16`, `u32`, and `u64`. The 64-bit
+significand preserves every value of these types, including `U64`'s
 maximum value.
 
 Calls to `to_<integer>_f80` or `try_to_<integer>_f80` must use a direct
 `libm::trunc_f80(x)` or `libm::truncl(x)` argument. The explicit truncation
 rounds toward zero. This syntax also applies to inputs already known
 to be integral. For example, `builtin::to_i32_f80(libm::trunc_f80(-1.75f80))`
-produces `-1`, and `builtin::to_ui32_f80(libm::trunc_f80(-0.75f80))` produces
+produces `-1`, and `builtin::to_u32_f80(libm::trunc_f80(-0.75f80))` produces
 zero. A direct `floor_f80` argument does not satisfy the syntax.
 
 The proof-only `to_<integer>_f80` interface has a `requires` rule

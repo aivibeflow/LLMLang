@@ -14,7 +14,7 @@ import z3
 IEEE = {"F16": (5, 11), "F32": (8, 24), "F64": (11, 53), "F80": (15, 64), "F8E5M2": (5, 3)}
 WIDTHS = {kind: sum(fields) for kind, fields in IEEE.items()} | {"F8E4M3FN": 8}
 SIGNED_WORDS = {f"I{width}": width for width in (8, 16, 32, 64)}
-WORDS = SIGNED_WORDS | {f"UI{width}": width for width in (8, 16, 32, 64)}
+WORDS = SIGNED_WORDS | {f"U{width}": width for width in (8, 16, 32, 64)}
 SMALL = {"F16", "F8E4M3FN", "F8E5M2"}
 CANONICAL_NAN = {
     "F16": 0x7e00, "F80": (0x7fff << 63) | (1 << 62), "F8E4M3FN": 0x7f, "F8E5M2": 0x7e,
@@ -273,10 +273,10 @@ def bits(value):
     if value.kind not in WIDTHS:
         raise ValueError("bits expects a floating-point operand")
     if value.kind == "F80":
-        raise ValueError("bits is unavailable for F80 because there is no UI80 type")
+        raise ValueError("bits is unavailable for F80 because there is no U80 type")
     if not value.bit_observable:
         raise ValueError("bits cannot observe NaN payloads of computed F32/F64 expressions inside a predicate")
-    return Value(f"UI{WIDTHS[value.kind]}", value.bits)
+    return Value(f"U{WIDTHS[value.kind]}", value.bits)
 
 
 def abs_bits(value):

@@ -93,9 +93,27 @@ fn bare_type(value: &str) -> bool {
 fn type_text(kind: &Value) -> Result<String> {
     if kind.as_str().is_some_and(|name| {
         name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
-            .any(|part| matches!(part, "U64" | "u64"))
+            .any(|part| {
+                matches!(
+                    part,
+                    "UI8"
+                        | "UI16"
+                        | "UI32"
+                        | "UI64"
+                        | "ui8"
+                        | "ui16"
+                        | "ui32"
+                        | "ui64"
+                        | "u8"
+                        | "u16"
+                        | "u32"
+                        | "u64"
+                )
+            })
     }) {
-        return Err(invalid("unsigned 64-bit types are spelled UI64"));
+        return Err(invalid(
+            "unsigned integer types in signatures are spelled U8, U16, U32, or U64",
+        ));
     }
     if matches!(kind.as_str(), Some("i64" | "bool")) {
         return Err(invalid("scalar signature types are spelled I64 and Bool"));
@@ -226,10 +244,10 @@ pub fn scalar_integer_kind(name: &str) -> Option<&'static str> {
         "I16" => Some("i16"),
         "I32" => Some("i32"),
         "I64" => Some("i64"),
-        "UI8" => Some("ui8"),
-        "UI16" => Some("ui16"),
-        "UI32" => Some("ui32"),
-        "UI64" => Some("ui64"),
+        "U8" => Some("u8"),
+        "U16" => Some("u16"),
+        "U32" => Some("u32"),
+        "U64" => Some("u64"),
         _ => None,
     }
 }

@@ -497,6 +497,9 @@ impl VisitMut for SourceCalls<'_> {
                     super::f80_literal::encode(value.base10_digits()).map(|_| ())
                 }
             }
+            syn::Lit::Int(value) if matches!(value.suffix(), "ui8" | "ui16" | "ui32" | "ui64") => {
+                Err("unsigned integer literals use u8, u16, u32, or u64 suffixes")
+            }
             syn::Lit::Int(value) if value.suffix() == "f80" => {
                 Err("F80 literals require a decimal point or an exponent")
             }
@@ -546,7 +549,6 @@ impl VisitMut for SourceCalls<'_> {
                                         | "u16"
                                         | "u32"
                                         | "u64"
-                                        | "U32"
                                         | "Usize"
                                         | "ExitStatus"
                                         | "AbiResult"
@@ -933,7 +935,7 @@ impl Lower<'_> {
             .unwrap_or(kind);
         match kind {
             kind if llmlang_spg::scalar_integer_kind(kind).is_some()
-                || matches!(kind, "U8" | "U16" | "U32" | "Usize") =>
+                || kind == "Usize" =>
             {
                 parse_quote!((#arg) as usize)
             }
@@ -994,15 +996,6 @@ impl VisitMut for Lower<'_> {
             }
         }
         visit_mut::visit_type_mut(self, kind);
-    }
-
-    fn visit_lit_int_mut(&mut self, literal: &mut syn::LitInt) {
-        if let Some(width @ ("8" | "16" | "32" | "64")) = literal.suffix().strip_prefix("ui") {
-            let spelling = literal.to_string();
-            let offset = spelling.len() - literal.suffix().len();
-            let value = &spelling[..offset];
-            *literal = syn::LitInt::new(&format!("{value}u{width}"), literal.span());
-        }
     }
 
     fn visit_path_mut(&mut self, path: &mut syn::Path) {
@@ -1295,7 +1288,6 @@ fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
     }
     match (kind.as_str(), parameter) {
         (Some("Bool"), _) => Ok(parse_quote!(bool)),
-        (Some("U16"), true) => Ok(parse_quote!(u16)),
         (Some("Usize"), _) => Ok(parse_quote!(Usize)),
         (Some("AbiResult"), _) => Ok(parse_quote!(AbiResult)),
         (Some("ByteSlice"), true) => Ok(parse_quote!(&[u8])),

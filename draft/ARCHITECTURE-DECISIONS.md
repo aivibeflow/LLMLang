@@ -34,3 +34,4 @@
 - [ADR-045 — Bind and specialize generic builtin interfaces](adr/045-generic-builtin-interfaces.md) — Accepted on 2026-11-29.
 - [ADR-046 — Define parametric user functions](adr/046-generic-user-functions.md) — Proposed.
 - [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md) — Accepted on 2026-11-30.
+- [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md) — Accepted on 2026-11-30.

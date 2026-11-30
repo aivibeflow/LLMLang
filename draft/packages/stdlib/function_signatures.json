@@ -1,3 +1,3 @@
 [
-{"functionSignatureContent":"(fd: I32, bytes: ByteSlice) -> IoResult","functionSignatureHash":"sha256:3ed91dc939cac58acb109d311847ea7f73297b14e4bd32947f3478febeb4d427"}
+{"functionSignatureContent":"(fd: I32, bytes: ByteSlice) -> IoResult","functionSignatureHash":"sha256:866a3ea556ba0a3c8bb5554a4efdaf918c3fd18153a1a345bfe5d323bc856693"}
 ]
