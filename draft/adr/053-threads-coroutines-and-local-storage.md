@@ -105,6 +105,31 @@ Cancellation is a monotonic request observed at declared checkpoints. It may wak
 
 There is no language-wide fairness or latency guarantee. A serialized executor runs at most one execution interval at a time. Other tasks may run as soon as the current task suspends. A lock or permit can protect a larger region under its own lifetime rules. A library can publish a scheduling bound with its eligibility and progress assumptions. [RT-10 scheduler fairness](../../research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-94-SCHEDULER-FAIRNESS-AND-LIVENESS.md)
 
+### Execution attribution boundaries
+
+The runtime assigns a stable task identity and records the owning scope
+at admission. Identity and scope remain available while the task or any
+of its tracked operations still need settlement. Reusing a task or scope
+slot must not cause an old operation to resolve to a new owner. Nested
+await within one task retains its identity. Spawn creates a new identity.
+
+Use the common dispatcher boundary to identify the start and end of each
+task execution interval on a single worker. Both continuation backends
+use this boundary, including intervals that run cleanup. A subsequent
+dispatch can run on a different worker under the same task identity.
+Wait time between intervals is outside those execution intervals.
+
+When the runtime delegates tracked blocking work, carry the initiating
+task and scope identity plus a unique invocation identity to the worker
+and back with the result. The worker retains its own execution context.
+A cancellation request or acknowledgment is distinct from the matching
+terminal disposition of the invocation. Keep the association until that
+disposition is recorded. This is runtime metadata shared by both
+continuation backends. Resource metrics, quotas, limit enforcement, and
+public policy APIs are separate design work. [Task-switch
+accounting](../../research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) ·
+[Cancellation accounting](../../research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md)
+
 ### Placement and migration
 
 Local tasks and default fibers are bound to an owning OS thread. A transfer-eligible stackless task can move to a compatible worker between execution intervals. The compiler checks queued captures, live state at suspension, and outstanding references, resources and destructors. A thread-affine value eliminates eligibility when its lifetime spans the transfer. A permitted move preserves stable storage for address-sensitive state and FLS.
@@ -185,6 +210,7 @@ Use deterministic barriers, readiness markers, or a controlled test executor in 
 | Shared libc with FLS | Interleave a stackless and stackful task on one thread. Use the same production shared object to return `EBADF` and `EAGAIN`. Confirm LLMLang and a separately built C callback observe each task's own value and address. Outside both, an ordinary C thread and the original worker observe their independent TLS slots. |
 | Migration and affinity | Force a transferable stackless task to resume on a different observed worker while its FLS address and value remain stable. Run the equivalent deep-stack case for each backend claiming movable fibers. Reject an ineligible live borrow or foreign frame and exercise the placement error for a pinned task. |
 | POSIX and YTsaurus boundary controls | Compare a raw syscall with the libc cancellation-point fixture. Port a source-level callback that waits deep in the call chain, switches executor, then completes or cancels. Compare readiness, executor identity, FLS and cleanup order with the reference behavior. |
+| Execution attribution | Trace paired dispatch boundaries for two interleaved tasks including cleanup. Move one task between workers and verify stable task and scope identities. Delegate a blocking call and verify that acknowledgment leaves its invocation pending until the matching terminal result. |
 | Process cases for task-driven programs | Run an ordinary synchronous `main` with separate cases for normal task completion and structured task cancellation. Check cleanup output before the application-selected exit in the cancellation case. Reject direct async and stackful-suspending `main` bindings and process cases attached to task contracts. A harness timeout fails the case without marking task cancellation as observed. |
 | Build and verification | Run supported fixtures with optimization on and off, observe the real C ABI exports and TLS behavior, and inspect the stack-switch boundary. The report identifies unchecked target facilities and matches assumptions to the runtime implementation identities. A missing required proof produces an unsupported-proof diagnostic. |
 

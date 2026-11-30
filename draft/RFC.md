@@ -918,6 +918,10 @@ the accepted task and effect rules. Ordinary `main` remains
 synchronous. It can drive tasks through an explicit runtime call.
 Process cases retain their selected-entry attachment and observe
 process results independently of task cancellation and formal proof.
+The proposed runtime preserves task and scope identity across execution
+intervals, cleanup, and worker migration. Delegated work preserves the
+originating context and an exact invocation identity until terminal
+settlement. Resource policies and enforcement remain open.
 
 Structure authoring and object behavior remain open. The proposed
 extension adds version-selected structure authoring and state contracts
