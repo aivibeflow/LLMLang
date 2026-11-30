@@ -99,7 +99,7 @@ impl StructureContext {
 
     /// The ordered members of one revision: parent aliases first, then own
     /// fields, each with its member kind.
-    pub fn members(&self, hash: &str) -> Result<Vec<(String, MemberKind)>> {
+    fn members(&self, hash: &str) -> Result<Vec<(String, MemberKind)>> {
         let declaration = self.declaration(hash)?;
         let mut members = Vec::new();
         for parent in &declaration.parents {
@@ -165,7 +165,7 @@ impl StructureContext {
 
 /// The kind of one record member: a nested revision or a scalar value.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum MemberKind {
+enum MemberKind {
     Record(String),
     Plain,
 }

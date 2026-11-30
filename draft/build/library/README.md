@@ -100,6 +100,20 @@ type-row agreement, contract attachments, binding name agreement, copy
 propagation, layout uniqueness, and version selection digests, and rejects
 missing pins. Earlier scalar packages load unchanged.
 
+## Target layout derivation
+
+`derive_c_layout` resolves the physical placement of one declaration for the
+`c` representation on the pinned Linux x86-64 profile: consecutive slots in
+declaration order, natural member alignment (one byte under `packed`), the
+record alignment raised to an explicit `alignment` requirement, and the size
+padded to that alignment with the array stride equal to the size. It returns
+no descriptor for the default representation, whose placement stays a
+compiler decision, and it rejects `F80` and SIMD vector fields, whose
+lowering does not match the pinned C placement on this target.
+`scalar_field_layout` pins the size and alignment of every registered scalar
+kind. The staged descriptor stores `size`, `alignment`, `stride`, and the
+ordered `{"name", "offset"}` fields.
+
 ## Platform-specific bindings
 
 `BindingRecord.arch` and `BindingRecord.os` are required strings in fields 6
