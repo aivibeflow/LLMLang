@@ -14,7 +14,10 @@ pub fn is_simd_constructor(name: &str) -> bool {
 
 /// Return the constructor, Rust lane type and count for a canonical SIMD type.
 pub fn simd_type(version: &str, spelling: &str) -> Option<(SimdType, &'static str, usize)> {
-    if version != super::SIMD_LANGUAGE_VERSION {
+    if !matches!(
+        version,
+        super::SIMD_LANGUAGE_VERSION | super::STRUCTURE_LANGUAGE_VERSION
+    ) {
         return None;
     }
     let (constructor, args) = spelling.strip_suffix('>')?.split_once('<')?;

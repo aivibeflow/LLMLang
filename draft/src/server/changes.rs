@@ -265,14 +265,9 @@ fn version_identity(version: &str) -> Result<String> {
 }
 
 pub(super) fn binding_identity(package: &Package, version_hash: &str) -> Result<String> {
-    let rows: Vec<_> = package.tables["bindings"]
-        .values()
-        .filter(|row| row["version_hash"] == version_hash)
-        .collect();
-    Ok(format!(
-        "sha256:{}",
-        hash("llmlang-server-bindings-v3", &json!({"bindings": rows}))?
-    ))
+    package
+        .version_selection_digest(version_hash)
+        .map_err(|error| invalid(error.to_string()))
 }
 
 fn check_expected<T: PartialEq + std::fmt::Debug>(

@@ -8,8 +8,8 @@ use language_version::check_manifest;
 pub use language_version::{
     float_kind, language_component_registry_digest, F32_LANGUAGE_VERSION, F64_LANGUAGE_VERSION,
     F80_LANGUAGE_VERSION, INITIAL_SMALL_FLOAT_LANGUAGE_VERSION, LANGUAGE_VERSION,
-    SIMD_LANGUAGE_VERSION, SMALL_FLOAT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS,
-    UNSIGNED_LANGUAGE_VERSION,
+    SIMD_LANGUAGE_VERSION, SMALL_FLOAT_LANGUAGE_VERSION, STRUCTURE_LANGUAGE_VERSION,
+    SUPPORTED_LANGUAGE_VERSIONS, UNSIGNED_LANGUAGE_VERSION,
 };
 mod simd_type;
 pub use simd_type::{is_simd_constructor, simd_type, SimdType};
@@ -17,6 +17,16 @@ mod signature;
 pub use signature::{
     decode_v9_signature, function_signature_text, parse_function_signature,
     resolve_function_signature, scalar_integer_kind, FunctionSignature,
+};
+mod structure;
+pub use structure::{
+    canonicalize_declaration, canonicalize_type_descriptor, member_kind, selection_digest,
+    structure_declaration_hash, structure_identity_hash, structure_layout_hash, structure_reference,
+    structure_reference_hash, structure_type_hash, supports_structures, validate_identifier,
+    validate_qualified_name, validate_representation_requirements, validate_scalar_field_type,
+    validate_structure_hash, CopyPolicy, FieldAccess, StructureCatalog, StructureDeclaration,
+    StructureField, StructureIdentities, StructureParent, StructureResolver, StructureSummary,
+    STRUCT_AGGREGATE_KIND,
 };
 
 pub use record::content_hash;

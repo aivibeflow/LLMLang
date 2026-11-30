@@ -509,6 +509,7 @@ impl Graph {
             calls.sort_unstable();
             calls.dedup();
         }
+        super::structure::validate_graph(self)?;
         Ok(())
     }
 }

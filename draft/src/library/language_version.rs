@@ -11,6 +11,7 @@ pub const SMALL_FLOAT_LANGUAGE_VERSION: &str = "0.4.4.0.0";
 pub const F80_LANGUAGE_VERSION: &str = "0.5.5.0.0";
 pub const UNSIGNED_LANGUAGE_VERSION: &str = "1.5.6.0.0";
 pub const SIMD_LANGUAGE_VERSION: &str = "1.5.7.0.0";
+pub const STRUCTURE_LANGUAGE_VERSION: &str = "1.5.8.0.0";
 pub const SUPPORTED_LANGUAGE_VERSIONS: &[&str] = &[
     LANGUAGE_VERSION,
     F64_LANGUAGE_VERSION,
@@ -20,6 +21,7 @@ pub const SUPPORTED_LANGUAGE_VERSIONS: &[&str] = &[
     F80_LANGUAGE_VERSION,
     UNSIGNED_LANGUAGE_VERSION,
     SIMD_LANGUAGE_VERSION,
+    STRUCTURE_LANGUAGE_VERSION,
 ];
 
 /// Resolve a floating-point type under an exact language version.
@@ -32,7 +34,8 @@ pub fn float_kind(version: &str, name: &str) -> Option<&'static str> {
             | SMALL_FLOAT_LANGUAGE_VERSION
             | F80_LANGUAGE_VERSION
             | UNSIGNED_LANGUAGE_VERSION
-            | SIMD_LANGUAGE_VERSION,
+            | SIMD_LANGUAGE_VERSION
+            | STRUCTURE_LANGUAGE_VERSION,
             "F64",
         ) => Some("f64"),
         (
@@ -41,7 +44,8 @@ pub fn float_kind(version: &str, name: &str) -> Option<&'static str> {
             | SMALL_FLOAT_LANGUAGE_VERSION
             | F80_LANGUAGE_VERSION
             | UNSIGNED_LANGUAGE_VERSION
-            | SIMD_LANGUAGE_VERSION,
+            | SIMD_LANGUAGE_VERSION
+            | STRUCTURE_LANGUAGE_VERSION,
             "F32",
         ) => Some("f32"),
         (
@@ -49,10 +53,15 @@ pub fn float_kind(version: &str, name: &str) -> Option<&'static str> {
             | SMALL_FLOAT_LANGUAGE_VERSION
             | F80_LANGUAGE_VERSION
             | UNSIGNED_LANGUAGE_VERSION
-            | SIMD_LANGUAGE_VERSION,
+            | SIMD_LANGUAGE_VERSION
+            | STRUCTURE_LANGUAGE_VERSION,
             "F16",
         ) => Some("F16"),
-        (F80_LANGUAGE_VERSION | UNSIGNED_LANGUAGE_VERSION | SIMD_LANGUAGE_VERSION, "F80") => {
+        (
+            F80_LANGUAGE_VERSION | UNSIGNED_LANGUAGE_VERSION | SIMD_LANGUAGE_VERSION
+            | STRUCTURE_LANGUAGE_VERSION,
+            "F80",
+        ) => {
             Some("F80")
         }
         (INITIAL_SMALL_FLOAT_LANGUAGE_VERSION, "E4M3FN")
@@ -60,7 +69,8 @@ pub fn float_kind(version: &str, name: &str) -> Option<&'static str> {
             SMALL_FLOAT_LANGUAGE_VERSION
             | F80_LANGUAGE_VERSION
             | UNSIGNED_LANGUAGE_VERSION
-            | SIMD_LANGUAGE_VERSION,
+            | SIMD_LANGUAGE_VERSION
+            | STRUCTURE_LANGUAGE_VERSION,
             "F8E4M3FN",
         ) => Some("F8E4M3FN"),
         (INITIAL_SMALL_FLOAT_LANGUAGE_VERSION, "E5M2")
@@ -68,7 +78,8 @@ pub fn float_kind(version: &str, name: &str) -> Option<&'static str> {
             SMALL_FLOAT_LANGUAGE_VERSION
             | F80_LANGUAGE_VERSION
             | UNSIGNED_LANGUAGE_VERSION
-            | SIMD_LANGUAGE_VERSION,
+            | SIMD_LANGUAGE_VERSION
+            | STRUCTURE_LANGUAGE_VERSION,
             "F8E5M2",
         ) => Some("F8E5M2"),
         _ => None,
