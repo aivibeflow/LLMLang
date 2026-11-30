@@ -1,0 +1,45 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["ec1e94c4c38e50a7.olean"],
+  "m": false,
+  "i": "daf4674f2fd72a84.ilean",
+  "c": "b9d198e7625da2bc.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean:/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean /workspace/.aivibeflow-env/lean-4.36.0-linux/bin/lean /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosVerdictConditions.lean -o /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/LogosVerdictConditions.olean -i /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/LogosVerdictConditions.ilean -c /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/ir/LogosVerdictConditions.c --setup /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/ir/LogosVerdictConditions.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "LogosVerdictConditions.lean:53:0: 'LLMLang.LogosBinding.correctVerdict_conditions' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "level": "info"},
+  {"message":
+   "LogosVerdictConditions.lean:54:0: 'LLMLang.LogosBinding.incorrectVerdict_condition' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "level": "info"},
+  {"message":
+   "LogosVerdictConditions.lean:55:0: 'LLMLang.LogosBinding.incompleteVerdict_condition' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "level": "info"},
+  {"message":
+   "LogosVerdictConditions.lean:56:0: 'LLMLang.LogosBinding.correctFile_conditions' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "level": "info"}],
+ "inputs":
+ [["deps",
+   [["llmlangLogosBinding/LLMLangLogosBinding:extraDep",
+     [["@llmlangLogosBinding:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["Cpc.Api transitive imports (legacy)", "72457697c62296bb"],
+      ["Cpc.Api:importAllArts", "5f6234c2e7d74a74"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "bd5dd4b1191d6a49"],
+  ["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosVerdictConditions.lean",
+   "e3357ae52d57018f"],
+  ["options", [["-DwarningAsError=true", "a61e1d61617d04e8"]]],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: LogosVerdictConditions", "e133d39c88181ac5"],
+  ["Package.id?: (some llmlangLogosBinding)", "6f8121972f127ddc"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "5257a90f75ff6e6a"}

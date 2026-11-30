@@ -1,0 +1,36 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["69910a722bab7c02.olean"],
+  "m": false,
+  "i": "a2a5b5359f295371.ilean",
+  "c": "c4fdc9a5c07f69e6.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean:/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean /workspace/.aivibeflow-env/lean-4.36.0-linux/bin/lean /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosScalarPreservation.lean -o /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/LogosScalarPreservation.olean -i /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/LogosScalarPreservation.ilean -c /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/ir/LogosScalarPreservation.c --setup /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/ir/LogosScalarPreservation.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "LogosScalarPreservation.lean:255:0: 'LLMLang.LogosScalarDenotation.expression_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "level": "info"}],
+ "inputs":
+ [["deps",
+   [["llmlangLogosBinding/LLMLangLogosBinding:extraDep",
+     [["@llmlangLogosBinding:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["LogosScalarDenotation transitive imports (legacy)", "400204dd4754742b"],
+      ["LogosScalarDenotation:importAllArts", "5b4d6b03b9f018c0"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "bd5dd4b1191d6a49"],
+  ["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosScalarPreservation.lean",
+   "d67b4d7b6fb5df67"],
+  ["options", [["-DwarningAsError=true", "a61e1d61617d04e8"]]],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: LogosScalarPreservation", "6ec9c5c1ea6499bc"],
+  ["Package.id?: (some llmlangLogosBinding)", "6f8121972f127ddc"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "9e70cb1c9aaf2e22"}

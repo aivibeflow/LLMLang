@@ -1,0 +1,40 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["740792f121909349.olean"],
+  "m": false,
+  "i": "13fdffae53ed81da.ilean",
+  "c": "d29f27dc3d262882.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean:/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean /workspace/.aivibeflow-env/lean-4.36.0-linux/bin/lean /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosValuationBinding.lean -o /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/LogosValuationBinding.olean -i /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/LogosValuationBinding.ilean -c /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/ir/LogosValuationBinding.c --setup /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/ir/LogosValuationBinding.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "LogosValuationBinding.lean:222:0: 'LLMLang.LogosScalarDenotation.liftValuation_corresponds' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "level": "info"},
+  {"message":
+   "LogosValuationBinding.lean:223:0: 'LLMLang.LogosScalarDenotation.expression_preservation_lifted' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]",
+   "level": "info"}],
+ "inputs":
+ [["deps",
+   [["llmlangLogosBinding/LLMLangLogosBinding:extraDep",
+     [["@llmlangLogosBinding:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["LogosScalarPreservation transitive imports (legacy)",
+       "0cf402c0c6006d46"],
+      ["LogosScalarPreservation:importAllArts", "80f7287a9c563678"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "bd5dd4b1191d6a49"],
+  ["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosValuationBinding.lean",
+   "ec0186ac93bb7079"],
+  ["options", [["-DwarningAsError=true", "a61e1d61617d04e8"]]],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: LogosValuationBinding", "8d31b6dda79e64c9"],
+  ["Package.id?: (some llmlangLogosBinding)", "6f8121972f127ddc"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "55b4cc662ab3cb7f"}

@@ -1,0 +1,16 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"url": "https://github.com/cvc5/logos",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "cf18742973861b3718d04c5f25775448098ff474",
+   "name": "Cpc",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "cf18742973861b3718d04c5f25775448098ff474",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
+ "name": "llmlangLogosBinding",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

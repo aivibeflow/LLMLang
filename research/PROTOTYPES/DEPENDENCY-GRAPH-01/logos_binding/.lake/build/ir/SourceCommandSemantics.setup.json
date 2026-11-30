@@ -1,0 +1,13 @@
+{"plugins": [],
+ "package": "llmlangLogosBinding",
+ "options": {"warningAsError": true},
+ "name": "SourceCommandSemantics",
+ "isModule": false,
+ "importArts":
+ {"SourceSyntax":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/SourceSyntax.olean"]],
+  "SourceQuerySemantics":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/SourceQuerySemantics.olean"]],
+  "CheckedSourceSemantics":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/CheckedSourceSemantics.olean"]]},
+ "dynlibs": []}

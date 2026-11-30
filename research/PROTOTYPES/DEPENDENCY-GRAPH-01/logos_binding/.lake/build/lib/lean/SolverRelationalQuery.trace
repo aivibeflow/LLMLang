@@ -1,0 +1,33 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["a5a181d3889d415d.olean"],
+  "m": false,
+  "i": "78b46ff2fd6a7510.ilean",
+  "c": "62c4029e9cf1975b.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean:/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean /workspace/.aivibeflow-env/lean-4.36.0-linux/bin/lean /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SolverRelationalQuery.lean -o /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/SolverRelationalQuery.olean -i /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/SolverRelationalQuery.ilean -c /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/ir/SolverRelationalQuery.c --setup /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/ir/SolverRelationalQuery.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["llmlangLogosBinding/LLMLangLogosBinding:extraDep",
+     [["@llmlangLogosBinding:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["QfLiaAdmissibility transitive imports (legacy)", "7ed43fbabb61078f"],
+      ["QfLiaAdmissibility:importAllArts", "c76937803cb25de0"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "bd5dd4b1191d6a49"],
+  ["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SolverRelationalQuery.lean",
+   "e13fc98f5e232390"],
+  ["options", [["-DwarningAsError=true", "a61e1d61617d04e8"]]],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: SolverRelationalQuery", "bc40a77eb64cbe16"],
+  ["Package.id?: (some llmlangLogosBinding)", "6f8121972f127ddc"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "293e92f80d86802c"}

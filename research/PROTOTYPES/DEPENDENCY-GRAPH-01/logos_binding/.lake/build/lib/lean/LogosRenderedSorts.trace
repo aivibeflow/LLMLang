@@ -1,0 +1,39 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["f5e35f27b4b7a458.olean"],
+  "m": false,
+  "i": "aa7b2fb7994f97f3.ilean",
+  "c": "5c00e786c2bb77b9.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean:/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean /workspace/.aivibeflow-env/lean-4.36.0-linux/bin/lean /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosRenderedSorts.lean -o /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/LogosRenderedSorts.olean -i /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/LogosRenderedSorts.ilean -c /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/ir/LogosRenderedSorts.c --setup /workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/ir/LogosRenderedSorts.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "LogosRenderedSorts.lean:309:0: 'LLMLang.LogosBinding.renderQueryTerm_sort' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "level": "info"},
+  {"message":
+   "LogosRenderedSorts.lean:310:0: 'LLMLang.LogosBinding.renderRelationalAssumptions_sorts' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "level": "info"}],
+ "inputs":
+ [["deps",
+   [["llmlangLogosBinding/LLMLangLogosBinding:extraDep",
+     [["@llmlangLogosBinding:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["LLMLangLogosBinding transitive imports (legacy)", "c8c80c31da84b65f"],
+      ["LLMLangLogosBinding:importAllArts", "9e76bac019e05763"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "bd5dd4b1191d6a49"],
+  ["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosRenderedSorts.lean",
+   "66be3a44e04d6815"],
+  ["options", [["-DwarningAsError=true", "a61e1d61617d04e8"]]],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: LogosRenderedSorts", "b84910bf9d34e72c"],
+  ["Package.id?: (some llmlangLogosBinding)", "6f8121972f127ddc"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "fadd31465e0c2806"}

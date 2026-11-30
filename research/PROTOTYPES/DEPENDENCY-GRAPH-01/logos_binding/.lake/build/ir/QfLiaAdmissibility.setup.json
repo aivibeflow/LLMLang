@@ -1,0 +1,31 @@
+{"plugins": [],
+ "package": "llmlangLogosBinding",
+ "options": {"warningAsError": true},
+ "name": "QfLiaAdmissibility",
+ "isModule": false,
+ "importArts":
+ {"SymbolicCommandSemantics":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/SymbolicCommandSemantics.olean"]],
+  "SourceSyntax":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/SourceSyntax.olean"]],
+  "SourceQuerySemantics":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/SourceQuerySemantics.olean"]],
+  "SourceCommandSemantics":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/SourceCommandSemantics.olean"]],
+  "RelationalSourceQuerySemantics":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/RelationalSourceQuerySemantics.olean"]],
+  "QfLiaQuery":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/QfLiaQuery.olean"]],
+  "ProgramRelationalQuery":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/ProgramRelationalQuery.olean"]],
+  "ProgramObservationSemantics":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/ProgramObservationSemantics.olean"]],
+  "PairedObservationSemantics":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/PairedObservationSemantics.olean"]],
+  "LogosQueryAdapter":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/LogosQueryAdapter.olean"]],
+  "CheckedSourceSemantics":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/CheckedSourceSemantics.olean"]],
+  "CanonicalQuerySymbols":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/CanonicalQuerySymbols.olean"]]},
+ "dynlibs": []}

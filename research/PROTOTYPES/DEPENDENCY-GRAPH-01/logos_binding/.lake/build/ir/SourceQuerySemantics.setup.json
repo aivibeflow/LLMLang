@@ -1,0 +1,7 @@
+{"plugins": [],
+ "package": "llmlangLogosBinding",
+ "options": {"warningAsError": true},
+ "name": "SourceQuerySemantics",
+ "isModule": false,
+ "importArts": {},
+ "dynlibs": []}

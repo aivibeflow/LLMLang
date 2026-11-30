@@ -1,0 +1,19 @@
+{"plugins": [],
+ "package": "llmlangLogosBinding",
+ "options": {"warningAsError": true},
+ "name": "LogosScalarEvaluation",
+ "isModule": false,
+ "importArts":
+ {"Cpc.SmtSyntax":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean/Cpc/SmtSyntax.olean",
+    "/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean/Cpc/SmtSyntax.olean.server",
+    "/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean/Cpc/SmtSyntax.olean.private"],
+   ["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean/Cpc/SmtSyntax.ir.sig",
+    "/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean/Cpc/SmtSyntax.ir"]],
+  "Cpc.SmtEval":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean/Cpc/SmtEval.olean",
+    "/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean/Cpc/SmtEval.olean.server",
+    "/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean/Cpc/SmtEval.olean.private"],
+   ["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean/Cpc/SmtEval.ir.sig",
+    "/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/packages/Cpc/.lake/build/lib/lean/Cpc/SmtEval.ir"]]},
+ "dynlibs": []}

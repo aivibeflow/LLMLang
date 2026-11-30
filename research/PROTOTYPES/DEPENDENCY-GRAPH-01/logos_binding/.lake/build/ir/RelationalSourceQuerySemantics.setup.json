@@ -1,0 +1,9 @@
+{"plugins": [],
+ "package": "llmlangLogosBinding",
+ "options": {"warningAsError": true},
+ "name": "RelationalSourceQuerySemantics",
+ "isModule": false,
+ "importArts":
+ {"SourceQuerySemantics":
+  [["/workspace/LLMLang/research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/.lake/build/lib/lean/SourceQuerySemantics.olean"]]},
+ "dynlibs": []}

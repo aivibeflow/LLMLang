@@ -10,4 +10,5 @@
 ## Related evidence and topics
 
 - [Allocator benchmark](../RT-25/RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md)
+- [Atomic and lock-free hierarchical quota reservation](../RT-26/RT-26-ATOMIC-AND-LOCK-FREE-RESERVATION-2026-11-30.md)
 - [Complexity and resource guarantees](../../formal-verification/complexity-and-resource-guarantees/README.md)
