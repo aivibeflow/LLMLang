@@ -930,6 +930,40 @@ execution profiles, artifact digests and unresolved ISA or OS
 premises. Exercise independent feature masks, vector lengths, denied
 tile permission, guard pages and state cleanup where supported.
 
+The proposed x86 cryptographic primitives use the same typed
+`builtin` contracts and SSE2 baseline. AES rounds take a state
+and a supplied round key as `Vector<U8,16>`, with byte `4*c+r`
+at row `r`, column `c`. Intermediate encryption rounds apply
+SubBytes, ShiftRows and MixColumns before XOR with the round key.
+Inverse rounds use InvShiftRows, InvSubBytes and InvMixColumns with
+the equivalent-inverse round key. Last rounds omit the column
+transform. SHA-1 and SHA-256 compression take respectively five
+or eight exclusive initialized `U32` state words and one disjoint
+shared 64-byte block. Parse the block as big-endian words, run the
+appropriate schedule and round function, add the original state
+modulo 2³², and write only the state words. These are one-block
+operations with caller-provided chaining state.
+
+The carry-less multiply contract selects one little-endian 64-bit
+word from each of two 16-byte vectors using selector bits 0 and 4.
+It ignores the remaining bits. The output encodes the unreduced
+GF(2) polynomial product in little-endian order. A runtime selector
+uses masked selection or an equivalent fixed-trace path. Any GHASH
+operation needs its own bit mapping and polynomial reduction.
+
+For legacy XMM encodings, AES-NI, SHA-NI, and PCLMULQDQ respectively
+require `CPUID.1:ECX[25]`, `CPUID.7.0:EBX[29]`, and
+`CPUID.1:ECX[1]` plus the baseline XMM guarantee. Wider or alternate
+encodings and native helpers require their exact CPU and OS-state
+predicates. Both native and fallback paths need per-form functional
+and effect proofs and linked-code guard validation. For secret
+operands, compare traces of branch decisions, indirect targets,
+architectural data addresses and widths, and loop counts with
+public inputs and features fixed. Physical timing and additional
+microarchitectural observations require their own models and
+evidence. Exercise known-answer vectors, independent feature masks,
+memory boundaries and negative controls for both results and traces.
+
 The remaining SIMD work includes a larger instruction-form inventory,
 additional build targets, vector and borrow proof models, foreign ABI
 and layout, and MMX compatibility.
@@ -1045,5 +1079,6 @@ integration targets mediated logical read bytes.
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification (proposed)](adr/055-neon-sve-amx-sme-vnni.md)
 - [ADR-056 — Account for resources across task scopes (proposed)](adr/056-resource-accounting-and-attribution.md)
 - [ADR-057 — Enforce hierarchical resource limits and policies (proposed)](adr/057-resource-limits-and-policy.md)
+- [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification (proposed)](adr/058-x86-crypto-intrinsics.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
