@@ -40,11 +40,12 @@ class Client:
     strictly sequential; interleaved server notifications are skipped.
     """
 
-    def __init__(self, sink, read_fd, selector, timeout):
+    def __init__(self, sink, read_fd, selector, timeout, eof_message="MCP server closed stdout"):
         self._sink = sink
         self._read_fd = read_fd
         self._selector = selector
         self._timeout = timeout
+        self._eof_message = eof_message
         self._pending = bytearray()
         self._next_id = 1
         self.server = self.request(
@@ -68,7 +69,7 @@ class Client:
                 raise TimeoutError("MCP server did not respond before the deadline")
             data = os.read(self._read_fd, 8192)
             if not data:
-                raise EOFError("MCP server closed the connection")
+                raise EOFError(self._eof_message)
             self._pending.extend(data)
         line, _, self._pending = self._pending.partition(b"\n")
         return json.loads(line.decode("utf-8"))
@@ -151,7 +152,8 @@ def _socket_session(path, timeout):
         try:
             with selectors.DefaultSelector() as selector:
                 selector.register(sock.fileno(), selectors.EVENT_READ)
-                yield Client(sink, sock.fileno(), selector, timeout)
+                yield Client(sink, sock.fileno(), selector, timeout,
+                             eof_message="MCP server closed the connection")
         finally:
             try:
                 sink.close()
