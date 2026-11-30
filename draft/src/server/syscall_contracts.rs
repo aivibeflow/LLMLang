@@ -5,8 +5,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::OnceLock;
 
-const SCHEMA: &str = "llmlang-linux-syscall-contracts/v1";
+const SCHEMA: &str = "llmlang-linux-syscall-contracts/v2";
 const RANGE: &str = "abi_result_range(";
+const ERRNO_WORDS: (i64, i64) = (-4095, -1);
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -14,6 +15,7 @@ struct Registry {
     schema: String,
     kernel_commit: String,
     assumptions: Vec<Environment>,
+    abi_error_sources: Vec<String>,
     wrappers: BTreeMap<String, Entry>,
 }
 
@@ -25,11 +27,7 @@ enum Entry {
         number: u16,
         provided_contract_hash: String,
         primitive_implementation_hash: String,
-        max_errno: u16,
-        max_success: u32,
-        count_parameter: String,
-        buffer_parameter: String,
-        buffer_access: Access,
+        outcome: Outcome,
         effects: Vec<Effect>,
         sources: Vec<String>,
     },
@@ -43,7 +41,39 @@ enum Entry {
 enum Environment {
     NativeLinuxX86_64,
     NoReturnInterposition,
-    ConformingKernelIo,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+enum Outcome {
+    ByteCount {
+        max_success: u32,
+        count_parameter: String,
+        buffer_parameter: String,
+        buffer_access: Access,
+    },
+    ValueRange {
+        min_success: u64,
+        max_success: u64,
+        meaning: ValueMeaning,
+        can_fail: bool,
+    },
+    NoNormalReturn,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum ValueMeaning {
+    ProcessId,
+    ParentProcessId,
+    ThreadId,
+    RealUserId,
+    EffectiveUserId,
+    RealGroupId,
+    EffectiveGroupId,
+    KernelNice,
+    Status,
+    MappedAddress,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -61,6 +91,18 @@ enum Effect {
     ModifyUserBuffer,
     ReadUserBuffer,
     MayAdvanceFileOffset,
+    ReadProcessIdentity,
+    ReadSchedulingPriority,
+    MayChangeSchedulingPriority,
+    MayCloseDescriptor,
+    SynchronizeFile,
+    SynchronizeFileData,
+    MayChangeFileSize,
+    MayChangeFileMode,
+    MapMemory,
+    UnmapMemory,
+    TerminateThread,
+    TerminateThreadGroup,
 }
 
 fn registry() -> Result<&'static Registry> {
@@ -71,6 +113,14 @@ fn registry() -> Result<&'static Registry> {
                 .map_err(|error| format!("invalid syscall contract registry: {error}"))?;
             if registry.schema != SCHEMA {
                 return Err("unknown syscall contract registry schema".into());
+            }
+            if registry.abi_error_sources.is_empty()
+                || registry.wrappers.values().any(|entry| match entry {
+                    Entry::Recorded { outcome, sources, .. } => sources.is_empty() || !outcome.valid(),
+                    Entry::Revoked { reason } => reason.trim().is_empty(),
+                })
+            {
+                return Err("invalid syscall outcome or missing provenance".into());
             }
             Ok(registry)
         })
@@ -102,7 +152,7 @@ pub(super) fn parse_range(predicate: &Value) -> Result<(i64, i64)> {
 pub(super) struct Boundaries<'a> {
     pub rows: Vec<Value>,
     pub missing: Vec<Value>,
-    models: BTreeMap<&'a str, (i64, i64, String)>,
+    models: BTreeMap<&'a str, (Vec<(i64, i64)>, String)>,
 }
 
 pub(super) fn resolve<'a>(
@@ -145,7 +195,7 @@ pub(super) fn resolve<'a>(
         match registry.wrappers.get(implementation) {
             Some(entry @ Entry::Recorded {
                 syscall, number, provided_contract_hash, primitive_implementation_hash,
-                max_errno, max_success, count_parameter, buffer_parameter, buffer_access, ..
+                outcome, ..
             }) => {
                 let calls = outgoing.get(implementation).map(Vec::as_slice).unwrap_or_default();
                 let primitive = primitives.rows.iter().find(|primitive| {
@@ -160,13 +210,16 @@ pub(super) fn resolve<'a>(
                 if matching_call
                     && function["provided_contract_hash"] == *provided_contract_hash
                     && native::matches_syscall(package, function, syscall, *number)?
-                    && matches_buffer(package, function, count_parameter, buffer_parameter, buffer_access)?
-                    && *max_errno == 4095
+                    && outcome.matches_signature(package, function)?
                 {
                     let primitive = primitive.expect("matching syscall primitive");
                     let fact = json!({
                         "kernel_commit": registry.kernel_commit,
                         "assumptions": registry.assumptions,
+                        "abi_error": {
+                            "min": ERRNO_WORDS.0, "max": ERRNO_WORDS.1,
+                            "sources": registry.abi_error_sources,
+                        },
                         "entry": entry,
                     });
                     let identity = format!("sha256:{}", hash(&(
@@ -176,7 +229,10 @@ pub(super) fn resolve<'a>(
                     row["syscall_contract_hash"] = json!(identity);
                     row["primitive_contract_hash"] = primitive["primitive_contract_hash"].clone();
                     row["status"] = json!("ASSUMED");
-                    result.models.insert(implementation, (-i64::from(*max_errno), i64::from(*max_success), identity));
+                    let ranges = outcome.ranges();
+                    if !ranges.is_empty() {
+                        result.models.insert(implementation, (ranges, identity));
+                    }
                 } else {
                     row["reason"] = json!("recorded syscall contract does not match the resolved ABI boundary");
                 }
@@ -193,21 +249,54 @@ pub(super) fn resolve<'a>(
     Ok(result)
 }
 
-fn matches_buffer(
-    package: &Package,
-    function: &Value,
-    count: &str,
-    buffer: &str,
-    access: &Access,
-) -> Result<bool> {
-    let signature = package.function_signature(function).map_err(validation)?.typed;
-    let parameters = signature["parameters"].as_array().ok_or_else(|| validation("missing syscall parameters"))?;
-    let buffer_type = match access {
-        Access::ReadableInitialized => format!("ReadBuffer<{count}>"),
-        Access::Writable => format!("WriteBuffer<{count}>"),
-    };
-    Ok(parameters.iter().any(|param| param["name"] == count && param["type"] == "Usize")
-        && parameters.iter().any(|param| param["name"] == buffer && param["type"] == buffer_type))
+impl Outcome {
+    fn valid(&self) -> bool {
+        match self {
+            Self::ValueRange { min_success, max_success, .. } => {
+                min_success <= max_success && i64::try_from(*max_success).is_ok()
+            }
+            _ => true,
+        }
+    }
+
+    fn ranges(&self) -> Vec<(i64, i64)> {
+        match self {
+            Self::ByteCount { max_success, .. } => vec![ERRNO_WORDS, (0, i64::from(*max_success))],
+            Self::ValueRange { min_success, max_success, can_fail, .. } => {
+                let mut ranges = vec![(*min_success as i64, *max_success as i64)];
+                if *can_fail {
+                    ranges.insert(0, ERRNO_WORDS);
+                }
+                ranges
+            }
+            Self::NoNormalReturn => Vec::new(),
+        }
+    }
+
+    fn matches_signature(&self, package: &Package, function: &Value) -> Result<bool> {
+        let Self::ByteCount {
+            count_parameter: count,
+            buffer_parameter: buffer,
+            buffer_access: access,
+            ..
+        } = self else {
+            // The resolved raw ABI call already validates the result type.
+            return Ok(true);
+        };
+        let signature = package.function_signature(function).map_err(validation)?.typed;
+        let parameters = signature["parameters"]
+            .as_array()
+            .ok_or_else(|| validation("missing syscall parameters"))?;
+        let buffer_type = match access {
+            Access::ReadableInitialized => format!("ReadBuffer<{count}>"),
+            Access::Writable => format!("WriteBuffer<{count}>"),
+        };
+        Ok(parameters.iter().any(|param| {
+            param["name"] == count.as_str() && param["type"] == "Usize"
+        }) && parameters.iter().any(|param| {
+            param["name"] == buffer.as_str() && param["type"] == buffer_type
+        }))
+    }
 }
 
 impl Boundaries<'_> {
@@ -233,7 +322,7 @@ impl Boundaries<'_> {
         rules: &[&Value],
         check: &Value,
     ) -> Result<Option<Value>> {
-        let Some((min, max, identity)) = self.models.get(implementation) else {
+        let Some((ranges, identity)) = self.models.get(implementation) else {
             return Ok(None);
         };
         if rules.is_empty() || !rules.iter().all(|rule| {
@@ -247,13 +336,15 @@ impl Boundaries<'_> {
         evidence["status"] = json!("PROVED_UNDER_ASSUMPTION");
         for rule in rules {
             let (lower, upper) = parse_range(&rule["predicate"])?;
-            let witness = if *min < lower {
-                Some((lower - 1).min(*max))
-            } else if *max > upper {
-                Some((upper + 1).max(*min))
-            } else {
-                None
-            };
+            let witness = ranges.iter().find_map(|&(min, max)| {
+                if min < lower {
+                    Some((lower - 1).min(max))
+                } else if max > upper {
+                    Some((upper + 1).max(min))
+                } else {
+                    None
+                }
+            });
             if let Some(result) = witness {
                 evidence["status"] = json!("REJECTED");
                 evidence["rule_hash"] = rule["rule_hash"].clone();

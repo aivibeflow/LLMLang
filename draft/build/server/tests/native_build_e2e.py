@@ -365,12 +365,27 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     report = client.call("verify_workspace", scope(workspace))["report"]["report"]
     assert report["status"] == "ASSUMPTIONS_RECORDED", report["status"]
     boundaries = {row["implementation_hash"]: row for row in report["syscall_boundaries"]}
-    recorded = {key for key, row in boundaries.items() if row["status"] == "ASSUMED"}
-    assert len(boundaries) == 358 and recorded == {read, write}
-    assert sum(row["status"] == "UNMODELED" for row in boundaries.values()) == 356
+    facts = {row["syscall_contract"]["entry"]["syscall"]: row["syscall_contract"]
+             for row in boundaries.values() if row["status"] == "ASSUMED"}
+    assert len(boundaries) == 358 and len(facts) == 20
+    assert sum(row["status"] == "UNMODELED" for row in boundaries.values()) == 338
+    assert all(any("/man2/" in url for url in fact["entry"]["sources"]) for fact in facts.values())
+    assert facts["getpriority"]["abi_error"]["min"] == -4095
+    assert facts["getpriority"]["entry"]["outcome"] == {
+        "kind": "value_range", "min_success": 1, "max_success": 40,
+        "meaning": "kernel_nice", "can_fail": True,
+    }
+    assert facts["getpid"]["entry"]["outcome"]["min_success"] == 1
+    assert facts["getppid"]["entry"]["outcome"]["min_success"] == 0
+    assert not facts["gettid"]["entry"]["outcome"]["can_fail"]
+    assert facts["getuid"]["entry"]["outcome"]["max_success"] == 2**32 - 1
+    assert facts["mmap"]["entry"]["outcome"]["max_success"] == 2**56 - 1
+    assert facts["exit"]["entry"]["outcome"] == {"kind": "no_normal_return"}
+    assert facts["exit"]["entry"]["effects"] == ["terminate_thread"]
+    assert facts["exit_group"]["entry"]["effects"] == ["terminate_thread_group"]
     for impl, access in [(read, "writable"), (write, "readable_initialized")]:
-        fact = boundaries[impl]["syscall_contract"]["entry"]
-        assert (fact["max_errno"], fact["max_success"]) == (4095, 2147479552)
+        fact = boundaries[impl]["syscall_contract"]["entry"]["outcome"]
+        assert (fact["kind"], fact["max_success"]) == ("byte_count", 2147479552)
         assert (fact["count_parameter"], fact["buffer_parameter"], fact["buffer_access"]) == (
             "count", "buf", access,
         )
@@ -384,16 +399,18 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     assert (call["caller_impl_hash"], call["callee_impl_hash"]) == (main["implHash"], write)
     assert call["caller_required_contract_hash"] == boundary["contract_hash"]
 
-    def rebind(version, predicate):
+    def rebind(version, predicate, name="write"):
+        interface = f"linux.syscalls.{name}"
+        implementation = exports[interface]
         return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, version, [
             {"op": "set_version", "version": version, "expected_version": "v6.12"},
             {"op": "put_contract", "id": "domain", "rules": [
                 {"kind": "ensures", "predicate": predicate},
             ]},
-            {"op": "put_interface", "id": "write_api", "name": "linux.syscalls.write",
+            {"op": "put_interface", "id": "api", "name": interface,
              "public_contract": local("domain")},
-            {"op": "bind", "interface": local("write_api"), "implementation": write,
-             "arch": "x86_64", "os": "linux", "expected_implementation": write},
+            {"op": "bind", "interface": local("api"), "implementation": implementation,
+             "arch": "x86_64", "os": "linux", "expected_implementation": implementation},
         ]))
 
     bad = rebind("v6.12-rejected-domain", "abi_result_range(-4095, 0)")
@@ -406,6 +423,18 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     assert rejected["evidence"]["counterexample"] == {"result": 1}, rejected
     assert rejected["function"]["impl_hash"] == write, rejected
     assert client.call("inspect_workspace", {"workspace_id": bad["workspace_id"]})["state"] == "open"
+
+    workspace = client.call("open_workspace", {"snapshot_id": syscall_snapshot})
+    priority = rebind("v6.12-priority-range", "abi_result_range(-4095, -1)", "getpriority")
+    reply = client.call("verify_workspace", scope(priority))
+    assert reply["report"]["report"]["status"] == "REJECTED", reply
+    rejected, = reply["failures"]
+    assert rejected["evidence"]["counterexample"] == {"result": 1}, rejected
+
+    workspace = client.call("open_workspace", {"snapshot_id": syscall_snapshot})
+    exit_range = rebind("v6.12-exit-range", "abi_result_range(0, 0)", "exit")
+    report = client.call("verify_workspace", scope(exit_range))["report"]["report"]
+    assert report["status"] == "UNSUPPORTED" and not report.get("syscall_checks"), report["status"]
 
     workspace = client.call("open_workspace", {"snapshot_id": syscall_snapshot})
     valid = rebind("v6.12-recorded-domain", "abi_result_range(-4095, 2147479552)")
@@ -427,6 +456,8 @@ def check_syscall_words(artifact, exports, directory):
     source = Path(directory, "syscall-words.rs")
     source.write_text(f"""
 use llmlang_native::{{{exports['linux.syscalls.read']} as read, {exports['linux.syscalls.write']} as write}};
+use llmlang_native::{{{exports['linux.syscalls.getpid']} as getpid,
+    {exports['linux.syscalls.gettid']} as gettid, {exports['linux.syscalls.getpriority']} as getpriority}};
 use std::{{fs::File, os::fd::AsRawFd}};
 
 fn main() {{
@@ -437,6 +468,9 @@ fn main() {{
     let ptr = bytes.as_mut_ptr() as usize;
     let bad_fd = u32::MAX as usize;
     unsafe {{
+        assert_eq!(getpid(), std::process::id() as isize);
+        assert_eq!(gettid(), getpid());
+        assert!((1..=40).contains(&getpriority(0, 0)));
         assert_eq!(read(bad_fd, ptr, bytes.len()), -9);
         assert_eq!(read(input.as_raw_fd() as usize, ptr, bytes.len()), 3);
         assert_eq!(read(input.as_raw_fd() as usize, ptr, bytes.len()), 0);
