@@ -3,7 +3,7 @@
 - **Status** — Proposed
 - **Date** — 2026-11-30
 - **Scope** — OS threads, stackless and stackful tasks, executor interfaces, suspension, cancellation, TLS, FLS, and native interoperability
-- **Related decisions** — [Native ABI](019-bidirectional-native-library-abi.md) · [Signature storage](033-function-signature-storage.md) · [Language versions](038-composite-language-version.md) · [Primitive contracts](040-native-primitive-contracts.md) · [Ownership and memory model](052-ownership-and-memory-model.md)
+- **Related decisions** — [Native ABI](019-bidirectional-native-library-abi.md) · [Program entry](032-program-package-main.md) · [Signature storage](033-function-signature-storage.md) · [Process cases](041-entry-point-process-cases.md) · [Language versions](038-composite-language-version.md) · [Primitive contracts](040-native-primitive-contracts.md) · [Ownership and memory model](052-ownership-and-memory-model.md)
 - **Design sources** — [RT-10 task lifetimes](../../research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-57-STRUCTURED-CONCURRENCY-AND-TASK-LIFETIMES.md) · [Async semantics](../../research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-58-ASYNC-FUNCTION-TYPES-AND-SCHEDULING.md) · [Wait predicates](../../research/runtime-and-systems/RT-10/RT-10-WAIT-PREDICATES-AND-CANCELLATION-2026-11-25.md) · [Terminal settlement](../../research/runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md) · [RT-04 resource cancellation](../../research/language-design/RT-04/RT-04-ASYNC-RESOURCE-CANCELLATION-2026-11-25.md) · [YTsaurus scheduler API](https://github.com/ytsaurus/ytsaurus/blob/main/yt/yt/core/concurrency/scheduler_api.h) · [YTsaurus FLS](https://github.com/ytsaurus/ytsaurus/blob/main/yt/yt/core/concurrency/fls-inl.h)
 
 ## Context
@@ -133,6 +133,36 @@ flowchart LR
 
 Synchronous calls into C and their callbacks stay in the originating execution interval. A live C call chain cannot cross a yield, park, or migration. A foreign pointer to `errno` may only be used within the originating live context. Publish a generated C header whose optimizer annotations match the context-dependent lookup. Binary compatibility with clients built using another libc's headers or TLS assumptions needs its own evidence. When a blocking operation is explicitly delegated to another worker, the worker captures its error with the result before returning it. The caller applies any required update to its own context's `errno`. A foreign library that uses a different libc supplies its own error-access contract.
 
+### Program entry and process cases
+
+The ordinary `main` binding keeps the synchronous signatures specified
+by ADR-032, `() -> ExitStatus` and `(args: LaunchArgs) -> ExitStatus`.
+The server rejects an `async` or `effects(suspends)` implementation
+as the ordinary entry point. Startup does not implicitly create an
+executor or adapt either callable kind to `main`. The direct-entry
+startup mode remains governed by its own ABI and has no process-case
+attachment under this proposal.
+
+A synchronous `main` can enter an executor through an explicit,
+non-suspending runtime call. That call drives work on the calling thread
+or waits for other workers to make progress. It cannot block the only
+worker needed to execute the task being joined. When `main` waits on
+structured work, its scope settles before the terminal outcome becomes
+available to `main`. Cancellation of that work is a task outcome.
+Application code explicitly maps that outcome to an `ExitStatus` and
+any output it promises. The runtime reserves no process exit code
+for task cancellation.
+
+A `process_case` attaches only to the provided or public contract of
+the exact selected ordinary `main` binding under ADR-041. The task
+entry, its callable contract, and a caller's required contract do not
+accept a process case. The case observes process input, outputs, and
+exit using the existing bounds and permission rules. A harness timeout
+is a process-case failure. It is not a task cancellation signal or
+evidence that task cleanup ran. Passing process cases still give finite
+process evidence. Report it separately from formal results. [Entry
+binding](032-program-package-main.md) · [Process-case execution](041-entry-point-process-cases.md)
+
 ### Porting library code
 
 A YTsaurus adapter can expose invokers, promises, and wait combinators over these operations. `WaitFor` selects a fiber wait with a forced yield, `WaitForFast` permits the ready path, and `SwitchTo` selects the continuation executor with the placement rules above. The invoker contract distinguishes serialized execution intervals from exclusive access across a wait. Foreign C++ callbacks that must suspend need a source port through the wait boundary or a bridge that completes a promise from the original runtime. [YTsaurus invokers](https://github.com/ytsaurus/ytsaurus/blob/main/yt/yt/core/actions/invoker.h) · [YTsaurus scheduling tests](https://github.com/ytsaurus/ytsaurus/blob/main/yt/yt/core/concurrency/unittests/scheduler_ut.cpp)
@@ -155,6 +185,7 @@ Use deterministic barriers, readiness markers, or a controlled test executor in 
 | Shared libc with FLS | Interleave a stackless and stackful task on one thread. Use the same production shared object to return `EBADF` and `EAGAIN`. Confirm LLMLang and a separately built C callback observe each task's own value and address. Outside both, an ordinary C thread and the original worker observe their independent TLS slots. |
 | Migration and affinity | Force a transferable stackless task to resume on a different observed worker while its FLS address and value remain stable. Run the equivalent deep-stack case for each backend claiming movable fibers. Reject an ineligible live borrow or foreign frame and exercise the placement error for a pinned task. |
 | POSIX and YTsaurus boundary controls | Compare a raw syscall with the libc cancellation-point fixture. Port a source-level callback that waits deep in the call chain, switches executor, then completes or cancels. Compare readiness, executor identity, FLS and cleanup order with the reference behavior. |
+| Process cases for task-driven programs | Run an ordinary synchronous `main` with separate cases for normal task completion and structured task cancellation. Check cleanup output before the application-selected exit in the cancellation case. Reject direct async and stackful-suspending `main` bindings and process cases attached to task contracts. A harness timeout fails the case without marking task cancellation as observed. |
 | Build and verification | Run supported fixtures with optimization on and off, observe the real C ABI exports and TLS behavior, and inspect the stack-switch boundary. The report identifies unchecked target facilities and matches assumptions to the runtime implementation identities. A missing required proof produces an unsupported-proof diagnostic. |
 
 The shared-libc fixture records the following trace using scheduler

@@ -2,7 +2,7 @@
 
 The first target is Linux x86-64 with the System V C ABI. Build an ELF shared library from LLMLang and reuse the same library implementations from LLMLang programs. The first end-to-end slice covers `read`, `write`, and `__errno_location`, including calls made inside coroutines that can move between worker threads.
 
-This plan schedules implementation work under the accepted native interoperability decision. The proposed coroutine and memory-model rules need to be specified and reviewed as part of the relevant steps. [ADR-019](draft/adr/019-bidirectional-native-library-abi.md) · [POSIX runtime architecture study](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md)
+This plan schedules implementation work under the accepted native interoperability decision. The [ADR acceptance order](draft/ARCHITECTURE-DECISIONS.md#acceptance-order-for-memory-concurrency-and-object-semantics) also identifies the runtime integration dependencies. The threads plan owns coroutine implementation. Steps 5–7 exercise that implementation through libc and the C ABI. [ADR-019](draft/adr/019-bidirectional-native-library-abi.md) · [POSIX runtime architecture study](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md)
 
 ## Execution and storage invariants
 
@@ -42,9 +42,9 @@ This plan schedules implementation work under the accepted native interoperabili
 - Two concurrently live C threads outside any coroutine have distinct `errno` addresses and independent values. Repeated lookup on one thread returns the same address.
 - An independent native executable uses the slice with TLS initialized before its first access. Artifact inspection verifies the absence of a host libc dependency in the independent artifact. In the hosted fixture, verify which shared object supplies the tested functions and accessor so symbol interposition cannot mask results.
 
-## 4. Add native OS threads and shared-memory semantics
+## 4. Integrate POSIX thread adapters
 
-**Depends on step 3.** Specify which values may be transferred or shared, the synchronization relationships that publish data between threads, and the memory orders supported by the initial atomic operations. Implement thread creation, TLS initialization, termination, and joining in one runtime. Use it for LLMLang threads and the initial `pthread_create` and `pthread_join` adapters. Define stack and TLS ownership through exit and join.
+**Depends on step 3 and [T06](plan-threads.md#t06-implement-os-threads-and-native-tls).** Implement the initial C ABI adapters for `pthread_create` and `pthread_join` over the same native substrate used by LLMLang threads. The threads plan owns the memory model, thread and TLS lifecycle, and publication at entry and join. The libc work owns the POSIX return and error conventions and the matching C header.
 
 **Success criteria**
 
@@ -52,9 +52,9 @@ This plan schedules implementation work under the accepted native interoperabili
 - Synchronization tests exercise safe publication, a wait racing with notification, and notification without a satisfied wait predicate. Negative language tests reject unsupported transfers or sharing through the safe API.
 - Tests cover creation failure and cleanup after normal exit. A failed POSIX thread operation returns the documented error number through its own return convention. [RT-04 shared memory and concurrency](research/language-design/RT-04/RESEARCH-SCENARIO-61-CONCURRENT-MUTABLE-STATE-AND-MEMORY-MODEL.md) · [RT-10 wait predicates](research/runtime-and-systems/RT-10/RT-10-WAIT-PREDICATES-AND-CANCELLATION-2026-11-25.md)
 
-## 5. Lower coroutines and run them on one thread
+## 5. Integrate the single-thread coroutine runtime
 
-**Depends on the lifetime and synchronization rules in step 4.** Specify coroutine creation, task start, explicit suspension, resumption, completion, and cooperative cancellation. Lower locals that survive suspension into compiler-owned coroutine state. Build a single-thread executor first and define when cancellation publishes its terminal result relative to cleanup. Keep C exports and callbacks synchronous. An async entry exposed to C uses explicit task handles.
+**Runtime prerequisite.** [T07–T10](plan-threads.md#t07-check-suspension-and-foreign-call-boundaries) own the compiler's suspension checks, scheduler, stackless lowering, single-thread executor and cancellation semantics. Use those production entry points for this integration gate. The libc work adds a fixture that starts from synchronous `main`, drives the executor, and invokes the synchronous C exports and callbacks. A future async API exposed to C uses explicit task handles.
 
 **Success criteria**
 
@@ -62,9 +62,9 @@ This plan schedules implementation work under the accepted native interoperabili
 - Cancellation tests distinguish a request, task termination, and completed cleanup. The terminal result becomes observable only after required cleanup, and each owned resource is released once.
 - The compiler rejects suspension through a synchronous C entry point. A synchronous C callback completes on the originating thread and sees the expected context. [RT-10 async scheduling](research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-58-ASYNC-FUNCTION-TYPES-AND-SCHEDULING.md) · [RT-10 terminal settlement](research/runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md)
 
-## 6. Add FLS and use it for errno
+## 6. Verify shared errno through FLS and the C ABI
 
-**Depends on steps 3 and 5.** Give each coroutine a stable FLS allocation and initialize its `errno` slot. Register the active coroutine in TLS during each execution interval and restore the previous context on each return path. Route the LLMLang accessor and `__errno_location()` through the shared runtime selector. Specify the lifetime and context of the resulting pointers, and the scope in which a C compiler may reuse a lookup.
+**Depends on steps 3 and 5 and [T11](plan-threads.md#t11-implement-fls-and-the-shared-errno-context).** Use T11's FLS storage and current-context selector. The libc work binds the C accessor and generated header to that selector, checks pointer lifetime and compiler annotations at the C boundary, and verifies the shared runtime owner in the linked artifacts. Repeat the fixture with both coroutine kinds after [T12](plan-threads.md#t12-implement-pinned-stackful-fibers).
 
 **Success criteria**
 
@@ -72,9 +72,9 @@ This plan schedules implementation work under the accepted native interoperabili
 - A synchronous round trip from LLMLang through C and back to LLMLang preserves the selected address. On return to the scheduler, outside any coroutine, the worker's original TLS `errno` is visible.
 - The tests exercise the real shared-library boundary under optimization. The executable and shared object must agree on the active context and storage address. An ordinary C thread outside the scheduler continues to use its TLS slot.
 
-## 7. Add worker pools and coroutine migration
+## 7. Verify libc behavior after coroutine migration
 
-**Depends on steps 4–6.** Implement a pool with synchronized task handoff and state the rules that make a suspended coroutine eligible to move between workers. Keep thread-affine work on its owning thread. For delegated blocking C work, perform the call and capture its result and `errno` on the blocking worker before handing the outcome back. Any update to the resumed coroutine's `errno` uses its FLS slot and follows the operation contract.
+**Depends on steps 4–6 and [T13](plan-threads.md#t13-add-worker-pools-and-movable-stackless-tasks).** Reuse the worker pools, placement checks and blocking call adapter from the threads plan. The libc work verifies that a blocking C failure carries its captured error and that applying it in the resumed task follows the operation contract. Run the same FLS and C ABI checks for stackful migration when [T14](plan-threads.md#t14-implement-movable-stackful-fibers-on-the-initial-target) supplies it.
 
 **Success criteria**
 

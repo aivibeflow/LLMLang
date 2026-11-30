@@ -41,3 +41,32 @@
 - [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md) — Proposed.
 - [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Proposed.
 - [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Proposed.
+
+## Acceptance order for memory, concurrency, and object semantics
+
+The proposals can be reviewed separately. Accept the shared-memory model
+first. Its acceptance is a prerequisite for the runtime and the object
+model. Object semantics for synchronous code do not depend on the runtime
+decision. The object model's suspension and concurrent-observation gates
+use the accepted runtime rules when those features are enabled.
+
+```mermaid
+flowchart LR
+    M["052 — Ownership and memory model"] --> T["053 — Threads, coroutines, TLS and FLS"]
+    M --> O["054 — Structures and object behavior"]
+    T --> P["plan-threads — Runtime implementation"]
+    T --> S["054 — Suspension integration"]
+    O --> S
+    P --> L["plan-libc — Coroutine integration gates"]
+```
+
+| Proposal | Acceptance prerequisite | Review focus |
+| --- | --- | --- |
+| ADR-052 | First in this sequence | Ownership, transfer, publication, and atomic ordering. |
+| ADR-053 | ADR-052 accepted | Scheduler and task lifetimes, cancellation, TLS/FLS, and compatibility with the existing process-case boundary. |
+| ADR-054 | ADR-052 accepted for the object model. ADR-053 accepted before enabling object operations that suspend. | Structure identity, receiver access, invariant observation, managed publication, and dispatch. |
+
+This order applies to ADR acceptance and separately to integration. The C
+ABI and basic libc slice can be implemented ahead of coroutine-dependent
+checks. The threads plan owns coroutine implementation, and the libc
+plan consumes that runtime. [Threads plan](../plan-threads.md) · [libc plan](../plan-libc.md) · [Classes plan](../plan-classes.md)
