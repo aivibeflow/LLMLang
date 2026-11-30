@@ -287,14 +287,10 @@ macro_rules! table_records {
                                 return Err(invalid(format!("{table}: unknown column {field}")));
                             }
                         }
+                        if matches!(table, "functions" | "bindings") {
+                            super::target_scope(row).map_err(|error| invalid(format!("{table}: {error}")))?;
+                        }
                         match table {
-                            "bindings" => {
-                                let arch = row["arch"].as_str().ok_or_else(|| invalid("bindings: missing or invalid arch"))?;
-                                let os = row["os"].as_str().ok_or_else(|| invalid("bindings: missing or invalid os"))?;
-                                if !super::valid_binding_target(arch, os) {
-                                    return Err(invalid("bindings: unregistered architecture or OS target"));
-                                }
-                            }
                             "functions" => {
                                 let hash = row["function_signature_hash"].as_str()
                                     .ok_or_else(|| invalid("missing function signature hash"))?;
@@ -381,6 +377,8 @@ table_records! {
         function_signature_hash: (true, "functionSignatureHash"),
         canonical_body: (true, "canonicalBody"),
         provided_contract_hash: (true, "providedContractHash"),
+        arch: (true, "arch"),
+        os: (true, "os"),
     },
     "contracts" => Contract(ContractRecord) [contract_hash] {
         contract_hash: (true, "contractHash"),

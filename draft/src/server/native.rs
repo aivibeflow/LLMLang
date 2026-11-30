@@ -208,17 +208,23 @@ pub(super) struct InterfaceBinding {
 }
 
 impl InterfaceBinding {
-    pub fn select(&self, (arch, os): Target<'_>) -> Result<(Target<'_>, &str)> {
-        let lookup = |arch: &str, os: &str| {
-            let (arch, rows) = self.implementations.get_key_value(arch)?;
-            let (os, implementation) = rows.get_key_value(os)?;
-            Some(((arch.as_str(), os.as_str()), implementation.as_str()))
+    pub fn select(
+        &self, target @ (arch, os): Target<'_>, functions: &llmlang_spg::Rows,
+    ) -> Result<(Target<'_>, &str)> {
+        let lookup = |arch: &str, os: &str| -> Result<_> {
+            let Some((arch, rows)) = self.implementations.get_key_value(arch) else { return Ok(None) };
+            let Some((os, implementation)) = rows.get_key_value(os) else { return Ok(None) };
+            let function = functions.get(implementation)
+                .ok_or_else(|| validation("unresolved native implementation"))?;
+            let scope = llmlang_spg::target_scope(function).map_err(validation)?;
+            Ok(llmlang_spg::target_matches(scope, target)
+                .then_some(((arch.as_str(), os.as_str()), implementation.as_str())))
         };
 
-        if let Some(exact) = lookup(arch, os) {
+        if let Some(exact) = lookup(arch, os)? {
             return Ok(exact);
         }
-        match (lookup(arch, ""), lookup("", os)) {
+        match (lookup(arch, "")?, lookup("", os)?) {
             (Some(_), Some(_)) => Err(ServerError::new(
                 "AmbiguousBinding",
                 format!(
@@ -227,7 +233,7 @@ impl InterfaceBinding {
                 ),
             )),
             (Some(binding), None) | (None, Some(binding)) => Ok(binding),
-            (None, None) => lookup("", "").ok_or_else(|| {
+            (None, None) => lookup("", "")?.ok_or_else(|| {
                 ServerError::new(
                     "MissingImplementation",
                     format!(
@@ -238,6 +244,26 @@ impl InterfaceBinding {
             }),
         }
     }
+}
+
+fn require_function_target(row: &Value, target: Target<'_>) -> Result<()> {
+    let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+    if !llmlang_spg::target_matches(scope, target) {
+        return Err(ServerError::new("IncompatibleFunctionTarget", format!(
+            "function {} declares ({:?}, {:?}) and cannot build for ({}, {})",
+            row["impl_hash"].as_str().unwrap_or_default(), scope.0, scope.1, target.0, target.1,
+        )));
+    }
+    Ok(())
+}
+
+pub(super) fn check_direct_target(callee: &Value) -> Result<()> {
+    let scope = llmlang_spg::target_scope(callee).map_err(validation)?;
+    if scope != ("", "") || is_syscall_wrapper("linux.syscalls", callee)
+        || requires_platform(super::BUILTIN, callee)? {
+        return Err(validation("platform-dependent calls require a binding"));
+    }
+    Ok(())
 }
 
 pub(super) type Catalog = BTreeMap<String, InterfaceBinding>;
@@ -750,12 +776,17 @@ pub(super) fn implementation_identity(
     catalog: &Catalog,
 ) -> Result<String> {
     let calls = interface_calls(source_calls(owner, package, row)?.names, catalog)?;
-    let material = json!({
+    let mut material = json!({
         "typed_signature": package.function_signature(row).map_err(validation)?.typed,
         "canonical_body": row["canonical_body"],
         "provided_contract_hash": row["provided_contract_hash"],
         "interface_calls": calls.iter().map(|(name, binding)| (name, &binding.pin)).collect::<BTreeMap<_, _>>(),
     });
+    let (arch, os) = llmlang_spg::target_scope(row).map_err(validation)?;
+    if !arch.is_empty() || !os.is_empty() {
+        material["arch"] = json!(arch);
+        material["os"] = json!(os);
+    }
     Ok(format!(
         "sha256:{}",
         super::hash(&("llmlang-native-source-impl/v2", material))?
@@ -782,11 +813,7 @@ fn resolve_source(
         if super::primitive_contracts::operation(callee, target)?.is_some() {
             return Err(validation("source builtins require an interface binding"));
         }
-        if is_syscall_wrapper("linux.syscalls", callee)
-            || requires_platform(super::BUILTIN, callee)?
-        {
-            return Err(validation("platform-dependent calls require a binding"));
-        }
+        check_direct_target(callee)?;
         let required = package.tables["contracts"]
             .get(&pin.required_contract_hash)
             .ok_or_else(|| validation("missing required direct call contract"))?;
@@ -795,7 +822,7 @@ fn resolve_source(
         }
     }
     for (source_name, binding) in interface_calls(source.names, catalog)? {
-        let ((binding_arch, binding_os), implementation) = binding.select(target)?;
+        let ((binding_arch, binding_os), implementation) = binding.select(target, &package.tables["functions"])?;
         let (namespace, name) = binding.pin.name.rsplit_once('.').unwrap();
         let contract = &binding.pin.required_contract_hash;
         let callee = package.tables["functions"]
@@ -850,14 +877,29 @@ fn resolve_source(
     Ok((calls, resolved))
 }
 
+fn authoring_resolution(
+    owner: &str, package: &Package, row: &Value, bindings: &CallBindings,
+) -> Result<(Target<'static>, BTreeSet<ResolvedCall>)> {
+    let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+    let mut missing = None;
+    for target in llmlang_spg::BUILD_TARGETS.iter().copied()
+        .filter(|&target| llmlang_spg::target_matches(scope, target))
+    {
+        match resolve_source(owner, package, row, bindings, target) {
+            Ok((_, calls)) => return Ok((target, calls)),
+            Err(error) if error.code == "MissingImplementation" => {
+                missing.get_or_insert(error);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Err(missing.unwrap_or_else(|| validation("function has no registered target")))
+}
+
 pub(super) fn resolved_calls(
-    owner: &str,
-    package: &Package,
-    row: &Value,
-    bindings: &CallBindings,
-    target: Target<'_>,
+    owner: &str, package: &Package, row: &Value, bindings: &CallBindings,
 ) -> Result<BTreeSet<ResolvedCall>> {
-    Ok(resolve_source(owner, package, row, bindings, target)?.1)
+    Ok(authoring_resolution(owner, package, row, bindings)?.1)
 }
 
 pub(super) fn proof_call_names(
@@ -873,10 +915,11 @@ pub(super) fn proof_call_names(
         .get(hash)
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let source = source_calls(owner, package, row)?;
+    let (target, _) = authoring_resolution(owner, package, row, bindings)?;
     interface_calls(source.names, catalog)?
         .into_iter()
         .map(|(name, binding)| {
-            let (_, implementation) = binding.select(LINUX_X86_64)?;
+            let (_, implementation) = binding.select(target, &package.tables["functions"])?;
             Ok((
                 name,
                 (
@@ -1218,10 +1261,16 @@ fn lower_body(
     pending: &mut BTreeSet<String>,
     requirements: &mut RuntimeRequirements,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
+    require_function_target(row, target)?;
     if super::scalar_source::supported_signature(package, row) {
         let body = super::scalar_source::body(package, row)?;
         let mut resolved = BTreeSet::new();
         super::obligations::collect_pins(&body, &mut resolved);
+        for call in &resolved {
+            let callee = &package.tables["functions"][&call.callee_impl_hash];
+            check_direct_target(callee)?;
+            require_function_target(callee, target)?;
+        }
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((super::scalar_source::compile(&body)?, resolved));
     }
@@ -1368,6 +1417,7 @@ pub(super) fn lower(
     let mut emitted_syscalls = BTreeSet::new();
     for (export, implementation) in exports {
         let row = &package.tables["functions"][implementation];
+        require_function_target(row, target)?;
         let signature = package.function_signature(row).map_err(validation)?.typed;
         if super::primitive_contracts::operation(row, target)?.is_some_and(|model| !model.floating)
         {
@@ -1435,6 +1485,7 @@ pub(super) fn lower(
                 continue;
             }
             let row = &package.tables["functions"][&call.implementation];
+            require_function_target(row, target)?;
             let (implementation, resolved) = syscall_target(package, row, bindings, target)?;
             let target = source_symbol(&implementation);
             pending.insert(implementation);
@@ -1644,6 +1695,7 @@ mod tests {
             version: "1".into(),
             implementations: BTreeMap::new(),
         };
+        let mut functions = llmlang_spg::Rows::new();
         for (arch, os, implementation) in [
             ("", "", "portable"),
             ("x86_64", "", "architecture-only"),
@@ -1652,6 +1704,7 @@ mod tests {
             ("aarch64", "ios", "device"),
             ("aarch64", "ios-simulator", "simulator"),
         ] {
+            functions.insert(implementation.into(), json!({"arch": "", "os": ""}));
             binding
                 .implementations
                 .entry(arch.into())
@@ -1669,18 +1722,23 @@ mod tests {
                 (("aarch64", "ios-simulator"), "simulator"),
             ),
         ] {
-            assert_eq!(binding.select(target).unwrap(), selected);
+            assert_eq!(binding.select(target, &functions).unwrap(), selected);
         }
         binding
             .implementations
             .get_mut("x86_64")
             .unwrap()
             .remove("linux");
-        let error = binding.select(LINUX_X86_64).unwrap_err();
+        let error = binding.select(LINUX_X86_64, &functions).unwrap_err();
         assert_eq!(error.code, "AmbiguousBinding");
         assert!(error
             .message
             .contains(r#"("x86_64", "") and ("", "linux")"#));
+        functions.get_mut("architecture-only").unwrap()["os"] = json!("windows");
+        assert_eq!(
+            binding.select(LINUX_X86_64, &functions).unwrap(),
+            (("", "linux"), "os-only"),
+        );
     }
 
     #[test]

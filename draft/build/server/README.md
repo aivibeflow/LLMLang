@@ -143,9 +143,9 @@ removes the directory when compilation ends. Executables and libraries go
 under `<state-dir>/artifacts/`. Package directories are read-only during
 import and build.
 
-The checked-in packages use repository profile `llmlang.spg.tables.v9`.
+The checked-in packages use repository profile `llmlang.spg.tables.v10`.
 The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates an existing
-v6, v7, or v8 state directory and returns the new snapshot IDs. For standalone server
+v6, v7, v8, or v9 state directory and returns the new snapshot IDs. For standalone server
 use, start with a fresh state directory and reimport dependencies before
 their consumers.
 

@@ -615,7 +615,8 @@ impl Server {
         }
         for binding in local.tables["bindings"].values() {
             let function = &package.tables["functions"][binding["impl_hash"].as_str().unwrap()];
-            if (binding["arch"] == "" || binding["os"] == "")
+            if ((binding["arch"] == "" && function["arch"] == "")
+                || (binding["os"] == "" && function["os"] == ""))
                 && native::requires_platform(&program.name, function)?
             {
                 return Err(validation(
@@ -632,10 +633,23 @@ impl Server {
         package: &mut Package,
         target: native::Target<'_>,
     ) -> Result<native::Output> {
-        let exports = Self::native_catalog(program)?
-            .into_iter()
-            .map(|(name, binding)| Ok((name, binding.select(target)?.1.into())))
-            .collect::<Result<_>>()?;
+        let mut exports = BTreeMap::new();
+        let mut missing = None;
+        let main = format!("{}.main", program.name);
+        for (name, binding) in Self::native_catalog(program)? {
+            match binding.select(target, &package.tables["functions"]) {
+                Ok((_, implementation)) => { exports.insert(name, implementation.into()); }
+                Err(error) if error.code == "MissingImplementation" && name != main => {
+                    missing.get_or_insert(error);
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        if exports.is_empty() {
+            if let Some(error) = missing {
+                return Err(error);
+            }
+        }
         let output = native::lower(
             &program.name,
             package,
@@ -704,6 +718,7 @@ impl Server {
         let mut calls = obligations::from_ir(&program.package())?;
         for call in calls.values().flatten() {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
+                native::check_direct_target(callee)?;
                 if primitive_contracts::operation(callee, native::LINUX_X86_64)?.is_some() {
                     return Err(validation("source builtins require an interface binding"));
                 }
@@ -715,7 +730,9 @@ impl Server {
                 .as_str()
                 .ok_or_else(|| validation("missing provided contract"))?;
             let source = &row["canonical_body"];
-            let authored = changes::function_identity(&signature.typed, source, contract)?;
+            let authored = changes::function_identity(
+                &signature.typed, source, contract, llmlang_spg::target_scope(row).map_err(validation)?,
+            )?;
             if scalar_source::supported_signature(package, row) {
                 if authored != *implementation {
                     return Err(validation("function source identity mismatch"));
@@ -737,7 +754,6 @@ impl Server {
                         package,
                         row,
                         &catalogs,
-                        native::LINUX_X86_64,
                     )?,
                 );
             }
@@ -1477,6 +1493,9 @@ fn check_current_state(state: &State) -> Result<()> {
         .any(|program| {
             !VERSIONS.contains(&program.manifest.language_version.as_str())
                 || program.manifest.language_component_registry_digest != registry
+                || program.tables["functions"]
+                    .values()
+                    .any(|row| llmlang_spg::target_scope(row).is_err())
                 || program.tables["contracts"]
                     .values()
                     .any(|row| row.get("profile").is_some() || row.get("typed_signature").is_some())
@@ -1484,7 +1503,7 @@ fn check_current_state(state: &State) -> Result<()> {
     {
         return Err(ServerError::new(
             "UnsupportedProfile",
-            "server state requires migration to SPG v9",
+            "server state requires migration to SPG v10",
         ));
     }
     Ok(())

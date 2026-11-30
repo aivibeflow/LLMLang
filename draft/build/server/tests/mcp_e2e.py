@@ -617,7 +617,7 @@ def check_committed_library(client, executable, root, python):
     ]))
     committed = client.call("commit_workspace", scope(workspace, applied["revision"]))
     package = Path(committed["package_path"])
-    assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v9"
+    assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v10"
     assert all("profile" not in row and "typedSignature" not in row for row in json.loads((package / "contracts.json").read_text()))
     with server(executable, root / "reloaded", python) as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
@@ -1352,6 +1352,71 @@ def check_floating_calls(client):
     assert failure["function"]["impl_hash"] == changed["identities"]["modified"], failure
 
 
+def check_function_targets(client):
+    version = "1.5.6.0.0"
+    workspace = client.call("create_package", {"name": "targets", "language_version": version})
+    wid = workspace["workspace_id"]
+    operations = [{"op": "set_version", "version": "1", "expected_version": None},
+                  {"op": "put_contract", "id": "plain", "rules": []}]
+    for label, arch, os in [
+        ("host", "x86_64", ""), ("foreign", "aarch64", ""),
+        ("i686", "i686", ""), ("portable", "", ""),
+    ]:
+        operations.extend([
+            {"op": "put_function", "id": label, "signature": "() -> I64", "arch": arch, "os": os,
+             "canonical_body": "{ return 1; }", "provided_contract": local("plain")},
+            {"op": "put_interface", "id": f"api_{label}", "name": f"targets.{label}",
+             "public_contract": local("plain")},
+        ])
+    for label, arch in [("host", "x86_64"), ("foreign", "aarch64"), ("portable", "")]:
+        operations.append({"op": "bind", "interface": local(f"api_{label}"), "implementation": local(label),
+                           "arch": arch, "os": "linux", "expected_implementation": None})
+    operations.append({"op": "bind", "interface": local("api_host"), "implementation": local("host"),
+                       "arch": "x86_64", "expected_implementation": None})
+    applied = client.call("apply_change_set", apply_request(wid, 0, "targeted-functions", operations))
+    ids = applied["identities"]
+    assert len({ids[label] for label in ("host", "foreign", "i686", "portable")}) == 4
+    for label, arch, os in [
+        ("host", "", "linux"), ("host", "", ""),
+        ("foreign", "x86_64", ""), ("foreign", "", "ios"), ("i686", "", "ios"),
+    ]:
+        rejected = client.call("apply_change_set", apply_request(wid, 1, f"conflict-{label}-{arch}-{os}", [
+            {"op": "bind", "interface": ids[f"api_{label}"], "implementation": ids[label],
+             "arch": arch, "os": os, "expected_implementation": None},
+        ]), succeeds=False)
+        assert "must preserve function" in rejected["message"], rejected
+
+    direct = '{ return call("%s", "%s"); }' % (ids["foreign"], ids["plain"])
+    rejected = client.call("apply_change_set", apply_request(wid, 1, "scoped-direct-call", [
+        {"op": "put_function", "id": "direct", "signature": "() -> I64",
+         "canonical_body": direct, "provided_contract": ids["plain"]},
+    ]), succeeds=False)
+    assert "platform-dependent calls require a binding" in rejected["message"], rejected
+
+    committed = client.call("commit_workspace", scope(applied))
+    dump = Path(committed["package_path"]) / "functions.json"
+    rows = {row["implHash"]: row for row in json.loads(dump.read_text())}
+    assert (rows[ids["host"]]["arch"], rows[ids["host"]]["os"]) == ("x86_64", "")
+    built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
+    assert set(built["exports"]) == {"targets.host", "targets.portable"}, built
+
+    workspace = client.call("create_package", {"name": "foreignmain", "language_version": version})
+    applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "foreign-main", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus", "arch": "aarch64", "os": "linux",
+         "canonical_body": "{ 0 }", "provided_contract": local("plain")},
+        {"op": "put_interface", "id": "main_api", "name": "foreignmain.main", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("main_api"), "implementation": local("main"),
+         "arch": "aarch64", "os": "linux", "expected_implementation": None},
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ]))
+    committed = client.call("commit_workspace", scope(applied))
+    rejected = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"},
+                           succeeds=False)
+    assert rejected["code"] == "MissingImplementation", rejected
+
+
 def exercise(executable, root, python):
     state = root / "author"
     with server(executable, state, python) as client:
@@ -1458,6 +1523,7 @@ def exercise(executable, root, python):
         check_floating_calls(client)
         check_f80(client, root)
         check_f80_integer(client, executable, root, floating_state, python)
+        check_function_targets(client)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 

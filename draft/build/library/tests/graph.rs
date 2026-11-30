@@ -142,7 +142,7 @@ fn function(package: &mut Package, key: &str, body: Value) {
         "functions",
         key,
         json!({
-            "impl_hash": key, "function_signature_hash": signature, "canonical_body": body,
+            "impl_hash": key, "function_signature_hash": signature, "canonical_body": body, "arch": "", "os": "",
             "provided_contract_hash": "contract"
         }),
     );
@@ -354,7 +354,7 @@ fn canonical_signatures_validate_exact_type_pins_and_hashes() {
     );
 
     let row = json!({"impl_hash": "f", "function_signature_hash": hash,
-        "provided_contract_hash": "contract", "canonical_body": "{ value }"});
+        "provided_contract_hash": "contract", "canonical_body": "{ value }", "arch": "", "os": ""});
     insert(&mut data, "functions", "f", row.clone());
     let missing_type = directory.path().join("missing-type");
     save(&missing_type, &data, SaveOptions::default()).unwrap();

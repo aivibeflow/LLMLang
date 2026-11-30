@@ -92,14 +92,14 @@ with version key `v` and interface key `i` has storage key `v:i::`.
 ## Repository profile
 
 The draft specifies the storage contract and leaves the physical encoding to a
-profile. This crate uses `llmlang.spg.tables.v9`.
+profile. This crate uses `llmlang.spg.tables.v10`.
 
 - `manifest.json` contains `profile`, `language_version`, `language_component_registry_digest`, and `dependencies`.
 - Each of the thirteen tables has a lowercase `<table>.dump` and
   `<table>.index.json`, even when empty. The index is a JSON object mapping
   lowercase SHA-256 hex digests to zero-based offsets at the start of a frame.
   Index keys are sorted and the compact encoding ends in a newline.
-- Each dump starts with `LLSPG\x09\r\n`. Frames follow in ascending row key order.
+- Each dump starts with `LLSPG\x0a\r\n`. Frames follow in ascending row key order.
   Each comprises a little-endian 32-bit compressed length, a little-endian
   32-bit uncompressed length, a 32-byte Content Hash, and a raw LZ4 block.
   The writer uses LZ4 fast mode with acceleration 1. The uncompressed size limit

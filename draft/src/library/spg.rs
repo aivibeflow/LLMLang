@@ -42,9 +42,9 @@ pub const TABLES: [&str; 13] = [
     "versions",
 ];
 
-const PROFILE: &str = "llmlang.spg.tables.v9";
+const PROFILE: &str = "llmlang.spg.tables.v10";
 const MANIFEST: &str = "manifest.json";
-const MAGIC: &[u8; 8] = b"LLSPG\x09\r\n";
+const MAGIC: &[u8; 8] = b"LLSPG\x0a\r\n";
 const HEADER: u64 = 40;
 const MAX_RECORD: usize = 1 << 20;
 const MAX_COMPRESSED: usize = MAX_RECORD + MAX_RECORD / 255 + 16;
@@ -69,9 +69,22 @@ pub const BUILD_TARGETS: &[(&str, &str)] = &[
 
 /// An empty column matches every registered value in its dimension.
 pub fn valid_binding_target(arch: &str, os: &str) -> bool {
-    BUILD_TARGETS.iter().any(|&(known_arch, known_os)| {
-        (arch.is_empty() || arch == known_arch) && (os.is_empty() || os == known_os)
-    })
+    BUILD_TARGETS.iter().copied().any(|target| target_matches((arch, os), target))
+}
+
+/// A target must match every nonempty component of a scope.
+pub fn target_matches((arch, os): (&str, &str), target: (&str, &str)) -> bool {
+    (arch.is_empty() || arch == target.0) && (os.is_empty() || os == target.1)
+}
+
+/// Read a function or binding's target columns.
+pub fn target_scope(row: &Value) -> Result<(&str, &str)> {
+    let arch = row["arch"].as_str().ok_or_else(|| invalid("missing or invalid arch"))?;
+    let os = row["os"].as_str().ok_or_else(|| invalid("missing or invalid os"))?;
+    if !valid_binding_target(arch, os) {
+        return Err(invalid("unregistered architecture or OS target"));
+    }
+    Ok((arch, os))
 }
 const MAX_METADATA: usize = 16 << 20;
 

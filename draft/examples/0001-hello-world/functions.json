@@ -1,3 +1,3 @@
 [
-{"canonicalBody":"{\n    match builtin::write(1, \"Hello, world!\\n\") {\n        Ok(()) => 0,\n        Err(_) => 1,\n    }\n}","functionSignatureHash":"sha256:b643ab5c4aef100aa35b19608b3872d62a67e801a9e5752da995b994600033b4","implHash":"82e48b603c28e957aaa7d401998cdf3029d2cd7acfb79fd6250fc230152fe81a","providedContractHash":"d549a5b6070ac988dfe56ae86ecc866630d409ac5fcb1006f9411c1cd810f34b"}
+{"arch":"","canonicalBody":"{\n    match builtin::write(1, \"Hello, world!\\n\") {\n        Ok(()) => 0,\n        Err(_) => 1,\n    }\n}","functionSignatureHash":"sha256:b643ab5c4aef100aa35b19608b3872d62a67e801a9e5752da995b994600033b4","implHash":"82e48b603c28e957aaa7d401998cdf3029d2cd7acfb79fd6250fc230152fe81a","os":"","providedContractHash":"d549a5b6070ac988dfe56ae86ecc866630d409ac5fcb1006f9411c1cd810f34b"}
 ]

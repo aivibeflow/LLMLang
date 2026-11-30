@@ -113,7 +113,7 @@ pub(super) fn cases(program: &Program, package: &Package) -> Result<Vec<Value>> 
         return Ok(Vec::new());
     }
 
-    let selected = main.and_then(|main| main.select(native::LINUX_X86_64).ok().map(|(_, id)| id));
+    let selected = main.and_then(|main| main.select(native::LINUX_X86_64, &package.tables["functions"]).ok().map(|(_, id)| id));
     let mut selected_contracts = BTreeSet::new();
     // A process observation can only be checked at the selected entry point.
     for binding in program.tables["bindings"].values() {
