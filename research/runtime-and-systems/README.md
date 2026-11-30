@@ -75,4 +75,5 @@ This direction groups related research studies without changing their RT identif
 - [RT-25 component allocator ownership](RT-25/RT-25-COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25.md) checks explicit buffers with a named allocator alongside two process providers.
 - [RT-25 concurrent ownership and address limits](RT-25/RT-25-ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25.md) checks cross-thread buffers across five providers and runs separate process address-space controls.
 - [RT-25 modern Google TCMalloc](RT-25/RT-25-MODERN-GOOGLE-TCMALLOC-2026-11-25.md) checks the pinned native build, process-wide Rust allocation and a head-to-head graph workload.
+- [RT-25 TCMalloc allocation churn](RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md) compares throughput and resident memory for same-thread and cross-thread release with two TCMalloc implementations, glibc and jemalloc.
 See [shared executable research prototypes](../PROTOTYPES/README.md) for integrated experiments that are used across directions.
