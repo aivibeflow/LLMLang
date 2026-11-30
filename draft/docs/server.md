@@ -119,6 +119,13 @@ contains the previous state and its verification history. An edited in-memory
 scalar workspace or an uncommitted edited native workspace blocks the upgrade.
 The current release migrates server state formats 6 through 9 to format 10. It preserves each old binding scope. The new function columns `arch` and `os` default to empty strings. Migration from v9 marks the Linux syscall implementations and the raw syscall primitive as Linux x86-64. Canonical function signatures remain in `function_signatures`.
 
+For v9 catalogs with the retired `UI8`, `UI16`, `UI32`, or `UI64`
+spellings, migration converts the affected packages and their dependency
+components to language version `1.5.6.0.0`. It updates stored source and
+signatures, regenerates affected identities and call obligations, and
+preserves verification evidence for the original identities in the backup.
+Converted sources are validated against the current native profile before activation.
+
 ## Tools and resources
 
 For a raw client, invoke tools with `tools/call`. This request creates an empty package and opens a workspace at revision 0.

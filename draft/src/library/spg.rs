@@ -15,8 +15,8 @@ mod simd_type;
 pub use simd_type::{is_simd_constructor, simd_type, SimdType};
 mod signature;
 pub use signature::{
-    function_signature_text, parse_function_signature, resolve_function_signature,
-    scalar_integer_kind, FunctionSignature,
+    decode_v9_signature, function_signature_text, parse_function_signature,
+    resolve_function_signature, scalar_integer_kind, FunctionSignature,
 };
 
 pub use record::content_hash;

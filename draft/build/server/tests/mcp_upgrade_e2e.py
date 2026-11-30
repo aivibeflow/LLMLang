@@ -40,19 +40,31 @@ def snapshot_id(program):
     return hashlib.sha256(encoded).hexdigest()
 
 
-def exercise(old, new, fixtures, directory, old_format):
+def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     old_release = f"v{old_format}"
     state = directory / "state"
     builtin_path = fixtures / ("packages/builtin" if old_format == 9 else "builtin")
     builtin_version = json.loads((builtin_path / "package.json").read_text())["selection"]["version"]
+    snapshots = {}
     with connect([str(old), "--state-dir", str(state)]) as client:
         builtin = call(client, "import_package", {"path": str(builtin_path)})["snapshot_id"]
+        snapshots["builtin"] = builtin
+        if ui_era:
+            for name in ("libm", "linux.syscalls", "stdlib"):
+                path = fixtures / "packages" / name
+                if path.is_dir():
+                    snapshots[name] = call(client, "import_package", {"path": str(path)})["snapshot_id"]
+            snapshots["0009-syscall-hello-world"] = call(client, "import_package", {
+                "path": str(fixtures / "examples/0009-syscall-hello-world"),
+            })["snapshot_id"]
         hello_path = fixtures / "examples/0001-hello-world"
         hello = call(client, "import_package", {"path": str(hello_path)})["snapshot_id"]
 
-    # Simulate a managed package and use an exact dependency pin in the imported snapshot.
+    # Simulate a managed package, including an extra artifact that must survive regeneration.
     managed = state / "packages/builtin" / builtin_version
     shutil.copytree(builtin_path, managed)
+    artifact = managed / "extra-artifact"
+    artifact.write_bytes(b"\x00retained artifact\xff")
     state_file = state / "state.json"
     catalog = json.loads(state_file.read_text())
     program = catalog["snapshots"].pop(hello)
@@ -60,15 +72,22 @@ def exercise(old, new, fixtures, directory, old_format):
     program["manifest"]["dependencies"]["builtin"] = builtin
     hello = snapshot_id(program)
     catalog["snapshots"][hello] = program
+    snapshots["0001-hello-world"] = hello
     old_catalog = json.dumps(catalog)
+    if ui_era:
+        assert old_catalog.count("UI64") > 0
+        print(f"Seeded v9 catalog with {old_catalog.count('UI64')} UI64 occurrences", flush=True)
     state_file.write_text(old_catalog)
 
     # This release passes migration and the staging smoke check but fails at the live path.
     failing = directory / "failing-release"
+    live_attempt = directory / "live-attempt"
     failing.write_text(
         f"#!{sys.executable}\n"
         "import os, sys\n"
+        "from pathlib import Path\n"
         f"if sys.argv[sys.argv.index('--state-dir') + 1] == {str(state)!r}:\n"
+        f"    Path({str(live_attempt)!r}).touch()\n"
         "    sys.exit(1)\n"
         f"os.execv({str(new)!r}, [{str(new)!r}, *sys.argv[1:]])\n"
     )
@@ -83,6 +102,7 @@ def exercise(old, new, fixtures, directory, old_format):
             "v10-next": {"binary": str(new), "state_format": 10},
         },
     }))
+    releases.chmod(0o644)
     command = [sys.executable, "-B", str(SERVER / "mcp_supervisor.py"),
                "--state-dir", str(state), "--releases", str(releases)]
     with connect(command) as client:
@@ -94,6 +114,7 @@ def exercise(old, new, fixtures, directory, old_format):
         bad = finished(client, bad)
         assert bad["status"] == "failed" and bad["version"] == old_release, bad
         assert state_file.read_text() == old_catalog
+        assert artifact.read_bytes() == b"\x00retained artifact\xff"
         assert json.loads((managed / "manifest.json").read_text())["profile"] == f"llmlang.spg.tables.{old_release}"
         before = call(client, "build_package", {"snapshot_id": hello, "target": "linux-x86_64"})
         old_behavior = subprocess.run([before["artifact"]], capture_output=True, timeout=10)
@@ -105,23 +126,52 @@ def exercise(old, new, fixtures, directory, old_format):
         repeated = call(client, "upgrade_server", request)
         assert repeated["operation_id"] == operation["operation_id"]
         operation = finished(client, operation)
+        if ui_era:
+            print(json.dumps(operation, sort_keys=True, indent=2), flush=True)
         assert operation["status"] == "succeeded" and operation["version"] == "v10", operation
+        assert live_attempt.is_file(), bad
         bootstrap = "llmlang://doc/bootstrap.md"
         assert any(item["uri"] == bootstrap for item in client.request("resources/list")["resources"])
         assert client.request("resources/read", uri=bootstrap)["contents"][0]["mimeType"] == "text/markdown"
         mapped = operation["snapshot_ids"]
-        assert set(mapped) == {hello, builtin} and all(a != b for a, b in mapped.items())
-        assert operation["smoke_snapshot_id"] == mapped[hello], operation
-        assert (Path(operation["backup_path"]) / "state.json").read_text() == old_catalog
+        assert set(mapped) == set(snapshots.values()) and all(a != b for a, b in mapped.items())
+        executables = {mapped[old_id] for name, old_id in snapshots.items() if name.startswith("000")}
+        assert operation["smoke_snapshot_id"] in executables, operation
+        backup = Path(operation["backup_path"])
+        assert (backup / "state.json").read_text() == old_catalog
         assert json.loads((managed / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v10"
         assert json.loads((managed / "package.json").read_text())["snapshot_id"] == mapped[builtin]
         assert (managed / "README.md").read_bytes() == (builtin_path / "README.md").read_bytes()
-        assert json.loads(state_file.read_text())["snapshots"][mapped[hello]]["manifest"]["dependencies"]["builtin"] == mapped[builtin]
+        assert artifact.read_bytes() == (backup / artifact.relative_to(state)).read_bytes()
+        assert artifact.read_bytes() == b"\x00retained artifact\xff"
+        current = json.loads(state_file.read_text())["snapshots"]
+        assert current[mapped[hello]]["manifest"]["dependencies"]["builtin"] == mapped[builtin]
         output = call(client, "build_package", {"snapshot_id": mapped[hello], "target": "linux-x86_64"})
         new_behavior = subprocess.run([output["artifact"]], capture_output=True, timeout=10)
         assert (new_behavior.returncode, new_behavior.stdout, new_behavior.stderr) == (
             old_behavior.returncode, old_behavior.stdout, old_behavior.stderr,
         ), (old_behavior, new_behavior)
+        if ui_era:
+            for name, old_id in snapshots.items():
+                migrated = current[mapped[old_id]]
+                assert snapshot_id(migrated) == mapped[old_id]
+                assert migrated["manifest"]["language_version"] == "1.5.6.0.0"
+                old_tables = catalog["snapshots"][old_id]["tables"]
+                for table in ("function_signatures", "functions", "contracts", "contract_rules",
+                              "interfaces", "bindings", "verification_obligations"):
+                    assert len(migrated["tables"][table]) == len(old_tables[table]), (name, table)
+                for row in migrated["tables"]["function_signatures"].values():
+                    assert not any(f"UI{width}" in row["function_signature_content"]
+                                   for width in (8, 16, 32, 64))
+                result = call(client, "build_package", {
+                    "snapshot_id": mapped[old_id], "target": "linux-x86_64",
+                })
+                assert Path(result["artifact"]).is_file()
+                print(f"{name} built {mapped[old_id]}")
+                if mapped[old_id] in executables:
+                    behavior = subprocess.run([result["artifact"]], capture_output=True, timeout=10)
+                    assert (behavior.returncode, behavior.stdout, behavior.stderr) == (0, b"Hello, world!\n", b"")
+                    print(f"{name} exit={behavior.returncode} stdout={behavior.stdout!r} stderr={behavior.stderr!r}")
         workspace = call(client, "create_package", {
             "name": "unsaved", "language_version": "0.1.0.0.0",
         })
@@ -170,10 +220,13 @@ def main():
     parser.add_argument("new", type=Path)
     parser.add_argument("old_draft", type=Path)
     parser.add_argument("--old-format", type=int, choices=(6, 7, 8, 9), default=8)
+    parser.add_argument("--ui-era", action="store_true", help="seed the v9 catalog from the UI-spelling era")
     args = parser.parse_args()
+    if args.ui_era and args.old_format != 9:
+        parser.error("--ui-era requires --old-format 9")
     with tempfile.TemporaryDirectory(prefix="llmlang-upgrade-e2e-") as directory:
         exercise(args.old.resolve(), args.new.resolve(), args.old_draft.resolve(),
-                 Path(directory), args.old_format)
+                 Path(directory), args.old_format, ui_era=args.ui_era)
     print("MCP upgrade, snapshot mapping, rollback, and interruption recovery passed")
 
 

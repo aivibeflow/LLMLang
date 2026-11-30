@@ -13,6 +13,10 @@ pub struct FunctionSignature {
 
 /// Render canonical signature text for a resolved signature.
 pub fn function_signature_text(typed: &Value) -> Result<String> {
+    render_signature(typed, type_text)
+}
+
+fn render_signature(typed: &Value, render_type: fn(&Value) -> Result<String>) -> Result<String> {
     let fields = typed
         .as_object()
         .filter(|fields| {
@@ -44,7 +48,7 @@ pub fn function_signature_text(typed: &Value) -> Result<String> {
         if !names.insert(name) {
             return Err(invalid("duplicate function parameter"));
         }
-        entries.push(format!("{name}: {}", type_text(kind)?));
+        entries.push(format!("{name}: {}", render_type(kind)?));
     }
     let prefix = if let Some(parameters) = fields.get("type_parameters") {
         let parameters = parameters
@@ -68,7 +72,7 @@ pub fn function_signature_text(typed: &Value) -> Result<String> {
     Ok(format!(
         "{prefix}({}) -> {}",
         entries.join(", "),
-        type_text(result)?
+        render_type(result)?
     ))
 }
 
@@ -118,6 +122,10 @@ fn type_text(kind: &Value) -> Result<String> {
     if matches!(kind.as_str(), Some("i64" | "bool")) {
         return Err(invalid("scalar signature types are spelled I64 and Bool"));
     }
+    render_type(kind)
+}
+
+fn render_type(kind: &Value) -> Result<String> {
     if let Some(name) = kind.as_str().filter(|name| bare_type(name)) {
         return Ok(name.into());
     }
@@ -170,6 +178,15 @@ fn read_type(input: &mut &str) -> Result<Value> {
 /// Parse canonical signature text under its owning package language definition.
 pub fn parse_function_signature(manifest: &Manifest, text: &str) -> Result<FunctionSignature> {
     super::check_manifest(manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
+    let typed = decode_signature(text)?;
+    if function_signature_text(&typed)? != text {
+        return Err(invalid("noncanonical function signature text"));
+    }
+    check_signature_types(manifest, &typed)?;
+    Ok(FunctionSignature { typed })
+}
+
+fn decode_signature(text: &str) -> Result<Value> {
     let (type_parameters, body) = if let Some(generic) = text.strip_prefix('<') {
         let (parameters, body) = generic
             .split_once('>')
@@ -204,11 +221,10 @@ pub fn parse_function_signature(manifest: &Manifest, text: &str) -> Result<Funct
     if let Some(type_parameters) = type_parameters {
         typed["type_parameters"] = json!(type_parameters);
     }
-    if !input.is_empty() || function_signature_text(&typed)? != text {
+    if !input.is_empty() {
         return Err(invalid("noncanonical function signature text"));
     }
-    check_signature_types(manifest, &typed)?;
-    Ok(FunctionSignature { typed })
+    Ok(typed)
 }
 
 fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
@@ -315,6 +331,20 @@ fn digest(manifest: &Manifest, text: &str) -> String {
     digest.update(b"\0");
     digest.update(text.as_bytes());
     format!("sha256:{:x}", digest.finalize())
+}
+
+/// Decode a stored v9 signature and check its original identity during offline migration.
+#[doc(hidden)]
+pub fn decode_v9_signature(manifest: &Manifest, hash: &str, text: &str) -> Result<Value> {
+    super::check_manifest(manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
+    if digest(manifest, text) != hash {
+        return Err(invalid("function signature hash mismatch"));
+    }
+    let typed = decode_signature(text)?;
+    if render_signature(&typed, render_type)? != text {
+        return Err(invalid("noncanonical v9 function signature text"));
+    }
+    Ok(typed)
 }
 
 /// Parse the signature and verify its identity under the owning manifest.
