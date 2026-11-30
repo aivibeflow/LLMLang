@@ -44,6 +44,7 @@
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md) — Proposed.
 - [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md) — Proposed.
 - [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md) — Proposed.
+- [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification](adr/058-x86-crypto-intrinsics.md) — Proposed.
 
 ## Acceptance order for memory, concurrency, and object semantics
 
