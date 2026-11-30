@@ -618,7 +618,7 @@ def check_committed_library(client, executable, root, python):
     ]))
     committed = client.call("commit_workspace", scope(workspace, applied["revision"]))
     package = Path(committed["package_path"])
-    assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v10"
+    assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v11"
     assert all("profile" not in row and "typedSignature" not in row for row in json.loads((package / "contracts.json").read_text()))
     with server(executable, root / "reloaded", python) as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})

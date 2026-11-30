@@ -72,9 +72,10 @@ For example, the scalar signature for one integer parameter is
 `(value: I64) -> I64`. Parameter order is preserved, spacing is fixed, and
 structured type descriptors use compact JSON with recursively sorted keys.
 A type name that cannot use the bare syntax is quoted as a JSON string.
-The signature hash consists of `sha256:` and the lowercase SHA-256 hex digest
-of `llmlang-function-signature/v2\0`, the language version, a NUL byte, the
-registry digest, a NUL byte, and the UTF-8 signature text, in that order.
+Store the signature hash as 64 lowercase SHA-256 hex digits. Hash the domain
+`llmlang-function-signature/v2\0`, the language version, a NUL byte, the
+ASCII literal `sha256:` and the registry digest, a NUL byte, and the UTF-8
+signature text, in that order. The literal preserves the v2 hash input.
 
 `FunctionRecord.canonical_body` is a Protobuf `string`.
 In the debug dump, `canonicalBody` is a JSON string containing the original body block.
@@ -92,14 +93,15 @@ with version key `v` and interface key `i` has storage key `v:i::`.
 ## Repository profile
 
 The draft specifies the storage contract and leaves the physical encoding to a
-profile. This crate uses `llmlang.spg.tables.v10`.
+profile. This crate uses `llmlang.spg.tables.v11`. Textual SHA-256 digests
+are exactly 64 lowercase hexadecimal digits. Prefixes are invalid.
 
 - `manifest.json` contains `profile`, `language_version`, `language_component_registry_digest`, and `dependencies`.
 - Each of the thirteen tables has a lowercase `<table>.dump` and
   `<table>.index.json`, even when empty. The index is a JSON object mapping
   lowercase SHA-256 hex digests to zero-based offsets at the start of a frame.
   Index keys are sorted and the compact encoding ends in a newline.
-- Each dump starts with `LLSPG\x0a\r\n`. Frames follow in ascending row key order.
+- Each dump starts with `LLSPG\x0b\r\n`. Frames follow in ascending row key order.
   Each comprises a little-endian 32-bit compressed length, a little-endian
   32-bit uncompressed length, a 32-byte Content Hash, and a raw LZ4 block.
   The writer uses LZ4 fast mode with acceleration 1. The uncompressed size limit

@@ -3,6 +3,21 @@ use serde_json::json;
 use std::{collections::BTreeMap, fs, path::Path};
 
 const VERSIONS: &[&str] = &[llmlang_spg::LANGUAGE_VERSION];
+const FIRST: &str = "0000000000000000000000000000000000000000000000000000000000000000";
+const SECOND: &str = "1111111111111111111111111111111111111111111111111111111111111111";
+const PROVIDED: &str = "2222222222222222222222222222222222222222222222222222222222222222";
+const VERSION: &str = "3333333333333333333333333333333333333333333333333333333333333333";
+const BINDING_DIGEST: &str = "4444444444444444444444444444444444444444444444444444444444444444";
+const INTERFACE: &str = "5555555555555555555555555555555555555555555555555555555555555555";
+const CONTRACT: &str = "6666666666666666666666666666666666666666666666666666666666666666";
+const RULE: &str = "7777777777777777777777777777777777777777777777777777777777777777";
+const STRUCTURE: &str = "8888888888888888888888888888888888888888888888888888888888888888";
+const TYPE: &str = "9999999999999999999999999999999999999999999999999999999999999999";
+const IDENTITY: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+const LAYOUT: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+const OBLIGATION: &str = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+const CONTEXT: &str = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
+const TOOLCHAIN: &str = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
 
 fn fixture() -> Package {
     let mut package = Package::empty(Manifest {
@@ -15,16 +30,16 @@ fn fixture() -> Package {
         .unwrap();
     let rows = package.tables.get_mut("functions").unwrap();
     rows.insert(
-        "second".into(),
-        json!({"impl_hash": "second", "function_signature_hash": signature, "canonical_body": "{ 2 }", "arch": "", "os": "", "provided_contract_hash": "contract"}),
+        SECOND.into(),
+        json!({"impl_hash": SECOND, "function_signature_hash": signature, "canonical_body": "{ 2 }", "arch": "", "os": "", "provided_contract_hash": PROVIDED}),
     );
     rows.insert(
-        "first".into(),
-        json!({"impl_hash": "first", "function_signature_hash": signature, "canonical_body": "{ -9223372036854775808 }", "arch": "", "os": "", "provided_contract_hash": "contract"}),
+        FIRST.into(),
+        json!({"impl_hash": FIRST, "function_signature_hash": signature, "canonical_body": "{ -9223372036854775808 }", "arch": "", "os": "", "provided_contract_hash": PROVIDED}),
     );
     package.tables.get_mut("versions").unwrap().insert(
-        "v".into(),
-        json!({"version_hash": "v", "version": "v", "binding_hash": "bindings"}),
+        VERSION.into(),
+        json!({"version_hash": VERSION, "version": "v", "binding_hash": BINDING_DIGEST}),
     );
     package
 }
@@ -74,10 +89,10 @@ fn round_trip_binary_and_protojson() {
     assert_eq!(read(&exported, "interfaces.json"), b"[]\n");
     let rows: serde_json::Value =
         serde_json::from_slice(&read(&exported, "functions.json")).unwrap();
-    assert_eq!(rows[0]["implHash"], "first");
+    assert_eq!(rows[0]["implHash"], FIRST);
     assert!(rows[0].get("key").is_none());
     assert_eq!(rows[0]["canonicalBody"], "{ -9223372036854775808 }",);
-    assert_eq!(rows[1]["implHash"], "second");
+    assert_eq!(rows[1]["implHash"], SECOND);
     assert_eq!(rows[1]["canonicalBody"], "{ 2 }");
     assert!(rows[1].get("key").is_none());
 }
@@ -88,9 +103,9 @@ fn random_access_cache_and_index_rebuild() {
     let path = area.path().join("package");
     let package = fixture();
     save(&path, &package, SaveOptions::default()).unwrap();
-    let row = package.tables["functions"]["second"].clone();
-    let hash = content_hash("second", &row).unwrap();
-    let expected = Some(("second".into(), row.clone()));
+    let row = package.tables["functions"][SECOND].clone();
+    let hash = content_hash(SECOND, &row).unwrap();
+    let expected = Some((SECOND.into(), row.clone()));
     assert_eq!(
         load_record(&path, VERSIONS, "functions", &hash, None).unwrap(),
         expected
@@ -100,7 +115,7 @@ fn random_access_cache_and_index_rebuild() {
     rebuild_index(&path, VERSIONS, "functions").unwrap();
     assert_eq!(read(&path, "functions.index.json"), index);
     fs::remove_file(path.join("functions.dump")).unwrap();
-    let cache = BTreeMap::from([(hash.clone(), ("second".into(), row))]);
+    let cache = BTreeMap::from([(hash.clone(), (SECOND.into(), row))]);
     assert_eq!(
         load_record(&path, VERSIONS, "functions", &hash, Some(&cache)).unwrap(),
         expected
@@ -133,14 +148,14 @@ fn rejects_invalid_versions_indexes_and_frames() {
         .contains("unknown language component registry digest"));
     let old_manifest = String::from_utf8(manifest.clone())
         .unwrap()
-        .replace("llmlang.spg.tables.v10", "llmlang.spg.tables.v6");
+        .replace("llmlang.spg.tables.v11", "llmlang.spg.tables.v10");
     fs::write(path.join("manifest.json"), old_manifest).unwrap();
     let error = load(&path, VERSIONS, LoadOptions::default()).unwrap_err();
     assert!(error.to_string().contains("unsupported repository profile"));
     fs::write(path.join("manifest.json"), b"{}").unwrap();
     assert!(load(&path, VERSIONS, LoadOptions::default()).is_err());
     fs::write(path.join("manifest.json"), manifest).unwrap();
-    let hash = content_hash("first", &package.tables["functions"]["first"]).unwrap();
+    let hash = content_hash(FIRST, &package.tables["functions"][FIRST]).unwrap();
     fs::write(
         path.join("functions.index.json"),
         format!("{{\"{hash}\":999999}}\n"),
@@ -170,63 +185,63 @@ fn all_tables_round_trip_with_their_own_columns() {
     for (table, key, row) in [
         (
             "interfaces",
-            "i",
-            json!({"interface_hash": "i", "name": "f", "public_contract_hash": "c"}),
+            INTERFACE,
+            json!({"interface_hash": INTERFACE, "name": "f", "public_contract_hash": CONTRACT}),
         ),
         (
             "contracts",
-            "c",
-            json!({"contract_hash": "c", "contract_kind": "function",  "user_request_texts": ["request"], "review_records": [{"decision": "approved"}]}),
+            CONTRACT,
+            json!({"contract_hash": CONTRACT, "contract_kind": "function",  "user_request_texts": ["request"], "review_records": [{"decision": "approved"}]}),
         ),
         (
             "contract_rules",
-            "c:r",
-            json!({"contract_hash": "c", "rule_hash": "r", "kind": "requires", "predicate": true}),
+            &format!("{CONTRACT}:{RULE}"),
+            json!({"contract_hash": CONTRACT, "rule_hash": RULE, "kind": "requires", "predicate": true}),
         ),
         (
             "bindings",
-            "v:i::",
-            json!({"version_hash": "v", "interface_hash": "i", "arch": "", "os": "", "impl_hash": "first"}),
+            &format!("{VERSION}:{INTERFACE}::"),
+            json!({"version_hash": VERSION, "interface_hash": INTERFACE, "arch": "", "os": "", "impl_hash": FIRST}),
         ),
         (
             "bindings",
-            "v:i:x86_64:linux",
-            json!({"version_hash": "v", "interface_hash": "i", "arch": "x86_64", "os": "linux", "impl_hash": "second"}),
+            &format!("{VERSION}:{INTERFACE}:x86_64:linux"),
+            json!({"version_hash": VERSION, "interface_hash": INTERFACE, "arch": "x86_64", "os": "linux", "impl_hash": SECOND}),
         ),
         (
             "bindings",
-            "v:i::ios-simulator",
-            json!({"version_hash": "v", "interface_hash": "i", "arch": "", "os": "ios-simulator", "impl_hash": "second"}),
+            &format!("{VERSION}:{INTERFACE}::ios-simulator"),
+            json!({"version_hash": VERSION, "interface_hash": INTERFACE, "arch": "", "os": "ios-simulator", "impl_hash": SECOND}),
         ),
         (
             "structures",
-            "s",
-            json!({"struct_impl_hash": "s", "type_hash": "t", "canonical_declaration": {}}),
+            STRUCTURE,
+            json!({"struct_impl_hash": STRUCTURE, "type_hash": TYPE, "canonical_declaration": {}}),
         ),
         (
             "structure_types",
-            "t",
-            json!({"type_hash": "t", "identity_hash": "id", "aggregate_kind": "struct", "ordered_member_types": [], "representation_requirements": {}}),
+            TYPE,
+            json!({"type_hash": TYPE, "identity_hash": IDENTITY, "aggregate_kind": "struct", "ordered_member_types": [], "representation_requirements": {}}),
         ),
         (
             "structure_layouts",
-            "l",
-            json!({"layout_hash": "l", "type_hash": "t", "target_abi_profile": {}, "layout_descriptor": {}}),
+            LAYOUT,
+            json!({"layout_hash": LAYOUT, "type_hash": TYPE, "target_abi_profile": {}, "layout_descriptor": {}}),
         ),
         (
             "structure_bindings",
-            "v:s",
-            json!({"version_hash": "v", "name": "s", "struct_impl_hash": "s"}),
+            &format!("{VERSION}:s"),
+            json!({"version_hash": VERSION, "name": "s", "struct_impl_hash": STRUCTURE}),
         ),
         (
             "verification_obligations",
-            "o",
-            json!({"obligation_hash": "o", "kind": "body_conformance", "caller_impl_hash": "first", "verification_context_hash": "ctx"}),
+            OBLIGATION,
+            json!({"obligation_hash": OBLIGATION, "kind": "body_conformance", "caller_impl_hash": FIRST, "verification_context_hash": CONTEXT}),
         ),
         (
             "verification_runs",
             "run",
-            json!({"run_id": "run", "obligation_hash": "o", "status": "proved", "toolchain_digest": "toolchain", "evidence_ref": "evidence", "checked_at": "2026-11-26T00:00:00Z"}),
+            json!({"run_id": "run", "obligation_hash": OBLIGATION, "status": "proved", "toolchain_digest": TOOLCHAIN, "evidence_ref": "evidence", "checked_at": "2026-11-26T00:00:00Z"}),
         ),
     ] {
         package
@@ -243,7 +258,7 @@ fn all_tables_round_trip_with_their_own_columns() {
 
     let wrong = area.path().join("wrong");
     let bindings = package.tables.get_mut("bindings").unwrap();
-    let binding = bindings.remove("v:i::").unwrap();
+    let binding = bindings.remove(&format!("{VERSION}:{INTERFACE}::")).unwrap();
     bindings.insert("arbitrary-key".into(), binding);
     let error = save(&wrong, &package, SaveOptions::default()).unwrap_err();
     assert!(error
@@ -252,21 +267,28 @@ fn all_tables_round_trip_with_their_own_columns() {
     assert!(!wrong.exists());
     let bindings = package.tables.get_mut("bindings").unwrap();
     let binding = bindings.remove("arbitrary-key").unwrap();
-    bindings.insert("v:i::".into(), binding);
+    bindings.insert(format!("{VERSION}:{INTERFACE}::"), binding);
 
     let mut invalid_binding = package.clone();
     let bindings = invalid_binding.tables.get_mut("bindings").unwrap();
-    let mut row = bindings.remove("v:i::").unwrap();
+    let mut row = bindings.remove(&format!("{VERSION}:{INTERFACE}::")).unwrap();
     row["arch"] = json!("armv7");
     row["os"] = json!("linux");
-    bindings.insert("v:i:armv7:linux".into(), row);
+    bindings.insert(format!("{VERSION}:{INTERFACE}:armv7:linux"), row);
     let error = save(&wrong, &invalid_binding, SaveOptions::default()).unwrap_err();
     assert!(error
         .to_string()
         .contains("unregistered architecture or OS target"));
     assert!(!wrong.exists());
 
-    let version = package.tables["versions"]["v"].clone();
+    let mut prefixed = package.clone();
+    prefixed.tables.get_mut("versions").unwrap().get_mut(VERSION).unwrap()["binding_hash"] =
+        json!(format!("sha256:{BINDING_DIGEST}"));
+    let error = save(&wrong, &prefixed, SaveOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("versions: invalid binding_hash"));
+    assert!(!wrong.exists());
+
+    let version = package.tables["versions"][VERSION].clone();
     package
         .tables
         .get_mut("functions")

@@ -95,10 +95,7 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
             } else {
                 context["dependencies"] = json!(package.manifest.dependencies);
             }
-            let context_hash = format!(
-                "sha256:{}",
-                hash(&("llmlang-verification-context/v1", context))?
-            );
+            let context_hash = hash(&("llmlang-verification-context/v1", context))?;
             let mut row = json!({
                 "kind": "call_compatibility",
                 "caller_impl_hash": caller,
@@ -106,10 +103,7 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
                 "caller_required_contract_hash": required,
                 "verification_context_hash": context_hash,
             });
-            let id = format!(
-                "sha256:{}",
-                hash(&("llmlang-verification-obligation/v1", &row))?
-            );
+            let id = hash(&("llmlang-verification-obligation/v1", &row))?;
             row["obligation_hash"] = json!(id);
             rows.insert(id, row);
         }

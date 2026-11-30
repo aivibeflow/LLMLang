@@ -1533,7 +1533,7 @@ fn check_current_state(state: &State) -> Result<()> {
     {
         return Err(ServerError::new(
             "UnsupportedProfile",
-            "server state requires migration to SPG v10",
+            "server state requires migration to SPG v11",
         ));
     }
     Ok(())
@@ -1738,7 +1738,7 @@ struct Build {
 mod tests {
     use super::*;
 
-    fn private_state_directory() -> tempfile::TempDir {
+    pub(super) fn private_state_directory() -> tempfile::TempDir {
         tempfile::Builder::new()
             .permissions(fs::Permissions::from_mode(0o700))
             .tempdir()

@@ -290,16 +290,15 @@ macro_rules! table_records {
                         if matches!(table, "functions" | "bindings") {
                             super::target_scope(row).map_err(|error| invalid(format!("{table}: {error}")))?;
                         }
-                        match table {
-                            "functions" => {
-                                let hash = row["function_signature_hash"].as_str()
-                                    .ok_or_else(|| invalid("missing function signature hash"))?;
-                                super::check_hash(hash.strip_prefix("sha256:")
-                                    .ok_or_else(|| invalid("invalid function signature hash"))?)?;
-                                super::signature::validate_block(row["canonical_body"].as_str()
-                                    .ok_or_else(|| invalid("canonical body must be source text"))?)?;
+                        for (name, value) in fields {
+                            if name.ends_with("_hash") || name.ends_with("_digest") {
+                                super::check_hash(value.as_str().unwrap_or_default())
+                                    .map_err(|_| invalid(format!("{table}: invalid {name}")))?;
                             }
-                            _ => {}
+                        }
+                        if table == "functions" {
+                            super::signature::validate_block(row["canonical_body"].as_str()
+                                .ok_or_else(|| invalid("canonical body must be source text"))?)?;
                         }
                         if key != Self::key(table, row)? {
                             return Err(invalid(format!("{table}: row key does not match primary key columns")));

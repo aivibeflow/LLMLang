@@ -518,18 +518,12 @@ fn convert_verification(program: &mut Program, ids: &Identities) -> Result<()> {
             .as_object_mut()
             .ok_or_else(|| validation("invalid v9 obligation"))?;
         material.remove("obligation_hash");
-        row["verification_context_hash"] = json!(format!(
-            "sha256:{}",
-            hash(&(
-                "llmlang-upgrade-v9-verification-context/v1",
-                &program.manifest,
-                &row,
-            ))?
-        ));
-        let id = format!(
-            "sha256:{}",
-            hash(&("llmlang-verification-obligation/v1", &row))?
-        );
+        row["verification_context_hash"] = json!(hash(&(
+            "llmlang-upgrade-v9-verification-context/v1",
+            &program.manifest,
+            &row,
+        ))?);
+        let id = hash(&("llmlang-verification-obligation/v1", &row))?;
         row["obligation_hash"] = json!(id);
         insert_row(rows, id, row)?;
     }

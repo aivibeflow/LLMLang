@@ -88,7 +88,7 @@ its first managed launch.
   "initial_version": "v8",
   "releases": {
     "v8": {"binary": "/opt/llmlang/v8/llmlang-server", "state_format": 8},
-    "v10": {"binary": "/opt/llmlang/v10/llmlang-server", "state_format": 10}
+    "v11": {"binary": "/opt/llmlang/v11/llmlang-server", "state_format": 11}
   }
 }
 ```
@@ -98,7 +98,7 @@ Poll the same tool with the returned `operation_id`. A retry with the same
 key and version returns the same operation, including after reconnecting.
 
 ```json
-{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"upgrade_server","arguments":{"version":"v10","idempotency_key":"switch-to-v10"}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"upgrade_server","arguments":{"version":"v11","idempotency_key":"switch-to-v11"}}}
 ```
 
 The result has status `running`, `succeeded`, or `failed`, and includes the
@@ -117,7 +117,13 @@ it restores the previous binary and directory. A supervisor restart recovers
 an interrupted switch from the adjacent upgrade journal. The retained backup
 contains the previous state and its verification history. An edited in-memory
 scalar workspace or an uncommitted edited native workspace blocks the upgrade.
-The current release migrates server state formats 6 through 9 to format 10. It preserves each old binding scope. The new function columns `arch` and `os` default to empty strings. Migration from v9 marks the Linux syscall implementations and the raw syscall primitive as Linux x86-64. Canonical function signatures remain in `function_signatures`.
+The current release migrates server state formats 6 through 10 to format 11.
+It preserves binding scopes and adds empty function target columns for formats
+earlier than v10. Migration from v9 gives the Linux syscall implementations
+and the raw syscall primitive Linux x86-64 scopes. Format 11 writes textual
+package hashes as 64 lowercase hex digits. Migration updates references and
+dependency pins, rebuilds managed packages and invalidates old verification
+evidence. The result maps old snapshot IDs to new snapshot IDs.
 
 For v9 catalogs with the retired `UI8`, `UI16`, `UI32`, or `UI64`
 spellings, migration converts the affected packages and their dependency

@@ -164,7 +164,6 @@ fn require_text(value: &str, what: &str) -> Result<()> {
 }
 
 fn require_hash(value: &str, what: &str) -> Result<()> {
-    let value = value.strip_prefix("sha256:").unwrap_or(value);
     if value.len() == 64
         && value
             .bytes()
@@ -236,7 +235,8 @@ pub(super) fn contract_identity<'a>(
         &json!({
             "kind": kind, "state_signature": state_signature,
             "language_version": manifest.language_version,
-            "language_component_registry_digest": manifest.language_component_registry_digest,
+            // The v3 hash input keeps its original registry encoding.
+            "language_component_registry_digest": format!("sha256:{}", manifest.language_component_registry_digest),
             "rules": rule_hashes.collect::<Vec<_>>(),
         }),
     )
@@ -269,10 +269,7 @@ pub(super) fn binding_identity(package: &Package, version_hash: &str) -> Result<
         .values()
         .filter(|row| row["version_hash"] == version_hash)
         .collect();
-    Ok(format!(
-        "sha256:{}",
-        hash("llmlang-server-bindings-v3", &json!({"bindings": rows}))?
-    ))
+    hash("llmlang-server-bindings-v3", &json!({"bindings": rows}))
 }
 
 fn check_expected<T: PartialEq + std::fmt::Debug>(

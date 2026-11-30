@@ -453,10 +453,9 @@ pub(super) fn exact_hash(expr: Option<&Expr>, span: Span, role: &str) -> Result<
     if let Some(Expr::Lit(literal)) = expr {
         if let Lit::Str(text) = &literal.lit {
             let hash = text.value();
-            let digits = hash.strip_prefix("sha256:").unwrap_or(&hash);
             if literal.attrs.is_empty()
-                && digits.len() == 64
-                && digits
+                && hash.len() == 64
+                && hash
                     .bytes()
                     .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             {

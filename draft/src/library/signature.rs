@@ -327,17 +327,23 @@ fn digest(manifest: &Manifest, text: &str) -> String {
     digest.update(b"llmlang-function-signature/v2\0");
     digest.update(manifest.language_version.as_bytes());
     digest.update(b"\0");
+    // Retain the v2 hash input so the v11 storage change only changes the spelling.
+    digest.update(b"sha256:");
     digest.update(manifest.language_component_registry_digest.as_bytes());
     digest.update(b"\0");
     digest.update(text.as_bytes());
-    format!("sha256:{:x}", digest.finalize())
+    format!("{:x}", digest.finalize())
 }
 
 /// Decode a stored v9 signature and check its original identity during offline migration.
 #[doc(hidden)]
 pub fn decode_v9_signature(manifest: &Manifest, hash: &str, text: &str) -> Result<Value> {
-    super::check_manifest(manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
-    if digest(manifest, text) != hash {
+    let mut manifest = manifest.clone();
+    if let Some(digest) = manifest.language_component_registry_digest.strip_prefix("sha256:") {
+        manifest.language_component_registry_digest = digest.into();
+    }
+    super::check_manifest(&manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
+    if hash.strip_prefix("sha256:") != Some(digest(&manifest, text).as_str()) {
         return Err(invalid("function signature hash mismatch"));
     }
     let typed = decode_signature(text)?;

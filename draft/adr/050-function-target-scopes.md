@@ -22,7 +22,7 @@ pair. In `put_function`, an omitted column defaults to the empty string.
 | `arch` | Case-sensitive ASCII string | Registered architecture or the empty string. |
 | `os` | Case-sensitive ASCII string | Registered operating system or the empty string. |
 
-The repository profile is `llmlang.spg.tables.v10`. The Protobuf
+Repository profile `llmlang.spg.tables.v10` introduced the target columns. The Protobuf
 `FunctionRecord` adds `arch` as field 7 and `os` as field 8. Both
 columns are present in the logical row and its dump even when empty.
 The Content Hash covers both. The implementation identity includes
