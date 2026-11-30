@@ -391,6 +391,235 @@ def check_source_arithmetic(client):
     assert verified["ok"], verified
 
 
+STRUCTURE_ACCOUNT_DECLARATION = {
+    "name": "bank.Account",
+    "fields": [{"name": "balance", "type": "I64"}],
+    "parents": [],
+    "field_access": "owner",
+    "copy_policy": "structural",
+}
+
+STRUCTURE_STATE_SIGNATURE = {
+    "roles": [{"name": "self", "shape": {"fields": [{"name": "balance", "type": "I64"}]}}],
+    "compatibility": "static",
+}
+
+
+def structure_operations():
+    """One atomic batch: state contract, declaration, name binding, and an
+    ordinary scalar function, with no runtime instances (C02 acceptance)."""
+    return [
+        {"op": "set_version", "version": "1.0.0", "expected_version": None},
+        {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+         "state_signature": STRUCTURE_STATE_SIGNATURE,
+         "rules": [{"kind": "invariant", "predicate": "self.balance >= 0",
+                    "check_boundary": "operation_exit"}]},
+        {"op": "put_structure", "id": "account",
+         "declaration": STRUCTURE_ACCOUNT_DECLARATION,
+         "contract_hash": local("account_contract"),
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": "bank.Account", "structure": local("account"),
+         "expected_structure": None},
+        contract("fn_contract", 42),
+        implementation("answer", constant(42), local("fn_contract")),
+        {"op": "put_interface", "id": "public", "name": "bank.answer",
+         "public_contract": local("fn_contract")},
+        {"op": "bind", "interface": local("public"), "implementation": local("answer"),
+         "expected_implementation": None},
+    ]
+
+
+def object_uri(scope, table, key):
+    from urllib.parse import quote
+    return f"{scope}/object/{table}/{quote(key, safe='-._~')}"
+
+
+def check_structure_authoring(executable, root, python):
+    # A dedicated state directory: the positive case commits the bank package
+    # and other exercise checks assert that the author state stays uncommitted.
+    state = root / "structure-state"
+    with server(executable, state, python) as client:
+        run_structure_authoring(client, executable, root, python)
+
+
+def run_structure_authoring(client, executable, root, python):
+    workspace = client.call("create_package", {"name": "bank", "language_version": "1.5.8.0.0"})
+    workspace_id = workspace["workspace_id"]
+    applied = client.call("apply_change_set",
+                          apply_request(workspace_id, 0, "structures", structure_operations()))
+    identities = applied["identities"]
+    assert set(identities) == {"account", "account_contract", "answer", "fn_contract", "public"}, identities
+    account = identities["account"]
+    assert account.startswith("sha256:") and re.fullmatch(r"sha256:[0-9a-f]{64}", account), account
+    state_contract = identities["account_contract"]
+    assert applied["structures"] == {"bank.Account": account}, applied
+    assert applied["affected_functions"] == [], applied
+
+    # Canonical objects and dependency edges through MCP resources.
+    uri = f"llmlang://workspace/{workspace_id}"
+    structure = read_object(client, object_uri(uri, "structures", account))
+    assert structure["row"]["canonical_declaration"] == {
+        **STRUCTURE_ACCOUNT_DECLARATION, "contract_hash": state_contract,
+    }, structure
+    assert structure["row"]["contract_hash"] == state_contract, structure
+    outgoing = {(link["relation"], link["uri"]) for link in structure["outgoing"]}
+    assert any(relation == "OwningContract"
+               and link == object_uri(uri, "contracts", state_contract)
+               for relation, link in outgoing), structure
+    assert any(relation == "StructureType" for relation, _ in outgoing), structure
+    contract_view = read_object(client, object_uri(uri, "contracts", state_contract))
+    assert contract_view["row"]["contract_kind"] == "structure", contract_view
+    assert contract_view["row"]["state_signature"] == STRUCTURE_STATE_SIGNATURE, contract_view
+    assert any(link["relation"] == "OwningContract"
+               and link["uri"] == object_uri(uri, "structures", account)
+               for link in contract_view["incoming"]), contract_view
+    rule_views = [link["uri"] for link in contract_view["incoming"]
+                  if "/contract_rules/" in link["uri"]]
+    assert len(rule_views) == 1, contract_view
+    rule = read_object(client, rule_views[0])
+    assert rule["row"]["kind"] == "invariant" and rule["row"]["predicate"] == "self.balance >= 0", rule
+    assert rule["row"]["check_boundary"] == "operation_exit", rule
+
+    verified = client.call("verify_workspace", scope(workspace, applied["revision"]))
+    assert verified["report"]["ok"] and verified["failures"] == [], verified
+    committed = client.call("commit_workspace", scope(workspace, applied["revision"]))
+
+    # Round-trip: import the dump into a fresh server and compare the exact
+    # selection and identity.
+    with server(executable, root / "structure-import", python) as fresh:
+        loaded = fresh.call("import_package", {"path": committed["package_path"]})
+        assert loaded["snapshot_id"] == committed["snapshot_id"]
+        reopened = fresh.call("open_workspace", {"snapshot_id": loaded["snapshot_id"]})
+        fresh_id = reopened["workspace_id"]
+        assert reopened["revision"] == 0 and reopened["structures"] == {"bank.Account": account}, reopened
+        imported = read_object(fresh, object_uri(f"llmlang://snapshot/{loaded['snapshot_id']}", "structures", account))
+        assert imported["row"] == structure["row"], imported
+        assert imported["content_hash"] == structure["content_hash"], imported
+        fresh_uri = f"llmlang://workspace/{fresh_id}"
+
+        # Each negative case fails its ChangeSet and leaves the prior
+        # revision (and selection) intact.
+        other = {
+            "name": "bank.Other",
+            "fields": [{"name": "balance", "type": "I64"}],
+            "parents": [], "field_access": "owner", "copy_policy": "structural",
+        }
+        domain_signature = {
+            "roles": [
+                {"name": "left", "shape": {"fields": [{"name": "balance", "type": "I64"}]}},
+                {"name": "right", "shape": {"fields": [{"name": "balance", "type": "I64"}]}},
+            ],
+            "compatibility": "static",
+        }
+        cases = {
+            "mismatched-contract-kind": [
+                {"op": "put_state_contract", "id": "attached", "kind": "domain",
+                 "state_signature": domain_signature, "rules": []},
+                {"op": "put_structure", "id": "wrong", "declaration": other,
+                 "contract_hash": local("attached"), "representation_requirements": {}},
+            ],
+            "incompatible-state-signature": [
+                {"op": "put_state_contract", "id": "attached", "kind": "structure",
+                 "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+                     {"name": "balance", "type": "Bool"}]}}], "compatibility": "static"},
+                 "rules": []},
+                {"op": "put_structure", "id": "wrong", "declaration": other,
+                 "contract_hash": local("attached"), "representation_requirements": {}},
+            ],
+            "wrong-local-reference-kind": [
+                {"op": "put_function", "id": "fn", "signature": "() -> I64",
+                 "canonical_body": [["return", ["i64", 0]]],
+                 "provided_contract": identities["fn_contract"]},
+                {"op": "put_structure", "id": "wrong",
+                 "declaration": {**other, "fields": [{"name": "x", "type": local("fn")}]},
+                 "representation_requirements": {}},
+            ],
+            "unknown-state-field": [
+                {"op": "put_state_contract", "id": "bad_rule", "kind": "structure",
+                 "state_signature": STRUCTURE_STATE_SIGNATURE,
+                 "rules": [{"kind": "invariant", "predicate": "self.balanc >= 0",
+                            "check_boundary": "write"}]},
+            ],
+            "undeclared-boundary": [
+                {"op": "put_state_contract", "id": "bad_rule", "kind": "structure",
+                 "state_signature": STRUCTURE_STATE_SIGNATURE,
+                 "rules": [{"kind": "invariant", "predicate": "self.balance >= 0",
+                            "check_boundary": "return"}]},
+            ],
+            "invariant-uses-transition-view": [
+                {"op": "put_state_contract", "id": "bad_rule", "kind": "structure",
+                 "state_signature": STRUCTURE_STATE_SIGNATURE,
+                 "rules": [{"kind": "invariant", "predicate": "before.self.balance >= 0",
+                            "check_boundary": "write"}]},
+            ],
+            "unauthorized-selection": [
+                {"op": "bind_structure", "name": "bank.Account", "structure": account,
+                 "expected_structure": None},
+            ],
+            "stale-expected-binding": [
+                {"op": "bind_structure", "name": "bank.Account", "structure": account,
+                 "expected_structure": "sha256:" + "0" * 64},
+            ],
+        }
+        for label, operations in cases.items():
+            error = fresh.call("apply_change_set",
+                               apply_request(fresh_id, 0, label, operations), succeeds=False)
+            assert error["code"] in {"InvalidArguments", "MissingReference", "Conflict"}, (label, error)
+            view = fresh.call("inspect_workspace", {"workspace_id": fresh_id})
+            assert view["revision"] == 0 and view["structures"] == {"bank.Account": account}, (label, view)
+
+        # The expected binding is required (nullable), not optional.
+        error = fresh.call("apply_change_set", apply_request(fresh_id, 0, "missing-expected", [
+            {"op": "bind_structure", "name": "bank.Account", "structure": account},
+        ]), succeeds=False)
+        assert "expected_structure" in error["message"], error
+
+        # A staged declaration without bind_structure does not select a name.
+        staged = fresh.call("apply_change_set", apply_request(fresh_id, 0, "no-bind", [
+            {"op": "put_structure", "id": "temp",
+             "declaration": {"name": "bank.Temp", "fields": [], "parents": [],
+                             "field_access": "open", "copy_policy": "structural"},
+             "representation_requirements": {}},
+        ]))
+        assert staged["identities"]["temp"].startswith("sha256:"), staged
+        assert staged["structures"] == {"bank.Account": account}, staged
+
+        # Unbinding preserves the exact historic pin and blocks new lookups
+        # through the selection.
+        unbound = fresh.call("apply_change_set", apply_request(fresh_id, staged["revision"], "unbind", [
+            {"op": "unbind_structure", "name": "bank.Account", "expected_structure": account},
+        ]))
+        assert unbound["structures"] == {}, unbound
+        assert unbound["revision"] == staged["revision"] + 1
+        still = read_object(fresh, object_uri(fresh_uri, "structures", account))
+        assert still["row"] == structure["row"] and still["content_hash"] == structure["content_hash"], still
+        # The idempotency receipt replays without a second mutation.
+        replay = fresh.call("apply_change_set", apply_request(fresh_id, staged["revision"], "unbind", [
+            {"op": "unbind_structure", "name": "bank.Account", "expected_structure": account},
+        ]))
+        assert replay == unbound, replay
+        refused = fresh.call("apply_change_set", apply_request(fresh_id, unbound["revision"], "lookup-after-unbind", [
+            {"op": "put_structure", "id": "by_name",
+             "declaration": {**other, "name": "bank.Line",
+                             "fields": [{"name": "start", "type": "bank.Account"}]},
+             "representation_requirements": {}},
+        ]), succeeds=False)
+        assert "not selected by the catalog" in refused["message"], refused
+        rebound = fresh.call("apply_change_set", apply_request(fresh_id, unbound["revision"], "rebind", [
+            {"op": "bind_structure", "name": "bank.Account", "structure": account,
+             "expected_structure": None},
+        ]))
+        assert rebound["structures"] == {"bank.Account": account}, rebound
+        error = fresh.call("apply_change_set", apply_request(fresh_id, rebound["revision"], "stale-unbind", [
+            {"op": "unbind_structure", "name": "bank.Account",
+             "expected_structure": "sha256:" + "1" * 64},
+        ]), succeeds=False)
+        assert error["code"] == "Conflict", error
+        view = fresh.call("inspect_workspace", {"workspace_id": fresh_id})
+        assert view["revision"] == rebound["revision"], view
+        assert view["structures"] == {"bank.Account": account}, view
+
+
 def check_documentation(client):
     prefix = "llmlang://doc/"
     pages = {
@@ -1426,6 +1655,7 @@ def exercise(executable, root, python):
         check_scalar_source(client)
         check_contract_reuse(client)
         check_source_arithmetic(client)
+        check_structure_authoring(executable, root, python)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")

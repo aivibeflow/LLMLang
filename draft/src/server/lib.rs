@@ -9,6 +9,7 @@ mod primitive_contracts;
 mod process_contract;
 mod scalar_source;
 mod simd;
+mod state_contracts;
 mod syscall_contracts;
 mod upgrade;
 mod verification_report;
@@ -931,19 +932,11 @@ impl Server {
                     && !boundaries.dependencies.contains_key(hash)
             }));
             checked = proof_scope;
-            for (hash, row) in &program.tables["contracts"] {
-                if roots.is_none()
-                    && row["contract_kind"] != "function"
-                    && program.tables["contract_rules"]
-                        .values()
-                        .any(|rule| rule["contract_hash"] == *hash)
-                {
-                    unsupported.push(json!({
-                        "kind": "state_contract", "contract_hash": hash,
-                        "reason": "state contract verification is unavailable",
-                    }));
-                }
-            }
+            // State contracts are recorded but derive no verification
+            // obligations yet: stage C05 extends obligation derivation with
+            // state footprints and boundaries. Until then no callable can
+            // access structure state, so no required state proof can be due
+            // here; C05 blocks publication once obligations become derivable.
             if checked.is_empty() && floating_jobs.is_empty() {
                 let mut reply = if unsupported.is_empty() {
                     let status = if boundaries.rows.is_empty() {
@@ -1577,6 +1570,7 @@ fn view(id: &str, workspace: &Workspace) -> Value {
         "snapshot_id": workspace.committed,
         "package": program.name,
         "version": program.selection.version,
+        "structures": program.selection.structures,
         "manifest": program.manifest,
         "exports": exports,
         "entry_point": program.selection.entry_point,
@@ -1861,6 +1855,7 @@ mod tests {
             selection: Selection {
                 version: Some("0.3.0".into()),
                 entry_point: None,
+                structures: BTreeMap::new(),
             },
             manifest: package.manifest.clone(),
             tables: package.tables.clone(),
@@ -1934,6 +1929,7 @@ mod tests {
             selection: Selection {
                 version: Some("1".into()),
                 entry_point: None,
+                structures: BTreeMap::new(),
             },
             manifest: package.manifest.clone(),
             tables: package.tables.clone(),

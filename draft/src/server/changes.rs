@@ -1,6 +1,11 @@
 //! Typed workspace changes and their canonical identities.
+use super::state_contracts::{is_state_rule_kind, StateContractKind, StateRule, StateSignature};
 use crate::{native, scalar_source, ServerError};
-use llmlang_spg::{content_hash, parse_function_signature, Package};
+use llmlang_spg::{
+    canonicalize_declaration, content_hash, parse_function_signature, structure_reference,
+    supports_structures, validate_structure_hash, Package, StructureCatalog, StructureDeclaration,
+    StructureResolver, STRUCTURE_LANGUAGE_VERSION,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -12,6 +17,14 @@ type Result<T> = std::result::Result<T, ServerError>;
 pub(crate) struct Selection {
     pub version: Option<String>,
     pub entry_point: Option<String>,
+    /// Revision-scoped structure selections: qualified structure name to the
+    /// exact selected declaration identity for the candidate version. The
+    /// version selection digest covers these rows (ADR-054 `bind_structure`
+    /// and `unbind_structure` maintain this map). The field is omitted while
+    /// empty so selections of packages without structures keep their
+    /// published snapshot identities.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub structures: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -33,6 +46,7 @@ enum Table {
     Contracts,
     Functions,
     Interfaces,
+    Structures,
 }
 
 impl Table {
@@ -41,6 +55,7 @@ impl Table {
             Self::Contracts => "contracts",
             Self::Functions => "functions",
             Self::Interfaces => "interfaces",
+            Self::Structures => "structures",
         }
     }
 }
@@ -110,6 +125,102 @@ enum Operation {
         public_contract: Reference,
         previous: Option<String>,
         expected_hash: Option<String>,
+    },
+    /// Create a state contract (`structure` or `domain` kind) with its
+    /// canonical state signature and ordered rules (ADR-054
+    /// `put_state_contract`).
+    ///
+    /// Inputs: `id` is the request-scoped local ID; `kind` selects the
+    /// contract kind; `state_signature` carries the ordered roles and the
+    /// compatibility mode; `rules` are ordered `invariant`/`transition`
+    /// rules, each with a typed predicate and a declared check boundary.
+    ///
+    /// Identity: the server computes the exact contract identity under the
+    /// edition-versioned state-contract hash domain from the kind, canonical
+    /// state signature, language definition, and sorted unique rule hashes;
+    /// rules use their own state-rule domain. Local structure references in
+    /// role shapes are resolved before hashing, so clients never supply a
+    /// derived identity.
+    ///
+    /// Errors: a non-structures language edition, malformed signatures or
+    /// roles, unknown compatibility modes or boundaries, and predicates whose
+    /// role accesses do not match the declared shapes fail the whole batch.
+    /// Re-creating identical content is idempotent; a changed contract is a
+    /// new exact identity and existing pins keep the old revision.
+    ///
+    /// Edge cases: state obligations are derived and proved in stage C05;
+    /// this operation validates payloads structurally and derives no
+    /// obligations. Role shapes that reference exact structure revisions
+    /// validate the reference spelling but do not resolve the referenced
+    /// revision here (resolution happens at attachment and verification).
+    PutStateContract {
+        id: String,
+        kind: StateContractKind,
+        state_signature: StateSignature,
+        rules: Vec<StateRule>,
+    },
+    /// Stage one canonical structure declaration (ADR-054 `put_structure`).
+    ///
+    /// Inputs: `id` is the request-scoped local ID; `declaration` is the
+    /// authored payload (`name`, ordered `fields`, ordered `parents`,
+    /// `field_access`, `copy_policy`) whose type slots accept registered
+    /// scalar kinds, authored catalog names of the candidate version, exact
+    /// `{"struct_impl_hash": …}` references, `{"local": id}` references to
+    /// structures created in the same batch, and arrays thereof;
+    /// `contract_hash` optionally attaches a `structure`-kind state contract
+    /// by exact hash or local ID; `representation_requirements` is the
+    /// edition's validated representation descriptor.
+    ///
+    /// Identity: the server resolves every reference, canonicalizes authored
+    /// names against the candidate version's selected catalog, derives the
+    /// type row and the exact declaration identity, and stages both rows. The
+    /// name is not bound; use `bind_structure` to select the declaration.
+    ///
+    /// Errors: non-structures editions, unknown catalog names, unresolved or
+    /// wrong-kind local references, duplicate or colliding names, by-value
+    /// cycles (impossible by staging order but defensively rejected), copy
+    /// prohibition conflicts, and mismatched contract attachments fail the
+    /// whole batch.
+    ///
+    /// Edge cases: parent pins and nested field references must resolve to
+    /// revisions staged in this package (imported dependency revisions are
+    /// staged by their own packages and cannot be re-referenced here yet);
+    /// restaging identical content is idempotent.
+    PutStructure {
+        id: String,
+        declaration: Value,
+        #[serde(default)]
+        contract_hash: Option<Reference>,
+        representation_requirements: Value,
+    },
+    /// Select one exact declaration for a qualified structure name in the
+    /// candidate version (ADR-054 `bind_structure`).
+    ///
+    /// Inputs: `name` is the qualified structure name; `structure` resolves
+    /// the declaration by exact hash or local ID; `expected_structure` is
+    /// required and nullable — `null` asserts that the name is currently
+    /// unselected, a hash asserts the exact current selection.
+    ///
+    /// Effect: the selection is revision-scoped, enters the version
+    /// selection digest, and must agree with the declaration's own name.
+    /// Rebinding replaces the selection; stale or unauthorized expectations
+    /// conflict without advancing the revision.
+    BindStructure {
+        name: String,
+        structure: Reference,
+        #[serde(deserialize_with = "Deserialize::deserialize")]
+        expected_structure: Option<String>,
+    },
+    /// Remove a structure name selection while preserving existing exact
+    /// pins (ADR-054 `unbind_structure`).
+    ///
+    /// Inputs: `name` is the qualified structure name and `expected_structure`
+    /// is the exact hash of the required current selection. The declaration
+    /// rows remain addressable by their identities; new authored lookups
+    /// through the name fail until the name is bound again.
+    UnbindStructure {
+        name: String,
+        expected_structure: String,
     },
     Bind {
         interface: Reference,
@@ -225,21 +336,42 @@ pub(super) fn rule_identity(rule: &Value) -> Result<String> {
     hash("llmlang-server-rule-v1", rule)
 }
 
+/// Identity of one state-contract rule under its separate edition-versioned
+/// hash domain (ADR-054: state contracts and rules use their own domain,
+/// distinct from function contract rules).
+pub(super) fn state_rule_identity(rule: &Value) -> Result<String> {
+    hash("llmlang-server-state-rule-v1", rule)
+}
+
 pub(super) fn contract_identity<'a>(
     manifest: &llmlang_spg::Manifest,
     kind: &str,
     state_signature: &Value,
     rule_hashes: impl Iterator<Item = &'a String>,
 ) -> Result<String> {
-    hash(
-        "llmlang-server-contract-v3",
+    let domain = match kind {
+        // Function contracts keep the published identity domain byte-for-byte.
+        "function" => "llmlang-server-contract-v3",
+        // State contracts use a separate edition-versioned hash domain
+        // (ADR-054); the language definition enters the material. Their
+        // identities are referenced by canonical structure payloads, so they
+        // carry the golden `sha256:` spelling of structure hash references.
+        "structure" | "domain" => "llmlang-server-state-contract-v1",
+        _ => return Err(invalid(format!("unknown contract kind {kind:?}"))),
+    };
+    let identity = hash(
+        domain,
         &json!({
             "kind": kind, "state_signature": state_signature,
             "language_version": manifest.language_version,
             "language_component_registry_digest": manifest.language_component_registry_digest,
             "rules": rule_hashes.collect::<Vec<_>>(),
         }),
-    )
+    )?;
+    if domain == "llmlang-server-state-contract-v1" {
+        return Ok(format!("sha256:{identity}"));
+    }
+    Ok(identity)
 }
 
 pub(super) fn function_identity(
@@ -359,6 +491,11 @@ fn write_selection(package: &mut Package, selection: &Selection, exports: &Expor
         .get_mut("bindings")
         .expect("binding table")
         .clear();
+    package
+        .tables
+        .get_mut("structure_bindings")
+        .expect("structure binding table")
+        .clear();
     if let Some(version) = &selection.version {
         let version_hash = version_identity(version)?;
         for ((_, arch, os), (interface, implementation)) in exports {
@@ -370,6 +507,18 @@ fn write_selection(package: &mut Package, selection: &Selection, exports: &Expor
                 json!({"version_hash":version_hash,"interface_hash":interface,"arch":arch,"os":os,"impl_hash":implementation}),
             )?;
         }
+        // Revision-scoped structure selections become structure_bindings rows
+        // of the selected version and enter the version selection digest.
+        for (name, structure) in &selection.structures {
+            insert_row(
+                package,
+                "structure_bindings",
+                &format!("{version_hash}:{name}"),
+                json!({
+                    "version_hash": version_hash, "name": name, "struct_impl_hash": structure
+                }),
+            )?;
+        }
         let binding_hash = binding_identity(package, &version_hash)?;
         insert_row(
             package,
@@ -377,9 +526,12 @@ fn write_selection(package: &mut Package, selection: &Selection, exports: &Expor
             &version_hash,
             json!({"version_hash": version_hash, "version": version, "binding_hash": binding_hash}),
         )?;
-    } else if !exports.is_empty() || selection.entry_point.is_some() {
+    } else if !exports.is_empty()
+        || selection.entry_point.is_some()
+        || !selection.structures.is_empty()
+    {
         return Err(invalid(
-            "set a package version before selecting exports or an entry point",
+            "set a package version before selecting exports, an entry point, or structure names",
         ));
     }
     Ok(())
@@ -395,6 +547,8 @@ fn local_id(operation: &Operation) -> Option<(&str, Table)> {
         Operation::PutContract { id, .. } => Some((id, Table::Contracts)),
         Operation::PutFunction { id, .. } => Some((id, Table::Functions)),
         Operation::PutInterface { id, .. } => Some((id, Table::Interfaces)),
+        Operation::PutStateContract { id, .. } => Some((id, Table::Contracts)),
+        Operation::PutStructure { id, .. } => Some((id, Table::Structures)),
         _ => None,
     }
 }
@@ -420,13 +574,65 @@ fn references_in_ir(node: &Value, name: &str, callback: &mut impl FnMut(&Value))
     }
 }
 
-fn local_references(operation: &Operation) -> Result<Vec<(&str, Table)>> {
-    fn push<'a>(reference: &'a Reference, table: Table, refs: &mut Vec<(&'a str, Table)>) {
+/// Collect typed local references from the structure slots of authored
+/// payloads: bare `{"local": id}` type descriptors resolve structures;
+/// `struct_impl_hash` slots (parent pins and exact references) resolve
+/// structures; `contract_hash` slots resolve contracts. Exact hash values in
+/// those slots are validated but not recorded.
+fn structure_pins(node: &Value, refs: &mut Vec<(String, Table)>) -> Result<()> {
+    match node {
+        Value::Array(children) => {
+            for child in children {
+                structure_pins(child, refs)?;
+            }
+        }
+        Value::Object(fields) => {
+            if fields.len() == 1 {
+                if let Some(local) = fields.get("local").and_then(Value::as_str) {
+                    refs.push((local.to_owned(), Table::Structures));
+                    return Ok(());
+                }
+            }
+            for (key, child) in fields {
+                let table = match key.as_str() {
+                    "struct_impl_hash" => Table::Structures,
+                    "contract_hash" => Table::Contracts,
+                    _ => {
+                        structure_pins(child, refs)?;
+                        continue;
+                    }
+                };
+                match child {
+                    Value::String(hash) => {
+                        if table == Table::Structures {
+                            validate_structure_hash(hash)
+                                .map_err(|error| invalid(error.to_string()))?;
+                        } else {
+                            require_hash(hash, key)?;
+                        }
+                    }
+                    Value::Object(reference) if reference.len() == 1 => {
+                        let id = reference.get("local").and_then(Value::as_str).ok_or_else(
+                            || invalid(format!("invalid local reference in {key}")),
+                        )?;
+                        refs.push((id.to_owned(), table));
+                    }
+                    _ => return Err(invalid(format!("invalid reference in {key}"))),
+                }
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn local_references(operation: &Operation) -> Result<Vec<(String, Table)>> {
+    fn push(reference: &Reference, table: Table, refs: &mut Vec<(String, Table)>) {
         if let Reference::Local { local } = reference {
-            refs.push((local, table));
+            refs.push((local.clone(), table));
         }
     }
-    fn pins<'a>(node: &'a Value, refs: &mut Vec<(&'a str, Table)>) -> Result<()> {
+    fn pins(node: &Value, refs: &mut Vec<(String, Table)>) -> Result<()> {
         match node {
             Value::Array(children) => {
                 for child in children {
@@ -449,7 +655,7 @@ fn local_references(operation: &Operation) -> Result<Vec<(&str, Table)>> {
                             let id = reference.get("local").and_then(Value::as_str).ok_or_else(
                                 || invalid(format!("invalid local reference in {key}")),
                             )?;
-                            refs.push((id, table));
+                            refs.push((id.to_owned(), table));
                         }
                         _ => return Err(invalid(format!("invalid reference in {key}"))),
                     }
@@ -473,6 +679,23 @@ fn local_references(operation: &Operation) -> Result<Vec<(&str, Table)>> {
         Operation::PutInterface {
             public_contract, ..
         } => push(public_contract, Table::Contracts, &mut refs),
+        Operation::PutStateContract {
+            state_signature, ..
+        } => {
+            let value = serde_json::to_value(state_signature)
+                .map_err(|error| invalid(error.to_string()))?;
+            structure_pins(&value, &mut refs)?;
+        }
+        Operation::PutStructure {
+            declaration,
+            contract_hash,
+            ..
+        } => {
+            if let Some(reference) = contract_hash {
+                push(reference, Table::Contracts, &mut refs);
+            }
+            structure_pins(declaration, &mut refs)?;
+        }
         _ => {}
     }
     Ok(refs)
@@ -487,7 +710,12 @@ impl Locals {
     fn resolve(&self, reference: &Reference, table: Table) -> Result<String> {
         match reference {
             Reference::Hash(key) => {
-                require_hash(key, "reference")?;
+                if table == Table::Structures {
+                    // Structure identities use the golden sha256: spelling.
+                    validate_structure_hash(key).map_err(|error| invalid(error.to_string()))?;
+                } else {
+                    require_hash(key, "reference")?;
+                }
                 Ok(key.clone())
             }
             Reference::Local { local } => {
@@ -533,11 +761,76 @@ impl Locals {
     }
 }
 
+/// Replace typed local references in the structure slots of an authored
+/// payload with their resolved exact identities: bare `{"local": id}` type
+/// descriptors become the golden exact-reference object, and reference-valued
+/// `struct_impl_hash` and `contract_hash` slots become exact hash strings.
+/// The payload keeps declaration order; resolution happens before canonical
+/// hashing so clients never supply a derived identity.
+fn rewrite_structure_slots(node: &mut Value, locals: &Locals) -> Result<()> {
+    match node {
+        Value::Array(children) => {
+            for child in children {
+                rewrite_structure_slots(child, locals)?;
+            }
+        }
+        Value::Object(fields) => {
+            if fields.len() == 1 && fields.contains_key("local") {
+                let reference: Reference = serde_json::from_value(node.take())
+                    .map_err(|error| invalid(error.to_string()))?;
+                // Type descriptors and role shapes spell exact references as
+                // the golden reference object.
+                *node = structure_reference(&locals.resolve(&reference, Table::Structures)?)
+                    .map_err(|error| invalid(error.to_string()))?;
+                return Ok(());
+            }
+            for (key, child) in fields.iter_mut() {
+                let table = match key.as_str() {
+                    "struct_impl_hash" => Table::Structures,
+                    "contract_hash" => Table::Contracts,
+                    _ => {
+                        rewrite_structure_slots(child, locals)?;
+                        continue;
+                    }
+                };
+                let is_local = child
+                    .as_object()
+                    .is_some_and(|fields| fields.len() == 1 && fields.contains_key("local"));
+                if is_local {
+                    let reference: Reference = serde_json::from_value(child.take())
+                        .map_err(|error| invalid(error.to_string()))?;
+                    *child = Value::String(locals.resolve(&reference, table)?);
+                }
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+/// The selected structure catalog for authored name resolution: the exact
+/// declarations selected by the candidate version, or an empty catalog when
+/// no version is selected yet.
+fn structure_catalog(
+    package: &Package,
+    version: &Option<String>,
+) -> Result<StructureCatalog> {
+    match version {
+        Some(version) => {
+            let version_hash = version_identity(version)?;
+            StructureCatalog::from_version(package, &version_hash)
+                .map_err(|error| invalid(error.to_string()))
+        }
+        None => Ok(StructureCatalog::new()),
+    }
+}
+
 fn put(
     package: &mut Package,
     baseline: &Package,
     operation: &Operation,
     locals: &Locals,
+    version: &Option<String>,
 ) -> Result<String> {
     match operation {
         Operation::PutContract {
@@ -662,6 +955,108 @@ fn put(
             )?;
             Ok(identity)
         }
+        Operation::PutStateContract {
+            rules,
+            state_signature,
+            kind,
+            ..
+        } => {
+            if !supports_structures(&package.manifest.language_version) {
+                return Err(invalid(format!(
+                    "state contracts require language edition {STRUCTURE_LANGUAGE_VERSION}, found {}",
+                    package.manifest.language_version
+                )));
+            }
+            let mut signature_value = serde_json::to_value(state_signature)
+                .map_err(|error| invalid(error.to_string()))?;
+            rewrite_structure_slots(&mut signature_value, locals)?;
+            let signature: StateSignature = serde_json::from_value(signature_value.clone())
+                .map_err(|error| invalid(error.to_string()))?;
+            super::state_contracts::validate_state_signature(&package.manifest, *kind, &signature)?;
+            let mut canonical = BTreeMap::new();
+            for rule in rules {
+                super::state_contracts::validate_state_rule(&package.manifest, rule, &signature)?;
+                let content =
+                    serde_json::to_value(rule).map_err(|error| invalid(error.to_string()))?;
+                let identity = state_rule_identity(&content)?;
+                if canonical.insert(identity, content).is_some() {
+                    return Err(invalid("duplicate state contract rule"));
+                }
+            }
+            let identity = contract_identity(
+                &package.manifest,
+                kind.as_str(),
+                &signature_value,
+                canonical.keys(),
+            )?;
+            let mut texts: BTreeSet<_> = BTreeSet::new();
+            let mut reviews = Vec::new();
+            if let Some(existing) = package.tables["contracts"].get(&identity) {
+                if let Some(stored) = existing["user_request_texts"].as_array() {
+                    texts.extend(stored.iter().filter_map(Value::as_str).map(str::to_owned));
+                }
+                if let Some(stored) = existing["review_records"].as_array() {
+                    reviews.clone_from(stored);
+                }
+            }
+            let content = json!({
+                "contract_hash": identity, "contract_kind": kind.as_str(),
+                "state_signature": signature_value,
+                "user_request_texts": texts, "review_records": reviews
+            });
+            package
+                .tables
+                .get_mut("contracts")
+                .expect("contract table")
+                .insert(identity.clone(), content);
+            for (rule_hash, mut content) in canonical {
+                content["contract_hash"] = json!(identity);
+                content["rule_hash"] = json!(rule_hash);
+                insert_row(
+                    package,
+                    "contract_rules",
+                    &format!("{identity}:{rule_hash}"),
+                    content,
+                )?;
+            }
+            Ok(identity)
+        }
+        Operation::PutStructure {
+            declaration,
+            contract_hash,
+            representation_requirements,
+            ..
+        } => {
+            let mut authored = declaration.clone();
+            rewrite_structure_slots(&mut authored, locals)?;
+            if authored
+                .as_object()
+                .is_some_and(|fields| fields.contains_key("contract_hash"))
+            {
+                return Err(invalid(
+                    "pass the attached contract as the operation's contract_hash reference, not inside the declaration payload",
+                ));
+            }
+            let contract = contract_hash
+                .as_ref()
+                .map(|reference| locals.resolve(reference, Table::Contracts))
+                .transpose()?;
+            let mut resolved = StructureResolver::new();
+            resolved
+                .insert_package(package)
+                .map_err(|error| invalid(error.to_string()))?;
+            let mut canonical = canonicalize_declaration(
+                &package.manifest,
+                &structure_catalog(package, version)?,
+                &authored,
+            )
+            .map_err(|error| invalid(error.to_string()))?;
+            canonical.contract_hash = contract;
+            let identities = package
+                .stage_structure(&canonical, representation_requirements, &resolved)
+                .map_err(|error| invalid(error.to_string()))?;
+            Ok(identities.struct_impl_hash)
+        }
         _ => unreachable!("only creations have local IDs"),
     }
 }
@@ -670,9 +1065,12 @@ fn create_objects(
     package: &mut Package,
     baseline: &Package,
     operations: &[Operation],
+    version: &Option<String>,
 ) -> Result<Locals> {
     // Resolve all creations before applying selection operations. A request may
-    // place a binding or a function before the objects it refers to.
+    // place a binding or a function before the objects it refers to. The
+    // caller resolves set_version operations first, so creations canonicalize
+    // authored structure names against the batch's selected version catalog.
     let mut pending = BTreeMap::new();
     let mut locals = Locals {
         identities: BTreeMap::new(),
@@ -688,7 +1086,7 @@ fn create_objects(
         }
     }
     let mut remaining = BTreeMap::new();
-    let mut dependents = BTreeMap::<&str, Vec<&str>>::new();
+    let mut dependents = BTreeMap::<String, Vec<&str>>::new();
     let mut ready = BTreeSet::new();
     for (&id, (_, refs)) in &pending {
         remaining.insert(id, refs.len());
@@ -696,18 +1094,18 @@ fn create_objects(
             ready.insert(id);
         }
         for (dependency, table) in refs {
-            if locals.kinds.get(*dependency) != Some(table) {
+            if locals.kinds.get(dependency.as_str()) != Some(table) {
                 return Err(missing(format!(
                     "local {dependency} does not identify a {}",
                     table.table()
                 )));
             }
-            dependents.entry(dependency).or_default().push(id);
+            dependents.entry(dependency.clone()).or_default().push(id);
         }
     }
     while let Some(id) = ready.pop_first() {
         let (operation, _) = pending.remove(id).expect("pending local ID");
-        let identity = put(package, baseline, operation, &locals)?;
+        let identity = put(package, baseline, operation, &locals, version)?;
         locals.identities.insert(id.to_owned(), identity);
         for dependent in dependents.get(id).into_iter().flatten() {
             let count = remaining
@@ -739,12 +1137,12 @@ fn references_to(
     for (id, function) in &package.tables["functions"] {
         let found = match table {
             Table::Contracts => function["provided_contract_hash"].as_str() == Some(hash),
-            _ => false,
+            Table::Functions | Table::Interfaces | Table::Structures => false,
         };
         let pin = match table {
             Table::Contracts => Some("required_contract_hash"),
             Table::Functions => Some("callee_impl_hash"),
-            Table::Interfaces => None,
+            Table::Interfaces | Table::Structures => None,
         };
         let mut found_in_ir = false;
         if let Some(pin) = pin {
@@ -821,23 +1219,78 @@ pub(crate) fn apply(
     let baseline = &*package;
     let mut candidate = baseline.clone();
     let mut selected = selection.clone();
-    let locals = create_objects(&mut candidate, baseline, &operations)?;
+    // Apply version selection first so creations resolve authored structure
+    // names against the batch's selected version catalog.
+    for operation in &operations {
+        if let Operation::SetVersion {
+            version,
+            expected_version,
+        } = operation
+        {
+            require_text(version, "version")?;
+            check_expected(
+                selected.version.as_ref(),
+                expected_version.as_ref(),
+                "package version",
+            )?;
+            selected.version = Some(version.clone());
+        }
+    }
+    let locals = create_objects(&mut candidate, baseline, &operations, &selected.version)?;
     let mut exports = exports(baseline)?;
     let mut removed = BTreeMap::new();
     let mut seeds = BTreeSet::new();
     for operation in operations {
         match operation {
-            Operation::SetVersion {
-                version,
-                expected_version,
+            Operation::SetVersion { .. } => {}
+            Operation::BindStructure {
+                name,
+                structure,
+                expected_structure,
             } => {
-                require_text(&version, "version")?;
-                check_expected(
-                    selected.version.as_ref(),
-                    expected_version.as_ref(),
-                    "package version",
+                llmlang_spg::validate_qualified_name(&name)
+                    .map_err(|error| invalid(error.to_string()))?;
+                let structure = locals.resolve(&structure, Table::Structures)?;
+                let declaration = candidate.tables["structures"].get(&structure).ok_or_else(
+                    || missing(format!("structure binding selects missing declaration {structure}")),
                 )?;
-                selected.version = Some(version);
+                let declaration = StructureDeclaration::decode(
+                    &candidate.manifest,
+                    &declaration["canonical_declaration"],
+                )
+                .map_err(|error| invalid(error.to_string()))?;
+                if declaration.name != name {
+                    return Err(invalid(format!(
+                        "structure binding name {name:?} does not agree with the declaration {:?}",
+                        declaration.name
+                    )));
+                }
+                // The expected binding is required and nullable: null asserts
+                // that the name is unselected, a hash asserts the exact
+                // current selection (ADR-054 bind_structure).
+                check_expected(
+                    selected.structures.get(&name),
+                    expected_structure.as_ref(),
+                    "structure binding",
+                )?;
+                selected.structures.insert(name, structure);
+            }
+            Operation::UnbindStructure {
+                name,
+                expected_structure,
+            } => {
+                llmlang_spg::validate_qualified_name(&name)
+                    .map_err(|error| invalid(error.to_string()))?;
+                validate_structure_hash(&expected_structure)
+                    .map_err(|error| invalid(error.to_string()))?;
+                check_expected(
+                    selected.structures.get(&name),
+                    Some(&expected_structure),
+                    "structure binding",
+                )?;
+                // Exact pins in structures, signatures, and parent references
+                // are untouched; only the revision-scoped selection is removed.
+                selected.structures.remove(&name);
             }
             Operation::PinDependency {
                 name,
@@ -931,6 +1384,11 @@ pub(crate) fn apply(
                 identity,
                 expected_hash,
             } => {
+                if table == Table::Structures {
+                    return Err(invalid(
+                        "structure revisions are immutable; a declaration stays addressable by its exact identity",
+                    ));
+                }
                 let current = row(&candidate, table, &identity)?;
                 check_expected(
                     Some(&hash(&identity, current)?),
@@ -988,7 +1446,11 @@ pub(crate) fn apply(
             }
             Operation::PutFunction { .. }
             | Operation::PutContract { .. }
-            | Operation::PutInterface { .. } => {}
+            | Operation::PutInterface { .. }
+            // Creations are applied by create_objects; they carry no
+            // selection effects and no removed-object seeds.
+            | Operation::PutStateContract { .. }
+            | Operation::PutStructure { .. } => {}
         }
     }
     for ((_, identity), table) in removed {
@@ -1027,11 +1489,21 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
         let fields = body.as_object_mut().expect("rule row");
         fields.remove("contract_hash");
         fields.remove("rule_hash");
-        let rule = serde_json::from_value(body)
-            .map_err(|error| invalid(format!("invalid contract rule: {error}")))?;
-        if rule_identity(&canonical_rule(&rule)?)? != identity
-            || key != &format!("{contract}:{identity}")
-        {
+        // State rule kinds and function rule kinds carry different columns and
+        // hash under their own domains.
+        let recomputed = match string(&body, "kind")? {
+            kind if is_state_rule_kind(kind) => {
+                let rule: StateRule = serde_json::from_value(body.clone())
+                    .map_err(|error| invalid(format!("invalid state contract rule: {error}")))?;
+                state_rule_identity(&serde_json::to_value(&rule).map_err(|e| invalid(e.to_string()))?)?
+            }
+            _ => {
+                let rule = serde_json::from_value(body.clone())
+                    .map_err(|error| invalid(format!("invalid contract rule: {error}")))?;
+                rule_identity(&canonical_rule(&rule)?)?
+            }
+        };
+        if recomputed != identity || key != &format!("{contract}:{identity}") {
             return Err(invalid(format!("invalid rule identity {key}")));
         }
         rules
@@ -1062,7 +1534,7 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
     let exports = exports(package)?;
     let mut candidate = package.clone();
     write_selection(&mut candidate, selection, &exports)?;
-    for table in ["versions", "bindings"] {
+    for table in ["versions", "bindings", "structure_bindings"] {
         if candidate.tables[table] != package.tables[table] {
             return Err(invalid(format!("invalid identities in {table}")));
         }
@@ -1132,5 +1604,366 @@ mod tests {
             result.identities["callee"],
         );
         check_identities(&package, &selection).unwrap();
+    }
+
+    fn structures_package() -> Package {
+        Package::empty(Manifest {
+            language_version: llmlang_spg::STRUCTURE_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        })
+    }
+
+    /// One batch authoring a state contract, a structure declaration, its
+    /// name binding, and an ordinary scalar function (C02 acceptance,
+    /// positive case; no runtime instances exist in this slice).
+    fn authoring_operations() -> Value {
+        json!([
+            {"op": "set_version", "version": "1.0.0", "expected_version": null},
+            {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+             "state_signature": {
+                 "roles": [{"name": "self", "shape": {"fields": [
+                     {"name": "balance", "type": "I64"}
+                 ]}}],
+                 "compatibility": "static"},
+             "rules": [{"kind": "invariant", "predicate": "self.balance >= 0",
+                        "check_boundary": "operation_exit"}]},
+            {"op": "put_structure", "id": "account",
+             "declaration": {"name": "bank.Account",
+                             "fields": [{"name": "balance", "type": "I64"}],
+                             "parents": [], "field_access": "owner",
+                             "copy_policy": "structural"},
+             "contract_hash": {"local": "account_contract"},
+             "representation_requirements": {}},
+            {"op": "bind_structure", "name": "bank.Account",
+             "structure": {"local": "account"}, "expected_structure": null},
+            {"op": "put_contract", "id": "fn_contract",
+             "rules": [{"kind": "ensures", "predicate": "result == 42"}]},
+            {"op": "put_function", "id": "answer", "signature": "() -> I64",
+             "canonical_body": [["return", ["i64", 42]]],
+             "provided_contract": {"local": "fn_contract"}},
+            {"op": "put_interface", "id": "public", "name": "bank.answer",
+             "public_contract": {"local": "fn_contract"}},
+            {"op": "bind", "interface": {"local": "public"},
+             "implementation": {"local": "answer"}, "expected_implementation": null},
+        ])
+    }
+
+    fn authored_other(name: &str, field_type: Value) -> Value {
+        json!({
+            "op": "put_structure", "id": "other",
+            "declaration": {"name": name,
+                            "fields": [{"name": "balance", "type": field_type}],
+                            "parents": [], "field_access": "owner",
+                            "copy_policy": "structural"},
+            "representation_requirements": {}
+        })
+    }
+
+    #[test]
+    fn structures_state_contracts_and_functions_share_one_change_set() {
+        let mut package = structures_package();
+        let mut selection = Selection::default();
+        let result = apply(&mut package, &mut selection, authoring_operations()).unwrap();
+        let identities = &result.identities;
+        assert_eq!(
+            identities.keys().collect::<Vec<_>>(),
+            vec!["account", "account_contract", "answer", "fn_contract", "public"]
+        );
+        let account = &identities["account"];
+        assert!(account.starts_with("sha256:"));
+
+        // The state contract row carries its signature and rules.
+        let contract = &package.tables["contracts"][&identities["account_contract"]];
+        assert_eq!(contract["contract_kind"], json!("structure"));
+        let rule = package
+            .tables["contract_rules"]
+            .values()
+            .find(|rule| rule["contract_hash"].as_str() == Some(identities["account_contract"].as_str()))
+            .unwrap();
+        assert_eq!(rule["kind"], json!("invariant"));
+        assert_eq!(rule["check_boundary"], json!("operation_exit"));
+
+        // The declaration is staged with its attachment, and the binding
+        // selects it for the candidate version.
+        let structure = &package.tables["structures"][account];
+        assert_eq!(
+            structure["canonical_declaration"]["contract_hash"],
+            json!(identities["account_contract"])
+        );
+        let version_hash = package.tables["versions"].keys().next().unwrap().clone();
+        assert_eq!(
+            package.tables["structure_bindings"]
+                [&format!("{version_hash}:bank.Account")]["struct_impl_hash"],
+            json!(account)
+        );
+        // The selection digest covers the structure selection (v4 domain).
+        assert_eq!(
+            package.tables["versions"][&version_hash]["binding_hash"],
+            json!(binding_identity(&package, &version_hash).unwrap())
+        );
+        assert_eq!(selection.structures["bank.Account"], *account);
+
+        // The catalog resolves the authored name to the exact reference, and
+        // identity validation passes for the whole candidate.
+        let catalog =
+            StructureCatalog::from_version(&package, &version_hash).unwrap();
+        assert_eq!(catalog.resolve("bank.Account"), Some(account.as_str()));
+        let resolved = llmlang_spg::canonicalize_type_descriptor(
+            &package.manifest,
+            &catalog,
+            &json!("bank.Account"),
+        )
+        .unwrap();
+        assert_eq!(resolved, json!({"struct_impl_hash": account}));
+        check_identities(&package, &selection).unwrap();
+
+        // Local references resolve regardless of order inside the batch: a
+        // declaration may precede the structure it references, and the
+        // nested field pins the earlier declaration exactly.
+        let nested = apply(&mut package, &mut selection, json!([
+            {"op": "put_structure", "id": "line",
+             "declaration": {"name": "bank.Line",
+                             "fields": [{"name": "start", "type": {"local": "ref"}}],
+                             "parents": [], "field_access": "owner",
+                             "copy_policy": "structural"},
+             "representation_requirements": {}},
+            {"op": "put_structure", "id": "ref",
+             "declaration": {"name": "bank.Ref", "fields": [], "parents": [],
+                             "field_access": "open", "copy_policy": "structural"},
+             "representation_requirements": {}},
+        ]))
+        .unwrap();
+        let line = &package.tables["structures"][&nested.identities["line"]];
+        assert!(line["canonical_declaration"].to_string().contains(&nested.identities["ref"]));
+        check_identities(&package, &selection).unwrap();
+    }
+
+    #[test]
+    fn structure_batch_negatives_leave_the_revision_intact() {
+        let mut package = structures_package();
+        let mut selection = Selection::default();
+        let accepted = apply(&mut package, &mut selection, authoring_operations()).unwrap();
+        let account = accepted.identities["account"].clone();
+        let fn_contract = accepted.identities["fn_contract"].clone();
+        let attached = json!({
+            "op": "put_structure", "id": "other",
+            "declaration": {"name": "bank.Other",
+                            "fields": [{"name": "balance", "type": "I64"}],
+                            "parents": [], "field_access": "owner",
+                            "copy_policy": "structural"},
+            "contract_hash": {"local": "attached_contract"},
+            "representation_requirements": {}
+        });
+
+        // Mismatched contract kind: a domain contract cannot attach to a
+        // structure; only a structure contract with a matching self view can.
+        let mut batch = json!([
+            {"op": "put_state_contract", "id": "attached_contract", "kind": "domain",
+             "state_signature": {
+                 "roles": [
+                     {"name": "left", "shape": {"fields": [{"name": "balance", "type": "I64"}]}},
+                     {"name": "right", "shape": {"fields": [{"name": "balance", "type": "I64"}]}}
+                 ],
+                 "compatibility": "static"},
+             "rules": []},
+            attached,
+        ]);
+        let previous = package.clone();
+        let error = apply(&mut package, &mut selection, batch.clone()).unwrap_err();
+        assert!(error.message.contains("structure contract"), "{}", error.message);
+        assert_eq!(package, previous);
+
+        // Incompatible state signature: the self view disagrees with the
+        // declared fields.
+        *batch.get_mut(0).unwrap() = json!({
+            "op": "put_state_contract", "id": "attached_contract", "kind": "structure",
+            "state_signature": {
+                "roles": [{"name": "self", "shape": {"fields": [
+                    {"name": "balance", "type": "Bool"}
+                ]}}],
+                "compatibility": "static"},
+            "rules": []
+        });
+        let error = apply(&mut package, &mut selection, batch).unwrap_err();
+        assert!(error.message.contains("state signature"), "{}", error.message);
+        assert_eq!(package, previous);
+
+        // Wrong local reference kind: a function local is not a structure.
+        let previous = package.clone();
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "put_function", "id": "fn", "signature": "() -> I64",
+             "canonical_body": [["return", ["i64", 0]]],
+             "provided_contract": fn_contract},
+            authored_other("bank.Other", json!({"local": "fn"})),
+        ]))
+        .unwrap_err();
+        assert_eq!(error.code, "MissingReference");
+        assert!(error.message.contains("does not identify a structures"), "{}", error.message);
+        assert_eq!(package, previous);
+
+        // Structural predicate and boundary validation.
+        let signature = json!({
+            "roles": [{"name": "self", "shape": {"fields": [
+                {"name": "balance", "type": "I64"}
+            ]}}],
+            "compatibility": "static"
+        });
+        for (predicate, boundary, needle) in [
+            ("self.balanc >= 0", "write", "no field"),
+            ("before.self.balance >= 0", "write", "transition-only"),
+            ("self.balance >= 0", "return", "boundary"),
+        ] {
+            let previous = package.clone();
+            let error = apply(&mut package, &mut selection, json!([
+                {"op": "put_state_contract", "id": "bad_rules", "kind": "structure",
+                 "state_signature": signature.clone(), "rules": [
+                     {"kind": "invariant", "predicate": predicate,
+                      "check_boundary": boundary}
+                 ]},
+            ]))
+            .unwrap_err();
+            assert!(error.message.contains(needle), "{}: {}", needle, error.message);
+            assert_eq!(package, previous);
+        }
+
+        // Unauthorized selection: replacing a live selection while claiming
+        // there is none conflicts.
+        let previous = package.clone();
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "bind_structure", "name": "bank.Account", "structure": account,
+             "expected_structure": null},
+        ]))
+        .unwrap_err();
+        assert_eq!(error.code, "Conflict");
+        assert!(error.message.contains("structure binding"), "{}", error.message);
+        assert_eq!(package, previous);
+
+        // Stale expected binding: the named hash is not the current selection.
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "bind_structure", "name": "bank.Account", "structure": account,
+             "expected_structure": format!("sha256:{}", "9".repeat(64))},
+        ]))
+        .unwrap_err();
+        assert_eq!(error.code, "Conflict");
+        assert_eq!(package, previous);
+
+        // The expected binding is required (nullable), not optional.
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "bind_structure", "name": "bank.Account", "structure": account},
+        ]))
+        .unwrap_err();
+        assert!(error.message.contains("expected_structure"), "{}", error.message);
+        assert_eq!(package, previous);
+    }
+
+    #[test]
+    fn unbind_preserves_pins_and_blocks_new_lookups() {
+        let mut package = structures_package();
+        let mut selection = Selection::default();
+        let accepted = apply(&mut package, &mut selection, authoring_operations()).unwrap();
+        let account = accepted.identities["account"].clone();
+        let version_hash = package.tables["versions"].keys().next().unwrap().clone();
+        let digest_before = package.tables["versions"][&version_hash]["binding_hash"].clone();
+
+        // Unbind with the exact current selection removes only the
+        // revision-scoped selection.
+        let unbound = apply(&mut package, &mut selection, json!([
+            {"op": "unbind_structure", "name": "bank.Account",
+             "expected_structure": account},
+        ]))
+        .unwrap();
+        assert!(unbound.affected_functions.is_empty());
+        assert!(selection.structures.is_empty());
+        assert!(package.tables["structure_bindings"].is_empty());
+        assert!(package.tables["structures"].contains_key(&account));
+        // The version selection digest covered the removed selection.
+        assert_ne!(
+            package.tables["versions"][&version_hash]["binding_hash"],
+            digest_before
+        );
+        check_identities(&package, &selection).unwrap();
+
+        // The historic pin stays addressable, but new authored lookups
+        // through the name fail.
+        let catalog = StructureCatalog::from_version(&package, &version_hash).unwrap();
+        assert!(catalog.resolve("bank.Account").is_none());
+        let error = llmlang_spg::canonicalize_type_descriptor(
+            &package.manifest,
+            &catalog,
+            &json!("bank.Account"),
+        )
+        .unwrap_err();
+        assert!(error.to_string().contains("not selected"), "{}", error.to_string());
+
+        // Unbinding with a stale expectation conflicts without mutation.
+        let previous = package.clone();
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "unbind_structure", "name": "bank.Account",
+             "expected_structure": format!("sha256:{}", "1".repeat(64))},
+        ]))
+        .unwrap_err();
+        assert_eq!(error.code, "Conflict");
+        assert_eq!(package, previous);
+
+        // The name can be bound again against the same exact declaration.
+        apply(&mut package, &mut selection, json!([
+            {"op": "bind_structure", "name": "bank.Account", "structure": account,
+             "expected_structure": null},
+        ]))
+        .unwrap();
+        assert_eq!(selection.structures["bank.Account"], account);
+        assert!(package.tables["structure_bindings"]
+            .contains_key(&format!("{version_hash}:bank.Account")));
+        check_identities(&package, &selection).unwrap();
+    }
+
+    #[test]
+    fn domain_contracts_author_with_named_typed_roles() {
+        let mut package = structures_package();
+        let mut selection = Selection::default();
+        let result = apply(&mut package, &mut selection, json!([
+            {"op": "set_version", "version": "1", "expected_version": null},
+            {"op": "put_state_contract", "id": "domain_contract", "kind": "domain",
+             "state_signature": {
+                 "roles": [
+                     {"name": "source", "shape": {"fields": [{"name": "balance", "type": "I64"}]}},
+                     {"name": "destination", "shape": {"fields": [{"name": "balance", "type": "I64"}]}},
+                 ],
+                 "compatibility": "runtime"},
+             "rules": [{"kind": "transition",
+                        "predicate": "after.source.balance == before.source.balance - 1",
+                        "check_boundary": "transaction_commit"}]},
+            {"op": "put_contract", "id": "fn_contract", "rules": []},
+            {"op": "put_function", "id": "answer", "signature": "() -> I64",
+             "canonical_body": [["return", ["i64", 42]]],
+             "provided_contract": {"local": "fn_contract"}},
+        ]))
+        .unwrap();
+        let contract = &package.tables["contracts"][&result.identities["domain_contract"]];
+        assert_eq!(contract["contract_kind"], json!("domain"));
+        let rule = package.tables["contract_rules"].values().next().unwrap();
+        assert_eq!(rule["kind"], json!("transition"));
+        assert_eq!(rule["check_boundary"], json!("transaction_commit"));
+        check_identities(&package, &selection).unwrap();
+
+        // Scalar editions do not define state contracts.
+        let mut scalar = Package::empty(Manifest {
+            language_version: llmlang_spg::LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let mut scalar_selection = Selection::default();
+        let error = apply(&mut scalar, &mut scalar_selection, json!([
+            {"op": "put_state_contract", "id": "late", "kind": "domain",
+             "state_signature": {
+                 "roles": [{"name": "self", "shape": {"fields": []}}],
+                 "compatibility": "static"},
+             "rules": []},
+        ]))
+        .unwrap_err();
+        assert!(error
+                .message
+                .contains("state contracts require language edition 1.5.8.0.0"), "{}", error.message);
     }
 }

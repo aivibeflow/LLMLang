@@ -495,6 +495,28 @@ fn version_binding_names_must_agree_and_tampered_digests_fail_at_load() {
     let graph = load_graph_from(&package).unwrap();
     assert!(graph.get("structure_bindings", &[v1, "geom.Point"]).is_some());
 
+    // A hand-crafted selection whose name disagrees with the declaration's
+    // own name fails the load even with a consistent selection digest.
+    let mut forged = package.clone();
+    let bindings = forged.tables.get_mut("structure_bindings").unwrap();
+    bindings.remove(&format!("{v1}:geom.Point"));
+    bindings.insert(
+        format!("{v1}:other.Point"),
+        json!({
+            "version_hash": v1, "name": "other.Point",
+            "struct_impl_hash": point.struct_impl_hash,
+        }),
+    );
+    let digest = forged.version_selection_digest(v1).unwrap();
+    forged
+        .tables
+        .get_mut("versions")
+        .unwrap()
+        .get_mut(v1)
+        .unwrap()["binding_hash"] = json!(digest);
+    let error = load_graph_from(&forged).unwrap_err();
+    assert!(error.to_string().contains("does not agree"), "{}", error.to_string());
+
     let mut tampered = package.clone();
     let digest = package.version_selection_digest(v1).unwrap();
     let mut digest_chars: Vec<char> = digest.chars().collect();

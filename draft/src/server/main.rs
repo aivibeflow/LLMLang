@@ -400,6 +400,46 @@ fn body_schema() -> Value {
     })
 }
 
+fn structure_type_descriptor() -> Value {
+    json!({"oneOf": [
+        string(),
+        record(&[("struct_impl_hash", string())], &[], false),
+        record(&[("local", string())], &[], false),
+        json!({"type": "array", "items": {"$ref": "#/$defs/structure_type_descriptor"}}),
+    ]})
+}
+
+fn state_shape() -> Value {
+    let field = record(
+        &[
+            (
+                "name",
+                string(),
+            ),
+            (
+                "type",
+                json!({"oneOf": [
+                    string(),
+                    record(&[("struct_impl_hash", string())], &[], false),
+                    record(&[("local", string())], &[], false),
+                ]}),
+            ),
+        ],
+        &[],
+        false,
+    );
+    let view = record(
+        &[("fields", json!({"type": "array", "items": field}))],
+        &[],
+        false,
+    );
+    json!({"oneOf": [
+        view,
+        record(&[("struct_impl_hash", string())], &[], false),
+        record(&[("local", string())], &[], false),
+    ]})
+}
+
 fn operation_schema() -> Value {
     let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard", "process_case", "conversion_check"]});
     let rule = record(
@@ -455,6 +495,41 @@ fn operation_schema() -> Value {
             ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
         ], &["arch", "os"]),
         put("put_interface", &[("name", string()), ("public_contract", object_ref())], &[]),
+        operation("put_state_contract", &[
+            ("id", string()),
+            ("kind", json!({"enum": ["structure", "domain"]})),
+            ("state_signature", record(&[
+                ("roles", json!({"type": "array", "minItems": 1, "items": record(&[
+                    ("name", string()), ("shape", state_shape()),
+                ], &[], false)})),
+                ("compatibility", json!({"enum": ["static", "runtime", "disabled"]})),
+            ], &[], false)),
+            ("rules", json!({"type": "array", "items": record(&[
+                ("kind", json!({"enum": ["invariant", "transition"]})),
+                ("predicate", json!({"oneOf": [{"type": "string"}, {"type": "boolean"}]})),
+                ("check_boundary", json!({"enum": ["write", "operation_exit", "transaction_commit"]})),
+            ], &[], false)})),
+        ], &[]),
+        operation("put_structure", &[
+            ("id", string()),
+            ("name", string()),
+            ("fields", json!({"type": "array", "items": record(&[
+                ("name", string()), ("type", json!({"$ref": "#/$defs/structure_type_descriptor"})),
+            ], &[], false)})),
+            ("parents", json!({"type": "array", "items": record(&[
+                ("name", string()), ("struct_impl_hash", object_ref()),
+            ], &[], false)})),
+            ("field_access", json!({"enum": ["open", "owner"]})),
+            ("copy_policy", json!({"enum": ["structural", "forbidden"]})),
+            ("contract_hash", nullable(object_ref())),
+            ("representation_requirements", json!({"type": "object"})),
+        ], &["contract_hash"]),
+        operation("bind_structure", &[
+            ("name", string()), ("structure", object_ref()), ("expected_structure", nullable(string())),
+        ], &[]),
+        operation("unbind_structure", &[
+            ("name", string()), ("expected_structure", string()),
+        ], &[]),
         operation("bind", &[
             ("interface", object_ref()), ("implementation", object_ref()), ("expected_implementation", nullable(string())),
             ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
@@ -488,7 +563,9 @@ fn change_set_schema() -> Value {
         &[],
         false,
     );
-    schema["$defs"] = body_schema();
+    let mut defs = body_schema();
+    defs["structure_type_descriptor"] = structure_type_descriptor();
+    schema["$defs"] = defs;
     schema
 }
 

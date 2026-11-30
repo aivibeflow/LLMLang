@@ -1262,6 +1262,32 @@ pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
         }
     }
 
+    // Version selections must name their declarations: a binding whose name
+    // disagrees with the selected declaration's own name would break catalog
+    // resolution while keeping a consistent digest.
+    for node in graph.objects() {
+        if let Row::StructureBinding(binding) = &node.object().row {
+            let row = graph
+                .get("structures", &[&binding.struct_impl_hash])
+                .ok_or_else(|| {
+                    invalid(format!(
+                        "structure binding selects missing declaration {}",
+                        binding.struct_impl_hash
+                    ))
+                })?;
+            let Row::Structure(structure) = &row.object().row else {
+                return Err(invalid("structure binding pin requires a structure row"));
+            };
+            let declaration = StructureDeclaration::decode(manifest, &structure.canonical_declaration)?;
+            if declaration.name != binding.name {
+                return Err(invalid(format!(
+                    "structure binding name {:?} does not agree with the declaration {:?}",
+                    binding.name, declaration.name
+                )));
+            }
+        }
+    }
+
     // Layout uniqueness: one descriptor per type and target ABI profile.
     let mut layouts = BTreeMap::new();
     for node in graph.objects() {
