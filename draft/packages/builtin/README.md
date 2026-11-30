@@ -1,7 +1,7 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.2.1` for LLMLang `0.4.4.0.0`.
-It defines 66 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.2.2` for LLMLang `0.5.5.0.0`.
+It defines 107 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, checked integers, options, and results.
 It is the package allowed to reference compiler primitives whose names start with
@@ -29,3 +29,15 @@ and reports its conformance as a scoped assumption.
 
 The raw `builtin.syscall` binding specifies `arch: "x86_64", os: "linux"`. The other
 interfaces have portable bindings. Import this package before its consumers.
+
+The `F80` conversions use `from_<format>_f80` and `to_<format>_f80`.
+Supported suffixes are `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`.
+For example, `builtin::from_f64_f80(x)` widens `F64` to `F80`,
+and `builtin::to_f32_f80(x)` rounds an `F80` directly to `F32`.
+
+
+For fixed-width integer formats, `from_<integer>_f80` widens exactly.
+Use `to_<integer>_f80(libm::trunc_f80(value))` for a proven conversion
+or `try_to_<integer>_f80(libm::trunc_f80(value))` for an explicit runtime
+check that returns an option. Suffixes are `i8`, `i16`, `i32`, `i64`,
+`ui8`, `ui16`, `ui32`, and `ui64`.

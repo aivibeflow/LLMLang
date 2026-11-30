@@ -1,11 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.5.3` is an SPG library for LLMLang `0.4.4.0.0`.
-Import [`builtin` version `0.2.1`](../builtin/README.md) first.
+`libm` version `0.5.4` is an SPG library for LLMLang `0.5.5.0.0`.
+Import [`builtin` version `0.2.2`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.5.3`. In an MCP Change Set, pass the snapshot ID returned by
+release `0.5.4`. In an MCP Change Set, pass the snapshot ID returned by
 import to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -22,12 +22,17 @@ arguments, magnitude and sign. Each other function takes one argument.
 | `round_ties_even_f64` | `round_ties_even_f32` | `roundeven`, `roundevenf` (C23) | Round to the nearest integer, choosing the even integer on a tie. |
 | `sqrt_f64` | `sqrt_f32` | `sqrt`, `sqrtf` | Compute the correctly rounded square root in the argument's format. Preserve signed zero and positive infinity. Negative nonzero inputs and NaNs produce NaN. |
 
-All seven operations also have `_f16`, `_e4m3fn`, and `_e5m2` exports.
+All seven operations also have `_f16`, `_e4m3fn`, `_e5m2`, and `_f80` exports.
 For example, `libm::sqrt_f16(x)` takes and returns `F16`, and
 `libm::sqrt_e4m3fn(x)` takes and returns `F8E4M3FN`. They follow the behavior
 in the table, rounded in their own format. `F16` has the additional
 `_Float16` spellings `fabsf16`, `copysignf16`, `truncf16`, `floorf16`,
 `ceilf16`, `roundevenf16`, and `sqrtf16`.
+`F80` has the aliases `fabsl`, `copysignl`, `truncl`, `floorl`, `ceill`,
+`roundevenl`, and `sqrtl`. Its square root and integral rounding run
+at extended precision, and its sign operations preserve all other bits.
+Use the `builtin` interfaces for explicit conversions, such as
+`builtin::to_f64_f80(libm::sqrtl(9.0f80))`.
 
 These names are under the `libm` namespace. Each alias shares the
 implementation and public contract of its corresponding function.
@@ -36,8 +41,8 @@ implementation and public contract of its corresponding function.
 The four integer-rounding functions retain the sign of zero and pass
 infinities and NaNs through. Small formats widen finite operands exactly,
 call the binary64 rounding implementation, and narrow the result. Sign
-operations use each format's bit word. The package records these specifications as
-contract text. The native end-to-end tests check the executable behavior.
+operations preserve the exponent and significand in each format. The
+native end-to-end tests check the executable behavior.
 The tests enumerate every input encoding of `F16`, `F8E4M3FN`, and `F8E5M2`
 and every pair of encodings for the two eight-bit formats.
 The [floating-point proof fragment](../../docs/lang.md#floating-point-contracts)

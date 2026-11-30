@@ -315,8 +315,70 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     })
 }
 
+fn f80_integer_direction(name: &str) -> Option<&str> {
+    let (direction, kind) = name.strip_suffix("_f80")?.rsplit_once('_')?;
+    if matches!(direction, "from" | "to" | "try_to")
+        && super::scalar_source::rust_integer(kind).is_some()
+    {
+        Some(direction)
+    } else {
+        None
+    }
+}
+
+pub(super) fn uses_f80_source(source: &str) -> bool {
+    fn scan(tokens: TokenStream) -> bool {
+        let nodes: Vec<_> = tokens.into_iter().collect();
+        nodes.iter().any(|token| {
+            matches!(token, TokenTree::Group(group) if scan(group.stream()))
+                || matches!(token, TokenTree::Literal(value) if value.to_string().ends_with("f80"))
+        }) || nodes.windows(4).any(|path| {
+            matches!(path, [TokenTree::Ident(owner), TokenTree::Punct(first),
+                TokenTree::Punct(second), TokenTree::Ident(name)]
+                if owner == BUILTIN && first.as_char() == ':' && second.as_char() == ':'
+                    && f80_integer_direction(&name.to_string()).is_some())
+        })
+    }
+    source.parse::<TokenStream>().is_ok_and(scan)
+}
+
+pub(super) fn proof_only_float_conversion(row: &Value) -> Result<bool> {
+    let Some(source) = row["canonical_body"].as_str() else {
+        return Ok(false);
+    };
+    Ok(primitive_references(source)?.iter().any(|name| {
+        name.strip_prefix("builtin__")
+            .and_then(f80_integer_direction) == Some("to")
+    }))
+}
+
 fn floating_source_operation(name: &str) -> Option<SourceOperation> {
     let (method, suffix) = name.rsplit_once('_')?;
+    if suffix == "f80" {
+        if let Some(direction) = f80_integer_direction(name) {
+            return Some(SourceOperation {
+                target: format!("F80::{method}"),
+                receiver: Receiver::Value,
+                arity: 1,
+                needs_std: false,
+                floating: direction != "try_to",
+            });
+        }
+        let arity = match method {
+            "copysign" => 2,
+            "abs" | "trunc" | "floor" | "ceil" | "round_ties_even"
+            | "from_f32" | "from_f64" | "from_f16" | "from_e4m3fn" | "from_e5m2"
+            | "to_f32" | "to_f64" | "to_f16" | "to_e4m3fn" | "to_e5m2" => 1,
+            _ => return None,
+        };
+        return Some(SourceOperation {
+            target: format!("F80::{method}"),
+            receiver: Receiver::Value,
+            arity,
+            needs_std: false,
+            floating: true,
+        });
+    }
     let (kind, small) = match suffix {
         "f32" => ("f32", false),
         "f64" => ("f64", false),
@@ -338,6 +400,17 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
         needs_std: false,
         floating: true,
     })
+}
+
+fn explicit_f80_truncation(expr: &Expr) -> bool {
+    match expr {
+        Expr::Paren(group) => explicit_f80_truncation(&group.expr),
+        Expr::Call(call) => match call.func.as_ref() {
+            Expr::Path(path) => matches!(call_spelling(&path.path).as_str(), "libm::trunc_f80" | "libm::truncl"),
+            _ => false,
+        },
+        _ => false,
+    }
 }
 
 fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
@@ -559,6 +632,14 @@ impl VisitMut for SourceCalls<'_> {
     fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
         if let Expr::Path(path) = call.func.as_ref() {
             let name = call_spelling(&path.path);
+            if let Some(direction) = name.strip_prefix("builtin::").and_then(f80_integer_direction)
+            {
+                if direction != "from" && !call.args.first().is_some_and(explicit_f80_truncation) {
+                    self.error.get_or_insert_with(|| invalid(
+                        "F80 to integer conversion requires an explicit libm::trunc_f80(value) or libm::truncl(value) argument",
+                    ));
+                }
+            }
             if path.qself.is_some()
                 || path.path.leading_colon.is_some()
                 || (name != "builtin__size_of"
@@ -1064,6 +1145,7 @@ impl VisitMut for Lower<'_> {
             self.requirements.builtins.insert(name.clone());
         }
         let sqrt_type = match name.as_str() {
+            "builtin__sqrt_f80" => Some("F80"),
             "builtin__sqrt_f64" => Some("f64"),
             "builtin__sqrt_f32" => Some("f32"),
             "builtin__sqrt_f16" => Some("F16"),
@@ -1203,6 +1285,13 @@ fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
     {
         let float = format_ident!("{float}");
         return Ok(parse_quote!(#float));
+    }
+    if let Some(integer) = kind.as_str()
+        .and_then(|name| name.strip_prefix("Option<")?.strip_suffix('>'))
+        .and_then(llmlang_spg::scalar_integer_kind)
+        .and_then(super::scalar_source::rust_integer)
+    {
+        return Ok(parse_quote!(Option<#integer>));
     }
     match (kind.as_str(), parameter) {
         (Some("Bool"), _) => Ok(parse_quote!(bool)),

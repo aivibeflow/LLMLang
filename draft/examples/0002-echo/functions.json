@@ -1,3 +1,3 @@
 [
-{"canonicalBody":"{\n    let mut output = builtin::join(args, &b' ');\n    builtin::push(output, b'\\n');\n    match stdlib::write_bytes(1, &output) {\n        Ok(()) => 0,\n        Err(_) => 1,\n    }\n}","functionSignatureHash":"sha256:c213d79f17dd5a367f9150d61770eff4a632bf5934157e6489d71ed566817219","implHash":"278bda7daa722126b683e06c9882acb1d27d4de97955c7096269a02decf34307","providedContractHash":"c8be52f2f4238aa260ed00d657bed81f05f65c4613934d3c0e1da29ba75a17bd"}
+{"canonicalBody":"{\n    let mut output = builtin::join(args, &b' ');\n    builtin::push(output, b'\\n');\n    match stdlib::write_bytes(1, &output) {\n        Ok(()) => 0,\n        Err(_) => 1,\n    }\n}","functionSignatureHash":"sha256:96560519a4be29431353b4971a5eeec7a49d10c73847b58cfc39a95c4d7861ce","implHash":"9d0b839c185c150f8c19b27d3c044ffd10563ac9b3503f8f8f563cafc8ca6214","providedContractHash":"a014edc803cb7065da6bed1b4f232574bb4453c23cdf0e38240bee3b51385f2b"}
 ]

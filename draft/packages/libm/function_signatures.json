@@ -1,12 +1,14 @@
 [
-{"functionSignatureContent":"(magnitude: F8E5M2, sign: F8E5M2) -> F8E5M2","functionSignatureHash":"sha256:31f62b590897d7e6cface158d94bebb301c8f78cefb277ce5ada27ddcef37fcd"},
-{"functionSignatureContent":"(value: F64) -> F64","functionSignatureHash":"sha256:3f257997431b54f4c3be24c5c845b0069ac936bc43108a65eb7755bf688c8535"},
-{"functionSignatureContent":"(magnitude: F16, sign: F16) -> F16","functionSignatureHash":"sha256:4c0a3c13da6f325aa42683cbf0ed26600cd33711a684bad9a6ce9bf2dd5729c8"},
-{"functionSignatureContent":"(value: F32) -> F32","functionSignatureHash":"sha256:575e0022cd63f9b705ba9f47a4a7a33d3b8ddbcf34518fa2f603980059c11601"},
-{"functionSignatureContent":"(value: F16) -> F16","functionSignatureHash":"sha256:76ba44d2bc24ad5b0cd812d2eae82e197a49d8b1e2fb9f625515d8e53664f760"},
-{"functionSignatureContent":"(value: F8E5M2) -> F8E5M2","functionSignatureHash":"sha256:7ba669e46ab60d53379c7c6c57e72b63ccd81d8b904d0776bba8ca45f27fdc06"},
-{"functionSignatureContent":"(magnitude: F64, sign: F64) -> F64","functionSignatureHash":"sha256:ae2df958eba93c25814fa7c02197ebe0599b66b15729e6a76a24cce7b6807625"},
-{"functionSignatureContent":"(value: F8E4M3FN) -> F8E4M3FN","functionSignatureHash":"sha256:ae8f32da866a147b1c7ac86c70ab722ee768eabcb4b0e90216260123cfa44cc4"},
-{"functionSignatureContent":"(magnitude: F32, sign: F32) -> F32","functionSignatureHash":"sha256:c2f63929681584cd80cbf992434a6bf5fe373255ab6167ed52b2f98684f0338d"},
-{"functionSignatureContent":"(magnitude: F8E4M3FN, sign: F8E4M3FN) -> F8E4M3FN","functionSignatureHash":"sha256:c7877f203a75d61cff874c48c3c19d5c4ea9214f9ce156fe8bf07934ba623465"}
+{"functionSignatureContent":"(value: F80) -> F80","functionSignatureHash":"sha256:169af9f4b87e9bdae8618626bbae64a4eb26bc410986c4b70357742c4c584e5c"},
+{"functionSignatureContent":"(magnitude: F8E4M3FN, sign: F8E4M3FN) -> F8E4M3FN","functionSignatureHash":"sha256:1d077e2fb5e549b059506bbac42637cc8972b9db051090d01ddef30a01d019d8"},
+{"functionSignatureContent":"(magnitude: F80, sign: F80) -> F80","functionSignatureHash":"sha256:257e6d50ac2243987fbbd9c44fa8e8d62ade01f10dcc1fc1bfeba0f35c3f7a63"},
+{"functionSignatureContent":"(magnitude: F16, sign: F16) -> F16","functionSignatureHash":"sha256:54b6f2f15b08cdf2062d81b20c09e665ac9068103bc91ea2df5e63c97944f662"},
+{"functionSignatureContent":"(magnitude: F8E5M2, sign: F8E5M2) -> F8E5M2","functionSignatureHash":"sha256:5c9d4e31a63794910b6ff534b3e774ab5953abae54de5b5d4857791caf194f50"},
+{"functionSignatureContent":"(magnitude: F32, sign: F32) -> F32","functionSignatureHash":"sha256:983504c22470348df032fb4e30ee7c3923f930ac15f65ed6c6a5aa3837f81471"},
+{"functionSignatureContent":"(value: F64) -> F64","functionSignatureHash":"sha256:9ba29677142ea48eb04cfdfa27ff6d6269660414047838143632257951900294"},
+{"functionSignatureContent":"(magnitude: F64, sign: F64) -> F64","functionSignatureHash":"sha256:a1858905a7b557e7f53eb300b97d16ae2fbd4f45469bc6d9be00d45095d85085"},
+{"functionSignatureContent":"(value: F8E4M3FN) -> F8E4M3FN","functionSignatureHash":"sha256:a9926fe613bffddf01bd94f1dcd322981d7efb8c775beedeb4e50b38ec40d620"},
+{"functionSignatureContent":"(value: F8E5M2) -> F8E5M2","functionSignatureHash":"sha256:a99be8c2641540e5cb14d7299a6156d240570ac99a10d6e4cfed6573b01eef72"},
+{"functionSignatureContent":"(value: F16) -> F16","functionSignatureHash":"sha256:c18bbd9e2d53c896ddf0c0f3fb8694aaf3e07caa5c60fa7afdd3f358a4a92dee"},
+{"functionSignatureContent":"(value: F32) -> F32","functionSignatureHash":"sha256:d2f18500b83698f9032053800743d216c3f06789739a573698ecc964485eb4e4"}
 ]

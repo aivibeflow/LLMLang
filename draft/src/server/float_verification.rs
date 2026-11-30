@@ -20,7 +20,8 @@ pub(super) fn handles(check: &Value) -> bool {
 
 pub(super) fn signature(package: &Package, row: &Value) -> Option<Value> {
     let (signature, has_float) = proof_signature(package, row)?;
-    has_float.then_some(signature)
+    (has_float || row["canonical_body"].as_str().is_some_and(native::uses_f80_source))
+        .then_some(signature)
 }
 
 fn proof_signature(package: &Package, row: &Value) -> Option<(Value, bool)> {
@@ -38,7 +39,8 @@ fn proof_signature(package: &Package, row: &Value) -> Option<(Value, bool)> {
                     *has_float = true;
                     *kind = json!(canonical);
                 }
-                "Bool" | "UI8" | "UI16" | "UI32" | "UI64" => {}
+                "Bool" | "I8" | "I16" | "I32" | "I64" | "UI8" | "UI16" | "UI32" | "UI64" => {}
+                "ExitStatus" => *kind = json!("I32"),
                 _ => return None,
             }
             Some(())
@@ -266,7 +268,7 @@ fn expression(expr: &Expr) -> Option<Value> {
                 value.suffix().to_uppercase(),
                 value.base10_digits()
             ])),
-            Lit::Int(value) if matches!(value.suffix(), "ui8" | "ui16" | "ui32" | "ui64") => {
+            Lit::Int(value) if matches!(value.suffix(), "" | "i8" | "i16" | "i32" | "i64" | "ui8" | "ui16" | "ui32" | "ui64") => {
                 Some(json!([
                     "integer",
                     value.suffix().to_uppercase(),
