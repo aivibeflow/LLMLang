@@ -883,6 +883,53 @@ that enforce those restrictions. Reports identify the checked layer,
 exact encoding and effect clauses, covered dispatch paths, and any
 remaining ISA or environment assumptions.
 
+A further SIMD proposal covers Arm NEON, SVE and SVE2, Intel AMX and
+VNNI, and Arm SME on little-endian Linux AArch64 and x86-64. It uses
+typed builtin contracts with exact bindings and baseline fallback.
+NEON reuses fixed-width vector forms for wrapping addition and byte
+saturation. Saturating lowering preserves the caller's floating-point
+status, including sticky QC. The SVE addition kernel uses equal-length
+borrowed `I32` inputs and an exclusive output, wraps the sum in each
+lane, and predicates loads and stores to the remaining elements. Its
+result is independent of the thread's current normal vector length.
+
+The initial VNNI contract adds four unsigned-byte by signed-byte
+products per `I32` accumulator lane and wraps modulo 2³². Its signed
+byte input requires a versioned `Vector<I8,16>` shape. Separate
+saturating forms clamp the full signed sum once. The shared AMX and SME
+integer matrix contract adds signed `I8` row-by-column dot products
+to an initialized exclusive `I32` destination modulo 2³². Matrix views
+carry checked dimensions and row strides. The destination is disjoint
+from the input views, caller padding stays untouched, and zero
+dimensions produce no memory accesses. AMX packs groups of four
+reduction bytes per column for `TDPBSSD`. SME packs corresponding
+groups for the streaming `SMOPA` outer product. Both preserve the
+logical cell mapping, including tails. Scalable vectors, tile
+configuration and data, and SME streaming and ZA state stay internal.
+
+On AArch64, check Linux HWCAPs for each exact form and distinguish the
+calling thread's normal SVE length from its SME streaming length.
+SME verifies the streaming and ZA ABI at entry and exit. Initial
+private regions require non-streaming entry with ZA off. On x86-64,
+AMX requires the instruction features, palette limits, XCR0 tile
+state, and Linux permission for XTILEDATA. A runtime opt-in can
+request the process-wide permission. Denial selects fallback. A
+native region releases its tile state before returning. VNNI checks
+the exact VEX or EVEX feature and state predicates, including VL for
+narrow EVEX forms that require it. Cached capabilities must remain
+valid throughout use, and thread-local vector lengths stay scoped to
+the executing context.
+
+The verification proposal uses per-form contracts for values, access
+footprints, predication, optional fault progress, register state and
+ABI effects. Check native and fallback paths against the same contract,
+including symbolic lengths, strides and tile partitions. Audit linked
+code after optimization and LTO for feature, permission and state
+guards on every optional instruction. Record the checked forms,
+execution profiles, artifact digests and unresolved ISA or OS
+premises. Exercise independent feature masks, vector lengths, denied
+tile permission, guard pages and state cleanup where supported.
+
 The remaining SIMD work includes a larger instruction-form inventory,
 additional build targets, vector and borrow proof models, foreign ABI
 and layout, and MMX compatibility.
@@ -979,5 +1026,6 @@ records are proposed pending review and implementation evidence.
 - [ADR-052 — Define ownership and the shared-memory model (proposed)](adr/052-ownership-and-memory-model.md)
 - [ADR-053 — Define threads, coroutines, and local storage (proposed)](adr/053-threads-coroutines-and-local-storage.md)
 - [ADR-054 — Define structure operations and object behavior (proposed)](adr/054-structure-operations-and-object-behavior.md)
+- [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification (proposed)](adr/055-neon-sve-amx-sme-vnni.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
