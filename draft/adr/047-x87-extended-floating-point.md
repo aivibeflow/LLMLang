@@ -55,10 +55,75 @@ Unary negation flips the sign bit. Signed zeros compare equal. NaNs are
 unequal to every value and make all ordered comparisons false.
 Arithmetic that produces NaN returns `0x7fffc000000000000000`. Dynamic
 rounding and exception flags are outside the language surface. Raw
-construction, noncanonical x87 encodings, numeric conversions between
-`F80` and other types, and `F80` functions in the system math packages
-remain open. The type does not specify a C ABI, Rust primitive ABI,
-or wire layout.
+construction and noncanonical x87 encodings remain open. The type
+does not specify a C ABI, Rust primitive ABI, or wire layout.
+
+### Explicit floating-point conversions
+
+The `builtin` package defines `from_<format>_f80` and `to_<format>_f80`
+for `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`. Each pair converts
+between `F80` and the named format. Widening preserves finite values
+exactly. Narrowing rounds the original value once, with nearest-even
+rounding and gradual underflow, including the overflow thresholds
+defined for each destination. Exactly 464 rounds to 448 in
+`F8E4M3FN`, and larger magnitudes produce NaN. Conversions preserve
+the sign of zero and preserve signed infinity where the destination
+has infinities. A NaN result uses the destination's positive canonical
+NaN, including `0x7fc00000` for `F32` and `0x7ff8000000000000`
+for `F64`.
+
+### Explicit fixed-width integer conversions
+
+The `builtin` interfaces `from_<integer>_f80` convert each signed or
+unsigned fixed-width integer to `F80` exactly. The suffixes are `i8`,
+`i16`, `i32`, `i64`, `ui8`, `ui16`, `ui32`, and `ui64`. The 64-bit
+significand preserves every value of these types, including `UI64`'s
+maximum value.
+
+Calls to `to_<integer>_f80` or `try_to_<integer>_f80` must use a direct
+`libm::trunc_f80(x)` or `libm::truncl(x)` argument. The explicit truncation
+rounds toward zero. This syntax also applies to inputs already known
+to be integral. For example, `builtin::to_i32_f80(libm::trunc_f80(-1.75f80))`
+produces `-1`, and `builtin::to_ui32_f80(libm::trunc_f80(-0.75f80))` produces
+zero. A direct `floor_f80` argument does not satisfy the syntax.
+
+The proof-only `to_<integer>_f80` interface has a `requires` rule
+`fits_<integer>(value)` on its already truncated argument. The predicate
+requires a finite integral value in the destination range. Its signed
+interval is `[-2^(W-1), 2^(W-1))`. Its unsigned interval is
+`[0, 2^W)`. The lower endpoint is inclusive, and the upper endpoint
+is exclusive. The solver checks the precondition at each call under
+the caller's provided preconditions and path conditions. A rejected,
+unsupported, or inconclusive proof blocks publication and compilation
+of affected code. The proof-only lowering does not insert a runtime
+range check. Success returns the same mathematical integer.
+
+The explicit runtime interface `try_to_<integer>_f80` returns
+`Some(integer)` when the same predicate holds and `None` otherwise,
+including on NaN and infinity. It performs the check at runtime. Its
+`Option` result lies outside the draft floating contract fragment,
+which models the proof-only integer conversion and exact widening.
+
+### Math interfaces
+
+The `libm` package provides seven `F80` functions. The names in each
+row share the same LLMLang implementation and contract.
+
+| Interface | Alias | Behavior |
+| --- | --- | --- |
+| `abs_f80` | `fabsl` | Clear the sign bit. |
+| `copysign_f80` | `copysignl` | Copy the sign bit of the second operand into the first. |
+| `trunc_f80` | `truncl` | Round toward zero. |
+| `floor_f80` | `floorl` | Round toward negative infinity. |
+| `ceil_f80` | `ceill` | Round toward positive infinity. |
+| `round_ties_even_f80` | `roundevenl` | Round to the nearest integer with ties to even. |
+| `sqrt_f80` | `sqrtl` | Round the square root directly in `F80`. Preserve signed zero and positive infinity. A NaN or negative nonzero input yields canonical NaN. |
+
+The four integral rounding functions return `F80`, retain the sign
+of zero and pass through non-finite encodings. The sign functions
+preserve all other bits. The math package calls the typed `builtin`
+interfaces, and the proof route uses the contracts registered for
+those exact primitive implementations.
 
 ## Compiler and proof model
 
@@ -87,3 +152,7 @@ and arithmetic ties, exponent range, subnormals, signed zeros,
 infinities, NaN ordering, and restoration of the x87 control word.
 It also rejects a false postcondition and an overflowing source literal.
 SPG tests check version-gated parsing and signature identity round trips.
+
+Native tests enumerate round trips through each small-format encoding.
+MCP tests check destination midpoint rounding and verify calls through the
+registered square-root, sign-copy, and integral-rounding models.

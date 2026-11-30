@@ -652,22 +652,34 @@ impl Server {
             .keys()
             .map(String::as_str)
             .collect::<BTreeSet<_>>();
-        for &hash in &emitted {
-            let body = scalar_source::body(package, &package.tables["functions"][hash])?;
-            if scalar_source::requires_narrowing_proof(&body) {
-                let report = self.backend("verify", program, package, Some(&emitted))?;
-                if !matches!(
-                    report["report"]["status"].as_str(),
-                    Some("VERIFIED" | "PARTIALLY_VERIFIED")
-                ) {
-                    let failures = verification_report::failures(package, &report["report"])?;
-                    return Err(ServerError::new(
-                        "VerificationFailed",
-                        "integer narrowing requires a proof before compilation",
-                    )
-                    .with_verification(json!({"report": report, "failures": failures})));
+        let requires_proof = || -> Result<bool> {
+            for (hash, calls) in &output.calls {
+                let body = scalar_source::body(package, &package.tables["functions"][hash])?;
+                if scalar_source::requires_narrowing_proof(&body) {
+                    return Ok(true);
                 }
-                break;
+                for call in calls {
+                    if native::proof_only_float_conversion(
+                        &package.tables["functions"][&call.callee_impl_hash],
+                    )? {
+                        return Ok(true);
+                    }
+                }
+            }
+            Ok(false)
+        };
+        if requires_proof()? {
+            let report = self.backend("verify", program, package, Some(&emitted))?;
+            if !matches!(
+                report["report"]["status"].as_str(),
+                Some("VERIFIED" | "PARTIALLY_VERIFIED")
+            ) {
+                let failures = verification_report::failures(package, &report["report"])?;
+                return Err(ServerError::new(
+                    "VerificationFailed",
+                    "numeric narrowing requires a proof before compilation",
+                )
+                .with_verification(json!({"report": report, "failures": failures})));
             }
         }
         Ok(output)
@@ -1780,7 +1792,7 @@ mod tests {
         assert_eq!(error.code, "MissingImplementation");
         assert!(error
             .message
-            .contains("builtin.write at version 0.2.1 has no binding for (aarch64, linux)"));
+            .contains("builtin.write at version 0.2.2 has no binding for (aarch64, linux)"));
     }
 
     #[test]
@@ -1798,7 +1810,7 @@ mod tests {
         let legacy = Program {
             name: "stdlib".into(),
             selection: Selection {
-                version: Some("0.2.1".into()),
+                version: Some("0.2.2".into()),
                 entry_point: None,
             },
             manifest: package.manifest.clone(),

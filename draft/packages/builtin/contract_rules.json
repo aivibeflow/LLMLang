@@ -1,1 +1,10 @@
-[]
+[
+{"contractHash":"07e5bd3b7a2986cb639d509c13e21328195b899278be3eae4c6ccd4fc5b9340c","kind":"requires","predicate":{"stringValue":"fits_ui64(value)"},"ruleHash":"a77796a0b2a304c3eb593f98e565e13cdb22b0b996e2cba88be64ee38b815409"},
+{"contractHash":"620a74cc25b5068a6b02c4abe296551824c5e37ea58bd349bf15b3033e049fd6","kind":"requires","predicate":{"stringValue":"fits_i16(value)"},"ruleHash":"4d724217446384aa69e2ff6e39c38c20a6bd603d7ac2f594842306b82ad19a6c"},
+{"contractHash":"884cea21473ef8356197ead156cc4530d21dfecad86fdf2811658f77e5d67e41","kind":"requires","predicate":{"stringValue":"fits_ui8(value)"},"ruleHash":"1f360168fcc0ae8235f89d8bd397ddb1171d739ba93675e770c4301b4510061e"},
+{"contractHash":"a4c3d9f64b19e9e6c9119e4476c2818e0ccf6c879fdbeb72f33b9170107342f2","kind":"requires","predicate":{"stringValue":"fits_i8(value)"},"ruleHash":"9d04b11be6728e675b9804a6f39373adc9db6c0fe9267a4119a3b933e45024d4"},
+{"contractHash":"ad89806bdef585a3b2a7f80574199ed6b42f626aa7c34094fafb72be984becf8","kind":"requires","predicate":{"stringValue":"fits_ui32(value)"},"ruleHash":"7c4c99adff7194131b97df062da88d9b8d2d2ea310421f5ffbababf3bc8f38c3"},
+{"contractHash":"cc9145c517c468ddc8c70e10e26de723a38a40e7a7848f9d1c1b5c0c39e888d2","kind":"requires","predicate":{"stringValue":"fits_i32(value)"},"ruleHash":"27980b2cbbd7f832726c95ce002f0bd8f4774e53bfaf09c2a2a0a05498d5645f"},
+{"contractHash":"ef54dd9b5b547809acc55b0d171b853885311caec61df8b5d268e7f6a24ff7ae","kind":"requires","predicate":{"stringValue":"fits_ui16(value)"},"ruleHash":"5f9906450c49eb4e538c096e312ccabcc275fa0a91ae778b8dcce33b1083e6a3"},
+{"contractHash":"fb0c423611c7a2bcd11d478409c7fbf2d6f22bb371506f29129aa39e632e8d5f","kind":"requires","predicate":{"stringValue":"fits_i64(value)"},"ruleHash":"4da04304b3962c444451386d683248c180184c39b37008ec5b95cf8f5ce84ffa"}
+]

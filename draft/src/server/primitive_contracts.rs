@@ -165,6 +165,7 @@ pub(super) fn resolve<'a>(
         include_str!("native_runtime.rs"),
         include_str!("native_runtime_std.rs"),
         include_str!("native_small_float.rs"),
+        include_str!("native_f80.rs"),
     ))?;
     let runtime = format!("sha256:{runtime}");
     let mut result = Boundaries::default();

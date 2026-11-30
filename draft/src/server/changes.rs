@@ -598,7 +598,10 @@ fn put(
                 .map_err(|error| invalid(error.to_string()))?;
             let mut body = canonical_body.clone();
             if let Some(source) = body.as_str() {
-                if parsed.clone().into_scalar().is_ok() && !native::uses_source_primitive(source) {
+                if parsed.clone().into_scalar().is_ok()
+                    && !native::uses_source_primitive(source)
+                    && !native::uses_f80_source(source)
+                {
                     scalar_source::lower(source)?;
                 }
             } else {

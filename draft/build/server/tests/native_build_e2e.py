@@ -122,6 +122,31 @@ def check_builtin(artifact, exports, directory):
         "builtin.write", "builtin.syscall", "builtin.errno_message", "builtin.cstring_from_bytes",
         "builtin.trap", "builtin.sockaddr_in_loopback", "builtin.sockaddr_in_size",
     } <= exports.keys(), exports
+    formats = (
+        ("f16", "F16", "u16", 0x7e00), ("e4m3fn", "F8E4M3FN", "u8", 0x7f),
+        ("e5m2", "F8E5M2", "u8", 0x7e),
+    )
+    conversions = ""
+    for suffix, kind, bits, canonical_nan in formats:
+        widen = exports[f"builtin.from_{suffix}_f80"]
+        narrow = exports[f"builtin.to_{suffix}_f80"]
+        conversions += f"""
+    for bits in 0..={bits}::MAX {{
+        let input = llmlang_native::{kind}::from_bits(bits);
+        let output = llmlang_native::{narrow}(llmlang_native::{widen}(input));
+        let expected = if input.to_f64().is_nan() {{ {canonical_nan} }} else {{ bits }};
+        assert_eq!(output.to_bits(), expected);
+    }}
+"""
+    for suffix, kind in [("f32", "f32"), ("f64", "f64")]:
+        widen = exports[f"builtin.from_{suffix}_f80"]
+        narrow = exports[f"builtin.to_{suffix}_f80"]
+        conversions += f"""
+    for input in [0.0, -0.0, {kind}::from_bits(1), {kind}::MIN_POSITIVE,
+                  {kind}::MAX, {kind}::INFINITY, {kind}::NEG_INFINITY] {{
+        assert_eq!(llmlang_native::{narrow}(llmlang_native::{widen}(input)).to_bits(), input.to_bits());
+    }}
+"""
     output = Path(directory, "utf8-output")
     harness = Path(directory, "builtin-test.rs")
     harness.write_text(
@@ -134,7 +159,7 @@ def check_builtin(artifact, exports, directory):
         '    assert_eq!(write(-1, "error"), Err(9));\n'
         "    assert_eq!(unsafe { syscall(39, 0, 0, 0, 0, 0, 0) }, std::process::id() as isize);\n"
         "    assert_eq!(unsafe { syscall(15, 0, 0, 0, 0, 0, 0) }, -38);\n"
-        "}\n",
+        + conversions + "}\n",
         encoding="utf-8",
     )
     program = Path(directory, "builtin-test")
@@ -157,7 +182,7 @@ def check_libm(client, directory):
     })
     operations = {"abs", "ceil", "copysign", "floor", "round_ties_even", "sqrt", "trunc"}
     names = operations | {
-        f"{name}_{suffix}" for name in operations for suffix in ("f32", "f16", "e4m3fn", "e5m2")
+        f"{name}_{suffix}" for name in operations for suffix in ("f32", "f16", "e4m3fn", "e5m2", "f80")
     }
     aliases = {f"{name}_f64": name for name in operations}
     aliases.update({
@@ -167,6 +192,7 @@ def check_libm(client, directory):
     })
     c_names = {"abs": "fabs", "round_ties_even": "roundeven"}
     aliases.update({f"{c_names.get(name, name)}f16": f"{name}_f16" for name in operations})
+    aliases.update({f"{c_names.get(name, name)}l": f"{name}_f80" for name in operations})
     exports = built["exports"]
     assert set(exports) == {f"libm.{name}" for name in names | aliases.keys()}, exports
     implementations = selected_exports(original)
@@ -176,7 +202,7 @@ def check_libm(client, directory):
     harness = Path(directory, "libm-test.rs")
     small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")
     imports = "\n".join(f"use llmlang_native::{exports[f'libm.{name}']} as {name};"
-                        for name in sorted(names))
+                        for name in sorted(names) if not name.endswith("_f80"))
     harness.write_text(imports + """
 fn main() {
     check_f32();
@@ -258,7 +284,7 @@ fn check_f32() {
     )
     assert execute(tester) == (0, b"")
 
-    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "0.4.4.0.0"})
+    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "0.5.5.0.0"})
     edits = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "use-libm", [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "libm", "snapshot_id": imported["snapshot_id"],
@@ -276,6 +302,9 @@ fn check_f32() {
     let wide: F8E5M2 = libm::round_ties_even_e5m2(builtin::from_f64_e5m2(2.5));
     if root == 3.0 && narrow == 4.0 && builtin::to_f64_f16(half) == 2.0
         && builtin::to_bits_e4m3fn(tiny) == 0x40ui8 && builtin::to_f32_e5m2(wide) == 2.0
+        && builtin::to_f64_f80(libm::sqrtl(builtin::from_f32_f80(9.0))) == 3.0
+        && libm::truncl(-1.5f80) == -1.0f80 && libm::floorl(-1.5f80) == -2.0f80
+        && libm::ceill(-1.5f80) == -1.0f80 && libm::fabsl(-2.0f80) == 2.0f80
         && builtin::len([narrow]) == 1 && builtin::len([half, half]) == 2 { 0 } else { 1 }
 }""",
          "provided_contract": local("plain")},
@@ -371,7 +400,7 @@ def exercise(executable, directory):
             before = read_package(package)
             manifest = json.loads(before["manifest.json"])
             assert manifest["profile"] == "llmlang.spg.tables.v9"
-            assert manifest["language_version"] == "0.4.4.0.0"
+            assert manifest["language_version"] == "0.5.5.0.0"
             assert all("profile" not in row and "typedSignature" not in row
                        for row in json.loads(before["contracts.json"]))
             assert re.fullmatch(r"sha256:[0-9a-f]{64}", manifest["language_component_registry_digest"])
@@ -405,7 +434,7 @@ def exercise(executable, directory):
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
-                assert len(declared) == 66 and len(source_exports) == 23
+                assert len(declared) == 107 and len(source_exports) == 31
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])

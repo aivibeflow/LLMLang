@@ -315,14 +315,26 @@ decimal literal rounds directly to `F80` to nearest, ties to even.
 The checked floating-point fragment supports `F80` numeric predicates
 and reports its canonical 80-bit encoding in counterexamples. The
 `bits(x)` predicate is available for formats with an unsigned word type.
-F80 conversions and math-package interfaces remain open.
+Use `builtin::from_f64_f80(x)` to widen or `builtin::to_f64_f80(x)`
+to round to `F64`. The same naming pattern works for `f32`, `f16`,
+`e4m3fn`, and `e5m2`. Narrowing rounds once in the destination format.
+The math package exposes `F80` operations such as `libm::sqrt_f80(x)`
+and its alias `libm::sqrtl(x)`.
+For fixed-width integers, `builtin::from_i32_f80(x)` and its other
+integer-width variants widen exactly. To convert in the other direction,
+write the truncation explicitly. For example,
+`builtin::to_i32_f80(libm::trunc_f80(-1.75f80))` produces `-1`.
+The verifier must prove that the result of truncation is in range.
+For an explicit runtime check, use
+`builtin::try_to_i32_f80(libm::trunc_f80(x))`, which returns
+`Some(value)` when conversion succeeds and `None` otherwise.
 [F80 semantics](../adr/047-x87-extended-floating-point.md)
 
 ### Floating-point contracts
 
 A native signature with at least one floating-point parameter or result
 can use floating-point `requires` and `ensures` rules. The other supported
-types in that signature are `Bool` and the fixed-width unsigned words.
+types in that signature are `Bool` and the fixed-width integers.
 Preconditions read the parameter names. Postconditions can also read
 `result`.
 
@@ -336,8 +348,8 @@ Preconditions read the parameter names. Postconditions can also read
 
 The predicate grammar supports Boolean expressions, same-type
 comparisons and floating-point `+`, `-`, `*`, and `/`, and
-unsigned-word `&`, `|`, and `^`. Numeric literals use the other
-operand's unsigned word, `F32`, `F64`, or `F80` type. A direct bit comparison
+fixed-width integer `&`, `|`, and `^`. Numeric literals use the other
+operand's integer, `F32`, `F64`, or `F80` type. A direct bit comparison
 can specify any small-format value, including a NaN payload. For
 `F32` and `F64`, use classification or a numeric comparison on
 arithmetic expressions in predicates. Use `bits(result)` to check the

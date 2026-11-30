@@ -1,8 +1,8 @@
 [
-{"contractHash":"5cf738cca8e295dd4cd022f240221cb1fa7ccb9af283264dfbf768b987e125e7","contractKind":"function"},
-{"contractHash":"6ba1810d3b50fd5fec5e9e1661d477d71f3f55ad9afe7d923673b4dc0abc1d4b","contractKind":"function"},
-{"contractHash":"7a4d40ac23251c4a3c970e027cceb5a5d804950260006d751dc6dcebbbb5fccd","contractKind":"function","userRequestTexts":["R-0010-01. Validate the three arguments and reject invalid input before considering a transfer.","R-0010-02. A successful transfer debits and credits exactly the requested amount and adds one journal entry with that debit and credit.","R-0010-03. Before commit, reconcile each candidate balance with its initial value and the corresponding journal delta. Balances remain nonnegative and the mathematical sum of both balances is conserved.","R-0010-04. A refusal leaves both original balances and the journal unchanged. Evaluate insufficient funds before destination overflow.","R-0010-05. Report the final state and exit status using the specified interface. Handle report write failure."]},
-{"contractHash":"821529f595da6292e3693c979ee39a0d9be11bf6e227c2b0d4710434db45c467","contractKind":"function"},
-{"contractHash":"d0286038962d978c8e2462c1553236b6b58384be73dd86a271d3785e15121b08","contractKind":"function"},
-{"contractHash":"f639bfcf6a9159fdd4d52860197c61671052b4798d7278fe8aacb94fc095c6ae","contractKind":"function"}
+{"contractHash":"1cd99256dfcd0bf232f1b0b00d9a62aa740f98cd8b53742680bf57c0a517d94d","contractKind":"function"},
+{"contractHash":"34a247779e12ad1c8dcabde66f2b2eee704c2c45a8dea3ec24b8ad2009043276","contractKind":"function"},
+{"contractHash":"4c508e508249316a3b105813946e613108a552db910c1005fcf61b08fa364cc9","contractKind":"function","userRequestTexts":["R-0010-01. Validate the three arguments and reject invalid input before considering a transfer.","R-0010-02. A successful transfer debits and credits exactly the requested amount and adds one journal entry with that debit and credit.","R-0010-03. Before commit, reconcile each candidate balance with its initial value and the corresponding journal delta. Balances remain nonnegative and the mathematical sum of both balances is conserved.","R-0010-04. A refusal leaves both original balances and the journal unchanged. Evaluate insufficient funds before destination overflow.","R-0010-05. Report the final state and exit status using the specified interface. Handle report write failure."]},
+{"contractHash":"567adfead93e7eaaafce6b39a0ceafec6ce140b754950902a01330b49a235e47","contractKind":"function"},
+{"contractHash":"77c6c4104bf17ce84ae85bbd352c384002230f8ab62614c6ff5d4f6dd853d02c","contractKind":"function"},
+{"contractHash":"ab6fb434dcf78122e420a90a691cd03858c72be8e28db99669e85d74b95ef9c6","contractKind":"function"}
 ]

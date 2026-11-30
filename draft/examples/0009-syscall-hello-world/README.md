@@ -4,7 +4,7 @@ The body in [`functions.json`](functions.json) calls `linux.syscalls.write` with
 descriptor 1, the remaining bytes, and their length. It retries interrupted
 writes, advances after short writes, and returns 1 if output fails.
 
-Through MCP, import `draft/packages/builtin` version `0.2.1`, then
+Through MCP, import `draft/packages/builtin` version `0.2.2`, then
 `draft/packages/linux.syscalls` version `v6.12`. Import this package and
 build it for `linux-x86_64`. The
 [native MCP test](../../build/server/tests/native_build_e2e.py) checks the exact

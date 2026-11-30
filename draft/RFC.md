@@ -233,6 +233,33 @@ For `F16`, `F8E4M3FN`, and `F8E5M2`, the corresponding `builtin::from_f32_*` int
 `builtin::to_f32_*` and `builtin::to_f64_*` widen finite values exactly and
 preserve signed zero and infinities. A widened NaN remains a NaN.
 
+For `F80`, `builtin::from_<format>_f80` widens and
+`builtin::to_<format>_f80` narrows. The suffixes are `f64`, `f32`,
+`f16`, `e4m3fn`, and `e5m2`. Widening preserves every finite value
+exactly. Narrowing rounds once from `F80` to the destination using
+nearest-even rounding, gradual underflow, and the destination's
+overflow rule. Conversions preserve signed zero and signed infinity
+where representable. NaN results use the destination's positive
+canonical NaN. For `F32` and `F64` these are `0x7fc00000` and
+`0x7ff8000000000000`, respectively.
+
+The `builtin::from_<integer>_f80` interfaces widen all eight fixed-width
+integer types exactly. For the reverse direction, the source argument
+of `builtin::to_<integer>_f80` or `builtin::try_to_<integer>_f80` must be
+an explicit `libm::trunc_f80(x)` or `libm::truncl(x)` call. Truncation
+rounds toward zero before either conversion. The destination names are
+`i8`, `i16`, `i32`, `i64`, `ui8`, `ui16`, `ui32`, and `ui64`.
+
+The proof-only conversion has a required precondition
+`fits_<integer>(value)`. It accepts a finite integral argument in the
+half-open range `[-2^(W-1), 2^(W-1))` for a signed width `W`, or
+`[0, 2^W)` for an unsigned width. The verifier proves this precondition
+on each reachable path before publication or compilation. This
+lowering has no runtime range check. The explicit runtime interface
+returns the matching integer in `Some` when the same test succeeds and
+`None` otherwise. The draft floating proof fragment models exact
+widening and the proof-only conversion.
+
 | Small destination | Finite input overflow with nearest-even rounding | Infinite input or result | NaN produced by arithmetic or a numeric conversion to this format |
 | --- | --- | --- | --- |
 | `F16` | Magnitude at or above 65520 yields signed infinity. | Signed infinity | `0x7e00` |
@@ -257,8 +284,9 @@ respectively. They preserve the sign of a zero result and pass non-finite
 input bits through. `sqrt` rounds directly in the argument's format,
 preserves signed zero and positive infinity, and yields NaN for negative
 nonzero arguments and NaNs. Format suffixes are `_f64`, `_f32`, `_f16`,
-`_e4m3fn`, and `_e5m2`. C-style names for the IEEE formats alias the
-corresponding LLMLang interfaces.
+`_e4m3fn`, `_e5m2`, and `_f80`. C-style names alias the corresponding
+LLMLang interfaces. The `F80` aliases are `fabsl`, `copysignl`, `truncl`,
+`floorl`, `ceill`, `roundevenl`, and `sqrtl`.
 
 ## Development and storage
 
@@ -620,9 +648,11 @@ boundary supplies no claim of proved conformance.
 Interpret the checked implementation under its owning package manifest.
 The verification fragment supports the float types and spellings in the
 registered language versions listed in the binary floating-point section.
-A signature must have at least one float parameter or result. Its other
-types may be `Bool`, `UI8`, `UI16`, `UI32`, and `UI64`. Reuse the
-existing `requires` and `ensures` rules and their Boolean or string
+The fragment includes functions with a floating-point parameter or
+result and bodies that use the checked `F80` source fragment with
+integer or Boolean signatures. It supports `Bool` and the eight
+fixed-width integer types alongside the floats. It reuses the
+existing `requires` and `ensures` rules with Boolean or string
 predicates. Preconditions read named parameters. Postconditions also
 read `result`, the reserved name for the return value. ChangeSet
 validation checks predicates against the implementation signature.
@@ -635,12 +665,13 @@ validation checks predicates against the implementation signature.
 | `abs(x)` | Return the same format with its sign bit cleared. |
 | `exact(x, y)` | The operands are finite and have the same numeric value and sign bit, even across formats. |
 | `sqrt(x)` | Same-format square root rounded once to nearest, ties to even. Preserve signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN. |
+| `fits_<integer>(x)` | The `F80` value is finite, integral, and in the named fixed-width integer's range. |
 
-Predicates use Boolean operations, same-type comparisons, unsigned
-word bit operations `&`, `|`, and `^`, and floating-point `+`, `-`,
+Predicates use Boolean operations, same-type comparisons, fixed-width
+integer bit operations `&`, `|`, and `^`, and floating-point `+`, `-`,
 `*`, `/`, and unary negation. A numeric literal takes its matching
-`F32`, `F64`, `F80`, or unsigned integer type from the other operand, with
-integer literals required for unsigned words. IEEE comparisons treat
+`F32`, `F64`, `F80`, or fixed-width integer type from the other operand.
+An integer operand requires an integer literal. IEEE comparisons treat
 opposite signed zeros as equal. `bits` and `exact` distinguish them.
 NaNs are unordered and unequal to every value. Arithmetic preserves
 each rounding boundary and the overflow and NaN behavior of the
@@ -654,8 +685,8 @@ full `F80` precision when either operand is `F80`.
 
 The initial body fragment supports immutable locals, value-producing
 `if/else`, early return guards, short-circuit evaluation, bit
-reinterpretation, explicit small-format numeric conversions, and the
-supported arithmetic and classification operations. The verifier
+reinterpretation, explicit small-format and `F80` numeric conversions,
+and the supported arithmetic and classification operations. The verifier
 uses each branch condition on its corresponding path. It checks
 that contracts admit inputs, the body meets provided postconditions,
 and the provided contract refines applicable public and pinned
@@ -719,8 +750,8 @@ recursive and modular call proofs, and additional math operations. Other work in
 saturating FP8 conversions, dynamic rounding, exception flags and traps,
 and C ABI and `errno` compatibility for `libm`.
 
-Open work for `F80` includes other targets, raw bit interfaces,
-cross-format numeric conversions, and math package interfaces.
+Open work for `F80` includes other targets, raw bit interfaces, and
+verification of the explicit runtime conversion's `Option` result.
 
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 

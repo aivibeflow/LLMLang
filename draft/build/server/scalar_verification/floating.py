@@ -13,7 +13,8 @@ import z3
 # SMT-LIB encodes the leading significand bit implicitly, even for F80.
 IEEE = {"F16": (5, 11), "F32": (8, 24), "F64": (11, 53), "F80": (15, 64), "F8E5M2": (5, 3)}
 WIDTHS = {kind: sum(fields) for kind, fields in IEEE.items()} | {"F8E4M3FN": 8}
-WORDS = {f"UI{width}": width for width in (8, 16, 32, 64)}
+SIGNED_WORDS = {f"I{width}": width for width in (8, 16, 32, 64)}
+WORDS = SIGNED_WORDS | {f"UI{width}": width for width in (8, 16, 32, 64)}
 SMALL = {"F16", "F8E4M3FN", "F8E5M2"}
 CANONICAL_NAN = {
     "F16": 0x7e00, "F80": (0x7fff << 63) | (1 << 62), "F8E4M3FN": 0x7f, "F8E5M2": 0x7e,
@@ -58,7 +59,8 @@ def condition(value):
 
 def word(kind, number):
     width = WORDS[kind]
-    if not 0 <= number < 1 << width:
+    limit = 1 << (width - (kind in SIGNED_WORDS))
+    if not (-limit if kind in SIGNED_WORDS else 0) <= number < limit:
         raise ValueError(f"literal {number} is outside {kind}")
     return Value(kind, z3.BitVecVal(number, width))
 
@@ -181,7 +183,10 @@ def binary(operator, left, right):
                       "<": z3.fpLT, "<=": z3.fpLEQ, ">": z3.fpGT, ">=": z3.fpGEQ}
     else:
         operations = {"==": lambda x, y: x == y, "!=": lambda x, y: x != y}
-        if kind in WORDS:
+        if kind in SIGNED_WORDS:
+            operations.update({"<": lambda x, y: x < y, "<=": lambda x, y: x <= y,
+                               ">": lambda x, y: x > y, ">=": lambda x, y: x >= y})
+        elif kind in WORDS:
             operations.update({"<": z3.ULT, "<=": z3.ULE, ">": z3.UGT, ">=": z3.UGE})
     if operator not in operations:
         raise ValueError(f"operator {operator!r} is unavailable on {kind}")
@@ -287,6 +292,34 @@ def exact(left, right):
                              sign_bit(left) == sign_bit(right)))
 
 
+INTEGRAL_ROUNDING = {
+    "trunc": z3.RTZ(), "floor": z3.RTN(), "ceil": z3.RTP(), "round_ties_even": RNE,
+}
+
+
+def round_integral(value, mode):
+    rounded = encode(value.kind, z3.fpRoundToIntegral(mode, as_float(value)))
+    return Value(value.kind, z3.If(is_finite(value), rounded.bits, value.bits))
+
+
+def copy_sign(magnitude, sign):
+    index = WIDTHS[magnitude.kind] - 1
+    return Value(magnitude.kind, z3.Concat(sign_bit(sign), z3.Extract(index - 1, 0, magnitude.bits)))
+
+
+def fits_integer(value, kind):
+    if value.kind != "F80":
+        raise ValueError("integer conversion predicate expects an F80 operand")
+    number = as_float(value)
+    signed = kind in SIGNED_WORDS
+    limit = 1 << (WORDS[kind] - signed)
+    lo = z3.FPVal(-limit if signed else 0, number.sort())
+    hi = z3.FPVal(limit, number.sort())
+    # The strict upper bound is a power of two and is exactly representable.
+    return bool_value(z3.And(z3.fpGEQ(number, lo), z3.fpLT(number, hi),
+                             z3.fpEQ(number, z3.fpRoundToIntegral(z3.RTZ(), number))))
+
+
 PREDICATES = {
     "bits": (1, bits),
     "is_finite": (1, lambda value: bool_value(is_finite(value))),
@@ -294,7 +327,7 @@ PREDICATES = {
     "abs": (1, abs_bits),
     "exact": (2, exact),
     "sqrt": (1, square_root),
-}
+} | {f"fits_{kind.lower()}": (1, lambda value, kind=kind: fits_integer(value, kind)) for kind in WORDS}
 
 
 def predicate(source, environment):
@@ -395,7 +428,9 @@ class Body:
             case ["bool", value]:
                 return bool_value(z3.BoolVal(value))
             case ["integer", kind, value]:
-                return word(kind, int(value))
+                return word(kind, int(value)) if kind else Literal(value, True, True)
+            case ["negate", ["integer", kind, value]] if kind in SIGNED_WORDS:
+                return word(kind, -int(value))
             case ["float", kind, spelling]:
                 literal = decimal_literal(spelling, source=True)
                 return literal_at(literal, kind) if kind else literal
@@ -414,26 +449,43 @@ class Body:
                 else:
                     operation = outcome["operation"]
                     method, _ = operation.rsplit("_", 1)
-                    operand = locals_["value"]
-                    if method == "from_bits":
+                    operand = locals_.get("value")
+                    if method.startswith("from_") and operation.endswith("_f80") and operand.kind in WORDS:
+                        convert = z3.fpSignedToFP if operand.kind in SIGNED_WORDS else z3.fpUnsignedToFP
+                        value = encode("F80", convert(RNE, operand.bits, z3.FPSort(*IEEE["F80"])))
+                    elif method.startswith("to_") and operation.endswith("_f80") and result_kind in WORDS:
+                        convert = z3.fpToSBV if result_kind in SIGNED_WORDS else z3.fpToUBV
+                        value = Value(result_kind, convert(z3.RTZ(), as_float(operand),
+                                                          z3.BitVecSort(WORDS[result_kind])))
+                    elif method == "copysign" and result_kind == "F80":
+                        value = copy_sign(locals_["magnitude"], locals_["sign"])
+                    elif method in INTEGRAL_ROUNDING and result_kind == "F80":
+                        value = round_integral(operand, INTEGRAL_ROUNDING[method])
+                    elif method == "from_bits":
                         value = Value(result_kind, operand.bits)
                     elif method == "to_bits":
                         value = bits(operand)
                     elif method == "abs":
-                        if operand.kind in SMALL:
+                        if operand.kind in CANONICAL_NAN:
                             value = abs_bits(operand)
                         else:
                             value = encode(operand.kind, z3.fpAbs(as_float(operand)),
                                            self.nan_bits(operand.kind))
                     elif method in {"is_finite", "is_nan"}:
                         value = PREDICATES[method][1](operand)
+                    elif operation.endswith("_f80") and method.startswith(("from_", "to_")):
+                        nan = {"F32": 0x7fc00000, "F64": 0x7ff8000000000000}.get(result_kind)
+                        payload = None if nan is None else z3.BitVecVal(nan, WIDTHS[result_kind])
+                        value = encode(result_kind, as_float(operand), payload)
                     elif method in {"from_f32", "from_f64", "to_f32", "to_f64"}:
                         nan = self.nan_bits(result_kind) if result_kind not in SMALL else None
                         value = encode(result_kind, as_float(operand), nan)
                     else:
                         raise Unsupported(f"unmodeled builtin operation {operation}")
                 self.primitive_assumptions.add(model["contract_hash"])
-                if operation == "sqrt" or operation.startswith(("from_f32_", "from_f64_")):
+                if (operation == "sqrt" or operation.startswith(("from_f32_", "from_f64_"))
+                        or operation.endswith("_f80") and value.kind in WIDTHS
+                        and operation.startswith(("from_", "to_"))):
                     self.observations.append((
                         dict(site, operation=operation, implementation_hash=self.active[-1]), path, value,
                     ))
