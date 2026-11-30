@@ -1,4 +1,4 @@
-# ADR-051 — Record Linux syscall result domains
+# ADR-059 — Record Linux syscall result domains
 
 - **Status** — Accepted
 - **Accepted** — 2026-11-30

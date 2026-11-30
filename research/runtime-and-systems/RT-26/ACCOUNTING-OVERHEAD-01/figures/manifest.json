@@ -1,0 +1,26 @@
+{
+  "figures": {
+    "attribution-and-settlement-controls.png": "5739de97f9fd6d7ee29be0ebc788690b99a40bc067e58b39e6f9cc4732f77df8",
+    "attribution-and-settlement-controls.svg": "c3b50501088564e15be044258bd928d37cae9ec29adfc13a207425344748e728",
+    "limit-fidelity.png": "9f5616f07586cca5c31ad5a4c230cc1900f013ecfe91114e6d05a5eca1c1abee",
+    "limit-fidelity.svg": "7e50ce9c5999c7338e04129269f608242c104c4990779de969b8ad4e33bb7c1d",
+    "operation-scaling.png": "db37281c74ee5a5438946eb35135924d6a181c679ca60749e0dcf2b838753ebc",
+    "operation-scaling.svg": "df896b08f07173b0e9cfc2f0fcc8f47fa0b00ba9c123eb3e1f3e58069fd93634",
+    "overhead-combined.png": "d38068a45fcf7b0366b9c5ef3576084388050784bba012bad5d3de67a13551cb",
+    "overhead-combined.svg": "0e85cb010bb08c5ac9e8df62aa5d98d8594faa400e08c65362f7cfb756c3c381",
+    "overhead-counters.png": "e7ea1f81b5f6a753c3197632dbfdaa50ff9fc16a8064eaa3f9a3c0734630cc38",
+    "overhead-counters.svg": "2fe177a206f74edf1520673ac169aa3706feee2a05095c1c47225353fdea4c4f",
+    "overhead-cpu.png": "3e8f699e8168b2d24c0752b3926289b4cfbc0bb6756dc5e8881b88b3bdc8edf3",
+    "overhead-cpu.svg": "aa6ff2c5ef3c00fb8556f367d12a0b080e028a73864fb0e3da2a6ed1fefd8266",
+    "overhead-file.png": "be4c9814cdfe2a05a630f5781a1d5a9aa787b571c80be5b97cb9db8f905bdca6",
+    "overhead-file.svg": "7a3f1828adbbee154378617ef22c63ec8bdcd3cbcc78ce528794bd75dacc145b",
+    "overhead-memory.png": "a83b27e109ff19a7b8e92b88ae6b3913095587dba4967237d7f370f51f6bae1d",
+    "overhead-memory.svg": "936d3f09a753554839757d19dee7e2d04bc7480ee8b1b2b6e640a49dcf72576d",
+    "overhead-network.png": "8c73735da15342253164b316a95418c2cd4644a95655962ff0ea8885de4a7d29",
+    "overhead-network.svg": "26e8d13018e86be7816289b9e91f215185e5163e7bc8d686478ffcfcccce1bdf",
+    "overhead-switches.png": "727dad897f1c156b3e2806a1a70bc75a3674b764c99306767c07a70789a739b7",
+    "overhead-switches.svg": "16ffaf6d6fe658ee4ecccb35eee1b808c8f220ab6b3fcb56a783c76f3987af67"
+  },
+  "matplotlib": "3.10.8",
+  "summary_sha256": "80e8f5f06a4e45d54b9401b078c3509c6d2a2073af2a8481340cf4b14ecb17a8"
+}

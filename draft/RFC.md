@@ -947,6 +947,153 @@ specialization identity, and contract instantiation. Evidence for a
 concrete type tuple and evidence for a public parametric guarantee need
 distinct scopes. Generic native ABI exports remain open.
 
+The proposed AVX through AVX-512 extension uses a subsequent
+type-system component version to admit `(U8,32)`, `(I16,16)`, and
+`(I32,8)` at 256 bits, and `(U8,64)`, `(I16,32)`, and `(I32,16)`
+at 512 bits. The same pairs apply to `Vector<T,N>`, `ReadBlock<T,N>`,
+and `WriteBlock<T,N>`. Splats, wrapping addition, and full-block loads
+and stores extend to all six shapes. Saturating addition extends to the
+byte and word shapes with their existing numeric rules. Loads and
+stores retain scalar alignment and access exactly the declared block.
+SSE2 and scalar instructions can emulate the wider operations.
+
+| Proposed builtin form | Native register form | Contract |
+| --- | --- | --- |
+| `simd_vxorps_bits_i32x8` | VEX.256 `VXORPS`, AVX | XOR corresponding 32-bit words bit for bit. |
+| `simd_permute_i32x8` | VEX.256 `VPERMD`, AVX2 | The second vector supplies indices. Output lane `i` takes input lane `indices[i] & 7` from the first vector. |
+| `simd_mask_add_wrap_i32x16` | EVEX.512 `VPADDD`, AVX-512F | Add active lanes modulo 2³². Copy inactive lanes from a separate passthrough vector. |
+| `simd_maskz_add_wrap_i32x16` | EVEX.512 `VPADDD`, AVX-512F | Add active lanes modulo 2³². Zero inactive lanes. |
+| `simd_maskz_add_sat_u8x32` | EVEX.256 `VPADDUSB`, AVX-512F + BW + VL | Clamp active lane sums to 255. Zero inactive lanes. |
+
+Mask bit `i` controls lane `i`. The 16-lane forms use `U16` and the
+32-lane form uses `U32`. All mask values are valid. The portable
+block-borrow rules still apply to full blocks. Masked memory and indexed
+gather and scatter need separate contracts for active addresses, fault
+suppression and partial progress. Further floating-point forms need
+rounding, subnormal, NaN, signed-zero and exception rules. Fused
+multiply-add emulation must round once.
+
+The same x86-64 artifact would retain the SSE2 baseline. AVX dispatch
+checks XSAVE, OSXSAVE, and AVX in `CPUID.1:ECX[26:28]`, then requires
+`(XCR0 & 0x06) == 0x06` for XMM and YMM state. `XGETBV(0)` runs only
+after checking XSAVE and OSXSAVE. AVX2 additionally requires
+`CPUID.7.0:EBX[5]`. AVX-512 additionally requires AVX512F
+(`CPUID.7.0:EBX[16]`) and `(XCR0 & 0xe6) == 0xe6` for opmask and
+ZMM state as well. Check CPUID leaf and subleaf availability before
+reading them. Each encoding and generated helper requires its exact
+feature set, including the applicable AVX-512 subsets and VL when
+specified by the form. VEX FMA3 and F16C also have independent bits.
+Wide values cross the dispatch boundary in baseline-compatible
+storage. Feature caching requires a guarantee that holds throughout
+reuse, including thread migration.
+
+The proposed verifier checks each exact VEX or EVEX form and each
+native and emulated implementation against the same typed contract.
+Check per-lane values, cross-group selectors, merging and zeroing,
+and the upper-register and opmask effects that are observable or
+live across the lowering. An unmasked EVEX encoding with optional
+writemasking enables every lane, so a public zero mask must select
+none by using a real zero-valued mask or an equivalent sequence.
+For each admitted memory form, check access widths, active addresses,
+fault suppression, and the allowed partial effects and progress mask
+of any gather or scatter. Full-block transfers still cover exactly
+32 or 64 bytes at scalar alignment.
+
+Proposed SSE and AVX verification tracks exact operands, CPU features,
+OS state and architectural effects by instruction form. Check detector
+queries and prove that valid feature and state facts dominate every
+reachable optional instruction in the linked artifact, including after
+link-time optimization. A cached choice needs evidence that these
+facts hold through execution and across any permitted migration.
+Exercise the same baseline artifact with features enabled and masked,
+including AVX-512F with optional subsets independently withheld.
+Check missing CPUID leaves, missing OSXSAVE and independently missing
+XCR0 bits. Record detector simulations separately from executions
+that enforce those restrictions. Reports identify the checked layer,
+exact encoding and effect clauses, covered dispatch paths, and any
+remaining ISA or environment assumptions.
+
+A further SIMD proposal covers Arm NEON, SVE and SVE2, Intel AMX and
+VNNI, and Arm SME on little-endian Linux AArch64 and x86-64. It uses
+typed builtin contracts with exact bindings and baseline fallback.
+NEON reuses fixed-width vector forms for wrapping addition and byte
+saturation. Saturating lowering preserves the caller's floating-point
+status, including sticky QC. The SVE addition kernel uses equal-length
+borrowed `I32` inputs and an exclusive output, wraps the sum in each
+lane, and predicates loads and stores to the remaining elements. Its
+result is independent of the thread's current normal vector length.
+
+The initial VNNI contract adds four unsigned-byte by signed-byte
+products per `I32` accumulator lane and wraps modulo 2³². Its signed
+byte input requires a versioned `Vector<I8,16>` shape. Separate
+saturating forms clamp the full signed sum once. The shared AMX and SME
+integer matrix contract adds signed `I8` row-by-column dot products
+to an initialized exclusive `I32` destination modulo 2³². Matrix views
+carry checked dimensions and row strides. The destination is disjoint
+from the input views, caller padding stays untouched, and zero
+dimensions produce no memory accesses. AMX packs groups of four
+reduction bytes per column for `TDPBSSD`. SME packs corresponding
+groups for the streaming `SMOPA` outer product. Both preserve the
+logical cell mapping, including tails. Scalable vectors, tile
+configuration and data, and SME streaming and ZA state stay internal.
+
+On AArch64, check Linux HWCAPs for each exact form and distinguish the
+calling thread's normal SVE length from its SME streaming length.
+SME verifies the streaming and ZA ABI at entry and exit. Initial
+private regions require non-streaming entry with ZA off. On x86-64,
+AMX requires the instruction features, palette limits, XCR0 tile
+state, and Linux permission for XTILEDATA. A runtime opt-in can
+request the process-wide permission. Denial selects fallback. A
+native region releases its tile state before returning. VNNI checks
+the exact VEX or EVEX feature and state predicates, including VL for
+narrow EVEX forms that require it. Cached capabilities must remain
+valid throughout use, and thread-local vector lengths stay scoped to
+the executing context.
+
+The verification proposal uses per-form contracts for values, access
+footprints, predication, optional fault progress, register state and
+ABI effects. Check native and fallback paths against the same contract,
+including symbolic lengths, strides and tile partitions. Audit linked
+code after optimization and LTO for feature, permission and state
+guards on every optional instruction. Record the checked forms,
+execution profiles, artifact digests and unresolved ISA or OS
+premises. Exercise independent feature masks, vector lengths, denied
+tile permission, guard pages and state cleanup where supported.
+
+The proposed x86 cryptographic primitives use the same typed
+`builtin` contracts and SSE2 baseline. AES rounds take a state
+and a supplied round key as `Vector<U8,16>`, with byte `4*c+r`
+at row `r`, column `c`. Intermediate encryption rounds apply
+SubBytes, ShiftRows and MixColumns before XOR with the round key.
+Inverse rounds use InvShiftRows, InvSubBytes and InvMixColumns with
+the equivalent-inverse round key. Last rounds omit the column
+transform. SHA-1 and SHA-256 compression take respectively five
+or eight exclusive initialized `U32` state words and one disjoint
+shared 64-byte block. Parse the block as big-endian words, run the
+appropriate schedule and round function, add the original state
+modulo 2³², and write only the state words. These are one-block
+operations with caller-provided chaining state.
+
+The carry-less multiply contract selects one little-endian 64-bit
+word from each of two 16-byte vectors using selector bits 0 and 4.
+It ignores the remaining bits. The output encodes the unreduced
+GF(2) polynomial product in little-endian order. A runtime selector
+uses masked selection or an equivalent fixed-trace path. Any GHASH
+operation needs its own bit mapping and polynomial reduction.
+
+For legacy XMM encodings, AES-NI, SHA-NI, and PCLMULQDQ respectively
+require `CPUID.1:ECX[25]`, `CPUID.7.0:EBX[29]`, and
+`CPUID.1:ECX[1]` plus the baseline XMM guarantee. Wider or alternate
+encodings and native helpers require their exact CPU and OS-state
+predicates. Both native and fallback paths need per-form functional
+and effect proofs and linked-code guard validation. For secret
+operands, compare traces of branch decisions, indirect targets,
+architectural data addresses and widths, and loop counts with
+public inputs and features fixed. Physical timing and additional
+microarchitectural observations require their own models and
+evidence. Exercise known-answer vectors, independent feature masks,
+memory boundaries and negative controls for both results and traces.
+
 The remaining SIMD work includes a larger instruction-form inventory,
 additional build targets, vector and borrow proof models, foreign ABI
 and layout, and MMX compatibility.
@@ -960,6 +1107,59 @@ and C ABI and `errno` compatibility for `libm`.
 
 Open work for `F80` includes other targets, raw bit interfaces, and
 verification of the explicit runtime conversion's `Option` result.
+
+Concurrent execution remains open. The proposed memory model uses affine
+ownership, shared and exclusive borrows, structural `Send` and `Sync`,
+and explicit atomic ordering and fences. Safe shared mutation requires
+synchronization. Concurrent proofs and target lowering need evidence for
+publication, coherence, and the exact synchronization operations.
+
+The proposed runtime uses OS threads and a shared executor interface for
+stackless computations and stackful fibers. It separates wait readiness,
+cancellation requests, and terminal settlement. OS threads own TLS.
+Each task owns stable FLS across suspension and any permitted migration.
+The libc accessor selects task FLS inside a task and thread TLS otherwise.
+Initial stackful execution stays on its owning thread. Stack transfer
+requires separately validated backend and live-state support. Live C
+frames cannot cross suspension. These choices remain proposals pending
+review and implementation evidence. Accept the memory model before
+the runtime and object model. Synchronous structure work can proceed
+independently of coroutine implementation. Suspension integration uses
+the accepted task and effect rules. Ordinary `main` remains
+synchronous. It can drive tasks through an explicit runtime call.
+Process cases retain their selected-entry attachment and observe
+process results independently of task cancellation and formal proof.
+The proposed runtime preserves task and scope identity across execution
+intervals, cleanup, and worker migration. Delegated work preserves the
+originating context and an exact invocation identity until terminal
+settlement. Resource policies and enforcement remain open.
+
+Structure authoring and object behavior remain open. The proposed
+extension adds version-selected structure authoring and state contracts
+through MCP, explicit receiver modes and method call syntax, checked
+initialization, structural drop, and package-scoped representation
+access. It defines observation and transaction boundaries for field
+updates, including aliases, callbacks and suspension. Composition and
+explicit parent subobjects preserve applicable state obligations. A
+separate dynamic protocol handle carries an exact receiver and verified
+provider selection. These operations, runtime semantics, and protocol
+records are proposed pending review and implementation evidence.
+
+Resource accounting remains open. The proposed runtime attributes
+typed metrics to an initiating task or an explicit native scope.
+Execution intervals, delegated work and terminal receipts feed
+self and subtree observations. Metrics retain units, coverage and
+provider fidelity. Live bytes, address space and sampled residency
+have separate meanings. Missing measurements are explicit.
+
+The proposed limits model uses scoped authority and atomic admission
+across the applicable hierarchy. Outstanding reservations survive
+cancellation requests and settle against exact terminal receipts.
+Cumulative budgets, live leases, rate buckets and deadlines have
+separate semantics. Limit handlers propose actions, and the broker
+rechecks current authorization and capacity. Native enforcement
+claims require provider evidence for the actual scope. The initial
+integration targets mediated logical read bytes.
 
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
@@ -1002,6 +1202,14 @@ verification of the explicit runtime conversion's `Option` result.
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
 - [ADR-049 — Expose portable SIMD through builtin primitives](adr/049-simd-through-builtin.md)
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
-- [ADR-051 — Record Linux syscall result domains](adr/051-linux-syscall-result-domains.md)
+- [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
+- [ADR-052 — Define ownership and the shared-memory model (proposed)](adr/052-ownership-and-memory-model.md)
+- [ADR-053 — Define threads, coroutines, and local storage (proposed)](adr/053-threads-coroutines-and-local-storage.md)
+- [ADR-054 — Define structure operations and object behavior (proposed)](adr/054-structure-operations-and-object-behavior.md)
+- [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification (proposed)](adr/055-neon-sve-amx-sme-vnni.md)
+- [ADR-056 — Account for resources across task scopes (proposed)](adr/056-resource-accounting-and-attribution.md)
+- [ADR-057 — Enforce hierarchical resource limits and policies (proposed)](adr/057-resource-limits-and-policy.md)
+- [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification (proposed)](adr/058-x86-crypto-intrinsics.md)
+- [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

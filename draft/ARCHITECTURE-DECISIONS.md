@@ -37,3 +37,51 @@
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md) — Accepted on 2026-11-30.
 - [ADR-049 — Expose portable SIMD through builtin primitives](adr/049-simd-through-builtin.md) — Accepted on 2026-11-30.
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md) — Accepted on 2026-11-30.
+- [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md) — Proposed.
+- [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md) — Proposed.
+- [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Proposed.
+- [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Proposed.
+- [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md) — Proposed.
+- [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md) — Proposed.
+- [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md) — Proposed.
+- [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification](adr/058-x86-crypto-intrinsics.md) — Proposed.
+- [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md) — Accepted on 2026-11-30.
+
+## Acceptance order for memory, concurrency, and object semantics
+
+The proposals can be reviewed separately. Accept the shared-memory model
+first. Its acceptance is a prerequisite for the runtime and the object
+model. Object semantics for synchronous code do not depend on the runtime
+decision. The object model's suspension and concurrent-observation gates
+use the accepted runtime rules when those features are enabled.
+
+```mermaid
+flowchart LR
+    M["052 — Ownership and memory model"] --> T["053 — Threads, coroutines, TLS and FLS"]
+    M --> O["054 — Structures and object behavior"]
+    T --> P["plan-threads — Runtime implementation"]
+    T --> S["054 — Suspension integration"]
+    O --> S
+    P --> L["plan-libc — Coroutine integration gates"]
+```
+
+| Proposal | Acceptance prerequisite | Review focus |
+| --- | --- | --- |
+| ADR-052 | First in this sequence | Ownership, transfer, publication, and atomic ordering. |
+| ADR-053 | ADR-052 accepted | Scheduler and task lifetimes, cancellation, TLS/FLS, and compatibility with the existing process-case boundary. |
+| ADR-054 | ADR-052 accepted for the object model. ADR-053 accepted before enabling object operations that suspend. | Structure identity, receiver access, invariant observation, managed publication, and dispatch. |
+
+This order applies to ADR acceptance and separately to integration. The C
+ABI and basic libc slice can be implemented ahead of coroutine-dependent
+checks. The threads plan owns coroutine implementation, and the libc
+plan consumes that runtime. [Threads plan](../plan-threads.md) · [libc plan](../plan-libc.md) · [Classes plan](../plan-classes.md)
+
+## Acceptance order for resource accounting and limits
+
+ADR-056 depends on the task, execution interval, and invocation
+boundaries of ADR-053. ADR-057 depends on the metric and attribution
+model of ADR-056 and the synchronization model of ADR-052. The first
+integration uses a logical read budget after the basic executor and
+cancellation tasks. Validate migration, provider measurements, and
+durable policy at their respective integration gates. [Threads
+plan](../plan-threads.md)

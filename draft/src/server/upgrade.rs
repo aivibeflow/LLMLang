@@ -2,6 +2,8 @@
 
 use super::*;
 
+mod unsigned;
+
 pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
     if !matches!(format, 6..=9) {
         return Err(invalid("expected v6, v7, v8, or v9 state format"));
@@ -31,6 +33,11 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
             .collect::<Result<Vec<_>>>()?;
         dependencies.insert(id.clone(), pins);
     }
+    let mut unsigned = if format == 9 {
+        unsigned::Migration::new(old, &dependencies)?
+    } else {
+        unsigned::Migration::default()
+    };
     let old = std::mem::take(&mut server.state);
 
     let mut converted = BTreeMap::new();
@@ -71,6 +78,8 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
         }
         if format < 9 {
             convert_contracts(server, &mut program)?;
+        } else if unsigned.includes(old_id) {
+            unsigned.convert(server, old_id, &dependencies[old_id], &mut program)?;
         } else {
             scope_v9_syscalls(server, &mut program)?;
         }
@@ -374,6 +383,10 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
     Ok(())
 }
 
+fn requires_v9_scope(owner: &str, row: &Value) -> Result<bool> {
+    Ok(owner == "linux.syscalls" || (owner == BUILTIN && native::requires_platform(owner, row)?))
+}
+
 fn scope_v9_syscalls(server: &Server, program: &mut Program) -> Result<()> {
     if !matches!(program.name.as_str(), "linux.syscalls" | BUILTIN) {
         return Ok(());
@@ -383,7 +396,7 @@ fn scope_v9_syscalls(server: &Server, program: &mut Program) -> Result<()> {
     let functions = program.tables.get_mut("functions").unwrap();
     let mut replacements = BTreeMap::new();
     for (old, mut row) in std::mem::take(functions) {
-        if program.name != "linux.syscalls" && !native::requires_platform(&program.name, &row)? {
+        if !requires_v9_scope(&program.name, &row)? {
             functions.insert(old, row);
             continue;
         }

@@ -62,4 +62,4 @@ containment under that assumption. The [native MCP test](../../build/server/test
 rejects `abi_result_range(-4095, 0)` at publication with the model witness
 `result = 1`. It also repins hello-world to a release carrying the wider
 contract and checks its `call_refinement` evidence.
-[Contract and revocation rules](../../adr/051-linux-syscall-result-domains.md)
+[Contract and revocation rules](../../adr/059-linux-syscall-result-domains.md)

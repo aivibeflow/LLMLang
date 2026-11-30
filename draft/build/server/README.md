@@ -176,7 +176,10 @@ The native test imports packages, builds artifacts, and executes the binaries.
 
 For an upgrade test, provide the previous executable, the current executable,
 and the `draft` directory from the previous source checkout. Pass
-`--old-format 6` for v6 fixtures or `--old-format 7` for v7 fixtures. The default is v8.
+`--old-format 6`, `--old-format 7`, or `--old-format 9` for the respective
+fixtures. The default is v8. For the retired unsigned spelling scenario,
+use the executable and fixtures from `dbc3c978` with `--old-format 9 --ui-era`.
+Install `z3-solver` in the Python interpreter used by the server for that run.
 
 ```sh
 python3 -B draft/build/server/tests/mcp_upgrade_e2e.py \
