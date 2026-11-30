@@ -92,6 +92,19 @@ pub(super) fn behavioral_checks<'a>(
 
 pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> {
     let mut failures = Vec::new();
+    for evidence in report["syscall_checks"].as_array().into_iter().flatten() {
+        if evidence["status"] == "REJECTED" {
+            let role = match field(evidence, "kind")? {
+                "public_refinement" => "public",
+                "call_refinement" => "required",
+                _ => "provided",
+            };
+            failures.push(resolved_failure(
+                package, report, evidence, "syscall-result-domain", role,
+                field(evidence, "contract_hash")?, evidence,
+            )?);
+        }
+    }
     for evidence in report["floating_checks"].as_array().into_iter().flatten() {
         if evidence["status"] == "REJECTED" {
             let failed = field(evidence, "failed")?;
@@ -142,17 +155,20 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
         }
     }
     for evidence in report["unsupported"].as_array().into_iter().flatten() {
-        if evidence["kind"] == "primitive_conformance" {
-            failures.push(resolved_failure(
-                package,
-                report,
-                evidence,
-                "primitive-conformance",
-                "provided",
-                field(evidence, "contract_hash")?,
-                evidence,
-            )?);
-        }
+        let kind = match evidence["kind"].as_str() {
+            Some("primitive_conformance") => "primitive-conformance",
+            Some("syscall_conformance") => "syscall-conformance",
+            _ => continue,
+        };
+        failures.push(resolved_failure(
+            package,
+            report,
+            evidence,
+            kind,
+            "provided",
+            field(evidence, "contract_hash")?,
+            evidence,
+        )?);
     }
     for check in report["checks"].as_array().into_iter().flatten() {
         let alias = field(check, "function")?;

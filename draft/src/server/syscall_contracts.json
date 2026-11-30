@@ -1,0 +1,449 @@
+{
+  "schema": "llmlang-linux-syscall-contracts/v2",
+  "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+  "assumptions": [
+    "native_linux_x86_64",
+    "no_return_interposition"
+  ],
+  "wrappers": {
+    "19d523ea6e288275f1b8f2c2611bd258426e1eb73876f931c23e6887aa8090c9": {
+      "state": "recorded",
+      "syscall": "ftruncate",
+      "number": 77,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 0,
+        "meaning": "status",
+        "can_fail": true
+      },
+      "effects": [
+        "may_change_file_size"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L89",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/truncate.2#L62-L109"
+      ]
+    },
+    "24ace1f9f3912e1341f61bafa5f8172939a51604e1472c125d17f3470602b8fa": {
+      "state": "recorded",
+      "syscall": "getpriority",
+      "number": 140,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 1,
+        "max_success": 40,
+        "meaning": "kernel_nice",
+        "can_fail": true
+      },
+      "effects": [
+        "read_scheduling_priority"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L152",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/getpriority.2#L119-L131",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/getpriority.2#L208-L222"
+      ]
+    },
+    "26f12b39e82b7d42e88ae9b879db311ab622ab6cb4dc261ef32d29f9c50d4014": {
+      "state": "recorded",
+      "syscall": "write",
+      "number": 1,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "byte_count",
+        "max_success": 2147479552,
+        "count_parameter": "count",
+        "buffer_parameter": "buf",
+        "buffer_access": "readable_initialized"
+      },
+      "effects": [
+        "read_user_buffer",
+        "write_descriptor",
+        "may_advance_file_offset"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L13",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/write.2#L49-L108",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/write.2#L285-L291"
+      ]
+    },
+    "2cb396bdc47c29e3b24bf0a5e182b5b84ab8f710ab74946cb763c43859a4da0c": {
+      "state": "recorded",
+      "syscall": "getppid",
+      "number": 110,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 2147483647,
+        "meaning": "parent_process_id",
+        "can_fail": false
+      },
+      "effects": [
+        "read_process_identity"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L122",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/getpid.2#L35-L65",
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/posix_types.h#L27-L29"
+      ]
+    },
+    "319674c7b8e13935fa53c842448e590e85b1b09b5f2c04bd92ee942862b4c4c6": {
+      "state": "recorded",
+      "syscall": "fsync",
+      "number": 74,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 0,
+        "meaning": "status",
+        "can_fail": true
+      },
+      "effects": [
+        "synchronize_file"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L86",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/fsync.2#L65-L92",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/fsync.2#L118-L122"
+      ]
+    },
+    "384d1660eaf6673e108c3d7d5f25a4627401b7da9166ca4609ca68243eb69c74": {
+      "state": "recorded",
+      "syscall": "read",
+      "number": 0,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "byte_count",
+        "max_success": 2147479552,
+        "count_parameter": "count",
+        "buffer_parameter": "buf",
+        "buffer_access": "writable"
+      },
+      "effects": [
+        "read_descriptor",
+        "modify_user_buffer",
+        "may_advance_file_offset"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L12",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/read.2#L46-L96",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/read.2#L193-L199"
+      ]
+    },
+    "72348f64cdcabb3d0bfe69ff0eda268e9f1218753d3d7e65863bb63b726c6b99": {
+      "state": "recorded",
+      "syscall": "gettid",
+      "number": 186,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 1,
+        "max_success": 2147483647,
+        "meaning": "thread_id",
+        "can_fail": false
+      },
+      "effects": [
+        "read_process_identity"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L198",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/gettid.2#L34-L51",
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/posix_types.h#L27-L29",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man7/pid_namespaces.7#L37-L46"
+      ]
+    },
+    "7c4c427e884ee8be37d94b80a3a18cf5e27185eba00e8676f7dbcf9be745f54b": {
+      "state": "recorded",
+      "syscall": "getpid",
+      "number": 39,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 1,
+        "max_success": 2147483647,
+        "meaning": "process_id",
+        "can_fail": false
+      },
+      "effects": [
+        "read_process_identity"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L51",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/getpid.2#L35-L65",
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/posix_types.h#L27-L29",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man7/pid_namespaces.7#L37-L46"
+      ]
+    },
+    "9d603edb794dda6a6f2b6507b57da4b37aa7d8f365396acf371013fc929c7698": {
+      "state": "recorded",
+      "syscall": "fdatasync",
+      "number": 75,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 0,
+        "meaning": "status",
+        "can_fail": true
+      },
+      "effects": [
+        "synchronize_file_data"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L87",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/fsync.2#L93-L122"
+      ]
+    },
+    "a2c8308f78ec84b9aa83dd55f6bc8ed33bd59407102f200fdf088397f9287eba": {
+      "state": "recorded",
+      "syscall": "getgid",
+      "number": 104,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 4294967295,
+        "meaning": "real_group_id",
+        "can_fail": false
+      },
+      "effects": [
+        "read_process_identity"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L116",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/getgid.2#L34-L59",
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/posix_types.h#L35-L38"
+      ]
+    },
+    "a8f6a2119e7d63048e79222d1b9139f514337e0651f5af6c77238c6a37a4796d": {
+      "state": "recorded",
+      "syscall": "setpriority",
+      "number": 141,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 0,
+        "meaning": "status",
+        "can_fail": true
+      },
+      "effects": [
+        "may_change_scheduling_priority"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L153",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/getpriority.2#L73-L98",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/getpriority.2#L135-L141"
+      ]
+    },
+    "b040b6c5e90bc4aebc6a801098874fa9134717e33278e0ae232f9b749c563367": {
+      "state": "recorded",
+      "syscall": "mmap",
+      "number": 9,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 72057594037927935,
+        "meaning": "mapped_address",
+        "can_fail": true
+      },
+      "effects": [
+        "map_memory"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L21",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/mmap.2#L495-L505",
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/Documentation/arch/x86/x86_64/mm.rst#L77-L93"
+      ]
+    },
+    "b426854ee7589b58f55d87e18bb6869c40430f13c388bd02fdf9e892acff7452": {
+      "state": "recorded",
+      "syscall": "close",
+      "number": 3,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 0,
+        "meaning": "status",
+        "can_fail": true
+      },
+      "effects": [
+        "may_close_descriptor"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L15",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/close.2#L55-L70",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/close.2#L176-L205"
+      ]
+    },
+    "c22fe260d0e635b3e5b8d1e3ff0f2bd85250a2becf803a506d60477621bdf42d": {
+      "state": "recorded",
+      "syscall": "exit",
+      "number": 60,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "no_normal_return"
+      },
+      "effects": [
+        "terminate_thread"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L72",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/_exit.2#L77-L78",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/_exit.2#L111-L128"
+      ]
+    },
+    "d7821ea85ce80beebbe55f5af7a2ddc156824a345b07558ced2837f3841630bb": {
+      "state": "recorded",
+      "syscall": "getegid",
+      "number": 108,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 4294967295,
+        "meaning": "effective_group_id",
+        "can_fail": false
+      },
+      "effects": [
+        "read_process_identity"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L120",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/getgid.2#L34-L59",
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/posix_types.h#L35-L38"
+      ]
+    },
+    "dd5474437f4e90dfb5248d66bb9ce7b5ef021141351e600e9f237f3e98447786": {
+      "state": "recorded",
+      "syscall": "getuid",
+      "number": 102,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 4294967295,
+        "meaning": "real_user_id",
+        "can_fail": false
+      },
+      "effects": [
+        "read_process_identity"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L114",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/getuid.2#L35-L70",
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/posix_types.h#L35-L38"
+      ]
+    },
+    "dfccc98491fa3b0086dcd5ab9e730ab630a55bea34c8f9402c427e0c5ec095e2": {
+      "state": "recorded",
+      "syscall": "exit_group",
+      "number": 231,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "no_normal_return"
+      },
+      "effects": [
+        "terminate_thread_group"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L243",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/exit_group.2#L38-L47"
+      ]
+    },
+    "e39b2dd1eb157390ec214005fd0b8aebf96206c962bacfbd1a59d709d4bd4d75": {
+      "state": "recorded",
+      "syscall": "munmap",
+      "number": 11,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 0,
+        "meaning": "status",
+        "can_fail": true
+      },
+      "effects": [
+        "unmap_memory"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L23",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/mmap.2#L475-L494",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/mmap.2#L495-L512"
+      ]
+    },
+    "e855af0c875ea70c97af8420a90b8269659ec8f6244b25c6752980b35686f568": {
+      "state": "recorded",
+      "syscall": "geteuid",
+      "number": 107,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 4294967295,
+        "meaning": "effective_user_id",
+        "can_fail": false
+      },
+      "effects": [
+        "read_process_identity"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L119",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/getuid.2#L35-L70",
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/posix_types.h#L35-L38"
+      ]
+    },
+    "f1f7956d26dd4c2ee65bbc6cedfed9d6025f458cc55b0127330e8dc2ed1ac4d2": {
+      "state": "recorded",
+      "syscall": "fchmod",
+      "number": 91,
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "primitive_implementation_hash": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+      "outcome": {
+        "kind": "value_range",
+        "min_success": 0,
+        "max_success": 0,
+        "meaning": "status",
+        "can_fail": true
+      },
+      "effects": [
+        "may_change_file_mode"
+      ],
+      "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L103",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/chmod.2#L78-L96",
+        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/chmod.2#L230-L234"
+      ]
+    }
+  },
+  "abi_error_sources": [
+    "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+    "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+  ]
+}

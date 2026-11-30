@@ -171,6 +171,12 @@ pub(super) fn is_syscall_wrapper(package_name: &str, row: &Value) -> bool {
         })
 }
 
+pub(super) fn matches_syscall(
+    package: &Package, row: &Value, name: &str, number: u16,
+) -> Result<bool> {
+    Ok(native_call(name, package, row)?.number == number)
+}
+
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
     Ok(is_syscall_wrapper(owner, row)
         || (owner == BUILTIN

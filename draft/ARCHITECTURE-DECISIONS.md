@@ -45,6 +45,7 @@
 - [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md) — Proposed.
 - [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md) — Proposed.
 - [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification](adr/058-x86-crypto-intrinsics.md) — Proposed.
+- [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md) — Accepted on 2026-11-30.
 
 ## Acceptance order for memory, concurrency, and object semantics
 

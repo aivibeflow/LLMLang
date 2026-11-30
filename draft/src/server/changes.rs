@@ -185,6 +185,12 @@ fn canonical_rule(rule: &Rule) -> Result<Value> {
         require_text(label, "error label")?;
     }
     let predicate = rule.predicate.as_ref();
+    if let Some(range) = predicate.filter(|value| super::syscall_contracts::is_range(value)) {
+        if !matches!(rule.kind, RuleKind::Ensures) {
+            return Err(invalid("abi_result_range is only available in ensures"));
+        }
+        super::syscall_contracts::parse_range(range)?;
+    }
     let supported = predicate.is_some_and(|value| value.is_string() || value.is_boolean());
     match (rule.kind, label, predicate, supported) {
         (RuleKind::ProcessCase, None, Some(case), _) => {
