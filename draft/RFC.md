@@ -821,6 +821,15 @@ The remaining SIMD work includes a larger instruction-form inventory,
 additional build targets, vector and borrow proof models, foreign ABI
 and layout, and MMX compatibility.
 
+Proposed SSE verification tracks every instruction form by its exact
+operands, feature requirements, and architectural effects. Each admitted
+form has one contract for its native and emulated implementations. Required
+evidence covers value and state semantics, memory and ordering where
+applicable, and feature-guard reachability in the linked artifact. Reports
+identify the checked compilation layer, unresolved ISA and environment
+premises, and coverage by instruction form. Testing complements the checked
+claims with observations from feature-enabled and feature-masked runs.
+
 General proofs for mutable state and external effects remain open, as do
 author-defined foreign assumptions and discharge of native assumptions.
 Floating-point proof work includes independent translation validation,
@@ -872,5 +881,6 @@ verification of the explicit runtime conversion's `Option` result.
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
 - [ADR-049 — Expose portable SIMD through builtin primitives](adr/049-simd-through-builtin.md)
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
+- [ADR-051 — Verify SSE intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
