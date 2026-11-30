@@ -42,6 +42,8 @@
 - [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Proposed.
 - [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Proposed.
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md) — Proposed.
+- [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md) — Proposed.
+- [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md) — Proposed.
 
 ## Acceptance order for memory, concurrency, and object semantics
 
@@ -71,3 +73,13 @@ This order applies to ADR acceptance and separately to integration. The C
 ABI and basic libc slice can be implemented ahead of coroutine-dependent
 checks. The threads plan owns coroutine implementation, and the libc
 plan consumes that runtime. [Threads plan](../plan-threads.md) · [libc plan](../plan-libc.md) · [Classes plan](../plan-classes.md)
+
+## Acceptance order for resource accounting and limits
+
+ADR-056 depends on the task, execution interval, and invocation
+boundaries of ADR-053. ADR-057 depends on the metric and attribution
+model of ADR-056 and the synchronization model of ADR-052. The first
+integration uses a logical read budget after the basic executor and
+cancellation tasks. Validate migration, provider measurements, and
+durable policy at their respective integration gates. [Threads
+plan](../plan-threads.md)

@@ -981,6 +981,22 @@ separate dynamic protocol handle carries an exact receiver and verified
 provider selection. These operations, runtime semantics, and protocol
 records are proposed pending review and implementation evidence.
 
+Resource accounting remains open. The proposed runtime attributes
+typed metrics to an initiating task or an explicit native scope.
+Execution intervals, delegated work and terminal receipts feed
+self and subtree observations. Metrics retain units, coverage and
+provider fidelity. Live bytes, address space and sampled residency
+have separate meanings. Missing measurements are explicit.
+
+The proposed limits model uses scoped authority and atomic admission
+across the applicable hierarchy. Outstanding reservations survive
+cancellation requests and settle against exact terminal receipts.
+Cumulative budgets, live leases, rate buckets and deadlines have
+separate semantics. Limit handlers propose actions, and the broker
+rechecks current authorization and capacity. Native enforcement
+claims require provider evidence for the actual scope. The initial
+integration targets mediated logical read bytes.
+
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
 ## Sources
@@ -1027,5 +1043,7 @@ records are proposed pending review and implementation evidence.
 - [ADR-053 — Define threads, coroutines, and local storage (proposed)](adr/053-threads-coroutines-and-local-storage.md)
 - [ADR-054 — Define structure operations and object behavior (proposed)](adr/054-structure-operations-and-object-behavior.md)
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification (proposed)](adr/055-neon-sve-amx-sme-vnni.md)
+- [ADR-056 — Account for resources across task scopes (proposed)](adr/056-resource-accounting-and-attribution.md)
+- [ADR-057 — Enforce hierarchical resource limits and policies (proposed)](adr/057-resource-limits-and-policy.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

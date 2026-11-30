@@ -427,11 +427,21 @@ Reconcile canonical representation, identity and schemas. Implement general sema
 
 Design and review a cohesive type system covering primitive, algebraic and dependent representations, polymorphism, native ownership and typestate, effects, inference and provider compatibility.
 
+Start with ownership, borrowing, transfer and synchronization semantics shared by all three implementation plans. Develop canonical structure references and MCP authoring alongside that work. The first object slice builds an owned record, resolves a method with an explicit receiver and verifies an invariant. Add composition and managed publication after the effect and synchronization checks are available. Validate inheritance and dynamic protocols on their own acceptance cases. [Decision index](draft/ARCHITECTURE-DECISIONS.md) · [Structure and object plan](plan-classes.md)
+
 ## 5.2 Execution semantics and runtime architecture
 
 **Estimated research complexity:** **9/10** — combines execution, resource lifecycle, cancellation, scheduling, concurrency, and observable behavior.
 
-Extend mixed-order semantics, source correspondence and backend validation.
+Extend mixed-order semantics, source correspondence and backend validation. Review the ownership and memory model before the runtime proposal. Implement native threads and TLS on that foundation, then validate the common executor, stackless tasks, cancellation and pinned stackful fibers. Both coroutine kinds share one executor and one task lifecycle. Add worker pools and validate stackless migration before enabling stackful stack transfer on a supported target. The C ABI integration consumes this runtime. [Decision index](draft/ARCHITECTURE-DECISIONS.md) · [Threads and coroutine plan](plan-threads.md)
+
+### 5.2.1 Hierarchical resource accounting and limits (RT-26)
+
+**Status** — Proposed semantics with bounded research evidence. Runtime integration starts with stable task and scope identity at dispatch and cleanup, and exact invocation identity through foreign settlement and delegated blocking work. These boundaries are owned by T08, T10 and T13 in the threads plan. They can be tested independently of the budget API. [Threads and coroutine plan](plan-threads.md) · [Accounting proposal](draft/adr/056-resource-accounting-and-attribution.md) · [Limits proposal](draft/adr/057-resource-limits-and-policy.md)
+
+1. **Exercise a shared logical-read budget after basic executor and cancellation support.** Reserve capacity in the task and ancestors before mediated I/O. For a shared limit of five bytes, grant an initial three-byte reservation and refuse a competing request for three. A two-byte terminal result releases one byte of the reservation and makes three available for a new request. A cancellation acknowledgment keeps the hold pending until the matching invocation settles. [Reservation study](research/runtime-and-systems/RT-26/RT-26-COOPERATIVE-BUDGET-RESERVATION.md) · [Cancellation study](research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md)
+2. **Extend attribution as executors and providers become available.** Account for CPU per execution interval on its worker, sum intervals by stable task identity, and verify delegated attribution and cleanup after migration. Report separate logical, virtual and resident memory metrics, and distinguish delivered data from device or transport traffic. Expose missing coverage in the observation. [Task-switch study](research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) · [Native I/O study](research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md)
+3. **Add limits and policy per supported provider.** Validate live leases, duration and rate controls, delegation, settlement, handler authorization and idempotency. Claim strict enforcement only for the covered effects and scope. Dispatch-time CPU checks are cooperative. A native process limit has process scope. Record units, coverage, enforcement point and any supported overshoot bound. [Provider authority](research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md)
 
 ## 5.3 POSIX architecture and conformance
 
@@ -448,7 +458,7 @@ The [§8.2 Linux syscall package implementation plan](#82-linux-syscall-package-
 
 ### 5.3.1 Implement glibc in LLMLang
 
-**Goal** — implement the GNU C Library in LLMLang for Linux, starting with Linux x86-64 and the System V C ABI. Implement library behavior in LLMLang and use `linux.syscalls` for kernel access. Document any low-level adapters used for entry points or machine-specific operations. The portable POSIX layer backed by system libraries is a separate LLMLang profile. A pinned glibc release defines the coverage target. [Linux syscall package plan, §8.2](#82-linux-syscall-package-implementation-plan) · [RT-10 POSIX architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md) · [GNU C Library manual](https://sourceware.org/glibc/manual/latest/html_node/)
+**Goal** — implement the GNU C Library in LLMLang for Linux, starting with Linux x86-64 and the System V C ABI. Implement library behavior in LLMLang and use `linux.syscalls` for kernel access. Document any low-level adapters used for entry points or machine-specific operations. The portable POSIX layer backed by system libraries is a separate LLMLang profile. A pinned glibc release defines the full compatibility target. The initial integration uses the shared record layout and native thread substrate with an independently built C client. [libc implementation plan](plan-libc.md) · [Linux syscall package plan, §8.2](#82-linux-syscall-package-implementation-plan) · [RT-10 POSIX architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md) · [GNU C Library manual](https://sourceware.org/glibc/manual/latest/html_node/)
 
 #### Function groups and end-to-end examples
 
@@ -479,7 +489,7 @@ flowchart LR
 #### Milestones and acceptance criteria
 
 1. **Pin the target profile and reference.** Select the glibc release, minimum Linux version and configuration, compiler versions, linking modes, and environment settings. Build a versioned API and ABI inventory from the reference headers and artifacts. Track source compatibility, observable behavior, and binary compatibility separately.
-2. **Build the first static slice.** Implement minimal program startup and termination, `errno`, `memmove`, `strlen`, `read`, `write`, and `_exit`. Run an independently compiled C client and check its output bytes, errors, and exit status. Check that the startup objects, runtime, and generated code let the target executable run without the host glibc.
+2. **Validate the first static and shared-library slices.** Implement minimal program startup and termination, `errno`, `memmove`, `strlen`, `read`, `write`, and `_exit` for the independent native slice. Separately, use the shared-library build and generated header for the initial C ABI subset. Run independently compiled C clients and check output, errors, exit status and artifact dependencies. Exercise the shared runtime's thread-local `errno` before testing its task-local slot with the executor, both coroutine kinds and migration. [libc integration gates](plan-libc.md)
 3. **Expand the API and behavioral tests.** Add allocation, file I/O, stdio and variadic calls, processes, signals, and time, then networking and threads. Cover resource ownership, errors, partial I/O, `EINTR`, thread-local `errno`, cancellation, and cleanup. Expand coverage to DNS and NSS, locales, encodings, `libm`, and GNU extensions. Compare defined behavior against the reference in a pinned environment and add dedicated boundary tests.
 4. **Validate binary compatibility separately.** Build shared artifacts and check ELF symbols and symbol versions, calling conventions, public structure layouts, thread-local storage, and startup objects. Then check the loader, relocations, dynamic loading, and required modules. Run representative C binaries linked against the reference release in an isolated test environment without recompiling them. Publish results for each claimed configuration and set of symbol versions.
 
@@ -879,6 +889,17 @@ These invariants guide every research and implementation stage:
 ---
 
 # 8. Immediate execution order
+
+For the current server, share the versioned semantic, ownership and ABI
+work first. Continue with structures and the initial C ABI in parallel
+with the native thread and task substrate as dependencies allow. Exercise
+the scoped read budget after the basic executor and cancellation, then
+expand it at the migration and native-provider gates. Detailed tasks and
+acceptance criteria live in the [classes plan](plan-classes.md), [threads
+plan](plan-threads.md), and [libc plan](plan-libc.md). The [runtime
+section](#52-execution-semantics-and-runtime-architecture) records the
+shared dependencies and [RT-26](#521-hierarchical-resource-accounting-and-limits-rt-26)
+records the resource-specific work.
 
 The [Research State 2026-11-19](research/research-management/RESEARCH-STATE-2026-11-19.md) consolidates the new corpus, evidence levels, open questions, and synthesis gates recorded in the research continuation work. The [Research Preparation Pack](research/preparation/README.md) contains scoped briefs for the planned work below; those briefs are not research results. The priorities below incorporate the cumulative research content of PR #47. Experiments and prior-art comparisons inform candidate vectors; they do not select semantics or authorize transfer into `draft/`.
 
