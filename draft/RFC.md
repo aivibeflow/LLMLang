@@ -750,6 +750,18 @@ specialization identity, and contract instantiation. Evidence for a
 concrete type tuple and evidence for a public parametric guarantee need
 distinct scopes. Generic native ABI exports remain open.
 
+Portable SIMD remains open. The proposal gives fixed-width vectors
+language-level types and exposes portable operations through ordinary standard
+library interfaces. The `builtin` package would provide registered intrinsics
+across SSE, SSE2, SSE3, SSSE3, SSE4.1, SSE4.2, and AMD SSE4a under the existing
+builtin visibility rule. One executable would run across CPU generations
+above its declared baseline. Each intrinsic would select the native
+implementation when the required feature is available in the execution
+environment and otherwise emulate its contract with available instructions.
+The compiler could move this choice to kernel entry. The initial x86-64
+baseline includes SSE2. Initial execution checks use the current Linux x86-64
+backend. Vector proof models and MMX compatibility remain open.
+
 General proofs for mutable state and external effects remain open, as do
 author-defined foreign assumptions and discharge of native assumptions.
 Floating-point proof work includes independent translation validation,
@@ -799,5 +811,6 @@ verification of the explicit runtime conversion's `Option` result.
 - [ADR-046 — Define parametric user functions (proposed)](adr/046-generic-user-functions.md)
 - [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md)
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
+- [ADR-049 — Expose portable SIMD through builtin primitives (proposed)](adr/049-simd-through-builtin.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
