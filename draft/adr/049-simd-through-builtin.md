@@ -1,6 +1,7 @@
 # ADR-049 — Expose portable SIMD through builtin primitives
 
-- **Status** — Proposed
+- **Status** — Accepted
+- **Accepted** — 2026-11-30
 - **Date** — 2026-11-30
 - **Scope** — Portable SIMD, the SSE intrinsic families, runtime selection with instruction emulation, and conditions for future MMX support
 - **Related decisions** — [Exact calls](020-immutable-objects-and-implhash-calls.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [Builtin visibility](034-built-in-function-prefix.md) · [Binding targets](036-canonical-platform-identifiers.md) · [Language components](038-composite-language-version.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Floating-point formats](043-versioned-binary-floating-point-formats.md) · [x87 extended floating-point type](047-x87-extended-floating-point.md) · [Builtin specialization](045-generic-builtin-interfaces.md)
@@ -12,7 +13,7 @@ Kernels for pixels, audio samples, and fixed-width integer buffers often apply t
 
 The accepted builtin visibility rule reserves direct references and calls to compiler primitives for bodies owned by the `builtin` package. The toolchain already checks implementation ownership during ChangeSet validation and package import, including dependency and unbound bodies. SIMD primitives use this existing rule. LLMLang also resolves calls against a package version, exact implementation, and contract before lowering. This lets verification reports identify the implementation and assumptions after inlining. [ADR-034](034-built-in-function-prefix.md)
 
-## Proposal
+## Decision
 
 ### Language, library, and toolchain responsibilities
 
@@ -23,7 +24,7 @@ The accepted builtin visibility rule reserves direct references and calls to com
 | `builtin` package | Owns all raw `builtin__simd_*` references and exposes typed wrappers through ordinary package interfaces. |
 | Toolchain | Checks ownership, resolves exact bindings and contracts, lowers operations for the build profile, and records verification evidence. |
 
-Use `stdlib::simd_add_sat_u8x16` and `builtin::simd_add_sat_u8x16` as illustrative qualified names. The standard library wrapper calls the typed `builtin` interface under normal dependency and binding rules. Clients can also call that typed interface directly. The raw name `builtin__simd_add_sat_u8x16` denotes a compiler-recognized operation subject to the existing builtin visibility and registered source-operation rules, including when validation reaches an implementation through an exact pin.
+Use `stdlib::simd_add_sat_u8x16` and `builtin::simd_add_sat_u8x16` as the qualified names for byte saturation. The standard library wrapper calls the typed `builtin` interface under normal dependency and binding rules. Clients can also call that typed interface directly. The raw name `builtin__simd_add_sat_u8x16` denotes a compiler-recognized operation subject to the existing builtin visibility and registered source-operation rules, including when validation reaches an implementation through an exact pin.
 
 ```mermaid
 flowchart LR
@@ -41,9 +42,9 @@ Both call routes reach the typed wrapper. The same executable contains the imple
 
 ### Vector values and versioning
 
-The proposed canonical type spelling is `Vector<T,N>`, with no spaces between type arguments in stored signatures. A concrete type identifies the scalar lane type `T` and the lane count `N`, written as a positive decimal literal without leading zeros. The first language component admits `Vector<U8,16>`, `Vector<I16,8>`, and `Vector<I32,4>`. These are distinct types. Each value contains exactly `N` initialized lanes indexed from zero. Each lane follows the value semantics of its scalar type.
+The canonical type spelling is `Vector<T,N>`, with no spaces between type arguments in stored signatures. A concrete type identifies the scalar lane type `T` and the lane count `N`, written as a positive decimal literal without leading zeros. The first language component admits `Vector<U8,16>`, `Vector<I16,8>`, and `Vector<I32,4>`. These are distinct types. Each value contains exactly `N` initialized lanes indexed from zero. Each lane follows the value semantics of its scalar type.
 
-The compiler recognizes these three concrete forms. The change requires neither general compile-time value parameters nor user-defined generic functions. Concrete wrappers use existing signature and implementation records. The canonical vector type participates in signature and implementation identity under the owning language version and component registry. Register the type constructor in a new language component revision and reuse the existing SPG table layouts.
+The compiler recognizes these three concrete forms. The change requires neither general compile-time value parameters nor user-defined generic functions. Concrete wrappers use existing signature and implementation records. The canonical vector type participates in signature and implementation identity under the owning language version and component registry. LLMLang `1.5.7.0.0` registers the fixed-width constructor in the type-system component and reuses the existing SPG table layouts. The generic collection descriptor `Vector<T>` keeps its existing meaning in generic builtin signatures.
 
 The first edition permits local vector values and concrete parameters and results in ordinary LLMLang calls within one compatible build. The backend controls register placement, spills, and internal calling conventions. Stable foreign ABI, vector fields in native-layout structures, and byte-level reinterpretation require separate layout and interoperability rules. Typed loads and stores define lane order through the sequence of scalar elements in memory.
 
@@ -59,7 +60,15 @@ The table gives operation families. The first implementation exposes concrete ty
 | `shuffle(value, control)` | `I32×4` | `control` is a `U8`. Output lane `i` is input lane `(control >> (2*i)) & 3`. All controls are valid. Repeated selectors duplicate lanes, and `0x1b` reverses the lanes. |
 | `load(source)`, `store(destination, value)` | All three shapes | Read or write one complete block in lane order. Each block contains exactly `N` scalar elements. A store takes a mutable borrow and returns no data. |
 
-A block parameter denotes a borrow of exactly `N` consecutive scalars. For example, `&[U8; 16]` illustrates a readable block and `&mut [U8; 16]` illustrates a writable block. The implementation must use the language edition's checked block representation and establish length, initialization, scalar alignment, and borrow validity before lowering a memory access. If that representation requires new borrowing rules, specify them before publishing the load and store interfaces.
+The corresponding canonical parameter types are `ReadBlock<T,N>` and
+`WriteBlock<T,N>`. They represent shared and exclusive borrows,
+respectively, of exactly `N` initialized consecutive scalars. The three
+admitted shapes are the same as for `Vector<T,N>`. The native backend
+lowers these types to Rust references to fixed-size arrays and checks the
+source borrow using the Rust type and borrow checker. A store returns
+`Unit`. Block borrows are limited to callable parameters. For example,
+`&[U8; 16]` illustrates a readable block and `&mut [U8; 16]`
+illustrates a writable block.
 
 Loads and stores access exactly the designated elements under existing aliasing and synchronization rules. Scalar alignment suffices, including for addresses unaligned to 16 bytes. Selection of an aligned XMM instruction requires evidence of the stronger alignment. Raw pointer, masked, volatile, and atomic accesses are separate operations.
 
@@ -110,7 +119,7 @@ signature for both cases.
 
 The portable contract permits equivalent sequences, fused memory operands, and constant folding. Assess optimized code through the ordinary library interface so that extra calls or spills are visible in the acceptance fixtures.
 
-Package bindings retain the existing `arch` and `os` keys. A SIMD provider valid across supported OS targets can use an architecture-only binding such as `arch = "x86_64", os = ""`. The toolchain still checks the primitive registry against the concrete build target. CPU features belong to the build profile. Cross-compilation derives them from the requested profile and requires the generated artifact to run within its declared baseline.
+Package bindings and the selected function retain their `arch` and `os` fields. A SIMD provider valid across supported OS targets can use an architecture-only binding such as `arch = "x86_64", os = ""`. The toolchain still checks the primitive registry against the concrete build target. CPU features belong to the build profile. Cross-compilation derives them from the requested profile and requires the generated artifact to run within its declared baseline.
 
 ### SSE intrinsic coverage
 
@@ -126,7 +135,28 @@ Provide registered intrinsics in `builtin` for every SSE extension in the follow
 | SSE4.2 | Update a CRC-32C accumulator | `CRC32` |
 | SSE4a | Extract a bit field from the low 64 bits of an XMM value | `EXTRQ` |
 
-The table gives examples rather than the complete operation catalog. Maintain an instruction-form inventory per extension with signatures, required features, published contracts, native implementations, and emulation implementations. Distinguish forms when operand types, immediate operands, or effects change the contract. Describe architectural effects such as rounding, floating-point exception behavior, and memory ordering wherever the interface exposes them. A form can be registered only after an equivalent emulation path exists for every supported baseline that lacks the feature. Record forms that require unresolved contracts or runtime facilities in the inventory so version coverage and instruction-form coverage can be reviewed independently. The portable library may expose a smaller API.
+The first catalog publishes the 15 portable forms above in both
+`builtin 0.3.0` and `stdlib 0.3.0`, and six additional instruction forms
+in `builtin`. The typed inventory and exact registry entries are part of
+the toolchain. Each row below adds a pure `source_operation` contract.
+
+| Builtin interface | Signature shape | Contract and emulation |
+| --- | --- | --- |
+| `simd_shufps_bits_i32x4` | `(I32×4, I32×4, U8) -> I32×4` | Select low two result lanes from the first input and high two from the second. Use the two-bit selector at each result position. Preserve all bits. Constant control uses SSE `SHUFPS` or an equivalent packed instruction. Dynamic control uses lane selection. |
+| `simd_haddpd_bits_i32x4` | `(I32×4, I32×4) -> I32×4` | Each input carries two binary64 values as low word then high word. Add the two values of each input. Return the first sum followed by the second. Use nearest-even rounding, gradual underflow, and positive canonical quiet NaN `0x7ff8000000000000`. Preserve the caller's floating-point environment. SSE3 `HADDPD` and SSE2 unpack plus packed addition implement the same rule. |
+| `simd_pshufb_u8x16` | `(U8×16, U8×16) -> U8×16` | Zero each output with high control bit set. Otherwise select using the low four bits. Dispatch to SSSE3 `PSHUFB` or scalar selection. |
+| `simd_mul_wrap_i32x4` | `(I32×4, I32×4) -> I32×4` | Multiply corresponding lanes modulo 2³². Dispatch to SSE4.1 `PMULLD` or scalar wrapping multiplication. |
+| `simd_crc32c_u32` | `(U32, U32) -> U32` | Update the accumulator with the word from its least significant byte. Use reflected Castagnoli polynomial `0x82f63b78` without initial or final complement. Dispatch to SSE4.2 `CRC32` or bitwise reduction. |
+| `simd_extrq_u64` | `(U64, U8, U8) -> U64` | Use the low six bits of index and length. Length zero denotes 64 bits. Clamp the resulting width to the bits available from the index to bit 63. Extract and shift down into the low bits. Dispatch to SSE4a `EXTRQ` or scalar shift and mask. |
+
+Additional forms require individual contracts and equivalent emulation.
+The remaining inventory includes floating-point masks and arithmetic,
+packing and conversions, and special memory or ordering operations.
+The compiler pins the current Linux x86-64 baseline to SSE2 and uses the
+OS ABI's XMM support. It caches individually detected optional CPUID
+features with an atomic initialization. The SSE4a instruction is
+isolated in a non-inlined assembler function on stable Rust.
+[Typed inventory](../src/server/simd.rs) · [Primitive registry](../src/server/primitive_contracts.json)
 
 ### One binary for multiple CPU generations
 
@@ -158,7 +188,7 @@ Additional portable operations for floating-point vectors, masks and selection, 
 | SSE and MMX opcodes as language expressions | Gives direct control and couples ordinary source, target checks, and proof models to one architecture. |
 | Fixed-width language values and portable functions over `builtin` | Enables explicit composition and confines raw instruction access. It adds type validation, lowering, and contract work for each supported shape. |
 
-The proposal requires a versioned vector type component and a backend path that can keep common kernels in registers across library calls. Intrinsic-local emulation and feature dispatch add implementation and validation work for each optional extension. Both paths implement the same contract. Each operating system and architecture still needs a supported build profile.
+The decision uses a versioned vector type component and a backend path that can keep common kernels in registers across library calls. Intrinsic-local emulation and feature dispatch add implementation and validation work for each optional extension. Both paths implement the same contract. Each operating system and architecture still needs a supported build profile.
 
 ## Implementation and acceptance criteria
 
@@ -171,3 +201,35 @@ The proposal requires a versioned vector type component and a backend path that 
 7. Validate the intrinsic inventory for SSE, SSE2, SSE3, SSSE3, SSE4.1, SSE4.2, and SSE4a. For each extension, test representative intrinsics and confirm that each published form has a registered contract, a native lowering, and coverage of its emulation on baselines where the native feature is optional.
 8. Run the same artifact with optional extensions available and masked off using CPU models or physical targets that support the chosen baseline. Assert which implementation ran and compare results and observable effects against an independent reference. For SSE4a, use a feature configuration independent of SSE4.1 and SSE4.2. Audit baseline paths and feature guards in optimized artifacts, including when link-time optimization is enabled.
 9. Measure aligned and unaligned buffers, short buffers, and tails against the scalar path. Record processor, compiler version, feature set, optimization flags, buffer sizes, and measurement spread. Treat results as evidence for those fixtures and profiles.
+
+The local runtime fixture executes the same test binary on the host and
+with QEMU CPU flags masked, including a configuration exposing SSE4a
+while masking SSE4.1 and SSE4.2. It exercises the scalar and native
+routes at O0 and O3, audits optional instructions under fat LTO, and
+checks block boundaries and guard pages. The MCP test disassembles
+optimized kernels generated from ordinary package calls and exercises
+the required-proof rejection path. The draft proof backend records
+SIMD primitive assumptions. General SIMD and borrow proofs remain open.
+[Runtime fixture](../build/server/tests/simd_native.py) · [MCP interface test](../build/server/tests/native_build_e2e.py)
+
+A local buffer measurement used an Intel Xeon Platinum 8573C with
+optional feature mask `0x1e`, Rust 1.85.1 and LLVM 19.1.7, release
+optimization and fat LTO. Each row reports nanoseconds per call as
+median [minimum, maximum] of five batches of 10,000 calls. Offset zero
+is 16-byte aligned. The compiler may autovectorize the Rust scalar
+reference, and cloud scheduling affects the spread. These are local
+fixture results.
+
+| Bytes | Offset | Explicit SIMD | Scalar reference |
+| --- | --- | --- | --- |
+| 15 | 0 | 7.1 [6.0, 168.1] | 6.0 [5.5, 8.7] |
+| 15 | 1 | 6.7 [6.0, 10.9] | 6.4 [5.7, 22.3] |
+| 17 | 0 | 3.6 [3.6, 6.4] | 3.7 [3.5, 3.7] |
+| 17 | 1 | 3.6 [3.6, 3.6] | 4.0 [3.7, 5.9] |
+| 127 | 0 | 9.5 [8.3, 120.3] | 8.4 [8.4, 9.9] |
+| 127 | 1 | 9.2 [9.0, 11.2] | 8.7 [7.9, 68.5] |
+| 4096 | 0 | 113.4 [110.4, 144.9] | 106.5 [90.8, 188.5] |
+| 4096 | 1 | 144.9 [116.7, 169.1] | 111.0 [101.7, 131.2] |
+
+Run the fixture with `--benchmark` to repeat the measurement and
+`--qemu qemu-x86_64` to exercise the explicit CPU configurations.

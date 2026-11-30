@@ -215,12 +215,39 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
     let parameters = typed["parameters"]
         .as_array()
         .expect("canonical parameters");
+    if let Some((super::SimdType::ReadBlock | super::SimdType::WriteBlock, _, _)) = typed["result"]
+        .as_str()
+        .and_then(|name| super::simd_type(&manifest.language_version, name))
+    {
+        return Err(invalid("SIMD block borrows are parameter types"));
+    }
     for kind in parameters
         .iter()
         .map(|parameter| &parameter["type"])
         .chain([&typed["result"]])
     {
         let Some(kind) = kind.as_str() else { continue };
+        // Builtin generic collection descriptors already use Vector<T>.
+        let generic_collection = kind
+            .strip_prefix("Vector<")
+            .and_then(|parameter| parameter.strip_suffix('>'))
+            .is_some_and(|parameter| {
+                typed["type_parameters"]
+                    .as_array()
+                    .is_some_and(|variables| variables.iter().any(|name| name == parameter))
+            });
+        if kind
+            .split(['<', '>', ','])
+            .map(str::trim)
+            .any(super::is_simd_constructor)
+            && !generic_collection
+            && super::simd_type(&manifest.language_version, kind).is_none()
+        {
+            return Err(invalid(format!(
+                "unsupported SIMD type {kind} in LLMLang {}",
+                manifest.language_version,
+            )));
+        }
         for name in kind.split(['<', '>', ',']).map(str::trim) {
             if matches!(
                 name,

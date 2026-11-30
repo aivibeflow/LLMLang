@@ -6,7 +6,7 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 use proc_macro2::{TokenStream, TokenTree};
-use quote::{format_ident, quote};
+use quote::{format_ident, quote, ToTokens};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
@@ -306,6 +306,15 @@ pub(super) struct SourceOperation {
 
 pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     use Receiver::{Mutable, MutableSlice, Shared, Slice, Value};
+    if let Some(operation) = super::simd::operation(name) {
+        return Some(SourceOperation {
+            target: format!("llmlang_simd::{}", operation.name),
+            receiver: Value,
+            arity: operation.arity(),
+            needs_std: false,
+            floating: false,
+        });
+    }
     let (target, receiver, arity, needs_std) = match name {
         "len" => ("<[_]>::len", Slice, 0, false),
         "is_empty" => ("<[_]>::is_empty", Slice, 0, false),
@@ -352,7 +361,7 @@ fn f80_integer_direction(name: &str) -> Option<&str> {
     }
 }
 
-pub(super) fn uses_f80_source(source: &str) -> bool {
+pub(super) fn uses_native_numeric_source(source: &str) -> bool {
     fn scan(tokens: TokenStream) -> bool {
         let nodes: Vec<_> = tokens.into_iter().collect();
         nodes.iter().any(|token| {
@@ -361,8 +370,10 @@ pub(super) fn uses_f80_source(source: &str) -> bool {
         }) || nodes.windows(4).any(|path| {
             matches!(path, [TokenTree::Ident(owner), TokenTree::Punct(first),
                 TokenTree::Punct(second), TokenTree::Ident(name)]
-                if owner == BUILTIN && first.as_char() == ':' && second.as_char() == ':'
-                    && f80_integer_direction(&name.to_string()).is_some())
+                if first.as_char() == ':' && second.as_char() == ':'
+                    && ((owner == BUILTIN && f80_integer_direction(&name.to_string()).is_some())
+                        || ((owner == BUILTIN || owner == "stdlib")
+                            && super::simd::operation(&name.to_string()).is_some())))
         })
     }
     source.parse::<TokenStream>().is_ok_and(scan)
@@ -587,6 +598,12 @@ impl VisitMut for SourceCalls<'_> {
                                         | "sockaddr_in"
                                 )
                         }
+                        syn::PathArguments::AngleBracketed(_)
+                            if llmlang_spg::is_simd_constructor(&name) =>
+                        {
+                            let spelling = kind.to_token_stream().to_string().replace(' ', "");
+                            llmlang_spg::simd_type(self.language_version, &spelling).is_some()
+                        }
                         syn::PathArguments::AngleBracketed(args) => {
                             let arity = match name.as_str() {
                                 "Vec" | "Option" | "MutPtr" => 1,
@@ -810,7 +827,7 @@ fn resolve_source(
         let callee = package.tables["functions"]
             .get(&pin.callee_impl_hash)
             .ok_or_else(|| validation("missing direct callee"))?;
-        if super::primitive_contracts::operation(callee, target)?.is_some() {
+        if super::primitive_contracts::operation(package, callee, target)?.is_some() {
             return Err(validation("source builtins require an interface binding"));
         }
         check_direct_target(callee)?;
@@ -834,7 +851,7 @@ fn resolve_source(
             .typed;
         let call = if is_syscall_wrapper(namespace, callee) {
             Call::Syscall(native_call(name, package, callee)?)
-        } else if let Some(operation) = super::primitive_contracts::operation(callee, target)? {
+        } else if let Some(operation) = super::primitive_contracts::operation(package, callee, target)? {
             if source.arities[&source_name]
                 .iter()
                 .any(|count| *count != operation.arity)
@@ -1230,6 +1247,20 @@ impl VisitMut for Lower<'_> {
 
 impl SourceOperation {
     fn lower(&self, args: &syn::punctuated::Punctuated<Expr, syn::Token![,]>) -> Expr {
+        if let ("llmlang_simd::simd_shuffle_i32x4" | "llmlang_simd::simd_shufps_bits_i32x4",
+                Some(Expr::Lit(control))) = (self.target.as_str(), args.last())
+        {
+            if let syn::Lit::Int(value) = &control.lit {
+                if matches!(value.suffix(), "" | "u8") {
+                    if let Ok(control) = value.base10_parse::<u8>() {
+                        let control = i32::from(control);
+                        let native: Expr = syn::parse_str(&format!("{}_const", self.target)).unwrap();
+                        let operands = args.iter().take(args.len() - 1);
+                        return parse_quote!(#native::<#control>(#(#operands),*));
+                    }
+                }
+            }
+        }
         let target: Expr = syn::parse_str(&self.target).expect("valid compiler operation");
         let mut args = args.iter();
         let receiver = args.next().expect("primitive arity was checked");
@@ -1262,6 +1293,14 @@ fn lower_body(
     requirements: &mut RuntimeRequirements,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
+    if row["canonical_body"].as_str().is_some_and(|source| {
+        primitive_references(source).is_ok_and(|names| names.iter().any(|name| {
+            name.strip_prefix("builtin__").and_then(super::simd::operation).is_some()
+        }))
+    }) && super::primitive_contracts::operation(package, row, target)?.is_none()
+    {
+        return Err(validation("SIMD lowering requires an exact registered primitive wrapper"));
+    }
     if super::scalar_source::supported_signature(package, row) {
         let body = super::scalar_source::body(package, row)?;
         let mut resolved = BTreeSet::new();
@@ -1311,6 +1350,20 @@ fn lower_body(
 }
 
 fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
+    if let Some((constructor, lane, count)) = kind.as_str()
+        .and_then(|kind| llmlang_spg::simd_type(version, kind))
+    {
+        let lane = format_ident!("{lane}");
+        return match (constructor, parameter) {
+            (llmlang_spg::SimdType::Vector, _) => Ok(parse_quote!(Vector<#lane, #count>)),
+            (llmlang_spg::SimdType::ReadBlock, true) => Ok(parse_quote!(&[#lane; #count])),
+            (llmlang_spg::SimdType::WriteBlock, true) => Ok(parse_quote!(&mut [#lane; #count])),
+            _ => Err(invalid("SIMD block borrows are parameter types")),
+        };
+    }
+    if kind == "Unit" && !parameter && version == llmlang_spg::SIMD_LANGUAGE_VERSION {
+        return Ok(parse_quote!(()));
+    }
     if kind == "I32" {
         return Ok(parse_quote!(I32));
     }
@@ -1419,7 +1472,7 @@ pub(super) fn lower(
         let row = &package.tables["functions"][implementation];
         require_function_target(row, target)?;
         let signature = package.function_signature(row).map_err(validation)?.typed;
-        if super::primitive_contracts::operation(row, target)?.is_some_and(|model| !model.floating)
+        if super::primitive_contracts::operation(package, row, target)?.is_some_and(|model| !model.floating)
         {
             // Source operations are instantiated in LLMLang callers. The
             // native library export table describes ABI-ready symbols.
@@ -1558,9 +1611,12 @@ pub(super) fn lower(
         } else {
             quote!()
         };
+        let inline = resolved.iter().any(|call| call.binding.as_ref().is_some_and(|binding| {
+            binding.interface.name.starts_with("builtin.simd_")
+        })).then(|| quote!(#[inline]));
         resolved_calls.insert(implementation, resolved);
         source.push_str(
-            &quote!(#visibility #safety fn #symbol(#(#parameters),*) -> #result #body).to_string(),
+            &quote!(#inline #visibility #safety fn #symbol(#(#parameters),*) -> #result #body).to_string(),
         );
     }
     let freestanding = main.is_some() && requirements.freestanding();
@@ -1569,6 +1625,9 @@ pub(super) fn lower(
         translation_unit.push_str("#![no_std]\n#![no_main]\n");
     }
     translation_unit.push_str(include_str!("native_runtime.rs"));
+    if package.manifest.language_version == llmlang_spg::SIMD_LANGUAGE_VERSION {
+        translation_unit.push_str(include_str!("native_simd.rs"));
+    }
     if llmlang_spg::float_kind(&package.manifest.language_version, "F16").is_some() {
         translation_unit.push_str(include_str!("native_small_float.rs"));
     }
@@ -1612,6 +1671,8 @@ pub(super) fn compile(output: &Output, artifact: &Path) -> Result<()> {
         "--edition=2021",
         "--target",
         "x86_64-unknown-linux-gnu",
+        "-C",
+        "target-cpu=x86-64",
         "--crate-name",
         "llmlang_native",
         "--crate-type",

@@ -46,6 +46,11 @@ jobs:
         run: |
           cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml
           cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml
+      - name: Check SIMD on baseline and feature-specific CPU models
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user
+          RUSTUP_TOOLCHAIN=1.85.1 python -B draft/build/server/tests/simd_native.py --qemu qemu-x86_64
       - name: Run draft native packages through MCP
         run: |
           export RUSTUP_TOOLCHAIN=1.85.1

@@ -545,8 +545,9 @@ def check_primitive_boundaries(client, snapshot):
     assert report["status"] == "PARTIALLY_VERIFIED" and not report["checks"], report
     boundaries = report["primitive_boundaries"]
     registry = json.loads((DRAFT / "src/server/primitive_contracts.json").read_text())["contracts"]
+    wrappers = json.loads((DRAFT / "packages/builtin/functions.json").read_text())
     assert {row["implementation_hash"]: row["primitive"] for row in boundaries} == {
-        implementation: entry["primitive"] for implementation, entry in registry.items()
+        row["implHash"]: registry[row["implHash"]]["primitive"] for row in wrappers
     }
     for row in boundaries:
         assert row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"], row
@@ -554,7 +555,7 @@ def check_primitive_boundaries(client, snapshot):
         assert re.fullmatch(r"sha256:[0-9a-f]{64}", row["primitive_contract_hash"]), row
     trap = next(row for row in boundaries if row["primitive"] == "builtin__trap")
     operations = [
-        {"op": "set_version", "version": "0.2.3", "expected_version": "0.2.2"},
+        {"op": "set_version", "version": "0.3.1", "expected_version": "0.3.0"},
         contract("answer_contract", 42),
         implementation("answer", constant(42), local("answer_contract")),
         {"op": "put_function", "id": "modified_trap", "signature": "() -> Never",
@@ -579,7 +580,7 @@ def check_primitive_boundaries(client, snapshot):
 
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
     claim = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "native-proof", [
-        {"op": "set_version", "version": "0.2.3", "expected_version": "0.2.2"},
+        {"op": "set_version", "version": "0.3.1", "expected_version": "0.3.0"},
         {"op": "put_contract", "id": "claim", "rules": [{"kind": "ensures", "predicate": True}]},
         {"op": "put_interface", "id": "trap_claim", "name": "builtin.trap_claim",
          "public_contract": local("claim")},
@@ -897,7 +898,7 @@ def check_floating_contracts(client, state):
                 f"bits(a) == {two:#x} and bits(b) == {one:#x}")
     declare("scalar_answer", "() -> I64", "{ return 42; }", "result == 42")
 
-    workspace = client.call("create_package", {"name": "floating", "language_version": "1.5.6.0.0"})
+    workspace = client.call("create_package", {"name": "floating", "language_version": "1.5.7.0.0"})
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "float-proof", operations))
     preview = client.call("verify_workspace", scope(edited))["report"]
     assert preview["ok"] and preview["report"]["status"] == "PARTIALLY_VERIFIED", preview
@@ -969,7 +970,7 @@ def check_floating_contracts(client, state):
     ), succeeds=False)
     assert rejected["code"] == "ValidationFailed", rejected
 
-    workspace = client.call("create_package", {"name": "floating", "language_version": "1.5.6.0.0"})
+    workspace = client.call("create_package", {"name": "floating", "language_version": "1.5.7.0.0"})
     operations = [{"op": "set_version", "version": "3", "expected_version": None}]
     declare("unknown_math", "(x: F32) -> F32", "{ let mut value = x; value = x; value }",
             "is_finite(result)", "x == 4")
@@ -979,7 +980,7 @@ def check_floating_contracts(client, state):
 
 
 def check_f80(client, root):
-    version = "1.5.6.0.0"
+    version = "1.5.7.0.0"
     workspace = client.call("create_package", {"name": "extended", "language_version": version})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
@@ -1105,7 +1106,7 @@ fn main() {
 
 
 def check_f80_integer(client, executable, root, state, python):
-    workspace = client.call("create_package", {"name": "integral", "language_version": "1.5.6.0.0"})
+    workspace = client.call("create_package", {"name": "integral", "language_version": "1.5.7.0.0"})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
     for name in ("builtin", "libm"):
@@ -1221,7 +1222,7 @@ fn main() {
 def check_floating_calls(client):
     primitives = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     dependency = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
-    workspace = client.call("create_package", {"name": "floatcalls", "language_version": "1.5.6.0.0"})
+    workspace = client.call("create_package", {"name": "floatcalls", "language_version": "1.5.7.0.0"})
     workspace_id = workspace["workspace_id"]
     first = client.call("apply_change_set", apply_request(workspace_id, 0, "sqrt-provider", [
         {"op": "set_version", "version": "1", "expected_version": None},
@@ -1341,7 +1342,7 @@ def check_floating_calls(client):
 
     workspace = client.call("open_workspace", {"snapshot_id": primitives["snapshot_id"]})
     changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "modified-sqrt", [
-        {"op": "set_version", "version": "0.2.3", "expected_version": "0.2.2"},
+        {"op": "set_version", "version": "0.3.1", "expected_version": "0.3.0"},
         {"op": "put_function", "id": "modified", "signature": "(value: F64) -> F64",
          "canonical_body": "{ builtin__sqrt_f64(-value) }", "provided_contract": builtin["contract_hash"]},
     ]))
@@ -1353,7 +1354,7 @@ def check_floating_calls(client):
 
 
 def check_function_targets(client):
-    version = "1.5.6.0.0"
+    version = "1.5.7.0.0"
     workspace = client.call("create_package", {"name": "targets", "language_version": version})
     wid = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None},

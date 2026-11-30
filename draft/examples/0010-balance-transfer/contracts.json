@@ -1,8 +1,8 @@
 [
-{"contractHash":"8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5","contractKind":"function"},
-{"contractHash":"8d65040fe25b18d0ee0a0ebea4de8f174fbf6f6ec85fc099c76335827411f2f9","contractKind":"function"},
-{"contractHash":"9b11ab10725fff416d56dd091276841c4e0e933960f12678959906ac17bffaa9","contractKind":"function"},
-{"contractHash":"b2b934e23df31dd0d01d887bc463c0fbb5ae4fbe3a735fbb787f2696980b9552","contractKind":"function"},
-{"contractHash":"edfaac3e0c7b646569078d639c5cadf49f57868c1ec206293e41995c77160c41","contractKind":"function"},
-{"contractHash":"efea04cebf1ddcbbc238866be7e2e5c2235c86c617949d7c6ee291d77d820cf1","contractKind":"function","userRequestTexts":["R-0010-01. Validate the three arguments and reject invalid input before considering a transfer.","R-0010-02. A successful transfer debits and credits exactly the requested amount and adds one journal entry with that debit and credit.","R-0010-03. Before commit, reconcile each candidate balance with its initial value and the corresponding journal delta. Balances remain nonnegative and the mathematical sum of both balances is conserved.","R-0010-04. A refusal leaves both original balances and the journal unchanged. Evaluate insufficient funds before destination overflow.","R-0010-05. Report the final state and exit status using the specified interface. Handle report write failure."]}
+{"contractHash":"06da8952766d26d3b00490d2d297757c690690c9ca2c73e90c84a762fd5a78c1","contractKind":"function"},
+{"contractHash":"3bba5f7792cefbd6180a197917164f36319e9319cb163173bbf087fa60d5f771","contractKind":"function"},
+{"contractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4","contractKind":"function"},
+{"contractHash":"8dea6f5a3ef2050ea2fba3311f50c52405fca85fa777555f0b8e306269379473","contractKind":"function"},
+{"contractHash":"a06f566a635cfea44b4d03ac3c29f18c6a871c2a277090611b06e58b768b663a","contractKind":"function"},
+{"contractHash":"cba801586f75369c037110b73c6c7d621869880d4e20eb61784384bf25ddb55e","contractKind":"function","userRequestTexts":["R-0010-01. Validate the three arguments and reject invalid input before considering a transfer.","R-0010-02. A successful transfer debits and credits exactly the requested amount and adds one journal entry with that debit and credit.","R-0010-03. Before commit, reconcile each candidate balance with its initial value and the corresponding journal delta. Balances remain nonnegative and the mathematical sum of both balances is conserved.","R-0010-04. A refusal leaves both original balances and the journal unchanged. Evaluate insufficient funds before destination overflow.","R-0010-05. Report the final state and exit status using the specified interface. Handle report write failure."]}
 ]

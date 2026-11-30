@@ -8,8 +8,11 @@ use language_version::check_manifest;
 pub use language_version::{
     float_kind, language_component_registry_digest, F32_LANGUAGE_VERSION, F64_LANGUAGE_VERSION,
     F80_LANGUAGE_VERSION, INITIAL_SMALL_FLOAT_LANGUAGE_VERSION, LANGUAGE_VERSION,
-    SMALL_FLOAT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS, UNSIGNED_LANGUAGE_VERSION,
+    SIMD_LANGUAGE_VERSION, SMALL_FLOAT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS,
+    UNSIGNED_LANGUAGE_VERSION,
 };
+mod simd_type;
+pub use simd_type::{is_simd_constructor, simd_type, SimdType};
 mod signature;
 pub use signature::{
     function_signature_text, parse_function_signature, resolve_function_signature,
@@ -69,7 +72,10 @@ pub const BUILD_TARGETS: &[(&str, &str)] = &[
 
 /// An empty column matches every registered value in its dimension.
 pub fn valid_binding_target(arch: &str, os: &str) -> bool {
-    BUILD_TARGETS.iter().copied().any(|target| target_matches((arch, os), target))
+    BUILD_TARGETS
+        .iter()
+        .copied()
+        .any(|target| target_matches((arch, os), target))
 }
 
 /// A target must match every nonempty component of a scope.
@@ -79,8 +85,12 @@ pub fn target_matches((arch, os): (&str, &str), target: (&str, &str)) -> bool {
 
 /// Read a function or binding's target columns.
 pub fn target_scope(row: &Value) -> Result<(&str, &str)> {
-    let arch = row["arch"].as_str().ok_or_else(|| invalid("missing or invalid arch"))?;
-    let os = row["os"].as_str().ok_or_else(|| invalid("missing or invalid os"))?;
+    let arch = row["arch"]
+        .as_str()
+        .ok_or_else(|| invalid("missing or invalid arch"))?;
+    let os = row["os"]
+        .as_str()
+        .ok_or_else(|| invalid("missing or invalid os"))?;
     if !valid_binding_target(arch, os) {
         return Err(invalid("unregistered architecture or OS target"));
     }

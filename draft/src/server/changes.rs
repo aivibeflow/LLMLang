@@ -613,7 +613,7 @@ fn put(
             if let Some(source) = body.as_str() {
                 if parsed.clone().into_scalar().is_ok()
                     && !native::uses_source_primitive(source)
-                    && !native::uses_f80_source(source)
+                    && !native::uses_native_numeric_source(source)
                 {
                     scalar_source::lower(source)?;
                 }

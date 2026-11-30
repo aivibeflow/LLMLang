@@ -297,6 +297,18 @@ negation preserve payload bits. `libm` rounds square roots directly in
 the destination format and documents the behavior of its other
 operations. [Math library](../packages/libm/README.md)
 
+### Fixed-width SIMD
+
+LLMLang `1.5.7.0.0` supports `Vector<U8,16>`, `Vector<I16,8>`, and
+`Vector<I32,4>`. Write the types without spaces in stored signatures.
+`ReadBlock<T,N>` and `WriteBlock<T,N>` accept shared and exclusive
+borrows of `[T; N]`. Use `stdlib::simd_load_u8x16(&input)` to load an
+exact block, `stdlib::simd_add_sat_u8x16(a, b)` to add it with unsigned
+saturation, and `stdlib::simd_store_u8x16(&mut output, result)` to write
+exactly one block. Calls through `builtin::simd_*` use the same semantics.
+The Linux x86-64 backend handles optional CPU features within the
+artifact. [SIMD semantics](../adr/049-simd-through-builtin.md)
+
 ### Extended floating point
 
 The draft Linux x86-64 compiler supports `F80` in LLMLang `0.5.5.0.0`.

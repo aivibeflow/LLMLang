@@ -8,6 +8,7 @@ mod obligations;
 mod primitive_contracts;
 mod process_contract;
 mod scalar_source;
+mod simd;
 mod upgrade;
 mod verification_report;
 
@@ -719,7 +720,7 @@ impl Server {
         for call in calls.values().flatten() {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
                 native::check_direct_target(callee)?;
-                if primitive_contracts::operation(callee, native::LINUX_X86_64)?.is_some() {
+                if primitive_contracts::operation(package, callee, native::LINUX_X86_64)?.is_some() {
                     return Err(validation("source builtins require an interface binding"));
                 }
             }
@@ -1811,7 +1812,7 @@ mod tests {
         assert_eq!(error.code, "MissingImplementation");
         assert!(error
             .message
-            .contains("builtin.write at version 0.2.2 has no binding for (aarch64, linux)"));
+            .contains("builtin.write at version 0.3.0 has no binding for (aarch64, linux)"));
     }
 
     #[test]
@@ -1829,7 +1830,7 @@ mod tests {
         let legacy = Program {
             name: "stdlib".into(),
             selection: Selection {
-                version: Some("0.2.2".into()),
+                version: Some("0.3.0".into()),
                 entry_point: None,
             },
             manifest: package.manifest.clone(),

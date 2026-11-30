@@ -29,7 +29,7 @@ pub(super) fn lower(source: &str) -> Result<Value> {
 /// Is the callable boundary supported by checked scalar lowering?
 pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
     if row["canonical_body"].as_str().is_some_and(|source| {
-        super::native::uses_source_primitive(source) || super::native::uses_f80_source(source)
+        super::native::uses_source_primitive(source) || super::native::uses_native_numeric_source(source)
     }) {
         return false;
     }
