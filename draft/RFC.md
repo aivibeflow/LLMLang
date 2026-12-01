@@ -436,17 +436,19 @@ operation. Both close outcomes leave the caller without the handle.
 The existing `stdlib.write_bytes(fd: I32, bytes: ByteSlice) -> IoResult`
 is a legacy raw-descriptor compatibility helper outside `stdlib.io`. It retries interruption, leaves
 the descriptor open, and returns a positive errno on failure without a progress
-count. The seven `stdlib.io` operations define the interface for future package
-bindings. Package implementation and end-to-end conformance evidence are
-pending.
+count. The `stdlib` package binds all seven `stdlib.io` operations for
+hosted Linux x86-64. The native backend supplies the opaque owner and the five primitive
+operations. SPG bodies implement both compound transfers.
 
-The initial backend can use the typed calls into `linux.syscalls`. End-to-end
-validation covers file access and creation modes, empty transfers and EOF,
-short progress and interruption, failure after a successful prefix, seek
-and append behavior, and owner consumption after both close outcomes.
-It also covers normalization of known and unmapped native errors, including
-errors returned through `TransferError`. Concrete ownership checking, cleanup integration, and target bindings
-remain implementation work.
+The hosted provider uses the Linux libc ABI, captures failure information
+at the native boundary, and delegates move and borrow checking for `File`
+to the Rust lowering. End-to-end validation covers file access and creation
+modes, empty transfers and EOF, short progress and interruption, failure
+after a successful prefix, seek and append behavior, and owner consumption
+after both close outcomes. It also covers normalization of known and
+unmapped native errors, including errors returned through `TransferError`.
+The native owner is temporary. A LLMLang class will take over when the
+language can express private move-only state and consuming cleanup.
 
 ## Development and storage
 

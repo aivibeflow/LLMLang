@@ -738,7 +738,12 @@ impl VisitMut for SourceCalls<'_> {
                 return;
             }
         }
-        if record.qself.is_some() || !(record.path.is_ident("pollfd") || record.path.is_ident("sockaddr_in")) {
+        if record.qself.is_some()
+            || !(record.path.is_ident("pollfd")
+                || record.path.is_ident("sockaddr_in")
+                || record.path.is_ident("OpenOptions")
+                || record.path.is_ident("TransferError"))
+        {
             self.error.get_or_insert_with(|| {
                 invalid("record is outside the LLMLang native source fragment")
             });
@@ -770,6 +775,7 @@ impl VisitMut for SourceCalls<'_> {
                             (self.package.is_some() && llmlang_spg::structure::source_record_pin(&name).is_some())
                                 || llmlang_spg::float_kind(self.language_version, &name).is_some()
                                 || llmlang_spg::scalar_integer_kind(&name).is_some()
+                                || io_value_type(&name)
                                 || matches!(
                                     name.as_str(),
                                     "Bool"
@@ -862,6 +868,7 @@ impl VisitMut for SourceCalls<'_> {
             || path.path.leading_colon.is_some()
             || path.path.segments.len() > 1)
             && !error_variant
+            && !(path.qself.is_none() && io_variant(&path.path))
         {
             self.error.get_or_insert_with(|| {
                 invalid(format!(
@@ -944,7 +951,7 @@ impl VisitMut for SourceCalls<'_> {
                 } else if name == "c_offset" && self.unsafe_depth == 0 {
                     self.error.get_or_insert_with(|| validation("C pointer offset requires an unsafe block"));
                 }
-            } else if matches!(name.as_str(), "Some" | "Ok" | "Err") {
+            } else if matches!(name.as_str(), "Some" | "Ok" | "Err") || io_constructor(&name) {
                 if call.args.len() != 1 {
                     self.error
                         .get_or_insert_with(|| invalid(format!("{name} requires one argument")));
@@ -986,6 +993,86 @@ impl VisitMut for SourceCalls<'_> {
     }
 }
 
+fn io_value_type(name: &str) -> bool {
+    matches!(
+        name,
+        "File" | "Path" | "FileAccess" | "FileCreation" | "IoError" | "OpenOptions"
+            | "ReadOutcome" | "SeekFrom" | "TransferError"
+    )
+}
+
+fn io_result_type(name: &str) -> Option<(&str, &str)> {
+    let (value, error) = name
+        .strip_prefix("Result<")?
+        .strip_suffix('>')?
+        .split_once(',')?;
+    matches!(error, "IoError" | "TransferError").then_some((value, error))
+}
+
+fn io_signature_type(name: &str) -> bool {
+    io_value_type(name) || matches!(name, "&Path" | "&mut File") || io_result_type(name).is_some()
+}
+
+fn io_constructor(name: &str) -> bool {
+    matches!(
+        name,
+        "SeekFrom::Start" | "SeekFrom::Current" | "SeekFrom::End" | "ReadOutcome::Bytes"
+    )
+}
+
+fn io_variant(path: &syn::Path) -> bool {
+    path.leading_colon.is_none()
+        && path.segments.iter().all(|part| part.arguments.is_empty())
+        && matches!(
+            call_spelling(path).as_str(),
+            "FileAccess::ReadOnly" | "FileAccess::WriteOnly" | "FileAccess::ReadWrite"
+                | "FileCreation::OpenExisting" | "FileCreation::OpenOrCreate" | "FileCreation::CreateNew"
+                | "ReadOutcome::Eof" | "ReadOutcome::EmptyRequest"
+                | "IoError::InvalidInput" | "IoError::InvalidAccess" | "IoError::NotFound"
+                | "IoError::AlreadyExists" | "IoError::PermissionDenied" | "IoError::NotRegularFile"
+                | "IoError::Interrupted" | "IoError::UnexpectedEof" | "IoError::WriteZero"
+                | "IoError::StorageFull" | "IoError::Unsupported" | "IoError::Other"
+        )
+}
+
+// These package records select the hosted provider. Only the exact
+// wrappers can call it directly. Other source goes through normal bindings.
+fn io_provider(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
+    let source = row["canonical_body"].as_str().unwrap_or_default();
+    let (signature, body): (&str, syn::Block) = match source {
+        "{ host_io::open(path, options) }" => (
+            r#"(path: "&Path", options: OpenOptions) -> Result<File,IoError>"#,
+            parse_quote!({ llmlang_io::open(path, options) }),
+        ),
+        "{ host_io::read(file, dst) }" => (
+            r#"(file: "&mut File", dst: "&mut [U8]") -> Result<ReadOutcome,IoError>"#,
+            parse_quote!({ llmlang_io::read(file, dst) }),
+        ),
+        "{ host_io::write(file, src) }" => (
+            r#"(file: "&mut File", src: "&[U8]") -> Result<U64,IoError>"#,
+            parse_quote!({ llmlang_io::write(file, src) }),
+        ),
+        "{ host_io::seek(file, from) }" => (
+            r#"(file: "&mut File", from: SeekFrom) -> Result<U64,IoError>"#,
+            parse_quote!({ llmlang_io::seek(file, from) }),
+        ),
+        "{ host_io::close(file) }" => (
+            "(file: File) -> Result<Unit,IoError>",
+            parse_quote!({ llmlang_io::close(file) }),
+        ),
+        _ => return Ok(None),
+    };
+    let typed = package.function_signature(row).map_err(validation)?.typed;
+    if llmlang_spg::target_scope(row).map_err(validation)? != LINUX_X86_64
+        || llmlang_spg::function_signature_text(&typed).map_err(validation)? != signature
+    {
+        return Err(validation(
+            "hosted I/O wrapper requires its exact signature and Linux x86-64 scope",
+        ));
+    }
+    Ok(Some(body))
+}
+
 fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Catalog) -> Result<SourceCalls<'a>> {
     let source = row["canonical_body"]
         .as_str()
@@ -996,7 +1083,11 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         callable_kind: package.function_signature(row).map_err(validation)?.callable_kind(),
         ..SourceCalls::default()
     };
-    if is_syscall_wrapper(owner, row) {
+    if io_provider(package, row)?.is_some() {
+        if !matches!(owner, "" | "stdlib") {
+            return Err(validation("hosted I/O wrappers belong to stdlib"));
+        }
+    } else if is_syscall_wrapper(owner, row) {
         // Some ABI operand names are reserved Rust words.
         calls.names.insert("builtin::syscall".into());
         if source.trim() == "{\n    builtin::syscall(15); builtin::trap()\n}" {
@@ -1030,7 +1121,7 @@ pub(super) fn interface_call<'a>(name: &str, catalog: &'a Catalog) -> Result<&'a
     let mut matches = catalog.values().filter(|binding| {
         let (namespace, symbol) = binding.pin.name.rsplit_once('.').unwrap();
         name == binding.pin.name.replace('.', "::")
-            || (!binding.associated && namespace != BUILTIN && name == symbol)
+            || (!binding.associated && !matches!(namespace, BUILTIN | "stdlib.io") && name == symbol)
     });
     let binding = matches.next().ok_or_else(|| {
         invalid(format!("call is outside the native profile or has no interface: {name}"))
@@ -1296,6 +1387,7 @@ struct RuntimeRequirements {
     local_tasks: bool,
     libc_errno: bool,
     libc_raw_io: bool,
+    requires_io: bool,
 }
 
 impl RuntimeRequirements {
@@ -1459,6 +1551,14 @@ impl VisitMut for Lower<'_> {
     }
 
     fn visit_path_mut(&mut self, path: &mut syn::Path) {
+        if path
+            .segments
+            .first()
+            .is_some_and(|segment| io_value_type(&segment.ident.to_string()))
+        {
+            self.requirements.requires_io = true;
+            self.requirements.requires_std = true;
+        }
         if path.segments.first().is_some_and(|segment| {
             matches!(
                 segment.ident.to_string().as_str(),
@@ -1683,6 +1783,7 @@ impl VisitMut for Lower<'_> {
         }
         match name.as_str() {
             "Some" | "Ok" | "Err" if call.args.len() == 1 => {}
+            _ if io_constructor(&name) && call.args.len() == 1 => {}
             "builtin__size_of" if call.args.is_empty() => {
                 let generics = &callee.path.segments.last().unwrap().arguments;
                 call.func = Box::new(parse_quote!(core::mem::size_of #generics));
@@ -1766,6 +1867,11 @@ fn lower_body(
     requirements: &mut RuntimeRequirements,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
+    if let Some(body) = io_provider(package, row)? {
+        requirements.requires_std = true;
+        requirements.requires_io = true;
+        return Ok((body, BTreeSet::new()));
+    }
     if row["canonical_body"].as_str().is_some_and(|source| {
         primitive_references(source).is_ok_and(|names| names.iter().any(|name| {
             name.strip_prefix("builtin__").and_then(super::simd::operation).is_some()
@@ -1885,6 +1991,18 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
     {
         return Ok(parse_quote!(Option<#integer>));
     }
+    if let Some((value, error)) = kind.as_str().and_then(io_result_type).filter(|_| !parameter) {
+        let value = match value {
+            "Unit" => parse_quote!(()),
+            "File" => parse_quote!(File),
+            "ReadOutcome" => parse_quote!(ReadOutcome),
+            "U64" => parse_quote!(u64),
+            _ => return Err(invalid("unsupported native I/O result type")),
+        };
+        let value: Type = value;
+        let error = format_ident!("{error}");
+        return Ok(parse_quote!(Result<#value, #error>));
+    }
     match (kind.as_str(), parameter) {
         (Some("Bool"), _) => Ok(parse_quote!(bool)),
         (Some("Usize"), _) => Ok(parse_quote!(Usize)),
@@ -1898,6 +2016,14 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
         (Some("sockaddr_in"), false) => Ok(parse_quote!(sockaddr_in)),
         (Some("Utf8"), true) => Ok(parse_quote!(Utf8<'_>)),
         (Some("IoResult"), false) => Ok(parse_quote!(IoResult)),
+        (Some("&Path"), true) => Ok(parse_quote!(&Path)),
+        (Some("&mut File"), true) => Ok(parse_quote!(&mut File)),
+        (Some("&mut [U8]"), true) => Ok(parse_quote!(&mut [u8])),
+        (Some("&[U8]"), true) => Ok(parse_quote!(&[u8])),
+        (Some(name), _) if name != "Path" && io_value_type(name) => {
+            let name = format_ident!("{name}");
+            Ok(parse_quote!(#name))
+        }
         _ => Err(invalid("unsupported native library type")),
     }
 }
@@ -2131,7 +2257,17 @@ pub(super) fn lower(
             .filter_map(Value::as_str)
             .any(|kind| host_thread::local_task_type(version, kind).is_some());
         let receiver = native_record::receiver_binding(package, row)?;
-        let parameters = parameters.iter()
+        if parameters
+            .iter()
+            .map(|parameter| &parameter["type"])
+            .chain([&signature["result"]])
+            .any(|kind| kind.as_str().is_some_and(io_signature_type))
+        {
+            requirements.requires_io = true;
+            requirements.requires_std = true;
+        }
+        let parameters = parameters
+            .iter()
             .map(|parameter| {
                 let kind = library_type(version, &parameter["type"], true)?;
                 let name = parameter["name"].as_str().unwrap_or("");
@@ -2233,6 +2369,9 @@ pub(super) fn lower(
             }
             .to_string(),
         );
+    }
+    if requirements.requires_io {
+        translation_unit.push_str(include_str!("native_io.rs"));
     }
     translation_unit.push_str(&source);
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions)?;

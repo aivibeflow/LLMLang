@@ -593,7 +593,13 @@ impl Server {
                 &program.manifest.language_version, &program.name, name,
             ).is_some();
             let name = match name.rsplit_once('.') {
-                Some((namespace, _)) if namespace == program.name || associated => name.to_owned(),
+                Some((namespace, _))
+                    if namespace == program.name
+                        || associated
+                        || (program.name == "stdlib" && namespace == "stdlib.io") =>
+                {
+                    name.to_owned()
+                }
                 Some(_) => return Err(validation("export must belong to the package namespace")),
                 None => format!("{}.{name}", program.name),
             };
