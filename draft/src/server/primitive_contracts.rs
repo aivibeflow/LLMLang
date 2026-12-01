@@ -93,6 +93,11 @@ enum Effect {
     TerminateProcess,
     ReadBlock,
     MutateReceiver,
+    OpenFile,
+    ReadFile,
+    WriteFile,
+    SeekFile,
+    CloseFile,
 }
 
 #[derive(Default)]
@@ -147,6 +152,7 @@ pub(super) fn operation(
             return Err(super::validation("SIMD wrapper does not match its registered primitive"));
         }
     }
+    native::validate_io_primitive(package, row, operation)?;
     Ok(native::source_operation(operation))
 }
 
@@ -167,10 +173,11 @@ pub(super) fn resolve<'a>(
     let registry = registry()?;
     let target = json!({"arch": arch, "os": os});
     let runtime = hash(&(
-        "llmlang-primitive-runtime/v2",
+        "llmlang-primitive-runtime/v3",
         include_str!("native.rs"),
         include_str!("native_runtime.rs"),
         include_str!("native_runtime_std.rs"),
+        include_str!("native_io.rs"),
         include_str!("native_small_float.rs"),
         include_str!("native_f80.rs"),
         include_str!("native_simd.rs"),
