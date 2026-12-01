@@ -44,4 +44,5 @@ jobs:
         run: |
           rustup toolchain install 1.85.1 --profile minimal
           cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml
+          python -B draft/build/server/tests/mcp_transport_e2e.py draft/build/server/target/debug/llmlang-server
           python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server

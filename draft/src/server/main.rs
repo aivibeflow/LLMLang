@@ -1,21 +1,33 @@
 mod documentation;
+mod http;
 
 use llmlang_server::{Server, ServerError};
 use serde_json::{json, Map, Value};
 use std::env;
 use std::io::{self, BufRead, Write};
+use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 const PROTOCOL_VERSION: &str = "2025-11-25";
 const SUPPORTED_VERSIONS: &[&str] = &[PROTOCOL_VERSION, "2025-06-18"];
-const USAGE: &str = "Usage: llmlang-server --state-dir PATH [--python PROGRAM] [--backend PATH] [--migrate-v6-copy | --migrate-v7-copy | --migrate-v8-copy | --migrate-v9-copy | --migrate-v10-copy]";
+const USAGE: &str = "Usage: llmlang-server --state-dir PATH [--python PROGRAM] [--backend PATH]
+  --daemon [--listen IP:PORT]   Serve MCP over Streamable HTTP (default 127.0.0.1:8765)
+  --stdio                     Serve MCP over stdin/stdout (compatibility default)
+  --migrate-v{6,7,8,9,10}-copy   Migrate an offline copy of the state";
+
+enum Mode {
+    Daemon,
+    Stdio,
+    Migrate(u8),
+}
 
 struct Options {
     state_dir: PathBuf,
     python: String,
     backend: PathBuf,
-    migrate_from: Option<u8>,
+    mode: Mode,
+    listen: Option<SocketAddr>,
 }
 
 impl Options {
@@ -23,7 +35,8 @@ impl Options {
         let mut state_dir = None;
         let mut python = None;
         let mut backend = None;
-        let mut migrate_from = None;
+        let mut mode = None;
+        let mut listen = None;
         let mut args = env::args_os().skip(1);
         while let Some(flag) = args.next() {
             match flag.to_str() {
@@ -42,20 +55,35 @@ impl Options {
                 Some("--backend") if backend.is_none() => {
                     backend = Some(PathBuf::from(args.next().ok_or("missing backend path")?));
                 }
-                Some("--migrate-v6-copy") if migrate_from.is_none() => migrate_from = Some(6),
-                Some("--migrate-v7-copy") if migrate_from.is_none() => migrate_from = Some(7),
-                Some("--migrate-v8-copy") if migrate_from.is_none() => migrate_from = Some(8),
-                Some("--migrate-v9-copy") if migrate_from.is_none() => migrate_from = Some(9),
-                Some("--migrate-v10-copy") if migrate_from.is_none() => migrate_from = Some(10),
+                Some("--daemon") if mode.is_none() => mode = Some(Mode::Daemon),
+                Some("--stdio") if mode.is_none() => mode = Some(Mode::Stdio),
+                Some("--listen") if listen.is_none() => {
+                    listen = Some(
+                        args.next()
+                            .ok_or("missing listen address")?
+                            .to_str()
+                            .and_then(|address| address.parse().ok())
+                            .ok_or("--listen requires an IP:PORT address")?,
+                    );
+                }
+                Some("--migrate-v6-copy") if mode.is_none() => mode = Some(Mode::Migrate(6)),
+                Some("--migrate-v7-copy") if mode.is_none() => mode = Some(Mode::Migrate(7)),
+                Some("--migrate-v8-copy") if mode.is_none() => mode = Some(Mode::Migrate(8)),
+                Some("--migrate-v9-copy") if mode.is_none() => mode = Some(Mode::Migrate(9)),
+                Some("--migrate-v10-copy") if mode.is_none() => mode = Some(Mode::Migrate(10)),
                 _ => return Err(format!("unexpected argument {}", flag.to_string_lossy())),
             }
+        }
+        if listen.is_some() && !matches!(mode, Some(Mode::Daemon)) {
+            return Err("--listen requires --daemon".into());
         }
         Ok(Some(Self {
             state_dir: state_dir.ok_or("--state-dir is required")?,
             python: python.unwrap_or_else(|| "python3".into()),
             backend: backend
                 .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("scalar.py")),
-            migrate_from,
+            mode: mode.unwrap_or(Mode::Stdio),
+            listen,
         }))
     }
 }
@@ -105,27 +133,26 @@ const METHOD_NOT_FOUND: RpcError = RpcError::new(-32601, "Method not found");
 enum Session {
     #[default]
     New,
-    Initializing,
-    Ready,
+    Initializing(&'static str),
+    Ready(&'static str),
+}
+
+impl Session {
+    fn version(&self) -> Option<&'static str> {
+        match self {
+            Self::New => None,
+            Self::Initializing(version) | Self::Ready(version) => Some(version),
+        }
+    }
 }
 
 struct Adapter {
     server: Server,
-    session: Session,
     tools: Vec<Value>,
 }
 
 impl Adapter {
-    fn request(&mut self, line: &str) -> Option<Value> {
-        let request: Value = match serde_json::from_str(line) {
-            Ok(request) => request,
-            Err(_) => {
-                return Some(response(
-                    Value::Null,
-                    Err(RpcError::new(-32700, "Parse error")),
-                ))
-            }
-        };
+    fn request(&mut self, session: &mut Session, request: Value) -> Option<Value> {
         let Some(request) = request.as_object() else {
             return Some(response(Value::Null, Err(INVALID_REQUEST)));
         };
@@ -140,8 +167,10 @@ impl Adapter {
         }
         match id {
             None => {
-                if method == "notifications/initialized" && self.session == Session::Initializing {
-                    self.session = Session::Ready;
+                if method == "notifications/initialized" {
+                    if let Session::Initializing(version) = *session {
+                        *session = Session::Ready(version);
+                    }
                 }
                 None
             }
@@ -152,25 +181,30 @@ impl Adapter {
                 };
                 let result = params
                     .ok_or(INVALID_PARAMS)
-                    .and_then(|params| self.dispatch(method, &params));
+                    .and_then(|params| self.dispatch(session, method, &params));
                 Some(response(id.clone(), result))
             }
         }
     }
 
-    fn dispatch(&mut self, method: &str, params: &Map<String, Value>) -> Result<Value, RpcError> {
+    fn dispatch(
+        &mut self,
+        session: &mut Session,
+        method: &str,
+        params: &Map<String, Value>,
+    ) -> Result<Value, RpcError> {
         match method {
             "initialize" => {
-                if self.session != Session::New {
+                if *session != Session::New {
                     return Err(RpcError::new(-32600, "Already initialized"));
                 }
                 let requested = required_string(params, "protocolVersion")?;
-                let version = if SUPPORTED_VERSIONS.contains(&requested) {
-                    requested
-                } else {
-                    PROTOCOL_VERSION
-                };
-                self.session = Session::Initializing;
+                let version = SUPPORTED_VERSIONS
+                    .iter()
+                    .copied()
+                    .find(|version| *version == requested)
+                    .unwrap_or(PROTOCOL_VERSION);
+                *session = Session::Initializing(version);
                 return Ok(json!({
                     "protocolVersion": version,
                     "serverInfo": {"name": "llmlang-server", "version": env!("CARGO_PKG_VERSION")},
@@ -179,7 +213,7 @@ impl Adapter {
                 }));
             }
             "ping" => return Ok(json!({})),
-            _ if self.session != Session::Ready => {
+            _ if !matches!(session, Session::Ready(_)) => {
                 return Err(RpcError::new(-32600, "Initialization required"));
             }
             _ => {}
@@ -259,6 +293,11 @@ fn response(id: Value, result: Result<Value, RpcError>) -> Value {
         Ok(value) => json!({"jsonrpc": "2.0", "id": id, "result": value}),
         Err(error) => json!({"jsonrpc": "2.0", "id": id, "error": error.response()}),
     }
+}
+
+fn parse_message(bytes: &[u8]) -> Result<Value, Value> {
+    serde_json::from_slice(bytes)
+        .map_err(|_| response(Value::Null, Err(RpcError::new(-32700, "Parse error"))))
 }
 
 fn record(properties: &[(&str, Value)], optional: &[&str], additional: bool) -> Value {
@@ -615,7 +654,7 @@ fn resource_templates() -> Value {
 }
 
 fn run(options: Options) -> Result<(), String> {
-    if let Some(format) = options.migrate_from {
+    if let Mode::Migrate(format) = options.mode {
         let result = Server::migrate_copy(
             &options.state_dir,
             &options.python,
@@ -630,12 +669,23 @@ fn run(options: Options) -> Result<(), String> {
         .map_err(|error| format!("{}: {}", error.code, error.message))?;
     let mut adapter = Adapter {
         server,
-        session: Session::default(),
         tools: tools(),
     };
+    if let Mode::Daemon = options.mode {
+        return http::serve(
+            adapter,
+            options.listen.unwrap_or(([127, 0, 0, 1], 8765).into()),
+        );
+    }
+    let mut session = Session::default();
     let mut stdout = io::stdout().lock();
-    for line in io::stdin().lock().lines() {
-        if let Some(reply) = adapter.request(&line.map_err(|error| error.to_string())?) {
+    for line in io::stdin().lock().split(b'\n') {
+        let line = line.map_err(|error| error.to_string())?;
+        let reply = match parse_message(&line) {
+            Ok(message) => adapter.request(&mut session, message),
+            Err(error) => Some(error),
+        };
+        if let Some(reply) = reply {
             serde_json::to_writer(&mut stdout, &reply).map_err(|error| error.to_string())?;
             stdout
                 .write_all(b"\n")
