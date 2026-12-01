@@ -90,7 +90,7 @@ establish `ensures is_finite(result)` with this body and no precondition:
 
 ```text
 {
-    if builtin::is_finite_f64(x) && builtin::abs_f64(x) <= 464.0 {
+    if libm::is_finite_f64(x) && libm::abs_f64(x) <= 464.0 {
         builtin::from_f64_e4m3fn(x)
     } else {
         builtin::from_bits_e4m3fn(0u8)

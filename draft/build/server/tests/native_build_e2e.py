@@ -195,6 +195,9 @@ def check_libm(client, directory):
     c_names = {"abs": "fabs", "round_ties_even": "roundeven"}
     aliases.update({f"{c_names.get(name, name)}f16": f"{name}_f16" for name in operations})
     aliases.update({f"{c_names.get(name, name)}l": f"{name}_f80" for name in operations})
+    classification = {f"is_{predicate}_{kind}" for predicate in ("finite", "nan")
+                      for kind in ("f32", "f64")}
+    names.update(classification)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
             for operation in ("splat", "load", "store", "add_wrap")}
@@ -204,12 +207,24 @@ def check_libm(client, directory):
     for alias, operation in aliases.items():
         assert implementations[f"libm.{alias}"] == implementations[f"libm.{operation}"]
         assert exports[f"libm.{alias}"] == exports[f"libm.{operation}"]
+    primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
+    moved = classification | {f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2")}
+    assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
     small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")
     imports = "\n".join(f"use llmlang_native::{exports[f'libm.{name}']} as {name};"
                         for name in sorted(names) if not name.endswith("_f80"))
-    harness.write_text(imports + """
-fn main() {
+    classification_checks = ""
+    for kind in ("f32", "f64"):
+        classification_checks += f"""
+    for value in [0.0, -0.0, {kind}::from_bits(1), {kind}::MAX, {kind}::MIN,
+                  {kind}::INFINITY, {kind}::NEG_INFINITY, {kind}::NAN,
+                  {kind}::from_bits({kind}::INFINITY.to_bits() | 1)] {{
+        assert_eq!(is_finite_{kind}(value), value.is_finite());
+        assert_eq!(is_nan_{kind}(value), value.is_nan());
+    }}
+"""
+    harness.write_text(imports + "\nfn main() {\n" + classification_checks + """
     check_f32();
     check_small_floats();
     let negative_nan = f64::from_bits(0xfff8_0000_0000_1234);
@@ -842,7 +857,7 @@ def exercise(executable, directory):
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
-                assert len(declared) == 133 and len(source_exports) == 57
+                assert len(declared) == 124 and len(source_exports) == 57
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 scoped = {impl for name, impl in source_exports.items() if name.startswith("builtin.simd_")}

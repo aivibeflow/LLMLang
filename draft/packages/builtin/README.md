@@ -1,7 +1,7 @@
 # Built-in library
 
 This SPG package is `builtin` version `0.3.1` for LLMLang `1.5.7.0.0`.
-It defines 128 interfaces covering Linux x86-64 operations, floating-point
+It defines 124 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, checked integers, options, and results.
 It is the package allowed to reference compiler primitives whose names start with
@@ -9,8 +9,9 @@ It is the package allowed to reference compiler primitives whose names start wit
 
 The full interface list is in [`interfaces.json`](interfaces.json). Generic
 signatures declare type variables and their bounds. Floating-point interfaces
-include square root, bit reinterpretation, conversion, classification, and
-absolute value.
+include square root, bit reinterpretation, conversion, and sign and rounding
+operations for `F80`. Use [`libm`](../libm/README.md) for absolute value through
+`F64` and classification of `F32` and `F64`.
 
 Function bodies appear as `canonicalBody` in [`functions.json`](functions.json).
 Their signatures are in [`function_signatures.json`](function_signatures.json).

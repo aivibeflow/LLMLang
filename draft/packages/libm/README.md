@@ -22,7 +22,11 @@ arguments, magnitude and sign. Each other function takes one argument.
 | `round_ties_even_f64` | `round_ties_even_f32` | `roundeven`, `roundevenf` (C23) | Round to the nearest integer, choosing the even integer on a tie. |
 | `sqrt_f64` | `sqrt_f32` | `sqrt`, `sqrtf` | Compute the correctly rounded square root in the argument's format. Preserve signed zero and positive infinity. Negative nonzero inputs and NaNs produce NaN. |
 
-All seven operations also have `_f16`, `_e4m3fn`, `_e5m2`, and `_f80` exports.
+For `F32` and `F64`, `is_nan_f32` and `is_nan_f64` report whether the input
+is a NaN. `is_finite_f32` and `is_finite_f64` report whether the input is
+finite, including signed zeros and subnormal values.
+
+All seven operations in the table also have `_f16`, `_e4m3fn`, `_e5m2`, and `_f80` exports.
 For example, `libm::sqrt_f16(x)` takes and returns `F16`, and
 `libm::sqrt_e4m3fn(x)` takes and returns `F8E4M3FN`. They follow the behavior
 in the table, rounded in their own format. `F16` has the additional

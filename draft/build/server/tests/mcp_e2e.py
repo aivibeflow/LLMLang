@@ -846,7 +846,10 @@ fn main() {{
 
 def check_floating_contracts(client, state):
     primitive_package = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
+    math_package = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
     operations = [{"op": "set_version", "version": "1", "expected_version": None},
+                  {"op": "pin_dependency", "name": "libm", "version": math_package["version"],
+                   "expected_version": None},
                   {"op": "pin_dependency", "name": "builtin", "version": primitive_package["version"],
                    "expected_version": None}]
 
@@ -900,7 +903,7 @@ def check_floating_contracts(client, state):
             "exact(x, result)", "x == 448 or x == -448 or x == 0")
     declare("guarded_e4m3fn", "(x: F64) -> F8E4M3FN",
             """{
-                if builtin::is_finite_f64(x) && builtin::abs_f64(x) <= 464.0 {
+                if libm::is_finite_f64(x) && libm::abs_f64(x) <= 464.0 {
                     builtin::from_f64_e4m3fn(x)
                 } else {
                     builtin::from_bits_e4m3fn(0u8)
@@ -908,7 +911,7 @@ def check_floating_contracts(client, state):
             }""", "is_finite(result)")
     declare("guarded_f16", "(x: F64) -> F16",
             """{
-                if !builtin::is_finite_f64(x) || builtin::abs_f64(x) >= 65520.0 {
+                if !libm::is_finite_f64(x) || libm::abs_f64(x) >= 65520.0 {
                     return builtin::from_bits_f16(0u16);
                 }
                 builtin::from_f64_f16(x)
@@ -947,11 +950,11 @@ def check_floating_contracts(client, state):
             "is_finite(result)", "x == 65520")
     declare("overflow_e5m2", "(x: F64) -> F8E5M2", "{ builtin::from_f64_e5m2(x) }",
             "is_finite(result)", "x == 61440")
-    declare("spurious_mask", "(value: F16) -> F16", "{ builtin::abs_f16(value) }",
+    declare("spurious_mask", "(value: F16) -> F16", "{ libm::abs_f16(value) }",
             "bits(result) == bits(value)", "bits(value) == 0x8000")
     overflow_source = """{
     let product = x * x;
-    if builtin::is_finite_f32(product) {
+    if libm::is_finite_f32(product) {
         product + x
     } else {
         1.0f32
@@ -1275,7 +1278,7 @@ def check_floating_calls(client):
         ("undeclared-method", "{ input.recip() }", "unsupported LLMLang method"),
         ("wrong-method-arity", "{ input.to_bits(0) }", "unsupported LLMLang method"),
         ("old-constructor", "{ F32::from_bits(0u32) }", "has no interface"),
-        ("wrong-builtin-arity", "{ builtin::abs_f32(input, 0) }", "wrong builtin argument count"),
+        ("wrong-builtin-arity", "{ builtin::to_bits_f32(input, 0) }", "wrong builtin argument count"),
         ("host-function", "{ std::convert::identity(input) }", "has no interface"),
         ("host-macro", "{ vec![input][0] }", "macros are unsupported"),
         ("host-type", "{ let other: std::primitive::f32 = input; other }", "type is outside"),
