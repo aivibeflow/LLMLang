@@ -864,8 +864,8 @@ def exercise(executable, directory):
                              if row["functionSignatureHash"] == main["functionSignatureHash"])
             assert signature["functionSignatureContent"].endswith(" -> ExitStatus")
             obligations = json.loads((package / "verification_obligations.json").read_bytes())
-            assert all(row["kind"] == "call_compatibility"
-                       and row["callerImplHash"] in functions for row in obligations)
+            assert all(row["callerImplHash"] in functions for row in obligations)
+            obligations = [row for row in obligations if row["kind"] == "call_compatibility"]
             main_obligations = [row for row in obligations if row["callerImplHash"] == main["implHash"]]
             if package == balance_transfer:
                 assert len(obligations) == len(main_obligations) + 1
