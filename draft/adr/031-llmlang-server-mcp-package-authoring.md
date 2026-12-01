@@ -4,7 +4,7 @@
 - **Accepted** — 2026-11-26
 - **Date** — 2026-11-26
 - **Scope** — The minimum server and MCP capabilities needed to create, edit, verify, build, export, and reopen a supported LLMLang package
-- **Related decisions** — [ADR-015](015-toolchain-server-semantic-api.md) · [ADR-017](017-mcp-agent-object-format.md) · [ADR-020](020-immutable-objects-and-implhash-calls.md) · [ADR-024](024-package-directory-and-protobuf-dumps.md) · [ADR-030](030-per-table-package-dumps.md)
+- **Related decisions** — [ADR-015](015-toolchain-server-semantic-api.md) · [ADR-017](017-mcp-agent-object-format.md) · [ADR-020](020-immutable-objects-and-implhash-calls.md) · [ADR-024](024-package-directory-and-protobuf-dumps.md) · [ADR-030](030-per-table-package-dumps.md) · [ADR-061](061-exact-package-dependency-versions.md)
 
 ## Context
 

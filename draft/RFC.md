@@ -462,13 +462,21 @@ language can express private move-only state and consuming cleanup.
 
 `apply_change_set` applies typed operations for versions, dependencies, contracts, implementations, interfaces, bindings, calls, and entry points. A batch can refer to objects created in the same request. The server checks the expected revision and object or binding preconditions, resolves references, and validates the complete candidate before advancing the revision. A failed batch leaves the workspace untouched. A retry with the same request and idempotency key returns the stored result.
 
-Dependencies select an imported package by its exact name and published
-version. The matching version selects the public bindings used to resolve
-calls. `pin_dependency` takes `name`, `version`, and `expected_version`.
-Use a null precondition to add a dependency and the current version to
-replace it. `unpin_dependency` takes `name` and the current
-`expected_version`. Import and commit return the selected version
-alongside the snapshot ID used by workspace and build requests.
+A dependency selects an imported package by its exact name and published
+version. The matching version supplies the public interface and target
+bindings used to resolve calls. A published pair identifies one immutable
+selection. The same rules apply through transitive dependencies. The
+consumer and each dependency must use the same language version and
+language component registry digest. A missing pair produces `MissingDependency` even if another version
+contains the required implementations. Dependency resolution has no
+snapshot-ID lookup, range matching, or latest-version fallback.
+
+`pin_dependency` takes `name` and `version` strings and a required
+`expected_version` field. Null requires absence and a string must match
+the current version before replacement. `unpin_dependency` takes `name`
+and an `expected_version` string that must match the entry before
+removal. Import and commit return the selected version alongside the
+snapshot ID used by workspace and build requests.
 
 `verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes an immutable snapshot and writes its package directory to the configured destination. It returns the snapshot ID and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The MVP server enables per-table ProtoJSON by default on successful commits for debugging. Commit requires a source-backed workspace and evidence under the applicable publication policy. `build_package` builds a selected committed snapshot for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
 
@@ -492,7 +500,7 @@ definition with two required string fields.
 | --- | --- |
 | `language_version` | Exact dot-separated version tuple for the identified registry snapshot. |
 | `language_component_registry_digest` | Digest identifying the ordered language component registry snapshot. |
-| `dependencies` | Object mapping a package name to one exact published version string. |
+| `dependencies` | JSON object whose keys are package name strings and whose values are exact published version strings. Each dependency name has one entry and the object can be empty. |
 
 The loader resolves the two language-definition fields before interpreting language-dependent records.
 Each dependency supplies its own manifest. Missing fields, unknown registry
@@ -500,8 +508,8 @@ digests, malformed tuples, and unsupported combinations reject the load.
 The repository profile defines the physical encodings, file names, and
 deterministic record order. Repository profile `llmlang.spg.tables.v11`
 stores every textual SHA-256 digest as 64 lowercase hexadecimal digits.
-Prefixes are invalid. This applies to manifest digests, package snapshot IDs
-and exact snapshot pins, table hash fields and references, and index keys.
+Prefixes are invalid. This applies to manifest digests, package snapshot
+IDs, table hash fields and references, and index keys.
 The binary frame Content Hash uses 32 raw bytes. ProtoJSON preserves the
 text stored in the Protobuf messages.
 
@@ -516,6 +524,14 @@ definition. Migration preserves package versions, rebuilds affected
 hashes, references, indexes and snapshot IDs, and validates the
 reconstructed dependency graph and bindings before regenerating managed
 packages. Evidence must apply to the migrated identities and semantics.
+
+Server state format 12 converts legacy dependency pins on an offline
+copy of the catalog. It replaces each legacy reference with the
+dependency's selected package version and processes dependencies before
+dependents. It reconstructs affected call obligations and snapshot IDs,
+regenerates managed packages, and returns the old-to-new snapshot ID
+map. The conversion preserves package version strings and uses the same
+repository dump profile.
 
 Each table in that profile has one binary dump and one companion index, including empty tables. A dump stores the table's Protobuf records in independently compressed frames, initially using LZ4. The index maps each Content Hash to the zero-based byte offset of its frame. The companion dump identifies the data file, and the frame header supplies the compressed length. The loader can consult a validated cache by hash before reading the payload. On a miss, it checks the frame bounds, decodes the record, and verifies its hash. Scanning verified records can reconstruct the index. A fixed repository profile produces identical package bytes for identical logical content.
 
@@ -1486,5 +1502,6 @@ integration targets mediated logical read bytes.
 - [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification (proposed)](adr/058-x86-crypto-intrinsics.md)
 - [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md)
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md)
+- [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
