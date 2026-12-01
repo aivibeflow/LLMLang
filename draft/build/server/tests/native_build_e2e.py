@@ -528,14 +528,9 @@ fn main() {{
     assert output_file.read_bytes() == b"abc"
 
 
-def check_stdlib_io(client, directory):
-    package = PACKAGES / "stdlib.io"
-    before = read_package(package)
-    imported = client.call("import_package", {"path": str(package)})
-    snapshot = imported["snapshot_id"]
-    built = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64"})
-    assert read_package(package) == before
-    exports = built["exports"]
+def check_stdlib_io(client, directory, built):
+    snapshot = built["snapshot_id"]
+    exports = {name: symbol for name, symbol in built["exports"].items() if name.startswith("stdlib.io.")}
     assert set(exports) == {"stdlib.io." + name for name in
                             ("open", "read", "write", "seek", "close", "read_exact", "write_all")}
     fixtures = Path(__file__).with_name("fixtures")
@@ -585,7 +580,7 @@ def check_stdlib_io(client, directory):
         workspace = client.call("create_package", {"name": "io-check", "language_version": "1.5.7.0.0"})
         operations = [
             {"op": "set_version", "version": str(version), "expected_version": None},
-            {"op": "pin_dependency", "name": "stdlib.io", "snapshot_id": snapshot,
+            {"op": "pin_dependency", "name": "stdlib", "snapshot_id": snapshot,
              "expected_snapshot_id": None},
             {"op": "put_contract", "id": "plain", "rules": []},
             {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
@@ -852,6 +847,7 @@ def exercise(executable, directory):
                 assert generated == {"write"}
                 assert reachable_builtin == {"builtin.syscall"}
                 stdlib_write = selected_exports(before)["stdlib.write_bytes"]
+                check_stdlib_io(client, directory, build)
                 continue
 
             functions = {row["implHash"]: row for row in json.loads(before["functions.json"])}
@@ -970,7 +966,6 @@ def exercise(executable, directory):
                 assert execute(artifact) == (0, b"LLMLang TCP echo\x00\xff\n")
             else:
                 assert execute(artifact) == (0, b"")
-        check_stdlib_io(client, directory)
         check_simd(client, directory, capture)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
 
