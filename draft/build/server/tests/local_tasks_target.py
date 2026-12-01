@@ -1,0 +1,179 @@
+"""Check the local executor protocol and authored stackless computations."""
+
+import os
+from pathlib import Path
+import subprocess
+
+from mcp_e2e import apply_request, local, scope, server
+from atomic_builtins import EDITION, publish
+
+
+def function(name, signature, body):
+    return {"op": "put_function", "id": name, "signature": signature,
+            "canonical_body": body, "provided_contract": local("plain")}
+
+
+def bind(name, *, c_symbol=None):
+    interface = {"op": "put_interface", "id": f"{name}_api", "name": name, "public_contract": local("plain")}
+    reference = local(interface["id"])
+    operations = [interface, {"op": "bind", "interface": reference,
+                              "implementation": local(name), "expected_implementation": None}]
+    if c_symbol:
+        operations.append({"op": "put_export", "interface": reference,
+                           "declaration": {"abi": "linux-x86_64-sysv", "symbol": c_symbol}})
+    return operations
+
+
+def author(client, builtin):
+    workspace = client.call("create_package", {"name": "local_tasks", "language_version": EDITION})
+    common = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "pin_dependency", "name": "builtin", "snapshot_id": builtin["snapshot_id"],
+         "expected_snapshot_id": None},
+    ]
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "local-queue", [
+        *common,
+        function("leaf", "async (value: I64) -> I64", "{ value + 4i64 }"), *bind("leaf"),
+        function("left", "async (state: AtomicRef<I64>, held: I64) -> I64", """{
+            if builtin::atomic_exchange_i64(state, 1i64, SeqCst) != 0i64 { return -1i64; }
+            builtin::task_yield().await;
+            if builtin::atomic_exchange_i64(state, 3i64, SeqCst) != 2i64 { return -2i64; }
+            let ready = local_tasks::leaf(held).await;
+            builtin::task_yield().await;
+            if builtin::atomic_exchange_i64(state, 5i64, SeqCst) != 4i64 { return -3i64; }
+            ready + 1i64
+        }"""), *bind("left"),
+        function("right", "async (state: AtomicRef<I64>) -> I64", """{
+            if builtin::atomic_exchange_i64(state, 2i64, SeqCst) != 1i64 { return -4i64; }
+            builtin::task_yield().await;
+            if builtin::atomic_exchange_i64(state, 4i64, SeqCst) != 3i64 { return -5i64; }
+            builtin::task_yield().await;
+            builtin::atomic_exchange_i64(state, 6i64, SeqCst)
+        }"""), *bind("right"),
+        function("cancellable", "async (state: AtomicRef<I64>) -> I64", """{
+            builtin::atomic_store_i64(state, 1i64, SeqCst);
+            builtin::task_yield().await;
+            builtin::atomic_store_i64(state, 99i64, SeqCst);
+            14i64
+        }"""), *bind("cancellable"),
+        function("cancel_peer", "async (state: AtomicRef<I64>, control: TaskCancelRef) -> I64", """{
+            if builtin::atomic_load_i64(state, SeqCst) != 1i64 { return -1i64; }
+            if !builtin::task_cancel(control) || builtin::task_cancel(control)
+                || !builtin::task_cancel_requested(control) { return -2i64; }
+            builtin::task_yield().await;
+            builtin::atomic_load_i64(state, SeqCst)
+        }"""), *bind("cancel_peer"),
+        function("cancel_cases", "() -> Bool", """{
+            let state = builtin::atomic_new_i64(0i64);
+            let first: TaskCancel = builtin::task_cancel_new();
+            let second: TaskCancel = builtin::task_cancel_new();
+            if !builtin::task_cancel(&first) { return false; }
+            let outcomes: Option<TaskPairOutcomeI64> = builtin::task_run_cancellable_pair_i64(
+                &first, local_tasks::cancellable(&state), &second, local_tasks::leaf(3i64));
+            match outcomes {
+                Some(pair) => {
+                    match (pair.first, pair.second) {
+                        (None, Some(7)) => {},
+                        _ => return false,
+                    }
+                }
+                None => return false,
+            }
+            if builtin::atomic_load_i64(&state, SeqCst) != 0i64 { return false; }
+            let parked = builtin::task_cancel_new();
+            let sibling = builtin::task_cancel_new();
+            let outcomes = builtin::task_run_cancellable_pair_i64(
+                &parked, local_tasks::cancellable(&state), &sibling, local_tasks::cancel_peer(&state, &parked));
+            match outcomes {
+                Some(pair) => match (pair.first, pair.second) {
+                    (None, Some(1)) => !builtin::task_cancel(&sibling),
+                    _ => false,
+                },
+                None => false,
+            }
+        }"""), *bind("cancel_cases"),
+        function("main", "() -> ExitStatus", """{
+            if !local_tasks::cancel_cases() { return 10; }
+            let state = builtin::atomic_new_i64(0i64);
+            let _unpolled = local_tasks::left(&state, 99i64);
+            let cold = local_tasks::left(&state, 37i64);
+            if builtin::atomic_load_i64(&state, SeqCst) != 0i64 { return 11; }
+            let result: Option<TaskPairI64> =
+                builtin::task_run_pair_i64(cold, local_tasks::right(&state));
+            match result {
+                Some(pair) => {
+                    if pair.first == 42i64 && pair.second == 5i64 &&
+                        builtin::atomic_load_i64(&state, SeqCst) == 6i64 { 0 } else { 12 }
+                }
+                None => 13,
+            }
+        }"""), *bind("main"),
+        function("foreign", "() -> Bool", """{
+            let state = builtin::atomic_new_i64(0i64);
+            match builtin::task_run_pair_i64(local_tasks::left(&state, 37i64), local_tasks::right(&state)) {
+                None => builtin::atomic_load_i64(&state, SeqCst) == 0i64,
+                Some(_) => false,
+            }
+        }"""), *bind("foreign", c_symbol="llmlang_c_foreign"),
+    ]))
+    bad = client.call("apply_change_set", apply_request(workspace["workspace_id"], edited["revision"],
+                      "run-on-worker", [
+        {**function("bad", "async () -> I64", """{
+            builtin::task_run_pair_i64(local_tasks::leaf(1i64), local_tasks::leaf(2i64));
+            0i64
+        }"""), "provided_contract": edited["identities"]["plain"]},
+    ]), succeeds=False)
+    assert "can block the OS thread and requires a synchronous body" in bad["message"], bad
+    evidence = client.call("verify_workspace", scope(edited))["report"]["report"]
+    tasks = {row["primitive"]: row for row in evidence["primitive_boundaries"] if row["primitive"].startswith("builtin__task_")}
+    assert set(tasks) == {
+        "builtin__task_run_pair_i64", "builtin__task_yield", "builtin__task_cancel_new",
+        "builtin__task_cancel", "builtin__task_cancel_requested", "builtin__task_run_cancellable_pair_i64",
+    }, tasks
+    assert all(row["status"] == "ASSUMED" and row["calls"] for row in tasks.values())
+    return client.call("commit_workspace", scope(edited))
+
+
+def check_local_tasks(executable, root, python):
+    with server(executable, root / "local-tasks", python) as client:
+        builtin = publish(client.call, host_threads=True)
+        app = author(client, builtin)
+    paths = [Path(snapshot["package_path"]) for snapshot in (builtin, app)]
+    originals = [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
+                 for package in paths]
+    with server(executable, root / "local-tasks-fresh", python) as client:
+        for path, snapshot in zip(paths, (builtin, app)):
+            loaded = client.call("import_package", {"path": str(path)})
+            assert loaded["snapshot_id"] == snapshot["snapshot_id"]
+        for optimize in (False, True):
+            args = {"snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize}
+            artifact = client.call("build_package", args)["artifact"]
+            subprocess.run([artifact], check=True, timeout=10)
+            c_shared = client.call("build_package", {**args, "artifact_kind": "c_shared"})
+            run_foreign_probe(root, c_shared)
+    assert originals == [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
+                         for package in paths]
+    check_protocol(root)
+
+
+def run_foreign_probe(root, output):
+    header = Path(output["header"])
+    library = Path(output["artifact"])
+    source = root / "local-task-foreign.c"
+    source.write_text(f'#include "{header.name}"\n#include <assert.h>\n'
+                      'int main(void) { assert(llmlang_c_foreign()); }\n')
+    program = root / "local-task-foreign"
+    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-I", header.parent,
+                    source, library, "-o", program], check=True, timeout=30)
+    subprocess.run([program], check=True, timeout=10)
+
+
+def check_protocol(root):
+    compiler = os.environ.get("RUSTC", "rustc")
+    runtime = Path(__file__).resolve().parents[3] / "src/server/native_local_tasks.rs"
+    for optimize in ("0", "3"):
+        harness = root / f"task-protocol-{optimize}"
+        subprocess.run([compiler, "--edition=2021", "--test", "-C", f"opt-level={optimize}", runtime,
+                        "-o", harness], check=True, timeout=30)
+        subprocess.run([harness, "--test-threads=1"], check=True, timeout=10)

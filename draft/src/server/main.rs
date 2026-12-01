@@ -348,11 +348,30 @@ fn tuple(parts: &[Value]) -> Value {
     })
 }
 
+fn c_signature_schema() -> Value {
+    record(&[
+        ("parameters", json!({"type": "array", "items": {"enum": [null, "int", "size_t", "ssize_t", "int_ptr", "void_ptr", "const_void_ptr"]}})),
+        ("result", json!({"enum": [null, "int", "size_t", "ssize_t", "int_ptr", "void_ptr", "const_void_ptr"]})),
+    ], &[], false)
+}
+
 fn body_schema() -> Value {
     let expression = || json!({"$ref": "#/$defs/expression"});
     let statement = || json!({"$ref": "#/$defs/statement"});
     let tag = |name: &str| json!({"const": name});
+    let predicate = || json!({"$ref": "#/$defs/state_predicate"});
+    let path = json!({"type": "array", "minItems": 1, "items": string()});
     json!({
+        "state_predicate": {"oneOf": [
+            record(&[("op", tag("bool")), ("value", json!({"type": "boolean"}))], &[], false),
+            record(&[("op", tag("int")), ("value", json!({"type": "integer", "minimum": i64::MIN, "maximum": i64::MAX}))], &[], false),
+            record(&[("op", tag("field")), ("role", string()), ("path", path),
+                ("state", json!({"enum": ["current", "before", "after"]}))], &[], false),
+            record(&[("op", tag("not")), ("operand", predicate())], &[], false),
+            record(&[("op", tag("binary")),
+                ("operator", json!({"enum": ["and", "or", "eq", "ne", "lt", "le", "gt", "ge", "add", "sub"]})),
+                ("left", predicate()), ("right", predicate())], &[], false),
+        ]},
         "expression": {"oneOf": [
             tuple(&[tag("i64"), json!({
                 "type": "integer", "minimum": i64::MIN, "maximum": i64::MAX
@@ -430,6 +449,32 @@ fn operation_schema() -> Value {
         optional_fields.extend_from_slice(optional);
         operation(name, &fields, &optional_fields)
     };
+    let exact_structure = record(&[("struct_impl_hash", object_ref())], &[], false);
+    let state_field = record(&[
+        ("path", json!({"type": "array", "minItems": 1, "items": string()})),
+        ("type", json!({"oneOf": [string(), exact_structure]})),
+    ], &[], false);
+    let role = record(&[
+        ("name", string()),
+        ("shape", json!({"oneOf": [
+            record(&[("struct_impl_hash", object_ref())], &[], false),
+            record(&[("fields", json!({"type": "array", "items": state_field}))], &[], false),
+        ]})),
+    ], &[], false);
+    let mut function = put("put_function", &[
+        ("signature", string()), ("canonical_body", json!({"oneOf": [string(), {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/statement"}}]})),
+        ("c_import", record(&[
+            ("abi", json!({"const": llmlang_spg::LINUX_X86_64_C_ABI})),
+            ("symbol", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
+            ("linkage", json!({"const": "static_archive"})),
+            ("archive_sha256", json!({"type": "string", "pattern": "^[0-9a-f]{64}$"})),
+            ("signature", c_signature_schema()),
+        ], &["signature"], false)),
+        ("provided_contract", object_ref()),
+        ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
+        ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
+    ], &["arch", "os", "canonical_body", "c_import"]);
+    function["oneOf"] = json!([{"required": ["canonical_body"]}, {"required": ["c_import"]}]);
     json!({"oneOf": [
         operation("set_version", &[("version", string()), ("expected_version", nullable(string()))], &[]),
         operation("pin_dependency", &[
@@ -440,13 +485,52 @@ fn operation_schema() -> Value {
             ("rules", json!({"type": "array", "items": rule})),
             ("user_request_texts", json!({"type": "array", "items": {"type": "string"}})),
         ], &["user_request_texts"]),
-        put("put_function", &[
-            ("signature", string()), ("canonical_body", json!({"oneOf": [string(), {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/statement"}}]})),
-            ("provided_contract", object_ref()),
-            ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
-            ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
-        ], &["arch", "os"]),
-        put("put_interface", &[("name", string()), ("public_contract", object_ref())], &[]),
+        operation("put_state_contract", &[
+            ("id", string()),
+            ("kind", json!({"enum": ["structure", "domain"]})),
+            ("state_signature", record(&[
+                ("roles", json!({"type": "array", "minItems": 1, "items": role})),
+                ("compatibility", json!({"enum": ["static", "runtime", "disabled"]})),
+            ], &["compatibility"], false)),
+            ("rules", json!({"type": "array", "items": record(&[
+                ("kind", json!({"enum": ["invariant", "transition"]})),
+                ("check_boundary", json!({"enum": ["write", "operation_exit", "transaction_commit"]})),
+                ("predicate", json!({"$ref": "#/$defs/state_predicate"})),
+            ], &[], false)})),
+        ], &[]),
+        function,
+        put("put_interface", &[
+            ("name", string()), ("public_contract", object_ref()),
+        ], &[]),
+        operation("put_export", &[
+            ("interface", object_ref()),
+            ("declaration", record(&[
+                ("abi", json!({"const": llmlang_spg::LINUX_X86_64_C_ABI})),
+                ("symbol", json!({"type": "string", "pattern": "^llmlang_c_[A-Za-z0-9_]+$"})),
+                ("signature", c_signature_schema()),
+            ], &["signature"], false)),
+        ], &[]),
+        operation("remove_export", &[("interface", object_ref())], &[]),
+        operation("put_structure", &[
+            ("id", string()), ("name", string()),
+            ("fields", json!({"type": "array", "items": record(&[
+                ("name", string()),
+                ("type", json!({"oneOf": [string(), record(&[("struct_impl_hash", object_ref())], &[], false)]})),
+            ], &[], false)})),
+            ("parents", json!({"type": "array", "items": record(&[
+                ("name", string()), ("struct_impl_hash", object_ref()),
+            ], &[], false)})),
+            ("field_access", json!({"enum": ["open", "owner"]})),
+            ("copy_policy", json!({"enum": ["structural", "forbidden"]})),
+            ("representation_requirements", json!({"enum": ["default", "c"]})),
+            ("contract_hash", object_ref()),
+        ], &["contract_hash"]),
+        operation("bind_structure", &[
+            ("name", string()), ("structure", object_ref()), ("expected_structure", nullable(string())),
+        ], &[]),
+        operation("unbind_structure", &[
+            ("name", string()), ("expected_structure", string()),
+        ], &[]),
         operation("bind", &[
             ("interface", object_ref()), ("implementation", object_ref()), ("expected_implementation", nullable(string())),
             ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
@@ -626,18 +710,25 @@ fn tools() -> Vec<Value> {
             "build_package",
             "Build a selected snapshot for a supported target.",
             record(
-                &[("snapshot_id", string()), ("target", string())],
-                &[],
+                &[("snapshot_id", string()), ("target", string()),
+                  ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
+                  ("optimize", json!({"type": "boolean"})),
+                  ("native_archives", json!({
+                      "type": "object", "propertyNames": {"pattern": "^[0-9a-f]{64}$"},
+                      "additionalProperties": {"type": "string"}
+                  }))],
+                &["artifact_kind", "optimize", "native_archives"],
                 false,
             ),
             record(
                 &[
                     ("artifact", string()),
                     ("debug_artifact", string()),
+                    ("header", string()),
                     ("snapshot_id", string()),
                     ("target", string()),
                 ],
-                &["debug_artifact"],
+                &["debug_artifact", "header"],
                 true,
             ),
         ),

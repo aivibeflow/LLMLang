@@ -11,6 +11,14 @@ pub struct FunctionSignature {
     pub typed: Value,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CallableKind {
+    #[default]
+    Synchronous,
+    Async,
+    Suspending,
+}
+
 /// Render canonical signature text for a resolved signature.
 pub fn function_signature_text(typed: &Value) -> Result<String> {
     render_signature(typed, type_text)
@@ -19,9 +27,9 @@ pub fn function_signature_text(typed: &Value) -> Result<String> {
 fn render_signature(typed: &Value, render_type: fn(&Value) -> Result<String>) -> Result<String> {
     let fields = typed
         .as_object()
-        .filter(|fields| {
-            fields.len() == 2 || (fields.len() == 3 && fields.contains_key("type_parameters"))
-        })
+        .filter(|fields| fields.keys().all(|key| {
+            matches!(key.as_str(), "parameters" | "result" | "type_parameters" | "callable_kind")
+        }))
         .ok_or_else(|| invalid("expected ordered parameters and a function result"))?;
     let parameters = fields
         .get("parameters")
@@ -69,8 +77,14 @@ fn render_signature(typed: &Value, render_type: fn(&Value) -> Result<String>) ->
     } else {
         String::new()
     };
+    let (modifier, effect) = match fields.get("callable_kind") {
+        None => ("", ""),
+        Some(kind) if kind == "async" => ("async ", ""),
+        Some(kind) if kind == "suspending" => ("", " effects(suspends)"),
+        _ => return Err(invalid("invalid callable kind")),
+    };
     Ok(format!(
-        "{prefix}({}) -> {}",
+        "{modifier}{prefix}({}) -> {}{effect}",
         entries.join(", "),
         render_type(result)?
     ))
@@ -186,7 +200,70 @@ pub fn parse_function_signature(manifest: &Manifest, text: &str) -> Result<Funct
     Ok(FunctionSignature { typed })
 }
 
+fn map_structure_names(value: &mut Value, map: &mut impl FnMut(&str) -> Result<Option<Value>>) -> Result<()> {
+    match value {
+        Value::String(name) if name.contains("Structure<") => {
+            let name = name.strip_prefix("Structure<").and_then(|name| name.strip_suffix('>'))
+                .filter(|name| name.contains('.') && name.split('.').all(identifier))
+                .ok_or_else(|| invalid("use Structure<package.Name> as a complete type descriptor"))?;
+            if let Some(resolved) = map(name)? {
+                *value = resolved;
+            }
+        }
+        Value::Array(values) => {
+            for value in values {
+                map_structure_names(value, map)?;
+            }
+        }
+        Value::Object(fields) => {
+            for value in fields.values_mut() {
+                map_structure_names(value, map)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+/// List names whose selected declarations must exist when this signature is authored.
+pub fn authored_structure_names(text: &str) -> Result<BTreeSet<String>> {
+    let mut names = BTreeSet::new();
+    if text.contains("Structure<") {
+        map_structure_names(&mut decode_signature(text)?, &mut |name| {
+            names.insert(name.to_owned());
+            Ok(None)
+        })?;
+    }
+    Ok(names)
+}
+
+/// Resolve the authored structure names before computing the canonical signature identity.
+pub fn parse_authored_function_signature(
+    manifest: &Manifest, text: &str, mut resolve: impl FnMut(&str) -> Result<String>,
+) -> Result<FunctionSignature> {
+    if !text.contains("Structure<") {
+        return parse_function_signature(manifest, text);
+    }
+    super::check_manifest(manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
+    if manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        return Err(invalid("named structure types require the callable-effects edition"));
+    }
+    let mut typed = decode_signature(text)?;
+    if function_signature_text(&typed)? != text {
+        return Err(invalid("noncanonical function signature text"));
+    }
+    map_structure_names(&mut typed, &mut |name| Ok(Some(json!({"struct_impl_hash": resolve(name)?}))))?;
+    check_signature_types(manifest, &typed)?;
+    Ok(FunctionSignature { typed })
+}
+
 fn decode_signature(text: &str) -> Result<Value> {
+    let (text, is_async) = text.strip_prefix("async ").map_or((text, false), |rest| (rest, true));
+    let (text, suspends) = text.strip_suffix(" effects(suspends)")
+        .map_or((text, false), |rest| (rest, true));
+    if is_async && suspends {
+        return Err(invalid("an async signature cannot declare the stackful suspension effect"));
+    }
     let (type_parameters, body) = if let Some(generic) = text.strip_prefix('<') {
         let (parameters, body) = generic
             .split_once('>')
@@ -221,6 +298,11 @@ fn decode_signature(text: &str) -> Result<Value> {
     if let Some(type_parameters) = type_parameters {
         typed["type_parameters"] = json!(type_parameters);
     }
+    if is_async {
+        typed["callable_kind"] = json!("async");
+    } else if suspends {
+        typed["callable_kind"] = json!("suspending");
+    }
     if !input.is_empty() {
         return Err(invalid("noncanonical function signature text"));
     }
@@ -228,21 +310,96 @@ fn decode_signature(text: &str) -> Result<Value> {
 }
 
 fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
+    fn validate_structure_references(kind: &Value) -> Result<()> {
+        match kind {
+            Value::String(name) if name.contains("Structure<") => {
+                return Err(invalid("canonical signatures require exact structure references"));
+            }
+            Value::Object(fields) => {
+                if let Some(pin) = fields.get("struct_impl_hash") {
+                    if fields.len() != 1 || !pin.as_str().is_some_and(|pin| {
+                        pin.len() == 64 && pin.bytes().all(|byte|
+                            byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+                    }) {
+                        return Err(invalid("invalid exact structure type reference"));
+                    }
+                }
+                for value in fields.values() {
+                    validate_structure_references(value)?;
+                }
+            }
+            Value::Array(values) => {
+                for value in values {
+                    validate_structure_references(value)?;
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    if typed.get("callable_kind").is_some()
+        && manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    {
+        return Err(invalid(format!(
+            "callable effects are unavailable in LLMLang {}",
+            manifest.language_version
+        )));
+    }
     let parameters = typed["parameters"]
         .as_array()
         .expect("canonical parameters");
+    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        for (index, parameter) in parameters.iter().enumerate() {
+            if parameter["name"] == "self"
+                && (index != 0 || super::structure::receiver_type(&parameter["type"]).is_none())
+            {
+                return Err(invalid("self must be the first parameter with an exact owned or borrowed structure type"));
+            }
+        }
+    }
     if let Some((super::SimdType::ReadBlock | super::SimdType::WriteBlock, _, _)) = typed["result"]
         .as_str()
         .and_then(|name| super::simd_type(&manifest.language_version, name))
     {
         return Err(invalid("SIMD block borrows are parameter types"));
     }
+    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && typed["result"] == "TaskCancelRef"
+    {
+        return Err(invalid("task cancellation control borrows are parameter types"));
+    }
+    if matches!(typed["result"].as_str().and_then(|name| super::atomic_type(&manifest.language_version, name)),
+        Some((super::AtomicType::Borrow, _))
+    ) {
+        return Err(invalid("atomic borrows are parameter types"));
+    }
     for kind in parameters
         .iter()
         .map(|parameter| &parameter["type"])
         .chain([&typed["result"]])
     {
+        if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            validate_structure_references(kind)?;
+        }
         let Some(kind) = kind.as_str() else { continue };
+        if kind.split(['<', '>', ',']).any(|name| name == "CFunction" || super::c_pointer_constructor(name)) {
+            if !super::is_c_indirect_type(&manifest.language_version, kind) {
+                let name = if kind.starts_with("CFunction") { "C function pointer" } else { "C pointer" };
+                return Err(invalid(format!("unsupported {name} type {kind} in LLMLang {}", manifest.language_version)));
+            }
+            if typed.get("callable_kind").is_some() {
+                return Err(invalid("C pointer signatures require a synchronous function"));
+            }
+        }
+        if kind == "AtomicOrder" && manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            return Err(invalid("atomic orders require the callable-effects edition"));
+        }
+        if kind.split(['<', '>', ',']).any(super::is_atomic_constructor)
+            && super::atomic_type(&manifest.language_version, kind).is_none()
+        {
+            return Err(invalid(format!("unsupported native atomic type {kind} in LLMLang {}", manifest.language_version)));
+        }
         // Builtin generic collection descriptors already use Vector<T>.
         let generic_collection = kind
             .strip_prefix("Vector<")
@@ -296,8 +453,20 @@ pub fn scalar_integer_kind(name: &str) -> Option<&'static str> {
 }
 
 impl FunctionSignature {
+    /// Return the execution mode of a validated canonical signature.
+    pub fn callable_kind(&self) -> CallableKind {
+        match self.typed["callable_kind"].as_str() {
+            Some("async") => CallableKind::Async,
+            Some("suspending") => CallableKind::Suspending,
+            _ => CallableKind::Synchronous,
+        }
+    }
+
     /// Convert the common typed signature to the scalar verifier's input shape.
     pub fn into_scalar(mut self) -> Result<Self> {
+        if self.callable_kind() != CallableKind::Synchronous {
+            return Err(invalid("callable effects are outside the scalar fragment"));
+        }
         if self.typed.get("type_parameters").is_some() {
             return Err(invalid(
                 "generic signatures are outside the scalar fragment",
@@ -347,6 +516,9 @@ pub fn decode_v9_signature(manifest: &Manifest, hash: &str, text: &str) -> Resul
         return Err(invalid("function signature hash mismatch"));
     }
     let typed = decode_signature(text)?;
+    if typed.get("callable_kind").is_some() {
+        return Err(invalid("callable effects are outside the v9 signature format"));
+    }
     if render_signature(&typed, render_type)? != text {
         return Err(invalid("noncanonical v9 function signature text"));
     }

@@ -422,3 +422,105 @@ fn canonical_signatures_validate_exact_type_pins_and_hashes() {
         .to_string()
         .contains("unresolved function signature"));
 }
+
+#[test]
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+fn c_record_layout_matches_independent_native_compiler() {
+    use llmlang_spg::structure::{CopyPolicy, Declaration, Field, FieldAccess, MemberType, Representation};
+    use std::process::Command;
+
+    let mut data = package();
+    let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+    data.manifest.language_version = edition.into();
+    let scalar = |name: &str, kind: &str| Field {
+        name: name.into(),
+        kind: MemberType::Scalar(kind.into()),
+    };
+    let declaration = |name: &str, fields| Declaration {
+        name: name.into(),
+        fields,
+        parents: vec![],
+        field_access: FieldAccess::Open,
+        copy_policy: CopyPolicy::Structural,
+        contract_hash: None,
+    };
+    let pair = data.stage_structure(
+        &declaration("layout.Inner", vec![scalar("value", "I32"), scalar("tag", "U8")]),
+        Representation::C,
+    ).unwrap();
+    let outer = data.stage_structure(
+        &declaration("layout.Outer", vec![
+            scalar("start", "U8"),
+            Field { name: "inner".into(), kind: MemberType::Structure { struct_impl_hash: pair } },
+            scalar("total", "U64"),
+            scalar("end", "U8"),
+        ]),
+        Representation::C,
+    ).unwrap();
+    let type_hash = data.tables["structures"][&outer]["type_hash"].as_str().unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let package = directory.path().join("package");
+    save(&package, &data, SaveOptions::default()).unwrap();
+    let graph = load_graph(&package, &[edition], GraphLoadOptions::default()).unwrap();
+    let layout = graph.c_structure_layout(type_hash).unwrap();
+    assert_eq!(layout.trailing_padding, 7);
+    assert_eq!(layout.array_stride, layout.size);
+
+    let source = directory.path().join("probe.c");
+    let probe = directory.path().join("probe");
+    fs::write(&source, r#"
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+struct Inner { int32_t value; uint8_t tag; };
+struct Outer { uint8_t start; struct Inner inner; uint64_t total; uint8_t end; };
+int main(void) {
+    printf("%zu %zu %zu %zu %zu %zu", sizeof(struct Outer), _Alignof(struct Outer),
+           offsetof(struct Outer, start), offsetof(struct Outer, inner),
+           offsetof(struct Outer, total), offsetof(struct Outer, end));
+}
+"#).unwrap();
+    assert!(Command::new("cc").args(["-std=c17", "-Wall", "-Wextra", "-Werror"])
+        .arg(&source).arg("-o").arg(&probe).status().unwrap().success());
+    let result = Command::new(probe).output().unwrap();
+    assert!(result.status.success());
+    let observed: Vec<u64> = std::str::from_utf8(&result.stdout).unwrap().split_whitespace()
+        .map(|value| value.parse().unwrap()).collect();
+    let expected: Vec<_> = [layout.size, layout.alignment].into_iter()
+        .chain(layout.field_offsets.iter().copied()).collect();
+    assert_eq!(observed, expected);
+
+    let type_hash = type_hash.to_owned();
+    data.tables.get_mut("structure_types").unwrap().get_mut(&type_hash).unwrap()
+        ["ordered_member_types"][0] = json!("I64");
+    let forged = directory.path().join("forged");
+    save(&forged, &data, SaveOptions::default()).unwrap();
+    let error = load_graph(&forged, &[edition], GraphLoadOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("structure declaration or type identity mismatch"), "{error}");
+}
+
+#[test]
+fn state_contract_graph_rejects_rewritten_predicates_with_stale_identities() {
+    use llmlang_spg::state_contract::{Kind, Rule, Signature};
+    use llmlang_spg::Graph;
+
+    let mut data = package();
+    data.manifest.language_version = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
+    let signature: Signature = serde_json::from_value(json!({
+        "roles": [{"name": "self", "shape": {"fields": [{"path": ["balance"], "type": "I64"}]}}]
+    })).unwrap();
+    let rule: Rule = serde_json::from_value(json!({
+        "kind": "invariant", "check_boundary": "operation_exit",
+        "predicate": {"op": "binary", "operator": "ge",
+            "left": {"op": "field", "role": "self", "path": ["balance"], "state": "current"},
+            "right": {"op": "int", "value": 0}}
+    })).unwrap();
+    data.stage_state_contract(Kind::Structure, &signature, &[rule], &[]).unwrap();
+    assert!(Graph::from_package(&data).is_ok());
+
+    let rules = data.tables.get_mut("contract_rules").unwrap();
+    let changed = rules.values_mut().next().unwrap();
+    changed["predicate"]["right"]["value"] = json!(1);
+    let error = Graph::from_package(&data).unwrap_err();
+    assert!(error.to_string().contains("invalid state rule identity"), "{error}");
+}

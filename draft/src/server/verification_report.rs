@@ -1,8 +1,67 @@
 //! Resolve failed obligations against the exact SPG used for verification.
 
 use super::{Package, Result, ServerError};
+use llmlang_spg::structure::MemberType;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
+
+/// Find the state checks due for records present in a function.
+pub(super) fn structure_checks(
+    package: &Package,
+    implementation: &str,
+    rules_by_contract: &BTreeMap<&str, Vec<&Value>>,
+) -> Result<Vec<Value>> {
+    if package.tables["structures"].is_empty() {
+        return Ok(Vec::new());
+    }
+    let row = &package.tables["functions"][implementation];
+    let signature = package.function_signature(row).map_err(super::validation)?;
+    let mut records = super::native_record::Reachable::default();
+    records.add_signature(&signature.typed);
+    if let Some(source) = row["canonical_body"].as_str() {
+        records.add_source(source)?;
+    }
+    let mut pending = records.into_pins();
+    let mut seen = BTreeSet::new();
+    let mut checks = Vec::new();
+    while let Some(hash) = pending.pop_first() {
+        if !seen.insert(hash.clone()) {
+            continue;
+        }
+        let declaration = super::native_record::declaration(package, &hash)?;
+        if let Some(contract) = declaration.contract_hash.as_deref() {
+            let check = json!({
+                "kind": "state_contract",
+                "implementation_hash": implementation,
+                "struct_impl_hash": hash,
+                "structure_name": declaration.name,
+                "contract_hash": contract,
+                "reason": "the verifier has no model for the required structure state checks",
+            });
+            if let Some(rules) = rules_by_contract.get(contract) {
+                for rule in rules {
+                    let mut check = check.clone();
+                    check["rule_hash"] = rule["rule_hash"].clone();
+                    check["rule_kind"] = rule["kind"].clone();
+                    check["check_boundary"] = rule["check_boundary"].clone();
+                    checks.push(check);
+                }
+            } else {
+                checks.push(check);
+            }
+        }
+        pending.extend(
+            declaration.parents.into_iter().map(|parent| parent.struct_impl_hash),
+        );
+        pending.extend(
+            declaration.fields.into_iter().filter_map(|field| match field.kind {
+                MemberType::Structure { struct_impl_hash } => Some(struct_impl_hash),
+                MemberType::Scalar(_) => None,
+            }),
+        );
+    }
+    Ok(checks)
+}
 
 pub(super) fn behavioral_checks<'a>(
     package: &'a Package,
@@ -92,6 +151,37 @@ pub(super) fn behavioral_checks<'a>(
 
 pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> {
     let mut failures = Vec::new();
+    for evidence in report["state_compatibility_checks"].as_array().into_iter().flatten() {
+        let kind = match evidence["status"].as_str() {
+            Some("REJECTED") => "incompatible-state-invariants",
+            Some("UNKNOWN") => "unknown-state-invariant-compatibility",
+            _ => continue,
+        };
+        failures.push(json!({
+            "kind": kind,
+            "contract": contract(package, report, "", field(evidence, "contract_hash")?)?,
+            "evidence": evidence,
+        }));
+    }
+    let state_checks = ["state_construction_checks", "state_mutation_checks"].into_iter()
+        .flat_map(|section| report[section].as_array().into_iter().flatten());
+    for evidence in state_checks {
+        let kind = match (evidence["kind"].as_str(), evidence["status"].as_str()) {
+            (Some("structure_construction"), Some("REJECTED")) => "state-invariant-on-construction",
+            (Some("structure_construction"), Some("UNKNOWN")) => "unknown-state-on-construction",
+            (Some("structure_mutation"), Some("REJECTED")) => "state-contract-on-mutation",
+            (Some("structure_mutation"), Some("UNKNOWN")) => "unknown-state-on-mutation",
+            _ => continue,
+        };
+        let hash = field(evidence, "implementation_hash")?;
+        failures.push(json!({
+            "kind": kind,
+            "function": function(package, report, evidence)?,
+            "structure": row(package, "structures", field(evidence, "struct_impl_hash")?)?,
+            "contract": contract(package, report, hash, field(evidence, "contract_hash")?)?,
+            "evidence": evidence,
+        }));
+    }
     for evidence in report["syscall_checks"].as_array().into_iter().flatten() {
         if evidence["status"] == "REJECTED" {
             let role = match field(evidence, "kind")? {
@@ -158,6 +248,19 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
         let kind = match evidence["kind"].as_str() {
             Some("primitive_conformance") => "primitive-conformance",
             Some("syscall_conformance") => "syscall-conformance",
+            Some("state_contract") if evidence["struct_impl_hash"].is_string() => {
+                let structure = field(evidence, "struct_impl_hash")?;
+                let hash = field(evidence, "implementation_hash")?;
+                let contract_hash = field(evidence, "contract_hash")?;
+                failures.push(json!({
+                    "kind": "unsupported-state-contract",
+                    "function": function(package, report, evidence)?,
+                    "structure": row(package, "structures", structure)?,
+                    "contract": contract(package, report, hash, contract_hash)?,
+                    "evidence": evidence,
+                }));
+                continue;
+            }
             _ => continue,
         };
         failures.push(resolved_failure(

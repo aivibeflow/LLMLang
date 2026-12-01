@@ -12,6 +12,7 @@ core::arch::global_asm!(
 );
 
 extern "C" fn llmlang_entry() -> ! {
+    llmlang_initialize_runtime();
     // Match Rust's command-line behavior: a broken pipe returns EPIPE.
     // Linux x86-64 struct sigaction: handler, flags, restorer, signal mask.
     let ignore_sigpipe = [1usize, 0, 0, 0];

@@ -15,6 +15,8 @@ import tempfile
 import json
 
 from mcp_e2e import apply_request, local, read_object, scope, server
+from atomic_target import check_atomics
+from host_threads_target import check_host_threads
 
 DRAFT = Path(__file__).resolve().parents[3]
 EXAMPLES = DRAFT / "examples"
@@ -893,6 +895,8 @@ def exercise(executable, directory):
             else:
                 assert execute(artifact) == (0, b"")
         check_simd(client, directory, capture)
+        check_atomics(client, directory, capture, executable)
+        check_host_threads(client, directory, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
 
 

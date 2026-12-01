@@ -44,6 +44,12 @@ message InterfaceRecord {
   optional string public_contract_hash = 4;
 }
 
+message ExportRecord {
+  optional string version_hash = 1;
+  optional string interface_hash = 2;
+  Value declaration = 3;
+}
+
 message FunctionRecord {
   reserved 1;
   reserved "key";
@@ -55,6 +61,7 @@ message FunctionRecord {
   optional string provided_contract_hash = 5;
   optional string arch = 7;
   optional string os = 8;
+  Value c_import = 9;
 }
 
 message FunctionSignatureRecord {

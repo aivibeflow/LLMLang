@@ -1,0 +1,334 @@
+"""Check the first libc slice in hosted ELF and independent Linux startup."""
+
+from pathlib import Path
+import json
+import re
+import subprocess
+
+from mcp_e2e import apply_request, local, scope, server
+from libc_packages import EDITION, ERRNO, READ, export, publish, publish_package
+
+
+def check_libc_io(executable, root, python):
+    with server(executable, root / "libc-author", python) as client:
+        packages = publish(client.call)
+        independent = author_independent(client, packages)
+        task_local = author_task_local_errno(client, packages)
+        observer = author_shared_observer(client, packages["libc"])
+        reject_forged_primitives(client, packages["builtin"])
+        renamed, erased = check_export_table(client, packages["libc"])
+    with server(executable, root / "libc-fresh", python) as fresh:
+        for snapshot in (*packages.values(), independent, observer, task_local, renamed, erased):
+            imported = fresh.call("import_package", {"path": snapshot["package_path"]})
+            assert imported["snapshot_id"] == snapshot["snapshot_id"]
+        for optimize in (False, True):
+            hosted = fresh.call("build_package", {
+                "snapshot_id": packages["libc"]["snapshot_id"], "target": "linux-x86_64",
+                "artifact_kind": "c_shared", "optimize": optimize,
+            })
+            run_hosted(root, hosted)
+            output = fresh.call("build_package", {
+                "snapshot_id": independent["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+            })
+            run_independent(output)
+            tasks = fresh.call("build_package", {
+                "snapshot_id": task_local["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+            })
+            subprocess.run([tasks["artifact"]], check=True, timeout=10)
+            shared = fresh.call("build_package", {
+                "snapshot_id": observer["snapshot_id"], "target": "linux-x86_64",
+                "artifact_kind": "c_shared", "optimize": optimize,
+            })
+            run_shared_observer(root, shared)
+        for package, removed_symbol in ((renamed, False), (erased, True)):
+            output = fresh.call("build_package", {
+                "snapshot_id": package["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
+            })
+            symbols = set(output["exports"].values())
+            assert "llmlang_c_errno_location" not in symbols, symbols
+            assert ("llmlang_c_current_errno" not in symbols) == removed_symbol, symbols
+            dynamic_symbols = {line.split()[-1] for line in subprocess.check_output(
+                ["nm", "-D", "--defined-only", output["artifact"]], text=True,
+            ).splitlines() if line}
+            assert "llmlang_c_errno_location" not in dynamic_symbols, dynamic_symbols
+            assert ("llmlang_c_current_errno" not in dynamic_symbols) == removed_symbol, dynamic_symbols
+            header = Path(output["header"]).read_text()
+            assert ("llmlang_c_current_errno(" not in header) == removed_symbol, header
+    from pthread_target import check_pthreads
+    check_pthreads(executable, root, python, packages)
+
+
+def check_export_table(client, libc):
+    from mcp_e2e import read_object
+
+    directory = Path(libc["package_path"])
+    assert json.loads((directory / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v12"
+    initial = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
+    interface = next(row["interface_hash"] for row in initial["exports"] if row["name"] == "errno_location")
+    uri = f"llmlang://workspace/{initial['workspace_id']}/object"
+    version, = json.loads((directory / "versions.json").read_text())
+    version_hash = version["versionHash"]
+    declaration = read_object(client, f"{uri}/exports/{version_hash}:{interface}")
+    original = read_object(client, f"{uri}/interfaces/{interface}")["row"]
+    assert declaration["row"]["declaration"]["symbol"] == "llmlang_c_errno_location", declaration
+    assert declaration["outgoing"] == [
+        {"relation": "Version", "uri": f"{uri}/versions/{version_hash}"},
+        {"relation": "Interface", "uri": f"{uri}/interfaces/{interface}"},
+    ], declaration
+    assert "c_export" not in original, original
+    rename = {"op": "put_export", "interface": interface,
+              "declaration": {**declaration["row"]["declaration"], "symbol": "llmlang_c_current_errno"}}
+    bad = client.call("apply_change_set", apply_request(initial["workspace_id"], initial["revision"], "bad-c-alias", [
+        {**rename, "declaration": {**rename["declaration"], "signature": {"parameters": [], "result": "int"}}},
+    ]), succeeds=False)
+    assert "C type int requires LLMLang I32" in bad["message"], bad
+    edited = client.call("apply_change_set", apply_request(initial["workspace_id"], initial["revision"], "rename", [
+        {"op": "set_version", "version": "rename-errno", "expected_version": initial["version"]},
+        rename,
+    ]))
+    assert read_object(client, f"{uri}/interfaces/{interface}")["row"] == original
+    renamed = client.call("commit_workspace", scope(edited))
+    branch = client.call("open_workspace", {"snapshot_id": renamed["snapshot_id"]})
+    edited = client.call("apply_change_set", apply_request(branch["workspace_id"], branch["revision"], "remove", [
+        {"op": "set_version", "version": "remove-errno", "expected_version": "rename-errno"},
+        {"op": "remove_export", "interface": interface},
+    ]))
+    erased = client.call("commit_workspace", scope(edited))
+    return renamed, erased
+
+
+def author_shared_observer(client, libc):
+    return publish_package(client.call, "libc_observer", {"libc": libc}, [
+        *export("errno_location", ERRNO, "{ unsafe { libc::errno_location() } }", c_symbol="llmlang_c_errno_location",
+                c_signature={"parameters": [], "result": "int_ptr"}),
+        *export("read", READ, "{ unsafe { libc::read(fd, buffer, count) } }", c_symbol="llmlang_c_read",
+                c_signature={"parameters": ["int", "void_ptr", "size_t"], "result": "ssize_t"}),
+        *export("observe", "(slot: CMutPtr<I32>, expected: I32) -> Bool", """{
+            unsafe {
+                let current = libc::errno_location();
+                current == slot && *current == expected && libc::errno_get() == expected
+            }
+        }""", c_symbol="llmlang_c_observe"),
+    ])
+
+
+def author_task_local_errno(client, packages):
+    return publish_package(client.call, "task_errno", {
+        "builtin": packages["builtin"], "libc": packages["libc"],
+    }, [
+        *export("nested", "async (expected: I32) -> I64", """{
+            if libc::errno_get() != expected { return -1i64; }
+            builtin::task_yield().await;
+            if libc::errno_get() != expected { return -2i64; }
+            expected as I64
+        }"""),
+        *export("child", "async (value: I32) -> I64", """{
+            if libc::errno_get() != 0i32 { return -3i64; }
+            libc::errno_set(value);
+            let nested = task_errno::nested(value).await;
+            if libc::errno_get() != value { return -4i64; }
+            nested
+        }"""),
+        *export("main", "() -> ExitStatus", """{
+            let slot = unsafe { libc::errno_location() };
+            libc::errno_set(87i32);
+            if libc::errno_get() != 87i32 { return 1; }
+            let result = builtin::task_run_pair_i64(task_errno::child(9i32), task_errno::child(11i32));
+            match result {
+                Some(pair) => { if pair.first != 9i64 || pair.second != 11i64 { return 2; } },
+                None => return 3,
+            }
+            if libc::errno_get() != 87i32 { return 4; }
+            if unsafe { libc::errno_location() != slot || *slot != 87i32 } { return 5; }
+            0
+        }"""),
+    ])
+
+
+def run_shared_observer(root, output):
+    header = Path(output["header"])
+    library = Path(output["artifact"])
+    source = root / "libc_observer.c"
+    source.write_text(f"""
+#include <assert.h>
+#include <errno.h>
+#include "{header.name}"
+
+int main(void) {{
+    int *slot = llmlang_c_errno_location();
+    LLMLANG_ERRNO = 17;
+    assert(llmlang_c_observe(slot, 17));
+    assert(llmlang_c_read(-1, NULL, 0) == -1);
+    assert(llmlang_c_observe(slot, EBADF));
+    assert(LLMLANG_ERRNO == EBADF);
+}}
+""")
+    binary = root / "libc_observer"
+    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror",
+                    "-I", header.parent, source, library, "-o", binary],
+                   check=True, timeout=30)
+    subprocess.run([binary], check=True, timeout=10)
+
+
+def reject_forged_primitives(client, builtin):
+    workspace = client.call("open_workspace", {"snapshot_id": builtin["snapshot_id"]})
+    error = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], workspace["revision"], "forge-linux-read", [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "forged_read", "signature": READ,
+             "canonical_body": "{ builtin__libc_linux_read(fd, buffer, count + 1u64) }",
+             "provided_contract": local("plain"), "arch": "x86_64", "os": "linux"},
+        ]), succeeds=False)
+    assert "requires its exact registered Linux x86-64 declaration" in error["message"], error
+
+
+def author_independent(client, packages):
+    workspace = client.call("create_package", {"name": "independent_libc", "language_version": EDITION})
+    source = """{
+        let mut buffer = [0u8; 4];
+        let first = &mut buffer[0] as CMutPtr<U8>;
+        unsafe {
+            let slot = libc::errno_location();
+            if *slot != 0i32 { return 11; }
+            *slot = 76i32;
+            if linux::syscalls::read(-1i32, first, 4u64) != -9i64 { return 12; }
+            if *slot != 76i32 { return 13; }
+            if libc::read(-1i32, first, 4u64) != -1i64 || *slot != 9i32 { return 14; }
+            *slot = 45i32;
+            if libc::read(0i32, first, 4u64) != 3i64 || *slot != 45i32 { return 15; }
+            if libc::write(1i32, first as CConstPtr<U8>, 3u64) != 3i64 || *slot != 45i32 { return 16; }
+            if libc::read(0i32, first, 4u64) != 0i64 || *slot != 45i32 { return 17; }
+            if libc::errno_location() != slot { return 18; }
+        }
+        0
+    }"""
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "io", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        *({"op": "pin_dependency", "name": name, "snapshot_id": packages[name]["snapshot_id"],
+           "expected_snapshot_id": None} for name in ("libc", "linux.syscalls")),
+        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+         "canonical_body": source, "provided_contract": local("plain")},
+        {"op": "put_interface", "id": "main_api", "name": "main", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("main_api"), "implementation": local("main"),
+         "expected_implementation": None},
+    ]))
+    report = client.call("verify_workspace", scope(edited))["report"]["report"]
+    assumed = {row["primitive"] for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
+    assert {"builtin__libc_linux_read", "builtin__libc_linux_write", "builtin__libc_errno_location"} <= assumed
+    return client.call("commit_workspace", scope(edited))
+
+
+def run_independent(output):
+    artifact = Path(output["artifact"])
+    segments = subprocess.check_output(["readelf", "--program-headers", "--wide", artifact], text=True)
+    dynamic = subprocess.check_output(["readelf", "--dynamic", "--wide", artifact], text=True)
+    assert "INTERP" not in segments and "(NEEDED)" not in dynamic
+    result = subprocess.run([artifact], input=b"abc", capture_output=True, timeout=10)
+    assert (result.returncode, result.stdout, result.stderr) == (0, b"abc", b""), result
+
+
+def run_hosted(root, output):
+    header = Path(output["header"])
+    library = Path(output["artifact"])
+    assert set(output["exports"].values()) == {
+        "llmlang_c_read", "llmlang_c_write", "llmlang_c_errno_location",
+        "llmlang_c_pthread_create", "llmlang_c_pthread_join",
+    }
+    symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
+    assert re.search(r"\bTLS\s+LOCAL\s+DEFAULT\s+\d+\s+\S*LLMLANG_ERRNO", symbols), symbols
+    source = root / "libc_consumer.c"
+    source.write_text(f"""
+#define _GNU_SOURCE
+#include <assert.h>
+#include <dlfcn.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+static int *host_errno_address(void) {{ return &errno; }}
+#define LLMLANG_USE_LIBC_ERRNO
+#include "{header.name}"
+
+static pthread_barrier_t rendezvous;
+static uintptr_t peer_address;
+
+static void *peer(void *unused) {{
+    (void)unused;
+    int *slot = &errno;
+    assert(*slot == 0);
+    uint8_t byte;
+    assert(llmlang_c_read(-1, &byte, 1) == -1 && errno == EBADF);
+    errno = 23;
+    peer_address = (uintptr_t)slot;
+    pthread_barrier_wait(&rendezvous);
+    pthread_barrier_wait(&rendezvous);
+    assert(&errno == slot && errno == 23);
+    return NULL;
+}}
+
+static void verify_provider(const void *address, const char *path) {{
+    Dl_info info;
+    assert(dladdr(address, &info) == 1);
+    assert(strcmp(info.dli_fname, path) == 0);
+}}
+
+int main(int argc, char **argv) {{
+    assert(argc == 2);
+    verify_provider((const void *)llmlang_c_read, argv[1]);
+    verify_provider((const void *)llmlang_c_write, argv[1]);
+    verify_provider((const void *)llmlang_c_errno_location, argv[1]);
+    ssize_t (*read_bytes)(int, void *, size_t) = llmlang_c_read;
+    ssize_t (*write_bytes)(int, const void *, size_t) = llmlang_c_write;
+    int *(*locate)(void) = llmlang_c_errno_location;
+    int *slot = locate();
+    assert(slot == &errno && errno == 0);
+    *host_errno_address() = EDOM;
+    assert(slot != host_errno_address());
+
+    int pipefd[2];
+    assert(pipe(pipefd) == 0);
+    uint8_t buffer[4] = {{0}};
+    errno = 81;
+    assert(write_bytes(pipefd[1], (const uint8_t *)"xyz", 3) == 3 && errno == 81);
+    assert(read_bytes(pipefd[0], buffer, sizeof buffer) == 3 && errno == 81);
+    assert(memcmp(buffer, "xyz", 3) == 0);
+    assert(close(pipefd[1]) == 0);
+    assert(read_bytes(pipefd[0], buffer, sizeof buffer) == 0 && errno == 81);
+    assert(close(pipefd[0]) == 0);
+    assert(read_bytes(-1, buffer, sizeof buffer) == -1 && errno == EBADF);
+    assert(write_bytes(-1, buffer, sizeof buffer) == -1 && LLMLANG_ERRNO == EBADF);
+    assert(*host_errno_address() == EDOM);
+
+    assert(pipe2(pipefd, O_NONBLOCK) == 0);
+    assert(read_bytes(pipefd[0], buffer, sizeof buffer) == -1 && errno == EAGAIN);
+    int capacity = fcntl(pipefd[1], F_GETPIPE_SZ);
+    assert(capacity > 0);
+    size_t size = (size_t)capacity + 4096;
+    uint8_t *large = calloc(size, 1);
+    assert(large);
+    errno = 24;
+    assert(write_bytes(pipefd[1], large, size) == capacity && errno == 24);
+    free(large);
+    assert(close(pipefd[0]) == 0 && close(pipefd[1]) == 0);
+
+    pthread_t thread;
+    assert(pthread_barrier_init(&rendezvous, NULL, 2) == 0);
+    assert(pthread_create(&thread, NULL, peer, NULL) == 0);
+    pthread_barrier_wait(&rendezvous);
+    assert(peer_address != (uintptr_t)slot && peer_address != 0);
+    assert(&errno == slot && errno == 24);
+    pthread_barrier_wait(&rendezvous);
+    assert(pthread_join(thread, NULL) == 0);
+    assert(pthread_barrier_destroy(&rendezvous) == 0);
+}}
+""")
+    probe = root / "libc_consumer"
+    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-pthread",
+                    "-I", header.parent, source, library, "-ldl", "-o", probe],
+                   check=True, timeout=30)
+    subprocess.run([probe, library], check=True, timeout=10)

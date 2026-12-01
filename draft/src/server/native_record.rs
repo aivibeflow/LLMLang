@@ -1,0 +1,496 @@
+//! Lower exact record revisions within their declaring package's Rust module.
+
+use super::{native, validation, Package, Result, ServerError};
+use llmlang_spg::structure::{CopyPolicy, Declaration, FieldAccess, MemberType, Representation};
+use proc_macro2::{Literal, TokenStream};
+use quote::{format_ident, quote};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+use syn::{
+    parse_quote,
+    visit_mut::{self, VisitMut},
+    Block, ExprStruct, Ident, Member, Path, Type, TypePath,
+};
+
+fn named_path(path: &Path) -> Option<String> {
+    let first = path.segments.first()?;
+    if first.ident != "record"
+        || path.leading_colon.is_some()
+        || path.segments.len() < 3
+        || path
+            .segments
+            .iter()
+            .any(|segment| !segment.arguments.is_empty())
+    {
+        return None;
+    }
+    Some(
+        path.segments
+            .iter()
+            .skip(1)
+            .map(|segment| segment.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("."),
+    )
+}
+
+fn authoring_paths(
+    source: &str,
+    map: &mut dyn FnMut(&str) -> Result<Option<String>>,
+) -> Result<Option<Block>> {
+    struct Paths<'a> {
+        map: &'a mut dyn FnMut(&str) -> Result<Option<String>>,
+        error: Option<ServerError>,
+        changed: bool,
+    }
+
+    impl Paths<'_> {
+        fn resolve(&mut self, path: &mut Path) {
+            if let Some(name) = named_path(path) {
+                match (self.map)(&name) {
+                    Ok(Some(hash)) => {
+                        let ident = symbol(&hash);
+                        *path = parse_quote!(#ident);
+                        self.changed = true;
+                    }
+                    Ok(None) => {}
+                    Err(error) => {
+                        self.error.get_or_insert(error);
+                    }
+                }
+            }
+        }
+    }
+
+    impl VisitMut for Paths<'_> {
+        fn visit_expr_struct_mut(&mut self, record: &mut ExprStruct) {
+            if record.qself.is_none() {
+                self.resolve(&mut record.path);
+            }
+            visit_mut::visit_expr_struct_mut(self, record);
+        }
+
+        fn visit_type_path_mut(&mut self, kind: &mut TypePath) {
+            if kind.qself.is_none() {
+                self.resolve(&mut kind.path);
+            }
+            visit_mut::visit_type_path_mut(self, kind);
+        }
+    }
+
+    if !source.contains("record") {
+        return Ok(None);
+    }
+    let tokens: TokenStream = source.parse().map_err(validation)?;
+    if !llmlang_spg::structure::contains_named_source_record(tokens.clone()) {
+        return Ok(None);
+    }
+    let mut body: Block = syn::parse2(tokens).map_err(validation)?;
+    let mut paths = Paths {
+        map,
+        error: None,
+        changed: false,
+    };
+    paths.visit_block_mut(&mut body);
+    if let Some(error) = paths.error {
+        return Err(error);
+    }
+    Ok(paths.changed.then_some(body))
+}
+
+pub(super) fn authored_names(source: &str) -> Result<BTreeSet<String>> {
+    let mut names = BTreeSet::new();
+    authoring_paths(source, &mut |name| {
+        names.insert(name.to_owned());
+        Ok(None)
+    })?;
+    Ok(names)
+}
+
+pub(super) fn canonicalize(
+    source: &str,
+    resolve: &mut dyn FnMut(&str) -> Result<String>,
+) -> Result<Option<String>> {
+    Ok(
+        authoring_paths(source, &mut |name| resolve(name).map(Some))?
+            .map(|body| quote!(#body).to_string()),
+    )
+}
+
+pub(super) fn exact_path(path: &Path) -> Option<String> {
+    let ident = path.get_ident()?.to_string();
+    llmlang_spg::structure::source_record_pin(&ident).map(str::to_owned)
+}
+
+pub(super) fn uses_source(version: &str, source: &str) -> bool {
+    version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && llmlang_spg::structure::body_record_pins(source).is_ok_and(|pins| !pins.is_empty())
+}
+
+pub(super) fn symbol(hash: &str) -> Ident {
+    format_ident!("Record_{hash}")
+}
+
+fn field_ident(name: &str) -> Result<Ident> {
+    syn::parse_str(name)
+        .map_err(|_| validation(format!("unsupported native record member name {name}")))
+}
+
+pub(super) fn receiver_binding(
+    package: &Package,
+    function: &Value,
+) -> Result<Option<(Ident, llmlang_spg::structure::ReceiverMode)>> {
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        return Ok(None);
+    }
+    let signature = package
+        .function_signature(function)
+        .map_err(validation)?
+        .typed;
+    let parameters = signature["parameters"]
+        .as_array()
+        .expect("canonical parameters");
+    let Some(receiver) = parameters
+        .first()
+        .filter(|parameter| parameter["name"] == "self")
+    else {
+        return Ok(None);
+    };
+    let (_, mode) = llmlang_spg::structure::receiver_type(&receiver["type"])
+        .ok_or_else(|| validation("self requires an exact structure type"))?;
+    fn collect(tokens: TokenStream, names: &mut BTreeSet<String>) {
+        for token in tokens {
+            match token {
+                proc_macro2::TokenTree::Group(group) => collect(group.stream(), names),
+                proc_macro2::TokenTree::Ident(name) => {
+                    let spelling = name.to_string();
+                    names.insert(spelling.trim_start_matches("r#").into());
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut names: BTreeSet<_> = parameters
+        .iter()
+        .filter_map(|parameter| parameter["name"].as_str().map(str::to_owned))
+        .collect();
+    let source = function["canonical_body"]
+        .as_str()
+        .ok_or_else(|| validation("associated operations require a source implementation"))?;
+    collect(source.parse().map_err(validation)?, &mut names);
+    let mut binding = "__llmlang_self".to_owned();
+    while names.contains(&binding) {
+        binding.push('_');
+    }
+    Ok(Some((format_ident!("{binding}"), mode)))
+}
+
+pub(super) fn signature_type(kind: &Value, parameter: bool) -> Result<Option<Type>> {
+    if let Some(hash) = kind.get("struct_impl_hash").and_then(Value::as_str) {
+        let ident = symbol(hash);
+        return Ok(Some(parse_quote!(#ident)));
+    }
+    if let Some(borrow) = kind.get("borrow") {
+        let hash = kind
+            .as_object()
+            .filter(|fields| fields.len() == 2)
+            .and_then(|fields| fields.get("type"))
+            .and_then(|kind| kind.get("struct_impl_hash"))
+            .and_then(Value::as_str)
+            .ok_or_else(|| validation("record borrow requires an exact record type"))?;
+        let ident = symbol(hash);
+        return Ok(Some(match (parameter, borrow.as_str()) {
+            (true, Some("shared")) => parse_quote!(&#ident),
+            (true, Some("exclusive")) => parse_quote!(&mut #ident),
+            _ => {
+                return Err(validation(
+                    "native record borrows require a shared or exclusive parameter",
+                ))
+            }
+        }));
+    }
+    Ok(None)
+}
+
+pub(super) fn declaration(package: &Package, hash: &str) -> Result<Declaration> {
+    let row = package.tables["structures"]
+        .get(hash)
+        .ok_or_else(|| validation(format!("missing structure pin {hash}")))?;
+    serde_json::from_value(row["canonical_declaration"].clone()).map_err(validation)
+}
+
+pub(super) fn load(package: &Package, hash: &str) -> Result<Declaration> {
+    let declaration = declaration(package, hash)?;
+    if declaration.contract_hash.is_some() {
+        return Err(validation(format!(
+            "record {} requires state verification before native use",
+            declaration.name
+        )));
+    }
+    Ok(declaration)
+}
+
+pub(super) fn order_literal(package: &Package, hash: &str, record: &mut ExprStruct) -> Result<()> {
+    let declaration = declaration(package, hash)?;
+    if record.rest.is_some() {
+        return Err(validation(
+            "record construction requires explicit initialization of every member",
+        ));
+    }
+    let mut fields = BTreeMap::new();
+    for field in std::mem::take(&mut record.fields) {
+        let Member::Named(name) = &field.member else {
+            return Err(validation("record constructors require named members"));
+        };
+        if fields.insert(name.to_string(), field).is_some() {
+            return Err(validation("duplicate record initializer"));
+        }
+    }
+    let mut bindings = Vec::new();
+    for name in declaration
+        .parents
+        .iter()
+        .map(|parent| &parent.name)
+        .chain(declaration.fields.iter().map(|field| &field.name))
+    {
+        let field = fields
+            .remove(name)
+            .ok_or_else(|| validation(format!("missing record initializer {name}")))?;
+        bindings.push(field);
+    }
+    if let Some((name, _)) = fields.first_key_value() {
+        return Err(validation(format!("unknown record initializer {name}")));
+    }
+    // Rust evaluates field expressions in the written order.
+    record.fields = bindings.into_iter().collect();
+    Ok(())
+}
+
+#[derive(Default)]
+pub(super) struct Reachable {
+    pins: BTreeSet<String>,
+}
+
+type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
+
+impl Reachable {
+    pub fn into_pins(self) -> BTreeSet<String> {
+        self.pins
+    }
+
+    pub fn add_signature(&mut self, signature: &Value) {
+        fn add(kind: &Value, pins: &mut BTreeSet<String>) {
+            match kind {
+                Value::Array(values) => values.iter().for_each(|value| add(value, pins)),
+                Value::Object(fields) => {
+                    if let Some(hash) = fields.get("struct_impl_hash").and_then(Value::as_str) {
+                        pins.insert(hash.into());
+                    }
+                    fields.values().for_each(|value| add(value, pins));
+                }
+                _ => {}
+            }
+        }
+        add(signature, &mut self.pins);
+    }
+
+    pub fn add_source(&mut self, source: &str) -> Result<()> {
+        self.pins
+            .extend(llmlang_spg::structure::body_record_pins(source).map_err(validation)?);
+        Ok(())
+    }
+
+    fn definitions(self, package: &Package) -> Result<(Definitions, bool)> {
+        if self.pins.is_empty() {
+            return Ok((BTreeMap::new(), false));
+        }
+        let mut combined = package.clone();
+        combined.manifest.dependencies.clear();
+        let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
+        let mut pending = self.pins;
+        let mut resolved = BTreeSet::new();
+        let mut copyable = BTreeSet::new();
+        let mut ordered = Vec::new();
+        let mut declarations = BTreeMap::new();
+        let mut requires_state_verification = false;
+        // The admitted graph is acyclic. Use a stack to visit embedded
+        // declarations first so the Copy policy is derived bottom-up.
+        let mut work = Vec::new();
+        while let Some((hash, expanded)) = work
+            .pop()
+            .or_else(|| pending.pop_first().map(|hash| (hash, false)))
+        {
+            if resolved.contains(&hash) {
+                continue;
+            }
+            if expanded {
+                resolved.insert(hash.clone());
+                ordered.push(hash);
+                continue;
+            }
+            let declaration = declaration(package, &hash)?;
+            requires_state_verification |= declaration.contract_hash.is_some();
+            work.push((hash.clone(), true));
+            for dependency in declaration
+                .parents
+                .iter()
+                .map(|parent| parent.struct_impl_hash.as_str())
+                .chain(
+                    declaration
+                        .fields
+                        .iter()
+                        .filter_map(|field| match &field.kind {
+                            MemberType::Structure { struct_impl_hash } => {
+                                Some(struct_impl_hash.as_str())
+                            }
+                            MemberType::Scalar(_) => None,
+                        }),
+                )
+            {
+                work.push((dependency.into(), false));
+            }
+            declarations.insert(hash, declaration);
+        }
+        let mut owners = BTreeMap::<_, Vec<_>>::new();
+        for hash in ordered {
+            let declaration = &declarations[&hash];
+            let owner = declaration
+                .name
+                .rsplit_once('.')
+                .expect("admitted qualified declaration")
+                .0;
+            let row = &package.tables["structures"][&hash];
+            let type_hash = row["type_hash"].as_str().expect("admitted structure type");
+            let ty = &package.tables["structure_types"][type_hash];
+            let representation: Representation =
+                serde_json::from_value(ty["representation_requirements"].clone())?;
+            let repr_c = (representation == Representation::C).then(|| quote!(#[repr(C)]));
+            let visibility =
+                matches!(declaration.field_access, FieldAccess::Open).then(|| quote!(pub));
+            let mut can_copy = matches!(declaration.copy_policy, CopyPolicy::Structural);
+            let mut members = Vec::new();
+            let mut field_names = Vec::new();
+            for parent in &declaration.parents {
+                let name = field_ident(&parent.name)?;
+                let ty = symbol(&parent.struct_impl_hash);
+                can_copy &= copyable.contains(&parent.struct_impl_hash);
+                members.push(quote!(#visibility #name: #ty));
+                field_names.push(name);
+            }
+            for field in &declaration.fields {
+                let name = field_ident(&field.name)?;
+                let ty = match &field.kind {
+                    MemberType::Structure { struct_impl_hash } => {
+                        can_copy &= copyable.contains(struct_impl_hash);
+                        let ident = symbol(struct_impl_hash);
+                        parse_quote!(#ident)
+                    }
+                    MemberType::Scalar(kind) => native::library_type(
+                        &package.manifest.language_version,
+                        &Value::String(kind.clone()),
+                        true,
+                    )?,
+                };
+                members.push(quote!(#visibility #name: #ty));
+                field_names.push(name);
+            }
+            let derive = if can_copy {
+                copyable.insert(hash.clone());
+                Some(quote!(#[derive(Clone, Copy)]))
+            } else {
+                None
+            };
+            let name = symbol(&hash);
+            let checks = if representation == Representation::C {
+                let layout = graph
+                    .c_structure_layout(type_hash)
+                    .ok_or_else(|| validation("missing target layout for C record"))?;
+                let size = Literal::u64_unsuffixed(layout.size);
+                let alignment = Literal::u64_unsuffixed(layout.alignment);
+                let offsets = layout
+                    .field_offsets
+                    .iter()
+                    .copied()
+                    .map(Literal::u64_unsuffixed);
+                Some(quote! {
+                    const _: () = {
+                        assert!(core::mem::size_of::<#name>() == #size);
+                        assert!(core::mem::align_of::<#name>() == #alignment);
+                        #(assert!(core::mem::offset_of!(#name, #field_names) == #offsets);)*
+                    };
+                })
+            } else {
+                None
+            };
+            let definition = quote! {
+                #derive #repr_c
+                pub struct #name { #(#members,)* }
+                #checks
+            };
+            owners
+                .entry(owner.to_owned())
+                .or_default()
+                .push((name, definition));
+        }
+        Ok((owners, requires_state_verification))
+    }
+}
+
+pub(super) struct Function {
+    pub owner: Option<String>,
+    pub name: Ident,
+    pub public: bool,
+    pub item: syn::ItemFn,
+}
+
+pub(super) fn emit(
+    package: &Package,
+    reachable: Reachable,
+    functions: Vec<Function>,
+) -> Result<(String, bool)> {
+    let (records, requires_state_verification) = reachable.definitions(package)?;
+    let mut groups = BTreeMap::<String, Vec<Function>>::new();
+    let mut root = TokenStream::new();
+    for mut function in functions {
+        if let Some(owner) = function
+            .owner
+            .as_ref()
+            .filter(|owner| records.contains_key(*owner))
+        {
+            groups.entry(owner.clone()).or_default().push(function);
+        } else {
+            if function.public {
+                function.item.vis = parse_quote!(pub);
+            }
+            let item = function.item;
+            root.extend(quote!(#item));
+        }
+    }
+    for (index, (owner, definitions)) in records.into_iter().enumerate() {
+        let module = format_ident!("llmlang_record_owner_{index}");
+        let mut items = TokenStream::new();
+        for (name, definition) in definitions {
+            items.extend(definition);
+            root.extend(quote!(pub use #module::#name;));
+        }
+        for mut function in groups.remove(&owner).into_iter().flatten() {
+            let visibility = if function.public {
+                quote!(pub)
+            } else {
+                quote!(pub(crate))
+            };
+            function.item.vis = syn::parse2(visibility.clone()).expect("generated visibility");
+            let item = function.item;
+            let name = function.name;
+            items.extend(quote!(#item));
+            root.extend(quote!(#visibility use #module::#name;));
+        }
+        root.extend(quote! {
+            mod #module {
+                use super::*;
+                #items
+            }
+        });
+    }
+    Ok((root.to_string(), requires_state_verification))
+}

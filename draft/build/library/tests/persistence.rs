@@ -78,6 +78,11 @@ fn round_trip_binary_and_protojson() {
         read(&with_text, "manifest.json")
     );
     for table in TABLES {
+        if table == "exports" {
+            assert!(!binary.join("exports.dump").exists());
+            assert!(!with_text.join("exports.json").exists());
+            continue;
+        }
         for extension in ["dump", "index.json"] {
             let name = format!("{table}.{extension}");
             assert_eq!(read(&binary, &name), read(&with_text, &name));

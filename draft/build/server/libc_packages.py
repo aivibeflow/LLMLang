@@ -1,0 +1,107 @@
+"""Publish the first Linux x86-64 I/O and errno packages through LLMLang MCP."""
+
+import argparse
+import json
+from pathlib import Path
+
+from atomic_builtins import EDITION, PTHREAD_CREATE, PTHREAD_JOIN, publish as publish_builtins
+from mcp_client import connect
+
+
+ABI = "linux-x86_64-sysv"
+VERSION = "2.5.8.1.1-io.6"
+READ = "(fd: I32, buffer: CMutPtr<U8>, count: U64) -> I64"
+WRITE = "(fd: I32, buffer: CConstPtr<U8>, count: U64) -> I64"
+ERRNO = "() -> CMutPtr<I32>"
+
+
+def export(name, signature, body, *, c_symbol=None, c_signature=None):
+    plain = {"local": "plain"}
+    interface = {"op": "put_interface", "id": f"{name}_interface", "name": name, "public_contract": plain}
+    operations = [
+        {"op": "put_function", "id": name, "signature": signature, "canonical_body": body,
+         "provided_contract": plain, "arch": "x86_64", "os": "linux"},
+        interface,
+        {"op": "bind", "interface": {"local": interface["id"]}, "implementation": {"local": name},
+         "expected_implementation": None, "arch": "x86_64", "os": "linux"},
+    ]
+    if c_symbol:
+        declaration = {"abi": ABI, "symbol": c_symbol}
+        if c_signature:
+            declaration["signature"] = c_signature
+        operations.append({"op": "put_export", "interface": {"local": interface["id"]},
+                           "declaration": declaration})
+    return operations
+
+
+def publish_package(call, name, dependencies, declarations):
+    workspace = call("create_package", {"name": name, "language_version": EDITION})
+    operations = [
+        {"op": "set_version", "version": VERSION, "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        *({"op": "pin_dependency", "name": dependency, "snapshot_id": snapshot["snapshot_id"],
+           "expected_snapshot_id": None} for dependency, snapshot in dependencies.items()),
+        *declarations,
+    ]
+    updated = call("apply_change_set", {
+        "workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"],
+        "idempotency_key": VERSION, "operations": operations,
+    })
+    return call("commit_workspace", {
+        "workspace_id": workspace["workspace_id"], "expected_revision": updated["revision"],
+    })
+
+
+def publish(call):
+    builtin = publish_builtins(call, host_threads=True, libc=True)
+    syscalls = publish_package(call, "linux.syscalls", {"builtin": builtin}, [
+        *export("read", READ, "{ unsafe { builtin::libc_linux_read(fd, buffer, count) } }"),
+        *export("write", WRITE, "{ unsafe { builtin::libc_linux_write(fd, buffer, count) } }"),
+    ])
+    operations = export("errno_location", ERRNO, "{ unsafe { builtin::libc_errno_location() } }",
+                        c_symbol="llmlang_c_errno_location",
+                        c_signature={"parameters": [], "result": "int_ptr"})
+    operations.extend(export("errno_get", "() -> I32", "{ builtin::libc_errno_get() }"))
+    operations.extend(export("errno_set", "(value: I32) -> Unit", "{ builtin::libc_errno_set(value) }"))
+    for name, signature, buffer in (("read", READ, "void_ptr"), ("write", WRITE, "const_void_ptr")):
+        abi_signature = {"parameters": ["int", buffer, "size_t"], "result": "ssize_t"}
+        operations.extend(export(name, signature, f"""{{
+            unsafe {{
+                let raw = linux::syscalls::{name}(fd, buffer, count);
+                if raw < 0i64 {{
+                    *libc::errno_location() = (-raw) as I32;
+                    -1i64
+                }} else {{
+                    raw
+                }}
+            }}
+        }}""", c_symbol=f"llmlang_c_{name}", c_signature=abi_signature))
+    operations.extend(export("pthread_create", PTHREAD_CREATE,
+                             "{ unsafe { builtin::thread_pthread_create(handle, attributes, entry, context) } }",
+                             c_symbol="llmlang_c_pthread_create",
+                             c_signature={"parameters": [None] * 4, "result": "int"}))
+    operations.extend(export("pthread_join", PTHREAD_JOIN,
+                             "{ unsafe { builtin::thread_pthread_join(handle, result) } }",
+                             c_symbol="llmlang_c_pthread_join",
+                             c_signature={"parameters": [None] * 2, "result": "int"}))
+    library = publish_package(call, "libc", {"builtin": builtin, "linux.syscalls": syscalls}, operations)
+    return {"builtin": builtin, "linux.syscalls": syscalls, "libc": library}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--server", required=True, type=Path)
+    parser.add_argument("--state-dir", required=True, type=Path)
+    parser.add_argument("--python", default="python3")
+    args = parser.parse_args()
+    with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
+        def call(name, arguments):
+            reply = client.call_tool(name, arguments)
+            if reply.get("isError"):
+                raise RuntimeError(reply["content"][0]["text"])
+            return reply["structuredContent"]
+        print(json.dumps(publish(call), indent=2))
+
+
+if __name__ == "__main__":
+    main()

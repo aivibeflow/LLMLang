@@ -675,6 +675,20 @@ erDiagram
     CONTRACTS |o..o{ STRUCTURES : "own contract"
 ```
 
+#### Native exports
+
+Repository profile `llmlang.spg.tables.v12` adds the `EXPORTS` table
+and uses the same digest encodings as v11. Its primary key is
+`(version_hash, interface_hash)`. The two required string columns
+refer to `VERSIONS` and `INTERFACES`. The required `declaration`
+object contains the target ABI and external symbol strings and may
+include a C signature with parameter and result overrides.
+`ExportRecord` stores these columns in Protobuf fields 1, 2 and 3.
+The version binding digest includes the selected export rows. The
+ordinary target binding still selects the provider. Changing only the
+export declaration preserves the interface and implementation identities.
+Packages without export rows use profile v11.
+
 #### Platform-specific bindings
 
 `BINDINGS` has the primary key `(version_hash, interface_hash, arch, os)`.

@@ -1,0 +1,266 @@
+//! Exact source wrappers for the hosted Linux x86-64 thread interface.
+
+use super::{changes, native, validation, Package, Result, Value};
+use quote::format_ident;
+use serde_json::json;
+use syn::{parse_quote, punctuated::Punctuated, Expr, Token, Type};
+
+pub(super) fn raw_name(name: &str) -> bool {
+    name.strip_prefix("builtin__").is_some_and(interface_name)
+}
+
+pub(super) fn interface_name(name: &str) -> bool {
+    name.starts_with("thread_") || name.starts_with("task_")
+}
+
+pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
+    if version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        return None;
+    }
+    Some(match spelling {
+        "TaskPairI64" => parse_quote!(__llmlang_local_tasks::TaskPairI64),
+        "TaskCancel" => parse_quote!(__llmlang_local_tasks::TaskCancel),
+        "TaskCancelRef" => parse_quote!(&__llmlang_local_tasks::TaskCancel),
+        "TaskPairOutcomeI64" => parse_quote!(__llmlang_local_tasks::TaskPairOutcomeI64),
+        "Option<TaskPairOutcomeI64>" => {
+            parse_quote!(Option<__llmlang_local_tasks::TaskPairOutcomeI64>)
+        }
+        "Option<TaskPairI64>" => parse_quote!(Option<__llmlang_local_tasks::TaskPairI64>),
+        _ => return None,
+    })
+}
+
+pub(super) type ArgumentShape = Option<(usize, bool)>;
+
+pub(super) fn rust_type(version: &str, spelling: &str) -> Option<Type> {
+    if version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        return None;
+    }
+    Some(match spelling {
+        "Thread<I64>" => parse_quote!(__llmlang_host_thread::ThreadI64),
+        "Result<Thread<I64>,ThreadSpawnError>" => {
+            parse_quote!(Result<__llmlang_host_thread::ThreadI64, __llmlang_host_thread::ThreadSpawnError>)
+        }
+        "Result<I64,ThreadJoinError>" => {
+            parse_quote!(Result<i64, __llmlang_host_thread::ThreadJoinError>)
+        }
+        "Result<I64,ScopedThreadError>" => {
+            parse_quote!(Result<i64, __llmlang_host_thread::ScopedThreadError>)
+        }
+        "Result<I64,ThreadLocalError>" => {
+            parse_quote!(Result<i64, __llmlang_host_thread::ThreadLocalError>)
+        }
+        "ThreadSpawnError" => parse_quote!(__llmlang_host_thread::ThreadSpawnError),
+        "ThreadJoinError" => parse_quote!(__llmlang_host_thread::ThreadJoinError),
+        "ScopedThreadError" => parse_quote!(__llmlang_host_thread::ScopedThreadError),
+        "ThreadLocalError" => parse_quote!(__llmlang_host_thread::ThreadLocalError),
+        _ => return None,
+    })
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Primitive {
+    pub name: &'static str,
+    parameters: &'static [&'static str],
+    signature: &'static str,
+    semantics: &'static str,
+}
+
+impl Primitive {
+    fn named(name: &str) -> Option<Self> {
+        let (name, parameters, signature, semantics): (_, &[_], _, _) = match name {
+            "task_run_pair_i64" => (
+                "task_run_pair_i64", &["first", "second"],
+                "(first: ComputationI64, second: ComputationI64) -> Option<TaskPairI64>",
+                "drive_two_one_shot_computations_on_the_local_executor",
+            ),
+            "task_cancel_new" => (
+                "task_cancel_new", &[],
+                "() -> TaskCancel",
+                "create_a_fresh_local_cancellation_control",
+            ),
+            "task_cancel" => (
+                "task_cancel", &["control"],
+                "(control: TaskCancelRef) -> Bool",
+                "request_cancellation_and_wake_a_parked_task",
+            ),
+            "task_cancel_requested" => (
+                "task_cancel_requested", &["control"],
+                "(control: TaskCancelRef) -> Bool",
+                "observe_the_monotonic_cancellation_request",
+            ),
+            "task_run_cancellable_pair_i64" => (
+                "task_run_cancellable_pair_i64", &["first_control", "first", "second_control", "second"],
+                "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64) -> Option<TaskPairOutcomeI64>",
+                "drive_and_settle_two_cancellable_one_shot_computations",
+            ),
+            "task_yield" => (
+                "task_yield", &[],
+                "async () -> Unit",
+                "yield_once_and_resume_in_the_same_task",
+            ),
+            "thread_spawn_i64" => (
+                "thread_spawn_i64", &["entry"],
+                "(entry: ThreadEntryI64) -> Result<Thread<I64>,ThreadSpawnError>",
+                "publish_owned_entry_and_spawn",
+            ),
+            "thread_join_i64" => (
+                "thread_join_i64", &["handle"],
+                "(handle: Thread<I64>) -> Result<I64,ThreadJoinError>",
+                "consume_handle_and_acquire_terminal_result",
+            ),
+            "thread_run_scoped_i64" => (
+                "thread_run_scoped_i64", &["entry", "parent"],
+                "(entry: ScopedThreadEntryI64, parent: ScopedThreadParent) -> Result<I64,ScopedThreadError>",
+                "publish_borrowed_entry_and_join_before_scope_exit",
+            ),
+            "thread_pthread_create" => (
+                "thread_pthread_create", &["handle", "attributes", "entry", "context"],
+                "(handle: CMutPtr<U64>, attributes: CConstPtr<Void>, entry: CFunction<CMutPtr<Void>,CMutPtr<Void>>, context: CMutPtr<Void>) -> I32",
+                "posix_create_and_publish_join_token",
+            ),
+            "thread_pthread_join" => (
+                "thread_pthread_join", &["handle", "result"],
+                "(handle: U64, result: CMutPtr<CMutPtr<Void>>) -> I32",
+                "posix_join_and_publish_result",
+            ),
+            "thread_local_with_i64" => (
+                "thread_local_with_i64", &["initialize", "callback"],
+                "(initialize: ThreadLocalInitI64, callback: ThreadLocalReadI64) -> Result<I64,ThreadLocalError>",
+                "borrow_one_lazy_native_thread_slot",
+            ),
+            _ => return None,
+        };
+        Some(Self {
+            name,
+            parameters,
+            signature,
+            semantics,
+        })
+    }
+
+    pub fn blocks_current_thread(self) -> bool {
+        matches!(
+            self.name,
+            "thread_join_i64"
+                | "thread_run_scoped_i64"
+                | "thread_pthread_join"
+                | "task_run_pair_i64"
+                | "task_run_cancellable_pair_i64"
+        )
+    }
+
+    pub fn is_local_task(self) -> bool {
+        self.name.starts_with("task_")
+    }
+
+    pub fn check_arguments(self, arguments: &[ArgumentShape]) -> Result<()> {
+        if arguments.len() != self.parameters.len() {
+            return Err(validation(format!(
+                "{}: wrong thread argument count",
+                self.name
+            )));
+        }
+        match self.name {
+            "thread_spawn_i64" if arguments[0] != Some((0, true)) => {
+                return Err(validation(
+                    "thread spawn requires a zero-argument move closure",
+                ));
+            }
+            "thread_run_scoped_i64" if !matches!(arguments, [Some((0, _)), Some((0, _))]) => {
+                return Err(validation(
+                    "scoped thread requires zero-argument entry and parent closures",
+                ));
+            }
+            "thread_local_with_i64" if !matches!(arguments, [Some((0, _)), Some((1, _))]) => {
+                return Err(validation("thread-local access requires an initializer and a one-argument scoped callback"));
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    pub fn is_pthread(self) -> bool {
+        matches!(self.name, "thread_pthread_create" | "thread_pthread_join")
+    }
+
+    pub fn lower(self, arguments: &Punctuated<Expr, Token![,]>) -> Expr {
+        let operation = format_ident!("{}", self.name);
+        let args = arguments.iter();
+        if self.is_local_task() {
+            parse_quote!(__llmlang_local_tasks::#operation(#(#args),*))
+        } else if self.is_pthread() {
+            parse_quote!(unsafe { __llmlang_pthread::#operation(#(#args),*) })
+        } else {
+            parse_quote!(__llmlang_host_thread::#operation(#(#args),*))
+        }
+    }
+
+    pub fn evidence(self) -> Value {
+        json!({
+            "profile": if self.is_local_task() { "llmlang.hosted-local-task/v1" } else { "llmlang.hosted-linux-thread/v1" },
+            "operation": self.semantics,
+            "backend": if self.is_local_task() { "locked readiness queue and Rust Future polling" } else { "Rust standard library and host POSIX runtime" },
+            "blocks_current_thread": self.blocks_current_thread(),
+        })
+    }
+}
+
+pub(super) fn argument_shapes(arguments: &Punctuated<Expr, Token![,]>) -> Vec<ArgumentShape> {
+    arguments
+        .iter()
+        .map(|argument| match argument {
+            Expr::Closure(closure) => Some((closure.inputs.len(), closure.capture.is_some())),
+            _ => None,
+        })
+        .collect()
+}
+
+pub(super) fn primitive(
+    package: &Package,
+    row: &Value,
+    target: native::Target<'_>,
+) -> Result<Option<Primitive>> {
+    let source = row["canonical_body"].as_str().unwrap_or_default();
+    if !source.contains("builtin__thread_") && !source.contains("builtin__task_") {
+        return Ok(None);
+    }
+    let references = native::primitive_references(source)?;
+    let Some(name) = references.iter().find(|name| raw_name(name)) else {
+        return Ok(None);
+    };
+    let operation = Primitive::named(name.strip_prefix("builtin__").expect("thread prefix"))
+        .ok_or_else(|| validation(format!("unsupported hosted thread primitive {name}")))?;
+    let body = format!("{{ {name}({}) }}", operation.parameters.join(", "));
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    let expected = llmlang_spg::parse_function_signature(&package.manifest, operation.signature)
+        .map_err(validation)?;
+    let contract = changes::contract_identity(
+        &package.manifest,
+        "function",
+        &Value::Null,
+        std::iter::empty(),
+    )?;
+    let identity = changes::function_identity(
+        &expected.typed,
+        &json!(body),
+        &contract,
+        native::LINUX_X86_64,
+    )?;
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
+        || signature != expected.typed
+        || source != body
+        || row["provided_contract_hash"] != contract
+        || row["impl_hash"] != identity
+    {
+        return Err(validation(format!(
+            "thread wrapper {} requires its exact registered Linux x86-64 declaration",
+            operation.name
+        )));
+    }
+    if target != native::LINUX_X86_64 {
+        return Err(validation("hosted threads require Linux x86-64"));
+    }
+    Ok(Some(operation))
+}

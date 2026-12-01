@@ -1,0 +1,207 @@
+"""Exercise the hosted POSIX thread adapters through the same ELF as LLMLang threads."""
+
+import os
+from pathlib import Path
+import subprocess
+
+from mcp_e2e import server
+from libc_packages import ERRNO, PTHREAD_CREATE, PTHREAD_JOIN, export, publish_package
+
+
+def check_pthreads(executable, root, python, packages):
+    with server(executable, root / "libc-pthread", python) as client:
+        for snapshot in packages.values():
+            loaded = client.call("import_package", {"path": snapshot["package_path"]})
+            assert loaded["snapshot_id"] == snapshot["snapshot_id"]
+        snapshot = author_thread_probe(client, packages)
+        for optimize in (False, True):
+            output = client.call("build_package", {
+                "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
+                "artifact_kind": "c_shared", "optimize": optimize,
+            })
+            run_thread_probe(root, output)
+
+
+def author_thread_probe(client, packages):
+    source = """{
+        let parent = unsafe { libc::errno_location() as U64 };
+        let worker = builtin::thread_spawn_i64(move || {
+            unsafe {
+                let slot = libc::errno_location();
+                if slot as U64 == parent || *slot != 0i32 { return -1i64; }
+                *slot = 57i32;
+                if libc::errno_location() != slot { return -2i64; }
+                *slot as I64
+            }
+        });
+        match worker {
+            Ok(handle) => match builtin::thread_join_i64(handle) {
+                Ok(result) => result,
+                Err(_) => -3i64,
+            },
+            Err(_) => -4i64,
+        }
+    }"""
+    return publish_package(client.call, "pthread_probe", {
+        "builtin": packages["builtin"], "libc": packages["libc"],
+    }, [
+        *export("errno_location", ERRNO, "{ unsafe { libc::errno_location() } }", c_symbol="llmlang_c_errno_location",
+                c_signature={"parameters": [], "result": "int_ptr"}),
+        *export("pthread_create", PTHREAD_CREATE,
+                "{ unsafe { libc::pthread_create(handle, attributes, entry, context) } }",
+                c_symbol="llmlang_c_pthread_create", c_signature={"parameters": [None] * 4, "result": "int"}),
+        *export("pthread_join", PTHREAD_JOIN, "{ unsafe { libc::pthread_join(handle, result) } }",
+                c_symbol="llmlang_c_pthread_join", c_signature={"parameters": [None] * 2, "result": "int"}),
+        *export("language_thread", "() -> I64", source, c_symbol="llmlang_c_language_thread"),
+    ])
+
+
+def run_thread_probe(root, output):
+    header = Path(output["header"])
+    library = Path(output["artifact"])
+    source = root / "pthread_consumer.c"
+    source.write_text(f"""
+#include "{header.name}"
+#include <assert.h>
+#include <errno.h>
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdbool.h>
+#include <stdlib.h>
+
+typedef void *(*Entry)(void *);
+typedef int (*Create)(uint64_t *, const void *, Entry, void *);
+typedef int (*Join)(uint64_t, void **);
+static Create start = llmlang_c_pthread_create;
+static Join join = llmlang_c_pthread_join;
+
+static pthread_key_t cleanup_key;
+static _Atomic unsigned cleaned;
+
+struct State {{
+    pthread_mutex_t lock;
+    pthread_cond_t change;
+    uint64_t token;
+    unsigned waits;
+    bool proceed;
+    bool check_self;
+    bool checked;
+    uintptr_t slot;
+    int input;
+    int output;
+}};
+
+static void cleanup(void *value) {{
+    assert(value);
+    assert(LLMLANG_ERRNO == 19);
+    atomic_fetch_add_explicit(&cleaned, 1, memory_order_relaxed);
+}}
+
+static void *entry(void *ptr) {{
+    struct State *state = ptr;
+    assert(state->input == 21 && LLMLANG_ERRNO == 0);
+    LLMLANG_ERRNO = 19;
+    assert(pthread_setspecific(cleanup_key, ptr) == 0);
+    assert(pthread_mutex_lock(&state->lock) == 0);
+    state->slot = (uintptr_t)llmlang_c_errno_location();
+    while (!state->proceed) {{
+        ++state->waits;
+        assert(pthread_cond_broadcast(&state->change) == 0);
+        assert(pthread_cond_wait(&state->change, &state->lock) == 0);
+    }}
+    if (state->check_self) {{
+        assert(join(state->token, NULL) == EDEADLK);
+        assert(LLMLANG_ERRNO == 19);
+        state->checked = true;
+        assert(pthread_cond_broadcast(&state->change) == 0);
+    }}
+    assert(pthread_mutex_unlock(&state->lock) == 0);
+    state->output = state->input * 2;
+    return &state->output;
+}}
+
+static void *unexpected_entry(void *arg) {{
+    (void)arg;
+    abort();
+}}
+
+int main(int argc, char **argv) {{
+    (void)argv;
+    LLMLANG_ERRNO = 72;
+    uint64_t token = UINT64_MAX;
+    if (argc > 1) {{
+        assert(start(&token, NULL, unexpected_entry, NULL) == EAGAIN);
+        assert(token == UINT64_MAX && LLMLANG_ERRNO == 72);
+        return 0;
+    }}
+    assert(start(NULL, NULL, unexpected_entry, NULL) == EINVAL);
+    assert(start(&token, NULL, NULL, NULL) == EINVAL);
+    assert(start(&token, &token, unexpected_entry, NULL) == ENOTSUP);
+    assert(token == UINT64_MAX && LLMLANG_ERRNO == 72);
+    assert(pthread_key_create(&cleanup_key, cleanup) == 0);
+    struct State state = {{
+        .lock = PTHREAD_MUTEX_INITIALIZER, .change = PTHREAD_COND_INITIALIZER,
+        .check_self = true, .input = 21,
+    }};
+    assert(start(&token, NULL, entry, &state) == 0);
+    assert(pthread_mutex_lock(&state.lock) == 0);
+    while (state.waits < 1)
+        assert(pthread_cond_wait(&state.change, &state.lock) == 0);
+    assert(state.slot != (uintptr_t)llmlang_c_errno_location());
+    assert(pthread_cond_broadcast(&state.change) == 0);
+    while (state.waits < 2)
+        assert(pthread_cond_wait(&state.change, &state.lock) == 0);
+    assert(!state.proceed && !state.checked && state.output == 0);
+    state.token = token;
+    state.proceed = true;
+    assert(pthread_cond_broadcast(&state.change) == 0);
+    while (!state.checked)
+        assert(pthread_cond_wait(&state.change, &state.lock) == 0);
+    assert(pthread_mutex_unlock(&state.lock) == 0);
+
+    void *result = NULL;
+    assert(join(token, &result) == 0);
+    assert(result == &state.output && *(int *)result == 42);
+    assert(join(token, &result) == ESRCH && result == &state.output);
+    assert(atomic_load_explicit(&cleaned, memory_order_relaxed) == 1);
+    assert(LLMLANG_ERRNO == 72);
+
+    /* Work and notification arrive before the second worker enters its wait. */
+    state.check_self = false;
+    state.waits = 0;
+    assert(pthread_cond_broadcast(&state.change) == 0);
+    assert(start(&token, NULL, entry, &state) == 0);
+    assert(join(token, NULL) == 0);
+    assert(state.waits == 0 && state.output == 42);
+    assert(atomic_load_explicit(&cleaned, memory_order_relaxed) == 2);
+    assert(llmlang_c_language_thread() == 57 && LLMLANG_ERRNO == 72);
+    assert(pthread_key_delete(cleanup_key) == 0);
+    assert(pthread_cond_destroy(&state.change) == 0);
+    assert(pthread_mutex_destroy(&state.lock) == 0);
+}}
+""")
+    binary = root / "pthread_consumer"
+    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-pthread",
+                    "-I", header.parent, source, library, "-o", binary], check=True, timeout=30)
+    subprocess.run([binary], check=True, timeout=10)
+    build_start_fault(root, binary)
+
+
+def build_start_fault(root, binary):
+    injector = root / "pthread_fault.c"
+    injector.write_text("""
+#include <errno.h>
+#include <pthread.h>
+int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
+                   void *(*entry)(void *), void *context) {
+    (void)thread;
+    (void)attr;
+    (void)entry;
+    (void)context;
+    return EAGAIN;
+}
+""")
+    library = root / "libpthread_fault.so"
+    subprocess.run(["cc", "-shared", "-fPIC", injector, "-o", library], check=True, timeout=30)
+    subprocess.run([binary, "expect-failure"], check=True, timeout=10,
+                   env={**os.environ, "LD_PRELOAD": str(library)})

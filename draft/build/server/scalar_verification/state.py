@@ -1,0 +1,251 @@
+"""Compatibility and operation proofs for typed state contracts."""
+
+import time
+
+import z3
+
+
+OPERATORS = {
+    "and": z3.And,
+    "or": z3.Or,
+    "eq": lambda left, right: left == right,
+    "ne": lambda left, right: left != right,
+    "lt": lambda left, right: left < right,
+    "le": lambda left, right: left <= right,
+    "gt": lambda left, right: left > right,
+    "ge": lambda left, right: left >= right,
+    "add": lambda left, right: left + right,
+    "sub": lambda left, right: left - right,
+}
+
+
+def field_type(shape, path, structures):
+    if "fields" in shape:
+        return next(field["type"] for field in shape["fields"] if field["path"] == path)
+    for member in path:
+        declaration = structures[shape["struct_impl_hash"]]["canonical_declaration"]
+        parent = next((entry for entry in declaration["parents"] if entry["name"] == member), None)
+        if parent is not None:
+            shape = {"struct_impl_hash": parent["struct_impl_hash"]}
+        else:
+            shape = next(field["type"] for field in declaration["fields"] if field["name"] == member)
+    return shape
+
+
+def symbolic_value(solver, name, kind):
+    if kind == "Bool":
+        return z3.Bool(name)
+    width = int(kind[1:])
+    if kind.startswith("I"):
+        low, high = -(1 << (width - 1)), (1 << (width - 1)) - 1
+    else:
+        low, high = 0, (1 << width) - 1
+    value = z3.Int(name)
+    solver.add(value >= low, value <= high)
+    return value
+
+
+def constant(value):
+    return z3.BoolVal(value) if isinstance(value, bool) else z3.IntVal(value)
+
+
+def term(predicate, read_field):
+    operation = predicate["op"]
+    if operation in ("bool", "int"):
+        return constant(predicate["value"])
+    if operation == "field":
+        return read_field(predicate)
+    if operation == "not":
+        return z3.Not(term(predicate["operand"], read_field))
+    return OPERATORS[predicate["operator"]](
+        term(predicate["left"], read_field), term(predicate["right"], read_field)
+    )
+
+
+class Invariants:
+    def __init__(self, roles, structures, solver, values=None):
+        self.roles = {role["name"]: role["shape"] for role in roles}
+        self.structures = structures
+        self.solver = solver
+        self.fields = {}
+        self.values = values
+
+    def field(self, role, path):
+        key = (role, tuple(path))
+        if key in self.fields:
+            return self.fields[key]
+        kind = field_type(self.roles[role], path, self.structures)
+        if self.values is not None:
+            return constant(self.values[path[0]])
+        name = f"field_{len(self.fields)}"
+        value = symbolic_value(self.solver, name, kind)
+        self.fields[key] = value
+        return value
+
+    def term(self, predicate):
+        return term(predicate, lambda field: self.field(field["role"], field["path"]))
+
+
+def check(job, structures, deadline):
+    result = {
+        "kind": "state_compatibility",
+        "contract_hash": job["contract_hash"],
+        "mode": job["signature"]["compatibility"],
+        "rule_hashes": [rule["rule_hash"] for rule in job["rules"]],
+    }
+    if result["mode"] == "disabled":
+        return {**result, "status": "DISABLED"}
+    if result["mode"] == "runtime":
+        return {**result, "status": "DEFERRED"}
+    remaining = int((deadline - time.monotonic()) * 1000)
+    if remaining <= 0:
+        return {**result, "status": "UNKNOWN", "reason": "verification time limit"}
+    solver = z3.Solver()
+    solver.set(timeout=min(remaining, 5000))
+    invariants = Invariants(job["signature"]["roles"], structures, solver)
+    for index, rule in enumerate(job["rules"]):
+        solver.assert_and_track(invariants.term(rule["predicate"]), f"rule_{index}")
+    outcome = solver.check()
+    if outcome == z3.unsat:
+        core = {str(label) for label in solver.unsat_core()}
+        conflict = [rule["rule_hash"] for index, rule in enumerate(job["rules"])
+                    if f"rule_{index}" in core]
+        return {**result, "status": "REJECTED", "conflicting_rule_hashes": conflict}
+    if outcome == z3.unknown:
+        return {**result, "status": "UNKNOWN", "reason": solver.reason_unknown()}
+    model = solver.model()
+    witness = [
+        {"role": role, "path": list(path),
+         "value": str(model.eval(value, model_completion=True))}
+        for (role, path), value in sorted(invariants.fields.items())
+    ]
+    return {**result, "status": "VERIFIED", "witness": witness}
+
+
+def run(jobs, structures):
+    deadline = time.monotonic() + 30
+    return [check(job, structures, deadline) for job in jobs]
+
+
+def constructions(jobs, structures):
+    results = []
+    for job in jobs:
+        terms = Invariants(job["signature"]["roles"], structures, None, job["fields"])
+        for rule in job["rules"]:
+            if rule["kind"] != "invariant":
+                continue
+            holds = z3.simplify(terms.term(rule["predicate"]))
+            status = "UNKNOWN"
+            if z3.is_true(holds):
+                status = "VERIFIED"
+            elif z3.is_false(holds):
+                status = "REJECTED"
+            results.append({
+                "kind": "structure_construction",
+                "implementation_hash": job["implementation_hash"],
+                "struct_impl_hash": job["struct_impl_hash"],
+                "contract_hash": job["contract_hash"],
+                "rule_hash": rule["rule_hash"],
+                "check_boundary": rule["check_boundary"],
+                "state": job["fields"],
+                "status": status,
+            })
+    return results
+
+
+def bounded_check(solver, deadline):
+    remaining = int((deadline - time.monotonic()) * 1000)
+    if remaining <= 0:
+        return z3.unknown, "verification time limit"
+    solver.set(timeout=min(remaining, 5000))
+    outcome = solver.check()
+    return outcome, solver.reason_unknown() if outcome == z3.unknown else None
+
+
+def model_values(model, values):
+    result = {}
+    for name, value in values.items():
+        evaluated = model.eval(value, model_completion=True)
+        result[name] = z3.is_true(evaluated) if z3.is_bool(evaluated) else evaluated.as_long()
+    return result
+
+
+def verify_mutation(job, structure, deadline):
+    solver = z3.Solver()
+    mutation = job["mutation"]
+    before = {field["name"]: symbolic_value(solver, f"before_{index}", field["type"])
+              for index, field in enumerate(structure["fields"])}
+    arguments = {name: symbolic_value(solver, f"arg_{index}", kind)
+                 for index, (name, kind) in enumerate(mutation["parameters"].items())}
+    for rule in job["rules"]:
+        if rule["kind"] == "invariant":
+            solver.add(term(rule["predicate"], lambda item: before[item["path"][0]]))
+    entry, entry_reason = z3.sat, None
+    if job["signature"]["compatibility"] == "static":
+        entry, entry_reason = bounded_check(solver, deadline)
+
+    def verify_boundary(boundary, old, new, writes, reads, step=None):
+        for rule in job["rules"]:
+            if rule["check_boundary"] == boundary:
+                yield verify_rule(rule, old, new, writes, reads, step)
+
+    def verify_rule(rule, old, new, writes, reads, step):
+        result = {
+            "kind": "structure_mutation",
+            "implementation_hash": job["implementation_hash"],
+            "struct_impl_hash": job["struct_impl_hash"],
+            "contract_hash": job["contract_hash"],
+            "rule_hash": rule["rule_hash"],
+            "rule_kind": rule["kind"],
+            "write": writes[0] if len(writes) == 1 else None,
+            "writes": writes,
+            "check_boundary": rule["check_boundary"],
+            "reads": reads,
+        }
+        if step is not None:
+            result["step"] = step
+        if entry == z3.unknown:
+            return {**result, "status": "UNKNOWN", "reason": entry_reason}
+        if entry == z3.unsat:
+            return {**result, "status": "REJECTED", "reason": "entry invariants admit no state"}
+        guarantee = term(rule["predicate"], lambda item: (
+            old if item["state"] == "before" else new
+        )[item["path"][0]])
+        solver.push()
+        solver.add(z3.Not(guarantee))
+        outcome, reason = bounded_check(solver, deadline)
+        if outcome == z3.unsat:
+            result["status"] = "VERIFIED"
+        elif outcome == z3.unknown:
+            result.update(status="UNKNOWN", reason=reason)
+        else:
+            model = solver.model()
+            result.update(status="REJECTED", before=model_values(model, old),
+                          after=model_values(model, new), arguments=model_values(model, arguments))
+        solver.pop()
+        return result
+
+    after = before.copy()
+    writes = []
+    reads = []
+    for step, assignment in enumerate(mutation["steps"], start=1):
+        old = after.copy()
+        field, = assignment["write"]
+        value = assignment["value"]
+        if "literal" in value:
+            after[field] = constant(value["literal"])
+        elif "field" in value:
+            after[field] = old[value["field"]]
+        else:
+            after[field] = arguments[value["parameter"]]
+        writes.append(assignment["write"])
+        reads.extend(assignment["reads"])
+        yield from verify_boundary("write", old, after, [assignment["write"]], assignment["reads"], step)
+    yield from verify_boundary("operation_exit", before, after, writes, reads)
+
+
+def mutations(jobs, structures):
+    deadline = time.monotonic() + 30
+    return [result for job in jobs for result in verify_mutation(
+        job, structures[job["struct_impl_hash"]]["canonical_declaration"], deadline
+    )]

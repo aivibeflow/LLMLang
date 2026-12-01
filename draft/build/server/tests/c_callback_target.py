@@ -1,0 +1,160 @@
+"""Invoke synchronous C function pointers in independently compiled artifacts."""
+
+from pathlib import Path
+import subprocess
+
+from c_import_target import EDITION, PLAIN, VERSION, binding, declaration, file_digest, make_archive
+from c_pointer_target import function
+from mcp_e2e import apply_request, scope, server
+
+
+TRANSFORM = "CFunction<I32,I32,I32>"
+
+
+def check_c_callbacks(executable, root, python):
+    archive = make_archive(root, "independent_callbacks", """
+#include <stdint.h>
+typedef int32_t (*Transform)(int32_t, int32_t);
+
+static int32_t subtract(int32_t left, int32_t right) {
+    return left - right;
+}
+
+Transform find_transform(int32_t enabled) {
+    return enabled ? subtract : 0;
+}
+
+int32_t run_transform(Transform callback, int32_t left, int32_t right) {
+    return callback ? callback(left, right) + 1 : -2;
+}
+""")
+    with server(executable, root / "c-callback-author", python) as client:
+        workspace = client.call("create_package", {"name": "callback_abi", "language_version": EDITION})
+        workspace_id = workspace["workspace_id"]
+        definitions = [VERSION, PLAIN]
+        for name, signature in (
+            ("find_transform", f"(enabled: I32) -> {TRANSFORM}"),
+            ("run_transform", f"(callback: {TRANSFORM}, left: I32, right: I32) -> I32"),
+        ):
+            foreign = declaration(name, name, archive)
+            foreign["signature"] = signature
+            foreign["c_import"].pop("signature")
+            definitions.extend([foreign, *binding(name, target=True)])
+        for label, signature, body, diagnostic in (
+            ("safe", f"(callback: {TRANSFORM}) -> I32", "{ c_invoke(callback, 42i32, 1i32); 0i32 }",
+             "C function pointer calls require an unsafe block"),
+            ("empty", "() -> I32", "{ unsafe { c_invoke(); } 0i32 }", "c_invoke requires a function pointer"),
+            ("prototype", "(callback: CFunction<Unit,I32>) -> I32", "{ 0i32 }",
+             "unsupported C function pointer type"),
+        ):
+            error = client.call("apply_change_set", apply_request(workspace_id, 0, label, [
+                *definitions, function("invalid", signature, body),
+            ]), succeeds=False)
+            assert diagnostic in error["message"], error
+
+        exports = [
+            ("feedback", "(left: I32, right: I32) -> I32", "{ return left * 2i32 + right; }"),
+            ("pick", f"(enabled: I32) -> {TRANSFORM}", "{ unsafe { callback_abi::find_transform(enabled) } }"),
+            ("relay", f"(callback: {TRANSFORM}, left: I32, right: I32) -> I32",
+             "{ unsafe { callback_abi::run_transform(callback, left, right) } }"),
+            ("ordered", f"(callback: {TRANSFORM}, state: CMutPtr<I32>) -> I32", """{
+                unsafe {
+                    match c_invoke(callback,
+                        { *state = *state * 10i32 + 1i32; *state },
+                        { *state = *state * 10i32 + 2i32; *state }) {
+                        Some(result) => result,
+                        None => -77i32,
+                    }
+                }
+            }"""),
+            ("notify", "(callback: CFunction<Unit>) -> Bool", """{
+                match unsafe { c_invoke(callback) } {
+                    Some(()) => true,
+                    None => false,
+                }
+            }"""),
+            ("read_via", "(callback: CFunction<CConstPtr<I32>,I32>, p: CConstPtr<I32>) -> I32", """{
+                match unsafe { c_invoke(callback, p) } {
+                    Some(result) => result,
+                    None => -99i32,
+                }
+            }"""),
+        ]
+        for name, signature, body in exports:
+            definitions.extend([function(name, signature, body), *binding(name, exported=True)])
+        updated = client.call("apply_change_set", apply_request(workspace_id, 0, "callbacks", definitions))
+        verification = client.call("verify_workspace", scope(updated))["report"]["report"]
+        assert {row["primitive"] for row in verification["primitive_boundaries"]} == {"c_import", "unsafe_source"}
+        snapshot = client.call("commit_workspace", scope(updated))
+        check_arity_rejected(client)
+    with server(executable, root / "c-callback-fresh", python) as fresh:
+        loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
+        assert loaded["snapshot_id"] == snapshot["snapshot_id"]
+        for optimize in (False, True):
+            output = fresh.call("build_package", {
+                "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
+                "optimize": optimize, "native_archives": {file_digest(archive): str(archive)},
+            })
+            run_independent_c(root, output)
+
+
+def check_arity_rejected(client):
+    workspace = client.call("create_package", {"name": "callback_wrong_arity", "language_version": EDITION})
+    updated = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "arity", [
+        VERSION, PLAIN,
+        function("wrong", f"(callback: {TRANSFORM}) -> I32",
+                 "{ unsafe { c_invoke(callback, 1i32); } 0i32 }"),
+        *binding("wrong"),
+    ]))
+    snapshot = client.call("commit_workspace", scope(updated))
+    rejected = client.call("build_package", {
+        "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
+    }, succeeds=False)
+    assert rejected["code"] == "BuildFailed" and "mismatched types" in rejected["message"], rejected
+
+
+def run_independent_c(root, output):
+    header = Path(output["header"])
+    library = Path(output["artifact"])
+    text = header.read_text()
+    assert text.count("typedef int32_t (*llmlang_c_fn_CFunction_I32_I32_I32_)") == 1
+    assert "LLMLang C function pointer ABI mismatch" in text
+    source = root / "callback_consumer.c"
+    source.write_text(f"""
+#include "{header.name}"
+#include "{header.name}"
+#include <assert.h>
+
+typedef int32_t (*Transform)(int32_t, int32_t);
+typedef void (*Action)(void);
+typedef int32_t (*Reader)(const int32_t *);
+
+static int calls;
+static void mark(void) {{ ++calls; }}
+static int32_t get_value(const int32_t *p) {{ return *p; }}
+
+int main(void) {{
+    Transform (*pick)(int32_t) = llmlang_c_pick;
+    int32_t (*relay)(Transform, int32_t, int32_t) = llmlang_c_relay;
+    int32_t (*ordered)(Transform, int32_t *) = llmlang_c_ordered;
+    bool (*notify)(Action) = llmlang_c_notify;
+    int32_t (*read_via)(Reader, const int32_t *) = llmlang_c_read_via;
+    int32_t state = 0;
+    Transform transform = pick(1);
+    assert(transform && transform(10, 4) == 6);
+    assert(pick(0) == NULL);
+    assert(ordered(transform, &state) == -11 && state == 12);
+    state = 0;
+    assert(ordered(NULL, &state) == -77 && state == 12);
+    assert(relay(llmlang_c_feedback, 20, 3) == 44);
+    assert(relay(NULL, 20, 3) == -2);
+    assert(notify(mark) && calls == 1);
+    assert(!notify(NULL) && calls == 1);
+    assert(read_via(get_value, &state) == 12);
+    assert(read_via(NULL, NULL) == -99);
+}}
+""")
+    binary = root / "callback_consumer"
+    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-I", header.parent,
+                    source, library, "-o", binary], check=True, timeout=30)
+    subprocess.run([binary], check=True, timeout=10)

@@ -1,6 +1,6 @@
 //! Typed workspace changes and their canonical identities.
-use crate::{native, scalar_source, ServerError};
-use llmlang_spg::{content_hash, parse_function_signature, Package};
+use crate::{native, native_record, scalar_source, ServerError};
+use llmlang_spg::{authored_structure_names, content_hash, parse_authored_function_signature, Package};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -20,7 +20,7 @@ pub(crate) struct ChangeResult {
     pub affected_functions: Vec<String>,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(untagged, deny_unknown_fields)]
 enum Reference {
     Hash(String),
@@ -33,6 +33,7 @@ enum Table {
     Contracts,
     Functions,
     Interfaces,
+    Structures,
 }
 
 impl Table {
@@ -41,6 +42,7 @@ impl Table {
             Self::Contracts => "contracts",
             Self::Functions => "functions",
             Self::Interfaces => "interfaces",
+            Self::Structures => "structures",
         }
     }
 }
@@ -92,10 +94,18 @@ enum Operation {
         previous: Option<String>,
         expected_hash: Option<String>,
     },
+    PutStateContract {
+        id: String,
+        kind: llmlang_spg::state_contract::Kind,
+        state_signature: Value,
+        rules: Vec<llmlang_spg::state_contract::Rule>,
+    },
     PutFunction {
         id: String,
         signature: String,
+        #[serde(default)]
         canonical_body: Value,
+        c_import: Option<llmlang_spg::CImport>,
         #[serde(default)]
         arch: String,
         #[serde(default)]
@@ -110,6 +120,33 @@ enum Operation {
         public_contract: Reference,
         previous: Option<String>,
         expected_hash: Option<String>,
+    },
+    PutExport {
+        interface: Reference,
+        declaration: llmlang_spg::CExport,
+    },
+    RemoveExport {
+        interface: Reference,
+    },
+    PutStructure {
+        id: String,
+        name: String,
+        fields: Vec<Value>,
+        parents: Vec<Value>,
+        field_access: llmlang_spg::structure::FieldAccess,
+        copy_policy: llmlang_spg::structure::CopyPolicy,
+        representation_requirements: llmlang_spg::structure::Representation,
+        contract_hash: Option<Reference>,
+    },
+    BindStructure {
+        name: String,
+        structure: Reference,
+        #[serde(deserialize_with = "Deserialize::deserialize")]
+        expected_structure: Option<String>,
+    },
+    UnbindStructure {
+        name: String,
+        expected_structure: String,
     },
     Bind {
         interface: Reference,
@@ -143,6 +180,8 @@ enum Operation {
 }
 
 type Exports = BTreeMap<(String, String, String), (String, String)>;
+type StructureSelections = BTreeMap<String, String>;
+type StructureCatalog = BTreeMap<String, Vec<Reference>>;
 
 fn invalid(message: impl Into<String>) -> ServerError {
     ServerError::new("InvalidArguments", message)
@@ -253,6 +292,15 @@ pub(super) fn function_identity(
     hash("llmlang-server-implementation-v1", &material)
 }
 
+pub(super) fn foreign_identity(
+    signature: &Value, import: &Value, provided: &str,
+) -> Result<String> {
+    hash(
+        "llmlang-server-c-import-v1",
+        &json!({"signature": signature, "c_import": import, "provided_contract_hash": provided}),
+    )
+}
+
 pub(super) fn interface_identity(name: &str, public: &str) -> Result<String> {
     hash(
         "llmlang-server-interface-v1",
@@ -269,7 +317,25 @@ pub(super) fn binding_identity(package: &Package, version_hash: &str) -> Result<
         .values()
         .filter(|row| row["version_hash"] == version_hash)
         .collect();
+    if structure_edition(package) {
+        let structures: Vec<_> = package.tables["structure_bindings"].values()
+            .filter(|row| row["version_hash"] == version_hash)
+            .collect();
+        let native_exports: Vec<_> = package.tables["exports"].values()
+            .filter(|row| row["version_hash"] == version_hash).collect();
+        if !native_exports.is_empty() {
+            return hash("llmlang-server-bindings-v5", &json!({
+                "bindings": rows, "structure_bindings": structures,
+                "exports": native_exports,
+            }));
+        }
+        return hash("llmlang-server-bindings-v4", &json!({"bindings": rows, "structure_bindings": structures}));
+    }
     hash("llmlang-server-bindings-v3", &json!({"bindings": rows}))
+}
+
+fn structure_edition(package: &Package) -> bool {
+    package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
 }
 
 fn check_expected<T: PartialEq + std::fmt::Debug>(
@@ -350,7 +416,61 @@ fn exports(package: &Package) -> Result<Exports> {
     Ok(exports)
 }
 
-fn write_selection(package: &mut Package, selection: &Selection, exports: &Exports) -> Result<()> {
+fn structure_selections(package: &Package) -> Result<StructureSelections> {
+    let mut selections = StructureSelections::new();
+    if structure_edition(package) {
+        for binding in package.tables["structure_bindings"].values() {
+            let name = string(binding, "name")?;
+            if selections.insert(name.into(), string(binding, "struct_impl_hash")?.into()).is_some() {
+                return Err(conflict(format!("duplicate structure selection {name}")));
+            }
+        }
+    }
+    Ok(selections)
+}
+
+fn authoring_catalog(
+    package: &Package, operations: &[Operation], dependencies: &[&llmlang_spg::Tables],
+) -> Result<StructureCatalog> {
+    let mut local: BTreeMap<_, _> = structure_selections(package)?.into_iter()
+        .map(|(name, hash)| (name, Reference::Hash(hash)))
+        .collect();
+    for operation in operations {
+        match operation {
+            Operation::BindStructure { name, structure, .. } => {
+                local.insert(name.clone(), structure.clone());
+            }
+            Operation::UnbindStructure { name, .. } => { local.remove(name); }
+            _ => {}
+        }
+    }
+    let mut catalog = StructureCatalog::new();
+    for tables in dependencies {
+        for binding in tables["structure_bindings"].values() {
+            let name = string(binding, "name")?;
+            let hash = string(binding, "struct_impl_hash")?;
+            let bindings = catalog.entry(name.into()).or_default();
+            let reference = Reference::Hash(hash.into());
+            if !bindings.contains(&reference) {
+                bindings.push(reference);
+            }
+        }
+    }
+    catalog.extend(local.into_iter().map(|(name, reference)| (name, vec![reference])));
+    Ok(catalog)
+}
+
+fn selected_structure<'a>(catalog: &'a StructureCatalog, name: &str) -> Result<&'a Reference> {
+    match catalog.get(name).map(Vec::as_slice) {
+        Some([reference]) => Ok(reference),
+        Some(_) => Err(conflict(format!("ambiguous structure selection {name}"))),
+        None => Err(missing(format!("no selected structure {name}"))),
+    }
+}
+
+fn write_selection(
+    package: &mut Package, selection: &Selection, exports: &Exports, structures: &StructureSelections,
+) -> Result<()> {
     package
         .tables
         .get_mut("versions")
@@ -361,6 +481,9 @@ fn write_selection(package: &mut Package, selection: &Selection, exports: &Expor
         .get_mut("bindings")
         .expect("binding table")
         .clear();
+    if structure_edition(package) {
+        package.tables.get_mut("structure_bindings").unwrap().clear();
+    }
     if let Some(version) = &selection.version {
         let version_hash = version_identity(version)?;
         for ((_, arch, os), (interface, implementation)) in exports {
@@ -372,6 +495,21 @@ fn write_selection(package: &mut Package, selection: &Selection, exports: &Expor
                 json!({"version_hash":version_hash,"interface_hash":interface,"arch":arch,"os":os,"impl_hash":implementation}),
             )?;
         }
+        for (name, structure) in structures {
+            insert_row(
+                package, "structure_bindings", &format!("{version_hash}:{name}"),
+                json!({"version_hash": version_hash, "name": name, "struct_impl_hash": structure}),
+            )?;
+        }
+        let native_exports = package.tables.get_mut("exports").unwrap();
+        for (_, mut row) in std::mem::take(native_exports) {
+            let interface = string(&row, "interface_hash")?;
+            let key = format!("{version_hash}:{interface}");
+            row["version_hash"] = json!(version_hash);
+            if native_exports.insert(key, row).is_some() {
+                return Err(invalid("duplicate native export for one interface"));
+            }
+        }
         let binding_hash = binding_identity(package, &version_hash)?;
         insert_row(
             package,
@@ -379,7 +517,8 @@ fn write_selection(package: &mut Package, selection: &Selection, exports: &Expor
             &version_hash,
             json!({"version_hash": version_hash, "version": version, "binding_hash": binding_hash}),
         )?;
-    } else if !exports.is_empty() || selection.entry_point.is_some() {
+    } else if !exports.is_empty() || !structures.is_empty() || selection.entry_point.is_some()
+        || !package.tables["exports"].is_empty() {
         return Err(invalid(
             "set a package version before selecting exports or an entry point",
         ));
@@ -389,14 +528,16 @@ fn write_selection(package: &mut Package, selection: &Selection, exports: &Expor
 
 pub(super) fn rebuild_selection(package: &mut Package, selection: &Selection) -> Result<()> {
     let exports = exports(package)?;
-    write_selection(package, selection, &exports)
+    let structures = structure_selections(package)?;
+    write_selection(package, selection, &exports, &structures)
 }
 
 fn local_id(operation: &Operation) -> Option<(&str, Table)> {
     match operation {
-        Operation::PutContract { id, .. } => Some((id, Table::Contracts)),
+        Operation::PutContract { id, .. } | Operation::PutStateContract { id, .. } => Some((id, Table::Contracts)),
         Operation::PutFunction { id, .. } => Some((id, Table::Functions)),
         Operation::PutInterface { id, .. } => Some((id, Table::Interfaces)),
+        Operation::PutStructure { id, .. } => Some((id, Table::Structures)),
         _ => None,
     }
 }
@@ -422,7 +563,7 @@ fn references_in_ir(node: &Value, name: &str, callback: &mut impl FnMut(&Value))
     }
 }
 
-fn local_references(operation: &Operation) -> Result<Vec<(&str, Table)>> {
+fn local_references<'a>(operation: &'a Operation, catalog: &'a StructureCatalog) -> Result<Vec<(&'a str, Table)>> {
     fn push<'a>(reference: &'a Reference, table: Table, refs: &mut Vec<(&'a str, Table)>) {
         if let Reference::Local { local } = reference {
             refs.push((local, table));
@@ -440,6 +581,7 @@ fn local_references(operation: &Operation) -> Result<Vec<(&str, Table)>> {
                     let table = match key.as_str() {
                         "callee_impl_hash" => Table::Functions,
                         "required_contract_hash" => Table::Contracts,
+                        "struct_impl_hash" => Table::Structures,
                         _ => {
                             pins(child, refs)?;
                             continue;
@@ -465,16 +607,34 @@ fn local_references(operation: &Operation) -> Result<Vec<(&str, Table)>> {
     let mut refs = Vec::new();
     match operation {
         Operation::PutFunction {
+            signature,
             canonical_body,
             provided_contract,
             ..
         } => {
             push(provided_contract, Table::Contracts, &mut refs);
+            for name in authored_structure_names(signature).map_err(crate::validation)? {
+                push(selected_structure(catalog, &name)?, Table::Structures, &mut refs);
+            }
+            if let Some(source) = canonical_body.as_str() {
+                for name in native_record::authored_names(source)? {
+                    push(selected_structure(catalog, &name)?, Table::Structures, &mut refs);
+                }
+            }
             pins(canonical_body, &mut refs)?;
         }
         Operation::PutInterface {
             public_contract, ..
         } => push(public_contract, Table::Contracts, &mut refs),
+        Operation::PutStateContract { state_signature, .. } => pins(state_signature, &mut refs)?,
+        Operation::PutStructure { fields, parents, contract_hash, .. } => {
+            if let Some(contract) = contract_hash {
+                push(contract, Table::Contracts, &mut refs);
+            }
+            for entry in fields.iter().chain(parents) {
+                pins(entry, &mut refs)?;
+            }
+        }
         _ => {}
     }
     Ok(refs)
@@ -514,6 +674,7 @@ impl Locals {
                     let table = match key.as_str() {
                         "callee_impl_hash" => Table::Functions,
                         "required_contract_hash" => Table::Contracts,
+                        "struct_impl_hash" => Table::Structures,
                         _ => {
                             self.rewrite_ir(child)?;
                             continue;
@@ -540,6 +701,8 @@ fn put(
     baseline: &Package,
     operation: &Operation,
     locals: &Locals,
+    catalog: &StructureCatalog,
+    dependencies: &[&llmlang_spg::Tables],
 ) -> Result<String> {
     match operation {
         Operation::PutContract {
@@ -595,9 +758,16 @@ fn put(
             }
             Ok(identity)
         }
+        Operation::PutStateContract { kind, state_signature, rules, .. } => {
+            let mut signature = state_signature.clone();
+            locals.rewrite_ir(&mut signature)?;
+            let signature = serde_json::from_value(signature)?;
+            package.stage_state_contract(*kind, &signature, rules, dependencies).map_err(crate::validation)
+        }
         Operation::PutFunction {
             signature,
             canonical_body,
+            c_import,
             arch,
             os,
             provided_contract,
@@ -610,13 +780,47 @@ fn put(
                 return Err(invalid("unregistered function architecture or OS target"));
             }
             let provided = locals.resolve(provided_contract, Table::Contracts)?;
-            let parsed = parse_function_signature(&package.manifest, signature)
-                .map_err(|error| invalid(error.to_string()))?;
+            let resolved = authored_structure_names(signature).map_err(crate::validation)?
+                .into_iter().map(|name| {
+                    let hash = locals.resolve(selected_structure(catalog, &name)?, Table::Structures)?;
+                    Ok((name, hash))
+                }).collect::<Result<BTreeMap<_, _>>>()?;
+            let parsed = parse_authored_function_signature(&package.manifest, signature, |name| {
+                Ok(resolved[name].clone())
+            }).map_err(|error| invalid(error.to_string()))?;
+            if let Some(import) = c_import {
+                if !canonical_body.is_null() {
+                    return Err(invalid("a C import cannot also have a source body"));
+                }
+                let import = serde_json::to_value(import)?;
+                llmlang_spg::CImport::from_value(&package.manifest, &import, (arch, os))
+                    .map_err(crate::validation)?;
+                let identity = foreign_identity(&parsed.typed, &import, &provided)?;
+                let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
+                insert_row(package, "functions", &identity, json!({
+                    "impl_hash": identity, "function_signature_hash": signature, "c_import": import,
+                    "provided_contract_hash": provided, "arch": arch, "os": os
+                }))?;
+                return Ok(identity);
+            }
+            if canonical_body.is_null() {
+                return Err(invalid("a function requires a source body or C import declaration"));
+            }
             let mut body = canonical_body.clone();
+            if structure_edition(package) {
+                if let Some(source) = body.as_str() {
+                    if let Some(canonical) = native_record::canonicalize(source, &mut |name| {
+                        locals.resolve(selected_structure(catalog, name)?, Table::Structures)
+                    })? {
+                        body = json!(canonical);
+                    }
+                }
+            }
             if let Some(source) = body.as_str() {
                 if parsed.clone().into_scalar().is_ok()
                     && !native::uses_source_primitive(source)
-                    && !native::uses_native_numeric_source(source)
+                    && !native::uses_native_operation(source, &package.manifest.language_version)
+                    && !native_record::uses_source(&package.manifest.language_version, source)
                 {
                     scalar_source::lower(source)?;
                 }
@@ -654,15 +858,32 @@ fn put(
             require_text(name, "interface name")?;
             let public = locals.resolve(public_contract, Table::Contracts)?;
             let identity = interface_identity(name, &public)?;
+            let object = json!({
+                "interface_hash": identity, "name": name, "public_contract_hash": public
+            });
             insert_row(
                 package,
                 "interfaces",
                 &identity,
-                json!({
-                    "interface_hash": identity, "name": name, "public_contract_hash": public
-                }),
+                object,
             )?;
             Ok(identity)
+        }
+        Operation::PutStructure {
+            name, fields, parents, field_access, copy_policy, representation_requirements, contract_hash, ..
+        } => {
+            let mut declaration = json!({
+                "name": name, "fields": fields, "parents": parents,
+                "field_access": field_access, "copy_policy": copy_policy,
+            });
+            locals.rewrite_ir(&mut declaration)?;
+            if let Some(contract) = contract_hash {
+                declaration["contract_hash"] = json!(locals.resolve(contract, Table::Contracts)?);
+            }
+            let declaration = serde_json::from_value(declaration)?;
+            package
+                .stage_structure_with_dependencies(&declaration, *representation_requirements, dependencies)
+                .map_err(crate::validation)
         }
         _ => unreachable!("only creations have local IDs"),
     }
@@ -672,10 +893,12 @@ fn create_objects(
     package: &mut Package,
     baseline: &Package,
     operations: &[Operation],
+    dependencies: &[&llmlang_spg::Tables],
 ) -> Result<Locals> {
     // Resolve all creations before applying selection operations. A request may
     // place a binding or a function before the objects it refers to.
     let mut pending = BTreeMap::new();
+    let catalog = authoring_catalog(baseline, operations, dependencies)?;
     let mut locals = Locals {
         identities: BTreeMap::new(),
         kinds: BTreeMap::new(),
@@ -686,7 +909,7 @@ fn create_objects(
             if locals.kinds.insert(id.to_string(), table).is_some() {
                 return Err(invalid(format!("duplicate local ID {id}")));
             }
-            pending.insert(id, (operation, local_references(operation)?));
+            pending.insert(id, (operation, local_references(operation, &catalog)?));
         }
     }
     let mut remaining = BTreeMap::new();
@@ -709,7 +932,7 @@ fn create_objects(
     }
     while let Some(id) = ready.pop_first() {
         let (operation, _) = pending.remove(id).expect("pending local ID");
-        let identity = put(package, baseline, operation, &locals)?;
+        let identity = put(package, baseline, operation, &locals, &catalog, dependencies)?;
         locals.identities.insert(id.to_owned(), identity);
         for dependent in dependents.get(id).into_iter().flatten() {
             let count = remaining
@@ -746,7 +969,7 @@ fn references_to(
         let pin = match table {
             Table::Contracts => Some("required_contract_hash"),
             Table::Functions => Some("callee_impl_hash"),
-            Table::Interfaces => None,
+            Table::Interfaces | Table::Structures => None,
         };
         let mut found_in_ir = false;
         if let Some(pin) = pin {
@@ -760,9 +983,21 @@ fn references_to(
         }
     }
     if table == Table::Contracts {
+        for (id, structure) in &package.tables["structures"] {
+            if structure["contract_hash"] == hash {
+                references.insert(format!("structures/{id}"));
+            }
+        }
         for (id, interface) in &package.tables["interfaces"] {
             if interface["public_contract_hash"].as_str() == Some(hash) {
                 references.insert(format!("interfaces/{id}"));
+            }
+        }
+    }
+    if table == Table::Interfaces {
+        for (key, row) in &package.tables["exports"] {
+            if row["interface_hash"] == hash {
+                references.insert(format!("exports/{key}"));
             }
         }
     }
@@ -810,10 +1045,11 @@ fn affected_functions(
     Ok(affected.into_iter().collect())
 }
 
-pub(crate) fn apply(
+pub(crate) fn apply<'a>(
     package: &mut Package,
     selection: &mut Selection,
     operations: Value,
+    dependencies: impl FnOnce(&llmlang_spg::Manifest) -> Result<Vec<&'a llmlang_spg::Tables>>,
 ) -> Result<ChangeResult> {
     let operations: Vec<Operation> =
         serde_json::from_value(operations).map_err(|e| invalid(e.to_string()))?;
@@ -823,8 +1059,48 @@ pub(crate) fn apply(
     let baseline = &*package;
     let mut candidate = baseline.clone();
     let mut selected = selection.clone();
-    let locals = create_objects(&mut candidate, baseline, &operations)?;
+    // Collect the candidate dependency selection before resolving structure members.
+    for operation in &operations {
+        let pins = &mut candidate.manifest.dependencies;
+        match operation {
+            Operation::PinDependency { name, snapshot_id, expected_snapshot_id } => {
+                require_text(name, "dependency name")?;
+                require_hash(snapshot_id, "dependency snapshot ID")?;
+                check_expected(pins.get(name), expected_snapshot_id.as_ref(), "dependency pin")?;
+                pins.insert(name.clone(), snapshot_id.clone());
+            }
+            Operation::UnpinDependency { name, expected_snapshot_id } => {
+                check_expected(pins.get(name), Some(expected_snapshot_id), "dependency pin")?;
+                pins.remove(name);
+            }
+            _ => {}
+        }
+    }
+    let named_structure_types = operations.iter().any(|op| matches!(op,
+        Operation::PutFunction { signature, .. } if signature.contains("Structure<")
+    ));
+    if named_structure_types && !structure_edition(&candidate) {
+        return Err(invalid("named structure types require the callable-effects edition"));
+    }
+    let named_structure_bodies = operations.iter().filter_map(|op| match op {
+        Operation::PutFunction { canonical_body, .. } => canonical_body.as_str(),
+        _ => None,
+    }).try_fold(false, |found, source| {
+        native_record::authored_names(source).map(|names| found || !names.is_empty())
+    })?;
+    if named_structure_bodies && !structure_edition(&candidate) {
+        return Err(invalid("named record construction requires the callable-effects edition"));
+    }
+    let dependencies = if named_structure_types || named_structure_bodies || operations.iter().any(|op| matches!(op,
+        Operation::PutStructure { .. } | Operation::PutStateContract { .. }
+    )) {
+        dependencies(&candidate.manifest)?
+    } else {
+        Vec::new()
+    };
+    let locals = create_objects(&mut candidate, baseline, &operations, &dependencies)?;
     let mut exports = exports(baseline)?;
+    let mut structures = structure_selections(baseline)?;
     let mut removed = BTreeMap::new();
     let mut seeds = BTreeSet::new();
     for operation in operations {
@@ -841,32 +1117,28 @@ pub(crate) fn apply(
                 )?;
                 selected.version = Some(version);
             }
-            Operation::PinDependency {
-                name,
-                snapshot_id,
-                expected_snapshot_id,
-            } => {
-                require_text(&name, "dependency name")?;
-                require_hash(&snapshot_id, "dependency snapshot ID")?;
-                let deps = &mut candidate.manifest.dependencies;
-                check_expected(
-                    deps.get(&name),
-                    expected_snapshot_id.as_ref(),
-                    "dependency pin",
-                )?;
-                deps.insert(name, snapshot_id);
+            Operation::PinDependency { .. } | Operation::UnpinDependency { .. } => {}
+            Operation::PutExport { interface, declaration } => {
+                let interface = locals.resolve(&interface, Table::Interfaces)?;
+                row(&candidate, Table::Interfaces, &interface)?;
+                let declaration = serde_json::to_value(declaration)?;
+                llmlang_spg::CExport::from_value(&candidate.manifest, &declaration)
+                    .map_err(crate::validation)?;
+                let native_exports = candidate.tables.get_mut("exports").unwrap();
+                native_exports.retain(|_, row| row["interface_hash"] != interface);
+                native_exports.insert(
+                    interface.clone(),
+                    json!({"interface_hash": interface, "declaration": declaration}),
+                );
             }
-            Operation::UnpinDependency {
-                name,
-                expected_snapshot_id,
-            } => {
-                let deps = &mut candidate.manifest.dependencies;
-                check_expected(
-                    deps.get(&name),
-                    Some(&expected_snapshot_id),
-                    "dependency pin",
-                )?;
-                deps.remove(&name);
+            Operation::RemoveExport { interface } => {
+                let interface = locals.resolve(&interface, Table::Interfaces)?;
+                let native_exports = candidate.tables.get_mut("exports").unwrap();
+                let count = native_exports.len();
+                native_exports.retain(|_, row| row["interface_hash"] != interface);
+                if native_exports.len() == count {
+                    return Err(missing(format!("no C export declaration for interface {interface}")));
+                }
             }
             Operation::Bind {
                 interface,
@@ -914,6 +1186,22 @@ pub(crate) fn apply(
                 exports.remove(&key);
                 seeds.insert(expected_implementation);
             }
+            Operation::BindStructure { name, structure, expected_structure } => {
+                if !structure_edition(&candidate) {
+                    return Err(invalid("structure selections require the callable-effects edition"));
+                }
+                check_expected(structures.get(&name), expected_structure.as_ref(), "structure selection")?;
+                let structure = locals.resolve(&structure, Table::Structures)?;
+                let declaration = &row(&candidate, Table::Structures, &structure)?["canonical_declaration"];
+                if declaration["name"] != name {
+                    return Err(invalid("selected structure name does not match the declaration"));
+                }
+                structures.insert(name, structure);
+            }
+            Operation::UnbindStructure { name, expected_structure } => {
+                check_expected(structures.get(&name), Some(&expected_structure), "structure selection")?;
+                structures.remove(&name);
+            }
             Operation::SetEntryPoint {
                 implementation,
                 expected_implementation,
@@ -933,6 +1221,9 @@ pub(crate) fn apply(
                 identity,
                 expected_hash,
             } => {
+                if table == Table::Structures {
+                    return Err(invalid("retained structure declarations cannot be removed"));
+                }
                 let current = row(&candidate, table, &identity)?;
                 check_expected(
                     Some(&hash(&identity, current)?),
@@ -990,7 +1281,9 @@ pub(crate) fn apply(
             }
             Operation::PutFunction { .. }
             | Operation::PutContract { .. }
-            | Operation::PutInterface { .. } => {}
+            | Operation::PutStateContract { .. }
+            | Operation::PutInterface { .. }
+            | Operation::PutStructure { .. } => {}
         }
     }
     for ((_, identity), table) in removed {
@@ -1010,7 +1303,7 @@ pub(crate) fn apply(
             .expect("verification table")
             .clear();
     }
-    write_selection(&mut candidate, &selected, &exports)?;
+    write_selection(&mut candidate, &selected, &exports, &structures)?;
     let affected_functions = affected_functions(baseline, &candidate, &seeds)?;
     *package = candidate;
     *selection = selected;
@@ -1024,6 +1317,12 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
     let mut rules = BTreeMap::<String, BTreeSet<String>>::new();
     for (key, row) in &package.tables["contract_rules"] {
         let contract = string(row, "contract_hash")?;
+        if structure_edition(package) && package.tables["contracts"].get(contract)
+            .is_some_and(|row| matches!(row["contract_kind"].as_str(), Some("structure" | "domain")))
+        {
+            // The graph resolves state types and checks the edition-specific identities.
+            continue;
+        }
         let identity = string(row, "rule_hash")?;
         let mut body = row.clone();
         let fields = body.as_object_mut().expect("rule row");
@@ -1042,6 +1341,9 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
             .insert(identity.into());
     }
     for (key, row) in &package.tables["contracts"] {
+        if structure_edition(package) && matches!(row["contract_kind"].as_str(), Some("structure" | "domain")) {
+            continue;
+        }
         if string(row, "contract_hash")? != key
             || contract_identity(
                 &package.manifest,
@@ -1062,9 +1364,10 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
         }
     }
     let exports = exports(package)?;
+    let structures = structure_selections(package)?;
     let mut candidate = package.clone();
-    write_selection(&mut candidate, selection, &exports)?;
-    for table in ["versions", "bindings"] {
+    write_selection(&mut candidate, selection, &exports, &structures)?;
+    for table in ["versions", "bindings", "structure_bindings", "exports"] {
         if candidate.tables[table] != package.tables[table] {
             return Err(invalid(format!("invalid identities in {table}")));
         }
@@ -1113,6 +1416,7 @@ mod tests {
                 function("callee", call("caller")),
                 contract
             ]),
+            |_| Ok(Vec::new()),
         )
         .unwrap_err();
         assert_eq!(error.code, "Conflict");
@@ -1126,6 +1430,7 @@ mod tests {
                 function("callee", json!(["i64", 42])),
                 contract
             ]),
+            |_| Ok(Vec::new()),
         )
         .unwrap();
         let caller = &package.tables["functions"][&result.identities["caller"]];

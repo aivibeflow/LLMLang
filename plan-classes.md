@@ -55,11 +55,33 @@ Parse authored names against the selected catalog. Canonicalize them to exact st
 
 **Acceptance.** An explicit qualified call and its equivalent dot call have the same selected provider, contract, and result. A receiver expression with a side effect runs once. An owning method consumes the receiver. Reject a stale receiver revision, an incompatible borrow, an ambiguous operation, and a bound method whose receiver borrow escapes. Bind the same code to two separate receivers and verify that mutating one changes only that one. Add a separate case for intentionally shared backing state. [Bound receiver study](research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md)
 
+The [qualified operation profile](draft/build/server/README.md#qualified-structure-operations)
+documents qualified calls, dot calls and local bound values for safe
+synchronous operations. The linked fixture checks exact revisions,
+ownership, and equivalent call obligations after fresh import.
+
 ## C05. Generate and discharge state obligations
 
 **Implement.** Extend [obligation derivation](draft/src/server/obligations.rs), the typed contract verifier, and [verification diagnostics](draft/src/server/verification_report.rs). Derive typed access and write footprints from source, including direct writes and mutations through calls and aliases. Emit exact structure and domain obligations at the ADR's boundaries. For invariants bind the relevant state. For transitions bind the states before and after the declared interval. Validate the invariant on construction without assuming it at entry. Reuse existing rule and declaration pins and version verification contexts with the exact footprints, rules, declared boundaries and verifier semantics. Implement compatibility modes with a fail-closed static default. Even when compatibility analysis is disabled, individual rules remain due. Unsupported required proof blocks publication.
 
 **Acceptance.** A valid account initializes with a nonnegative balance. A negative constructor or mutator fails verification and blocks commit. Demonstrate both a passing transition and a counterexample with old and new states. Test contradictions, an unknown static compatibility result, and each explicitly requested supported alternative. An unknown proof or timeout cannot silently succeed. A report names the exact function, structure revision, violated contract/rule, boundary and affected field or role. Change a rule, provider, or footprint and verify that stale evidence is ineligible.
+
+The [MCP regression](draft/build/server/tests/mcp_e2e.py) checks an
+invariant proof for a flat constructor with literal fields, rejection
+with the actual violating initial state, and native compilation only
+after verification. It checks unsupported proof reports for a local
+value, an embedded contracted record, and a call that receives
+contracted state. The [transition fixture](draft/build/server/tests/state_mutation_target.py)
+checks invariant preservation and before/after transition rules for
+sequential direct writes through an exclusive receiver. It compares read and
+write paths, observes the proven provider after fresh import, and
+checks rejection after rebinding its interface. A lower-first update
+fails a write rule at the intermediate state and passes an operation-exit
+rule at the final state. Interprocedural footprints remain pending.
+The MCP state-contract fixture also checks per-contract static compatibility with Z3,
+including an exact role, a satisfying witness, conflicting rule hashes,
+and the recorded deferred and disabled modes. Compatibility across
+composed contracts remains pending.
 
 ## C06. Propagate composition and observation obligations
 

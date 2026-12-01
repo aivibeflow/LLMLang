@@ -221,7 +221,7 @@ pub(super) fn execute(
     if !output.executable {
         return Err(validation("process cases require an executable"));
     }
-    native::compile(&output, &artifact)?;
+    native::compile(&output, &artifact, false, false, &BTreeMap::new())?;
     let mut child = Command::new(&server.python)
         .arg(server.backend.with_file_name("process_contract.py"))
         .arg(artifact)
