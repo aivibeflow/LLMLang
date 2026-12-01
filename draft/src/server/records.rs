@@ -602,6 +602,10 @@ enum ValueKind {
     /// receiver root (C04). The capture lives and dies with the receiver
     /// place, under the ordinary ownership rules of its mode.
     Bound(BoundValue),
+    /// A dynamic dispatch handle constructed from an exact implementation
+    /// and its receiver (C10). The handle lives in its binding and its
+    /// slots are invoked in method-call position.
+    Handle(HandleValue),
 }
 
 /// One bound method value: the receiver root it captured and the resolved
@@ -613,6 +617,25 @@ struct BoundValue {
     /// The resolved operation (qualified name, typed signature, receiver
     /// mode, and required receiver revision).
     operation: super::operations::Operation,
+}
+
+/// One dynamic dispatch handle (C10): the exact admitted implementation it
+/// pins, the ownership view it takes of its receiver root, and its affine
+/// consumption state. The handle lives and dies with its binding; its
+/// slots are invoked in method-call position.
+#[derive(Clone, Debug)]
+struct HandleValue {
+    /// The resolved dispatch descriptor of the pinned implementation.
+    handle: super::dispatch::ResolvedHandle,
+    /// The receiver root the handle captured.
+    root: String,
+    /// The mode of the receiver place: an owned local, or an
+    /// exclusive-borrow place (a receiver parameter) the handle shares.
+    place_mode: Mode,
+    /// The ownership view of the receiver.
+    view: super::dispatch::HandleView,
+    /// Whether an owning slot consumed the handle.
+    consumed: bool,
 }
 
 /// One tracked local or parameter place.
@@ -632,6 +655,13 @@ struct Place {
     /// A bound method value over this place: the captured root and the
     /// resolved operation.
     bound: Option<BoundValue>,
+    /// A dynamic dispatch handle over this place (C10).
+    handle: Option<HandleValue>,
+    /// The place is a callable parameter: the emitted translation unit
+    /// binds record parameters as mutable locals, so an owning handle's
+    /// exclusive-slot reborrow compiles while source-level writes stay
+    /// checker-gated.
+    param: bool,
 }
 
 impl Place {
@@ -647,6 +677,8 @@ impl Place {
             members: 1,
             partial: false,
             bound: None,
+            handle: None,
+            param: false,
         }
     }
 
@@ -660,6 +692,8 @@ impl Place {
             members,
             partial: false,
             bound: None,
+            handle: None,
+            param: false,
         }
     }
 
@@ -679,14 +713,31 @@ enum Mode {
     Exclusive,
 }
 
-/// The strongest live bound-method capture over a place: none, one that
-/// forbids moves and mutation (shared), or one that forbids every use
-/// (exclusive).
+/// The strongest live capture over a place: none, one that forbids moves
+/// and mutation (shared), or one that forbids every use (exclusive). The
+/// owner names the capture kind in diagnostics: a bound method value (C04)
+/// or a dynamic dispatch handle (C10).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Freeze {
     None,
-    Shared,
-    Exclusive,
+    Shared(Capture),
+    Exclusive(Capture),
+}
+
+/// The kind of live capture that freezes a place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Capture {
+    Bound,
+    Handle,
+}
+
+impl fmt::Display for Capture {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Bound => "a bound method value",
+            Self::Handle => "a handle",
+        })
+    }
 }
 
 fn deny(span: proc_macro2::Span, message: impl fmt::Display) -> ServerError {
@@ -768,10 +819,12 @@ impl Checker<'_> {
                 })?;
                 let mut members = self.context.members(hash)?;
                 let count = members.len();
-                return Ok(Place {
-                    init: members.drain(..).map(|(member, _)| member).collect(),
+                let mut place = Place {
+                    param: true,
                     ..Place::record(hash.to_owned(), mode, false, count)
-                });
+                };
+                place.init = members.drain(..).map(|(member, _)| member).collect();
+                return Ok(place);
             }
         }
         let reference = structure_reference_hash(descriptor)
@@ -779,10 +832,12 @@ impl Checker<'_> {
         if let Some(hash) = reference {
             let members = self.context.members(hash)?;
             let count = members.len();
-            return Ok(Place {
-                init: members.into_iter().map(|(member, _)| member).collect(),
+            let mut place = Place {
+                param: true,
                 ..Place::record(hash.to_owned(), Mode::Owned, false, count)
-            });
+            };
+            place.init = members.into_iter().map(|(member, _)| member).collect();
+            return Ok(place);
         }
         Ok(Place::scalar(false))
     }
@@ -908,6 +963,13 @@ impl Checker<'_> {
                                 "a bound method value stays in its binding; call it instead of moving it",
                             ));
                         }
+                    }
+                    ValueKind::Handle(handle) => {
+                        // A fresh handle binds a new dispatch value over the
+                        // receiver place it captured (C10).
+                        let mut place = Place::scalar(mutable);
+                        place.handle = Some(handle);
+                        place
                     }
                     ValueKind::Plain => Place::scalar(mutable),
                 };
@@ -1069,15 +1131,20 @@ impl Checker<'_> {
                     "bound method value {root} has no members; call it instead"
                 )));
             }
+            if place.handle.is_some() {
+                return Err(validation(format!(
+                    "handle {root} has no members; invoke its slots instead"
+                )));
+            }
             match self.frozen(&root) {
-                Freeze::Exclusive => {
+                Freeze::Exclusive(capture) => {
                     return Err(deny(assign.span(), format!(
-                        "cannot use {root} while a bound method value holds it exclusively"
+                        "cannot use {root} while {capture} holds it exclusively"
                     )));
                 }
-                Freeze::Shared => {
+                Freeze::Shared(capture) => {
                     return Err(deny(assign.span(), format!(
-                        "cannot change {root} while a bound method value borrows it"
+                        "cannot change {root} while {capture} borrows it"
                     )));
                 }
                 Freeze::None => {}
@@ -1190,9 +1257,14 @@ impl Checker<'_> {
                 "bound method value {root} is not a place; call it"
             )));
         }
-        if let Freeze::Exclusive = self.frozen(root) {
+        if place.handle.is_some() {
             return Err(validation(format!(
-                "cannot use {root} while a bound method value holds it exclusively"
+                "handle {root} is not a place; invoke its slots"
+            )));
+        }
+        if let Freeze::Exclusive(capture) = self.frozen(root) {
+            return Err(validation(format!(
+                "cannot use {root} while {capture} holds it exclusively"
             )));
         }
         let mut kind = place.kind.clone();
@@ -1514,6 +1586,9 @@ impl Checker<'_> {
         {
             return Err(deny(span, format!("{what} do not accept bound method values; call the value")));
         }
+        if values.iter().any(|value| matches!(value, ValueKind::Handle(_))) {
+            return Err(deny(span, format!("{what} do not accept handles; invoke the handle's slots")));
+        }
         Ok(())
     }
 
@@ -1533,6 +1608,14 @@ impl Checker<'_> {
             let _ = usage;
             return Ok(ValueKind::Bound(bound));
         }
+        if place.handle.is_some() {
+            // A handle is used only by invoking its slots in method-call
+            // position; it never becomes a value (C10: handles do not
+            // cross bindings or callable boundaries).
+            return Err(validation(format!(
+                "the handle {name} is not a value; invoke its slots through it"
+            )));
+        }
         let MemberKind::Record(hash) = &place.kind else {
             return Ok(ValueKind::Plain);
         };
@@ -1543,9 +1626,9 @@ impl Checker<'_> {
                         "cannot move the borrowed place {name}; move the owning value"
                     )));
                 }
-                if let Freeze::Exclusive = self.frozen(name) {
+                if let Freeze::Exclusive(capture) = self.frozen(name) {
                     return Err(validation(format!(
-                        "cannot use {name} while a bound method value holds it exclusively"
+                        "cannot use {name} while {capture} holds it exclusively"
                     )));
                 }
                 Ok(ValueKind::Record {
@@ -1565,14 +1648,14 @@ impl Checker<'_> {
                         }
                     }
                     match self.frozen(name) {
-                        Freeze::Exclusive => {
+                        Freeze::Exclusive(capture) => {
                             return Err(validation(format!(
-                                "cannot move {name} while a bound method value holds it exclusively"
+                                "cannot move {name} while {capture} holds it exclusively"
                             )));
                         }
-                        Freeze::Shared if !copyable => {
+                        Freeze::Shared(capture) if !copyable => {
                             return Err(validation(format!(
-                                "cannot move {name} while a bound method value borrows it"
+                                "cannot move {name} while {capture} borrows it"
                             )));
                         }
                         _ => {}
@@ -1635,27 +1718,47 @@ impl Checker<'_> {
     /// exclusive capture freezes every use, a shared capture forbids moves
     /// and mutation. Captures end when their scope ends.
     fn frozen(&self, root: &str) -> Freeze {
-        let mut shared = false;
+        let mut shared = None;
         for scope in &self.scopes {
             for place in scope.values() {
-                let Some(bound) = &place.bound else {
-                    continue;
-                };
-                if bound.root != root {
-                    continue;
+                if let Some(bound) = &place.bound {
+                    if bound.root != root {
+                        continue;
+                    }
+                    match bound.operation.mode {
+                        super::operations::ReceiverMode::Exclusive => {
+                            return Freeze::Exclusive(Capture::Bound)
+                        }
+                        super::operations::ReceiverMode::Shared => {
+                            shared = Some(Capture::Bound);
+                        }
+                        // An owning capture moved the root at capture time.
+                        super::operations::ReceiverMode::Owning => {}
+                    }
                 }
-                match bound.operation.mode {
-                    super::operations::ReceiverMode::Exclusive => return Freeze::Exclusive,
-                    super::operations::ReceiverMode::Shared => shared = true,
-                    // An owning capture moved the root at capture time.
-                    super::operations::ReceiverMode::Owning => {}
+                // A live handle freezes its receiver like a capture of the
+                // same strength (C10): a shared handle forbids moves and
+                // mutation, an exclusive handle forbids every use, and an
+                // owning handle moved a non-copyable root at construction.
+                if let Some(handle) = &place.handle {
+                    if handle.root != root || handle.consumed {
+                        continue;
+                    }
+                    match handle.view {
+                        super::dispatch::HandleView::Exclusive => {
+                            return Freeze::Exclusive(Capture::Handle)
+                        }
+                        super::dispatch::HandleView::Shared => {
+                            shared = shared.or(Some(Capture::Handle));
+                        }
+                        super::dispatch::HandleView::Owning => {}
+                    }
                 }
             }
         }
-        if shared {
-            Freeze::Shared
-        } else {
-            Freeze::None
+        match shared {
+            Some(capture) => Freeze::Shared(capture),
+            None => Freeze::None,
         }
     }
 
@@ -1670,6 +1773,15 @@ impl Checker<'_> {
         }
         let operation = call.method.to_string();
         if let Some((root, members)) = self.place_path(&call.receiver) {
+            // A whole-local receiver may name a live handle: the slot call
+            // dispatches through the handle's exact implementation (C10).
+            if members.is_empty() {
+                if let Some(place) = self.lookup(&root).cloned() {
+                    if let Some(value) = place.handle.clone() {
+                        return self.handle_slot_call(call, root, value);
+                    }
+                }
+            }
             // A place receiver: the ownership rules of the rooted place
             // supply the borrow or the move.
             let target = self.resolve_place(&root, &members, false)?;
@@ -1773,9 +1885,9 @@ impl Checker<'_> {
                     }
                     _ => {}
                 }
-                if let Freeze::Shared = self.frozen(root) {
+                if let Freeze::Shared(capture) = self.frozen(root) {
                     return Err(validation(format!(
-                        "cannot take a mutable receiver of {root} while a bound method value borrows it"
+                        "cannot take a mutable receiver of {root} while {capture} borrows it"
                     )));
                 }
             }
@@ -1800,14 +1912,14 @@ impl Checker<'_> {
                 let copyable = members.is_empty()
                     && self.context.copyable(hash, &mut BTreeMap::new())?;
                 match self.frozen(root) {
-                    Freeze::Exclusive => {
+                    Freeze::Exclusive(capture) => {
                         return Err(validation(format!(
-                            "cannot use {root} while a bound method value holds it exclusively"
+                            "cannot use {root} while {capture} holds it exclusively"
                         )));
                     }
-                    Freeze::Shared if !copyable => {
+                    Freeze::Shared(capture) if !copyable => {
                         return Err(validation(format!(
-                            "cannot move {root} while a bound method value borrows it"
+                            "cannot move {root} while {capture} borrows it"
                         )));
                     }
                     _ => {}
@@ -1849,9 +1961,9 @@ impl Checker<'_> {
             // unknown member.
             return Ok(None);
         };
-        if let Freeze::Exclusive = self.frozen(root) {
+        if let Freeze::Exclusive(capture) = self.frozen(root) {
             return Err(validation(format!(
-                "cannot capture {root} while a bound method value holds it exclusively"
+                "cannot capture {root} while {capture} holds it exclusively"
             )));
         }
         match resolved.mode {
@@ -1873,9 +1985,9 @@ impl Checker<'_> {
                         "cannot capture immutable local {root} exclusively; declare it with let mut"
                     )));
                 }
-                if let Freeze::Shared = self.frozen(root) {
+                if let Freeze::Shared(capture) = self.frozen(root) {
                     return Err(validation(format!(
-                        "cannot capture {root} exclusively while a bound method value borrows it"
+                        "cannot capture {root} exclusively while {capture} borrows it"
                     )));
                 }
             }
@@ -1890,9 +2002,9 @@ impl Checker<'_> {
                         "cannot expose {root}: the record is not fully initialized"
                     )));
                 }
-                if let Freeze::Shared = self.frozen(root) {
+                if let Freeze::Shared(capture) = self.frozen(root) {
                     return Err(validation(format!(
-                        "cannot move {root} while a bound method value borrows it"
+                        "cannot move {root} while {capture} borrows it"
                     )));
                 }
                 if !self.context.copyable(&hash, &mut self.copyable)? {
@@ -1905,6 +2017,230 @@ impl Checker<'_> {
             root: root.to_owned(),
             operation: resolved,
         }))
+    }
+
+    // -- dynamic handles (C10) ----------------------------------------------
+
+    /// One reserved handle construction
+    /// `protocol_handle("sha256:<protocol_impl_hash>", receiver)`.
+    /// The handle pins an exact admitted implementation; the receiver is a
+    /// whole owned local place whose revision matches the implementation's
+    /// declaration, spelled plainly for an owning view, or `&`/`&mut` for
+    /// a shared or exclusive view.
+    fn handle_construction(&mut self, call: &syn::ExprCall) -> Result<ValueKind> {
+        let mut args = call.args.iter();
+        let Some(Expr::Lit(literal)) = args.next() else {
+            return Err(validation(
+                "protocol_handle requires a literal implementation hash",
+            ));
+        };
+        let syn::Lit::Str(text) = &literal.lit else {
+            return Err(validation(
+                "protocol_handle requires a literal implementation hash",
+            ));
+        };
+        let spelled = text.value();
+        let key = if let Some(rest) = spelled.strip_prefix("sha256:") {
+            format!("sha256:{rest}")
+        } else {
+            format!("sha256:{spelled}")
+        };
+        let Some(receiver) = args.next() else {
+            return Err(validation("protocol_handle requires a receiver"));
+        };
+        if args.next().is_some() {
+            return Err(validation("protocol_handle takes the implementation and the receiver"));
+        }
+        // The view follows the receiver spelling: `&` shares, `&mut` takes
+        // exclusively, and a plain spelling owns an owned place or shares
+        // the exclusivity of an exclusive-borrow place (the C04 pass-through
+        // convention).
+        let (mut view, place_expr) = match receiver {
+            Expr::Reference(reference) if reference.attrs.is_empty() => {
+                let view = if reference.mutability.is_some() {
+                    super::dispatch::HandleView::Exclusive
+                } else {
+                    super::dispatch::HandleView::Shared
+                };
+                (view, reference.expr.as_ref())
+            }
+            other => (super::dispatch::HandleView::Owning, other),
+        };
+        let Some((root, members)) = self.place_path(place_expr) else {
+            return Err(validation(
+                "the receiver of a handle is a local place rooted at a local",
+            ));
+        };
+        if !members.is_empty() {
+            return Err(validation(
+                "the receiver of a handle is a whole local place, not a member path",
+            ));
+        }
+        let place = self
+            .lookup(&root)
+            .ok_or_else(|| validation(format!("unknown local {root}")))?
+            .clone();
+        if place.bound.is_some() || place.handle.is_some() {
+            return Err(validation(format!(
+                "the receiver of a handle is a record place; {root} holds a callable or handle value"
+            )));
+        }
+        if place.moved {
+            return Err(validation(format!("use after move: {root}")));
+        }
+        let MemberKind::Record(revision) = &place.kind else {
+            return Err(validation(format!(
+                "the receiver of a handle is a record place; {root} is not one"
+            )));
+        };
+        if place.mode == Mode::Shared {
+            return Err(validation(format!(
+                "the receiver of a handle is an owned or exclusive place; {root} is shared"
+            )));
+        }
+        if place.mode == Mode::Exclusive && view == super::dispatch::HandleView::Owning {
+            // A plain spelling over an exclusive borrow passes the
+            // borrow's exclusivity through (the C04 convention); it never
+            // moves the borrowed place.
+            view = super::dispatch::HandleView::Exclusive;
+        }
+        let revision = revision.clone();
+        let handle = super::dispatch::resolve_handle(self.package, &key)?;
+        if handle.struct_impl_hash != revision {
+            return Err(validation(format!(
+                "the receiver {root} does not match the implementation's receiver revision: \
+                 {key} declares {}, the receiver carries {}",
+                handle.struct_impl_hash, revision
+            )));
+        }
+        if !place.complete() {
+            return Err(validation(format!(
+                "cannot expose {root}: the record is not fully initialized"
+            )));
+        }
+        let copyable = self.context.copyable(&revision, &mut self.copyable)?;
+        match view {
+            super::dispatch::HandleView::Exclusive => {
+                // An exclusive view over an owned place reborrows it, so
+                // the local must be mutable; over an exclusive borrow the
+                // place is already mutable.
+                if place.mode == Mode::Owned && !place.mutable {
+                    return Err(validation(format!(
+                        "an exclusive handle receiver requires a mutable local: declare {root} with let mut"
+                    )));
+                }
+            }
+            super::dispatch::HandleView::Owning | super::dispatch::HandleView::Shared => {}
+        }
+        match self.frozen(&root) {
+            Freeze::Exclusive(capture) => {
+                return Err(validation(format!(
+                    "cannot capture {root} while {capture} holds it exclusively"
+                )));
+            }
+            Freeze::Shared(capture) if view != super::dispatch::HandleView::Shared => {
+                return Err(validation(format!(
+                    "cannot capture {root} exclusively while {capture} borrows it"
+                )));
+            }
+            _ => {}
+        }
+        if view == super::dispatch::HandleView::Owning && !copyable {
+            // The owning handle moves the receiver at construction.
+            self.lookup_mut(&root).expect("tracked place").moved = true;
+        }
+        Ok(ValueKind::Handle(HandleValue {
+            handle,
+            root,
+            place_mode: place.mode,
+            view,
+            consumed: false,
+        }))
+    }
+
+    /// Invoke one slot through a handle:
+    /// `h.slot(arguments…)`. The slot must exist in the handle's
+    /// implementation, its receiver mode must be supplied by the handle's
+    /// view, and a consuming slot consumes the owning handle exactly once.
+    fn handle_slot_call(
+        &mut self,
+        call: &syn::ExprMethodCall,
+        name: String,
+        value: HandleValue,
+    ) -> Result<ValueKind> {
+        let HandleValue {
+            handle,
+            root,
+            place_mode,
+            view,
+            consumed,
+        } = value;
+        if consumed {
+            return Err(validation(format!(
+                "use after move: the handle {name} was consumed by its owning slot; a consumed \
+                 handle never dispatches again"
+            )));
+        }
+        let operation = call.method.to_string();
+        let Some(slot) = handle.slot(&operation) else {
+            return Err(validation(format!(
+                "the protocol implementation {} of protocol {} provides no slot {operation:?}",
+                handle.protocol_impl_hash, handle.protocol_hash
+            )));
+        };
+        if !view.admits(slot.mode) {
+            return Err(validation(format!(
+                "cannot invoke {operation:?} through a {} handle: {}",
+                view.as_str(),
+                match slot.mode {
+                    llmlang_spg::SelfMode::Exclusive =>
+                        "an exclusive slot needs an exclusive or owning view".to_owned(),
+                    llmlang_spg::SelfMode::Owning =>
+                        "a consuming slot needs an owning handle".to_owned(),
+                    llmlang_spg::SelfMode::Shared =>
+                        "a shared slot is always invocable".to_owned(),
+                }
+            )));
+        }
+        // An exclusive slot reborrow takes the receiver mutably; an owned
+        // receiver place must be a mutable local, an exclusive-borrow place
+        // is mutable by its mode.
+        if slot.mode == llmlang_spg::SelfMode::Exclusive
+            && !self.lookup(&root).is_some_and(|place| {
+                place.mutable || place.mode == Mode::Exclusive || place.param
+            })
+        {
+            return Err(validation(format!(
+                "the exclusive slot {operation:?} needs a mutable receiver: declare {root} with let mut"
+            )));
+        }
+        // The receiver root was validated at construction; the dispatch
+        // spells it according to the slot mode.
+        let _ = &root;
+        let parameters = slot
+            .signature
+            .typed["parameters"]
+            .as_array()
+            .expect("typed parameters")
+            .get(1..)
+            .expect("the receiver parameter is checked")
+            .to_vec();
+        let arguments = call.args.iter().collect::<Vec<_>>();
+        self.arguments(&arguments, &parameters)?;
+        // The exposure of the receiver to the exact provider is the call
+        // itself; the state contour derives the observation duties from
+        // the dispatch call. Freeze bookkeeping stays as at construction.
+        if view.consumes(slot.mode) {
+            self.lookup_mut(&name).expect("handle place").handle =
+                Some(HandleValue {
+                    handle: handle.clone(),
+                    root,
+                    place_mode,
+                    view,
+                    consumed: true,
+                });
+        }
+        self.result_kind(&slot.signature.typed["result"])
     }
 
     /// One record literal: declaration-ordered initializers, all members,
@@ -2049,6 +2385,11 @@ impl Checker<'_> {
             return Ok(ValueKind::Plain);
         } else if name.starts_with("builtin__") {
             return Ok(ValueKind::Plain);
+        } else if name == "protocol_handle" {
+            // C10: the reserved handle-construction form. A bare call of
+            // the reserved name is always the constructor, never an
+            // interface binding.
+            return self.handle_construction(call);
         } else if super::regions::is_primitive(&name) {
             // C07: a bare call of a reserved region primitive is always the
             // primitive, never an interface binding.
@@ -2214,9 +2555,17 @@ impl Checker<'_> {
                 "bound method value {root} is not a place; call it"
             )));
         }
-        if matches!(self.frozen(&root), Freeze::Shared | Freeze::Exclusive) {
+        if place.handle.is_some() {
             return Err(validation(format!(
-                "cannot lock {root} while a bound method value holds it"
+                "handle {root} is not a place; invoke its slots"
+            )));
+        }
+        if matches!(
+            self.frozen(&root),
+            Freeze::Shared(_) | Freeze::Exclusive(_)
+        ) {
+            return Err(validation(format!(
+                "cannot lock {root} while a bound method value or a handle holds it"
             )));
         }
         match place.mode {
@@ -2370,6 +2719,12 @@ impl Checker<'_> {
                             parameter["name"].as_str().unwrap_or("?")
                         )));
                     }
+                    if matches!(kind, ValueKind::Handle(_)) {
+                        return Err(deny(argument.span(), format!(
+                            "parameter {}: a handle is not a value; invoke its slots",
+                            parameter["name"].as_str().unwrap_or("?")
+                        )));
+                    }
                 }
             }
         }
@@ -2452,14 +2807,14 @@ impl Checker<'_> {
         }
         if mode == "exclusive" {
             match self.frozen(&root) {
-                Freeze::Exclusive => {
+                Freeze::Exclusive(capture) => {
                     return Err(deny(reference.span(), format!(
-                        "cannot use {root} while a bound method value holds it exclusively"
+                        "cannot use {root} while {capture} holds it exclusively"
                     )));
                 }
-                Freeze::Shared => {
+                Freeze::Shared(capture) => {
                     return Err(deny(reference.span(), format!(
-                        "cannot take &mut of {root} while a bound method value borrows it"
+                        "cannot take &mut of {root} while {capture} borrows it"
                     )));
                 }
                 Freeze::None => {}
@@ -4479,4 +4834,567 @@ mod tests {
             error
         );
     }
+
+    // -- dynamic handles and dispatch (C10) ---------------------------------
+
+    use llmlang_spg::ProtocolSlot;
+
+    /// Stage one function-kind slot contract under a fixture key.
+    fn stage_slot_contract(package: &mut Package, key: &str) -> String {
+        let identity = format!(
+            "sha256:{}",
+            llmlang_spg::content_hash("contract", &json!({"name": key})).unwrap()
+        );
+        package.tables.get_mut("contracts").unwrap().insert(
+            identity.clone(),
+            json!({
+                "contract_hash": identity, "contract_kind": "function",
+                "user_request_texts": [], "review_records": []
+            }),
+        );
+        identity
+    }
+
+    /// Stage one slot provider with a substituted canonical signature.
+    fn stage_slot_provider(package: &mut Package, substituted: &Value, body: &str) -> String {
+        let signature = package.stage_function_signature(substituted).unwrap();
+        let provided = stage_slot_contract(package, body);
+        let identity = format!(
+            "sha256:{}",
+            llmlang_spg::content_hash("provider", &json!({"body": body, "signature": signature}))
+                .unwrap()
+        );
+        package.tables.get_mut("functions").expect("functions").insert(
+            identity.clone(),
+            json!({
+                "impl_hash": identity, "function_signature_hash": signature,
+                "canonical_body": body, "arch": "", "os": "",
+                "provided_contract_hash": provided,
+            }),
+        );
+        identity
+    }
+
+    /// The substituted provider signature of one slot spelling.
+    fn substituted(manifest: &llmlang_spg::Manifest, text: &str, receiver: &str) -> Value {
+        let decoded = llmlang_spg::decode_slot_signature(manifest, text).unwrap();
+        llmlang_spg::substitute_self(&decoded, receiver).unwrap()
+    }
+
+    /// The dispatch fixture over the record fixture: the protocol
+    /// `trace.Grip` with the shared `hold`, the exclusive `turn`, and the
+    /// consuming `use_up` slots; two implementations over `trace.Pair`
+    /// (distinct provider behaviors), and one over `trace.Seal`.
+    fn handles_fixture() -> (Package, StructureContext, String, String, String, String) {
+        let (mut package, context) = fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap().to_owned();
+        let seal = context.catalog.resolve("trace.Seal").unwrap().to_owned();
+        let slot = |mode: &str, extra: Value, result: &str| {
+            let mut parameters = vec![json!({"name": "self", "type": {"self": mode}})];
+            if !extra.is_null() {
+                parameters.push(extra);
+            }
+            json!({"parameters": parameters, "result": result})
+        };
+        let hold_signature = package
+            .stage_function_signature(&slot("shared", Value::Null, "I64"))
+            .unwrap();
+        let turn_signature = package
+            .stage_function_signature(&slot(
+                "exclusive",
+                json!({"name": "amount", "type": "I64"}),
+                "I64",
+            ))
+            .unwrap();
+        let use_signature = package
+            .stage_function_signature(&slot("owning", Value::Null, "I64"))
+            .unwrap();
+        let contracts = [
+            stage_slot_contract(&mut package, "hold"),
+            stage_slot_contract(&mut package, "turn"),
+            stage_slot_contract(&mut package, "use_up"),
+        ];
+        let protocol = package
+            .stage_protocol(
+                "trace.Grip",
+                &[
+                    ProtocolSlot {
+                        name: "hold".into(),
+                        function_signature_hash: hold_signature.clone(),
+                        public_contract_hash: contracts[0].clone(),
+                    },
+                    ProtocolSlot {
+                        name: "turn".into(),
+                        function_signature_hash: turn_signature.clone(),
+                        public_contract_hash: contracts[1].clone(),
+                    },
+                    ProtocolSlot {
+                        name: "use_up".into(),
+                        function_signature_hash: use_signature.clone(),
+                        public_contract_hash: contracts[2].clone(),
+                    },
+                ],
+            )
+            .unwrap();
+        let hold_a = substituted(&package.manifest, r#"(self: {"self":"shared"}) -> I64"#, &pair);
+        let turn_a = substituted(&package.manifest, r#"(self: {"self":"exclusive"}, amount: I64) -> I64"#, &pair);
+        let use_a = substituted(&package.manifest, r#"(self: {"self":"owning"}) -> I64"#, &pair);
+        let providers_a = [
+            (
+                "hold".to_owned(),
+                stage_slot_provider(&mut package, &hold_a, r"{ self.left }"),
+            ),
+            (
+                "turn".to_owned(),
+                stage_slot_provider(
+                    &mut package,
+                    &turn_a,
+                    r"{ self.left = self.left + amount; self.left }",
+                ),
+            ),
+            (
+                "use_up".to_owned(),
+                stage_slot_provider(&mut package, &use_a, r"{ self.left }"),
+            ),
+        ];
+        let impl_a = package
+            .stage_protocol_implementation(&protocol, &pair, &providers_a)
+            .unwrap();
+        let hold_b = substituted(&package.manifest, r#"(self: {"self":"shared"}) -> I64"#, &pair);
+        let turn_b = substituted(&package.manifest, r#"(self: {"self":"exclusive"}, amount: I64) -> I64"#, &pair);
+        let use_b = substituted(&package.manifest, r#"(self: {"self":"owning"}) -> I64"#, &pair);
+        let providers_b = [
+            (
+                "hold".to_owned(),
+                stage_slot_provider(&mut package, &hold_b, r"{ self.right }"),
+            ),
+            (
+                "turn".to_owned(),
+                stage_slot_provider(
+                    &mut package,
+                    &turn_b,
+                    r"{ self.right = self.right + amount + amount; self.right }",
+                ),
+            ),
+            (
+                "use_up".to_owned(),
+                stage_slot_provider(&mut package, &use_b, r"{ self.right }"),
+            ),
+        ];
+        let impl_b = package
+            .stage_protocol_implementation(&protocol, &pair, &providers_b)
+            .unwrap();
+        let hold_s = substituted(&package.manifest, r#"(self: {"self":"shared"}) -> I64"#, &seal);
+        let turn_s = substituted(&package.manifest, r#"(self: {"self":"exclusive"}, amount: I64) -> I64"#, &seal);
+        let use_s = substituted(&package.manifest, r#"(self: {"self":"owning"}) -> I64"#, &seal);
+        let providers_seal = [
+            (
+                "hold".to_owned(),
+                stage_slot_provider(&mut package, &hold_s, r"{ self.id }"),
+            ),
+            (
+                "turn".to_owned(),
+                stage_slot_provider(&mut package, &turn_s, r"{ self.id + amount }"),
+            ),
+            (
+                "use_up".to_owned(),
+                stage_slot_provider(&mut package, &use_s, r"{ self.id }"),
+            ),
+        ];
+        let impl_seal = package
+            .stage_protocol_implementation(&protocol, &seal, &providers_seal)
+            .unwrap();
+        (package, context, protocol, impl_a, impl_b, impl_seal)
+    }
+
+    fn check_handles(
+        package: &Package,
+        context: &StructureContext,
+        signature: &Value,
+        body: &str,
+    ) -> Result<()> {
+        check(package, context, body, signature)
+    }
+
+    #[test]
+    fn handles_construct_with_views_and_dispatch_through_their_implementations() {
+        let (package, context, _protocol, impl_a, impl_b, _impl_seal) = handles_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        // An owning handle invokes shared, exclusive, and consuming slots.
+        let owned = json!({"parameters": [], "result": {"struct_impl_hash": pair}});
+        check_handles(
+            &package,
+            &context,
+            &owned,
+            &format!(
+                r#"{{
+                    let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", pair);
+                    let read = h.hold();
+                    let turned = h.turn(3i64);
+                    let used = h.use_up();
+                    read + turned + used
+                }}"#
+            ),
+        )
+        .unwrap();
+        // A shared handle invokes a shared slot.
+        let shared_param = json!({"parameters": [], "result": {"struct_impl_hash": pair}});
+        check_handles(
+            &package,
+            &context,
+            &shared_param,
+            &format!(
+                r#"{{
+                    let pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", &pair);
+                    h.hold()
+                }}"#
+            ),
+        )
+        .unwrap();
+        // An exclusive handle reborrow (shared) and exclusive slots.
+        check_handles(
+            &package,
+            &context,
+            &shared_param,
+            &format!(
+                r#"{{
+                    let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_b}", &mut pair);
+                    h.hold() + h.turn(1i64)
+                }}"#
+            ),
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn an_exclusive_slot_through_a_shared_handle_is_rejected() {
+        let (package, context, _protocol, impl_a, _b, _seal) = handles_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let signature = json!({"parameters": [], "result": {"struct_impl_hash": pair}});
+        let error = check_handles(
+            &package,
+            &context,
+            &signature,
+            &format!(
+                r#"{{
+                    let pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", &pair);
+                    h.turn(1i64)
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("shared handle"),
+            "{}",
+            error.message
+        );
+        // A consuming slot through a shared handle is rejected too.
+        let error = check_handles(
+            &package,
+            &context,
+            &signature,
+            &format!(
+                r#"{{
+                    let pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", &pair);
+                    h.use_up()
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(error.message.contains("owning handle"), "{}", error.message);
+        // And through an exclusive handle.
+        let error = check_handles(
+            &package,
+            &context,
+            &signature,
+            &format!(
+                r#"{{
+                    let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", &mut pair);
+                    h.use_up()
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(error.message.contains("owning handle"), "{}", error.message);
+    }
+
+    #[test]
+    fn reuse_after_consumption_is_rejected() {
+        let (package, context, _protocol, impl_a, _b, _seal) = handles_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let owned = json!({"parameters": [], "result": {"struct_impl_hash": pair}});
+        let consuming_twice = format!(
+            r#"{{
+                let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                let h = protocol_handle("{impl_a}", pair);
+                let first = h.use_up();
+                let second = h.use_up();
+                first + second
+            }}"#
+        );
+        let error = check_handles(&package, &context, &owned, &consuming_twice).unwrap_err();
+        assert!(
+            error.message.contains("consumed"),
+            "{}",
+            error.message
+        );
+        // Any later use of the consumed handle is rejected, including a
+        // shared slot after the consuming call.
+        let later_use = format!(
+            r#"{{
+                let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                let h = protocol_handle("{impl_a}", pair);
+                let used = h.use_up();
+                h.hold() + used
+            }}"#
+        );
+        let error = check_handles(&package, &context, &owned, &later_use).unwrap_err();
+        assert!(error.message.contains("consumed"), "{}", error.message);
+    }
+
+    #[test]
+    fn handle_construction_requires_the_matching_receiver_revision() {
+        let (package, context, _protocol, impl_a, _b, impl_seal) = handles_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let seal = context.catalog.resolve("trace.Seal").unwrap();
+        // The Pair implementation rejects a Seal receiver. The record-typed
+        // result keeps the caller on the record checker path.
+        let error = check_handles(
+            &package,
+            &context,
+            &json!({"parameters": [], "result": {"struct_impl_hash": seal}}),
+            &format!(
+                r#"{{
+                    let mut seal = trace::Seal {{ id: 7i64 }};
+                    let h = protocol_handle("{impl_a}", &mut seal);
+                    h.hold()
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("does not match"),
+            "{}",
+            error.message
+        );
+        // The Seal implementation accepts the Seal receiver.
+        check_handles(
+            &package,
+            &context,
+            &json!({"parameters": [], "result": {"struct_impl_hash": seal}}),
+            &format!(
+                r#"{{
+                    let mut seal = trace::Seal {{ id: 7i64 }};
+                    let h = protocol_handle("{impl_seal}", &mut seal);
+                    h.hold()
+                }}"#
+            ),
+        )
+        .unwrap();
+        // An unknown implementation identity never constructs a handle.
+        let error = check_handles(
+            &package,
+            &context,
+            &json!({"parameters": [], "result": {"struct_impl_hash": pair}}),
+            r#"{
+                let pair = trace::Pair { left: 1i64, right: 2i64 };
+                let h = protocol_handle("sha256:0000000000000000000000000000000000000000000000000000000000000000", &pair);
+                h.hold()
+            }"#,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("implementation"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
+    fn unknown_slots_and_arity_mismatches_are_diagnostics() {
+        let (package, context, _protocol, impl_a, _b, _seal) = handles_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let owned = json!({"parameters": [], "result": {"struct_impl_hash": pair}});
+        let error = check_handles(
+            &package,
+            &context,
+            &owned,
+            &format!(
+                r#"{{
+                    let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", pair);
+                    h.missing()
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(error.message.contains("slot"), "{}", error.message);
+        let error = check_handles(
+            &package,
+            &context,
+            &owned,
+            &format!(
+                r#"{{
+                    let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", pair);
+                    h.turn()
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("arguments"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
+    fn live_handles_obey_the_receiver_ownership_rules() {
+        let (package, context, _protocol, impl_a, _b, impl_seal) = handles_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let seal = context.catalog.resolve("trace.Seal").unwrap();
+        // A shared handle freezes its receiver: no mutation while it lives.
+        // The record-typed results keep the callers on the record path.
+        let signature = json!({"parameters": [], "result": {"struct_impl_hash": pair}});
+        let error = check_handles(
+            &package,
+            &context,
+            &signature,
+            &format!(
+                r#"{{
+                    let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", &pair);
+                    pair.left = 9i64;
+                    h.hold()
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("while a handle borrows it"),
+            "{}",
+            error.message
+        );
+        // An exclusive handle freezes every use of its receiver.
+        let error = check_handles(
+            &package,
+            &context,
+            &signature,
+            &format!(
+                r#"{{
+                    let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", &mut pair);
+                    let copy = pair;
+                    h.hold() + copy.left
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("while a handle holds it exclusively"),
+            "{}",
+            error.message
+        );
+        // An owning handle moves a non-copyable receiver at construction.
+        let seal_signature = json!({"parameters": [], "result": {"struct_impl_hash": seal}});
+        let error = check_handles(
+            &package,
+            &context,
+            &seal_signature,
+            &format!(
+                r#"{{
+                    let seal = trace::Seal {{ id: 7i64 }};
+                    let h = protocol_handle("{impl_seal}", seal);
+                    let again = seal;
+                    h.hold() + again.id
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(error.message.contains("use after move"), "{}", error.message);
+        // An exclusive or owning receiver requires a mutable local.
+        let error = check_handles(
+            &package,
+            &context,
+            &json!({"parameters": [], "result": {"struct_impl_hash": pair}}),
+            &format!(
+                r#"{{
+                    let pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", &mut pair);
+                    h.turn(1i64)
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("let mut"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
+    fn handles_do_not_cross_callable_boundaries() {
+        let (package, context, _protocol, impl_a, impl_b, _seal) = handles_fixture();
+        let pair = context.catalog.resolve("trace.Pair").unwrap();
+        let owned = json!({"parameters": [], "result": {"struct_impl_hash": pair}});
+        // A handle does not leave its binding as a value.
+        let error = check_handles(
+            &package,
+            &context,
+            &owned,
+            &format!(
+                r#"{{
+                    let mut pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let h = protocol_handle("{impl_a}", pair);
+                    h
+                }}"#
+            ),
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("handle"),
+            "{}",
+            error.message
+        );
+        // Two handles over independent receivers dispatch independently
+        // through the same call-site shape; two handles over one receiver
+        // (shared views) share the referenced state.
+        check_handles(
+            &package,
+            &context,
+            &owned,
+            &format!(
+                r#"{{
+                    let mut first = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let mut second = trace::Pair {{ left: 10i64, right: 20i64 }};
+                    let a = protocol_handle("{impl_a}", &mut first);
+                    let b = protocol_handle("{impl_b}", &mut second);
+                    a.turn(1i64) + b.turn(1i64)
+                }}"#
+            ),
+        )
+        .unwrap();
+        check_handles(
+            &package,
+            &context,
+            &json!({"parameters": [], "result": "I64"}),
+            &format!(
+                r#"{{
+                    let pair = trace::Pair {{ left: 1i64, right: 2i64 }};
+                    let a = protocol_handle("{impl_a}", &pair);
+                    let b = protocol_handle("{impl_b}", &pair);
+                    a.hold() + b.hold()
+                }}"#
+            ),
+        )
+        .unwrap();
+   }
 }

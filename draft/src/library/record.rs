@@ -511,6 +511,12 @@ table_records! {
         public_contract_hash: (false, "publicContractHash"),
         caller_required_contract_hash: (false, "callerRequiredContractHash"),
         verification_context_hash: (true, "verificationContextHash"),
+        // C10 dynamic dispatch: optional scoping columns of candidate call
+        // obligations (protocol, implementation identity, slot). Rows
+        // without dispatch content omit them.
+        protocol_hash: (false, "protocolHash"),
+        protocol_impl_hash: (false, "protocolImplHash"),
+        protocol_slot: (false, "protocolSlot"),
     },
     "verification_runs" => VerificationRun(VerificationRunRecord) [run_id] {
         run_id: (true, "runId"),

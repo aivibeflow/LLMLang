@@ -288,6 +288,9 @@ struct SourceCalls<'a> {
     names: BTreeSet<String>,
     arities: BTreeMap<String, BTreeSet<usize>>,
     direct: BTreeSet<ResolvedCall>,
+    /// The lowered dispatch pins of dynamic slot calls (C10): exact
+    /// (provider, required slot contract) pairs the lowering pass emitted.
+    dispatch: BTreeSet<(String, String)>,
     error: Option<ServerError>,
     language_version: &'a str,
     structures: Option<&'a super::records::StructureContext>,
@@ -475,7 +478,20 @@ fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
             "contract",
         )?,
         binding: None,
+        dispatch: None,
     })
+}
+
+/// The lowered dispatch pin of one dynamic slot call (C10):
+/// `dispatch(provider, contract, arguments…)`. Only the lowering pass
+/// spells this form; resolution admits it because it resolves to an exact
+/// slot provider of a staged protocol implementation.
+fn dispatch_pin(call: &syn::ExprCall) -> Result<(String, String)> {
+    use syn::spanned::Spanned;
+    let mut args = call.args.iter();
+    let provider = super::scalar_source::exact_hash(args.next(), call.span(), "implementation")?;
+    let contract = super::scalar_source::exact_hash(args.next(), call.span(), "contract")?;
+    Ok((provider, contract))
 }
 
 impl VisitMut for SourceCalls<'_> {
@@ -733,6 +749,18 @@ impl VisitMut for SourceCalls<'_> {
                         self.error.get_or_insert(error);
                     }
                 }
+            } else if name == super::dispatch::DISPATCH {
+                // The reserved lowered dispatch pin of a dynamic slot call
+                // (C10). Only the lowering pass spells this form; it never
+                // joins the interface resolution or the plain call edges.
+                match dispatch_pin(call) {
+                    Ok(pin) => {
+                        self.dispatch.insert(pin);
+                    }
+                    Err(error) => {
+                        self.error.get_or_insert(error);
+                    }
+                }
             } else if bound_local {
                 // A bound method value invoked in place (C04): the lowering
                 // pass produced this local closure call.
@@ -905,7 +933,11 @@ fn resolve_source(
     bindings: &CallBindings,
     target: Target<'_>,
     structures: Option<&super::records::StructureContext>,
-) -> Result<(BTreeMap<String, Call>, BTreeSet<ResolvedCall>)> {
+) -> Result<(
+    BTreeMap<String, Call>,
+    BTreeSet<ResolvedCall>,
+    BTreeSet<super::dispatch::DispatchCall>,
+)> {
     let catalog = bindings
         .get(row["impl_hash"].as_str().unwrap())
         .ok_or_else(|| validation("missing native interface catalog"))?;
@@ -927,6 +959,78 @@ fn resolve_source(
         if required["contract_kind"] != "function" {
             return Err(validation("direct call requires a function contract"));
         }
+    }
+    // The lowered dynamic slot calls (C10): every dispatch pin resolves to
+    // the exact slot provider of one staged protocol implementation, and
+    // its metadata carries the protocol, slot, implementation identity, and
+    // receiver revision the candidate obligations scope to. The selected
+    // provider joins the build's callees but not the plain call edges: the
+    // candidate obligations cover it per reachable provider.
+    let mut dispatch = BTreeSet::new();
+    for (provider, contract) in &source.dispatch {
+        let function = package.tables["functions"]
+            .get(provider)
+            .ok_or_else(|| validation("the dispatch pin does not resolve to a provider"))?;
+        check_direct_target(function)?;
+        let contract_row = package.tables["contracts"]
+            .get(contract)
+            .ok_or_else(|| validation("the dispatch pin does not resolve to a contract"))?;
+        if contract_row["contract_kind"] != "function" {
+            return Err(validation("a dispatch pin requires a function contract"));
+        }
+        let mut matches = BTreeSet::new();
+        for impl_row in package
+            .tables
+            .get("protocol_implementations")
+            .map(|rows| rows.values())
+            .into_iter()
+            .flatten()
+        {
+            let (Some(protocol_hash), Some(protocol_impl_hash), Some(struct_impl_hash)) = (
+                impl_row["protocol_hash"].as_str(),
+                impl_row["protocol_impl_hash"].as_str(),
+                impl_row["struct_impl_hash"].as_str(),
+            ) else {
+                continue;
+            };
+            for slot_provider in impl_row["providers"].as_array().into_iter().flatten() {
+                if slot_provider["impl_hash"].as_str() != Some(provider.as_str()) {
+                    continue;
+                }
+                let Some(slot) = slot_provider["slot"].as_str() else {
+                    continue;
+                };
+                let slot_contract =
+                    super::dispatch::slot_public_contract(package, protocol_hash, slot)?;
+                if slot_contract.trim_start_matches("sha256:")
+                    != contract.trim_start_matches("sha256:")
+                {
+                    return Err(validation(
+                        "the dispatch pin's required contract is not the slot's public contract",
+                    ));
+                }
+                matches.insert(super::dispatch::DispatchCall {
+                    protocol_hash: protocol_hash.to_owned(),
+                    protocol_impl_hash: protocol_impl_hash.to_owned(),
+                    struct_impl_hash: struct_impl_hash.to_owned(),
+                    slot: slot.to_owned(),
+                    provider: provider.clone(),
+                    required_contract_hash: slot_contract,
+                });
+            }
+        }
+        // One provider may serve the same slot in several implementations
+        // (callable compatibility fixes the receiver revision and the slot
+        // contract, so every match agrees on the protocol, slot, and
+        // receiver); the resolution picks the smallest implementation
+        // identity deterministically, and the candidate obligations carry
+        // each implementation's own scoping identity.
+        let Some(call) = matches.pop_first() else {
+            return Err(validation(
+                "the dispatch pin does not resolve to an exact slot provider",
+            ));
+        };
+        dispatch.insert(call);
     }
     for (source_name, binding) in interface_calls(source.names, catalog)? {
         let ((binding_arch, binding_os), implementation) = binding.select(target, &package.tables["functions"])?;
@@ -979,22 +1083,27 @@ fn resolve_source(
                 binding_os: binding_os.into(),
                 interface: binding.pin.clone(),
             }),
+            dispatch: None,
         });
     }
-    Ok((calls, resolved))
+    Ok((calls, resolved, dispatch))
 }
 
 fn authoring_resolution(
     owner: &str, package: &Package, row: &Value, bindings: &CallBindings,
     structures: Option<&super::records::StructureContext>,
-) -> Result<(Target<'static>, BTreeSet<ResolvedCall>)> {
+) -> Result<(
+    Target<'static>,
+    BTreeSet<ResolvedCall>,
+    BTreeSet<super::dispatch::DispatchCall>,
+)> {
     let scope = llmlang_spg::target_scope(row).map_err(validation)?;
     let mut missing = None;
     for target in llmlang_spg::BUILD_TARGETS.iter().copied()
         .filter(|&target| llmlang_spg::target_matches(scope, target))
     {
         match resolve_source(owner, package, row, bindings, target, structures) {
-            Ok((_, calls)) => return Ok((target, calls)),
+            Ok((_, calls, dispatch)) => return Ok((target, calls, dispatch)),
             Err(error) if error.code == "MissingImplementation" => {
                 missing.get_or_insert(error);
             }
@@ -1004,11 +1113,19 @@ fn authoring_resolution(
     Err(missing.unwrap_or_else(|| validation("function has no registered target")))
 }
 
+/// The resolved calls and the dynamic dispatch metadata of one function
+/// body under the authoring resolution (C10). The dispatch calls carry the
+/// exact protocol, slot, implementation identity, and required slot
+/// contract per lowered slot invocation.
 pub(super) fn resolved_calls(
     owner: &str, package: &Package, row: &Value, bindings: &CallBindings,
     structures: Option<&super::records::StructureContext>,
-) -> Result<BTreeSet<ResolvedCall>> {
-    Ok(authoring_resolution(owner, package, row, bindings, structures)?.1)
+) -> Result<(
+    BTreeSet<ResolvedCall>,
+    BTreeSet<super::dispatch::DispatchCall>,
+)> {
+    let (_, calls, dispatch) = authoring_resolution(owner, package, row, bindings, structures)?;
+    Ok((calls, dispatch))
 }
 
 pub(super) fn proof_call_names(
@@ -1024,7 +1141,7 @@ pub(super) fn proof_call_names(
         .get(hash)
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let source = source_calls(owner, package, row, None, row["canonical_body"].as_str().unwrap_or_default(), &BTreeSet::new())?;
-    let (target, _) = authoring_resolution(owner, package, row, bindings, None)?;
+    let (target, _, _) = authoring_resolution(owner, package, row, bindings, None)?;
     interface_calls(source.names, catalog)?
         .into_iter()
         .map(|(name, binding)| {
@@ -1314,6 +1431,24 @@ impl VisitMut for Lower<'_, '_, '_> {
             }
             return;
         }
+        if name == super::dispatch::DISPATCH {
+            // The lowered dynamic slot call (C10): the exact provider code
+            // and the instance receiver spelled in the arguments. The
+            // selection is per handle, so each dispatch site emits a direct
+            // call to one provider; no slot table or function pointer
+            // exists in the emitted form.
+            match dispatch_pin(call) {
+                Ok((provider, _contract)) => {
+                    let target = source_symbol(&provider);
+                    let arguments = call.args.iter().skip(2);
+                    *expr = parse_quote!(#target(#(#arguments),*));
+                }
+                Err(error) => {
+                    self.error.get_or_insert(error);
+                }
+            }
+            return;
+        }
         if let Some(Call::Source {
             implementation,
             arity,
@@ -1466,6 +1601,16 @@ pub(super) struct Output {
     /// The staged layout descriptors of the c-representation structures,
     /// keyed by declared name; empty for the default representation.
     pub structure_layouts: Value,
+    /// The dynamic dispatch metadata of the reachable callees, per caller
+    /// (C10): the exact protocol, slot, implementation identity, receiver
+    /// revision, selected provider, and required slot contract of every
+    /// lowered dynamic call. Hash-only identities; no native addresses.
+    pub dispatch: BTreeMap<String, BTreeSet<super::dispatch::DispatchCall>>,
+    /// The reachable protocol implementations whose slot providers the
+    /// artifact retains, keyed by implementation identity. An
+    /// implementation no handle selects is absent: its providers are never
+    /// emitted (the reachability rule of ADR-054).
+    pub protocol_implementations: Value,
 }
 
 fn lower_body(
@@ -1477,7 +1622,11 @@ fn lower_body(
     pending: &mut BTreeSet<String>,
     requirements: &mut RuntimeRequirements,
     emitter: Option<&mut StructureEmitter<'_>>,
-) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
+) -> Result<(
+    syn::Block,
+    BTreeSet<ResolvedCall>,
+    BTreeSet<super::dispatch::DispatchCall>,
+)> {
     require_function_target(row, target)?;
     if row["canonical_body"].as_str().is_some_and(|source| {
         primitive_references(source).is_ok_and(|names| names.iter().any(|name| {
@@ -1497,9 +1646,9 @@ fn lower_body(
             require_function_target(callee, target)?;
         }
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
-        return Ok((super::scalar_source::compile(&body)?, resolved));
+        return Ok((super::scalar_source::compile(&body)?, resolved, BTreeSet::new()));
     }
-    let (calls, resolved) = resolve_source("", package, row, bindings, target, emitter.as_ref().map(|emitter| emitter.context))?;
+    let (calls, resolved, dispatch) = resolve_source("", package, row, bindings, target, emitter.as_ref().map(|emitter| emitter.context))?;
     // The emitter sees the same lowered operation forms the resolution saw:
     // dot calls are already qualified calls and bound values are already
     // local closures, so the whitelist admission and the emitted Rust agree.
@@ -1538,7 +1687,10 @@ fn lower_body(
             .filter(|call| call.binding.is_none())
             .map(|call| call.callee_impl_hash.clone()),
     );
-    Ok((body, resolved))
+    // The exact providers of dynamic slot calls join the reachable callees
+    // (C10); an implementation no handle selects stays out of the artifact.
+    pending.extend(dispatch.iter().map(|call| call.provider.clone()));
+    Ok((body, resolved, dispatch))
 }
 
 /// The Rust type of one signature type slot, including the record forms:
@@ -1649,7 +1801,7 @@ fn syscall_target(
     target: Target<'_>,
     structures: Option<&super::records::StructureContext>,
 ) -> Result<(String, BTreeSet<ResolvedCall>)> {
-    let (calls, resolved) = resolve_source("linux.syscalls", package, row, bindings, target, structures)?;
+    let (calls, resolved, _) = resolve_source("linux.syscalls", package, row, bindings, target, structures)?;
     let Some(Call::Source {
         implementation,
         arity: 7,
@@ -1703,6 +1855,7 @@ pub(super) fn lower(
     let mut pending = BTreeSet::new();
     let mut symbols = BTreeMap::new();
     let mut resolved_calls = BTreeMap::new();
+    let mut dispatch_calls = BTreeMap::new();
     let mut emitted = BTreeSet::new();
     let mut public_sources = BTreeSet::new();
     let mut checked_arithmetic = false;
@@ -1720,7 +1873,7 @@ pub(super) fn lower(
             continue;
         }
         if export == &main_name {
-            let (body, resolved) = lower_body(
+            let (body, resolved, dispatch) = lower_body(
                 package,
                 row,
                 bindings,
@@ -1730,6 +1883,7 @@ pub(super) fn lower(
                 &mut requirements,
                 emitter.as_mut(),
             )?;
+            dispatch_calls.insert(implementation.clone(), dispatch);
             resolved_calls.insert(implementation.clone(), resolved);
             let params = signature["parameters"]
                 .as_array()
@@ -1810,7 +1964,7 @@ pub(super) fn lower(
             continue;
         }
         let row = &package.tables["functions"][&implementation];
-        let (body, resolved) = lower_body(
+        let (body, resolved, dispatch) = lower_body(
             package,
             row,
             bindings,
@@ -1820,6 +1974,7 @@ pub(super) fn lower(
             &mut requirements,
             emitter.as_mut(),
         )?;
+        dispatch_calls.insert(implementation.clone(), dispatch);
         let signature = package.function_signature(row).map_err(validation)?.typed;
         let parameters = signature["parameters"]
             .as_array()
@@ -1833,7 +1988,20 @@ pub(super) fn lower(
                     &parameter["type"],
                     true,
                 )?;
-                Ok(quote!(#name: #kind))
+                // An owned record parameter binds as a mutable local: the
+                // C10 dispatch reborrows it mutably for exclusive slots
+                // through an owning handle, while source-level writes stay
+                // authoring-gated (the checker rejects every write path a
+                // plain owned parameter cannot supply).
+                let owned_record = llmlang_spg::structure_reference_hash(&parameter["type"])
+                    .ok()
+                    .flatten()
+                    .is_some();
+                if owned_record {
+                    Ok(quote!(mut #name: #kind))
+                } else {
+                    Ok(quote!(#name: #kind))
+                }
             })
             .collect::<Result<Vec<_>>>()?;
         let mut result = lowered_type(
@@ -1910,6 +2078,22 @@ pub(super) fn lower(
     let structures = emitter
         .map(|emitter| emitter.reachable.into_keys().collect())
         .unwrap_or_default();
+    // The reachable protocol implementations: every implementation whose
+    // slot provider the artifact emits, with its protocol, receiver, and
+    // provider metadata (C10 reachability retention).
+    let mut reachable_implementations = BTreeMap::new();
+    for calls in dispatch_calls.values().flatten() {
+        if reachable_implementations.contains_key(&calls.protocol_impl_hash) {
+            continue;
+        }
+        if let Some(row) = package
+            .tables
+            .get("protocol_implementations")
+            .and_then(|rows| rows.get(&calls.protocol_impl_hash))
+        {
+            reachable_implementations.insert(calls.protocol_impl_hash.clone(), row.clone());
+        }
+    }
     Ok(Output {
         source: translation_unit,
         executable: main.is_some(),
@@ -1918,6 +2102,8 @@ pub(super) fn lower(
         calls: resolved_calls,
         structures,
         structure_layouts: Value::Null,
+        dispatch: dispatch_calls,
+        protocol_implementations: json!(reachable_implementations),
     })
 }
 

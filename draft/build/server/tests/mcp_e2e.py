@@ -4507,6 +4507,475 @@ def check_protocol_positive(client, executable, root, python, sink):
     return workspace, committed, identities, account
 
 
+DISPATCH_HOLD_SLOT = '(self: {"self":"shared"}) -> I64'
+DISPATCH_CREDIT_SLOT = PROTOCOL_SLOT_SIGNATURE
+DISPATCH_USE_SLOT = '(self: {"self":"owning"}) -> I64'
+# The provider bodies are spelled apart on purpose: contracts with equal
+# rule sets share one content-derived identity, so equal bodies would
+# collapse three providers into one function row.
+DISPATCH_HOLD_PROVIDERS = {
+    "a": "{ self.balance }",
+    "b": "{ let value = self.balance; value }",
+    "c": "{ self.balance + 0 }",
+}
+# The consuming slot of the fixture: an owning receiver each provider
+# reads once before the value drops. The bodies stay spelled apart so the
+# three providers keep distinct function identities.
+DISPATCH_USE_PROVIDERS = {
+    "a": "{ self.balance }",
+    "b": "{ let value = self.balance; value }",
+    "c": "{ self.balance - 0 }",
+}
+DISPATCH_CREDIT_PROVIDERS = {
+    "a": "{ if self.balance <= 999999000 { self.balance = self.balance + amount; } self.balance }",
+    "b": "{ if self.balance + amount + amount <= 1000000000 { self.balance = self.balance + amount + amount; } self.balance }",
+    # The third implementation stages a provider the fixture never handles:
+    # reachability keeps it out of every artifact.
+    "c": "{ if self.balance + amount + 1 <= 1000000000 { self.balance = self.balance + amount; } self.balance }",
+}
+
+
+def dispatch_declaration_operations():
+    """The contracted receiver of the dispatch fixture (the same nonnegative
+    bounded account the protocol fixtures receive)."""
+    return protocol_declaration_operations()
+
+
+def dispatch_protocol_operations(account, batch):
+    """The slot contracts (hold reads, credit mutates), the providers of
+    three implementations with distinct credit behaviors, the protocol, and
+    the exact implementations. The provider contracts are strictly stronger
+    than the slot publics, so every provider owes the C09 refinement
+    evidence under its own implementation identity."""
+    suffix = batch
+    operations = [
+        {"op": "put_contract", "id": f"hold_slot_{suffix}", "rules": [
+            {"kind": "ensures", "predicate": "result >= 0"},
+        ]},
+        {"op": "put_contract", "id": f"credit_slot_{suffix}", "rules": [
+            *[{"kind": "requires", "predicate": bound} for bound in PROTOCOL_REQUIRES],
+            {"kind": "ensures", "predicate": "result >= 0"},
+        ]},
+        {"op": "put_contract", "id": f"use_slot_{suffix}", "rules": [
+            {"kind": "ensures", "predicate": "result >= 0"},
+        ]},
+        {"op": "put_protocol", "id": f"protocol_{suffix}", "name": "deposits.Growth",
+         "slots": [
+             {"name": "hold", "signature": DISPATCH_HOLD_SLOT,
+              "public_contract": local(f"hold_slot_{suffix}")},
+             {"name": "credit", "signature": DISPATCH_CREDIT_SLOT,
+              "public_contract": local(f"credit_slot_{suffix}")},
+             {"name": "use_up", "signature": DISPATCH_USE_SLOT,
+              "public_contract": local(f"use_slot_{suffix}")},
+         ]},
+    ]
+    for tag in ("a", "b", "c"):
+        operations.append({"op": "put_contract", "id": f"hold_provider_{tag}_{suffix}",
+                           "rules": [
+                               {"kind": "ensures", "predicate": "result >= 0"},
+                               {"kind": "ensures", "predicate": "result <= 1000000000"},
+                           ]})
+        operations.append({"op": "put_function", "id": f"hold_provider_{tag}",
+                           "signature": "(self: &deposits.Account) -> I64",
+                           "canonical_body": DISPATCH_HOLD_PROVIDERS[tag],
+                           "provided_contract": local(f"hold_provider_{tag}_{suffix}")})
+        operations.append({"op": "put_function", "id": f"use_provider_{tag}",
+                           "signature": "(self: deposits.Account) -> I64",
+                           "canonical_body": DISPATCH_USE_PROVIDERS[tag],
+                           "provided_contract": local(f"hold_provider_{tag}_{suffix}")})
+        operations.append({"op": "put_contract", "id": f"credit_provider_{tag}_{suffix}",
+                           "rules": [
+                               *[{"kind": "requires", "predicate": bound}
+                                 for bound in PROTOCOL_REQUIRES],
+                               {"kind": "ensures", "predicate": "result >= 0"},
+                               {"kind": "ensures", "predicate": "result <= 1000000000"},
+                           ]})
+        operations.append({"op": "put_function", "id": f"credit_provider_{tag}",
+                           "signature": "(self: &mut deposits.Account, amount: I64) -> I64",
+                           "canonical_body": DISPATCH_CREDIT_PROVIDERS[tag],
+                           "provided_contract": local(f"credit_provider_{tag}_{suffix}")})
+    for tag in ("a", "b", "c"):
+        operations.append({"op": "put_protocol_implementation",
+                           "id": f"impl_{tag}_{suffix}",
+                           "protocol": local(f"protocol_{suffix}"),
+                           "structure": account,
+                           "providers": {"hold": {"local": f"hold_provider_{tag}"},
+                                         "credit": {"local": f"credit_provider_{tag}"},
+                                         "use_up": {"local": f"use_provider_{tag}"}}})
+    return operations
+
+
+def dispatch_driver_operations(impl_a, impl_b, batch):
+    """The dispatch drivers, the rule-less contracts of the executable
+    driver chain, and the entry point. A driver constructs an owning or
+    shared handle over its receiver and dispatches once; the dispatch-site
+    asserts of the slot contracts prove inside their state-verified bodies.
+    Rule-less exported contracts keep the scalar-signature main inside the
+    supported driver profile (main cannot answer caller-side precondition
+    checks in this slice)."""
+    suffix = batch
+    return [
+        {"op": "put_contract", "id": f"driver_contract_{suffix}", "rules": []},
+        {"op": "put_function", "id": f"make_account_{suffix}",
+         "signature": "(amount: I64) -> deposits.Account",
+         "canonical_body": """{
+    if amount < 0 { return deposits::Account { balance: 0 }; }
+    if amount > 1000000000 { return deposits::Account { balance: 1000000000 }; }
+    return deposits::Account { balance: amount };
+}""",
+         "provided_contract": local(f"driver_contract_{suffix}")},
+        {"op": "put_interface", "id": f"make_account_api_{suffix}",
+         "name": "deposits.make_account",
+         "public_contract": local(f"driver_contract_{suffix}")},
+        {"op": "bind", "interface": local(f"make_account_api_{suffix}"),
+         "implementation": local(f"make_account_{suffix}"),
+         "expected_implementation": None},
+        # Two handles for one protocol over distinct instances through the
+        # same call-site shape: grow_a pins implementation a, grow_b pins b.
+        {"op": "put_function", "id": f"grow_a_{suffix}",
+         "signature": "(held: deposits.Account) -> I64",
+         "canonical_body":
+             "{ let h = protocol_handle(\"" + impl_a + "\", held);"
+             " return h.credit(3); }",
+         "provided_contract": local(f"driver_contract_{suffix}")},
+        {"op": "put_interface", "id": f"grow_a_api_{suffix}",
+         "name": "deposits.grow_a",
+         "public_contract": local(f"driver_contract_{suffix}")},
+        {"op": "bind", "interface": local(f"grow_a_api_{suffix}"),
+         "implementation": local(f"grow_a_{suffix}"), "expected_implementation": None},
+        {"op": "put_function", "id": f"grow_b_{suffix}",
+         "signature": "(held: deposits.Account) -> I64",
+         "canonical_body":
+             "{ let h = protocol_handle(\"" + impl_b + "\", held);"
+             " return h.credit(3); }",
+         "provided_contract": local(f"driver_contract_{suffix}")},
+        {"op": "put_interface", "id": f"grow_b_api_{suffix}",
+         "name": "deposits.grow_b",
+         "public_contract": local(f"driver_contract_{suffix}")},
+        {"op": "bind", "interface": local(f"grow_b_api_{suffix}"),
+         "implementation": local(f"grow_b_{suffix}"), "expected_implementation": None},
+        # Explicitly shared referenced state: two shared handles borrow one
+        # receiver and both read the same balance through their hold slots.
+        {"op": "put_function", "id": f"shared_pair_{suffix}",
+         "signature": "(held: deposits.Account) -> I64",
+         "canonical_body":
+             "{ let h1 = protocol_handle(\"" + impl_a + "\", &held);"
+             " let h2 = protocol_handle(\"" + impl_b + "\", &held);"
+             " let first = h1.hold();"
+             " let second = h2.hold();"
+             " first + second }",
+         "provided_contract": local(f"driver_contract_{suffix}")},
+        {"op": "put_interface", "id": f"shared_pair_api_{suffix}",
+         "name": "deposits.shared_pair",
+         "public_contract": local(f"driver_contract_{suffix}")},
+        {"op": "bind", "interface": local(f"shared_pair_api_{suffix}"),
+         "implementation": local(f"shared_pair_{suffix}"),
+         "expected_implementation": None},
+        # The entry point observes per-instance state, alternate selection,
+        # one provider with independent receivers, and the shared pair.
+        {"op": "put_function", "id": f"main_{suffix}",
+         "signature": "() -> ExitStatus",
+         "canonical_body": """{
+    let a = make_account(1);
+    let b = make_account(1);
+    let x = grow_a(a);
+    let y = grow_b(b);
+    if x + y != 11 { return 1; }
+    let c = make_account(1);
+    let again = grow_a(c);
+    if again != 4 { return 2; }
+    let pair = make_account(1);
+    let z = shared_pair(pair);
+    if z != 2 { return 3; }
+    return 0;
+}""",
+         "provided_contract": local(f"driver_contract_{suffix}")},
+        {"op": "put_interface", "id": f"main_api_{suffix}", "name": "deposits.main",
+         "public_contract": local(f"driver_contract_{suffix}")},
+        {"op": "bind", "interface": local(f"main_api_{suffix}"),
+         "implementation": local(f"main_{suffix}"), "expected_implementation": None},
+        {"op": "set_entry_point", "implementation": local(f"main_{suffix}"),
+         "expected_implementation": None},
+    ]
+
+
+def check_dynamic_dispatch(executable, root, python):
+    """C10 acceptance: dynamic handles and dispatch — two providers for one
+    protocol through the same call-site shape, per-instance state, alternate
+    selection, independent receivers, explicitly shared referenced state,
+    the authoring rejects of the view and consumption rules, candidate call
+    obligations scoped per reachable provider with fresh evidence on
+    rebind, artifacts that retain both handled callees and omit the
+    unhandled implementation, and the runtime behavior of the executable."""
+    with server(executable, root / "dispatch-state", python) as client:
+        workspace = client.call("create_package",
+                                {"name": "deposits", "language_version": "1.5.8.0.0"})
+        ws = workspace["workspace_id"]
+        applied = client.call("apply_change_set", apply_request(
+            ws, 0, "decl", dispatch_declaration_operations()))
+        account = applied["identities"]["account"]
+        protocol_batch = client.call("apply_change_set", apply_request(
+            ws, applied["revision"], "protocol",
+            dispatch_protocol_operations(account, "one")))
+        protocol = protocol_batch["identities"]["protocol_one"]
+        impl_a = protocol_batch["identities"]["impl_a_one"]
+        impl_b = protocol_batch["identities"]["impl_b_one"]
+        impl_c = protocol_batch["identities"]["impl_c_one"]
+
+        revision = client.call("apply_change_set", apply_request(ws, protocol_batch["revision"], "version", [
+            {"op": "set_version", "version": "1.1.0", "expected_version": "1.0.0"},
+        ]))["revision"]
+        drivers = client.call("apply_change_set", apply_request(
+            ws, revision, "drivers", dispatch_driver_operations(impl_a, impl_b, "one")))
+        revision = drivers["revision"]
+        grow_a = drivers["identities"]["grow_a_one"]
+        grow_b = drivers["identities"]["grow_b_one"]
+
+        # The candidate call obligations: every reachable exact provider of
+        # the protocol over the receiver revision carries its own
+        # obligation, scoped by the protocol implementation identity.
+        verified = client.call("verify_workspace", scope(workspace, drivers["revision"]))
+        report = verified["report"]
+        assert report["ok"], report
+        stored = json.loads((root / "dispatch-state" / "state.json").read_bytes())
+        obligations = stored["workspaces"][ws]["program"]["tables"]["verification_obligations"]
+        candidates = [row for row in obligations.values()
+                      if row["kind"] == "call_compatibility" and row.get("protocol_slot")]
+        # One candidate obligation per (caller edge, reachable provider):
+        # grow_a and grow_b dispatch credit; shared_pair dispatches hold
+        # through two handles, whose edges dedupe to one obligation set;
+        # three implementations over the receiver revision are candidates.
+        assert len(candidates) == 9, len(candidates)
+        impl_rows = stored["workspaces"][ws]["program"]["tables"]["protocol_implementations"]
+        assert {row["protocol_impl_hash"] for row in candidates} == {
+            impl_a, impl_b, impl_c,
+        }, sorted({row["protocol_impl_hash"] for row in candidates})
+        credit = [row for row in candidates if row["protocol_slot"] == "credit"]
+        hold = [row for row in candidates if row["protocol_slot"] == "hold"]
+        assert len(credit) == 6 and len(hold) == 3, candidates
+        assert {row["caller_impl_hash"] for row in credit} == {grow_a, grow_b}
+        # Each candidate obligation is scoped by its own implementation
+        # identity: the callee of every credit candidate is the provider
+        # that identity selects.
+        for row in credit:
+            selected = impl_rows[row["protocol_impl_hash"]]
+            provider = next(entry["impl_hash"] for entry in selected["providers"]
+                            if entry["slot"] == "credit")
+            assert row["callee_impl_hash"] == provider, row
+
+        # The refinement evidence is per provider (implementation identity),
+        # and the state contour verifies every dispatch caller's body.
+        floats = report["report"].get("floating_checks") or []
+        refinements = {check["implementation_hash"]: check["evidence"]
+                       for check in floats if check["kind"] == "public_refinement"}
+        assert len(refinements) == 9, refinements  # three providers per slot
+        assert all(marker == "fresh" for marker in refinements.values()), refinements
+        state_functions = {entry["impl_hash"]: entry["evidence"]
+                           for entry in report["report"]["state_checks"]["functions"]}
+        for driver in (grow_a, grow_b):
+            assert state_functions.get(driver) == "fresh", state_functions
+
+        # The authoring rejects: each failed ChangeSet leaves the revision
+        # intact.
+        def rejects(key, body, needle):
+            nonlocal revision
+            operations = [
+                {"op": "put_contract", "id": f"reject_{key}_contract", "rules": []},
+                {"op": "put_function", "id": f"reject_{key}",
+                 "signature": "(held: deposits.Account) -> I64",
+                 "canonical_body": body,
+                 "provided_contract": local(f"reject_{key}_contract")},
+            ]
+            failed = client.call("apply_change_set", apply_request(
+                ws, revision, key, operations), succeeds=False)
+            assert failed.get("code") in (
+                "InvalidArguments", "MissingReference", "Conflict", "ValidationFailed",
+            ), failed
+            if needle:
+                assert needle in json.dumps(failed), (needle, failed)
+            inspected = client.call("inspect_workspace", {"workspace_id": ws})
+            assert inspected["revision"] == revision, inspected
+
+        # An exclusive slot through a shared handle.
+        rejects(
+            "exclusive-through-shared",
+            "{ let h = protocol_handle(\"" + impl_a + "\", &held); h.credit(3) }",
+            "a shared handle cannot invoke exclusive slots",
+        )
+        # A consuming slot through a shared and through an exclusive handle.
+        rejects(
+            "consuming-through-shared",
+            "{ let h = protocol_handle(\"" + impl_a + "\", &held); h.use_up() }",
+            "a shared handle cannot invoke owning slots",
+        )
+        rejects(
+            "consuming-through-exclusive",
+            "{ let h = protocol_handle(\"" + impl_a + "\", &mut held); h.use_up() }",
+            None,
+        )
+        # Reuse after consumption: the consuming call consumed the handle.
+        rejects(
+            "reuse-after-consumption",
+            "{ let h = protocol_handle(\"" + impl_a + "\", held);"
+            " let first = h.use_up(); let second = h.use_up(); first + second }",
+            "consumed",
+        )
+        # A receiver whose revision does not match the implementation.
+        rejects(
+            "receiver-mismatch",
+            "{ let h = protocol_handle(\"sha256:" + "0" * 64 + "\", held); h.hold() }",
+            "implementation",
+        )
+        # An unknown slot of the pinned implementation.
+        rejects(
+            "unknown-slot",
+            "{ let h = protocol_handle(\"" + impl_a + "\", held); h.missing() }",
+            "slot",
+        )
+        # A second exclusive handle while one is live freezes the receiver:
+        # the capture of the same mutable local is rejected.
+        rejects(
+            "double-exclusive",
+            "{ let mut mine = held;"
+            " let h1 = protocol_handle(\"" + impl_a + "\", &mut mine);"
+            " let h2 = protocol_handle(\"" + impl_b + "\", &mut mine);"
+            " h1.credit(3) + h2.credit(1) }",
+            "while a handle holds it exclusively",
+        )
+
+        # Rebind the chosen provider of grow_b through a new explicit
+        # implementation identity: fresh evidence for the new provider, the
+        # old provider's evidence stays cached, and the runtime behavior of
+        # the rebound driver changes. The implementation identity is
+        # computed in its own batch; the rebound driver and the rebound
+        # entry point pin it in the next one.
+        rebound_version = client.call("apply_change_set", apply_request(ws, revision, "rebind-version", [
+            {"op": "set_version", "version": "1.2.0", "expected_version": "1.1.0"},
+        ]))
+        impl_batch = client.call("apply_change_set", apply_request(
+            ws, rebound_version["revision"], "impl-2", [
+                {"op": "put_contract", "id": "credit_provider_2_contract", "rules": [
+                    *[{"kind": "requires", "predicate": bound} for bound in PROTOCOL_REQUIRES],
+                    {"kind": "ensures", "predicate": "result >= 0"},
+                    {"kind": "ensures", "predicate": "result <= 1000000000"},
+                ]},
+                {"op": "put_function", "id": "credit_provider_2",
+                 "signature": "(self: &mut deposits.Account, amount: I64) -> I64",
+                 "canonical_body":
+                     "{ if self.balance + amount + amount + amount <= 1000000000"
+                     " { self.balance = self.balance + amount + amount + amount; } self.balance }",
+                 "provided_contract": local("credit_provider_2_contract")},
+                {"op": "put_contract", "id": "use_provider_2_contract", "rules": [
+                    {"kind": "ensures", "predicate": "result >= 0"},
+                    {"kind": "ensures", "predicate": "result <= 1000000000"},
+                ]},
+                {"op": "put_function", "id": "use_provider_2",
+                 "signature": "(self: deposits.Account) -> I64",
+                 "canonical_body": "{ let taken = self.balance; taken }",
+                 "provided_contract": local("use_provider_2_contract")},
+                {"op": "put_protocol_implementation", "id": "impl_2",
+                 "protocol": protocol, "structure": account,
+                 "providers": {"hold": protocol_batch["identities"]["hold_provider_b"],
+                               "credit": local("credit_provider_2"),
+                               "use_up": local("use_provider_2")}},
+            ]))
+        impl_2 = impl_batch["identities"]["impl_2"]
+        assert impl_2 != impl_b
+        rebound = client.call("apply_change_set", apply_request(
+            ws, impl_batch["revision"], "rebind", [
+                {"op": "put_function", "id": "grow_b_two",
+                 "signature": "(held: deposits.Account) -> I64",
+                 "canonical_body":
+                     "{ let h = protocol_handle(\"" + impl_2 + "\", held);"
+                     " return h.credit(3); }",
+                 "provided_contract": drivers["identities"]["driver_contract_one"]},
+                {"op": "put_function", "id": "main_two",
+                 "signature": "() -> ExitStatus",
+                 "canonical_body": """{
+    let a = make_account(1);
+    let b = make_account(1);
+    let x = grow_a(a);
+    let y = grow_b(b);
+    if x + y != 14 { return 1; }
+    return 0;
+}""",
+                 "provided_contract": drivers["identities"]["driver_contract_one"]},
+                {"op": "bind", "interface": drivers["identities"]["grow_b_api_one"],
+                 "implementation": local("grow_b_two"),
+                 "expected_implementation": grow_b},
+                {"op": "bind", "interface": drivers["identities"]["main_api_one"],
+                 "implementation": local("main_two"),
+                 "expected_implementation": drivers["identities"]["main_one"]},
+                {"op": "set_entry_point", "implementation": local("main_two"),
+                 "expected_implementation": drivers["identities"]["main_one"]},
+            ]))
+        grow_b_two = rebound["identities"]["grow_b_two"]
+        rebound_verify = client.call("verify_workspace",
+                                     scope(workspace, rebound["revision"]))
+        assert rebound_verify["report"]["ok"], rebound_verify
+        floats = rebound_verify["report"]["report"].get("floating_checks") or []
+        refinements = {check["implementation_hash"]: check["evidence"]
+                       for check in floats if check["kind"] == "public_refinement"}
+        credit_2 = impl_batch["identities"]["credit_provider_2"]
+        hold_b = protocol_batch["identities"]["hold_provider_b"]
+        assert refinements.get(credit_2) == "fresh", (
+            credit_2[:16],
+            [(value[:16] if isinstance(value, str) else value, key[:16])
+             for key, value in list(refinements.items())[:3]],
+            sorted(hash_[:16] for hash_ in refinements),
+        )
+        # The hold provider impl_2 reuses keeps its (provider, contract)
+        # evidence; every provider the rebind did not touch is served from
+        # the cache, so the rebind invalidated exactly the new credit
+        # provider's keys.
+        assert refinements.get(hold_b, "").startswith("cached:"), refinements
+        old_b = protocol_batch["identities"]["credit_provider_b"]
+        assert refinements.get(old_b, "").startswith("cached:"), refinements
+        use_2 = impl_batch["identities"]["use_provider_2"]
+        assert refinements.get(use_2) == "fresh", refinements
+
+        # Commit, import into a fresh server, and rebuild: the artifact
+        # retains the handled implementations and omits the unhandled one;
+        # the executable observes the distinct provider behaviors.
+        committed = client.call("commit_workspace",
+                                scope(workspace, rebound["revision"]))
+        with server(executable, root / "dispatch-import", python) as fresh:
+            loaded = fresh.call("import_package", {"path": committed["package_path"]})
+            assert loaded["snapshot_id"] == committed["snapshot_id"]
+            snapshot = f"llmlang://snapshot/{loaded['snapshot_id']}"
+            imported = read_object(fresh, object_uri(snapshot, "protocols", protocol))
+            assert imported["row"]["name"] == "deposits.Growth", imported
+            assert len(imported["row"]["slots"]) == 3, imported
+            imported_impl = read_object(fresh, object_uri(
+                snapshot, "protocol_implementations", impl_2))
+            assert {provider["slot"] for provider in imported_impl["row"]["providers"]} \
+                == {"hold", "credit", "use_up"}, imported_impl
+
+        built = client.call("build_package", {
+            "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
+        impls = set(built["protocol_implementations"])
+        assert impls == {impl_a, impl_2}, impls
+        # The unhandled implementation and the rebound-away one stay out of
+        # the artifact: no handle selects them.
+        assert impl_c not in impls and impl_b not in impls, impls
+        providers = {call["provider"]
+                     for row in built["dispatch_calls"].values() for call in row}
+        # The artifact dispatches to exactly the providers the drivers'
+        # handles select: grow_a's credit, the rebound driver's new credit,
+        # and the shared pair's two hold reads.
+        assert providers == {
+            protocol_batch["identities"]["credit_provider_a"],
+            credit_2,
+            protocol_batch["identities"]["hold_provider_a"],
+            protocol_batch["identities"]["hold_provider_b"],
+        }, providers
+        run = subprocess.run([built["artifact"]], capture_output=True, timeout=60)
+        assert run.returncode == 0, (run.returncode, run.stderr)
+        # The rebound driver's new behavior: the tripled credit returns 10
+        # from balance 1 with amount 3, so the summed main guard moved; the
+        # rebuilt main asserts the rebound values and still exits 0.
+
+
 def check_protocol_conformance(executable, root, python):
     """C09 acceptance: persist protocols and check exact implementations —
     round-trip through a fresh import, independent rejects, a new provider
@@ -5027,6 +5496,7 @@ def exercise(executable, root, python):
         check_inheritance(executable, root, python)
         check_managed_regions(executable, root, python)
         check_protocol_conformance(executable, root, python)
+        check_dynamic_dispatch(executable, root, python)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")

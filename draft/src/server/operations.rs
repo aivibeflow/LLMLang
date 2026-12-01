@@ -383,6 +383,13 @@ enum Slot {
     },
     /// A bound method value over a captured receiver.
     Bound,
+    /// A dynamic dispatch handle over a captured receiver (C10): the
+    /// resolved implementation, the receiver root, and the ownership view.
+    Handle {
+        handle: super::dispatch::ResolvedHandle,
+        root: String,
+        view: super::dispatch::HandleView,
+    },
     /// Everything else (scalars and untracked values).
     Plain,
 }
@@ -524,10 +531,19 @@ impl Walker<'_> {
     }
 
     /// The record revision of a rewritten expression, if it produces one:
-    /// qualified calls, exact pins, record literals, and projections do;
-    /// everything else does not.
+    /// qualified calls, exact pins, record literals, record locals, and
+    /// projections do; everything else does not.
     fn expression_revision(&mut self, expr: &Expr) -> Option<String> {
         match expr {
+            Expr::Path(path)
+                if path.qself.is_none() && path.attrs.is_empty() && path.path.get_ident().is_some() =>
+            {
+                let name = path.path.get_ident()?.to_string();
+                let Some(Slot::Record { hash, .. }) = self.lookup(&name) else {
+                    return None;
+                };
+                Some(hash.clone())
+            }
             Expr::Call(call) => {
                 let Expr::Path(path) = call.func.as_ref() else {
                     return None;
@@ -655,9 +671,22 @@ impl Walker<'_> {
 
     /// Lower one dot call into the qualified interface call with the
     /// receiver spelled according to the selected `self` mode. The receiver
-    /// node and the arguments have already been rewritten.
+    /// node and the arguments have already been rewritten. A receiver that
+    /// names a live handle lowers to the reserved dispatch pin of the
+    /// handle's slot provider (C10).
     fn lower_method_call(&mut self, call: &syn::ExprMethodCall) -> Option<Expr> {
         let operation = call.method.to_string();
+        // A whole-local receiver may name a live handle: the slot call
+        // lowers to the exact provider pin of the handle's implementation.
+        if let Some((root, members)) = place_path(&call.receiver) {
+            if members.is_empty() {
+                if let Some(Slot::Handle { handle, root: receiver_root, view }) =
+                    self.lookup(&root).cloned()
+                {
+                    return self.lower_slot_call(call, handle, receiver_root, view);
+                }
+            }
+        }
         let Some((hash, place)) = self.receiver_revision(&call.receiver) else {
             self.reject(format!(
                 "method {operation} does not apply: the receiver is not a structure value selected by the catalog"
@@ -782,6 +811,45 @@ impl VisitMut for Walker<'_> {
             }
             Pat::Ident(binding) => {
                 let name = binding.ident.to_string();
+                // A handle construction initializer is rewritten before the
+                // general walk so the binding registers as a handle slot
+                // (C10). The constructor produces no value in the emitted
+                // Rust: the handle is a tracked source-level binding whose
+                // slot calls carry the dispatch.
+                if let Some(init) = local.init.as_ref() {
+                    if let Expr::Call(call) = init.expr.as_ref() {
+                        if call.attrs.is_empty() {
+                            if let Expr::Path(path) = call.func.as_ref() {
+                                if path.qself.is_none()
+                                    && path.path.get_ident().is_some_and(|ident| {
+                                        ident.to_string().strip_prefix("r#").unwrap_or(&ident.to_string())
+                                            == super::dispatch::CONSTRUCTOR
+                                    })
+                                {
+                                    match self.construct_handle(call) {
+                                        Ok(slot) => {
+                                            // The emitted form binds the unit
+                                            // value: every surviving use of
+                                            // the local fails the Rust build
+                                            // loudly (fail-closed), and every
+                                            // slot call was rewritten to its
+                                            // dispatch pin.
+                                            if let Some(init) = local.init.as_mut() {
+                                                init.expr = Box::new(parse_quote!(()));
+                                            }
+                                            self.bind(name, slot);
+                                            return;
+                                        }
+                                        Err(error) => {
+                                            self.reject(error.to_string());
+                                            return;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 // A bound method value initializer is rewritten before the
                 // general walk so the binding registers as a bound slot.
                 let mut bound = None;
@@ -861,6 +929,147 @@ impl VisitMut for Walker<'_> {
                 }
             }
             _ => {}
+        }
+    }
+}
+
+impl Walker<'_> {
+    /// Resolve one reserved handle construction into a tracked handle slot
+    /// (C10). The authoring checker validated the full construction rules;
+    /// this pass resolves the same facts to fail closed on any form it
+    /// cannot lower: the exact implementation identity, the whole owned
+    /// receiver place with the matching revision, and the view spelled by
+    /// the receiver argument.
+    fn construct_handle(&mut self, call: &syn::ExprCall) -> Result<Slot> {
+        let mut args = call.args.iter();
+        let Some(Expr::Lit(literal)) = args.next() else {
+            return Err(validation(
+                "protocol_handle requires a literal implementation hash",
+            ));
+        };
+        let syn::Lit::Str(text) = &literal.lit else {
+            return Err(validation(
+                "protocol_handle requires a literal implementation hash",
+            ));
+        };
+        let spelled = text.value();
+        let key = if let Some(rest) = spelled.strip_prefix("sha256:") {
+            format!("sha256:{rest}")
+        } else {
+            format!("sha256:{spelled}")
+        };
+        let Some(receiver) = args.next() else {
+            return Err(validation("protocol_handle requires a receiver"));
+        };
+        if args.next().is_some() {
+            return Err(validation(
+                "protocol_handle takes the implementation and the receiver",
+            ));
+        }
+        let (mut view, place_expr) = match receiver {
+            Expr::Reference(reference) if reference.attrs.is_empty() => {
+                let view = if reference.mutability.is_some() {
+                    super::dispatch::HandleView::Exclusive
+                } else {
+                    super::dispatch::HandleView::Shared
+                };
+                (view, reference.expr.as_ref())
+            }
+            other => (super::dispatch::HandleView::Owning, other),
+        };
+        let Some((root, members)) = place_path(place_expr) else {
+            return Err(validation(
+                "the receiver of a handle is a place path rooted at a local",
+            ));
+        };
+        if !members.is_empty() {
+            return Err(validation(
+                "the receiver of a handle is a whole local place, not a member path",
+            ));
+        }
+        let Some(Slot::Record { hash, mode }) = self.lookup(&root) else {
+            return Err(validation(format!(
+                "the receiver of a handle is a record place; {root} is not one"
+            )));
+        };
+        match (mode, view) {
+            (PlaceMode::Owned, _) | (PlaceMode::Exclusive, _) => {}
+            (PlaceMode::Shared, _) => {
+                return Err(validation(format!(
+                    "the receiver of a handle is an owned or exclusive place; {root} is shared"
+                )));
+            }
+        }
+        let mut mode_owned = mode == &PlaceMode::Owned;
+        if mode == &PlaceMode::Exclusive && view == super::dispatch::HandleView::Owning {
+            // A plain spelling over an exclusive borrow passes the
+            // borrow's exclusivity through (the C04 convention).
+            view = super::dispatch::HandleView::Exclusive;
+            mode_owned = false;
+        }
+        let _ = mode_owned;
+        let revision = hash.clone();
+        let handle = super::dispatch::resolve_handle(self.package, &key)?;
+        if handle.struct_impl_hash != revision {
+            return Err(validation(format!(
+                "the receiver {root} does not match the implementation's receiver revision"
+            )));
+        }
+        Ok(Slot::Handle {
+            handle,
+            root,
+            view,
+        })
+    }
+    /// Lower one slot invocation through a handle to the reserved dispatch
+    /// pin of the slot's exact provider: `dispatch(provider, contract,
+    /// receiver, arguments…)`. The pin carries the slot's public contract
+    /// as the required contract, and the receiver spelled according to the
+    /// slot's receiver mode. The dispatch metadata (protocol, slot,
+    /// implementation identity) travels in the reserved pin, where the
+    /// native resolution derives the candidate obligations from it (C10).
+    fn lower_slot_call(
+        &mut self,
+        call: &syn::ExprMethodCall,
+        handle: super::dispatch::ResolvedHandle,
+        receiver_root: String,
+        view: super::dispatch::HandleView,
+    ) -> Option<Expr> {
+        let operation = call.method.to_string();
+        let Some(slot) = handle.slot(&operation) else {
+            self.reject(format!(
+                "the protocol implementation {} provides no slot {operation:?}",
+                handle.protocol_impl_hash
+            ));
+            return None;
+        };
+        let spelling = match super::dispatch::slot_receiver_spelling(view, slot.mode) {
+            Ok(spelling) => spelling,
+            Err(error) => {
+                self.reject(error.to_string());
+                return None;
+            }
+        };
+        let receiver: Expr =
+            syn::parse_str(&receiver_root).expect("local receiver root");
+        let receiver = receiver_tokens(spelling, &receiver);
+        let arguments = &call.args;
+        // The pin hashes spell the staged rows exactly (functions and
+        // contracts carry bare digest keys); the resolution compares them
+        // prefix-insensitively.
+        let text = format!(
+            "dispatch(\"{}\", \"{}\", {}, {})",
+            slot.provider,
+            slot.public_contract_hash,
+            receiver.to_token_stream(),
+            arguments.to_token_stream(),
+        );
+        match syn::parse_str::<Expr>(&text) {
+            Ok(rewritten) => Some(rewritten),
+            Err(error) => {
+                self.reject(format!("the dispatch pin does not lower: {error}"));
+                None
+            }
         }
     }
 }

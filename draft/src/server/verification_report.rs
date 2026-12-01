@@ -126,11 +126,24 @@ pub(super) fn behavioral_checks<'a>(
             continue;
         };
         if preconditions.contains(contract) {
-            checks.entry(caller).or_default().push(json!({
+            let mut check = json!({
                 "kind": "callee_precondition", "contract_hash": contract, "callee_impl_hash": callee,
-            }));
+            });
+            // C10: a dynamic slot call's caller-side precondition is the
+            // slot contract's requires clause, asserted at the dispatch
+            // site by the state verifier (the caller is in the state
+            // scope); the scalar contour never walks the record body.
+            if call.get("protocol_impl_hash").is_some() {
+                check["dispatch"] = json!(true);
+            }
+            checks.entry(caller).or_default().push(check);
         }
-        if needs_refinement(callee, contract) {
+        // C10: a dynamic slot call's required contract is the slot's
+        // public contract, whose refinement per provider the C09
+        // protocol-conformance duty already proves as a public_refinement
+        // check over the same (implementation, contract) pair; the
+        // call_refinement duplicate is suppressed.
+        if call.get("protocol_impl_hash").is_none() && needs_refinement(callee, contract) {
             checks.entry(callee).or_default().push(json!({
                 "kind": "call_refinement", "contract_hash": contract, "caller_impl_hash": caller,
             }));

@@ -14,6 +14,12 @@ pub(super) struct ResolvedCall {
     pub callee_impl_hash: String,
     pub required_contract_hash: String,
     pub binding: Option<ResolvedBinding>,
+    /// The dispatch context of a dynamic slot call (C10): the exact
+    /// protocol, slot, implementation identity, and receiver revision the
+    /// call is scoped to. The obligation derivation carries these
+    /// hash-only identities into the verification context and the row, so
+    /// evidence is invalidatable per reachable provider.
+    pub dispatch: Option<super::dispatch::DispatchContext>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -51,6 +57,7 @@ pub(super) fn collect_pins(value: &Value, calls: &mut BTreeSet<ResolvedCall>) {
                     callee_impl_hash: callee.into(),
                     required_contract_hash: required.into(),
                     binding: None,
+                    dispatch: None,
                 });
             }
             for child in fields.values() {
@@ -99,6 +106,14 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
             } else {
                 context["dependencies"] = json!(package.manifest.dependencies);
             }
+            // C10: a dynamic slot call scopes its evidence per reachable
+            // exact provider. The hash-only dispatch identities enter the
+            // verification context (never any native address or offset),
+            // so rebinding a provider changes the implementation identity
+            // and invalidates exactly that provider's evidence.
+            if let Some(dispatch) = &call.dispatch {
+                context["dispatch"] = json!(dispatch);
+            }
             let context_hash = format!(
                 "sha256:{}",
                 hash(&("llmlang-verification-context/v1", context))?
@@ -110,6 +125,19 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
                 "caller_required_contract_hash": required,
                 "verification_context_hash": context_hash,
             });
+            if let Some(dispatch) = &call.dispatch {
+                // The dispatch columns name the exact slot, protocol, and
+                // implementation identity the candidate obligation is
+                // scoped to (ADR-054: one call compatibility obligation per
+                // candidate exact provider, scoped to the protocol revision
+                // and implementation identity).
+                // The receiver revision stays in the verification context
+                // (the implementation identity binds it); the row carries
+                // only the scoping identities the report resolution needs.
+                row["protocol_hash"] = json!(dispatch.protocol_hash);
+                row["protocol_impl_hash"] = json!(dispatch.protocol_impl_hash);
+                row["protocol_slot"] = json!(dispatch.slot);
+            }
             let id = format!(
                 "sha256:{}",
                 hash(&("llmlang-verification-obligation/v1", &row))?
@@ -267,4 +295,112 @@ pub(super) fn replace(package: &mut Package, expected: BTreeMap<String, Value>) 
                 .as_str()
                 .is_some_and(|hash| active.contains(hash))
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn package() -> Package {
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::STRUCTURE_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        let contracts = json!({
+            "contract_hash": "sha256:c1", "contract_kind": "function",
+            "user_request_texts": [], "review_records": []
+        });
+        package.tables.get_mut("contracts").unwrap().insert("sha256:c0".into(), contracts.clone());
+        package.tables.get_mut("contracts").unwrap().insert("sha256:c1".into(), contracts);
+        package.tables.get_mut("functions").unwrap().insert(
+            "sha256:caller".into(),
+            json!({
+                "impl_hash": "sha256:caller", "function_signature_hash": "sig",
+                "canonical_body": "{ 1 }", "arch": "", "os": "",
+                "provided_contract_hash": "sha256:c0",
+            }),
+        );
+        for callee in ["sha256:prov_a", "sha256:prov_b"] {
+            package.tables.get_mut("functions").unwrap().insert(
+                callee.into(),
+                json!({
+                    "impl_hash": callee, "function_signature_hash": "sig",
+                    "canonical_body": "{ 1 }", "arch": "", "os": "",
+                    "provided_contract_hash": "sha256:c1",
+                }),
+            );
+        }
+        package
+    }
+
+    fn dispatch_call(callee: &str, impl_identity: &str) -> ResolvedCall {
+        ResolvedCall {
+            callee_impl_hash: callee.into(),
+            required_contract_hash: "sha256:c1".into(),
+            binding: None,
+            dispatch: Some(crate::dispatch::DispatchContext {
+                protocol_hash: "sha256:protocol".into(),
+                protocol_impl_hash: impl_identity.into(),
+                struct_impl_hash: "sha256:struct".into(),
+                slot: "turn".into(),
+            }),
+        }
+    }
+
+    #[test]
+    fn candidate_obligations_scope_evidence_per_provider_identity() {
+        let package = package();
+        let mut calls = BTreeMap::new();
+        let mut set = BTreeSet::new();
+        set.insert(dispatch_call("sha256:prov_a", "sha256:impl_a"));
+        set.insert(dispatch_call("sha256:prov_b", "sha256:impl_b"));
+        calls.insert("sha256:caller".to_owned(), set);
+        let derived = rows(&package, &calls).unwrap();
+        assert_eq!(derived.len(), 2, "one candidate obligation per reachable provider");
+        let contexts: BTreeSet<String> = derived
+            .values()
+            .map(|row| row["verification_context_hash"].as_str().unwrap_or_default().to_owned())
+            .collect();
+        assert_eq!(contexts.len(), 2, "the dispatch context separates the evidence keys");
+        for row in derived.values() {
+            assert_eq!(row["protocol_slot"], json!("turn"));
+            assert!(row["protocol_impl_hash"].is_string());
+            assert_eq!(row["caller_required_contract_hash"], json!("sha256:c1"));
+        }
+        // The candidate identity is content-derived: rebinding the provider
+        // (a new implementation identity over the same protocol) yields a
+        // fresh obligation identity while the old candidate keeps its own.
+        let old = derived.values().next().unwrap()["obligation_hash"].clone();
+        let mut rebound = BTreeMap::new();
+        let mut set = BTreeSet::new();
+        set.insert(dispatch_call("sha256:prov_a", "sha256:impl_c"));
+        rebound.insert("sha256:caller".to_owned(), set);
+        let rebound_rows = rows(&package, &rebound).unwrap();
+        assert!(
+            rebound_rows
+                .values()
+                .all(|row| row["obligation_hash"] != old),
+            "the rebound context invalidates the provider-scoped evidence"
+        );
+    }
+
+    #[test]
+    fn plain_edges_keep_their_published_row_shape() {
+        let package = package();
+        let mut calls = BTreeMap::new();
+        let mut set = BTreeSet::new();
+        set.insert(ResolvedCall {
+            callee_impl_hash: "sha256:prov_a".into(),
+            required_contract_hash: "sha256:c1".into(),
+            binding: None,
+            dispatch: None,
+        });
+        calls.insert("sha256:caller".to_owned(), set);
+        let derived = rows(&package, &calls).unwrap();
+        let row = derived.values().next().unwrap();
+        assert!(row.get("protocol_impl_hash").is_none(), "{row}");
+        assert!(row.get("protocol_slot").is_none(), "{row}");
+    }
 }

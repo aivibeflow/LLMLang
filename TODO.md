@@ -1,12 +1,13 @@
-# TODO — plan-classes stage: ordered parent subobjects (C08) and protocols (C09)
+# TODO — plan-classes stage: inheritance (C08), protocols (C09), dynamic dispatch (C10)
 
-This stage combines the C08 and C09 slices of plan-classes.md on top of
-C01–C07: inheritance composed from ordered parent subobjects with exact
-pins (C08), and versioned protocol records with exact explicitly selected
-protocol implementations and conformance-gated publication (C09). The
-stage notes of both slices are kept below in full; C10+ must address the
-deferred items of both — none of them is silently missing from the
-implemented surface.
+This stage combines the C08, C09, and C10 slices of plan-classes.md on top
+of C01–C07: inheritance composed from ordered parent subobjects with exact
+pins (C08), versioned protocol records with exact explicitly selected
+protocol implementations and conformance-gated publication (C09), and
+dynamic handles with dispatch, candidate obligations, and reachability
+(C10). The stage notes of all three slices are kept below in full; C11
+must address the deferred items — none of them is silently missing from
+the implemented surface.
 
 ## Stage C08 — ordered parent subobjects (inheritance)
 
@@ -248,19 +249,21 @@ from the implemented surface.
 
 ### Deferred to later stages (do not implement in this stage)
 
-- **Dynamic handles, dispatch, and reachability (C10).** This stage adds
-  no handle construction, no slot lowering, no per-value provider
-  selection, and no reachability metadata. C10 builds directly on these
-  rows: "Construct a handle only from an exact admitted implementation",
-  derive candidate call obligations per reachable exact provider, and
-  retain reachable provider/protocol/receiver metadata in artifacts.
+- **Dynamic handles, dispatch, and reachability (C10).** Delivered by the
+  C10 stage below: handle construction from an exact admitted
+  implementation, slot lowering to exact code and instance, per-value
+  provider selection, candidate call obligations per reachable exact
+  provider, and reachable metadata retention in artifacts. The remaining
+  sub-item below stays deferred.
 - **Refinement obligations scoped to the protocol implementation
-  identity.** The refinement duty is keyed (provider, slot public
-  contract), matching the run-cache index model. A C10 design that admits
-  implementations per dispatch context can scope the context further
-  (ADR-054: "one existing call compatibility obligation per candidate
-  exact provider, scoped to the protocol revision and implementation
-  identity").
+  identity.** Addressed for dispatch in C10: each candidate call
+  obligation is scoped by its own protocol implementation identity, so a
+  rebind invalidates exactly that provider's evidence; the refinement duty
+  itself stays keyed (provider, slot public contract), which the C10 cache
+  route serves per provider. Further scoping of the refinement duty per
+  dispatch context has no observable effect while the duty is functional
+  (the proof does not depend on the caller), so no additional scoping was
+  added.
 - **Joint multi-operation protocol state promises.** A protocol that needs
   a joint state promise over several slots requires an explicit admitted
   state contract in a separate design (ADR-054); this slice covers
@@ -322,6 +325,134 @@ from the implemented surface.
   (the state verifier proves conformance, not refinement). C09 adds the
   scalar-projection refinement route for protocol providers only; the
   interface-binding path keeps its behavior.
+
+## Stage C10 — dynamic handles and dispatch
+
+This stage implements the C10 slice of plan-classes.md on top of C01–C09:
+dynamic handles built from exact admitted implementations and matching
+receivers, slot lowering to exact code and instance through the target's
+native representation, consuming slots, candidate call obligations per
+reachable exact provider, reachable metadata retention in artifacts, and
+the fail-closed C-boundary stance. C11 must address the items below; none
+of them is silently missing from the implemented surface.
+
+### Delivered in this stage
+
+- **Handle construction** (`draft/src/server/dispatch.rs`, `records.rs`):
+  the reserved form `protocol_handle("sha256:<protocol_impl_hash>",
+  receiver)` resolves the exact admitted implementation from the staged
+  rows and rejects a receiver whose revision differs from the
+  implementation's declaration. The view follows the receiver spelling —
+  owning (plain over an owned place), shared (`&`), exclusive (`&mut`; a
+  plain spelling over an exclusive-borrow receiver passes the exclusivity
+  through, the C04 convention) — and the receiver freezes for the handle's
+  scope under the ordinary ownership rules: no move or mutation behind a
+  shared handle, no use behind an exclusive or owning handle. Handles are
+  body-local tracked bindings: no handle-typed signature slot exists in
+  the grammar, `boundary_rejects` keeps the invariant explicit on every
+  authored signature slot, and the separately checked opaque ABI adapter
+  remains a later-slice surface (fail-closed by construction).
+- **Slot lowering** (`operations.rs`, `native.rs`): `h.slot(args…)` lowers
+  to a reserved `dispatch(provider, contract, receiver, args…)` pin that
+  resolves to the exact slot provider; the emitter emits a direct call to
+  the provider with the receiver spelled per the slot mode (shared
+  borrows, exclusive reborrows, consuming moves). Selection is per handle;
+  no slot table, function pointer, or vtable exists in source or in the
+  emitted form. An owning slot consumes the owning handle: later uses are
+  use-after-move rejects. Emitted owned record parameters bind as mutable
+  locals so an owning handle's exclusive-slot reborrow compiles while
+  source-level writes stay checker-gated.
+- **Candidate call obligations** (`obligations.rs`, `lib.rs`,
+  `dispatch.rs`): every dynamic call site derives one existing
+  call-compatibility obligation per reachable exact provider — every
+  implementation staged in the closure over the same protocol and receiver
+  revision — with the protocol, slot, implementation identity, and
+  required contract in the verification context. The scoping identity is
+  the candidate's own, so a rebind invalidates exactly the new provider's
+  keys; untouched providers keep their cached refinement runs (the verify
+  branch serves cached provider refinements without a solver round trip).
+  The dispatch columns ride `verification_obligations` as optional
+  profile-stable columns (proto fields 10–12), so dispatch-free rows keep
+  their published shape byte-for-byte and old dumps stay readable.
+- **Dispatch proof in the state contour** (`state_obligations.rs`,
+  `state.py`): the dispatch lowers to the selected provider's modular call
+  with the slot public contract's requires clause attached; the verifier
+  asserts it at the dispatch site with the actual argument values, and the
+  provider's provided precondition follows by the C09 refinement. Dispatch
+  callers and slot providers join the proof scope and are always due:
+  cached runs never stand in for a dispatch-site or provider-body proof.
+  Owned record parameters carry writable out symbols (a C10 owning handle
+  mutates the receiver the caller owned), and a call in return position
+  passes the whole call expression to the emitter (a pre-existing
+  `state.py` defect the fixtures exposed). The verifier semantics tag
+  advanced to `llmlang-state-verifier/v5`; every pre-C10 run is
+  ineligible by construction.
+- **Reachability and artifact retention** (`native.rs`, `lib.rs`): the
+  build carries the dispatch calls of the emitted bodies and the reachable
+  protocol implementations; an implementation no handle selects is absent
+  from the metadata and from the artifact binary (checked by the e2e via
+  the build result and the executable's symbol table). No native address
+  or offset enters any identity, obligation, or evidence material.
+- Acceptance cases as tests: library (`draft/build/library/tests/dispatch_row.rs`)
+  — the dispatch-scoped obligation row decodes and keeps the published
+  shape; server unit tests (`dispatch.rs`, `records.rs`, `obligations.rs`)
+  — the resolution surface, the view gate matrix, receiver-revision
+  mismatch, per-impl candidate scoping, the context separation of
+  candidate obligations, and the unchanged plain-edge row shape; end to
+  end (`check_dynamic_dispatch` in `mcp_e2e.py`) — two providers through
+  one call-site shape with per-instance state and alternate selection, the
+  six authoring rejects (exclusive through shared, consuming through
+  shared/exclusive, reuse after consumption, receiver mismatch, unknown
+  slot, second exclusive handle while one is live), independent receivers
+  and explicitly shared referenced state, candidate obligations scoped per
+  provider, fresh evidence on rebind with untouched providers cached, the
+  import round-trip of the rebound implementation, the artifact retaining
+  the handled implementations and omitting the unhandled and rebound-away
+  ones, and the executable observing the distinct provider behaviors;
+  executable fixtures (`check_dynamic_handles` in `native_build_e2e.py`) —
+  the same runtime matrix through the built artifact with marker-guarded
+  observations.
+
+### Deferred to later stages (do not implement in this stage)
+
+- **Opaque ABI adapter.** The exported C ABI view of a dynamic receiver
+  (ADR-054: "a separately checked adapter and opaque handle") is a C11
+  surface; this slice closes the boundary fail-closed (no handle form in a
+  signature slot, and `boundary_rejects` on every authored signature).
+- **Handles as values.** A handle cannot cross a binding or a callable
+  boundary; persistent handles, handle-valued storage, and handle
+  parameters need the runtime snapshot and ABI designs ADR-054 defers.
+- **Conservative value-flow reachability.** The candidate set is every
+  implementation over the same protocol and receiver revision staged in
+  the closure, which is conservative over "which implementation backs a
+  handle" but does not track value flow through calls; a per-call-site
+  flow analysis would narrow the obligation set at the cost of
+  invalidation coupling.
+- **Everything deferred by C01–C09** (unchanged): the opaque ABI adapter,
+  joint multi-operation protocol state promises, refinement rules over
+  record arguments, slot contracts with receiver effects, and the earlier
+  stage notes' lists.
+
+### Known limitations within this stage
+
+- **Dispatch callers and providers never cache their state bodies.** The
+  dispatch-site precondition asserts and provider bodies are proved on
+  every verify (always due), matching the fail-closed rule that cached
+  runs never stand in for these proofs; a package with many providers
+  re-runs their state procedures each verify.
+- **One dispatch obligation per caller edge, not per call site.** Two
+  dispatch sites in one body with the same (caller, slot, candidate) edges
+  share one obligation set; the proof is per edge, which the modular call
+  model already covers.
+- **The consumer profile of `state.py` blocks in return position were
+  pre-existing.** A tail `return f(x)` in a state-scope body never
+  verified before this stage (the emitter received the callee hash instead
+  of the call expression); the fix rides the v5 semantics bump.
+- **No within-handle state copying for copyable receivers.** An owning
+  handle over a copyable receiver owns its copy; the state model mutates
+  the caller's symbols, which is observable only through the handle itself
+  (the receiver is exclusively frozen while the handle is live), so the
+  model and the runtime agree for every expressible program.
 
 ## Server daemon mode
 

@@ -1008,6 +1008,14 @@ fn put(
             };
             let parsed = parse_function_signature(&package.manifest, &signature)
                 .map_err(|error| invalid(error.to_string()))?;
+            // C10: the C-boundary gate. Handle identities never cross a
+            // callable boundary; the canonical grammar admits no descriptor
+            // that could smuggle one, and this walk keeps that invariant
+            // explicit (fail-closed on any smuggled shape).
+            for parameter in parsed.typed["parameters"].as_array().unwrap_or(&Vec::new()) {
+                crate::dispatch::boundary_rejects(&parameter["type"])?;
+            }
+            crate::dispatch::boundary_rejects(&parsed.typed["result"])?;
             let mut body = canonical_body.clone();
             if let Some(source) = body.as_str() {
                 if parsed.clone().into_scalar().is_ok()

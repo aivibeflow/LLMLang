@@ -865,6 +865,229 @@ def check_structure_records(executable, directory):
         assert observed == expected, observed
 
 
+HOLD_SLOT_SIGNATURE = '(self: {"self":"shared"}) -> I64'
+CREDIT_SLOT_SIGNATURE = '(self: {"self":"exclusive"}, amount: I64) -> I64'
+USE_SLOT_SIGNATURE = '(self: {"self":"owning"}) -> I64'
+
+
+def check_dynamic_handles(client, directory):
+    """C10 acceptance on the built artifact: two providers for one protocol
+    through the same call-site shape, per-instance state, alternate
+    selection, one provider over independent receivers, explicitly shared
+    referenced state through two shared handles, and a consuming slot that
+    consumes the owning handle once. Every wrong observation aborts with a
+    distinct marker on stderr; a clean exit proves each dispatch selected
+    its handle's exact provider and mutated its own receiver."""
+    root = Path(directory, "dispatch")
+
+    def function(op_id, signature, body, rules=None):
+        return [
+            {"op": "put_contract", "id": f"{op_id}_contract", "rules": rules or []},
+            {"op": "put_function", "id": op_id, "signature": signature,
+             "canonical_body": body,
+             "provided_contract": local(f"{op_id}_contract")},
+            {"op": "put_interface", "id": f"{op_id}_api", "name": f"probe.{op_id}",
+             "public_contract": local(f"{op_id}_contract")},
+            {"op": "bind", "interface": local(f"{op_id}_api"),
+             "implementation": local(op_id), "expected_implementation": None},
+        ]
+
+    def qualify(name, operations):
+        fixed = []
+        for operation in json.loads(json.dumps(operations)):
+            if operation.get("op") == "put_interface":
+                operation["name"] = f"{name}.{operation['name'].split('.', 1)[1]}"
+            fixed.append(operation)
+        return fixed
+
+    marked = function("marked", "(marker: I64) -> IoResult", """{
+    let leak = [0u8];
+    Err(leak[marker as Usize] as I32)
+}""")
+
+    # The driver bodies spell the implementation pin placeholders IMPL_A and
+    # IMPL_B; the author loop substitutes the exact identities the protocol
+    # batch computed.
+    def driver_body(template, impl_a, impl_b):
+        return template.replace("IMPL_A", impl_a[7:]).replace("IMPL_B", impl_b[7:])
+
+    driver_bodies = {
+        "grow_a": "{ let h = protocol_handle(\"IMPL_A\", held); return h.credit(3); }",
+        "grow_b": "{ let h = protocol_handle(\"IMPL_B\", held); return h.credit(3); }",
+        "independent": "{ let h1 = protocol_handle(\"IMPL_A\", first);"
+                       " let h2 = protocol_handle(\"IMPL_A\", second);"
+                       " let left = h1.credit(3);"
+                       " let right = h2.credit(1);"
+                       " left + right }",
+        "shared_state": "{ let h1 = protocol_handle(\"IMPL_A\", &held);"
+                        " let h2 = protocol_handle(\"IMPL_B\", &held);"
+                        " let first = h1.hold();"
+                        " let second = h2.hold();"
+                        " first + second }",
+        "consume": "{ let h = protocol_handle(\"IMPL_A\", held); return h.use_up(); }",
+    }
+    driver_signatures = {
+        "grow_a": "(held: probe.Account) -> I64",
+        "grow_b": "(held: probe.Account) -> I64",
+        "independent": "(first: probe.Account, second: probe.Account) -> I64",
+        "shared_state": "(held: probe.Account) -> I64",
+        "consume": "(held: probe.Account) -> I64",
+    }
+
+    def author(client, name):
+        workspace = client.call("create_package", {"name": name, "language_version": "1.5.8.0.0"})
+        wid = workspace["workspace_id"]
+        applied = client.call("apply_change_set", apply_request(wid, 0, "declarations", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+             "state_signature": {
+                 "roles": [{"name": "self", "shape": {"fields": [
+                     {"name": "balance", "type": "I64"}]}}],
+                 "compatibility": "static"},
+             "rules": [{"kind": "invariant",
+                        "predicate": "self.balance >= 0 && self.balance <= 1000000000",
+                        "check_boundary": "operation_exit"}]},
+            {"op": "put_structure", "id": "account",
+             "declaration": {"name": "probe.Account",
+                             "fields": [{"name": "balance", "type": "I64"}],
+                             "parents": [], "field_access": "owner",
+                             "copy_policy": "structural"},
+             "contract_hash": local("account_contract"),
+             "representation_requirements": {}},
+            {"op": "bind_structure", "name": "probe.Account",
+             "structure": local("account"), "expected_structure": None},
+        ]))
+        account = applied["identities"]["account"]
+        revision = client.call("apply_change_set", apply_request(
+            wid, applied["revision"], "version",
+            [{"op": "set_version", "version": "1.1", "expected_version": "1"}]))["revision"]
+        protocol = client.call("apply_change_set", apply_request(wid, revision, "protocol", [
+            {"op": "put_contract", "id": "hold_slot", "rules": [
+                {"kind": "ensures", "predicate": "result >= 0"}]},
+            {"op": "put_contract", "id": "credit_slot", "rules": [
+                {"kind": "requires", "predicate": "amount >= 0"},
+                {"kind": "requires", "predicate": "amount <= 1000"},
+                {"kind": "ensures", "predicate": "result >= 0"}]},
+            {"op": "put_contract", "id": "use_slot", "rules": [
+                {"kind": "ensures", "predicate": "result >= 0"}]},
+            {"op": "put_protocol", "id": "protocol", "name": "probe.Growth",
+             "slots": [
+                 {"name": "hold", "signature": HOLD_SLOT_SIGNATURE,
+                  "public_contract": local("hold_slot")},
+                 {"name": "credit", "signature": CREDIT_SLOT_SIGNATURE,
+                  "public_contract": local("credit_slot")},
+                 {"name": "use_up", "signature": USE_SLOT_SIGNATURE,
+                  "public_contract": local("use_slot")},
+             ]},
+            {"op": "put_contract", "id": "provider_a_hold", "rules": [
+                {"kind": "ensures", "predicate": "result >= 0"},
+                {"kind": "ensures", "predicate": "result <= 1000000000"}]},
+            {"op": "put_function", "id": "hold_a",
+             "signature": "(self: &probe.Account) -> I64",
+             "canonical_body": "{ self.balance }",
+             "provided_contract": local("provider_a_hold")},
+            {"op": "put_function", "id": "use_a",
+             "signature": "(self: probe.Account) -> I64",
+             "canonical_body": "{ let taken = self.balance; taken }",
+             "provided_contract": local("provider_a_hold")},
+            {"op": "put_contract", "id": "provider_a_credit", "rules": [
+                {"kind": "requires", "predicate": "amount >= 0"},
+                {"kind": "requires", "predicate": "amount <= 1000"},
+                {"kind": "ensures", "predicate": "result >= 0"},
+                {"kind": "ensures", "predicate": "result <= 1000000000"}]},
+            {"op": "put_function", "id": "credit_a",
+             "signature": "(self: &mut probe.Account, amount: I64) -> I64",
+             "canonical_body":
+                 "{ if self.balance <= 999999000 { self.balance = self.balance + amount; } self.balance }",
+             "provided_contract": local("provider_a_credit")},
+            {"op": "put_contract", "id": "provider_b_hold", "rules": [
+                {"kind": "ensures", "predicate": "result >= 0"},
+                {"kind": "ensures", "predicate": "result <= 1000000000"}]},
+            {"op": "put_function", "id": "hold_b",
+             "signature": "(self: &probe.Account) -> I64",
+             "canonical_body": "{ let value = self.balance; value }",
+             "provided_contract": local("provider_b_hold")},
+            {"op": "put_function", "id": "use_b",
+             "signature": "(self: probe.Account) -> I64",
+             "canonical_body": "{ self.balance - 0 }",
+             "provided_contract": local("provider_b_hold")},
+            {"op": "put_contract", "id": "provider_b_credit", "rules": [
+                {"kind": "requires", "predicate": "amount >= 0"},
+                {"kind": "requires", "predicate": "amount <= 1000"},
+                {"kind": "ensures", "predicate": "result >= 0"},
+                {"kind": "ensures", "predicate": "result <= 1000000000"}]},
+            {"op": "put_function", "id": "credit_b",
+             "signature": "(self: &mut probe.Account, amount: I64) -> I64",
+             "canonical_body":
+                 "{ if self.balance + amount + amount <= 1000000000 { self.balance = self.balance + amount + amount; } self.balance }",
+             "provided_contract": local("provider_b_credit")},
+            {"op": "put_protocol_implementation", "id": "impl_a",
+             "protocol": local("protocol"), "structure": account,
+             "providers": {"hold": local("hold_a"), "credit": local("credit_a"),
+                           "use_up": local("use_a")}},
+            {"op": "put_protocol_implementation", "id": "impl_b",
+             "protocol": local("protocol"), "structure": account,
+             "providers": {"hold": local("hold_b"), "credit": local("credit_b"),
+                           "use_up": local("use_b")}},
+        ]))
+        impl_a = protocol["identities"]["impl_a"]
+        impl_b = protocol["identities"]["impl_b"]
+        revision = client.call("apply_change_set", apply_request(
+            wid, protocol["revision"], "version-2",
+            [{"op": "set_version", "version": "1.2", "expected_version": "1.1"}]))["revision"]
+        drivers = [
+            *marked,
+            *function("make_account", "(amount: I64) -> probe.Account", """{
+    if amount < 0 { return probe::Account { balance: 0 }; }
+    if amount > 1000000000 { return probe::Account { balance: 1000000000 }; }
+    return probe::Account { balance: amount };
+}"""),
+        ]
+        for op_id in ("grow_a", "grow_b", "independent", "shared_state", "consume"):
+            drivers.extend(function(
+                op_id,
+                driver_signatures[op_id],
+                driver_body(driver_bodies[op_id], impl_a, impl_b),
+            ))
+        # The entry point observes every runtime behavior; any wrong value
+        # aborts with its marker on stderr.
+        drivers.extend(function("main", "() -> ExitStatus", """{
+    let a = make_account(1);
+    let first = grow_a(a);
+    if first != 4 { marked(71); }
+    let b = make_account(1);
+    let second = grow_b(b);
+    if second != 7 { marked(72); }
+    let left = make_account(1);
+    let right = make_account(1);
+    let both = independent(left, right);
+    if both != 6 { marked(73); }
+    let shared = make_account(1);
+    let observed = shared_state(shared);
+    if observed != 2 { marked(74); }
+    let consumed = make_account(1);
+    let used = consume(consumed);
+    if used != 1 { marked(75); }
+    0
+}"""))
+        drivers.append({"op": "set_entry_point",
+                        "implementation": local("main"), "expected_implementation": None})
+        applied = client.call("apply_change_set", apply_request(
+            wid, revision, "drivers", qualify(name, drivers)))
+        report = client.call("verify_workspace", scope(workspace, applied["revision"]))["report"]
+        assert report["ok"], (name, report)
+        committed = client.call("commit_workspace", scope(workspace, applied["revision"]))
+        built = client.call("build_package", {"snapshot_id": committed["snapshot_id"],
+                                              "target": "linux-x86_64"})
+        artifact = Path(built["artifact"])
+        assert set(built["protocol_implementations"]) == {impl_a, impl_b}, built
+        return artifact
+
+    artifact = author(client, "dispatch")
+    assert execute(artifact) == (0, b"")
+
+
+
 def check_inherited_records(executable, directory):
     """C08 acceptance: ordered parent subobjects on the built artifact —
     qualified access reaches the diamond's distinct base slots, a unique
@@ -1527,6 +1750,7 @@ def exercise(executable, directory):
         check_simd(client, directory, capture)
         check_structure_records(executable, directory)
         check_inherited_records(executable, directory)
+        check_dynamic_handles(client, directory)
         check_structure_operations(executable, directory)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
 

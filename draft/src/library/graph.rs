@@ -70,6 +70,8 @@ rows! {
         callee_impl_hash: Option<String>, struct_impl_hash: Option<String>,
         public_contract_hash: Option<String>, caller_required_contract_hash: Option<String>,
         verification_context_hash: String,
+        protocol_hash: Option<String>, protocol_impl_hash: Option<String>,
+        protocol_slot: Option<String>,
     },
     "verification_runs" => VerificationRun {
         run_id: String, obligation_hash: String, status: String, toolchain_digest: String,
@@ -680,9 +682,10 @@ impl Row {
                         add(OwningContract, "contracts", contract);
                     }
                     _ => {
-                        return Err(invalid(
-                            "verification obligation kind and references do not agree",
-                        ))
+                        return Err(invalid(format!(
+                            "verification obligation kind and references do not agree: kind={} callee={:?} struct={:?} public={:?} required={:?} protocol={:?}",
+                            r.kind, r.callee_impl_hash, r.struct_impl_hash, r.public_contract_hash, r.caller_required_contract_hash, r.protocol_impl_hash
+                        )))
                     }
                 }
             }

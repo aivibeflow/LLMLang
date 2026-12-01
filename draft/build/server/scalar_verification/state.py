@@ -76,6 +76,7 @@ TRANSITION_REQUIREMENT = "state transition: "
 EXPOSURE_REQUIREMENT = "state exposure: "
 CONTRADICTION_REQUIREMENT = "state contradiction: "
 CALLEE_REQUIREMENT = "state callee precondition: "
+SLOT_REQUIREMENT = "state dispatch precondition: "
 ARITHMETIC_REQUIREMENT = "state arithmetic: "
 STATUS_ORDER = ("REJECTED", "ERROR", "UNKNOWN", "UNSUPPORTED", "VERIFIED")
 
@@ -164,7 +165,7 @@ class Program:
     """The state program: contracts, callables, and stable aliases."""
 
     def __init__(self, program):
-        if program.get("semantics") != "llmlang-state-verifier/v4":
+        if program.get("semantics") != "llmlang-state-verifier/v5":
             raise UnsupportedState("unsupported state program semantics")
         self.contracts = program["contracts"]
         self.functions = program["functions"]
@@ -316,10 +317,15 @@ class Emitter:
             record, mode = kind["record"], kind.get("mode", "owned")
             fields = self.program.shape_of(record)
             slots[name] = {"form": "record", "prefix": name, "struct": record,
-                           "mode": mode, "fields": fields}
+                           "mode": mode, "fields": fields,
+                           "writable": mode == "owned" and bool(param.get("param"))}
             for field, field_type in fields:
                 ins.append((field_symbol(name, field), field_type))
-                if mode == "exclusive":
+                # Exclusive borrows and owned parameters mutate through
+                # their out symbols: an exclusive receiver writes its
+                # receiver, and an owned parameter hands its value to a C10
+                # owning handle whose dispatch mutates it.
+                if mode == "exclusive" or (mode == "owned" and param.get("param")):
                     outs.append((out_symbol(name, field), field_type))
         result = self.function["result"]
         if "record" in result:
@@ -333,7 +339,9 @@ class Emitter:
         if slot["form"] != "record":
             return slot["symbol"]
         symbol = view_symbol(slot["prefix"], slot.get("path", ()), field)
-        if slot.get("mode") == "exclusive":
+        # Exclusive borrows and owned parameters mutate through their out
+        # symbols (the prelude flows the entry values into them).
+        if slot.get("mode") == "exclusive" or slot.get("writable"):
             return f"{symbol}_o"
         return symbol
 
@@ -432,11 +440,14 @@ class Emitter:
     # -- procedure emission -------------------------------------------------
 
     def observable_views(self, slots):
-        """The instance views an operation exit exposes: exclusive receivers
+        """The instance views an operation exit exposes: exclusive
+        receivers, writable owned parameters (C10 owning-handle receivers),
         and the record result, each with its component views."""
         found = []
         for slot in slots.values():
-            if slot["form"] == "record" and slot.get("mode") == "exclusive":
+            if slot["form"] == "record" and (
+                slot.get("mode") == "exclusive" or slot.get("writable")
+            ):
                 found.extend(self.program.views_of(slot))
         result = self.function["result"]
         if "record" in result:
@@ -536,7 +547,9 @@ class Emitter:
         # embedded values included (C06) — so every view of a record
         # parameter gets its invariant premise; fresh instances get none.
         for slot in slots.values():
-            if slot["form"] == "record" and slot.get("mode") == "exclusive":
+            if slot["form"] == "record" and (
+                slot.get("mode") == "exclusive" or slot.get("writable")
+            ):
                 for field, _ in slot["fields"]:
                     self.statements.append(
                         f"{out_symbol(slot['prefix'], field)} := "
@@ -1046,7 +1059,9 @@ class Emitter:
                 f"result_value := {self.value_expression(expression, slots)};"
             )
         elif kind == "call":
-            self.emit_call(parts[0], slots, destination="result_value")
+            # The whole call expression travels to emit_call: its callee,
+            # required contract, arguments, and any C10 slot attributes.
+            self.emit_call(expression, slots, destination="result_value")
         else:
             raise UnsupportedState(f"unsupported result expression {kind!r}")
         # Capture the exit state so a failed postcondition replays with the
@@ -1165,12 +1180,35 @@ class Emitter:
         for param, view, chain in exposed:
             self.exposure_asserts(view, function, param["source"], slots, instances,
                                   chain)
-        # The caller must meet the callee's declared precondition.
+        # The caller must meet the callee's declared precondition, and a
+        # C10 dynamic slot call carries the slot public contract's requires
+        # clause on top (the provider's provided precondition is weaker by
+        # the C09 refinement and follows from it). The rules name the
+        # callee's scalar parameter source spellings, resolved against the
+        # caller-side argument expressions; a rule over a record operand
+        # stays unmapped and fails name resolution loudly (fail-closed).
+        def scalar_bindings():
+            mapping = {}
+            for param, arg in zip(params, args):
+                if "kind" in param["type"] and arg[0] == "arg_expr":
+                    mapping[param.get("source")] = \
+                        self.value_expression(arg[1], slots)
+            return mapping
+
         if provided:
+            name_map = scalar_bindings()
             for rule in provided["requires"]:
                 self.statements.append(
                     f'assert {{:msg "{CALLEE_REQUIREMENT}{callee_alias}"}} '
-                    f"{predicate(rule, lambda path: path)};"
+                    f"{predicate(rule, lambda path: name_map.get(path, path))};"
+                )
+        attrs = expression[4] if len(expression) > 4 else None
+        if attrs and "slot_requires" in attrs:
+            name_map = scalar_bindings()
+            for rule in attrs["slot_requires"]:
+                self.statements.append(
+                    f'assert {{:msg "{SLOT_REQUIREMENT}{callee_alias}"}} '
+                    f"{predicate(rule, lambda path: name_map.get(path, path))};"
                 )
         # The callee's out symbols, in declaration order. The temporaries
         # carry a call-site index, so two calls to one callee in one body
@@ -1180,7 +1218,13 @@ class Emitter:
         out_symbols = []
         for param in params:
             kind = param["type"]
-            if "record" in kind and kind.get("mode") == "exclusive":
+            # The writable receivers mirror build_slots: an exclusive
+            # receiver, and an owned parameter whose value a C10 owning
+            # handle mutated through the call.
+            if "record" in kind and (
+                kind.get("mode") == "exclusive"
+                or (kind.get("mode") == "owned" and param.get("param"))
+            ):
                 for field, field_type in self.program.shape_of(kind["record"]):
                     out_symbols.append((out_symbol(param["name"], field), field_type))
         result = function["result"]

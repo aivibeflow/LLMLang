@@ -1,6 +1,7 @@
 //! Local, single-principal LLMLang package authoring service.
 
 mod changes;
+mod dispatch;
 mod f80_literal;
 mod float_verification;
 mod native;
@@ -909,16 +910,45 @@ impl Server {
                         return Err(validation("function source or interface identity mismatch"));
                     }
                 }
-                calls.insert(
-                    implementation.clone(),
-                    native::resolved_calls(
-                        &program.name,
-                        package,
-                        row,
-                        &catalogs,
-                        Some(&context),
-                    )?,
-                );
+                let (mut resolved, dispatch) = native::resolved_calls(
+                    &program.name,
+                    package,
+                    row,
+                    &catalogs,
+                    Some(&context),
+                )?;
+                // C10: the candidate call obligations of every dynamic slot
+                // call. Each reachable exact provider of the protocol —
+                // every staged implementation over the same receiver
+                // revision — carries its own existing call-compatibility
+                // obligation, scoped by the protocol, slot, implementation
+                // identity, and required slot contract in the verification
+                // context. Rebinding a provider changes its implementation
+                // identity and invalidates exactly that provider's
+                // evidence; the selected provider is always among the
+                // candidates.
+                for call in &dispatch {
+                    for (candidate_impl, provider) in
+                        dispatch::candidate_providers(package, call)?
+                    {
+                        resolved.insert(obligations::ResolvedCall {
+                            callee_impl_hash: provider,
+                            required_contract_hash: call.required_contract_hash.clone(),
+                            binding: None,
+                            // The scoping identity is the candidate's own
+                            // implementation identity: the evidence of one
+                            // candidate provider is invalidatable without
+                            // touching the others.
+                            dispatch: Some(dispatch::DispatchContext {
+                                protocol_hash: call.protocol_hash.clone(),
+                                protocol_impl_hash: candidate_impl,
+                                struct_impl_hash: call.struct_impl_hash.clone(),
+                                slot: call.slot.clone(),
+                            }),
+                        });
+                    }
+                }
+                calls.insert(implementation.clone(), resolved);
             }
         }
         let mut rows = obligations::rows(package, &calls)?;
@@ -1157,6 +1187,15 @@ impl Server {
                     state_due_probes.insert(contract.to_owned());
                 }
             }
+            // C10/C09: dispatch callers and slot providers are always due.
+            // Dispatch bodies carry the dispatch-site precondition asserts
+            // of the slot contracts, and provider bodies prove their
+            // provided contracts over the concrete receiver revision; the
+            // state contour proves them on every verify, so cached runs
+            // never stand in for these proofs.
+            for caller in &state.always_due {
+                state_due_functions.insert(caller.clone());
+            }
             // A contract that would carry a compatibility probe but has no
             // obligation rows at all (no callable writes its revision)
             // always re-runs its probe: fail-closed.
@@ -1261,17 +1300,36 @@ impl Server {
                             }
                         }
                     }
-                    // C09: a protocol provider's slot-contract refinement
-                    // rides the floating route over the provider signature's
-                    // scalar projection; the substituted receiver revision is
-                    // the implementation's own, whose state duties the C05
-                    // route proves separately.
+                    // C09/C10: a protocol provider's slot-contract
+                    // refinement rides the floating route over the provider
+                    // signature's scalar projection; the substituted
+                    // receiver revision is the implementation's own, whose
+                    // state duties the C05 route proves separately. The
+                    // obligation's cached run answers the check without a
+                    // solver round trip; a rebound provider changes the
+                    // implementation identity, so its keys are due and its
+                    // evidence re-runs fresh.
                     if kind == "public_refinement" && protocols::is_provider(package, hash) {
-                        match protocols::refinement_job(
-                            package,
-                            hash,
-                            check["contract_hash"].as_str().unwrap_or_default(),
-                        ) {
+                        let contract = check["contract_hash"].as_str().unwrap_or_default();
+                        let obligation = index
+                            .refinement
+                            .get(&(hash.to_owned(), contract.to_owned()))
+                            .cloned();
+                        if let Some(run) = obligation
+                            .as_deref()
+                            .and_then(|obligation| partition.cached.get(obligation))
+                        {
+                            // The cached entry mirrors the fresh job shape:
+                            // the implementation hash names the provider the
+                            // evidence belongs to.
+                            let mut entry = check.clone();
+                            entry["implementation_hash"] = json!(hash);
+                            cache
+                                .cached_floating
+                                .push(verification_runs::cached_floating_entry(&entry, run));
+                            continue;
+                        }
+                        match protocols::refinement_job(package, hash, contract) {
                             Ok(job) => {
                                 floating_jobs.push(job);
                                 continue;
@@ -1283,6 +1341,19 @@ impl Server {
                                 continue;
                             }
                         }
+                    }
+                    // C10: a dynamic slot call's caller-side precondition is
+                    // proved at the dispatch site by the state verifier (the
+                    // slot contract's requires clause is asserted with the
+                    // call's argument values). The scalar contour never
+                    // walks the record body, so a state-scope caller's
+                    // dispatch preconditions are answered there and are not
+                    // unsupported here.
+                    if check["dispatch"] == json!(true)
+                        && kind == "callee_precondition"
+                        && state.scope.contains(hash)
+                    {
+                        continue;
                     }
                     let rules = check["contract_hash"].as_str()
                         .and_then(|id| rules_by_contract.get(id))
@@ -1883,6 +1954,13 @@ impl Server {
         let mut response = json!({"snapshot_id": args.snapshot_id, "target": args.target,
             "artifact": artifact, "exports": exports, "verification_status": "unchecked",
             "structures": output.structure_layouts});
+        // C10: the reachable dynamic-dispatch metadata of the artifact —
+        // every protocol implementation whose slot providers the build
+        // retained, and the dispatch calls that selected them. Hash-only
+        // identities; native addresses never appear. An implementation no
+        // handle selects is absent from both maps and from the artifact.
+        response["protocol_implementations"] = json!(output.protocol_implementations);
+        response["dispatch_calls"] = json!(output.dispatch);
         if executable {
             let debug = native::split_debug(&staged, &name)?;
             let destination = artifact.with_file_name(debug.file_name().unwrap());

@@ -197,9 +197,12 @@ use std::collections::{BTreeMap, BTreeSet};
 /// checks, member-mapped domain roles, and the region primitives) advanced
 /// it again; the C08 inherited-path model (authored member paths spelled
 /// through parent aliases, and exposure asserts that bind the enclosing
-/// contracts of an inherited subobject borrow) advances it to `v4`: every
-/// pre-C08 run is ineligible by construction.
-pub(super) const VERIFIER_SEMANTICS: &str = "llmlang-state-verifier/v4";
+/// contracts of an inherited subobject borrow) advanced it to `v4`; the
+/// C10 dispatch model (dynamic slot calls carry the slot public contract's
+/// requires clause as a dispatch-site assert over the argument values, and
+/// dispatch callers join the proof scope) advances it to `v5`: every
+/// pre-C10 run is ineligible by construction.
+pub(super) const VERIFIER_SEMANTICS: &str = "llmlang-state-verifier/v5";
 
 /// The obligation kind stored in `verification_obligations` for state rules.
 pub(super) const OBLIGATION_KIND: &str = "state_contract";
@@ -1154,6 +1157,10 @@ struct StateFunction {
     reads: BTreeSet<String>,
     /// Contracts due at this callable's observations, from its writes.
     due: BTreeSet<String>,
+    /// Whether the body lowers any dynamic slot call (C10). Dispatch
+    /// callers join the proof scope even without contracted writes: their
+    /// bodies carry the dispatch-site precondition asserts.
+    has_dispatch: bool,
 }
 
 /// Derive state obligation rows, the verifier's state program, and the
@@ -1391,9 +1398,24 @@ pub(super) fn derive(
         }
     }
     let mut scope: BTreeSet<String> = BTreeSet::new();
+    let mut always_due = BTreeSet::new();
     for (hash_value, lowered) in &lowerings {
-        if lowered.as_ref().is_ok_and(|function| !function.due.is_empty()) {
+        // C09/C10: a slot provider's body participates in the state proof
+        // even when it only reads (its provided contract rides the
+        // concrete receiver revision), and a dispatch caller's body
+        // carries the dispatch-site precondition asserts. Both are proved
+        // in the state contour on every verify and are always due.
+        let provider = super::protocols::is_provider(package, hash_value);
+        if lowered.as_ref().is_ok_and(|function| {
+            !function.due.is_empty() || function.has_dispatch || provider
+        }) {
             scope.insert(hash_value.clone());
+            if lowered
+                .as_ref()
+                .is_ok_and(|function| function.has_dispatch || provider)
+            {
+                always_due.insert(hash_value.clone());
+            }
         }
     }
     let mut pending: Vec<_> = scope.iter().cloned().collect();
@@ -1562,6 +1584,7 @@ pub(super) fn derive(
         })).collect::<Vec<_>>(),
     });
     derived.scope = scope;
+    derived.always_due = always_due;
     Ok(derived)
 }
 
@@ -1630,6 +1653,12 @@ pub(super) struct Derived {
     pub unsupported: Vec<Value>,
     /// The callables whose state procedures participate in verification.
     pub scope: BTreeSet<String>,
+    /// The callables whose state bodies are always due: dispatch callers
+    /// (C10 dispatch-site precondition asserts) and slot providers (C09
+    /// bodies over their concrete receiver revisions). A rebinding or a
+    /// changed body re-establishes the evidence; cached runs never stand
+    /// in for these proofs.
+    pub always_due: BTreeSet<String>,
 }
 
 impl Derived {
@@ -1650,6 +1679,15 @@ impl Derived {
 enum Slot {
     Scalar { ir: String, kind: String },
     Record { hash: String, ir: String, mode: SlotMode, param: bool },
+    /// A dynamic dispatch handle (C10): the resolved implementation, the
+    /// receiver record slot root it captured, and the ownership view. The
+    /// handle is a source-level binding; its slot calls lower to the exact
+    /// provider calls with the receiver spelled as the slot mode demands.
+    Handle {
+        handle: std::sync::Arc<super::dispatch::ResolvedHandle>,
+        root: String,
+        view: super::dispatch::HandleView,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1659,12 +1697,13 @@ enum SlotMode {
     Exclusive,
 }
 
-/// The kind an expression produces: a scalar verifier kind or a record
-/// revision.
+/// The kind an expression produces: a scalar verifier kind, a record
+/// revision, or a dynamic handle (C10).
 #[derive(Clone, Debug)]
 enum ExprKind {
     Scalar(String),
     Record(String),
+    Handle(std::sync::Arc<super::dispatch::ResolvedHandle>, String, super::dispatch::HandleView),
 }
 
 /// One open managed transaction (C07): the locked region root, its admitted
@@ -1712,6 +1751,8 @@ struct StateWalker<'a> {
     /// The current branch nesting: the scope is straight-line, so lock,
     /// unlock, and staging happen only at the top level.
     branches: usize,
+    /// Whether the walk lowered any dynamic slot call (C10).
+    has_dispatch: bool,
 }
 
 impl StateWalker<'_> {
@@ -1748,6 +1789,7 @@ impl StateWalker<'_> {
             txn: None,
             staged: BTreeMap::new(),
             branches: 0,
+            has_dispatch: false,
         };
         let mut params = Vec::new();
         let mut entry = BTreeMap::new();
@@ -1768,7 +1810,7 @@ impl StateWalker<'_> {
                 Descriptor::Record(hash, mode) => {
                     let ir = format!("p{index}");
                     params.push(json!({
-                        "name": ir, "source": name,
+                        "name": ir, "source": name, "param": true,
                         "type": {"record": hash, "mode": mode_name(mode)},
                     }));
                     Slot::Record { hash, ir, mode, param: true }
@@ -1800,6 +1842,7 @@ impl StateWalker<'_> {
         let provided = walker.provided_rules(package)?;
         Ok(StateFunction {
             impl_hash: caller.to_owned(),
+            has_dispatch: walker.has_dispatch,
             params,
             result,
             provided,
@@ -2137,7 +2180,7 @@ impl StateWalker<'_> {
                     }
                     let hash = match self.lookup(&root).expect("region root slot") {
                         Slot::Record { hash, .. } => hash.clone(),
-                        Slot::Scalar { .. } => {
+                        Slot::Scalar { .. } | Slot::Handle { .. } => {
                             return unsupported("the lock takes a region record place")
                         }
                     };
@@ -2237,7 +2280,7 @@ impl StateWalker<'_> {
     fn region_ir(&self, root: &str) -> Option<String> {
         match self.lookup(root)? {
             Slot::Record { ir, .. } => Some(ir.clone()),
-            Slot::Scalar { .. } => None,
+            Slot::Scalar { .. } | Slot::Handle { .. } => None,
         }
     }
 
@@ -2324,6 +2367,9 @@ impl StateWalker<'_> {
         match kind {
             ExprKind::Scalar(_) => Ok(expression),
             ExprKind::Record(_) => unsupported("loop and branch conditions are scalar"),
+            ExprKind::Handle(..) => {
+                unsupported("a handle is not a condition; invoke its slots")
+            }
         }
     }
 
@@ -2398,6 +2444,22 @@ impl StateWalker<'_> {
                     self.staged.insert(name, false);
                 }
             }
+            ExprKind::Handle(handle, root, view) => {
+                // A handle is a source-level binding: no verifier statement
+                // exists for the construction, and the dispatch calls name
+                // the exact provider. The receiver is exposed through the
+                // dispatch call's borrow arguments, so the handle binding
+                // itself adds no exposure (C10).
+                let _ = &ir;
+                self.bind(
+                    name,
+                    Slot::Handle {
+                        handle: handle.clone(),
+                        root: root.clone(),
+                        view: *view,
+                    },
+                );
+            }
         }
         Ok(())
     }
@@ -2422,6 +2484,10 @@ impl StateWalker<'_> {
         match &slot {
             Slot::Scalar { ir, kind: _ } if members.is_empty() => {
                 self.body.push(json!(["assign", [ir.clone()], expression]));
+            }
+            Slot::Handle { root: handle_root, .. } => {
+                let _ = handle_root;
+                return unsupported("a handle has no members; invoke its slots");
             }
             Slot::Record { hash, ir, mode, param } => {
                 if *mode == SlotMode::Shared || (*mode == SlotMode::Owned && *param) {
@@ -2566,6 +2632,9 @@ impl StateWalker<'_> {
                             Ok((json!(["un", "-", operand]), ExprKind::Scalar(scalar_kind_of_expr(&operand).unwrap_or_else(|| "i64".to_owned()))))
                         }
                         ExprKind::Record(_) => unsupported("unary minus applies to scalars"),
+                        ExprKind::Handle(..) => {
+                            unsupported("unary minus applies to scalars")
+                        }
                     }
                 }
                 syn::UnOp::Not(_) => {
@@ -2573,6 +2642,7 @@ impl StateWalker<'_> {
                     match kind {
                         ExprKind::Scalar(_) => Ok((json!(["un", "!", operand]), ExprKind::Scalar("bool".to_owned()))),
                         ExprKind::Record(_) => unsupported("not applies to booleans"),
+                        ExprKind::Handle(..) => unsupported("not applies to booleans"),
                     }
                 }
                 _ => unsupported("unsupported unary operator"),
@@ -2636,6 +2706,9 @@ impl StateWalker<'_> {
                         let _ = consumed;
                         Ok((json!(["place", ir]), ExprKind::Record(hash)))
                     }
+                    Some(Slot::Handle { .. }) => unsupported(
+                        "a handle is not a value; invoke its slots",
+                    ),
                     None => unsupported(format!("unknown local {name}")),
                 }
             }
@@ -2736,6 +2809,12 @@ impl StateWalker<'_> {
         // a record literal of an admitted region revision.
         if super::regions::is_primitive(&name) {
             return self.region_expression(&name, call);
+        }
+        // C10: the reserved dynamic-handle construction. The handle binds a
+        // source-level dispatch descriptor over an exact implementation and
+        // its matching receiver; no verifier statement is emitted for it.
+        if name == super::dispatch::CONSTRUCTOR {
+            return self.handle_construction(call);
         }
         // Resolve the callee: exact pin, qualified spelling, or the unique
         // short bound name (the same resolution order the ownership core
@@ -3002,6 +3081,9 @@ impl StateWalker<'_> {
                 match kind {
                     ExprKind::Scalar(_) => Ok(json!(["arg_expr", expression])),
                     ExprKind::Record(_) => unsupported("the parameter expects a scalar value"),
+                    ExprKind::Handle(..) => {
+                        unsupported("a handle is not a value; invoke its slots")
+                    }
                 }
             }
             Descriptor::Record(expected, _) => {
@@ -3014,6 +3096,9 @@ impl StateWalker<'_> {
                         unsupported("the argument has another structure revision")
                     }
                     ExprKind::Scalar(_) => unsupported("the parameter expects a record value"),
+                    ExprKind::Handle(..) => {
+                        unsupported("a handle is not a value; invoke its slots")
+                    }
                 }
             }
         }
@@ -3065,8 +3150,199 @@ impl StateWalker<'_> {
     /// package's catalog. The receiver lowers to the same borrow form an
     /// explicit `&place` argument uses, so field access and method calls
     /// share one affected-state analysis.
+    /// One reserved dynamic-handle construction
+    /// `protocol_handle("sha256:<impl>", receiver)` (C10). The handle pins
+    /// an exact admitted implementation over a whole owned record slot
+    /// whose revision matches the implementation's declaration; the view
+    /// follows the receiver spelling (plain, `&`, `&mut`).
+    fn handle_construction(&mut self, call: &syn::ExprCall) -> Result<(Value, ExprKind)> {
+        let mut args = call.args.iter();
+        let Some(syn::Expr::Lit(literal)) = args.next() else {
+            return unsupported("protocol_handle requires a literal implementation hash");
+        };
+        let syn::Lit::Str(text) = &literal.lit else {
+            return unsupported("protocol_handle requires a literal implementation hash");
+        };
+        let spelled = text.value();
+        let key = if let Some(rest) = spelled.strip_prefix("sha256:") {
+            format!("sha256:{rest}")
+        } else {
+            format!("sha256:{spelled}")
+        };
+        let Some(receiver) = args.next() else {
+            return unsupported("protocol_handle requires a receiver");
+        };
+        if args.next().is_some() {
+            return unsupported("protocol_handle takes the implementation and the receiver");
+        }
+        let (mut view, place_expr) = match receiver {
+            syn::Expr::Reference(reference) if reference.attrs.is_empty() => {
+                let view = if reference.mutability.is_some() {
+                    super::dispatch::HandleView::Exclusive
+                } else {
+                    super::dispatch::HandleView::Shared
+                };
+                (view, reference.expr.as_ref())
+            }
+            other => (super::dispatch::HandleView::Owning, other),
+        };
+        let Some((root, members)) = place_path(place_expr) else {
+            return unsupported("the receiver of a handle is a place path rooted at a local");
+        };
+        if !members.is_empty() {
+            return unsupported("the receiver of a handle is a whole local place");
+        }
+        let Some(Slot::Record {
+            hash, ir, mode, ..
+        }) = self.lookup(&root).cloned()
+        else {
+            return unsupported(format!(
+                "the receiver of a handle is a record place; {root} is not one"
+            ));
+        };
+        if mode == SlotMode::Shared {
+            return unsupported(format!(
+                "the receiver of a handle is an owned or exclusive place; {root} is shared"
+            ));
+        }
+        if mode == SlotMode::Exclusive && view == super::dispatch::HandleView::Owning {
+            // A plain spelling over an exclusive borrow passes the
+            // borrow's exclusivity through (the C04 convention).
+            view = super::dispatch::HandleView::Exclusive;
+        }
+        let handle = super::dispatch::resolve_handle(self.package, &key)
+            .map_err(|error| uns(&error))?;
+        if handle.struct_impl_hash != hash {
+            return unsupported(
+                "the receiver does not match the implementation's receiver revision",
+            );
+        }
+        Ok((
+            json!(["handle_construct", key]),
+            ExprKind::Handle(
+                std::sync::Arc::new(handle),
+                ir,
+                view,
+            ),
+        ))
+    }
+
+    /// One dynamic slot invocation `h.slot(arguments…)` through a handle
+    /// (C10). The dispatch lowers to the exact provider of the handle's
+    /// implementation with the receiver spelled as an ordinary borrow or
+    /// value argument, and carries the slot's public contract requires
+    /// clause in the call: the caller-side proof of the dynamic call, which
+    /// the verifier asserts with the argument values at the dispatch site.
+    fn handle_slot_call(
+        &mut self,
+        call: &syn::ExprMethodCall,
+        handle: std::sync::Arc<super::dispatch::ResolvedHandle>,
+        receiver_ir: String,
+        view: super::dispatch::HandleView,
+    ) -> Result<(Value, ExprKind)> {
+        let operation = call.method.to_string();
+        let Some(slot) = handle.slot(&operation) else {
+            return unsupported(format!(
+                "the protocol implementation {} provides no slot {operation:?}",
+                handle.protocol_impl_hash
+            ));
+        };
+        if !view.admits(slot.mode) {
+            return unsupported(format!(
+                "a {} handle cannot invoke the {operation:?} slot",
+                view.as_str()
+            ));
+        }
+        // The exposure discipline rides the dispatch call: the receiver is
+        // handed to the exact provider as an ordinary borrow or value
+        // argument (C06/C07 rules apply unchanged).
+        self.reject_exposure(
+            &call.receiver,
+            true,
+            slot.mode != llmlang_spg::SelfMode::Shared,
+        )?;
+        if self.txn.is_some() && self.txn_openers.contains(&slot.provider) {
+            return unsupported("nested managed transaction entry: the open scope cannot call an update protocol of its own");
+        }
+        let parameters = slot.signature.typed["parameters"]
+            .as_array()
+            .expect("typed parameters")
+            .clone();
+        let arguments = call.args.iter().collect::<Vec<_>>();
+        let remaining = &parameters[1..];
+        if remaining.len() != arguments.len() {
+            return unsupported("the call arity disagrees with the slot");
+        }
+        let mut lowered = vec![match slot.mode {
+            llmlang_spg::SelfMode::Shared => json!(["arg_borrow", [json!(receiver_ir.clone())], "shared"]),
+            llmlang_spg::SelfMode::Exclusive => {
+                json!(["arg_borrow", [json!(receiver_ir.clone())], "exclusive"])
+            }
+            llmlang_spg::SelfMode::Owning => json!(["arg_value", ["place", [json!(receiver_ir.clone())]]]),
+        }];
+        for (parameter, argument) in remaining.iter().zip(arguments) {
+            lowered.push(self.argument(parameter, argument)?);
+        }
+        let result = match Self::descriptor(&slot.signature.typed["result"])? {
+            Descriptor::Scalar(kind) => ExprKind::Scalar(kind),
+            Descriptor::Record(hash, _) => ExprKind::Record(hash),
+        };
+        // The caller-side proof of the dynamic call: the slot public
+        // contract's requires clause, lowered over the provider's scalar
+        // parameter names and asserted with the argument values at this
+        // site. A rule naming a record operand fails to resolve and
+        // reports unsupported (fail-closed).
+        let mut names = BTreeMap::new();
+        for parameter in &parameters {
+            if let Descriptor::Scalar(kind) = Self::descriptor(&parameter["type"])? {
+                names.insert(
+                    parameter["name"].as_str().unwrap_or_default().to_owned(),
+                    kind,
+                );
+            }
+        }
+        let mut slot_requires = Vec::new();
+        for rule in self.package.tables["contract_rules"].values() {
+            if rule["contract_hash"].as_str().map(|hash| {
+                hash.trim_start_matches("sha256:")
+                    == slot.public_contract_hash.trim_start_matches("sha256:")
+            }) != Some(true)
+                || rule["kind"].as_str() != Some("requires")
+            {
+                continue;
+            }
+            let predicate = rule["predicate"].as_str().unwrap_or_default();
+            slot_requires.push(plain_predicate_ir(predicate, &names, false).map_err(|error| {
+                uns(&format!(
+                    "the slot contract rule is outside the state verifier profile: {}",
+                    error.message
+                ))
+            })?);
+        }
+        let mut expression = json!(["call", slot.provider, slot.public_contract_hash, lowered]);
+        if !slot_requires.is_empty() {
+            expression.as_array_mut().expect("call expression").push(json!({
+                "slot_requires": slot_requires,
+            }));
+        }
+        self.has_dispatch = true;
+        Ok((expression, result))
+    }
+
     fn method_call(&mut self, call: &syn::ExprMethodCall) -> Result<(Value, ExprKind)> {
         let operation_name = call.method.to_string();
+        // A whole-local receiver may name a live handle: the slot call
+        // dispatches through the handle's exact implementation (C10). The
+        // handle slot stores the receiver record slot's verifier symbol.
+        if let Some((root, members)) = place_path(&call.receiver) {
+            if members.is_empty() {
+                if let Some(Slot::Handle { handle, root: receiver_ir, view }) =
+                    self.lookup(&root).cloned()
+                {
+                    return self.handle_slot_call(call, handle, receiver_ir, view);
+                }
+            }
+        }
         let Some((root, members)) = place_path(&call.receiver) else {
             return unsupported("the receiver of a dot call must be a place path");
         };

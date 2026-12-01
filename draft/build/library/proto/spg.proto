@@ -163,6 +163,13 @@ message VerificationObligationRecord {
   optional string public_contract_hash = 7;
   optional string caller_required_contract_hash = 8;
   optional string verification_context_hash = 9;
+  // C10 dynamic dispatch: the exact protocol, slot, and implementation
+  // identity a candidate call obligation is scoped to. Optional so rows
+  // written before the columns existed stay readable; a dispatch-free row
+  // omits them and keeps its published shape.
+  optional string protocol_hash = 10;
+  optional string protocol_impl_hash = 11;
+  optional string protocol_slot = 12;
 }
 
 message VerificationRunRecord {

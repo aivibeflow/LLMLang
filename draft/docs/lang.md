@@ -585,8 +585,7 @@ implementation selects exactly one provider function per slot for one exact
 receiver revision. Conformance is explicit: the
 `put_protocol_implementation` row is the only conformance evidence, and
 nothing resolves an implementation by method shape, name, or link order.
-Dynamic handles and dispatch are the next stage (C10); this slice persists
-the records, authors them through ChangeSets, and checks conformance.
+Dynamic handles and dispatch build on these rows (see the next section).
 
 #### Slot signatures and the Self placeholder
 
@@ -642,6 +641,116 @@ tables of the current repository profile
 (`llmlang.spg.tables.v11`); packages without protocol content keep the
 published earlier profile, and a reader that only knows that profile
 reports its format boundary for the current manifest.
+
+### Dynamic handles and dispatch
+
+LLMLang `1.5.8.0.0` lowers dynamic handles and dispatch (ADR-054, *Explicit
+dynamic protocols*; plan-classes C10). A dynamic handle combines one
+receiver and one exact admitted protocol implementation for that receiver,
+which makes provider selection per value. Everything in this section is
+edition-gated; packages on earlier editions reject the forms.
+
+#### Handle construction
+
+The reserved constructor
+`protocol_handle("sha256:<protocol_impl_hash>", receiver)` builds a handle
+from an exact implementation identity and a matching receiver. There is no
+discovery by method shape, name, or link order: the pinned
+`protocol_implementations` row is the only conformance the handle carries,
+and the receiver's exact revision must equal the implementation's declared
+`struct_impl_hash` (a mismatch is a construction error).
+
+The ownership view follows the receiver spelling, under the ordinary rules
+of the record fragment:
+
+| Receiver spelling | View | Slot access |
+| --- | --- | --- |
+| `receiver` (owned local) | owning | shared, exclusive, and consuming slots; a consuming slot consumes the handle |
+| `&receiver` | shared | shared slots only |
+| `&mut receiver` | exclusive | shared and exclusive slots; the local must be `let mut` |
+
+A plain spelling over an exclusive-borrow receiver (a `&mut` parameter)
+passes the borrow's exclusivity through — it never moves the borrowed
+place. An owning handle moves a non-copyable receiver at construction; the
+receiver must be a whole owned local place, and a shared or exclusive
+handle borrows it for the handle's scope: no move or mutation of the
+receiver while a shared handle is live, no use at all while an exclusive
+or owning handle is live. Handles are body-local: they stay in their
+binding, cannot be returned, passed, or stored, and there is no
+handle-typed signature slot — an exported C ABI view of a dynamic receiver
+requires the separately checked opaque ABI adapter, which this edition
+does not provide (the grammar admits no handle form in a signature slot,
+so the boundary is closed by construction).
+
+```text
+let h = protocol_handle("sha256:<impl>", held);   // owning view
+let s = protocol_handle("sha256:<impl>", &held);  // shared view
+let x = protocol_handle("sha256:<impl>", &mut held);
+                                    // exclusive view: held is let mut
+```
+
+Invalid forms:
+
+```text
+protocol_handle("sha256:<other-impl>", pair)
+                                     // rejected: the receiver revision
+                                     // does not match the implementation
+protocol_handle("sha256:<impl>", pair.inner)
+                                     // rejected: a whole local place only
+let again = h;                       // rejected: a handle stays in its binding
+```
+
+#### Slot invocation and dispatch
+
+A slot is invoked in method-call position on a handle local:
+`h.slot(arguments…)`. The slot must exist in the pinned implementation,
+and its `Self` receiver mode must be supplied by the handle's view. The
+dispatch lowers to an exact direct call: the slot's provider code with the
+handle's receiver spelled as the slot's mode demands (shared slots borrow
+the receiver, exclusive slots reborrow it mutably, consuming slots move
+it). Selection is per handle, so each dispatch site emits a direct call to
+one provider; no slot table, function pointer, or vtable exists in source
+or in the emitted form, and no native address or offset enters any
+identity, obligation, or evidence key.
+
+A consuming slot consumes an owning handle: the handle never dispatches
+again, and every later use is a use-after-move error.
+
+```text
+let h = protocol_handle("sha256:<impl>", held);
+let read = h.hold();      // shared slot
+let turned = h.credit(3); // exclusive slot: reborrow
+let used = h.use_up();    // consuming slot: the handle is consumed
+h.hold()                  // rejected: use after move (consumed handle)
+```
+
+```text
+let s = protocol_handle("sha256:<impl>", &held);
+s.credit(3)               // rejected: an exclusive slot needs a view
+                          // that supplies the receiver mode
+```
+
+#### Verification, obligations, and reachability
+
+Calling a dynamic slot records the exact protocol, slot, implementation
+identity, and required public slot contract in the verification context.
+The derivation emits one existing call-compatibility obligation per
+reachable exact provider: every implementation staged in the closure over
+the same protocol and receiver revision is a candidate, and each
+candidate's obligation is scoped by its own implementation identity, so
+rebinding a provider changes that identity and invalidates exactly that
+provider's evidence while untouched providers keep their cached runs.
+The caller-side precondition of a dispatch is the slot contract's requires
+clause, asserted at the dispatch site with the actual argument values in
+the state contour; the provider's provided precondition is weaker by the
+C09 refinement and follows from it.
+
+The build retains the reachable metadata and callees: the build result
+carries the dispatch calls of the emitted bodies and every protocol
+implementation whose slot providers the artifact contains. An
+implementation no handle selects is absent from the metadata and from the
+artifact binary. Native addresses and offsets never enter SPG identities
+(the lowering is hash-keyed end to end).
 
 ## Native source syntax
 
