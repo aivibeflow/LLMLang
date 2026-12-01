@@ -1017,7 +1017,7 @@ def check_f80(client, root):
     for name in ("builtin", "libm"):
         dependency = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
         operations.append({"op": "pin_dependency", "name": name,
-                           "snapshot_id": dependency["snapshot_id"], "expected_version": None})
+                           "version": dependency["version"], "expected_version": None})
 
     def declare(name, signature, source, ensures=None):
         rules = [] if ensures is None else [{"kind": "ensures", "predicate": ensures}]
@@ -1142,7 +1142,7 @@ def check_f80_integer(client, executable, root, state, python):
     for name in ("builtin", "libm"):
         dependency = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
         operations.append({"op": "pin_dependency", "name": name,
-                           "snapshot_id": dependency["snapshot_id"], "expected_version": None})
+                           "version": dependency["version"], "expected_version": None})
 
     def declare(name, signature, expression, requires=None, ensures=None):
         rules = [
