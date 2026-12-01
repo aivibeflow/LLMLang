@@ -883,9 +883,8 @@ def exercise(executable, directory):
 
             if package == stdlib:
                 assert artifact.suffix == ".rlib"
-                assert generated == {"write"}
-                assert reachable_builtin == {"builtin.syscall"}
-                stdlib_write = selected_exports(before)["stdlib.write_bytes"]
+                assert not generated and not reachable_builtin
+                assert "stdlib.write_bytes" not in selected_exports(before)
                 check_stdlib_io(client, directory, build)
                 continue
 
@@ -929,10 +928,9 @@ def exercise(executable, directory):
                 if f"builtin.{name}" not in builtin_exports
             }, (package, source_calls)
             local_calls = callee_pins & functions.keys()
-            calls_stdlib_write = stdlib_write in callee_pins
             assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(local_calls)
-                    + calls_stdlib_write == len(callee_pins)), (package, obligations)
-            reachable_linux = linux_calls | ({"write"} if calls_stdlib_write else set())
+                    == len(callee_pins)), (package, obligations)
+            reachable_linux = linux_calls
             assert generated == reachable_linux, (package, generated, reachable_linux)
             expected_builtin = builtin_calls | ({"builtin.syscall"} if reachable_linux else set())
             assert reachable_builtin == expected_builtin, (package, reachable_builtin, expected_builtin)
@@ -956,7 +954,8 @@ def exercise(executable, directory):
                 finally:
                     os.close(write_end)
             elif package == echo_args:
-                assert callee_pins == {stdlib_write, source_exports["builtin.join"], source_exports["builtin.push"]}
+                assert linux_calls == {"write"}
+                assert source_calls == {"builtin.join", "builtin.push", "builtin.is_empty", "builtin.len"}
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
             elif package == calculator:

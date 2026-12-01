@@ -20,6 +20,5 @@
 {"interfaceHash":"a0b596080a1bf688697b481d9099a6aab0d9b021bdc701f95baae11b287a341e","name":"stdlib.io.read_exact","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"},
 {"interfaceHash":"ad562b0cc8d1915ce01090a3e05c2cc4d4324a06487dc898d73bbcc145172ba4","name":"stdlib.simd_store_u8x16","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"},
 {"interfaceHash":"b0688a855336391c4845e41474a5ff12b3f0a335cc4f493b1ce8b7a70880f121","name":"stdlib.simd_load_i32x4","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"},
-{"interfaceHash":"d75ee108c537624b4b272237b0d5f39f3aa23f8829f155556215e9740be31566","name":"stdlib.write_bytes","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"},
 {"interfaceHash":"e7eca9fd75b2ebb5e7cb724be37c8e8fd8043228ea426d94ec3a609baa98a1c2","name":"stdlib.simd_splat_i16x8","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"}
 ]

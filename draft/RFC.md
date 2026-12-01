@@ -433,10 +433,12 @@ flowchart LR
 The loop on the owned handle represents a temporary exclusive borrow in each
 operation. Both close outcomes leave the caller without the handle.
 
-The existing `stdlib.write_bytes(fd: I32, bytes: ByteSlice) -> IoResult`
-is a legacy raw-descriptor compatibility helper outside `stdlib.io`. It retries interruption, leaves
-the descriptor open, and returns a positive errno on failure without a progress
-count. The `stdlib` package binds all seven `stdlib.io` operations for
+Use `stdlib.io.write` to report the byte count from one write and
+`stdlib.io.write_all` to write the entire source slice or report a failure
+with its completed prefix length. Both operations borrow an owned regular
+file.
+
+The `stdlib` package binds all seven `stdlib.io` operations for
 hosted Linux x86-64. The five primitive operations call typed `builtin` interfaces through
 normal SPG bindings. The native backend supplies the opaque owner. SPG
 bodies implement both compound transfers.

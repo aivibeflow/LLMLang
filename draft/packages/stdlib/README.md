@@ -1,19 +1,15 @@
 # Standard library
 
-The `stdlib` package exports `write_bytes(fd: I32, bytes: ByteSlice) -> IoResult`
-for Linux x86-64. It writes opaque bytes through `linux.syscalls.write`,
-retries interruption, and handles short writes until the entire slice is
-written. An error returns a positive errno. The function leaves the
-descriptor open. Import `builtin` version `0.3.1`, then `linux.syscalls` before this package.
+Import `builtin` version `0.3.1` before this package.
 
-The package also exports SIMD splats, exact-block reads and writes,
+The package exports SIMD splats, exact-block reads and writes,
 wrapping addition, saturating addition, and an `I32×4` shuffle. Each
 function delegates to its typed `builtin` interface for Linux x86-64.
 [SIMD types and usage](../../docs/lang.md#fixed-width-simd)
 
 ## Synchronous file I/O
 
-Version `0.4.1` exports the [synchronous file interface](../../RFC.md#synchronous-file-io)
+Version `0.5.0` exports the [synchronous file interface](../../RFC.md#synchronous-file-io)
 for hosted Linux x86-64. Call the operations as `stdlib::io::open`,
 `stdlib::io::read`, `stdlib::io::write`, `stdlib::io::seek`,
 `stdlib::io::close`, `stdlib::io::read_exact`, and `stdlib::io::write_all`.
