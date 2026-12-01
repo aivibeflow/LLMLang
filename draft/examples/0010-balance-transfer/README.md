@@ -3,7 +3,7 @@
 This SPG v9 package implements [Task 0010](../../../examples/0010-balance-transfer.md).
 The program body is stored as `canonicalBody` in [functions.json](functions.json).
 The package exports `main(args: LaunchArgs) -> ExitStatus` and pins
-`builtin` version `0.3.0` for writing the report and diagnostics.
+`builtin` version `0.3.1` for writing the report and diagnostics.
 
 ## Build and run
 

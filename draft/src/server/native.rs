@@ -307,7 +307,27 @@ pub(super) struct SourceOperation {
     receiver: Receiver,
     arity: usize,
     needs_std: bool,
+    needs_io: bool,
     pub floating: bool,
+}
+
+fn io_source_operation(name: &str) -> Option<SourceOperation> {
+    let (operation, arity) = match name {
+        "file_open" => ("open", 2),
+        "file_read" => ("read", 2),
+        "file_write" => ("write", 2),
+        "file_seek" => ("seek", 2),
+        "file_close" => ("close", 1),
+        _ => return None,
+    };
+    Some(SourceOperation {
+        target: format!("llmlang_io::{operation}"),
+        receiver: Receiver::Value,
+        arity,
+        needs_std: true,
+        needs_io: true,
+        floating: false,
+    })
 }
 
 pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
@@ -318,8 +338,12 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
             receiver: Value,
             arity: operation.arity(),
             needs_std: false,
+            needs_io: false,
             floating: false,
         });
+    }
+    if let Some(operation) = io_source_operation(name) {
+        return Some(operation);
     }
     let (target, receiver, arity, needs_std) = match name {
         "len" => ("<[_]>::len", Slice, 0, false),
@@ -352,6 +376,7 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
         receiver,
         arity: arity + 1,
         needs_std,
+        needs_io: false,
         floating: false,
     })
 }
@@ -404,6 +429,7 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
                 receiver: Receiver::Value,
                 arity: 1,
                 needs_std: false,
+                needs_io: false,
                 floating: direction != "try_to",
             });
         }
@@ -419,6 +445,7 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
             receiver: Receiver::Value,
             arity,
             needs_std: false,
+            needs_io: false,
             floating: true,
         });
     }
@@ -441,6 +468,7 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
         receiver: Receiver::Value,
         arity: 1,
         needs_std: false,
+        needs_io: false,
         floating: true,
     })
 }
@@ -789,42 +817,39 @@ fn io_variant(path: &syn::Path) -> bool {
         )
 }
 
-// These package records select the hosted provider. Only the exact
-// wrappers can call it directly. Other source goes through normal bindings.
-fn io_provider(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
-    let source = row["canonical_body"].as_str().unwrap_or_default();
-    let (signature, body): (&str, syn::Block) = match source {
-        "{ host_io::open(path, options) }" => (
+// Keep the hosted ABI signatures exact at the registered builtin boundary.
+pub(super) fn validate_io_primitive(package: &Package, row: &Value, operation: &str) -> Result<()> {
+    let (signature, arguments) = match operation {
+        "file_open" => (
             r#"(path: "&Path", options: OpenOptions) -> Result<File,IoError>"#,
-            parse_quote!({ llmlang_io::open(path, options) }),
+            "path, options",
         ),
-        "{ host_io::read(file, dst) }" => (
+        "file_read" => (
             r#"(file: "&mut File", dst: "&mut [U8]") -> Result<ReadOutcome,IoError>"#,
-            parse_quote!({ llmlang_io::read(file, dst) }),
+            "file, dst",
         ),
-        "{ host_io::write(file, src) }" => (
+        "file_write" => (
             r#"(file: "&mut File", src: "&[U8]") -> Result<U64,IoError>"#,
-            parse_quote!({ llmlang_io::write(file, src) }),
+            "file, src",
         ),
-        "{ host_io::seek(file, from) }" => (
+        "file_seek" => (
             r#"(file: "&mut File", from: SeekFrom) -> Result<U64,IoError>"#,
-            parse_quote!({ llmlang_io::seek(file, from) }),
+            "file, from",
         ),
-        "{ host_io::close(file) }" => (
-            "(file: File) -> Result<Unit,IoError>",
-            parse_quote!({ llmlang_io::close(file) }),
-        ),
-        _ => return Ok(None),
+        "file_close" => ("(file: File) -> Result<Unit,IoError>", "file"),
+        _ => return Ok(()),
     };
+    let source = format!("{{ builtin__{operation}({arguments}) }}");
     let typed = package.function_signature(row).map_err(validation)?.typed;
-    if llmlang_spg::target_scope(row).map_err(validation)? != LINUX_X86_64
+    if row["canonical_body"] != source
+        || llmlang_spg::target_scope(row).map_err(validation)? != LINUX_X86_64
         || llmlang_spg::function_signature_text(&typed).map_err(validation)? != signature
     {
         return Err(validation(
-            "hosted I/O wrapper requires its exact signature and Linux x86-64 scope",
+            "hosted I/O builtin requires its exact wrapper and Linux x86-64 scope",
         ));
     }
-    Ok(Some(body))
+    Ok(())
 }
 
 fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value) -> Result<SourceCalls<'a>> {
@@ -835,11 +860,7 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value) -> Result<So
         language_version: &package.manifest.language_version,
         ..SourceCalls::default()
     };
-    if io_provider(package, row)?.is_some() {
-        if !matches!(owner, "" | "stdlib") {
-            return Err(validation("hosted I/O wrappers belong to stdlib"));
-        }
-    } else if is_syscall_wrapper(owner, row) {
+    if is_syscall_wrapper(owner, row) {
         // Some ABI operand names are reserved Rust words.
         calls.names.insert("builtin::syscall".into());
         if source.trim() == "{\n    builtin::syscall(15); builtin::trap()\n}" {
@@ -1232,6 +1253,7 @@ impl VisitMut for Lower<'_> {
             }
             self.used.insert(name);
             self.requirements.requires_std |= operation.needs_std;
+            self.requirements.requires_io |= operation.needs_io;
             *expr = operation.lower(&call.args);
             return;
         }
@@ -1297,6 +1319,10 @@ impl VisitMut for Lower<'_> {
             return;
         }
         if let Some(operation) = name.strip_prefix("builtin__").and_then(source_operation) {
+            if operation.needs_io {
+                self.reject("hosted I/O lowering requires a registered builtin interface binding");
+                return;
+            }
             if call.args.len() != operation.arity {
                 self.reject(format!("{name}: wrong primitive argument count"));
                 return;
@@ -1405,11 +1431,6 @@ fn lower_body(
     requirements: &mut RuntimeRequirements,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
-    if let Some(body) = io_provider(package, row)? {
-        requirements.requires_std = true;
-        requirements.requires_io = true;
-        return Ok((body, BTreeSet::new()));
-    }
     if row["canonical_body"].as_str().is_some_and(|source| {
         primitive_references(source).is_ok_and(|names| names.iter().any(|name| {
             name.strip_prefix("builtin__").and_then(super::simd::operation).is_some()

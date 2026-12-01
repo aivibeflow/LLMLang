@@ -4,7 +4,7 @@ The `stdlib` package exports `write_bytes(fd: I32, bytes: ByteSlice) -> IoResult
 for Linux x86-64. It writes opaque bytes through `linux.syscalls.write`,
 retries interruption, and handles short writes until the entire slice is
 written. An error returns a positive errno. The function leaves the
-descriptor open. Import `builtin` version `0.3.0`, then `linux.syscalls` before this package.
+descriptor open. Import `builtin` version `0.3.1`, then `linux.syscalls` before this package.
 
 The package also exports SIMD splats, exact-block reads and writes,
 wrapping addition, saturating addition, and an `I32×4` shuffle. Each
@@ -13,7 +13,7 @@ function delegates to its typed `builtin` interface for Linux x86-64.
 
 ## Synchronous file I/O
 
-Version `0.4.0` adds the [synchronous file interface](../../RFC.md#synchronous-file-io)
+Version `0.4.1` exports the [synchronous file interface](../../RFC.md#synchronous-file-io)
 for hosted Linux x86-64. Call the operations as `stdlib::io::open`,
 `stdlib::io::read`, `stdlib::io::write`, `stdlib::io::seek`,
 `stdlib::io::close`, `stdlib::io::read_exact`, and `stdlib::io::write_all`.
@@ -28,8 +28,9 @@ count in `transferred`. Closing moves the `File` into the operation on
 either outcome.
 
 The SPG bodies for `read_exact` and `write_all` call the public primitive
-bindings. The other five bodies select the hosted provider. That provider
-uses the Linux libc ABI to preserve the outcome of each native call.
+bindings. The other five bodies call typed `builtin.file_*` interfaces
+through ordinary SPG bindings. Those interfaces wrap registered
+`builtin__file_*` operations backed by the Linux libc ABI.
 Portable errors and progress counts are the only results exposed to
 callers.
 
