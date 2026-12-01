@@ -38,6 +38,46 @@ The server creates its state directory if it is missing. It accepts
 Its default backend is [scalar.py](scalar.py), which uses the
 [scalar verifier](scalar_verification/verify.py).
 
+### Run the daemon with systemd
+
+Use the [system service template](llmlang-server.service.template) to run the
+daemon at boot. Create or select a dedicated unprivileged user and group.
+The template uses `llmlang` for both. Adjust `User` and `Group` if the host
+uses other names.
+
+Copy the template to a working file named `llmlang-server.service`. Set the
+absolute paths in `ExecStart` to the built server binary, Python interpreter,
+and `draft/build/server/scalar.py` in the deployed checkout. The service user
+must be able to traverse and read the checkout and run the toolchain.
+Adjust `--listen` if needed. The template uses loopback port 8765. systemd
+creates the persistent, owner-private state directory at `%S/llmlang`,
+normally `/var/lib/llmlang`. If you change the directory name, update both
+`StateDirectory` and `--state-dir`.
+
+Create `/etc/llmlang-server.env` owned by root with mode `0600`. Set
+`LLMLANG_MCP_TOKEN` to a generated token and give the same token to your MCP
+clients. Set the tool paths explicitly if the tools are outside the service's
+`PATH`. Use the host's actual values in this example.
+
+```ini
+LLMLANG_MCP_TOKEN=<generated-token>
+BOOGIE=/absolute/path/to/boogie
+Z3=/absolute/path/to/z3
+RUSTC=/absolute/path/to/rustc
+```
+
+Install the adapted unit and start it.
+
+```sh
+sudo install -m 0644 llmlang-server.service /etc/systemd/system/llmlang-server.service
+sudo systemd-analyze verify /etc/systemd/system/llmlang-server.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now llmlang-server.service
+sudo journalctl -u llmlang-server.service -n 50
+```
+
+Confirm the MCP connection with `tools/list` as shown below.
+
 ## Python MCP client
 
 The bundled [client](mcp_client.py) uses the Python 3.10+ standard library.
