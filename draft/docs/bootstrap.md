@@ -27,27 +27,26 @@ requests, tool arguments, and resource reads. Use the
 
 ## Run the Python MCP client
 
-Build the server and set up the toolchain environment first. From the repository root, use the bundled Python 3.10+ client to discover the current tool schemas and resource URI templates. Each CLI invocation starts a server process. Use one Python API session for related requests that share a workspace. [Build and connection instructions](server.md#build-and-connect) · [Client source](../build/server/mcp_client.py) · [CLI and API reference](../build/server/README.md#python-stdio-client)
+Build and start the daemon first. From the repository root, use the bundled
+Python 3.10+ client with the daemon's `LLMLANG_MCP_TOKEN` in the environment.
+[Build and connection instructions](server.md#build-and-connect) · [CLI and API reference](../build/server/README.md#python-mcp-client)
 
 ```sh
-state_dir=$(mktemp -d)
-server=draft/build/server/target/debug/llmlang-server
-
-python3 draft/build/server/mcp_client.py tools/list --server "$server" --state-dir "$state_dir"
-python3 draft/build/server/mcp_client.py resources/templates/list --server "$server" --state-dir "$state_dir"
+url=http://127.0.0.1:8765/mcp
+python3 draft/build/server/mcp_client.py tools/list --url "$url"
+python3 draft/build/server/mcp_client.py resources/templates/list --url "$url"
 ```
 
-In the same shell, use the Python API to create a package and read the workspace over one connection.
+Use the Python API to create a package and read the workspace.
 
 ```sh
-PYTHONPATH=draft/build/server python3 - "$server" "$state_dir" <<'PY'
+PYTHONPATH=draft/build/server python3 - "$url" <<'PY'
 import json
 import sys
 
-from mcp_client import connect
+from mcp_client import connect_http
 
-server, state_dir = sys.argv[1:]
-with connect([server, "--state-dir", state_dir]) as client:
+with connect_http(sys.argv[1]) as client:
     result = client.call_tool("create_package", {
         "name": "answer", "language_version": "0.1.0.0.0",
     })
@@ -83,11 +82,9 @@ Look for `primitive_boundaries` in the verification report. Pass
 `run_process_cases: true` when you also want the server to run the
 entry point's recorded cases. [Native assumptions and process evidence](server.md#read-native-primitive-assumptions)
 
-To build one package with your MCP client, configure it to launch
-`$PWD/draft/build/server/target/debug/llmlang-server` over stdio with
-`--state-dir` followed by an absolute path to a private directory. On Linux,
-`mktemp -d` provides a suitable directory. The client initializes the session
-before calling tools. [Client configuration and handshake](server.md#build-and-connect)
+To build one package, connect your MCP client to the running daemon. Pass
+absolute package paths on the server filesystem.
+[Client configuration and handshake](server.md#build-and-connect)
 
 1. Call `import_package` with a `path` containing the absolute path to
    `draft/packages/builtin` (version `0.3.0`).

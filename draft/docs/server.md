@@ -1,53 +1,77 @@
 # LLMLang Server over MCP
 
-The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages over MCP stdio. It supports language versions `0.1.0.0.0`, `0.2.1.0.0` with native `F64`, `0.3.2.0.0` with native `F32` and `F64`, `0.4.3.0.0` with software `F16` and FP8, `0.4.4.0.0` with the FP8 type names `F8E4M3FN` and `F8E5M2`, `0.5.5.0.0` with x87 `F80`, `1.5.6.0.0` with canonical unsigned names `U8`, `U16`, `U32`, and `U64`, and `1.5.7.0.0` with fixed-width SIMD. The client launches a local subprocess. The server validates structured changes against the semantic graph, verifies a specific workspace revision, and registers immutable snapshots on native package import. The current transport is stdio, and the build target is `linux-x86_64`. [Server README](../build/server/README.md) · [MVP requirements](../adr/031-llmlang-server-mcp-package-authoring.md)
+The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages over MCP Streamable HTTP. It supports language versions `0.1.0.0.0`, `0.2.1.0.0` with native `F64`, `0.3.2.0.0` with native `F32` and `F64`, `0.4.3.0.0` with software `F16` and FP8, `0.4.4.0.0` with the FP8 type names `F8E4M3FN` and `F8E5M2`, `0.5.5.0.0` with x87 `F80`, `1.5.6.0.0` with canonical unsigned names `U8`, `U16`, `U32`, and `U64`, and `1.5.7.0.0` with fixed-width SIMD. The server validates structured changes against the semantic graph, verifies a specific workspace revision, and registers immutable snapshots on native package import. The build target is `linux-x86_64`. [Server README](../build/server/README.md) · [MVP requirements](../adr/031-llmlang-server-mcp-package-authoring.md)
 
 ## Build and connect
 
 Use Linux x86-64, Rust 1.85.1 or newer with Cargo and a native linker, Python 3.10 or newer, Boogie with its .NET runtime, and Z3. The scalar CI setup uses Python 3.12, Boogie 3.5.5 on .NET 8, and Z3 4.13.3. The Boogie and Z3 executables are required for scalar verification. The native package backend compiles with `rustc`. [Scalar CI setup](../../.github/workflows/llmlang-scalar-server.yml)
 
-Build the server from the repository root.
+Build and start a daemon from the repository root.
 
 ```sh
 cargo build --locked --manifest-path draft/build/server/Cargo.toml
+export LLMLANG_MCP_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+draft/build/server/target/debug/llmlang-server --daemon --state-dir /path/to/private/llmlang-state
 ```
 
-Add a local stdio server in your MCP client. The example uses the common `mcpServers` JSON layout. Replace the absolute path placeholders with paths visible to the launching client.
+Configure your MCP client to use Streamable HTTP at
+`http://127.0.0.1:8765/mcp` with the header `Authorization: Bearer <token>`.
+Supply the generated token to the client. The daemon listens on loopback by
+default. Set `--listen IP:PORT` to override the address. For remote clients,
+use an HTTPS reverse proxy that forwards the authorization and MCP headers,
+and keep the backend listener on loopback.
 
-```json
-{
-  "mcpServers": {
-    "llmlang": {
-      "command": "/path/to/LLMLang/draft/build/server/target/debug/llmlang-server",
-      "args": ["--state-dir", "/path/to/private/llmlang-state"],
-      "env": {
-        "BOOGIE": "/path/to/boogie",
-        "Z3": "/path/to/z3"
-      }
-    }
-  }
-}
-```
+The server can create the state directory. An existing directory must be
+private to its owner, typically mode `0700`. One process holds an exclusive
+lock on each state directory. Clients with the token share the authority of
+the server OS user. Package and artifact paths are local to the daemon.
 
-The server can create the state directory. An existing directory must be private to its owner, typically mode `0700`. One server process holds an exclusive lock on each state directory. Use a separate directory for an independent server. The client delegates the launching OS user's authority to the server. Package paths and artifact paths are local to that process.
-
-The default backend is `draft/build/server/scalar.py` at the checkout path recorded during the build. Pass `--backend /absolute/path/to/scalar.py` after moving a checkout, and use `--python /absolute/path/to/python3` to choose the interpreter. The command inherits the environment supplied by the client. Set `RUSTC` or provide `rustc` on `PATH` for builds. `BOOGIE` and `Z3` can be omitted if `boogie` and `z3` are on `PATH`. [CLI and stdio adapter](../src/server/main.rs) · [Scalar backend](../build/server/scalar.py)
+The default backend is `draft/build/server/scalar.py` at the checkout path
+recorded during the build. Pass `--backend /absolute/path/to/scalar.py`
+after moving a checkout and use `--python /absolute/path/to/python3` to
+choose the interpreter. Set `RUSTC` or provide `rustc` on `PATH` for builds.
+Set `BOOGIE` and `Z3` in the daemon's environment if the executables are
+outside `PATH`. [Server CLI](../src/server/main.rs) · [Scalar backend](../build/server/scalar.py)
 
 ### Check the connection from a terminal
 
-The server reads and writes one JSON-RPC 2.0 message per line. A client sends `initialize`, accepts the negotiated version, then sends the `notifications/initialized` notification without an ID. The server accepts protocol versions `2025-11-25` and `2025-06-18` and offers `2025-11-25` for other requests. The following smoke test uses a temporary state directory and sends a fixed handshake followed by discovery.
+In a terminal with the token available, run the bundled client.
 
 ```sh
-state_dir=$(mktemp -d)
-draft/build/server/target/debug/llmlang-server --state-dir "$state_dir" <<'EOF_MCP'
-{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"terminal","version":"1.0"}}}
-{"jsonrpc":"2.0","method":"notifications/initialized"}
-{"jsonrpc":"2.0","id":2,"method":"tools/list"}
-{"jsonrpc":"2.0","id":3,"method":"resources/templates/list"}
-EOF_MCP
+url=http://127.0.0.1:8765/mcp
+python3 draft/build/server/mcp_client.py initialize --url "$url"
+python3 draft/build/server/mcp_client.py tools/list --url "$url"
+python3 draft/build/server/mcp_client.py resources/templates/list --url "$url"
 ```
 
-The three responses contain server capabilities, tool schemas, and resource URI templates. EOF closes the process. `resources/list` lists static documentation. `resources/templates/list` describes dynamic workspace and snapshot resources.
+The client posts `initialize` as JSON-RPC, sends `notifications/initialized`,
+and includes the returned `Mcp-Session-Id` and negotiated
+`MCP-Protocol-Version` in subsequent requests. The server supports MCP
+`2025-11-25` and `2025-06-18`. Requests receive JSON replies and notifications
+receive HTTP 202. The daemon has no server-initiated stream and returns HTTP
+405 for GET. A client can end a session with DELETE. An idle session expires
+after one hour, and a client that receives HTTP 404 for its session should
+initialize a fresh one. Workspaces remain available by ID independently of
+the transport session.
+
+### Stdio compatibility
+
+Existing stdio launchers can use `llmlang-server --stdio --state-dir PATH`.
+For a stdio client connecting to a running daemon, set `command` to
+`python3` with these arguments in order.
+
+```json
+[
+  "/path/to/LLMLang/draft/build/server/mcp_client.py",
+  "--stdio",
+  "--url",
+  "http://127.0.0.1:8765/mcp"
+]
+```
+
+Provide `LLMLANG_MCP_TOKEN` in the bridge environment. The bridge forwards
+the client's MCP session and closes it when stdin reaches EOF.
+[Client CLI and API](../build/server/README.md#python-mcp-client)
 
 ### Read the documentation
 
@@ -65,9 +89,9 @@ resources use `text/markdown`, and workspace and snapshot resources use
 
 ## Upgrade through MCP
 
-Configure the MCP client once to launch the Python supervisor with the
-existing state directory. Close any direct connection to the same directory
-before launching the supervisor. The supervisor owns the backend process
+The Python supervisor runs as a standalone stdio compatibility endpoint.
+Stop the daemon or any other server using the state directory before
+launching the supervisor with that directory. The supervisor owns the backend process
 and keeps the MCP connection open during an upgrade.
 
 ```sh
