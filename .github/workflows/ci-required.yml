@@ -11,6 +11,10 @@ permissions:
   contents: read
 
 jobs:
+  llmlang-linux-syscalls:
+    uses: ./.github/workflows/llmlang-linux-syscalls.yml
+  llmlang-scalar-server:
+    uses: ./.github/workflows/llmlang-scalar-server.yml
   logos-binding:
     uses: ./.github/workflows/logos-binding.yml
   package-identity:
@@ -30,6 +34,8 @@ jobs:
     name: ci-required
     if: ${{ always() }}
     needs:
+      - llmlang-linux-syscalls
+      - llmlang-scalar-server
       - logos-binding
       - package-identity
       - package-index

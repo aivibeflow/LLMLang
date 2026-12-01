@@ -1,27 +1,7 @@
 name: LLMLang Linux syscalls
 
 on:
-  pull_request:
-    paths:
-      - "draft/examples/**"
-      - "draft/build/library/**"
-      - "draft/build/server/**"
-      - "draft/packages/**"
-      - "draft/src/library/**"
-      - "draft/src/server/**"
-      - "research/language-design/PROTOTYPES/CLI-WORKLOADS-01/run.py"
-      - ".github/workflows/llmlang-linux-syscalls.yml"
-  push:
-    branches: [main]
-    paths:
-      - "draft/examples/**"
-      - "draft/build/library/**"
-      - "draft/build/server/**"
-      - "draft/packages/**"
-      - "draft/src/library/**"
-      - "draft/src/server/**"
-      - "research/language-design/PROTOTYPES/CLI-WORKLOADS-01/run.py"
-      - ".github/workflows/llmlang-linux-syscalls.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:

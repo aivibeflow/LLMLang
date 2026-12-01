@@ -28,6 +28,14 @@ fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
     exit_process(101)
 }
 
+// Prebuilt libcore can reference the personality symbol through unwind
+// metadata even when this executable uses panic=abort.
+#[cold]
+#[no_mangle]
+extern "C" fn rust_eh_personality() -> ! {
+    exit_process(101)
+}
+
 fn exit_process(status: ExitStatus) -> ! {
     unsafe {
         asm!(
