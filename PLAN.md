@@ -1410,11 +1410,11 @@ Complete the independent [24-document review queue](research/quality-audit/2026-
 
 - **GitHub issue:** [#358](https://github.com/aivibeflow/LLMLang/issues/358)
 
-- **Status:** Open
+- **Status:** Decided for synchronous regular-file I/O. The wider POSIX interface remains open.
 - **Priority:** P1
 - **Question:** Should the public API mirror POSIX closely, or expose a safer typed façade while preserving a documented mapping to POSIX semantics?
 - **Context:** A direct mapping improves familiarity and portability; a typed façade can make ownership, errors, and capabilities explicit but may change the surface API.
-- **Recommendation:** Preserve POSIX behavioral compatibility while allowing LLMLang types to express ownership, errors, and capabilities more precisely. Validate with concrete API examples before deciding.
+- **Decision for files:** Use the typed `stdlib.io` interface for LLMLang. A POSIX compatibility interface follows its own descriptor and error conventions. Implementation and end-to-end validation are pending. [ADR-060](draft/adr/060-stdlib-io-sync-files.md)
 - **Related:** [POSIX Runtime Architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md), section 13.
 
 <a name="ll-015--define-the-first-portable-and-native-runtime-vertical-slices"></a>
@@ -1427,7 +1427,7 @@ Complete the independent [24-document review queue](research/quality-audit/2026-
 - **Priority:** P1
 - **Question:** Which minimal functions and runtime mechanisms should be implemented first to validate both the portable runtime and the native Linux syscall runtime?
 - **Context:** The project needs a bounded end-to-end milestone exercising compiler semantics, errors, resources, and ABI boundaries.
-- **Recommendation:** Select a small shared-contract slice (for example, process startup, basic file I/O, and error handling) before expanding the API.
+- **Recommendation:** Use the selected `stdlib.io` regular-file operations for the first native file slice and verify the public contracts end to end. Process startup and portable runtime coverage remain open. [ADR-060](draft/adr/060-stdlib-io-sync-files.md)
 - **Related:** [POSIX Runtime Architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md), section 13.
 
 <a name="ll-016--select-initial-native-architectures-and-isolate-syscall-abi-details"></a>
