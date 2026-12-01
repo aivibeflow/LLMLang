@@ -5,7 +5,6 @@
 {"functionSignatureContent":"(source: ReadBlock<I16,8>) -> Vector<I16,8>","functionSignatureHash":"352eb0c182bd12c60e70180ac25e426031cb11d22323db5baec4894564950897"},
 {"functionSignatureContent":"(source: ReadBlock<I32,4>) -> Vector<I32,4>","functionSignatureHash":"35d254f0bc38a08622ea147112c0f6d3e723d10f32764eda33687fb30580df20"},
 {"functionSignatureContent":"(file: File) -> Result<Unit,IoError>","functionSignatureHash":"3ba20c2142c7e9e3f3b029cf9f232618310e606be947b9e080269146c951a619"},
-{"functionSignatureContent":"(fd: I32, bytes: ByteSlice) -> IoResult","functionSignatureHash":"3ef5d2f2856b6d336adad841b9cd74908e040eee805d5842768d4eeec0f9bdef"},
 {"functionSignatureContent":"(value: U8) -> Vector<U8,16>","functionSignatureHash":"407714729afb17ff832f7d8acd37cc0d2de97abe3b6ce3183433a94c6e87b700"},
 {"functionSignatureContent":"(value: I32) -> Vector<I32,4>","functionSignatureHash":"4729cc80625ee2cc6d70f6eb50d1f59d2939a0767862059c6f3f34817a318f9d"},
 {"functionSignatureContent":"(file: \"&mut File\", dst: \"&mut [U8]\") -> Result<ReadOutcome,IoError>","functionSignatureHash":"501f94d2c764ac648758b32d48535ab406e153b5df6157ae84ff3a95174478a2"},

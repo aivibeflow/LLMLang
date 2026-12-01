@@ -88,10 +88,9 @@ absolute package paths on the server filesystem.
 
 1. Call `import_package` with a `path` containing the absolute path to
    `draft/packages/builtin` (version `0.3.1`).
-2. Read the example's `manifest.json`. If it depends on `linux.syscalls` or
-   `stdlib`, import `draft/packages/linux.syscalls` (version `v6.12-2`) in the
-   same session. If it depends on `stdlib`, then import `draft/packages/stdlib`
-   (version `0.4.1`).
+2. Read the example's `manifest.json`. Import each listed dependency in the same
+   session. The package directories are `draft/packages/linux.syscalls`
+   (version `v6.12-2`) and `draft/packages/stdlib` (version `0.5.0`).
 3. Import the example directory and use its returned `snapshot_id` as the
    `snapshot_id` argument to `build_package`. Set `target` to
    `linux-x86_64`.
