@@ -551,7 +551,12 @@ impl Server {
                 .as_str()
                 .ok_or_else(|| validation("missing public contract pin"))?;
             let name = match name.rsplit_once('.') {
-                Some((namespace, _)) if namespace == program.name => name.to_owned(),
+                Some((namespace, _))
+                    if namespace == program.name
+                        || (program.name == "stdlib" && namespace == "stdlib.io") =>
+                {
+                    name.to_owned()
+                }
                 Some(_) => return Err(validation("export must belong to the package namespace")),
                 None => format!("{}.{name}", program.name),
             };

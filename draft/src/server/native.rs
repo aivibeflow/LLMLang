@@ -836,8 +836,8 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value) -> Result<So
         ..SourceCalls::default()
     };
     if io_provider(package, row)?.is_some() {
-        if !matches!(owner, "" | "stdlib.io") {
-            return Err(validation("hosted I/O wrappers belong to stdlib.io"));
+        if !matches!(owner, "" | "stdlib") {
+            return Err(validation("hosted I/O wrappers belong to stdlib"));
         }
     } else if is_syscall_wrapper(owner, row) {
         // Some ABI operand names are reserved Rust words.
@@ -866,7 +866,7 @@ fn interface_calls<'a>(
             let mut matches = catalog.values().filter(|binding| {
                 let (namespace, symbol) = binding.pin.name.rsplit_once('.').unwrap();
                 name == binding.pin.name.replace('.', "::")
-                    || (namespace != BUILTIN && name == symbol)
+                    || (!matches!(namespace, BUILTIN | "stdlib.io") && name == symbol)
             });
             let binding = matches.next().ok_or_else(|| {
                 invalid(format!(
