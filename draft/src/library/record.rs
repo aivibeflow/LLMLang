@@ -297,8 +297,12 @@ macro_rules! table_records {
                             }
                         }
                         if table == "functions" {
-                            super::signature::validate_block(row["canonical_body"].as_str()
-                                .ok_or_else(|| invalid("canonical body must be source text"))?)?;
+                            match (fields.get("canonical_body"), fields.get("c_import")) {
+                                (Some(source), None) => super::signature::validate_block(source.as_str()
+                                    .ok_or_else(|| invalid("canonical body must be source text"))?)?,
+                                (None, Some(_)) => {}
+                                _ => return Err(invalid("a function requires exactly one source body or C import declaration")),
+                            }
                         }
                         if key != Self::key(table, row)? {
                             return Err(invalid(format!("{table}: row key does not match primary key columns")));
@@ -367,6 +371,11 @@ table_records! {
         name: (true, "name"),
         public_contract_hash: (true, "publicContractHash"),
     },
+    "exports" => Export(ExportRecord) [version_hash, interface_hash] {
+        version_hash: (true, "versionHash"),
+        interface_hash: (true, "interfaceHash"),
+        declaration: (true, "declaration"),
+    },
     "function_signatures" => FunctionSignature(FunctionSignatureRecord) [function_signature_hash] {
         function_signature_hash: (true, "functionSignatureHash"),
         function_signature_content: (true, "functionSignatureContent"),
@@ -374,7 +383,8 @@ table_records! {
     "functions" => Function(FunctionRecord) [impl_hash] {
         impl_hash: (true, "implHash"),
         function_signature_hash: (true, "functionSignatureHash"),
-        canonical_body: (true, "canonicalBody"),
+        canonical_body: (false, "canonicalBody"),
+        c_import: (false, "cImport"),
         provided_contract_hash: (true, "providedContractHash"),
         arch: (true, "arch"),
         os: (true, "os"),
@@ -412,7 +422,6 @@ table_records! {
         identity_hash: (true, "identityHash"),
         aggregate_kind: (true, "aggregateKind"),
         ordered_member_types: (true, "orderedMemberTypes"),
-        representation_requirements: (true, "representationRequirements"),
     },
     "structure_layouts" => StructureLayout(StructureLayoutRecord) [layout_hash] {
         layout_hash: (true, "layoutHash"),

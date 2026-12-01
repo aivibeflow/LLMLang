@@ -1,0 +1,300 @@
+"""Check Linux hosted thread operations through authored and imported LLMLang."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from atomic_builtins import EDITION, publish
+from mcp_e2e import apply_request, local, scope, server
+
+
+def check_host_threads(client, directory, executable):
+    directory = Path(directory)
+    primitives = publish(client.call, host_threads=True)
+    workspace = client.call("create_package", {"name": "thread_check", "language_version": EDITION})
+    plain = local("plain")
+    source = """{
+        let parent = builtin::thread_local_with_i64(|| 41i64, |value| *value);
+        let seed = 19i64;
+        let worker: Result<Thread<I64>, ThreadSpawnError> = builtin::thread_spawn_i64(move || {
+            let first = builtin::thread_local_with_i64(|| {
+                match builtin::thread_local_with_i64(|| 99i64, |value| *value) {
+                    Err(_) => seed,
+                    Ok(_) => 0i64,
+                }
+            }, |value| *value);
+            let second = builtin::thread_local_with_i64(|| 101i64, |value| *value);
+            match (first, second) {
+                (Ok(19), Ok(19)) => 19i64,
+                _ => 0i64,
+            }
+        });
+        let result = match worker {
+            Ok(handle) => builtin::thread_join_i64(handle),
+            Err(_) => return false,
+        };
+        let parent_again = builtin::thread_local_with_i64(|| 111i64, |value| *value);
+        let input = 26i64;
+        let increment = &input;
+        let mut parent_ran = false;
+        let scoped = builtin::thread_run_scoped_i64(|| *increment + 4i64, || { parent_ran = true; });
+        match (parent, parent_again, result, scoped) {
+            (Ok(41), Ok(41), Ok(19), Ok(30)) => parent_ran,
+            _ => false,
+        }
+    }"""
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "threads", [
+        {"op": "pin_dependency", "name": "builtin", "snapshot_id": primitives["snapshot_id"],
+         "expected_snapshot_id": None},
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_function", "id": "run", "signature": "() -> Bool",
+         "canonical_body": source, "provided_contract": plain},
+        {"op": "put_interface", "id": "run_api", "name": "run", "public_contract": plain},
+        {"op": "bind", "interface": local("run_api"), "implementation": local("run"),
+         "expected_implementation": None},
+    ]))
+    for label, body, expected in (
+        ("entry", "{ let result = builtin::thread_spawn_i64(|| 2i64); true }",
+         "thread spawn requires a zero-argument move closure"),
+        ("callback", "{ let result = builtin::thread_local_with_i64(|| 2i64, || 3i64); true }",
+         "thread-local access requires an initializer and a one-argument scoped callback"),
+        ("scoped", "{ builtin::thread_run_scoped_i64(|value| value, || {}); true }",
+         "scoped thread requires zero-argument entry and parent closures"),
+        ("raw", "{ builtin__thread_spawn_i64(move || 2i64); true }",
+         "may only be used in package builtin"),
+    ):
+        error = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], edited["revision"], label, [
+                {"op": "put_function", "id": "invalid", "signature": "() -> Bool",
+                 "canonical_body": body, "provided_contract": edited["identities"]["plain"]},
+            ]), succeeds=False)
+        assert expected in error["message"], error
+    async_join = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], edited["revision"], "async-blocking", [
+            {"op": "put_function", "id": "invalid", "signature": "async (worker: Thread<I64>) -> Bool",
+             "canonical_body": "{ builtin::thread_join_i64(worker); true }",
+             "provided_contract": edited["identities"]["plain"]},
+        ]), succeeds=False)
+    assert "can block the OS thread and requires a synchronous body" in async_join["message"], async_join
+    evidence = client.call("verify_workspace", scope(edited))["report"]["report"]
+    assumptions = [row for row in evidence["primitive_boundaries"] if row["primitive"].startswith("builtin__thread_")]
+    assert {row["primitive"] for row in assumptions} == {
+        "builtin__thread_spawn_i64", "builtin__thread_join_i64", "builtin__thread_local_with_i64",
+        "builtin__thread_run_scoped_i64",
+    }, assumptions
+    assert all(row["status"] == "ASSUMED" and row["primitive_contract_hash"] for row in assumptions)
+    builtin_workspace = client.call("open_workspace", {"snapshot_id": primitives["snapshot_id"]})
+    spawn = next(row for row in assumptions if row["primitive"] == "builtin__thread_spawn_i64")
+    forged = client.call("apply_change_set", apply_request(
+        builtin_workspace["workspace_id"], builtin_workspace["revision"], "thread-wrapper-modified", [
+            {"op": "put_function", "id": "forged",
+             "signature": "(entry: ThreadEntryI64) -> Result<Thread<I64>,ThreadSpawnError>",
+             "canonical_body": "{ (builtin__thread_spawn_i64(entry)) }",
+             "provided_contract": spawn["contract_hash"], "arch": "x86_64", "os": "linux"},
+        ]), succeeds=False)
+    assert "requires its exact registered Linux x86-64 declaration" in forged["message"], forged
+    committed = client.call("commit_workspace", scope(edited))
+    compiler = os.environ.get("LLMLANG_REAL_RUSTC", "rustc")
+    with server(executable, directory / "threads-import", "python3") as fresh:
+        for snapshot in (primitives, committed):
+            loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
+            assert loaded["snapshot_id"] == snapshot["snapshot_id"]
+        for optimized in (False, True):
+            output = fresh.call("build_package", {
+                "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64", "optimize": optimized,
+            })
+            run = output["exports"]["thread_check.run"]
+            source = directory / "thread-driver.rs"
+            source.write_text(f"""fn main() {{
+    let expect_success = std::env::args_os().nth(1).is_none();
+    assert_eq!(llmlang_native::{run}(), expect_success);
+}}
+""")
+            binary = directory / "thread-driver"
+            subprocess.run([compiler, "--edition=2021", "--extern", f"llmlang_native={output['artifact']}",
+                            source, "-o", binary], check=True, timeout=30)
+            subprocess.run([binary], check=True, timeout=10)
+        fault_library = build_start_fault(directory)
+        subprocess.run([binary, "expect-failure"], check=True, timeout=10,
+                       env={**os.environ, "LD_PRELOAD": str(fault_library)})
+        check_runtime_lifecycle(compiler, directory, fault_library)
+        check_borrow_rejections(fresh, primitives["snapshot_id"])
+
+
+def build_start_fault(directory):
+    injector = directory / "thread-start-fault.c"
+    injector.write_text("""
+#include <errno.h>
+#include <pthread.h>
+
+int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
+                   void *(*entry)(void *), void *argument) {
+    return EAGAIN;
+}
+""")
+    library = directory / "thread-start-fault.so"
+    subprocess.run(["cc", "-shared", "-fPIC", injector, "-o", library], check=True, timeout=30)
+    return library
+
+
+def check_runtime_lifecycle(compiler, directory, fault_library):
+    """Observe resource ownership and TLS addresses at the trusted host boundary."""
+    runtime = Path(__file__).resolve().parents[3] / "src/server/native_host_thread.rs"
+    source = directory / "thread-runtime-probe.rs"
+    source.write_text(f"include!({json.dumps(str(runtime))});\n" + """
+use __llmlang_host_thread::*;
+use std::cell::RefCell;
+use std::sync::{mpsc, Arc, Barrier};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+struct DropCount(Arc<AtomicUsize>);
+impl Drop for DropCount {
+    fn drop(&mut self) {
+        self.0.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+struct ObserveExit(mpsc::Sender<Result<i64, ThreadLocalError>>);
+impl Drop for ObserveExit {
+    fn drop(&mut self) {
+        self.0.send(thread_local_with_i64(|| 99, |value| *value)).unwrap();
+    }
+}
+
+thread_local! {
+    static CLEANUP: RefCell<Option<DropCount>> = const { RefCell::new(None) };
+    static EXIT_OBSERVER: RefCell<Option<ObserveExit>> = const { RefCell::new(None) };
+}
+
+fn main() {
+    let count = Arc::new(AtomicUsize::new(0));
+    let owned = DropCount(count.clone());
+    if std::env::args_os().nth(1).is_some() {
+        let start = thread_spawn_i64(move || { drop(owned); 1 });
+        assert!(matches!(start, Err(ThreadSpawnError { os_code: Some(11) })));
+        assert_eq!(count.load(Ordering::Relaxed), 1);
+        let scoped = DropCount(count.clone());
+        let start = thread_run_scoped_i64(|| { drop(scoped); 1 }, || panic!("parent ran"));
+        assert!(matches!(start, Err(ScopedThreadError::Start(ThreadSpawnError { os_code: Some(11) }))));
+        assert_eq!(count.load(Ordering::Relaxed), 2);
+        return;
+    }
+
+    let main_thread = std::thread::current().id();
+    let main_address = thread_local_with_i64(|| 1, |value| value as *const i64 as i64).unwrap();
+    let barrier = Arc::new(Barrier::new(2));
+    let worker_barrier = barrier.clone();
+    let (publish_address, observe_address) = mpsc::channel();
+    let (exit_observer, completed_exit) = mpsc::channel();
+    let worker = thread_spawn_i64(move || {
+        assert_ne!(std::thread::current().id(), main_thread);
+        CLEANUP.with(|cleanup| *cleanup.borrow_mut() = Some(owned));
+        EXIT_OBSERVER.with(|watch| *watch.borrow_mut() = Some(ObserveExit(exit_observer)));
+        let address = thread_local_with_i64(|| 5, |value| value as *const i64 as i64).unwrap();
+        publish_address.send(address).unwrap();
+        worker_barrier.wait();
+        9
+    }).ok().unwrap();
+    assert_ne!(observe_address.recv().unwrap(), main_address);
+    assert_eq!(count.load(Ordering::Relaxed), 0);
+    barrier.wait();
+    assert_eq!(thread_join_i64(worker), Ok(9));
+    assert_eq!(completed_exit.try_recv().unwrap(), Err(ThreadLocalError::Unavailable));
+    assert_eq!(count.load(Ordering::Relaxed), 1);
+
+    let (put_handle, take_handle) = mpsc::sync_channel(0);
+    let (report, outcome) = mpsc::sync_channel(0);
+    let worker = thread_spawn_i64(move || {
+        report.send(thread_join_i64(take_handle.recv().unwrap())).unwrap();
+        0
+    }).ok().unwrap();
+    assert!(put_handle.send(worker).is_ok());
+    assert_eq!(outcome.recv().unwrap(), Err(ThreadJoinError::SelfJoin));
+
+    let detached = DropCount(count.clone());
+    let (release, start) = mpsc::sync_channel(0);
+    let (finish, complete) = mpsc::sync_channel(0);
+    let worker = thread_spawn_i64(move || {
+        start.recv().unwrap();
+        drop(detached);
+        finish.send(()).unwrap();
+        0
+    }).ok().unwrap();
+    drop(worker);
+    assert_eq!(count.load(Ordering::Relaxed), 1);
+    release.send(()).unwrap();
+    complete.recv().unwrap();
+    assert_eq!(count.load(Ordering::Relaxed), 2);
+
+    std::panic::set_hook(Box::new(|_| {}));
+    let panic = thread_spawn_i64(|| panic!("thread failure")).ok().unwrap();
+    assert_eq!(thread_join_i64(panic), Err(ThreadJoinError::Panicked));
+    let after_unwind = std::thread::spawn(|| {
+        let failure = std::panic::catch_unwind(|| thread_local_with_i64(|| panic!("init"), |_| 0));
+        assert!(failure.is_err());
+        thread_local_with_i64(|| 24, |value| *value)
+    }).join().unwrap();
+    assert_eq!(after_unwind, Ok(24));
+}
+""")
+    binary = directory / "thread-runtime-probe"
+    subprocess.run([compiler, "--edition=2021", source, "-o", binary], check=True, timeout=30)
+    subprocess.run([binary], check=True, timeout=10)
+    subprocess.run([binary, "expect-failure"], check=True, timeout=10,
+                   env={**os.environ, "LD_PRELOAD": str(fault_library)})
+
+
+def check_borrow_rejections(client, builtin):
+    for name, body, expected in (
+        ("thread_entry_borrow", """{
+            let value = 18i64;
+            let shared = &value;
+            builtin::thread_spawn_i64(move || *shared);
+            true
+        }""", "does not live long enough"),
+        ("thread_raw_pointer_transfer", """{
+            let pointer: CMutPtr<Void> = c_null_mut();
+            builtin::thread_spawn_i64(move || if c_is_null(pointer) { 0i64 } else { 1i64 });
+            true
+        }""", "cannot be sent between threads safely"),
+        ("thread_local_cancel_control", """{
+            let control = builtin::task_cancel_new();
+            let borrowed = &control;
+            builtin::thread_run_scoped_i64(|| {
+                if builtin::task_cancel(borrowed) { 1i64 } else { 0i64 }
+            }, || {});
+            true
+        }""", "cannot be shared between threads safely"),
+        ("thread_callback_escape", """{
+            builtin::thread_local_with_i64(|| 1i64, |shared| shared);
+            true
+        }""", "expected `i64`, found `&i64`"),
+        ("thread_handle_reuse", """{
+            let worker = match builtin::thread_spawn_i64(move || 12i64) {
+                Ok(handle) => handle,
+                Err(_) => return false,
+            };
+            builtin::thread_join_i64(worker);
+            builtin::thread_join_i64(worker);
+            true
+        }""", "use of moved value"),
+    ):
+        workspace = client.call("create_package", {"name": name, "language_version": EDITION})
+        edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
+            {"op": "pin_dependency", "name": "builtin", "snapshot_id": builtin,
+             "expected_snapshot_id": None},
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "run", "signature": "() -> Bool",
+             "canonical_body": body, "provided_contract": local("plain")},
+            {"op": "put_interface", "id": "api", "name": "run", "public_contract": local("plain")},
+            {"op": "bind", "interface": local("api"), "implementation": local("run"),
+             "expected_implementation": None},
+        ]))
+        snapshot = client.call("commit_workspace", scope(edited))
+        rejected = client.call("build_package", {
+            "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
+        }, succeeds=False)
+        assert rejected["code"] == "BuildFailed" and expected in rejected["message"], rejected

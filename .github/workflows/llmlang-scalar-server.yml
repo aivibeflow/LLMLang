@@ -8,6 +8,7 @@ on:
       - "draft/packages/**"
       - "draft/src/library/**"
       - "draft/src/server/**"
+      - "research/language-design/RT-04/atomic-rmw-fences/**"
       - ".github/workflows/llmlang-scalar-server.yml"
   workflow_dispatch:
 
@@ -34,12 +35,14 @@ jobs:
           python -m pip install z3-solver==4.13.3.0
           command -v z3
           echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
-      - name: Test the scalar verifier
+      - name: Test the scalar verifier and bounded memory model
         run: |
           python -B -m unittest -v \
             draft.build.server.scalar_verification.test_counterexamples \
             draft.build.server.scalar_verification.test_floating \
-            draft.build.server.scalar_verification.test_narrowing_arithmetic
+            draft.build.server.scalar_verification.test_narrowing_arithmetic \
+            draft.build.server.scalar_verification.test_state \
+            draft.build.server.tests.test_memory_model
       - name: Exercise scalar package authoring through MCP
         run: |
           rustup toolchain install 1.85.1 --profile minimal

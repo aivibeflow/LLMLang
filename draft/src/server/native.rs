@@ -1,7 +1,8 @@
 //! Lower a package to a temporary Rust translation unit for Linux x86-64.
 
 use super::{
-    invalid,
+    atomic, c_abi, host_thread, invalid, libc_io,
+    native_methods, native_record,
     obligations::{CallsByCaller, ResolvedCall},
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
@@ -29,7 +30,7 @@ pub(super) fn referenced_builtin(source: &str) -> Result<Option<String>> {
 pub(super) fn uses_source_primitive(source: &str) -> bool {
     primitive_references(source).is_ok_and(|names| {
         names.iter().any(|name| {
-            name.strip_prefix("builtin__")
+            name.starts_with(atomic::PREFIX) || host_thread::raw_name(name) || name.starts_with(libc_io::PREFIX) || name.strip_prefix("builtin__")
                 .and_then(source_operation)
                 .is_some()
         })
@@ -83,6 +84,9 @@ impl Syscall {
 
 #[derive(Clone)]
 enum Call {
+    Atomic(atomic::Primitive),
+    HostThread(host_thread::Primitive),
+    LibcIo(libc_io::Primitive),
     Syscall(Syscall),
     Operation(SourceOperation),
     Source {
@@ -178,12 +182,25 @@ pub(super) fn matches_syscall(
 }
 
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
-    Ok(is_syscall_wrapper(owner, row)
+    Ok(row.get("c_import").is_some() || is_syscall_wrapper(owner, row)
         || (owner == BUILTIN
             && find_builtin(row["canonical_body"].as_str().unwrap_or_default(), |name| {
-                name == "builtin__syscall"
+                name == "builtin__syscall" || name.starts_with(atomic::PREFIX) || host_thread::raw_name(name) || name.starts_with(libc_io::PREFIX)
             })?
             .is_some()))
+}
+
+pub(super) fn associated_structure<'a>(version: &str, owner: &str, name: &'a str) -> Option<&'a str> {
+    if version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        return None;
+    }
+    let local = name.strip_prefix(owner)?.strip_prefix('.')?;
+    let (structure, operation) = local.split_once('.')?;
+    if identifier(structure) && identifier(operation) {
+        name.rsplit_once('.').map(|(structure, _)| structure)
+    } else {
+        None
+    }
 }
 
 fn identifier(name: &str) -> bool {
@@ -208,6 +225,7 @@ pub(super) struct InterfacePin {
 
 #[derive(Clone)]
 pub(super) struct InterfaceBinding {
+    pub associated: bool,
     pub pin: InterfacePin,
     pub version: String,
     pub implementations: BTreeMap<String, BTreeMap<String, String>>,
@@ -275,7 +293,7 @@ pub(super) fn check_direct_target(callee: &Value) -> Result<()> {
 pub(super) type Catalog = BTreeMap<String, InterfaceBinding>;
 pub(super) type CallBindings = BTreeMap<String, std::sync::Arc<Catalog>>;
 
-fn call_spelling(path: &syn::Path) -> String {
+pub(super) fn call_spelling(path: &syn::Path) -> String {
     path.segments
         .iter()
         .map(|part| part.ident.to_string())
@@ -287,9 +305,21 @@ fn call_spelling(path: &syn::Path) -> String {
 struct SourceCalls<'a> {
     names: BTreeSet<String>,
     arities: BTreeMap<String, BTreeSet<usize>>,
+    atomic_arguments: BTreeMap<String, Vec<Vec<Option<String>>>>,
+    thread_arguments: BTreeMap<String, Vec<Vec<host_thread::ArgumentShape>>>,
     direct: BTreeSet<ResolvedCall>,
+    awaited_names: BTreeSet<String>,
+    awaited_direct: BTreeSet<ResolvedCall>,
+    closure_names: BTreeSet<String>,
+    closure_direct: BTreeSet<ResolvedCall>,
+    closure_depth: usize,
+    unsafe_depth: usize,
+    safe_names: BTreeSet<String>,
+    safe_direct: BTreeSet<ResolvedCall>,
+    callable_kind: llmlang_spg::CallableKind,
     error: Option<ServerError>,
     language_version: &'a str,
+    package: Option<&'a Package>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -392,22 +422,112 @@ fn f80_integer_direction(name: &str) -> Option<&str> {
     }
 }
 
-pub(super) fn uses_native_numeric_source(source: &str) -> bool {
+pub(super) fn uses_unsafe_source(source: &str) -> bool {
+    fn scan(tokens: TokenStream) -> bool {
+        tokens.into_iter().any(|token| match token {
+            TokenTree::Group(group) => scan(group.stream()),
+            TokenTree::Ident(name) => name == "unsafe",
+            _ => false,
+        })
+    }
+    source.parse().is_ok_and(scan)
+}
+
+pub(super) fn requires_unsafe_call(version: &str, typed: &Value, row: &Value) -> bool {
+    version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && (llmlang_spg::c_pointer_signature(version, typed)
+            || row["canonical_body"].as_str().is_some_and(uses_unsafe_source))
+}
+
+fn c_pointer_intrinsic(name: &str) -> Option<usize> {
+    match name {
+        "c_null" | "c_null_mut" => Some(0),
+        "c_is_null" => Some(1),
+        "c_offset" => Some(2),
+        _ => None,
+    }
+}
+
+fn c_pointer_rust_type(version: &str, spelling: &str) -> Option<Type> {
+    let (name, mutable) = llmlang_spg::c_pointer_type(version, spelling)?;
+    let pointee = if name == "Void" {
+        parse_quote!(core::ffi::c_void)
+    } else {
+        library_type(version, &json!(name), true).ok()?
+    };
+    Some(if mutable { parse_quote!(*mut #pointee) } else { parse_quote!(*const #pointee) })
+}
+
+fn c_function_rust_type(version: &str, spelling: &str) -> Result<Option<Type>> {
+    let Some((parameters, result)) = llmlang_spg::c_function_type(version, spelling) else {
+        return Ok(None);
+    };
+    let parameters = parameters.into_iter().map(|name| library_type(version, &json!(name), true))
+        .collect::<Result<Vec<_>>>()?;
+    let result = library_type(version, &json!(result), false)?;
+    Ok(Some(parse_quote!(Option<unsafe extern "C" fn(#(#parameters),*) -> #result>)))
+}
+
+fn uses_method_syntax(source: &str) -> bool {
     fn scan(tokens: TokenStream) -> bool {
         let nodes: Vec<_> = tokens.into_iter().collect();
+        nodes.iter().any(|token| matches!(token, TokenTree::Group(group) if scan(group.stream())))
+            || nodes.windows(2).any(|pair| matches!(pair, [TokenTree::Ident(name), TokenTree::Group(arguments)]
+                if (name == "bind_method" || name == "call_bound")
+                    && arguments.delimiter() == proc_macro2::Delimiter::Parenthesis))
+            || nodes.windows(3).enumerate().any(|(index, path)| {
+                let follows_dot = index.checked_sub(1).is_some_and(|previous| {
+                    matches!(&nodes[previous], TokenTree::Punct(dot) if dot.as_char() == '.')
+                });
+                !follows_dot && matches!(path, [TokenTree::Punct(dot), TokenTree::Ident(_), after]
+                    if dot.as_char() == '.'
+                        && (matches!(after, TokenTree::Group(group)
+                            if group.delimiter() == proc_macro2::Delimiter::Parenthesis)
+                            || matches!(after, TokenTree::Punct(colon) if colon.as_char() == ':')))
+            })
+    }
+    source.parse().is_ok_and(scan)
+}
+
+fn prepared_body(package: &Package, row: &Value, catalog: &Catalog) -> Result<syn::Block> {
+    let source = row["canonical_body"].as_str().ok_or_else(|| invalid("native implementation requires plain source"))?;
+    let mut body = syn::parse_str(source).map_err(validation)?;
+    if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && uses_method_syntax(source)
+    {
+        let signature = package.function_signature(row).map_err(validation)?;
+        native_methods::lower(package, catalog, &signature.typed, &mut body)?;
+    }
+    Ok(body)
+}
+
+pub(super) fn uses_native_operation(source: &str, language_version: &str) -> bool {
+    fn scan(tokens: TokenStream, native_interfaces: bool) -> bool {
+        let nodes: Vec<_> = tokens.into_iter().collect();
         nodes.iter().any(|token| {
-            matches!(token, TokenTree::Group(group) if scan(group.stream()))
+            matches!(token, TokenTree::Group(group) if scan(group.stream(), native_interfaces))
                 || matches!(token, TokenTree::Literal(value) if value.to_string().ends_with("f80"))
+                || native_interfaces && matches!(token, TokenTree::Ident(name)
+                    if name == "c_invoke" || name == "CFunction" || c_pointer_intrinsic(&name.to_string()).is_some()
+                        || llmlang_spg::c_pointer_constructor(&name.to_string()))
         }) || nodes.windows(4).any(|path| {
             matches!(path, [TokenTree::Ident(owner), TokenTree::Punct(first),
                 TokenTree::Punct(second), TokenTree::Ident(name)]
                 if first.as_char() == ':' && second.as_char() == ':'
-                    && ((owner == BUILTIN && f80_integer_direction(&name.to_string()).is_some())
+                    && ((owner == BUILTIN && (f80_integer_direction(&name.to_string()).is_some()
+                            || name.to_string().starts_with("atomic_")))
                         || ((owner == BUILTIN || owner == "stdlib")
                             && super::simd::operation(&name.to_string()).is_some())))
+        }) || native_interfaces && nodes.windows(5).any(|path| {
+            matches!(path, [TokenTree::Ident(_), TokenTree::Punct(first),
+                TokenTree::Punct(second), TokenTree::Ident(_), TokenTree::Group(arguments)]
+                if first.as_char() == ':' && second.as_char() == ':'
+                    && arguments.delimiter() == proc_macro2::Delimiter::Parenthesis)
         })
     }
-    source.parse::<TokenStream>().is_ok_and(scan)
+    let native_interfaces = language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+    native_interfaces && (uses_unsafe_source(source) || uses_method_syntax(source))
+        || source.parse::<TokenStream>().is_ok_and(|tokens| scan(tokens, native_interfaces))
 }
 
 pub(super) fn proof_only_float_conversion(row: &Value) -> Result<bool> {
@@ -484,7 +604,7 @@ fn explicit_f80_truncation(expr: &Expr) -> bool {
     }
 }
 
-fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
+pub(super) fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
     use syn::spanned::Spanned;
     let mut args = call.args.iter();
     Ok(ResolvedCall {
@@ -503,6 +623,59 @@ fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
 }
 
 impl VisitMut for SourceCalls<'_> {
+    fn visit_expr_unsafe_mut(&mut self, expr: &mut syn::ExprUnsafe) {
+        if self.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            || self.callable_kind != llmlang_spg::CallableKind::Synchronous
+        {
+            self.error.get_or_insert_with(|| validation("unsafe blocks require a synchronous callable-effects body"));
+            return;
+        }
+        self.unsafe_depth += 1;
+        visit_mut::visit_expr_unsafe_mut(self, expr);
+        self.unsafe_depth -= 1;
+    }
+
+    fn visit_expr_await_mut(&mut self, expr: &mut syn::ExprAwait) {
+        if self.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            || self.callable_kind != llmlang_spg::CallableKind::Async
+            || self.closure_depth != 0
+        {
+            self.error.get_or_insert_with(|| validation("await requires an async function body"));
+            return;
+        }
+        let mut operand = expr.base.as_ref();
+        while let Expr::Paren(wrapped) = operand {
+            operand = &wrapped.expr;
+        }
+        match operand {
+            Expr::Call(call) if matches!(call.func.as_ref(), Expr::Path(_)) => {
+                let Expr::Path(path) = call.func.as_ref() else { unreachable!() };
+                let name = call_spelling(&path.path);
+                if name == "call" {
+                    match direct_pin(call) {
+                        Ok(pin) => { self.awaited_direct.insert(pin); }
+                        Err(error) => { self.error.get_or_insert(error); }
+                    }
+                } else {
+                    self.awaited_names.insert(name);
+                }
+            }
+            _ => {
+                self.error.get_or_insert_with(|| validation("await currently requires a direct computation call"));
+            }
+        }
+        visit_mut::visit_expr_await_mut(self, expr);
+    }
+
+    fn visit_expr_closure_mut(&mut self, closure: &mut syn::ExprClosure) {
+        if closure.asyncness.is_some() {
+            self.error.get_or_insert_with(|| validation("async closures are outside this source edition"));
+        }
+        self.closure_depth += 1;
+        visit_mut::visit_expr_closure_mut(self, closure);
+        self.closure_depth -= 1;
+    }
+
     fn visit_attribute_mut(&mut self, _: &mut syn::Attribute) {
         self.error
             .get_or_insert_with(|| invalid("attributes are unsupported in LLMLang source"));
@@ -523,6 +696,7 @@ impl VisitMut for SourceCalls<'_> {
             expr,
             Expr::Array(_)
                 | Expr::Assign(_)
+                | Expr::Await(_)
                 | Expr::Binary(_)
                 | Expr::Block(_)
                 | Expr::Break(_)
@@ -550,6 +724,7 @@ impl VisitMut for SourceCalls<'_> {
                 | Expr::Struct(_)
                 | Expr::Tuple(_)
                 | Expr::Unary(_)
+                | Expr::Unsafe(_)
                 | Expr::While(_)
         ) {
             self.error.get_or_insert_with(|| {
@@ -582,6 +757,15 @@ impl VisitMut for SourceCalls<'_> {
     }
 
     fn visit_expr_struct_mut(&mut self, record: &mut syn::ExprStruct) {
+        if record.qself.is_none() {
+            if let Some((package, hash)) = self.package.zip(native_record::exact_path(&record.path)) {
+                if let Err(error) = native_record::order_literal(package, &hash, record) {
+                    self.error.get_or_insert(error);
+                }
+                visit_mut::visit_expr_struct_mut(self, record);
+                return;
+            }
+        }
         if record.qself.is_some()
             || !(record.path.is_ident("pollfd")
                 || record.path.is_ident("sockaddr_in")
@@ -596,6 +780,15 @@ impl VisitMut for SourceCalls<'_> {
     }
 
     fn visit_type_mut(&mut self, kind: &mut Type) {
+        if matches!(kind, Type::Path(_)) {
+            let spelling = kind.to_token_stream().to_string().replace(' ', "");
+            if host_thread::rust_type(self.language_version, &spelling).is_some()
+                || host_thread::local_task_type(self.language_version, &spelling).is_some()
+                || llmlang_spg::is_c_indirect_type(self.language_version, &spelling)
+            {
+                return;
+            }
+        }
         let supported = match kind {
             Type::Path(path) if path.qself.is_none() && path.path.leading_colon.is_none() => {
                 if let Some(part) = path
@@ -607,7 +800,8 @@ impl VisitMut for SourceCalls<'_> {
                     let name = part.ident.to_string();
                     match &part.arguments {
                         syn::PathArguments::None => {
-                            llmlang_spg::float_kind(self.language_version, &name).is_some()
+                            (self.package.is_some() && llmlang_spg::structure::source_record_pin(&name).is_some())
+                                || llmlang_spg::float_kind(self.language_version, &name).is_some()
                                 || llmlang_spg::scalar_integer_kind(&name).is_some()
                                 || io_value_type(&name)
                                 || matches!(
@@ -637,10 +831,11 @@ impl VisitMut for SourceCalls<'_> {
                                 )
                         }
                         syn::PathArguments::AngleBracketed(_)
-                            if llmlang_spg::is_simd_constructor(&name) =>
+                            if llmlang_spg::is_simd_constructor(&name) || llmlang_spg::is_atomic_constructor(&name) =>
                         {
                             let spelling = kind.to_token_stream().to_string().replace(' ', "");
                             llmlang_spg::simd_type(self.language_version, &spelling).is_some()
+                                || llmlang_spg::atomic_type(self.language_version, &spelling).is_some()
                         }
                         syn::PathArguments::AngleBracketed(args) => {
                             let arity = match name.as_str() {
@@ -736,14 +931,53 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
+            if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && matches!(name.as_str(), "bind_method" | "call_bound")
+            {
+                for attr in &mut call.attrs {
+                    self.visit_attribute_mut(attr);
+                }
+                for (index, argument) in call.args.iter_mut().enumerate() {
+                    // A callable value must be safe to invoke after it leaves
+                    // the lexical context in which it was bound.
+                    if name == "bind_method" && index == 1 {
+                        let outer_depth = std::mem::take(&mut self.unsafe_depth);
+                        self.visit_expr_mut(argument);
+                        self.unsafe_depth = outer_depth;
+                    } else {
+                        self.visit_expr_mut(argument);
+                    }
+                }
+                return;
+            }
             if name == "call" {
                 match direct_pin(call) {
                     Ok(pin) => {
+                        if self.closure_depth != 0 {
+                            self.closure_direct.insert(pin.clone());
+                        }
+                        if self.unsafe_depth == 0 {
+                            self.safe_direct.insert(pin.clone());
+                        }
                         self.direct.insert(pin);
                     }
                     Err(error) => {
                         self.error.get_or_insert(error);
                     }
+                }
+            } else if name == "c_invoke" && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                if call.args.is_empty() {
+                    self.error.get_or_insert_with(|| invalid("c_invoke requires a function pointer"));
+                } else if self.unsafe_depth == 0 {
+                    self.error.get_or_insert_with(|| validation("C function pointer calls require an unsafe block"));
+                }
+            } else if let Some(arity) = c_pointer_intrinsic(&name)
+                .filter(|_| self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION)
+            {
+                if call.args.len() != arity {
+                    self.error.get_or_insert_with(|| invalid(format!("invalid C pointer intrinsic {name}")));
+                } else if name == "c_offset" && self.unsafe_depth == 0 {
+                    self.error.get_or_insert_with(|| validation("C pointer offset requires an unsafe block"));
                 }
             } else if matches!(name.as_str(), "Some" | "Ok" | "Err") || io_constructor(&name) {
                 if call.args.len() != 1 {
@@ -751,10 +985,22 @@ impl VisitMut for SourceCalls<'_> {
                         .get_or_insert_with(|| invalid(format!("{name} requires one argument")));
                 }
             } else {
+                if self.closure_depth != 0 {
+                    self.closure_names.insert(name.clone());
+                }
                 self.arities
                     .entry(name.clone())
                     .or_default()
                     .insert(call.args.len());
+                if name.starts_with("builtin::atomic_") {
+                    self.atomic_arguments.entry(name.clone()).or_default().push(atomic::argument_names(&call.args));
+                }
+                if name.strip_prefix("builtin::").is_some_and(host_thread::interface_name) {
+                    self.thread_arguments.entry(name.clone()).or_default().push(host_thread::argument_shapes(&call.args));
+                }
+                if self.unsafe_depth == 0 {
+                    self.safe_names.insert(name.clone());
+                }
                 self.names.insert(name);
             }
             // The callee path itself is checked by the binding resolver.
@@ -852,12 +1098,14 @@ pub(super) fn validate_io_primitive(package: &Package, row: &Value, operation: &
     Ok(())
 }
 
-fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value) -> Result<SourceCalls<'a>> {
+fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Catalog) -> Result<SourceCalls<'a>> {
     let source = row["canonical_body"]
         .as_str()
         .ok_or_else(|| invalid("native implementation requires plain source"))?;
     let mut calls = SourceCalls {
         language_version: &package.manifest.language_version,
+        package: (package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION).then_some(package),
+        callable_kind: package.function_signature(row).map_err(validation)?.callable_kind(),
         ..SourceCalls::default()
     };
     if is_syscall_wrapper(owner, row) {
@@ -867,7 +1115,7 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value) -> Result<So
             calls.names.insert("builtin::trap".into());
         }
     } else {
-        let mut body: syn::Block = syn::parse_str(source).map_err(validation)?;
+        let mut body = prepared_body(package, row, catalog)?;
         calls.visit_block_mut(&mut body);
     }
     if let Some(error) = calls.error.take() {
@@ -876,29 +1124,41 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value) -> Result<So
     Ok(calls)
 }
 
-fn interface_calls<'a>(
-    names: BTreeSet<String>,
-    catalog: &'a Catalog,
-) -> Result<BTreeMap<String, &'a InterfaceBinding>> {
-    names
-        .into_iter()
+fn check_callable_use(
+    caller: llmlang_spg::CallableKind, callee: llmlang_spg::CallableKind,
+    awaited: bool, in_closure: bool,
+) -> Result<()> {
+    use llmlang_spg::CallableKind::{Async, Suspending};
+    if awaited && callee != Async {
+        return Err(validation("await requires an async computation"));
+    }
+    if callee == Suspending && (caller != Suspending || in_closure) {
+        return Err(validation("stackful suspension requires a declared suspending caller"));
+    }
+    Ok(())
+}
+
+pub(super) fn interface_call<'a>(name: &str, catalog: &'a Catalog) -> Result<&'a InterfaceBinding> {
+    let mut matches = catalog.values().filter(|binding| {
+        let (namespace, symbol) = binding.pin.name.rsplit_once('.').unwrap();
+        name == binding.pin.name.replace('.', "::")
+            || (!binding.associated && !matches!(namespace, BUILTIN | "stdlib.io") && name == symbol)
+    });
+    let binding = matches.next().ok_or_else(|| {
+        invalid(format!("call is outside the native profile or has no interface: {name}"))
+    })?;
+    if matches.next().is_some() {
+        return Err(invalid(format!("ambiguous native interface call {name}")));
+    }
+    Ok(binding)
+}
+
+fn interface_calls(
+    names: BTreeSet<String>, catalog: &Catalog,
+) -> Result<BTreeMap<String, &InterfaceBinding>> {
+    names.into_iter()
         .filter(|name| !name.starts_with("builtin__"))
-        .map(|name| {
-            let mut matches = catalog.values().filter(|binding| {
-                let (namespace, symbol) = binding.pin.name.rsplit_once('.').unwrap();
-                name == binding.pin.name.replace('.', "::")
-                    || (!matches!(namespace, BUILTIN | "stdlib.io") && name == symbol)
-            });
-            let binding = matches.next().ok_or_else(|| {
-                invalid(format!(
-                    "call is outside the native profile or has no interface: {name}"
-                ))
-            })?;
-            if matches.next().is_some() {
-                return Err(invalid(format!("ambiguous native interface call {name}")));
-            }
-            Ok((name, binding))
-        })
+        .map(|name| Ok((name.clone(), interface_call(&name, catalog)?)))
         .collect()
 }
 
@@ -918,7 +1178,7 @@ pub(super) fn implementation_identity_for_body(
     catalog: &Catalog,
     body: &Value,
 ) -> Result<String> {
-    let calls = interface_calls(source_calls(owner, package, row)?.names, catalog)?;
+    let calls = interface_calls(source_calls(owner, package, row, catalog)?.names, catalog)?;
     let mut material = json!({
         "typed_signature": package.function_signature(row).map_err(validation)?.typed,
         "canonical_body": body,
@@ -944,7 +1204,7 @@ fn resolve_source(
         .get(row["impl_hash"].as_str().unwrap())
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let mut calls = BTreeMap::new();
-    let source = source_calls(owner, package, row)?;
+    let source = source_calls(owner, package, row, catalog)?;
     let mut resolved = source.direct;
     for pin in &resolved {
         let callee = package.tables["functions"]
@@ -954,11 +1214,27 @@ fn resolve_source(
             return Err(validation("source builtins require an interface binding"));
         }
         check_direct_target(callee)?;
+        let signature = package.function_signature(callee).map_err(validation)?;
+        if source.safe_direct.contains(pin)
+            && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee) {
+            return Err(validation("calls to unsafe functions require an unsafe block"));
+        }
+        check_callable_use(
+            source.callable_kind,
+            signature.callable_kind(),
+            source.awaited_direct.contains(pin),
+            source.closure_direct.contains(pin),
+        )?;
         let required = package.tables["contracts"]
             .get(&pin.required_contract_hash)
             .ok_or_else(|| validation("missing required direct call contract"))?;
         if required["contract_kind"] != "function" {
             return Err(validation("direct call requires a function contract"));
+        }
+    }
+    for awaited in &source.awaited_names {
+        if !source.names.contains(awaited) || awaited.starts_with("builtin__") {
+            return Err(validation("await requires an async computation"));
         }
     }
     for (source_name, binding) in interface_calls(source.names, catalog)? {
@@ -968,11 +1244,63 @@ fn resolve_source(
         let callee = package.tables["functions"]
             .get(implementation)
             .ok_or_else(|| invalid("unresolved native implementation"))?;
-        let signature = package
-            .function_signature(callee)
-            .map_err(validation)?
-            .typed;
-        let call = if is_syscall_wrapper(namespace, callee) {
+        let signature = package.function_signature(callee).map_err(validation)?;
+        if source.safe_names.contains(&source_name)
+            && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee)
+        {
+            return Err(validation(format!("{source_name}: calls to unsafe functions require an unsafe block")));
+        }
+        if callee.get("c_import").is_some()
+            && source.callable_kind != llmlang_spg::CallableKind::Synchronous
+        {
+            return Err(validation(format!(
+                "{source_name} requires a synchronous C import caller"
+            )));
+        }
+        check_callable_use(
+            source.callable_kind, signature.callable_kind(),
+            source.awaited_names.contains(&source_name),
+            source.closure_names.contains(&source_name),
+        )?;
+        let signature = signature.typed;
+        let call = if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && namespace == BUILTIN && name.starts_with("atomic_")
+        {
+            let primitive = atomic::primitive(package, callee, target)?
+                .filter(|primitive| primitive.name == name)
+                .ok_or_else(|| validation(format!("{source_name} requires its exact atomic wrapper")))?;
+            for arguments in &source.atomic_arguments[&source_name] {
+                primitive.check_arguments(arguments)?;
+            }
+            Call::Atomic(primitive)
+        } else if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && namespace == BUILTIN && host_thread::interface_name(name)
+        {
+            let primitive = host_thread::primitive(package, callee, target)?
+                .filter(|primitive| primitive.name == name)
+                .ok_or_else(|| validation(format!("{source_name} requires its exact hosted thread wrapper")))?;
+            if source.callable_kind != llmlang_spg::CallableKind::Synchronous
+                && primitive.blocks_current_thread()
+            {
+                return Err(validation(format!(
+                    "{source_name} can block the OS thread and requires a synchronous body"
+                )));
+            }
+            for arguments in &source.thread_arguments[&source_name] {
+                primitive.check_arguments(arguments)?;
+            }
+            Call::HostThread(primitive)
+        } else if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && namespace == BUILTIN && name.starts_with("libc_")
+        {
+            let primitive = libc_io::primitive(package, callee, target)?
+                .filter(|primitive| primitive.name == name)
+                .ok_or_else(|| validation(format!("{source_name} requires its exact libc primitive")))?;
+            if source.arities[&source_name].iter().any(|count| *count != primitive.arity()) {
+                return Err(validation(format!("{source_name}: wrong libc primitive argument count")));
+            }
+            Call::LibcIo(primitive)
+        } else if is_syscall_wrapper(namespace, callee) {
             Call::Syscall(native_call(name, package, callee)?)
         } else if let Some(operation) = super::primitive_contracts::operation(package, callee, target)? {
             if source.arities[&source_name]
@@ -1054,7 +1382,7 @@ pub(super) fn proof_call_names(
     let catalog = bindings
         .get(hash)
         .ok_or_else(|| validation("missing native interface catalog"))?;
-    let source = source_calls(owner, package, row)?;
+    let source = source_calls(owner, package, row, catalog)?;
     let (target, _) = authoring_resolution(owner, package, row, bindings)?;
     interface_calls(source.names, catalog)?
         .into_iter()
@@ -1075,13 +1403,20 @@ pub(super) fn proof_call_names(
 struct RuntimeRequirements {
     builtins: BTreeSet<String>,
     requires_std: bool,
+    host_threads: bool,
+    host_pthreads: bool,
+    local_tasks: bool,
+    libc_errno: bool,
+    libc_raw_io: bool,
     requires_io: bool,
 }
 
 impl RuntimeRequirements {
     fn freestanding(&self) -> bool {
         !self.requires_std
-            && self.builtins.contains("builtin__syscall")
+            && !self.host_threads
+            && !self.local_tasks
+            && (self.libc_errno || self.libc_raw_io || self.builtins.contains("builtin__syscall"))
             && self.builtins.iter().all(|name| {
                 matches!(
                     name.as_str(),
@@ -1099,6 +1434,8 @@ struct Lower<'a> {
     used: BTreeSet<String>,
     requirements: &'a mut RuntimeRequirements,
     language_version: &'a str,
+    package: &'a Package,
+    receiver: Option<syn::Ident>,
     error: Option<ServerError>,
 }
 
@@ -1151,6 +1488,26 @@ impl Lower<'_> {
 }
 
 impl VisitMut for Lower<'_> {
+    fn visit_expr_path_mut(&mut self, expr: &mut syn::ExprPath) {
+        if expr.qself.is_none() && expr.path.is_ident("self") {
+            if let Some(receiver) = &self.receiver {
+                expr.path = parse_quote!(#receiver);
+            }
+        }
+        visit_mut::visit_expr_path_mut(self, expr);
+    }
+
+    fn visit_expr_struct_mut(&mut self, record: &mut syn::ExprStruct) {
+        if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            if let Some(hash) = native_record::exact_path(&record.path) {
+                if let Err(error) = native_record::order_literal(self.package, &hash, record) {
+                    self.error.get_or_insert(error);
+                }
+            }
+        }
+        visit_mut::visit_expr_struct_mut(self, record);
+    }
+
     fn visit_attribute_mut(&mut self, _: &mut syn::Attribute) {
         self.reject("attributes are unsupported in native source");
     }
@@ -1162,6 +1519,38 @@ impl VisitMut for Lower<'_> {
     }
 
     fn visit_type_mut(&mut self, kind: &mut Type) {
+        if let Type::Path(_) = kind {
+            let spelling = kind.to_token_stream().to_string().replace(' ', "");
+            if let Some(pointer) = c_pointer_rust_type(self.language_version, &spelling) {
+                *kind = pointer;
+                return;
+            }
+            match c_function_rust_type(self.language_version, &spelling) {
+                Ok(Some(callback)) => { *kind = callback; return; }
+                Ok(None) => {}
+                Err(error) => { self.error.get_or_insert(error); return; }
+            }
+            if let Some(task_type) = host_thread::local_task_type(self.language_version, &spelling) {
+                self.requirements.local_tasks = true;
+                *kind = task_type;
+                return;
+            }
+            if let Some(thread_type) = host_thread::rust_type(self.language_version, &spelling) {
+                self.requirements.host_threads = true;
+                *kind = thread_type;
+                return;
+            }
+        }
+        if matches!(kind, Type::Path(path) if path.path.segments.first().is_some_and(|segment|
+            llmlang_spg::is_atomic_constructor(&segment.ident.to_string())
+        )) {
+            let spelling = kind.to_token_stream().to_string().replace(' ', "");
+            match atomic::rust_type(self.language_version, &spelling, true) {
+                Ok(Some(atomic)) => { *kind = atomic; return; }
+                Ok(None) => {}
+                Err(error) => { self.error.get_or_insert(error); return; }
+            }
+        }
         if let Type::Path(path) = kind {
             if let Some(name) = path.path.get_ident().filter(|_| path.qself.is_none()) {
                 let spelling = name.to_string();
@@ -1218,7 +1607,10 @@ impl VisitMut for Lower<'_> {
                 }
             }
         }
-        if matches!(expr, Expr::Unsafe(_) | Expr::Verbatim(_)) {
+        if matches!(expr, Expr::Verbatim(_))
+            || matches!(expr, Expr::Unsafe(_))
+                && self.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        {
             self.reject("unsupported native source expression");
             return;
         }
@@ -1246,6 +1638,73 @@ impl VisitMut for Lower<'_> {
             return;
         };
         let name = call_spelling(&callee.path);
+        if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            match (name.as_str(), call.args.first()) {
+                ("bind_method", Some(receiver)) => {
+                    let Expr::Closure(closure) = &call.args[1] else {
+                        unreachable!("validated bound method");
+                    };
+                    let mut inputs = closure.inputs.iter();
+                    let capture = inputs.next().expect("bound receiver parameter");
+                    let body = &closure.body;
+                    *expr = parse_quote!(match #receiver { #capture => move |#(#inputs),*| #body });
+                    return;
+                }
+                ("call_bound", Some(method)) => {
+                    let args = call.args.iter().skip(1);
+                    *expr = parse_quote!((#method)(#(#args),*));
+                    return;
+                }
+                ("c_null", None) => { *expr = parse_quote!(core::ptr::null()); return; }
+                ("c_null_mut", None) => { *expr = parse_quote!(core::ptr::null_mut()); return; }
+                ("c_is_null", Some(pointer)) => { *expr = parse_quote!((#pointer).is_null()); return; }
+                ("c_invoke", Some(function)) => {
+                    let args: Vec<_> = call.args.iter().skip(1).collect();
+                    let slots: Vec<_> = (0..args.len()).map(|index| format_ident!("arg_{index}")).collect();
+                    let types: Vec<Type> = slots.iter().map(|_| parse_quote!(_)).collect();
+                    *expr = parse_quote!({
+                        let (function, #(#slots,)*): (Option<unsafe extern "C" fn(#(#types),*) -> _>, #(#types,)*) =
+                            (#function, #(#args,)*);
+                        function.map(|entry| unsafe { entry(#(#slots),*) })
+                    });
+                    return;
+                }
+                ("c_offset", Some(pointer)) => {
+                    let offset = &call.args[1];
+                    *expr = parse_quote!({
+                        let (address, distance): (_, i64) = (#pointer, #offset);
+                        address.offset(distance as isize)
+                    });
+                    return;
+                }
+                _ => {}
+            }
+        }
+        if let Some(Call::LibcIo(operation)) = self.calls.get(&name) {
+            self.used.insert(name);
+            self.requirements.libc_raw_io |= operation.syscall.is_some();
+            self.requirements.libc_errno |= operation.syscall.is_none();
+            *expr = operation.lower(&call.args);
+            return;
+        }
+        if let Some(Call::HostThread(operation)) = self.calls.get(&name) {
+            self.used.insert(name);
+            self.requirements.host_threads |= !operation.is_local_task();
+            self.requirements.host_pthreads |= operation.is_pthread();
+            self.requirements.local_tasks |= operation.is_local_task();
+            *expr = operation.lower(&call.args);
+            return;
+        }
+        if let Some(Call::Atomic(operation)) = self.calls.get(&name) {
+            match operation.lower(&call.args) {
+                Ok(lowered) => {
+                    self.used.insert(name);
+                    *expr = lowered;
+                }
+                Err(error) => { self.error.get_or_insert(error); }
+            }
+            return;
+        }
         if let Some(Call::Operation(operation)) = self.calls.get(&name) {
             if call.args.len() != operation.arity {
                 self.reject(format!("{name}: wrong builtin argument count"));
@@ -1419,6 +1878,9 @@ pub(super) struct Output {
     freestanding: bool,
     pub exports: Value,
     pub calls: CallsByCaller,
+    pub imports: BTreeMap<String, llmlang_spg::CImport>,
+    pub local_tasks: bool,
+    pub requires_state_verification: bool,
 }
 
 fn lower_body(
@@ -1452,12 +1914,14 @@ fn lower_body(
         return Ok((super::scalar_source::compile(&body)?, resolved));
     }
     let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
-    let mut body = syn::parse_str(row["canonical_body"].as_str().unwrap()).map_err(validation)?;
+    let mut body = prepared_body(package, row, &bindings[row["impl_hash"].as_str().unwrap()])?;
     let mut lower = Lower {
         calls: &calls,
         used: BTreeSet::new(),
         requirements,
         language_version: &package.manifest.language_version,
+        package,
+        receiver: native_record::receiver_binding(package, row)?.map(|(ident, _)| ident),
         error: None,
     };
     lower.visit_block_mut(&mut body);
@@ -1469,7 +1933,7 @@ fn lower_body(
     }
     for call in calls.into_values() {
         match call {
-            Call::Operation(_) => {}
+            Call::Operation(_) | Call::Atomic(_) | Call::HostThread(_) | Call::LibcIo(_) => {}
             Call::Syscall(call) => {
                 syscalls.insert(call.symbol(), call);
             }
@@ -1487,7 +1951,29 @@ fn lower_body(
     Ok((body, resolved))
 }
 
-fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
+pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
+    if let Some(name) = kind.as_str() {
+        if let Some(pointer) = c_pointer_rust_type(version, name) {
+            return Ok(pointer);
+        }
+        if let Some(callback) = c_function_rust_type(version, name)? {
+            return Ok(callback);
+        }
+        if let Some(task_type) = host_thread::local_task_type(version, name) {
+            return Ok(task_type);
+        }
+        if let Some(thread_type) = host_thread::rust_type(version, name) {
+            return Ok(thread_type);
+        }
+        if let Some(atomic) = atomic::rust_type(version, name, parameter)? {
+            return Ok(atomic);
+        }
+    }
+    if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        if let Some(record) = native_record::signature_type(kind, parameter)? {
+            return Ok(record);
+        }
+    }
     if let Some((constructor, lane, count)) = kind.as_str()
         .and_then(|kind| llmlang_spg::simd_type(version, kind))
     {
@@ -1499,7 +1985,7 @@ fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
             _ => Err(invalid("SIMD block borrows are parameter types")),
         };
     }
-    if kind == "Unit" && !parameter && version == llmlang_spg::SIMD_LANGUAGE_VERSION {
+    if kind == "Unit" && !parameter && llmlang_spg::supports_simd(version) {
         return Ok(parse_quote!(()));
     }
     if kind == "I32" {
@@ -1608,6 +2094,7 @@ pub(super) fn lower(
     package: &Package,
     exports: &BTreeMap<String, String>,
     bindings: &CallBindings,
+    owners: &BTreeMap<String, Option<String>>,
     target: Target<'_>,
 ) -> Result<Output> {
     if exports.is_empty() {
@@ -1616,8 +2103,12 @@ pub(super) fn lower(
     let main_name = format!("{package_name}.main");
     let main = exports.get(&main_name);
     let mut source = String::new();
+    let mut imports = BTreeMap::new();
+    let mut import_signatures = BTreeMap::new();
     let mut main_wrapper = TokenStream::new();
     let mut requirements = RuntimeRequirements::default();
+    let mut records = native_record::Reachable::default();
+    let mut functions = Vec::new();
     let mut reachable = BTreeMap::new();
     let mut pending = BTreeSet::new();
     let mut symbols = BTreeMap::new();
@@ -1629,7 +2120,17 @@ pub(super) fn lower(
     for (export, implementation) in exports {
         let row = &package.tables["functions"][implementation];
         require_function_target(row, target)?;
-        let signature = package.function_signature(row).map_err(validation)?.typed;
+        let signature = package.function_signature(row).map_err(validation)?;
+        if export == &main_name && signature.callable_kind() != llmlang_spg::CallableKind::Synchronous {
+            return Err(validation("main requires an ordinary synchronous signature"));
+        }
+        let signature = signature.typed;
+        if atomic::primitive(package, row, target)?.is_some()
+            || host_thread::primitive(package, row, target)?.is_some()
+            || libc_io::primitive(package, row, target)?.is_some()
+        {
+            continue;
+        }
         if super::primitive_contracts::operation(package, row, target)?.is_some_and(|model| !model.floating)
         {
             // Source operations are instantiated in LLMLang callers. The
@@ -1647,6 +2148,9 @@ pub(super) fn lower(
                 &mut requirements,
             )?;
             resolved_calls.insert(implementation.clone(), resolved);
+            if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                records.add_source(row["canonical_body"].as_str().expect("native main source"))?;
+            }
             let params = signature["parameters"]
                 .as_array()
                 .ok_or_else(|| invalid("missing main signature"))?;
@@ -1669,12 +2173,12 @@ pub(super) fn lower(
                 }
                 _ => return Err(invalid("unsupported ordinary main parameters")),
             };
-            source.push_str(
-                &quote! {
-                    fn llmlang_main(#declaration) -> ExitStatus #body
-                }
-                .to_string(),
-            );
+            functions.push(native_record::Function {
+                owner: owners.get(implementation).cloned().flatten(),
+                name: format_ident!("llmlang_main"),
+                public: false,
+                item: parse_quote!(fn llmlang_main(#declaration) -> ExitStatus #body),
+            });
             main_wrapper = quote!(fn main() { std::process::exit(llmlang_main(#arguments)); });
         } else if is_syscall_wrapper(package_name, row) {
             let (_, name) = export
@@ -1725,6 +2229,23 @@ pub(super) fn lower(
             continue;
         }
         let row = &package.tables["functions"][&implementation];
+        if let Some(import) = c_abi::import_declaration(package, row)? {
+            require_function_target(row, target)?;
+            let typed = package.function_signature(row).map_err(validation)?.typed;
+            records.add_signature(&typed);
+            let kinds = typed["parameters"].as_array().expect("parsed signature").iter()
+                .map(|parameter| &parameter["type"]).chain([&typed["result"]])
+                .cloned().collect::<Vec<_>>();
+            let key = (import.archive_sha256.clone(), import.symbol.clone());
+            if import_signatures.insert(key, kinds.clone()).is_some_and(|prior| prior != kinds) {
+                return Err(validation(format!("conflicting C import signatures for {}", import.symbol)));
+            }
+            source.push_str(&c_abi::emit_import(package, row, &import, public_sources.contains(&implementation))?.to_string());
+            imports.insert(implementation.clone(), import);
+            resolved_calls.insert(implementation, BTreeSet::new());
+            requirements.requires_std = true;
+            continue;
+        }
         let (body, resolved) = lower_body(
             package,
             row,
@@ -1734,10 +2255,29 @@ pub(super) fn lower(
             &mut pending,
             &mut requirements,
         )?;
-        let signature = package.function_signature(row).map_err(validation)?.typed;
+        let signature = package.function_signature(row).map_err(validation)?;
+        let async_prefix = (signature.callable_kind() == llmlang_spg::CallableKind::Async)
+            .then(|| quote!(async));
+        let signature = signature.typed;
+        if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            records.add_signature(&signature);
+            records.add_source(row["canonical_body"].as_str().expect("native function source"))?;
+        }
         let parameters = signature["parameters"]
             .as_array()
             .ok_or_else(|| invalid("missing native library parameters"))?;
+        let version = &package.manifest.language_version;
+        requirements.host_threads |= parameters.iter()
+            .map(|parameter| &parameter["type"])
+            .chain(std::iter::once(&signature["result"]))
+            .filter_map(Value::as_str)
+            .any(|kind| host_thread::rust_type(version, kind).is_some());
+        requirements.local_tasks |= parameters.iter()
+            .map(|parameter| &parameter["type"])
+            .chain(std::iter::once(&signature["result"]))
+            .filter_map(Value::as_str)
+            .any(|kind| host_thread::local_task_type(version, kind).is_some());
+        let receiver = native_record::receiver_binding(package, row)?;
         if parameters
             .iter()
             .map(|parameter| &parameter["type"])
@@ -1750,10 +2290,16 @@ pub(super) fn lower(
         let parameters = parameters
             .iter()
             .map(|parameter| {
-                let name: syn::Ident =
-                    syn::parse_str(parameter["name"].as_str().unwrap_or("")).map_err(validation)?;
-                let kind =
-                    library_type(&package.manifest.language_version, &parameter["type"], true)?;
+                let kind = library_type(version, &parameter["type"], true)?;
+                let name = parameter["name"].as_str().unwrap_or("");
+                if name == "self" {
+                    if let Some((binding, mode)) = &receiver {
+                        let mutable = (*mode == llmlang_spg::structure::ReceiverMode::Owned)
+                            .then(|| quote!(mut));
+                        return Ok(quote!(#mutable #binding: #kind));
+                    }
+                }
+                let name: syn::Ident = syn::parse_str(name).map_err(validation)?;
                 Ok(quote!(#name: #kind))
             })
             .collect::<Result<Vec<_>>>()?;
@@ -1772,20 +2318,20 @@ pub(super) fn lower(
         ) {
             requirements.requires_std = true;
         }
-        let safety = (signature["result"] == "AbiResult").then(|| quote!(unsafe));
+        let unsafe_call = requires_unsafe_call(version, &signature, row);
+        let safety = (unsafe_call || signature["result"] == "AbiResult").then(|| quote!(unsafe));
+        let unsafe_lint = unsafe_call.then(|| quote!(#[deny(unsafe_op_in_unsafe_fn)]));
         let symbol = source_symbol(&implementation);
-        let visibility = if public_sources.contains(&implementation) {
-            quote!(pub)
-        } else {
-            quote!()
-        };
         let inline = resolved.iter().any(|call| call.binding.as_ref().is_some_and(|binding| {
             binding.interface.name.starts_with("builtin.simd_")
         })).then(|| quote!(#[inline]));
+        functions.push(native_record::Function {
+            owner: owners.get(&implementation).cloned().flatten(),
+            name: symbol.clone(),
+            public: public_sources.contains(&implementation),
+            item: parse_quote!(#unsafe_lint #inline #async_prefix #safety fn #symbol(#(#parameters),*) -> #result #body),
+        });
         resolved_calls.insert(implementation, resolved);
-        source.push_str(
-            &quote!(#inline #visibility #safety fn #symbol(#(#parameters),*) -> #result #body).to_string(),
-        );
     }
     let freestanding = main.is_some() && requirements.freestanding();
     let mut translation_unit = String::new();
@@ -1793,8 +2339,20 @@ pub(super) fn lower(
         translation_unit.push_str("#![no_std]\n#![no_main]\n");
     }
     translation_unit.push_str(include_str!("native_runtime.rs"));
-    if package.manifest.language_version == llmlang_spg::SIMD_LANGUAGE_VERSION {
+    if llmlang_spg::supports_simd(&package.manifest.language_version) {
         translation_unit.push_str(include_str!("native_simd.rs"));
+    }
+    if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        translation_unit.push_str(include_str!("native_atomic_runtime.rs"));
+        if requirements.host_threads {
+            translation_unit.push_str(include_str!("native_host_thread.rs"));
+        }
+        if requirements.host_pthreads {
+            translation_unit.push_str(include_str!("native_pthread.rs"));
+        }
+        if requirements.local_tasks {
+            translation_unit.push_str(include_str!("native_local_tasks.rs"));
+        }
     }
     if llmlang_spg::float_kind(&package.manifest.language_version, "F16").is_some() {
         translation_unit.push_str(include_str!("native_small_float.rs"));
@@ -1806,8 +2364,21 @@ pub(super) fn lower(
         translation_unit.push_str("pub use self::{F8E4M3FN as E4M3FN, F8E5M2 as E5M2};\n");
     }
     if freestanding {
+        if requirements.libc_errno {
+            translation_unit.push_str(include_str!("native_errno_start.rs"));
+        } else {
+            translation_unit.push_str("fn llmlang_initialize_runtime() {}");
+        }
         translation_unit.push_str(include_str!("native_start.rs"));
     } else {
+        if requirements.libc_errno {
+            if requirements.local_tasks {
+                translation_unit.push_str("use self::__llmlang_local_tasks::current_errno as __llmlang_task_errno;\n");
+            } else {
+                translation_unit.push_str("fn __llmlang_task_errno() -> Option<*mut i32> { None }\n");
+            }
+            translation_unit.push_str(include_str!("native_errno.rs"));
+        }
         translation_unit.push_str(include_str!("native_runtime_std.rs"));
         translation_unit.push_str(&main_wrapper.to_string());
     }
@@ -1824,17 +2395,26 @@ pub(super) fn lower(
         translation_unit.push_str(include_str!("native_io.rs"));
     }
     translation_unit.push_str(&source);
+    let (record_source, requires_state_verification) = native_record::emit(package, records, functions)?;
+    translation_unit.push_str(&record_source);
     Ok(Output {
         source: translation_unit,
         executable: main.is_some(),
         freestanding,
         exports: json!(symbols),
         calls: resolved_calls,
+        imports,
+        local_tasks: requirements.local_tasks,
+        requires_state_verification,
     })
 }
 
-pub(super) fn compile(output: &Output, artifact: &Path) -> Result<()> {
+pub(super) fn compile(
+    output: &Output, artifact: &Path, c_shared: bool, optimize: bool,
+    native_archives: &BTreeMap<String, PathBuf>,
+) -> Result<()> {
     let directory = tempfile::tempdir()?;
+    let archives = c_abi::stage_archives(&output.imports, native_archives, directory.path())?;
     let source = directory.path().join("package.rs");
     fs::write(&source, &output.source)?;
     let mut compiler = Command::new(std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into()));
@@ -1847,12 +2427,27 @@ pub(super) fn compile(output: &Output, artifact: &Path) -> Result<()> {
         "--crate-name",
         "llmlang_native",
         "--crate-type",
-        if output.executable { "bin" } else { "rlib" },
+        if c_shared { "cdylib" } else if output.executable { "bin" } else { "rlib" },
         "-C",
         "overflow-checks=yes",
     ]);
+    if !archives.is_empty() {
+        compiler.arg("-L").arg(directory.path());
+        for archive in archives {
+            compiler.arg("-l").arg(format!("static={archive}"));
+        }
+        if c_shared {
+            compiler.args(["-C", "link-arg=-Wl,-z,defs"]);
+        }
+    }
     if output.executable {
         compiler.args(["-C", "debuginfo=2"]);
+    }
+    if c_shared {
+        compiler.args(["-C", "panic=abort", "-C", "relocation-model=pic"]);
+    }
+    if optimize && !output.freestanding {
+        compiler.args(["-C", "opt-level=3"]);
     }
     if output.freestanding {
         compiler.args([
@@ -1918,6 +2513,7 @@ mod tests {
     #[test]
     fn selects_bindings_by_specificity_and_reports_overlapping_partial_matches() {
         let mut binding = InterfaceBinding {
+            associated: false,
             pin: InterfacePin {
                 name: "example.write".into(),
                 version_hash: "version".into(),

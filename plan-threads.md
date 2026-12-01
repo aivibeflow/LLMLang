@@ -57,17 +57,32 @@ T04 can start independently of frontend work. T06 and T07 can proceed independen
 
 **Acceptance.** Store buffering admits `(0,0)` under Relaxed and excludes it under SC. Observe release relay through a relaxed RMW, its interruption by a same-value plain store, correct and misplaced fences, all four coherence constraints, a weak comparison failure without a write, and mixed-SC fence ordering. Classify an unsynchronized plain payload read as a race and use an atomic payload for its stale-value counterpart. Reject mixed-width overlapping atomic views and a self-justifying write cycle. Retain complete outcome sets and witnesses for the bounded corpus.
 
+The [bounded execution model](draft/build/server/memory_model.py) and
+[witness ledger](draft/build/server/tests/fixtures/adr_052_witnesses.jsonl)
+cover these cases for fixed execution paths. The
+[reproduction and scope notes](draft/build/server/README.md#bounded-source-memory-model)
+describe the oracle comparison and the limits of the model.
+
 ## T05. Lower atomics and implement synchronization boundaries
 
 **Implement.** Implement typed fixed-width integer and Boolean atomics, including load, store, exchange, applicable fetch operations, strong and weak compare exchange, and fences. Validate ordering pairs before executing and preserve the failure observation and spurious failure behavior. Enforce target width and natural alignment. Map operations to backend primitives, expose exact primitive contracts, and validate synchronization for successful handoff, completed join, lock acquisition, and channel receive. Document aliasing assumptions at the boundary. [RT-13 backend obligations](research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-116-ATOMIC-BACKEND-LOWERING-OBLIGATIONS.md)
 
 **Acceptance.** For each x86-64 supported width, compile operation representatives in unoptimized and optimized builds and inspect their lowered operations and access widths. Reject illegal load, store, fence, and comparison orders and an unsupported width. Verify the wraparound RMW and failure-order cases. Compare target litmus observations with T04 and document the backend correspondence for the dependency-cycle restriction, including which transformations are constrained. An unavailable native operation yields a target diagnostic. A named lock-backed library cell can expose a separate progress contract.
 
+The [native atomic profile](draft/build/server/README.md#native-atomics)
+documents the generated MCP wrapper package and the
+[target comparison](draft/build/server/tests/atomic_target.py).
+
 ## T06. Implement OS threads and native TLS
 
 **Implement.** Define a trusted native interface for owned thread entry, start publication, termination, and join. Provide one low-level substrate for `Thread.spawn`, scoped threads, and the `pthread_create` and `pthread_join` adapters. Keep POSIX error returns separate from errno-setting APIs. Initialize the native stack and target TLS before entry. Integrate runtime-owned cleanup with normal thread exit and publish completion after cleanup. On a failed start, reclaim initialization resources in the caller. Keep runtime ownership until a detached OS thread exits if its owning handle was dropped. Initialize external threads through the supported host loader or native startup path. Implement `ThreadLocal<T>.with`, including recursive initialization and scoped borrow checks.
 
 **Acceptance.** Start threads through both LLMLang and the C adapter. Verify observed worker identity, distinct live TLS addresses, initializer and cleanup order, release-to-entry and finish-to-join publication, and ownership for dropped handles. Fault-inject start failure and observe cleanup exactly once. Reject escaping scoped borrows and self-join. Exercise cleanup and startup in the targeted hosted and independent native configurations once their respective artifacts are available.
+
+The [hosted thread profile](draft/build/server/README.md#hosted-threads-and-thread-local-storage)
+documents the initial `I64` operations and links their executable target
+checks. The [hosted pthread profile](draft/build/server/README.md#hosted-pthread-adapters)
+covers C start and join through the same substrate.
 
 ## T07. Check suspension and foreign-call boundaries
 
@@ -99,11 +114,18 @@ Recheck predicates after wake. Report cancellation of a cancellable waiter befor
 
 **Acceptance.** An unpolled computation has no body effects and drops captures once. A controlled two-task program verifies cold start, ready-fast await, pending await with no blocked OS worker, multiple suspension points, and preservation of live values. Test dropping each reachable frame state and preservation of exact call pins after lowering. Round-trip and execute the public path through MCP.
 
+The [hosted local executor profile](draft/build/server/README.md#local-executor-for-stackless-tasks)
+documents the initial two-task stackless path and its protocol checks.
+
 ## T10. Implement scopes, waits, and cancellation
 
 **Implement.** Add `task.scope`, asynchronous join, synchronous thread wait, `task.cancel`, the cancellation request query and compiler-supported cancellation exit. Keep the join right intact after cancellation of the waiter. Implement the stackful scope and wait adapters against the same protocol when T12 supplies the native context. Make scope exit wait for all children. On a failing or cancelled parent exit, request cancellation, settle all children, and then publish the parent outcome. Cleanup retains task identity and may wait for a child or foreign invocation. A request is monotonic and cooperative. First dispatch checks it before body entry, so a pre-cancelled task only cleans up captures. After body entry, a normal return may win before a cancellation exit is taken. Carry the originating task, scope, and invocation identity through foreign settlement. Keep the operation pending after a cancellation acknowledgment and distinguish the matching terminal disposition from stale or duplicate reports. Expose a shared promise/future view where explicitly needed without duplicating owned results. [Terminal settlement evidence](research/runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md) · [Invocation-specific evidence](research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-129-CANCELLATION-AND-INVOCATION-EVIDENCE.md)
 
 **Acceptance.** Cover scope return, failure, cancellation before start and while parked, a normal return racing a request, and repeated cancellation during cleanup. Verify drops occur once, no borrowed child state survives scope exit, an acknowledgment leaves the operation pending and a stale foreign receipt cannot release a newer buffer, and terminal publication follows observable cleanup. Timeout tests observe the target completing later. Polling readiness and taking the result twice exercise distinct paths. Test a cancelled join waiter and a subsequent successful take.
+
+The [hosted local executor profile](draft/build/server/README.md#local-executor-for-stackless-tasks)
+covers the initial cancellation controls and settlement after frame
+destruction.
 
 ## T11. Implement FLS and the shared `errno` context
 
@@ -112,6 +134,13 @@ Recheck predicates after wake. Report cancellation of a cancellable waiter befor
 **Shared artifact work.** Own context storage in one runtime provider for each executable and its shared-library consumers. For the hosted integration, select one shared runtime implementation and have both artifacts import its accessor. For an independent executable, initialize that runtime's TLS before any libc use. Record provider identity and test loader symbol resolution. Make the runtime selector available to the libc C adapter. Step 6 of the libc plan owns the C export and generated header, including annotations compatible with a context-dependent result. Read raw negative kernel errors through the existing syscall boundary and convert them only in the libc implementation.
 
 **Acceptance.** On one worker, task A observes `EBADF` and task B observes `EAGAIN` from the same generated shared object. Both retain their values and stable, distinct addresses across yields. A synchronous C callback agrees with the LLMLang accessor for each task, and worker TLS retains its sentinel outside tasks. A normal foreign C thread uses its own TLS. Nested await shares the slot, spawn starts with its own slot, successful I/O preserves errno, and cleanup still selects the terminating task's slot. Verify actual dynamic symbol and runtime ownership, and run optimized fixtures to catch accidental lookup caching. Repeat across coroutine kinds in T12 and after migration in T13 and T14. [libc slice and TLS prerequisites](plan-libc.md#3-add-tls-and-build-the-first-libc-slice)
+
+The [local executor](draft/src/server/native_local_tasks.rs) installs
+the active task context across polling and frame cleanup. The
+[libc fixture](draft/build/server/tests/libc_io_target.py) exercises
+distinct task values, nested await, and restoration of worker TLS.
+General FLS keys and one shared runtime provider across artifacts
+remain pending.
 
 ## T12. Implement pinned stackful fibers
 

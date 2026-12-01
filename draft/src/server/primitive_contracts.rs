@@ -1,6 +1,6 @@
 //! Reviewable assumptions on exact compiler-primitive wrappers for the native target.
 
-use super::{hash, native, scalar_source, BTreeMap, BTreeSet, Package, Result, ServerError};
+use super::{atomic, hash, host_thread, libc_io, native, scalar_source, BTreeMap, BTreeSet, Package, Result, ServerError};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::OnceLock;
@@ -172,7 +172,7 @@ pub(super) fn resolve<'a>(
     }
     let registry = registry()?;
     let target = json!({"arch": arch, "os": os});
-    let runtime = hash(&(
+    let runtime = hash(&[
         "llmlang-primitive-runtime/v3",
         include_str!("native.rs"),
         include_str!("native_runtime.rs"),
@@ -182,15 +182,35 @@ pub(super) fn resolve<'a>(
         include_str!("native_f80.rs"),
         include_str!("native_simd.rs"),
         include_str!("simd.rs"),
-    ))?;
+        include_str!("atomic.rs"),
+        include_str!("native_atomic_runtime.rs"),
+        include_str!("host_thread.rs"),
+        include_str!("native_host_thread.rs"),
+        include_str!("native_pthread.rs"),
+        include_str!("native_local_tasks.rs"),
+        include_str!("c_abi.rs"),
+        include_str!("libc_io.rs"),
+        include_str!("native_errno.rs"),
+        include_str!("native_errno_start.rs"),
+        include_str!("native_start.rs"),
+    ])?;
     let runtime = format!("sha256:{runtime}");
     let mut result = Boundaries::default();
     for &implementation in reachable {
         let function = &package.tables["functions"][implementation];
-        let Some(source) = function["canonical_body"].as_str() else {
+        let mut primitives = if function.get("c_import").is_some() {
+            BTreeSet::from(["c_import".into()])
+        } else if let Some(source) = function["canonical_body"].as_str() {
+            let mut names = native::primitive_references(source)?;
+            if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && native::uses_unsafe_source(source)
+            {
+                names.insert("unsafe_source".into());
+            }
+            names
+        } else {
             continue;
         };
-        let mut primitives = native::primitive_references(source)?;
         if primitives.contains("builtin__fail")
             && scalar_source::supported_signature(package, function)
         {
@@ -278,6 +298,43 @@ pub(super) fn resolve<'a>(
                 row["primitive_contract"] = entry;
                 row["status"] = json!("ASSUMED");
             } else {
+                let scoped_model = if primitive == "c_import" {
+                    Some(("llmlang-c-import-boundary/v1", json!({
+                        "declaration": function["c_import"],
+                        "correspondence": "requires provider prototype and behavioral assumptions",
+                    })))
+                } else if primitive == "unsafe_source" {
+                    Some(("llmlang-unsafe-source-boundary/v1", json!({
+                        "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI",
+                    })))
+                } else if single_primitive && primitive.starts_with(atomic::PREFIX) {
+                    atomic::primitive(package, function, (arch, os))?
+                        .map(|operation| ("llmlang-atomic-primitive/v1", operation.evidence()))
+                } else if single_primitive && primitive.starts_with(libc_io::PREFIX) {
+                    libc_io::primitive(package, function, (arch, os))?
+                        .map(|operation| ("llmlang-libc-io-primitive/v1", operation.evidence()))
+                } else if single_primitive && host_thread::raw_name(&primitive) {
+                    host_thread::primitive(package, function, (arch, os))?
+                        .map(|operation| ("llmlang-host-thread-primitive/v1", operation.evidence()))
+                } else {
+                    None
+                };
+                if let Some((schema, entry)) = scoped_model {
+                    let identity = hash(&(
+                        schema,
+                        &target,
+                        implementation,
+                        &runtime,
+                        &package.manifest.language_version,
+                        &package.manifest.language_component_registry_digest,
+                        &entry,
+                    ))?;
+                    row["primitive_contract_hash"] = json!(format!("sha256:{identity}"));
+                    row["primitive_contract"] = entry;
+                    row["status"] = json!("ASSUMED");
+                    result.rows.push(row);
+                    continue;
+                }
                 row["status"] = json!("UNSUPPORTED");
                 row["reason"] =
                     json!("no toolchain primitive contract for this implementation and target");

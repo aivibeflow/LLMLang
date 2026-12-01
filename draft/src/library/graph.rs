@@ -32,9 +32,12 @@ macro_rules! rows {
 
 rows! {
     "versions" => Version { version_hash: String, version: String, binding_hash: String },
-    "interfaces" => Interface { interface_hash: String, name: String, public_contract_hash: String },
+    "interfaces" => Interface {
+        interface_hash: String, name: String, public_contract_hash: String,
+    },
+    "exports" => Export { version_hash: String, interface_hash: String, declaration: Value },
     "functions" => Function {
-        impl_hash: String, function_signature_hash: String, canonical_body: Value, provided_contract_hash: String,
+        impl_hash: String, function_signature_hash: String, canonical_body: Option<Value>, c_import: Option<Value>, provided_contract_hash: String,
         arch: String, os: String,
     },
     "function_signatures" => SignatureRow { function_signature_hash: String, function_signature_content: String },
@@ -53,7 +56,7 @@ rows! {
     },
     "structure_types" => StructureType {
         type_hash: String, identity_hash: String, aggregate_kind: String,
-        ordered_member_types: Vec<Value>, representation_requirements: Value,
+        ordered_member_types: Vec<Value>,
     },
     "structure_layouts" => StructureLayout {
         layout_hash: String, type_hash: String, target_abi_profile: Value, layout_descriptor: Value,
@@ -113,9 +116,15 @@ pub struct Graph {
     outgoing: Vec<Vec<Edge>>,
     incoming: Vec<Vec<Edge>>,
     calls: Vec<Vec<(usize, usize)>>,
+    c_structure_layouts: BTreeMap<String, super::RecordLayout>,
 }
 
 impl Graph {
+    /// Resolve the System V layout of an admitted C record type.
+    pub fn c_structure_layout(&self, type_hash: &str) -> Option<&super::RecordLayout> {
+        self.c_structure_layouts.get(type_hash)
+    }
+
     /// Traverse all objects, including the selected dependencies.
     pub fn objects(&self) -> impl Iterator<Item = Node<'_>> {
         (0..self.objects.len()).map(|index| Node { graph: self, index })
@@ -199,7 +208,7 @@ pub fn load_graph(
     supported_versions: &[&str],
     options: GraphLoadOptions<'_>,
 ) -> Result<Graph> {
-    let manifest = read_manifest(path, supported_versions)?;
+    let (manifest, has_exports) = read_manifest(path, supported_versions)?;
     let mut graph = Graph::empty(manifest);
 
     let dependencies = graph
@@ -222,6 +231,9 @@ pub fn load_graph(
         return Err(invalid("dependency language definition differs"));
     }
     for table in TABLES {
+        if table == "exports" && !has_exports {
+            continue;
+        }
         let mut entries: Vec<_> = read_index(path, table)?.into_iter().collect();
         entries.sort_unstable_by_key(|(_, offset)| *offset);
         if entries
@@ -306,6 +318,7 @@ impl Graph {
             outgoing: Vec::new(),
             incoming: Vec::new(),
             calls: Vec::new(),
+            c_structure_layouts: BTreeMap::new(),
         }
     }
 
@@ -385,10 +398,17 @@ impl Graph {
     }
 
     fn resolve(&mut self) -> Result<()> {
+        if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            super::state_contract::validate_graph(self)?;
+            self.c_structure_layouts = super::structure::resolve_graph(self)?;
+        }
         self.incoming.resize_with(self.objects.len(), Vec::new);
         let mut bound_names = BTreeMap::new();
         let mut obligation_calls = Vec::new();
         for (source, object) in self.objects.iter().enumerate() {
+            if let Row::Export(export) = &object.row {
+                super::CExport::from_value(&self.manifest, &export.declaration)?;
+            }
             if let Row::Function(function) = &object.row {
                 if !super::valid_binding_target(&function.arch, &function.os) {
                     return Err(invalid("functions: unregistered architecture or OS target"));
@@ -424,8 +444,32 @@ impl Graph {
                     }
                 }
             }
+            let import = match &object.row {
+                Row::Function(function) => function.c_import.as_ref()
+                    .map(|value| super::CImport::from_value(&self.manifest, value, (&function.arch, &function.os)))
+                    .transpose()?,
+                _ => None,
+            };
             let mut outgoing = Vec::new();
+            let body_records;
             let mut references = object.row.references()?;
+            if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                if let Row::Function(function) = &object.row {
+                    if let Some(source) = function.canonical_body.as_ref().and_then(Value::as_str) {
+                        body_records = super::structure::body_record_pins(source)?;
+                        for hash in &body_records {
+                            references.pins.insert((Relation::Structure, "structures", hash));
+                        }
+                    }
+                }
+                if let Row::StructureType(ty) = &object.row {
+                    for member in &ty.ordered_member_types {
+                        if let Some(hash) = member.get("type_hash") {
+                            references.pins.insert((Relation::StructureType, "structure_types", pin_str(hash)?));
+                        }
+                    }
+                }
+            }
             let decoded_signature = match &object.row {
                 Row::SignatureRow(row) => Some(super::resolve_function_signature(
                     &self.manifest,
@@ -451,6 +495,13 @@ impl Graph {
                         ))
                     })?
                     .index;
+                if let (Some(import), Relation::Signature, Row::SignatureRow(row)) =
+                    (&import, relation, &self.objects[target].row)
+                {
+                    import.check_signature(&super::resolve_function_signature(
+                        &self.manifest, &row.function_signature_hash, &row.function_signature_content,
+                    )?)?;
+                }
                 if matches!(
                     relation,
                     Relation::ProvidedContract
@@ -526,6 +577,7 @@ impl Row {
         match self {
             Self::Version(r) => vec![&r.version_hash],
             Self::Interface(r) => vec![&r.interface_hash],
+            Self::Export(r) => vec![&r.version_hash, &r.interface_hash],
             Self::Function(r) => vec![&r.impl_hash],
             Self::SignatureRow(r) => vec![&r.function_signature_hash],
             Self::Contract(r) => vec![&r.contract_hash],
@@ -550,10 +602,16 @@ impl Row {
         match self {
             Self::Version(_) => {}
             Self::Interface(r) => add(PublicContract, "contracts", &r.public_contract_hash),
+            Self::Export(r) => {
+                add(Version, "versions", &r.version_hash);
+                add(Interface, "interfaces", &r.interface_hash);
+            }
             Self::Function(r) => {
                 add(ProvidedContract, "contracts", &r.provided_contract_hash);
                 add(Signature, "function_signatures", &r.function_signature_hash);
-                ir_pins(&r.canonical_body, &mut pins, &mut calls)?;
+                if let Some(body) = &r.canonical_body {
+                    ir_pins(body, &mut pins, &mut calls)?;
+                }
             }
             Self::SignatureRow(_) => {}
             Self::Contract(r) => match (&*r.contract_kind, &r.state_signature) {

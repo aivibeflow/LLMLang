@@ -1,0 +1,444 @@
+//! Canonical identities for the first structure declaration edition.
+
+use super::{invalid, Package, Result, CALLABLE_EFFECTS_LANGUAGE_VERSION};
+use proc_macro2::{TokenStream, TokenTree};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
+
+/// Exact record type references are identifiers so native source stays a braced block.
+pub fn source_record_pin(identifier: &str) -> Option<&str> {
+    identifier.strip_prefix("Record_").filter(|hash| {
+        hash.len() == 64
+            && hash
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    })
+}
+
+pub fn contains_named_source_record(tokens: TokenStream) -> bool {
+    let tokens: Vec<_> = tokens.into_iter().collect();
+    tokens.iter().any(|token| {
+        matches!(token, TokenTree::Group(group)
+        if contains_named_source_record(group.stream()))
+    }) || tokens.windows(3).any(|window| {
+        matches!(window,
+            [TokenTree::Ident(name), TokenTree::Punct(a), TokenTree::Punct(b)]
+                if name == "record" && a.as_char() == ':' && b.as_char() == ':')
+    })
+}
+
+/// Read exact record pins from code tokens, skipping comments and literals.
+pub fn body_record_pins(source: &str) -> Result<BTreeSet<String>> {
+    fn scan(tokens: TokenStream, pins: &mut BTreeSet<String>) {
+        for token in tokens {
+            match token {
+                TokenTree::Group(group) => scan(group.stream(), pins),
+                TokenTree::Ident(ident) => {
+                    if let Some(hash) = source_record_pin(&ident.to_string()) {
+                        pins.insert(hash.into());
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut pins = BTreeSet::new();
+    if source.contains("Record_") {
+        let tokens = source
+            .parse()
+            .map_err(|error| invalid(format!("invalid record source: {error}")))?;
+        scan(tokens, &mut pins);
+    }
+    Ok(pins)
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FieldAccess {
+    Open,
+    Owner,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CopyPolicy {
+    Structural,
+    Forbidden,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Field {
+    pub name: String,
+    #[serde(rename = "type")]
+    pub kind: MemberType,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ReceiverMode {
+    Owned,
+    Shared,
+    Exclusive,
+}
+
+pub fn receiver_type(kind: &Value) -> Option<(&str, ReceiverMode)> {
+    fn owned(kind: &Value) -> Option<&str> {
+        kind.as_object()
+            .filter(|fields| fields.len() == 1)?
+            .get("struct_impl_hash")?
+            .as_str()
+    }
+    if let Some(hash) = owned(kind) {
+        return Some((hash, ReceiverMode::Owned));
+    }
+    let fields = kind.as_object().filter(|fields| fields.len() == 2)?;
+    let mode = match fields.get("borrow")?.as_str()? {
+        "shared" => ReceiverMode::Shared,
+        "exclusive" => ReceiverMode::Exclusive,
+        _ => return None,
+    };
+    Some((owned(fields.get("type")?)?, mode))
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(untagged, deny_unknown_fields)]
+pub enum MemberType {
+    Scalar(String),
+    Structure { struct_impl_hash: String },
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Parent {
+    pub name: String,
+    pub struct_impl_hash: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Declaration {
+    pub name: String,
+    pub fields: Vec<Field>,
+    pub parents: Vec<Parent>,
+    pub field_access: FieldAccess,
+    pub copy_policy: CopyPolicy,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contract_hash: Option<String>,
+}
+
+pub(crate) fn identifier(name: &str) -> bool {
+    let mut bytes = name.bytes();
+    bytes
+        .next()
+        .is_some_and(|byte| byte.is_ascii_alphabetic() || byte == b'_')
+        && bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+}
+
+pub(crate) fn hash(domain: &str, value: &Value) -> Result<String> {
+    let mut material = Vec::new();
+    super::record::canonical_json(value, &mut material)?;
+    let mut digest = Sha256::new();
+    digest.update(domain);
+    digest.update(b"\0");
+    digest.update(CALLABLE_EFFECTS_LANGUAGE_VERSION);
+    digest.update(b"\0");
+    digest.update(material);
+    Ok(format!("{:x}", digest.finalize()))
+}
+
+struct MemberIdentity {
+    shape: Value,
+    ty: Value,
+}
+
+impl Declaration {
+    pub(crate) fn dependencies(&self) -> impl Iterator<Item = &str> {
+        self.parents
+            .iter()
+            .map(|parent| parent.struct_impl_hash.as_str())
+            .chain(self.fields.iter().filter_map(|field| match &field.kind {
+                MemberType::Structure { struct_impl_hash } => Some(struct_impl_hash.as_str()),
+                MemberType::Scalar(_) => None,
+            }))
+    }
+
+    pub(crate) fn rows(
+        &self,
+        mut resolve: impl FnMut(&str) -> Result<(String, String)>,
+    ) -> Result<(Value, Value)> {
+        if self.name.rsplit_once('.').is_none() || !self.name.split('.').all(identifier) {
+            return Err(invalid("structure name must be qualified"));
+        }
+        let mut names = BTreeSet::new();
+        for name in self
+            .parents
+            .iter()
+            .map(|parent| &parent.name)
+            .chain(self.fields.iter().map(|field| &field.name))
+        {
+            if !identifier(name) || !names.insert(name) {
+                return Err(invalid(format!(
+                    "invalid or duplicate structure member {name}"
+                )));
+            }
+        }
+        if self.fields.is_empty() && self.parents.is_empty() {
+            return Err(invalid("C representation requires a nonempty record"));
+        }
+        let mut structural_member = |hash: &str| -> Result<MemberIdentity> {
+            let (identity, ty) = resolve(hash)?;
+            Ok(MemberIdentity {
+                shape: json!({"identity_hash": identity}),
+                ty: json!({"type_hash": ty}),
+            })
+        };
+        let mut members = Vec::new();
+        for parent in &self.parents {
+            members.push(structural_member(&parent.struct_impl_hash)?);
+        }
+        for field in &self.fields {
+            members.push(match &field.kind {
+                MemberType::Scalar(kind) if super::c_scalar_type(kind).is_some() => {
+                    MemberIdentity {
+                        shape: json!(kind),
+                        ty: json!(kind),
+                    }
+                }
+                MemberType::Scalar(kind) => {
+                    return Err(invalid(format!("unsupported structure field type {kind}")))
+                }
+                MemberType::Structure { struct_impl_hash } => structural_member(struct_impl_hash)?,
+            });
+        }
+        let shape: Vec<_> = members.iter().map(|member| &member.shape).collect();
+        let types: Vec<_> = members.iter().map(|member| &member.ty).collect();
+        let identity_hash = hash("llmlang-structure-shape/v1", &json!(["struct", shape]))?;
+        let type_hash = hash("llmlang-structure-type/v2", &json!([identity_hash, types]))?;
+        let declaration = serde_json::to_value(self)?;
+        let mut row = json!({"type_hash": type_hash, "canonical_declaration": declaration});
+        if let Some(contract) = &self.contract_hash {
+            row["contract_hash"] = json!(contract);
+        }
+        let struct_impl_hash = hash(
+            "llmlang-structure-declaration/v1",
+            &json!([type_hash, declaration]),
+        )?;
+        row["struct_impl_hash"] = json!(struct_impl_hash);
+        Ok((
+            row,
+            json!({"type_hash": type_hash, "identity_hash": identity_hash, "aggregate_kind": "struct",
+                "ordered_member_types": types}),
+        ))
+    }
+}
+
+impl Package {
+    /// Stage a canonical record declaration using exact already-admitted member pins.
+    pub fn stage_structure(&mut self, declaration: &Declaration) -> Result<String> {
+        self.stage_structure_with_dependencies(declaration, &[])
+    }
+
+    /// Resolve structure pins against the package and its selected dependency tables.
+    pub fn stage_structure_with_dependencies(
+        &mut self,
+        declaration: &Declaration,
+        dependencies: &[&super::Tables],
+    ) -> Result<String> {
+        if self.manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            return Err(invalid(
+                "structure declarations require the callable-effects edition",
+            ));
+        }
+        let (declaration, ty) = declaration.rows(|hash| {
+            let (tables, nested) = std::iter::once(&self.tables)
+                .chain(dependencies.iter().copied())
+                .find_map(|tables| Some((tables, tables.get("structures")?.get(hash)?)))
+                .ok_or_else(|| invalid(format!("missing structure pin {hash}")))?;
+            let nested_type = nested["type_hash"]
+                .as_str()
+                .ok_or_else(|| invalid("missing structure type"))?;
+            let ty = tables
+                .get("structure_types")
+                .and_then(|types| types.get(nested_type))
+                .ok_or_else(|| invalid("unresolved structure type"))?;
+            let identity = ty["identity_hash"]
+                .as_str()
+                .ok_or_else(|| invalid("missing structural identity"))?;
+            Ok((identity.into(), nested_type.into()))
+        })?;
+        let declaration_hash = declaration["struct_impl_hash"].as_str().unwrap().to_owned();
+        let type_hash = ty["type_hash"].as_str().unwrap().to_owned();
+        for (table, key, value) in [
+            ("structure_types", &type_hash, &ty),
+            ("structures", &declaration_hash, &declaration),
+        ] {
+            if self.tables[table]
+                .get(key)
+                .is_some_and(|existing| existing != value)
+            {
+                return Err(invalid(format!("conflicting structure identity {key}")));
+            }
+        }
+        self.tables
+            .get_mut("structure_types")
+            .unwrap()
+            .insert(type_hash, ty);
+        self.tables
+            .get_mut("structures")
+            .unwrap()
+            .insert(declaration_hash.clone(), declaration);
+        Ok(declaration_hash)
+    }
+}
+
+/// Validate declarations in by-value dependency order and derive target layouts.
+pub(crate) fn resolve_graph(
+    graph: &super::Graph,
+) -> Result<std::collections::BTreeMap<String, super::RecordLayout>> {
+    use super::{c_abi, Row};
+    use std::collections::BTreeMap;
+
+    let mut declarations = BTreeMap::<&str, (&super::Structure, Declaration)>::new();
+    for node in graph.objects() {
+        if let Row::Structure(row) = &node.object().row {
+            let declaration: Declaration =
+                serde_json::from_value(row.canonical_declaration.clone())?;
+            if row.contract_hash != declaration.contract_hash {
+                return Err(invalid(
+                    "structure row and declaration disagree on contract attachment",
+                ));
+            }
+            if let Some(hash) = &row.contract_hash {
+                let contract = graph
+                    .get("contracts", &[hash])
+                    .ok_or_else(|| invalid(format!("missing structure contract pin {hash}")))?;
+                let Row::Contract(contract) = &contract.object().row else {
+                    unreachable!()
+                };
+                if contract.contract_kind != "structure" {
+                    return Err(invalid(
+                        "structure attachment requires a structure contract",
+                    ));
+                }
+                let signature: super::state_contract::Signature = serde_json::from_value(
+                    contract.state_signature.clone().unwrap_or(Value::Null),
+                )?;
+                signature.check_self(&declaration, &|pin| {
+                    super::state_contract::declaration(graph, pin)
+                })?;
+            }
+            declarations.insert(&row.struct_impl_hash, (row, declaration));
+        }
+    }
+
+    let mut remaining = BTreeMap::new();
+    let mut dependents = BTreeMap::<&str, Vec<&str>>::new();
+    let mut ready = BTreeSet::new();
+    for (&hash, (_, declaration)) in &declarations {
+        let dependencies: BTreeSet<_> = declaration.dependencies().collect();
+        if dependencies.is_empty() {
+            ready.insert(hash);
+        }
+        remaining.insert(hash, dependencies.len());
+        for dependency in dependencies {
+            if !declarations.contains_key(dependency) {
+                return Err(invalid(format!("missing structure pin {dependency}")));
+            }
+            dependents.entry(dependency).or_default().push(hash);
+        }
+    }
+
+    let mut layouts = BTreeMap::<String, super::RecordLayout>::new();
+    let mut types = BTreeMap::<&str, (&str, &str)>::new();
+    while let Some(hash) = ready.pop_first() {
+        let (row, declaration) = &declarations[hash];
+        let ty = graph
+            .get("structure_types", &[&row.type_hash])
+            .ok_or_else(|| invalid(format!("missing structure type {}", row.type_hash)))?;
+        let Row::StructureType(ty) = &ty.object().row else {
+            unreachable!()
+        };
+        let (expected, expected_type) = declaration.rows(|dependency| {
+            let (identity, ty) = types[dependency];
+            Ok((identity.into(), ty.into()))
+        })?;
+        if expected["struct_impl_hash"] != row.struct_impl_hash
+            || expected["canonical_declaration"] != row.canonical_declaration
+            || expected_type["type_hash"] != ty.type_hash
+            || expected_type["identity_hash"] != ty.identity_hash
+            || expected_type["aggregate_kind"] != ty.aggregate_kind
+            || expected_type["ordered_member_types"].as_array() != Some(&ty.ordered_member_types)
+        {
+            return Err(invalid(format!(
+                "structure declaration or type identity mismatch {hash}"
+            )));
+        }
+        types.insert(hash, (&ty.identity_hash, &ty.type_hash));
+        if !layouts.contains_key(&ty.type_hash) {
+            let fields = ty.ordered_member_types.iter().map(|member| {
+                if let Some(kind) = member.as_str() {
+                    let (_, size, alignment) =
+                        super::c_scalar_type(kind).expect("validated scalar field");
+                    return (size, alignment);
+                }
+                let inner = &layouts[member["type_hash"].as_str().expect("validated nested type")];
+                (inner.size, inner.alignment)
+            });
+            layouts.insert(ty.type_hash.clone(), c_abi::record_layout(fields)?);
+        }
+        for dependent in dependents.get(hash).into_iter().flatten() {
+            let count = remaining.get_mut(dependent).expect("known structure");
+            *count -= 1;
+            if *count == 0 {
+                ready.insert(dependent);
+            }
+        }
+    }
+    if types.len() != declarations.len() {
+        return Err(invalid("cyclic by-value structure declarations"));
+    }
+    let reachable_types: BTreeSet<_> = types.values().map(|(_, ty)| *ty).collect();
+    for node in graph.objects() {
+        match &node.object().row {
+            Row::StructureType(row) if !reachable_types.contains(row.type_hash.as_str()) => {
+                return Err(invalid(format!(
+                    "structure type {} has no declaration",
+                    row.type_hash
+                )));
+            }
+            Row::StructureBinding(row) => {
+                if !declarations
+                    .get(row.struct_impl_hash.as_str())
+                    .is_some_and(|(_, declaration)| declaration.name == row.name)
+                {
+                    return Err(invalid(
+                        "selected structure name does not match the declaration",
+                    ));
+                }
+            }
+            Row::StructureLayout(row) => {
+                let profile = json!({"abi": super::LINUX_X86_64_C_ABI, "version": 1});
+                let layout = layouts
+                    .get(&row.type_hash)
+                    .ok_or_else(|| invalid("C layout requires an admitted C structure type"))?;
+                let descriptor = serde_json::to_value(layout)?;
+                let identity = hash(
+                    "llmlang-structure-layout/v1",
+                    &json!([row.type_hash, profile, descriptor]),
+                )?;
+                if row.layout_hash != identity
+                    || row.target_abi_profile != profile
+                    || row.layout_descriptor != descriptor
+                {
+                    return Err(invalid(
+                        "structure layout does not match the selected ABI profile",
+                    ));
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(layouts)
+}

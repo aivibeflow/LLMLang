@@ -193,6 +193,480 @@ arguments retain their original Unix bytes. The native backend covers the
 built-in library, native syscall package, and native examples. Supported
 interface-only packages produce a Rust `rlib`.
 
+### Callable and record declarations
+
+Edition `2.5.8.1.1` accepts `async (input: I64) -> I64` and
+`(input: I64) -> I64 effects(suspends)`. In an async body, use
+`tools::compute(input).await` or the equivalent exact `call(...).await`
+with an async provider. Compilation emits cold computations for these
+direct calls. The executable entry must have an ordinary synchronous
+signature. A call to a provider with `effects(suspends)` requires a
+caller carrying the same declaration. Scheduler and stackful runtime
+support are pending. Required proofs for effectful functions fail when
+the verifier has no matching model.
+
+Use `put_structure` with a qualified `name`, ordered `fields` and
+`parents`, `field_access` set to `open` or `owner`, `copy_policy` set to
+`structural` or `forbidden`. This edition uses the target C ABI layout
+for every structure. A field is `{"name":"amount","type":"I64"}`. For an
+embedded record, supply `{"struct_impl_hash":{"local":"inner"}}` as its
+type in the ChangeSet, or supply an exact local declaration hash in place
+of the local ID. Exact hashes can also name declarations in selected
+dependencies. Canonical pins use `{"struct_impl_hash":"<digest>"}`.
+On import, the graph checks declaration and type identities in by-value
+dependency order and computes C sizes, alignments, padding, and offsets.
+Use `bind_structure` with `expected_structure: null` for a new selection.
+Replacing or unbinding a selection requires the current exact hash.
+The workspace reports current selections in `structure_bindings`.
+Use `Structure<records.Pair>` as an authored function type to select a
+declaration from the candidate version or a pinned dependency. The
+canonical signature stores `{"struct_impl_hash":"<digest>"}`. Rebinding
+the name affects new authoring and preserves earlier signatures.
+
+For a contract-free record, a factory can use
+`{ record::records::Pair { first: 1, second: 2 } }` with result
+`Structure<records.Pair>`. The saved body uses `Record_<digest>` and the
+graph retains that exact dependency. Supply each member exactly once.
+The compiler evaluates initializers in declaration order. Use
+`value.first` for field access and
+`{"borrow":"exclusive","type":"Structure<records.Pair>"}` for a mutable
+record parameter. The shared parameter form uses `"borrow":"shared"`.
+A write through a shared parameter is rejected during native compilation.
+
+The native compiler checks moves and borrows with the Rust backend. It
+derives Copy for a `structural` record if all members are Copy and keeps
+`forbidden` records affine. For `field_access: "owner"` it places fields
+and functions in the verified declaring package's module. An exact hash
+from another package grants type identity while field privacy remains in
+force. The build checks the backend's size,
+alignment and offsets against the target layout from the package graph.
+The supported record fields are scalars and other contract-free records.
+
+`put_state_contract` accepts a `structure` contract with a single
+`self` view or a `domain` contract with named roles. A role's shape is
+`{"fields":[{"path":["balance"],"type":"I64"}]}` or an exact structure
+reference. Set `contract_hash` on `put_structure` to attach a structure
+contract whose view matches the declaration. Dependencies and local IDs
+resolve before the change set is published.
+
+A state rule declares `kind`, `check_boundary` and a typed predicate.
+For example, the following invariant reads `self.balance` at operation
+exit.
+
+```json
+{
+  "kind": "invariant",
+  "check_boundary": "operation_exit",
+  "predicate": {
+    "op": "binary",
+    "operator": "ge",
+    "left": {"op": "field", "role": "self", "path": ["balance"], "state": "current"},
+    "right": {"op": "int", "value": 0}
+  }
+}
+```
+
+Invariants read `current` state. Transitions read `before` and `after`
+state. The compatibility policy defaults to `static`. The current
+profile type-checks and publishes these declarations. It can prove
+invariants on a synchronous, zero-argument constructor that returns a
+flat record initialized with typed integer or Boolean literals. The
+check uses the actual initial field values. An invalid constructor
+reports those values and the violated rule. The native build verifies
+the emitted functions again before compiling contracted records.
+A constructor establishes the initial invariants. A transition rule's
+before state is defined for mutation of an initialized receiver.
+
+For a synchronous function with an exclusive `self`, a `Unit` result,
+and sequential direct field assignments, the verifier proves invariants
+and transition rules at their declared write or operation-exit
+boundaries. The right-hand side can be a literal, a matching scalar
+argument, or a read of a field of the same type. The verifier assumes
+the entry invariants of the initialized receiver and checks all
+eligible initial states. Reports record the read and write paths and
+include before and after values for a failing proof. Write rules are
+checked after each assignment, and operation-exit rules use the final
+state. Transition rules use the state at the start of their interval.
+
+Other uses, including calls that pass or return contracted state,
+callbacks and embedded contracted records, require additional proof
+support. Verification reports these checks as unsupported and blocks
+commit. The report identifies the exact function, record revision,
+contract, rule and declared boundary.
+
+The verifier uses Z3 to check whether the invariants of each declared
+static state contract admit a common state. Signed and unsigned field
+variables have the ranges of their declared types, and predicate
+arithmetic uses mathematical integers. The report contains a witness
+for compatible rules or a set of conflicting rule hashes. A timeout or
+unknown result blocks commit. Runtime compatibility is recorded as
+deferred, and disabled compatibility is recorded as disabled. Each
+individual rule remains due wherever it applies.
+
+### Qualified structure operations
+
+In edition `2.5.8.1.1`, publish a method as an interface named
+`package.Structure.operation` in the package that selects
+`package.Structure`. Its provider has an exact first parameter named
+`self`. Use a structure descriptor for ownership or a `shared` or
+`exclusive` record borrow for the receiver. All target bindings for the
+operation preserve the callable shape. Factories keep ordinary
+package-level names.
+
+```text
+(self: {"borrow":"exclusive","type":"Structure<ledger.Entry>"}, amount: I64) -> I64
+{
+    self.amount = self.amount + amount;
+    self.amount
+}
+```
+
+Call the selected operation with an explicit receiver, for example
+`ledger::Entry::add(&mut entry, 10i64)`. The ordinary call graph records
+the provider and required contract. Receiver expressions evaluate once
+before the remaining arguments. Native lowering enforces ownership,
+borrow mode and field visibility for the exact structure type. Loading
+an older snapshot preserves its method and structure selections.
+
+A dot call supplies the receiver according to the same signature.
+`entry.add(10i64)` lowers to `ledger::Entry::add(&mut entry, 10i64)`
+when `entry` has the selected exact record type. The compiler can
+determine that type from a parameter, a local annotation or supported
+initializer, an explicit field projection, or a call with a consistent
+record result. It rejects a dot call with an unknown receiver type or
+incompatible receiver mode. Both forms use the same selected binding
+and call obligation. The dot form evaluates the receiver once before
+the remaining arguments.
+
+Use `bind_method(entry, "add")` to capture a receiver for an operation.
+Invoke the local value with `call_bound(method, 10i64)`. Binding
+evaluates the receiver once and acquires the operation's receiver
+borrow or ownership at that point. An exclusive capture requires a
+mutable bound variable for repeated calls. A consuming operation on a
+non-copyable receiver consumes the bound value on invocation. Borrowed
+captures follow native lifetimes. The compiled call uses the same
+provider pin and required contract as the explicit and dot forms.
+This profile accepts safe synchronous methods and statically known
+local bound values.
+
+The [associated operation fixture](tests/associated_operations_target.py)
+checks shared, exclusive, and owned receivers, independent bound
+receivers and shared views of one record, side-effecting receiver
+expressions, package reload, and exact call obligations. It rejects
+stale revisions, incompatible receiver modes, expired captures, and
+reuse after consumption.
+
+### Hosted threads and thread-local storage
+
+Publish the Linux x86-64 `builtin` snapshot with
+`python3 draft/build/server/atomic_builtins.py --server PATH --state-dir PATH --host-threads`.
+Pin the resulting snapshot in a package using edition `2.5.8.1.1`.
+
+- `builtin::thread_spawn_i64(move || body)` transfers an owned entry.
+  Captures must be transferable and valid for the worker lifetime.
+  A start error carries the host's numeric error code when available.
+- `builtin::thread_join_i64(handle)` consumes the handle and returns the
+  worker result after thread exit. It reports self-join and worker panic.
+  Dropping the handle allows the worker to finish independently.
+- `builtin::thread_run_scoped_i64(|| entry, || parent)` starts one worker
+  whose entry may borrow from the enclosing scope. The caller runs the
+  parent callback and joins the worker before the scope exits.
+- `builtin::thread_local_with_i64(|| initialize, |value| body)` borrows a
+  single lazy `I64` slot per OS thread in the linked artifact. The
+  initializer runs on the first successful access. Recursive
+  initialization and access after slot teardown return errors. The
+  callback returns an `I64` and cannot return the borrowed reference.
+
+Direct join and scoped execution require synchronous bodies. The compiler
+records these exact wrappers as trusted primitive assumptions. The
+[hosted target fixture](tests/host_threads_target.py) tests source
+authoring, dependency reimport, debug and optimized artifacts, and the
+runtime boundary with a fault-injected POSIX start error. The hosted
+[pthread adapters](#hosted-pthread-adapters) use the same OS thread
+substrate. Independent native thread creation and general typed TLS
+keys remain pending.
+
+### Hosted C export
+
+In edition `2.5.8.1.1`, declare an interface with `put_interface`,
+bind a synchronous provider with a supported C signature, and add an
+export declaration in the same ChangeSet.
+
+```json
+{
+  "op": "put_export",
+  "interface": {"local": "twice_interface"},
+  "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_twice"}
+}
+```
+
+The `exports` table has one row per package version and interface.
+The string columns `version_hash` and `interface_hash` form the
+primary key and refer to `versions` and `interfaces`, respectively.
+The required `declaration` object contains the ABI and symbol strings
+and optionally a C signature. Replacing the export declaration
+preserves the interface identity and the provider binding.
+`remove_export` takes the same interface reference and removes its C
+export. Packages with export rows use repository profile v12.
+Packages without export rows use profile v11 and retain their identities.
+
+The hosted profile reserves the `llmlang_c_` prefix for
+exported names to keep them distinct from host runtime symbols.
+
+Build with `target: "linux-x86_64"` and `artifact_kind: "c_shared"`.
+The result includes the ELF shared object in `artifact` and its C
+header in `header`. Set `optimize: true` to compile with optimization.
+Exports accept and return fixed-width integers, `Bool`, and eligible
+records by value. Those records require open fields and
+structural copy throughout the embedded record graph. They have no
+state contracts. Generated C tags use `llmlang_record_<digest>`, and
+each C member uses `llmlang_field_<name>`. The header checks size,
+alignment and offsets with C11 static assertions. Rust emits System V
+calls for the same exact record types.
+
+An optional `declaration.signature` selects C spellings by
+parameter order and result. For example,
+`{"parameters":["int","size_t"],"result":"ssize_t"}` requires
+`(fd: I32, count: U64) -> I64` on this target. Use `null` for positions
+that keep their default types. The server checks signedness, width and
+parameter count against the provider and emits the same C spellings
+in the header. The `int_ptr`, `void_ptr`, and `const_void_ptr` aliases
+map `int *`, `void *`, and `const void *` to `CMutPtr<I32>`,
+`CMutPtr<U8>`, and `CConstPtr<U8>` respectively.
+
+A checked language failure or panic aborts the process at this boundary.
+
+### Hosted C imports from static archives
+
+In edition `2.5.8.1.1`, declare a foreign function with `put_function`.
+Supply `c_import` in place of its source body and set `arch` to `x86_64`
+and `os` to `linux`. Bind the implementation to a regular interface
+and call it through that interface in a synchronous body. The initial
+profile supports concrete signatures with `Bool`, fixed-width integers,
+and the same by-value C records as exports.
+
+```json
+{
+  "abi": "linux-x86_64-sysv",
+  "linkage": "static_archive",
+  "symbol": "transform",
+  "archive_sha256": "<64 lowercase hexadecimal digits>",
+  "signature": {"parameters": ["int"], "result": "int"}
+}
+```
+
+The optional `signature` maps C integer aliases to LLMLang types under
+the selected ABI. The example uses `(value: I32) -> I32`. The library
+author supplies the matching C prototype and ensures the foreign call
+observes its contract and returns without unwinding across the ABI.
+Verification records the foreign boundary as an assumption.
+
+In `build_package`, pass `native_archives` as a map from the declared
+digest to the archive path. The path is specific to the build. The
+snapshot stores the digest, linkage and symbol. The compiler checks the
+archive hash, ELF target and definition of each reached symbol. It
+binds each import to its selected archive even when several archives
+define the same C name. It selects the required archive members before
+linking the host runtime. Use position-independent C objects when
+building a shared library. Successful builds report the declarations
+used under `native_imports`, keyed by LLMLang implementation hash.
+
+The [import fixture](tests/c_import_target.py) links independently built
+C archives and exercises a C call back into a named LLMLang export.
+It round-trips mixed 16-byte and nested 24-byte records through the
+System V ABI and runs an executable that imports `abs` from the host
+libc archive. The fixture is part of `mcp_e2e.py`. Shared-library
+imports remain pending.
+
+### Raw C pointers
+
+Edition `2.5.8.1.1` accepts `CConstPtr<T>` and `CMutPtr<T>` in
+synchronous function signatures and native source. They are nullable
+pointers to a C scalar such as `I32` or `U8`. A C export uses the
+corresponding `const int32_t *` or `uint8_t *` spelling. The target
+size and alignment are eight bytes each. `CConstPtr<Void>` and
+`CMutPtr<Void>` carry opaque C addresses. Cast to the actual pointee type
+before accessing data or applying an element offset. A
+`CMutPtr<CMutPtr<Void>>` represents `void **` for pointer output.
+Pointer fields and pointers to aggregates remain pending.
+
+Use `c_null()` and `c_null_mut()` where the pointee type is known,
+`c_is_null(p)` to test null, and `c_offset(p, elements)` for a signed
+`I64` offset in elements. Cast a borrow when taking the address of an
+LLMLang value. A write through a mutable pointer can initialize storage.
+
+Raw dereference, pointer offsets, and calls through signatures with C
+pointer operands or results require an explicit `unsafe { ... }` block.
+A function containing an unsafe block also requires an unsafe call.
+For each access, the author of the unsafe block supplies provenance,
+bounds, alignment, a valid initialized value for reads, lifetime, and
+access permissions. For C exports, document which premises the C caller
+must supply. The verifier records unsafe source as an assumption.
+
+```text
+(p: CConstPtr<I32>, index: I64) -> I32
+{
+    if c_is_null(p) { return -1i32; }
+    unsafe { *c_offset(p, index) }
+}
+```
+
+This function requires that any non-null pointer and index designate a
+live, aligned, initialized `I32` in the same allocation. The
+[C pointer fixture](tests/c_pointer_target.py) uses a separate C
+compiler to check the generated prototypes, nullable arguments and
+results, positive and negative offsets, and initialization through a
+pointer across the hosted boundary. It also checks diagnostics for
+unguarded operations and writes through a constant pointer.
+
+### C function pointers and synchronous callbacks
+
+In edition `2.5.8.1.1`, `CFunction<P1,...,R>` is a nullable pointer to a
+function with the Linux x86-64 System V C ABI. The final type is the
+result. Parameters and results may use C scalars or the supported raw
+data pointers. Use `Unit` for a C `void` result. For example,
+`CFunction<I32,I32,I32>` takes two integers and returns an integer, and
+`CFunction<Unit>` takes zero arguments and returns no value.
+
+C imports and exports accept these types as arguments and results.
+The generated C header provides a function pointer typedef and checks
+its size and alignment. In LLMLang, `None` represents a null pointer.
+With `unsafe { c_invoke(callback, a, b) }`, the compiler evaluates the
+pointer and arguments once in source order. The result is `Some(value)`
+after the call or `None` for a null pointer.
+
+The unsafe call requires a live function with the declared ABI and
+prototype, valid operands, and a return that stays within the foreign
+unwind boundary. The
+[C callback fixture](tests/c_callback_target.py) retrieves a pointer
+from an independently compiled archive, invokes it through LLMLang,
+and forwards an LLMLang export supplied by the C driver back to the
+archive as a synchronous callback. The fixture also tests null
+pointers, data pointer operands, a void callback, and argument order.
+Retained callback registrations and captured callback state remain
+pending.
+
+### Linux libc I/O and errno
+
+Publish the edition `2.5.8.1.1` packages with
+`python3 draft/build/server/libc_packages.py --server PATH --state-dir PATH`.
+This publishes the exact kernel and errno primitives, the
+`linux.syscalls` interfaces, and the `libc` package. The primitive
+declarations are scoped to Linux x86-64.
+
+Pin the published `libc` snapshot to call `libc::read`, `libc::write`,
+or `libc::errno_location` from an unsafe block. `linux.syscalls`
+returns the raw kernel value. The libc bodies convert a negative result
+to positive `errno` and return `-1`. Success, including a short
+transfer or EOF, preserves `errno`.
+
+Use `libc::errno_get()` and `libc::errno_set(value)` to read and write
+the current slot without exposing a pointer. In an artifact that runs
+the hosted local executor, each task starts with a zeroed slot and
+keeps its slot across yields, nested await, and frame cleanup.
+The scheduler and ordinary code outside tasks use the OS thread's
+slot. All three accessors select the same storage. A raw pointer from
+`errno_location` is valid only in its originating live context.
+
+Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
+generated header provides `llmlang_c_read`, `llmlang_c_write`, and
+`llmlang_c_errno_location`, together with the `LLMLANG_ERRNO` lvalue.
+Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header
+and after including system headers to use `errno` for the same slot.
+Hosted symbols are prefixed to coexist with the process's system libc.
+
+Hosted artifacts use the loader's TLS. Each ordinary OS thread starts
+with a zeroed slot and sees one stable address while both the thread
+and the artifact are live.
+Independent executables set up the initial thread's TLS at Linux
+`_start` before calling LLMLang code. The current independent runtime
+covers the initial thread. A C export and LLMLang code within the same
+loaded artifact share its runtime slot. Cross-artifact runtime
+selection and task-local `errno` remain pending.
+
+The [libc target fixture](tests/libc_io_target.py) checks the selected
+ELF provider, raw error versus libc error conversion, short transfers,
+EOF, successful calls preserving `errno`, and two concurrently live
+host threads with distinct addresses. It also checks a shared artifact
+that contains both calling paths and an independent executable with no
+dynamic libc dependency.
+
+### Hosted pthread adapters
+
+The published `libc` package exposes `pthread_create` and `pthread_join`
+to LLMLang and provides `llmlang_c_pthread_create` and
+`llmlang_c_pthread_join` in its C header. These adapters and
+`builtin::thread_spawn_i64` use the same hosted OS thread mechanism.
+The generated C prototypes use `void *(*)(void *)` for the worker entry,
+a `uint64_t` join token scoped to the loaded artifact, and `void **`
+for the optional result output.
+
+Pass null attributes for the supported default configuration. The
+caller keeps the artifact loaded and the callback code and context
+valid through worker completion. Start success writes a token. Join consumes
+the token, waits for thread cleanup, and publishes the result. The caller
+joins each successful start to release its runtime record. A null result
+output discards the pointer value. Failures return positive POSIX error
+numbers directly and preserve the LLMLang `errno` slot. Self-join
+returns `EDEADLK` and preserves the token for a different joiner.
+Detach, cancellation, custom attributes, and interoperability with
+system `pthread_t` values remain outside this hosted profile.
+
+The [thread adapter fixture](tests/pthread_target.py) checks C and
+LLMLang starts in one shared object, per-thread `errno`, argument and
+result publication, cleanup before join returns, and an injected
+`EAGAIN` start failure. Its C worker checks a wait predicate after a
+notification without work and a publication before the worker waits.
+
+### Local executor for stackless tasks
+
+In edition `2.5.8.1.1`, the hosted `builtin` snapshot published with
+`--host-threads` also provides two local executor operations.
+`builtin::task_run_pair_i64(first, second)` takes two cold computations
+with `I64` results. A synchronous LLMLang caller runs both on its OS
+thread and receives `Some(TaskPairI64)` with `first` and `second` fields
+after both frames have been dropped. The operation returns `None`
+during reentry or inside a C export. An asynchronous body can call
+`builtin::task_yield().await` to relinquish its interval once and resume
+as the same task.
+
+A FIFO readiness queue owns runnable rights. Each dispatch arms a new
+wake generation before polling the continuation. A wake during the
+poll records pending readiness for the dispatcher to commit. A
+matching wake after parking enqueues the task. Duplicate, stale and
+terminal wakes leave queue ownership intact. Polling and frame drops
+run outside the queue lock.
+
+The [local task fixture](tests/local_tasks_target.py) executes two
+authored LLMLang computations after snapshot reimport, including cold
+construction, ready nested await, two yields with live values, and
+refused entry from C. The same fixture runs native protocol tests for
+early and late wakes, an external waker, generation checks and frame
+cleanup.
+
+For cooperative cancellation, create a local `TaskCancel` with
+`builtin::task_cancel_new()`. Supply one fresh control per computation to
+`builtin::task_run_cancellable_pair_i64(&first_control, first, &second_control, second)`.
+The call returns `Some(TaskPairOutcomeI64)`. Each field is `Some(I64)`
+for a normal return or `None` for cancellation. The outer `None` indicates
+a refused run, including a reused control, two uses of the same control,
+reentry, or entry through the C ABI.
+
+`builtin::task_cancel(&control)` sets a monotonic request and returns
+whether it was newly accepted. An existing request remains visible
+through `builtin::task_cancel_requested(&control)`. The dispatcher
+checks before the first poll and after a suspended poll. A parked
+computation becomes runnable for cleanup when cancellation is requested.
+A poll that returns normally still supplies its value, including when a
+request arrived while the poll or cleanup ran. The executor drops the
+frame outside the queue lock before publishing its terminal outcome.
+
+The fixture also checks cancellation before body entry, cancellation by
+a sibling after a yield, a parked frame, repeated requests and a normal
+return during cancellation. Scoped join handles, deadline arbitration,
+suspending cleanup, stackful continuations and task-local `errno` remain
+pending.
+
 Compiler built-ins use the `builtin__` prefix. The server returns
 `ValidationFailed` for a direct reference outside the [`builtin` package](../../packages/builtin/README.md).
 It checks every function body in the package and its dependencies, including
@@ -227,10 +701,89 @@ For executables, `build_package` returns `debug_artifact` alongside
 debug file. Set `OBJCOPY` to select another executable providing GNU
 `objcopy` options. The native integration test also uses `readelf`.
 
+## Native atomics
+
+Edition `2.5.8.1.1` supports `Atomic<T>` and the shared parameter type
+`AtomicRef<T>` for `Bool` and signed and unsigned 8-, 16-, 32- and
+64-bit integers on Linux x86-64. Publish the exact wrapper package in a
+server state directory, then add its returned snapshot ID as the
+`builtin` dependency of the caller.
+
+```sh
+python3 -B draft/build/server/atomic_builtins.py \
+  --server draft/build/server/target/debug/llmlang-server --state-dir /path/to/llmlang-state
+```
+
+In source, `builtin::atomic_new_u32(0u32)` constructs an owned cell.
+Use `builtin::atomic_store_u32(&cell, 1u32, Release)` and
+`builtin::atomic_load_u32(&cell, Acquire)` for shared access. The
+operation family includes exchange, wrapping integer add and subtract,
+bitwise fetch operations, integer min and max, strong and weak compare
+exchange, and fences. `AtomicCompare<T>` exposes `observed` and `success`.
+A failed comparison performs no write.
+
+Order arguments are contextual literals spelled `Relaxed`, `Acquire`,
+`Release`, `AcqRel` or `SeqCst`. The server validates allowed positions
+and success/failure pairs when it resolves a call. It checks the wrapper
+signature, body, contract and target against the registered implementation
+identity. The verifier records the selected wrappers as primitive
+assumptions. Ordinary LLMLang programs access cells through shared
+references to naturally aligned backend storage. A raw pointer or
+overlapping memory view cannot supply this reference.
+
+The native integration test checks LLVM load, store, RMW and comparison
+widths and alignments and x86 `xadd` and `cmpxchg` encodings at both
+optimization levels. It checks wrapping arithmetic and failed comparisons,
+and compares finite host-thread store-buffering observations with the
+bounded source model. General preservation of semantic dependency cycles
+under LLVM optimization and LLMLang synchronization boundaries for thread
+handoff, join, locks and channels are pending.
+
+## Bounded source memory model
+
+`memory_model.explore(Fixture(...))` checks the proposed ADR-052 behavior
+for a bounded execution path. Each thread supplies an ordered list of typed
+events. Each location identifies an allocation and an exact byte range.
+Atomic accesses use aligned 1-, 2-, 4- or 8-byte integer storage. The
+fixture can describe a guard, a value that depends on a read, or another
+read-to-write dependency for a selected control or address path.
+Explicit synchronization inputs connect boundary events.
+
+The model enumerates each modification order (`mo`) and exact read source
+(`rf`). It records sequenced-before (`sb`), synchronizes-with (`sw`),
+happens-before (`hb`) and one valid sequentially consistent order per
+witness. Compare exchange records the observed value and success or failure.
+Race witnesses keep their event relations and report the conflicting pair.
+Defined ordinary reads assemble the latest visible writes byte by byte.
+
+The fixture bound is 12 events and 12 locations with at most 20,000
+candidate executions. The supported inputs are fixed execution paths,
+including explicit guard conditions. The model reports unsupported
+fixtures for ordered phase transitions between atomic and ordinary views
+of the same storage and for uninitialized ordinary reads. Allocation
+lifetime changes and automatic extraction of events from LLMLang programs
+are pending. The server's verification gate does not use this model yet.
+
+The [witness ledger](tests/fixtures/adr_052_witnesses.jsonl) records the
+complete outcomes and read-source and modification-order witnesses for
+28 named fixtures. The tests compare the matching weak-order cases with
+the [RT-04 Z3 and cvc5 ledger](../../../research/language-design/RT-04/atomic-rmw-fences/results.json)
+and compare 256 SC load/store layouts with an independent interleaving
+enumerator. The comparison and replay passed with Python 3.12.14,
+Z3 4.13.3 and cvc5 1.4.2.
+
+```sh
+python3 -B -m unittest draft.build.server.tests.test_memory_model
+python3 -B -m draft.build.server.tests.test_memory_model --witnesses > /tmp/adr_052_witnesses.jsonl
+cmp /tmp/adr_052_witnesses.jsonl draft/build/server/tests/fixtures/adr_052_witnesses.jsonl
+```
+
 ## Verification
 
 ```sh
+cargo test --locked --manifest-path draft/build/library/Cargo.toml
 cargo test --locked --manifest-path draft/build/server/Cargo.toml
+cargo build --locked --manifest-path draft/build/server/Cargo.toml
 python3 -B -m unittest draft.build.server.scalar_verification.test_counterexamples
 python3 -B draft/build/server/tests/mcp_transport_e2e.py draft/build/server/target/debug/llmlang-server
 python3 -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server
@@ -241,6 +794,18 @@ The transport test checks the HTTP daemon, the stdio bridge, and the
 compatibility subprocess without Boogie or Z3.
 The verifier test uses Boogie and Z3 and checks publication, import, and compilation.
 The native test imports packages, builds artifacts, and executes the binaries.
+For edition `2.5.8.1.1`, the MCP test covers exact and interface-bound async calls,
+versioned structure signatures and dependency pins, state contract authoring
+and reimport, native record construction and field access, and hosted C export
+in debug and optimized builds. The SPG graph test checks a nested C record
+against an independently compiled C17 fixture. The test target is Linux
+x86-64 System V. The implementation was checked with Rust 1.85.1,
+GCC 14.2.0, GNU Binutils 2.44, Boogie 3.5.5 and Z3 4.13.3.
+The C export test passes and returns a mixed integer/floating record and
+a larger nested record. A C17 client covers direct links and dynamic symbol
+resolution. Compiling the generated header with packed records is rejected
+by its layout assertions. Calls using `int`, `size_t` and `ssize_t`
+exercise negative values and the unsigned upper bound.
 
 For an upgrade test, provide the previous executable, the current executable,
 and the `draft` directory from the previous source checkout. Pass

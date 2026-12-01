@@ -350,8 +350,7 @@ def local_cache(request):
         return None
 
 
-def handle(request):
-    cache = local_cache(request)
+def handle_function_checks(request, cache):
     jobs = request.get("floating_jobs", [])
     if not jobs:
         return scalar_handle(request, cache)
@@ -384,6 +383,56 @@ def handle(request):
         return {"ok": True, "report": report}
     return {"ok": False, "code": "VerificationFailed",
             "message": f"verification returned {report['status']}", "report": report}
+
+
+def handle(request):
+    cache = local_cache(request)
+    jobs = request.get("state_compatibility_jobs", [])
+    construction_jobs = request.get("state_construction_jobs", [])
+    mutation_jobs = request.get("state_mutation_jobs", [])
+    if not (jobs or construction_jobs or mutation_jobs) or request["action"] != "verify":
+        return handle_function_checks(request, cache)
+    try:
+        from draft.build.server.scalar_verification import state
+    except ImportError as error:
+        return {"ok": False, "code": "ToolError",
+                "message": f"state verification requires the z3-solver Python package: {error}"}
+
+    tables = request["package"]["tables"]
+    if tables["functions"] or request.get("floating_jobs"):
+        reply = handle_function_checks(request, cache)
+        if "report" not in reply:
+            return reply
+    else:
+        reply = {"ok": True, "report": {"status": "NO_OBLIGATIONS", "checks": []}}
+    report = reply["report"]
+    checks = state.run(jobs, tables["structures"]) if jobs else []
+    report["state_compatibility_checks"] = checks
+    construction = state.constructions(construction_jobs, tables["structures"])
+    report["state_construction_checks"] = construction
+    mutations = state.mutations(mutation_jobs, tables["structures"]) if mutation_jobs else []
+    report["state_mutation_checks"] = mutations
+    report["state_solver"] = {"name": "Z3", "version": state.z3.get_version_string()}
+    statuses = {row["status"] for row in [*checks, *construction, *mutations]}
+    if any(row["status"] == "REJECTED" for row in construction):
+        report["status"] = "REJECTED"
+        reply["message"] = "record construction violates a state invariant"
+        reply["ok"] = False
+    elif any(row["status"] == "REJECTED" for row in mutations):
+        report["status"] = "REJECTED"
+        reply["message"] = "record mutation does not satisfy its state contract"
+        reply["ok"] = False
+    elif "REJECTED" in statuses:
+        report["status"] = "REJECTED"
+        reply["message"] = "state contract invariants are incompatible"
+        reply["ok"] = False
+    elif "UNKNOWN" in statuses and reply["ok"]:
+        report["status"] = "UNKNOWN"
+        reply["message"] = "required state verification was inconclusive"
+        reply["ok"] = False
+    elif report["status"] == "NO_OBLIGATIONS" and "VERIFIED" in statuses:
+        report["status"] = "VERIFIED"
+    return reply
 
 
 def main():

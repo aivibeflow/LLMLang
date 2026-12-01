@@ -1,0 +1,465 @@
+//! Canonical state contract declarations and predicate type checking.
+
+use super::{
+    invalid,
+    structure::{self, Declaration, MemberType},
+    Graph, Package, Result, Row,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    Structure,
+    Domain,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Compatibility {
+    #[default]
+    Static,
+    Runtime,
+    Disabled,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Signature {
+    roles: Vec<Role>,
+    #[serde(default)]
+    compatibility: Compatibility,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Role {
+    name: String,
+    shape: Shape,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum Shape {
+    View { fields: Vec<Field> },
+    Exact { struct_impl_hash: String },
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Field {
+    path: Vec<String>,
+    #[serde(rename = "type")]
+    kind: MemberType,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum RuleKind {
+    Invariant,
+    Transition,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Boundary {
+    Write,
+    OperationExit,
+    TransactionCommit,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum State {
+    Current,
+    Before,
+    After,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rule {
+    kind: RuleKind,
+    check_boundary: Boundary,
+    predicate: Predicate,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+enum Predicate {
+    Bool {
+        value: bool,
+    },
+    Int {
+        value: i64,
+    },
+    Field {
+        role: String,
+        path: Vec<String>,
+        state: State,
+    },
+    Not {
+        operand: Box<Self>,
+    },
+    Binary {
+        operator: Operator,
+        left: Box<Self>,
+        right: Box<Self>,
+    },
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Operator {
+    And,
+    Or,
+    Eq,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+    Add,
+    Sub,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Sort {
+    Bool,
+    Int,
+}
+
+type Resolve<'a> = dyn Fn(&str) -> Result<Declaration> + 'a;
+
+fn path_type(
+    resolve: &Resolve<'_>,
+    mut declaration: Declaration,
+    path: &[String],
+) -> Result<MemberType> {
+    for (index, member) in path.iter().enumerate() {
+        let kind = if let Some(parent) = declaration
+            .parents
+            .iter()
+            .find(|parent| parent.name == *member)
+        {
+            MemberType::Structure {
+                struct_impl_hash: parent.struct_impl_hash.clone(),
+            }
+        } else {
+            declaration
+                .fields
+                .into_iter()
+                .find(|field| field.name == *member)
+                .ok_or_else(|| invalid(format!("unknown state field path {}", path.join("."))))?
+                .kind
+        };
+        if index + 1 == path.len() {
+            return Ok(kind);
+        }
+        let MemberType::Structure { struct_impl_hash } = kind else {
+            return Err(invalid(format!(
+                "state field path crosses a scalar: {}",
+                path.join(".")
+            )));
+        };
+        declaration = resolve(&struct_impl_hash)?;
+    }
+    Err(invalid("state field path must be nonempty"))
+}
+
+impl Signature {
+    fn validate(&self, kind: Kind, resolve: &Resolve<'_>) -> Result<()> {
+        if self.roles.is_empty()
+            || (kind == Kind::Structure
+                && (self.roles.len() != 1
+                    || self.roles[0].name != "self"
+                    || !matches!(self.roles[0].shape, Shape::View { .. })))
+        {
+            return Err(invalid(
+                "state contract requires named roles and a sole self view for a structure",
+            ));
+        }
+        let mut names = BTreeSet::new();
+        for role in &self.roles {
+            if !structure::identifier(&role.name) || !names.insert(&role.name) {
+                return Err(invalid(format!(
+                    "invalid or duplicate state role {}",
+                    role.name
+                )));
+            }
+            match &role.shape {
+                Shape::Exact { struct_impl_hash } => {
+                    resolve(struct_impl_hash)?;
+                }
+                Shape::View { fields } => {
+                    let mut paths = BTreeSet::new();
+                    for field in fields {
+                        if field.path.is_empty()
+                            || !field
+                                .path
+                                .iter()
+                                .all(|member| structure::identifier(member))
+                            || !paths.insert(&field.path)
+                        {
+                            return Err(invalid("invalid or duplicate state view field path"));
+                        }
+                        match &field.kind {
+                            MemberType::Structure { struct_impl_hash } => {
+                                resolve(struct_impl_hash)?;
+                            }
+                            MemberType::Scalar(kind) if super::c_scalar_type(kind).is_some() => {}
+                            MemberType::Scalar(kind) => {
+                                return Err(invalid(format!("unsupported state field type {kind}")))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn field_type(&self, role: &str, path: &[String], resolve: &Resolve<'_>) -> Result<MemberType> {
+        let role = self
+            .roles
+            .iter()
+            .find(|candidate| candidate.name == role)
+            .ok_or_else(|| invalid(format!("unknown state role {role}")))?;
+        match &role.shape {
+            Shape::Exact { struct_impl_hash } => {
+                path_type(resolve, resolve(struct_impl_hash)?, path)
+            }
+            Shape::View { fields } => fields
+                .iter()
+                .find(|field| field.path == path)
+                .map(|field| field.kind.clone())
+                .ok_or_else(|| invalid(format!("unknown state view field {}", path.join(".")))),
+        }
+    }
+
+    pub(crate) fn check_self(
+        &self,
+        declaration: &Declaration,
+        resolve: &Resolve<'_>,
+    ) -> Result<()> {
+        let [Role {
+            name,
+            shape: Shape::View { fields },
+        }] = self.roles.as_slice()
+        else {
+            return Err(invalid("structure contract requires a self view"));
+        };
+        if name != "self" {
+            return Err(invalid("structure contract requires a self view"));
+        }
+        for field in fields {
+            if path_type(resolve, declaration.clone(), &field.path)? != field.kind {
+                return Err(invalid(format!(
+                    "structure contract self view type mismatch at {}",
+                    field.path.join(".")
+                )));
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Predicate {
+    fn sort(&self, signature: &Signature, rule: RuleKind, resolve: &Resolve<'_>) -> Result<Sort> {
+        Ok(match self {
+            Self::Bool { .. } => Sort::Bool,
+            Self::Int { .. } => Sort::Int,
+            Self::Field { role, path, state } => {
+                if (rule == RuleKind::Invariant) != (*state == State::Current) {
+                    return Err(invalid(
+                        "invariants read current state and transitions read before or after state",
+                    ));
+                }
+                match signature.field_type(role, path, resolve)? {
+                    MemberType::Scalar(kind) if kind == "Bool" => Sort::Bool,
+                    MemberType::Scalar(kind) if super::scalar_integer_kind(&kind).is_some() => {
+                        Sort::Int
+                    }
+                    _ => {
+                        return Err(invalid(
+                            "state predicates can read Boolean and integer fields",
+                        ))
+                    }
+                }
+            }
+            Self::Not { operand } if operand.sort(signature, rule, resolve)? == Sort::Bool => {
+                Sort::Bool
+            }
+            Self::Not { .. } => return Err(invalid("state predicate not requires a Boolean")),
+            Self::Binary {
+                operator,
+                left,
+                right,
+            } => {
+                let left = left.sort(signature, rule, resolve)?;
+                let right = right.sort(signature, rule, resolve)?;
+                match (operator, left, right) {
+                    (Operator::Eq | Operator::Ne, left, right) if left == right => Sort::Bool,
+                    (Operator::And | Operator::Or, Sort::Bool, Sort::Bool)
+                    | (
+                        Operator::Lt | Operator::Le | Operator::Gt | Operator::Ge,
+                        Sort::Int,
+                        Sort::Int,
+                    ) => Sort::Bool,
+                    (Operator::Add | Operator::Sub, Sort::Int, Sort::Int) => Sort::Int,
+                    _ => {
+                        return Err(invalid(
+                            "state predicate operator has incompatible operands",
+                        ))
+                    }
+                }
+            }
+        })
+    }
+}
+
+fn rule_hash(rule: &Rule, signature: &Signature, resolve: &Resolve<'_>) -> Result<String> {
+    if rule.predicate.sort(signature, rule.kind, resolve)? != Sort::Bool {
+        return Err(invalid("state rule predicate must be Boolean"));
+    }
+    structure::hash("llmlang-state-rule/v1", &serde_json::to_value(rule)?)
+}
+
+fn contract_hash(
+    kind: Kind,
+    signature: &Signature,
+    rules: impl Iterator<Item = impl AsRef<str>>,
+) -> Result<String> {
+    let rules: Vec<_> = rules.map(|rule| rule.as_ref().to_owned()).collect();
+    structure::hash(
+        "llmlang-state-contract/v1",
+        &json!([kind, signature, rules]),
+    )
+}
+
+impl Package {
+    pub fn stage_state_contract(
+        &mut self,
+        kind: Kind,
+        signature: &Signature,
+        rules: &[Rule],
+        dependencies: &[&super::Tables],
+    ) -> Result<String> {
+        if self.manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            return Err(invalid(
+                "state contracts require the callable-effects edition",
+            ));
+        }
+        let resolve = |hash: &str| {
+            let row = std::iter::once(&self.tables)
+                .chain(dependencies.iter().copied())
+                .find_map(|tables| tables.get("structures")?.get(hash))
+                .ok_or_else(|| invalid(format!("missing state structure pin {hash}")))?;
+            Ok(serde_json::from_value(
+                row["canonical_declaration"].clone(),
+            )?)
+        };
+        signature.validate(kind, &resolve)?;
+        let mut canonical = BTreeMap::new();
+        for rule in rules {
+            let hash = rule_hash(rule, signature, &resolve)?;
+            if canonical
+                .insert(hash, serde_json::to_value(rule)?)
+                .is_some()
+            {
+                return Err(invalid("duplicate state contract rule"));
+            }
+        }
+        let hash = contract_hash(kind, signature, canonical.keys())?;
+        self.tables
+            .get_mut("contracts")
+            .unwrap()
+            .entry(hash.clone())
+            .or_insert_with(|| {
+                json!({
+                    "contract_hash": hash, "contract_kind": kind, "state_signature": signature,
+                    "user_request_texts": [], "review_records": [],
+                })
+            });
+        for (rule_hash, mut row) in canonical {
+            row["contract_hash"] = json!(hash);
+            row["rule_hash"] = json!(rule_hash);
+            self.tables
+                .get_mut("contract_rules")
+                .unwrap()
+                .insert(format!("{hash}:{rule_hash}"), row);
+        }
+        Ok(hash)
+    }
+}
+
+pub(crate) fn declaration(graph: &Graph, hash: &str) -> Result<Declaration> {
+    let node = graph
+        .get("structures", &[hash])
+        .ok_or_else(|| invalid(format!("missing state structure pin {hash}")))?;
+    let Row::Structure(row) = &node.object().row else {
+        unreachable!()
+    };
+    Ok(serde_json::from_value(row.canonical_declaration.clone())?)
+}
+
+pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
+    let resolve = |hash: &str| declaration(graph, hash);
+    let mut rules = BTreeMap::<&str, Vec<&super::ContractRule>>::new();
+    for node in graph.objects() {
+        if let Row::ContractRule(row) = &node.object().row {
+            rules.entry(&row.contract_hash).or_default().push(row);
+        }
+    }
+    for node in graph.objects() {
+        let Row::Contract(row) = &node.object().row else {
+            continue;
+        };
+        let attached = rules.get(row.contract_hash.as_str()).into_iter().flatten();
+        if row.contract_kind == "function" {
+            if attached
+                .into_iter()
+                .any(|rule| matches!(rule.kind.as_str(), "invariant" | "transition"))
+            {
+                return Err(invalid("state rule requires a state contract"));
+            }
+            continue;
+        }
+        let kind = serde_json::from_value(json!(row.contract_kind))?;
+        let typed = row
+            .state_signature
+            .as_ref()
+            .ok_or_else(|| invalid("missing state signature"))?;
+        let signature: Signature = serde_json::from_value(typed.clone())?;
+        if serde_json::to_value(&signature)? != *typed {
+            return Err(invalid("state signature is not canonical"));
+        }
+        signature.validate(kind, &resolve)?;
+        let mut hashes = BTreeSet::new();
+        for rule in attached {
+            if rule.error_label.is_some() {
+                return Err(invalid("state rules cannot declare an error label"));
+            }
+            let typed: Rule = serde_json::from_value(json!({
+                "kind": rule.kind, "predicate": rule.predicate, "check_boundary": rule.check_boundary,
+            }))?;
+            let hash = rule_hash(&typed, &signature, &resolve)?;
+            if hash != rule.rule_hash {
+                return Err(invalid(format!(
+                    "invalid state rule identity {}",
+                    rule.rule_hash
+                )));
+            }
+            hashes.insert(hash);
+        }
+        if contract_hash(kind, &signature, hashes.iter())? != row.contract_hash {
+            return Err(invalid(format!(
+                "invalid state contract identity {}",
+                row.contract_hash
+            )));
+        }
+    }
+    Ok(())
+}

@@ -525,7 +525,7 @@ flowchart LR
 
 ### Relational SPG projection
 
-The Toolchain builds the projection from validated canonical package inputs. Versions select exact structure declarations and provide the bindings used to select exact interface implementations for a build target. A structure declaration stores its ordered named field types and can pin its own contract. Functions refer to exact structure declarations by `StructImplHash` in their signatures or bodies. Structural types share representation requirements and resolve layouts for particular target profiles.
+The Toolchain builds the projection from validated canonical package inputs. Versions select exact structure declarations and provide the bindings used to select exact interface implementations for a build target. A structure declaration stores its ordered named field types and can pin its own contract. Functions refer to exact structure declarations by `StructImplHash` in their signatures or bodies. Edition `2.5.8.1.1` uses the selected target's C ABI layout for every structure. Concrete layouts are resolved for particular target profiles.
 
 Each `FUNCTIONS` row references one `FUNCTION_SIGNATURES` row through `function_signature_hash`. The signature row stores `function_signature_content` as canonical text encoding ordered parameter names and types, the result type, and exact type references. Its primary key is a digest computed under the applicable signature encoding. Its SHA-256 input concatenates the ASCII domain `llmlang-function-signature/v2`, the owning language version, the registry digest and the canonical UTF-8 signature text, with one zero byte between adjacent parts. In this input only, the registry digest consists of the ASCII literal `sha256:` followed by the 64 lowercase hexadecimal digits from the manifest. This preserves the existing digest calculation. The signature text carries the parameter and result syntax, and the manifest supplies the grammar and type rules. Several functions can share one signature row. Reusing a hash requires a byte-for-byte match. Publish each function and its signature reference atomically.
 
@@ -658,7 +658,6 @@ erDiagram
         hash identity_hash
         text aggregate_kind
         list ordered_member_types
-        ir representation_requirements
     }
     STRUCTURE_LAYOUTS {
         hash layout_hash PK
@@ -677,6 +676,20 @@ erDiagram
     STRUCTURE_TYPES ||..o{ STRUCTURE_LAYOUTS : resolves
     CONTRACTS |o..o{ STRUCTURES : "own contract"
 ```
+
+#### Native exports
+
+Repository profile `llmlang.spg.tables.v12` adds the `EXPORTS` table
+and uses the same digest encodings as v11. Its primary key is
+`(version_hash, interface_hash)`. The two required string columns
+refer to `VERSIONS` and `INTERFACES`. The required `declaration`
+object contains the target ABI and external symbol strings and may
+include a C signature with parameter and result overrides.
+`ExportRecord` stores these columns in Protobuf fields 1, 2 and 3.
+The version binding digest includes the selected export rows. The
+ordinary target binding still selects the provider. Changing only the
+export declaration preserves the interface and implementation identities.
+Packages without export rows use profile v11.
 
 #### Platform-specific bindings
 

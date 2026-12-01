@@ -22,6 +22,10 @@ This plan schedules implementation work under the accepted native interoperabili
 - The compiler diagnoses a type that cannot be represented in a declared C signature, an invalid layout, and a raw-pointer operation outside an allowed unsafe context.
 - The target and representation rules are explicit in the ABI declarations and tests. [RT-09 layout and C ABI proposal](research/compiler-and-translation/RT-09/RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md)
 
+The [raw C pointer profile](draft/build/server/README.md#raw-c-pointers)
+documents scalar pointees, the explicit unsafe boundary, and the
+independently compiled conformance fixture.
+
 ## 2. Import and export C functions and build a shared library
 
 **Depends on step 1.** Extend the server's build path to produce a position-independent ELF shared object from explicit SPG ABI declarations. Generate the C header from the same declarations. Define exported names, symbol visibility, import provider and linkage, function-pointer calls, and the behavior at the boundary if LLMLang execution fails. Confine panics and other unwinding to their supported side of the boundary. Temporary build inputs and artifacts stay outside the package directory.
@@ -31,6 +35,13 @@ This plan schedules implementation work under the accepted native interoperabili
 - A C program built with an independent toolchain links to the generated library. A second fixture loads it dynamically and resolves an exported function. A reverse fixture calls a C implementation from LLMLang and exercises a synchronous C-to-LLMLang callback.
 - ELF inspection verifies the intended dynamic symbols, relocations, and required libraries. Negative fixtures exercise unsupported signatures, a missing symbol, and a mismatch detected by the available ABI declarations.
 - The generated header builds as C, and building leaves the package dump unchanged. [ADR-019](draft/adr/019-bidirectional-native-library-abi.md)
+
+The [hosted import profile](draft/build/server/README.md#hosted-c-imports-from-static-archives)
+documents the initial static-archive path and aggregate round trips.
+The [hosted export profile](draft/build/server/README.md#hosted-c-export)
+defines the separate SPG export table and its MCP operations.
+The [function pointer profile](draft/build/server/README.md#c-function-pointers-and-synchronous-callbacks)
+documents the synchronous callback fixture.
 
 ## 3. Add TLS and build the first libc slice
 
@@ -42,6 +53,10 @@ This plan schedules implementation work under the accepted native interoperabili
 - Two concurrently live C threads outside any coroutine have distinct `errno` addresses and independent values. Repeated lookup on one thread returns the same address.
 - An independent native executable uses the slice with TLS initialized before its first access. Artifact inspection verifies the absence of a host libc dependency in the independent artifact. In the hosted fixture, verify which shared object supplies the tested functions and accessor so symbol interposition cannot mask results.
 
+The [Linux libc I/O profile](draft/build/server/README.md#linux-libc-io-and-errno)
+documents the prefixed hosted C API, the LLMLang interfaces and the
+initial-thread independent startup path.
+
 ## 4. Integrate POSIX thread adapters
 
 **Depends on step 3 and [T06](plan-threads.md#t06-implement-os-threads-and-native-tls).** Implement the initial C ABI adapters for `pthread_create` and `pthread_join` over the same native substrate used by LLMLang threads. The threads plan owns the memory model, thread and TLS lifecycle, and publication at entry and join. The libc work owns the POSIX return and error conventions and the matching C header.
@@ -51,6 +66,10 @@ This plan schedules implementation work under the accepted native interoperabili
 - A thread created through either API executes its entry function, sees an independent TLS slot, and returns a result that the joining thread can observe.
 - Synchronization tests exercise safe publication, a wait racing with notification, and notification without a satisfied wait predicate. Negative language tests reject unsupported transfers or sharing through the safe API.
 - Tests cover creation failure and cleanup after normal exit. A failed POSIX thread operation returns the documented error number through its own return convention. [RT-04 shared memory and concurrency](research/language-design/RT-04/RESEARCH-SCENARIO-61-CONCURRENT-MUTABLE-STATE-AND-MEMORY-MODEL.md) · [RT-10 wait predicates](research/runtime-and-systems/RT-10/RT-10-WAIT-PREDICATES-AND-CANCELLATION-2026-11-25.md)
+
+The [hosted pthread profile](draft/build/server/README.md#hosted-pthread-adapters)
+documents the default-attribute adapters, their shared substrate and
+the C conformance fixture.
 
 ## 5. Integrate the single-thread coroutine runtime
 
@@ -71,6 +90,12 @@ This plan schedules implementation work under the accepted native interoperabili
 - Two coroutines interleaved on the same worker obtain different `errno` values and addresses from the same `libc.so`. After suspension, each observes its own value and address through both the LLMLang accessor and a C test function.
 - A synchronous round trip from LLMLang through C and back to LLMLang preserves the selected address. On return to the scheduler, outside any coroutine, the worker's original TLS `errno` is visible.
 - The tests exercise the real shared-library boundary under optimization. The executable and shared object must agree on the active context and storage address. An ordinary C thread outside the scheduler continues to use its TLS slot.
+
+The initial [errno selector](draft/build/server/README.md#linux-libc-io-and-errno)
+uses task-local storage in the hosted single-thread executor and TLS
+outside it. The executable test covers task and worker selection.
+The shared-library fixture currently checks the common accessor on
+ordinary threads. The cross-artifact task context gate remains pending.
 
 ## 7. Verify libc behavior after coroutine migration
 

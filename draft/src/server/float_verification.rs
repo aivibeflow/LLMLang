@@ -20,12 +20,16 @@ pub(super) fn handles(check: &Value) -> bool {
 
 pub(super) fn signature(package: &Package, row: &Value) -> Option<Value> {
     let (signature, has_float) = proof_signature(package, row)?;
-    (has_float || row["canonical_body"].as_str().is_some_and(native::uses_native_numeric_source))
+    (has_float || row["canonical_body"].as_str().is_some_and(|source| native::uses_native_operation(source, &package.manifest.language_version)))
         .then_some(signature)
 }
 
 fn proof_signature(package: &Package, row: &Value) -> Option<(Value, bool)> {
-    let mut signature = package.function_signature(row).ok()?.typed;
+    let signature = package.function_signature(row).ok()?;
+    if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous {
+        return None;
+    }
+    let mut signature = signature.typed;
     let mut has_float = false;
     fn normalize(kind: &mut Value, has_float: &mut bool) -> Option<()> {
         if let Some(name) = kind.as_str() {

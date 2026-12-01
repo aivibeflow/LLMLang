@@ -24,7 +24,7 @@ impl Operation {
                         .zip(self.parameters)
                         .all(|(actual, expected)| actual["type"] == *expected)
             });
-        if package.manifest.language_version != llmlang_spg::SIMD_LANGUAGE_VERSION
+        if !llmlang_spg::supports_simd(&package.manifest.language_version)
             || !matches
             || signature["result"] != self.result
             || signature.get("type_parameters").is_some()

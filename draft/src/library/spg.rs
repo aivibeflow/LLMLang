@@ -1,5 +1,12 @@
 //! Deterministic repository persistence for LLMLang Semantic Program Graph tables.
 
+mod c_abi;
+mod atomic_type;
+pub use atomic_type::{atomic_lane, atomic_type, is_atomic_constructor, AtomicLane, AtomicType};
+pub use c_abi::{c_function_type, is_c_indirect_type, c_pointer_constructor, c_pointer_signature, c_pointer_type, c_scalar_type, CExport, CImport, CImportLinkage, CTypeAlias, CSignature, Padding, RecordLayout, LINUX_X86_64_C_ABI};
+pub use c_abi::CTypeAlias as CIntegerAlias;
+pub mod structure;
+pub mod state_contract;
 mod graph;
 pub use graph::*;
 mod language_version;
@@ -8,15 +15,16 @@ use language_version::check_manifest;
 pub use language_version::{
     float_kind, language_component_registry_digest, F32_LANGUAGE_VERSION, F64_LANGUAGE_VERSION,
     F80_LANGUAGE_VERSION, INITIAL_SMALL_FLOAT_LANGUAGE_VERSION, LANGUAGE_VERSION,
-    SIMD_LANGUAGE_VERSION, SMALL_FLOAT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS,
+    supports_simd, CALLABLE_EFFECTS_LANGUAGE_VERSION, SIMD_LANGUAGE_VERSION, SMALL_FLOAT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS,
     UNSIGNED_LANGUAGE_VERSION,
 };
 mod simd_type;
 pub use simd_type::{is_simd_constructor, simd_type, SimdType};
 mod signature;
 pub use signature::{
-    decode_v9_signature, function_signature_text, parse_function_signature,
-    resolve_function_signature, scalar_integer_kind, FunctionSignature,
+    authored_structure_names, decode_v9_signature, function_signature_text,
+    parse_authored_function_signature, parse_function_signature,
+    resolve_function_signature, scalar_integer_kind, CallableKind, FunctionSignature,
 };
 
 pub use record::content_hash;
@@ -29,10 +37,11 @@ use std::io::{BufReader, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::Path;
 use tempfile::{tempdir_in, NamedTempFile, TempDir};
 
-pub const TABLES: [&str; 13] = [
+pub const TABLES: [&str; 14] = [
     "bindings",
     "contract_rules",
     "contracts",
+    "exports",
     "function_signatures",
     "functions",
     "interfaces",
@@ -46,6 +55,7 @@ pub const TABLES: [&str; 13] = [
 ];
 
 const PROFILE: &str = "llmlang.spg.tables.v11";
+const EXPORT_PROFILE: &str = "llmlang.spg.tables.v12";
 const MANIFEST: &str = "manifest.json";
 const MAGIC: &[u8; 8] = b"LLSPG\x0b\r\n";
 const HEADER: u64 = 40;
@@ -170,9 +180,9 @@ struct PackageManifest {
     dependencies: BTreeMap<String, String>,
 }
 
-fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<Manifest> {
+fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, bool)> {
     let manifest: PackageManifest = serde_json::from_slice(&read_metadata(&path.join(MANIFEST))?)?;
-    if manifest.profile != PROFILE {
+    if !matches!(manifest.profile.as_str(), PROFILE | EXPORT_PROFILE) {
         return Err(invalid("unsupported repository profile"));
     }
     let result = Manifest {
@@ -181,7 +191,13 @@ fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<Manifest> {
         dependencies: manifest.dependencies,
     };
     check_manifest(&result, supported_versions)?;
-    Ok(result)
+    let has_exports = manifest.profile == EXPORT_PROFILE;
+    if !has_exports && (dump_path(path, "exports").symlink_metadata().is_ok()
+        || index_path(path, "exports").symlink_metadata().is_ok())
+    {
+        return Err(invalid("exports require the v12 repository profile"));
+    }
+    Ok((result, has_exports))
 }
 
 /// Write a complete package and publish it at a new directory.
@@ -194,8 +210,9 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
     }
     check_local_signatures(package)?;
     let staging = stage(path)?;
+    let has_exports = !package.tables["exports"].is_empty();
     let manifest = PackageManifest {
-        profile: PROFILE.into(),
+        profile: if has_exports { EXPORT_PROFILE } else { PROFILE }.into(),
         language_version: package.manifest.language_version.clone(),
         language_component_registry_digest: package
             .manifest
@@ -205,6 +222,9 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
     };
     write_json(File::create(staging.path().join(MANIFEST))?, &manifest)?;
     for (table, rows) in &package.tables {
+        if table == "exports" && !has_exports {
+            continue;
+        }
         let mut dump = BufWriter::new(File::create(dump_path(staging.path(), table))?);
         dump.write_all(MAGIC)?;
         let mut index = Index::new();
@@ -237,7 +257,7 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
 
 /// Read all records and verify that every index describes its companion dump.
 pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) -> Result<Package> {
-    let manifest = read_manifest(path, supported_versions)?;
+    let (manifest, has_exports) = read_manifest(path, supported_versions)?;
     let text = if options.write_text_dump {
         let destination = options
             .text_dump_dir
@@ -254,6 +274,10 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     };
     let mut tables = Tables::new();
     for table in TABLES {
+        if table == "exports" && !has_exports {
+            tables.insert(table.into(), Rows::new());
+            continue;
+        }
         let expected = read_index(path, table)?;
         let mut rows = Rows::new();
         let mut output = TextDump::open(
@@ -305,8 +329,11 @@ fn check_local_signatures(package: &Package) -> Result<()> {
 
 /// Rebuild a table index from a fully verified dump and replace it atomically.
 pub fn rebuild_index(path: &Path, supported_versions: &[&str], table: &str) -> Result<Index> {
-    let manifest = read_manifest(path, supported_versions)?;
+    let (manifest, has_exports) = read_manifest(path, supported_versions)?;
     check_table(table)?;
+    if table == "exports" && !has_exports {
+        return Err(invalid("the repository profile has no exports table"));
+    }
     let index = scan(path, &manifest, table, |_| Ok(()))?;
     write_index(path, table, &index)?;
     Ok(index)
@@ -321,9 +348,12 @@ pub fn load_record(
     hash: &str,
     cache: Option<&BTreeMap<String, (String, Value)>>,
 ) -> Result<Option<(String, Value)>> {
-    let manifest = read_manifest(path, supported_versions)?;
+    let (manifest, has_exports) = read_manifest(path, supported_versions)?;
     check_table(table)?;
     check_hash(hash)?;
+    if table == "exports" && !has_exports {
+        return Ok(None);
+    }
     let index = read_index(path, table)?;
     let Some(&offset) = index.get(hash) else {
         return Ok(None);

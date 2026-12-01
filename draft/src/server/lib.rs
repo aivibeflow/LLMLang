@@ -1,9 +1,15 @@
 //! Local, single-principal LLMLang package authoring service.
 
+mod c_abi;
+mod atomic;
+mod host_thread;
+mod libc_io;
 mod changes;
 mod f80_literal;
 mod float_verification;
 mod native;
+mod native_record;
+mod native_methods;
 mod obligations;
 mod primitive_contracts;
 mod process_contract;
@@ -12,6 +18,7 @@ mod simd;
 mod syscall_contracts;
 mod upgrade;
 mod verification_report;
+mod state_verification;
 mod verification_runs;
 
 use changes::Selection;
@@ -92,7 +99,19 @@ struct Program {
     name: String,
     selection: Selection,
     manifest: Manifest,
+    #[serde(serialize_with = "serialize_program_tables", deserialize_with = "program_tables")]
     tables: Tables,
+}
+
+fn program_tables<'de, D: serde::Deserializer<'de>>(input: D) -> std::result::Result<Tables, D::Error> {
+    let mut tables = Tables::deserialize(input)?;
+    tables.entry("exports".into()).or_default();
+    Ok(tables)
+}
+
+fn serialize_program_tables<S: serde::Serializer>(tables: &Tables, output: S) -> std::result::Result<S::Ok, S::Error> {
+    // Preserve legacy snapshot and journal identities when there are no separate exports.
+    output.collect_map(tables.iter().filter(|(table, rows)| table.as_str() != "exports" || !rows.is_empty()))
 }
 
 impl Program {
@@ -101,6 +120,11 @@ impl Program {
             manifest: self.manifest.clone(),
             tables: self.tables.clone(),
         }
+    }
+
+    fn native_export(&self, hash: &str) -> Option<&Value> {
+        self.tables["exports"].values().find(|row| row["interface_hash"] == hash)
+            .map(|row| &row["declaration"])
     }
 }
 
@@ -348,6 +372,10 @@ impl Server {
             &mut package,
             &mut workspace.program.selection,
             args.operations.clone(),
+            |manifest| {
+                Ok(self.dependencies_for_manifest(manifest)?.into_values()
+                    .map(|program| &program.tables).collect())
+            },
         )?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
@@ -405,16 +433,23 @@ impl Server {
         &'a self,
         program: &Program,
     ) -> Result<BTreeMap<String, &'a Program>> {
+        self.dependencies_for_manifest(&program.manifest)
+    }
+
+    fn dependencies_for_manifest(
+        &self,
+        manifest: &Manifest,
+    ) -> Result<BTreeMap<String, &Program>> {
         let mut dependencies = BTreeMap::new();
-        let mut queue: Vec<_> = program.manifest.dependencies.iter().collect();
+        let mut queue: Vec<_> = manifest.dependencies.iter().collect();
         while let Some((name, pin)) = queue.pop() {
             let (id, dependency) = self.dependency(name, pin)?;
             if dependencies.contains_key(id) {
                 continue;
             }
-            if dependency.manifest.language_version != program.manifest.language_version
+            if dependency.manifest.language_version != manifest.language_version
                 || dependency.manifest.language_component_registry_digest
-                    != program.manifest.language_component_registry_digest
+                    != manifest.language_component_registry_digest
             {
                 return Err(ServerError::new(
                     "UnsupportedProfile",
@@ -437,7 +472,7 @@ impl Server {
                 // Catalog selections are package-local. Dependencies supply pinned objects.
                 if matches!(
                     table.as_str(),
-                    "versions" | "bindings" | "structure_bindings" | "verification_runs"
+                    "versions" | "bindings" | "exports" | "structure_bindings" | "verification_runs"
                 ) {
                     continue;
                 }
@@ -493,8 +528,12 @@ impl Server {
 
     fn check_entry_point(program: &Program) -> Result<()> {
         if let Some(entry) = &program.selection.entry_point {
-            if !program.tables["functions"].contains_key(entry) {
-                return Err(validation("entry point must select a local implementation"));
+            let function = program.tables["functions"].get(entry)
+                .ok_or_else(|| validation("entry point must select a local implementation"))?;
+            if program.package().function_signature(function).map_err(validation)?.callable_kind()
+                != llmlang_spg::CallableKind::Synchronous
+            {
+                return Err(validation("entry point requires an ordinary synchronous signature"));
             }
         }
         Ok(())
@@ -550,9 +589,13 @@ impl Server {
             let contract = interface["public_contract_hash"]
                 .as_str()
                 .ok_or_else(|| validation("missing public contract pin"))?;
+            let associated = native::associated_structure(
+                &program.manifest.language_version, &program.name, name,
+            ).is_some();
             let name = match name.rsplit_once('.') {
                 Some((namespace, _))
                     if namespace == program.name
+                        || associated
                         || (program.name == "stdlib" && namespace == "stdlib.io") =>
                 {
                     name.to_owned()
@@ -564,6 +607,7 @@ impl Server {
                 catalog
                     .entry(name.to_owned())
                     .or_insert_with(|| native::InterfaceBinding {
+                        associated,
                         version: version.into(),
                         pin: native::InterfacePin {
                             name: name.into(),
@@ -614,13 +658,36 @@ impl Server {
         self.check_graph(package)?;
         Self::check_entry_point(program)?;
         let local = program.package();
+        let mut atomic_wrappers = BTreeMap::new();
+        let mut thread_wrappers = BTreeMap::new();
+        for (implementation, function) in &local.tables["functions"] {
+            c_abi::import_declaration(package, function)?;
+            libc_io::primitive(package, function, native::LINUX_X86_64)?;
+            if let Some(wrapper) = atomic::primitive(package, function, native::LINUX_X86_64)? {
+                atomic_wrappers.insert(implementation.as_str(), wrapper.name);
+            }
+            if let Some(wrapper) = host_thread::primitive(package, function, native::LINUX_X86_64)? {
+                thread_wrappers.insert(implementation.as_str(), wrapper.name);
+            }
+        }
+        if local.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            for structure in local.tables["structures"].values() {
+                let name = structure["canonical_declaration"]["name"].as_str().unwrap();
+                if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str()) {
+                    return Err(validation("structure declaration must belong to the package namespace"));
+                }
+            }
+        }
         for (version, row) in &local.tables["versions"] {
             if row["binding_hash"] != changes::binding_identity(&local, version)? {
                 return Err(validation("invalid version binding hash"));
             }
         }
+        let mut kinds = BTreeMap::new();
+        let main = format!("{}.main", program.name);
         for binding in local.tables["bindings"].values() {
-            let function = &package.tables["functions"][binding["impl_hash"].as_str().unwrap()];
+            let implementation = binding["impl_hash"].as_str().unwrap();
+            let function = &package.tables["functions"][implementation];
             if ((binding["arch"] == "" && function["arch"] == "")
                 || (binding["os"] == "" && function["os"] == ""))
                 && native::requires_platform(&program.name, function)?
@@ -628,6 +695,88 @@ impl Server {
                 return Err(validation(
                     "platform-specific native implementation requires both an architecture and an OS",
                 ));
+            }
+            let interface_hash = binding["interface_hash"].as_str().unwrap();
+            let interface = &local.tables["interfaces"][interface_hash];
+            let name = interface["name"].as_str().unwrap();
+            let short_name = name.strip_prefix("builtin.").unwrap_or(name);
+            let imported_wrapper = if local.tables["functions"].contains_key(implementation) {
+                None
+            } else {
+                atomic::primitive(package, function, native::LINUX_X86_64)?.map(|wrapper| wrapper.name)
+            };
+            let atomic_wrapper = atomic_wrappers.get(implementation).or(imported_wrapper.as_ref()).map(String::as_str);
+            let atomic_interface = program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && program.name == BUILTIN && short_name.starts_with("atomic_");
+            if (atomic_wrapper.is_some() || atomic_interface)
+                && (program.name != BUILTIN || atomic_wrapper != Some(short_name))
+            {
+                return Err(validation("atomic interfaces require the exact matching builtin wrapper"));
+            }
+            let thread_wrapper = if local.tables["functions"].contains_key(implementation) {
+                thread_wrappers.get(implementation).copied()
+            } else {
+                host_thread::primitive(package, function, native::LINUX_X86_64)?.map(|wrapper| wrapper.name)
+            };
+            let thread_interface = program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && program.name == BUILTIN && host_thread::interface_name(short_name);
+            if (thread_wrapper.is_some() || thread_interface)
+                && (program.name != BUILTIN || thread_wrapper != Some(short_name))
+            {
+                return Err(validation("thread interfaces require the exact matching builtin wrapper"));
+            }
+            let libc_wrapper = libc_io::primitive(package, function, native::LINUX_X86_64)?;
+            let libc_interface = package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && program.name == BUILTIN && short_name.starts_with("libc_");
+            if (libc_wrapper.is_some() || libc_interface)
+                && (program.name != BUILTIN || libc_wrapper.map(|wrapper| wrapper.name) != Some(short_name))
+            {
+                return Err(validation("libc interfaces require the exact matching builtin wrapper"));
+            }
+            let is_main = name == "main" || name == main;
+            if is_main && function.get("c_import").is_some() {
+                return Err(validation("ordinary main cannot be a C import"));
+            }
+            if let Some(export) = program.native_export(interface_hash) {
+                if is_main {
+                    return Err(validation("ordinary main cannot be a C export"));
+                }
+                c_abi::check_provider(package, function, export)?;
+            }
+            let signature = package.function_signature(function).map_err(validation)?;
+            let associated_shape = if let Some(structure) = native::associated_structure(
+                &program.manifest.language_version, &program.name, name,
+            ) {
+                let version = binding["version_hash"].as_str().unwrap();
+                let selected = local.tables["structure_bindings"].get(&format!("{version}:{structure}"))
+                    .and_then(|binding| binding["struct_impl_hash"].as_str())
+                    .ok_or_else(|| validation(format!("associated operation {name} requires a selected structure")))?;
+                let parameters = signature.typed["parameters"].as_array().expect("canonical parameters");
+                let receiver = parameters.first().filter(|parameter| parameter["name"] == "self")
+                    .and_then(|parameter| llmlang_spg::structure::receiver_type(&parameter["type"]))
+                    .ok_or_else(|| validation(format!("associated operation {name} requires a first self parameter")))?;
+                if receiver.0 != selected {
+                    return Err(validation(format!("associated operation {name} requires the selected structure revision for self")));
+                }
+                Some((
+                    parameters.iter().map(|parameter| parameter["type"].clone()).collect::<Vec<_>>(),
+                    signature.typed["result"].clone(),
+                ))
+            } else {
+                None
+            };
+            let kind = signature.callable_kind();
+            let unsafe_call = native::requires_unsafe_call(
+                &package.manifest.language_version, &signature.typed, function,
+            );
+            if is_main && kind != llmlang_spg::CallableKind::Synchronous {
+                return Err(validation("main requires an ordinary synchronous signature"));
+            }
+            let shape = (kind, unsafe_call, associated_shape);
+            if kinds.insert((binding["version_hash"].as_str().unwrap(), interface_hash), shape.clone())
+                .is_some_and(|previous| previous != shape)
+            {
+                return Err(validation("target bindings for one interface must preserve callable kind, unsafe requirements and associated operation types"));
             }
         }
         Ok(())
@@ -639,28 +788,66 @@ impl Server {
         package: &mut Package,
         target: native::Target<'_>,
     ) -> Result<native::Output> {
+        Ok(self.native_output_for(program, package, target, false)?.0)
+    }
+
+    fn native_output_for(
+        &self,
+        program: &Program,
+        package: &mut Package,
+        target: native::Target<'_>,
+        c_shared: bool,
+    ) -> Result<(native::Output, Option<String>)> {
         let mut exports = BTreeMap::new();
+        let mut declarations = BTreeMap::new();
         let mut missing = None;
         let main = format!("{}.main", program.name);
         for (name, binding) in Self::native_catalog(program)? {
+            let declaration = if c_shared {
+                let Some(export) = program.native_export(&binding.pin.interface_hash) else { continue };
+                Some(llmlang_spg::CExport::from_value(&package.manifest, export).map_err(validation)?)
+            } else {
+                None
+            };
             match binding.select(target, &package.tables["functions"]) {
-                Ok((_, implementation)) => { exports.insert(name, implementation.into()); }
-                Err(error) if error.code == "MissingImplementation" && name != main => {
+                Ok((_, implementation)) => {
+                    if let Some(declaration) = declaration {
+                        declarations.insert(name.clone(), declaration);
+                    }
+                    exports.insert(name, implementation.into());
+                }
+                Err(error) if !c_shared && error.code == "MissingImplementation" && name != main => {
                     missing.get_or_insert(error);
                 }
                 Err(error) => return Err(error),
             }
         }
         if exports.is_empty() {
+            if c_shared {
+                return Err(invalid("package has no selected C exports"));
+            }
             if let Some(error) = missing {
                 return Err(error);
             }
         }
-        let output = native::lower(
+        let mut owners = BTreeMap::new();
+        if !package.tables["structures"].is_empty() {
+            let dependencies = self.dependency_packages(program)?;
+            for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
+                for implementation in candidate.tables["functions"].keys() {
+                    let owner = owners.entry(implementation.clone()).or_insert_with(|| Some(candidate.name.clone()));
+                    if owner.as_deref() != Some(&candidate.name) {
+                        *owner = None;
+                    }
+                }
+            }
+        }
+        let mut output = native::lower(
             &program.name,
             package,
             &exports,
             &self.native_catalogs(program)?,
+            &owners,
             target,
         )?;
         // Keep the selected call graph in the build's transient SPG.
@@ -688,21 +875,35 @@ impl Server {
             }
             Ok(false)
         };
-        if requires_proof()? {
+        if output.requires_state_verification || requires_proof()? {
             let report = self.backend("verify", program, package, Some(&emitted))?;
-            if !matches!(
+            let missing_state_evidence = output.requires_state_verification
+                && ["state_construction_checks", "state_mutation_checks"].iter().all(|section| {
+                    !report["report"][*section].as_array().is_some_and(|checks| !checks.is_empty())
+                });
+            if missing_state_evidence || report["ok"] != true || !matches!(
                 report["report"]["status"].as_str(),
                 Some("VERIFIED" | "PARTIALLY_VERIFIED")
             ) {
                 let failures = verification_report::failures(package, &report["report"])?;
+                let message = if output.requires_state_verification {
+                    "record state requires a proof before compilation"
+                } else {
+                    "numeric narrowing requires a proof before compilation"
+                };
                 return Err(ServerError::new(
                     "VerificationFailed",
-                    "numeric narrowing requires a proof before compilation",
+                    message,
                 )
                 .with_verification(json!({"report": report, "failures": failures})));
             }
         }
-        Ok(output)
+        let header = if c_shared {
+            Some(c_abi::wrap(package, &exports, &declarations, &mut output)?)
+        } else {
+            None
+        };
+        Ok((output, header))
     }
 
     fn validate_sources(&self, program: &Program, package: &Package) -> Result<()> {
@@ -725,6 +926,13 @@ impl Server {
         for call in calls.values().flatten() {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
                 native::check_direct_target(callee)?;
+                let signature = package.function_signature(callee).map_err(validation)?;
+                if native::requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee) {
+                    return Err(validation("calls to unsafe functions require an unsafe block"));
+                }
+                if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous {
+                    return Err(validation("checked scalar calls require a synchronous function"));
+                }
                 if primitive_contracts::operation(package, callee, native::LINUX_X86_64)?.is_some() {
                     return Err(validation("source builtins require an interface binding"));
                 }
@@ -735,6 +943,12 @@ impl Server {
             let contract = row["provided_contract_hash"]
                 .as_str()
                 .ok_or_else(|| validation("missing provided contract"))?;
+            if let Some(import) = row.get("c_import") {
+                if changes::foreign_identity(&signature.typed, import, contract)? != *implementation {
+                    return Err(validation("C import implementation identity mismatch"));
+                }
+                continue;
+            }
             let source = &row["canonical_body"];
             let authored = changes::function_identity(
                 &signature.typed, source, contract, llmlang_spg::target_scope(row).map_err(validation)?,
@@ -811,6 +1025,9 @@ impl Server {
         let reachable = checked.clone();
         let obligations = verification_report::behavioral_checks(package, &checked);
         let mut floating_jobs = Vec::new();
+        let mut state_compatibility_jobs = Vec::new();
+        let mut state_construction_jobs = Vec::new();
+        let mut state_mutation_jobs = Vec::new();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
         let mut boundaries = primitive_contracts::Boundaries::default();
@@ -856,6 +1073,67 @@ impl Server {
             for rule in package.tables["contract_rules"].values() {
                 if let Some(id) = rule["contract_hash"].as_str() {
                     rules_by_contract.entry(id).or_default().push(rule);
+                }
+            }
+            let mut state_checks = BTreeSet::new();
+            if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                if roots.is_none() {
+                    for (hash, row) in &program.tables["contracts"] {
+                        if let Some(signature) = row.get("state_signature") {
+                            let rules = rules_by_contract.get(hash.as_str()).into_iter()
+                                .flatten().filter(|rule| rule["kind"] == "invariant")
+                                .collect::<Vec<_>>();
+                            if !rules.is_empty() {
+                                state_compatibility_jobs.push(json!({
+                                    "contract_hash": hash, "signature": signature, "rules": rules,
+                                }));
+                            }
+                        }
+                    }
+                }
+                for &hash in &checked {
+                    let checks = verification_report::structure_checks(
+                        package, hash, &rules_by_contract,
+                    )?;
+                    if !checks.is_empty() {
+                        state_checks.insert(hash);
+                        if let Some(body) = state_verification::extract(package, hash, &checks)? {
+                            let structure = &checks[0]["struct_impl_hash"];
+                            let contract = checks[0]["contract_hash"].as_str().expect("state contract pin");
+                            let mut job = json!({
+                                "implementation_hash": hash, "struct_impl_hash": structure,
+                                "contract_hash": contract,
+                                "signature": package.tables["contracts"][contract]["state_signature"],
+                                "rules": rules_by_contract[contract],
+                            });
+                            match body {
+                                state_verification::Body::Construction(fields) => {
+                                    job["fields"] = fields;
+                                    state_construction_jobs.push(job);
+                                }
+                                state_verification::Body::Mutation(mutation) => {
+                                    job["mutation"] = mutation;
+                                    state_mutation_jobs.push(job);
+                                }
+                            }
+                            // Keep callers gated until the checker can propagate
+                            // state and writes across call boundaries.
+                            for (&caller, callees) in &edges {
+                                if checked.contains(caller) && callees.contains(&hash) {
+                                    state_checks.insert(caller);
+                                    for check in &checks {
+                                        let mut check = check.clone();
+                                        check["implementation_hash"] = json!(caller);
+                                        check["callee_impl_hash"] = json!(hash);
+                                        check["reason"] = json!("the verifier cannot track contracted state across this call");
+                                        unsupported.push(check);
+                                    }
+                                }
+                            }
+                        } else {
+                            unsupported.extend(checks);
+                        }
+                    }
                 }
             }
             let mut proof_scope = BTreeSet::new();
@@ -932,11 +1210,14 @@ impl Server {
             no_behavioral_obligations.extend(checked.iter().copied().filter(|hash| {
                 !obligations.contains_key(hash)
                     && !proof_scope.contains(hash)
+                    && !state_checks.contains(hash)
                     && !boundaries.dependencies.contains_key(hash)
             }));
             checked = proof_scope;
             for (hash, row) in &program.tables["contracts"] {
+                // Earlier editions do not admit typed state declarations.
                 if roots.is_none()
+                    && program.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                     && row["contract_kind"] != "function"
                     && program.tables["contract_rules"]
                         .values()
@@ -948,7 +1229,10 @@ impl Server {
                     }));
                 }
             }
-            if checked.is_empty() && floating_jobs.is_empty() {
+            if checked.is_empty() && floating_jobs.is_empty() && state_compatibility_jobs.is_empty()
+                && state_construction_jobs.is_empty()
+                && state_mutation_jobs.is_empty()
+            {
                 let mut reply = if unsupported.is_empty() {
                     let status = if boundaries.rows.is_empty() {
                         "NO_OBLIGATIONS"
@@ -1027,6 +1311,9 @@ impl Server {
             "entry_impl_hash": entry,
             "version_hash": version_hash,
             "floating_jobs": floating_jobs,
+            "state_compatibility_jobs": state_compatibility_jobs,
+            "state_construction_jobs": state_construction_jobs,
+            "state_mutation_jobs": state_mutation_jobs,
         });
         if action == "verify" {
             request["proof_cache"] = json!({
@@ -1311,8 +1598,9 @@ impl Server {
         let area = tempfile::tempdir_in(self.root.join("artifacts"))?;
         let staged = area.path().join("program");
         let mut package = self.validate(program)?;
-        let output = self.native_output(program, &mut package, target)?;
-        native::compile(&output, &staged)?;
+        let c_shared = args.artifact_kind == ArtifactKind::CShared;
+        let (output, header) = self.native_output_for(program, &mut package, target, c_shared)?;
+        native::compile(&output, &staged, c_shared, args.optimize, &args.native_archives)?;
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
             return Err(ServerError::new(
@@ -1320,20 +1608,33 @@ impl Server {
                 "backend did not create the artifact",
             ));
         }
-        let name = if executable {
-            format!("{}-{}", args.snapshot_id, args.target)
+        let optimization = if args.optimize { "-opt" } else { "" };
+        let name = if c_shared {
+            format!("libllmlang_{}{optimization}.so", args.snapshot_id)
+        } else if executable {
+            format!("{}-{}{optimization}", args.snapshot_id, args.target)
         } else {
-            format!("libllmlang_{}.rlib", args.snapshot_id)
+            format!("libllmlang_{}{optimization}.rlib", args.snapshot_id)
         };
         let artifact = self.root.join("artifacts").join(&name);
         let mut response = json!({"snapshot_id": args.snapshot_id, "target": args.target,
             "artifact": artifact, "exports": exports, "verification_status": "unchecked"});
+        if !output.imports.is_empty() {
+            response["native_imports"] = json!(output.imports);
+        }
         if executable {
             let debug = native::split_debug(&staged, &name)?;
             let destination = artifact.with_file_name(debug.file_name().unwrap());
             // Publish the content-addressed companion first so a previous build keeps its debug link.
             fs::rename(debug, &destination)?;
             response["debug_artifact"] = json!(destination);
+        }
+        if let Some(header) = header {
+            let staged_header = area.path().join("library.h");
+            let destination = artifact.with_extension("h");
+            fs::write(&staged_header, header)?;
+            fs::rename(staged_header, &destination)?;
+            response["header"] = json!(destination);
         }
         fs::rename(staged, &artifact)?;
         Ok(response)
@@ -1590,7 +1891,7 @@ fn view(id: &str, workspace: &Workspace) -> Value {
         let interface = program.tables["interfaces"].get(interface_hash)?;
         Some(json!({"name":interface["name"],"interface_hash":interface_hash,"impl_hash":binding["impl_hash"],"arch":binding["arch"],"os":binding["os"]}))
     }).collect();
-    json!({
+    let mut result = json!({
         "workspace_id": id,
         "base_snapshot": workspace.base_snapshot,
         "revision": workspace.revision,
@@ -1602,7 +1903,11 @@ fn view(id: &str, workspace: &Workspace) -> Value {
         "exports": exports,
         "entry_point": program.selection.entry_point,
         "resource_uri": format!("llmlang://workspace/{id}"),
-    })
+    });
+    if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        result["structure_bindings"] = json!(program.tables["structure_bindings"].values().collect::<Vec<_>>());
+    }
+    result
 }
 
 fn decode_segment(segment: &str) -> Result<String> {
@@ -1753,6 +2058,20 @@ struct ChangeInput {
 struct Build {
     snapshot_id: String,
     target: String,
+    #[serde(default)]
+    artifact_kind: ArtifactKind,
+    #[serde(default)]
+    optimize: bool,
+    #[serde(default)]
+    native_archives: BTreeMap<String, PathBuf>,
+}
+
+#[derive(Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum ArtifactKind {
+    #[default]
+    Native,
+    CShared,
 }
 
 #[cfg(test)]

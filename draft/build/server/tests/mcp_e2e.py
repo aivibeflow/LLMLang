@@ -1582,8 +1582,914 @@ def exercise(executable, root, python):
         check_f80(client, root)
         check_f80_integer(client, executable, root, floating_state, python)
         check_function_targets(client)
+        check_callable_effects(client, executable, root, python)
+        check_structure_declarations(client, executable, root, python)
+        check_state_contracts(client, executable, root, python)
+        from state_mutation_target import check_state_mutations
+        check_state_mutations(executable, root, python)
+        check_native_records(client, executable, root, python)
+        check_c_exports(client, executable, root, python)
+        check_c_aggregate_exports(client, executable, root, python)
+
+    from c_import_target import check_c_imports
+    check_c_imports(executable, root, python)
+
+    from c_pointer_target import check_c_pointers
+    check_c_pointers(executable, root, python)
+
+    from c_callback_target import check_c_callbacks
+    check_c_callbacks(executable, root, python)
+
+    from libc_io_target import check_libc_io
+    check_libc_io(executable, root, python)
+
+    from local_tasks_target import check_local_tasks
+    check_local_tasks(executable, root, python)
+
+    from associated_operations_target import check_associated_operations
+    check_associated_operations(executable, root, python)
 
     print("MCP editing, verification, publication, and compilation checks passed")
+
+def check_callable_effects(client, executable, root, python):
+    workspace = client.call("create_package", {
+        "name": "effects", "language_version": "2.5.8.1.1",
+    })
+    workspace_id = workspace["workspace_id"]
+
+    def function(name, signature, body="{ return input; }", contract=local("plain")):
+        return {"op": "put_function", "id": name, "signature": signature,
+                "canonical_body": body, "provided_contract": contract}
+
+    def bind(name, provider):
+        return [
+            {"op": "put_interface", "id": f"{name}_api", "name": name,
+             "public_contract": local("plain")},
+            {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(provider),
+             "expected_implementation": None},
+        ]
+
+    plain = {"op": "put_contract", "id": "plain", "rules": []}
+    ordinary = "(input: I64) -> I64"
+    asynchronous = f"async {ordinary}"
+    suspending = f"{ordinary} effects(suspends)"
+    operations = [
+        {"op": "set_version", "version": "1", "expected_version": None}, plain,
+        function("ordinary", ordinary),
+        function("async_leaf", asynchronous),
+        function("stackful", suspending),
+        *bind("leaf", "async_leaf"),
+        function("await_leaf", asynchronous, "{ effects::leaf(input).await }"),
+        *bind("work", "await_leaf"),
+    ]
+    first = client.call("apply_change_set", apply_request(workspace_id, 0, "effects", operations))
+    ids = first["identities"]
+    assert len({ids["ordinary"], ids["async_leaf"], ids["stackful"]}) == 3, ids
+    revision = first["revision"]
+    prefix = f"call(\"{ids['stackful']}\", \"{ids['plain']}\", input)"
+    for label, rejected_ops, message in [
+        ("combined", [function("bad", f"async {suspending}", contract=ids["plain"])],
+         "cannot declare the stackful"),
+        ("await-sync", [function("bad", suspending, "{ effects::leaf(input).await }", ids["plain"])],
+         "await requires an async function body"),
+        ("stackful-call", [function("bad", asynchronous, f"{{ {prefix} }}", ids["plain"])],
+         "stackful suspension requires"),
+        ("async-main", [plain, function("entry", "async () -> ExitStatus", "{ 0 }"),
+                        *bind("main", "entry")], "main requires an ordinary"),
+        ("stackful-main", [plain, function("entry", "() -> ExitStatus effects(suspends)", "{ 0 }"),
+                           *bind("main", "entry")], "main requires an ordinary"),
+        ("await-ordinary", [
+            function("bad", asynchronous,
+                     f'{{ call("{ids["ordinary"]}", "{ids["plain"]}", input).await }}', ids["plain"])
+        ], "await requires an async computation"),
+    ]:
+        error = client.call("apply_change_set", apply_request(workspace_id, revision, label, rejected_ops),
+                            succeeds=False)
+        assert message in error["message"], error
+        assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == revision
+
+    old = create(client, "old_effects")
+    rejected = client.call("apply_change_set", apply_request(old["workspace_id"], 0, "old", [
+        plain, function("bad", asynchronous),
+    ]), succeeds=False)
+    assert "callable effects are unavailable" in rejected["message"], rejected
+
+    second = client.call("apply_change_set", apply_request(workspace_id, revision, "exact", [
+        plain,
+        function("exact", asynchronous,
+                 f'{{ call("{ids["async_leaf"]}", "{ids["plain"]}", input).await }}'),
+        *bind("exact", "exact"),
+    ]))
+    committed = client.call("commit_workspace", scope(second))
+    package = Path(committed["package_path"])
+    before = {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
+    with server(executable, root / "effects-import", python) as fresh:
+        loaded = fresh.call("import_package", {"path": str(package)})
+        assert loaded["snapshot_id"] == committed["snapshot_id"], loaded
+        uri = f"llmlang://snapshot/{loaded['snapshot_id']}/object"
+        function_row = read_object(fresh, f"{uri}/functions/{ids['await_leaf']}")["row"]
+        signature_hash = function_row["function_signature_hash"]
+        signature_row = read_object(fresh, f"{uri}/function_signatures/{signature_hash}")["row"]
+        assert signature_row["function_signature_content"] == asynchronous, signature_row
+        artifact = fresh.call("build_package", {
+            "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
+        })
+    assert before == {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
+    paths = artifact["exports"]
+    source = root / "effects-harness.rs"
+    source.write_text(f"""
+use std::future::Future;
+use std::task::{{Context, Poll, Waker}};
+fn main() {{
+    let mut context = Context::from_waker(Waker::noop());
+    let mut named = std::pin::pin!(llmlang_native::{paths['effects.work']}(41));
+    let mut exact = std::pin::pin!(llmlang_native::{paths['effects.exact']}(42));
+    assert_eq!(named.as_mut().poll(&mut context), Poll::Ready(41));
+    assert_eq!(exact.as_mut().poll(&mut context), Poll::Ready(42));
+}}
+""")
+    harness = root / "effects-harness"
+    subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
+                    f"llmlang_native={artifact['artifact']}", "-o", harness, source],
+                   check=True, timeout=30)
+    subprocess.run([harness], check=True, timeout=10)
+
+    proof = client.call("create_package", {"name": "effect_proof", "language_version": "2.5.8.1.1"})
+    claim = {"op": "put_contract", "id": "plain",
+             "rules": [{"kind": "ensures", "predicate": "result == input"}]}
+    awaiting_proof = client.call("apply_change_set", apply_request(proof["workspace_id"], 0, "required", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        claim, function("provider", asynchronous), *bind("work", "provider"),
+    ]))
+    unsupported = client.call("commit_workspace", scope(awaiting_proof), succeeds=False)
+    assert unsupported["code"] == "VerificationFailed", unsupported
+    assert unsupported["verification"]["report"]["report"]["status"] == "UNSUPPORTED", unsupported
+
+
+def check_structure_declarations(client, executable, root, python):
+    workspace = client.call("create_package", {
+        "name": "records", "language_version": "2.5.8.1.1",
+    })
+    workspace_id = workspace["workspace_id"]
+
+    def structure(id, name, fields, parents=None):
+        return {
+            "op": "put_structure", "id": id, "name": name, "fields": fields,
+            "parents": parents or [], "field_access": "owner", "copy_policy": "structural",
+        }
+
+    def member(name, type):
+        return {"name": name, "type": type}
+
+    def named_identity(id):
+        return {
+            "op": "put_function", "id": id, "provided_contract": local("plain"),
+            "signature": "(value: Structure<records.Pair>) -> Structure<records.Pair>",
+            "canonical_body": "{ value }",
+        }
+
+    def signature_for(session, uri, function):
+        row = read_object(session, f"{uri}/functions/{function}")["row"]
+        signature_uri = f"{uri}/function_signatures/{row['function_signature_hash']}"
+        return read_object(session, signature_uri)
+
+    def expected_signature(pin):
+        exact = json.dumps({"struct_impl_hash": pin}, separators=(",", ":"))
+        return f"(value: {exact}) -> {exact}"
+
+    first = client.call("apply_change_set", apply_request(workspace_id, 0, "records", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "bind_structure", "name": "records.Pair", "structure": local("pair"),
+         "expected_structure": None},
+        named_identity("original"),
+        structure("wrapper", "records.Wrapper", [member("inner", {"struct_impl_hash": local("pair")})]),
+        structure("pair", "records.Pair", [member("first", "I32"), member("second", "U8")]),
+        structure("axes", "records.Axes", [member("x", "I32"), member("y", "U8")]),
+        structure("reordered", "records.Reordered", [member("y", "U8"), member("x", "I32")]),
+        {"op": "put_contract", "id": "plain", "rules": []},
+        implementation("scalar", constant(1), local("plain")),
+        {"op": "put_interface", "id": "scalar_api", "name": "scalar", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("scalar_api"), "implementation": local("scalar"),
+         "expected_implementation": None},
+    ]))
+    ids = first["identities"]
+    uri = f"llmlang://workspace/{workspace_id}/object"
+    original = signature_for(client, uri, ids["original"])
+    assert original["row"]["function_signature_content"] == expected_signature(ids["pair"])
+    assert any(edge["uri"] == f"{uri}/structures/{ids['pair']}" for edge in original["outgoing"])
+    pair, axes, reordered = [
+        read_object(client, f"{uri}/structures/{ids[key]}")["row"]
+        for key in ("pair", "axes", "reordered")
+    ]
+    assert ids["pair"] != ids["axes"] and pair["type_hash"] == axes["type_hash"]
+    assert pair["type_hash"] != reordered["type_hash"]
+    shapes = [read_object(client, f"{uri}/structure_types/{row['type_hash']}")["row"]
+              for row in (pair, reordered)]
+    assert shapes[0]["identity_hash"] != shapes[1]["identity_hash"]
+    assert all("representation_requirements" not in row for row in shapes), shapes
+    for label, operations, message in [
+        ("duplicate", [structure("bad", "records.Bad", [member("x", "I32"), member("x", "U8")])],
+         "duplicate structure member"),
+        ("old-representation-field", [{**structure("bad", "records.Bad", [member("x", "I32")]),
+                                        "representation_requirements": "c"}],
+         "unknown field `representation_requirements`"),
+        ("empty-c-record", [structure("bad", "records.Bad", [])], "requires a nonempty record"),
+        ("missing", [structure("bad", "records.Bad", [member("x", {"struct_impl_hash": "0"*64})])],
+         "missing structure pin"),
+        ("wrong-kind", [{"op": "put_contract", "id": "rule", "rules": []},
+                        structure("bad", "records.Bad", [member("x", {"struct_impl_hash": local("rule")})])],
+         "does not identify a structures"),
+        ("cycle", [structure("bad", "records.Bad", [member("x", {"struct_impl_hash": local("bad")})])],
+         "cyclic local identities"),
+        ("wrong-owner", [structure("bad", "foreign.Bad", [member("x", "I32")])], "package namespace"),
+        ("stale", [{"op": "unbind_structure", "name": "records.Pair", "expected_structure": ids["axes"]}],
+         "structure selection"),
+        ("unbound-in-batch", [
+            {"op": "unbind_structure", "name": "records.Pair", "expected_structure": ids["pair"]},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            named_identity("unbound"),
+        ], "no selected structure records.Pair"),
+    ]:
+        rejected = client.call("apply_change_set", apply_request(workspace_id, first["revision"], label, operations),
+                               succeeds=False)
+        assert message in rejected["message"], rejected
+        assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == first["revision"]
+
+    committed = client.call("commit_workspace", scope(first))
+    package1 = Path(committed["package_path"])
+    revised = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
+    second = client.call("apply_change_set", apply_request(revised["workspace_id"], revised["revision"], "version-2", [
+        {"op": "set_version", "version": "2", "expected_version": "1"},
+        structure("new_pair", "records.Pair", [member("wide", "I64"), member("second", "U8")]),
+        {"op": "bind_structure", "name": "records.Pair", "structure": local("new_pair"),
+         "expected_structure": ids["pair"]},
+        {**named_identity("updated"), "provided_contract": ids["plain"]},
+    ]))
+    new_pin = second["identities"]["new_pair"]
+    published = client.call("commit_workspace", scope(second))
+    consumer = client.call("create_package", {"name": "record_consumer", "language_version": "2.5.8.1.1"})
+    embedded = structure("embedded", "record_consumer.Embedded", [
+        member("value", {"struct_impl_hash": ids["pair"]}),
+    ])
+    edits = client.call("apply_change_set", apply_request(consumer["workspace_id"], 0, "external", [
+        embedded,
+        {"op": "pin_dependency", "name": "records", "snapshot_id": committed["snapshot_id"],
+         "expected_snapshot_id": None},
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        named_identity("dependency_name"),
+        implementation("scalar", constant(2), local("plain")),
+        {"op": "put_interface", "id": "scalar_api", "name": "scalar", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("scalar_api"), "implementation": local("scalar"),
+         "expected_implementation": None},
+    ]))
+    external = client.call("commit_workspace", scope(edits))
+    with server(executable, root / "records-import", python) as fresh:
+        for commit, pin in [(committed, ids["pair"]), (published, new_pin)]:
+            path = Path(commit["package_path"])
+            loaded = fresh.call("import_package", {"path": str(path)})
+            assert loaded["snapshot_id"] == commit["snapshot_id"]
+            selection, = json.loads((path / "structure_bindings.json").read_text())
+            version, = json.loads((path / "versions.json").read_text())
+            assert selection["structImplHash"] == pin
+            assert selection["versionHash"] == version["versionHash"]
+            previous = f"llmlang://snapshot/{loaded['snapshot_id']}/object/structures/{ids['pair']}"
+            assert read_object(fresh, previous)["row"] == pair
+            uri = f"llmlang://snapshot/{loaded['snapshot_id']}/object"
+            assert signature_for(fresh, uri, ids["original"])["row"] == original["row"]
+            if pin == new_pin:
+                updated = signature_for(fresh, uri, second["identities"]["updated"])
+                assert updated["row"]["function_signature_content"] == expected_signature(new_pin)
+        path = Path(external["package_path"])
+        loaded = fresh.call("import_package", {"path": str(path)})
+        assert loaded["snapshot_id"] == external["snapshot_id"]
+        rows = json.loads((path / "structures.json").read_text())
+        assert [row["structImplHash"] for row in rows] == [edits["identities"]["embedded"]]
+        uri = f"llmlang://snapshot/{loaded['snapshot_id']}/object/structures/{edits['identities']['embedded']}"
+        row = read_object(fresh, uri)["row"]
+        assert row["canonical_declaration"]["fields"][0]["type"]["struct_impl_hash"] == ids["pair"]
+        uri = f"llmlang://snapshot/{loaded['snapshot_id']}/object"
+        resolved = signature_for(fresh, uri, edits["identities"]["dependency_name"])
+        assert resolved["row"]["function_signature_content"] == expected_signature(ids["pair"])
+    workspace = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
+    unbound = client.call("apply_change_set", apply_request(workspace["workspace_id"], workspace["revision"],
+        "unbind", [{"op": "unbind_structure", "name": "records.Pair", "expected_structure": new_pin}]))
+    assert unbound["structure_bindings"] == []
+    uri = f"llmlang://workspace/{workspace['workspace_id']}/object"
+    assert read_object(client, f"{uri}/structures/{new_pin}")["row"]["struct_impl_hash"] == new_pin
+    still_selected, = json.loads((package1 / "structure_bindings.json").read_text())
+    assert still_selected["structImplHash"] == ids["pair"]
+
+
+def check_state_contracts(client, executable, root, python):
+    workspace = client.call("create_package", {"name": "state_rules", "language_version": "2.5.8.1.1"})
+    workspace_id = workspace["workspace_id"]
+
+    def field(role, state="current", name="balance"):
+        return {"op": "field", "role": role, "state": state, "path": [name]}
+
+    def compare(operator, left, right):
+        return {"op": "binary", "operator": operator, "left": left, "right": right}
+
+    rule = {"kind": "invariant", "check_boundary": "operation_exit",
+            "predicate": compare("ge", field("self"), {"op": "int", "value": 0})}
+    contract = {
+        "op": "put_state_contract", "id": "account_contract", "kind": "structure",
+        "state_signature": {"roles": [{"name": "self",
+            "shape": {"fields": [{"path": ["balance"], "type": "I64"}]}}]},
+        "rules": [rule],
+    }
+    account = {
+        "op": "put_structure", "id": "account", "name": "state_rules.Account",
+        "fields": [{"name": "balance", "type": "I64"}], "parents": [],
+        "copy_policy": "structural", "field_access": "open",
+        "contract_hash": local("account_contract"),
+    }
+    transfer = {
+        "op": "put_state_contract", "id": "transfer", "kind": "domain",
+        "state_signature": {"compatibility": "runtime", "roles": [
+            {"name": name, "shape": {"struct_impl_hash": local("account")}}
+            for name in ("source", "destination")
+        ]},
+        "rules": [{"kind": "transition", "check_boundary": "transaction_commit",
+            "predicate": compare("le", field("source", "after"), field("source", "before"))}],
+    }
+    scalar = [
+        {"op": "put_contract", "id": "plain", "rules": []},
+        implementation("scalar", constant(1), local("plain")),
+        {"op": "put_interface", "id": "scalar_api", "name": "scalar", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("scalar_api"), "implementation": local("scalar"),
+         "expected_implementation": None},
+    ]
+    uncontracted_account = {key: value for key, value in account.items() if key != "contract_hash"}
+    good = client.call("apply_change_set", apply_request(workspace_id, 0, "contracts", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "bind_structure", "name": "state_rules.Account", "structure": local("account"),
+         "expected_structure": None},
+        transfer, account, {**uncontracted_account, "id": "uncontracted"}, contract, *scalar,
+    ]))
+    ids = good["identities"]
+    uri = f"llmlang://workspace/{workspace_id}/object"
+    account_node = read_object(client, f"{uri}/structures/{ids['account']}")
+    uncontracted = read_object(client, f"{uri}/structures/{ids['uncontracted']}")["row"]
+    contract_node = read_object(client, f"{uri}/contracts/{ids['account_contract']}")
+    transfer_node = read_object(client, f"{uri}/contracts/{ids['transfer']}")
+    assert account_node["row"]["contract_hash"] == ids["account_contract"]
+    assert ids["account"] != ids["uncontracted"] and account_node["row"]["type_hash"] == uncontracted["type_hash"]
+    assert contract_node["row"]["state_signature"]["compatibility"] == "static"
+    assert {"relation": "OwningContract", "uri": f"{uri}/contracts/{ids['account_contract']}"} in account_node["outgoing"]
+    assert any(edge["uri"] == f"{uri}/structures/{ids['account']}" for edge in transfer_node["outgoing"])
+    assert any("/contract_rules/" in edge["uri"] for edge in contract_node["incoming"])
+
+    for label, operations, message in [
+        ("bad-attachment", [{**account, "contract_hash": ids["transfer"]}], "requires a structure contract"),
+        ("bad-view", [{**account, "fields": [{"name": "balance", "type": "U64"}]}, contract], "self view type mismatch"),
+        ("bad-local", [{**account, "contract_hash": local("scalar")}, *scalar], "does not identify a contracts"),
+        ("bad-boundary", [{**contract, "rules": [{**rule, "check_boundary": "return"}]}], "unknown variant"),
+        ("bad-phase", [{**contract, "rules": [{**rule,
+            "predicate": compare("ge", field("self", "before"), {"op": "int", "value": 0})}]}],
+         "invariants read current state"),
+        ("bad-predicate", [{**contract, "rules": [{**rule,
+            "predicate": compare("ge", field("self"), {"op": "bool", "value": True})}]}], "incompatible operands"),
+        ("removed", [{"op": "remove_object", "table": "contracts", "identity": ids["account_contract"],
+            "expected_hash": contract_node["content_hash"]}], "retained references"),
+    ]:
+        rejected = client.call("apply_change_set", apply_request(workspace_id, good["revision"], label, operations),
+                               succeeds=False)
+        assert message in rejected["message"], rejected
+        assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == good["revision"]
+
+    report = client.call("verify_workspace", scope(good))["report"]
+    assert report["ok"], report
+    compatibility, = report["report"]["state_compatibility_checks"]
+    assert compatibility["contract_hash"] == ids["account_contract"], compatibility
+    assert compatibility["status"] == "VERIFIED", compatibility
+    assert int(compatibility["witness"][0]["value"]) >= 0, compatibility
+    committed = client.call("commit_workspace", scope(good))
+    with server(executable, root / "state-contract-import", python) as fresh:
+        imported = fresh.call("import_package", {"path": committed["package_path"]})
+        assert imported["snapshot_id"] == committed["snapshot_id"]
+        uri = f"llmlang://snapshot/{imported['snapshot_id']}/object"
+        assert read_object(fresh, f"{uri}/contracts/{ids['account_contract']}")["row"] == contract_node["row"]
+        assert read_object(fresh, f"{uri}/contracts/{ids['transfer']}")["row"] == transfer_node["row"]
+        assert read_object(fresh, f"{uri}/structures/{ids['account']}")["row"] == account_node["row"]
+
+        candidate = fresh.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
+        wrapper = "state_rules.Wrapper"
+        borrowed = json.dumps({"borrow": "exclusive", "type": f"Structure<{wrapper}>"},
+                              separators=(",", ":"))
+        changed = fresh.call("apply_change_set", apply_request(
+            candidate["workspace_id"], candidate["revision"], "require-state-proof", [
+                {"op": "set_version", "version": "2", "expected_version": "1"},
+                {"op": "put_structure", "id": "wrapper", "name": wrapper, "parents": [],
+                 "fields": [{"name": "account", "type": {"struct_impl_hash": ids["account"]}}],
+                 "copy_policy": "structural", "field_access": "owner"},
+                {"op": "bind_structure", "name": wrapper, "structure": local("wrapper"),
+                 "expected_structure": None},
+                {"op": "put_function", "id": "construct", "signature": "() -> Structure<state_rules.Account>",
+                 "canonical_body": "{ record::state_rules::Account { balance: 1i64 } }",
+                 "provided_contract": ids["plain"]},
+                {"op": "put_function", "id": "update", "signature": f"(wrapper: {borrowed}) -> I64",
+                 "canonical_body": "{ wrapper.account.balance = -1i64; wrapper.account.balance }",
+                 "provided_contract": ids["plain"]},
+                {"op": "put_function", "id": "discard", "signature": "() -> I64",
+                 "canonical_body": "{ let unused = record::state_rules::Account { balance: -1i64 }; 0i64 }",
+                 "provided_contract": ids["plain"]},
+            ]))
+        verification = fresh.call("verify_workspace", scope(changed))
+        report = verification["report"]["report"]
+        assert report["status"] == "UNSUPPORTED", verification
+        failures = verification["failures"]
+        assert {failure["function"]["impl_hash"] for failure in failures} == {
+            changed["identities"][name] for name in ("update", "discard")
+        }, failures
+        construction, = report["state_construction_checks"]
+        assert construction["status"] == "VERIFIED" and construction["state"] == {"balance": 1}, report
+        for failure in failures:
+            assert failure["kind"] == "unsupported-state-contract", failure
+            assert failure["structure"]["struct_impl_hash"] == ids["account"], failure
+            assert failure["contract"]["contract_hash"] == ids["account_contract"], failure
+            evidence = failure["evidence"]
+            assert evidence["rule_kind"] == "invariant" and evidence["check_boundary"] == "operation_exit", failure
+            assert evidence["rule_hash"] == failure["contract"]["rules"][0]["rule_hash"], failure
+            assert evidence["implementation_hash"] not in report["no_behavioral_obligations"], failure
+        prefix = f"llmlang://workspace/{changed['workspace_id']}/object"
+        assert len(verification["run_ids"]) == 3, verification
+        statuses = []
+        for run_id in verification["run_ids"]:
+            run = read_object(fresh, f"{prefix}/verification_runs/{run_id}")["row"]
+            statuses.append(run["status"])
+            obligation = read_object(fresh, f"{prefix}/verification_obligations/{run['obligation_hash']}")["row"]
+            assert obligation["kind"] == "structure_contract_check", obligation
+            assert obligation["struct_impl_hash"] == ids["account"], obligation
+        assert sorted(statuses) == ["UNSUPPORTED", "UNSUPPORTED", "VERIFIED"], statuses
+        refused = fresh.call("commit_workspace", scope(changed), succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        assert refused["verification"]["report"]["report"]["status"] == "UNSUPPORTED", refused
+
+        for mode, status in (("static", "REJECTED"), ("runtime", "DEFERRED"), ("disabled", "DISABLED")):
+            branch = fresh.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
+            shape = {"fields": [{"path": ["balance"], "type": "I64"}]}
+            lower = {**rule, "predicate": compare("ge", field("source"), {"op": "int", "value": 0})}
+            upper = {**rule, "predicate": compare("lt", field("source"), {"op": "int", "value": 0})}
+            conflict = {
+                "op": "put_state_contract", "id": "conflict", "kind": "domain",
+                "state_signature": {"compatibility": mode, "roles": [
+                    {"name": "source", "shape": {"struct_impl_hash": ids["account"]}},
+                    {"name": "destination", "shape": shape},
+                ]}, "rules": [lower, upper],
+            }
+            edited = fresh.call("apply_change_set", apply_request(
+                branch["workspace_id"], branch["revision"], f"compatibility-{mode}", [
+                    {"op": "set_version", "version": "2", "expected_version": "1"}, conflict,
+                ]))
+            verification = fresh.call("verify_workspace", scope(edited))
+            evidence = next(check for check in verification["report"]["report"]["state_compatibility_checks"]
+                            if check["contract_hash"] == edited["identities"]["conflict"])
+            assert evidence["status"] == status, evidence
+            if mode == "static":
+                assert set(evidence["conflicting_rule_hashes"]) == set(evidence["rule_hashes"]), evidence
+                refused = fresh.call("commit_workspace", scope(edited), succeeds=False)
+                assert refused["code"] == "VerificationFailed", refused
+                failure, = refused["verification"]["failures"]
+                assert failure["kind"] == "incompatible-state-invariants", failure
+                assert failure["contract"]["contract_hash"] == evidence["contract_hash"], failure
+            else:
+                assert verification["report"]["ok"], verification
+
+        for balance in (-1, 21):
+            branch = fresh.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
+            candidate = fresh.call("apply_change_set", apply_request(
+                branch["workspace_id"], branch["revision"], f"construct-{balance}", [
+                    {"op": "set_version", "version": "2", "expected_version": "1"},
+                    {"op": "put_function", "id": "construct", "signature": "() -> Structure<state_rules.Account>",
+                     "canonical_body": f"{{ record::state_rules::Account {{ balance: {balance}i64 }} }}",
+                     "provided_contract": ids["plain"]},
+                    {"op": "put_interface", "id": "construct_api", "name": "construct", "public_contract": ids["plain"]},
+                    {"op": "bind", "interface": local("construct_api"), "implementation": local("construct"),
+                     "expected_implementation": None},
+                ]))
+            verification = fresh.call("verify_workspace", scope(candidate))
+            evidence, = verification["report"]["report"]["state_construction_checks"]
+            assert evidence["state"] == {"balance": balance}, evidence
+            if balance < 0:
+                refused = fresh.call("commit_workspace", scope(candidate), succeeds=False)
+                assert refused["code"] == "VerificationFailed", refused
+                failure, = refused["verification"]["failures"]
+                assert failure["kind"] == "state-invariant-on-construction", failure
+                assert failure["evidence"]["state"] == {"balance": balance}, failure
+            else:
+                assert evidence["status"] == "VERIFIED", evidence
+                proven = fresh.call("commit_workspace", scope(candidate))
+                with server(executable, root / "state-constructor-import", python) as builder:
+                    restored = builder.call("import_package", {"path": proven["package_path"]})
+                    assert restored["snapshot_id"] == proven["snapshot_id"], restored
+                    for optimize in (False, True):
+                        native = builder.call("build_package", {
+                            "snapshot_id": proven["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                        })
+                        symbol = native["exports"]["state_rules.construct"]
+                        source = root / "invoke-constructor.rs"
+                        binary = root / "invoke-constructor"
+                        source.write_text(f"fn main() {{ assert_eq!(llmlang_native::{symbol}().balance, 21); }}\n")
+                        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", source,
+                                        "--extern", f"llmlang_native={native['artifact']}", "-o", binary],
+                                       check=True, timeout=30)
+                        subprocess.run([binary], check=True, timeout=10)
+                later = fresh.call("open_workspace", {"snapshot_id": proven["snapshot_id"]})
+                read = fresh.call("apply_change_set", apply_request(
+                    later["workspace_id"], later["revision"], "unknown-caller-footprint", [
+                        {"op": "set_version", "version": "3", "expected_version": "2"},
+                        {"op": "put_function", "id": "reader", "signature": "() -> I64",
+                         "canonical_body": "{ state_rules::construct().balance }",
+                         "provided_contract": ids["plain"]},
+                    ]))
+                blocked = fresh.call("commit_workspace", scope(read), succeeds=False)
+                assert blocked["code"] == "VerificationFailed", blocked
+                failure, = blocked["verification"]["failures"]
+                assert failure["evidence"]["callee_impl_hash"] == candidate["identities"]["construct"], failure
+
+
+def check_native_records(client, executable, root, python):
+    edition = "2.5.8.1.1"
+    owner = "record_values"
+    pair = f"Structure<{owner}.Pair>"
+    linear = f"Structure<{owner}.Linear>"
+
+    def descriptor(value):
+        return json.dumps(value, separators=(",", ":"), sort_keys=True)
+
+    def borrow(spelling, access):
+        return descriptor({"borrow": access, "type": spelling})
+
+    def declaration(id, name, policy, members):
+        return {"op": "put_structure", "id": id, "name": f"{owner}.{name}",
+                "fields": [{"name": member, "type": kind} for member, kind in members], "parents": [],
+                "copy_policy": policy, "field_access": "owner"}
+
+    def function(id, signature, body, provided=local("plain")):
+        return {"op": "put_function", "id": id, "signature": signature,
+                "canonical_body": body, "provided_contract": provided}
+
+    def export(name, provided=local("plain")):
+        return [
+            {"op": "put_interface", "id": f"{name}_api", "name": name, "public_contract": provided},
+            {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(name),
+             "expected_implementation": None},
+        ]
+
+    def build(session, snapshot, **extra):
+        return session.call("build_package", {
+            "snapshot_id": snapshot, "target": "linux-x86_64", **extra,
+        })
+
+    workspace = client.call("create_package", {"name": owner, "language_version": edition})
+    workspace_id = workspace["workspace_id"]
+    plain = {"op": "put_contract", "id": "plain", "rules": []}
+    applied = client.call("apply_change_set", apply_request(workspace_id, 0, "records", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "bind_structure", "name": f"{owner}.Pair", "structure": local("pair"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": f"{owner}.Linear", "structure": local("linear"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": f"{owner}.Visible", "structure": local("visible"),
+         "expected_structure": None},
+        plain,
+        function("make", f"() -> {pair}", """{
+            let mut probe = 0i64;
+            record::record_values::Pair {
+                second: { probe += 1; probe },
+                first: { probe += 1; probe },
+            }
+        }"""),
+        function("inspect", f"(value: {borrow(pair, 'shared')}) -> I64",
+                 "{ value.first * 10 + value.second }"),
+        function("write", f"(value: {borrow(pair, 'exclusive')}) -> Unit",
+                 "{ value.first = 3; }"),
+        function("copy_both", f"(value: {pair}) -> I64",
+                 "{ let copied = value; value.first * 10 + copied.second }"),
+        *export("make"), *export("inspect"), *export("write"), *export("copy_both"),
+        declaration("pair", "Pair", "structural", [("first", "I64"), ("second", "I64")]),
+        declaration("linear", "Linear", "forbidden", [("first", "I64")]),
+        {**declaration("visible", "Visible", "structural", [("field", "I64")]), "field_access": "open"},
+    ]))
+    ids = applied["identities"]
+    uri = f"llmlang://workspace/{workspace_id}/object"
+    factory = read_object(client, f"{uri}/functions/{ids['make']}")
+    assert f"Record_{ids['pair']}" in factory["row"]["canonical_body"]
+    assert any(edge["uri"] == f"{uri}/structures/{ids['pair']}" for edge in factory["outgoing"])
+    for label, body, message in [
+        ("duplicate", "{ record::record_values::Pair { first: 1, first: 2, second: 3 } }",
+         "duplicate record initializer"),
+        ("missing", "{ record::record_values::Pair { first: 1 } }", "missing record initializer second"),
+    ]:
+        rejected = client.call("apply_change_set", apply_request(workspace_id, applied["revision"], label, [
+            function("bad", f"() -> {pair}", body, ids["plain"]),
+        ]), succeeds=False)
+        assert message in rejected["message"], rejected
+
+    committed = client.call("commit_workspace", scope(applied))
+    with server(executable, root / "native-records-import", python) as fresh:
+        imported = fresh.call("import_package", {"path": committed["package_path"]})
+        assert imported["snapshot_id"] == committed["snapshot_id"]
+        built = build(fresh, imported["snapshot_id"], optimize=True)
+        symbols = {name.split(".")[-1]: symbol for name, symbol in built["exports"].items()}
+        source = root / "record-harness.rs"
+        source.write_text(f"""
+fn main() {{
+    let mut value = llmlang_native::{symbols['make']}();
+    assert_eq!(llmlang_native::{symbols['inspect']}(&value), 12);
+    assert_eq!(llmlang_native::{symbols['copy_both']}(value), 12);
+    llmlang_native::{symbols['write']}(&mut value);
+    assert_eq!(llmlang_native::{symbols['inspect']}(&value), 32);
+    assert_eq!(std::mem::size_of_val(&value), 16);
+    assert_eq!(std::mem::align_of_val(&value), 8);
+}}
+""")
+        harness = root / "record-harness"
+        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
+                        f"llmlang_native={built['artifact']}", "-o", harness, source],
+                       check=True, timeout=30)
+        subprocess.run([harness], check=True, timeout=10)
+
+        consumer = fresh.call("create_package", {"name": "record_client", "language_version": edition})
+        edits = fresh.call("apply_change_set", apply_request(consumer["workspace_id"], 0, "client", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "pin_dependency", "name": owner, "snapshot_id": imported["snapshot_id"],
+             "expected_snapshot_id": None},
+            plain,
+            function("main", "() -> ExitStatus", """{
+                let value = record_values::make();
+                let open = record::record_values::Visible { field: 12 };
+                if record_values::inspect(&value) == open.field { 0 } else { 1 }
+            }"""),
+            *export("main"),
+        ]))
+        safe = fresh.call("commit_workspace", scope(edits))
+        subprocess.run([build(fresh, safe["snapshot_id"])["artifact"]], check=True, timeout=10)
+
+        private_workspace = fresh.call("open_workspace", {"snapshot_id": safe["snapshot_id"]})
+        exact = descriptor({"struct_impl_hash": ids["pair"]})
+        forged = fresh.call("apply_change_set", apply_request(private_workspace["workspace_id"],
+            private_workspace["revision"], "private", [
+                {"op": "set_version", "version": "2", "expected_version": "1"},
+                plain, function("illegal", f"(value: {exact}) -> I64", "{ value.first }"),
+                *export("illegal"),
+            ]))
+        invalid = fresh.call("commit_workspace", scope(forged))
+        rejected = fresh.call("build_package", {"snapshot_id": invalid["snapshot_id"], "target": "linux-x86_64"},
+                              succeeds=False)
+        assert "private" in rejected["message"], rejected
+
+    for label, signature, body, message in [
+        ("move", f"(value: {linear}) -> I64", "{ let moved = value; moved.first + value.first }", "moved value"),
+        ("mutate", f"(value: {borrow(pair, 'shared')}) -> Unit", "{ value.first = 3; }", "behind a `&` reference"),
+        ("initialization", "() -> I64",
+         "{ let value: record::record_values::Pair; value.first }", "isn't initialized"),
+        ("lifetime", "() -> I64", """{
+            let view = { let value = record::record_values::Pair { first: 1, second: 2 }; &value };
+            view.first
+        }""", "does not live long enough"),
+    ]:
+        revised = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
+        edits = client.call("apply_change_set", apply_request(revised["workspace_id"], revised["revision"], label, [
+            {"op": "set_version", "version": label, "expected_version": "1"},
+            plain, function("bad", signature, body), *export("bad"),
+        ]))
+        invalid = client.call("commit_workspace", scope(edits))
+        rejected = client.call("build_package", {"snapshot_id": invalid["snapshot_id"], "target": "linux-x86_64"},
+                               succeeds=False)
+        assert message in rejected["message"], rejected
+
+
+def check_c_exports(client, executable, root, python):
+    workspace = client.call("create_package", {
+        "name": "c_interface", "language_version": "2.5.8.1.1",
+    })
+    workspace_id = workspace["workspace_id"]
+    plain = {"op": "put_contract", "id": "plain", "rules": []}
+    interface = {"op": "put_interface", "id": "api", "name": "twice", "public_contract": local("plain")}
+    export = {"op": "put_export", "interface": local("api"),
+              "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_twice"}}
+    bind = {"op": "bind", "interface": local("api"), "implementation": local("twice"),
+            "expected_implementation": None}
+    provider = {"op": "put_function", "id": "twice", "signature": "(value: I64) -> I64",
+                "canonical_body": "{ return value + value; }", "provided_contract": local("plain")}
+    version = {"op": "set_version", "version": "1", "expected_version": None}
+    for name, changes, message in [
+        ("async", [export, bind, {**provider, "signature": "async " + provider["signature"]}],
+         "ordinary synchronous signature"),
+        ("unsupported", [export, bind, {**provider, "signature": "() -> F64", "canonical_body": "{ 1.0 }"}],
+         "no supported C export representation"),
+        ("abi", [{**export, "declaration": {**export["declaration"], "abi": "win64"}}],
+         "unsupported C export ABI"),
+        ("removed-inline-field", [{**interface, "c_export": export["declaration"]}],
+         "unknown field `c_export`"),
+    ]:
+        error = client.call("apply_change_set", apply_request(workspace_id, 0, name,
+                            [version, plain, interface, *changes]),
+                            succeeds=False)
+        assert message in error["message"], error
+    applied = client.call("apply_change_set", apply_request(workspace_id, 0, "C", [
+        version, plain, interface, export, bind, provider,
+        implementation("other", constant(19), local("plain")),
+        {"op": "put_interface", "id": "other_api", "name": "other", "public_contract": local("plain")},
+        {**bind, "interface": local("other_api"), "implementation": local("other")},
+    ]))
+    committed = client.call("commit_workspace", scope(applied))
+    package = Path(committed["package_path"])
+    before = {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
+    with server(executable, root / "c-interface-import", python) as fresh:
+        loaded = fresh.call("import_package", {"path": str(package)})
+        assert loaded["snapshot_id"] == committed["snapshot_id"]
+        for optimize in (False, True):
+            artifact = fresh.call("build_package", {
+                "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
+                "artifact_kind": "c_shared", "optimize": optimize,
+            })
+            assert artifact["exports"] == {"c_interface.twice": "llmlang_c_twice"}, artifact
+            library = Path(artifact["artifact"])
+            header = Path(artifact["header"])
+            symbols = subprocess.check_output(["readelf", "--dyn-syms", "--wide", library], text=True)
+            assert {"llmlang_c_twice"} == set(re.findall(r"\bllmlang_c_\w+", symbols)), symbols
+            flags = subprocess.check_output(["readelf", "--dynamic", "--wide", library], text=True)
+            assert "(NEEDED)" in flags and "TEXTREL" not in flags
+            consumer = root / "c-consumer.c"
+            consumer.write_text(
+                f'#include "{header.name}"\n'
+                '#include <assert.h>\n'
+                'int main(void) { assert(llmlang_c_twice(INT64_C(21)) == INT64_C(42)); }\n'
+            )
+            program = root / "c-consumer"
+            subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-I", header.parent,
+                            consumer, library, "-o", program], check=True, timeout=30)
+            subprocess.run([program], check=True, timeout=10)
+            loader = root / "c-loader.c"
+            loader.write_text("""
+#include <assert.h>
+#include <dlfcn.h>
+#include <stdint.h>
+int main(int argc, char **argv) {
+    assert(argc == 2);
+    void *library = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
+    assert(library);
+    int64_t (*twice)(int64_t) = (int64_t (*)(int64_t))dlsym(library, "llmlang_c_twice");
+    assert(twice && twice(INT64_C(-21)) == INT64_C(-42));
+    assert(!dlsym(library, "llmlang_c_unknown"));
+    assert(dlclose(library) == 0);
+}
+""")
+            program = root / "c-loader"
+            subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", loader,
+                            "-ldl", "-o", program], check=True, timeout=30)
+            subprocess.run([program, library], check=True, timeout=10)
+    assert before == {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
+
+
+def check_c_aggregate_exports(client, executable, root, python):
+    workspace = client.call("create_package", {"name": "c_records", "language_version": "2.5.8.1.1"})
+    workspace_id = workspace["workspace_id"]
+
+    def declaration(id, name, fields, access="open", policy="structural"):
+        return [
+            {"op": "put_structure", "id": id, "name": f"c_records.{name}", "fields": fields, "parents": [],
+             "copy_policy": policy, "field_access": access},
+            {"op": "bind_structure", "name": f"c_records.{name}", "structure": local(id),
+             "expected_structure": None},
+        ]
+
+    def field(name, type):
+        return {"name": name, "type": type}
+
+    def export(name, signature, body, c_signature=None):
+        abi = {"abi": "linux-x86_64-sysv", "symbol": f"llmlang_c_{name}"}
+        if c_signature is not None:
+            abi["signature"] = c_signature
+        return [
+            {"op": "put_function", "id": name, "signature": signature, "canonical_body": body,
+             "provided_contract": local("plain")},
+            {"op": "put_interface", "id": f"{name}_api", "name": name, "public_contract": local("plain")},
+            {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(name),
+             "expected_implementation": None},
+            {"op": "put_export", "interface": local(f"{name}_api"), "declaration": abi},
+        ]
+
+    version = {"op": "set_version", "version": "1", "expected_version": None}
+    plain = {"op": "put_contract", "id": "plain", "rules": []}
+    mixed = "Structure<c_records.Mixed>"
+    packet = "Structure<c_records.Packet>"
+    for label, kwargs in [
+        ("private", {"access": "owner"}),
+        ("affine", {"policy": "forbidden"}),
+    ]:
+        rejected = client.call("apply_change_set", apply_request(workspace_id, 0, label, [
+            version, plain, *declaration("hidden", "Hidden", [field("value", "I64")], **kwargs),
+            *declaration("box", "Box", [field("inner", {"struct_impl_hash": local("hidden")})]),
+            *export("identity", "(input: Structure<c_records.Box>) -> Structure<c_records.Box>", "{ input }"),
+        ]), succeeds=False)
+        assert "requires open fields and structural copy" in rejected["message"], rejected
+    for label, alias, message in [
+        ("parameter-type", {"parameters": ["int"], "result": None}, "requires LLMLang I32"),
+        ("result-sign", {"parameters": [None], "result": "ssize_t"}, "requires LLMLang I64"),
+        ("arity", {"parameters": [], "result": None}, "parameter count does not match"),
+    ]:
+        rejected = client.call("apply_change_set", apply_request(workspace_id, 0, label, [
+            version, plain, *export("wrong", "(input: U64) -> U64", "{ return input; }", alias),
+        ]), succeeds=False)
+        assert message in rejected["message"], rejected
+
+    aliases = [("fd", "int", "I32"), ("count", "size_t", "U64"), ("result", "ssize_t", "I64")]
+    alias_exports = [operation for name, spelling, kind in aliases for operation in
+                     export(name, f"(input: {kind}) -> {kind}", "{ return input; }",
+                            {"parameters": [spelling], "result": spelling})]
+    applied = client.call("apply_change_set", apply_request(workspace_id, 0, "C-aggregates", [
+        version, plain,
+        *alias_exports,
+        *declaration("mixed", "Mixed", [field("weight", "F64"), field("count", "I64")]),
+        *declaration("packet", "Packet", [
+            field("pair", {"struct_impl_hash": local("mixed")}), field("tag", "U8"),
+        ]),
+        *export("amend", f"(input: {mixed}, delta: I64) -> {mixed}", """{
+            record::c_records::Mixed { weight: input.weight * 2.0, count: input.count + delta }
+        }"""),
+        *export("retag", f"(input: {packet}, tag: U8) -> {packet}", """{
+            record::c_records::Packet { pair: input.pair, tag: tag }
+        }"""),
+    ]))
+    committed = client.call("commit_workspace", scope(applied))
+    package = Path(committed["package_path"])
+    snapshot_bytes = {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
+    ids = applied["identities"]
+    mix_tag = f"llmlang_record_{ids['mixed']}"
+    packet_tag = f"llmlang_record_{ids['packet']}"
+    with server(executable, root / "c-records-import", python) as fresh:
+        loaded = fresh.call("import_package", {"path": str(package)})
+        assert loaded["snapshot_id"] == committed["snapshot_id"]
+        for optimized in (False, True):
+            artifact = fresh.call("build_package", {
+                "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
+                "artifact_kind": "c_shared", "optimize": optimized,
+            })
+            assert artifact["exports"] == {f"c_records.{name}": f"llmlang_c_{name}"
+                                           for name in ("amend", "retag", "fd", "count", "result")}
+            header = Path(artifact["header"])
+            library = Path(artifact["artifact"])
+            symbols = subprocess.check_output(["readelf", "--dyn-syms", "--wide", library], text=True)
+            assert set(artifact["exports"].values()) == set(re.findall(r"\bllmlang_c_\w+", symbols)), symbols
+            packed = subprocess.run(
+                ["cc", "-std=c17", "-x", "c", "-fsyntax-only", "-I", header.parent, "-"],
+                input=f'#pragma pack(push, 1)\n#include "{header.name}"\n#pragma pack(pop)\n',
+                text=True, capture_output=True, timeout=30,
+            )
+            assert packed.returncode != 0 and "layout mismatch" in packed.stderr, packed
+            source = root / "c-record-consumer.c"
+            source.write_text(f"""
+#include "{header.name}"
+#include "{header.name}"
+#include <assert.h>
+#include <dlfcn.h>
+typedef struct {mix_tag} mixed;
+typedef struct {packet_tag} packet;
+_Static_assert(sizeof(mixed) == 16 && _Alignof(mixed) == 8, "mixed layout");
+_Static_assert(offsetof(mixed, llmlang_field_count) == 8, "mixed count");
+_Static_assert(sizeof(packet) == 24 && _Alignof(packet) == 8, "packet layout");
+_Static_assert(offsetof(packet, llmlang_field_tag) == 16, "packet tag");
+_Static_assert(sizeof(packet[2]) == 48, "packet stride");
+
+int main(int argc, char **argv) {{
+    assert(argc == 2);
+    int (*fd)(int) = llmlang_c_fd;
+    size_t (*count)(size_t) = llmlang_c_count;
+    ssize_t (*result_value)(ssize_t) = llmlang_c_result;
+    assert(fd(-1900000000) == -1900000000);
+    assert(count(SIZE_MAX) == SIZE_MAX);
+    assert(result_value(-INT64_C(4000000007)) == -INT64_C(4000000007));
+    mixed input = {{ .llmlang_field_weight = 2.25, .llmlang_field_count = INT64_C(-47) }};
+    mixed result = llmlang_c_amend(input, INT64_C(100));
+    assert(result.llmlang_field_weight == 4.5 && result.llmlang_field_count == 53);
+    packet original = {{ .llmlang_field_pair = input, .llmlang_field_tag = UINT8_C(7) }};
+    packet first = llmlang_c_retag(original, UINT8_C(253));
+    assert(first.llmlang_field_tag == 253);
+    assert(first.llmlang_field_pair.llmlang_field_weight == 2.25);
+    assert(first.llmlang_field_pair.llmlang_field_count == -47);
+    void *handle = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
+    assert(handle);
+    packet (*retag)(packet, uint8_t) = (packet (*)(packet, uint8_t))dlsym(handle, "llmlang_c_retag");
+    assert(retag);
+    packet dynamic = retag(original, UINT8_C(251));
+    assert(dynamic.llmlang_field_tag == 251);
+    assert(dynamic.llmlang_field_pair.llmlang_field_count == -47);
+    assert(dynamic.llmlang_field_pair.llmlang_field_weight == 2.25);
+    assert(dlclose(handle) == 0);
+}}
+""")
+            program = root / "c-record-consumer"
+            subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror",
+                            "-O2" if optimized else "-O0", "-I", header.parent,
+                            source, library, "-ldl", "-o", program], check=True, timeout=30)
+            subprocess.run([program, library], check=True, timeout=10)
+    assert snapshot_bytes == {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

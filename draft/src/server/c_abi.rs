@@ -1,0 +1,625 @@
+//! Emit hosted adapters and C declarations from the same selected signatures.
+
+use super::{native, native_record, scalar_source, validation, Package, Result, ServerError};
+use llmlang_spg::{
+    structure::{CopyPolicy, FieldAccess, MemberType},
+    CExport, CImport, CTypeAlias, Graph,
+};
+use quote::{format_ident, quote};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
+
+const ERRNO_SYMBOL: &str = "llmlang_c_errno_location";
+
+const HEADER: &str = "/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n";
+
+struct Record {
+    hash: String,
+    members: Vec<(String, String)>,
+}
+
+struct Provider {
+    signature: Value,
+    parameters: Vec<String>,
+    result: String,
+    checked_scalar: bool,
+}
+
+struct Records<'a> {
+    package: &'a Package,
+    checked: BTreeSet<String>,
+    definitions: Vec<Record>,
+    callbacks: BTreeMap<String, (Vec<String>, String)>,
+}
+
+fn tag(hash: &str) -> String {
+    format!("llmlang_record_{hash}")
+}
+
+fn scalar_type(name: &str) -> Result<&'static str> {
+    llmlang_spg::c_scalar_type(name)
+        .map(|(spelling, _, _)| spelling)
+        .ok_or_else(|| validation(format!("type {name} has no supported C ABI representation")))
+}
+
+impl<'a> Records<'a> {
+    fn new(package: &'a Package) -> Self {
+        Self {
+            package,
+            checked: BTreeSet::new(),
+            definitions: Vec::new(),
+            callbacks: BTreeMap::new(),
+        }
+    }
+
+    fn require(&mut self, hash: &str) -> Result<()> {
+        enum Work {
+            Visit(String),
+            Finish(Record),
+        }
+        let mut work = vec![Work::Visit(hash.into())];
+        while let Some(step) = work.pop() {
+            let hash = match step {
+                Work::Finish(record) => {
+                    self.definitions.push(record);
+                    continue;
+                }
+                Work::Visit(hash) if self.checked.insert(hash.clone()) => hash,
+                Work::Visit(_) => continue,
+            };
+            let declaration = native_record::load(self.package, &hash)?;
+            if !matches!(
+                (declaration.field_access, declaration.copy_policy),
+                (FieldAccess::Open, CopyPolicy::Structural)
+            ) {
+                return Err(validation(format!(
+                    "C record {} requires open fields and structural copy",
+                    declaration.name
+                )));
+            }
+
+            let mut members = Vec::new();
+            let mut nested = Vec::new();
+            for parent in declaration.parents {
+                members.push((
+                    parent.name,
+                    format!("struct {}", tag(&parent.struct_impl_hash)),
+                ));
+                nested.push(parent.struct_impl_hash);
+            }
+            for field in declaration.fields {
+                let spelling = match field.kind {
+                    MemberType::Scalar(name) => scalar_type(&name)?.into(),
+                    MemberType::Structure { struct_impl_hash } => {
+                        let spelling = format!("struct {}", tag(&struct_impl_hash));
+                        nested.push(struct_impl_hash);
+                        spelling
+                    }
+                };
+                members.push((field.name, spelling));
+            }
+            work.push(Work::Finish(Record { hash, members }));
+            work.extend(nested.into_iter().rev().map(Work::Visit));
+        }
+        Ok(())
+    }
+
+    fn check_type(&mut self, kind: &Value, alias: Option<CTypeAlias>) -> Result<String> {
+        if let Some(alias) = alias {
+            let (spelling, expected) = alias.linux_x86_64();
+            if kind.as_str() != Some(expected) {
+                return Err(validation(format!(
+                    "C type {spelling} requires LLMLang {expected} for Linux x86-64 System V"
+                )));
+            }
+            return Ok(spelling.into());
+        }
+        if let Some(spelling) = kind.as_str() {
+            if let Some((parameters, result)) =
+                llmlang_spg::c_function_type(&self.package.manifest.language_version, spelling)
+            {
+                let name = format!("llmlang_c_fn_{}", spelling.replace(['<', '>', ','], "_"));
+                let parameters = parameters
+                    .into_iter()
+                    .map(callback_operand)
+                    .collect::<Result<_>>()?;
+                let result = if result == "Unit" {
+                    "void".into()
+                } else {
+                    callback_operand(result)?
+                };
+                self.callbacks.insert(name.clone(), (parameters, result));
+                return Ok(name);
+            }
+        }
+        if let Some(hash) = kind.get("struct_impl_hash").and_then(Value::as_str) {
+            self.require(hash)?;
+        }
+        boundary_type(kind)
+    }
+
+    fn provider(&mut self, function: &Value, export: &CExport) -> Result<Provider> {
+        let signature = self
+            .package
+            .function_signature(function)
+            .map_err(validation)?;
+        if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous {
+            return Err(validation(
+                "C exports require an ordinary synchronous signature",
+            ));
+        }
+        let typed = signature.typed;
+        if typed.get("type_parameters").is_some() {
+            return Err(validation("C exports require a concrete signature"));
+        }
+        let parameters = typed["parameters"].as_array().expect("parsed signature");
+        if export.symbol == ERRNO_SYMBOL
+            && (!parameters.is_empty() || typed["result"] != "CMutPtr<I32>")
+        {
+            return Err(validation("C errno accessor requires () -> CMutPtr<I32>"));
+        }
+        let aliases = export.signature.as_ref();
+        if aliases.is_some_and(|aliases| aliases.parameters.len() != parameters.len()) {
+            return Err(validation(
+                "C export signature parameter count does not match the provider",
+            ));
+        }
+        let c_parameters = parameters
+            .iter()
+            .enumerate()
+            .map(|(index, parameter)| {
+                self.check_type(
+                    &parameter["type"],
+                    aliases.and_then(|aliases| aliases.parameters[index]),
+                )
+            })
+            .collect::<Result<_>>()?;
+        let result = &typed["result"];
+        let c_result = self.check_type(result, aliases.and_then(|aliases| aliases.result))?;
+        let checked_scalar = scalar_source::supported_signature(self.package, function);
+        if function["canonical_body"]
+            .as_str()
+            .is_some_and(native::uses_source_primitive)
+        {
+            return Err(validation(
+                "source primitive wrappers cannot be exported as C functions",
+            ));
+        }
+        Ok(Provider {
+            signature: typed,
+            parameters: c_parameters,
+            result: c_result,
+            checked_scalar,
+        })
+    }
+
+    fn write_header(self, header: &mut String) -> Result<()> {
+        for (name, (parameters, result)) in self.callbacks {
+            let guard = name.to_ascii_uppercase();
+            let parameters = if parameters.is_empty() {
+                "void".into()
+            } else {
+                parameters.join(", ")
+            };
+            writeln!(
+                header,
+                "#ifndef {guard}\n#define {guard}\ntypedef {result} (*{name})({parameters});\n\
+                 _Static_assert(sizeof({name}) == 8 && _Alignof({name}) == 8, \"LLMLang C function pointer ABI mismatch\");\n#endif\n"
+            ).unwrap();
+        }
+        if self.definitions.is_empty() {
+            return Ok(());
+        }
+        let mut combined = self.package.clone();
+        combined.manifest.dependencies.clear();
+        let graph = Graph::from_package(&combined).map_err(validation)?;
+        for record in self.definitions {
+            let tag = tag(&record.hash);
+            let guard = tag.to_ascii_uppercase();
+            let type_hash = self.package.tables["structures"][&record.hash]["type_hash"]
+                .as_str()
+                .expect("admitted structure type");
+            let layout = graph
+                .c_structure_layout(type_hash)
+                .ok_or_else(|| validation("missing target layout for C export record"))?;
+            writeln!(header, "#ifndef {guard}\n#define {guard}\nstruct {tag} {{").unwrap();
+            for (name, kind) in &record.members {
+                writeln!(header, "    {kind} llmlang_field_{name};").unwrap();
+            }
+            writeln!(header, "}};").unwrap();
+            for (expression, expected) in [
+                (format!("sizeof(struct {tag})"), layout.size),
+                (format!("_Alignof(struct {tag})"), layout.alignment),
+            ] {
+                writeln!(header, "_Static_assert({expression} == {expected}, \"LLMLang {tag} layout mismatch\");").unwrap();
+            }
+            for ((name, _), offset) in record.members.iter().zip(&layout.field_offsets) {
+                writeln!(header,
+                    "_Static_assert(offsetof(struct {tag}, llmlang_field_{name}) == {offset}, \"LLMLang {tag}.{name} layout mismatch\");"
+                ).unwrap();
+            }
+            writeln!(header, "#endif\n").unwrap();
+        }
+        Ok(())
+    }
+}
+
+fn callback_operand(kind: &str) -> Result<String> {
+    if let Some((pointee, mutable)) =
+        llmlang_spg::c_pointer_type(llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, kind)
+    {
+        let c_type = if pointee == "Void" {
+            "void".into()
+        } else {
+            callback_operand(pointee)?
+        };
+        return Ok(if mutable {
+            format!("{c_type} *")
+        } else {
+            format!("const {c_type} *")
+        });
+    }
+    Ok(scalar_type(kind)?.into())
+}
+
+fn boundary_type(kind: &Value) -> Result<String> {
+    if let Some(kind) = kind.as_str().filter(|spelling| {
+        llmlang_spg::c_pointer_type(llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, spelling)
+            .is_some()
+    }) {
+        return callback_operand(kind);
+    }
+    if let Some(hash) = kind.get("struct_impl_hash").and_then(Value::as_str) {
+        return Ok(format!("struct {}", tag(hash)));
+    }
+    let name = kind
+        .as_str()
+        .filter(|kind| *kind == "Bool" || llmlang_spg::scalar_integer_kind(kind).is_some())
+        .ok_or_else(|| {
+            validation(format!(
+                "type {kind} has no supported C export representation"
+            ))
+        })?;
+    Ok(scalar_type(name)?.into())
+}
+
+pub(super) fn import_declaration(package: &Package, row: &Value) -> Result<Option<CImport>> {
+    let Some(value) = row.get("c_import") else {
+        return Ok(None);
+    };
+    let import = CImport::from_value(
+        &package.manifest,
+        value,
+        llmlang_spg::target_scope(row).map_err(validation)?,
+    )
+    .map_err(validation)?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    import.check_signature(&signature).map_err(validation)?;
+    let parameters = signature.typed["parameters"]
+        .as_array()
+        .expect("parsed signature");
+    let mut records = Records::new(package);
+    for kind in parameters
+        .iter()
+        .map(|parameter| &parameter["type"])
+        .chain([&signature.typed["result"]])
+    {
+        if let Some(hash) = kind.get("struct_impl_hash").and_then(Value::as_str) {
+            records.require(hash)?;
+        }
+    }
+    Ok(Some(import))
+}
+
+fn linked_symbol(import: &CImport) -> String {
+    format!("llmlang_import_{}_{}", import.archive_sha256, import.symbol)
+}
+
+pub(super) fn emit_import(
+    package: &Package,
+    row: &Value,
+    import: &CImport,
+    public: bool,
+) -> Result<proc_macro2::TokenStream> {
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    let version = &package.manifest.language_version;
+    let parameters = signature["parameters"]
+        .as_array()
+        .expect("parsed signature");
+    let mut args = Vec::new();
+    let mut declarations = Vec::new();
+    for (index, parameter) in parameters.iter().enumerate() {
+        let name = format_ident!("arg_{index}");
+        let ty = native::library_type(version, &parameter["type"], true)?;
+        declarations.push(quote!(#name: #ty));
+        args.push(name);
+    }
+    let result = native::library_type(version, &signature["result"], false)?;
+    let implementation = row["impl_hash"].as_str().expect("implementation hash");
+    let wrapper = native::source_symbol(implementation);
+    let native = format_ident!("foreign_{implementation}");
+    let symbol = linked_symbol(import);
+    let public = public.then(|| quote!(pub));
+    let safety = llmlang_spg::c_pointer_signature(version, &signature).then(|| quote!(unsafe));
+    Ok(quote! {
+        #public #safety fn #wrapper(#(#declarations),*) -> #result {
+            extern "C" {
+                #[link_name = #symbol]
+                fn #native(#(#declarations),*) -> #result;
+            }
+            unsafe { #native(#(#args),*) }
+        }
+    })
+}
+
+pub(super) fn stage_archives(
+    imports: &BTreeMap<String, CImport>,
+    inputs: &BTreeMap<String, PathBuf>,
+    directory: &Path,
+) -> Result<Vec<String>> {
+    let mut needed = BTreeMap::<_, BTreeMap<_, _>>::new();
+    for import in imports.values() {
+        needed
+            .entry(&import.archive_sha256)
+            .or_default()
+            .insert(&import.symbol, linked_symbol(import));
+    }
+    let mut libraries = Vec::new();
+    for (digest, symbols) in needed {
+        let path = inputs.get(digest).ok_or_else(|| {
+            ServerError::new("BuildFailed", format!("missing C import archive {digest}"))
+        })?;
+        let original = directory.join(format!("provider_{digest}.a"));
+        fs::copy(path, &original).map_err(|error| {
+            ServerError::new(
+                "BuildFailed",
+                format!("cannot read C import archive {digest}: {error}"),
+            )
+        })?;
+        let bytes = fs::read(&original)?;
+        if format!("{:x}", Sha256::digest(&bytes)) != *digest {
+            return Err(ServerError::new(
+                "BuildFailed",
+                format!("C import archive {digest} SHA-256 mismatch"),
+            ));
+        }
+        if !bytes.starts_with(
+            b"!<arch>
+",
+        ) {
+            return Err(ServerError::new(
+                "BuildFailed",
+                "C import requires a regular static archive",
+            ));
+        }
+        drop(bytes);
+        let headers = inspect_archive(
+            Command::new("readelf")
+                .args(["--file-header", "--syms", "--wide"])
+                .arg(&original),
+        )?;
+        let machines: Vec<_> = headers
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix("Machine:"))
+            .collect();
+        if machines.is_empty()
+            || machines
+                .iter()
+                .any(|machine| machine.trim() != "Advanced Micro Devices X86-64")
+            || headers.lines().any(|line| {
+                let line = line.trim();
+                line.strip_prefix("Type:")
+                    .is_some_and(|kind| !kind.trim_start().starts_with("REL "))
+                    || line
+                        .strip_prefix("Class:")
+                        .is_some_and(|class| class.trim() != "ELF64")
+                    || line
+                        .strip_prefix("Data:")
+                        .is_some_and(|data| !data.contains("little endian"))
+            })
+        {
+            return Err(ServerError::new(
+                "BuildFailed",
+                "C import archive requires x86-64 ELF relocatable members",
+            ));
+        }
+        let mut definitions = BTreeMap::<_, Vec<_>>::new();
+        for line in headers.lines() {
+            let columns: Vec<_> = line.split_whitespace().collect();
+            if let [number, _, _, kind, "GLOBAL" | "WEAK", _, section, name, ..] =
+                columns.as_slice()
+            {
+                if number.ends_with(':') && *section != "UND" {
+                    definitions
+                        .entry(*name)
+                        .or_default()
+                        .push((*kind, columns[4]));
+                }
+            }
+        }
+        let mut rename = String::new();
+        // Pull the selected symbols and their archive dependencies before
+        // linking Rust. The Rust runtime must not select unrelated members.
+        let mut collect = Command::new("ld");
+        collect.args(["-m", "elf_x86_64", "-r"]);
+        for (symbol, linked) in symbols {
+            if definitions.get(symbol.as_str()).map(Vec::as_slice)
+                != Some(&[("FUNC", "GLOBAL")][..])
+            {
+                return Err(ServerError::new(
+                    "BuildFailed",
+                    format!(
+                    "C import archive {digest} must define function symbol {symbol} exactly once"
+                ),
+                ));
+            }
+            writeln!(rename, "{symbol} {linked}").unwrap();
+            collect.arg("-u").arg(linked);
+        }
+        let mapping = directory.join(format!("provider_{digest}.symbols"));
+        fs::write(&mapping, rename)?;
+        let renamed = directory.join(format!("renamed_{digest}.a"));
+        let objcopy = std::env::var_os("OBJCOPY").unwrap_or_else(|| "objcopy".into());
+        inspect_archive(
+            Command::new(objcopy)
+                .arg("--redefine-syms")
+                .arg(mapping)
+                .arg(original)
+                .arg(&renamed),
+        )?;
+        let members = directory.join(format!("provider_{digest}.o"));
+        inspect_archive(collect.arg(renamed).arg("-o").arg(&members))?;
+        let library = format!("llmlang_import_{digest}");
+        let staged = directory.join(format!("lib{library}.a"));
+        inspect_archive(Command::new("ar").arg("rcs").arg(staged).arg(members))?;
+        libraries.push(library);
+    }
+    Ok(libraries)
+}
+
+fn inspect_archive(command: &mut Command) -> Result<String> {
+    let tool = command.get_program().to_string_lossy().into_owned();
+    let result = command
+        .env("LC_ALL", "C")
+        .output()
+        .map_err(|error| ServerError::new("BuildFailed", format!("{tool}: {error}")))?;
+    if !result.status.success() {
+        return Err(ServerError::new(
+            "BuildFailed",
+            format!("{tool}: {}", String::from_utf8_lossy(&result.stderr).trim()),
+        ));
+    }
+    Ok(String::from_utf8_lossy(&result.stdout).into_owned())
+}
+
+pub(super) fn check_provider(
+    package: &Package,
+    function: &Value,
+    declaration: &Value,
+) -> Result<()> {
+    let export = CExport::from_value(&package.manifest, declaration).map_err(validation)?;
+    Records::new(package).provider(function, &export).map(drop)
+}
+
+pub(super) fn wrap(
+    package: &Package,
+    exports: &BTreeMap<String, String>,
+    declarations: &BTreeMap<String, CExport>,
+    output: &mut native::Output,
+) -> Result<String> {
+    let mut names = BTreeSet::new();
+    let mut records = Records::new(package);
+    let mut prototypes = String::new();
+    let mut has_pointers = false;
+    for (index, (name, implementation)) in exports.iter().enumerate() {
+        let declaration = &declarations[name];
+        if !names.insert(&declaration.symbol) {
+            return Err(validation(format!(
+                "duplicate C export symbol {}",
+                declaration.symbol
+            )));
+        }
+        let row = &package.tables["functions"][implementation];
+        let provider = records.provider(row, declaration)?;
+        let signature = provider.signature;
+        let mut rust_parameters = Vec::new();
+        let mut c_parameters = Vec::new();
+        let mut arguments = Vec::new();
+        for (index, parameter) in signature["parameters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .enumerate()
+        {
+            let argument = format_ident!("arg_{index}");
+            let kind = &parameter["type"];
+            let rust_type = native::library_type(&package.manifest.language_version, kind, true)?;
+            rust_parameters.push(quote!(#argument: #rust_type));
+            c_parameters.push(format!("{} {argument}", provider.parameters[index]));
+            arguments.push(argument);
+        }
+        let result = &signature["result"];
+        let rust_result = native::library_type(&package.manifest.language_version, result, false)?;
+        let symbol = &declaration.symbol;
+        let wrapper = format_ident!("llmlang_c_adapter_{index}");
+        let symbol_id = native::source_symbol(implementation);
+        let version = &package.manifest.language_version;
+        has_pointers |= llmlang_spg::c_pointer_signature(version, &signature);
+        let unsafe_call = native::requires_unsafe_call(version, &signature, row);
+        let safety = unsafe_call.then(|| quote!(unsafe));
+        let call = if unsafe_call {
+            quote!(unsafe { #symbol_id(#(#arguments),*) })
+        } else {
+            quote!(#symbol_id(#(#arguments),*))
+        };
+        let body = if provider.checked_scalar {
+            quote! {
+                match #call {
+                    Ok(value) => value,
+                    Err(_) => std::process::abort(),
+                }
+            }
+        } else {
+            call
+        };
+        let foreign = output.local_tasks.then(|| {
+            quote! {
+                let _foreign = __llmlang_local_tasks::enter_foreign();
+            }
+        });
+        output.source.push_str(
+            &quote! {
+                #[export_name = #symbol]
+                pub #safety extern "C" fn #wrapper(#(#rust_parameters),*) -> #rust_result { #foreign #body }
+            }
+            .to_string(),
+        );
+        let parameters = if c_parameters.is_empty() {
+            "void".into()
+        } else {
+            c_parameters.join(", ")
+        };
+        writeln!(prototypes, "{} {symbol}({parameters});", provider.result).unwrap();
+    }
+    let mut header = HEADER.to_owned();
+    if has_pointers {
+        header.push_str("_Static_assert(sizeof(void *) == 8 && _Alignof(void *) == 8, \"LLMLang C pointer ABI mismatch\");\n\n");
+    }
+    if declarations
+        .values()
+        .any(|export| export.signature.is_some())
+    {
+        header.push_str(
+            "#include <sys/types.h>\n\
+             _Static_assert(sizeof(int) == 4 && _Alignof(int) == 4, \"LLMLang C int ABI mismatch\");\n\
+             _Static_assert(sizeof(size_t) == 8 && _Alignof(size_t) == 8 && (size_t)-1 > 0, \"LLMLang C size_t ABI mismatch\");\n\
+             _Static_assert(sizeof(ssize_t) == 8 && _Alignof(ssize_t) == 8 && (ssize_t)-1 < 0, \"LLMLang C ssize_t ABI mismatch\");\n\n"
+        );
+    }
+    records.write_header(&mut header)?;
+    header.push_str(&prototypes);
+    if declarations
+        .values()
+        .any(|declaration| declaration.symbol == ERRNO_SYMBOL)
+    {
+        header.push_str(
+            "\n#define LLMLANG_ERRNO (*llmlang_c_errno_location())\n\
+             #ifdef LLMLANG_USE_LIBC_ERRNO\n\
+             #undef errno\n\
+             #define errno LLMLANG_ERRNO\n\
+             #endif\n",
+        );
+    }
+    output.exports = serde_json::json!(declarations
+        .iter()
+        .map(|(name, export)| (name, &export.symbol))
+        .collect::<BTreeMap<_, _>>());
+    Ok(header)
+}

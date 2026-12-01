@@ -1,0 +1,142 @@
+"""Publish native Linux x86-64 builtin wrappers through LLMLang MCP."""
+
+import argparse
+import json
+from pathlib import Path
+
+from mcp_client import connect
+
+
+EDITION = "2.5.8.1.1"
+VERSION = "2.5.8.1.1-atomics.1"
+LANES = ("Bool", "I8", "U8", "I16", "U16", "I32", "U32", "I64", "U64")
+
+
+def wrappers():
+    """Yield the exact wrapper names, signatures, and canonical bodies."""
+    yield "atomic_fence", "(order: AtomicOrder) -> Unit", "{ builtin__atomic_fence(order) }"
+    for lane in LANES:
+        cell = f"AtomicRef<{lane}>"
+        suffix = lane.lower()
+        operations = [
+            ("new", [("value", lane)], f"Atomic<{lane}>"),
+            ("load", [("cell", cell), ("order", "AtomicOrder")], lane),
+        ]
+        operations.extend(
+            (name, [("cell", cell), ("value", lane), ("order", "AtomicOrder")],
+             "Unit" if name == "store" else lane)
+            for name in ("store", "exchange", "fetch_and", "fetch_or", "fetch_xor", "fetch_nand")
+        )
+        if lane != "Bool":
+            operations.extend(
+                (name, [("cell", cell), ("value", lane), ("order", "AtomicOrder")], lane)
+                for name in ("fetch_add", "fetch_sub", "fetch_min", "fetch_max")
+            )
+        operations.extend(
+            (name, [("cell", cell), ("expected", lane), ("desired", lane),
+                    ("success", "AtomicOrder"), ("failure", "AtomicOrder")],
+             f"AtomicCompare<{lane}>")
+            for name in ("compare_exchange", "compare_exchange_weak")
+        )
+        for operation, parameters, result in operations:
+            name = f"atomic_{operation}_{suffix}"
+            args = ", ".join(f"{letter}: {kind}" for letter, kind in parameters)
+            references = ", ".join(letter for letter, _ in parameters)
+            yield name, f"({args}) -> {result}", f"{{ builtin__{name}({references}) }}"
+
+
+PTHREAD_CREATE = ("(handle: CMutPtr<U64>, attributes: CConstPtr<Void>, "
+                  "entry: CFunction<CMutPtr<Void>,CMutPtr<Void>>, context: CMutPtr<Void>) -> I32")
+PTHREAD_JOIN = "(handle: U64, result: CMutPtr<CMutPtr<Void>>) -> I32"
+
+
+def hosted_thread_wrappers():
+    yield ("task_run_pair_i64", "(first: ComputationI64, second: ComputationI64) -> Option<TaskPairI64>",
+           "{ builtin__task_run_pair_i64(first, second) }")
+    yield ("task_yield", "async () -> Unit", "{ builtin__task_yield() }")
+    yield ("task_cancel_new", "() -> TaskCancel", "{ builtin__task_cancel_new() }")
+    yield ("task_cancel", "(control: TaskCancelRef) -> Bool", "{ builtin__task_cancel(control) }")
+    yield ("task_cancel_requested", "(control: TaskCancelRef) -> Bool", "{ builtin__task_cancel_requested(control) }")
+    yield ("task_run_cancellable_pair_i64",
+           "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64)"
+           " -> Option<TaskPairOutcomeI64>",
+           "{ builtin__task_run_cancellable_pair_i64(first_control, first, second_control, second) }")
+    yield ("thread_pthread_create", PTHREAD_CREATE,
+           "{ builtin__thread_pthread_create(handle, attributes, entry, context) }")
+    yield ("thread_pthread_join", PTHREAD_JOIN, "{ builtin__thread_pthread_join(handle, result) }")
+    yield ("thread_spawn_i64", "(entry: ThreadEntryI64) -> Result<Thread<I64>,ThreadSpawnError>",
+           "{ builtin__thread_spawn_i64(entry) }")
+    yield ("thread_join_i64", "(handle: Thread<I64>) -> Result<I64,ThreadJoinError>",
+           "{ builtin__thread_join_i64(handle) }")
+    yield ("thread_run_scoped_i64",
+           "(entry: ScopedThreadEntryI64, parent: ScopedThreadParent) -> Result<I64,ScopedThreadError>",
+           "{ builtin__thread_run_scoped_i64(entry, parent) }")
+    yield ("thread_local_with_i64",
+           "(initialize: ThreadLocalInitI64, callback: ThreadLocalReadI64) -> Result<I64,ThreadLocalError>",
+           "{ builtin__thread_local_with_i64(initialize, callback) }")
+
+
+def libc_wrappers():
+    yield ("libc_linux_read", "(fd: I32, buffer: CMutPtr<U8>, count: U64) -> I64",
+           "{ builtin__libc_linux_read(fd, buffer, count) }")
+    yield ("libc_linux_write", "(fd: I32, buffer: CConstPtr<U8>, count: U64) -> I64",
+           "{ builtin__libc_linux_write(fd, buffer, count) }")
+    yield ("libc_errno_location", "() -> CMutPtr<I32>", "{ builtin__libc_errno_location() }")
+    yield ("libc_errno_get", "() -> I32", "{ builtin__libc_errno_get() }")
+    yield ("libc_errno_set", "(value: I32) -> Unit", "{ builtin__libc_errno_set(value) }")
+
+
+def publish(call, *, host_threads=False, libc=False):
+    """Create and commit the selected builtin snapshot using a parsed MCP caller."""
+    if libc:
+        version = "2.5.8.1.1-libc-threads.5" if host_threads else "2.5.8.1.1-libc.2"
+    else:
+        version = "2.5.8.1.1-host-threads.4" if host_threads else VERSION
+    workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
+    plain = {"local": "plain"}
+    operations = [
+        {"op": "set_version", "version": version, "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+    ]
+    declarations = list(wrappers())
+    if host_threads:
+        declarations.extend(hosted_thread_wrappers())
+    if libc:
+        declarations.extend(libc_wrappers())
+    for name, signature, body in declarations:
+        interface = f"{name}_interface"
+        operations.extend([
+            {"op": "put_function", "id": name, "signature": signature, "canonical_body": body,
+             "provided_contract": plain, "arch": "x86_64", "os": "linux"},
+            {"op": "put_interface", "id": interface, "name": f"builtin.{name}", "public_contract": plain},
+            {"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
+             "expected_implementation": None, "arch": "x86_64", "os": "linux"},
+        ])
+    updated = call("apply_change_set", {
+        "workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"],
+        "idempotency_key": version, "operations": operations,
+    })
+    return call("commit_workspace", {
+        "workspace_id": workspace["workspace_id"], "expected_revision": updated["revision"],
+    })
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--server", type=Path, required=True)
+    parser.add_argument("--state-dir", type=Path, required=True)
+    parser.add_argument("--python", default="python3")
+    parser.add_argument("--host-threads", action="store_true")
+    args = parser.parse_args()
+    with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
+        def call(name, arguments):
+            reply = client.call_tool(name, arguments)
+            if reply.get("isError"):
+                raise RuntimeError(reply["content"][0]["text"])
+            return reply["structuredContent"]
+
+        print(json.dumps(publish(call, host_threads=args.host_threads), indent=2))
+
+
+if __name__ == "__main__":
+    main()

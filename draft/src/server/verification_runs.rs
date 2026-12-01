@@ -183,11 +183,11 @@ fn project(
     let tables: BTreeMap<_, _> = program
         .tables
         .iter()
-        .filter(|(table, _)| {
+        .filter(|(table, rows)| {
             !matches!(
                 table.as_str(),
                 "verification_runs" | "verification_obligations"
-            )
+            ) && (table.as_str() != "exports" || !rows.is_empty())
         })
         .collect();
     let calls: BTreeMap<_, _> = program.tables["verification_obligations"]
@@ -230,6 +230,26 @@ fn project(
                 json!({"kind": "body_conformance", "caller_impl_hash": implementation}),
                 json!({"contract_hash": contract, "check_kind": kind, "primitive": primitive}),
                 check,
+            )?;
+        }
+    }
+    let unsupported_state = rows(report, "unsupported").filter(|check| check["kind"] == "state_contract");
+    let state_checks = unsupported_state
+        .chain(rows(report, "state_construction_checks"))
+        .chain(rows(report, "state_mutation_checks"));
+    for check in state_checks {
+        let Some(implementation) = check["implementation_hash"].as_str() else {
+            continue;
+        };
+        if program.tables["functions"].contains_key(implementation) {
+            add(
+                json!({"kind": "structure_contract_check", "caller_impl_hash": implementation,
+                       "struct_impl_hash": check["struct_impl_hash"]}),
+                json!({"contract_hash": check["contract_hash"], "rule_hash": check["rule_hash"],
+                       "check_boundary": check["check_boundary"], "check_kind": check["kind"],
+                       "callee_impl_hash": check["callee_impl_hash"],
+                       "step": check["step"], "writes": check["writes"], "reads": check["reads"]}),
+                Check { status: check["status"].as_str().unwrap_or("UNSUPPORTED"), evidence: check },
             )?;
         }
     }
@@ -433,8 +453,14 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
             file_digest(&server.backend.with_file_name("process_contract.py"))?,
         );
     }
-    Ok(json!({"server": server_digest()?, "sources": sources,
-        "scalar_tools": report["tools"], "floating_solver": report["floating_solver"]}))
+    let mut result = json!({"server": server_digest()?, "sources": sources,
+        "scalar_tools": report["tools"], "floating_solver": report["floating_solver"]});
+    if let Some(solver) = report.get("state_solver") {
+        result["sources"]["state.py"] = json!(file_digest(&support.join("state.py"))?);
+        result["state_solver"] = solver.clone();
+    }
+    Ok(result)
+
 }
 
 fn copy_blob(root: &Path, reference: &str, bytes: &[u8]) -> Result<()> {

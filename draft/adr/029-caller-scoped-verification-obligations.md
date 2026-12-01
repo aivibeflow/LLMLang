@@ -124,7 +124,6 @@ erDiagram
         hash identity_hash
         text aggregate_kind
         list ordered_member_types
-        ir representation_requirements
     }
     STRUCTURE_LAYOUTS {
         hash layout_hash PK

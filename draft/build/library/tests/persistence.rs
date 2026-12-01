@@ -78,6 +78,11 @@ fn round_trip_binary_and_protojson() {
         read(&with_text, "manifest.json")
     );
     for table in TABLES {
+        if table == "exports" {
+            assert!(!binary.join("exports.dump").exists());
+            assert!(!with_text.join("exports.json").exists());
+            continue;
+        }
         for extension in ["dump", "index.json"] {
             let name = format!("{table}.{extension}");
             assert_eq!(read(&binary, &name), read(&with_text, &name));
@@ -221,7 +226,7 @@ fn all_tables_round_trip_with_their_own_columns() {
         (
             "structure_types",
             TYPE,
-            json!({"type_hash": TYPE, "identity_hash": IDENTITY, "aggregate_kind": "struct", "ordered_member_types": [], "representation_requirements": {}}),
+            json!({"type_hash": TYPE, "identity_hash": IDENTITY, "aggregate_kind": "struct", "ordered_member_types": []}),
         ),
         (
             "structure_layouts",

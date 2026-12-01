@@ -1,0 +1,788 @@
+// Hosted local execution of cold stackless computations.
+
+mod __llmlang_local_tasks {
+    use std::cell::{Cell, OnceCell, UnsafeCell};
+    use std::collections::VecDeque;
+    use std::future::{poll_fn, Future};
+    use std::pin::Pin;
+    use std::ptr::NonNull;
+    use std::sync::{Arc, Condvar, Mutex, Weak};
+    use std::task::{Context, Poll, Wake, Waker};
+
+    #[derive(Debug, Eq, PartialEq)]
+    pub struct TaskPairI64 {
+        pub first: i64,
+        pub second: i64,
+    }
+
+    #[derive(Debug, Eq, PartialEq)]
+    pub struct TaskPairOutcomeI64 {
+        pub first: Option<i64>,
+        pub second: Option<i64>,
+    }
+
+    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+    enum Execution {
+        Runnable,
+        Running { pending_wake: bool },
+        Waiting,
+        Cleaning,
+        Terminal,
+    }
+
+    struct Slot {
+        generation: u64,
+        execution: Execution,
+        cancel_requested: bool,
+    }
+
+    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+    struct Interval {
+        task: usize,
+        generation: u64,
+        cancel_requested: bool,
+    }
+
+    struct State {
+        slots: Vec<Slot>,
+        runnable: VecDeque<usize>,
+        outstanding: usize,
+    }
+
+    impl State {
+        fn new(count: usize) -> Self {
+            Self {
+                slots: (0..count)
+                    .map(|_| Slot {
+                        generation: 0,
+                        execution: Execution::Runnable,
+                        cancel_requested: false,
+                    })
+                    .collect(),
+                runnable: (0..count).collect(),
+                outstanding: count,
+            }
+        }
+
+        fn dispatch(&mut self) -> Option<Interval> {
+            let task = self.runnable.pop_front()?;
+            let slot = &mut self.slots[task];
+            assert_eq!(slot.execution, Execution::Runnable);
+            slot.generation = slot
+                .generation
+                .checked_add(1)
+                .expect("wait generation exhausted");
+            slot.execution = Execution::Running {
+                pending_wake: false,
+            };
+            Some(Interval {
+                task,
+                generation: slot.generation,
+                cancel_requested: slot.cancel_requested,
+            })
+        }
+
+        // Return whether a parked task became newly runnable.
+        fn wake(&mut self, interval: Interval) -> bool {
+            let slot = &mut self.slots[interval.task];
+            if slot.generation != interval.generation {
+                return false;
+            }
+            match &mut slot.execution {
+                Execution::Running { pending_wake } => *pending_wake = true,
+                Execution::Waiting => {
+                    slot.execution = Execution::Runnable;
+                    self.runnable.push_back(interval.task);
+                    return true;
+                }
+                Execution::Runnable | Execution::Cleaning | Execution::Terminal => {}
+            }
+            false
+        }
+
+        fn request_cancel(&mut self, task: usize) -> Option<bool> {
+            let slot = &mut self.slots[task];
+            if slot.cancel_requested || slot.execution == Execution::Terminal {
+                return None;
+            }
+            slot.cancel_requested = true;
+            if slot.execution == Execution::Waiting {
+                slot.execution = Execution::Runnable;
+                self.runnable.push_back(task);
+                return Some(true);
+            }
+            Some(false)
+        }
+
+        fn running_slot(&mut self, interval: Interval) -> &mut Slot {
+            let slot = &mut self.slots[interval.task];
+            assert_eq!(slot.generation, interval.generation);
+            assert!(matches!(slot.execution, Execution::Running { .. }));
+            slot
+        }
+
+        fn finish_pending(&mut self, interval: Interval) {
+            let slot = self.running_slot(interval);
+            let requeue = slot.cancel_requested
+                || slot.execution == (Execution::Running { pending_wake: true });
+            slot.execution = if requeue {
+                Execution::Runnable
+            } else {
+                Execution::Waiting
+            };
+            if requeue {
+                self.runnable.push_back(interval.task);
+            }
+        }
+
+        fn begin_cleanup(&mut self, interval: Interval) {
+            self.running_slot(interval).execution = Execution::Cleaning;
+        }
+
+        fn settle(&mut self, interval: Interval) {
+            let slot = &mut self.slots[interval.task];
+            assert_eq!(slot.generation, interval.generation);
+            assert_eq!(slot.execution, Execution::Cleaning);
+            slot.execution = Execution::Terminal;
+            self.outstanding -= 1;
+        }
+    }
+
+    struct Queue {
+        state: Mutex<State>,
+        changed: Condvar,
+    }
+
+    impl Queue {
+        fn new(count: usize) -> Arc<Self> {
+            Arc::new(Self {
+                state: Mutex::new(State::new(count)),
+                changed: Condvar::new(),
+            })
+        }
+
+        fn next(&self) -> Option<Interval> {
+            let mut state = self.state.lock().unwrap();
+            loop {
+                if let Some(interval) = state.dispatch() {
+                    return Some(interval);
+                }
+                if state.outstanding == 0 {
+                    return None;
+                }
+                state = self.changed.wait(state).unwrap();
+            }
+        }
+    }
+
+    struct CancelTarget {
+        queue: Weak<Queue>,
+        task: usize,
+    }
+
+    pub struct TaskCancel {
+        requested: Cell<bool>,
+        target: OnceCell<CancelTarget>,
+    }
+
+    pub fn task_cancel_new() -> TaskCancel {
+        TaskCancel {
+            requested: Cell::new(false),
+            target: OnceCell::new(),
+        }
+    }
+
+    pub fn task_cancel_requested(control: &TaskCancel) -> bool {
+        control.requested.get()
+    }
+
+    pub fn task_cancel(control: &TaskCancel) -> bool {
+        if control.requested.get() {
+            return false;
+        }
+        if let Some(target) = control.target.get() {
+            let Some(queue) = target.queue.upgrade() else {
+                return false;
+            };
+            let enqueued = queue.state.lock().unwrap().request_cancel(target.task);
+            let Some(enqueued) = enqueued else {
+                return false;
+            };
+            if enqueued {
+                queue.changed.notify_one();
+            }
+        }
+        control.requested.set(true);
+        true
+    }
+
+    struct Registration {
+        queue: Weak<Queue>,
+        interval: Interval,
+    }
+
+    impl Wake for Registration {
+        fn wake(self: Arc<Self>) {
+            self.wake_by_ref();
+        }
+
+        fn wake_by_ref(self: &Arc<Self>) {
+            if let Some(queue) = self.queue.upgrade() {
+                let enqueued = queue.state.lock().unwrap().wake(self.interval);
+                if enqueued {
+                    queue.changed.notify_one();
+                }
+            }
+        }
+    }
+
+    thread_local! {
+        static EXECUTING: Cell<bool> = const { Cell::new(false) };
+        static FOREIGN: Cell<bool> = const { Cell::new(false) };
+        static ACTIVE_TASK: Cell<Option<NonNull<TaskContext>>> = const { Cell::new(None) };
+    }
+
+    #[derive(Default)]
+    struct TaskContext {
+        errno: UnsafeCell<i32>,
+    }
+
+    struct ActiveTask<'a> {
+        previous: Option<NonNull<TaskContext>>,
+        _context: &'a TaskContext,
+    }
+
+    impl TaskContext {
+        fn enter(&self) -> ActiveTask<'_> {
+            ActiveTask {
+                previous: ACTIVE_TASK.replace(Some(NonNull::from(self))),
+                _context: self,
+            }
+        }
+    }
+
+    impl Drop for ActiveTask<'_> {
+        fn drop(&mut self) {
+            ACTIVE_TASK.set(self.previous);
+        }
+    }
+
+    pub fn current_errno() -> Option<*mut i32> {
+        ACTIVE_TASK.get().map(|context| {
+            // The interval guard retains the task context on this OS thread
+            // until the poll and any terminal cleanup finish.
+            unsafe { context.as_ref().errno.get() }
+        })
+    }
+
+    pub struct ForeignGuard(bool);
+
+    pub fn enter_foreign() -> ForeignGuard {
+        ForeignGuard(FOREIGN.replace(true))
+    }
+
+    impl Drop for ForeignGuard {
+        fn drop(&mut self) {
+            FOREIGN.set(self.0);
+        }
+    }
+
+    struct ExecutionGuard;
+
+    impl ExecutionGuard {
+        fn enter() -> Option<Self> {
+            if FOREIGN.get() || EXECUTING.replace(true) {
+                return None;
+            }
+            Some(Self)
+        }
+    }
+
+    impl Drop for ExecutionGuard {
+        fn drop(&mut self) {
+            EXECUTING.set(false);
+        }
+    }
+
+    type Computation<'a> = Pin<Box<dyn Future<Output = i64> + 'a>>;
+
+    pub fn task_run_pair_i64<'a>(
+        first: impl Future<Output = i64> + 'a,
+        second: impl Future<Output = i64> + 'a,
+    ) -> Option<TaskPairI64> {
+        let _execution = ExecutionGuard::enter()?;
+        let outcomes = drive_pair(Queue::new(2), [Box::pin(first), Box::pin(second)]);
+        Some(TaskPairI64 {
+            first: outcomes.first.unwrap(),
+            second: outcomes.second.unwrap(),
+        })
+    }
+
+    pub fn task_run_cancellable_pair_i64<'a>(
+        first_control: &TaskCancel,
+        first: impl Future<Output = i64> + 'a,
+        second_control: &TaskCancel,
+        second: impl Future<Output = i64> + 'a,
+    ) -> Option<TaskPairOutcomeI64> {
+        let _execution = ExecutionGuard::enter()?;
+        if std::ptr::eq(first_control, second_control)
+            || first_control.target.get().is_some()
+            || second_control.target.get().is_some()
+        {
+            return None;
+        }
+        let queue = Queue::new(2);
+        // Controls are local to the dispatcher thread. Both are validated before
+        // either is attached or either future is polled.
+        for (task, control) in [first_control, second_control].into_iter().enumerate() {
+            assert!(control
+                .target
+                .set(CancelTarget {
+                    queue: Arc::downgrade(&queue),
+                    task
+                })
+                .is_ok());
+            if control.requested.get() {
+                queue.state.lock().unwrap().request_cancel(task);
+            }
+        }
+        Some(drive_pair(queue, [Box::pin(first), Box::pin(second)]))
+    }
+
+    fn drive_pair(queue: Arc<Queue>, [first, second]: [Computation<'_>; 2]) -> TaskPairOutcomeI64 {
+        let mut tasks = [Some(first), Some(second)];
+        let contexts: Box<[TaskContext; 2]> = Box::default();
+        let mut results = [None; 2];
+        while let Some(interval) = queue.next() {
+            let task = &mut tasks[interval.task];
+            let active = contexts[interval.task].enter();
+            let outcome = if interval.cancel_requested {
+                Poll::Ready(None)
+            } else {
+                let waker = Waker::from(Arc::new(Registration {
+                    queue: Arc::downgrade(&queue),
+                    interval,
+                }));
+                task.as_mut()
+                    .expect("runnable task has a future")
+                    .as_mut()
+                    .poll(&mut Context::from_waker(&waker))
+                    .map(Some)
+            };
+            match outcome {
+                Poll::Ready(value) => {
+                    queue.state.lock().unwrap().begin_cleanup(interval);
+                    drop(task.take());
+                    drop(active);
+                    results[interval.task] = value;
+                    queue.state.lock().unwrap().settle(interval);
+                }
+                Poll::Pending => {
+                    drop(active);
+                    queue.state.lock().unwrap().finish_pending(interval);
+                }
+            }
+        }
+        let [first, second] = results;
+        TaskPairOutcomeI64 { first, second }
+    }
+
+    pub async fn task_yield() {
+        let mut first = true;
+        poll_fn(|context| {
+            if std::mem::take(&mut first) {
+                context.waker().wake_by_ref();
+                Poll::Pending
+            } else {
+                Poll::Ready(())
+            }
+        })
+        .await;
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn early_late_duplicate_and_stale_wakes() {
+            let mut state = State::new(2);
+            let first = state.dispatch().unwrap();
+            assert!(!state.wake(first));
+            assert!(!state.wake(first));
+            state.finish_pending(first);
+            let second = state.dispatch().unwrap();
+            state.finish_pending(second);
+            let resumed = state.dispatch().unwrap();
+            assert_eq!(resumed.task, first.task);
+            assert!(!state.wake(first));
+            assert!(state.wake(second));
+            assert!(!state.wake(second));
+            state.finish_pending(resumed);
+            let next = state.dispatch().unwrap();
+            assert_eq!(next.task, second.task);
+            assert!(!state.wake(second));
+            state.begin_cleanup(next);
+            state.settle(next);
+            assert!(!state.wake(next));
+            assert!(state.dispatch().is_none());
+            assert!(state.wake(resumed));
+            let final_interval = state.dispatch().unwrap();
+            state.begin_cleanup(final_interval);
+            state.settle(final_interval);
+            assert_eq!(state.outstanding, 0);
+            assert!(state.dispatch().is_none());
+        }
+
+        #[test]
+        fn ready_result_cannot_be_requeued() {
+            let mut state = State::new(1);
+            let interval = state.dispatch().unwrap();
+            state.wake(interval);
+            state.begin_cleanup(interval);
+            state.settle(interval);
+            assert!(!state.wake(interval));
+            assert_eq!(state.outstanding, 0);
+            assert!(state.dispatch().is_none());
+        }
+
+        #[test]
+        fn external_wake_after_park_and_false_notifications() {
+            let queue = Queue::new(1);
+            let interval = queue.next().unwrap();
+            queue.state.lock().unwrap().finish_pending(interval);
+            queue.changed.notify_one();
+            let remote_queue = Arc::downgrade(&queue);
+            let worker = std::thread::spawn(move || {
+                let waker = Waker::from(Arc::new(Registration {
+                    queue: remote_queue,
+                    interval,
+                }));
+                waker.wake_by_ref();
+                waker.wake_by_ref();
+            });
+            let resumed = queue.next().unwrap();
+            assert_eq!(resumed.task, interval.task);
+            assert_ne!(resumed.generation, interval.generation);
+            worker.join().unwrap();
+            {
+                let mut state = queue.state.lock().unwrap();
+                state.begin_cleanup(resumed);
+                state.settle(resumed);
+            }
+            assert!(queue.next().is_none());
+        }
+
+        #[test]
+        fn pending_future_resumes_on_owner_after_remote_wake() {
+            use std::sync::atomic::{AtomicBool, Ordering};
+            let owner = std::thread::current().id();
+            let ready = Arc::new(AtomicBool::new(false));
+            let (send, receive) = std::sync::mpsc::channel::<Waker>();
+            let published = Arc::clone(&ready);
+            let worker = std::thread::spawn(move || {
+                let waker = receive.recv().unwrap();
+                published.store(true, Ordering::Release);
+                waker.wake();
+            });
+            let pending = poll_fn(|context| {
+                assert_eq!(std::thread::current().id(), owner);
+                if ready.load(Ordering::Acquire) {
+                    Poll::Ready(41)
+                } else {
+                    send.send(context.waker().clone()).unwrap();
+                    Poll::Pending
+                }
+            });
+            let result = task_run_pair_i64(pending, async {
+                assert_eq!(std::thread::current().id(), owner);
+                51
+            });
+            assert_eq!(
+                result,
+                Some(TaskPairI64 {
+                    first: 41,
+                    second: 51
+                })
+            );
+            worker.join().unwrap();
+        }
+
+        #[test]
+        fn errno_stays_with_each_task_through_yield_and_cleanup() {
+            struct CheckCleanup {
+                address: *mut i32,
+                value: i32,
+            }
+
+            impl Drop for CheckCleanup {
+                fn drop(&mut self) {
+                    assert_eq!(current_errno(), Some(self.address));
+                    assert_eq!(unsafe { *self.address }, self.value);
+                }
+            }
+
+            async fn nested(address: *mut i32) {
+                assert_eq!(current_errno(), Some(address));
+                task_yield().await;
+                assert_eq!(current_errno(), Some(address));
+            }
+
+            async fn check(value: i32, sibling: &Cell<Option<*mut i32>>) -> i64 {
+                let address = current_errno().unwrap();
+                assert_eq!(unsafe { *address }, 0);
+                if let Some(other) = sibling.replace(Some(address)) {
+                    assert_ne!(other, address);
+                }
+                let cleanup = CheckCleanup { address, value };
+                unsafe {
+                    *address = value;
+                }
+                nested(address).await;
+                assert_eq!(unsafe { *address }, value);
+                drop(cleanup);
+                i64::from(value)
+            }
+
+            let addresses = Cell::new(None);
+            assert!(current_errno().is_none());
+            assert_eq!(
+                task_run_pair_i64(check(9, &addresses), check(11, &addresses)),
+                Some(TaskPairI64 {
+                    first: 9,
+                    second: 11
+                }),
+            );
+            assert!(current_errno().is_none());
+
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &first,
+                async {
+                    let address = current_errno().unwrap();
+                    let _cleanup = CheckCleanup { address, value: 27 };
+                    unsafe {
+                        *address = 27;
+                    }
+                    task_yield().await;
+                    panic!("cancelled computation resumed")
+                },
+                &second,
+                async {
+                    assert_eq!(unsafe { *current_errno().unwrap() }, 0);
+                    assert!(task_cancel(&first));
+                    7
+                },
+            );
+            assert_eq!(
+                result,
+                Some(TaskPairOutcomeI64 {
+                    first: None,
+                    second: Some(7)
+                })
+            );
+            assert!(current_errno().is_none());
+        }
+
+        #[test]
+        fn pre_cancelled_frame_only_drops_its_capture() {
+            struct Capture<'a>(&'a Cell<u64>);
+            impl Drop for Capture<'_> {
+                fn drop(&mut self) {
+                    self.0.set(self.0.get() + 1);
+                }
+            }
+
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let dropped = Cell::new(0);
+            let capture = Capture(&dropped);
+            assert!(task_cancel(&first));
+            let result = task_run_cancellable_pair_i64(
+                &first,
+                async move {
+                    drop(capture);
+                    panic!("pre-cancelled body ran")
+                },
+                &second,
+                async {
+                    assert_eq!(dropped.get(), 1);
+                    9
+                },
+            );
+            assert_eq!(
+                result,
+                Some(TaskPairOutcomeI64 {
+                    first: None,
+                    second: Some(9)
+                })
+            );
+            assert!(!task_cancel(&first));
+            assert!(!task_cancel(&second));
+            assert!(!task_cancel_requested(&second));
+        }
+
+        #[test]
+        fn parked_frame_settles_after_cancellation_and_drop() {
+            struct Parked<'a> {
+                entered: &'a Cell<bool>,
+                dropped: &'a Cell<bool>,
+            }
+            impl Future for Parked<'_> {
+                type Output = i64;
+                fn poll(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<i64> {
+                    assert!(!self.entered.replace(true));
+                    Poll::Pending
+                }
+            }
+            impl Drop for Parked<'_> {
+                fn drop(&mut self) {
+                    assert!(!self.dropped.replace(true));
+                }
+            }
+
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let (entered, dropped) = (Cell::new(false), Cell::new(false));
+            let parked = Parked {
+                entered: &entered,
+                dropped: &dropped,
+            };
+            let result = task_run_cancellable_pair_i64(&first, parked, &second, async {
+                assert!(entered.get());
+                assert!(task_cancel(&first));
+                assert!(!task_cancel(&first));
+                assert!(!dropped.get());
+                task_yield().await;
+                assert!(dropped.get());
+                11
+            });
+            assert_eq!(
+                result,
+                Some(TaskPairOutcomeI64 {
+                    first: None,
+                    second: Some(11)
+                })
+            );
+        }
+
+        #[test]
+        fn request_during_cleanup_keeps_the_return_value() {
+            struct Ready<'a>(&'a TaskCancel, &'a Cell<bool>);
+            impl Future for Ready<'_> {
+                type Output = i64;
+                fn poll(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<i64> {
+                    Poll::Ready(22)
+                }
+            }
+            impl Drop for Ready<'_> {
+                fn drop(&mut self) {
+                    assert!(task_cancel(self.0));
+                    assert!(!task_cancel(self.0));
+                    self.1.set(true);
+                }
+            }
+
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let dropped = Cell::new(false);
+            assert_eq!(
+                task_run_cancellable_pair_i64(&first, async { 0 }, &first, async { 1 }),
+                None
+            );
+            let result =
+                task_run_cancellable_pair_i64(&first, Ready(&first, &dropped), &second, async {
+                    assert!(dropped.get());
+                    assert!(task_cancel_requested(&first));
+                    assert!(task_cancel(&second));
+                    33
+                });
+            assert_eq!(
+                result,
+                Some(TaskPairOutcomeI64 {
+                    first: Some(22),
+                    second: Some(33)
+                })
+            );
+            let fresh = task_cancel_new();
+            assert_eq!(
+                task_run_cancellable_pair_i64(&fresh, async { 8 }, &second, async { 9 }),
+                None
+            );
+            assert!(fresh.target.get().is_none());
+        }
+
+        #[test]
+        fn completed_frame_is_dropped_before_next_dispatch() {
+            struct Ready<'a>(&'a Cell<bool>);
+            impl Future for Ready<'_> {
+                type Output = i64;
+                fn poll(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<i64> {
+                    Poll::Ready(11)
+                }
+            }
+            impl Drop for Ready<'_> {
+                fn drop(&mut self) {
+                    self.0.set(true);
+                }
+            }
+            let dropped = Cell::new(false);
+            let result = task_run_pair_i64(Ready(&dropped), async {
+                assert!(dropped.get());
+                22
+            });
+            assert_eq!(
+                result,
+                Some(TaskPairI64 {
+                    first: 11,
+                    second: 22
+                })
+            );
+        }
+
+        #[test]
+        fn drop_and_foreign_guards_preserve_execution_boundary() {
+            struct CheckDrop<'a>(&'a Cell<u64>);
+            impl Drop for CheckDrop<'_> {
+                fn drop(&mut self) {
+                    self.0.set(self.0.get() + 1);
+                }
+            }
+
+            let dropped = Cell::new(0);
+            let owned = CheckDrop(&dropped);
+            let cold = async move {
+                drop(owned);
+                1
+            };
+            assert_eq!(dropped.get(), 0);
+            let foreign = enter_foreign();
+            let nested = enter_foreign();
+            drop(nested);
+            assert_eq!(task_run_pair_i64(cold, async { 2 }), None);
+            assert_eq!(dropped.get(), 1);
+            drop(foreign);
+            let Some(result) = task_run_pair_i64(
+                async {
+                    let local = CheckDrop(&dropped);
+                    task_yield().await;
+                    assert_eq!(task_run_pair_i64(async { 4 }, async { 5 }), None);
+                    drop(local);
+                    8
+                },
+                async { 3 },
+            ) else {
+                panic!("ordinary entry must run")
+            };
+            assert_eq!(
+                result,
+                TaskPairI64 {
+                    first: 8,
+                    second: 3
+                }
+            );
+            assert_eq!(dropped.get(), 2);
+        }
+    }
+}
