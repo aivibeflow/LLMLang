@@ -6,7 +6,7 @@
 
 **Tracking** · [LL-014, public API shape](../../../PLAN.md#ll-014--choose-the-llmlang-facing-posix-api-shape) and [LL-015, first runtime slice](../../../PLAN.md#ll-015--define-the-first-portable-and-native-runtime-vertical-slices)
 
-**Decision update, 2026-12-01** · [ADR-060](../../../draft/adr/060-stdlib-io-sync-files.md) adopts the seven-operation regular-file interface as `stdlib.io`. The comparison and evidence below describe the research baseline. Additional operations remain research candidates.
+**Decision update, 2026-12-01** · [ADR-060](../../../draft/adr/060-stdlib-io-sync-files.md) adopts the seven-operation regular-file interface as `stdlib.io`. The public results use fixed-width byte counts and portable error variants. Backend diagnostics carry any native error details separately. The comparison and evidence below describe the research baseline. Additional operations remain research candidates.
 
 ## Question and scope
 

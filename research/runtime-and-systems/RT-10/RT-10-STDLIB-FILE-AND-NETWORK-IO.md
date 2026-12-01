@@ -13,6 +13,9 @@ selects seven synchronous regular-file operations under `stdlib.io` for the
 first Linux x86-64 profile. That decision uses a native path and a file-specific
 API. The scoped directory interface, generic byte streams with operation
 control, and separate sync and async namespaces below remain research proposals.
+The decision uses fixed-width byte counts and portable error variants. The
+optional platform error fields discussed below are a historical alternative.
+Backends keep native diagnostics outside public I/O results.
 The [synchronous file comparison](RT-10-SYNCHRONOUS-FILE-IO.md) maps the selected
 operations to C, C++, and Rust.
 

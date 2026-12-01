@@ -21,8 +21,10 @@ POSIX compatibility callers need the native return and error conventions.
 I/O on regular files. Calls can block the calling thread. The first target
 profile is hosted Linux x86-64. The POSIX compatibility interface has its own
 contracts for numeric descriptors, flags, return values, and `errno`.
-`stdlib.io` exposes typed results and owned handles. It leaves no public
-dependency on a particular syscall or libc entry point.
+`stdlib.io` exposes typed results and owned handles. Public standard-library
+I/O results use platform-independent types and meanings. Backends translate
+native outcomes to those results, including errors nested in compound
+operations. Byte counts and absolute offsets use `U64` on every target.
 
 ### Public operations
 
@@ -35,7 +37,7 @@ canonical SPG signature encoding to the relevant language components.
 | --- | --- |
 | `open` | `open(path: &Path, options: OpenOptions) -> Result<File, IoError>` |
 | `read` | `read(file: &mut File, dst: &mut [U8]) -> Result<ReadOutcome, IoError>` |
-| `write` | `write(file: &mut File, src: &[U8]) -> Result<Usize, IoError>` |
+| `write` | `write(file: &mut File, src: &[U8]) -> Result<U64, IoError>` |
 | `seek` | `seek(file: &mut File, from: SeekFrom) -> Result<U64, IoError>` |
 | `close` | `close(file: File) -> Result<Unit, IoError>` |
 | `read_exact` | `read_exact(file: &mut File, dst: &mut [U8]) -> Result<Unit, TransferError>` |
@@ -48,10 +50,10 @@ canonical SPG signature encoding to the relevant language components.
 | `OpenOptions` | Required fields `access: FileAccess`, `creation: FileCreation`, `truncate: Bool`, and `append: Bool`. |
 | `FileAccess` | `ReadOnly`, `WriteOnly`, or `ReadWrite`. |
 | `FileCreation` | `OpenExisting`, `OpenOrCreate`, or `CreateNew`. |
-| `ReadOutcome` | `Bytes(Usize)`, `Eof`, or `EmptyRequest`. The `Bytes` count is positive and at most the destination length. |
+| `ReadOutcome` | `Bytes(U64)`, `Eof`, or `EmptyRequest`. The `Bytes` count is positive and at most the destination length. |
 | `SeekFrom` | `Start(U64)`, `Current(I64)`, or `End(I64)`. Each payload is a byte offset. |
-| `IoError` | `InvalidInput`, `InvalidAccess`, `Interrupted`, `UnexpectedEof`, `WriteZero`, or `Native(I32)`. On Linux, `Native` carries a positive errno for other operating-system failures. |
-| `TransferError` | Required fields `cause: IoError` and `transferred: Usize`. The count is the total successful progress in the current call and is less than the requested length. |
+| `IoError` | A portable error enum. Its variants carry no payload. See the error categories below. |
+| `TransferError` | Required fields `cause: IoError` and `transferred: U64`. The count is the total successful progress in the current call and is less than the requested length. |
 
 ### Opening, seeking, and ownership
 
@@ -64,7 +66,36 @@ canonical SPG signature encoding to the relevant language components.
 - An empty `read` returns `EmptyRequest`, an empty `write` returns zero, and an empty `read_exact` or `write_all` succeeds. These cases perform no transfer and do not move the cursor.
 - A nonempty `read` or `write` checks the required access and returns `InvalidAccess` if it is absent. A successful `read` modifies exactly the returned prefix of the destination. A native zero count on a nonempty read returns `Eof` and consumes no bytes. A positive write count reports the accepted source prefix. Zero progress on a successful native write of a nonempty buffer returns `WriteZero`. A native interruption reported before progress returns `Interrupted`. Short success returns the count so the caller can continue from the correct position.
 - `read_exact` and `write_all` repeat the corresponding primitive on the remaining slice and retry `Interrupted`. They stop successfully when the slice is exhausted. An early EOF returns `UnexpectedEof` as the cause. Any other error stops the loop and returns its cause and the cumulative count. `read_exact` preserves the previously read prefix. `write_all` does not roll back earlier writes. The count describes reported progress and supplies no atomicity or crash-durability guarantee.
-- The backend captures an operating-system error at the failing call and carries it in the returned result. The public contract does not use ambient `errno`. Successful writes and closes provide no persistence guarantee.
+- Successful writes and closes provide no persistence guarantee.
+
+### Portable errors
+
+| Variant | Meaning |
+| --- | --- |
+| `InvalidInput` | The path representation, option combination, or requested position is invalid or outside the supported range. |
+| `InvalidAccess` | The requested transfer requires an access mode the file was opened without. |
+| `NotFound` | A required path entry does not exist. |
+| `AlreadyExists` | An exclusive creation request found an existing entry. |
+| `PermissionDenied` | Host access policy denies the operation. |
+| `NotRegularFile` | Opening the requested entry failed because it is not a regular file. |
+| `Interrupted` | The host interrupted the operation. On a transfer this variant means interruption before progress. |
+| `UnexpectedEof` | `read_exact` reached EOF with bytes still requested. |
+| `WriteZero` | A nonempty write returned zero progress. |
+| `StorageFull` | Storage space or the applicable storage quota was exhausted. |
+| `Unsupported` | The target or backing filesystem lacks a capability required by the operation. |
+| `Other` | The failure has no portable category above. |
+
+The backend captures native failure information at the failing call and
+classifies it using the operation and its outcome. On Linux, a missing
+required entry (`ENOENT`) maps to `NotFound`, an exclusive-create collision
+(`EEXIST`) maps to `AlreadyExists`, and space or quota exhaustion (`ENOSPC`
+or `EDQUOT`) maps to `StorageFull`. Unclassified failures map to `Other`,
+including when the host gives too little information for a more specific
+category. Native domains, error numbers, and host-generated messages are
+backend diagnostics kept outside the public result. Callers handle the same
+portable category for the same classified failure across backends.
+
+### File handle lifecycle
 
 ```mermaid
 flowchart LR
@@ -79,7 +110,7 @@ The loop on the owned handle represents a temporary exclusive borrow in each
 operation. Both close outcomes leave the caller without the handle.
 
 The existing `stdlib.write_bytes(fd: I32, bytes: ByteSlice) -> IoResult`
-continues to use its raw-descriptor contract. It retries interruption, leaves
+is a legacy raw-descriptor compatibility helper outside `stdlib.io`. It retries interruption, leaves
 the descriptor open, and returns a positive errno on failure without a progress
 count. The seven `stdlib.io` operations define the interface for future package
 bindings. Package implementation and end-to-end conformance evidence are
@@ -91,7 +122,9 @@ The initial backend can use the existing typed calls into `linux.syscalls`.
 The release gate includes end-to-end coverage for file access and creation
 modes, empty transfers and EOF, short progress and interruption, failure after
 a successful prefix, seek and append behavior, and owner consumption after
-both close outcomes. The accepted interface defines borrowing and ownership
+both close outcomes. Exercise error normalization with known and unmapped
+native failures, including errors returned through `TransferError`. The
+accepted interface defines borrowing and ownership
 requirements for `File`. General ownership syntax and checking, safe cleanup
 integration, and target bindings require their own implementation work. The
 first slice leaves buffer adapters, positional and vectored operations,
