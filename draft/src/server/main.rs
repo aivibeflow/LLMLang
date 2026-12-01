@@ -540,13 +540,14 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "verify_workspace",
-            "Preview verification on an exact workspace revision.",
+            "Verify an exact workspace revision and record the results.",
             mutation(),
             record(
                 &[
                     ("workspace_id", string()),
                     ("revision", revision()),
                     ("report", object()),
+                    ("run_ids", json!({"type": "array", "items": string()})),
                     (
                         "failures",
                         json!({"type": "array", "items": {
@@ -564,7 +565,7 @@ fn tools() -> Vec<Value> {
                         }}),
                     ),
                 ],
-                &[],
+                &["run_ids"],
                 true,
             ),
         ),

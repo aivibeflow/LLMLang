@@ -149,8 +149,8 @@ Read successful values from `result.structuredContent`. The result also includes
 | `open_workspace` | `snapshot_id` | Open an isolated working revision from a known snapshot. |
 | `inspect_workspace` | `workspace_id` | Read the revision, package version, manifest, exports, and entry point. |
 | `apply_change_set` | `workspace_id`, `expected_revision`, `idempotency_key`, `operations` | Resolve the batch and derive call compatibility obligations. Validate the complete candidate SPG before advancing the workspace revision. Returns the new revision, local-to-canonical identity mappings, and affected function identities. |
-| `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Preview verification for the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. |
-| `commit_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Recheck the exact revision and its evidence before writing any package data. Publish the source-backed package when it meets the evidence policy. |
+| `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Verify the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. When the report produces package rows, `run_ids` lists their keys. |
+| `commit_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Recheck the exact revision. Publish the source-backed package with its verification records when it meets the evidence policy. |
 | `build_package` | `snapshot_id`, `target` | Build a committed or imported snapshot for `linux-x86_64`. Returns an `artifact` path, `verification_status`, and an `exports` map of public names to Rust symbols. Executables also return `debug_artifact`, an adjacent file with the extracted debug information. |
 | `upgrade_server` | `version` and `idempotency_key`, or `operation_id` | Start or poll an approved upgrade through the MCP supervisor. |
 
@@ -161,7 +161,7 @@ Call `resources/read` with a URI. Parse the JSON in `result.contents[0].text`.
 | `llmlang://workspace/{workspace_id}` | Current workspace selection and revision. |
 | `llmlang://workspace/{workspace_id}/object/{table}/{id}` | Current row, `content_hash`, and incoming and outgoing graph links. |
 | `llmlang://snapshot/{snapshot_id}/object/{table}/{id}` | The corresponding object view in a fixed snapshot. |
-| `llmlang://workspace/{workspace_id}/verification/{revision}` | A report saved by preview or successful commit for that revision. |
+| `llmlang://workspace/{workspace_id}/verification/{revision}` | The latest report saved by verification or a commit attempt for that revision. |
 
 For a function use the `functions` table and its implementation identity as `id`. Follow the returned links to inspect signature, call, and contract references. In `put_function`, send `signature` as a string such as `() -> I64`. Optional `arch` and `os` default to the empty string in `put_function`. A binding must repeat every nonempty target field of the function and may further restrict an empty field. The build selects a binding and implementation that both match its target. The server uses the owning manifest's language definition to interpret the canonical text stored in `function_signatures`. A call compatibility obligation records the caller, callee, and caller-required contract. Its presence records an obligation to check. Use percent encoding for URI path segments where needed.
 
@@ -255,6 +255,21 @@ built through the same package pipeline. Unsupported obligations appear under
 `report.report.unsupported` with their implementation and contract identities.
 An unsupported obligation blocks publication. The server can still prove
 supported bodies in the same revision.
+
+The workspace records each attempt in `verification_runs`, keyed by
+`run_id` and linked to its row in `verification_obligations`. Apply a
+Change Set to start collecting results for the new revision. Earlier
+revision reports remain available through the workspace verification
+resource. A rejected commit leaves its results in the open workspace.
+
+A published package includes the revision's run history in the standard
+table dumps and indexes. Each `evidence_ref` points to a JSON report at
+`verification/<sha256>.json` relative to the package root. The report
+includes the revision, verification input digest, toolchain information,
+and per-obligation outcomes. `checked_at` is a decimal string giving
+nanoseconds since the Unix epoch. Import verifies the report's digest
+and exposes the saved rows through snapshot resources. The current server
+rechecks the candidate for publication.
 
 The server type-checks rules for each supported function signature during
 SPG validation. A function without any behavioral obligations appears under
