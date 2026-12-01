@@ -33,6 +33,9 @@ choose the interpreter. Set `RUSTC` or provide `rustc` on `PATH` for builds.
 Set `BOOGIE` and `Z3` in the daemon's environment if the executables are
 outside `PATH`. [Server CLI](../src/server/main.rs) · [Scalar backend](../build/server/scalar.py)
 
+To start the daemon at boot, use the systemd template and adapt its paths
+and service account to the host. [Run the daemon with systemd](../build/server/README.md#run-the-daemon-with-systemd)
+
 ### Check the connection from a terminal
 
 In a terminal with the token available, run the bundled client.
