@@ -438,11 +438,13 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     assert (call["caller_impl_hash"], call["callee_impl_hash"]) == (main["implHash"], write)
     assert call["caller_required_contract_hash"] == boundary["contract_hash"]
 
+    syscall_version = workspace["version"]
+
     def rebind(version, predicate, name="write"):
         interface = f"linux.syscalls.{name}"
         implementation = exports[interface]
         return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, version, [
-            {"op": "set_version", "version": version, "expected_version": "v6.12"},
+            {"op": "set_version", "version": version, "expected_version": syscall_version},
             {"op": "put_contract", "id": "domain", "rules": [
                 {"kind": "ensures", "predicate": predicate},
             ]},
@@ -480,7 +482,7 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     committed = client.call("commit_workspace", scope(valid))
     repinned = client.call("apply_change_set", apply_request(hello["workspace_id"], 0, "domain-pin", [
         {"op": "pin_dependency", "name": "linux.syscalls", "snapshot_id": committed["snapshot_id"],
-         "expected_snapshot_id": "v6.12"},
+         "expected_snapshot_id": hello["manifest"]["dependencies"]["linux.syscalls"]},
     ]))
     report = client.call("verify_workspace", scope(repinned))["report"]["report"]
     assert report["status"] == "ASSUMPTIONS_RECORDED", report
@@ -535,6 +537,28 @@ def check_stdlib_io(client, directory, built):
     exports = {name: symbol for name, symbol in built["exports"].items() if name.startswith("stdlib.io.")}
     assert set(exports) == {"stdlib.io." + name for name in
                             ("open", "read", "write", "seek", "close", "read_exact", "write_all")}
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    report = client.call("verify_workspace", scope(workspace))["report"]["report"]
+    hosted = [row for row in report["primitive_boundaries"] if row["primitive"].startswith("builtin__file_")]
+    assert {row["primitive"] for row in hosted} == {
+        "builtin__file_" + operation for operation in ("open", "read", "write", "seek", "close")
+    }
+    assert all(row["status"] == "ASSUMED" and row["calls"] for row in hosted)
+
+    workspace = client.call("create_package", {"name": "stdlib", "language_version": "1.5.7.0.0"})
+    for body, message in [
+        ("{ builtin__file_read(file, dst) }", "may only be used in package builtin"),
+        ("{ host_io::read(file, dst) }", "has no interface"),
+    ]:
+        applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, body, [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "read",
+             "signature": '(file: "&mut File", dst: "&mut [U8]") -> Result<ReadOutcome,IoError>',
+             "canonical_body": body, "provided_contract": local("plain"),
+             "arch": "x86_64", "os": "linux"},
+        ]), succeeds=False)
+        assert message in applied["message"], applied
+
     fixtures = Path(__file__).with_name("fixtures")
     work = Path(directory, "stdlib-io")
     work.mkdir()
@@ -711,7 +735,7 @@ fn main() {
 
     workspace = client.call("create_package", {"name": "builtin", "language_version": "1.5.7.0.0"})
     applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "unregistered-simd", [
-        {"op": "set_version", "version": "0.3.1", "expected_version": None},
+        {"op": "set_version", "version": "0.3.2", "expected_version": None},
         {"op": "put_contract", "id": "other_contract", "rules": [{"kind": "requires", "predicate": True}]},
         {"op": "put_function", "id": "wrapper", "signature": "(value: U8) -> Vector<U8,16>",
          "arch": "x86_64", "os": "linux", "canonical_body": "{ builtin__simd_splat_u8x16(value) }",
@@ -804,13 +828,15 @@ def exercise(executable, directory):
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
-                assert len(declared) == 128 and len(source_exports) == 52
+                assert len(declared) == 133 and len(source_exports) == 57
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 scoped = {impl for name, impl in source_exports.items() if name.startswith("builtin.simd_")}
                 assert len(scoped) == 21
+                hosted_io = {source_exports[f"builtin.file_{operation}"]
+                             for operation in ("open", "read", "write", "seek", "close")}
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
-                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl} | scoped
+                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl} | scoped | hosted_io
                 assert all("builtin__" in row["canonicalBody"]
                            for row in json.loads(before["functions.json"]))
                 continue

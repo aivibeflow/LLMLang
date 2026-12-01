@@ -437,8 +437,9 @@ The existing `stdlib.write_bytes(fd: I32, bytes: ByteSlice) -> IoResult`
 is a legacy raw-descriptor compatibility helper outside `stdlib.io`. It retries interruption, leaves
 the descriptor open, and returns a positive errno on failure without a progress
 count. The `stdlib` package binds all seven `stdlib.io` operations for
-hosted Linux x86-64. The native backend supplies the opaque owner and the five primitive
-operations. SPG bodies implement both compound transfers.
+hosted Linux x86-64. The five primitive operations call typed `builtin` interfaces through
+normal SPG bindings. The native backend supplies the opaque owner. SPG
+bodies implement both compound transfers.
 
 The hosted provider uses the Linux libc ABI, captures failure information
 at the native boundary, and delegates move and borrow checking for `File`
@@ -835,7 +836,15 @@ signature names.
 | `ipv4_socket_address` | Integer `family`, four-byte integer `address`, and strings `port_parameter` and `port_order`. |
 | `exact_size_in_bytes` | `type` string and nonnegative integer `value`. |
 | `floating_square_root` | `parameter` names the floating operand. The same-format result rounds the square root once to nearest, ties to even, preserving signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN with the result format's specified encoding or allowed payloads. |
-| `source_operation` | `operation` names the registered operation. The exact builtin signature defines admissible operands and result. The effect tags record allocation and receiver mutation where applicable. |
+| `source_operation` | `operation` names the registered operation. The exact builtin signature defines admissible operands and result. The effect tags describe the native effects listed below. |
+
+Effects are `selected_syscall`, `write_descriptor`, `allocate`,
+`read_block`, `mutate_receiver`, `terminate_process`, `open_file`, `read_file`,
+`write_file`, `seek_file`, and `close_file`. The file effects describe the
+corresponding synchronous operations. Opening may create or truncate the
+file. Reading may modify the destination prefix and advance the cursor.
+Writing may modify the file and advance the cursor. Seeking may change the
+cursor. Closing consumes the owner on every outcome.
 
 A native primitive requires an exact registry match on target, wrapper and
 provided contract. The revision report's `primitive_boundaries` rows
@@ -844,9 +853,9 @@ digest, and the resolved direct call obligations. Each modeled boundary
 exposes its primitive contract and digest with status `ASSUMED`. The
 digest binds the model to the wrapper, runtime sources, target and language
 definition. The runtime digest hashes the compact JSON tuple of
-`llmlang-primitive-runtime/v2` followed by the UTF-8 source texts of
+`llmlang-primitive-runtime/v3` followed by the UTF-8 source texts of
 `native.rs`, `native_runtime.rs`, `native_runtime_std.rs`,
-`native_small_float.rs`, `native_f80.rs`, `native_simd.rs`, and
+`native_io.rs`, `native_small_float.rs`, `native_f80.rs`, `native_simd.rs`, and
 `simd.rs`, in that order.
 An unmatched primitive reports `UNSUPPORTED` and blocks
 publication. Scalar failure has checked language semantics.

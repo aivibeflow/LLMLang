@@ -45,7 +45,13 @@ wrapper's canonical signature. The v1 facts are:
 | `source_operation` | String `operation` names the registered source operation. Its builtin signature determines the operand and result families. Backend specialization occurs at the resolved call site. |
 
 Effects are `selected_syscall`, `write_descriptor`, `allocate`,
-`mutate_receiver`, or `terminate_process`. The facts describe the native boundary on the stated
+`read_block`, `mutate_receiver`, `terminate_process`, `open_file`, `read_file`,
+`write_file`, `seek_file`, and `close_file`. The five file effects identify
+the corresponding synchronous operations on regular files. Opening may
+create or truncate the file. Reading may modify the destination prefix
+and advance the cursor. Writing may modify the file and advance the cursor.
+Seeking may change the cursor. Closing consumes the file owner on every
+outcome. The facts describe the native boundary on the stated
 target. In particular they supply no general liveness, kernel correctness,
 or isolation guarantee. The scalar failure operation already has language
 semantics that the scalar verifier checks directly.
@@ -68,9 +74,9 @@ wrapper's provided contract, `primitive`, `target`, `primitive_runtime_digest`,
 `status`. An assumed entry adds `primitive_contract` and its
 `primitive_contract_hash`. An unsupported entry adds `reason`.
 The runtime digest is SHA-256 over the compact JSON tuple of
-`llmlang-primitive-runtime/v2` followed by the UTF-8 source strings for
+`llmlang-primitive-runtime/v3` followed by the UTF-8 source strings for
 `native.rs`, `native_runtime.rs`, `native_runtime_std.rs`,
-`native_small_float.rs`, `native_f80.rs`, `native_simd.rs`, and
+`native_io.rs`, `native_small_float.rs`, `native_f80.rs`, `native_simd.rs`, and
 `simd.rs`, in that order.
 The primitive contract digest covers the compact JSON tuple of registry
 schema, target, wrapper hash, runtime digest, language version, language

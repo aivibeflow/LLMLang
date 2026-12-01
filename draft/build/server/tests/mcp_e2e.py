@@ -479,7 +479,7 @@ def check_program_contracts(client, state):
          "expected_implementation": main["implHash"]},
         {"op": "remove_object", "table": "functions", "identity": main["implHash"],
          "expected_hash": read_object(client, f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{main['implHash']}")["content_hash"]},
-        {"op": "set_version", "version": "0.3.0", "expected_version": "0.2.0"},
+        {"op": "set_version", "version": "0.3.0", "expected_version": workspace["version"]},
     ]))
     request = {**scope(changed), "run_process_cases": True}
     rejected = client.call("commit_workspace", request, succeeds=False)
@@ -497,7 +497,7 @@ def check_program_contracts(client, state):
         "op":"put_function", "id":"broken",
         "signature":"(source: U64, destination: U64, amount: U64, recipient: Bool) -> U64",
         "canonical_body": body, "provided_contract": core["providedContractHash"],
-    }, {"op": "set_version", "version": "0.3.0", "expected_version": "0.2.1"}]))
+    }, {"op": "set_version", "version": "0.3.0", "expected_version": workspace["version"]}]))
     refused = client.call("commit_workspace", scope(changes), succeeds=False)
     assert refused["code"] == "VerificationFailed", refused
     rejected = refused["verification"]
@@ -555,7 +555,7 @@ def check_primitive_boundaries(client, snapshot):
         assert re.fullmatch(r"sha256:[0-9a-f]{64}", row["primitive_contract_hash"]), row
     trap = next(row for row in boundaries if row["primitive"] == "builtin__trap")
     operations = [
-        {"op": "set_version", "version": "0.3.1", "expected_version": "0.3.0"},
+        {"op": "set_version", "version": "0.3.2", "expected_version": workspace["version"]},
         contract("answer_contract", 42),
         implementation("answer", constant(42), local("answer_contract")),
         {"op": "put_function", "id": "modified_trap", "signature": "() -> Never",
@@ -580,7 +580,7 @@ def check_primitive_boundaries(client, snapshot):
 
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
     claim = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "native-proof", [
-        {"op": "set_version", "version": "0.3.1", "expected_version": "0.3.0"},
+        {"op": "set_version", "version": "0.3.2", "expected_version": workspace["version"]},
         {"op": "put_contract", "id": "claim", "rules": [{"kind": "ensures", "predicate": True}]},
         {"op": "put_interface", "id": "trap_claim", "name": "builtin.trap_claim",
          "public_contract": local("claim")},
@@ -1372,7 +1372,7 @@ def check_floating_calls(client):
 
     workspace = client.call("open_workspace", {"snapshot_id": primitives["snapshot_id"]})
     changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "modified-sqrt", [
-        {"op": "set_version", "version": "0.3.1", "expected_version": "0.3.0"},
+        {"op": "set_version", "version": "0.3.2", "expected_version": workspace["version"]},
         {"op": "put_function", "id": "modified", "signature": "(value: F64) -> F64",
          "canonical_body": "{ builtin__sqrt_f64(-value) }", "provided_contract": builtin["contract_hash"]},
     ]))

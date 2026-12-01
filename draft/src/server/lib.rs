@@ -2181,7 +2181,7 @@ mod tests {
         assert_eq!(error.code, "MissingImplementation");
         assert!(error
             .message
-            .contains("builtin.write at version 0.3.0 has no binding for (aarch64, linux)"));
+            .contains("has no binding for (aarch64, linux)"));
     }
 
     #[test]

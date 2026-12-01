@@ -113,8 +113,9 @@ The existing `stdlib.write_bytes(fd: I32, bytes: ByteSlice) -> IoResult`
 is a legacy raw-descriptor compatibility helper outside `stdlib.io`. It retries interruption, leaves
 the descriptor open, and returns a positive errno on failure without a progress
 count. The `stdlib` package binds all seven `stdlib.io` operations for
-hosted Linux x86-64. The native backend supplies the opaque owner and the five primitive
-operations. SPG bodies implement both compound transfers.
+hosted Linux x86-64. The five primitive operations call typed `builtin` interfaces through
+normal SPG bindings. The native backend supplies the opaque owner. SPG
+bodies implement both compound transfers.
 
 ## Implementation and validation
 

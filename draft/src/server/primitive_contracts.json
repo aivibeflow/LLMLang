@@ -309,6 +309,20 @@
         "read_block"
       ]
     },
+    "1e3b00a121e670db58f29db630cffe81f950624ddcf897b98fa9e978a91c007b": {
+      "primitive": "builtin__file_open",
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "file_open"
+        }
+      ],
+      "effects": [
+        "open_file"
+      ]
+    },
     "1ee2753cfc36843be98cbd9ccb8d5e76aa7f9a48dc6786bc03ca9bcd12f20021": {
       "primitive": "builtin__try_to_i32_f80",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -899,6 +913,34 @@
       "effects": [
         "allocate",
         "mutate_receiver"
+      ]
+    },
+    "4905a1f70a3acda1465ece2224b0f78965e5edceef1a5fc2d9e47b7d02636f8e": {
+      "primitive": "builtin__file_read",
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "file_read"
+        }
+      ],
+      "effects": [
+        "read_file"
+      ]
+    },
+    "4ae1e6114bc65c63b7394987667b04dd96e3ba91c3c624a38c972582163515c6": {
+      "primitive": "builtin__file_seek",
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "file_seek"
+        }
+      ],
+      "effects": [
+        "seek_file"
       ]
     },
     "4c1635a82f3c4bd0d74747c94c23bc15be229b8ee7c3c859f9acd610f871e948": {
@@ -1669,6 +1711,20 @@
         }
       ],
       "effects": []
+    },
+    "8bbc79789c0d2db4a5c8bac1a7da01ff2b63bd36133d44b989435c67d373f797": {
+      "primitive": "builtin__file_write",
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "file_write"
+        }
+      ],
+      "effects": [
+        "write_file"
+      ]
     },
     "8cd070f06d79b2b0d23c7a1a99d536abdb0b4c09beabe0bb49564fbac624ae16": {
       "primitive": "builtin__to_f32_e4m3fn",
@@ -2880,6 +2936,20 @@
         }
       ],
       "effects": []
+    },
+    "f890ce6c3d9584ec1ed7d5265066840ff55dedd8293d36bfa723186cd14c85ae": {
+      "primitive": "builtin__file_close",
+      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "file_close"
+        }
+      ],
+      "effects": [
+        "close_file"
+      ]
     },
     "fa106b8fa54b584d994d3204549115d3acd4a1a899b401d9068a59f5f555e9cb": {
       "primitive": "builtin__from_bits_f32",
