@@ -5,7 +5,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::OnceLock;
 
-const SCHEMA: &str = "llmlang-linux-syscall-contracts/v2";
+const SCHEMA: &str = "llmlang-linux-syscall-contracts/v3";
+const KERNEL_COMMIT: &str = "adc218676eef25575469234709c2d87185ca223a";
 const RANGE: &str = "abi_result_range(";
 const ERRNO_WORDS: (i64, i64) = (-4095, -1);
 
@@ -15,6 +16,7 @@ struct Registry {
     schema: String,
     kernel_commit: String,
     assumptions: Vec<Environment>,
+    abi_call_sources: Vec<String>,
     abi_error_sources: Vec<String>,
     wrappers: BTreeMap<String, Entry>,
 }
@@ -30,6 +32,7 @@ enum Entry {
         outcome: Outcome,
         effects: Vec<Effect>,
         sources: Vec<String>,
+        declaration: Declaration,
     },
     Revoked {
         reason: String,
@@ -37,6 +40,63 @@ enum Entry {
 }
 
 #[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Declaration {
+    conditions: Clause,
+    success: Clause,
+    errors: Errors,
+    observable_effects: Clause,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    qualifications: Vec<Clause>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Clause {
+    text: String,
+    sources: Vec<String>,
+}
+
+impl Clause {
+    fn valid(&self) -> bool {
+        !self.text.trim().is_empty() && !self.sources.is_empty()
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+enum Errors {
+    None { clause: Clause },
+    Exceptional { clause: Clause },
+    Documented { clause: Clause },
+    Open { clause: Clause },
+}
+
+impl Declaration {
+    fn valid(&self, outcome: &Outcome) -> bool {
+        let errors_valid = match &self.errors {
+            Errors::None { clause } => clause.valid() && !outcome.can_fail(),
+            Errors::Exceptional { clause } => {
+                clause.valid()
+                    && matches!(outcome, Outcome::DedicatedContinuation { mode, .. }
+                    if !matches!(mode, Continuation::SharedStackChild))
+            }
+            Errors::Documented { clause } => clause.valid() && outcome.can_fail(),
+            Errors::Open { clause } => {
+                clause.valid()
+                    && outcome.can_fail()
+                    && !matches!(outcome, Outcome::ErrorOnly { .. })
+            }
+        };
+        self.conditions.valid()
+            && self.success.valid()
+            && self.observable_effects.valid()
+            && errors_valid
+            && self.qualifications.iter().all(Clause::valid)
+    }
+}
+
+#[derive(Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 enum Environment {
     NativeLinuxX86_64,
@@ -53,12 +113,94 @@ enum Outcome {
         buffer_access: Access,
     },
     ValueRange {
-        min_success: u64,
-        max_success: u64,
+        min_success: i64,
+        max_success: i64,
         meaning: ValueMeaning,
         can_fail: bool,
     },
     NoNormalReturn,
+    ReplaceProcessImage,
+    ErrorOnly {
+        errno: BTreeSet<u16>,
+    },
+    ForkContinuations,
+    ContextualControl {
+        mode: ControlMode,
+    },
+    ProfiledCommands {
+        selector: String,
+        groups: Vec<CommandGroup>,
+        outside_profile: OutsideProfile,
+    },
+    DedicatedContinuation {
+        mode: Continuation,
+        availability: Availability,
+        evidence: Vec<String>,
+    },
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum ControlMode {
+    CloneWithStackAndTlsConstraints,
+    KernelRestartBlock,
+    SystemOrNamespaceReboot,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct CommandGroup {
+    commands: BTreeMap<String, u32>,
+    declaration: Declaration,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum OutsideProfile {
+    UnsupportedForVerification,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+enum Continuation {
+    RestoreSignalContext { trap_implementation_hash: String },
+    SharedStackChild,
+    ReturnProbeTrampoline,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Availability {
+    UnavailableInGenericAdapter,
+}
+
+impl Continuation {
+    fn profile(&self) -> (&'static str, u16, &'static str, &'static str) {
+        match self {
+            Self::RestoreSignalContext { .. } => (
+                "rt_sigreturn",
+                15,
+                "Never",
+                "{\n    builtin::syscall(15); builtin::trap()\n}",
+            ),
+            Self::SharedStackChild => ("vfork", 58, "AbiResult", "{\n    builtin::syscall(58)\n}"),
+            Self::ReturnProbeTrampoline => (
+                "uretprobe",
+                335,
+                "NativeContinuation",
+                "{\n    builtin::syscall(335)\n}",
+            ),
+        }
+    }
+
+    fn trap(&self) -> Option<&str> {
+        match self {
+            Self::RestoreSignalContext {
+                trap_implementation_hash,
+            } => Some(trap_implementation_hash),
+            Self::SharedStackChild | Self::ReturnProbeTrampoline => None,
+        }
+    }
 }
 
 #[derive(Deserialize, Serialize)]
@@ -73,6 +215,29 @@ enum ValueMeaning {
     EffectiveGroupId,
     KernelNice,
     Status,
+    FileDescriptor,
+    ByteLength,
+    WatchDescriptor,
+    EventCount,
+    GroupCount,
+    PreviousFilesystemId,
+    ProtectionKey,
+    SchedulerPolicy,
+    SchedulerPriority,
+    SignalNumber,
+    ObjectCount,
+    ArrayIndex,
+    IpcIdentifier,
+    IpcControlValue,
+    PersonalityWord,
+    Comparison,
+    SignedTime,
+    ClockState,
+    FileOffset,
+    ProcessGroupId,
+    SessionId,
+    RemainingSeconds,
+    Umask,
     MappedAddress,
 }
 
@@ -103,20 +268,107 @@ enum Effect {
     UnmapMemory,
     TerminateThread,
     TerminateThreadGroup,
+    AllocateDescriptor,
+    CreatePipe,
+    ChangeFileOffset,
+    ReadProcessGroup,
+    ChangeProcessGroup,
+    ReadSession,
+    CreateSession,
+    ChangeUmask,
+    ChangeAlarm,
+    ChangeWorkingDirectory,
+    ChangeDirectoryEntry,
+    ReadSystemIdentity,
+    ShutdownSocket,
+    RestoreSignalContext,
+    CreateProcess,
+    SuspendCallingThread,
+    DispatchReturnProbe,
+    ReplaceProcessImage,
+    ControlDescriptor,
+    ControlTerminal,
+    ChangeFileOwner,
+    ChangeExtendedAttribute,
+    ControlSocket,
+    ObserveSocket,
+    ObserveFileMetadata,
+    CreateEventCounter,
+    ControlEventSubscription,
+    ChangeCredentials,
+    ObserveClock,
+    ChangeClock,
+    ControlTimer,
+    ChangeProgramBreak,
+    ChangeMemoryProtection,
+    ObserveMemoryResidency,
+    ChangeMemoryLocking,
+    PrefetchFile,
+    YieldCpu,
+    ObserveResourceUsage,
+    ChangeResourceLimits,
+    SendSignal,
+    ChangeSignalDisposition,
+    ChangeSignalMask,
+    ChangeSignalStack,
+    ObserveSignals,
+    ChangeThreadExitAddress,
+    ChangeRobustList,
+    ObserveRobustList,
+    WaitForChild,
+    SealMemory,
+    ChangeSecurityContext,
+    ObserveSecurityContext,
+    WaitOnFutex,
+    ChangeFutexWaiters,
+    ChangeMounts,
+    ObserveMounts,
+    ControlIpcObject,
+    ChangeSystemIdentity,
+    ControlAccounting,
+    ChangeNamespaces,
+    ChangePortPermissions,
+    ChangePersonality,
+    ObserveProcessResources,
+    ChangeProcessMemory,
+    ChangeFileTimes,
+    ControlSwap,
+    ControlMemoryPolicy,
+    ControlSystemPower,
+    ResumeSyscall,
+    ControlKernelModules,
+    ControlAsyncIo,
+    ControlKernelLog,
+    ControlQuota,
+    ControlRseq,
+    ControlWithCommands,
 }
 
 fn registry() -> Result<&'static Registry> {
     static REGISTRY: OnceLock<std::result::Result<Registry, String>> = OnceLock::new();
     REGISTRY
         .get_or_init(|| {
-            let registry: Registry = serde_json::from_str(include_str!("syscall_contracts.json"))
-                .map_err(|error| format!("invalid syscall contract registry: {error}"))?;
+            let registry: Registry =
+                serde_json::from_str(include_str!("syscall_contracts.json"))
+                    .map_err(|error| format!("invalid syscall contract registry: {error}"))?;
             if registry.schema != SCHEMA {
                 return Err("unknown syscall contract registry schema".into());
             }
-            if registry.abi_error_sources.is_empty()
+            if registry.kernel_commit != KERNEL_COMMIT
+                || registry.assumptions
+                    != [
+                        Environment::NativeLinuxX86_64,
+                        Environment::NoReturnInterposition,
+                    ]
+                || registry.abi_call_sources.is_empty()
+                || registry.abi_error_sources.is_empty()
                 || registry.wrappers.values().any(|entry| match entry {
-                    Entry::Recorded { outcome, sources, .. } => sources.is_empty() || !outcome.valid(),
+                    Entry::Recorded {
+                        outcome,
+                        sources,
+                        declaration,
+                        ..
+                    } => sources.is_empty() || !outcome.valid() || !declaration.valid(outcome),
                     Entry::Revoked { reason } => reason.trim().is_empty(),
                 })
             {
@@ -129,11 +381,15 @@ fn registry() -> Result<&'static Registry> {
 }
 
 pub(super) fn is_range(predicate: &Value) -> bool {
-    predicate.as_str().is_some_and(|text| text.starts_with(RANGE))
+    predicate
+        .as_str()
+        .is_some_and(|text| text.starts_with(RANGE))
 }
 
 pub(super) fn parse_range(predicate: &Value) -> Result<(i64, i64)> {
-    let invalid = || validation("expected abi_result_range(min, max) with ordered signed decimal I64 endpoints");
+    let invalid = || {
+        validation("expected abi_result_range(min, max) with ordered signed decimal I64 endpoints")
+    };
     let text = predicate.as_str().ok_or_else(invalid)?;
     let (min, max) = text
         .strip_prefix(RANGE)
@@ -161,7 +417,16 @@ pub(super) fn resolve<'a>(
     wrappers: &BTreeSet<&str>,
     primitives: &primitive_contracts::Boundaries<'_>,
 ) -> Result<Boundaries<'a>> {
-    let registry = registry()?;
+    resolve_with_registry(package, reachable, wrappers, primitives, registry()?)
+}
+
+fn resolve_with_registry<'a>(
+    package: &'a Package,
+    reachable: &BTreeSet<&'a str>,
+    wrappers: &BTreeSet<&str>,
+    primitives: &primitive_contracts::Boundaries<'_>,
+    registry: &Registry,
+) -> Result<Boundaries<'a>> {
     let target = json!({"arch": "x86_64", "os": "linux"});
     let mut result = Boundaries::default();
     let mut incoming = BTreeMap::<&str, Vec<&Value>>::new();
@@ -171,7 +436,9 @@ pub(super) fn resolve<'a>(
             continue;
         }
         if let (Some(caller), Some(callee)) = (
-            call["caller_impl_hash"].as_str().filter(|id| reachable.contains(id)),
+            call["caller_impl_hash"]
+                .as_str()
+                .filter(|id| reachable.contains(id)),
             call["callee_impl_hash"].as_str(),
         ) {
             if wrappers.contains(callee) {
@@ -190,41 +457,100 @@ pub(super) fn resolve<'a>(
             "contract_hash": function["provided_contract_hash"],
             "target": target,
             "calls": incoming.get(implementation).map(Vec::as_slice).unwrap_or_default(),
-            "status": "UNMODELED",
+            "status": "UNSUPPORTED",
         });
         match registry.wrappers.get(implementation) {
-            Some(entry @ Entry::Recorded {
-                syscall, number, provided_contract_hash, primitive_implementation_hash,
-                outcome, ..
-            }) => {
-                let calls = outgoing.get(implementation).map(Vec::as_slice).unwrap_or_default();
-                let primitive = primitives.rows.iter().find(|primitive| {
-                    primitive["status"] == "ASSUMED"
-                        && primitive["primitive"] == "builtin__syscall"
-                        && primitive["implementation_hash"] == *primitive_implementation_hash
-                });
-                let matching_call = matches!(calls, [call]
-                    if call["callee_impl_hash"] == *primitive_implementation_hash
-                        && primitive.is_some_and(|primitive|
-                            call["caller_required_contract_hash"] == primitive["contract_hash"]));
-                if matching_call
-                    && function["provided_contract_hash"] == *provided_contract_hash
-                    && native::matches_syscall(package, function, syscall, *number)?
-                    && outcome.matches_signature(package, function)?
-                {
-                    let primitive = primitive.expect("matching syscall primitive");
-                    let fact = json!({
+            Some(
+                entry @ Entry::Recorded {
+                    syscall,
+                    number,
+                    provided_contract_hash,
+                    primitive_implementation_hash,
+                    outcome,
+                    ..
+                },
+            ) => {
+                let calls = outgoing
+                    .get(implementation)
+                    .map(Vec::as_slice)
+                    .unwrap_or_default();
+                let pin = |implementation: &str, kind: &str| {
+                    primitives.rows.iter().find(|primitive| {
+                        primitive["status"] == "ASSUMED"
+                            && primitive["primitive"] == kind
+                            && primitive["implementation_hash"] == implementation
+                            && calls.iter().any(|call| {
+                                call["callee_impl_hash"] == implementation
+                                    && call["caller_required_contract_hash"]
+                                        == primitive["contract_hash"]
+                            })
+                    })
+                };
+                let primitive = pin(primitive_implementation_hash, "builtin__syscall");
+                let mut auxiliary = None;
+                let matching_mode = match outcome {
+                    Outcome::DedicatedContinuation { mode, .. } => {
+                        let (name, call_number, result, body) = mode.profile();
+                        auxiliary = mode.trap().and_then(|trap| pin(trap, "builtin__trap"));
+                        name == syscall
+                            && call_number == *number
+                            && function["canonical_body"] == body
+                            && package
+                                .function_signature(function)
+                                .map_err(validation)?
+                                .typed["result"]
+                                == result
+                            && !package.tables["bindings"]
+                                .values()
+                                .any(|binding| binding["impl_hash"] == implementation)
+                            && calls.len() == 1 + usize::from(mode.trap().is_some())
+                            && mode.trap().is_none_or(|_| auxiliary.is_some())
+                            && primitive.is_some_and(|row| supports_unavailable_mode(row, *number))
+                    }
+                    _ => {
+                        outcome.matches_operation(syscall, *number)
+                            && calls.len() == 1
+                            && native::matches_syscall(package, function, syscall, *number)
+                                .unwrap_or(false)
+                            && outcome.matches_signature(package, function)?
+                    }
+                };
+                if let Some(primitive) = primitive.filter(|_| {
+                    matching_mode
+                        && function["provided_contract_hash"] == *provided_contract_hash
+                        && function["arch"] == "x86_64"
+                        && function["os"] == "linux"
+                }) {
+                    let mut fact = json!({
                         "kernel_commit": registry.kernel_commit,
                         "assumptions": registry.assumptions,
+                        "abi_call": {
+                            "word_bits": 64,
+                            "number_register": "rax", "result_register": "rax",
+                            "argument_registers": ["rdi", "rsi", "rdx", "r10", "r8", "r9"],
+                            "clobbered_registers": ["rcx", "r11"],
+                            "sources": registry.abi_call_sources,
+                        },
                         "abi_error": {
                             "min": ERRNO_WORDS.0, "max": ERRNO_WORDS.1,
                             "sources": registry.abi_error_sources,
                         },
                         "entry": entry,
                     });
-                    let identity = format!("sha256:{}", hash(&(
-                        SCHEMA, &target, implementation, &primitive["primitive_contract_hash"], &fact,
-                    ))?);
+                    if let Some(auxiliary) = auxiliary {
+                        fact["trap_primitive_contract_hash"] =
+                            auxiliary["primitive_contract_hash"].clone();
+                    }
+                    let identity = format!(
+                        "sha256:{}",
+                        hash(&(
+                            SCHEMA,
+                            &target,
+                            implementation,
+                            &primitive["primitive_contract_hash"],
+                            &fact,
+                        ))?
+                    );
                     row["syscall_contract"] = fact;
                     row["syscall_contract_hash"] = json!(identity);
                     row["primitive_contract_hash"] = primitive["primitive_contract_hash"].clone();
@@ -234,14 +560,14 @@ pub(super) fn resolve<'a>(
                         result.models.insert(implementation, (ranges, identity));
                     }
                 } else {
-                    row["reason"] = json!("recorded syscall contract does not match the resolved ABI boundary");
+                    row["reason"] =
+                        json!("recorded syscall contract does not match the resolved ABI boundary");
                 }
             }
             Some(Entry::Revoked { reason }) => row["reason"] = json!(reason),
-            None => {}
+            None => row["reason"] = json!("no recorded syscall contract for this wrapper"),
         }
-        if row["reason"].is_string() {
-            row["status"] = json!("UNSUPPORTED");
+        if row["status"] == "UNSUPPORTED" {
             result.missing.push(row.clone());
         }
         result.rows.push(row);
@@ -249,11 +575,77 @@ pub(super) fn resolve<'a>(
     Ok(result)
 }
 
+fn supports_unavailable_mode(primitive: &Value, number: u16) -> bool {
+    primitive["primitive_contract"]["outcomes"]
+        .as_array()
+        .is_some_and(|outcomes| {
+            outcomes.iter().any(|outcome| {
+                outcome["kind"] == "raw_linux_syscall_result"
+                    && outcome["continuation_result"] == -38
+                    && outcome["continuation_calls"]
+                        .as_array()
+                        .is_some_and(|calls| {
+                            calls
+                                .iter()
+                                .any(|call| call.as_u64() == Some(u64::from(number)))
+                        })
+            })
+        })
+}
+
+fn command_selector(syscall: &str, number: u16) -> Option<&'static str> {
+    Some(match (syscall, number) {
+        ("ioctl", 16) | ("fcntl", 72) | ("bpf", 321) | ("membarrier", 324) => "cmd",
+        ("ptrace", 101) => "request",
+        ("prctl", 157) | ("arch_prctl", 158) | ("keyctl", 250) => "option",
+        ("futex", 202) | ("seccomp", 317) => "op",
+        ("io_uring_register", 427) => "opcode",
+        _ => return None,
+    })
+}
+
 impl Outcome {
+    fn can_fail(&self) -> bool {
+        match self {
+            Self::ByteCount { .. }
+            | Self::ReplaceProcessImage
+            | Self::ForkContinuations
+            | Self::ErrorOnly { .. }
+            | Self::ProfiledCommands { .. }
+            | Self::ContextualControl { .. } => true,
+            Self::ValueRange { can_fail, .. } => *can_fail,
+            Self::NoNormalReturn => false,
+            Self::DedicatedContinuation { mode, .. } => {
+                matches!(mode, Continuation::SharedStackChild)
+            }
+        }
+    }
+
     fn valid(&self) -> bool {
         match self {
-            Self::ValueRange { min_success, max_success, .. } => {
-                min_success <= max_success && i64::try_from(*max_success).is_ok()
+            Self::ValueRange {
+                min_success,
+                max_success,
+                ..
+            } => min_success <= max_success,
+            Self::DedicatedContinuation { evidence, .. } => !evidence.is_empty(),
+            Self::ErrorOnly { errno } => {
+                !errno.is_empty() && errno.iter().all(|n| (1..=4095).contains(n))
+            }
+            Self::ProfiledCommands {
+                selector, groups, ..
+            } => {
+                let mut selectors = BTreeSet::new();
+                let mut names = BTreeSet::new();
+                !selector.is_empty()
+                    && !groups.is_empty()
+                    && groups.iter().all(|group| {
+                        !group.commands.is_empty()
+                            && group.declaration.valid(self)
+                            && group.commands.iter().all(|(name, value)| {
+                                !name.is_empty() && names.insert(name) && selectors.insert(value)
+                            })
+                    })
             }
             _ => true,
         }
@@ -262,28 +654,95 @@ impl Outcome {
     fn ranges(&self) -> Vec<(i64, i64)> {
         match self {
             Self::ByteCount { max_success, .. } => vec![ERRNO_WORDS, (0, i64::from(*max_success))],
-            Self::ValueRange { min_success, max_success, can_fail, .. } => {
-                let mut ranges = vec![(*min_success as i64, *max_success as i64)];
+            Self::ValueRange {
+                min_success,
+                max_success,
+                can_fail,
+                ..
+            } => {
+                let mut ranges = vec![(*min_success, *max_success)];
                 if *can_fail {
                     ranges.insert(0, ERRNO_WORDS);
                 }
                 ranges
             }
-            Self::NoNormalReturn => Vec::new(),
+            Self::ReplaceProcessImage => vec![ERRNO_WORDS],
+            Self::ErrorOnly { errno } => errno
+                .iter()
+                .map(|&errno| {
+                    let word = -i64::from(errno);
+                    (word, word)
+                })
+                .collect(),
+            Self::ForkContinuations => vec![ERRNO_WORDS, (0, i64::from(i32::MAX))],
+            Self::NoNormalReturn
+            | Self::DedicatedContinuation { .. }
+            | Self::ProfiledCommands { .. }
+            | Self::ContextualControl { .. } => Vec::new(),
+        }
+    }
+
+    fn matches_operation(&self, syscall: &str, number: u16) -> bool {
+        match (syscall, number) {
+            ("execve", 59) | ("execveat", 322) => matches!(self, Self::ReplaceProcessImage),
+            ("fork", 57) => matches!(self, Self::ForkContinuations),
+            ("pause", 34) | ("rt_sigsuspend", 130) => matches!(self, Self::ErrorOnly { .. }),
+            ("clone", 56) | ("clone3", 435) => matches!(
+                self,
+                Self::ContextualControl {
+                    mode: ControlMode::CloneWithStackAndTlsConstraints
+                }
+            ),
+            ("restart_syscall", 219) => matches!(
+                self,
+                Self::ContextualControl {
+                    mode: ControlMode::KernelRestartBlock
+                }
+            ),
+            ("reboot", 169) => matches!(
+                self,
+                Self::ContextualControl {
+                    mode: ControlMode::SystemOrNamespaceReboot
+                }
+            ),
+            ("exit", 60) | ("exit_group", 231) => matches!(self, Self::NoNormalReturn),
+            _ => match command_selector(syscall, number) {
+                Some(parameter) => matches!(self, Self::ProfiledCommands { selector, .. }
+                    if selector == parameter),
+                None => matches!(self, Self::ByteCount { .. } | Self::ValueRange { .. }),
+            },
         }
     }
 
     fn matches_signature(&self, package: &Package, function: &Value) -> Result<bool> {
+        if let Self::ProfiledCommands { selector, .. } = self {
+            let signature = package
+                .function_signature(function)
+                .map_err(validation)?
+                .typed;
+            return Ok(signature["parameters"]
+                .as_array()
+                .is_some_and(|parameters| {
+                    parameters.iter().any(|parameter| {
+                        parameter["name"] == selector.as_str()
+                            && matches!(parameter["type"].as_str(), Some("I32" | "U32" | "I64"))
+                    })
+                }));
+        }
         let Self::ByteCount {
             count_parameter: count,
             buffer_parameter: buffer,
             buffer_access: access,
             ..
-        } = self else {
+        } = self
+        else {
             // The resolved raw ABI call already validates the result type.
             return Ok(true);
         };
-        let signature = package.function_signature(function).map_err(validation)?.typed;
+        let signature = package
+            .function_signature(function)
+            .map_err(validation)?
+            .typed;
         let parameters = signature["parameters"]
             .as_array()
             .ok_or_else(|| validation("missing syscall parameters"))?;
@@ -291,11 +750,12 @@ impl Outcome {
             Access::ReadableInitialized => format!("ReadBuffer<{count}>"),
             Access::Writable => format!("WriteBuffer<{count}>"),
         };
-        Ok(parameters.iter().any(|param| {
-            param["name"] == count.as_str() && param["type"] == "Usize"
-        }) && parameters.iter().any(|param| {
-            param["name"] == buffer.as_str() && param["type"] == buffer_type
-        }))
+        Ok(parameters
+            .iter()
+            .any(|param| param["name"] == count.as_str() && param["type"] == "Usize")
+            && parameters
+                .iter()
+                .any(|param| param["name"] == buffer.as_str() && param["type"] == buffer_type))
     }
 }
 
@@ -325,9 +785,11 @@ impl Boundaries<'_> {
         let Some((ranges, identity)) = self.models.get(implementation) else {
             return Ok(None);
         };
-        if rules.is_empty() || !rules.iter().all(|rule| {
-            rule["kind"] == "ensures" && is_range(&rule["predicate"])
-        }) {
+        if rules.is_empty()
+            || !rules
+                .iter()
+                .all(|rule| rule["kind"] == "ensures" && is_range(&rule["predicate"]))
+        {
             return Ok(None);
         }
         let mut evidence = check.clone();
@@ -353,5 +815,176 @@ impl Boundaries<'_> {
             }
         }
         Ok(Some(evidence))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn package() -> Package {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+        let read = |name| {
+            llmlang_spg::load(
+                &root.join(name),
+                super::super::VERSIONS,
+                llmlang_spg::LoadOptions::default(),
+            )
+            .unwrap()
+        };
+        let mut syscalls = read("linux.syscalls");
+        let mut builtin = read("builtin");
+        syscalls
+            .tables
+            .get_mut("functions")
+            .unwrap()
+            .append(builtin.tables.get_mut("functions").unwrap());
+        syscalls
+            .tables
+            .get_mut("function_signatures")
+            .unwrap()
+            .append(builtin.tables.get_mut("function_signatures").unwrap());
+        syscalls
+    }
+
+    #[test]
+    fn syscall_forms_match_the_exact_catalog_and_reject_incompatible_use() {
+        let package = package();
+        let registry = registry().unwrap();
+        for (name, compatible, incompatible) in [
+            (
+                "execve",
+                Some("abi_result_range(-4095, -1)"),
+                Some("abi_result_range(0, 0)"),
+            ),
+            (
+                "execveat",
+                Some("abi_result_range(-4095, -1)"),
+                Some("abi_result_range(0, 0)"),
+            ),
+            (
+                "fork",
+                Some("abi_result_range(-4095, 2147483647)"),
+                Some("abi_result_range(-4095, 0)"),
+            ),
+            (
+                "pause",
+                Some("abi_result_range(-4, -4)"),
+                Some("abi_result_range(0, 0)"),
+            ),
+            (
+                "rt_sigsuspend",
+                Some("abi_result_range(-22, -4)"),
+                Some("abi_result_range(-14, -4)"),
+            ),
+            ("rt_sigreturn", None, None),
+            ("vfork", None, None),
+            ("uretprobe", None, None),
+            ("clone", None, None),
+            ("clone3", None, None),
+            ("reboot", None, None),
+            ("restart_syscall", None, None),
+            ("fcntl", None, None),
+            ("ioctl", None, None),
+            ("arch_prctl", None, None),
+            ("bpf", None, None),
+            ("futex", None, None),
+            ("io_uring_register", None, None),
+            ("keyctl", None, None),
+            ("membarrier", None, None),
+            ("prctl", None, None),
+            ("ptrace", None, None),
+            ("seccomp", None, None),
+        ] {
+            let (id, entry) = registry.wrappers.iter().find(|(_, entry)| {
+                matches!(entry, Entry::Recorded { syscall, .. } if syscall == name)
+            }).unwrap();
+            let mut reachable = BTreeSet::from([id.as_str()]);
+            for call in package.tables["verification_obligations"].values() {
+                if call["caller_impl_hash"] == id.as_str() && call["kind"] == "call_compatibility" {
+                    reachable.insert(call["callee_impl_hash"].as_str().unwrap());
+                }
+            }
+            let primitives = primitive_contracts::resolve(
+                &package,
+                &reachable,
+                &BTreeMap::new(),
+                native::LINUX_X86_64,
+            )
+            .unwrap();
+            let wrappers = BTreeSet::from([id.as_str()]);
+            let check = |entry| {
+                let selected = Registry {
+                    schema: SCHEMA.into(),
+                    kernel_commit: registry.kernel_commit.clone(),
+                    assumptions: serde_json::from_value(json!(registry.assumptions)).unwrap(),
+                    abi_call_sources: registry.abi_call_sources.clone(),
+                    abi_error_sources: registry.abi_error_sources.clone(),
+                    wrappers: BTreeMap::from([(id.clone(), entry)]),
+                };
+                resolve_with_registry(&package, &reachable, &wrappers, &primitives, &selected)
+                    .unwrap()
+            };
+
+            let good = check(serde_json::from_value(json!(entry)).unwrap());
+            assert_eq!(good.rows[0]["status"], "ASSUMED", "{name}");
+            let rules =
+                |predicate| json!({"kind": "ensures", "predicate": predicate, "rule_hash": "test"});
+            let assert_status = |predicate, status| {
+                let result = good.check(id, &[&rules(predicate)], &json!({})).unwrap();
+                assert_eq!(
+                    result.as_ref().and_then(|row| row["status"].as_str()),
+                    status,
+                    "{name}"
+                );
+            };
+            if let (Some(compatible), Some(incompatible)) = (compatible, incompatible) {
+                assert_status(compatible, Some("PROVED_UNDER_ASSUMPTION"));
+                assert_status(incompatible, Some("REJECTED"));
+            } else {
+                assert_status(
+                    "abi_result_range(-9223372036854775808, 9223372036854775807)",
+                    None,
+                );
+            }
+
+            let mut wrong = json!(entry);
+            let outcome = &mut wrong["outcome"];
+            match name {
+                "execve" | "execveat" => *outcome = json!({"kind": "fork_continuations"}),
+                "fork" | "pause" | "rt_sigsuspend" => {
+                    *outcome = json!({"kind": "replace_process_image"})
+                }
+                "rt_sigreturn" | "vfork" => {
+                    outcome["mode"] = json!({"kind": "return_probe_trampoline"});
+                }
+                "uretprobe" => outcome["mode"] = json!({"kind": "shared_stack_child"}),
+                "clone" | "clone3" | "reboot" => outcome["mode"] = json!("kernel_restart_block"),
+                "restart_syscall" => outcome["mode"] = json!("system_or_namespace_reboot"),
+                "fcntl" | "ioctl" | "arch_prctl" | "bpf" | "futex" | "io_uring_register"
+                | "keyctl" | "membarrier" | "prctl" | "ptrace" | "seccomp" => {
+                    outcome["selector"] = json!("fd");
+                }
+                _ => unreachable!(),
+            }
+            let bad = check(serde_json::from_value(wrong).unwrap());
+            assert_eq!(bad.missing[0]["status"], "UNSUPPORTED", "{name}");
+            assert!(bad.models.is_empty(), "{name}");
+            let mut collapsed = json!(entry);
+            collapsed["outcome"] = json!({
+                "kind": "value_range", "min_success": 0, "max_success": 0,
+                "meaning": "status", "can_fail": true,
+            });
+            let collapsed = check(serde_json::from_value(collapsed).unwrap());
+            assert_eq!(collapsed.missing[0]["status"], "UNSUPPORTED", "{name}");
+            assert!(collapsed.models.is_empty(), "{name}");
+
+            let revoked = check(Entry::Revoked {
+                reason: "test revocation".into(),
+            });
+            assert_eq!(revoked.missing[0]["status"], "UNSUPPORTED", "{name}");
+            assert_eq!(revoked.missing[0]["reason"], "test revocation", "{name}");
+            assert!(revoked.models.is_empty(), "{name}");
+        }
     }
 }

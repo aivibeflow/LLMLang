@@ -367,9 +367,34 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     boundaries = {row["implementation_hash"]: row for row in report["syscall_boundaries"]}
     facts = {row["syscall_contract"]["entry"]["syscall"]: row["syscall_contract"]
              for row in boundaries.values() if row["status"] == "ASSUMED"}
-    assert len(boundaries) == 358 and len(facts) == 20
-    assert sum(row["status"] == "UNMODELED" for row in boundaries.values()) == 338
-    assert all(any("/man2/" in url for url in fact["entry"]["sources"]) for fact in facts.values())
+    from syscall_coverage import REGISTRY, check_coverage, load
+
+    registry = load(REGISTRY)
+    _, missing = check_coverage(registry)
+    assert not missing, missing
+    assert len(boundaries) == len(facts) == 358
+    assert len(report["syscall_boundaries"]) == 358
+    assert all(row["status"] == "ASSUMED" for row in report["syscall_boundaries"])
+    for impl, entry in registry["wrappers"].items():
+        if entry["state"] == "recorded":
+            assert boundaries[impl]["status"] == "ASSUMED", boundaries[impl]
+            assert boundaries[impl]["syscall_contract"]["entry"] == entry
+    for name, mode in (
+        ("rt_sigreturn", "restore_signal_context"),
+        ("vfork", "shared_stack_child"),
+        ("uretprobe", "return_probe_trampoline"),
+    ):
+        fact = facts[name]
+        outcome = fact["entry"]["outcome"]
+        assert outcome["kind"] == "dedicated_continuation"
+        assert outcome["mode"]["kind"] == mode
+        assert outcome["availability"] == "unavailable_in_generic_adapter"
+        assert ("trap_primitive_contract_hash" in fact) == (name == "rt_sigreturn")
+    abi = facts["getpriority"]["abi_call"]
+    assert abi["word_bits"] == 64
+    assert abi["number_register"] == abi["result_register"] == "rax"
+    assert abi["argument_registers"] == ["rdi", "rsi", "rdx", "r10", "r8", "r9"]
+    assert abi["clobbered_registers"] == ["rcx", "r11"]
     assert facts["getpriority"]["abi_error"]["min"] == -4095
     assert facts["getpriority"]["entry"]["outcome"] == {
         "kind": "value_range", "min_success": 1, "max_success": 40,

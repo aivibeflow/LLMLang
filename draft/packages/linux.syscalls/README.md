@@ -26,40 +26,62 @@ MCP. Imports and builds report `unchecked`. Open a workspace and use
 
 ## Recorded syscall boundaries
 
-The [toolchain registry](../../src/server/syscall_contracts.json) records
-20 declarations for the Linux v6.12 x86-64 catalog. The outcome and
-effect claims come from pinned [Linux man-pages 5.13](https://github.com/mkerrisk/man-pages/tree/091fbf1fef4808f0ccfe0ff8c333aedf833b8782)
-and referenced ABI declarations. Each entry cites its own documentation
-and the syscall number table. The registry assumes native dispatch
-and conformance to the documented behavior.
+The [toolchain registry](../../src/server/syscall_contracts.json) contains
+358 records for the exact Linux v6.12 x86-64 wrapper and primitive pins.
+Each declaration describes the raw ABI, applicable conditions, ordinary
+and exceptional results, and observable effects. Its clauses link to
+immutable source sections or lines. The registry uses native dispatch
+with no tracing, emulation, or filtering that substitutes arguments or
+results. Where a syscall has separate libc or POSIX semantics, the
+recorded contract describes the Linux syscall.
 
-| Wrapper class | Wrappers | Declared outcome and effects |
-| --- | --- | --- |
-| Descriptor I/O | `read`, `write` | Success returns a byte count through `min(count, 0x7ffff000)`. `read` requires writable memory, and `write` requires readable, initialized bytes. The call may transfer data and advance the file offset. |
-| Process and thread identity | `getpid`, `getppid`, `gettid` | Read a PID or TID without an error outcome. `getppid` can return zero when the parent is in another PID namespace. |
-| Credentials | `getuid`, `geteuid`, `getgid`, `getegid` | Read the corresponding unsigned 32-bit ID without an error outcome. |
-| Scheduling priority | `getpriority`, `setpriority` | Return the raw Linux nice encoding `1..40` or success status zero, respectively. The setter may change scheduling priority. |
-| File and descriptor state | `close`, `fsync`, `fdatasync`, `ftruncate`, `fchmod` | Success returns zero. The operations may release a descriptor, synchronize file data and metadata or only required metadata, change file size, or change mode bits. |
-| Memory mappings | `mmap`, `munmap` | Success returns a user mapping address or status zero, respectively. The absolute x86-64 address bound includes five-level paging. |
-| Termination | `exit`, `exit_group` | No normal return. `exit` terminates the calling thread and `exit_group` terminates its thread group. |
-| Other bound operations | 335 wrappers | Unmodeled. `fcntl` and `ioctl` need contracts selected by command. |
-| Dedicated continuations | `rt_sigreturn`, `vfork`, `uretprobe` | Unmodeled. The generic ABI path supplies no continuation semantics. |
+| Result and control class | Wrappers | Examples |
+| --- | ---: | --- |
+| Value ranges | 328 | Status, identities, descriptors, addresses, signed time and I/O counts |
+| Dependent byte counts | 5 | `read`, `write`, `pread64`, `pwrite64`, `getrandom` |
+| Command profiles | 11 | `fcntl`, `ioctl`, `futex`, `seccomp`, `io_uring_register` |
+| Context-dependent transfer | 4 | `clone`, `clone3`, `reboot`, `restart_syscall` |
+| Dedicated continuation modes | 3 | `rt_sigreturn`, `vfork`, `uretprobe` |
+| Error-only normal returns | 2 | `pause`, `rt_sigsuspend` |
+| Successful image replacement | 2 | `execve`, `execveat` |
+| Thread or process termination | 2 | `exit`, `exit_group` |
+| Parent and child continuations | 1 | `fork` |
+| **Total** | **358** | |
 
-For returning operations that can fail, the errno envelope is `[-4095, -1]`,
-and negating the raw word yields the positive errno number. Each range is an
-overapproximation. Effects and memory premises are recorded declarations,
-and normal-return checks do not establish resource state or liveness.
+The primary sources are [Linux man-pages 5.13](https://github.com/mkerrisk/man-pages/tree/091fbf1fef4808f0ccfe0ff8c333aedf833b8782),
+[6.12](https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/?id=0b390e80034f9e134560309840fc4053196523f9)
+and [6.18](https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/?id=66d786852379759d22c891d70ff9311d9f193fdc),
+and the [v6.12 kernel documentation and UAPI](https://github.com/torvalds/linux/tree/adc218676eef25575469234709c2d87185ca223a).
+The newer manual is used with v6.12 availability and ABI constraints.
+The async I/O entries also use
+[libaio 0.3.113-8](https://sources.debian.org/src/libaio/0.3.113-8/man/io_getevents.3/#L64)
+and [liburing 2.8](https://github.com/axboe/liburing/tree/80272cbeb42bcd0b39a75685a50b0009b77cd380/man).
+The accepted upstream declaration for `process_mrelease` is in its
+[introduction commit](https://github.com/torvalds/linux/commit/884a7e5964e06ed93c7771c0d7cf19c09a8946f1#:~:text=DESCRIPTION).
+The registry records source discrepancies, including the
+`io_cancel` completion path, `brk` interruption, native `clone`
+argument order and `move_mount` automount flags.
 
-`syscall_boundaries` shows the exact wrapper, linked raw primitive
-assumption, and incoming call obligations. The current
-[syscall hello-world](../../examples/0009-syscall-hello-world/README.md)
-pins `write`. Earlier revisions reported the underlying primitive
-assumptions. The aggregate remains `ASSUMPTIONS_RECORDED`, and the
-report now identifies the operation-specific assumption and its caller.
-A public or caller-required
-`ensures abi_result_range(-4095, 2147479552)` is checked as interval
-containment under that assumption. The [native MCP test](../../build/server/tests/native_build_e2e.py)
-rejects `abi_result_range(-4095, 0)` at publication with the model witness
-`result = 1`. It also repins hello-world to a release carrying the wider
-contract and checks its `call_refinement` evidence.
-[Contract and revocation rules](../../adr/059-linux-syscall-result-domains.md)
+Check the current package and registry with:
+
+```sh
+python -B draft/build/server/tests/syscall_coverage.py
+```
+
+The inventory check rejects missing records, duplicates, invalid
+continuation profiles and stale wrapper or primitive pins. The
+[native MCP test](../../build/server/tests/native_build_e2e.py) also
+resolves the actual SPG dumps, checks that all 358 report `ASSUMED`
+and compares the returned entries to the registry. Revocation and
+wrong-mode controls check that a bad record cannot authorize proof.
+
+The report links each syscall declaration to the exact resolved raw
+primitive. Normal-return interval checks can establish compatibility
+under that assumption, including the ordinary errno interval where
+applicable. They do not establish caller argument premises, prove
+observable effects, or establish liveness. Command profiles apply to the
+listed object and command combinations. Other combinations are
+unsupported for verification. The dedicated continuation declarations
+record the native kernel behavior and the generic adapter's lack of
+dispatch support. Kernel, compiler and adapter conformance remain
+assumptions. See [ADR-059](../../adr/059-linux-syscall-result-domains.md).

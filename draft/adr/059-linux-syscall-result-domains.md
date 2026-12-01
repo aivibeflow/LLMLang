@@ -10,8 +10,8 @@
 ## Decision
 
 The toolchain embeds a syscall contract registry alongside the
-compiler primitive registry. The syscall registry describes selected
-operations in the `linux.syscalls` package after resolution of their
+compiler primitive registry. The syscall registry describes the 358 native
+operations in the Linux v6.12 `linux.syscalls` catalog after resolution of their
 ordinary call to `builtin::syscall`. A package cannot authorize its own
 boundary facts. Existing provider and consumer SPG identities keep
 their meaning and remain usable. The native source boundary is the
@@ -20,7 +20,7 @@ one established for calls through `builtin`.
 ### Registry
 
 Contract facts are based on public Linux behavior declarations, primarily
-Linux man-pages. Linux ABI declarations supply the raw errno encoding,
+Linux man-pages, kernel documentation, and public UAPI definitions. Linux ABI declarations supply the raw errno encoding,
 type widths and address ranges. The syscall number table and the exact
 LLMLang pins identify the adapter to which those declarations apply.
 
@@ -28,10 +28,11 @@ The root object has the following required fields.
 
 | Field | Type and constraint |
 | --- | --- |
-| `schema` | String equal to `llmlang-linux-syscall-contracts/v2`. |
-| `kernel_commit` | Full Linux commit ID for the native syscall catalog. |
-| `assumptions` | Array of environment tags `native_linux_x86_64` and `no_return_interposition`. These require the native ABI and ordinary dispatch without syscall argument or result substitution by tracing, emulation or filtering. The model assumes conformance to the cited declarations in this environment. |
-| `abi_error_sources` | Nonempty array of pinned declaration URLs for raw errno encoding. Words in `[-4095, -1]` then encode positive errno by negation. |
+| `schema` | String equal to `llmlang-linux-syscall-contracts/v3`. |
+| `kernel_commit` | The full Linux v6.12 commit ID `adc218676eef25575469234709c2d87185ca223a`. |
+| `assumptions` | Array containing the environment tags `native_linux_x86_64` and `no_return_interposition`, in that order. These require the native ABI and ordinary dispatch without syscall argument or result substitution by tracing, emulation or filtering. The model assumes conformance to the cited declarations in this environment. |
+| `abi_call_sources` | Nonempty array of immutable native register ABI declaration URLs. |
+| `abi_error_sources` | Nonempty array of pinned declaration URLs for raw errno encoding. An ordinary encoded errno is a signed word in `[-4095, -1]`. Decode it by negation where the operation reserves that interval for errors. |
 | `wrappers` | Object keyed by exact LLMLang wrapper implementation hash. Each value is a recorded entry or a revocation. |
 
 Every recorded entry has the following required fields.
@@ -43,8 +44,9 @@ Every recorded entry has the following required fields.
 | `provided_contract_hash` | Exact hash of the wrapper's provided SPG function contract. |
 | `primitive_implementation_hash` | Exact hash of the resolved `builtin::syscall` implementation, with an assumed `builtin__syscall` contract. |
 | `outcome` | Tagged object with one of the layouts below. |
+| `declaration` | Source-linked behavioral clauses, as defined below. |
 | `effects` | Array of possible effects using the tags below. |
-| `sources` | Nonempty array of immutable source URLs with line anchors. These identify the syscall declaration and the documented behavior. |
+| `sources` | Nonempty array of immutable source URLs with section or line anchors. These identify the syscall declaration and the documented behavior. |
 
 Each outcome object requires a string `kind` and exactly the fields listed
 below. A revocation has only string fields `state` with value `revoked`
@@ -53,15 +55,88 @@ and a nonempty `reason`. Unknown fields are invalid.
 | Outcome `kind` | Additional fields and interpretation |
 | --- | --- |
 | `byte_count` | `max_success` is a U32 cap. A normal return is an errno word or a byte count from zero through the smaller of the requested count and the cap. `count_parameter` and `buffer_parameter` name a `Usize` count and its dependent buffer. `buffer_access` is `writable` for `WriteBuffer<count>` or `readable_initialized` for `ReadBuffer<count>`, with the recorded parameter name substituted for `count`. The caller supplies the corresponding memory extent for the duration of the call. |
-| `value_range` | `min_success` and `max_success` are ordered nonnegative integer endpoints that fit in I64. The Boolean `can_fail` includes the separate errno interval when true. The string `meaning` is one of `process_id`, `parent_process_id`, `thread_id`, `real_user_id`, `effective_user_id`, `real_group_id`, `effective_group_id`, `kernel_nice`, `status`, or `mapped_address`. |
+| `value_range` | `min_success` and `max_success` are ordered signed I64 endpoints. The Boolean `can_fail` adds the ordinary errno interval when true. String `meaning` classifies the successful word. A value encoding or interpretation can have additional qualifications. |
 | `no_normal_return` | No additional fields. The declared operation does not produce a normal return to the caller under the stated assumptions. |
+| `replace_process_image` | No additional fields. `execve` and `execveat` replace the image on success; an ordinary return carries an error. The declaration may also describe fatal failure after teardown. |
+| `error_only` | `errno` is a nonempty, duplicate-free array of positive U16 errno numbers in 1 through 4095. Any ordinary return is one of the corresponding negative words. The error policy is `documented`. This form is used for `pause` and `rt_sigsuspend`. |
+| `contextual_control` | `mode` is `clone_with_stack_and_tls_constraints` for `clone` or `clone3`, `kernel_restart_block` for `restart_syscall`, or `system_or_namespace_reboot` for `reboot`. The first mode requires a private inherited stack and unchanged TLS to continue in a generic compiled frame. The kernel can also create children with different stacks or TLS, and continuing language execution in these cases requires a dedicated adapter. The other modes describe continuation selected by kernel restart state or power-management command. The verifier draws no unconditional result interval from this form. |
+| `fork_continuations` | No additional fields. Native `fork` can return zero to the child and its positive I32 PID to the parent. An ordinary failure returns errno in the parent only. |
+| `profiled_commands` | String `selector` names the exact command parameter, of type `I32`, `U32` or `I64`. Nonempty array `groups` holds objects with `commands` (a nonempty map of UAPI names to U32 values) and `declaration`. Names and values are unique across groups. `outside_profile` is `unsupported_for_verification`. |
+| `dedicated_continuation` | `mode` is a tagged object defined below. `availability` is `unavailable_in_generic_adapter`. `evidence` is a nonempty array of immutable correspondence-evidence URLs. |
+
+Value meanings are `process_id`, `parent_process_id`, `thread_id`, `real_user_id`,
+`effective_user_id`, `real_group_id`, `effective_group_id`, `kernel_nice`, `status`,
+`file_descriptor`, `byte_length`, `watch_descriptor`, `event_count`, `group_count`,
+`previous_filesystem_id`, `protection_key`, `scheduler_policy`, `scheduler_priority`,
+`signal_number`, `object_count`, `array_index`, `ipc_identifier`, `ipc_control_value`,
+`personality_word`, `comparison`, `signed_time`, `clock_state`, `file_offset`,
+`process_group_id`, `session_id`, `remaining_seconds`, `umask`, and `mapped_address`.
+
+The selector is `cmd` for `bpf`, `fcntl`, `ioctl` and `membarrier`,
+`option` for `arch_prctl`, `keyctl` and `prctl`, `op` for `futex`
+and `seccomp`, `opcode` for `io_uring_register`, and `request` for
+`ptrace`. A command group can further restrict object class, argument
+layout or environment. Calls outside that declared scope can still reach
+the unsafe kernel entry. Verification cannot use the group's behavior
+without establishing that scope and selecting the group.
+
+A declaration object has required `conditions`, `success`, and
+`observable_effects` clause objects, and an `errors` object. An optional
+`qualifications` array holds source-linked scope boundaries, differences
+from libc or POSIX, or discrepancies observed in the pinned kernel.
+A clause has nonempty string `text` and a nonempty array `sources` of
+immutable declaration links with a section or line anchor. A
+qualification can also cite correspondence evidence. The errors object
+has a `clause` and a string `kind`. `none` means no declared errno
+outcome. `documented` records the documented error conditions.
+`open` includes errors beyond the listed conditions. `exceptional`
+describes a signal or context failure of the signal-restorer or
+return-probe mode. The shared-stack child mode can report errno to the
+parent. Conditions identify when success is applicable. A condition
+whose violation produces documented errno belongs in the error clause
+as well. The verifier does not infer caller preconditions from prose.
+
+A dedicated continuation mode has required `kind` equal to
+`restore_signal_context` (native syscall 15, result type `Never`),
+`shared_stack_child` (58, `AbiResult`) or `return_probe_trampoline`
+(335, `NativeContinuation`). Only `restore_signal_context` carries
+`trap_implementation_hash`, the exact implementation pin of the
+restorer's fallback. The mode's declaration covers the kernel
+continuation, while the availability tag describes the LLMLang
+adapter. These entries are unbound. The primitive's declared
+generic fallback for these numbers is `-ENOSYS`, with a trap
+after that return in the signal restorer. The generic path never
+dispatches the dedicated syscall. A future executable continuation
+requires a reviewed adapter and a new matching availability model.
 
 Effect tags are `read_descriptor`, `write_descriptor`, `modify_user_buffer`,
 `read_user_buffer`, `may_advance_file_offset`, `read_process_identity`,
-`read_scheduling_priority`, `may_change_scheduling_priority`,
-`may_close_descriptor`, `synchronize_file`, `synchronize_file_data`,
-`may_change_file_size`, `may_change_file_mode`, `map_memory`, `unmap_memory`,
-`terminate_thread`, and `terminate_thread_group`. They describe possible
+`read_scheduling_priority`, `may_change_scheduling_priority`, `may_close_descriptor`,
+`synchronize_file`, `synchronize_file_data`, `may_change_file_size`,
+`may_change_file_mode`, `map_memory`, `unmap_memory`, `terminate_thread`,
+`terminate_thread_group`, `allocate_descriptor`, `create_pipe`, `change_file_offset`,
+`read_process_group`, `change_process_group`, `read_session`, `create_session`,
+`change_umask`, `change_alarm`, `change_working_directory`, `change_directory_entry`,
+`read_system_identity`, `shutdown_socket`, `restore_signal_context`, `create_process`,
+`suspend_calling_thread`, `dispatch_return_probe`, `replace_process_image`,
+`control_descriptor`, `control_terminal`, `change_file_owner`,
+`change_extended_attribute`, `control_socket`, `observe_socket`,
+`observe_file_metadata`, `create_event_counter`, `control_event_subscription`,
+`change_credentials`, `observe_clock`, `change_clock`, `control_timer`,
+`change_program_break`, `change_memory_protection`, `observe_memory_residency`,
+`change_memory_locking`, `prefetch_file`, `yield_cpu`, `observe_resource_usage`,
+`change_resource_limits`, `send_signal`, `change_signal_disposition`,
+`change_signal_mask`, `change_signal_stack`, `observe_signals`,
+`change_thread_exit_address`, `change_robust_list`, `observe_robust_list`,
+`wait_for_child`, `seal_memory`, `change_security_context`,
+`observe_security_context`, `wait_on_futex`, `change_futex_waiters`, `change_mounts`,
+`observe_mounts`, `control_ipc_object`, `change_system_identity`,
+`control_accounting`, `change_namespaces`, `change_port_permissions`,
+`change_personality`, `observe_process_resources`, `change_process_memory`,
+`change_file_times`, `control_swap`, `control_memory_policy`, `control_system_power`,
+`resume_syscall`, `control_kernel_modules`, `control_async_io`, `control_kernel_log`,
+`control_quota`, `control_rseq`, and `control_with_commands`.
+They describe possible
 effects and supply no frame, ownership, or atomicity guarantee. An admitted
 interval can contain values that no conforming execution produces.
 
@@ -83,28 +158,49 @@ implementations in a provider workspace. A recorded entry must match
 the wrapper and its provided contract, the decoded syscall number
 and signature, and the single resolved raw syscall call with its
 required contract equal to the assumed primitive's provided contract.
+For dedicated continuations, also match the mode's exact unbound
+body and signature, and confirm that the raw primitive declares
+`-ENOSYS` for the number. The restorer additionally matches the
+resolved assumed trap and its provided contract. A matched
+restorer adds `trap_primitive_contract_hash` to `syscall_contract`,
+so changes to the trap assumption invalidate the outer digest.
 The verification report's `syscall_boundaries` array contains rows with
 `kind: syscall_conformance`, `implementation_hash`, the provided
 `contract_hash`, a `target` object with `arch: x86_64` and `os: linux`,
 reachable incoming SPG `calls`, and `status`. A matched row has status
 `ASSUMED` and includes `primitive_contract_hash`,
-`syscall_contract` with the `kernel_commit`, `assumptions`, an
-`abi_error` object containing signed integer `min`, signed integer
-`max`, and its declaration `sources`, and the recorded `entry`.
+`syscall_contract` with `kernel_commit`, `assumptions`, `abi_call`,
+`abi_error`, and the recorded `entry`. The `abi_call` object has
+integer `word_bits` equal to 64, string `number_register` and
+`result_register` both equal to `rax`, string array
+`argument_registers` equal to `rdi`, `rsi`, `rdx`, `r10`, `r8` and
+`r9` in order, string array `clobbered_registers` equal to `rcx` and
+`r11` in order, and string array `sources` taken from
+`abi_call_sources`. The `abi_error` object contains signed I64 bounds
+`min` and `max` and string array `sources` taken from
+`abi_error_sources`.
 The row also carries `syscall_contract_hash`. The latter hashes the compact
 JSON tuple of schema, target, wrapper implementation hash, primitive
 contract hash, and syscall contract object with lexicographically
 ordered object keys. The digest is prefixed with `sha256:`.
-An absent entry is `UNMODELED`. A revoked or mismatched entry is
-`UNSUPPORTED` with a `reason`, and blocks publication.
+An absent, revoked or mismatched entry reports `UNSUPPORTED` with a
+`reason` and blocks publication. A generic result interval cannot
+replace a required command or continuation mode.
 
 For a reached wrapper with a matching assumption, the server can
 check a provided, public, or caller-required contract composed solely
 of the range predicate. Each target interval must contain every
 interval admitted by the outcome. For byte counts, the verifier uses
 the absolute success cap across requested counts. A refutation uses
-a value from one of the admitted intervals. The range checker leaves
-requirements on nonreturning operations unsupported. The
+a value from one of the admitted intervals. For image replacement
+the interval covers ordinary error returns. For fork the interval
+covers ordinary returns in both parent and child contexts. An
+`error_only` result uses a singleton interval for each encoded errno.
+The range checker leaves requirements on nonreturning operations,
+unavailable continuations, contextual control and command profiles
+unsupported. An unconditional
+range requirement cannot select a command or establish the object
+and argument conditions of a group. The
 `syscall_checks` array retains the original obligation kind
 (`body_conformance`, `public_refinement`, or `call_refinement`),
 its `contract_hash`, applicable `interface_hash` or
@@ -120,10 +216,8 @@ The wrapper domain and its uses remain assumptions under the native
 publication policy. The interval checker alone preserves the
 `ASSUMPTIONS_RECORDED` aggregate. Passing independent formal checks
 can yield `PARTIALLY_VERIFIED`. Legacy pins to empty SPG contracts
-receive the exact reachable boundary report. Unmodeled wrappers
-continue to use the raw primitive policy with no per-operation
-guarantee. Required syscall range obligations without a matching
-model are unsupported.
+receive the exact reachable boundary report. Required syscall range
+obligations without a matching model are unsupported.
 
 ### Review and revocation
 
@@ -137,8 +231,21 @@ so re-verification of a reachable previously recorded wrapper fails
 closed. Verification evidence remains tied to the toolchain and its
 assumption digest. A rebuilt server rechecks on publication.
 
-The registry covers byte counts, identity and priority values, status
-returns, mapping results, and declared termination. These are recorded
-premises at the boundary addressed by RT-10 L2. Proving adapter
-conformance, libc behavior, state transitions or liveness requires
-additional models and evidence.
+The registry records premises at the boundary addressed by RT-10 L2.
+Proving adapter conformance, libc behavior, state transitions or
+liveness requires additional models and evidence.
+
+## Catalog coverage
+
+Run `python -B draft/build/server/tests/syscall_coverage.py` to compare the
+registry with the native package's function, binding, interface and
+resolved call inventories. It fails if any of the 358 current wrappers
+lacks a recorded entry or if a recorded entry has a duplicate or stale
+identity. A revoked current wrapper counts as missing. Revoked historical
+keys can remain as tombstones. The native MCP test also resolves the
+packaged SPG dumps and checks that recorded entries reach `ASSUMED` with
+their original declaration and primitive pins. These checks establish
+inventory and linkage. With `--kernel-table PATH` the inventory checker
+also matches each number, name, and source line to the pinned native
+kernel table file. The kernel behavior, platform environment and
+adapter conformance remain assumed.
