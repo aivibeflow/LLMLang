@@ -1,85 +1,91 @@
-# TODO — plan-classes stage: verification runs as the proof cache
+# TODO — plan-classes stage: composition and observation checks (C06)
 
-This stage (between C05 and C06 in plan-classes.md) implements the
-`verification_runs` evidence cache on top of the completed C01–C05 stages:
-every discharged verification obligation is recorded as a run row in the
-package-local `verification_runs` table, valid positive runs skip the
-verifier, and the report marks each piece of evidence as fresh or inherited.
-C06+ must address the items below; none of them is silently missing from the
+This stage implements the C06 slice of plan-classes.md on top of C01–C05 and
+the verification-run cache: affected paths for embedded values, enclosing
+obligations, exposure tracking at observation boundaries, and one
+affected-state analysis for field access, borrows, and method calls. C07+
+must address the items below; none of them is silently missing from the
 implemented surface.
 
 ## Delivered in this stage
 
-- **Run records and the writer** (`draft/src/server/verification_runs.rs`):
-  a run row per discharged obligation with `run_id` (content address over
-  the obligation hash, status, toolchain digest, clock, and evidence
-  reference), `obligation_hash` (graph pin), `status` (positive outcomes
-  only), `toolchain_digest`, `evidence_ref`, `checked_at` (the server's
-  monotonic run clock — no wall-clock timestamps, so snapshots stay
-  deterministic), plus two documented record columns
-  (`verification_context_hash`, `implementation_hash`; see
-  `draft/build/library/proto/spg.proto`). Recording replaces the previous
-  run of the same kind for the same obligation; recording never writes from
-  cached report entries, so reuse never rewrites a run.
-- **Cache lookup and due sets** (`draft/src/server/verification_runs.rs`,
-  `draft/src/server/lib.rs`): a run is an eligible cache entry only when its
-  status is positive, its toolchain digest matches the current verifier
-  toolchain (probed once per server process via the backend's `toolchain`
-  action), and its context hash matches the active obligation. Anything else
-  is due and re-runs. Negative outcomes (`REJECTED`, `ERROR`, `UNKNOWN`,
-  timeouts, unsupported proofs) are never persisted, so they always re-run.
-- **Selective verification**: the state contour is per-callable (cached
-  callables lower to their `required_` spec only,
-  `scalar_verification/state.py` takes `due_functions`/`due_contracts`) and
-  per-contract for compatibility probes; floating jobs are per check; the
-  scalar Boogie batch is contour-granular (it skips only when every
-  scalar-contour obligation is cached). Scalar-kind rows of state-scope
-  callables are discharged by the state contour and gate the state batch,
-  not the scalar batch. Report entries carry `"evidence": "fresh"` or
-  `"cached:<run_id>"`, so inherited evidence is never presented as freshly
-  verified, and a cached entry can never upgrade a fresh failure.
-- **Invalidation**: obligation identities re-derive on every ChangeSet and
-  `obligations::replace` drops the runs of inactive obligations, so a rule,
-  provider, or footprint change invalidates exactly the affected evidence
-  and leaves unrelated obligations cached. Compatibility probes are cached
-  per contract and pinned to the contract's lexicographically smallest
-  active obligation row; a probe run never discharges its anchor obligation.
-  The C05 wholesale clear of `verification_runs` in ChangeSet application was
-  replaced by this selective retention (the frozen stale-evidence cases hold
-  unchanged, because their batches genuinely change every identity).
-- **Persistence**: runs are package-local and travel with the package:
-  commit folds the verification's runs into the staged snapshot (the
-  snapshot identity covers them), a fresh import carries them in the dump,
-  and a workspace re-opened from a snapshot recognizes the cache. Working
-  copies normalize obligation rows on open (a snapshot may predate the
-  scalar evidence rows; import tolerates their absence and nothing else).
-- **Scalar evidence obligations**: `body_conformance` and
-  `public_refinement` rows now persist per local callable and binding
-  (derivation mirrors `verification_report::behavioral_checks` exactly), so
-  the scalar contour's evidence is keyed per obligation; `validate_sources`
-  compares them exactly like the other kinds.
-- Acceptance cases as Rust unit tests (`verification_runs.rs`: run-row
-  identity, cache validity rules, per-kind recording, probe anchoring, cache
-  entry synthesis) and the `check_verification_runs` block in `mcp_e2e.py`
-  (fresh recording with markers, the all-cached repeat verify, commit →
-  dump → fresh import → cached verify, footprint invalidation with
-  unaffected obligations staying cached, and rejected-then-fixed evidence
-  that is never cached).
+- **Nested state paths and composition shapes.** Shape fields and rule
+  predicates accept dotted canonical paths (`inner.lower`) — ADR-054's
+  "named-field view with canonical field paths". The attachment check
+  (library `validate_structure_contract`) accepts a shape whose paths cover
+  the declaration's scalar leaves exactly, resolved through embedded values;
+  obligation derivation re-checks each attached shape against its revision
+  and rejects mismatched kinds (authoring error, fail-closed). This closes
+  the C05 deferred item "structure-typed (nested) shape fields".
+- **Affected paths for embedded values** (`state_obligations.rs`): writes,
+  reads, borrows, projections (`let inner = p.inner;`), component
+  constructions, and dot calls reach through member chains. Each write
+  carries the revision owning the written leaf plus the `enclosing` chain;
+  `write_contract_pairs` derives the (revision, contract) duties for the
+  leaf owner and every enclosing revision, and obligation rows follow those
+  pairs — a direct component field write through the owner derives and
+  discharges both the component's and the enclosing contract's rules.
+- **Enclosing obligations** verified end to end: a mutator whose nested
+  write breaks the enclosing rule (`self.inner.lower <= self.cap`) is
+  rejected at its declared boundary with a confirmed witness; the guarded
+  variant verifies; the nested write also discharges the component's own
+  invariant over the flattened component symbols.
+- **Exposure tracking at observation boundaries** (`state.py`): every call
+  that hands instance state to a callee — shared/exclusive/owning borrow
+  arguments, owned value arguments, and dot-call receivers (the same borrow
+  form) — asserts the invariant rules whose affected paths the callee's
+  exact footprint can observe, tagged `state exposure:` with the observation
+  boundary. This is also what makes the modular scheme sound: the callee's
+  body assumes entry invariants over its parameters, and the caller-side
+  exposure assert establishes them before the call. A proven disjoint
+  footprint (no read or write of an affected path, whole-instance writes
+  counted as observing everything) runs without the assert — an unrelated
+  effect may execute during private staging. Discarded call statements are
+  kept in the body IR so their exposures and write-backs lower.
+- **Placement at write / operation exit / earlier observation**: write rules
+  snapshot and assert over the whole owner chain of the write; exit rules
+  hold at every observable return for exclusive receivers, the record
+  result, and their component views; observation rules hold at exposures.
+  Construction asserts the component invariants of freshly built aggregates.
+  This also admits the private transient state the C05 conservative
+  placement rejected: `{ self.balance = -1; self.balance = 0; }` under an
+  `operation_exit` invariant now verifies — the exit state is valid and no
+  observation crosses the transient interval (a call exposing the receiver
+  in between would force the invariant at the observation).
+- **Verification contexts** carry the nested footprints and the enclosing
+  chains, and the verifier semantics tag advanced to
+  `llmlang-state-verifier/v2`, so every pre-C06 run is ineligible by
+  construction. Nested-footprint invalidation is exercised end to end (a
+  provider whose writes reach an extra tracked path re-verifies fresh while
+  unrelated providers stay cached).
+- **Conservative suspension stance** (documented, not a mechanism): this
+  edition has no suspension mechanism (plan-threads T07 is unimplemented),
+  so bodies containing `await`/`async` forms are rejected at authoring as
+  outside the source fragment; the test documents the minimal conflicting
+  program and the ADR-054 rule ("no lock or tentative managed reference
+  crosses suspension") the checker would need the effect mechanism for.
+- Acceptance cases as e2e tests (`check_composition` in `mcp_e2e.py`):
+  callback observation orders over bounds `[*, *] -> [cap, cap]` (the
+  lower-first write is rejected through the invalid observed midpoint even
+  though the return state is valid; the upper-first order verifies), proven
+  disjoint staging versus an affected-path observer, the enclosing direct
+  component write, nested footprints with cached/fresh evidence, the
+  nested reference escape, and the conservative suspension rejections; Rust
+  unit tests for dotted predicate paths, the tracked composition surface,
+  and the enclosing write-contract pairs.
 
 ## Deferred to later stages (do not implement in this stage)
 
-- **C06 — composition and observation checks.** Enclosing obligations over
-  component writes, exposure by callback/reference escape/shared
-  publication/suspension, and per-observation placement (instead of the
-  conservative every-write and every-exit placement) are C06. Minimal
-  conflicting program for the conservative placement:
-  `{ self.balance = -1; self.balance = 0; }` under an `operation_exit`
-  invariant is rejected today; C06's observation analysis admits the
-  private transient state.
 - **C07 — managed regions and atomic publication.** `transaction_commit`
   rules currently discharge at the operation exit (every earlier
   observation of the affected state); the managed-commit boundary with
   staged candidates and all-or-nothing publication is C07.
+- **Suspension exposure as a mechanism.** Tracking suspension exposures
+  (an alias accessible from another task across a suspension point)
+  requires the shared callable-effect surface of plan-threads T07 and the
+  scheduler of T05–T08. The conservative rejection of suspension forms
+  (above) is the implemented slice; the minimal conflicting program is
+  `{ self.balance = next; next.await; next }` under any attached invariant.
 - **State functions with an error channel.** A callable whose result is
   `Result<…>` is unsupported (the record fragment has no error lowering
   yet). Minimal conflicting program: `(self: &mut bank.Account, amount:
@@ -94,13 +100,17 @@ implemented surface.
   `call("<scalar-impl>", "<contract>", x)`. The relevant rule: the call
   pin's contract obligations require the callee's verified procedure.
 - **Loops, matches, closures, bound values, and `%` arithmetic** in state
-  callables are unsupported (fail-closed with a report reason); C06/C08
-  refine the modeled fragment as the ownership surface grows.
+  callables are unsupported (fail-closed with a report reason); C08
+  refines the modeled fragment as the ownership surface grows.
 - **Writes through shared borrows or owned record parameters** are
   unsupported (an exclusive receiver or a local is required); the
   verifier reports the callable instead of guessing alias intent.
-- **Structure-typed (nested) shape fields** in predicates or tracked
-  writes are unsupported; composition footprints are C06.
+- **Witness replay through ambiguous component paths.** When several
+  embedded values of one revision live inside a single owner instance, the
+  counterexample replay binds the role to the first matching component
+  chain (`_role_bindings`), mirroring the one-instance-per-revision model
+  of the C05 verifier. Multi-instance domains with per-instance exposure
+  attribution await the domain admission work (ADR-054, C07).
 
 ## Known limitations within this stage
 

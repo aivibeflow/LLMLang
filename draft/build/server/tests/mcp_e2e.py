@@ -2664,6 +2664,609 @@ def check_state_verification(executable, root, python):
         check_stale_evidence(client, root)
 
 
+def nested_bounds_signature(shape_names):
+    return {"roles": [{"name": "self", "shape": {"fields": [
+        {"name": name, "type": "I64"} for name in shape_names]}}],
+        "compatibility": "static"}
+
+
+def check_bounds_callback_orders(client):
+    """C06 acceptance: bounds [0,0] to [1,1]. A callback after the
+    lower-first write observes [1,0]; the observation boundary rejects the
+    path even though the return state is valid. The upper-first update
+    permits the same observation."""
+    workspace = client.call("create_package", {"name": "obs", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "obs-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "bounds_contract", "kind": "structure",
+         "state_signature": nested_bounds_signature(["lower", "upper"]),
+         "rules": [state_rule("invariant",
+                              "self.lower >= 0 && self.lower <= self.upper"
+                              " && self.upper <= 1000000000",
+                              "operation_exit")]},
+        {"op": "put_structure", "id": "bounds",
+         "declaration": {"name": "obs.Bounds",
+                         "fields": [{"name": "lower", "type": "I64"},
+                                    {"name": "upper", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": local("bounds_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "obs.Bounds", "structure": local("bounds"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "obs-writers", [
+        {"op": "put_contract", "id": "observe_contract", "rules": []},
+        {"op": "put_function", "id": "observe",
+         "signature": "(self: &obs.Bounds) -> I64",
+         "canonical_body": "{ self.lower }",
+         "provided_contract": local("observe_contract")},
+        {"op": "put_interface", "id": "observe_api", "name": "obs.Bounds.observe",
+         "public_contract": local("observe_contract")},
+        {"op": "bind", "interface": local("observe_api"),
+         "implementation": local("observe"), "expected_implementation": None},
+        # The target upper is pinned to the invariant's cap, so the
+        # upper-first observation [old_lower, cap] is valid for every
+        # admitted entry state; the lower-first observation [new_lower,
+        # old_upper] is invalid whenever new_lower exceeds the old upper.
+        # Function requires cannot reference receiver fields, so the old
+        # upper bound comes from the invariant's cap rather than a
+        # concrete [0,0] entry.
+        {"op": "put_contract", "id": "set_contract",
+         "rules": [{"kind": "requires",
+                    "predicate": "lo >= 0 && lo <= 1000000000"
+                                 " && up >= 1000000000 && up <= 1000000000"}]},
+        {"op": "put_function", "id": "set_lower_first",
+         "signature": "(self: &mut obs.Bounds, lo: I64, up: I64) -> I64",
+         "canonical_body": "{ self.lower = lo; self.observe(); self.upper = up; self.lower }",
+         "provided_contract": local("set_contract")},
+        {"op": "put_interface", "id": "lower_api", "name": "obs.Bounds.set_lower_first",
+         "public_contract": local("set_contract")},
+        {"op": "bind", "interface": local("lower_api"),
+         "implementation": local("set_lower_first"), "expected_implementation": None},
+        {"op": "put_function", "id": "set_upper_first",
+         "signature": "(self: &mut obs.Bounds, lo: I64, up: I64) -> I64",
+         "canonical_body": "{ self.upper = up; self.observe(); self.lower = lo; self.lower }",
+         "provided_contract": local("set_contract")},
+        {"op": "put_interface", "id": "upper_api", "name": "obs.Bounds.set_upper_first",
+         "public_contract": local("set_contract")},
+        {"op": "bind", "interface": local("upper_api"),
+         "implementation": local("set_upper_first"), "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    lower_first = client.call("verify_workspace", scope(workspace, revision))
+    assert not lower_first["report"]["ok"], lower_first
+    assert lower_first["report"]["report"]["status"] == "REJECTED", lower_first
+    exposure = next(row for row in lower_first["failures"]
+                    if row["kind"] == "state-invariant"
+                    and row["contract"]["contract_hash"]
+                    == declarations["identities"]["bounds_contract"])
+    assert exposure["evidence"]["boundary"] == "observation", exposure
+    assert exposure["evidence"]["status"] == "confirmed-contract", exposure
+    assert exposure["affected"] == ["self.lower", "self.upper"], exposure
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+    # Remove the rejected lower-first provider: the upper-first update
+    # permits the observation (its evidence from the first batch is reused
+    # through the run cache).
+    uri = f"llmlang://workspace/{wid}"
+    removed = read_object(
+        client, object_uri(uri, "functions", applied["identities"]["set_lower_first"])
+    )["content_hash"]
+    upper_first = client.call("apply_change_set",
+                              apply_request(wid, revision, "obs-upper", [
+        {"op": "unbind", "name": "obs.Bounds.set_lower_first", "arch": "", "os": "",
+         "expected_implementation": applied["identities"]["set_lower_first"]},
+        {"op": "remove_object", "table": "functions",
+         "identity": applied["identities"]["set_lower_first"],
+         "expected_hash": removed},
+    ]))
+    result = client.call("verify_workspace", scope(workspace, upper_first["revision"]))
+    assert result["report"]["ok"], result
+    assert result["report"]["report"]["status"] == "VERIFIED", result
+    entries = {row["impl_hash"]: row
+               for row in result["report"]["report"]["state_checks"]["functions"]}
+    assert entries[applied["identities"]["set_upper_first"]][
+        "evidence"].startswith("cached:"), entries
+
+
+def check_disjoint_staging(client):
+    """C06 acceptance: a proven disjoint callback runs during private
+    staging; an observer of the affected state forces the invariant at the
+    observation."""
+    workspace = client.call("create_package", {"name": "stg", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "stg-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "b_contract", "kind": "structure",
+         "state_signature": nested_bounds_signature(["lower", "upper", "tag"]),
+         "rules": [state_rule("invariant",
+                              "self.lower >= 0 && self.lower <= self.upper"
+                              " && self.upper <= 1000000000",
+                              "operation_exit")]},
+        {"op": "put_structure", "id": "b",
+         "declaration": {"name": "stg.B",
+                         "fields": [{"name": "lower", "type": "I64"},
+                                    {"name": "upper", "type": "I64"},
+                                    {"name": "tag", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": local("b_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "stg.B", "structure": local("b"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "stg-writers", [
+        {"op": "put_contract", "id": "tag_contract", "rules": []},
+        {"op": "put_function", "id": "peek_tag", "signature": "(self: &stg.B) -> I64",
+         "canonical_body": "{ self.tag }",
+         "provided_contract": local("tag_contract")},
+        {"op": "put_interface", "id": "tag_api", "name": "stg.B.peek_tag",
+         "public_contract": local("tag_contract")},
+        {"op": "bind", "interface": local("tag_api"),
+         "implementation": local("peek_tag"), "expected_implementation": None},
+        {"op": "put_contract", "id": "low_contract", "rules": []},
+        {"op": "put_function", "id": "peek_lower", "signature": "(self: &stg.B) -> I64",
+         "canonical_body": "{ self.lower }",
+         "provided_contract": local("low_contract")},
+        {"op": "put_interface", "id": "low_api", "name": "stg.B.peek_lower",
+         "public_contract": local("low_contract")},
+        {"op": "bind", "interface": local("low_api"),
+         "implementation": local("peek_lower"), "expected_implementation": None},
+        {"op": "put_contract", "id": "stage_contract",
+         "rules": [{"kind": "requires",
+                    "predicate": "lo >= 0 && lo <= 1000000000"}]},
+        # The staging write temporarily breaks the invariant; the tag
+        # observer's footprint is disjoint from the affected paths, so the
+        # private staging is allowed.
+        {"op": "put_function", "id": "stage_disjoint",
+         "signature": "(self: &mut stg.B, lo: I64) -> I64",
+         "canonical_body": "{ self.lower = lo; self.peek_tag(); self.upper = lo; self.lower }",
+         "provided_contract": local("stage_contract")},
+        {"op": "put_interface", "id": "disjoint_api", "name": "stg.B.stage_disjoint",
+         "public_contract": local("stage_contract")},
+        {"op": "bind", "interface": local("disjoint_api"),
+         "implementation": local("stage_disjoint"), "expected_implementation": None},
+        # The lower observer reads an affected path: the observation rejects
+        # the temporarily invalid interval.
+        {"op": "put_function", "id": "stage_overlap",
+         "signature": "(self: &mut stg.B, lo: I64) -> I64",
+         "canonical_body": "{ self.lower = lo; self.peek_lower(); self.upper = lo; self.lower }",
+         "provided_contract": local("stage_contract")},
+        {"op": "put_interface", "id": "overlap_api", "name": "stg.B.stage_overlap",
+         "public_contract": local("stage_contract")},
+        {"op": "bind", "interface": local("overlap_api"),
+         "implementation": local("stage_overlap"), "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    assert not verification["report"]["ok"], verification
+    assert verification["report"]["report"]["status"] == "REJECTED", verification
+    overlap = next(row for row in verification["failures"]
+                   if row["function"]["impl_hash"]
+                   == applied["identities"]["stage_overlap"])
+    assert overlap["evidence"]["boundary"] == "observation", overlap
+    assert overlap["evidence"]["status"] == "confirmed-contract", overlap
+    # Remove the overlapping observer's provider and keep only the disjoint
+    # staging path: it verifies.
+    uri = f"llmlang://workspace/{wid}"
+    removed = read_object(
+        client, object_uri(uri, "functions", applied["identities"]["stage_overlap"])
+    )["content_hash"]
+    unbound = client.call("apply_change_set",
+                          apply_request(wid, revision, "stg-disjoint", [
+        {"op": "unbind", "name": "stg.B.stage_overlap", "arch": "", "os": "",
+         "expected_implementation": applied["identities"]["stage_overlap"]},
+        {"op": "remove_object", "table": "functions",
+         "identity": applied["identities"]["stage_overlap"],
+         "expected_hash": removed},
+        {"op": "put_function", "id": "stage_disjoint2",
+         "signature": "(self: &mut stg.B, lo: I64) -> I64",
+         "canonical_body": "{ self.lower = lo; self.peek_tag(); self.upper = lo; self.lower }",
+         "provided_contract": applied["identities"]["stage_contract"]},
+        {"op": "bind", "interface": applied["identities"]["overlap_api"],
+         "implementation": local("stage_disjoint2"),
+         "expected_implementation": None},
+    ]))
+    result = client.call("verify_workspace", scope(workspace, unbound["revision"]))
+    assert result["report"]["ok"], result
+    entries = {row["impl_hash"]: row
+               for row in result["report"]["report"]["state_checks"]["functions"]}
+    assert entries[unbound["identities"]["stage_disjoint2"]]["body"] == "verified", entries
+    assert entries[applied["identities"]["stage_disjoint"]][
+        "evidence"].startswith("cached:"), entries
+
+
+def check_enclosing_component_write(client):
+    """C06 acceptance: an enclosing invariant violation caused by a direct
+    component field write is rejected; the same write under a guard that
+    re-establishes the enclosing rule verifies. The obligation rows carry
+    both the component and the enclosing revisions."""
+    workspace = client.call("create_package", {"name": "nest", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "nest-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "bounds_contract", "kind": "structure",
+         "state_signature": nested_bounds_signature(["lower", "upper"]),
+         "rules": [state_rule("invariant",
+                              "self.lower >= 0 && self.lower <= 1000000000",
+                              "operation_exit")]},
+        {"op": "put_state_contract", "id": "box_contract", "kind": "structure",
+         "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+             {"name": "inner.lower", "type": "I64"},
+             {"name": "inner.upper", "type": "I64"},
+             {"name": "cap", "type": "I64"}]}}],
+             "compatibility": "static"},
+         "rules": [state_rule("invariant", "self.inner.lower <= self.cap",
+                              "operation_exit")]},
+        {"op": "put_structure", "id": "bounds",
+         "declaration": {"name": "nest.Bounds",
+                         "fields": [{"name": "lower", "type": "I64"},
+                                    {"name": "upper", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": local("bounds_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "nest.Bounds", "structure": local("bounds"),
+         "expected_structure": None},
+        {"op": "put_structure", "id": "box",
+         "declaration": {"name": "nest.Box",
+                         "fields": [{"name": "inner",
+                                     "type": {"struct_impl_hash": local("bounds")}},
+                                    {"name": "cap", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": local("box_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "nest.Box", "structure": local("box"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "nest-writers", [
+        {"op": "put_contract", "id": "break_contract",
+         "rules": [{"kind": "requires",
+                    "predicate": "v >= 0 && v <= 1000000000"}]},
+        # A direct component field write through the owner breaks the
+        # enclosing rule (inner.lower <= cap) while the component's own
+        # rules hold.
+        {"op": "put_function", "id": "break_box",
+         "signature": "(self: &mut nest.Box, v: I64) -> I64",
+         "canonical_body": "{ self.inner.lower = v; v }",
+         "provided_contract": local("break_contract")},
+        {"op": "put_interface", "id": "break_api", "name": "nest.Box.break",
+         "public_contract": local("break_contract")},
+        {"op": "bind", "interface": local("break_api"),
+         "implementation": local("break_box"), "expected_implementation": None},
+        # The guarded writer keeps the enclosing rule: either the write is
+        # guarded by the cap or the entry state holds.
+        {"op": "put_function", "id": "guarded_set",
+         "signature": "(self: &mut nest.Box, v: I64) -> I64",
+         "canonical_body": "{ if self.cap >= v { self.inner.lower = v; } v }",
+         "provided_contract": local("break_contract")},
+        {"op": "put_interface", "id": "guarded_api", "name": "nest.Box.set",
+         "public_contract": local("break_contract")},
+        {"op": "bind", "interface": local("guarded_api"),
+         "implementation": local("guarded_set"), "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    assert not verification["report"]["ok"], verification
+    assert verification["report"]["report"]["status"] == "REJECTED", verification
+    enclosing = next(row for row in verification["failures"]
+                     if row["kind"] == "state-invariant"
+                     and row["contract"]["contract_hash"]
+                     == declarations["identities"]["box_contract"])
+    assert enclosing["evidence"]["boundary"] == "operation_exit", enclosing
+    assert enclosing["evidence"]["status"] == "confirmed-contract", enclosing
+    # The affected paths are the rule's full read set over the owner view.
+    assert enclosing["affected"] == ["self.cap", "self.inner.lower"], enclosing
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+    # Drop the breaking provider: the guarded writer verifies.
+    uri = f"llmlang://workspace/{wid}"
+    removed = read_object(
+        client, object_uri(uri, "functions", applied["identities"]["break_box"])
+    )["content_hash"]
+    unbound = client.call("apply_change_set",
+                          apply_request(wid, revision, "nest-guarded", [
+        {"op": "unbind", "name": "nest.Box.break", "arch": "", "os": "",
+         "expected_implementation": applied["identities"]["break_box"]},
+        {"op": "remove_object", "table": "functions",
+         "identity": applied["identities"]["break_box"],
+         "expected_hash": removed},
+        {"op": "put_function", "id": "guarded_only",
+         "signature": "(self: &mut nest.Box, v: I64) -> I64",
+         "canonical_body": "{ if self.cap >= v { self.inner.lower = v; } v }",
+         "provided_contract": applied["identities"]["break_contract"]},
+        {"op": "bind", "interface": applied["identities"]["break_api"],
+         "implementation": local("guarded_only"), "expected_implementation": None},
+    ]))
+    result = client.call("verify_workspace", scope(workspace, unbound["revision"]))
+    assert result["report"]["ok"], result
+    assert result["report"]["report"]["status"] == "VERIFIED", result
+    entries = {row["impl_hash"]: row["body"]
+               for row in result["report"]["report"]["state_checks"]["functions"]}
+    assert entries[unbound["identities"]["guarded_only"]] == "verified", entries
+
+
+def check_nested_footprint_evidence(client, state):
+    """C06 acceptance: nested field footprints drive obligation identities —
+    a provider whose writes reach an extra tracked path re-verifies fresh
+    while the untouched constructor and the replaced provider stay cached.
+    ``state`` is the server's state directory (the workspace tables are read
+    from its state.json)."""
+    workspace = client.call("create_package",
+                            {"name": "nfp", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "nfp-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "cell_contract", "kind": "structure",
+         "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+             {"name": "v", "type": "I64"}]}}], "compatibility": "static"},
+         "rules": [state_rule("invariant", "self.v >= 0", "operation_exit")]},
+        {"op": "put_state_contract", "id": "holder_contract", "kind": "structure",
+         "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+             {"name": "cell.v", "type": "I64"}, {"name": "cap", "type": "I64"}]}}],
+             "compatibility": "static"},
+         "rules": [state_rule("invariant", "self.cell.v <= self.cap",
+                              "operation_exit")]},
+        {"op": "put_structure", "id": "cell",
+         "declaration": {"name": "nfp.Cell", "fields": [{"name": "v", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": local("cell_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "nfp.Cell", "structure": local("cell"),
+         "expected_structure": None},
+        {"op": "put_structure", "id": "holder",
+         "declaration": {"name": "nfp.Holder",
+                         "fields": [{"name": "cell",
+                                     "type": {"struct_impl_hash": local("cell")}},
+                                    {"name": "cap", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": local("holder_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "nfp.Holder", "structure": local("holder"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "nfp-writers", [
+        # The constructor builds the aggregate with an embedded literal.
+        {"op": "put_contract", "id": "make_contract",
+         "rules": [{"kind": "requires",
+                    "predicate": "v >= 0 && v <= 1000000000"}]},
+        {"op": "put_function", "id": "make",
+         "signature": "(v: I64) -> nfp.Holder",
+         "canonical_body": "{ nfp::Holder { cell: nfp::Cell { v: v }, cap: 1000000000 } }",
+         "provided_contract": local("make_contract")},
+        {"op": "put_interface", "id": "make_api", "name": "nfp.Holder.make",
+         "public_contract": local("make_contract")},
+        {"op": "bind", "interface": local("make_api"),
+         "implementation": local("make"), "expected_implementation": None},
+        {"op": "put_contract", "id": "set_contract",
+         "rules": [{"kind": "requires",
+                    "predicate": "next >= 0 && next <= 1000000000"}]},
+        {"op": "put_function", "id": "set_cell",
+         "signature": "(self: &mut nfp.Holder, next: I64) -> I64",
+         "canonical_body": "{ if self.cap >= next { self.cell.v = next; } next }",
+         "provided_contract": local("set_contract")},
+        {"op": "put_interface", "id": "set_api", "name": "nfp.Holder.set_cell",
+         "public_contract": local("set_contract")},
+        {"op": "bind", "interface": local("set_api"),
+         "implementation": local("set_cell"), "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    first = client.call("verify_workspace", scope(workspace, revision))
+    assert first["report"]["ok"], first
+    state_checks = first["report"]["report"]["state_checks"]
+    entries = {row["impl_hash"]: row for row in state_checks["functions"]}
+    assert set(entries) == {applied["identities"]["make"],
+                            applied["identities"]["set_cell"]}, entries
+    # The nested write derived rows over both revisions: the component
+    # (Cell, its own invariant) and the enclosing Holder.
+    stored = json.loads((state / "state.json").read_bytes())
+    rows = state_obligations(stored, wid)
+    nested_rows = [row for row in rows.values()
+                   if row["caller_impl_hash"] == applied["identities"]["set_cell"]]
+    assert {row["struct_impl_hash"] for row in nested_rows} == {
+        declarations["identities"]["cell"],
+        declarations["identities"]["holder"],
+    }, nested_rows
+    # A provider whose footprint reaches the extra `cap` path changes
+    # the obligation identities: fresh evidence for the replacement,
+    # cached evidence for the constructor and the replaced provider.
+    replaced = client.call("apply_change_set",
+                           apply_request(wid, revision, "nfp-footprint", [
+        {"op": "put_function", "id": "set_cell2",
+         "signature": "(self: &mut nfp.Holder, next: I64) -> I64",
+         "canonical_body":
+             "{ if self.cap >= next { self.cell.v = next; } self.cap = 1000000000; next }",
+         "provided_contract": applied["identities"]["set_contract"]},
+        {"op": "bind", "interface": applied["identities"]["set_api"],
+         "implementation": local("set_cell2"),
+         "expected_implementation": applied["identities"]["set_cell"]},
+    ]))
+    second = client.call("verify_workspace", scope(workspace, replaced["revision"]))
+    assert second["report"]["ok"], second
+    report = second["report"]["report"]
+    entries = {row["impl_hash"]: row for row in report["state_checks"]["functions"]}
+    assert entries[replaced["identities"]["set_cell2"]]["evidence"] == "fresh", entries
+    assert entries[applied["identities"]["make"]]["evidence"].startswith("cached:"), entries
+    assert entries[applied["identities"]["set_cell"]]["evidence"].startswith("cached:"), entries
+    again = client.call("verify_workspace", scope(workspace, replaced["revision"]))
+    assert again["report"]["ok"], again
+    assert_all_cached(again["report"]["report"])
+
+
+def check_alias_reference_escape(client):
+    """C06 acceptance: a nested alias (a component borrow handed to an
+    operation) observes the component state — the observation boundary
+    rejects a temporarily invalid interval even though the exit state is
+    valid, and the valid order publishes through the same alias."""
+    workspace = client.call("create_package", {"name": "alias", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "alias-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "bounds_contract", "kind": "structure",
+         "state_signature": nested_bounds_signature(["lower", "upper"]),
+         "rules": [state_rule("invariant",
+                              "self.lower >= 0 && self.lower <= self.upper"
+                              " && self.upper <= 1000000000",
+                              "operation_exit")]},
+        {"op": "put_structure", "id": "bounds",
+         "declaration": {"name": "alias.Bounds",
+                         "fields": [{"name": "lower", "type": "I64"},
+                                    {"name": "upper", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": local("bounds_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "alias.Bounds", "structure": local("bounds"),
+         "expected_structure": None},
+        # The owner carries no contract of its own: its tracked surface is
+        # the embedded value's.
+        {"op": "put_structure", "id": "box",
+         "declaration": {"name": "alias.Box",
+                         "fields": [{"name": "inner",
+                                     "type": {"struct_impl_hash": local("bounds")}}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": "alias.Box", "structure": local("box"),
+         "expected_structure": None},
+    ]))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "alias-writers", [
+        {"op": "put_contract", "id": "peek_contract", "rules": []},
+        {"op": "put_function", "id": "peek", "signature": "(self: &alias.Bounds) -> I64",
+         "canonical_body": "{ self.lower }",
+         "provided_contract": local("peek_contract")},
+        {"op": "put_interface", "id": "peek_api", "name": "alias.Bounds.peek",
+         "public_contract": local("peek_contract")},
+        {"op": "bind", "interface": local("peek_api"),
+         "implementation": local("peek"), "expected_implementation": None},
+        # A valid component alias: the observation sees [0, 0].
+        {"op": "put_contract", "id": "touch_contract", "rules": []},
+        {"op": "put_function", "id": "touch_ok",
+         "signature": "(self: &mut alias.Box) -> I64",
+         "canonical_body":
+             "{ self.inner.lower = 0; self.inner.upper = 0; self.inner.peek(); self.inner.lower }",
+         "provided_contract": local("touch_contract")},
+        {"op": "put_interface", "id": "ok_api", "name": "alias.Box.touch_ok",
+         "public_contract": local("touch_contract")},
+        {"op": "bind", "interface": local("ok_api"),
+         "implementation": local("touch_ok"), "expected_implementation": None},
+        # The alias crosses the staging: it observes [old_lower, 0] before
+        # the operation restores a valid state at its exit.
+        {"op": "put_function", "id": "touch_bad",
+         "signature": "(self: &mut alias.Box) -> I64",
+         "canonical_body":
+             "{ self.inner.upper = 0; self.inner.peek(); self.inner.lower = 0; self.inner.upper }",
+         "provided_contract": local("touch_contract")},
+        {"op": "put_interface", "id": "bad_api", "name": "alias.Box.touch_bad",
+         "public_contract": local("touch_contract")},
+        {"op": "bind", "interface": local("bad_api"),
+         "implementation": local("touch_bad"), "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    assert not verification["report"]["ok"], verification
+    escape = next(row for row in verification["failures"]
+                  if row["function"]["impl_hash"] == applied["identities"]["touch_bad"])
+    assert escape["evidence"]["boundary"] == "observation", escape
+    assert escape["contract"]["contract_hash"] \
+        == declarations["identities"]["bounds_contract"], escape
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+    uri = f"llmlang://workspace/{wid}"
+    removed = read_object(
+        client, object_uri(uri, "functions", applied["identities"]["touch_bad"])
+    )["content_hash"]
+    unbound = client.call("apply_change_set",
+                          apply_request(wid, revision, "alias-ok", [
+        {"op": "unbind", "name": "alias.Box.touch_bad", "arch": "", "os": "",
+         "expected_implementation": applied["identities"]["touch_bad"]},
+        {"op": "remove_object", "table": "functions",
+         "identity": applied["identities"]["touch_bad"],
+         "expected_hash": removed},
+        {"op": "put_function", "id": "touch_ok2",
+         "signature": "(self: &mut alias.Box) -> I64",
+         "canonical_body":
+             "{ self.inner.lower = 0; self.inner.upper = 0; self.inner.peek(); self.inner.lower }",
+         "provided_contract": applied["identities"]["touch_contract"]},
+        {"op": "bind", "interface": applied["identities"]["bad_api"],
+         "implementation": local("touch_ok2"),
+         "expected_implementation": None},
+    ]))
+    result = client.call("verify_workspace", scope(workspace, unbound["revision"]))
+    assert result["report"]["ok"], result
+    assert result["report"]["report"]["status"] == "VERIFIED", result
+
+
+def check_suspension_unsupported(client):
+    """C06 acceptance, documented conservative stance: this edition has no
+    suspension mechanism (plan-threads T07 is unimplemented and the shared
+    callable-effect surface does not exist), so a body containing a
+    suspension form is outside the record source fragment. The rejection at
+    authoring is the conservative tracking: an exposure the checker cannot
+    model blocks the change instead of being assumed safe."""
+    workspace = client.call("create_package", {"name": "susp", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "susp-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+         "state_signature": state_signature(),
+         "rules": [state_rule("invariant", "self.balance >= 0", "operation_exit")]},
+        {"op": "put_structure", "id": "account",
+         "declaration": {"name": "susp.Account",
+                         "fields": [{"name": "balance", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": local("account_contract"), "representation_requirements": {}},
+        {"op": "bind_structure", "name": "susp.Account", "structure": local("account"),
+         "expected_structure": None},
+    ]))
+    revision = declarations["revision"]
+    # Minimal conflicting program: an await across the staged write. ADR-054
+    # requires "no lock or tentative managed reference crosses suspension";
+    # checking that requires the callable-effect mechanism of plan-threads
+    # T07, which this edition does not publish.
+    await_case = client.call("apply_change_set", apply_request(wid, revision, "await", [
+        {"op": "put_contract", "id": "loose", "rules": []},
+        {"op": "put_function", "id": "await_set",
+         "signature": "(self: &mut susp.Account, next: I64) -> I64",
+         "canonical_body": "{ self.balance = next; next.await; next }",
+         "provided_contract": local("loose")},
+    ]), succeeds=False)
+    assert await_case["code"] == "InvalidArguments", await_case
+    assert "outside" in await_case["message"], await_case
+    async_case = client.call("apply_change_set", apply_request(wid, revision, "async", [
+        {"op": "put_contract", "id": "loose2", "rules": []},
+        {"op": "put_function", "id": "async_set",
+         "signature": "(self: &mut susp.Account, next: I64) -> I64",
+         "canonical_body": "{ async { self.balance = next; }; next }",
+         "provided_contract": local("loose2")},
+    ]), succeeds=False)
+    assert async_case["code"] == "InvalidArguments", async_case
+    assert "outside" in async_case["message"], async_case
+    # Both failed ChangeSets left the prior revision intact: the workspace
+    # object still names the declarations revision.
+    workspace_object = read_object(client, f"llmlang://workspace/{wid}")
+    assert workspace_object["revision"] == revision, workspace_object
+
+
+def check_composition(executable, root, python):
+    """C06 acceptance: composition and observation checks — affected paths
+    for embedded values, enclosing obligations, exposure tracking by
+    callback / reference escape / shared publication, one affected-state
+    analysis for field access and method calls, and the conservative
+    suspension stance."""
+    with server(executable, root / "composition", python) as client:
+        check_bounds_callback_orders(client)
+        check_disjoint_staging(client)
+        check_enclosing_component_write(client)
+        check_nested_footprint_evidence(client, root / "composition")
+        check_alias_reference_escape(client)
+        check_suspension_unsupported(client)
+
+
 def verification_run_entries(report):
     """Every report entry that carries an evidence marker, across the
     scalar, state, and floating contours."""
@@ -2947,6 +3550,7 @@ def exercise(executable, root, python):
         check_structure_operations(executable, root, python)
         check_state_verification(executable, root, python)
         check_verification_runs(executable, root, python)
+        check_composition(executable, root, python)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")

@@ -80,6 +80,71 @@
 //!   are reported per callable and block publication; nothing degrades to a
 //!   runtime check.
 //!
+//! # 5. Composition: affected paths and enclosing obligations (C06)
+//!
+//! State paths are not flat names anymore. A shape field may be a dotted
+//! member path (`inner.lower`), so an enclosing contract states rules over
+//! the fields of an embedded value, and a body may write or read through
+//! member chains (`p.inner.lower`), call operations on components
+//! (`p.inner.peek()`), borrow components (`&p.inner`), and project them
+//! (`let inner = p.inner;`). Ordinary field access, borrows, and method
+//! calls feed one and the same affected-state analysis: the walker records
+//! every access as a source-level path and the verifier lowers each place
+//! to the flat Boogie symbol of its tracked leaf fields.
+//!
+//! [`tracked_surface`] derives, per structure revision, the exact tracked
+//! leaf paths of an instance: the attached contract's own shape paths plus
+//! every contracted component subtree under its embedded members. The
+//! surface carries two maps into the verifier program: `tracked` (flat
+//! field symbols per revision) and the component chains the verifier walks
+//! to resolve nested places. A write or read outside the tracked surface of
+//! its revision is outside the verifier profile (fail-closed), because its
+//! Boogie symbol would be undeclared.
+//!
+//! A write carries the whole owner chain of the written leaf: the entry
+//! names the revision that owns the written field (`struct`) and
+//! `enclosing` lists the revisions of the embedded-value prefixes above it.
+//! [`write_contract_pairs`] turns every write into the set of (revision,
+//! contract) duties: the leaf owner's contracts (the component's own
+//! obligations) and every enclosing revision's contracts whose shape
+//! depends on the component (enclosing obligations). Obligation rows follow
+//! those pairs, so a direct component field write through the owner derives
+//! and discharges both the component's and the enclosing contract's rules
+//! at the same boundaries.
+//!
+//! # 6. Exposure tracking (C06)
+//!
+//! An exposure is any call boundary that hands instance state to another
+//! callable: a shared, exclusive, or owning borrow argument, an owned value
+//! argument, and the receiver of a dot call (which lowers to the same
+//! borrow form). At every exposure the verifier asserts the invariant rules
+//! of the contracts bound to the exposed instance — placement at "an
+//! earlier actual observation" of the ADR-054 boundary table. This is also
+//! what makes the modular scheme sound: a callee's body assumes the entry
+//! invariants of its parameters, and the caller-side exposure assert is the
+//! obligation that establishes them before the call.
+//!
+//! The exposure assert is footprint-granular: a rule is asserted at an
+//! exposure only when the callee's exact read/write footprint over the
+//! exposed parameter can observe an affected path of the rule. A proven
+//! disjoint effect therefore runs during private staging without
+//! establishing the staged invariant (the ADR's frame rule), while an
+//! observer of the affected state forces the invariant at the observation —
+//! a callback after a lower-first bounds write observes `[1, 0]` and is
+//! rejected even when the return state or rollback is valid. The
+//! conservative default for foreign code: native and builtin callees never
+//! enter the state fragment (unsupported, fail-closed), and any write
+//! recorded at whole-instance granularity observes every affected path.
+//!
+//! Suspension exposure has no mechanism in this edition: plan-threads T07
+//! (callable effects and suspension boundaries) is unimplemented, the
+//! record fragment admits no `async`/`await` form, and ADR-054's "no lock
+//! or tentative managed reference crosses suspension" therefore has no
+//! lowering to check. A body containing a suspension form is rejected at
+//! authoring as outside the fragment, which is the conservative tracking:
+//! an exposure the checker cannot model blocks publication instead of
+//! being assumed safe.
+//!
 //! The module never proves a predicate itself; it derives exact duties and
 //! feeds the existing Boogie/Z3 route.
 
@@ -92,8 +157,11 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The verifier semantics tag inside every state verification context. A
-/// change of the lowering itself invalidates all prior state evidence.
-pub(super) const VERIFIER_SEMANTICS: &str = "llmlang-state-verifier/v1";
+/// change of the lowering itself invalidates all prior state evidence. The
+/// C06 composition model (tracked component paths, enclosing obligations,
+/// and exposure asserts at observations) changes proof outcomes, so the tag
+/// advanced from `v1` and every pre-C06 run is ineligible by construction.
+pub(super) const VERIFIER_SEMANTICS: &str = "llmlang-state-verifier/v2";
 
 /// The obligation kind stored in `verification_obligations` for state rules.
 pub(super) const OBLIGATION_KIND: &str = "state_contract";
@@ -238,12 +306,261 @@ pub(super) fn revision_contracts<'a>(
     found
 }
 
+/// Validate the shape of every attached structure contract against its
+/// revision's declaration (the ADR's "attach a role to an instance only if
+/// its fields and types meet that shape"). Every canonical field path must
+/// resolve to a scalar member of the declaration, through embedded values
+/// when dotted, with a kind that agrees with the shape's declared type.
+/// This is what makes the C06 affected paths exact: a shape path the
+/// declaration cannot name is an authoring error, not a silently untracked
+/// obligation.
+fn validate_attached_shapes(
+    context: &records::StructureContext,
+    contracts: &BTreeMap<String, StateContract>,
+    attached: &BTreeMap<&str, &str>,
+) -> Result<()> {
+    for (revision, contract_hash) in attached {
+        let contract = contracts.get(*contract_hash).expect("attached contract");
+        // The revision must resolve in the closure; the member walk below
+        // re-resolves it through the declaration members.
+        context.declaration(revision)?;
+        let Some(role) = contract.roles.iter().find(|role| role.name == "self") else {
+            return Err(invalid(format!(
+                "structure contract {} declares no self role",
+                contract.hash
+            )));
+        };
+        for (path, kind) in &role.fields {
+            let mut current: String = (*revision).to_owned();
+            let segments: Vec<&str> = path.split('.').collect();
+            let (leaf, intermediates) = segments.split_last().expect("nonempty path");
+            for (depth, segment) in intermediates.iter().enumerate() {
+                let walk_path = format!("{}.{}", revision, segments[..=depth].join("."));
+                current = match context.member(&current, segment).map_err(|error| {
+                    invalid(format!("contract {} shape: {error}", contract.hash))
+                })? {
+                    records::MemberKind::Record(child) => child,
+                    records::MemberKind::Plain => {
+                        return Err(invalid(format!(
+                            "contract {} shape path {:?} projects through a scalar member at {:?}",
+                            contract.hash, path, walk_path
+                        )));
+                    }
+                };
+            }
+            let field_kind = context
+                .declaration(&current)?
+                .fields
+                .iter()
+                .find(|field| &field.name == leaf)
+                .map(|field| scalar_kind_of(&field.r#type))
+                .ok_or_else(|| {
+                    invalid(format!(
+                        "contract {} shape path {:?} names no member {:?} of its declaration",
+                        contract.hash, path, leaf
+                    ))
+                })?
+                .ok_or_else(|| {
+                    invalid(format!(
+                        "contract {} shape path {:?} names a non-scalar member",
+                        contract.hash, path
+                    ))
+                })?;
+            let declared_kind = if kind == "bool" {
+                "bool".to_owned()
+            } else {
+                kind.clone()
+            };
+            if declared_kind != field_kind {
+                return Err(invalid(format!(
+                    "contract {} shape path {:?} declares kind {:?} but the declaration has {:?}",
+                    contract.hash, path, declared_kind, field_kind
+                )));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The tracked leaf surface of every revision in the closure (C06): the
+/// flat field symbols an instance carries and the contracted component
+/// chains under its embedded members. `fields` are the flat Boogie leaf
+/// names (dotted paths joined with `_`); `components` lists every prefix
+/// level of every contracted component chain so the verifier can walk
+/// nested places one member at a time.
+fn tracked_surface(
+    context: &records::StructureContext,
+    contracts: &BTreeMap<String, StateContract>,
+    attached: &BTreeMap<&str, &str>,
+) -> Result<BTreeMap<String, Value>> {
+    let mut contracted_subtree = BTreeMap::new();
+    let mut surface = BTreeMap::new();
+    for revision in context.declarations.keys() {
+        let entry = tracked_entry(
+            context,
+            contracts,
+            attached,
+            revision,
+            &mut contracted_subtree,
+        )?;
+        surface.insert(revision.clone(), entry);
+    }
+    Ok(surface)
+}
+
+/// Whether any revision reachable by value from `revision` carries an
+/// attached structure contract (memoized; by-value cycles are rejected at
+/// staging, so the walk terminates).
+fn subtree_contracted(
+    context: &records::StructureContext,
+    attached: &BTreeMap<&str, &str>,
+    revision: &str,
+    memo: &mut BTreeMap<String, bool>,
+) -> Result<bool> {
+    if let Some(value) = memo.get(revision) {
+        return Ok(*value);
+    }
+    memo.insert(revision.to_owned(), false); // cycle guard
+    let mut found = attached.contains_key(revision);
+    for (member, kind) in context.members(revision)? {
+        let _ = member;
+        if let records::MemberKind::Record(child) = kind {
+            found |= subtree_contracted(context, attached, &child, memo)?;
+        }
+    }
+    memo.insert(revision.to_owned(), found);
+    Ok(found)
+}
+
+fn tracked_entry(
+    context: &records::StructureContext,
+    contracts: &BTreeMap<String, StateContract>,
+    attached: &BTreeMap<&str, &str>,
+    revision: &str,
+    contracted: &mut BTreeMap<String, bool>,
+) -> Result<Value> {
+    let mut fields: Vec<(String, String)> = Vec::new();
+    if let Some(contract_hash) = attached.get(revision) {
+        let contract = contracts.get(*contract_hash).expect("attached contract");
+        if let Some(role) = contract.roles.iter().find(|role| role.name == "self") {
+            for (path, kind) in &role.fields {
+                fields.push((path.replace('.', "_"), kind.clone()));
+            }
+        }
+    }
+    let mut components: Vec<Value> = Vec::new();
+    let members = context.members(revision)?;
+    for (member, kind) in members {
+        let records::MemberKind::Record(child) = kind else {
+            continue;
+        };
+        if !subtree_contracted(context, attached, &child, contracted)? {
+            continue;
+        }
+        components.push(json!({"path": [member.as_str()], "struct": child}));
+        collect_component_fields(
+            context,
+            contracts,
+            attached,
+            &child,
+            &[member.as_str()],
+            &mut fields,
+            &mut components,
+            contracted,
+        )?;
+    }
+    fields.sort();
+    fields.dedup();
+    Ok(json!({"fields": fields.iter().map(|(name, kind)| json!({
+        "name": name, "type": kind,
+    })).collect::<Vec<_>>(), "components": components}))
+}
+
+/// Recursively flatten a contracted component's own surface under its
+/// member path, registering every prefix level as a walkable component.
+fn collect_component_fields(
+    context: &records::StructureContext,
+    contracts: &BTreeMap<String, StateContract>,
+    attached: &BTreeMap<&str, &str>,
+    revision: &str,
+    prefix: &[&str],
+    fields: &mut Vec<(String, String)>,
+    components: &mut Vec<Value>,
+    contracted: &mut BTreeMap<String, bool>,
+) -> Result<()> {
+    if let Some(contract_hash) = attached.get(revision) {
+        let contract = contracts.get(*contract_hash).expect("attached contract");
+        if let Some(role) = contract.roles.iter().find(|role| role.name == "self") {
+            for (path, kind) in &role.fields {
+                let mut parts: Vec<String> = prefix.iter().map(|part| (*part).to_owned()).collect();
+                parts.extend(path.split('.').map(str::to_owned));
+                fields.push((parts.join("_"), kind.clone()));
+            }
+        }
+    }
+    let members = context.members(revision)?;
+    for (member, kind) in members {
+        let records::MemberKind::Record(child) = kind else {
+            continue;
+        };
+        if !subtree_contracted(context, attached, &child, contracted)? {
+            continue;
+        }
+        let mut path: Vec<&str> = prefix.to_vec();
+        path.push(&member);
+        components.push(json!({"path": path, "struct": child}));
+        collect_component_fields(
+            context,
+            contracts,
+            attached,
+            &child,
+            &path,
+            fields,
+            components,
+            contracted,
+        )?;
+    }
+    Ok(())
+}
+
+/// The (revision, contract) duties of one callable's writes: the contracts
+/// of each written revision and the contracts of every enclosing revision
+/// above the written leaf. This is the C06 affected-path closure — a
+/// component write is charged to the component's contract and to every
+/// enclosing contract whose shape depends on the component.
+fn write_contract_pairs(
+    contracts: &BTreeMap<String, StateContract>,
+    attached: &BTreeMap<&str, &str>,
+    writes: &[Value],
+) -> BTreeSet<(String, String)> {
+    let mut pairs = BTreeSet::new();
+    let mut push = |revision: &str, contracts: &BTreeMap<String, StateContract>| {
+        for contract in revision_contracts(contracts, attached.get(revision).copied(), revision) {
+            pairs.insert((revision.to_owned(), contract.hash.clone()));
+        }
+    };
+    for write in writes {
+        let Some(revision) = write["struct"].as_str() else {
+            continue;
+        };
+        push(revision, contracts);
+        for enclosing in write["enclosing"].as_array().into_iter().flatten() {
+            if let Some(revision) = enclosing.as_str() {
+                push(revision, contracts);
+            }
+        }
+    }
+    pairs
+}
+
 // ---------------------------------------------------------------------------
 // Predicate lowering: source text to the shared Contract-IR term shape
 // ---------------------------------------------------------------------------
 
 /// The typed state path a predicate reads: the optional `before`/`after`
-/// transition view, the role, and the field within its shape.
+/// transition view, the role, and the canonical field path within its
+/// shape — a dotted member path when the rule reads through an embedded
+/// value (`self.inner.lower`, C06).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct StatePath {
     view: Option<String>,
@@ -595,21 +912,23 @@ impl PredicateParser<'_> {
             view = Some(head);
             head = segments.next().expect("view names a role").to_owned();
         }
-        let Some(field) = segments.next() else {
+        let mut rest: Vec<&str> = {
+            let mut rest: Vec<&str> = segments.collect();
+            rest.insert(0, &head);
+            rest
+        };
+        if rest.len() == 1 {
             return Err(invalid(format!(
                 "state rule predicate reads whole role {:?}; name a field of its shape",
                 head
             )));
-        };
-        if segments.next().is_some() {
-            return Err(invalid(format!(
-                "state access {spelling:?} is deeper than a role field"
-            )));
         }
+        let role = rest.remove(0);
+        let field = rest.join(".");
         Ok(StatePath {
             view,
-            role: head,
-            field: field.to_owned(),
+            role: role.to_owned(),
+            field,
         })
     }
 }
@@ -736,6 +1055,11 @@ pub(super) fn derive(
             }
         }
     }
+    // C06: the shape of every attached contract must name members of its
+    // declaration exactly, and the tracked leaf surface fixes the paths any
+    // body may write or read.
+    validate_attached_shapes(context, &contracts, &attached)?;
+    let tracked = tracked_surface(context, &contracts, &attached)?;
     // Every revision that carries contract duties: structure attachments
     // and domain role bindings. A callable whose lowering fails but whose
     // surface touches contracted state must block publication, because its
@@ -819,16 +1143,10 @@ pub(super) fn derive(
                 continue;
             }
         };
-        let lowered = StateWalker::run(context, package, catalogs, hash_value, &signature, source);
+        let lowered = StateWalker::run(context, package, catalogs, &tracked, hash_value, &signature, source);
         let lowered = lowered.map(|mut function| {
-            let mut due = BTreeSet::new();
-            for write in &function.writes {
-                let revision = write["struct"].as_str().unwrap_or_default();
-                for contract in revision_contracts(&contracts, attached.get(revision).copied(), revision)
-                {
-                    due.insert(contract.hash.clone());
-                }
-            }
+            let pairs = write_contract_pairs(&contracts, &attached, &function.writes);
+            let due: BTreeSet<String> = pairs.into_iter().map(|(_, contract)| contract).collect();
             function.due = due;
             function
         });
@@ -907,64 +1225,60 @@ pub(super) fn derive(
     }
 
     // Obligation rows: one per (callable, affected revision, contract, rule).
+    // The affected revisions of a callable are its writes' leaf owners and
+    // every enclosing revision of those writes (C06).
     for hash_value in scope.iter() {
         let Some(Ok(function)) = lowerings.get(hash_value) else {
             continue;
         };
-        let mut revisions = BTreeSet::new();
-        for write in &function.writes {
-            if let Some(revision) = write["struct"].as_str() {
-                revisions.insert(revision.to_owned());
-            }
-        }
-        for revision in &revisions {
-            for contract in revision_contracts(&contracts, attached.get(revision.as_str()).copied(), revision) {
-                for (rule_hash, rule_kind, _rule_boundary, predicate) in &contract.rules {
-                    let _ = predicate_ir(
-                        if rule_kind == "invariant" {
-                            state_contracts::StateRuleKind::Invariant
-                        } else {
-                            state_contracts::StateRuleKind::Transition
-                        },
-                        predicate.as_str().unwrap_or_default(),
-                        contract,
-                    )
-                    .map_err(|error| invalid(format!("rule {rule_hash}: {}", error.message)))?;
-                    let mut boundaries = contract
-                        .rules
-                        .iter()
-                        .map(|(_, _, boundary, _)| boundary.as_str())
-                        .collect::<Vec<_>>();
-                    boundaries.sort_unstable();
-                    boundaries.dedup();
-                    // The row keeps the SPG's obligation columns: the state
-                    // contract rides in `public_contract_hash` (the contract
-                    // whose rule is due), the affected revision in
-                    // `struct_impl_hash`, and the rule identity inside the
-                    // exact verification context hash.
-                    let mut row = json!({
-                        "kind": OBLIGATION_KIND,
-                        "caller_impl_hash": hash_value,
-                        "struct_impl_hash": revision,
-                        "public_contract_hash": contract.hash,
-                        "verification_context_hash": verification_context_hash(
-                            package,
-                            hash_value,
-                            revision.as_str(),
-                            &contract.hash,
-                            rule_hash,
-                            &boundaries,
-                            &function.writes,
-                            &function.reads,
-                        )?,
-                    });
-                    let id = format!(
-                        "sha256:{}",
-                        hash(&("llmlang-verification-obligation/v1", &row))?
-                    );
-                    row["obligation_hash"] = json!(id);
-                    derived.rows.insert(id, row);
-                }
+        let pairs = write_contract_pairs(&contracts, &attached, &function.writes);
+        for (revision, contract_hash) in &pairs {
+            let contract = contracts.get(contract_hash).expect("pair contract");
+            for (rule_hash, rule_kind, _rule_boundary, predicate) in &contract.rules {
+                let _ = predicate_ir(
+                    if rule_kind == "invariant" {
+                        state_contracts::StateRuleKind::Invariant
+                    } else {
+                        state_contracts::StateRuleKind::Transition
+                    },
+                    predicate.as_str().unwrap_or_default(),
+                    contract,
+                )
+                .map_err(|error| invalid(format!("rule {rule_hash}: {}", error.message)))?;
+                let mut boundaries = contract
+                    .rules
+                    .iter()
+                    .map(|(_, _, boundary, _)| boundary.as_str())
+                    .collect::<Vec<_>>();
+                boundaries.sort_unstable();
+                boundaries.dedup();
+                // The row keeps the SPG's obligation columns: the state
+                // contract rides in `public_contract_hash` (the contract
+                // whose rule is due), the affected revision in
+                // `struct_impl_hash`, and the rule identity inside the
+                // exact verification context hash.
+                let mut row = json!({
+                    "kind": OBLIGATION_KIND,
+                    "caller_impl_hash": hash_value,
+                    "struct_impl_hash": revision,
+                    "public_contract_hash": contract.hash,
+                    "verification_context_hash": verification_context_hash(
+                        package,
+                        hash_value,
+                        revision,
+                        &contract.hash,
+                        rule_hash,
+                        &boundaries,
+                        &function.writes,
+                        &function.reads,
+                    )?,
+                });
+                let id = format!(
+                    "sha256:{}",
+                    hash(&("llmlang-verification-obligation/v1", &row))?
+                );
+                row["obligation_hash"] = json!(id);
+                derived.rows.insert(id, row);
             }
         }
     }
@@ -1018,6 +1332,7 @@ pub(super) fn derive(
     }
     derived.program = json!({
         "semantics": VERIFIER_SEMANTICS,
+        "tracked": tracked,
         "contracts": program_contracts,
         "functions": functions.values().map(|function| json!({
             "impl_hash": function.impl_hash,
@@ -1026,6 +1341,7 @@ pub(super) fn derive(
             "provided": function.provided,
             "body": function.body,
             "writes": function.writes,
+            "reads": function.reads.iter().collect::<Vec<_>>(),
         })).collect::<Vec<_>>(),
     });
     derived.scope = scope;
@@ -1142,6 +1458,10 @@ struct StateWalker<'a> {
     context: &'a records::StructureContext,
     package: &'a Package,
     bindings: &'a native::CallBindings,
+    /// The tracked leaf surface per revision ([`tracked_surface`]): a write
+    /// or read must land on a tracked flat field, or its Boogie symbol
+    /// would be undeclared.
+    tracked: &'a BTreeMap<String, Value>,
     caller: String,
     scopes: Vec<BTreeMap<String, Slot>>,
     body: Vec<Value>,
@@ -1156,6 +1476,7 @@ impl StateWalker<'_> {
         context: &records::StructureContext,
         package: &Package,
         bindings: &native::CallBindings,
+        tracked: &BTreeMap<String, Value>,
         caller: &str,
         signature: &Value,
         source: &str,
@@ -1167,6 +1488,7 @@ impl StateWalker<'_> {
             context,
             package,
             bindings,
+            tracked,
             caller: caller.to_owned(),
             scopes: Vec::new(),
             body: Vec::new(),
@@ -1345,6 +1667,61 @@ impl StateWalker<'_> {
         format!("v{}", self.fresh)
     }
 
+    /// Whether `member` names a tracked flat leaf field of `revision`'s
+    /// tracked surface.
+    fn tracked_leaf(&self, revision: &str, member: &str) -> bool {
+        self.tracked
+            .get(revision)
+            .and_then(|entry| entry["fields"].as_array())
+            .is_some_and(|fields| {
+                fields
+                    .iter()
+                    .any(|field| field["name"].as_str() == Some(member))
+            })
+    }
+
+    /// Walk a member path from `revision` through embedded values: the
+    /// revision owning the addressed leaf, its scalar member name (None for
+    /// a whole-component address), and the enclosing revisions above the
+    /// leaf owner (C06 affected paths).
+    fn place_target(
+        &self,
+        revision: &str,
+        members: &[String],
+    ) -> Result<(String, Option<String>, Vec<String>)> {
+        let mut current = revision.to_owned();
+        let mut enclosing = Vec::new();
+        for member in members {
+            match self
+                .context
+                .member(&current, member)
+                .map_err(|error| uns(&error))?
+            {
+                records::MemberKind::Record(child) => {
+                    enclosing.push(current.clone());
+                    current = child;
+                }
+                records::MemberKind::Plain => {
+                    return Ok((current, Some(member.clone()), enclosing));
+                }
+            }
+        }
+        Ok((current, None, enclosing))
+    }
+
+    /// The tracked-surface membership of an addressed leaf: a scalar leaf
+    /// must be a tracked field of its owner (its Boogie symbol must be
+    /// declared); a whole-component address is always fine — its tracked
+    /// fields, if any, are declared by the owner's surface.
+    fn require_tracked_place(&self, revision: &str, leaf: &Option<String>) -> Result<()> {
+        match leaf {
+            Some(member) if !self.tracked_leaf(revision, member) => unsupported(format!(
+                "field {member:?} of {revision} is outside the tracked composition surface"
+            )),
+            _ => Ok(()),
+        }
+    }
+
     fn block(&mut self, statements: &[syn::Stmt]) -> Result<()> {
         self.terminated = false;
         for statement in statements {
@@ -1409,7 +1786,12 @@ impl StateWalker<'_> {
                 Ok(())
             }
             syn::Stmt::Expr(expr, Some(_)) => {
-                let (_, _) = self.expression(expr, false)?;
+                let (expression, _) = self.expression(expr, false)?;
+                // A discarded value still happens: keep the statement so
+                // the verifier lowers it (a call statement carries its
+                // exposure asserts and its write-back, C06 observations).
+                let name = self.fresh_name();
+                self.body.push(json!(["let", name, expression]));
                 Ok(())
             }
             _ => unsupported("the statement is outside the state verifier profile"),
@@ -1539,32 +1921,36 @@ impl StateWalker<'_> {
                         .push(json!(["assign_record", [ir.clone()], expression]));
                     self.writes.push(json!({
                         "path": root, "struct": hash, "construction": false,
+                        "enclosing": [],
                     }));
                     return Ok(());
                 }
-                if members.len() != 1 {
-                    return unsupported(
-                        "field paths deeper than one member are outside the state verifier profile",
-                    );
+                let (leaf_owner, leaf, enclosing) = self.place_target(hash, &members)?;
+                self.require_tracked_place(&leaf_owner, &leaf)?;
+                let mut place: Vec<Value> = vec![json!(ir.clone())];
+                place.extend(members.iter().map(|member| json!(member)));
+                match leaf {
+                    Some(_) => {
+                        self.body.push(json!(["assign", place, expression]));
+                        self.writes.push(json!({
+                            "path": format!("{root}.{}", members.join(".")),
+                            "struct": leaf_owner,
+                            "construction": false,
+                            "enclosing": enclosing,
+                        }));
+                    }
+                    None => {
+                        // A whole-component write replaces every tracked
+                        // field of the embedded value.
+                        self.body.push(json!(["assign_record", place, expression]));
+                        self.writes.push(json!({
+                            "path": format!("{root}.{}", members.join(".")),
+                            "struct": leaf_owner,
+                            "construction": false,
+                            "enclosing": enclosing,
+                        }));
+                    }
                 }
-                let member = &members[0];
-                let shape = self
-                    .context
-                    .members(hash)
-                    .map_err(|error| uns(&error))?;
-                let Some((_, member_kind)) = shape.iter().find(|(name, _)| name == member) else {
-                    return unsupported(format!("structure has no member {member:?}"));
-                };
-                let records::MemberKind::Plain = member_kind else {
-                    return unsupported(
-                        "writes to structure-typed members are outside the state verifier profile",
-                    );
-                };
-                self.body
-                    .push(json!(["assign", [ir.clone(), member.clone()], expression]));
-                self.writes.push(json!({
-                    "path": format!("{root}.{member}"), "struct": hash, "construction": false,
-                }));
             }
             Slot::Scalar { .. } => {
                 return unsupported("projection through a scalar value");
@@ -1704,31 +2090,26 @@ impl StateWalker<'_> {
                 let Slot::Record { hash, ir, mode: _, param: _ } = slot else {
                     return unsupported("projection through a scalar value");
                 };
-                if members.len() != 1 {
-                    return unsupported(
-                        "field paths deeper than one member are outside the state verifier profile",
-                    );
+                let (leaf_owner, leaf, _) = self.place_target(&hash, &members)?;
+                self.require_tracked_place(&leaf_owner, &leaf)?;
+                let mut place: Vec<Value> = vec![json!(ir.clone())];
+                place.extend(members.iter().map(|member| json!(member)));
+                match leaf {
+                    Some(leaf_member) => {
+                        self.reads
+                            .insert(format!("{root}.{}", members.join(".")));
+                        let kind = member_scalar_kind(&self.context, &leaf_owner, &leaf_member)?;
+                        Ok((json!(["field", place]), ExprKind::Scalar(kind)))
+                    }
+                    None => {
+                        // A component projection copies the embedded value's
+                        // tracked fields; the ownership core rejects moving
+                        // a non-copyable member out of its owner.
+                        self.reads
+                            .insert(format!("{root}.{}", members.join(".")));
+                        Ok((json!(["place", place]), ExprKind::Record(leaf_owner)))
+                    }
                 }
-                let member = &members[0];
-                let shape = self
-                    .context
-                    .members(&hash)
-                    .map_err(|error| uns(&error))?;
-                let Some((_, member_kind)) = shape.iter().find(|(name, _)| name == member) else {
-                    return unsupported(format!("structure has no member {member:?}"));
-                };
-                self.reads
-                    .insert(format!("{root}.{member}"));
-                let records::MemberKind::Plain = member_kind else {
-                    return unsupported(
-                        "reads of structure-typed members are outside the state verifier profile",
-                    );
-                };
-                let kind = member_scalar_kind(&self.context, &hash, member)?;
-                Ok((
-                    json!(["field", [ir.clone(), member.clone()]]),
-                    ExprKind::Scalar(kind),
-                ))
             }
             syn::Expr::Struct(record) if record.attrs.is_empty() => {
                 let spelling = record
@@ -1769,7 +2150,7 @@ impl StateWalker<'_> {
                 }
                 self.writes.push(json!({
                     "path": spelling.replace("::", "."), "struct": hash.clone(),
-                    "construction": true,
+                    "construction": true, "enclosing": [],
                 }));
                 Ok((json!(["construct", hash.clone(), fields]), ExprKind::Record(hash)))
             }
@@ -1977,26 +2358,26 @@ impl StateWalker<'_> {
             self.reads.insert(root.clone());
             return Ok((json!([ir]), hash, 0));
         }
-        if members.len() != 1 {
-            return unsupported("borrowed member paths deeper than one member are outside the profile");
+        // A whole-component borrow reaches through embedded values; a
+        // scalar leaf borrow keeps its unsupported form (a record parameter
+        // cannot alias a scalar field).
+        let (leaf_owner, leaf, _) = self.place_target(&hash, &members)?;
+        if leaf.is_some() {
+            return unsupported("scalar member borrows are outside the state verifier profile");
         }
-        let member = &members[0];
-        let shape = self
-            .context
-            .members(&hash)
-            .map_err(|error| uns(&error))?;
-        let Some((_, records::MemberKind::Plain)) = shape.iter().find(|(name, _)| name == member)
-        else {
-            return unsupported("only scalar member borrows are modeled");
-        };
-        let kind = member_scalar_kind(&self.context, &hash, member)?;
-        let _ = kind;
-        self.reads.insert(format!("{root}.{member}"));
-        Ok((json!([ir.clone(), member.clone()]), hash, 1))
+        self.reads
+            .insert(format!("{root}.{}", members.join(".")));
+        let mut place: Vec<Value> = vec![json!(ir)];
+        place.extend(members.iter().map(|member| json!(member)));
+        Ok((json!(place), leaf_owner, members.len()))
     }
 
     /// One dot call `value.operation(args)`: the receiver resolves to its
-    /// exact revision, the operation through the owning package's catalog.
+    /// exact revision — through a member path when the receiver names an
+    /// embedded value (C06) — and the operation through the owning
+    /// package's catalog. The receiver lowers to the same borrow form an
+    /// explicit `&place` argument uses, so field access and method calls
+    /// share one affected-state analysis.
     fn method_call(&mut self, call: &syn::ExprMethodCall) -> Result<(Value, ExprKind)> {
         let operation_name = call.method.to_string();
         let Some((root, members)) = place_path(&call.receiver) else {
@@ -2009,16 +2390,19 @@ impl StateWalker<'_> {
         let Slot::Record { hash, ir, mode: _, param: _ } = slot else {
             return unsupported("method calls apply to record receivers");
         };
-        if !members.is_empty() {
-            return unsupported("receiver member paths are outside the state verifier profile");
+        let (receiver_revision, leaf, _) = self.place_target(&hash, &members)?;
+        if leaf.is_some() {
+            return unsupported("method receivers resolve to record places");
         }
+        self.reads
+            .insert(format!("{root}.{}", members.join(".")));
         let operation = operations::resolve(
             self.context,
             self.package,
             self.bindings,
             &self.caller,
             native::LINUX_X86_64,
-            &hash,
+            &receiver_revision,
             &operation_name,
         )
         .map_err(|error| uns(&error))?;
@@ -2029,7 +2413,9 @@ impl StateWalker<'_> {
         let parameters = operation.signature["parameters"]
             .as_array()
             .expect("typed parameters");
-        let mut lowered = vec![json!(["arg_borrow", json!([ir.clone()]), match operation.mode {
+        let mut receiver_place: Vec<Value> = vec![json!(ir)];
+        receiver_place.extend(members.iter().map(|member| json!(member)));
+        let mut lowered = vec![json!(["arg_borrow", receiver_place, match operation.mode {
             super::operations::ReceiverMode::Shared => "shared",
             super::operations::ReceiverMode::Exclusive => "exclusive",
             super::operations::ReceiverMode::Owning => "owning",
@@ -2616,6 +3002,225 @@ mod tests {
         let bound = revision_contracts(&contracts, None, &revision);
         assert_eq!(bound.len(), 1);
         assert_eq!(bound[0].hash, domain_hash);
+    }
+
+    #[test]
+    fn lowers_nested_state_paths() {
+        let contract = StateContract {
+            hash: format!("sha256:{}", "a".repeat(64)),
+            kind: state_contracts::StateContractKind::Structure,
+            compatibility: "static".into(),
+            roles: vec![RoleShape {
+                name: "self".into(),
+                fields: vec![
+                    ("inner.lower".into(), "i64".into()),
+                    ("inner.upper".into(), "i64".into()),
+                ],
+                struct_hash: Some(format!("sha256:{}", "b".repeat(64))),
+            }],
+            rules: Vec::new(),
+        };
+        // A rule over a component path resolves to the canonical dotted
+        // state path.
+        let term = predicate_ir(
+            state_contracts::StateRuleKind::Invariant,
+            "self.inner.lower <= self.inner.upper",
+            &contract,
+        )
+        .unwrap();
+        assert_eq!(term["op"], "<=");
+        assert_eq!(term["args"][0]["name"], "self.inner.lower");
+        assert_eq!(term["args"][1]["name"], "self.inner.upper");
+        let transition = predicate_ir(
+            state_contracts::StateRuleKind::Transition,
+            "after.self.inner.lower >= before.self.inner.lower",
+            &contract,
+        )
+        .unwrap();
+        assert_eq!(transition["args"][0]["name"], "after.self.inner.lower");
+        // A path the shape does not declare is an authoring error.
+        let error = predicate_ir(
+            state_contracts::StateRuleKind::Invariant,
+            "self.inner.mid >= 0",
+            &contract,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("no field"), "{}", error.message);
+        let error = predicate_ir(
+            state_contracts::StateRuleKind::Invariant,
+            "self.inner >= 0",
+            &contract,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("no field"), "{}", error.message);
+    }
+
+    #[test]
+    fn write_contract_pairs_cover_enclosing_revisions() {
+        let contract_one = format!("sha256:{}", "1".repeat(64));
+        let contract_two = format!("sha256:{}", "2".repeat(64));
+        let mut contract_one_rules =
+            contract_with_rules(&[("r1", "invariant", "self.balance >= 0")]);
+        let mut contract_two_rules =
+            contract_with_rules(&[("r2", "invariant", "self.balance >= 0")]);
+        contract_one_rules.hash = contract_one.clone();
+        contract_two_rules.hash = contract_two.clone();
+        let contracts = BTreeMap::from([
+            (contract_one.clone(), contract_one_rules),
+            (contract_two.clone(), contract_two_rules),
+        ]);
+        let inner = format!("sha256:{}", "b".repeat(64));
+        let outer = format!("sha256:{}", "c".repeat(64));
+        let attached: BTreeMap<&str, &str> = BTreeMap::from([
+            (inner.as_str(), contract_one.as_str()),
+            (outer.as_str(), contract_two.as_str()),
+        ]);
+        let writes = vec![
+            json!({"path": "self.balance", "struct": inner, "construction": false,
+                   "enclosing": []}),
+            json!({"path": "self.inner.balance", "struct": inner, "construction": false,
+                   "enclosing": [outer]}),
+        ];
+        let pairs = write_contract_pairs(&contracts, &attached, &writes);
+        // Both writes charge the component contract; the nested write adds
+        // the enclosing revision's contract.
+        assert!(pairs.contains(&(inner.clone(), contract_one.clone())), "{pairs:?}");
+        assert!(pairs.contains(&(outer.clone(), contract_two.clone())), "{pairs:?}");
+        assert_eq!(pairs.len(), 2, "{pairs:?}");
+    }
+
+    /// Decode a staged structure context for the tracked-surface test: the
+    /// same decode path [`super::records::structure_context`] uses, without
+    /// a version catalog (bodies resolve declarations directly).
+    fn context_of(package: &Package) -> Result<records::StructureContext> {
+        let mut context = records::StructureContext::default();
+        context.manifest = package.manifest.clone();
+        for (hash, row) in &package.tables["structures"] {
+            let declaration = llmlang_spg::StructureDeclaration::decode(
+                &package.manifest,
+                &row["canonical_declaration"],
+            )
+            .map_err(|error| invalid(error.to_string()))?;
+            let type_hash = row["type_hash"].as_str().expect("staged type hash");
+            context.types.insert(hash.clone(), type_hash.to_owned());
+            context.representations.insert(
+                type_hash.to_owned(),
+                package.tables["structure_types"][type_hash]
+                    ["representation_requirements"]
+                    .clone(),
+            );
+            context.declarations.insert(hash.clone(), declaration);
+            context.owners.insert(hash.clone(), "nest".to_owned());
+        }
+        Ok(context)
+    }
+
+    #[test]
+    fn tracked_surface_flattens_component_paths() -> Result<()> {
+        let mut package = Package::empty(manifest());
+        let stage = |package: &mut Package, authored: Value| -> Result<String> {
+            let declaration = llmlang_spg::canonicalize_declaration(
+                &package.manifest,
+                &llmlang_spg::StructureCatalog::new(),
+                &authored,
+            )
+            .map_err(|error| invalid(error.to_string()))?;
+            let mut resolved = llmlang_spg::StructureResolver::new();
+            resolved.insert_package(package).map_err(|error| invalid(error.to_string()))?;
+            Ok(package
+                .stage_structure(&declaration, &json!({}), &resolved)
+                .map_err(|error| invalid(error.to_string()))?
+                .struct_impl_hash)
+        };
+        let declaration = |name: &str, fields: Value| {
+            json!({
+                "name": name, "fields": fields, "parents": [],
+                "field_access": "owner", "copy_policy": "structural",
+            })
+        };
+        let bounds = stage(
+            &mut package,
+            declaration(
+                "nest.Bounds",
+                json!([
+                    {"name": "lower", "type": "I64"},
+                    {"name": "upper", "type": "I64"},
+                ]),
+            ),
+        )?;
+        let box_revision = stage(
+            &mut package,
+            declaration(
+                "nest.Box",
+                json!([
+                    {"name": "inner", "type": {"struct_impl_hash": bounds.clone()}},
+                    {"name": "cap", "type": "I64"},
+                ]),
+            ),
+        )?;
+        let bounds_contract_hash = format!("sha256:{}", "1".repeat(64));
+        let box_contract_hash = format!("sha256:{}", "2".repeat(64));
+        let bounds_contract = StateContract {
+            hash: bounds_contract_hash.clone(),
+            kind: state_contracts::StateContractKind::Structure,
+            compatibility: "static".into(),
+            roles: vec![RoleShape {
+                name: "self".into(),
+                fields: vec![
+                    ("lower".into(), "i64".into()),
+                    ("upper".into(), "i64".into()),
+                ],
+                struct_hash: Some(bounds.clone()),
+            }],
+            rules: Vec::new(),
+        };
+        let box_contract = StateContract {
+            hash: box_contract_hash.clone(),
+            kind: state_contracts::StateContractKind::Structure,
+            compatibility: "static".into(),
+            roles: vec![RoleShape {
+                name: "self".into(),
+                fields: vec![("inner.lower".into(), "i64".into())],
+                struct_hash: Some(box_revision.clone()),
+            }],
+            rules: Vec::new(),
+        };
+        let contracts = BTreeMap::from([
+            (bounds_contract_hash.clone(), bounds_contract),
+            (box_contract_hash.clone(), box_contract),
+        ]);
+        let attached: BTreeMap<&str, &str> = BTreeMap::from([
+            (bounds.as_str(), bounds_contract_hash.as_str()),
+            (box_revision.as_str(), box_contract_hash.as_str()),
+        ]);
+        let context = context_of(&package)?;
+        validate_attached_shapes(&context, &contracts, &attached)?;
+        let tracked = tracked_surface(&context, &contracts, &attached)?;
+        // The component surface: its own two fields, no components.
+        let bounds_fields: Vec<String> = tracked[&bounds]["fields"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|field| field["name"].as_str().unwrap().to_owned())
+            .collect();
+        assert_eq!(bounds_fields, vec!["lower", "upper"]);
+        // The owner surface: its own dotted rule path, the component's two
+        // fields flattened under `inner`, and its own untracked `cap` is
+        // absent from the tracked surface.
+        let box_fields: Vec<String> = tracked[&box_revision]["fields"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|field| field["name"].as_str().unwrap().to_owned())
+            .collect();
+        assert!(box_fields.contains(&"inner_lower".to_owned()), "{box_fields:?}");
+        assert!(box_fields.contains(&"inner_upper".to_owned()), "{box_fields:?}");
+        assert!(!box_fields.contains(&"cap".to_owned()), "{box_fields:?}");
+        let components = tracked[&box_revision]["components"].as_array().unwrap();
+        assert_eq!(components.len(), 1);
+        assert_eq!(components[0]["path"], json!(["inner"]));
+        assert_eq!(components[0]["struct"], json!(bounds));
+        Ok(())
     }
 
     #[test]

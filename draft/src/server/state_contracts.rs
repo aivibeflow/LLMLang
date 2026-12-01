@@ -13,6 +13,14 @@
 //!   the `before` and `after` views of its roles, and every role-qualified
 //!   field access must name a field of the role's declared shape.
 //!
+//! Since C06 a shape field name may be a dotted member path
+//! (`inner.lower`), the canonical field path spelling of ADR-054: an
+//! enclosing contract states rules over the fields of an embedded value.
+//! Each dot-separated segment must be an identifier, so `inner.lower` is a
+//! path while `inner..lower` is malformed. Whether a path actually names a
+//! member of the attached declaration is checked at obligation derivation
+//! ([`super::state_obligations`]), which resolves the exact revision.
+//!
 //! Obligation derivation, compatibility analysis, and predicate proving are
 //! stage C05 work; unqualified identifiers inside predicates and predicates
 //! against exact-structure role shapes are checked there, once state access
@@ -110,7 +118,10 @@ pub(super) struct StateRule {
 
 /// The parsed form of one role shape.
 enum RoleShape {
-    /// A named-field view: ordered unique field names with canonical types.
+    /// A named-field view: ordered unique canonical field paths with
+    /// registered scalar or exact-reference types. A path is identifier
+    /// segments joined by dots, for example `inner.lower` for a component
+    /// field (C06 composition shapes).
     View(BTreeSet<String>),
     /// An exact admitted structure reference; its fields resolve once the
     /// referenced revision is staged (attachment and verification time).
@@ -155,7 +166,7 @@ fn parse_shape(manifest: &Manifest, role: &str, shape: &Value) -> Result<RoleSha
         let name = entry["name"]
             .as_str()
             .ok_or_else(|| invalid(format!("state role {role:?} shape field name must be a string")))?;
-        validate_identifier(name)
+        validate_field_path(name)
             .map_err(|error| invalid(format!("state role {role:?} shape field: {error}")))?;
         if !names.insert(name.to_owned()) {
             return Err(invalid(format!(
@@ -175,6 +186,16 @@ fn parse_shape(manifest: &Manifest, role: &str, shape: &Value) -> Result<RoleSha
         }
     }
     Ok(RoleShape::View(names))
+}
+
+/// Validate one canonical shape field path: dot-separated identifier
+/// segments (for example `inner.lower`). A bare identifier is a direct
+/// field; a dotted path reaches through embedded values (C06).
+fn validate_field_path(name: &str) -> Result<()> {
+    for segment in name.split('.') {
+        validate_identifier(segment).map_err(|error| invalid(error.to_string()))?;
+    }
+    Ok(())
 }
 
 /// Validate one exact-structure type descriptor (the golden reference
@@ -296,18 +317,15 @@ fn validate_predicate(
         let Some((role, shape)) = shapes.get_key_value(role_path[0]) else {
             continue;
         };
-        if role_path.len() > 2 {
-            return Err(invalid(format!(
-                "state access {dotted:?} is deeper than a role field"
-            )));
+        if role_path.len() < 2 {
+            continue;
         }
         if let RoleShape::View(fields) = shape {
-            if let Some(field) = role_path.get(1) {
-                if !fields.contains(*field) {
-                    return Err(invalid(format!(
-                        "state role {role:?} has no field {field:?}"
-                    )));
-                }
+            let field = role_path[1..].join(".");
+            if !fields.contains(&field) {
+                return Err(invalid(format!(
+                    "state role {role:?} has no field {field:?}"
+                )));
             }
         }
     }
@@ -432,5 +450,68 @@ mod tests {
         )
         .unwrap_err();
         assert!(error.message.contains("Mystery"), "{}", error.message);
+    }
+
+    #[test]
+    fn accepts_dotted_shape_paths_and_checks_predicate_depth() {
+        let m = manifest();
+        let signature: StateSignature = serde_json::from_value(serde_json::json!({
+            "roles": [{"name": "self", "shape": {"fields": [
+                {"name": "inner.lower", "type": "I64"},
+                {"name": "inner.upper", "type": "I64"},
+            ]}}],
+            "compatibility": "static"
+        }))
+        .unwrap();
+        validate_state_signature(&m, StateContractKind::Structure, &signature).unwrap();
+        // An invariant over a component path is a well-formed authoring
+        // payload; the declaration match is checked at derivation time.
+        validate_state_rule(
+            &m,
+            &rule(StateRuleKind::Invariant, "self.inner.lower <= self.inner.upper", "operation_exit"),
+            &signature,
+        )
+        .unwrap();
+        validate_state_rule(
+            &m,
+            &rule(StateRuleKind::Transition, "after.self.inner.lower >= before.self.inner.lower", "write"),
+            &signature,
+        )
+        .unwrap();
+        let error = validate_state_rule(
+            &m,
+            &rule(StateRuleKind::Invariant, "self.inner.low >= 0", "operation_exit"),
+            &signature,
+        )
+        .unwrap_err();
+        assert!(error.message.contains("no field"), "{}", error.message);
+        // A shape path must be identifier segments joined by dots.
+        let error = validate_state_signature(
+            &m,
+            StateContractKind::Structure,
+            &serde_json::from_value(serde_json::json!({
+                "roles": [{"name": "self", "shape": {"fields": [
+                    {"name": "inner.", "type": "I64"},
+                ]}}],
+                "compatibility": "static"
+            }))
+            .unwrap(),
+        )
+        .unwrap_err();
+        assert!(error.message.contains("invalid identifier"), "{}", error.message);
+        let error = validate_state_signature(
+            &m,
+            StateContractKind::Structure,
+            &serde_json::from_value(serde_json::json!({
+                "roles": [{"name": "self", "shape": {"fields": [
+                    {"name": "inner.lower", "type": "I64"},
+                    {"name": "inner.lower", "type": "I64"},
+                ]}}],
+                "compatibility": "static"
+            }))
+            .unwrap(),
+        )
+        .unwrap_err();
+        assert!(error.message.contains("duplicate field"), "{}", error.message);
     }
 }

@@ -16,10 +16,25 @@ them with Boogie and Z3 under the same evidence policy as the scalar route:
 
 Symbols: an instance's field symbol is ``<prefix>_<field>``; an exclusive
 receiver parameter additionally carries the out symbol ``<prefix>_<field>_o``
-(the current state; the plain symbol is the entry value). The result record
-uses the ``res`` prefix and the scalar result ``result_value``. Entry
-premises read plain symbols; boundary and exit assertions read the current
-symbols.
+(the current state; the plain symbol is the entry value). Field names may be
+dotted component paths (``inner.lower``), and the instance's tracked fields
+(its ``tracked`` program entry) already carry them flattened
+(``inner_lower``), so every symbol is an identifier: the resolver flattens
+requested paths the same way. A nested place ``p.inner`` resolves to a
+component *view* — a slot that shares the owner's prefix and adds the member
+path — whose flat symbols coincide with the owner's flattened fields.
+
+Exposure checks (C06): every call boundary that hands instance state to a
+callee — a shared, exclusive, or owning borrow argument, an owned value
+argument, or a dot-call receiver (the same borrow form) — asserts the
+invariant rules whose affected paths the callee's exact footprint can
+observe over the exposed instance, tagged ``state exposure:`` with the
+observation boundary. A proven disjoint footprint (no read or write of the
+affected paths) runs without the assert: an unrelated effect may execute
+during private staging. Whole-instance writes observe every affected path;
+native or builtin callees never reach this program (the server rejects them
+as unsupported), which is the conservative treatment of a missing foreign
+effect declaration.
 """
 
 from hashlib import sha256
@@ -41,6 +56,7 @@ COMPARISONS = frozenset({"==", "!=", "<", "<=", ">", ">="})
 INT_TYPES = frozenset(INTEGER_TYPES)
 INVARIANT_REQUIREMENT = "state invariant: "
 TRANSITION_REQUIREMENT = "state transition: "
+EXPOSURE_REQUIREMENT = "state exposure: "
 CONTRADICTION_REQUIREMENT = "state contradiction: "
 CALLEE_REQUIREMENT = "state callee precondition: "
 ARITHMETIC_REQUIREMENT = "state arithmetic: "
@@ -69,12 +85,24 @@ def scalar_type(kind):
     raise UnsupportedState(f"unsupported scalar kind {kind!r}")
 
 
+def flatten(field):
+    """The flat symbol spelling of one canonical field path."""
+    return str(field).replace(".", "_")
+
+
 def field_symbol(prefix, field):
-    return f"{prefix}_{field}"
+    return f"{prefix}_{flatten(field)}"
 
 
 def out_symbol(prefix, field):
-    return f"{prefix}_{field}_o"
+    return f"{prefix}_{flatten(field)}_o"
+
+
+def view_symbol(prefix, path, field):
+    """The symbol of one field of an instance viewed through ``path`` — the
+    same flat name the owning instance declares for the component leaf."""
+    parts = list(path) + [flatten(field)]
+    return "_".join([prefix] + parts)
 
 
 def predicate(ir, names):
@@ -119,7 +147,7 @@ class Program:
     """The state program: contracts, callables, and stable aliases."""
 
     def __init__(self, program):
-        if program.get("semantics") != "llmlang-state-verifier/v1":
+        if program.get("semantics") != "llmlang-state-verifier/v2":
             raise UnsupportedState("unsupported state program semantics")
         self.contracts = program["contracts"]
         self.functions = program["functions"]
@@ -128,17 +156,24 @@ class Program:
             impl: f"state_{index}"
             for index, impl in enumerate(sorted(self.by_hash))
         }
+        # The tracked leaf surface per revision (C06): flat field entries and
+        # the contracted component chains under its embedded members.
+        self.tracked = program.get("tracked") or {}
+
+    def surface_of(self, struct):
+        return self.tracked.get(struct) or {}
 
     def shape_of(self, struct):
-        """The tracked scalar shape of one contracted revision, from the
-        attached structure contract."""
-        for contract in self.contracts:
-            if contract["kind"] != "structure":
-                continue
-            for role in contract["roles"]:
-                if role.get("struct") == struct:
-                    return [(field["name"], field["type"]) for field in role["fields"]]
-        return []
+        """The tracked flat leaf fields of one revision."""
+        return [
+            (field["name"], field["type"])
+            for field in self.surface_of(struct).get("fields", ())
+        ]
+
+    def components(self, struct):
+        """The contracted component chains of one revision, one entry per
+        prefix level: ``{"path": [...], "struct": revision}``."""
+        return self.surface_of(struct).get("components", ())
 
     def contracts_of(self, struct):
         """Every contract whose roles bind this revision."""
@@ -147,22 +182,53 @@ class Program:
             if any(role.get("struct") == struct for role in contract["roles"])
         ]
 
-    def scoped_contracts(self, instances):
-        """Contracts whose every role binds one of the given instances.
-        ``instances`` maps struct revision to the bound instance."""
-        scoped = []
+    def instances_of(self, slots):
+        """Every contract-bound top-level instance of the program keyed by
+        revision."""
+        found = {}
+        for slot in slots.values():
+            if slot["form"] == "record":
+                found.setdefault(slot["struct"], slot)
+        return found
+
+    def views_of(self, slot):
+        """The instance and every component view under it (C06): the owner
+        first, then one view per contracted component chain level."""
+        views = [slot]
+        for entry in self.components(slot["struct"]):
+            views.append({
+                "form": "record", "prefix": slot["prefix"],
+                "path": tuple(entry["path"]), "struct": entry["struct"],
+                "mode": slot.get("mode", "owned"),
+                "fields": self.shape_of(entry["struct"]),
+            })
+        return views
+
+    def scope_pairs(self, slots, view, instances):
+        """The contract/roles pairs bound around one view (top-level slot or
+        component view): every role resolves to the first matching view of
+        the instance, or to a top-level instance of the role's revision."""
+        candidates = self.views_of(view)
+        pairs = []
         for contract in self.contracts:
             roles = {}
             complete = True
             for role in contract["roles"]:
-                instance = instances.get(role.get("struct"))
-                if instance is None:
+                struct = role.get("struct")
+                target = next(
+                    (candidate for candidate in candidates
+                     if candidate["struct"] == struct),
+                    None,
+                )
+                if target is None:
+                    target = instances.get(struct)
+                if target is None:
                     complete = False
                     break
-                roles[role["name"]] = instance
+                roles[role["name"]] = target
             if complete:
-                scoped.append((contract, roles))
-        return scoped
+                pairs.append((contract, roles))
+        return pairs
 
 
 class Emitter:
@@ -211,12 +277,27 @@ class Emitter:
     def current_symbol(self, slot, field):
         if slot["form"] != "record":
             return slot["symbol"]
+        symbol = view_symbol(slot["prefix"], slot.get("path", ()), field)
         if slot.get("mode") == "exclusive":
-            return out_symbol(slot["prefix"], field)
-        return field_symbol(slot["prefix"], field)
+            return f"{symbol}_o"
+        return symbol
 
     def entry_symbol(self, slot, field):
-        return field_symbol(slot["prefix"], field)
+        if slot["form"] != "record":
+            return slot["symbol"]
+        return view_symbol(slot["prefix"], slot.get("path", ()), field)
+
+    def instances(self, slots):
+        """Every live instance keyed by revision: the top-level slots plus
+        this callable's record result."""
+        instances = self.program.instances_of(slots)
+        result = self.function["result"]
+        if "record" in result and result["record"] not in instances:
+            instances[result["record"]] = {
+                "form": "record", "prefix": "res", "struct": result["record"],
+                "mode": "owned", "fields": self.program.shape_of(result["record"]),
+            }
+        return instances
 
     def resolver(self, roles, before, current=True):
         """The state-path resolver for one predicate over bound roles."""
@@ -225,7 +306,7 @@ class Emitter:
             view = None
             if segments[0] in ("before", "after"):
                 view = segments.pop(0)
-            role, field = segments[0], segments[1]
+            role, field = segments[0], ".".join(segments[1:])
             slot = roles[role]
             if view == "before":
                 return before.get((slot["prefix"], field),
@@ -235,57 +316,65 @@ class Emitter:
 
         return resolve
 
+    # -- nested places ------------------------------------------------------
+
+    def component_view(self, slot, path, struct):
+        """One component view of a slot: the owner's prefix, the member path,
+        and the component's own tracked fields."""
+        return {
+            "form": "record", "prefix": slot["prefix"], "path": tuple(path),
+            "struct": struct, "mode": slot.get("mode", "owned"),
+            "fields": self.program.shape_of(struct),
+        }
+
+    def walk_place(self, place, slots):
+        """Resolve a place path through embedded values. Returns the owner
+        chain (the root slot first, then one view per descended component
+        level), the member path consumed, the revision at the deepest
+        component level, and the leaf member name — None when the place
+        addresses a whole instance (the root record or a component)."""
+        slot = slots.get(place[0])
+        if slot is None:
+            raise UnsupportedState(f"unbound place root {place[0]!r}")
+        members = list(place[1:])
+        if slot["form"] != "record" and members:
+            raise UnsupportedState("projection through a scalar slot")
+        if slot["form"] != "record":
+            return [slot], (), None, None
+        path = []
+        struct = slot["struct"]
+        views = [slot]
+        leaf = None
+        for member in members:
+            entry = next(
+                (item for item in self.program.components(struct)
+                 if list(item["path"]) == path + [member]),
+                None,
+            )
+            if entry is None:
+                leaf = member
+                break
+            path = path + [member]
+            struct = entry["struct"]
+            views.append(self.component_view(slot, path, struct))
+        return views, tuple(path), struct, leaf
+
     # -- procedure emission -------------------------------------------------
 
-    def instances_and_scope(self, slots):
-        """Every live instance keyed by revision, plus the fully scoped
-        contract pairs over them."""
-        instances = {}
-        for slot in slots.values():
-            if slot["form"] == "record":
-                instances.setdefault(slot["struct"], slot)
-        result = self.function["result"]
-        if "record" in result and result["record"] not in instances:
-            instances[result["record"]] = {
-                "form": "record", "prefix": "res", "struct": result["record"],
-                "mode": "owned", "fields": self.program.shape_of(result["record"]),
-            }
-        return instances, self.program.scoped_contracts(instances)
-
-    def observable_instances(self, slots):
-        """The instances an operation exit exposes: exclusive receivers and
-        the record result."""
+    def observable_views(self, slots):
+        """The instance views an operation exit exposes: exclusive receivers
+        and the record result, each with its component views."""
         found = []
         for slot in slots.values():
             if slot["form"] == "record" and slot.get("mode") == "exclusive":
-                found.append(slot)
+                found.extend(self.program.views_of(slot))
         result = self.function["result"]
         if "record" in result:
-            found.append({
+            found.extend(self.program.views_of({
                 "form": "record", "prefix": "res", "struct": result["record"],
                 "mode": "owned", "fields": self.program.shape_of(result["record"]),
-            })
+            }))
         return found
-
-    def instance_scope(self, slots, instance):
-        """The scoped contract pairs with this instance bound to its role."""
-        instances, _ = self.instances_and_scope(slots)
-        pairs = []
-        for contract in self.program.contracts_of(instance["struct"]):
-            roles = {}
-            complete = True
-            for role in contract["roles"]:
-                struct = role.get("struct")
-                if struct == instance["struct"]:
-                    roles[role["name"]] = instance
-                elif struct in instances:
-                    roles[role["name"]] = instances[struct]
-                else:
-                    complete = False
-                    break
-            if complete:
-                pairs.append((contract, roles))
-        return pairs
 
     def signature_clauses(self, slots, ins, with_body):
         """Requires and ensures shared by the body and required procedures."""
@@ -317,11 +406,13 @@ class Emitter:
                 ensures.append(predicate(rule, provided_names))
         # Exit duties: invariants at every observable return, plus the
         # operation-interval transitions of later boundaries, per observable
-        # instance. Each clause carries a report message so a failed
-        # postcondition names the exact function, contract, rule, and
-        # boundary.
-        for instance in self.observable_instances(slots):
-            for contract, roles in self.instance_scope(slots, instance):
+        # instance and its component views (C06: an observable aggregate
+        # exposes its embedded values too). Each clause carries a report
+        # message so a failed postcondition names the exact function,
+        # contract, rule, and boundary.
+        instances = self.instances(slots)
+        for view in self.observable_views(slots):
+            for contract, roles in self.program.scope_pairs(slots, view, instances):
                 for rule in contract["rules"]:
                     if rule["kind"] == "invariant":
                         names = self.resolver(roles, {})
@@ -337,7 +428,8 @@ class Emitter:
                         for path in sorted(term_paths(rule["predicate"])):
                             if not path.startswith("before."):
                                 continue
-                            _, role, field = path.split(".", 2)
+                            segments = path.split(".", 2)
+                            role, field = segments[1], segments[2]
                             slot = roles[role]
                             before[(slot["prefix"], field)] = \
                                 self.entry_symbol(slot, field)
@@ -366,8 +458,9 @@ class Emitter:
         ]
         # Body prelude: flow the exclusive out symbols from their entry
         # values, then assume the entry premises. A parameter of a
-        # contracted revision was published valid; fresh instances get no
-        # premise.
+        # contracted revision was published valid — its whole aggregate,
+        # embedded values included (C06) — so every view of a record
+        # parameter gets its invariant premise; fresh instances get none.
         for slot in slots.values():
             if slot["form"] == "record" and slot.get("mode") == "exclusive":
                 for field, _ in slot["fields"]:
@@ -375,17 +468,19 @@ class Emitter:
                         f"{out_symbol(slot['prefix'], field)} := "
                         f"{field_symbol(slot['prefix'], field)};"
                     )
+        instances = self.instances(slots)
         for slot in slots.values():
             if slot["form"] != "record":
                 continue
-            for contract, roles in self.instance_scope(slots, slot):
-                for rule in contract["rules"]:
-                    if rule["kind"] != "invariant":
-                        continue
-                    names = self.resolver(roles, {}, current=False)
-                    self.statements.append(
-                        f"assume {predicate(rule['predicate'], names)};"
-                    )
+            for view in self.program.views_of(slot):
+                for contract, roles in self.program.scope_pairs(slots, view, instances):
+                    for rule in contract["rules"]:
+                        if rule["kind"] != "invariant":
+                            continue
+                        names = self.resolver(roles, {}, current=False)
+                        self.statements.append(
+                            f"assume {predicate(rule['predicate'], names)};"
+                        )
         self.walk(self.function["body"], slots)
         header.append("{")
         header.extend(self.locals)
@@ -439,13 +534,11 @@ class Emitter:
             raise UnsupportedState(f"unsupported statement {kind!r}")
 
     def place_slot(self, place, slots):
-        root, members = place[0], tuple(place[1:])
-        slot = slots.get(root)
-        if slot is None:
-            raise UnsupportedState(f"unbound place root {root!r}")
-        if slot["form"] != "record" and members:
-            raise UnsupportedState("projection through a scalar slot")
-        return slot, members
+        """Compatibility wrapper: the deepest view of a whole place."""
+        views, _path, _struct, leaf = self.walk_place(place, slots)
+        if leaf is not None:
+            raise UnsupportedState("the place names a scalar member")
+        return views[-1], list(_path)
 
     def value_expression(self, expression, slots):
         """Lower a scalar IR expression."""
@@ -460,10 +553,10 @@ class Emitter:
                 raise UnsupportedState(f"unbound scalar {parts[0]!r}")
             return slot["symbol"]
         if kind == "field":
-            slot, members = self.place_slot(tuple(parts[0]), slots)
-            if slot["form"] != "record" or len(members) != 1:
-                raise UnsupportedState("field reads name one member of a record place")
-            return self.current_symbol(slot, members[0])
+            views, _path, _struct, leaf = self.walk_place(tuple(parts[0]), slots)
+            if leaf is None or views[-1]["form"] != "record":
+                raise UnsupportedState("field reads name a scalar leaf of a record place")
+            return self.current_symbol(views[-1], leaf)
         if kind == "un":
             operator, operand = parts
             return f"({operator}{self.value_expression(operand, slots)})"
@@ -503,23 +596,24 @@ class Emitter:
 
     # -- write boundaries ---------------------------------------------------
 
-    def snapshot_before(self, slots, instance):
+    def snapshot_before(self, slots, view, instances):
         """Capture the write-boundary transition reads BEFORE one write.
         Returns the before map for the assertion phase."""
-        pairs = self.instance_scope(slots, instance)
         before = {}
-        for contract, roles in pairs:
+        for contract, roles in self.program.scope_pairs(slots, view, instances):
             for rule in contract["rules"]:
                 if rule["boundary"] != "write" or rule["kind"] != "transition":
                     continue
                 for path in sorted(term_paths(rule["predicate"])):
                     if not path.startswith("before."):
                         continue
-                    _, role, field = path.split(".", 2)
+                    segments = path.split(".", 2)
+                    role, field = segments[1], segments[2]
                     slot = roles[role]
                     if (slot["prefix"], field) in before:
                         continue
-                    temp = f"snap_{self.alias}_{len(before)}_{slot['prefix']}_{field}"
+                    temp = (f"snap_{self.alias}_{len(before)}_"
+                            f"{slot['prefix']}_{flatten(field)}")
                     before[(slot["prefix"], field)] = temp
                     field_type = dict(slot["fields"])[field]
                     self.fresh_local(temp, scalar_type(field_type))
@@ -528,12 +622,12 @@ class Emitter:
                     )
         return before
 
-    def boundary_asserts(self, slots, instance, before=None, construction=False):
+    def boundary_asserts(self, slots, view, instances, before=None,
+                         construction=False):
         """The write-boundary assertions AFTER one write (call
         [`Emitter.snapshot_before`] before the write)."""
-        pairs = self.instance_scope(slots, instance)
         before = before or {}
-        for contract, roles in pairs:
+        for contract, roles in self.program.scope_pairs(slots, view, instances):
             for rule in contract["rules"]:
                 if rule["boundary"] != "write":
                     continue
@@ -563,6 +657,18 @@ class Emitter:
                         + predicate(rule["predicate"], names) + ";"
                     )
 
+    def write_chain(self, place, slots, instances):
+        """Snapshot and assert the whole owner chain of one write site: the
+        write below may touch any view in the chain, so every enclosing
+        obligation re-establishes over its own state (C06)."""
+        views, _path, _struct, leaf = self.walk_place(place, slots)
+        befores = [self.snapshot_before(slots, view, instances) for view in views]
+        return views, befores, leaf
+
+    def write_chain_asserts(self, views, slots, instances, befores):
+        for view, before in zip(views, befores):
+            self.boundary_asserts(slots, view, instances, before)
+
     # -- statements ---------------------------------------------------------
 
     def bind(self, name, expression, slots):
@@ -576,36 +682,108 @@ class Emitter:
             return
         if kind == "construct":
             record, fields = parts
+            values = self.construct_values(record, fields, slots)
             shape = self.program.shape_of(record)
-            lowered = {}
-            for field, value in fields:
-                lowered[field] = self.value_expression(value, slots)
             for field, field_type in shape:
                 self.fresh_local(field_symbol(name, field), scalar_type(field_type))
-                self.statements.append(f"{field_symbol(name, field)} := {lowered[field]};")
+                self.statements.append(f"{field_symbol(name, field)} := {values[field]};")
             slot = {"form": "record", "prefix": name, "struct": record,
                     "mode": "owned", "fields": shape}
             slots[name] = slot
-            self.boundary_asserts(slots, slot, construction=True)
+            instances = self.instances(slots)
+            self.boundary_asserts(slots, slot, instances, construction=True)
+            self.component_construction_asserts(slots, slot, instances)
             return
         if kind == "place":
-            source, _ = self.place_slot(tuple(parts[0]), slots)
-            if source["form"] != "record":
-                raise UnsupportedState("a scalar place is not a record value")
+            views, _path, struct, leaf = self.walk_place(tuple(parts[0]), slots)
+            if leaf is not None:
+                raise UnsupportedState("a scalar member is not a record value")
+            source = views[-1]
             for field, field_type in source["fields"]:
                 self.fresh_local(field_symbol(name, field), scalar_type(field_type))
                 self.statements.append(
                     f"{field_symbol(name, field)} := {self.current_symbol(source, field)};"
                 )
-            slot = {"form": "record", "prefix": name, "struct": source["struct"],
+            slot = {"form": "record", "prefix": name, "struct": struct,
                     "mode": "owned", "fields": source["fields"]}
             slots[name] = slot
-            self.boundary_asserts(slots, slot, construction=True)
+            instances = self.instances(slots)
+            self.boundary_asserts(slots, slot, instances, construction=True)
+            self.component_construction_asserts(slots, slot, instances)
             return
         if kind == "call":
             self.bind_call(name, expression, slots)
             return
         raise UnsupportedState(f"unsupported binding expression {kind!r}")
+
+    def construct_values(self, record, fields, slots):
+        """The flat field values of one record literal: scalar initializers
+        lower to Boogie expressions, embedded values (a component place, a
+        nested literal, or a factory call) copy their whole tracked surface
+        under the member path."""
+        lowered = {}
+        components = {entry["path"][0]: entry
+                      for entry in self.program.components(record)}
+        for field, value in fields:
+            if field in components:
+                path = components[field]["path"]
+                for name, symbol in self.record_value(value, slots).items():
+                    lowered[f"{'_'.join(path)}_{name}"] = symbol
+            else:
+                lowered[field] = self.value_expression(value, slots)
+        missing = [field for field, _ in self.program.shape_of(record)
+                   if field not in lowered]
+        if missing:
+            raise UnsupportedState(
+                f"the record literal lacks values for {sorted(missing)}")
+        return lowered
+
+    def record_value(self, expression, slots):
+        """Lower a record-valued expression to its flat field values."""
+        kind, *parts = expression
+        if kind == "place":
+            views, _path, struct, leaf = self.walk_place(tuple(parts[0]), slots)
+            if leaf is not None:
+                raise UnsupportedState("owned record arguments move a whole record value")
+            source = views[-1]
+            return {field: self.current_symbol(source, field)
+                    for field, _ in source["fields"]}
+        if kind == "construct":
+            record, fields = parts
+            return self.construct_values(record, fields, slots)
+        if kind == "call":
+            function = self.program.by_hash.get(expression[1])
+            if function is None:
+                raise UnsupportedState("the callee is outside the state program")
+            record = function["result"].get("record")
+            if record is None:
+                raise UnsupportedState("the callee result is not a record value")
+            outs = self.emit_call(expression, slots, destination=None)
+            return {field: outs[field_symbol("res", field)]
+                    for field, _ in self.program.shape_of(record)}
+        raise UnsupportedState(f"unsupported record value {kind!r}")
+
+    def component_construction_asserts(self, slots, slot, instances):
+        """Construction establishes validity: every contracted component of
+        a freshly constructed value carries its invariant at the
+        construction (C06; the owner's own exit-boundary rules are due at
+        the observable exit, and write-boundary rules fired above)."""
+        for entry in self.program.components(slot["struct"]):
+            view = self.component_view(slot, entry["path"], entry["struct"])
+            for contract, roles in self.program.scope_pairs(slots, view, instances):
+                for rule in contract["rules"]:
+                    if rule["kind"] != "invariant":
+                        continue
+                    self.assertions += 1
+                    tag = f"inv_{self.alias}_{self.assertions}"
+                    message = (f"{INVARIANT_REQUIREMENT}{self.alias}|"
+                               f"{contract['contract_hash']}|{rule['rule_hash']}|"
+                               f"{rule['boundary']}")
+                    names = self.resolver(roles, {})
+                    self.statements.append(
+                        'assert {:msg "' + message + '"}{:captureState "' + tag + '"} '
+                        + predicate(rule["predicate"], names) + ";"
+                    )
 
     def scalar_assign(self, place, expression, slots):
         root = place[0]
@@ -618,41 +796,47 @@ class Emitter:
                 raise UnsupportedState("projection through a scalar slot")
             self.statements.append(f"{slot['symbol']} := {value};")
             return
-        if len(place) != 2:
-            raise UnsupportedState("field paths deeper than one member are unsupported")
-        field = place[1]
-        before = self.snapshot_before(slots, slot)
-        self.statements.append(f"{self.current_symbol(slot, field)} := {value};")
-        self.boundary_asserts(slots, slot, before)
+        instances = self.instances(slots)
+        views, befores, leaf = self.write_chain(place, slots, instances)
+        if leaf is None:
+            raise UnsupportedState("a whole-component write targets a record place")
+        target = views[-1]
+        self.statements.append(
+            f"{self.current_symbol(target, leaf)} := {value};")
+        self.write_chain_asserts(views, slots, instances, befores)
 
     def record_assign(self, place, expression, slots):
-        slot, members = self.place_slot(tuple(place), slots)
-        if slot["form"] != "record" or members:
+        instances = self.instances(slots)
+        views, _path, struct, leaf = self.walk_place(tuple(place), slots)
+        if leaf is not None or views[-1]["form"] != "record":
             raise UnsupportedState("whole-record writes target a record place")
+        target = views[-1]
         kind, *parts = expression
+        befores = [self.snapshot_before(slots, view, instances) for view in views]
         if kind == "place":
-            source, _ = self.place_slot(tuple(parts[0]), slots)
-            if source["struct"] != slot["struct"]:
+            source_views, _source_path, source_struct, source_leaf = \
+                self.walk_place(tuple(parts[0]), slots)
+            if source_leaf is not None or source_struct != struct:
                 raise UnsupportedState("the assigned value has another structure revision")
-            for field, _ in slot["fields"]:
+            source = source_views[-1]
+            for field, _ in target["fields"]:
                 self.statements.append(
-                    f"{self.current_symbol(slot, field)} := "
+                    f"{self.current_symbol(target, field)} := "
                     f"{self.current_symbol(source, field)};"
                 )
         elif kind == "construct":
-            record, fields = parts
-            if record != slot["struct"]:
+            record_literal, fields = parts
+            if record_literal != struct:
                 raise UnsupportedState("the assigned value has another structure revision")
-            lowered = {field: self.value_expression(value, slots)
-                       for field, value in fields}
-            for field, _ in slot["fields"]:
+            lowered = self.construct_values(record_literal, fields, slots)
+            for field, _ in target["fields"]:
                 self.statements.append(
-                    f"{self.current_symbol(slot, field)} := {lowered[field]};"
+                    f"{self.current_symbol(target, field)} := {lowered[field]};"
                 )
         else:
             raise UnsupportedState("whole-record writes copy a record value")
-        before = self.snapshot_before(slots, slot)
-        self.boundary_asserts(slots, slot, before)
+        for view, before in zip(views, befores):
+            self.boundary_asserts(slots, view, instances, before)
 
     def return_statement(self, expression, slots):
         result = self.function["result"]
@@ -663,12 +847,12 @@ class Emitter:
                 record, init = parts
                 if record != result["record"]:
                     raise UnsupportedState("the result has another structure revision")
-                lowered = {field: self.value_expression(value, slots)
-                           for field, value in init}
+                lowered = self.construct_values(record, init, slots)
             elif kind == "place":
-                source, _ = self.place_slot(tuple(parts[0]), slots)
-                if source["struct"] != result["record"]:
+                views, _path, struct, leaf = self.walk_place(tuple(parts[0]), slots)
+                if leaf is not None or struct != result["record"]:
                     raise UnsupportedState("the result has another structure revision")
+                source = views[-1]
                 lowered = {field: self.current_symbol(source, field)
                            for field, _ in source["fields"]}
             elif kind == "call":
@@ -735,8 +919,9 @@ class Emitter:
         return {"value": outs["result_value"]}
 
     def emit_call(self, expression, slots, destination):
-        """Emit one modular call: precondition assert, the required_ call,
-        and the write-back into mutated exclusive receivers. ``destination``
+        """Emit one modular call: the exposure asserts of every instance
+        argument (C06), the precondition assert, the required_ call, and the
+        write-back into mutated exclusive receivers. ``destination``
         receives the scalar result symbol."""
         callee, _, args = expression[1], expression[2], expression[3]
         function = self.program.by_hash[callee]
@@ -747,6 +932,7 @@ class Emitter:
             raise UnsupportedState("the call arity disagrees with the callee")
         bindings = []
         mutated = []
+        exposed = []
         for param, arg in zip(params, args):
             kind = param["type"]
             if "kind" in kind:
@@ -757,45 +943,49 @@ class Emitter:
             record, mode = kind["record"], kind.get("mode", "owned")
             if arg[0] == "arg_borrow":
                 place, spelled = arg[1], arg[2]
-                slot, members = self.place_slot(tuple(place), slots)
-                if slot["form"] != "record":
-                    raise UnsupportedState("borrow arguments borrow record places")
-                if mode in ("shared", "exclusive"):
-                    # The callee observes or mutates the whole instance.
-                    if members:
-                        raise UnsupportedState(
-                            "a borrowed record argument passes a whole place"
-                        )
-                    bindings.extend(
-                        self.current_symbol(slot, field) for field, _ in slot["fields"]
-                    )
-                    if mode == "exclusive":
-                        mutated.append((param, slot))
-                    continue
-                if mode == "owning":
-                    bindings.extend(
-                        self.entry_symbol(slot, field) for field, _ in slot["fields"]
-                    )
-                    continue
-                raise UnsupportedState(f"unknown borrow mode {spelled!r}")
+                views, _path, _struct, leaf = self.walk_place(tuple(place), slots)
+                if leaf is not None:
+                    raise UnsupportedState(
+                        "a borrowed record argument passes a whole record place")
+                view = views[-1]
+                # Any borrow hands the instance to the callee for the call:
+                # shared and exclusive reads observe it, owning consumes it.
+                if mode == "exclusive":
+                    mutated.append((param, view))
+                exposed.append((param, view))
+                bindings.extend(
+                    self.current_symbol(view, field) for field, _ in view["fields"]
+                )
+                continue
             if arg[0] == "arg_value":
                 sub_kind = arg[1][0]
                 if sub_kind == "place":
-                    source, _ = self.place_slot(tuple(arg[1][1]), slots)
+                    views, _path, _struct, leaf = \
+                        self.walk_place(tuple(arg[1][1]), slots)
+                    if leaf is not None:
+                        raise UnsupportedState(
+                            "owned record arguments move a whole record value")
+                    view = views[-1]
+                    exposed.append((param, view))
                     bindings.extend(
-                        self.current_symbol(source, field)
-                        for field, _ in source["fields"]
+                        self.current_symbol(view, field)
+                        for field, _ in view["fields"]
                     )
                 elif sub_kind == "construct":
                     record_literal, fields = arg[1][1], arg[1][2]
-                    lowered = {field: self.value_expression(value, slots)
-                               for field, value in fields}
+                    lowered = self.construct_values(record_literal, fields, slots)
                     for field, _ in self.program.shape_of(record_literal):
                         bindings.append(lowered[field])
                 else:
                     raise UnsupportedState("owned record arguments move a record value")
                 continue
             raise UnsupportedState(f"unsupported argument form {arg[0]!r}")
+        # C06 exposure: the caller must establish every invariant the callee
+        # can observe over the handed instance before the call, unless its
+        # exact footprint is disjoint from the rule's affected paths.
+        instances = self.instances(slots)
+        for param, view in exposed:
+            self.exposure_asserts(view, function, param["source"], slots, instances)
         # The caller must meet the callee's declared precondition.
         if provided:
             for rule in provided["requires"]:
@@ -844,6 +1034,70 @@ class Emitter:
             self.statements.append(f"{destination} := {scalar_out};")
         return received
 
+    def exposure_asserts(self, view, callee, param_source, slots, instances):
+        """The observation boundary of one exposure (C06): the invariant
+        rules whose affected paths the callee's exact footprint can observe
+        over the exposed instance must hold before the call. A callee that
+        never reads or writes the exposed parameter is a proven disjoint
+        effect and runs during private staging; a whole-instance write in
+        the footprint observes every affected path. This assert also
+        establishes the callee's entry premises over the handed state, which
+        its body procedure assumes.
+        """
+        observable = set()
+        for path in callee.get("reads") or []:
+            source = path if isinstance(path, str) else path.get("path", "")
+            if source.startswith(param_source + "."):
+                observable.add(tuple(source[len(param_source) + 1:].split(".")))
+        for entry in callee.get("writes") or []:
+            source = entry["path"] if isinstance(entry, dict) else str(entry)
+            if source == param_source:
+                observable.add(())
+            elif source.startswith(param_source + "."):
+                observable.add(tuple(source[len(param_source) + 1:].split(".")))
+        if not observable:
+            return
+        for contract, roles in self.program.scope_pairs(slots, view, instances):
+            for rule in contract["rules"]:
+                if rule["kind"] != "invariant":
+                    continue
+                affected = []
+                for state_path in sorted(term_paths(rule["predicate"])):
+                    segments = state_path.split(".")
+                    role = segments[1] if segments[0] in ("before", "after") \
+                        else segments[0]
+                    bound = roles.get(role)
+                    if bound is None:
+                        continue
+                    if bound["prefix"] != view["prefix"] \
+                            or tuple(bound.get("path", ())) != tuple(view.get("path", ())):
+                        continue
+                    field = ".".join(segments[2:] if segments[0] in ("before", "after")
+                                     else segments[1:])
+                    affected.append(tuple(field.split(".")))
+                if not affected:
+                    continue
+                if not any(candidate == () or affected_entry[:len(candidate)] == candidate
+                           or candidate[:len(affected_entry)] == affected_entry
+                           for affected_entry in affected
+                           for candidate in observable):
+                    continue
+                self.assertions += 1
+                tag = f"exp_{self.alias}_{self.assertions}"
+                message = (f"{EXPOSURE_REQUIREMENT}{self.alias}|"
+                           f"{contract['contract_hash']}|{rule['rule_hash']}|"
+                           "observation")
+                names = self.resolver(roles, {})
+                # The capture state rides an assume BEFORE the assert: a
+                # counterexample trace reaches the assume on its way to the
+                # failing assertion, so the replay reads the observed state.
+                self.statements.append(
+                    f'assume {{:captureState "{tag}"}} true;')
+                self.statements.append(
+                    'assert {:msg "' + message + '"} '
+                    + predicate(rule["predicate"], names) + ";"
+                )
+
 
 def build_obligations(program, due_functions=None, due_contracts=None):
     """Return the Boogie source and the expected check list.
@@ -886,7 +1140,8 @@ def build_obligations(program, due_functions=None, due_contracts=None):
         for role in contract["roles"]:
             for field in role["fields"]:
                 variables.append(
-                    (f"{role['name']}_{field['name']}", scalar_type(field["type"]))
+                    (f"{role['name']}_{flatten(field['name'])}",
+                     scalar_type(field["type"]))
                 )
         conjunction = " && ".join(
             "(" + predicate(rule["predicate"],
@@ -1017,10 +1272,11 @@ def _resolve_state_term(term, program, function, contract, entry_state,
         view = None
         if segments[0] in ("before", "after"):
             view = segments.pop(0)
-        role, field = segments[0], segments[1]
-        prefix, suffix = bindings[role]
-        current = f"{prefix}_{field}{suffix}"
-        plain = f"{prefix}_{field}"
+        role = segments[0]
+        field = ".".join(segments[1:])
+        prefix, suffix, cpath = bindings[role]
+        current = view_symbol(prefix, cpath, field) + suffix
+        plain = view_symbol(prefix, cpath, field)
         if view == "before":
             return _scalar(entry_state, plain, completed)
         if current in captured:
@@ -1038,22 +1294,56 @@ def _resolve_state_term(term, program, function, contract, entry_state,
 
 
 def _role_bindings(program, function, contract):
-    """Role name to the instance prefix it binds in one function, with the
-    current-state suffix of that instance (exclusive receivers carry their
-    current values in the ``_o`` out symbols)."""
+    """Role name to the binding it resolves to in one function: a tuple of
+    the instance prefix, the current-state suffix (exclusive receivers carry
+    their current values in the ``_o`` out symbols), and the component path
+    from the instance to the role's embedded value (empty for a whole
+    instance). A role may bind a component view of a record parameter or the
+    result (C06): the flat symbols are the owning instance's flattened
+    component fields."""
     bindings = {}
     for role in contract["roles"]:
         struct = role.get("struct")
         for param in function["params"]:
             if "record" in param["type"] and param["type"]["record"] == struct:
                 suffix = "_o" if param["type"].get("mode") == "exclusive" else ""
-                bindings[role["name"]] = (param["name"], suffix)
+                bindings[role["name"]] = (param["name"], suffix, ())
                 break
         else:
             if "record" in function.get("result", {}) \
                     and function["result"]["record"] == struct:
-                bindings[role["name"]] = ("res", "")
+                bindings[role["name"]] = ("res", "", ())
+                continue
+            bound = None
+            for param in function["params"]:
+                if "record" not in param["type"]:
+                    continue
+                path = _component_path(program, param["type"]["record"], struct)
+                if path is not None:
+                    suffix = "_o" if param["type"].get("mode") == "exclusive" else ""
+                    bound = (param["name"], suffix, tuple(path))
+                    break
+            if bound is None and "record" in function.get("result", {}):
+                path = _component_path(program, function["result"]["record"], struct)
+                if path is not None:
+                    bound = ("res", "", tuple(path))
+            if bound is not None:
+                bindings[role["name"]] = bound
     return bindings
+
+
+def _component_path(program, holder, struct):
+    """One member path from ``holder`` to an embedded ``struct`` value, or
+    None when the holder embeds none."""
+    for entry in program.components(holder):
+        if entry["struct"] == struct:
+            return list(entry["path"])
+    return None
+
+
+def _instance_symbol(prefix, suffix, field):
+    """The flat Boogie symbol of one canonical field path."""
+    return f"{prefix}_{flatten(field)}{suffix}"
 
 
 def _record_witness(section, model, entry_state, assertion, program, kind):
@@ -1098,10 +1388,11 @@ def _record_witness(section, model, entry_state, assertion, program, kind):
                     segments = name.split(".")
                     if segments[0] not in ("before", "after"):
                         continue
-                    role, field = segments[1], segments[2]
-                    prefix, suffix = bindings.get(role, ("res", ""))
-                    current = f"{prefix}_{field}{suffix}"
-                    plain = f"{prefix}_{field}"
+                    role = segments[1]
+                    field = ".".join(segments[2:])
+                    prefix, suffix, cpath = bindings.get(role, ("res", "", ()))
+                    current = view_symbol(prefix, cpath, field) + suffix
+                    plain = view_symbol(prefix, cpath, field)
                     if segments[0] == "before":
                         witness["before"][f"{role}.{field}"] = _scalar(
                             captured if plain in captured else entry_state,
@@ -1193,7 +1484,7 @@ def _replay_contradiction(section, model, program, contract_hash):
         for role in contract["roles"]:
             for field in role["fields"]:
                 names[f"{role['name']}.{field['name']}"] = _scalar(
-                    state, f"{role['name']}_{field['name']}", completed
+                    state, f"{role['name']}_{flatten(field['name'])}", completed
                 )
         conjunction = all(
             _evaluate(rule["predicate"], names)
@@ -1246,6 +1537,11 @@ def _record_dispositions(output, checks, program):
                 if assertion is None:
                     assertion = _parse_assertion(messages, TRANSITION_REQUIREMENT)
                     kind = "transition"
+                if assertion is None:
+                    assertion = _parse_assertion(messages, EXPOSURE_REQUIREMENT)
+                    if assertion is not None:
+                        kind = "invariant"
+                        assertion["boundary"] = "observation"
                 if assertion is None:
                     assertion = _parse_arithmetic(messages, ARITHMETIC_REQUIREMENT, program)
                     kind = "arithmetic"

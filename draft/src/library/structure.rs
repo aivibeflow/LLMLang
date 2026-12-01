@@ -856,11 +856,16 @@ impl StructureCatalog {
 
 /// Validate one structure contract attachment: the contract kind must be
 /// `structure` and its state signature must declare exactly the `self` role
-/// described by a named-field view that matches the declaration's own fields.
+/// described by a named-field view whose canonical field paths cover the
+/// declaration's scalar leaves exactly. A path may reach through embedded
+/// values (`inner.lower`), so an enclosing contract states rules over the
+/// fields of a component (C06); `lookup` resolves the referenced
+/// declarations along those paths.
 pub(crate) fn validate_structure_contract(
     contract_kind: &str,
     state_signature: Option<&Value>,
     declaration: &StructureDeclaration,
+    lookup: &dyn Fn(&str) -> Option<StructureDeclaration>,
 ) -> Result<()> {
     if contract_kind != "structure" {
         return Err(invalid(
@@ -906,24 +911,81 @@ pub(crate) fn validate_structure_contract(
     let entries = shape["fields"]
         .as_array()
         .ok_or_else(|| invalid("state shape fields must be an array"))?;
-    if entries.len() != declaration.fields.len() {
+    // The canonical leaf paths of the declaration, in preorder: scalar own
+    // fields, and the scalar leaves of every embedded value through its
+    // member path.
+    let mut declared = Vec::new();
+    collect_leaf_paths(declaration, String::new(), lookup, &mut declared, &mut BTreeSet::new())?;
+    if entries.len() != declared.len() {
         return Err(invalid(
             "state signature does not match the declared fields of the structure",
         ));
     }
-    for (entry, field) in entries.iter().zip(&declaration.fields) {
+    let mut shaped = BTreeMap::new();
+    for entry in entries {
         let entry = entry
             .as_object()
             .filter(|entry| entry.len() == 2 && entry.contains_key("name") && entry.contains_key("type"))
             .ok_or_else(|| invalid("state shape field must have exactly name and type"))?;
-        if entry["name"].as_str() != Some(field.name.as_str()) || &entry["type"] != &field.r#type {
+        let name = entry["name"]
+            .as_str()
+            .ok_or_else(|| invalid("state shape field name must be a string"))?;
+        if shaped.insert(name.to_owned(), entry["type"].clone()).is_some() {
+            return Err(invalid(format!("duplicate state shape field {name:?}")));
+        }
+    }
+    for (path, kind) in &declared {
+        if shaped.get(path) != Some(kind) {
             return Err(invalid(format!(
-                "state signature field {:?} does not match the declaration",
-                field.name
+                "state signature field {path:?} does not match the declaration"
             )));
         }
     }
     Ok(())
+}
+
+/// The scalar leaf paths of one declaration through its embedded values,
+/// with each leaf's declared type. `path` guards against by-value cycles.
+fn collect_leaf_paths(
+    declaration: &StructureDeclaration,
+    prefix: String,
+    lookup: &dyn Fn(&str) -> Option<StructureDeclaration>,
+    out: &mut Vec<(String, Value)>,
+    path: &mut BTreeSet<String>,
+) -> Result<()> {
+    if !path.insert(declaration_identity(declaration)) {
+        return Err(invalid(format!(
+            "structure {} embeds itself by value through {prefix:?}",
+            declaration.name
+        )));
+    }
+    for field in &declaration.fields {
+        let leaf = if prefix.is_empty() {
+            field.name.clone()
+        } else {
+            format!("{prefix}.{}", field.name)
+        };
+        if let Some(hash) = structure_reference_hash(&field.r#type)
+            .map_err(|error| invalid(error.to_string()))?
+        {
+            let child = lookup(&hash).ok_or_else(|| {
+                invalid(format!(
+                    "state signature path {leaf:?} names structure {hash}, which is not staged"
+                ))
+            })?;
+            collect_leaf_paths(&child, leaf, lookup, out, path)?;
+            continue;
+        }
+        out.push((leaf, field.r#type.clone()));
+    }
+    path.remove(&declaration_identity(declaration));
+    Ok(())
+}
+
+/// The key that identifies one declaration on a by-value path: its exact
+/// reference when the caller pinned one, otherwise its qualified name.
+fn declaration_identity(declaration: &StructureDeclaration) -> String {
+    declaration.name.clone()
 }
 
 fn stage_row(package: &mut Package, table: &str, key: String, row: Value) -> Result<()> {
@@ -990,12 +1052,23 @@ impl Package {
                     "attached contract {contract_hash} is not staged in this package"
                 ))
             })?;
+            let structures = &self.tables["structures"];
+            let lookup = |hash: &str| -> Option<StructureDeclaration> {
+                structures
+                    .get(hash)
+                    .and_then(|row| row["canonical_declaration"].as_object())
+                    .and_then(|value| {
+                        StructureDeclaration::decode(&self.manifest, &Value::Object(value.clone()))
+                            .ok()
+                    })
+            };
             validate_structure_contract(
                 contract["contract_kind"]
                     .as_str()
                     .ok_or_else(|| invalid("contract kind must be a string"))?,
                 contract.get("state_signature"),
                 &declaration,
+                &lookup,
             )?;
         }
         let identity_hash = structure_identity_hash(STRUCT_AGGREGATE_KIND, &member_types)?;
@@ -1254,10 +1327,18 @@ pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
             let Row::Contract(contract) = &contract.object().row else {
                 return Err(invalid("contract pin requires a contract row"));
             };
+            let lookup = |target: &str| -> Option<StructureDeclaration> {
+                let node = graph.get("structures", &[target])?;
+                let Row::Structure(values) = &node.object().row else {
+                    return None;
+                };
+                StructureDeclaration::decode(manifest, &values.canonical_declaration).ok()
+            };
             validate_structure_contract(
                 &contract.contract_kind,
                 contract.state_signature.as_ref(),
                 declaration,
+                &lookup,
             )?;
         }
     }
