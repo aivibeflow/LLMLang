@@ -164,7 +164,7 @@ class Program:
     """The state program: contracts, callables, and stable aliases."""
 
     def __init__(self, program):
-        if program.get("semantics") != "llmlang-state-verifier/v3":
+        if program.get("semantics") != "llmlang-state-verifier/v4":
             raise UnsupportedState("unsupported state program semantics")
         self.contracts = program["contracts"]
         self.functions = program["functions"]
@@ -223,12 +223,16 @@ class Program:
 
     def views_of(self, slot):
         """The instance and every component view under it (C06): the owner
-        first, then one view per contracted component chain level."""
+        first, then one view per contracted component chain level. Component
+        entries carry paths relative to their own revision, so a nested view
+        composes them with the slot's own path (C08 parent chains of depth
+        two and more)."""
         views = [slot]
+        base = tuple(slot.get("path", ()))
         for entry in self.components(slot["struct"]):
             views.append({
                 "form": "record", "prefix": slot["prefix"],
-                "path": tuple(entry["path"]), "struct": entry["struct"],
+                "path": base + tuple(entry["path"]), "struct": entry["struct"],
                 "mode": slot.get("mode", "owned"),
                 "fields": self.shape_of(entry["struct"]),
             })
@@ -262,7 +266,13 @@ class Program:
                          if candidate["struct"] == struct),
                         None,
                     )
-                    if target is None:
+                    # The revision fallback binds a top-level instance of the
+                    # role's revision around its own (root) view only. A
+                    # component view binds the contracts of its own subtree:
+                    # the enclosing contracts of the owners assert at the
+                    # owners' views, never over the result sink symbols
+                    # (C08 parent chains).
+                    if target is None and not view.get("path"):
                         target = instances.get(struct)
                 if target is None:
                     complete = False
@@ -385,7 +395,10 @@ class Emitter:
         chain (the root slot first, then one view per descended component
         level), the member path consumed, the revision at the deepest
         component level, and the leaf member name — None when the place
-        addresses a whole instance (the root record or a component)."""
+        addresses a whole instance (the root record or a component).
+        Component entries carry paths relative to their own revision, so the
+        walk matches them per level and composes the full view path with the
+        slot's own path (C08 parent chains of depth two and more)."""
         slot = slots.get(place[0])
         if slot is None:
             raise UnsupportedState(f"unbound place root {place[0]!r}")
@@ -394,23 +407,27 @@ class Emitter:
             raise UnsupportedState("projection through a scalar slot")
         if slot["form"] != "record":
             return [slot], (), None, None
-        path = []
+        base = tuple(slot.get("path", ()))
+        full = []
         struct = slot["struct"]
         views = [slot]
         leaf = None
         for member in members:
+            # Component entries are relative to their own revision, so every
+            # level matches the one member against the current struct's own
+            # entries and accumulates the full view path.
             entry = next(
                 (item for item in self.program.components(struct)
-                 if list(item["path"]) == path + [member]),
+                 if list(item["path"]) == [member]),
                 None,
             )
             if entry is None:
                 leaf = member
                 break
-            path = path + [member]
+            full = full + [member]
             struct = entry["struct"]
-            views.append(self.component_view(slot, path, struct))
-        return views, tuple(path), struct, leaf
+            views.append(self.component_view(slot, base + tuple(full), struct))
+        return views, base + tuple(full), struct, leaf
 
     # -- procedure emission -------------------------------------------------
 
@@ -870,10 +887,14 @@ class Emitter:
         """The flat field values of one record literal: scalar initializers
         lower to Boogie expressions, embedded values (a component place, a
         nested literal, or a factory call) copy their whole tracked surface
-        under the member path."""
+        under the member path. Only depth-one component entries map direct
+        members; deeper entries belong to nested chains and are reached
+        through the embedded value's own surface (C08: parent trees register
+        chains of length two and more)."""
         lowered = {}
         components = {entry["path"][0]: entry
-                      for entry in self.program.components(record)}
+                      for entry in self.program.components(record)
+                      if len(entry["path"]) == 1}
         for field, value in fields:
             if field in components:
                 path = components[field]["path"]
@@ -1109,7 +1130,7 @@ class Emitter:
                 # shared and exclusive reads observe it, owning consumes it.
                 if mode == "exclusive":
                     mutated.append((param, view))
-                exposed.append((param, view))
+                exposed.append((param, view, views))
                 bindings.extend(
                     self.current_symbol(view, field) for field, _ in view["fields"]
                 )
@@ -1123,7 +1144,7 @@ class Emitter:
                         raise UnsupportedState(
                             "owned record arguments move a whole record value")
                     view = views[-1]
-                    exposed.append((param, view))
+                    exposed.append((param, view, views))
                     bindings.extend(
                         self.current_symbol(view, field)
                         for field, _ in view["fields"]
@@ -1141,8 +1162,9 @@ class Emitter:
         # can observe over the handed instance before the call, unless its
         # exact footprint is disjoint from the rule's affected paths.
         instances = self.instances(slots)
-        for param, view in exposed:
-            self.exposure_asserts(view, function, param["source"], slots, instances)
+        for param, view, chain in exposed:
+            self.exposure_asserts(view, function, param["source"], slots, instances,
+                                  chain)
         # The caller must meet the callee's declared precondition.
         if provided:
             for rule in provided["requires"]:
@@ -1195,7 +1217,8 @@ class Emitter:
             self.statements.append(f"{destination} := {scalar_out};")
         return received
 
-    def exposure_asserts(self, view, callee, param_source, slots, instances):
+    def exposure_asserts(self, view, callee, param_source, slots, instances,
+                         chain=None):
         """The observation boundary of one exposure (C06): the invariant
         rules whose affected paths the callee's exact footprint can observe
         over the exposed instance must hold before the call. A callee that
@@ -1204,7 +1227,13 @@ class Emitter:
         the footprint observes every affected path. This assert also
         establishes the callee's entry premises over the handed state, which
         its body procedure assumes.
-        """
+
+        C08: an exposed component view (an explicit parent or component
+        borrow) also binds the enclosing contracts of the owner chain above
+        it — a rule of an ancestor whose affected paths lie under the
+        exposed subpath stays subject to the observation, so a mutation
+        through the borrowed subobject cannot break an enclosing invariant
+        unobserved."""
         observable = set()
         for path in callee.get("reads") or []:
             source = path if isinstance(path, str) else path.get("path", "")
@@ -1218,55 +1247,68 @@ class Emitter:
                 observable.add(tuple(source[len(param_source) + 1:].split(".")))
         if not observable:
             return
-        for contract, roles in self.program.scope_pairs(slots, view, instances):
-            for rule in contract["rules"]:
-                if rule["kind"] != "invariant":
-                    continue
-                affected = []
-                for state_path in sorted(term_paths(rule["predicate"])):
-                    segments = state_path.split(".")
-                    role = segments[1] if segments[0] in ("before", "after") \
-                        else segments[0]
-                    bound = roles.get(role)
-                    if bound is None:
+        exposed_path = tuple(view.get("path", ()))
+        asserted = set()
+        # Every owner-chain level whose subtree covers the exposure: the
+        # exposed view itself first, then each enclosing view below the root.
+        levels = [view] + list((chain or [view])[:-1][::-1])
+        for level in levels:
+            for contract, roles in self.program.scope_pairs(slots, level, instances):
+                for rule in contract["rules"]:
+                    if rule["kind"] != "invariant":
                         continue
-                    field = ".".join(segments[2:] if segments[0] in ("before", "after")
-                                     else segments[1:])
-                    # C07: a domain role binds a member place under the
-                    # exposed region instance; the affected path is
-                    # view-relative (the member prefix composed with the
-                    # field), so a callee reading through the member
-                    # observes the rule. A role bound to the view itself
-                    # keeps the bare field path.
-                    bound_path = tuple(bound.get("path", ()))
-                    view_path = tuple(view.get("path", ()))
-                    if bound["prefix"] != view["prefix"] \
-                            or bound_path[:len(view_path)] != view_path:
+                    marker = (contract["contract_hash"], rule["rule_hash"])
+                    if marker in asserted:
                         continue
-                    relative = bound_path[len(view_path):]
-                    affected.append(relative + tuple(field.split(".")))
-                if not affected:
-                    continue
-                if not any(candidate == () or affected_entry[:len(candidate)] == candidate
-                           or candidate[:len(affected_entry)] == affected_entry
-                           for affected_entry in affected
-                           for candidate in observable):
-                    continue
-                self.assertions += 1
-                tag = f"exp_{self.alias}_{self.assertions}"
-                message = (f"{EXPOSURE_REQUIREMENT}{self.alias}|"
-                           f"{contract['contract_hash']}|{rule['rule_hash']}|"
-                           "observation")
-                names = self.resolver(roles, {})
-                # The capture state rides an assume BEFORE the assert: a
-                # counterexample trace reaches the assume on its way to the
-                # failing assertion, so the replay reads the observed state.
-                self.statements.append(
-                    f'assume {{:captureState "{tag}"}} true;')
-                self.statements.append(
-                    'assert {:msg "' + message + '"} '
-                    + predicate(rule["predicate"], names) + ";"
-                )
+                    affected = []
+                    for state_path in sorted(term_paths(rule["predicate"])):
+                        segments = state_path.split(".")
+                        role = segments[1] if segments[0] in ("before", "after") \
+                            else segments[0]
+                        bound = roles.get(role)
+                        if bound is None:
+                            continue
+                        field = ".".join(segments[2:] if segments[0] in ("before", "after")
+                                         else segments[1:])
+                        # C07: a domain role binds a member place under the
+                        # exposed region instance; the affected path is
+                        # view-relative (the member prefix composed with the
+                        # field), so a callee reading through the member
+                        # observes the rule. A role bound to the view itself
+                        # keeps the bare field path. C08: a rule bound above
+                        # the exposure joins when its affected path lies
+                        # under the exposed subpath.
+                        if bound["prefix"] != view["prefix"]:
+                            continue
+                        rule_path = tuple(bound.get("path", ())) \
+                            + tuple(field.split("."))
+                        if rule_path[:len(exposed_path)] != exposed_path:
+                            continue
+                        affected.append(rule_path[len(exposed_path):])
+                    if not affected:
+                        continue
+                    if not any(candidate == () or affected_entry[:len(candidate)] == candidate
+                               or candidate[:len(affected_entry)] == affected_entry
+                               for affected_entry in affected
+                               for candidate in observable):
+                        continue
+                    asserted.add(marker)
+                    self.assertions += 1
+                    tag = f"exp_{self.alias}_{self.assertions}"
+                    message = (f"{EXPOSURE_REQUIREMENT}{self.alias}|"
+                               f"{contract['contract_hash']}|{rule['rule_hash']}|"
+                               "observation")
+                    names = self.resolver(roles, {})
+                    # The capture state rides an assume BEFORE the assert: a
+                    # counterexample trace reaches the assume on its way to
+                    # the failing assertion, so the replay reads the observed
+                    # state.
+                    self.statements.append(
+                        f'assume {{:captureState "{tag}"}} true;')
+                    self.statements.append(
+                        'assert {:msg "' + message + '"} '
+                        + predicate(rule["predicate"], names) + ";"
+                    )
 
 
 def build_obligations(program, due_functions=None, due_contracts=None):

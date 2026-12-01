@@ -195,8 +195,11 @@ use std::collections::{BTreeMap, BTreeSet};
 /// and exposure asserts at observations) advanced the tag from `v1`, and
 /// the C07 managed-commit model (publication-point `transaction_commit`
 /// checks, member-mapped domain roles, and the region primitives) advanced
-/// it again: every pre-C07 run is ineligible by construction.
-pub(super) const VERIFIER_SEMANTICS: &str = "llmlang-state-verifier/v3";
+/// it again; the C08 inherited-path model (authored member paths spelled
+/// through parent aliases, and exposure asserts that bind the enclosing
+/// contracts of an inherited subobject borrow) advances it to `v4`: every
+/// pre-C08 run is ineligible by construction.
+pub(super) const VERIFIER_SEMANTICS: &str = "llmlang-state-verifier/v4";
 
 /// The obligation kind stored in `verification_obligations` for state rules.
 pub(super) const OBLIGATION_KIND: &str = "state_contract";
@@ -1937,15 +1940,24 @@ impl StateWalker<'_> {
     /// Walk a member path from `revision` through embedded values: the
     /// revision owning the addressed leaf, its scalar member name (None for
     /// a whole-component address), and the enclosing revisions above the
-    /// leaf owner (C06 affected paths).
+    /// leaf owner (C06 affected paths). Authored paths resolve through the
+    /// parent aliases first (C08): an inherited name expands to its complete
+    /// path before the walk, so the owner chain spells parent subobjects.
     fn place_target(
         &self,
         revision: &str,
         members: &[String],
     ) -> Result<(String, Option<String>, Vec<String>)> {
+        let members = if members.is_empty() {
+            members.to_vec()
+        } else {
+            self.context
+                .complete_path(revision, members)
+                .map_err(|error| uns(&error))?
+        };
         let mut current = revision.to_owned();
         let mut enclosing = Vec::new();
-        for member in members {
+        for member in &members {
             match self
                 .context
                 .member(&current, member)
@@ -2417,6 +2429,16 @@ impl StateWalker<'_> {
                         "writes through shared borrows or owned record parameters are outside the state verifier profile; use an exclusive receiver or a local",
                     );
                 }
+                // C08: spell the authored path through the parent aliases
+                // before the update-protocol chain walk, so inherited names
+                // resolve like every other body path.
+                let members = if members.is_empty() {
+                    members.clone()
+                } else {
+                    self.context
+                        .complete_path(hash, &members)
+                        .map_err(|error| uns(&error))?
+                };
                 // C07 update protocol: a write into a managed instance uses
                 // the region's update protocol. The touched chain is the
                 // written leaf's owner and every enclosing revision above
@@ -3790,6 +3812,224 @@ mod tests {
             context.owners.insert(hash.clone(), "nest".to_owned());
         }
         Ok(context)
+    }
+
+    /// Stage one declaration (C08 helper): authored payload with explicit
+    /// parents and fields, default representation.
+    fn stage_decl(package: &mut Package, authored: Value) -> Result<String> {
+        let declaration = llmlang_spg::canonicalize_declaration(
+            &package.manifest,
+            &llmlang_spg::StructureCatalog::new(),
+            &authored,
+        )
+        .map_err(|error| invalid(error.to_string()))?;
+        let mut resolved = llmlang_spg::StructureResolver::new();
+        resolved
+            .insert_package(package)
+            .map_err(|error| invalid(error.to_string()))?;
+        Ok(package
+            .stage_structure(&declaration, &json!({}), &resolved)
+            .map_err(|error| invalid(error.to_string()))?
+            .struct_impl_hash)
+    }
+
+    /// The staged inheritance closure: `mid.D { id }` (the shared base),
+    /// `mid.B { parent d -> D, field b_extra }`, `mid.C { parent d -> D,
+    /// field c_extra }`, and `mid.Child { parents left -> B, right -> C,
+    /// field own }` — the acceptance diamond.
+    fn inheritance_context() -> Result<(
+        Package,
+        records::StructureContext,
+        BTreeMap<String, String>,
+    )> {
+        let package = &mut Package::empty(manifest());
+        let authored = |name: &str, parents: Value, fields: Value| {
+            json!({
+                "name": name, "fields": fields, "parents": parents,
+                "field_access": "open", "copy_policy": "structural",
+            })
+        };
+        let base = stage_decl(
+            package,
+            authored("mid.D", json!([]), json!([{"name": "id", "type": "I64"}])),
+        )?;
+        let b = stage_decl(
+            package,
+            authored(
+                "mid.B",
+                json!([{"name": "d", "struct_impl_hash": base.clone()}]),
+                json!([{"name": "b_extra", "type": "I64"}]),
+            ),
+        )?;
+        let c = stage_decl(
+            package,
+            authored(
+                "mid.C",
+                json!([{"name": "d", "struct_impl_hash": base.clone()}]),
+                json!([{"name": "c_extra", "type": "I64"}]),
+            ),
+        )?;
+        let child = stage_decl(
+            package,
+            authored(
+                "mid.Child",
+                json!([
+                    {"name": "left", "struct_impl_hash": b.clone()},
+                    {"name": "right", "struct_impl_hash": c.clone()}
+                ]),
+                json!([{"name": "own", "type": "I64"}]),
+            ),
+        )?;
+        let context = context_of(package)?;
+        let names = BTreeMap::from([
+            ("D".to_owned(), base),
+            ("B".to_owned(), b),
+            ("C".to_owned(), c),
+            ("Child".to_owned(), child),
+        ]);
+        Ok((package.clone(), context, names))
+    }
+
+    #[test]
+    fn tracked_surface_flattens_parent_chains() -> Result<()> {
+        let (_, context, names) = inheritance_context()?;
+        let base = &names["D"];
+        let child = &names["Child"];
+        // Contracts: the base carries a rule over `id`; the child carries an
+        // enclosing rule over one inherited path and its own field.
+        let base_contract = StateContract {
+            hash: format!("sha256:{}", "1".repeat(64)),
+            kind: state_contracts::StateContractKind::Structure,
+            compatibility: "static".into(),
+            roles: vec![RoleShape {
+                name: "self".into(),
+                fields: vec![("id".into(), "i64".into())],
+                struct_hash: Some(base.clone()),
+            }],
+            rules: Vec::new(),
+        };
+        let child_contract = StateContract {
+            hash: format!("sha256:{}", "2".repeat(64)),
+            kind: state_contracts::StateContractKind::Structure,
+            compatibility: "static".into(),
+            roles: vec![RoleShape {
+                name: "self".into(),
+                fields: vec![
+                    ("left.d.id".into(), "i64".into()),
+                    ("right.d.id".into(), "i64".into()),
+                    ("own".into(), "i64".into()),
+                ],
+                struct_hash: Some(child.clone()),
+            }],
+            rules: Vec::new(),
+        };
+        let contracts = BTreeMap::from([
+            (base_contract.hash.clone(), base_contract),
+            (child_contract.hash.clone(), child_contract),
+        ]);
+        let attached: BTreeMap<&str, &str> = BTreeMap::from([
+            (base.as_str(), contracts.keys().next().unwrap().as_str()),
+            (child.as_str(), contracts.keys().last().unwrap().as_str()),
+        ]);
+        validate_attached_shapes(&context, &contracts, &attached)?;
+        let tracked = tracked_surface(&context, &contracts, &attached)?;
+        // The child's surface flattens both inherited base chains under
+        // their complete paths.
+        let fields: Vec<String> = tracked[child]["fields"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|field| field["name"].as_str().unwrap().to_owned())
+            .collect();
+        assert!(fields.contains(&"left_d_id".to_owned()), "{fields:?}");
+        assert!(fields.contains(&"right_d_id".to_owned()), "{fields:?}");
+        assert!(fields.contains(&"own".to_owned()), "{fields:?}");
+        // The component chains register every alias level, so the verifier
+        // can walk nested places through the parents.
+        let components = tracked[child]["components"].as_array().unwrap();
+        let paths: Vec<Vec<String>> = components
+            .iter()
+            .map(|entry| {
+                entry["path"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|part| part.as_str().unwrap().to_owned())
+                    .collect()
+            })
+            .collect();
+        assert!(paths.contains(&vec!["left".to_owned()]), "{paths:?}");
+        assert!(
+            paths.contains(&vec!["left".to_owned(), "d".to_owned()]),
+            "{paths:?}"
+        );
+        assert!(paths.contains(&vec!["right".to_owned()]), "{paths:?}");
+        assert!(
+            paths.contains(&vec!["right".to_owned(), "d".to_owned()]),
+            "{paths:?}"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn inherited_path_writes_charge_leaf_and_enclosing_contracts() -> Result<()> {
+        let (_, context, names) = inheritance_context()?;
+        let base = names["D"].clone();
+        let b = names["B"].clone();
+        let child = names["Child"].clone();
+        let base_contract_hash = format!("sha256:{}", "1".repeat(64));
+        let child_contract_hash = format!("sha256:{}", "2".repeat(64));
+        let base_contract = StateContract {
+            hash: base_contract_hash.clone(),
+            kind: state_contracts::StateContractKind::Structure,
+            compatibility: "static".into(),
+            roles: vec![RoleShape {
+                name: "self".into(),
+                fields: vec![("id".into(), "i64".into())],
+                struct_hash: Some(base.clone()),
+            }],
+            rules: Vec::new(),
+        };
+        let child_contract = StateContract {
+            hash: child_contract_hash.clone(),
+            kind: state_contracts::StateContractKind::Structure,
+            compatibility: "static".into(),
+            roles: vec![RoleShape {
+                name: "self".into(),
+                fields: vec![
+                    ("left.d.id".into(), "i64".into()),
+                    ("right.d.id".into(), "i64".into()),
+                    ("own".into(), "i64".into()),
+                ],
+                struct_hash: Some(child.clone()),
+            }],
+            rules: Vec::new(),
+        };
+        let contracts = BTreeMap::from([
+            (base_contract_hash.clone(), base_contract),
+            (child_contract_hash.clone(), child_contract),
+        ]);
+        let attached: BTreeMap<&str, &str> = BTreeMap::from([
+            (base.as_str(), base_contract_hash.as_str()),
+            (child.as_str(), child_contract_hash.as_str()),
+        ]);
+        // A write to the inherited base path through the parent aliases: the
+        // leaf owner is the base revision and the enclosing chain names the
+        // parent and the child.
+        let writes = vec![json!({
+            "path": "self.left.d.id", "struct": base,
+            "construction": false, "enclosing": [child, b],
+        })];
+        let pairs = write_contract_pairs(&contracts, &attached, &BTreeMap::new(), &writes);
+        assert!(
+            pairs.contains(&(base.clone(), base_contract_hash.clone())),
+            "{pairs:?}"
+        );
+        assert!(
+            pairs.contains(&(child.clone(), child_contract_hash.clone())),
+            "{pairs:?}"
+        );
+        Ok(())
     }
 
     #[test]

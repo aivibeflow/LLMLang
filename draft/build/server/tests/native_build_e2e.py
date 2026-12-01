@@ -865,6 +865,262 @@ def check_structure_records(executable, directory):
         assert observed == expected, observed
 
 
+def check_inherited_records(executable, directory):
+    """C08 acceptance: ordered parent subobjects on the built artifact —
+    qualified access reaches the diamond's distinct base slots, a unique
+    inherited name resolves unqualified, teardown observes the reverse order
+    (own fields first, then the parents), construction fails partway through
+    the parent initializers, and the derived C layout keeps two separate
+    base subobjects, compared against an independently compiled C fixture."""
+    root = Path(directory, "inherit-state")
+
+    def structure(op_id, name, fields, parents):
+        return {"op": "put_structure", "id": op_id,
+                "declaration": {"name": name, "fields": fields, "parents": parents,
+                                "field_access": "open", "copy_policy": "structural"},
+                "representation_requirements": {"representation": "c"}}
+
+    def function(op_id, signature, body):
+        return [
+            {"op": "put_contract", "id": f"{op_id}_contract", "rules": []},
+            {"op": "put_function", "id": op_id, "signature": signature,
+             "canonical_body": body, "provided_contract": local(f"{op_id}_contract")},
+            {"op": "put_interface", "id": f"{op_id}_api", "name": f"probe.{op_id}",
+             "public_contract": local(f"{op_id}_contract")},
+            {"op": "bind", "interface": local(f"{op_id}_api"),
+             "implementation": local(op_id), "expected_implementation": None},
+        ]
+
+    def binding(op_id, function_id):
+        return [
+            {"op": "put_interface", "id": f"{op_id}_api", "name": f"probe.{op_id}",
+             "public_contract": local(f"{op_id}_contract")},
+            {"op": "bind", "interface": local(f"{op_id}_api"),
+             "implementation": local(function_id), "expected_implementation": None},
+        ]
+
+    declarations = [
+        structure("base", "trace.Base", [{"name": "id", "type": "I64"}], []),
+        # A second field keeps Mark's type identity distinct from Base's: the
+        # structural identity covers member kinds only, and one layout
+        # descriptor per type and target profile would otherwise collide.
+        structure("mark", "trace.Mark",
+                  [{"name": "tag", "type": "I64"}, {"name": "kind", "type": "Bool"}], []),
+        structure("left", "trace.Left",
+                  [{"name": "extra", "type": "I64"}],
+                  [{"name": "d", "struct_impl_hash": {"local": "base"}},
+                   {"name": "m", "struct_impl_hash": {"local": "mark"}}]),
+        structure("right", "trace.Right",
+                  [{"name": "extra", "type": "I64"}],
+                  [{"name": "d", "struct_impl_hash": {"local": "base"}}]),
+        structure("child", "trace.Child",
+                  [{"name": "own", "type": "I64"}],
+                  [{"name": "left", "struct_impl_hash": {"local": "left"}},
+                   {"name": "right", "struct_impl_hash": {"local": "right"}}]),
+    ]
+    bindings = [
+        {"op": "bind_structure", "name": "trace.Base", "structure": local("base"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "trace.Mark", "structure": local("mark"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "trace.Left", "structure": local("left"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "trace.Right", "structure": local("right"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "trace.Child", "structure": local("child"),
+         "expected_structure": None},
+    ]
+    # The effect marker: marked(n) aborts with the marker on stderr, so a
+    # marker reached in the output proves everything sequenced before it ran.
+    marked = [
+        *function("marked", "(marker: I64) -> IoResult", """{
+    let leak = [0u8];
+    Err(leak[marker as Usize] as I32)
+}"""),
+    ]
+
+    def author(client, name, extra):
+        def qualify(operations):
+            fixed = []
+            for operation in operations:
+                operation = json.loads(json.dumps(operation))
+                if operation.get("op") == "put_interface":
+                    operation["name"] = f"{name}.{operation['name'].split('.', 1)[1]}"
+                fixed.append(operation)
+            return fixed
+
+        extra = qualify(extra)
+        workspace = client.call("create_package", {"name": name, "language_version": "1.5.8.0.0"})
+        wid = workspace["workspace_id"]
+        applied = client.call("apply_change_set", apply_request(wid, 0, "declarations", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            *declarations,
+            *bindings,
+        ]))
+        revision = applied["revision"]
+        applied = client.call("apply_change_set", apply_request(wid, revision, "functions", extra))
+        report = client.call("verify_workspace", scope(workspace, applied["revision"]))["report"]
+        assert report["ok"], (name, report)
+        committed = client.call("commit_workspace", scope(workspace, applied["revision"]))
+        return client.call("build_package", {"snapshot_id": committed["snapshot_id"],
+                                             "target": "linux-x86_64"})
+
+    success = marked + [
+        # Parent initialization is explicit and declaration-ordered: the
+        # factory moves the parent subobjects into the literal first.
+        *function("make_child",
+                  "(id: I64, tag: I64, left_extra: I64, right_id: I64, right_extra: I64, own: I64) -> trace.Child",
+                  """{
+    let left = trace::Left { d: trace::Base { id: id }, m: trace::Mark { tag: tag, kind: true }, extra: left_extra };
+    let right = trace::Right { d: trace::Base { id: right_id }, extra: right_extra };
+    trace::Child { left: left, right: right, own: own }
+}"""),
+        # Teardown of the whole value observes every part exactly once in
+        # the reverse order: the own field first, then the parents and their
+        # base subobjects; the guards prove which slot each read took.
+        *function("retire", "(child: trace.Child) -> I64", """{
+    let own = child.own;
+    let right_extra = child.right.extra;
+    let right_id = child.right.d.id;
+    let left_extra = child.left.extra;
+    let left_id = child.left.d.id;
+    let left_tag = child.tag;
+    if own != 3 { marked(78); }
+    if right_extra != 5 { marked(79); }
+    if right_id != 4 { marked(80); }
+    if left_extra != 2 { marked(81); }
+    if left_id != 1 { marked(82); }
+    if left_tag != 9 { marked(83); }
+    0
+}"""),
+        *function("main", "() -> ExitStatus", """{
+    let child = make_child(1, 9, 2, 4, 5, 3);
+    // Qualified access reaches the diamond's distinct base slots.
+    if child.left.d.id != 1 { marked(91); }
+    if child.right.d.id != 4 { marked(92); }
+    if child.left.d.id + child.right.d.id != 5 { marked(93); }
+    // A unique inherited name resolves without qualification.
+    if child.tag != 9 { marked(94); }
+    let retired = retire(child);
+    if retired != 0 { marked(95); }
+    0
+}"""),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ]
+    cleanup = marked + [
+        # The failure path consumes the initialized parts in reverse
+        # initialization order — the own field first, then the parents —
+        # exactly once each; the guards would abort with 78 and 79 if either
+        # consumption had observed the wrong part.
+        *function("checked", "(bad: Bool) -> trace.Child", """{
+    let left = trace::Left { d: trace::Base { id: 1 }, m: trace::Mark { tag: 9, kind: true }, extra: 2 };
+    let right = trace::Right { d: trace::Base { id: 4 }, extra: 5 };
+    if bad {
+        let after_own = 3;
+        let after_right = right.extra + right.d.id;
+        let after_left = left.extra + left.d.id + left.m.tag;
+        if after_own != 3 { marked(78); }
+        if after_right != 9 { marked(79); }
+        if after_left != 12 { marked(80); }
+        terminate(77);
+    }
+    trace::Child { left: left, right: right, own: 3 }
+}"""),
+        *function("terminate", "(marker: I64) -> Never", """{
+    marked(marker);
+    loop {}
+}"""),
+        *function("main", "() -> ExitStatus", """{
+    let child = checked(true);
+    if child.own == 3 {
+        0
+    } else {
+        1
+    }
+}"""),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ]
+    failed_init = marked + [
+        # The failing initializer aborts at the SECOND parent initializer:
+        # construction got past the first parent and failed partway through
+        # the parent initialization, before the own field.
+        *function("checked", "(divisor: I64) -> trace.Child", """{
+    let left = trace::Left { d: trace::Base { id: 1 }, m: trace::Mark { tag: 9, kind: true }, extra: 2 };
+    let right = trace::Right { d: trace::Base { id: 1 / divisor }, extra: 5 };
+    trace::Child { left: left, right: right, own: 3 }
+}"""),
+        *function("main", "() -> ExitStatus", """{
+    let child = checked(0);
+    if child.own == 3 {
+        0
+    } else {
+        1
+    }
+}"""),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ]
+
+    def panics_with(artifact, needle):
+        result = subprocess.run([artifact], capture_output=True, timeout=10)
+        assert result.returncode == 101, (artifact, result.returncode, result.stderr)
+        stderr = result.stderr.decode()
+        assert needle in stderr, (needle, stderr)
+
+    with server(executable, root, "python3") as client:
+        success = author(client, "inherit", success)
+        assert execute(success["artifact"]) == (0, b""), "diamond construction and reads failed"
+        cleanup = author(client, "inherit-cleanup", cleanup)
+        # The cleanup run must show the terminal marker (77) and not the
+        # diagnostic guards (78, 79, 80).
+        panics_with(cleanup["artifact"], "index is 77")
+        failed = author(client, "inherit-failed-init", failed_init)
+        # The failed-initializer run must show the division failure at the
+        # failing parent initializer.
+        panics_with(failed["artifact"], "divide by zero")
+
+        # The diamond's derived C layout: two distinct base subobjects plus
+        # the own field, compared with the independently compiled fixture.
+        layouts = success["structures"]
+        child = layouts["trace.Child"]
+        assert child == {"alignment": 8, "size": 56, "stride": 56, "fields": [
+            {"name": "left", "offset": 0}, {"name": "right", "offset": 32},
+            {"name": "own", "offset": 48},
+        ]}, child
+
+        source = Path(directory, "inherit-layout-fixture.c")
+        source.write_text(
+            "#include <stddef.h>\n"
+            "#include <stdint.h>\n"
+            "#include <stdio.h>\n"
+            "struct Base { int64_t id; };\n"
+            "struct Mark { int64_t tag; _Bool kind; };\n"
+            "struct Left { struct Base d; struct Mark m; int64_t extra; };\n"
+            "struct Right { struct Base d; int64_t extra; };\n"
+            "struct Child { struct Left left; struct Right right; int64_t own; };\n"
+            "int main(void) {\n"
+            '    printf("size=%zu align=%zu stride=%zu\\n", sizeof(struct Child),\n'
+            "            _Alignof(struct Child), sizeof(struct Child));\n"
+            '    printf("left=%zu right=%zu own=%zu\\n",\n'
+            "            offsetof(struct Child, left), offsetof(struct Child, right),\n"
+            "            offsetof(struct Child, own));\n"
+            '    printf("left_d=%zu left_m=%zu right_d=%zu\\n",\n'
+            "            offsetof(struct Left, d), offsetof(struct Left, m),\n"
+            "            offsetof(struct Right, d));\n"
+            "    return 0;\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        program = Path(directory, "inherit-layout-fixture")
+        subprocess.run(["gcc", str(source), "-o", program], check=True, timeout=30)
+        observed = subprocess.check_output([program], text=True, timeout=10)
+        expected = (
+            "size=56 align=8 stride=56\n"
+            "left=0 right=32 own=48\n"
+            "left_d=0 left_m=8 right_d=0\n"
+        )
+        assert observed == expected, observed
+
+
 def check_structure_operations(executable, directory):
     """C04 acceptance: committed, built, and executed receiver operations.
     The dot and qualified forms produce the same result, the receiver
@@ -1270,6 +1526,7 @@ def exercise(executable, directory):
                 assert execute(artifact) == (0, b"")
         check_simd(client, directory, capture)
         check_structure_records(executable, directory)
+        check_inherited_records(executable, directory)
         check_structure_operations(executable, directory)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
 

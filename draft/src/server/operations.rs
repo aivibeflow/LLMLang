@@ -489,7 +489,9 @@ impl Walker<'_> {
 
     /// The receiver revision a receiver expression evaluates to, without
     /// consuming it: the exact revision plus, for a place path, the place
-    /// mode and the member depth.
+    /// mode and the member depth. Inherited member names resolve to their
+    /// complete path first (C08), so the spelled receiver descends through
+    /// parent aliases.
     fn receiver_revision(
         &mut self,
         receiver: &Expr,
@@ -502,6 +504,10 @@ impl Walker<'_> {
             if members.is_empty() {
                 return Some((hash.clone(), Some((mode, 0))));
             }
+            let members = self
+                .context
+                .complete_path(&hash, &members)
+                .ok()?;
             let mut current = hash.clone();
             for member in &members {
                 current = match self.context.member(&current, member) {
@@ -560,21 +566,62 @@ impl Walker<'_> {
                 Some(hash.to_owned())
             }
             Expr::Field(field) => {
-                let (root, members) = place_path(&field.base)?;
-                let Slot::Record { hash, .. } = self.lookup(&root)? else {
+                if let Some((root, members)) = place_path(&field.base) {
+                    let Slot::Record { hash, .. } = self.lookup(&root)? else {
+                        return None;
+                    };
+                    let members = self.context.complete_path(&hash, &members).ok()?;
+                    let mut current = hash.clone();
+                    for member in &members {
+                        current = match self.context.member(&current, member) {
+                            Ok(records::MemberKind::Record(child)) => child.clone(),
+                            _ => return None,
+                        };
+                    }
+                    return Some(current);
+                }
+                // A projection of a temporary value (a call result, a
+                // literal, a nested temporary projection): resolve the base
+                // expression's revision, then descend the one member.
+                let base = self.expression_revision(&field.base)?;
+                let syn::Member::Named(member) = &field.member else {
                     return None;
                 };
-                let mut current = hash.clone();
-                for member in &members {
-                    current = match self.context.member(&current, member) {
-                        Ok(records::MemberKind::Record(child)) => child.clone(),
-                        _ => return None,
-                    };
+                match self.context.member(&base, &member.to_string()) {
+                    Ok(records::MemberKind::Record(child)) => Some(child.clone()),
+                    Ok(records::MemberKind::Plain) => None,
+                    Err(_) => {
+                        // C08: an inherited name resolves through the
+                        // complete path; the caller wants the deepest record
+                        // revision on it.
+                        let complete = self
+                            .context
+                            .complete_path(&base, &[member.to_string()])
+                            .ok()?;
+                        self.last_record_owner(&base, &complete)
+                    }
                 }
-                Some(current)
             }
             _ => None,
         }
+    }
+
+    /// The deepest record revision on a complete member path (the owner of
+    /// its scalar leaf, or the revision at the path's end).
+    fn last_record_owner(&self, base: &str, members: &[String]) -> Option<String> {
+        let mut current = base.to_owned();
+        let mut owner = current.clone();
+        for member in members {
+            match self.context.member(&current, member) {
+                Ok(records::MemberKind::Record(child)) => {
+                    owner = child.clone();
+                    current = child;
+                }
+                Ok(records::MemberKind::Plain) => break,
+                Err(_) => return None,
+            }
+        }
+        Some(owner)
     }
 
     /// The typed result descriptor of one callee name: an interface name in
@@ -796,18 +843,90 @@ impl VisitMut for Walker<'_> {
                 // emitted closure keeps the build fail-closed either way).
                 let whole_local = place_path(&field.base)
                     .is_some_and(|(_, members)| members.is_empty());
+                let mut replaced = false;
                 if whole_local {
                     if let syn::Member::Named(member) = &field.member {
                         let operation = member.to_string();
                         if let Some(closure) = self.capture_bound(&field.base, &operation) {
                             *expr = closure;
+                            replaced = true;
                         }
                     }
+                }
+                if !replaced {
+                    // C08: spell authored member paths in full, so the
+                    // emitted Rust descends through the parent aliases the
+                    // way the authoring checker resolved them.
+                    self.expand_field_path(expr);
                 }
             }
             _ => {}
         }
     }
+}
+
+impl Walker<'_> {
+    /// Rewrite one member path to its complete direct-member spelling. A
+    /// place path rooted at a tracked record local resolves against the
+    /// root's revision; a temporary projection resolves the base expression's
+    /// revision. An inherited segment splices the unique parent path; an
+    /// unresolved path stays untouched (the authoring checker rejected the
+    /// body, so the untouched form fails the Rust build loudly instead of
+    /// silently changing meaning).
+    fn expand_field_path(&mut self, expr: &mut Expr) {
+        let Expr::Field(field) = expr else {
+            return;
+        };
+        let syn::Member::Named(member) = &field.member else {
+            return;
+        };
+        let member = member.to_string();
+        if let Some((root, mut members)) = place_path(&field.base) {
+            let Some(Slot::Record { hash, .. }) = self.lookup(&root) else {
+                return;
+            };
+            let hash = hash.clone();
+            members.push(member);
+            let Ok(complete) = self.context.complete_path(&hash, &members) else {
+                return;
+            };
+            if complete == members {
+                return;
+            }
+            let spelling = format!("{root}{}", dotted(&complete));
+            if let Ok(rewritten) = syn::parse_str::<Expr>(&spelling) {
+                *expr = rewritten;
+            }
+            return;
+        }
+        // A temporary projection: resolve the base revision, expand the one
+        // member, and spell the complete path behind the base expression.
+        let Some(base_hash) = self.expression_revision(&field.base) else {
+            return;
+        };
+        let Ok(complete) = self
+            .context
+            .complete_path(&base_hash, &[member.clone()])
+        else {
+            return;
+        };
+        if complete.len() == 1 {
+            return;
+        }
+        let base = field.base.clone();
+        let spelling = format!("({}){}", base.to_token_stream(), dotted(&complete));
+        if let Ok(rewritten) = syn::parse_str::<Expr>(&spelling) {
+            *expr = rewritten;
+        }
+    }
+}
+
+/// The `.a.b` spelling of one member path.
+fn dotted(members: &[String]) -> String {
+    members
+        .iter()
+        .map(|member| format!(".{member}"))
+        .collect()
 }
 
 impl Walker<'_> {

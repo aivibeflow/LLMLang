@@ -3268,6 +3268,411 @@ def check_composition(executable, root, python):
 
 
 # ---------------------------------------------------------------------------
+# C08: ordered parent subobjects (inheritance by composition)
+# ---------------------------------------------------------------------------
+
+def inheritance_declarations(package, child_rules):
+    """The acceptance diamond: the contracted base D { id }, the marker base
+    E { marker }, the parents B (d, e, b_extra) and C (d, c_extra), and the
+    child (left, right, own) carrying the child contract over its inherited
+    paths."""
+    return [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "d_contract", "kind": "structure",
+         "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+             {"name": "id", "type": "I64"}]}}], "compatibility": "static"},
+         "rules": [state_rule("invariant",
+                              "self.id >= 0 && self.id <= 1000000000",
+                              "operation_exit")]},
+        {"op": "put_state_contract", "id": "e_contract", "kind": "structure",
+         "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+             {"name": "marker", "type": "I64"}]}}], "compatibility": "static"},
+         "rules": [state_rule("invariant", "self.marker >= 0", "operation_exit")]},
+        {"op": "put_state_contract", "id": "child_contract", "kind": "structure",
+         "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+             {"name": "left.d.id", "type": "I64"},
+             {"name": "left.e.marker", "type": "I64"},
+             {"name": "right.d.id", "type": "I64"},
+             {"name": "own", "type": "I64"}]}}],
+             "compatibility": "static"},
+         "rules": child_rules},
+        {"op": "put_structure", "id": "base_d",
+         "declaration": {"name": f"{package}.D",
+                         "fields": [{"name": "id", "type": "I64"}],
+                         "parents": [], "field_access": "open",
+                         "copy_policy": "structural"},
+         "contract_hash": local("d_contract"),
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": f"{package}.D", "structure": local("base_d"),
+         "expected_structure": None},
+        {"op": "put_structure", "id": "base_e",
+         "declaration": {"name": f"{package}.E",
+                         "fields": [{"name": "marker", "type": "I64"}],
+                         "parents": [], "field_access": "open",
+                         "copy_policy": "structural"},
+         "contract_hash": local("e_contract"),
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": f"{package}.E", "structure": local("base_e"),
+         "expected_structure": None},
+        {"op": "put_structure", "id": "b",
+         "declaration": {"name": f"{package}.B",
+                         "fields": [{"name": "b_extra", "type": "I64"}],
+                         "parents": [{"name": "d", "struct_impl_hash": local("base_d")},
+                                     {"name": "e", "struct_impl_hash": local("base_e")}],
+                         "field_access": "open", "copy_policy": "structural"},
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": f"{package}.B", "structure": local("b"),
+         "expected_structure": None},
+        {"op": "put_structure", "id": "c",
+         "declaration": {"name": f"{package}.C",
+                         "fields": [{"name": "c_extra", "type": "I64"}],
+                         "parents": [{"name": "d", "struct_impl_hash": local("base_d")}],
+                         "field_access": "open", "copy_policy": "structural"},
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": f"{package}.C", "structure": local("c"),
+         "expected_structure": None},
+        {"op": "put_structure", "id": "child",
+         "declaration": {"name": f"{package}.Child",
+                         "fields": [{"name": "own", "type": "I64"}],
+                         "parents": [{"name": "left", "struct_impl_hash": local("b")},
+                                     {"name": "right", "struct_impl_hash": local("c")}],
+                         "field_access": "open", "copy_policy": "structural"},
+         "contract_hash": local("child_contract"),
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": f"{package}.Child", "structure": local("child"),
+         "expected_structure": None},
+    ]
+
+
+CHILD_FACTORY_BODY = """{
+    let left = %s::B { d: %s::D { id: id }, e: %s::E { marker: marker }, b_extra: b_extra };
+    let right = %s::C { d: %s::D { id: id }, c_extra: c_extra };
+    %s::Child { left: left, right: right, own: own }
+}"""
+
+
+def check_inheritance_writers(client, package):
+    """The positive acceptance case: qualified access reaches the two
+    distinct base slots, a unique inherited name resolves unqualified, and a
+    write to one base path proves both the base invariant and the affected
+    child invariant. The obligation rows pair the writer with the base and
+    child contracts. Returns the declaration identities and the writer batch."""
+    workspace = client.call("create_package", {"name": package, "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "declarations",
+        inheritance_declarations(package, [
+            state_rule("invariant",
+                       "self.left.d.id >= 0 && self.left.d.id <= 1000000000",
+                       "operation_exit"),
+            state_rule("invariant", "self.left.e.marker >= 0", "operation_exit"),
+        ])))
+    ids = declarations["identities"]
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "writers", [
+        {"op": "put_contract", "id": "w_contract",
+         "rules": [{"kind": "requires", "predicate": "v >= 0 && v <= 1000000000"}]},
+        {"op": "put_contract", "id": "reader_contract", "rules": []},
+        {"op": "put_contract", "id": "make_contract",
+         "rules": [{"kind": "requires",
+                    "predicate": "id >= 0 && id <= 1000000000 && marker >= 0"}]},
+        {"op": "put_function", "id": "set_left",
+         "signature": f"(self: &mut {package}.Child, v: I64) -> I64",
+         "canonical_body": "{ self.left.d.id = v; v }",
+         "provided_contract": local("w_contract")},
+        {"op": "put_interface", "id": "set_left_api", "name": f"{package}.Child.set_left",
+         "public_contract": local("w_contract")},
+        {"op": "bind", "interface": local("set_left_api"),
+         "implementation": local("set_left"), "expected_implementation": None},
+        # A unique inherited name resolves without qualification.
+        {"op": "put_function", "id": "get_marker",
+         "signature": f"(self: &{package}.Child) -> I64",
+         "canonical_body": "{ self.marker }",
+         "provided_contract": local("reader_contract")},
+        {"op": "put_interface", "id": "get_marker_api", "name": f"{package}.Child.get_marker",
+         "public_contract": local("reader_contract")},
+        {"op": "bind", "interface": local("get_marker_api"),
+         "implementation": local("get_marker"), "expected_implementation": None},
+        # The qualified cross-parent read proves the two base slots.
+        {"op": "put_function", "id": "distance",
+         "signature": f"(self: &{package}.Child) -> I64",
+         "canonical_body": "{ self.right.d.id - self.left.d.id }",
+         "provided_contract": local("reader_contract")},
+        {"op": "put_interface", "id": "distance_api", "name": f"{package}.Child.distance",
+         "public_contract": local("reader_contract")},
+        {"op": "bind", "interface": local("distance_api"),
+         "implementation": local("distance"), "expected_implementation": None},
+        {"op": "put_function", "id": "make_child",
+         "signature": ("(id: I64, marker: I64, b_extra: I64, c_extra: I64, own: I64)"
+                       f" -> {package}.Child"),
+         "canonical_body": CHILD_FACTORY_BODY % ((package,) * 6),
+         "provided_contract": local("make_contract")},
+        {"op": "put_interface", "id": "make_child_api", "name": f"{package}.Child.make",
+         "public_contract": local("make_contract")},
+        {"op": "bind", "interface": local("make_child_api"),
+         "implementation": local("make_child"), "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    assert verification["report"]["ok"], verification
+    assert verification["report"]["report"]["status"] == "VERIFIED", verification
+    entries = {row["impl_hash"]: row["body"]
+               for row in verification["report"]["report"]["state_checks"]["functions"]}
+    assert entries[applied["identities"]["set_left"]] == "verified", entries
+    assert entries[applied["identities"]["make_child"]] == "verified", entries
+    return workspace, ids, applied
+
+
+def check_inheritance_rejects(client, package):
+    """The negative acceptance cases: ambiguous unqualified inherited names,
+    implicit parent conversions, missing inherited method selection with the
+    explicit projection as the control, redefined inherited fields and
+    aliases, and unresolvable parent pins."""
+    workspace = client.call("create_package", {"name": package, "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "declarations",
+        inheritance_declarations(package, [
+            state_rule("invariant",
+                       "self.left.d.id >= 0 && self.left.d.id <= 1000000000",
+                       "operation_exit"),
+        ])))
+    revision = declarations["revision"]
+    ids = declarations["identities"]
+    contract = {"op": "put_contract", "id": "case_contract", "rules": []}
+
+    def rejected(key, operations, needle):
+        error = client.call("apply_change_set", apply_request(wid, revision, key, operations),
+                            succeeds=False)
+        assert error["code"] in {"ValidationFailed", "InvalidArguments", "MissingReference"}, error
+        assert needle in error["message"], (key, error)
+        view = client.call("inspect_workspace", {"workspace_id": wid})
+        assert view["revision"] == revision, (key, view)
+
+    # An ambiguous inherited name requires the parent path.
+    rejected("ambiguous-id", [
+        contract,
+        {"op": "put_function", "id": "get_id",
+         "signature": f"(self: &{package}.Child) -> I64",
+         "canonical_body": "{ self.id }",
+         "provided_contract": local("case_contract")},
+    ], "matches several parent paths")
+    # No inherited method selection: bind the parent's operation first, then
+    # show the child cannot select it while the explicit parent projection
+    # can.
+    applied_look = client.call("apply_change_set", apply_request(wid, revision, "base-op", [
+        contract,
+        {"op": "put_function", "id": "look_base",
+         "signature": f"(self: &{package}.D) -> I64",
+         "canonical_body": "{ self.id }",
+         "provided_contract": local("case_contract")},
+        {"op": "put_interface", "id": "look_api", "name": f"{package}.D.look",
+         "public_contract": local("case_contract")},
+        {"op": "bind", "interface": local("look_api"),
+         "implementation": local("look_base"), "expected_implementation": None},
+        {"op": "put_interface", "id": "peek_api", "name": f"{package}.D.peek",
+         "public_contract": local("case_contract")},
+        {"op": "bind", "interface": local("peek_api"),
+         "implementation": local("look_base"), "expected_implementation": None},
+    ]))
+    assert applied_look["revision"] == revision + 1, applied_look
+    revision = applied_look["revision"]
+    rejected("inherited-method", [
+        {"op": "put_function", "id": "via_child",
+         "signature": f"(c: &{package}.Child) -> I64",
+         "canonical_body": "{ c.look() }",
+         "provided_contract": applied_look["identities"]["case_contract"]},
+    ], "has no selected operation")
+    applied = client.call("apply_change_set", apply_request(wid, revision, "projection", [
+        {"op": "put_contract", "id": "peek_contract", "rules": []},
+        {"op": "put_function", "id": "via_projection",
+         "signature": f"(c: &{package}.Child) -> I64",
+         "canonical_body": "{ c.left.d.look() }",
+         "provided_contract": local("peek_contract")},
+        {"op": "put_interface", "id": "proj_api", "name": f"{package}.Child.peek",
+         "public_contract": local("peek_contract")},
+        {"op": "bind", "interface": local("proj_api"),
+         "implementation": local("via_projection"), "expected_implementation": None},
+    ]))
+    assert applied["revision"] == revision + 1, applied
+    revision = applied["revision"]
+    peek_api = applied["identities"]["proj_api"]
+    peek_contract = applied["identities"]["peek_contract"]
+    # An implicit parent conversion: the by-value spelling fails on the
+    # borrow shape, the borrow spelling on the exact revision.
+    rejected("conversion-by-value", [
+        {"op": "put_function", "id": "convert_value",
+         "signature": f"(c: {package}.Child) -> I64",
+         "canonical_body": "{ %s::D::peek(c) }" % package,
+         "provided_contract": peek_contract},
+        {"op": "put_interface", "id": "convert_api", "name": f"{package}.Child.convert",
+         "public_contract": peek_contract},
+        {"op": "bind", "interface": local("convert_api"),
+         "implementation": local("convert_value"), "expected_implementation": None},
+    ], "takes a shared borrow")
+    rejected("conversion-by-borrow", [
+        {"op": "put_function", "id": "convert_borrow",
+         "signature": f"(c: {package}.Child) -> I64",
+         "canonical_body": "{ %s::D::peek(&c) }" % package,
+         "provided_contract": peek_contract},
+    ], "another structure revision")
+    # An own field or alias that redefines an inherited member name.
+    rejected("redefined-field", [
+        {"op": "put_structure", "id": "redef",
+         "declaration": {"name": f"{package}.Redefines",
+                         "fields": [{"name": "own", "type": "I64"},
+                                    {"name": "id", "type": "I64"}],
+                         "parents": [{"name": "left", "struct_impl_hash": ids["b"]},
+                                     {"name": "right", "struct_impl_hash": ids["c"]}],
+                         "field_access": "open", "copy_policy": "structural"},
+         "representation_requirements": {}},
+    ], "redefines an inherited field")
+    rejected("redefined-alias", [
+        {"op": "put_structure", "id": "alias_clash",
+         "declaration": {"name": f"{package}.AliasClash",
+                         "fields": [{"name": "own", "type": "I64"}],
+                         "parents": [{"name": "left", "struct_impl_hash": ids["b"]},
+                                     {"name": "right", "struct_impl_hash": ids["c"]},
+                                     {"name": "d", "struct_impl_hash": ids["base_d"]}],
+                         "field_access": "open", "copy_policy": "structural"},
+         "representation_requirements": {}},
+    ], "redefines an inherited member name")
+    # An unresolvable parent pin: staging also makes a by-value cycle
+    # impossible (every reference resolves to an earlier revision).
+    rejected("orphan-pin", [
+        {"op": "put_structure", "id": "orphan",
+         "declaration": {"name": f"{package}.Orphan", "fields": [],
+                         "parents": [{"name": "base",
+                                      "struct_impl_hash": "sha256:" + "e" * 64}],
+                         "field_access": "open", "copy_policy": "structural"},
+         "representation_requirements": {}},
+    ], "does not resolve")
+
+
+def check_inheritance_incompatible_rule(client, package):
+    """An incompatible inherited rule: the child demands the shared base
+    slot negative while the base invariant demands nonnegative — the factory
+    fails verification with a confirmed counterexample and blocks commit."""
+    workspace = client.call("create_package", {"name": package, "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    child_rules = [state_rule("invariant", "self.left.d.id < 0", "operation_exit")]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "declarations",
+        inheritance_declarations(package, child_rules)))
+    applied = client.call("apply_change_set",
+                          apply_request(wid, declarations["revision"], "factory", [
+        {"op": "put_contract", "id": "mk",
+         "rules": [{"kind": "requires",
+                    "predicate": "id >= 0 && id <= 1000000000"}]},
+        {"op": "put_function", "id": "make_child",
+         "signature": ("(id: I64, marker: I64, b_extra: I64, c_extra: I64, own: I64)"
+                       f" -> {package}.Child"),
+         "canonical_body": CHILD_FACTORY_BODY % ((package,) * 6),
+         "provided_contract": local("mk")},
+        {"op": "put_interface", "id": "mk_api", "name": f"{package}.Child.make",
+         "public_contract": local("mk")},
+        {"op": "bind", "interface": local("mk_api"),
+         "implementation": local("make_child"), "expected_implementation": None},
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    assert not verification["report"]["ok"], verification
+    assert verification["report"]["report"]["status"] == "REJECTED", verification
+    child_contract = declarations["identities"]["child_contract"]
+    failure = next(row for row in verification["failures"]
+                   if row["kind"] == "state-invariant"
+                   and row["contract"]["contract_hash"] == child_contract)
+    assert failure["evidence"]["boundary"] == "operation_exit", failure
+    assert failure["evidence"]["status"] == "confirmed-contract", failure
+    assert failure["affected"] == ["self.left.d.id"], failure
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+
+
+def check_inheritance_restricted_projection(client, state):
+    """An inherited path enforces the restricted representation of every
+    declaration along it: a parent pin into another package's owner-restricted
+    base grants the client package no projection."""
+    vault = client.call("create_package", {"name": "vault", "language_version": "1.5.8.0.0"})
+    vault_id = vault["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(vault_id, 0, "declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_structure", "id": "restricted",
+         "declaration": {"name": "vault.Secret",
+                         "fields": [{"name": "code", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": "vault.Secret", "structure": local("restricted"),
+         "expected_structure": None},
+    ]))
+    writers = client.call("apply_change_set",
+                          apply_request(vault_id, declarations["revision"], "writers", [
+        {"op": "put_contract", "id": "fn_contract", "rules": []},
+        {"op": "put_function", "id": "mint",
+         "signature": "(code: I64) -> vault.Secret",
+         "canonical_body": "{ vault::Secret { code: code } }",
+         "provided_contract": local("fn_contract")},
+        {"op": "put_interface", "id": "mint_api", "name": "vault.mint",
+         "public_contract": local("fn_contract")},
+        {"op": "bind", "interface": local("mint_api"),
+         "implementation": local("mint"), "expected_implementation": None},
+    ]))
+    committed = client.call("commit_workspace", scope(vault, writers["revision"]))
+    workspace = client.call("create_package", {"name": "holder", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    pinned = client.call("apply_change_set", apply_request(wid, 0, "pin", [
+        {"op": "pin_dependency", "name": "vault", "expected_snapshot_id": None,
+         "snapshot_id": committed["snapshot_id"]},
+    ]))
+    revision = pinned["revision"]
+    stored = json.loads((state / "state.json").read_bytes())
+    vault_tables = stored["workspaces"][vault_id]["program"]["tables"]
+    secret_hash = next(key for key, row in vault_tables["structures"].items()
+                       if row["canonical_declaration"]["name"] == "vault.Secret")
+    error = client.call("apply_change_set", apply_request(wid, revision, "holder", [
+        {"op": "put_contract", "id": "case_contract", "rules": []},
+        {"op": "put_structure", "id": "holder_box",
+         "declaration": {"name": "holder.Box",
+                         "fields": [{"name": "own", "type": "I64"}],
+                         "parents": [{"name": "base", "struct_impl_hash": secret_hash}],
+                         "field_access": "open", "copy_policy": "structural"},
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": "holder.Box", "structure": local("holder_box"),
+         "expected_structure": None},
+        {"op": "put_function", "id": "peek",
+         "signature": "(b: &holder.Box) -> I64",
+         "canonical_body": "{ b.base.code }",
+         "provided_contract": local("case_contract")},
+    ]), succeeds=False)
+    # Fail-closed either way: the external package's authoring closure cannot
+    # stage the foreign parent pin at all, and where it can, the projection
+    # along the inherited path still requires the declaring package.
+    assert ("does not resolve in the authoring closure" in error["message"]
+            or "requires the declaring package" in error["message"]), error
+
+
+def check_inheritance(executable, root, python):
+    """C08 acceptance: ordered parent subobjects — the diamond's distinct
+    base slots with qualified and unique-unqualified member access, base
+    path mutation proving the affected child invariant, and the negative
+    surface (ambiguous names, implicit conversions, inherited method
+    selection, redefinitions, unresolvable pins, incompatible inherited
+    rules, restricted projections along inherited paths)."""
+    state = root / "inheritance"
+    with server(executable, state, python) as client:
+        workspace, ids, applied = check_inheritance_writers(client, "mid")
+        stored = json.loads((state / "state.json").read_bytes())
+        tables = stored["workspaces"][workspace["workspace_id"]]["program"]["tables"]
+        rows = {key: row for key, row in tables["verification_obligations"].items()
+                if row["kind"] == "state_contract"}
+        writer_rows = {row["public_contract_hash"]
+                       for row in rows.values()
+                       if row["caller_impl_hash"] == applied["identities"]["set_left"]}
+        assert writer_rows == {ids["d_contract"], ids["child_contract"]}, writer_rows
+        check_inheritance_rejects(client, "midneg")
+        check_inheritance_incompatible_rule(client, "clash")
+        check_inheritance_restricted_projection(client, state)
+
+
+# ---------------------------------------------------------------------------
 # C07: managed regions and all-or-nothing publication
 # ---------------------------------------------------------------------------
 
@@ -4250,6 +4655,7 @@ def exercise(executable, root, python):
         check_state_verification(executable, root, python)
         check_verification_runs(executable, root, python)
         check_composition(executable, root, python)
+        check_inheritance(executable, root, python)
         check_managed_regions(executable, root, python)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates

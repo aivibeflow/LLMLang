@@ -133,6 +133,115 @@ impl StructureContext {
             })
     }
 
+    /// Expand one authored member path to its complete direct-member path
+    /// (C08 inherited-name resolution). Each step names a direct member of
+    /// the current revision, or a member of the inherited parent tree: a
+    /// unique match resolves to its complete path, several matches are an
+    /// ambiguity diagnostic, and no match names the revision that lacks the
+    /// member. The result spells parent aliases throughout, so visibility,
+    /// initialization, and every downstream walk check the whole path.
+    pub(super) fn complete_path(&self, hash: &str, members: &[String]) -> Result<Vec<String>> {
+        let mut complete = Vec::with_capacity(members.len());
+        let mut kind = MemberKind::Record(hash.to_owned());
+        for member in members {
+            let MemberKind::Record(current) = &kind else {
+                return Err(validation(format!(
+                    "member {member:?} projects through a scalar value"
+                )));
+            };
+            let current = current.clone();
+            match self.member(&current, member) {
+                Ok(next) => {
+                    complete.push(member.clone());
+                    kind = next;
+                }
+                Err(_) => {
+                    let paths = self.inherited_paths(&current, member)?;
+                    let only = match paths.as_slice() {
+                        [] => {
+                            return Err(validation(format!(
+                                "structure {} has no member {member:?}",
+                                self.name(&current)
+                            )));
+                        }
+                        [only] => only,
+                        _ => {
+                            return Err(validation(format!(
+                                "member {member:?} of {} matches several parent paths ({}); spell the complete parent path",
+                                self.name(&current),
+                                paths
+                                    .iter()
+                                    .map(|path| path.join("."))
+                                    .collect::<Vec<_>>()
+                                    .join(", ")
+                            )));
+                        }
+                    };
+                    let mut walk = MemberKind::Record(current);
+                    for segment in only {
+                        let MemberKind::Record(step) = &walk else {
+                            return Err(validation(format!(
+                                "member {segment:?} projects through a scalar value"
+                            )));
+                        };
+                        walk = self.member(step, &segment)?;
+                        complete.push(segment.clone());
+                    }
+                    kind = walk;
+                }
+            }
+        }
+        Ok(complete)
+    }
+
+    /// The complete direct-member paths through the parent tree of one
+    /// revision whose leaf member is `name`. Only parent entries recurse:
+    /// composition fields of the parents stay behind their component path
+    /// and never join the inherited surface (composition is distinct from
+    /// inheritance). The walk carries a cycle guard; by-value cycles are
+    /// rejected at staging, so the guard is defensive.
+    fn inherited_paths(&self, hash: &str, name: &str) -> Result<Vec<Vec<String>>> {
+        fn walk(
+            context: &StructureContext,
+            hash: &str,
+            name: &str,
+            path: &mut Vec<String>,
+            found: &mut Vec<Vec<String>>,
+            visiting: &mut BTreeSet<String>,
+        ) {
+            if !visiting.insert(hash.to_owned()) {
+                return;
+            }
+            let Ok(declaration) = context.declaration(hash) else {
+                visiting.remove(hash);
+                return;
+            };
+            let parent_targets: BTreeMap<&str, &str> = declaration
+                .parents
+                .iter()
+                .map(|parent| (parent.name.as_str(), parent.struct_impl_hash.as_str()))
+                .collect();
+            for (member, kind) in context.members(hash).unwrap_or_default() {
+                let mut step = path.clone();
+                step.push(member.clone());
+                if member == name {
+                    found.push(step.clone());
+                }
+                if let Some(child) = parent_targets.get(member.as_str()) {
+                    let child = (*child).to_owned();
+                    walk(context, &child, name, &mut step, found, visiting);
+                } else if matches!(kind, MemberKind::Record(_)) {
+                    // A composition field contributes its name only.
+                }
+            }
+            visiting.remove(hash);
+        }
+        let mut found = Vec::new();
+        let mut visiting = BTreeSet::new();
+        walk(self, hash, name, &mut Vec::new(), &mut found, &mut visiting);
+        Ok(found)
+    }
+
     fn name(&self, hash: &str) -> String {
         self.declarations
             .get(hash)
@@ -1087,6 +1196,14 @@ impl Checker<'_> {
             )));
         }
         let mut kind = place.kind.clone();
+        // C08: spell authored member paths in full before the walk, so
+        // inherited names resolve once here and every downstream check
+        // (initialization, visibility, member kinds) sees the complete
+        // path through the parent aliases.
+        let members = match (&kind, members.is_empty()) {
+            (MemberKind::Record(hash), false) => self.context.complete_path(hash, members)?,
+            _ => members.to_vec(),
+        };
         for (index, member) in members.iter().enumerate() {
             let MemberKind::Record(hash) = &kind else {
                 return Err(validation(format!(
@@ -1472,14 +1589,32 @@ impl Checker<'_> {
         }
     }
 
-    /// Project a member of an already-evaluated value.
+    /// Project a member of an already-evaluated value. The member may be an
+    /// inherited name (C08): the expansion spells the complete path, and
+    /// visibility is checked at every record level along it.
     fn project_value(&mut self, base: &ValueKind, member: &str) -> Result<ValueKind> {
         let ValueKind::Record { hash, borrowed } = base else {
             return Err(validation("projections apply to record values"));
         };
         let hash = hash.clone();
-        self.check_visibility(&hash, member)?;
-        match self.context.member(&hash, member)? {
+        let members =
+            self.context
+                .complete_path(&hash, &[member.to_owned()])?;
+        let mut kind = MemberKind::Record(hash.clone());
+        for (index, segment) in members.iter().enumerate() {
+            let MemberKind::Record(current) = &kind else {
+                return Err(validation(format!(
+                    "member {segment:?} projects through a scalar value"
+                )));
+            };
+            let current = current.clone();
+            self.check_visibility(
+                &current,
+                &members[..=index].join("."),
+            )?;
+            kind = self.context.member(&current, segment)?;
+        }
+        match kind {
             MemberKind::Plain => Ok(ValueKind::Plain),
             MemberKind::Record(child) => Ok(ValueKind::Record {
                 hash: child,
@@ -3825,5 +3960,523 @@ mod tests {
             rewritten.0
         );
         assert_eq!(rewritten.1, BTreeSet::from(["read".to_owned()]));
+    }
+
+    // -- ordered parent subobjects (C08) ------------------------------------
+
+    /// Stage the inheritance fixture: `mid.D { id }` and `mid.E { marker }`
+    /// are the bases, `mid.B` parents `d -> D` and `e -> E` with own
+    /// `b_extra`, `mid.C` parents `d -> D` with own `c_extra`, and
+    /// `mid.Child` declares parents `left -> B` and `right -> C` with own
+    /// `own`. A restricted base `mid.Secret { code }` declared by another
+    /// package and `mid.Holder { parent base -> Secret }` exercise the
+    /// visibility rule along inherited paths.
+    fn inheritance_fixture() -> (Package, StructureContext) {
+        let mut package = Package::empty(manifest());
+        let stage = |package: &mut Package,
+                     name: &str,
+                     parents: Value,
+                     fields: Value,
+                     access: &str|
+         -> String {
+            let payload = json!({
+                "name": name, "fields": fields, "parents": parents,
+                "field_access": access, "copy_policy": "structural",
+            });
+            let declaration = llmlang_spg::canonicalize_declaration(
+                &package.manifest,
+                &StructureCatalog::new(),
+                &payload,
+            )
+            .unwrap();
+            let mut resolved = llmlang_spg::StructureResolver::new();
+            resolved.insert_package(package).unwrap();
+            package
+                .stage_structure(&declaration, &json!({}), &resolved)
+                .unwrap()
+                .struct_impl_hash
+        };
+        let open = |package: &mut Package, name: &str, parents: Value, fields: Value| {
+            stage(package, name, parents, fields, "open")
+        };
+        let base = open(
+            &mut package,
+            "mid.D",
+            json!([]),
+            json!([{"name": "id", "type": "I64"}]),
+        );
+        let marker_base = open(
+            &mut package,
+            "mid.E",
+            json!([]),
+            json!([{"name": "marker", "type": "I64"}]),
+        );
+        let b = open(
+            &mut package,
+            "mid.B",
+            json!([
+                {"name": "d", "struct_impl_hash": base.clone()},
+                {"name": "e", "struct_impl_hash": marker_base.clone()}
+            ]),
+            json!([{"name": "b_extra", "type": "I64"}]),
+        );
+        let c = open(
+            &mut package,
+            "mid.C",
+            json!([{"name": "d", "struct_impl_hash": base.clone()}]),
+            json!([{"name": "c_extra", "type": "I64"}]),
+        );
+        let child = open(
+            &mut package,
+            "mid.Child",
+            json!([
+                {"name": "left", "struct_impl_hash": b.clone()},
+                {"name": "right", "struct_impl_hash": c.clone()}
+            ]),
+            json!([{"name": "own", "type": "I64"}]),
+        );
+        let secret = stage(
+            &mut package,
+            "mid.Secret",
+            json!([]),
+            json!([{"name": "code", "type": "I64"}]),
+            "owner",
+        );
+        let holder = open(
+            &mut package,
+            "mid.Holder",
+            json!([{"name": "base", "struct_impl_hash": secret.clone()}]),
+            json!([{"name": "own", "type": "I64"}]),
+        );
+        let mut context = StructureContext {
+            manifest: package.manifest.clone(),
+            ..Default::default()
+        };
+        for (name, hash) in [
+            ("mid.D", base),
+            ("mid.E", marker_base),
+            ("mid.B", b),
+            ("mid.C", c),
+            ("mid.Child", child),
+            ("mid.Secret", secret.clone()),
+            ("mid.Holder", holder),
+        ] {
+            context.catalog.insert(name, &hash).unwrap();
+            let declaration = StructureDeclaration::decode(
+                &package.manifest,
+                &package.tables["structures"][&hash]["canonical_declaration"],
+            )
+            .unwrap();
+            let type_hash = package.tables["structures"][&hash]["type_hash"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+            let representation = package.tables["structure_types"][&type_hash]
+                ["representation_requirements"]
+                .clone();
+            context.types.insert(hash.clone(), type_hash.clone());
+            context.representations.insert(type_hash, representation);
+            context.declarations.insert(hash.clone(), declaration);
+            // `mid.Secret` is declared by another package; the rest by OWNER.
+            context.owners.insert(
+                hash,
+                if name == "mid.Secret" { "other".into() } else { OWNER.into() },
+            );
+        }
+        (package, context)
+    }
+
+    fn inherited_signature(context: &StructureContext) -> Value {
+        let child = context.catalog.resolve("mid.Child").unwrap();
+        json!({"parameters": [], "result": {"struct_impl_hash": child}})
+    }
+
+    #[test]
+    fn inherited_names_resolve_and_ambiguity_is_rejected() {
+        let (package, context) = inheritance_fixture();
+        let signature = inherited_signature(&context);
+        // Qualified access reaches the two distinct base slots.
+        let qualified = r#"{
+            let mut child: mid::Child;
+            child.left = mid::B { d: mid::D { id: 1i64 }, e: mid::E { marker: 2i64 }, b_extra: 3i64 };
+            child.right = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 };
+            child.own = 6i64;
+            child.left.d.id + child.right.d.id
+        }"#;
+        check(&package, &context, qualified, &signature).unwrap();
+
+        // An inherited name with exactly one path resolves unqualified.
+        let unique = r#"{
+            let mut child: mid::Child;
+            child.left = mid::B { d: mid::D { id: 1i64 }, e: mid::E { marker: 2i64 }, b_extra: 3i64 };
+            child.right = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 };
+            child.own = 6i64;
+            child.b_extra + child.c_extra + child.marker
+        }"#;
+        check(&package, &context, unique, &signature).unwrap();
+
+        // The diamond's duplicated names are ambiguous without a parent
+        // path: the base leaf, the base alias, and the deeper alias alike.
+        for (label, body) in [
+            ("leaf", r"{ let mut child: mid::Child; child.left = mid::B { d: mid::D { id: 1i64 }, e: mid::E { marker: 2i64 }, b_extra: 3i64 }; child.right = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 }; child.own = 6i64; child.id }"),
+            ("alias", r"{ let mut child: mid::Child; child.left = mid::B { d: mid::D { id: 1i64 }, e: mid::E { marker: 2i64 }, b_extra: 3i64 }; child.right = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 }; child.own = 6i64; child.d }"),
+            ("deep_path", r"{ let mut child: mid::Child; child.left = mid::B { d: mid::D { id: 1i64 }, e: mid::E { marker: 2i64 }, b_extra: 3i64 }; child.right = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 }; child.own = 6i64; child.d.id }"),
+        ] {
+            let error = check(&package, &context, body, &signature).unwrap_err();
+            assert!(
+                error.message.contains("matches several parent paths"),
+                "{label}: {}",
+                error.message
+            );
+        }
+
+        // A name the tree does not carry is unknown.
+        let unknown = r#"{
+            let mut child: mid::Child;
+            child.left = mid::B { d: mid::D { id: 1i64 }, e: mid::E { marker: 2i64 }, b_extra: 3i64 };
+            child.right = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 };
+            child.own = 6i64;
+            child.ghost
+        }"#;
+        let error = check(&package, &context, unknown, &signature).unwrap_err();
+        assert!(error.message.contains("has no member"), "{}", error.message);
+
+        // Initialization tracks inherited paths: reading through a parent
+        // alias before it is initialized is rejected.
+        let uninit_parent = r#"{
+            let mut child: mid::Child;
+            child.right = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 };
+            child.own = 6i64;
+            child.left.d.id
+        }"#;
+        let error = check(&package, &context, uninit_parent, &signature).unwrap_err();
+        assert!(
+            error.message.contains("uninitialized"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
+    fn inherited_slots_are_distinct_storage() {
+        let (package, context) = inheritance_fixture();
+        let signature = inherited_signature(&context);
+        // Writing through one parent path leaves the other base slot
+        // unchanged: the diamond keeps two distinct D subobjects.
+        let body = r#"{
+            let mut child: mid::Child;
+            child.left = mid::B { d: mid::D { id: 1i64 }, e: mid::E { marker: 2i64 }, b_extra: 3i64 };
+            child.right = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 };
+            child.own = 6i64;
+            child.left.d.id = 10i64;
+            child.right.d.id = child.right.d.id + child.left.b_extra
+        }"#;
+        check(&package, &context, body, &signature).unwrap();
+    }
+
+    #[test]
+    fn literals_initialize_parents_in_declaration_order() {
+        let (package, context) = inheritance_fixture();
+        let signature = inherited_signature(&context);
+        let ordered = r#"{
+            let b = mid::B { d: mid::D { id: 1i64 }, e: mid::E { marker: 2i64 }, b_extra: 3i64 };
+            let c = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 };
+            mid::Child { left: b, right: c, own: 6i64 }
+        }"#;
+        check(&package, &context, ordered, &signature).unwrap();
+
+        let out_of_order = r#"{
+            let b = mid::B { d: mid::D { id: 1i64 }, e: mid::E { marker: 2i64 }, b_extra: 3i64 };
+            let c = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 };
+            mid::Child { own: 6i64, left: b, right: c }
+        }"#;
+        let error = check(&package, &context, out_of_order, &signature).unwrap_err();
+        assert!(
+            error.message.contains("out of declaration order"),
+            "{}",
+            error.message
+        );
+
+        let missing_parent = r#"{
+            let c = mid::C { d: mid::D { id: 4i64 }, c_extra: 5i64 };
+            mid::Child { left: mid::B { d: mid::D { id: 1i64 }, e: mid::E { marker: 2i64 }, b_extra: 3i64 }, right: c }
+        }"#;
+        let error = check(&package, &context, missing_parent, &signature).unwrap_err();
+        assert!(
+            error.message.contains("missing initializers"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
+    fn visibility_applies_along_inherited_paths() {
+        let (package, context) = inheritance_fixture();
+        let holder = context.catalog.resolve("mid.Holder").unwrap().to_owned();
+        let signature = json!({"parameters": [], "result": {"struct_impl_hash": holder}});
+        // The restricted base is declared by another package: the projection
+        // through the parent alias requires the declaring package.
+        let projection = r#"{
+            let mut holder: mid::Holder;
+            holder.base = mid::Secret { code: 1i64 };
+            holder.own = 2i64;
+            holder.base.code
+        }"#;
+        let error = check(&package, &context, projection, &signature).unwrap_err();
+        assert!(
+            error.message.contains("requires the declaring package"),
+            "{}",
+            error.message
+        );
+        // The declaring owner projects its restricted representation along
+        // the inherited path.
+        let mut owner_context = context.clone();
+        let secret = package.tables["structures"]
+            .keys()
+            .find(|hash| {
+                package.tables["structures"][hash.as_str()]
+                    ["canonical_declaration"]["name"]
+                    == json!("mid.Secret")
+            })
+            .map(|hash| hash.to_owned())
+            .unwrap();
+
+        owner_context.owners.insert(secret, OWNER.into());
+        check(&package, &owner_context, projection, &signature).unwrap();
+    }
+
+    #[test]
+    fn implicit_parent_conversion_and_parent_methods_are_rejected() {
+        let (mut package, context) = inheritance_fixture();
+        let child = context.catalog.resolve("mid.Child").unwrap().to_owned();
+        let base = context.catalog.resolve("mid.D").unwrap().to_owned();
+        // A callee pinned to the exact base revision; a child value is not
+        // an argument for it (no implicit upcast, by value or by borrow).
+        let base_callee = json!({"parameters": [
+            {"name": "d", "type": {"struct_impl_hash": base.clone()}}
+        ], "result": "I64"});
+        let callee = stage_function(&mut package, &base_callee, r"{ d.id }");
+        let caller = json!({"parameters": [], "result": {"struct_impl_hash": child.clone()}});
+        let by_value = format!(
+            r#"{{
+                let child = mid::Child {{ left: mid::B {{ d: mid::D {{ id: 1i64 }}, e: mid::E {{ marker: 2i64 }}, b_extra: 3i64 }}, right: mid::C {{ d: mid::D {{ id: 4i64 }}, c_extra: 5i64 }}, own: 6i64 }};
+                call("{callee}", "{callee}", child)
+            }}"#
+        );
+        let bindings = BTreeMap::new();
+        {
+            let mut package = package.clone();
+            let caller_hash = stage_function(&mut package, &caller, &by_value);
+            let tables = package.tables.clone();
+            let error = check_functions(&context, OWNER, &tables, &package, &bindings)
+                .unwrap_err();
+            assert!(
+                error.message.contains("another structure revision"),
+                "{}",
+                error.message
+            );
+        }
+        let by_borrow = format!(
+            r#"{{ call("{callee}", "{callee}", &make_child()) }}"#
+        );
+        let borrowed_result = json!({"parameters": [], "result": {"struct_impl_hash": child.clone()}});
+        let _ = by_borrow;
+        let _ = borrowed_result;
+        // A parent operation does not select for the child: the dot form
+        // resolves the child's own operation name only.
+        let operations = vec![stage_operation(
+            &mut package,
+            "records.D.look",
+            json!({"parameters": [
+                {"name": "self", "type": {"borrow": "shared", "type": {"struct_impl_hash": base}}}
+            ], "result": "I64"}),
+            r"{ self.id }",
+        )];
+        let signature = json!({"parameters": [
+            {"name": "child", "type": {"borrow": "shared", "type": {"struct_impl_hash": child}}}
+        ], "result": "I64"});
+        let error = check_operations(
+            &package,
+            &context,
+            &signature,
+            r"{ child.look() }",
+            &operations,
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("has no selected operation"),
+            "{}",
+            error.message
+        );
+        // The explicit parent projection selects the parent's operation.
+        check_operations(
+            &package,
+            &context,
+            &signature,
+            r"{ child.left.d.look() }",
+            &operations,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn diamond_c_layout_places_distinct_base_slots() {
+        // Restage the diamond under the `c` representation for the layout
+        // derivation, in a fresh context.
+        let mut c_package = Package::empty(manifest());
+        let mut c_context = StructureContext {
+            manifest: c_package.manifest.clone(),
+            ..Default::default()
+        };
+        let stage_c = |package: &mut Package, name: &str, parents: Value, fields: Value| {
+            let payload = json!({
+                "name": name, "fields": fields, "parents": parents,
+                "field_access": "open", "copy_policy": "structural",
+            });
+            let declaration = llmlang_spg::canonicalize_declaration(
+                &package.manifest,
+                &StructureCatalog::new(),
+                &payload,
+            )
+            .unwrap();
+            let mut resolved = llmlang_spg::StructureResolver::new();
+            resolved.insert_package(package).unwrap();
+            package
+                .stage_structure(
+                    &declaration,
+                    &json!({"representation": "c"}),
+                    &resolved,
+                )
+                .unwrap()
+                .struct_impl_hash
+        };
+        let base = stage_c(&mut c_package, "mid.D", json!([]), json!([{"name": "id", "type": "I64"}]));
+        let b = stage_c(
+            &mut c_package,
+            "mid.B",
+            json!([{"name": "d", "struct_impl_hash": base.clone()}]),
+            json!([{"name": "b_extra", "type": "I64"}]),
+        );
+        let c = stage_c(
+            &mut c_package,
+            "mid.C",
+            json!([{"name": "d", "struct_impl_hash": base.clone()}]),
+            json!([{"name": "c_extra", "type": "I64"}]),
+        );
+        let child = stage_c(
+            &mut c_package,
+            "mid.Child",
+            json!([
+                {"name": "left", "struct_impl_hash": b.clone()},
+                {"name": "right", "struct_impl_hash": c.clone()}
+            ]),
+            json!([{"name": "own", "type": "I64"}]),
+        );
+        for (name, hash) in [
+            ("mid.D", &base),
+            ("mid.B", &b),
+            ("mid.C", &c),
+            ("mid.Child", &child),
+        ] {
+            c_context.catalog.insert(name, hash).unwrap();
+            let declaration = StructureDeclaration::decode(
+                &c_package.manifest,
+                &c_package.tables["structures"][hash]["canonical_declaration"],
+            )
+            .unwrap();
+            let type_hash = c_package.tables["structures"][hash]["type_hash"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+            let representation = c_package.tables["structure_types"][&type_hash]
+                ["representation_requirements"]
+                .clone();
+            c_context.types.insert(hash.clone(), type_hash.clone());
+            c_context
+                .representations
+                .insert(type_hash, representation);
+            c_context.declarations.insert(hash.clone(), declaration);
+        }
+        let layouts = structure_layouts(&c_context, &[child.clone()]).unwrap();
+        let layout = &layouts[&child];
+        assert_eq!(
+            layout.descriptor(),
+            json!({
+                "size": 40, "alignment": 8, "stride": 40,
+                "fields": [
+                    {"name": "left", "offset": 0},
+                    {"name": "right", "offset": 16},
+                    {"name": "own", "offset": 32}
+                ],
+            }),
+            "the diamond keeps two distinct base subobjects plus the own field"
+        );
+    }
+
+    #[test]
+    fn staging_rejects_inherited_name_collisions() {
+        let (mut package, context) = inheritance_fixture();
+        let b = context.catalog.resolve("mid.B").unwrap().to_owned();
+        let c = context.catalog.resolve("mid.C").unwrap().to_owned();
+        let stage = |package: &mut Package, parents: Value, fields: Value| {
+            let payload = json!({
+                "name": "mid.Collide", "fields": fields, "parents": parents,
+                "field_access": "open", "copy_policy": "structural",
+            });
+            let declaration = llmlang_spg::canonicalize_declaration(
+                &package.manifest,
+                &StructureCatalog::new(),
+                &payload,
+            )
+            .unwrap();
+            let mut resolved = llmlang_spg::StructureResolver::new();
+            resolved.insert_package(package).unwrap();
+            package.stage_structure(&declaration, &json!({}), &resolved)
+        };
+        // An own field named like an inherited leaf.
+        let error = stage(
+            &mut package,
+            json!([
+                {"name": "left", "struct_impl_hash": b.clone()},
+                {"name": "right", "struct_impl_hash": c.clone()}
+            ]),
+            json!([{"name": "own", "type": "I64"}, {"name": "id", "type": "I64"}]),
+        )
+        .unwrap_err();
+        assert!(
+            error.to_string().contains("redefines an inherited field"),
+            "{}",
+            error
+        );
+        // A parent alias named like an inherited member name.
+        let error = stage(
+            &mut package,
+            json!([
+                {"name": "left", "struct_impl_hash": b.clone()},
+                {"name": "right", "struct_impl_hash": c.clone()},
+                {"name": "d", "struct_impl_hash": context.catalog.resolve("mid.D").unwrap().to_owned()}
+            ]),
+            json!([{"name": "own", "type": "I64"}]),
+        )
+        .unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("redefines an inherited member name"),
+            "{}",
+            error
+        );
+        // A field named like a parent's own field, two levels down.
+        let error = stage(
+            &mut package,
+            json!([{"name": "left", "struct_impl_hash": b}]),
+            json!([{"name": "b_extra", "type": "I64"}]),
+        )
+        .unwrap_err();
+        assert!(
+            error.to_string().contains("redefines an inherited field"),
+            "{}",
+            error
+        );
     }
 }

@@ -127,6 +127,17 @@ pub struct StructureParent {
     pub struct_impl_hash: String,
 }
 
+/// The direct member names of one declaration: every parent alias and every
+/// own field name (C08).
+pub fn direct_member_names(declaration: &StructureDeclaration) -> BTreeSet<String> {
+    declaration
+        .parents
+        .iter()
+        .map(|parent| parent.name.clone())
+        .chain(declaration.fields.iter().map(|field| field.name.clone()))
+        .collect()
+}
+
 /// A canonical structure declaration payload. The payload has exactly the
 /// fields `name`, `fields`, `parents`, `field_access`, `copy_policy`, and
 /// `contract_hash`; lists keep declaration order and are empty when the
@@ -172,6 +183,15 @@ pub struct StructureSummary {
     pub identity_hash: String,
     /// Declared copy permission.
     pub copy_policy: CopyPolicy,
+    /// The revision's direct member names: every parent alias and every own
+    /// field name (C08). The resolver composes them into the recursive
+    /// inherited surface through the parent pins, which is what keeps an
+    /// own field or alias from redefining an inherited member name.
+    pub member_names: BTreeSet<String>,
+    /// The exact parent pins of the revision, in declaration order. The
+    /// inherited-surface walk follows them; every reference was validated
+    /// when the summary was recorded.
+    pub parent_pins: Vec<String>,
 }
 
 /// Lookup of exact structure revisions across the authoring closure. A
@@ -226,6 +246,12 @@ impl StructureResolver {
                 struct_impl_hash: hash.clone(),
                 identity_hash: identity_hash.to_owned(),
                 copy_policy: declaration.copy_policy,
+                member_names: direct_member_names(&declaration),
+                parent_pins: declaration
+                    .parents
+                    .iter()
+                    .map(|parent| parent.struct_impl_hash.clone())
+                    .collect(),
             })?;
         }
         Ok(())
@@ -235,6 +261,40 @@ impl StructureResolver {
     /// the supplied closure.
     pub fn summary(&self, struct_impl_hash: &str) -> Option<&StructureSummary> {
         self.summaries.get(struct_impl_hash)
+    }
+
+    /// The recursive inherited-member surface of one revision (C08): its
+    /// direct member names plus every member name reachable through the
+    /// parent subobjects, each under any number of alias levels. Composition
+    /// fields of the parents contribute only their own name: a nested value's
+    /// members stay behind their component path and never enter the
+    /// inherited surface. The walk carries a cycle guard; staging and the
+    /// graph scan reject by-value cycles, so the guard is defensive.
+    pub fn member_surface(&self, struct_impl_hash: &str) -> Result<BTreeSet<String>> {
+        let mut surface = BTreeSet::new();
+        let mut visiting = BTreeSet::new();
+        self.collect_surface(struct_impl_hash, &mut surface, &mut visiting)?;
+        Ok(surface)
+    }
+
+    fn collect_surface(
+        &self,
+        struct_impl_hash: &str,
+        surface: &mut BTreeSet<String>,
+        visiting: &mut BTreeSet<String>,
+    ) -> Result<()> {
+        if !visiting.insert(struct_impl_hash.to_owned()) {
+            return Err(invalid(format!(
+                "by-value structure cycle at {struct_impl_hash}"
+            )));
+        }
+        let summary = self.lookup(struct_impl_hash)?;
+        surface.extend(summary.member_names.iter().cloned());
+        for pin in &summary.parent_pins {
+            self.collect_surface(pin, surface, visiting)?;
+        }
+        visiting.remove(struct_impl_hash);
+        Ok(())
     }
 
     fn lookup<'a>(
@@ -857,15 +917,22 @@ impl StructureCatalog {
 /// Validate one structure contract attachment: the contract kind must be
 /// `structure` and its state signature must declare exactly the `self` role
 /// described by a named-field view whose canonical field paths cover the
-/// declaration's scalar leaves exactly. A path may reach through embedded
-/// values (`inner.lower`), so an enclosing contract states rules over the
-/// fields of a component (C06); `lookup` resolves the referenced
-/// declarations along those paths.
+/// declaration's tracked scalar leaves exactly — the own fields through
+/// embedded values, and, since C08, every contracted subobject's leaves
+/// under its complete parent path. A leaf of a subobject that carries no
+/// contract is outside the tracked composition surface and must not appear
+/// in the shape. A path may reach through embedded values (`inner.lower`)
+/// or parent aliases (`left.base.id`), so an enclosing contract states
+/// rules over the fields of a component or an inherited subobject;
+/// `lookup` resolves the referenced declarations along those paths and
+/// `contracted` reports whether a declaration carries a state contract
+/// (keyed by declaration name).
 pub(crate) fn validate_structure_contract(
     contract_kind: &str,
     state_signature: Option<&Value>,
     declaration: &StructureDeclaration,
     lookup: &dyn Fn(&str) -> Option<StructureDeclaration>,
+    contracted: &dyn Fn(&str) -> bool,
 ) -> Result<()> {
     if contract_kind != "structure" {
         return Err(invalid(
@@ -911,11 +978,20 @@ pub(crate) fn validate_structure_contract(
     let entries = shape["fields"]
         .as_array()
         .ok_or_else(|| invalid("state shape fields must be an array"))?;
-    // The canonical leaf paths of the declaration, in preorder: scalar own
-    // fields, and the scalar leaves of every embedded value through its
-    // member path.
+    // The tracked leaf paths of the declaration, in preorder: scalar own
+    // fields, and the scalar leaves of every contracted embedded value or
+    // parent subobject through its member path. Leaves of untracked
+    // subtrees stay outside the shape, exactly like the verifier's tracked
+    // surface.
     let mut declared = Vec::new();
-    collect_leaf_paths(declaration, String::new(), lookup, &mut declared, &mut BTreeSet::new())?;
+    collect_leaf_paths(
+        declaration,
+        String::new(),
+        lookup,
+        contracted,
+        &mut declared,
+        &mut BTreeSet::new(),
+    )?;
     if entries.len() != declared.len() {
         return Err(invalid(
             "state signature does not match the declared fields of the structure",
@@ -944,12 +1020,19 @@ pub(crate) fn validate_structure_contract(
     Ok(())
 }
 
-/// The scalar leaf paths of one declaration through its embedded values,
-/// with each leaf's declared type. `path` guards against by-value cycles.
+/// The tracked scalar leaf paths of one declaration through its embedded
+/// values and its parent subobjects, with each leaf's declared type. Parent
+/// leaves are spelled under the parent alias (the complete path), so a
+/// child contract's state signature names every inherited tracked leaf of
+/// every subobject next to its own leaves (C08). A level's leaves join the
+/// cover only when that declaration carries a contract (`contracted`,
+/// keyed by declaration name): untracked leaves are outside the verifier's
+/// composition surface. `path` guards against by-value cycles.
 fn collect_leaf_paths(
     declaration: &StructureDeclaration,
     prefix: String,
     lookup: &dyn Fn(&str) -> Option<StructureDeclaration>,
+    contracted: &dyn Fn(&str) -> bool,
     out: &mut Vec<(String, Value)>,
     path: &mut BTreeSet<String>,
 ) -> Result<()> {
@@ -958,6 +1041,21 @@ fn collect_leaf_paths(
             "structure {} embeds itself by value through {prefix:?}",
             declaration.name
         )));
+    }
+    let tracked = contracted(&declaration.name);
+    for parent in &declaration.parents {
+        let leaf = if prefix.is_empty() {
+            parent.name.clone()
+        } else {
+            format!("{prefix}.{}", parent.name)
+        };
+        let child = lookup(&parent.struct_impl_hash).ok_or_else(|| {
+            invalid(format!(
+                "state signature path {leaf:?} names structure {}, which is not staged",
+                parent.struct_impl_hash
+            ))
+        })?;
+        collect_leaf_paths(&child, leaf, lookup, contracted, out, path)?;
     }
     for field in &declaration.fields {
         let leaf = if prefix.is_empty() {
@@ -973,10 +1071,12 @@ fn collect_leaf_paths(
                     "state signature path {leaf:?} names structure {hash}, which is not staged"
                 ))
             })?;
-            collect_leaf_paths(&child, leaf, lookup, out, path)?;
+            collect_leaf_paths(&child, leaf, lookup, contracted, out, path)?;
             continue;
         }
-        out.push((leaf, field.r#type.clone()));
+        if tracked {
+            out.push((leaf, field.r#type.clone()));
+        }
     }
     path.remove(&declaration_identity(declaration));
     Ok(())
@@ -1029,6 +1129,7 @@ impl Package {
             StructureDeclaration::decode(&self.manifest, &declaration.canonical_value())?;
         let representation = validate_representation_requirements(representation_requirements)?;
         let mut member_types = Vec::new();
+        let mut inherited = BTreeSet::new();
         for parent in &declaration.parents {
             let summary = resolved.lookup(&parent.struct_impl_hash)?;
             if summary.copy_policy == CopyPolicy::Forbidden
@@ -1039,7 +1140,28 @@ impl Package {
                     parent.name
                 )));
             }
+            // C08: an own field or parent alias must not redefine an
+            // inherited member name. Every parent's recursive surface joins
+            // the inherited set, so each own entry below is checked against
+            // the whole parent tree.
+            inherited.extend(resolved.member_surface(&parent.struct_impl_hash)?);
             member_types.push(json!(summary.identity_hash));
+        }
+        for field in &declaration.fields {
+            if inherited.contains(&field.name) {
+                return Err(invalid(format!(
+                    "own field {:?} redefines an inherited field of {:?}; inherited member names are distinct from own fields",
+                    field.name, declaration.name
+                )));
+            }
+        }
+        for parent in &declaration.parents {
+            if inherited.contains(&parent.name) {
+                return Err(invalid(format!(
+                    "parent alias {:?} redefines an inherited member name of {:?}; choose an alias distinct from every inherited member",
+                    parent.name, declaration.name
+                )));
+            }
         }
         for field in &declaration.fields {
             member_types.push(member_kind(&self.manifest, &field.r#type, &|hash| {
@@ -1062,6 +1184,20 @@ impl Package {
                             .ok()
                     })
             };
+            // A subobject joins the tracked surface when its own revision
+            // carries a contract in this package (the staging rule keeps
+            // attached contracts local); the declaration being staged is
+            // tracked by its own attachment.
+            let contracted = |name: &str| -> bool {
+                name == declaration.name
+                    || structures.values().any(|row| {
+                        row["canonical_declaration"]["name"] == json!(name)
+                            && row
+                                .get("contract_hash")
+                                .and_then(Value::as_str)
+                                .is_some_and(|hash| self.tables["contracts"].contains_key(hash))
+                    })
+            };
             validate_structure_contract(
                 contract["contract_kind"]
                     .as_str()
@@ -1069,6 +1205,7 @@ impl Package {
                 contract.get("state_signature"),
                 &declaration,
                 &lookup,
+                &contracted,
             )?;
         }
         let identity_hash = structure_identity_hash(STRUCT_AGGREGATE_KIND, &member_types)?;
@@ -1262,6 +1399,12 @@ pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
                     struct_impl_hash: row.struct_impl_hash.clone(),
                     identity_hash: type_values.identity_hash.clone(),
                     copy_policy: declaration.copy_policy,
+                    member_names: direct_member_names(&declaration),
+                    parent_pins: declaration
+                        .parents
+                        .iter()
+                        .map(|parent| parent.struct_impl_hash.clone())
+                        .collect(),
                 })?;
                 declarations.insert(row.struct_impl_hash.clone(), declaration);
             }
@@ -1298,6 +1441,7 @@ pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
             return Err(invalid("structure type pin requires a structure type row"));
         };
         let mut expected = Vec::new();
+        let mut inherited = BTreeSet::new();
         for parent in &declaration.parents {
             let summary = summaries.lookup(&parent.struct_impl_hash)?;
             if summary.copy_policy == CopyPolicy::Forbidden
@@ -1308,7 +1452,24 @@ pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
                     parent.name
                 )));
             }
+            inherited.extend(summaries.member_surface(&parent.struct_impl_hash)?);
             expected.push(json!(summary.identity_hash));
+        }
+        for field in &declaration.fields {
+            if inherited.contains(&field.name) {
+                return Err(invalid(format!(
+                    "structure {hash}: own field {:?} redefines an inherited field",
+                    field.name
+                )));
+            }
+        }
+        for parent in &declaration.parents {
+            if inherited.contains(&parent.name) {
+                return Err(invalid(format!(
+                    "structure {hash}: parent alias {:?} redefines an inherited member name",
+                    parent.name
+                )));
+            }
         }
         for field in &declaration.fields {
             expected.push(member_kind(manifest, &field.r#type, &|target| {
@@ -1334,11 +1495,26 @@ pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
                 };
                 StructureDeclaration::decode(manifest, &values.canonical_declaration).ok()
             };
+            // A subobject joins the tracked surface when its own revision
+            // carries an attached contract in the graph; the declaration
+            // carrying this attachment is tracked by definition.
+            let contracted = |name: &str| -> bool {
+                name == declaration.name
+                    || graph.objects().any(|node| {
+                        if let Row::Structure(values) = &node.object().row {
+                            if values.canonical_declaration["name"] == json!(name) {
+                                return values.contract_hash.is_some();
+                            }
+                        }
+                        false
+                    })
+            };
             validate_structure_contract(
                 &contract.contract_kind,
                 contract.state_signature.as_ref(),
                 declaration,
                 &lookup,
+                &contracted,
             )?;
         }
     }

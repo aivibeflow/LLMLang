@@ -496,12 +496,85 @@ defines; the default representation claims no descriptor because its
 placement stays a compiler decision. `F80` fields and the SIMD vector kinds
 are outside the supported C-layout slice in this stage.
 
-State obligations and composition checks (plan-classes C05–C06) and managed
-regions with all-or-nothing publication (C07) keep this reference spelling;
-the reserved region primitives (`region_admit`, `region_lock`,
-`region_unlock`, `region_publish`) and the update protocol they enforce are
-documented in the server source (`draft/src/server/regions.rs`) and staged
-in TODO.md. [Class plan](../../plan-classes.md)
+State obligations and composition checks (plan-classes C05–C06), managed
+regions with all-or-nothing publication (C07), and ordered parent subobjects
+(C08) keep this reference spelling; the reserved region primitives
+(`region_admit`, `region_lock`, `region_unlock`, `region_publish`) and the
+update protocol they enforce are documented in the server source
+(`draft/src/server/regions.rs`) and staged in TODO.md. [Class plan](../../plan-classes.md)
+
+#### Parent subobjects and inherited members
+
+LLMLang `1.5.8.0.0` composes inheritance from ordered parent subobjects.
+A declaration lists `parents` entries `{name, struct_impl_hash}`: the alias
+names the parent's subobject inside the child, and the exact pin fixes the
+parent revision. Parent aliases and own fields are one member surface —
+parent aliases come first, then own fields — and a record literal or a
+deferred initialization must initialize every parent subobject explicitly,
+in declaration order, before the own fields:
+
+```text
+let left = trace::Left { d: trace::Base { id: 1 }, m: trace::Mark { tag: 9, kind: true }, extra: 2 };
+let right = trace::Right { d: trace::Base { id: 4 }, extra: 5 };
+trace::Child { left: left, right: right, own: 3 }
+```
+
+Members are reached through their complete path, parent aliases included:
+
+```text
+child.left.d.id        // the left parent's base subobject, field id
+child.right.d.id       // the right parent's own base subobject — a distinct slot
+child.left.m.tag       // two alias levels down
+```
+
+The diamond keeps two base subobjects: the two paths to `D` address
+different storage, and each parent subobject keeps its exact revision,
+contract, and cleanup. A parent's copy prohibition propagates through every
+inheritance level, and the derived C layout places the parent subobjects
+first, in declaration order, at distinct offsets.
+
+An inherited member name may be used without qualification when exactly one
+path reaches it in the parent tree; a name that several paths reach (the
+diamond's duplicated `id`, the shared alias `d`) is an ambiguity diagnostic
+and must be spelled through its parent path. A name the tree does not carry
+is unknown. Composition fields do not join the inherited surface: a nested
+value's members stay behind their component path.
+
+```text
+child.tag              // accepted: only the left subtree carries `tag`
+child.id               // rejected: matches left.d.id and right.d.id
+child.d                // rejected: matches left.d and right.d
+child.ghost            // rejected: no member of the tree
+```
+
+An own field or a parent alias may not redefine an inherited member name —
+the declaration is rejected at staging, so every unqualified name is
+unambiguous by construction. A child's attached contract names every
+contracted subobject's leaves under their complete paths next to its own
+leaves (`left.d.id`), and a write to one inherited path derives both the
+base's obligations (the leaf owner) and the child's enclosing obligations;
+an explicit parent borrow keeps those enclosing obligations as observations
+at the borrow boundary.
+
+Invalid forms:
+
+```text
+fn f(c: &trace.Child) -> I64 { c.look() }
+                                    // rejected: no inherited method selection —
+                                    // `trace.Child.look` is not selected; use
+                                    // c.left.d.look() on the checked projection
+fn g(b: &trace.Base) -> I64 { b.id }
+fn h(c: trace.Child) -> I64 { g(c) }
+                                    // rejected: no implicit parent conversion —
+                                    // argument types match exactly
+```
+
+Teardown observes the reverse order: own fields in reverse declaration
+order first, then the parents in reverse declaration order, each
+subobject's parts recursively. A factory that fails partway through
+construction destroys only the initialized parts, in reverse order. There
+is no implicit upcast, no inherited method selection, no virtual base, and
+no C++ class ABI anywhere in this edition.
 
 ## Native source syntax
 
