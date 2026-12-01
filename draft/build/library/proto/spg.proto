@@ -155,4 +155,11 @@ message VerificationRunRecord {
   optional string toolchain_digest = 5;
   optional string evidence_ref = 6;
   optional string checked_at = 7;
+  // Denormalized from the discharged obligation row so a cache lookup is
+  // self-contained: a run is eligible only when both hashes match the
+  // active obligation (fail-closed).
+  optional string verification_context_hash = 8;
+  // The implementation identity the run was produced for; empty for
+  // contract-level runs (state compatibility probes).
+  optional string implementation_hash = 9;
 }

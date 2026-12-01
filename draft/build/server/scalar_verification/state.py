@@ -845,21 +845,30 @@ class Emitter:
         return received
 
 
-def build_obligations(program):
-    """Return the Boogie source and the expected check list."""
+def build_obligations(program, due_functions=None, due_contracts=None):
+    """Return the Boogie source and the expected check list.
+
+    ``due_functions`` (a set of implementation hashes) restricts which
+    callables emit a ``body_`` procedure: cached callables contribute only
+    their ``required_`` spec, which callers still verify against. None (the
+    default) emits every body, preserving the full-batch behavior.
+    ``due_contracts`` restricts the compatibility probes the same way; the
+    caller-facing specs of skipped contracts are unaffected.
+    """
     batch = Program(program)
     declarations = [SUPPORT]
     checks = []
     for impl in sorted(batch.by_hash):
         function = batch.by_hash[impl]
         emitter = Emitter(batch, function)
-        declarations.append(emitter.body())
+        if due_functions is None or impl in due_functions:
+            declarations.append(emitter.body())
+            checks.append({
+                "function": emitter.alias,
+                "impl_hash": impl,
+                "body_procedure": f"body_{emitter.alias}",
+            })
         declarations.append(emitter.required())
-        checks.append({
-            "function": emitter.alias,
-            "impl_hash": impl,
-            "body_procedure": f"body_{emitter.alias}",
-        })
     probe_index = 0
     for contract in batch.contracts:
         if contract["compatibility"] == "disabled":
@@ -868,6 +877,8 @@ def build_obligations(program):
             continue
         invariants = [rule for rule in contract["rules"] if rule["kind"] == "invariant"]
         if not invariants:
+            continue
+        if due_contracts is not None and contract["contract_hash"] not in due_contracts:
             continue
         name = f"compat_{probe_index}"
         probe_index += 1
@@ -1256,10 +1267,16 @@ def _record_dispositions(output, checks, program):
         )
 
 
-def verify(program, *, boogie="boogie", z3=None, timeout=30):
-    """Verify the state program snapshot under the Boogie + Z3 policy."""
+def verify(program, *, boogie="boogie", z3=None, timeout=30,
+           due_functions=None, due_contracts=None):
+    """Verify the state program snapshot under the Boogie + Z3 policy.
+
+    ``due_functions`` and ``due_contracts`` select the subset of obligations
+    the run cache could not serve; see [`build_obligations`]."""
     try:
-        source, checks = build_obligations(program)
+        source, checks = build_obligations(
+            program, due_functions=due_functions, due_contracts=due_contracts,
+        )
     except (UnsupportedState, ContractError, ValueError, KeyError) as exc:
         return {"status": "UNSUPPORTED", "diagnostic": str(exc), "checks": []}
     batch = Program(program)

@@ -16,6 +16,7 @@ mod state_obligations;
 mod syscall_contracts;
 mod upgrade;
 mod verification_report;
+mod verification_runs;
 
 use changes::Selection;
 use fs2::FileExt;
@@ -130,6 +131,12 @@ struct State {
     sequence: u64,
     snapshots: BTreeMap<String, Program>,
     workspaces: BTreeMap<String, Workspace>,
+    /// The server's monotonic verification-run clock: every verify that
+    /// records runs advances it by one, and the recorded runs carry its
+    /// value in `checked_at`. No wall-clock timestamps: package snapshots
+    /// must stay deterministic.
+    #[serde(default)]
+    verification_run_clock: u64,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -146,12 +153,38 @@ struct PendingCommit {
     snapshot_id: String,
 }
 
+/// The run-cache plan of one verify: what the cache can serve, what is due,
+/// and the material the report merge and run recording need.
+#[derive(Default)]
+struct CachePlan {
+    /// Workspace verification reads and writes the cache; the build path
+    /// verifies transiently and never touches it.
+    enabled: bool,
+    index: verification_runs::ObligationIndex,
+    partition: verification_runs::Partition,
+    toolchain: Option<String>,
+    /// At least one scalar-contour obligation is due.
+    scalar_due: bool,
+    /// The due state duties: callables whose bodies must be emitted, and
+    /// contracts whose compatibility probes must run.
+    state_due_functions: BTreeSet<String>,
+    state_due_probes: BTreeSet<String>,
+    cached_floating: Vec<Value>,
+    /// The verifier's stable state aliases and contract modes, for the
+    /// cached-entry synthesis.
+    aliases: BTreeMap<String, String>,
+    modes: BTreeMap<String, String>,
+}
+
 pub struct Server {
     root: PathBuf,
     python: String,
     backend: PathBuf,
     principal_uid: u32,
     state: State,
+    /// Memoized verifier toolchain digest (see
+    /// [`verification_runs`]): probed once per server process.
+    toolchain: std::cell::RefCell<Option<String>>,
     _lock: File,
 }
 
@@ -210,6 +243,7 @@ impl Server {
             python: python.into(),
             backend: backend.canonicalize()?,
             principal_uid: metadata.uid(),
+            toolchain: std::cell::RefCell::new(None),
             _lock: lock,
         };
         check_state_layout(&server.state)?;
@@ -261,13 +295,25 @@ impl Server {
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
                 let args: RevisionInput = serde_json::from_value(args)?;
-                let result = self.verify_revision(&args)?;
+                let (result, runs) = self.verify_revision(&args)?;
                 let mut next = self.state.clone();
-                next.workspaces
-                    .get_mut(&args.workspace_id)
-                    .unwrap()
-                    .reports
-                    .insert(args.expected_revision, result.clone());
+                if !runs.is_empty() {
+                    // The recorded runs carry the next clock value; advance
+                    // the server's counter so later verifies stay ordered.
+                    next.verification_run_clock = self.state.verification_run_clock + 1;
+                }
+                let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
+                {
+                    let runs_table = workspace
+                        .program
+                        .tables
+                        .get_mut("verification_runs")
+                        .unwrap();
+                    for (_, row) in runs {
+                        verification_runs::record(runs_table, row);
+                    }
+                }
+                workspace.reports.insert(args.expected_revision, result.clone());
                 self.store(next)?;
                 Ok(result)
             }
@@ -303,11 +349,15 @@ impl Server {
     }
 
     fn open_workspace(&mut self, mut next: State, id: &str) -> Result<Value> {
-        let program = next
+        let mut program = next
             .snapshots
             .get(id)
             .ok_or_else(|| missing("unknown snapshot"))?
             .clone();
+        // Normalize the working copy: re-derive the obligation rows over
+        // the combined closure (a snapshot may predate the scalar evidence
+        // rows) and drop runs for inactive obligations.
+        self.validate_edit(&mut program)?;
         next.sequence = next
             .sequence
             .checked_add(1)
@@ -540,7 +590,7 @@ impl Server {
             }
         }
         process_contract::cases(program, &package)?;
-        self.backend("validate", program, &package, None)?;
+        let (_, _) = self.backend("validate", program, &package, None)?;
         Ok(package)
     }
 
@@ -753,7 +803,7 @@ impl Server {
             Ok(false)
         };
         if requires_proof()? {
-            let report = self.backend("verify", program, package, Some(&emitted))?;
+            let (report, _) = self.backend("verify", program, package, Some(&emitted))?;
             if !matches!(
                 report["report"]["status"].as_str(),
                 Some("VERIFIED" | "PARTIALLY_VERIFIED")
@@ -769,6 +819,13 @@ impl Server {
         Ok(output)
     }
 
+    /// The scalar evidence kinds a snapshot may predate (they were added
+    /// with the verification run cache): stored tables may omit them, and
+    /// [`Server::open_workspace`] re-derives them for every working copy.
+    fn is_evidence_kind(kind: &str) -> bool {
+        matches!(kind, "body_conformance" | "public_refinement")
+    }
+
     fn validate_sources(&self, program: &Program, package: &Package) -> Result<()> {
         let derived = self.call_rows(program, package)?;
         let actual: BTreeMap<_, _> = program.tables["verification_obligations"]
@@ -776,12 +833,29 @@ impl Server {
             .filter(|(_, row)| {
                 matches!(
                     row["kind"].as_str(),
-                    Some("call_compatibility") | Some(state_obligations::OBLIGATION_KIND)
+                    Some("call_compatibility")
+                        | Some("body_conformance")
+                        | Some("public_refinement")
+                        | Some(state_obligations::OBLIGATION_KIND)
                 )
             })
             .map(|(key, row)| (key.clone(), row.clone()))
             .collect();
-        if derived != actual {
+        // The stored rows must never disagree with the resolved source:
+        // every stored row must exist in the derivation verbatim, and the
+        // derivation may only add scalar evidence rows (a snapshot that
+        // predates them; the working copy re-derives them on open).
+        for (key, row) in &actual {
+            if derived.get(key) != Some(row) {
+                return Err(validation(
+                    "verification obligations disagree with the resolved source",
+                ));
+            }
+        }
+        if derived
+            .iter()
+            .any(|(key, row)| !actual.contains_key(key) && !Self::is_evidence_kind(row["kind"].as_str().unwrap_or_default()))
+        {
             return Err(validation(
                 "verification obligations disagree with the resolved source",
             ));
@@ -846,9 +920,54 @@ impl Server {
             }
         }
         let mut rows = obligations::rows(package, &calls)?;
+        rows.extend(obligations::evidence_rows(&program.package(), package)?);
         let state = state_obligations::derive(&program.tables, package, &context, &catalogs)?;
         rows.extend(state.rows);
         Ok(rows)
+    }
+
+    /// The verifier toolchain digest, probed once per server process. A
+    /// cached run is eligible only under the current digest, so a
+    /// toolchain upgrade invalidates all prior evidence (fail-closed: an
+    /// unavailable toolchain yields no digest and no cache reuse).
+    fn toolchain_digest(&self) -> Result<String> {
+        if let Some(digest) = self.toolchain.borrow().as_ref() {
+            return Ok(digest.clone());
+        }
+        let reply = self.run_backend(&json!({"action": "toolchain"}))?;
+        if reply["ok"] != true {
+            return Err(ServerError::new(
+                "ToolError",
+                reply["message"].as_str().unwrap_or("the verifier toolchain is unavailable"),
+            ));
+        }
+        let digest = reply["toolchain_digest"]
+            .as_str()
+            .ok_or_else(|| ServerError::new("ToolError", "the backend reported no toolchain digest"))?
+            .to_owned();
+        *self.toolchain.borrow_mut() = Some(digest.clone());
+        Ok(digest)
+    }
+
+    fn run_backend(&self, request: &Value) -> Result<Value> {
+        let input = serde_json::to_vec(request)?;
+        let mut child = Command::new(&self.python)
+            .arg(&self.backend)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()?;
+        let write = child.stdin.take().unwrap().write_all(&input);
+        let output = child.wait_with_output()?;
+        write?;
+        if !output.status.success() {
+            return Err(ServerError::new(
+                "ToolError",
+                String::from_utf8_lossy(&output.stderr).trim(),
+            ));
+        }
+        serde_json::from_slice(&output.stdout)
+            .map_err(|error| ServerError::new("ToolError", error.to_string()))
     }
 
     fn backend(
@@ -857,7 +976,7 @@ impl Server {
         program: &Program,
         package: &Package,
         roots: Option<&BTreeSet<&str>>,
-    ) -> Result<Value> {
+    ) -> Result<(Value, BTreeMap<String, Value>)> {
         let version_hash = program.tables["versions"]
             .values()
             .find(|row| row["version"].as_str() == program.selection.version.as_deref())
@@ -905,6 +1024,7 @@ impl Server {
         let mut boundaries = primitive_contracts::Boundaries::default();
         let mut syscalls = syscall_contracts::Boundaries::default();
         let mut syscall_checks = Vec::new();
+        let mut cache = CachePlan::default();
         if action == "validate" {
             for (&hash, checks) in &obligations {
                 if let Some(signature) =
@@ -951,19 +1071,138 @@ impl Server {
                 .collect();
             syscalls = syscall_contracts::resolve(package, &checked, &wrappers, &boundaries)?;
             unsupported.append(&mut syscalls.missing);
+
+            // The run-cache partition. Workspace verification reads and
+            // writes the cache; the build path (roots) verifies
+            // transiently and never touches it. The toolchain digest is
+            // probed whenever the revision carries obligations: cache
+            // validity and fresh run rows are both pinned to it.
+            cache.enabled = roots.is_none();
+            cache.index = verification_runs::ObligationIndex::build(&program.tables);
+            if cache.enabled && !cache.index.rows.is_empty() {
+                let toolchain = self.toolchain_digest()?;
+                cache.partition = verification_runs::partition(
+                    &cache.index,
+                    &program.tables["verification_runs"],
+                    &toolchain,
+                );
+                cache.toolchain = Some(toolchain);
+            }
+            let index = &cache.index;
+            let partition = &cache.partition;
+            let due_kind = |obligation_hash: &str| -> String {
+                index
+                    .rows
+                    .get(obligation_hash)
+                    .and_then(|row| row["kind"].as_str())
+                    .unwrap_or_default()
+                    .to_owned()
+            };
+            let state_row =
+                |obligation_hash: &str| due_kind(obligation_hash) == state_obligations::OBLIGATION_KIND;
+            // A scalar-kind row of a state-scope callable is discharged by
+            // the state contour (provided conformance rides the state
+            // body), so it gates the state batch, never the scalar batch.
+            cache.scalar_due = partition.due.iter().any(|obligation_hash| {
+                let row = &index.rows[obligation_hash.as_str()];
+                let caller_in_state_scope = state
+                    .scope
+                    .contains(row["caller_impl_hash"].as_str().unwrap_or_default());
+                verification_runs::SCALAR_ROW_KINDS
+                    .contains(&row["kind"].as_str().unwrap_or_default())
+                    && !caller_in_state_scope
+            });
+            let mut state_due_functions = BTreeSet::new();
+            let mut state_due_probes = BTreeSet::new();
+            for obligation_hash in &partition.due {
+                if !state_row(obligation_hash) {
+                    continue;
+                }
+                let row = &index.rows[obligation_hash.as_str()];
+                if let Some(caller) = row["caller_impl_hash"].as_str() {
+                    state_due_functions.insert(caller.to_owned());
+                }
+                if let Some(contract) = row["public_contract_hash"].as_str() {
+                    state_due_probes.insert(contract.to_owned());
+                }
+            }
+            // A contract that would carry a compatibility probe but has no
+            // obligation rows at all (no callable writes its revision)
+            // always re-runs its probe: fail-closed.
+            for contract in state.program["contracts"].as_array().into_iter().flatten() {
+                let probe_due = contract["compatibility"].as_str() != Some("disabled")
+                    && contract["rules"]
+                        .as_array()
+                        .is_some_and(|rules| rules.iter().any(|rule| rule["kind"] == "invariant"));
+                if !probe_due {
+                    continue;
+                }
+                let Some(hash) = contract["contract_hash"].as_str() else {
+                    continue;
+                };
+                if !index.state_by_contract.contains_key(hash) {
+                    state_due_probes.insert(hash.to_owned());
+                }
+            }
+            cache.aliases = state
+                .scope
+                .iter()
+                .enumerate()
+                .map(|(position, impl_hash)| (impl_hash.clone(), format!("state_{position}")))
+                .collect();
+            cache.modes = state
+                .program["contracts"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|contract| {
+                    Some((
+                        contract["contract_hash"].as_str()?.to_owned(),
+                        contract["compatibility"].as_str()?.to_owned(),
+                    ))
+                })
+                .collect();
             let mut rules_by_contract = BTreeMap::<&str, Vec<&Value>>::new();
             for rule in package.tables["contract_rules"].values() {
                 if let Some(id) = rule["contract_hash"].as_str() {
                     rules_by_contract.entry(id).or_default().push(rule);
                 }
             }
+            let check_row = |check: &Value, hash: &str| -> Option<String> {
+                let kind = check["kind"].as_str()?;
+                let contract = check["contract_hash"].as_str().unwrap_or_default();
+                match kind {
+                    "body_conformance" => index.body.get(hash).cloned(),
+                    "public_refinement" => index
+                        .refinement
+                        .get(&(hash.to_owned(), contract.to_owned()))
+                        .cloned(),
+                    "callee_precondition" => index
+                        .edge
+                        .get(&(
+                            hash.to_owned(),
+                            check["callee_impl_hash"].as_str().unwrap_or_default().to_owned(),
+                            contract.to_owned(),
+                        ))
+                        .cloned(),
+                    "call_refinement" => index
+                        .refinement
+                        .get(&(hash.to_owned(), contract.to_owned()))
+                        .cloned(),
+                    _ => None,
+                }
+            };
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
             for (&hash, checks) in &obligations {
                 let row = &package.tables["functions"][hash];
                 let dependencies = boundaries.dependencies.get(hash);
                 if dependencies.is_none() && scalar_source::supported_signature(package, row) {
-                    pending.push(hash);
+                    // The scalar Boogie batch is contour-granular: it runs
+                    // only when some scalar obligation is due.
+                    if !cache.enabled || cache.scalar_due {
+                        pending.push(hash);
+                    }
                     continue;
                 }
                 let float_signature = dependencies
@@ -1001,13 +1240,26 @@ impl Server {
                         .as_ref()
                         .filter(|_| float_verification::handles(&check))
                     {
-                        floating_jobs.push(float_verification::job(
-                            package,
-                            hash,
-                            signature.clone(),
-                            &check,
-                            Some((&program.name, &catalogs, &boundaries.floating_models)),
-                        )?);
+                        // Floating jobs are independent, so caching is per
+                        // check: a check whose obligation is cached is
+                        // answered from the cache.
+                        let obligation = check_row(&check, hash);
+                        let cached_run = obligation
+                            .as_deref()
+                            .and_then(|obligation| partition.cached.get(obligation));
+                        if let Some(run) = cached_run {
+                            cache
+                                .cached_floating
+                                .push(verification_runs::cached_floating_entry(&check, run));
+                        } else {
+                            floating_jobs.push(float_verification::job(
+                                package,
+                                hash,
+                                signature.clone(),
+                                &check,
+                                Some((&program.name, &catalogs, &boundaries.floating_models)),
+                            )?);
+                        }
                     } else {
                         check["implementation_hash"] = json!(hash);
                         if let Some(primitives) = dependencies {
@@ -1035,7 +1287,7 @@ impl Server {
                             "primitive_implementation_hashes": primitives,
                             "reason": "the integer verifier cannot use native primitive contracts",
                         }));
-                    } else {
+                    } else if !cache.enabled || cache.scalar_due {
                         pending.push(hash);
                     }
                 }
@@ -1057,12 +1309,49 @@ impl Server {
                     && !boundaries.dependencies.contains_key(hash)
             }));
             checked = proof_scope;
-            state_program = state.program.clone();
-            // The publication gate (restored by C05): a required state proof
-            // that is missing, unknown, unsupported, or failed blocks the
-            // revision. The early return only covers revisions with no
-            // scalar, floating, or state duties at all.
             let state_active = !state.is_empty();
+            let state_due =
+                !state_due_functions.is_empty() || !state_due_probes.is_empty();
+            cache.state_due_functions = state_due_functions;
+            cache.state_due_probes = state_due_probes;
+            if cache.enabled
+                && !partition.cached.is_empty()
+                && !cache.scalar_due
+                && !state_due
+                && unsupported.is_empty()
+                && floating_jobs.is_empty()
+            {
+                // Everything the revision owes is served from the cache:
+                // no verifier run at all. Unsupported state proofs would
+                // have joined `unsupported` and force a fresh run; probe
+                // contracts without obligation rows stay due above.
+                let (cached_functions, cached_probes) = verification_runs::cached_state_entries(
+                    partition,
+                    index,
+                    &cache.aliases,
+                    &cache.modes,
+                );
+                let mut reply = json!({
+                    "ok": true,
+                    "report": {
+                        "status": "VERIFIED",
+                        "checks": verification_runs::cached_scalar_checks(
+                            &cache.partition,
+                            &cache.index,
+                        ),
+                        "state_checks": {
+                            "status": "VERIFIED",
+                            "checks": [],
+                            "functions": cached_functions,
+                            "compatibility": cached_probes,
+                        },
+                        "no_behavioral_obligations": no_behavioral_obligations,
+                        "primitive_boundaries": boundaries.rows,
+                    },
+                });
+                syscalls.attach(&mut reply, syscall_checks);
+                return Ok((reply, BTreeMap::new()));
+            }
             if checked.is_empty() && floating_jobs.is_empty() && !state_active {
                 let mut reply = if unsupported.is_empty() {
                     let status = if boundaries.rows.is_empty() {
@@ -1085,7 +1374,13 @@ impl Server {
                     })
                 };
                 syscalls.attach(&mut reply, syscall_checks);
-                return Ok(reply);
+                return Ok((reply, BTreeMap::new()));
+            }
+            // The state batch runs only when some state duty is due; its
+            // due sets travel with the request so the verifier emits
+            // cached callables as spec-only procedures.
+            if state_due {
+                state_program = state.program.clone();
             }
         }
         let mut tables = package.tables.clone();
@@ -1135,6 +1430,18 @@ impl Server {
             .entry_point
             .as_deref()
             .filter(|hash| tables["functions"].contains_key(*hash));
+        // The scalar Boogie batch is exactly the functions sent with
+        // bodies; its dispositions drive the run recording below.
+        let scalar_ran = !tables["functions"].is_empty();
+        let batched: BTreeSet<String> = tables["functions"].keys().cloned().collect();
+        let state_due = if state_program.is_null() {
+            Value::Null
+        } else {
+            json!({
+                "functions": cache.state_due_functions,
+                "contracts": cache.state_due_probes,
+            })
+        };
         let request = json!({
             "action": action,
             "package": {"manifest": package.manifest, "tables": tables},
@@ -1142,25 +1449,9 @@ impl Server {
             "version_hash": version_hash,
             "floating_jobs": floating_jobs,
             "state_program": state_program,
+            "state_due": state_due,
         });
-        let input = serde_json::to_vec(&request)?;
-        let mut child = Command::new(&self.python)
-            .arg(&self.backend)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()?;
-        let write = child.stdin.take().unwrap().write_all(&input);
-        let output = child.wait_with_output()?;
-        write?;
-        if !output.status.success() {
-            return Err(ServerError::new(
-                "ToolError",
-                String::from_utf8_lossy(&output.stderr).trim(),
-            ));
-        }
-        let mut reply: Value = serde_json::from_slice(&output.stdout)
-            .map_err(|error| ServerError::new("ToolError", error.to_string()))?;
+        let mut reply = self.run_backend(&request)?;
         if reply["ok"] != true && !(action == "verify" && reply["report"].is_object()) {
             let code = match reply["code"].as_str() {
                 Some("UnsupportedProfile") => "UnsupportedProfile",
@@ -1190,13 +1481,101 @@ impl Server {
             reply["report"]["primitive_boundaries"] = json!(boundaries.rows);
             syscalls.attach(&mut reply, syscall_checks);
         }
-        Ok(reply)
+        if action == "verify" && cache.enabled {
+            // Mark the fresh evidence, then fold in what the cache served.
+            if let Some(entries) = reply["report"]["checks"].as_array_mut() {
+                for entry in entries.iter_mut() {
+                    entry["evidence"] = json!("fresh");
+                }
+                entries.extend(verification_runs::cached_scalar_checks(
+                    &cache.partition,
+                    &cache.index,
+                ));
+            }
+            let (cached_functions, cached_probes) = verification_runs::cached_state_entries(
+                &cache.partition,
+                &cache.index,
+                &cache.aliases,
+                &cache.modes,
+            );
+            match reply["report"]["state_checks"].as_object_mut() {
+                Some(state_checks) => {
+                    for key in ["functions", "compatibility"] {
+                        if let Some(entries) =
+                            state_checks.get_mut(key).and_then(Value::as_array_mut)
+                        {
+                            for entry in entries.iter_mut() {
+                                entry["evidence"] = json!("fresh");
+                            }
+                        }
+                    }
+                    state_checks
+                        .entry("functions")
+                        .or_insert_with(|| json!([]))
+                        .as_array_mut()
+                        .expect("functions array")
+                        .extend(cached_functions);
+                    state_checks
+                        .entry("compatibility")
+                        .or_insert_with(|| json!([]))
+                        .as_array_mut()
+                        .expect("compatibility array")
+                        .extend(cached_probes);
+                }
+                None => {
+                    reply["report"]["state_checks"] = json!({
+                        "status": "VERIFIED",
+                        "checks": [],
+                        "functions": cached_functions,
+                        "compatibility": cached_probes,
+                    });
+                }
+            }
+            if let Some(entries) = reply["report"]["floating_checks"].as_array_mut() {
+                for entry in entries.iter_mut() {
+                    entry["evidence"] = json!("fresh");
+                }
+                entries.extend(cache.cached_floating.iter().cloned());
+            } else if !cache.cached_floating.is_empty() {
+                reply["report"]["floating_checks"] =
+                    json!(cache.cached_floating);
+            }
+            // Record the runs for the evidence this verification
+            // established. Fresh entries never carry a cache marker, so
+            // reuse cannot rewrite a run.
+            let clock = self.state.verification_run_clock + 1;
+            let excluded: BTreeSet<String> = boundaries
+                .dependencies
+                .keys()
+                .map(|hash| (*hash).to_owned())
+                .collect();
+            let runs = verification_runs::fresh_runs(
+                &reply["report"],
+                &cache.partition,
+                &cache.index,
+                scalar_ran,
+                &batched,
+                &excluded,
+                cache.toolchain.as_deref().unwrap_or(""),
+                clock,
+            )?;
+            return Ok((reply, runs));
+        }
+        Ok((reply, BTreeMap::new()))
     }
 
-    fn verify_revision(&self, args: &RevisionInput) -> Result<Value> {
+    /// Verify one workspace revision and return the merged report together
+    /// with the verification runs the verification recorded. The caller
+    /// persists the runs into the workspace's program (verify) or the
+    /// staged package snapshot (commit), so the evidence cache travels
+    /// with the package.
+    fn verify_revision(
+        &self,
+        args: &RevisionInput,
+    ) -> Result<(Value, BTreeMap<String, Value>)> {
         let program = &self.checked_workspace(args)?.program;
         let package = self.validate(program)?;
-        let mut report = self.backend("verify", program, &package, None)?;
+        let (mut report, runs) = self.backend("verify", program, &package, None)?;
         let cases = process_contract::cases(program, &package)?;
         if !cases.is_empty() {
             let selected = &cases[0]["implementation_hash"];
@@ -1237,29 +1616,33 @@ impl Server {
             }
         }
         let failures = verification_report::failures(&package, &report["report"])?;
-        Ok(json!({
+        Ok((json!({
             "workspace_id": args.workspace_id,
             "revision": args.expected_revision,
             "report": report,
             "failures": failures,
-        }))
+        }), runs))
     }
 
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
-        let workspace = self.checked_workspace(&args)?.clone();
-        let program = &workspace.program;
-        let version = program
-            .selection
-            .version
-            .as_deref()
-            .ok_or_else(|| invalid("select a package version first"))?;
-        safe_name(version)?;
-        if program.tables["bindings"].is_empty() && program.selection.entry_point.is_none() {
-            return Err(validation("package must select an export or entry point"));
+        let mut workspace = self.checked_workspace(&args)?.clone();
+        {
+            let program = &workspace.program;
+            let version = program
+                .selection
+                .version
+                .as_deref()
+                .ok_or_else(|| invalid("select a package version first"))?;
+            safe_name(version)?;
+            if program.tables["bindings"].is_empty() && program.selection.entry_point.is_none() {
+                return Err(validation("package must select an export or entry point"));
+            }
+            // A provisional identity for the version-conflict check; the
+            // final snapshot identity is computed after the verification
+            // runs are folded into the program below.
+            self.check_version(program, &snapshot_id(program)?)?;
         }
-        let id = snapshot_id(program)?;
-        self.check_version(program, &id)?;
-        let verification = self.verify_revision(&args)?;
+        let (verification, runs) = self.verify_revision(&args)?;
         let report = &verification["report"];
         if report["ok"] != true
             || !matches!(
@@ -1285,6 +1668,20 @@ impl Server {
             .with_verification(verification));
         }
         self.checked_workspace(&args)?;
+        let recorded = !runs.is_empty();
+        if recorded {
+            let runs_table = workspace
+                .program
+                .tables
+                .get_mut("verification_runs")
+                .unwrap();
+            for (_, row) in runs {
+                verification_runs::record(runs_table, row);
+            }
+        }
+        let program = &workspace.program;
+        let id = snapshot_id(program)?;
+        self.check_version(program, &id)?;
         let path = self.package_path(program)?;
         if path.exists() {
             return Err(conflict("package destination already exists"));
@@ -1309,6 +1706,9 @@ impl Server {
             return Err(error);
         }
         let mut next = self.state.clone();
+        if recorded {
+            next.verification_run_clock = self.state.verification_run_clock + 1;
+        }
         let revised = next.workspaces.get_mut(&args.workspace_id).unwrap();
         revised.committed = Some(id.clone());
         revised.reports.insert(args.expected_revision, verification);

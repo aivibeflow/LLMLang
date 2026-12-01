@@ -1475,14 +1475,16 @@ pub(crate) fn apply(
             )));
         }
     }
-    // Verification reports apply to an accepted revision and must be regenerated.
-    for table in ["verification_obligations", "verification_runs"] {
-        candidate
-            .tables
-            .get_mut(table)
-            .expect("verification table")
-            .clear();
-    }
+    // Verification obligations apply to an accepted revision and are
+    // re-derived by the validation flow. Verification runs are retained
+    // selectively: obligations::replace drops the runs of obligations that
+    // no longer derive, so unaffected obligations keep their cached
+    // evidence (the runs writer's invalidation model).
+    candidate
+        .tables
+        .get_mut("verification_obligations")
+        .expect("verification table")
+        .clear();
     write_selection(&mut candidate, &selected, &exports)?;
     let affected_functions = affected_functions(baseline, &candidate, &seeds)?;
     *package = candidate;

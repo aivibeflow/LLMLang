@@ -2664,6 +2664,276 @@ def check_state_verification(executable, root, python):
         check_stale_evidence(client, root)
 
 
+def verification_run_entries(report):
+    """Every report entry that carries an evidence marker, across the
+    scalar, state, and floating contours."""
+    entries = list(report["checks"])
+    entries += report["state_checks"]["functions"]
+    entries += report["state_checks"]["compatibility"]
+    entries += report.get("floating_checks") or []
+    return entries
+
+
+def runs_table(stored, workspace_id):
+    """The verification runs of one workspace's program tables."""
+    return stored["workspaces"][workspace_id]["program"]["tables"]["verification_runs"]
+
+
+def assert_all_cached(report):
+    """Every evidence marker in the report must name a cached run."""
+    entries = verification_run_entries(report)
+    assert entries, report
+    for entry in entries:
+        marker = entry.get("evidence", "fresh")
+        assert marker.startswith("cached:"), (marker, entry)
+
+
+def check_verification_runs(executable, root, python):
+    """Acceptance: verification runs record each discharged obligation in
+    the workspace, valid positive runs skip the verifier on a repeat verify
+    and after commit+import, invalidation follows obligation identities
+    (footprints here), and only positive outcomes are cached."""
+    state = root / "runs-state"
+    with server(executable, state, python) as client:
+        workspace = client.call("create_package",
+                                {"name": "runlog", "language_version": "1.5.8.0.0"})
+        wid = workspace["workspace_id"]
+        declarations = client.call("apply_change_set", apply_request(wid, 0, "declarations", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_state_contract", "id": "rec_contract", "kind": "structure",
+             "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+                 {"name": "balance", "type": "I64"}, {"name": "floor", "type": "I64"}]}}],
+                  "compatibility": "static"},
+             "rules": [state_rule("invariant",
+                                  "self.balance >= 0 && self.balance <= 1000000000",
+                                  "operation_exit")]},
+            {"op": "put_structure", "id": "rec",
+             "declaration": {"name": "runlog.Rec",
+                             "fields": [{"name": "balance", "type": "I64"},
+                                        {"name": "floor", "type": "I64"}],
+                             "parents": [], "field_access": "owner",
+                             "copy_policy": "structural"},
+             "contract_hash": local("rec_contract"),
+             "representation_requirements": {}},
+            {"op": "bind_structure", "name": "runlog.Rec", "structure": local("rec"),
+             "expected_structure": None},
+        ]))
+        applied = client.call("apply_change_set",
+                              apply_request(wid, declarations["revision"], "writers", [
+            # The scalar contour: a ruled leaf and a ruled caller over it.
+            # The two-sided bound keeps the checked addition provable (the
+            # fragment aborts on i64 overflow, so the proof discharges the
+            # operation bounds against the same premise).
+            {"op": "put_contract", "id": "calc_contract",
+             "rules": [{"kind": "requires", "predicate": "0 <= value <= 1000000000"},
+                       {"kind": "ensures", "predicate": "result == value + 1"}]},
+            {"op": "put_function", "id": "step", "signature": "(value: I64) -> I64",
+             "canonical_body": "{ return value + 1; }",
+             "provided_contract": local("calc_contract")},
+            {"op": "put_function", "id": "main_step", "signature": "(value: I64) -> I64",
+             "canonical_body": [["return", {
+                 "callee_impl_hash": {"local": "step"},
+                 "required_contract_hash": {"local": "calc_contract"},
+                 "arguments": [["var", "value"]]}]],
+             "provided_contract": local("calc_contract")},
+            {"op": "put_interface", "id": "step_api", "name": "runlog.step",
+             "public_contract": local("calc_contract")},
+            {"op": "bind", "interface": local("step_api"),
+             "implementation": local("main_step"), "expected_implementation": None},
+            # The state contour: a constructor and a mutator over Rec. The
+            # bounded requires keep the invariant provable (the two-sided
+            # invariant's range and the fragment's overflow abort).
+            {"op": "put_contract", "id": "make_contract",
+             "rules": [{"kind": "requires",
+                        "predicate": "amount >= 0 && amount <= 1000000000"}]},
+            {"op": "put_function", "id": "make", "signature": "(amount: I64) -> runlog.Rec",
+             "canonical_body": "{ runlog::Rec { balance: amount, floor: 0 } }",
+             "provided_contract": local("make_contract")},
+            {"op": "put_interface", "id": "make_api", "name": "runlog.Rec.make",
+             "public_contract": local("make_contract")},
+            {"op": "bind", "interface": local("make_api"), "implementation": local("make"),
+             "expected_implementation": None},
+            {"op": "put_contract", "id": "set_contract",
+             "rules": [{"kind": "requires", "predicate": "next >= 0 && next <= 1000000000"}]},
+            {"op": "put_function", "id": "set_balance",
+             "signature": "(self: &mut runlog.Rec, next: I64) -> I64",
+             "canonical_body": "{ self.balance = next; self.balance }",
+             "provided_contract": local("set_contract")},
+            {"op": "put_interface", "id": "set_api", "name": "runlog.Rec.set_balance",
+             "public_contract": local("set_contract")},
+            {"op": "bind", "interface": local("set_api"),
+             "implementation": local("set_balance"), "expected_implementation": None},
+        ]))
+        revision = applied["revision"]
+
+        # The first verify runs every contour and records a run per
+        # discharged obligation, visibly marked fresh.
+        first = client.call("verify_workspace", scope(workspace, revision))
+        assert first["report"]["ok"], first
+        report = first["report"]["report"]
+        assert report["status"] == "VERIFIED", report
+        fresh_markers = verification_run_entries(report)
+        assert fresh_markers, report
+        assert all(entry.get("evidence") == "fresh" for entry in fresh_markers), fresh_markers
+        state_entries = {entry["impl_hash"]: entry
+                         for entry in report["state_checks"]["functions"]}
+        assert set(state_entries) == {applied["identities"]["make"],
+                                      applied["identities"]["set_balance"]}, state_entries
+        assert any(check["evidence"] == "fresh" for check in report["checks"]), report["checks"]
+        probe, = report["state_checks"]["compatibility"]
+        assert probe["compatibility"] == declarations["identities"]["rec_contract"], probe
+        stored = json.loads((state / "state.json").read_bytes())
+        runs = runs_table(stored, wid)
+        assert runs, stored
+        obligations = stored["workspaces"][wid]["program"]["tables"]["verification_obligations"]
+        assert {run["obligation_hash"] for run in runs.values()} <= set(obligations), runs
+        assert all(run["status"] == "VERIFIED" for run in runs.values()), runs
+        assert all(run["verification_context_hash"]
+                   == obligations[run["obligation_hash"]]["verification_context_hash"]
+                   for run in runs.values()), runs
+
+        # The second verify of the same revision serves everything from the
+        # cache: identical statuses, cached markers, unchanged run rows.
+        second = client.call("verify_workspace", scope(workspace, revision))
+        assert second["report"]["ok"], second
+        assert second["report"]["report"]["status"] == "VERIFIED", second
+        assert_all_cached(second["report"]["report"])
+        stored = json.loads((state / "state.json").read_bytes())
+        assert runs_table(stored, wid) == runs, stored
+
+        # A footprint change (the mutator now also writes floor) re-derives
+        # the writer's obligations: the replacement provider's verify is
+        # fresh, while the untouched constructor, the replaced (but still
+        # active) provider, and the scalar contour stay cached. The
+        # contract probe re-runs because the contract's obligations
+        # changed. (A ChangeSet that removes objects clears the obligation
+        # and run tables wholesale — the C05 removal rule — so this case
+        # exercises exactly the hash-model invalidation.)
+        uri = f"llmlang://workspace/{wid}"
+        replaced = applied["identities"]["set_balance"]
+        footprint = client.call("apply_change_set", apply_request(wid, revision, "footprint", [
+            {"op": "put_function", "id": "set_balance2",
+             "signature": "(self: &mut runlog.Rec, next: I64) -> I64",
+             "canonical_body": "{ self.balance = next; self.floor = next; self.balance }",
+             "provided_contract": applied["identities"]["set_contract"]},
+            {"op": "bind", "interface": applied["identities"]["set_api"],
+             "implementation": local("set_balance2"),
+             "expected_implementation": replaced},
+        ]))
+        revision = footprint["revision"]
+        third = client.call("verify_workspace", scope(workspace, revision))
+        assert third["report"]["ok"], third
+        report = third["report"]["report"]
+        state_entries = {entry["impl_hash"]: entry
+                         for entry in report["state_checks"]["functions"]}
+        assert state_entries[footprint["identities"]["set_balance2"]][
+            "evidence"] == "fresh", state_entries
+        assert state_entries[applied["identities"]["make"]][
+            "evidence"].startswith("cached:"), state_entries
+        assert state_entries[applied["identities"]["set_balance"]][
+            "evidence"].startswith("cached:"), state_entries
+        assert all(check["evidence"].startswith("cached:")
+                   for check in report["checks"]), report["checks"]
+        probe, = report["state_checks"]["compatibility"]
+        assert probe["evidence"] == "fresh", probe
+        stored = json.loads((state / "state.json").read_bytes())
+        grown = runs_table(stored, wid)
+        assert len(grown) > len(runs), (grown, runs)
+        fourth = client.call("verify_workspace", scope(workspace, revision))
+        assert fourth["report"]["ok"], fourth
+        assert_all_cached(fourth["report"]["report"])
+
+        # Commit persists the runs into the package; a fresh import into a
+        # new server recognizes the cache without a re-run.
+        committed = client.call("commit_workspace", scope(workspace, revision))
+        assert committed["snapshot_id"], committed
+        with server(executable, root / "runs-state-import", python) as imported_server:
+            imported = imported_server.call("import_package",
+                                            {"path": str(committed["package_path"])})
+            assert imported["snapshot_id"], imported
+            reopened = imported_server.call("open_workspace",
+                                            {"snapshot_id": imported["snapshot_id"]})
+            result = imported_server.call("verify_workspace",
+                                          scope(reopened, reopened["revision"]))
+            assert result["report"]["ok"], result
+            assert_all_cached(result["report"]["report"])
+            imported_state = json.loads(
+                ((root / "runs-state-import") / "state.json").read_bytes())
+            imported_runs = imported_state["snapshots"][imported["snapshot_id"]][
+                "tables"]["verification_runs"]
+            assert imported_runs == grown, imported_runs
+
+        # Negative outcomes are never cached: a rejected mutator records no
+        # run of its own; the fixed writer runs fresh, verifies, and is
+        # then served from the cache.
+        rejected_ws = client.call("create_package",
+                                  {"name": "rejlog", "language_version": "1.5.8.0.0"})
+        rwid = rejected_ws["workspace_id"]
+        rej_declarations = client.call("apply_change_set",
+                                       apply_request(rwid, 0, "declarations", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+             "state_signature": state_signature(),
+             "rules": [state_rule("invariant", "self.balance >= 0", "operation_exit")]},
+            {"op": "put_structure", "id": "account",
+             "declaration": {"name": "rejlog.Account",
+                             "fields": [{"name": "balance", "type": "I64"}],
+                             "parents": [], "field_access": "owner",
+                             "copy_policy": "structural"},
+             "contract_hash": local("account_contract"),
+             "representation_requirements": {}},
+            {"op": "bind_structure", "name": "rejlog.Account", "structure": local("account"),
+             "expected_structure": None},
+        ]))
+        rej = client.call("apply_change_set",
+                          apply_request(rwid, rej_declarations["revision"], "writers", [
+            {"op": "put_contract", "id": "loose_contract", "rules": []},
+            {"op": "put_function", "id": "bad_set",
+             "signature": "(self: &mut rejlog.Account, next: I64) -> I64",
+             "canonical_body": "{ self.balance = next; next }",
+             "provided_contract": local("loose_contract")},
+            {"op": "put_interface", "id": "set_api", "name": "rejlog.Account.set",
+             "public_contract": local("loose_contract")},
+            {"op": "bind", "interface": local("set_api"),
+             "implementation": local("bad_set"), "expected_implementation": None},
+        ]))
+        failed = client.call("verify_workspace", scope(rejected_ws, rej["revision"]))
+        assert not failed["report"]["ok"], failed
+        assert failed["report"]["report"]["status"] == "REJECTED", failed
+        stored = json.loads((state / "state.json").read_bytes())
+        rejected_runs = runs_table(stored, rwid)
+        bad_set = rej["identities"]["bad_set"]
+        assert all(run["implementation_hash"] != bad_set
+                   for run in rejected_runs.values()), rejected_runs
+        bad_set_hash = read_object(
+            client, object_uri(f"llmlang://workspace/{rwid}", "functions", bad_set)
+        )["content_hash"]
+        fixed = client.call("apply_change_set", apply_request(rwid, rej["revision"], "fix", [
+            {"op": "put_function", "id": "guarded_set",
+             "signature": "(self: &mut rejlog.Account, next: I64) -> I64",
+             "canonical_body": "{ if next >= 0 { self.balance = next; } self.balance }",
+             "provided_contract": rej["identities"]["loose_contract"]},
+            {"op": "bind", "interface": rej["identities"]["set_api"],
+             "implementation": local("guarded_set"), "expected_implementation": bad_set},
+            {"op": "remove_object", "table": "functions", "identity": bad_set,
+             "expected_hash": bad_set_hash},
+        ]))
+        fixed_verify = client.call("verify_workspace", scope(rejected_ws, fixed["revision"]))
+        assert fixed_verify["report"]["ok"], fixed_verify
+        report = fixed_verify["report"]["report"]
+        state_entries = {entry["impl_hash"]: entry
+                         for entry in report["state_checks"]["functions"]}
+        assert state_entries[fixed["identities"]["guarded_set"]][
+            "evidence"] == "fresh", state_entries
+        stored = json.loads((state / "state.json").read_bytes())
+        fixed_runs = runs_table(stored, rwid)
+        assert any(run["implementation_hash"] == fixed["identities"]["guarded_set"]
+                   for run in fixed_runs.values()), fixed_runs
+        again = client.call("verify_workspace", scope(rejected_ws, fixed["revision"]))
+        assert again["report"]["ok"], again
+        assert_all_cached(again["report"]["report"])
+
+
 def exercise(executable, root, python):
     state = root / "author"
     with server(executable, state, python) as client:
@@ -2676,6 +2946,7 @@ def exercise(executable, root, python):
         check_structure_records(executable, root, python)
         check_structure_operations(executable, root, python)
         check_state_verification(executable, root, python)
+        check_verification_runs(executable, root, python)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")

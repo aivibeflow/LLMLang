@@ -1,10 +1,13 @@
 """Bridge the server's scalar package rows to the existing frontend and verifier."""
 
 from collections import defaultdict
+import hashlib
 import json
 import keyword
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 
 if not __package__:
@@ -332,10 +335,47 @@ def scalar_handle(request):
 STATUS_ORDER = ("REJECTED", "ERROR", "UNKNOWN", "UNSUPPORTED", "VERIFIED")
 
 
+def toolchain_report():
+    """The verifier toolchain identity for the run cache: versions of the
+    Boogie and Z3 executables and the z3-solver Python package, digested
+    exactly the way the verifiers resolve them (BOOGIE/Z3 environment
+    overrides, then PATH). A cached run is eligible only under the same
+    digest, so a toolchain upgrade invalidates all prior evidence."""
+    boogie_path = shutil.which(os.environ.get("BOOGIE", "boogie"))
+    z3_path = shutil.which(os.environ.get("Z3") or "z3")
+    if not boogie_path or not z3_path:
+        return {"ok": False, "code": "ToolError",
+                "message": "Boogie and Z3 executables are required"}
+    tools = {}
+    try:
+        for label, executable, flag in (
+            ("boogie", boogie_path, "/version"), ("z3", z3_path, "--version"),
+        ):
+            version = subprocess.run(
+                [executable, flag], capture_output=True, text=True, check=True, timeout=30,
+            )
+            tools[label] = version.stdout.strip()
+    except (OSError, subprocess.SubprocessError) as error:
+        return {"ok": False, "code": "ToolError", "message": str(error)}
+    try:
+        from draft.build.server.scalar_verification import floating
+        tools["z3_python"] = floating.z3.get_version_string()
+    except ImportError:
+        tools["z3_python"] = None
+    digest = "sha256:" + hashlib.sha256(json.dumps(
+        tools, sort_keys=True, separators=(",", ":"),
+    ).encode()).hexdigest()
+    return {"ok": True, "toolchain_digest": digest, "tools": tools}
+
+
 def handle(request):
     """Verify one package snapshot: the scalar route, the floating-point
-    jobs, and (C05) the state-contract program, under one status policy."""
+    jobs, and (C05) the state-contract program, under one status policy.
+    The ``toolchain`` action reports the verifier toolchain identity for the
+    run cache instead."""
     action = request["action"]
+    if action == "toolchain":
+        return toolchain_report()
     state_program = request.get("state_program")
     jobs = request.get("floating_jobs", [])
     if not jobs and state_program is None:
@@ -376,9 +416,12 @@ def handle(request):
         except ImportError as error:
             return {"ok": False, "code": "ToolError",
                     "message": f"state verification requires the z3-solver Python package: {error}"}
+        due = request.get("state_due") or {}
         state_report = state.verify(
             state_program, boogie=os.environ.get("BOOGIE", "boogie"),
             z3=os.environ.get("Z3"), timeout=30,
+            due_functions=set(due.get("functions", ())) if due else None,
+            due_contracts=set(due.get("contracts", ())) if due else None,
         )
         report["state_checks"] = state_report
         statuses.add(state_report["status"])

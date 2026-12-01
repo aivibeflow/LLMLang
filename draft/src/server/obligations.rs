@@ -1,9 +1,13 @@
-//! Derive unchecked call compatibility obligations from resolved calls.
+//! Derive unchecked call compatibility and scalar evidence obligations.
 
 use super::{hash, scalar_source, validation, Package, Result};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
+
+/// The verifier semantics tag inside every scalar evidence context. A change
+/// of the scalar lowering itself invalidates all prior scalar evidence.
+pub(super) const SCALAR_VERIFIER_SEMANTICS: &str = "llmlang-scalar-verifier/v1";
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub(super) struct ResolvedCall {
@@ -117,10 +121,100 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
     Ok(rows)
 }
 
+/// Scalar evidence obligations: one `body_conformance` row per callable
+/// whose provided contract carries rules, and one `public_refinement` row
+/// per (bound implementation, public contract) refinement duty. These rows
+/// pin the per-callable Boogie evidence the call-compatibility rows build
+/// on, so the run cache can key the scalar contour per obligation.
+///
+/// `local` supplies the callable and binding rows whose evidence the local
+/// package owes; `package` is the combined closure that resolves contracts,
+/// rules, and interfaces. The derivation mirrors
+/// [`super::verification_report::behavioral_checks`] exactly: a row exists
+/// for every check that derivation can produce for a local implementation,
+/// keyed by the same identities.
+pub(super) fn evidence_rows(
+    local: &Package,
+    package: &Package,
+) -> Result<BTreeMap<String, Value>> {
+    let mut ruled = BTreeSet::new();
+    for rule in package.tables["contract_rules"].values() {
+        if rule["kind"] == super::process_contract::KIND {
+            continue;
+        }
+        if let Some(contract) = rule["contract_hash"].as_str() {
+            ruled.insert(contract.to_owned());
+        }
+    }
+    let mut rows = BTreeMap::new();
+    let mut push = |kind: &str, impl_hash: &str, public: Option<&str>| -> Result<()> {
+        let context = json!({
+            "semantics": SCALAR_VERIFIER_SEMANTICS,
+            "language_version": package.manifest.language_version,
+            "language_component_registry_digest": package.manifest.language_component_registry_digest,
+            "caller_impl_hash": impl_hash,
+            "provided_contract_hash": package.tables["functions"][impl_hash]["provided_contract_hash"],
+            "public_contract_hash": public,
+        });
+        let context_hash = format!(
+            "sha256:{}",
+            hash(&("llmlang-verification-context/v1", &context))?
+        );
+        let mut row = json!({
+            "kind": kind,
+            "caller_impl_hash": impl_hash,
+            "verification_context_hash": context_hash,
+        });
+        if let Some(public) = public {
+            row["public_contract_hash"] = json!(public);
+        }
+        let id = format!(
+            "sha256:{}",
+            hash(&("llmlang-verification-obligation/v1", &row))?
+        );
+        row["obligation_hash"] = json!(id);
+        rows.insert(id, row);
+        Ok(())
+    };
+    for (impl_hash, row) in &local.tables["functions"] {
+        let provided = row["provided_contract_hash"].as_str().unwrap_or_default();
+        if ruled.contains(provided) {
+            push("body_conformance", impl_hash, None)?;
+        }
+    }
+    for binding in local.tables["bindings"].values() {
+        let (Some(impl_hash), Some(interface)) = (
+            binding["impl_hash"].as_str(),
+            binding["interface_hash"].as_str(),
+        ) else {
+            continue;
+        };
+        let Some(public) = package.tables["interfaces"]
+            .get(interface)
+            .and_then(|interface| interface["public_contract_hash"].as_str())
+        else {
+            continue;
+        };
+        let provided = local.tables["functions"][impl_hash]["provided_contract_hash"]
+            .as_str()
+            .unwrap_or_default();
+        if ruled.contains(public) || ruled.contains(provided) {
+            push("public_refinement", impl_hash, Some(public))?;
+        }
+    }
+    Ok(rows)
+}
+
 pub(super) fn replace(package: &mut Package, expected: BTreeMap<String, Value>) {
     let obligations = package.tables.get_mut("verification_obligations").unwrap();
     obligations.retain(|_, row| {
-        row["kind"] != "call_compatibility" && row["kind"] != super::state_obligations::OBLIGATION_KIND
+        matches!(
+            row["kind"].as_str(),
+            Some("call_compatibility")
+                | Some("body_conformance")
+                | Some("public_refinement")
+                | Some(super::state_obligations::OBLIGATION_KIND)
+        )
     });
     obligations.extend(expected);
     let active: BTreeSet<_> = obligations.keys().cloned().collect();

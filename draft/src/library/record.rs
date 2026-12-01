@@ -443,5 +443,11 @@ table_records! {
         toolchain_digest: (true, "toolchainDigest"),
         evidence_ref: (true, "evidenceRef"),
         checked_at: (true, "checkedAt"),
+        // Denormalized obligation context and implementation identity
+        // (plan-classes verification runs): optional so rows written before
+        // the columns existed stay readable; a cache lookup treats a missing
+        // context hash as ineligible (fail-closed).
+        verification_context_hash: (false, "verificationContextHash"),
+        implementation_hash: (false, "implementationHash"),
     },
 }

@@ -1,70 +1,72 @@
-# TODO — stage C05 (plan-classes.md) known limitations and deferred work
+# TODO — plan-classes stage: verification runs as the proof cache
 
-Stage C05 implements state-contract obligation derivation and verifier
-integration (plan-classes.md C05, ADR-054's invariant boundaries and
-ADR-026's compatibility policy) on top of C01 (identities), C02 (MCP
-authoring), C03 (records, ownership, layout), and C04 (receiver
-operations). Stages C06+ must address the items below; none of them is
-silently missing from the implemented surface.
+This stage (between C05 and C06 in plan-classes.md) implements the
+`verification_runs` evidence cache on top of the completed C01–C05 stages:
+every discharged verification obligation is recorded as a run row in the
+package-local `verification_runs` table, valid positive runs skip the
+verifier, and the report marks each piece of evidence as fresh or inherited.
+C06+ must address the items below; none of them is silently missing from the
+implemented surface.
 
-## Delivered in C05
+## Delivered in this stage
 
-- **Footprints and obligations** (`draft/src/server/state_obligations.rs`):
-  typed access and write footprints derive from each callable's source —
-  direct writes to tracked state places, record-literal constructions,
-  whole-record copies, and mutations through calls (exact pins, qualified
-  operations, dot calls). One `state_contract` obligation row derives per
-  (callable, affected revision, contract, rule); the row reuses the SPG
-  obligation columns (`public_contract_hash` carries the state contract,
-  `struct_impl_hash` the affected revision) and a verification context hash
-  over the language edition, the exact access/write footprints, the
-  contract's declared boundaries, and the verifier semantics tag
-  (`llmlang-state-verifier/v1`). Any rule, provider, or footprint change
-  yields new obligation identities and contexts, so prior evidence is
-  ineligible; the ChangeSet flow re-derives rows and drops runs for
-  inactive obligations. Domain contracts whose rules span view-shaped
-  roles (no exact structure reference) are rejected as underivable.
-- **Verifier integration** (`draft/build/server/scalar_verification/state.py`,
-  wired through `scalar.py`): each state-scope callable lowers to Boogie —
-  parameters of contracted revisions carry per-field symbols (exclusive
-  receivers add current-state out symbols), the entry assumes the invariant
-  of published parameters (construction establishes the invariant without
-  assuming it at entry), arithmetic keeps the fragment's overflow-abort
-  discipline (bounds and divisor asserted at each operation), and the exit
-  ensures the invariant plus the operation-interval transitions for every
-  observable instance. Write-boundary rules assert after each write over
-  that write's interval, with per-write snapshots of the transition reads.
-  Callees verify as modular `required_` spec procedures; a caller's proof
-  observes the callee's ensured post-state. Counterexamples replay against
-  the Contract IR with the entry premises and report confirmed
-  before/after states.
-- **Compatibility modes** (ADR-026 with the fail-closed static default): a
-  per-contract probe havocs the role state and checks the invariant
-  conjunction for satisfiability (`assume conj; assert false;`). A probe
-  that verifies is a proven contradiction and rejects in every mode. An
-  unknown or timed-out probe blocks under `static` and is tolerated only
-  when the contract explicitly requested `runtime` (individual rules
-  remain due in every mode). `disabled` skips the probe entirely.
-- **Publication gate**: the C02 interim blanket gate is gone; a missing,
-  unknown, unsupported, or failed required state proof blocks commit.
-  Unsupported required proofs (bodies outside the modeled fragment) are
-  reported per callable with the reason and block publication.
-- **Failure resolution** (`draft/src/server/verification_report.rs`): a
-  state failure names the exact function, structure revision, violated
-  contract and rule, boundary, and the affected role/field paths, with the
-  counterexample's before/after states; contradictions name the contract
-  and its mode; unknown static compatibility is a failure, not a silent
-  success.
-- Acceptance cases as Rust unit tests (`state_obligations.rs`: predicate
-  lowering and type checking, exact-footprint context hashing, revision
-  and domain role binding, provided-rule operands) and the
-  `check_state_verification` blocks in `mcp_e2e.py` (valid account,
-  negative constructor and mutator, passing and failing transitions with
-  before/after counterexamples, contradiction, unknown static
-  compatibility, the runtime and disabled alternatives, stale evidence on
-  rule/provider/footprint changes).
+- **Run records and the writer** (`draft/src/server/verification_runs.rs`):
+  a run row per discharged obligation with `run_id` (content address over
+  the obligation hash, status, toolchain digest, clock, and evidence
+  reference), `obligation_hash` (graph pin), `status` (positive outcomes
+  only), `toolchain_digest`, `evidence_ref`, `checked_at` (the server's
+  monotonic run clock — no wall-clock timestamps, so snapshots stay
+  deterministic), plus two documented record columns
+  (`verification_context_hash`, `implementation_hash`; see
+  `draft/build/library/proto/spg.proto`). Recording replaces the previous
+  run of the same kind for the same obligation; recording never writes from
+  cached report entries, so reuse never rewrites a run.
+- **Cache lookup and due sets** (`draft/src/server/verification_runs.rs`,
+  `draft/src/server/lib.rs`): a run is an eligible cache entry only when its
+  status is positive, its toolchain digest matches the current verifier
+  toolchain (probed once per server process via the backend's `toolchain`
+  action), and its context hash matches the active obligation. Anything else
+  is due and re-runs. Negative outcomes (`REJECTED`, `ERROR`, `UNKNOWN`,
+  timeouts, unsupported proofs) are never persisted, so they always re-run.
+- **Selective verification**: the state contour is per-callable (cached
+  callables lower to their `required_` spec only,
+  `scalar_verification/state.py` takes `due_functions`/`due_contracts`) and
+  per-contract for compatibility probes; floating jobs are per check; the
+  scalar Boogie batch is contour-granular (it skips only when every
+  scalar-contour obligation is cached). Scalar-kind rows of state-scope
+  callables are discharged by the state contour and gate the state batch,
+  not the scalar batch. Report entries carry `"evidence": "fresh"` or
+  `"cached:<run_id>"`, so inherited evidence is never presented as freshly
+  verified, and a cached entry can never upgrade a fresh failure.
+- **Invalidation**: obligation identities re-derive on every ChangeSet and
+  `obligations::replace` drops the runs of inactive obligations, so a rule,
+  provider, or footprint change invalidates exactly the affected evidence
+  and leaves unrelated obligations cached. Compatibility probes are cached
+  per contract and pinned to the contract's lexicographically smallest
+  active obligation row; a probe run never discharges its anchor obligation.
+  The C05 wholesale clear of `verification_runs` in ChangeSet application was
+  replaced by this selective retention (the frozen stale-evidence cases hold
+  unchanged, because their batches genuinely change every identity).
+- **Persistence**: runs are package-local and travel with the package:
+  commit folds the verification's runs into the staged snapshot (the
+  snapshot identity covers them), a fresh import carries them in the dump,
+  and a workspace re-opened from a snapshot recognizes the cache. Working
+  copies normalize obligation rows on open (a snapshot may predate the
+  scalar evidence rows; import tolerates their absence and nothing else).
+- **Scalar evidence obligations**: `body_conformance` and
+  `public_refinement` rows now persist per local callable and binding
+  (derivation mirrors `verification_report::behavioral_checks` exactly), so
+  the scalar contour's evidence is keyed per obligation; `validate_sources`
+  compares them exactly like the other kinds.
+- Acceptance cases as Rust unit tests (`verification_runs.rs`: run-row
+  identity, cache validity rules, per-kind recording, probe anchoring, cache
+  entry synthesis) and the `check_verification_runs` block in `mcp_e2e.py`
+  (fresh recording with markers, the all-cached repeat verify, commit →
+  dump → fresh import → cached verify, footprint invalidation with
+  unaffected obligations staying cached, and rejected-then-fixed evidence
+  that is never cached).
 
-## Deferred to later stages (do not implement in C05)
+## Deferred to later stages (do not implement in this stage)
 
 - **C06 — composition and observation checks.** Enclosing obligations over
   component writes, exposure by callback/reference escape/shared
@@ -83,8 +85,8 @@ silently missing from the implemented surface.
   yet). Minimal conflicting program: `(self: &mut bank.Account, amount:
   I64) -> Result<Unit, TransferError>` under any attached invariant. The
   relevant rule: ADR-054's operation_exit table row ("both success and
-  error must expose valid state") requires an outcome model the C05
-  fragment does not carry.
+  error must expose valid state") requires an outcome model the C05 fragment
+  does not carry.
 - **Scalar callees from state functions.** A state callable calling a
   scalar (source-dialect) callee is unsupported: the scalar pipeline's
   two-outcome model has no counterpart in the record fragment. Minimal
@@ -100,7 +102,47 @@ silently missing from the implemented surface.
 - **Structure-typed (nested) shape fields** in predicates or tracked
   writes are unsupported; composition footprints are C06.
 
-## Known limitations within C01–C05
+## Known limitations within this stage
+
+- **Scalar and floating granularity is contour-level.** The scalar Boogie
+  batch verifies a whole proof scope, so any due scalar obligation re-runs
+  the entire batch (and re-records its obligations as fresh). Per-check
+  selective scalar emission would require restructuring the scalar
+  verifier's procedure builder; the cache still skips the whole contour
+  when every scalar obligation is cached. Floating jobs are already per
+  check.
+- **Assumption-based proofs are not cached.** Implementations whose checks
+  resolve through primitive boundary models (`primitive_boundaries`
+  dependencies) never receive run rows: their assumption basis is not part
+  of the obligation context yet. Caching them requires pinning the
+  boundary identities in the verification context hash. Same for floating
+  checks that report `primitive_assumptions`.
+- **Tool versions live in the run's `toolchain_digest`, not in the
+  obligation `verification_context_hash`.** Obligation identities are
+  derived at ChangeSet time from package content only, so a dump's
+  obligation identities cannot depend on the verifying machine's tools; the
+  run-level digest gives the same invalidation guarantee (a toolchain
+  upgrade makes every cached run ineligible) without probing solver
+  binaries during derivation.
+- **Unknown and timed-out outcomes are never cached by construction** (only
+  positive statuses are recorded), and the compatibility probe of a
+  contract without obligation rows — no callable writes its revision —
+  always re-runs. Neither case is reproduced in a test: the unknown-probe
+  path is covered structurally by the positive-only recording rule and the
+  C05 `ustatic` fixture remains too slow to duplicate.
+- **State-scope callers' call-compatibility rows are never cached.** A
+  state callable's edges have no scalar body disposition and the state
+  verifier rejects such calls as unsupported today, so their evidence has
+  no positive contour; the rows stay due (fail-closed) and publication is
+  blocked by the unsupported proof regardless.
+- **Evidence rows in legacy snapshots.** A dump written before this stage
+  lacks `body_conformance` and `public_refinement` obligation rows; import
+  tolerates exactly that absence (stored rows must never disagree with the
+  derivation), and `open_workspace` re-derives them for the working copy.
+  A workspace verified before opening such a snapshot re-runs the scalar
+  contour once (its evidence rows carry no runs yet), then caches.
+
+## Known limitations carried from C01–C05
 
 - **Overflow is a proof failure, matching the runtime.** The record
   fragment compiles with `-C overflow-checks=yes`, so the verifier asserts
