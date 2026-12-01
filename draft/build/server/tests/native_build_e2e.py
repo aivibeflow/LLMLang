@@ -355,6 +355,18 @@ def check_native_edits(client, snapshot, main, before, callee):
                for call in boundary["calls"]), boundary
     committed = client.call("commit_workspace", request)
     assert Path(committed["package_path"], "functions.dump").is_file()
+    package = Path(committed["package_path"])
+    process_attempts = {}
+    for run in json.loads((package / "verification_runs.json").read_text()):
+        evidence = json.loads((package / run["evidenceRef"]).read_text())
+        outcome = evidence["outcomes"][run["obligationHash"]]
+        rule = outcome.get("context", {}).get("process_rule_hash")
+        if rule is not None:
+            process_attempts.setdefault(rule, []).append(run["status"])
+    assert process_attempts and all(
+        sorted(attempts) == ["NOT_RUN", "PASSED", "PASSED"]
+        for attempts in process_attempts.values()
+    ), process_attempts
     assert client.call("inspect_workspace", {"workspace_id": workspace_id})["state"] == "committed"
 
 

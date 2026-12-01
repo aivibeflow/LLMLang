@@ -295,6 +295,7 @@ def scalar_handle(request):
         program, definitions, boogie=os.environ.get("BOOGIE", "boogie"),
         z3=os.environ.get("Z3"), timeout=30,
     )
+    report["scalar_status"] = report["status"]
     report["contract_ir"] = {
         implementation: {identity: value.to_ir() for identity, value in sorted(typed.items())}
         for implementation, typed in sorted(instances.items())

@@ -616,13 +616,34 @@ def check_committed_library(client, executable, root, python):
         {"op":"bind", "interface": local("next_api"), "implementation":local("next"),
          "expected_implementation": None},
     ]))
-    committed = client.call("commit_workspace", scope(workspace, applied["revision"]))
+    args = scope(workspace, applied["revision"])
+    preview = client.call("verify_workspace", args)
+    assert preview["report"]["ok"] and len(preview["run_ids"]) == 2, preview
+    workspace_uri = f"llmlang://workspace/{workspace['workspace_id']}"
+    for run_id in preview["run_ids"]:
+        run = read_object(client, f"{workspace_uri}/object/verification_runs/{run_id}")
+        assert run["row"]["status"] == "VERIFIED", run
+    committed = client.call("commit_workspace", args)
     package = Path(committed["package_path"])
     assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v11"
     assert all("profile" not in row and "typedSignature" not in row for row in json.loads((package / "contracts.json").read_text()))
+    runs = json.loads((package / "verification_runs.json").read_text())
+    obligations = json.loads((package / "verification_obligations.json").read_text())
+    assert len(runs) == 4 and len({run["evidenceRef"] for run in runs}) == 2, runs
+    assert {row["kind"] for row in obligations} == {"body_conformance", "public_refinement"}
+    assert {run["obligationHash"] for run in runs} == {row["obligationHash"] for row in obligations}
+    for run in runs:
+        evidence = package / run["evidenceRef"]
+        report = evidence.read_bytes()
+        assert hashlib.sha256(report).hexdigest() == evidence.stem
+        assert json.loads(report)["outcomes"][run["obligationHash"]]["status"] == run["status"]
     with server(executable, root / "reloaded", python) as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"]
+        assert loaded["verification_status"] == "unchecked"
+        for run in runs:
+            uri = f"llmlang://snapshot/{loaded['snapshot_id']}/object/verification_runs/{run['runId']}"
+            assert read_object(fresh, uri)["row"]["status"] == "VERIFIED"
         output = fresh.call("build_package", {
             "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
         })
@@ -1457,6 +1478,7 @@ def exercise(executable, root, python):
         assert client.call("apply_change_set", args) == applied
         verified = client.call("verify_workspace", scope(workspace, applied["revision"]))
         assert verified["report"]["ok"], verified
+        assert len(verified["run_ids"]) == 4, verified
         stale = client.call("commit_workspace", scope(workspace), succeeds=False)
         assert stale["code"] == "StaleRevision" and "verification" not in stale, stale
 
@@ -1466,11 +1488,18 @@ def exercise(executable, root, python):
         ))
         rejected = client.call("verify_workspace", scope(bad, bad_version["revision"]))
         assert not rejected["report"]["ok"], rejected
+        bad_runs = [
+            read_object(client, f"llmlang://workspace/{bad['workspace_id']}/object/verification_runs/{key}")["row"]
+            for key in rejected["run_ids"]
+        ]
+        assert any(row["status"] == "REJECTED" for row in bad_runs), bad_runs
 
         second = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], applied["revision"], "second", second_operations(identities, content_hashes),
         ))
         assert second["identities"]["add_v2"] != identities["add"], second
+        after_edit = json.loads((state / "state.json").read_bytes())
+        assert not after_edit["workspaces"][workspace["workspace_id"]]["program"]["tables"]["verification_runs"]
         new_main = read_object(client, f"{workspace_uri}/object/functions/{second['identities']['main_v2']}")
         assert second["identities"]["add_v2"] in json.dumps(new_main), new_main
 

@@ -12,6 +12,7 @@ mod simd;
 mod syscall_contracts;
 mod upgrade;
 mod verification_report;
+mod verification_runs;
 
 use changes::Selection;
 use fs2::FileExt;
@@ -257,13 +258,11 @@ impl Server {
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
                 let args: RevisionInput = serde_json::from_value(args)?;
-                let result = self.verify_revision(&args)?;
+                let mut result = self.verify_revision(&args)?;
                 let mut next = self.state.clone();
-                next.workspaces
-                    .get_mut(&args.workspace_id)
-                    .unwrap()
-                    .reports
-                    .insert(args.expected_revision, result.clone());
+                let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
+                verification_runs::record(self, &mut workspace.program, &mut result)?;
+                workspace.reports.insert(args.expected_revision, result.clone());
                 self.store(next)?;
                 Ok(result)
             }
@@ -998,10 +997,11 @@ impl Server {
             .get_mut("verification_obligations")
             .unwrap()
             .retain(|_, row| {
-                row["caller_impl_hash"]
+                row["kind"] == "call_compatibility" && row["caller_impl_hash"]
                     .as_str()
                     .is_some_and(|id| reachable.contains(id))
             });
+        tables.get_mut("verification_runs").unwrap().clear();
         let contracts = tables.get_mut("contracts").unwrap();
         contracts.retain(|_, row| row["contract_kind"] == "function");
         let supported: BTreeSet<_> = contracts.keys().cloned().collect();
@@ -1126,7 +1126,7 @@ impl Server {
     }
 
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
-        let workspace = self.checked_workspace(&args)?.clone();
+        let mut workspace = self.checked_workspace(&args)?.clone();
         let program = &workspace.program;
         let version = program
             .selection
@@ -1137,9 +1137,10 @@ impl Server {
         if program.tables["bindings"].is_empty() && program.selection.entry_point.is_none() {
             return Err(validation("package must select an export or entry point"));
         }
-        let id = snapshot_id(program)?;
-        self.check_version(program, &id)?;
-        let verification = self.verify_revision(&args)?;
+        self.check_version(program, &snapshot_id(program)?)?;
+        let mut verification = self.verify_revision(&args)?;
+        verification_runs::record(self, &mut workspace.program, &mut verification)?;
+        workspace.reports.insert(args.expected_revision, verification.clone());
         let report = &verification["report"];
         if report["ok"] != true
             || !matches!(
@@ -1156,6 +1157,9 @@ impl Server {
                 )
             )
         {
+            let mut next = self.state.clone();
+            next.workspaces.insert(args.workspace_id, workspace);
+            self.store(next)?;
             return Err(ServerError::new(
                 "VerificationFailed",
                 report["message"]
@@ -1164,7 +1168,9 @@ impl Server {
             )
             .with_verification(verification));
         }
-        self.checked_workspace(&args)?;
+        let program = &workspace.program;
+        let id = snapshot_id(program)?;
+        self.check_version(program, &id)?;
         let path = self.package_path(program)?;
         if path.exists() {
             return Err(conflict("package destination already exists"));
@@ -1184,15 +1190,16 @@ impl Server {
             selection: program.selection.clone(),
             snapshot_id: id.clone(),
         };
-        if let Err(error) = write_atomic(&staged.join("package.json"), &metadata) {
+        let finish_package = write_atomic(&staged.join("package.json"), &metadata)
+            .and_then(|()| verification_runs::copy_evidence(program, &self.root, &staged));
+        if let Err(error) = finish_package {
             fs::remove_dir_all(&staged)?;
             return Err(error);
         }
         let mut next = self.state.clone();
-        let revised = next.workspaces.get_mut(&args.workspace_id).unwrap();
-        revised.committed = Some(id.clone());
-        revised.reports.insert(args.expected_revision, verification);
         next.snapshots.insert(id.clone(), program.clone());
+        workspace.committed = Some(id.clone());
+        next.workspaces.insert(args.workspace_id, workspace);
         let pending = PendingCommit {
             state: next.clone(),
             snapshot_id: id.clone(),
@@ -1258,6 +1265,7 @@ impl Server {
         }
         self.check_version(&program, &id)?;
         self.validate(&program)?;
+        verification_runs::copy_evidence(&program, path, &self.root)?;
         let mut next = self.state.clone();
         let versions: BTreeSet<_> = next
             .snapshots
@@ -1347,6 +1355,7 @@ impl Server {
                 if package != program.package() {
                     return Err(validation("pending package differs from journal"));
                 }
+                verification_runs::copy_evidence(program, &path, &self.root)?;
                 self.store(pending.state)?;
             }
         }
