@@ -34,7 +34,7 @@ wrapper's canonical signature. The v1 facts are:
 | Fact kind | Additional fields and meaning |
 | --- | --- |
 | `linux_x86_64_syscall_arguments` | `number` names the syscall number parameter and `words` lists the six ordered ABI word parameters. The caller must meet the selected syscall's kernel ABI, memory and resource requirements. |
-| `raw_linux_syscall_result` | `continuation_calls` is an integer list and `continuation_result` is its signed integer return. Other calls follow the raw kernel ABI, including negative errno on failure. |
+| `raw_linux_syscall_result` | `continuation_calls` is an integer list of numbers that the generic adapter does not dispatch and `continuation_result` is its signed fallback word. The current x86-64 adapter returns `-ENOSYS` for 15, 58 and 335. Other calls follow the raw kernel ABI, including negative errno on failure. The separate syscall registry describes the declared kernel control transfers for those numbers and pins this availability fact. |
 | `utf8_write_result` | `descriptor` and `bytes` name parameters. Success writes all UTF-8 bytes in order, with no added newline. Failure returns positive errno and may have written a prefix if `partial_write_on_error` is true. `retry_errno` and `no_progress_errno` specify the Linux error numbers used for interruption and a zero-length write result for nonempty input. The wrapper leaves the descriptor open. |
 | `formatted_errno_bytes` | `parameter` names the value to format as signed decimal, between string `prefix` and `suffix`. The result is the UTF-8 encoding. |
 | `nul_terminated_copy` | `parameter` names the input byte slice and Boolean `reject_interior_nul` requires an error on embedded NUL. Success returns a copy followed by a NUL terminator. |
@@ -68,9 +68,10 @@ wrapper's provided contract, `primitive`, `target`, `primitive_runtime_digest`,
 `status`. An assumed entry adds `primitive_contract` and its
 `primitive_contract_hash`. An unsupported entry adds `reason`.
 The runtime digest is SHA-256 over the compact JSON tuple of
-`llmlang-primitive-runtime/v2` and the four UTF-8 source strings for the
-native emitter, the common runtime, the std runtime, and the small-float
-runtime, in that order.
+`llmlang-primitive-runtime/v2` followed by the UTF-8 source strings for
+`native.rs`, `native_runtime.rs`, `native_runtime_std.rs`,
+`native_small_float.rs`, `native_f80.rs`, `native_simd.rs`, and
+`simd.rs`, in that order.
 The primitive contract digest covers the compact JSON tuple of registry
 schema, target, wrapper hash, runtime digest, language version, language
 registry digest, and the registry entry, in that order. Digest fields use
