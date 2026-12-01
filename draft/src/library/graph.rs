@@ -199,8 +199,8 @@ impl<'a> Node<'a> {
 #[derive(Default)]
 pub struct GraphLoadOptions<'a> {
     pub previous: Option<&'a Graph>,
-    /// Verified package graphs keyed by the exact manifest dependency identity.
-    pub dependencies: BTreeMap<&'a str, &'a Graph>,
+    /// Verified graphs keyed by package name and selected package version.
+    pub dependencies: BTreeMap<(&'a str, &'a str), &'a Graph>,
 }
 
 pub fn load_graph(
@@ -215,12 +215,12 @@ pub fn load_graph(
         .manifest
         .dependencies
         .iter()
-        .map(|(name, pin)| {
+        .map(|(name, version)| {
             options
                 .dependencies
-                .get(pin.as_str())
+                .get(&(name.as_str(), version.as_str()))
                 .copied()
-                .ok_or_else(|| invalid(format!("missing loaded dependency {name} ({pin})")))
+                .ok_or_else(|| invalid(format!("missing loaded dependency {name} ({version})")))
         })
         .collect::<Result<Vec<_>>>()?;
     if dependencies.iter().any(|dependency| {

@@ -1,1 +1,1 @@
-{"profile":"llmlang.spg.tables.v11","language_version":"1.5.7.0.0","language_component_registry_digest":"455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6","dependencies":{"linux.syscalls":"09726e7d5ad3dad85e0e6d7fd5fe1e70e17b366ea04b28f99a05afeccdb19c63"}}
+{"profile":"llmlang.spg.tables.v11","language_version":"1.5.7.0.0","language_component_registry_digest":"455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6","dependencies":{"linux.syscalls":"v6.12-2"}}

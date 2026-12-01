@@ -29,8 +29,8 @@ def author(client, builtin):
     common = [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
-        {"op": "pin_dependency", "name": "builtin", "snapshot_id": builtin["snapshot_id"],
-         "expected_snapshot_id": None},
+        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"],
+         "expected_version": None},
     ]
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "local-queue", [
         *common,

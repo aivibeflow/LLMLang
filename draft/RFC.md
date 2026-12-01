@@ -462,6 +462,14 @@ language can express private move-only state and consuming cleanup.
 
 `apply_change_set` applies typed operations for versions, dependencies, contracts, implementations, interfaces, bindings, calls, and entry points. A batch can refer to objects created in the same request. The server checks the expected revision and object or binding preconditions, resolves references, and validates the complete candidate before advancing the revision. A failed batch leaves the workspace untouched. A retry with the same request and idempotency key returns the stored result.
 
+Dependencies select an imported package by its exact name and published
+version. The matching version selects the public bindings used to resolve
+calls. `pin_dependency` takes `name`, `version`, and `expected_version`.
+Use a null precondition to add a dependency and the current version to
+replace it. `unpin_dependency` takes `name` and the current
+`expected_version`. Import and commit return the selected version
+alongside the snapshot ID used by workspace and build requests.
+
 `verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes an immutable snapshot and writes its package directory to the configured destination. It returns the snapshot ID and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The MVP server enables per-table ProtoJSON by default on successful commits for debugging. Commit requires a source-backed workspace and evidence under the applicable publication policy. `build_package` builds a selected committed snapshot for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
 
 Verification may reuse a successful result issued by the local verifier
@@ -484,8 +492,9 @@ definition with two required string fields.
 | --- | --- |
 | `language_version` | Exact dot-separated version tuple for the identified registry snapshot. |
 | `language_component_registry_digest` | Digest identifying the ordered language component registry snapshot. |
+| `dependencies` | Object mapping a package name to one exact published version string. |
 
-The loader resolves both fields before interpreting language-dependent records.
+The loader resolves the two language-definition fields before interpreting language-dependent records.
 Each dependency supplies its own manifest. Missing fields, unknown registry
 digests, malformed tuples, and unsupported combinations reject the load.
 The repository profile defines the physical encodings, file names, and

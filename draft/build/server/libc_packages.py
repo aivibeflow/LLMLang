@@ -39,8 +39,8 @@ def publish_package(call, name, dependencies, declarations):
     operations = [
         {"op": "set_version", "version": VERSION, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
-        *({"op": "pin_dependency", "name": dependency, "snapshot_id": snapshot["snapshot_id"],
-           "expected_snapshot_id": None} for dependency, snapshot in dependencies.items()),
+        *({"op": "pin_dependency", "name": dependency, "version": package["version"],
+           "expected_version": None} for dependency, package in dependencies.items()),
         *declarations,
     ]
     updated = call("apply_change_set", {

@@ -98,9 +98,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         "initial_version": old_release,
         "releases": {
             old_release: {"binary": str(old), "state_format": old_format},
-            "bad": {"binary": str(failing), "state_format": 11},
-            "v11": {"binary": str(new), "state_format": 11},
-            "v11-next": {"binary": str(new), "state_format": 11},
+            "bad": {"binary": str(failing), "state_format": 12},
+            "v12": {"binary": str(new), "state_format": 12},
+            "v12-next": {"binary": str(new), "state_format": 12},
         },
     }))
     releases.chmod(0o644)
@@ -121,7 +121,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         old_behavior = subprocess.run([before["artifact"]], capture_output=True, timeout=10)
         assert old_behavior.returncode == 0 and old_behavior.stdout == b"Hello, world!\n", old_behavior
 
-        request = {"version": "v11", "idempotency_key": "v11"}
+        request = {"version": "v12", "idempotency_key": "v12"}
         operation = call(client, "upgrade_server", request)
         assert operation["status"] == "running"
         repeated = call(client, "upgrade_server", request)
@@ -129,13 +129,15 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         operation = finished(client, operation)
         if ui_era:
             print(json.dumps(operation, sort_keys=True, indent=2), flush=True)
-        assert operation["status"] == "succeeded" and operation["version"] == "v11", operation
+        assert operation["status"] == "succeeded" and operation["version"] == "v12", operation
         assert live_attempt.is_file(), bad
         bootstrap = "llmlang://doc/bootstrap.md"
         assert any(item["uri"] == bootstrap for item in client.request("resources/list")["resources"])
         assert client.request("resources/read", uri=bootstrap)["contents"][0]["mimeType"] == "text/markdown"
         mapped = operation["snapshot_ids"]
-        assert set(mapped) == set(snapshots.values()) and all(a != b for a, b in mapped.items())
+        assert set(mapped) == set(snapshots.values()) and mapped[hello] != hello
+        if old_format < 11:
+            assert all(old_id != new_id for old_id, new_id in mapped.items())
         executables = {mapped[old_id] for name, old_id in snapshots.items() if name.startswith("000")}
         assert operation["smoke_snapshot_id"] in executables, operation
         backup = Path(operation["backup_path"])
@@ -151,7 +153,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         assert artifact.read_bytes() == (backup / artifact.relative_to(state)).read_bytes()
         assert artifact.read_bytes() == b"\x00retained artifact\xff"
         current = json.loads(state_file.read_text())["snapshots"]
-        assert current[mapped[hello]]["manifest"]["dependencies"]["builtin"] == mapped[builtin]
+        assert current[mapped[hello]]["manifest"]["dependencies"]["builtin"] == builtin_version
         output = call(client, "build_package", {"snapshot_id": mapped[hello], "target": "linux-x86_64"})
         new_behavior = subprocess.run([output["artifact"]], capture_output=True, timeout=10)
         assert (new_behavior.returncode, new_behavior.stdout, new_behavior.stderr) == (
@@ -189,7 +191,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         })
         saved_workspace = workspace["workspace_id"]
     with connect(command) as client:
-        assert client.server["serverInfo"]["version"] == "v11"
+        assert client.server["serverInfo"]["version"] == "v12"
         assert "llmlang://doc/bootstrap.md" in client.server["instructions"]
         assert call(client, "upgrade_server", request) == operation
         assert call(client, "inspect_workspace", {"workspace_id": saved_workspace})["revision"] == 1
@@ -201,7 +203,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     record = json.loads(journal.read_text())
     record["pending"] = interrupted
     record["operations"][interrupted] = {
-        "operation_id": interrupted, "requested_version": "v11-next", "version": "v11",
+        "operation_id": interrupted, "requested_version": "v12-next", "version": "v12",
         "idempotency_key": interrupted, "status": "running",
     }
     journal.write_text(json.dumps(record))
@@ -212,9 +214,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         recovered = call(client, "upgrade_server", {"operation_id": interrupted})
         assert recovered["status"] == "failed" and recovered["error"]["code"] == "UpgradeInterrupted"
         call(client, "build_package", {"snapshot_id": mapped[hello], "target": "linux-x86_64"})
-        next_release = call(client, "upgrade_server", {"version": "v11-next", "idempotency_key": "next"})
+        next_release = call(client, "upgrade_server", {"version": "v12-next", "idempotency_key": "next"})
         next_release = finished(client, next_release)
-        assert next_release["status"] == "succeeded" and next_release["version"] == "v11-next"
+        assert next_release["status"] == "succeeded" and next_release["version"] == "v12-next"
         assert all(next_release["snapshot_ids"][identifier] == identifier
                    for identifier in mapped.values())
         assert call(client, "inspect_workspace", {"workspace_id": saved_workspace})["revision"] == 1
@@ -225,7 +227,7 @@ def main():
     parser.add_argument("old", type=Path)
     parser.add_argument("new", type=Path)
     parser.add_argument("old_draft", type=Path)
-    parser.add_argument("--old-format", type=int, choices=(6, 7, 8, 9, 10), default=8)
+    parser.add_argument("--old-format", type=int, choices=(6, 7, 8, 9, 10, 11), default=8)
     parser.add_argument("--ui-era", action="store_true", help="seed the v9 catalog from the UI-spelling era")
     args = parser.parse_args()
     if args.ui_era and args.old_format != 9:

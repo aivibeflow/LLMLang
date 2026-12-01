@@ -7,7 +7,7 @@ The API accepts JSON objects with the columns declared for their table. Each
 map key must match the row's primary-key columns, joined with `:` for a
 composite key. The binary record contains only the table columns.
 The Toolchain owns semantic identity calculation and verification, and supplies
-verified graphs for pinned package dependencies.
+verified graphs for package dependencies keyed by name and exact version.
 
 ```rust
 use llmlang_spg::{load, save, LoadOptions, Manifest, Package, SaveOptions};
@@ -96,7 +96,7 @@ The draft specifies the storage contract and leaves the physical encoding to a
 profile. This crate uses `llmlang.spg.tables.v11`. Textual SHA-256 digests
 are exactly 64 lowercase hexadecimal digits. Prefixes are invalid.
 
-- `manifest.json` contains `profile`, `language_version`, `language_component_registry_digest`, and `dependencies`.
+- `manifest.json` contains `profile`, `language_version`, `language_component_registry_digest`, and a `dependencies` map from package names to exact versions.
 - Each of the thirteen tables has a lowercase `<table>.dump` and
   `<table>.index.json`, even when empty. The index is a JSON object mapping
   lowercase SHA-256 hex digests to zero-based offsets at the start of a frame.

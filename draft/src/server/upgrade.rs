@@ -4,9 +4,20 @@ use super::*;
 
 mod unsigned;
 
+// Legacy state may store a snapshot ID in a dependency field. Resolve it
+// only while converting an offline copy, then persist the selected version.
+fn legacy_dependency_id(server: &Server, name: &str, pin: &str) -> Result<String> {
+    if let Some(program) = server.state.snapshots.get(pin) {
+        if program.name == name && program.selection.version.is_some() {
+            return Ok(pin.to_owned());
+        }
+    }
+    server.dependency(name, pin).map(|(id, _)| id.clone())
+}
+
 pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
-    if !matches!(format, 6..=10) {
-        return Err(invalid("expected a state format between v6 and v10"));
+    if !matches!(format, 6..=11) {
+        return Err(invalid("expected a state format between v6 and v11"));
     }
     let old = &server.state;
     for (id, workspace) in &old.workspaces {
@@ -29,7 +40,7 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
             .manifest
             .dependencies
             .iter()
-            .map(|(name, pin)| server.dependency(name, pin).map(|(id, _)| id.clone()))
+            .map(|(name, pin)| legacy_dependency_id(server, name, pin))
             .collect::<Result<Vec<_>>>()?;
         dependencies.insert(id.clone(), pins);
     }
@@ -58,10 +69,18 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
             .ok_or_else(|| validation("dependency cycle in the old catalog"))?;
         remaining.remove(old_id);
         let mut program = old.snapshots[old_id].clone();
-        for pin in program.manifest.dependencies.values_mut() {
-            if let Some(new_id) = converted.get(pin) {
-                *pin = String::clone(new_id);
-            }
+        for (version, dependency_id) in program
+            .manifest
+            .dependencies
+            .values_mut()
+            .zip(&dependencies[old_id])
+        {
+            *version = old.snapshots[dependency_id]
+                .selection
+                .version
+                .as_ref()
+                .expect("legacy lookup selected a published version")
+                .clone();
         }
         if format == 6 {
             convert_bindings(&mut program)?;
@@ -69,7 +88,7 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
         let migrate_unsigned = unsigned.includes(old_id);
         if format < 8 {
             convert_language(&mut program, &mut signature_ids)?;
-        } else {
+        } else if format < 11 {
             convert_registry_digest(&mut program.manifest)?;
             if !migrate_unsigned {
                 convert_signature_ids(&mut program)?;
@@ -92,7 +111,13 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
                 scope_v9_syscalls(server, &mut program)?;
             }
         }
-        if !migrate_unsigned {
+        if format == 11 {
+            if program.manifest.dependencies != old.snapshots[old_id].manifest.dependencies {
+                for table in ["verification_obligations", "verification_runs"] {
+                    program.tables.get_mut(table).unwrap().clear();
+                }
+            }
+        } else if !migrate_unsigned {
             convert_implementation_ids(server, &mut program, &mut implementation_ids)?;
         }
         server.validate_edit(&mut program)?;

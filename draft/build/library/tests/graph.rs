@@ -283,7 +283,7 @@ fn resolves_declared_dependency_and_rejects_missing_targets() {
     let mut data = package();
     data.manifest
         .dependencies
-        .insert("stdlib".into(), "exact-pin".into());
+        .insert("stdlib".into(), "1.0.0".into());
     function(&mut data, CALLER, json!("{ 0 }"));
     data.tables
         .get_mut("function_signatures")
@@ -292,8 +292,13 @@ fn resolves_declared_dependency_and_rejects_missing_targets() {
     let path = directory.path().join("package");
     save(&path, &data, SaveOptions::default()).unwrap();
     assert!(load_graph(&path, VERSIONS, GraphLoadOptions::default()).is_err());
+    let wrong_package = GraphLoadOptions {
+        dependencies: BTreeMap::from([(("other", "1.0.0"), &dependency)]),
+        ..Default::default()
+    };
+    assert!(load_graph(&path, VERSIONS, wrong_package).is_err());
     let resolve = || GraphLoadOptions {
-        dependencies: BTreeMap::from([("exact-pin", &dependency)]),
+        dependencies: BTreeMap::from([(("stdlib", "1.0.0"), &dependency)]),
         ..Default::default()
     };
     let graph = load_graph(&path, VERSIONS, resolve()).unwrap();

@@ -115,7 +115,7 @@ its first managed launch.
   "initial_version": "v8",
   "releases": {
     "v8": {"binary": "/opt/llmlang/v8/llmlang-server", "state_format": 8},
-    "v11": {"binary": "/opt/llmlang/v11/llmlang-server", "state_format": 11}
+    "v12": {"binary": "/opt/llmlang/v12/llmlang-server", "state_format": 12}
   }
 }
 ```
@@ -125,7 +125,7 @@ Poll the same tool with the returned `operation_id`. A retry with the same
 key and version returns the same operation, including after reconnecting.
 
 ```json
-{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"upgrade_server","arguments":{"version":"v11","idempotency_key":"switch-to-v11"}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"upgrade_server","arguments":{"version":"v12","idempotency_key":"switch-to-v12"}}}
 ```
 
 The result has status `running`, `succeeded`, or `failed`, and includes the
@@ -144,7 +144,9 @@ it restores the previous binary and directory. A supervisor restart recovers
 an interrupted switch from the adjacent upgrade journal. The retained backup
 contains the previous state and its verification history. An edited in-memory
 scalar workspace or an uncommitted edited native workspace blocks the upgrade.
-The current release migrates server state formats 6 through 10 to format 11.
+The current release migrates server state formats 6 through 11 to format
+12. Format 12 rewrites legacy dependency pins to their selected package
+versions.
 It preserves binding scopes and adds empty function target columns for formats
 earlier than v10. Migration from v9 gives the Linux syscall implementations
 and the raw syscall primitive Linux x86-64 scopes. Format 11 writes textual
@@ -191,6 +193,18 @@ Call `resources/read` with a URI. Parse the JSON in `result.contents[0].text`.
 | `llmlang://workspace/{workspace_id}/verification/{revision}` | The latest report saved by verification or a commit attempt for that revision. |
 
 For a function use the `functions` table and its implementation identity as `id`. Follow the returned links to inspect signature, call, and contract references. In `put_function`, send `signature` as a string such as `() -> I64`. Optional `arch` and `os` default to the empty string in `put_function`. A binding must repeat every nonempty target field of the function and may further restrict an empty field. The build selects a binding and implementation that both match its target. The server uses the owning manifest's language definition to interpret the canonical text stored in `function_signatures`. A call compatibility obligation records the caller, callee, and caller-required contract. Its presence records an obligation to check. Use percent encoding for URI path segments where needed.
+
+Declare dependencies by package name and exact version in the manifest,
+for example `"dependencies":{"builtin":"0.3.1"}`. Use a Change Set
+operation to add, replace, or remove a dependency.
+
+```json
+{"op":"pin_dependency","name":"builtin","version":"0.3.1","expected_version":null}
+```
+
+Pass the current version as `expected_version` to replace a dependency.
+To remove one, use `unpin_dependency` with its `name` and current
+`expected_version`. Importing a package returns its selected `version`.
 
 Every Change Set validates the resulting graph, including its dependencies,
 object identities, exports, entry point, and resolved calls. A rejected batch
@@ -413,7 +427,7 @@ The native build resolves `<package>.main` through the selected version's bindin
 
 - After a lost `apply_change_set` response, retry with the same workspace, expected revision, key, and operations. The server returns the saved receipt when the original request was applied. Reusing a key for different input produces `Conflict`.
 - On `StaleRevision` or an object precondition conflict, inspect the current workspace and affected objects, reconcile the changes, and send the revised batch with a new key. A rejected batch leaves the workspace revision unchanged.
-- On `MissingDependency`, import the required snapshot or named version and its transitive dependencies. On a verification failure, inspect the preview report and revise the contract or implementation according to the intended behavior. Check the Boogie and Z3 paths if the report indicates a tool error.
+- On `MissingDependency`, import the required package version and its transitive dependencies. On a verification failure, inspect the preview report and revise the contract or implementation according to the intended behavior. Check the Boogie and Z3 paths if the report indicates a tool error.
 - After an interrupted commit, reconnect to the same state directory and inspect the workspace for `state: "committed"` and its `snapshot_id`. The server recovers pending publication on startup. For further edits, open a workspace from the committed snapshot.
 
 Run the repository's end-to-end check from the root with `BOOGIE` and `Z3` available to the test process. The tests cover scalar editing, verification, publication, and reload, as well as import, build, and execution of native package examples.

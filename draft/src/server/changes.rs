@@ -78,13 +78,13 @@ enum Operation {
     },
     PinDependency {
         name: String,
-        snapshot_id: String,
+        version: String,
         #[serde(deserialize_with = "Deserialize::deserialize")]
-        expected_snapshot_id: Option<String>,
+        expected_version: Option<String>,
     },
     UnpinDependency {
         name: String,
-        expected_snapshot_id: String,
+        expected_version: String,
     },
     PutContract {
         id: String,
@@ -1062,14 +1062,14 @@ pub(crate) fn apply<'a>(
     for operation in &operations {
         let pins = &mut candidate.manifest.dependencies;
         match operation {
-            Operation::PinDependency { name, snapshot_id, expected_snapshot_id } => {
-                require_text(name, "dependency name")?;
-                require_hash(snapshot_id, "dependency snapshot ID")?;
-                check_expected(pins.get(name), expected_snapshot_id.as_ref(), "dependency pin")?;
-                pins.insert(name.clone(), snapshot_id.clone());
+            Operation::PinDependency { name, version, expected_version } => {
+                super::safe_name(name)?;
+                super::safe_name(version)?;
+                check_expected(pins.get(name), expected_version.as_ref(), "dependency pin")?;
+                pins.insert(name.clone(), version.clone());
             }
-            Operation::UnpinDependency { name, expected_snapshot_id } => {
-                check_expected(pins.get(name), Some(expected_snapshot_id), "dependency pin")?;
+            Operation::UnpinDependency { name, expected_version } => {
+                check_expected(pins.get(name), Some(expected_version), "dependency pin")?;
                 pins.remove(name);
             }
             _ => {}

@@ -5,8 +5,8 @@ Import [`builtin` version `0.3.1`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.5.5`. In an MCP Change Set, pass the snapshot ID returned by
-import to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
+release `0.5.5`. In an MCP Change Set, pass the imported package
+version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
 All exports take and return the type in their column. `copysign` takes two

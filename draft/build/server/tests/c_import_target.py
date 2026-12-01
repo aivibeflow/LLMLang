@@ -126,8 +126,8 @@ def author_consumer(client, dependency, name, *, also=None):
     source = {"op": "put_function", "id": "reenter", "signature": "(value: I32) -> I32",
               "canonical_body": f"{{ {expression} }}", "provided_contract": local("plain")}
     operations = [VERSION, PLAIN,
-                  {"op": "pin_dependency", "name": "c_provider", "snapshot_id": dependency["snapshot_id"],
-                   "expected_snapshot_id": None}]
+                  {"op": "pin_dependency", "name": "c_provider", "version": dependency["version"],
+                   "expected_version": None}]
     denied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "async-import", [
         *operations, {**source, "signature": "async " + source["signature"]},
     ]), succeeds=False)

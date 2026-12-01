@@ -135,7 +135,7 @@ pub struct Manifest {
     pub language_version: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub language_component_registry_digest: String,
-    /// Dependency name to exact package identity as interpreted by the caller.
+    /// Dependency package name to its exact selected version.
     #[serde(default)]
     pub dependencies: BTreeMap<String, String>,
 }
