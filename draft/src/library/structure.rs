@@ -54,13 +54,6 @@ pub fn body_record_pins(source: &str) -> Result<BTreeSet<String>> {
     Ok(pins)
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Representation {
-    Default,
-    C,
-}
-
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FieldAccess {
@@ -92,8 +85,10 @@ pub enum ReceiverMode {
 
 pub fn receiver_type(kind: &Value) -> Option<(&str, ReceiverMode)> {
     fn owned(kind: &Value) -> Option<&str> {
-        kind.as_object().filter(|fields| fields.len() == 1)?
-            .get("struct_impl_hash")?.as_str()
+        kind.as_object()
+            .filter(|fields| fields.len() == 1)?
+            .get("struct_impl_hash")?
+            .as_str()
     }
     if let Some(hash) = owned(kind) {
         return Some((hash, ReceiverMode::Owned));
@@ -171,8 +166,7 @@ impl Declaration {
 
     pub(crate) fn rows(
         &self,
-        representation: Representation,
-        mut resolve: impl FnMut(&str) -> Result<(String, String, Representation)>,
+        mut resolve: impl FnMut(&str) -> Result<(String, String)>,
     ) -> Result<(Value, Value)> {
         if self.name.rsplit_once('.').is_none() || !self.name.split('.').all(identifier) {
             return Err(invalid("structure name must be qualified"));
@@ -190,17 +184,11 @@ impl Declaration {
                 )));
             }
         }
-        if representation == Representation::C && self.fields.is_empty() && self.parents.is_empty()
-        {
+        if self.fields.is_empty() && self.parents.is_empty() {
             return Err(invalid("C representation requires a nonempty record"));
         }
-        let mut structural_member = |hash: &str| {
-            let (identity, ty, nested_representation) = resolve(hash)?;
-            if representation == Representation::C && nested_representation != Representation::C {
-                return Err(invalid(
-                    "C representation requires C representation for each embedded record",
-                ));
-            }
+        let mut structural_member = |hash: &str| -> Result<MemberIdentity> {
+            let (identity, ty) = resolve(hash)?;
             Ok(MemberIdentity {
                 shape: json!({"identity_hash": identity}),
                 ty: json!({"type_hash": ty}),
@@ -227,10 +215,7 @@ impl Declaration {
         let shape: Vec<_> = members.iter().map(|member| &member.shape).collect();
         let types: Vec<_> = members.iter().map(|member| &member.ty).collect();
         let identity_hash = hash("llmlang-structure-shape/v1", &json!(["struct", shape]))?;
-        let type_hash = hash(
-            "llmlang-structure-type/v1",
-            &json!([identity_hash, types, representation]),
-        )?;
+        let type_hash = hash("llmlang-structure-type/v2", &json!([identity_hash, types]))?;
         let declaration = serde_json::to_value(self)?;
         let mut row = json!({"type_hash": type_hash, "canonical_declaration": declaration});
         if let Some(contract) = &self.contract_hash {
@@ -244,26 +229,21 @@ impl Declaration {
         Ok((
             row,
             json!({"type_hash": type_hash, "identity_hash": identity_hash, "aggregate_kind": "struct",
-                "ordered_member_types": types, "representation_requirements": representation}),
+                "ordered_member_types": types}),
         ))
     }
 }
 
 impl Package {
     /// Stage a canonical record declaration using exact already-admitted member pins.
-    pub fn stage_structure(
-        &mut self,
-        declaration: &Declaration,
-        representation: Representation,
-    ) -> Result<String> {
-        self.stage_structure_with_dependencies(declaration, representation, &[])
+    pub fn stage_structure(&mut self, declaration: &Declaration) -> Result<String> {
+        self.stage_structure_with_dependencies(declaration, &[])
     }
 
     /// Resolve structure pins against the package and its selected dependency tables.
     pub fn stage_structure_with_dependencies(
         &mut self,
         declaration: &Declaration,
-        representation: Representation,
         dependencies: &[&super::Tables],
     ) -> Result<String> {
         if self.manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
@@ -271,7 +251,7 @@ impl Package {
                 "structure declarations require the callable-effects edition",
             ));
         }
-        let (declaration, ty) = declaration.rows(representation, |hash| {
+        let (declaration, ty) = declaration.rows(|hash| {
             let (tables, nested) = std::iter::once(&self.tables)
                 .chain(dependencies.iter().copied())
                 .find_map(|tables| Some((tables, tables.get("structures")?.get(hash)?)))
@@ -286,11 +266,7 @@ impl Package {
             let identity = ty["identity_hash"]
                 .as_str()
                 .ok_or_else(|| invalid("missing structural identity"))?;
-            Ok((
-                identity.into(),
-                nested_type.into(),
-                serde_json::from_value(ty["representation_requirements"].clone())?,
-            ))
+            Ok((identity.into(), nested_type.into()))
         })?;
         let declaration_hash = declaration["struct_impl_hash"].as_str().unwrap().to_owned();
         let type_hash = ty["type_hash"].as_str().unwrap().to_owned();
@@ -375,7 +351,7 @@ pub(crate) fn resolve_graph(
     }
 
     let mut layouts = BTreeMap::<String, super::RecordLayout>::new();
-    let mut types = BTreeMap::<&str, (&str, &str, Representation)>::new();
+    let mut types = BTreeMap::<&str, (&str, &str)>::new();
     while let Some(hash) = ready.pop_first() {
         let (row, declaration) = &declarations[hash];
         let ty = graph
@@ -384,10 +360,9 @@ pub(crate) fn resolve_graph(
         let Row::StructureType(ty) = &ty.object().row else {
             unreachable!()
         };
-        let representation = serde_json::from_value(ty.representation_requirements.clone())?;
-        let (expected, expected_type) = declaration.rows(representation, |dependency| {
-            let (identity, ty, representation) = types[dependency];
-            Ok((identity.into(), ty.into(), representation))
+        let (expected, expected_type) = declaration.rows(|dependency| {
+            let (identity, ty) = types[dependency];
+            Ok((identity.into(), ty.into()))
         })?;
         if expected["struct_impl_hash"] != row.struct_impl_hash
             || expected["canonical_declaration"] != row.canonical_declaration
@@ -395,14 +370,13 @@ pub(crate) fn resolve_graph(
             || expected_type["identity_hash"] != ty.identity_hash
             || expected_type["aggregate_kind"] != ty.aggregate_kind
             || expected_type["ordered_member_types"].as_array() != Some(&ty.ordered_member_types)
-            || expected_type["representation_requirements"] != ty.representation_requirements
         {
             return Err(invalid(format!(
                 "structure declaration or type identity mismatch {hash}"
             )));
         }
-        types.insert(hash, (&ty.identity_hash, &ty.type_hash, representation));
-        if representation == Representation::C && !layouts.contains_key(&ty.type_hash) {
+        types.insert(hash, (&ty.identity_hash, &ty.type_hash));
+        if !layouts.contains_key(&ty.type_hash) {
             let fields = ty.ordered_member_types.iter().map(|member| {
                 if let Some(kind) = member.as_str() {
                     let (_, size, alignment) =
@@ -425,7 +399,7 @@ pub(crate) fn resolve_graph(
     if types.len() != declarations.len() {
         return Err(invalid("cyclic by-value structure declarations"));
     }
-    let reachable_types: BTreeSet<_> = types.values().map(|(_, ty, _)| *ty).collect();
+    let reachable_types: BTreeSet<_> = types.values().map(|(_, ty)| *ty).collect();
     for node in graph.objects() {
         match &node.object().row {
             Row::StructureType(row) if !reachable_types.contains(row.type_hash.as_str()) => {

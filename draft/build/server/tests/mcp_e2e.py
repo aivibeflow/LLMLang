@@ -1732,11 +1732,10 @@ def check_structure_declarations(client, executable, root, python):
     })
     workspace_id = workspace["workspace_id"]
 
-    def structure(id, name, fields, representation="c", parents=None):
+    def structure(id, name, fields, parents=None):
         return {
             "op": "put_structure", "id": id, "name": name, "fields": fields,
             "parents": parents or [], "field_access": "owner", "copy_policy": "structural",
-            "representation_requirements": representation,
         }
 
     def member(name, type):
@@ -1766,7 +1765,7 @@ def check_structure_declarations(client, executable, root, python):
         structure("wrapper", "records.Wrapper", [member("inner", {"struct_impl_hash": local("pair")})]),
         structure("pair", "records.Pair", [member("first", "I32"), member("second", "U8")]),
         structure("axes", "records.Axes", [member("x", "I32"), member("y", "U8")]),
-        structure("portable", "records.Portable", [member("x", "I32"), member("y", "U8")], "default"),
+        structure("reordered", "records.Reordered", [member("y", "U8"), member("x", "I32")]),
         {"op": "put_contract", "id": "plain", "rules": []},
         implementation("scalar", constant(1), local("plain")),
         {"op": "put_interface", "id": "scalar_api", "name": "scalar", "public_contract": local("plain")},
@@ -1778,18 +1777,23 @@ def check_structure_declarations(client, executable, root, python):
     original = signature_for(client, uri, ids["original"])
     assert original["row"]["function_signature_content"] == expected_signature(ids["pair"])
     assert any(edge["uri"] == f"{uri}/structures/{ids['pair']}" for edge in original["outgoing"])
-    pair, axes, portable = [
+    pair, axes, reordered = [
         read_object(client, f"{uri}/structures/{ids[key]}")["row"]
-        for key in ("pair", "axes", "portable")
+        for key in ("pair", "axes", "reordered")
     ]
     assert ids["pair"] != ids["axes"] and pair["type_hash"] == axes["type_hash"]
-    assert pair["type_hash"] != portable["type_hash"]
-    same_shape = [read_object(client, f"{uri}/structure_types/{row['type_hash']}")["row"]["identity_hash"]
-                  for row in (pair, portable)]
-    assert same_shape[0] == same_shape[1]
+    assert pair["type_hash"] != reordered["type_hash"]
+    shapes = [read_object(client, f"{uri}/structure_types/{row['type_hash']}")["row"]
+              for row in (pair, reordered)]
+    assert shapes[0]["identity_hash"] != shapes[1]["identity_hash"]
+    assert all("representation_requirements" not in row for row in shapes), shapes
     for label, operations, message in [
         ("duplicate", [structure("bad", "records.Bad", [member("x", "I32"), member("x", "U8")])],
          "duplicate structure member"),
+        ("old-representation-field", [{**structure("bad", "records.Bad", [member("x", "I32")]),
+                                        "representation_requirements": "c"}],
+         "unknown field `representation_requirements`"),
+        ("empty-c-record", [structure("bad", "records.Bad", [])], "requires a nonempty record"),
         ("missing", [structure("bad", "records.Bad", [member("x", {"struct_impl_hash": "0"*64})])],
          "missing structure pin"),
         ("wrong-kind", [{"op": "put_contract", "id": "rule", "rules": []},
@@ -1899,7 +1903,7 @@ def check_state_contracts(client, executable, root, python):
         "op": "put_structure", "id": "account", "name": "state_rules.Account",
         "fields": [{"name": "balance", "type": "I64"}], "parents": [],
         "copy_policy": "structural", "field_access": "open",
-        "representation_requirements": "default", "contract_hash": local("account_contract"),
+        "contract_hash": local("account_contract"),
     }
     transfer = {
         "op": "put_state_contract", "id": "transfer", "kind": "domain",
@@ -1979,7 +1983,7 @@ def check_state_contracts(client, executable, root, python):
                 {"op": "set_version", "version": "2", "expected_version": "1"},
                 {"op": "put_structure", "id": "wrapper", "name": wrapper, "parents": [],
                  "fields": [{"name": "account", "type": {"struct_impl_hash": ids["account"]}}],
-                 "copy_policy": "structural", "field_access": "owner", "representation_requirements": "default"},
+                 "copy_policy": "structural", "field_access": "owner"},
                 {"op": "bind_structure", "name": wrapper, "structure": local("wrapper"),
                  "expected_structure": None},
                 {"op": "put_function", "id": "construct", "signature": "() -> Structure<state_rules.Account>",
@@ -2121,7 +2125,7 @@ def check_native_records(client, executable, root, python):
     def declaration(id, name, policy, members):
         return {"op": "put_structure", "id": id, "name": f"{owner}.{name}",
                 "fields": [{"name": member, "type": kind} for member, kind in members], "parents": [],
-                "copy_policy": policy, "field_access": "owner", "representation_requirements": "c"}
+                "copy_policy": policy, "field_access": "owner"}
 
     def function(id, signature, body, provided=local("plain")):
         return {"op": "put_function", "id": id, "signature": signature,
@@ -2346,10 +2350,10 @@ def check_c_aggregate_exports(client, executable, root, python):
     workspace = client.call("create_package", {"name": "c_records", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
 
-    def declaration(id, name, fields, access="open", policy="structural", representation="c"):
+    def declaration(id, name, fields, access="open", policy="structural"):
         return [
             {"op": "put_structure", "id": id, "name": f"c_records.{name}", "fields": fields, "parents": [],
-             "copy_policy": policy, "field_access": access, "representation_requirements": representation},
+             "copy_policy": policy, "field_access": access},
             {"op": "bind_structure", "name": f"c_records.{name}", "structure": local(id),
              "expected_structure": None},
         ]
@@ -2377,15 +2381,13 @@ def check_c_aggregate_exports(client, executable, root, python):
     for label, kwargs in [
         ("private", {"access": "owner"}),
         ("affine", {"policy": "forbidden"}),
-        ("unfixed", {"representation": "default"}),
     ]:
         rejected = client.call("apply_change_set", apply_request(workspace_id, 0, label, [
             version, plain, *declaration("hidden", "Hidden", [field("value", "I64")], **kwargs),
-            *declaration("box", "Box", [field("inner", {"struct_impl_hash": local("hidden")})],
-                         representation=kwargs.get("representation", "c")),
+            *declaration("box", "Box", [field("inner", {"struct_impl_hash": local("hidden")})]),
             *export("identity", "(input: Structure<c_records.Box>) -> Structure<c_records.Box>", "{ input }"),
         ]), succeeds=False)
-        assert "requires C representation, open fields and structural copy" in rejected["message"], rejected
+        assert "requires open fields and structural copy" in rejected["message"], rejected
     for label, alias, message in [
         ("parameter-type", {"parameters": ["int"], "result": None}, "requires LLMLang I32"),
         ("result-sign", {"parameters": [None], "result": "ssize_t"}, "requires LLMLang I64"),

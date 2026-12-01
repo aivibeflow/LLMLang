@@ -207,8 +207,8 @@ the verifier has no matching model.
 
 Use `put_structure` with a qualified `name`, ordered `fields` and
 `parents`, `field_access` set to `open` or `owner`, `copy_policy` set to
-`structural` or `forbidden`, and `representation_requirements` set to
-`default` or `c`. A field is `{"name":"amount","type":"I64"}`. For an
+`structural` or `forbidden`. This edition uses the target C ABI layout
+for every structure. A field is `{"name":"amount","type":"I64"}`. For an
 embedded record, supply `{"struct_impl_hash":{"local":"inner"}}` as its
 type in the ChangeSet, or supply an exact local declaration hash in place
 of the local ID. Exact hashes can also name declarations in selected
@@ -238,7 +238,7 @@ derives Copy for a `structural` record if all members are Copy and keeps
 `forbidden` records affine. For `field_access: "owner"` it places fields
 and functions in the verified declaring package's module. An exact hash
 from another package grants type identity while field privacy remains in
-force. For C representation, the build checks the backend's size,
+force. The build checks the backend's size,
 alignment and offsets against the target layout from the package graph.
 The supported record fields are scalars and other contract-free records.
 
@@ -417,7 +417,7 @@ Build with `target: "linux-x86_64"` and `artifact_kind: "c_shared"`.
 The result includes the ELF shared object in `artifact` and its C
 header in `header`. Set `optimize: true` to compile with optimization.
 Exports accept and return fixed-width integers, `Bool`, and eligible
-records by value. Those records use C representation, open fields and
+records by value. Those records require open fields and
 structural copy throughout the embedded record graph. They have no
 state contracts. Generated C tags use `llmlang_record_<digest>`, and
 each C member uses `llmlang_field_<name>`. The header checks size,

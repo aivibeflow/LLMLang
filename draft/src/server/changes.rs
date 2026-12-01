@@ -135,7 +135,6 @@ enum Operation {
         parents: Vec<Value>,
         field_access: llmlang_spg::structure::FieldAccess,
         copy_policy: llmlang_spg::structure::CopyPolicy,
-        representation_requirements: llmlang_spg::structure::Representation,
         contract_hash: Option<Reference>,
     },
     BindStructure {
@@ -870,7 +869,7 @@ fn put(
             Ok(identity)
         }
         Operation::PutStructure {
-            name, fields, parents, field_access, copy_policy, representation_requirements, contract_hash, ..
+            name, fields, parents, field_access, copy_policy, contract_hash, ..
         } => {
             let mut declaration = json!({
                 "name": name, "fields": fields, "parents": parents,
@@ -882,7 +881,7 @@ fn put(
             }
             let declaration = serde_json::from_value(declaration)?;
             package
-                .stage_structure_with_dependencies(&declaration, *representation_requirements, dependencies)
+                .stage_structure_with_dependencies(&declaration, dependencies)
                 .map_err(crate::validation)
         }
         _ => unreachable!("only creations have local IDs"),

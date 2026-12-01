@@ -1,7 +1,7 @@
 //! Lower exact record revisions within their declaring package's Rust module.
 
 use super::{native, validation, Package, Result, ServerError};
-use llmlang_spg::structure::{CopyPolicy, Declaration, FieldAccess, MemberType, Representation};
+use llmlang_spg::structure::{CopyPolicy, Declaration, FieldAccess, MemberType};
 use proc_macro2::{Literal, TokenStream};
 use quote::{format_ident, quote};
 use serde_json::Value;
@@ -361,10 +361,6 @@ impl Reachable {
                 .0;
             let row = &package.tables["structures"][&hash];
             let type_hash = row["type_hash"].as_str().expect("admitted structure type");
-            let ty = &package.tables["structure_types"][type_hash];
-            let representation: Representation =
-                serde_json::from_value(ty["representation_requirements"].clone())?;
-            let repr_c = (representation == Representation::C).then(|| quote!(#[repr(C)]));
             let visibility =
                 matches!(declaration.field_access, FieldAccess::Open).then(|| quote!(pub));
             let mut can_copy = matches!(declaration.copy_policy, CopyPolicy::Structural);
@@ -401,31 +397,24 @@ impl Reachable {
                 None
             };
             let name = symbol(&hash);
-            let checks = if representation == Representation::C {
-                let layout = graph
-                    .c_structure_layout(type_hash)
-                    .ok_or_else(|| validation("missing target layout for C record"))?;
-                let size = Literal::u64_unsuffixed(layout.size);
-                let alignment = Literal::u64_unsuffixed(layout.alignment);
-                let offsets = layout
-                    .field_offsets
-                    .iter()
-                    .copied()
-                    .map(Literal::u64_unsuffixed);
-                Some(quote! {
-                    const _: () = {
-                        assert!(core::mem::size_of::<#name>() == #size);
-                        assert!(core::mem::align_of::<#name>() == #alignment);
-                        #(assert!(core::mem::offset_of!(#name, #field_names) == #offsets);)*
-                    };
-                })
-            } else {
-                None
-            };
+            let layout = graph
+                .c_structure_layout(type_hash)
+                .ok_or_else(|| validation("missing target layout for record"))?;
+            let size = Literal::u64_unsuffixed(layout.size);
+            let alignment = Literal::u64_unsuffixed(layout.alignment);
+            let offsets = layout
+                .field_offsets
+                .iter()
+                .copied()
+                .map(Literal::u64_unsuffixed);
             let definition = quote! {
-                #derive #repr_c
+                #derive #[repr(C)]
                 pub struct #name { #(#members,)* }
-                #checks
+                const _: () = {
+                    assert!(core::mem::size_of::<#name>() == #size);
+                    assert!(core::mem::align_of::<#name>() == #alignment);
+                    #(assert!(core::mem::offset_of!(#name, #field_names) == #offsets);)*
+                };
             };
             owners
                 .entry(owner.to_owned())

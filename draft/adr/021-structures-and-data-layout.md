@@ -37,6 +37,12 @@ flowchart LR
 
 The diagram shows which inputs determine each description. The same structural shape can produce different Types, and the same Type can resolve to different Layouts on different profiles. Layout describes a stored value. The function signature, calling convention, and target rules determine how it crosses a call boundary.
 
+Edition `2.5.8.1.1` fixes structure representation to the selected
+target's C ABI. The edition defines this requirement for every
+structure. Authoring and the type table carry only the fields needed
+to identify the type under this fixed rule. Concrete offsets, size,
+alignment, padding and stride still belong to target layout.
+
 ## Alternatives and consequences
 
 A single fixed layout for all structures would simplify some low-level assumptions but constrain target-specific representations and optimization. Using the host language's default layout would simplify initial code generation while making the public representation depend on that backend. This separation allows portable structure semantics and explicit native layouts at the cost of target-specific layout computation and conformance checks.

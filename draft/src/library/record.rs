@@ -422,7 +422,6 @@ table_records! {
         identity_hash: (true, "identityHash"),
         aggregate_kind: (true, "aggregateKind"),
         ordered_member_types: (true, "orderedMemberTypes"),
-        representation_requirements: (true, "representationRequirements"),
     },
     "structure_layouts" => StructureLayout(StructureLayoutRecord) [layout_hash] {
         layout_hash: (true, "layoutHash"),

@@ -226,7 +226,7 @@ Packet update_packet(Packet input) {
         name = f"{package}.{name}"
         return [
             {"op": "put_structure", "id": local_id, "name": name, "fields": fields, "parents": [],
-             "field_access": access, "copy_policy": "structural", "representation_requirements": "c"},
+             "field_access": access, "copy_policy": "structural"},
             {"op": "bind_structure", "name": name, "structure": local(local_id), "expected_structure": None},
         ]
 
@@ -242,7 +242,7 @@ Packet update_packet(Packet input) {
         VERSION, PLAIN, *record("mixed", "Mixed", [{"name": "count", "type": "I64"}], access="owner"),
         import_record("update_mixed", "Mixed"),
     ]), succeeds=False)
-    assert "requires C representation, open fields and structural copy" in denied["message"], denied
+    assert "requires open fields and structural copy" in denied["message"], denied
 
     operations = [VERSION, PLAIN, *record("mixed", "Mixed", [
         {"name": "weight", "type": "F64"}, {"name": "count", "type": "I64"},

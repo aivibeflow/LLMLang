@@ -120,7 +120,7 @@ message StructureTypeRecord {
   optional string identity_hash = 3;
   optional string aggregate_kind = 4;
   repeated Value ordered_member_types = 5;
-  Value representation_requirements = 6;
+  reserved 6;
 }
 
 message StructureLayoutRecord {

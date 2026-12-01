@@ -56,7 +56,7 @@ rows! {
     },
     "structure_types" => StructureType {
         type_hash: String, identity_hash: String, aggregate_kind: String,
-        ordered_member_types: Vec<Value>, representation_requirements: Value,
+        ordered_member_types: Vec<Value>,
     },
     "structure_layouts" => StructureLayout {
         layout_hash: String, type_hash: String, target_abi_profile: Value, layout_descriptor: Value,

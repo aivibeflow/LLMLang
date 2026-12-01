@@ -2,7 +2,7 @@
 
 use super::{native, native_record, scalar_source, validation, Package, Result, ServerError};
 use llmlang_spg::{
-    structure::{CopyPolicy, FieldAccess, MemberType, Representation},
+    structure::{CopyPolicy, FieldAccess, MemberType},
     CExport, CImport, CTypeAlias, Graph,
 };
 use quote::{format_ident, quote};
@@ -75,22 +75,12 @@ impl<'a> Records<'a> {
                 Work::Visit(_) => continue,
             };
             let declaration = native_record::load(self.package, &hash)?;
-            let type_hash = self.package.tables["structures"][&hash]["type_hash"]
-                .as_str()
-                .expect("admitted structure type");
-            let ty = &self.package.tables["structure_types"][type_hash];
-            let representation: Representation =
-                serde_json::from_value(ty["representation_requirements"].clone())?;
             if !matches!(
-                (
-                    representation,
-                    declaration.field_access,
-                    declaration.copy_policy
-                ),
-                (Representation::C, FieldAccess::Open, CopyPolicy::Structural)
+                (declaration.field_access, declaration.copy_policy),
+                (FieldAccess::Open, CopyPolicy::Structural)
             ) {
                 return Err(validation(format!(
-                    "C record {} requires C representation, open fields and structural copy",
+                    "C record {} requires open fields and structural copy",
                     declaration.name
                 )));
             }

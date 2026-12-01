@@ -522,7 +522,6 @@ fn operation_schema() -> Value {
             ], &[], false)})),
             ("field_access", json!({"enum": ["open", "owner"]})),
             ("copy_policy", json!({"enum": ["structural", "forbidden"]})),
-            ("representation_requirements", json!({"enum": ["default", "c"]})),
             ("contract_hash", object_ref()),
         ], &["contract_hash"]),
         operation("bind_structure", &[

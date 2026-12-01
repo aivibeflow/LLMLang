@@ -426,7 +426,7 @@ fn canonical_signatures_validate_exact_type_pins_and_hashes() {
 #[test]
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 fn c_record_layout_matches_independent_native_compiler() {
-    use llmlang_spg::structure::{CopyPolicy, Declaration, Field, FieldAccess, MemberType, Representation};
+    use llmlang_spg::structure::{CopyPolicy, Declaration, Field, FieldAccess, MemberType};
     use std::process::Command;
 
     let mut data = package();
@@ -446,7 +446,6 @@ fn c_record_layout_matches_independent_native_compiler() {
     };
     let pair = data.stage_structure(
         &declaration("layout.Inner", vec![scalar("value", "I32"), scalar("tag", "U8")]),
-        Representation::C,
     ).unwrap();
     let outer = data.stage_structure(
         &declaration("layout.Outer", vec![
@@ -455,7 +454,6 @@ fn c_record_layout_matches_independent_native_compiler() {
             scalar("total", "U64"),
             scalar("end", "U8"),
         ]),
-        Representation::C,
     ).unwrap();
     let type_hash = data.tables["structures"][&outer]["type_hash"].as_str().unwrap();
     let directory = tempfile::tempdir().unwrap();

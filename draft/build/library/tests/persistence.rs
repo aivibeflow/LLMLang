@@ -226,7 +226,7 @@ fn all_tables_round_trip_with_their_own_columns() {
         (
             "structure_types",
             TYPE,
-            json!({"type_hash": TYPE, "identity_hash": IDENTITY, "aggregate_kind": "struct", "ordered_member_types": [], "representation_requirements": {}}),
+            json!({"type_hash": TYPE, "identity_hash": IDENTITY, "aggregate_kind": "struct", "ordered_member_types": []}),
         ),
         (
             "structure_layouts",
