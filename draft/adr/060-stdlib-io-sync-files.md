@@ -112,20 +112,20 @@ operation. Both close outcomes leave the caller without the handle.
 The existing `stdlib.write_bytes(fd: I32, bytes: ByteSlice) -> IoResult`
 is a legacy raw-descriptor compatibility helper outside `stdlib.io`. It retries interruption, leaves
 the descriptor open, and returns a positive errno on failure without a progress
-count. The `stdlib.io` package binds all seven operations for hosted Linux
-x86-64. The native backend supplies the opaque owner and the five primitive
-operations. SPG bodies implement both compound transfers.
+count. The seven `stdlib.io` operations define the interface for future package
+bindings. Package implementation and end-to-end conformance evidence are
+pending.
 
 ## Implementation and validation
 
-The hosted implementation uses the Linux libc ABI and captures failures at
-the native boundary. The Rust lowering checks moves and borrows for the
-temporary native owner. A LLMLang class will take over when the language
-can express private move-only state and consuming cleanup.
+The initial backend can use the existing typed calls into `linux.syscalls`.
 The release gate includes end-to-end coverage for file access and creation
 modes, empty transfers and EOF, short progress and interruption, failure after
 a successful prefix, seek and append behavior, and owner consumption after
 both close outcomes. Exercise error normalization with known and unmapped
 native failures, including errors returned through `TransferError`. The
+accepted interface defines borrowing and ownership
+requirements for `File`. General ownership syntax and checking, safe cleanup
+integration, and target bindings require their own implementation work. The
 first slice leaves buffer adapters, positional and vectored operations,
 namespace mutations, and persistence calls for later decisions.
