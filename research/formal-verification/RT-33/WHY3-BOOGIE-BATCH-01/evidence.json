@@ -1,0 +1,169 @@
+{
+  "versions": {
+    "why3": "Why3 platform, version 1.8.0",
+    "boogie": "Boogie program verifier version 3.5.8.0, Copyright (c) 2003-2014, Microsoft.",
+    "dotnet": "Microsoft.NETCore.App 8.0.34",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "repeat_count": 7,
+  "timeout_seconds": 5,
+  "batches": [
+    {
+      "goals": 1,
+      "counts_per_run": {
+        "why3": {
+          "verified": 1,
+          "rejected": 0,
+          "unknown": 0
+        },
+        "boogie": {
+          "verified": 1,
+          "rejected": 0,
+          "unknown": 0
+        }
+      },
+      "wall_ms": {
+        "why3": [
+          291.23,
+          247.971,
+          263.36,
+          278.885,
+          260.015,
+          271.217,
+          255.242
+        ],
+        "boogie": [
+          257.472,
+          247.48,
+          260.102,
+          291.77,
+          303.016,
+          267.366,
+          285.394
+        ]
+      },
+      "median_ms": {
+        "why3": 263.36,
+        "boogie": 267.366
+      },
+      "source_sha256": {
+        "boogie": "1e636fab42d2617e01b987d3012d76de6a7390e02c903f5395d74f4bd5c0050d",
+        "why3": "ce92874826b65b0c02305e26d6a23caf2ce2dcbf4babb0ca5dd0029f14c72734"
+      }
+    },
+    {
+      "goals": 16,
+      "counts_per_run": {
+        "why3": {
+          "verified": 16,
+          "rejected": 0,
+          "unknown": 0
+        },
+        "boogie": {
+          "verified": 16,
+          "rejected": 0,
+          "unknown": 0
+        }
+      },
+      "wall_ms": {
+        "why3": [
+          496.738,
+          543.46,
+          519.348,
+          480.477,
+          473.892,
+          538.994,
+          515.762
+        ],
+        "boogie": [
+          319.178,
+          307.878,
+          297.222,
+          303.823,
+          303.813,
+          298.144,
+          295.786
+        ]
+      },
+      "median_ms": {
+        "why3": 515.762,
+        "boogie": 303.813
+      },
+      "source_sha256": {
+        "boogie": "6ae66c7535d9abc23a7f8ece2d429811550e542c9a3f6a5faba4ed392e5efb78",
+        "why3": "c9aa5f1bc330c3a97dc1826d934ad735b76b7fd92acc4565fe7cac172f838bbe"
+      }
+    },
+    {
+      "goals": 64,
+      "counts_per_run": {
+        "why3": {
+          "verified": 64,
+          "rejected": 0,
+          "unknown": 0
+        },
+        "boogie": {
+          "verified": 64,
+          "rejected": 0,
+          "unknown": 0
+        }
+      },
+      "wall_ms": {
+        "why3": [
+          1226.778,
+          1197.485,
+          1096.714,
+          1174.575,
+          1145.507,
+          1138.937,
+          1242.042
+        ],
+        "boogie": [
+          381.391,
+          381.247,
+          369.989,
+          386.769,
+          411.476,
+          388.373,
+          387.484
+        ]
+      },
+      "median_ms": {
+        "why3": 1174.575,
+        "boogie": 386.769
+      },
+      "source_sha256": {
+        "boogie": "bbb1e40e179975e4df4e14b68b2e175528f624c6064cbdcb689e5df6293009bb",
+        "why3": "edd7337fd4a640789de6d083cd6241feeaf50c0d12373057c29b40dd902273a2"
+      }
+    }
+  ],
+  "false_postcondition": {
+    "why3": {
+      "verified": 0,
+      "rejected": 0,
+      "unknown": 1
+    },
+    "boogie": {
+      "verified": 0,
+      "rejected": 1,
+      "unknown": 0
+    }
+  },
+  "solver_processes_at_64_goals": {
+    "why3": {
+      "count": 64,
+      "distinct_first_two_arguments": [
+        "-smt2 -T:5"
+      ]
+    },
+    "boogie": {
+      "count": 1,
+      "distinct_first_two_arguments": [
+        "-smt2 -in"
+      ]
+    }
+  }
+}
