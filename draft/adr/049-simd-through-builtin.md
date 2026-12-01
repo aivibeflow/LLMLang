@@ -20,15 +20,15 @@ The accepted builtin visibility rule reserves direct references and calls to com
 | Layer | Responsibility |
 | --- | --- |
 | Language component | Defines and type-checks fixed-width vector values. Existing call syntax is sufficient for operations on them. |
-| Standard library | Offers portable SIMD operations through ordinary interfaces. It can also implement higher-level loop helpers in LLMLang. |
+| `libm` package | Exposes the portable fixed-width vector operations, including the block loads and stores used to compose numeric kernels. |
 | `builtin` package | Owns all raw `builtin__simd_*` references and exposes typed wrappers through ordinary package interfaces. |
 | Toolchain | Checks ownership, resolves exact bindings and contracts, lowers operations for the build profile, and records verification evidence. |
 
-Use `stdlib::simd_add_sat_u8x16` and `builtin::simd_add_sat_u8x16` as the qualified names for byte saturation. The standard library wrapper calls the typed `builtin` interface under normal dependency and binding rules. Clients can also call that typed interface directly. The raw name `builtin__simd_add_sat_u8x16` denotes a compiler-recognized operation subject to the existing builtin visibility and registered source-operation rules, including when validation reaches an implementation through an exact pin.
+Use `libm::simd_add_sat_u8x16` and `builtin::simd_add_sat_u8x16` as the qualified names for byte saturation. Any package with a `builtin` dependency can call its typed interfaces under the ordinary binding rules. The raw name `builtin__simd_add_sat_u8x16` denotes a compiler-recognized operation subject to the existing builtin visibility and registered source-operation rules, including when validation reaches an implementation through an exact pin.
 
 ```mermaid
 flowchart LR
-    U["User package"] -->|ordinary interface call| S["Standard library SIMD function"]
+    U["User package"] -->|ordinary interface call| S["libm SIMD function"]
     S -->|ordinary interface call| B["Typed builtin wrapper"]
     U -->|ordinary interface call| B
     B -->|raw builtin__simd operation| C["Toolchain registry and lowering"]
@@ -76,7 +76,7 @@ A slice kernel computes the largest multiple of `N` within the slice length, pro
 
 The portable saturation wrapper takes two vectors and returns one. The
 following signature and body illustrate the normal bound call from
-`stdlib` to `builtin`. The package stores these as SPG records.
+`libm` to `builtin`. The package stores these as SPG records.
 
 ```text
 (a: Vector<U8,16>, b: Vector<U8,16>) -> Vector<U8,16>
@@ -92,8 +92,8 @@ Arithmetic and shuffle operations are pure. If two byte blocks contain 250 and 1
 
 ### Call resolution, contracts, and evidence
 
-1. Resolve the ordinary interface under the caller's dependency version and build target. Record the exact selected implementation, required contract, and binding in the caller-scoped compatibility obligation. The standard library wrapper also records its own obligation to the builtin wrapper.
-2. Check the wrapper's exact `ImplHash`, provided contract, raw primitive name, concrete signature, and target against the toolchain registry. Validate vector shapes and memory operands before lowering. Report missing entries and mismatched declarations as unsupported.
+1. Resolve the ordinary interface under the caller's dependency version and build target. Record the exact selected implementation, required contract, and binding in the caller-scoped compatibility obligation. The `libm` wrapper also records its own obligation to the builtin wrapper.
+2. Check the typed `builtin` wrapper's exact `ImplHash`, provided contract, raw primitive name, concrete signature, and target against the toolchain registry. Validate vector shapes and memory operands before lowering. Report missing entries and mismatched declarations as unsupported.
 3. Use the existing `source_operation` outcome with a registered operation identifier. Its model defines lane results, admissible operands, and effects. Pure operations have empty effect lists. Model the read footprint of a load and the write footprint of a store as one block, including the existing receiver mutation effect for stores. Lowering must preserve both footprints.
 4. Retain call edges and contract digests through specialization and inlining. Scope artifact reuse to the implementations and runtime sources consumed by lowering, the language and compiler definitions, the requested target, and its effective feature set. Evidence that depends on these inputs shares that scope.
 5. Report native primitive conformance as a scoped `ASSUMED` boundary. A proof route can model pure concrete operations as finite sequences of fixed-width values. Loads and stores require a route that also models the relevant memory and borrow effects. A missing required proof remains unsupported and blocks publication under the existing policy. Differential tests and instruction inspection supply test evidence for the assumed boundary.
@@ -135,9 +135,9 @@ Provide registered intrinsics in `builtin` for every SSE extension in the follow
 | SSE4.2 | Update a CRC-32C accumulator | `CRC32` |
 | SSE4a | Extract a bit field from the low 64 bits of an XMM value | `EXTRQ` |
 
-The first catalog publishes the 15 portable forms above in both
-`builtin 0.3.0` and `stdlib 0.3.0`, and six additional instruction forms
-in `builtin`. The typed inventory and exact registry entries are part of
+`libm 0.5.6` exposes the 15 portable forms above.
+`builtin 0.3.1` exposes the same forms and six additional instruction forms.
+The typed inventory and exact registry entries are part of
 the toolchain. Each row below adds a pure `source_operation` contract.
 
 | Builtin interface | Signature shape | Contract and emulation |
@@ -190,7 +190,7 @@ version. The canonical spelling and SPG signature representation carry
 over. Existing packages retain the shape set of their language version.
 Provide `splat`, `add_wrap`, `load`, and `store` for every new shape
 and `add_sat` for the `U8` and `I16` shapes. Use the existing concrete
-name scheme, such as `stdlib::simd_add_sat_u8x64` calling
+name scheme, such as `libm::simd_add_sat_u8x64` calling
 `builtin::simd_add_sat_u8x64`. Loads and stores still access exactly
 `N` consecutive initialized scalars in lane order. Scalar alignment
 suffices for both widths. A 256-bit full-block move can use VEX
@@ -324,7 +324,7 @@ The decision uses a versioned vector type component and a backend path that can 
 ## Implementation and acceptance criteria
 
 1. Round-trip canonical signatures for the three concrete shapes. Reject unsupported shapes and noncanonical counts. Read older language editions under their original definitions.
-2. Exercise calls through the standard library and typed builtin interfaces. Reject raw references from other packages, including imported and unbound bodies. Check unsupported shapes, wrong contract hashes, and missing registry entries.
+2. Exercise calls through `libm` and the typed `builtin` interfaces. Reject raw references from other packages, including imported and unbound bodies. Check unsupported shapes, wrong contract hashes, and missing registry entries.
 3. Compare scalar and SSE2 lowering against an independent scalar oracle at unoptimized and optimized settings on the initial Linux x86-64 test target. Exhaust every byte pair for wrapping and saturation. Cover signed boundary cases, independently varying lanes, and all 256 shuffle controls.
 4. Cover lengths 0, 1, `N-1`, `N`, `N+1`, and multiple blocks plus a tail. Test all offsets modulo 16 reachable with scalar alignment. Check sentinel bytes and test at a guard page for accesses beyond the declared block.
 5. Disassemble representative optimized kernels called through the public API. Confirm XMM `PADDUSB` or an equivalent packed sequence, constant-control `PSHUFD` or an equivalent shuffle, and valid unaligned accesses. Check baseline feature use and verify that the optimized fixtures have no per-block wrapper calls.

@@ -196,7 +196,10 @@ def check_libm(client, directory):
     aliases.update({f"{c_names.get(name, name)}f16": f"{name}_f16" for name in operations})
     aliases.update({f"{c_names.get(name, name)}l": f"{name}_f80" for name in operations})
     exports = built["exports"]
-    assert set(exports) == {f"libm.{name}" for name in names | aliases.keys()}, exports
+    simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
+            for operation in ("splat", "load", "store", "add_wrap")}
+    simd.update(("simd_add_sat_u8x16", "simd_add_sat_i16x8", "simd_shuffle_i32x4"))
+    assert set(exports) == {f"libm.{name}" for name in names | aliases.keys() | simd}, exports
     implementations = selected_exports(original)
     for alias, operation in aliases.items():
         assert implementations[f"libm.{alias}"] == implementations[f"libm.{operation}"]
@@ -534,7 +537,7 @@ fn main() {{
 
 def check_stdlib_io(client, directory, built):
     snapshot = built["snapshot_id"]
-    exports = {name: symbol for name, symbol in built["exports"].items() if name.startswith("stdlib.io.")}
+    exports = built["exports"]
     assert set(exports) == {"stdlib.io." + name for name in
                             ("open", "read", "write", "seek", "close", "read_exact", "write_all")}
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
@@ -642,15 +645,15 @@ def check_simd(client, directory, capture):
     workspace = client.call("create_package", {"name": "simdcheck", "language_version": "1.5.7.0.0"})
     operations = [{"op": "set_version", "version": "1", "expected_version": None},
                   {"op": "put_contract", "id": "plain", "rules": []}]
-    for name in ("builtin", "stdlib"):
+    for name in ("builtin", "libm"):
         dependency = client.call("import_package", {"path": str(PACKAGES / name)})
         operations.append({"op": "pin_dependency", "name": name, "version": dependency["version"],
                            "expected_version": None})
     cases = [
         ("sat", "(a: ReadBlock<U8,16>, b: ReadBlock<U8,16>, out: WriteBlock<U8,16>) -> Unit", """{
-    let x: Vector<U8,16> = stdlib::simd_load_u8x16(a);
+    let x: Vector<U8,16> = libm::simd_load_u8x16(a);
     let y: Vector<U8,16> = builtin::simd_load_u8x16(b);
-    stdlib::simd_store_u8x16(out, stdlib::simd_add_sat_u8x16(x, y))
+    libm::simd_store_u8x16(out, libm::simd_add_sat_u8x16(x, y))
 }"""),
         ("reverse", "(source: ReadBlock<I32,4>, out: WriteBlock<I32,4>) -> Unit", """{
     let value = builtin::simd_load_i32x4(source);

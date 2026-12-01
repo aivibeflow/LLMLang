@@ -14,7 +14,7 @@ NEON operates on fixed-width values. SVE uses scalable vectors and predicates wh
 
 ### Interface and execution boundaries
 
-Use ordinary typed `builtin` interfaces with registered `source_operation` contracts and exact package bindings. The standard library may wrap the portable operations. Only `builtin` bodies reference raw primitives. Use little-endian Linux AArch64 and Linux x86-64 as the initial target profiles. Each artifact retains its declared baseline and a contract-preserving fallback, with optional encodings confined to guarded code. These profiles and the operations below are proposed.
+Use ordinary typed `builtin` interfaces with registered `source_operation` contracts and exact package bindings. `libm` may wrap the portable operations. Only `builtin` bodies reference raw primitives. Use little-endian Linux AArch64 and Linux x86-64 as the initial target profiles. Each artifact retains its declared baseline and a contract-preserving fallback, with optional encodings confined to guarded code. These profiles and the operations below are proposed.
 
 The AArch64 provider reuses the admitted fixed-width `Vector<T,N>`, `ReadBlock<T,N>`, and `WriteBlock<T,N>` forms, including `Vector<U8,16>`, `Vector<I16,8>`, and `Vector<I32,4>`. SVE kernels take bounded borrowed memory views. Scalable vectors and predicates stay internal to lowering, and the operation's result is independent of the execution vector length. AMX tile configuration and data, SME streaming state and ZA, and any later SME2 ZT0 state are internal to compiler-owned regions. Call boundaries carry ordinary values or borrowed storage under the baseline ABI. The proposal reuses the existing signature, binding, and evidence records.
 

@@ -1,15 +1,15 @@
 # LLMLang math library
 
-`libm` version `0.5.5` is an SPG library for LLMLang `1.5.7.0.0`.
+`libm` version `0.5.6` is an SPG library for LLMLang `1.5.7.0.0`.
 Import [`builtin` version `0.3.1`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.5.5`. In an MCP Change Set, pass the imported package
+release `0.5.6`. In an MCP Change Set, pass the imported package
 version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
-All exports take and return the type in their column. `copysign` takes two
+The scalar exports below take and return the type in their column. `copysign` takes two
 arguments, magnitude and sign. Each other function takes one argument.
 
 | `F64` export | `F32` export | C names for `F64`, `F32` | Behavior |
@@ -56,3 +56,9 @@ math API and transcendental functions such as `sin`, `cos`, `exp`, and
 C naming is supported for the operations listed above. The C ABI, dynamic
 rounding modes, floating-point exception flags and C `errno` behavior
 remain deferred.
+
+## Fixed-width SIMD
+
+For Linux x86-64, `libm::simd_*` exports splats, exact-block loads and
+stores, wrapping addition, saturating addition, and an `I32×4` shuffle.
+See [SIMD types and usage](../../docs/lang.md#fixed-width-simd).
