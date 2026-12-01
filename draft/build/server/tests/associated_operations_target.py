@@ -39,7 +39,7 @@ def publish_as(name, interface_name=None, contract=None):
 def record(name, fields, previous=None):
     return [
         {"op": "put_structure", "id": name, "name": STRUCTURE, "parents": [], "fields": fields,
-         "field_access": "owner", "copy_policy": "forbidden"},
+        , "copy_policy": "forbidden"},
         {"op": "bind_structure", "name": STRUCTURE, "structure": local(name), "expected_structure": previous},
     ]
 
@@ -108,7 +108,7 @@ def author_first_version(client):
         *publish_as("make"),
         {"op": "put_structure", "id": "wrapper", "name": f"{OWNER}.Wrapper", "parents": [],
          "fields": [{"name": "entry", "type": {"struct_impl_hash": local("entry")}}],
-         "field_access": "open", "copy_policy": "forbidden"},
+        , "copy_policy": "forbidden"},
         {"op": "bind_structure", "name": f"{OWNER}.Wrapper", "structure": local("wrapper"),
          "expected_structure": None},
         function("make_seen", f"(self: {borrow(ENTRY, 'exclusive')}) -> {ENTRY}", f"""{{

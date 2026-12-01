@@ -554,6 +554,10 @@ flowchart LR
 
 The Toolchain builds the projection from validated canonical package inputs. Versions select exact structure declarations and provide the bindings used to select exact interface implementations for a build target. A structure declaration stores its ordered named field types and can pin its own contract. Functions refer to exact structure declarations by `StructImplHash` in their signatures or bodies. Edition `2.5.8.1.1` uses the selected target's C ABI layout for every structure. Concrete layouts are resolved for particular target profiles.
 
+Each structure declaration requires a `copy_policy`. The value `copyable` guarantees implicit copying by value and requires every field and parent subobject to be copyable along exact declaration pins. The Toolchain rejects a declaration that violates this requirement during authoring and package admission. The value `forbidden` selects ownership transfer on by-value use and is valid regardless of the members' copyability.
+
+Code that can name an exact structure revision may project its fields and parent aliases, construct it from a literal, and destructure it. The same ownership and contract obligations apply across package boundaries.
+
 Each `FUNCTIONS` row references one `FUNCTION_SIGNATURES` row through `function_signature_hash`. The signature row stores `function_signature_content` as canonical text encoding ordered parameter names and types, the result type, and exact type references. Its primary key is a digest computed under the applicable signature encoding. Its SHA-256 input concatenates the ASCII domain `llmlang-function-signature/v2`, the owning language version, the registry digest and the canonical UTF-8 signature text, with one zero byte between adjacent parts. In this input only, the registry digest consists of the ASCII literal `sha256:` followed by the 64 lowercase hexadecimal digits from the manifest. This preserves the existing digest calculation. The signature text carries the parameter and result syntax, and the manifest supplies the grammar and type rules. Several functions can share one signature row. Reusing a hash requires a byte-for-byte match. Publish each function and its signature reference atomically.
 
 `FUNCTIONS.canonical_body` in a stored package contains only the function's source block as a UTF-8 string. Verification obligations record resolved call pins. The Toolchain resolves the signature from the package or its pinned dependencies, verifies the hash and canonical text, and parses the text into a typed signature with validated type references. A missing signature or unresolved pin rejects the import. The recovered signature supplies parameter declarations for body checking and callable compatibility and participates in computing `ImplHash` from the reconstructed canonical implementation. The provided contract reference resolves to a function contract.
@@ -1429,8 +1433,7 @@ settlement. Resource policies and enforcement remain open.
 Structure authoring and object behavior remain open. The proposed
 extension adds version-selected structure authoring and state contracts
 through MCP, explicit receiver modes and method call syntax, checked
-initialization, structural drop, and package-scoped representation
-access. It defines observation and transaction boundaries for field
+initialization, structural drop, and cross-package field access. It defines observation and transaction boundaries for field
 updates, including aliases, callbacks and suspension. Composition and
 explicit parent subobjects preserve applicable state obligations. A
 separate dynamic protocol handle carries an exact receiver and verified

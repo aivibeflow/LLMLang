@@ -431,7 +431,7 @@ fn canonical_signatures_validate_exact_type_pins_and_hashes() {
 #[test]
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 fn c_record_layout_matches_independent_native_compiler() {
-    use llmlang_spg::structure::{CopyPolicy, Declaration, Field, FieldAccess, MemberType};
+    use llmlang_spg::structure::{CopyPolicy, Declaration, Field, MemberType};
     use std::process::Command;
 
     let mut data = package();
@@ -445,8 +445,7 @@ fn c_record_layout_matches_independent_native_compiler() {
         name: name.into(),
         fields,
         parents: vec![],
-        field_access: FieldAccess::Open,
-        copy_policy: CopyPolicy::Structural,
+        copy_policy: CopyPolicy::Copyable,
         contract_hash: None,
     };
     let pair = data.stage_structure(
