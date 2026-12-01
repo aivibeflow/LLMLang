@@ -308,7 +308,9 @@ The backend validates length, initialization and borrow validity through
 the fixed-size array reference type. A slice kernel handles only full
 blocks with those interfaces and processes the remainder lane by lane.
 
-The ordinary `stdlib` interfaces call typed `builtin` interfaces. Only
+`libm` exports the portable vector API, including the block transfers
+used in numeric kernels. Any package with a `builtin` dependency can
+call its typed interfaces under the ordinary binding rules. Only
 `builtin` implementations can reference raw `builtin__simd_*` primitives.
 The first portable catalog supplies splats, loads, stores and wrapping
 addition for each shape, signed saturating addition for `I16×8`,
