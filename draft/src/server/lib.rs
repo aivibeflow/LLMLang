@@ -1016,13 +1016,20 @@ impl Server {
             .entry_point
             .as_deref()
             .filter(|hash| tables["functions"].contains_key(*hash));
-        let request = json!({
+        let mut request = json!({
             "action": action,
             "package": {"manifest": package.manifest, "tables": tables},
             "entry_impl_hash": entry,
             "version_hash": version_hash,
             "floating_jobs": floating_jobs,
         });
+        if action == "verify" {
+            request["proof_cache"] = json!({
+                "directory": self.root.join("proof-cache"),
+                "server_digest": verification_runs::server_digest()?,
+                "target": "linux-x86_64",
+            });
+        }
         let input = serde_json::to_vec(&request)?;
         let mut child = Command::new(&self.python)
             .arg(&self.backend)

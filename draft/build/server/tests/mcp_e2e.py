@@ -624,6 +624,8 @@ def check_committed_library(client, executable, root, python):
         run = read_object(client, f"{workspace_uri}/object/verification_runs/{run_id}")
         assert run["row"]["status"] == "VERIFIED", run
     committed = client.call("commit_workspace", args)
+    final_report = read_object(client, f"{workspace_uri}/verification/{applied['revision']}")
+    assert final_report["report"]["report"]["reused_checks"] == 1, final_report
     package = Path(committed["package_path"])
     assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v11"
     assert all("profile" not in row and "typedSignature" not in row for row in json.loads((package / "contracts.json").read_text()))
@@ -644,6 +646,9 @@ def check_committed_library(client, executable, root, python):
         for run in runs:
             uri = f"llmlang://snapshot/{loaded['snapshot_id']}/object/verification_runs/{run['runId']}"
             assert read_object(fresh, uri)["row"]["status"] == "VERIFIED"
+        imported_workspace = fresh.call("open_workspace", {"snapshot_id": loaded["snapshot_id"]})
+        checked = fresh.call("verify_workspace", scope(imported_workspace))["report"]["report"]
+        assert checked["status"] == "VERIFIED" and "reused_checks" not in checked, checked
         output = fresh.call("build_package", {
             "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
         })
@@ -925,6 +930,10 @@ def check_floating_contracts(client, state):
     assert preview["ok"] and preview["report"]["status"] == "PARTIALLY_VERIFIED", preview
     assert len(preview["report"]["floating_checks"]) == 56
     assert all(row["status"] == "VERIFIED" for row in preview["report"]["floating_checks"])
+    repeated = client.call("verify_workspace", scope(edited))["report"]["report"]
+    assert any(row.get("reused") for row in repeated["floating_checks"]), repeated
+    assert all(bool(row.get("reused")) == (not row.get("primitive_assumptions"))
+               for row in repeated["floating_checks"]), repeated
     assert len(preview["report"]["checks"]) == 1
     committed = client.call("commit_workspace", scope(edited))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
@@ -1493,6 +1502,23 @@ def exercise(executable, root, python):
             for key in rejected["run_ids"]
         ]
         assert any(row["status"] == "REJECTED" for row in bad_runs), bad_runs
+        repeated = client.call("verify_workspace", scope(bad, bad_version["revision"]))["report"]["report"]
+        assert repeated["status"] == "REJECTED" and repeated["reused_obligations"] > 0, repeated
+        assert any(row["body"] == "error" and row["body_procedure"] not in row.get(
+            "reused_procedures", ()
+        ) for row in repeated["checks"]), repeated
+        bad_version = client.call("apply_change_set", apply_request(
+            bad["workspace_id"], bad_version["revision"], "independent-proof", [
+                contract("independent_contract", 77),
+                implementation("independent", constant(77), local("independent_contract")),
+            ],
+        ))
+        after_independent_edit = client.call(
+            "verify_workspace", scope(bad_version)
+        )["report"]["report"]
+        assert after_independent_edit["status"] == "REJECTED", after_independent_edit
+        assert after_independent_edit["reused_obligations"] == repeated["reused_obligations"]
+        assert len(after_independent_edit["checks"]) == len(repeated["checks"]) + 1
 
         second = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], applied["revision"], "second", second_operations(identities, content_hashes),
@@ -1530,6 +1556,8 @@ def exercise(executable, root, python):
     with server(executable, state, python) as client:
         reopened = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
         assert reopened["revision"] == removed["revision"]
+        bad_report = client.call("verify_workspace", scope(bad, bad_version["revision"]))["report"]["report"]
+        assert bad_report["status"] == "REJECTED" and bad_report["reused_obligations"] > 0, bad_report
         check_committed_library(client, executable, root, python)
 
     # A fresh CLI session discovers the same schemas and reads the saved workspace.

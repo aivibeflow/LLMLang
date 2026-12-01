@@ -6,8 +6,10 @@ from dataclasses import dataclass
 from decimal import Decimal
 import re
 import time
+from pathlib import Path
 
 import z3
+from .proof_cache import file_digest
 
 
 # SMT-LIB encodes the leading significand bit implicitly, even for F80.
@@ -742,10 +744,31 @@ def run_job(job, action, deadline):
     return dict(row, status="VERIFIED")
 
 
-def run(jobs, action):
+def run(jobs, action, cache=None):
+    toolchain = None
+    if cache is not None and action == "verify":
+        try:
+            root = Path(z3.__file__).parent
+            mappings = (line.split(maxsplit=5) for line in Path("/proc/self/maps").read_text().splitlines())
+            libraries = {
+                row[5] for row in mappings
+                if len(row) == 6 and Path(row[5]).name.startswith("libz3.so")
+            }
+            if libraries:
+                toolchain = [
+                    z3.get_full_version(), {path: file_digest(path) for path in sorted(libraries)},
+                    {path.name: file_digest(path) for path in sorted(root.glob("*.py"))},
+                ]
+        except OSError:
+            pass
     deadline = time.monotonic() + 30
     checks = []
     for job in jobs:
+        key = cache.key("floating", toolchain, job) if toolchain is not None else None
+        previous = cache.read(key) if key is not None else None
+        if previous is not None and previous.get("status") == "VERIFIED":
+            checks.append(dict(previous, reused=True))
+            continue
         try:
             result = run_job(job, action, deadline)
         except (ValueError, z3.Z3Exception) as error:
@@ -754,4 +777,6 @@ def run(jobs, action):
             ) from error
         if result is not None:
             checks.append(result)
+            if key is not None and result["status"] == "VERIFIED" and not result.get("primitive_assumptions"):
+                cache.save(key, result)
     return checks

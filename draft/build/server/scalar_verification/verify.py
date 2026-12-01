@@ -11,6 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from . import runtime
+from .proof_cache import file_digest, tool_files
 from .contract import admits_outcome, contract_hash, holds
 from .frontend import IDENTIFIER, INTEGER_TYPES, _digest
 
@@ -260,7 +261,7 @@ def error_codes(functions, contracts):
     return {name: index for index, name in enumerate(sorted(encountered), start=1)}
 
 
-def build_obligations(program, contracts):
+def build_obligations(program, contracts, proof_inputs=None):
     """Return Boogie source and the exact expected proof checks."""
     if program.get("schema") != "llmlang-spg/v1":
         raise Unsupported("unsupported program schema")
@@ -274,11 +275,13 @@ def build_obligations(program, contracts):
         name: {role: contract.to_ir() for role, contract in pair.items()}
         for name, pair in contracts.items()
     }
-    names = {name: f"body_{index}" for index, name in enumerate(sorted(functions))}
+    names = {name: f"body_{name}" for name in sorted(functions)}
     errors = error_codes(functions, contracts)
     declarations = [SUPPORT]
     checks = []
+    local_declarations, required_declarations = {}, {}
     for name, procedure_name in names.items():
+        start = len(declarations)
         fn = functions[name]
         public, provided = (contracts[name][kind] for kind in ("public", "provided"))
         if fn["provided_contract_hash"] != contract_hash(provided):
@@ -327,13 +330,14 @@ def build_obligations(program, contracts):
         ]))
         # Callers may rely only on the exact required contract. Its
         # refinement and the provider body are proved as separate obligations.
-        declarations.append("\n".join([
+        required_declarations[name] = "\n".join([
             f"procedure required_{procedure_name}({args}) returns (result_value: {return_type}, result_error: int);",
             f"  requires {conjunction(ranges)};",
             f"  requires {pre_public};",
             f"  ensures {result_range};",
             f"  ensures {post_public};",
-        ]))
+        ])
+        declarations.append(required_declarations[name])
         refinement_name = procedure_name.replace("body_", "refinement_", 1)
         declarations.append("\n".join([
             f"procedure {refinement_name}({args})",
@@ -377,6 +381,17 @@ def build_obligations(program, contracts):
             "refinement_procedure": refinement_name,
             "domains": domains,
         })
+        local_declarations[name] = declarations[start:]
+    if proof_inputs is not None:
+        # An implementation can call only the emitted required-contract declarations.
+        # Neither other bodies nor their refinements enter its verification conditions.
+        for check in checks:
+            name = check["function"]
+            callees = sorted(set(reachable_callees(functions[name]["body"])))
+            proof_inputs[name] = [
+                SUPPORT, errors, check["impl_hash"], local_declarations[name],
+                [required_declarations[callee] for callee in callees],
+            ]
     return "\n\n".join(declarations) + "\n", checks
 
 
@@ -553,20 +568,23 @@ def _record_domain(domain, section, function, definition):
     return 1
 
 
-def _record_dispositions(output, checks, program, contracts):
+def _record_dispositions(output, checks, program, contracts, reused=()):
     sections = dict(_PROCEDURE_OUTPUT.findall(output))
     error_tags = {tag: name for name, tag in error_codes(program["functions"], contracts).items()}
     probe_errors = 0
     for check in checks:
         function = check["function"]
         for role, domain in check["domains"].items():
-            if "procedure" in domain:
+            if "procedure" in domain and domain["procedure"] not in reused:
                 probe_errors += _record_domain(
                     domain, sections.get(domain["procedure"], ""),
                     program["functions"][function], contracts[function][role],
                 )
         for obligation in ("body", "refinement"):
-            section = sections.get(check[f"{obligation}_procedure"], "")
+            procedure = check[f"{obligation}_procedure"]
+            if procedure in reused:
+                continue
+            section = sections.get(procedure, "")
             disposition = _DISPOSITION.search(section)
             check[obligation] = disposition[1] if disposition else "unreported"
             if check[obligation] != "error":
@@ -585,10 +603,11 @@ def _record_dispositions(output, checks, program, contracts):
     return probe_errors
 
 
-def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30):
+def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30, cache=None):
     """Verify the input snapshot under the Boogie + Z3 scalar evidence policy."""
     try:
-        source, checks = build_obligations(program, contracts)
+        proof_inputs = {} if cache is not None else None
+        source, checks = build_obligations(program, contracts, proof_inputs)
     except (Unsupported, ValueError, KeyError) as exc:
         return {"status": "UNSUPPORTED", "diagnostic": str(exc), "checks": []}
     boogie_path = shutil.which(boogie)
@@ -608,9 +627,57 @@ def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30):
             )
             tools[label] = {
                 "version": version.stdout.strip(),
-                "executable_sha256": sha256(Path(executable).read_bytes()).hexdigest(),
+                "executable_sha256": file_digest(executable),
             }
         report["tools"] = tools
+        keys = {}
+        reused = set()
+        reused_verified = 0
+        reused_probe_errors = 0
+        if cache is not None:
+            try:
+                toolchain = [tools, tool_files(boogie_path, managed=True), tool_files(z3_path), timeout]
+                keys = {
+                    name: cache.key("boogie", toolchain, inputs)
+                    for name, inputs in proof_inputs.items()
+                }
+            except OSError:
+                pass
+        for check in checks:
+            key = keys.get(check["function"])
+            proof = cache.read(key) if key is not None else None
+            if proof is None:
+                continue
+            restored = _restore_proof(check, proof)
+            reused.update(restored)
+            verified = sum(check.get(part) == "verified" for part in ("body", "refinement"))
+            reused_verified += verified
+            reused_probe_errors += len(restored) - verified
+        fresh = [
+            name for check in checks
+            for name in (
+                check["body_procedure"], check["refinement_procedure"],
+                *(row["procedure"] for row in check["domains"].values() if "procedure" in row),
+            )
+            if name not in reused
+        ]
+        if reused:
+            report["reused_obligations"] = len(reused)
+            report["reused_checks"] = sum(
+                check.get("body") == check.get("refinement") == "verified" for check in checks
+            )
+        if not fresh:
+            report["boogie_summary"] = {
+                "verified": reused_verified, "errors": reused_probe_errors,
+                "expected_input_domain_probe_errors": reused_probe_errors,
+            }
+            return dict(report, status="VERIFIED", diagnostic="")
+        procedures = []
+        if reused:
+            procedures = (
+                [f"/proc:{name}" for name in fresh] if len(fresh) < len(reused)
+                else [f"/noProc:{name}" for name in sorted(reused)]
+            )
         with TemporaryDirectory(prefix="llmlang-proof-") as directory:
             p = Path(directory, "obligations.bpl")
             p.write_text(source, encoding="utf-8")
@@ -618,7 +685,7 @@ def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30):
                 [boogie_path, "/proverOpt:SOLVER=z3",
                  f"/proverOpt:PROVER_PATH={Path(z3_path).resolve()}",
                  "/proverWarnings:1", "/trace", "/printModel:1",
-                 p.name],
+                 *procedures, p.name],
                 cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, start_new_session=True,
             ) as verifier:
@@ -637,14 +704,14 @@ def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30):
     except (OSError, subprocess.CalledProcessError) as exc:
         return dict(report, status="ERROR", diagnostic=str(exc))
     output = stdout + stderr
-    expected_probe_errors = _record_dispositions(output, checks, program, contracts)
+    expected_probe_errors = _record_dispositions(output, checks, program, contracts, reused)
     summary = re.search(r"finished with (\d+) verified, (\d+) errors?([^\n]*)", output)
     domains = [domain for check in checks for domain in check["domains"].values()]
     if summary:
         report["boogie_summary"] = {
-            "verified": int(summary[1]),
-            "errors": int(summary[2]),
-            "expected_input_domain_probe_errors": expected_probe_errors,
+            "verified": int(summary[1]) + reused_verified,
+            "errors": int(summary[2]) + reused_probe_errors,
+            "expected_input_domain_probe_errors": expected_probe_errors + reused_probe_errors,
         }
     if re.search(r"timed out|out of (?:resources?|memory)|inconclusive", output, re.I):
         status = "UNKNOWN"
@@ -662,15 +729,55 @@ def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30):
         status = "REJECTED" if confirmed else "UNKNOWN"
     elif any(domain["status"] != "inhabited" for domain in domains):
         status = "UNKNOWN"
-    elif (returncode == 0 and int(summary[1]) == 2 * len(checks)
+    elif (returncode == 0 and int(summary[1]) + reused_verified == 2 * len(checks)
           and int(summary[2]) == expected_probe_errors
           and all(check["body"] == check["refinement"] == "verified" for check in checks)):
         status = "VERIFIED"
     else:
         status = "ERROR"
+    if keys and status != "ERROR" and summary and not re.search(
+        r"timed out|out of (?:resources?|memory)|inconclusive", output, re.I,
+    ):
+        for check in checks:
+            if proof := _successful_parts(check):
+                cache.save(keys[check["function"]], proof)
     # Keep the solver's diagnostic but omit trace performance and local tool paths.
     diagnostic = "\n".join(
         line for line in _MODEL.sub("", output).splitlines()
         if not line.startswith(("  [", "[TRACE]", "Parsing "))
     ).strip()
     return dict(report, status=status, diagnostic=diagnostic)
+
+
+def _successful_parts(check):
+    domains = {
+        role: row for role, row in check["domains"].items() if row["status"] == "inhabited"
+    }
+    proof = {"domains": domains} if domains else {}
+    if "provided" in domains and check.get("body") == "verified":
+        proof["body"] = "verified"
+    if len(domains) == 2 and check.get("refinement") == "verified":
+        proof["refinement"] = "verified"
+    return proof
+
+
+def _restore_proof(check, proof):
+    restored = []
+    domains = proof.get("domains", {})
+    if not isinstance(domains, dict):
+        return restored
+    for role, row in check["domains"].items():
+        receipt = domains.get(role)
+        if ("procedure" in row and isinstance(receipt, dict)
+            and receipt.get("procedure") == row["procedure"] and receipt.get("status") == "inhabited"):
+            check["domains"][role] = receipt
+            restored.append(row["procedure"])
+    for part, roles in (("body", ("provided",)), ("refinement", ("provided", "public"))):
+        if proof.get(part) == "verified" and all(
+            check["domains"][role]["status"] == "inhabited" for role in roles
+        ):
+            check[part] = "verified"
+            restored.append(check[f"{part}_procedure"])
+    if restored:
+        check["reused_procedures"] = restored
+    return restored

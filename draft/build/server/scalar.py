@@ -1,6 +1,7 @@
 """Bridge the server's scalar package rows to the existing frontend and verifier."""
 
 from collections import defaultdict
+from hashlib import sha256
 import json
 import keyword
 import os
@@ -10,7 +11,7 @@ import sys
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from draft.build.server.scalar_verification import contract, frontend, verify
+from draft.build.server.scalar_verification import contract, frontend, proof_cache, verify
 
 TYPES = {kind: kind for kind in frontend.INTEGER_TYPES} | {"i64": "int", "bool": "bool"}
 CONTRACT_TYPES = {kind: kind.upper() for kind in TYPES} | {"bool": "Bool"}
@@ -244,7 +245,10 @@ def view_package(package, version_hash):
             if export_names.setdefault(name, row["interface_hash"]) != row["interface_hash"]:
                 raise ValueError(f"multiple revisions of export {name!r} in selected version")
 
-    aliases = {pair: f"function_{index}" for index, pair in enumerate(sorted(pairs))}
+    aliases = {
+        pair: "function_" + sha256(":".join(pair).encode()).hexdigest()
+        for pair in sorted(pairs)
+    }
     definitions = {}
     instances = defaultdict(dict)
     provided_hashes = {}
@@ -274,7 +278,7 @@ def view_package(package, version_hash):
     return program, definitions, aliases, functions, calls, instances
 
 
-def scalar_handle(request):
+def scalar_handle(request, cache=None):
     action = request["action"]
     if action not in {"validate", "verify"}:
         return {"ok": False, "code": "InvalidArguments", "message": "unknown scalar action"}
@@ -293,7 +297,7 @@ def scalar_handle(request):
 
     report = verify.verify(
         program, definitions, boogie=os.environ.get("BOOGIE", "boogie"),
-        z3=os.environ.get("Z3"), timeout=30,
+        z3=os.environ.get("Z3"), timeout=30, cache=cache,
     )
     report["scalar_status"] = report["status"]
     report["contract_ir"] = {
@@ -330,10 +334,27 @@ def scalar_handle(request):
     }
 
 
+def local_cache(request):
+    settings = request.get("proof_cache")
+    if settings is None or request["action"] != "verify":
+        return None
+    manifest = request["package"]["manifest"]
+    scope = [
+        settings["server_digest"], settings["target"],
+        manifest["language_version"], manifest["language_component_registry_digest"],
+    ]
+    sources = [Path(__file__), *sorted(Path(verify.__file__).parent.glob("*.py"))]
+    try:
+        return proof_cache.ProofCache(settings["directory"], scope, sources)
+    except OSError:
+        return None
+
+
 def handle(request):
+    cache = local_cache(request)
     jobs = request.get("floating_jobs", [])
     if not jobs:
-        return scalar_handle(request)
+        return scalar_handle(request, cache)
     try:
         from draft.build.server.scalar_verification import floating
     except ImportError as error:
@@ -347,13 +368,13 @@ def handle(request):
         return scalar_handle(request)
 
     if request["package"]["tables"]["functions"]:
-        reply = scalar_handle(request)
+        reply = scalar_handle(request, cache)
         if "report" not in reply:
             return reply
         report = reply["report"]
     else:
         report = {"status": "NO_OBLIGATIONS", "checks": []}
-    checks = floating.run(jobs, action)
+    checks = floating.run(jobs, action, cache=cache)
     report["floating_checks"] = checks
     report["floating_solver"] = {"name": "Z3", "version": floating.z3.get_version_string()}
     statuses = {report["status"], *(row["status"] for row in checks)}

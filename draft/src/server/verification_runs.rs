@@ -38,7 +38,9 @@ fn scalar_status<'a>(report: &'a Value, check: &Value, part: &str) -> &'a str {
         })
     {
         "REJECTED"
-    } else if matches!(status, "VERIFIED" | "REJECTED" | "UNKNOWN")
+    } else if (matches!(status, "VERIFIED" | "REJECTED" | "UNKNOWN")
+        || rows(check, "reused_procedures")
+            .any(|procedure| procedure == &check[format!("{part}_procedure")]))
         && check[part] == "verified"
         && domains
             .iter()
@@ -395,15 +397,18 @@ fn file_digest(path: &Path) -> Result<String> {
     Ok(format!("{:x}", digest.finalize()))
 }
 
-fn toolchain(server: &Server, report: &Value) -> Result<Value> {
+pub(super) fn server_digest() -> Result<&'static str> {
     static SERVER_DIGEST: OnceLock<String> = OnceLock::new();
-    let server_digest = match SERVER_DIGEST.get() {
+    Ok(match SERVER_DIGEST.get() {
         Some(digest) => digest,
         None => {
             let digest = file_digest(Path::new("/proc/self/exe"))?;
             SERVER_DIGEST.get_or_init(|| digest)
         }
-    };
+    })
+}
+
+fn toolchain(server: &Server, report: &Value) -> Result<Value> {
     let mut sources = BTreeMap::from([("backend".to_owned(), file_digest(&server.backend)?)]);
     let support = server.backend.with_file_name("scalar_verification");
     for name in [
@@ -412,6 +417,7 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
         "runtime.py",
         "verify.py",
         "floating.py",
+        "proof_cache.py",
     ] {
         let path = support.join(name);
         if path.is_file() {
@@ -427,7 +433,7 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
             file_digest(&server.backend.with_file_name("process_contract.py"))?,
         );
     }
-    Ok(json!({"server": server_digest, "sources": sources,
+    Ok(json!({"server": server_digest()?, "sources": sources,
         "scalar_tools": report["tools"], "floating_solver": report["floating_solver"]}))
 }
 
