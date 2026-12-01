@@ -191,8 +191,8 @@ def check_atomics(client, directory, capture, executable):
     directory = Path(directory)
     primitives = publish(client.call)
     workspace = client.call("create_package", {"name": "atomic_check", "language_version": EDITION})
-    manifest = {"op": "pin_dependency", "name": "builtin", "snapshot_id": primitives["snapshot_id"],
-                "expected_snapshot_id": None}
+    manifest = {"op": "pin_dependency", "name": "builtin", "version": primitives["version"],
+                "expected_version": None}
     applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "atomics", [
         manifest, *test_program(),
     ]))

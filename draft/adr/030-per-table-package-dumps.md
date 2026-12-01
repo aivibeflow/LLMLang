@@ -34,7 +34,7 @@ flowchart LR
 
 Repository profile `llmlang.spg.tables.v11` stores each textual SHA-256
 digest as exactly 64 lowercase hexadecimal digits. This encoding applies to
-manifest digests, package snapshot IDs and pins, table hash columns and their
+manifest digests, package snapshot IDs, table hash columns and their
 references, and index keys. Prefixes are invalid. Each binary frame stores its
 Content Hash as 32 raw bytes. ProtoJSON preserves the text stored in Protobuf
 string fields. A profile migration regenerates affected record hashes and

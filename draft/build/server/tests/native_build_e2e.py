@@ -289,10 +289,10 @@ fn check_f32() {
     workspace = client.call("create_package", {"name": "mathcheck", "language_version": "1.5.7.0.0"})
     edits = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "use-libm", [
         {"op": "set_version", "version": "1", "expected_version": None},
-        {"op": "pin_dependency", "name": "libm", "snapshot_id": imported["snapshot_id"],
-         "expected_snapshot_id": None},
-        {"op": "pin_dependency", "name": "builtin", "snapshot_id": primitives["snapshot_id"],
-         "expected_snapshot_id": None},
+        {"op": "pin_dependency", "name": "libm", "version": imported["version"],
+         "expected_version": None},
+        {"op": "pin_dependency", "name": "builtin", "version": primitives["version"],
+         "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
          "canonical_body": """{
@@ -330,7 +330,7 @@ def check_native_edits(client, snapshot, main, before, callee):
     dependency, pin = next(iter(json.loads(before["manifest.json"])["dependencies"].items()))
     old_version = json.loads(before["package.json"])["selection"]["version"]
     set_version = {"op": "set_version", "version": "0.3.0", "expected_version": old_version}
-    unpin = {"op": "unpin_dependency", "name": dependency, "expected_snapshot_id": pin}
+    unpin = {"op": "unpin_dependency", "name": dependency, "expected_version": pin}
     request = apply_request(workspace_id, 0, "native-edit", [set_version, unpin])
     rejected = client.call("apply_change_set", request, succeeds=False)
     assert "no interface" in rejected["message"], rejected
@@ -481,8 +481,8 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     valid = rebind("v6.12-recorded-domain", "abi_result_range(-4095, 2147479552)")
     committed = client.call("commit_workspace", scope(valid))
     repinned = client.call("apply_change_set", apply_request(hello["workspace_id"], 0, "domain-pin", [
-        {"op": "pin_dependency", "name": "linux.syscalls", "snapshot_id": committed["snapshot_id"],
-         "expected_snapshot_id": hello["manifest"]["dependencies"]["linux.syscalls"]},
+        {"op": "pin_dependency", "name": "linux.syscalls", "version": committed["version"],
+         "expected_version": hello["manifest"]["dependencies"]["linux.syscalls"]},
     ]))
     report = client.call("verify_workspace", scope(repinned))["report"]["report"]
     assert report["status"] == "ASSUMPTIONS_RECORDED", report
@@ -538,6 +538,17 @@ def check_stdlib_io(client, directory, built):
     assert set(exports) == {"stdlib.io." + name for name in
                             ("open", "read", "write", "seek", "close", "read_exact", "write_all")}
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    dependency_check = client.call("create_package", {"name": "io-dependency-check", "language_version": "1.5.7.0.0"})
+    legacy = {"op": "pin_dependency", "name": "stdlib",
+              "snapshot_id": snapshot, "expected_snapshot_id": None}
+    by_id = {"op": "pin_dependency", "name": "stdlib",
+             "version": snapshot, "expected_version": None}
+    for key, operation, code in [("legacy", legacy, "InvalidArguments"),
+                                 ("by-id", by_id, "MissingDependency")]:
+        result = client.call("apply_change_set", apply_request(
+            dependency_check["workspace_id"], 0, key, [operation]), succeeds=False)
+        assert result["code"] == code, result
+    stdlib_version = workspace["version"]
     report = client.call("verify_workspace", scope(workspace))["report"]["report"]
     hosted = [row for row in report["primitive_boundaries"] if row["primitive"].startswith("builtin__file_")]
     assert {row["primitive"] for row in hosted} == {
@@ -606,8 +617,8 @@ def check_stdlib_io(client, directory, built):
         workspace = client.call("create_package", {"name": "io-check", "language_version": "1.5.7.0.0"})
         operations = [
             {"op": "set_version", "version": str(version), "expected_version": None},
-            {"op": "pin_dependency", "name": "stdlib", "snapshot_id": snapshot,
-             "expected_snapshot_id": None},
+            {"op": "pin_dependency", "name": "stdlib", "version": stdlib_version,
+             "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
             {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
              "canonical_body": body.replace("CLOSE_ARMS", arms), "provided_contract": local("plain")},
@@ -633,8 +644,8 @@ def check_simd(client, directory, capture):
                   {"op": "put_contract", "id": "plain", "rules": []}]
     for name in ("builtin", "stdlib"):
         dependency = client.call("import_package", {"path": str(PACKAGES / name)})
-        operations.append({"op": "pin_dependency", "name": name, "snapshot_id": dependency["snapshot_id"],
-                           "expected_snapshot_id": None})
+        operations.append({"op": "pin_dependency", "name": name, "version": dependency["version"],
+                           "expected_version": None})
     cases = [
         ("sat", "(a: ReadBlock<U8,16>, b: ReadBlock<U8,16>, out: WriteBlock<U8,16>) -> Unit", """{
     let x: Vector<U8,16> = stdlib::simd_load_u8x16(a);

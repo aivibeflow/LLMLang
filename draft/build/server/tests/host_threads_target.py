@@ -45,8 +45,8 @@ def check_host_threads(client, directory, executable):
         }
     }"""
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "threads", [
-        {"op": "pin_dependency", "name": "builtin", "snapshot_id": primitives["snapshot_id"],
-         "expected_snapshot_id": None},
+        {"op": "pin_dependency", "name": "builtin", "version": primitives["version"],
+         "expected_version": None},
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "put_function", "id": "run", "signature": "() -> Bool",
@@ -120,7 +120,7 @@ def check_host_threads(client, directory, executable):
         subprocess.run([binary, "expect-failure"], check=True, timeout=10,
                        env={**os.environ, "LD_PRELOAD": str(fault_library)})
         check_runtime_lifecycle(compiler, directory, fault_library)
-        check_borrow_rejections(fresh, primitives["snapshot_id"])
+        check_borrow_rejections(fresh, primitives["version"])
 
 
 def build_start_fault(directory):
@@ -246,7 +246,7 @@ fn main() {
                    env={**os.environ, "LD_PRELOAD": str(fault_library)})
 
 
-def check_borrow_rejections(client, builtin):
+def check_borrow_rejections(client, builtin_version):
     for name, body, expected in (
         ("thread_entry_borrow", """{
             let value = 18i64;
@@ -283,8 +283,8 @@ def check_borrow_rejections(client, builtin):
     ):
         workspace = client.call("create_package", {"name": name, "language_version": EDITION})
         edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
-            {"op": "pin_dependency", "name": "builtin", "snapshot_id": builtin,
-             "expected_snapshot_id": None},
+            {"op": "pin_dependency", "name": "builtin", "version": builtin_version,
+             "expected_version": None},
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
             {"op": "put_function", "id": "run", "signature": "() -> Bool",

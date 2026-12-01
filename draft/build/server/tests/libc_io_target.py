@@ -205,8 +205,8 @@ def author_independent(client, packages):
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "io", [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
-        *({"op": "pin_dependency", "name": name, "snapshot_id": packages[name]["snapshot_id"],
-           "expected_snapshot_id": None} for name in ("libc", "linux.syscalls")),
+        *({"op": "pin_dependency", "name": name, "version": packages[name]["version"],
+           "expected_version": None} for name in ("libc", "linux.syscalls")),
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
          "canonical_body": source, "provided_contract": local("plain")},
         {"op": "put_interface", "id": "main_api", "name": "main", "public_contract": local("plain")},

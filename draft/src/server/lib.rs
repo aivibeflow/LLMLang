@@ -412,20 +412,15 @@ impl Server {
         Ok(())
     }
 
-    fn dependency<'a>(&'a self, name: &str, pin: &str) -> Result<(&'a String, &'a Program)> {
+    fn dependency<'a>(&'a self, name: &str, version: &str) -> Result<(&'a String, &'a Program)> {
         self.state
             .snapshots
-            .get_key_value(pin)
-            .filter(|(_, candidate)| {
-                candidate.name == name && candidate.selection.version.is_some()
-            })
-            .or_else(|| {
-                self.state.snapshots.iter().find(|(_, candidate)| {
-                    candidate.name == name && candidate.selection.version.as_deref() == Some(pin)
-                })
+            .iter()
+            .find(|(_, candidate)| {
+                candidate.name == name && candidate.selection.version.as_deref() == Some(version)
             })
             .ok_or_else(|| {
-                ServerError::new("MissingDependency", format!("unavailable {name} at {pin}"))
+                ServerError::new("MissingDependency", format!("unavailable {name} at {version}"))
             })
     }
 
@@ -1484,6 +1479,7 @@ impl Server {
             },
         )
         .map_err(validation)?;
+        let version = program.selection.version.clone().expect("checked package version");
         let metadata = PackageMetadata {
             name: program.name.clone(),
             selection: program.selection.clone(),
@@ -1520,7 +1516,8 @@ impl Server {
         self.state = next;
         // A stale journal is safe to replay after state and package publication.
         let _ = fs::remove_file(self.root.join("pending.json"));
-        Ok(json!({"snapshot_id": id, "package_path": path, "revision": args.expected_revision}))
+        Ok(json!({"snapshot_id": id, "version": version, "package_path": path,
+            "revision": args.expected_revision}))
     }
 
     fn package_path(&self, program: &Program) -> Result<PathBuf> {
@@ -1566,6 +1563,7 @@ impl Server {
         self.validate(&program)?;
         verification_runs::copy_evidence(&program, path, &self.root)?;
         let mut next = self.state.clone();
+        let version = program.selection.version.clone().expect("checked package version");
         let versions: BTreeSet<_> = next
             .snapshots
             .values()
@@ -1575,7 +1573,7 @@ impl Server {
             .collect();
         next.snapshots.insert(id.clone(), program);
         self.store(next)?;
-        Ok(json!({"snapshot_id": id, "versions": versions,
+        Ok(json!({"snapshot_id": id, "version": version, "versions": versions,
             "verification_status": "unchecked"}))
     }
 
@@ -1856,6 +1854,23 @@ fn check_current_state(state: &State) -> Result<()> {
         return Err(ServerError::new(
             "UnsupportedProfile",
             "server state requires migration to SPG v11",
+        ));
+    }
+    let versions: BTreeSet<_> = state
+        .snapshots
+        .values()
+        .filter_map(|program| Some((&program.name, program.selection.version.as_ref()?)))
+        .collect();
+    if state
+        .snapshots
+        .values()
+        .chain(state.workspaces.values().map(|workspace| &workspace.program))
+        .flat_map(|program| &program.manifest.dependencies)
+        .any(|dependency| !versions.contains(&dependency))
+    {
+        return Err(ServerError::new(
+            "UnsupportedProfile",
+            "server state has an unresolved package version; convert legacy snapshot pins on an offline copy with --migrate-v11-copy",
         ));
     }
     Ok(())
@@ -2185,6 +2200,40 @@ mod tests {
     }
 
     #[test]
+    fn resolves_dependencies_by_package_version_and_migrates_legacy_pins_offline() {
+        let directory = private_state_directory();
+        let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let backend = server_dir.join("scalar.py");
+        let draft = server_dir.join("../..");
+        let mut server = Server::open(directory.path(), "python3", &backend).unwrap();
+        let builtin = server.import(&draft.join("packages/builtin")).unwrap();
+        let builtin_id = builtin["snapshot_id"].as_str().unwrap();
+        let version = builtin["version"].as_str().unwrap();
+        assert_eq!(server.dependency("builtin", version).unwrap().0, builtin_id);
+        for (name, pin) in [("builtin", builtin_id), ("different", version)] {
+            let error = server.dependency(name, pin).err().unwrap();
+            assert_eq!(error.code, "MissingDependency");
+        }
+
+        let hello = server.import(&draft.join("examples/0001-hello-world")).unwrap();
+        let hello_id = hello["snapshot_id"].as_str().unwrap();
+        let mut legacy = server.state.snapshots.remove(hello_id).unwrap();
+        legacy.manifest.dependencies.insert("builtin".into(), builtin_id.into());
+        let legacy_id = snapshot_id(&legacy).unwrap();
+        server.state.snapshots.insert(legacy_id.clone(), legacy);
+        write_atomic(&directory.path().join("state.json"), &server.state).unwrap();
+        drop(server);
+
+        let error = Server::open(directory.path(), "python3", &backend).err().unwrap();
+        assert_eq!(error.code, "UnsupportedProfile");
+        let migrated = Server::migrate_copy(directory.path(), "python3", &backend, 11).unwrap();
+        assert_eq!(migrated["snapshot_ids"][&legacy_id], hello_id);
+        let reopened = Server::open(directory.path(), "python3", &backend).unwrap();
+        assert_eq!(reopened.state.snapshots[hello_id].manifest.dependencies["builtin"], version);
+        assert!(reopened.validate(&reopened.state.snapshots[hello_id]).is_ok());
+    }
+
+    #[test]
     fn checks_native_builtin_access_at_import_and_build() {
         let directory = private_state_directory();
         let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -2251,7 +2300,7 @@ mod tests {
             ..legacy
         };
         assert!(server.combined_package(&builtin).is_ok());
-        builtin.manifest.dependencies.insert("stdlib".into(), id);
+        builtin.manifest.dependencies.insert("stdlib".into(), "0.3.0".into());
         let dependency_error = server.combined_package(&builtin).unwrap_err();
         assert_eq!(dependency_error.code, error.code);
         assert_eq!(dependency_error.message, error.message);

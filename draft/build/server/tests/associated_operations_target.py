@@ -165,8 +165,8 @@ def author_new_revision(client, v1, ids):
 def consumer_changes(client, name, dependency, body):
     workspace = client.call("create_package", {"name": name, "language_version": EDITION})
     changes = [version("1"), PLAIN,
-               {"op": "pin_dependency", "name": OWNER, "snapshot_id": dependency["snapshot_id"],
-                "expected_snapshot_id": None},
+               {"op": "pin_dependency", "name": OWNER, "version": dependency["version"],
+                "expected_version": None},
                function("main", "() -> ExitStatus", body), *publish_as("main")]
     return workspace, changes
 
@@ -309,7 +309,7 @@ def reject_namespace_collision(client, v1):
     }}""")
     error = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "ambiguous", [
         *changes,
-        {"op": "pin_dependency", "name": STRUCTURE, "snapshot_id": published["snapshot_id"],
-         "expected_snapshot_id": None},
+        {"op": "pin_dependency", "name": STRUCTURE, "version": published["version"],
+         "expected_version": None},
     ]), succeeds=False)
     assert "ambiguous native dependency interface" in error["message"], error

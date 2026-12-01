@@ -162,8 +162,8 @@ def check_rejected_edits(client, workspace, accepted, request):
             accepted["identities"]["contract"],
         )],
         "missing-dependency": [{
-            "op": "pin_dependency", "name": "unavailable", "snapshot_id": "e" * 64,
-            "expected_snapshot_id": None,
+            "op": "pin_dependency", "name": "unavailable", "version": "1.0.0",
+            "expected_version": None,
         }],
         "stale-hash": [{
             "op": "remove_object", "table": "functions", "identity": accepted["identities"]["add"],
@@ -847,8 +847,8 @@ fn main() {{
 def check_floating_contracts(client, state):
     primitive_package = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     operations = [{"op": "set_version", "version": "1", "expected_version": None},
-                  {"op": "pin_dependency", "name": "builtin", "snapshot_id": primitive_package["snapshot_id"],
-                   "expected_snapshot_id": None}]
+                  {"op": "pin_dependency", "name": "builtin", "version": primitive_package["version"],
+                   "expected_version": None}]
 
     def declare(name, signature, source, ensures, requires=None, public=None):
         rules = [{"kind": "ensures", "predicate": ensures}]
@@ -1017,7 +1017,7 @@ def check_f80(client, root):
     for name in ("builtin", "libm"):
         dependency = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
         operations.append({"op": "pin_dependency", "name": name,
-                           "snapshot_id": dependency["snapshot_id"], "expected_snapshot_id": None})
+                           "snapshot_id": dependency["snapshot_id"], "expected_version": None})
 
     def declare(name, signature, source, ensures=None):
         rules = [] if ensures is None else [{"kind": "ensures", "predicate": ensures}]
@@ -1142,7 +1142,7 @@ def check_f80_integer(client, executable, root, state, python):
     for name in ("builtin", "libm"):
         dependency = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
         operations.append({"op": "pin_dependency", "name": name,
-                           "snapshot_id": dependency["snapshot_id"], "expected_snapshot_id": None})
+                           "snapshot_id": dependency["snapshot_id"], "expected_version": None})
 
     def declare(name, signature, expression, requires=None, ensures=None):
         rules = [
@@ -1256,10 +1256,10 @@ def check_floating_calls(client):
     workspace_id = workspace["workspace_id"]
     first = client.call("apply_change_set", apply_request(workspace_id, 0, "sqrt-provider", [
         {"op": "set_version", "version": "1", "expected_version": None},
-        {"op": "pin_dependency", "name": "libm", "snapshot_id": dependency["snapshot_id"],
-         "expected_snapshot_id": None},
-        {"op": "pin_dependency", "name": "builtin", "snapshot_id": primitives["snapshot_id"],
-         "expected_snapshot_id": None},
+        {"op": "pin_dependency", "name": "libm", "version": dependency["version"],
+         "expected_version": None},
+        {"op": "pin_dependency", "name": "builtin", "version": primitives["version"],
+         "expected_version": None},
         {"op": "put_contract", "id": "root_contract", "rules": [
             {"kind": "requires", "predicate": "input == 4"},
             {"kind": "ensures", "predicate": "exact(result, sqrt(input)) and result == 2"},
@@ -1833,8 +1833,8 @@ def check_structure_declarations(client, executable, root, python):
     ])
     edits = client.call("apply_change_set", apply_request(consumer["workspace_id"], 0, "external", [
         embedded,
-        {"op": "pin_dependency", "name": "records", "snapshot_id": committed["snapshot_id"],
-         "expected_snapshot_id": None},
+        {"op": "pin_dependency", "name": "records", "version": committed["version"],
+         "expected_version": None},
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         named_identity("dependency_name"),
@@ -2215,8 +2215,8 @@ fn main() {{
         consumer = fresh.call("create_package", {"name": "record_client", "language_version": edition})
         edits = fresh.call("apply_change_set", apply_request(consumer["workspace_id"], 0, "client", [
             {"op": "set_version", "version": "1", "expected_version": None},
-            {"op": "pin_dependency", "name": owner, "snapshot_id": imported["snapshot_id"],
-             "expected_snapshot_id": None},
+            {"op": "pin_dependency", "name": owner, "version": imported["version"],
+             "expected_version": None},
             plain,
             function("main", "() -> ExitStatus", """{
                 let value = record_values::make();

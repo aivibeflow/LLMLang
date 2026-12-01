@@ -172,8 +172,10 @@ verification and compilation.
 The package contains the standard SPG manifest, table dumps and indexes, plus
 `package.json` with the package name, version selection, optional entry point,
 and snapshot ID used by this server. Import verifies the package, reconstructs
-its identity, and registers the snapshot. Import dependencies before importing a package that uses them. A dependency
-may select an imported package by its name and version or pin its snapshot ID.
+its identity, and registers the snapshot. Import dependencies before
+importing a package that uses them. The manifest maps each dependency name
+to one exact package version. Both import and commit return the selected
+version alongside the snapshot ID.
 Native imports validate storage, graph references and selected interfaces.
 They report verification status `unchecked`.
 
@@ -681,9 +683,10 @@ import and build.
 
 The checked-in packages use repository profile `llmlang.spg.tables.v11`.
 The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates state
-formats 6 through 10 and returns the old-to-new snapshot ID map. For a
-standalone server, run `llmlang-server --state-dir PATH --migrate-v10-copy`
-on a private offline copy of a v10 state directory. The command rewrites
+formats 6 through 11 and returns the old-to-new snapshot ID map. State
+format 12 uses dependency versions. For a standalone server, run
+`llmlang-server --state-dir PATH --migrate-v11-copy` on a private offline
+copy of a v11 state directory to convert legacy snapshot dependency pins. The command rewrites
 the copied catalog and managed packages. For standalone v10 package
 directories, import them with a v10 server in dependency order and place
 copies under `<state-dir>/packages/<name>/<version>/` before migrating the

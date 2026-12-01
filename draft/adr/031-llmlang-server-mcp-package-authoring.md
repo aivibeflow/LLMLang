@@ -14,7 +14,10 @@ The standalone scalar compiler and verifier exercised typed functions and exact 
 
 `llmlang-server` shall expose a transport-neutral Toolchain API for package authoring and an MCP adapter for that API. The first profile shall support scalar `Bool` and `I64`, typed functions, local bindings, branching, checked arithmetic, explicit error outcomes, and acyclic direct calls. It shall support packages that export callable interfaces and executable packages that select an entry point supported by the target profile. A package can contain private implementations referenced by exact call pins.
 
-A **snapshot** identifies an immutable program state. A **workspace** is an isolated working state rooted at a snapshot. Its revision changes when a mutation succeeds. A **Change Set** groups typed semantic edits applied to one workspace revision. A **package version** names a published selection of interfaces, implementations, and entry points within the package catalog. The manifest holds the exact `language_version` and dependency package pins. Package version and language version are independent. A dependency pin selects an exact package identity and version or snapshot as defined by the package profile.
+A **snapshot** identifies an immutable program state. A **workspace** is an isolated working state rooted at a snapshot. Its revision changes when a mutation succeeds. A **Change Set** groups typed semantic edits applied to one workspace revision. A **package version** names a published selection of interfaces, implementations, and entry points within the package catalog. The manifest holds the exact `language_version` and dependency package pins. Package version and language version are independent. The manifest's `dependencies` object maps each package name to one exact
+published version string. The Toolchain resolves the pair through its
+catalog and uses the selected version's bindings. Snapshot IDs address
+immutable server state for workspace and build requests.
 
 ### MCP interface
 
@@ -23,12 +26,12 @@ The MCP adapter shall expose the following tools. Tool discovery shall provide i
 | Tool | Required input | Required result or effect |
 |---|---|---|
 | `create_package` | Package name, exact language version, and supported semantic profile | Create an empty base snapshot and return an open workspace handle, base snapshot ID, and initial revision. |
-| `import_package` | Package location and applicable dependency resolution context | Validate the manifest, table dumps, indexes, semantic references, and declared pins. Return the exact reconstructed snapshot ID and available package versions. |
+| `import_package` | Package location and applicable dependency resolution context | Validate the manifest, table dumps, indexes, semantic references, and declared pins. Return the reconstructed snapshot ID, its selected version, and available package versions. |
 | `open_workspace` | Base snapshot ID | Return an isolated workspace handle, base snapshot ID, and initial revision. |
 | `inspect_workspace` | Workspace handle | Return its state, revision, manifest, dependencies, exports, entry points, and Resource references for object and diagnostic views. |
 | `apply_change_set` | Workspace handle, expected revision, idempotency key, and typed operations | Return the new revision, final identities for newly created objects, and affected dependent functions. Validate the resulting candidate and apply all operations atomically only if validation succeeds. |
 | `verify_workspace` | Workspace handle and expected revision | Preview verification for the requested revision. Return a revision-bound report for body conformance, public contract refinement, and call compatibility. Include exact obligation identities, outcomes, and evidence references. |
-| `commit_workspace` | Workspace handle and expected revision | Run the same verification as `verify_workspace` on that exact revision and enforce the configured review and verification policy. After the required checks pass, write the package to its configured destination and publish the immutable snapshot. Return the snapshot ID and package location only after both succeed. |
+| `commit_workspace` | Workspace handle and expected revision | Run the same verification as `verify_workspace` on that exact revision and enforce the configured review and verification policy. After the required checks pass, write the package to its configured destination and publish the immutable snapshot. Return the snapshot ID, selected version, and package location only after both succeed. |
 | `build_package` | Accepted snapshot ID and a supported target profile | Build the exact selected program and return an artifact reference and diagnostics. |
 
 Object views shall support lookup by scoped ID and navigation of direct references and dependents. Diagnostic views shall identify the snapshot or workspace revision, affected object or operation, and the location within that object when available. Tool failures shall have stable, machine-readable codes for malformed inputs, unsupported profiles, missing references or dependencies, stale revisions, conflicts, validation or verification failures, policy denial, and I/O failures.
@@ -37,12 +40,17 @@ Object views shall support lookup by scoped ID and navigation of direct referenc
 
 | Operation family | Required behavior |
 |---|---|
-| Package selection | Set a package version, set or clear an executable entry point, and add, replace, or remove exact dependency pins. |
+| Package selection | Set a package version, set or clear an executable entry point, and add, replace, or remove a dependency on an exact package version. |
 | Contracts | Create a contract or a new revision with typed preconditions, postconditions, declared errors, and applicable error guards. |
 | Implementations | Create a function with a typed signature, canonical body, and provided contract. Editing produces a new immutable implementation with a server-computed `ImplHash`. |
 | Interfaces and exports | Create a named interface with a public contract. Add, replace, or remove a version-selected binding to an exact implementation. A changed declaration produces a new interface revision. |
 | Calls | Specify an exact callee implementation and a required contract in each resolved call. Changing the selected implementation or public interface requires an explicit call edit to change existing pins. |
 | Removal | Remove a selection or an object from the candidate package when no retained reference requires it. Return the remaining references on conflict. Accepted snapshots retain their objects. |
+
+`pin_dependency` takes `name`, `version`, and `expected_version`.
+An addition requires `expected_version: null`. A replacement uses the
+current version string as its precondition. `unpin_dependency` takes
+`name` and the current `expected_version`.
 
 Mutations shall require the expected workspace revision and, for edits to existing objects or selections, the expected Content Hash or current binding identity. Additions shall have an explicit absence precondition where they occupy a unique key. A batch may refer to new objects through identifiers scoped to that request. The server shall resolve these references and compute canonical identities before validating the candidate. Every application attempt shall check types, references, call pins, dependencies, exports, and entry points for the complete candidate before advancing the revision. It shall reject unresolved or cyclic identity dependencies, stale preconditions, and invalid candidate references without advancing the workspace revision.
 

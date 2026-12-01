@@ -14,7 +14,7 @@ const SUPPORTED_VERSIONS: &[&str] = &[PROTOCOL_VERSION, "2025-06-18"];
 const USAGE: &str = "Usage: llmlang-server --state-dir PATH [--python PROGRAM] [--backend PATH]
   --daemon [--listen IP:PORT]   Serve MCP over Streamable HTTP (default 127.0.0.1:8765)
   --stdio                     Serve MCP over stdin/stdout (compatibility default)
-  --migrate-v{6,7,8,9,10}-copy   Migrate an offline copy of the state";
+  --migrate-v{6,7,8,9,10,11}-copy   Migrate an offline copy of the state";
 
 enum Mode {
     Daemon,
@@ -71,6 +71,7 @@ impl Options {
                 Some("--migrate-v8-copy") if mode.is_none() => mode = Some(Mode::Migrate(8)),
                 Some("--migrate-v9-copy") if mode.is_none() => mode = Some(Mode::Migrate(9)),
                 Some("--migrate-v10-copy") if mode.is_none() => mode = Some(Mode::Migrate(10)),
+                Some("--migrate-v11-copy") if mode.is_none() => mode = Some(Mode::Migrate(11)),
                 _ => return Err(format!("unexpected argument {}", flag.to_string_lossy())),
             }
         }
@@ -478,9 +479,9 @@ fn operation_schema() -> Value {
     json!({"oneOf": [
         operation("set_version", &[("version", string()), ("expected_version", nullable(string()))], &[]),
         operation("pin_dependency", &[
-            ("name", string()), ("snapshot_id", string()), ("expected_snapshot_id", nullable(string())),
+            ("name", string()), ("version", string()), ("expected_version", nullable(string())),
         ], &[]),
-        operation("unpin_dependency", &[("name", string()), ("expected_snapshot_id", string())], &[]),
+        operation("unpin_dependency", &[("name", string()), ("expected_version", string())], &[]),
         put("put_contract", &[
             ("rules", json!({"type": "array", "items": rule})),
             ("user_request_texts", json!({"type": "array", "items": {"type": "string"}})),
@@ -612,6 +613,7 @@ fn tools() -> Vec<Value> {
             record(
                 &[
                     ("snapshot_id", string()),
+                    ("version", string()),
                     ("versions", json!({"type": "array"})),
                 ],
                 &[],
@@ -698,6 +700,7 @@ fn tools() -> Vec<Value> {
             record(
                 &[
                     ("snapshot_id", string()),
+                    ("version", string()),
                     ("package_path", string()),
                     ("revision", revision()),
                 ],
