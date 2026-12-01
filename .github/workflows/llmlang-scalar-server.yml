@@ -1,15 +1,7 @@
 name: LLMLang scalar server
 
 on:
-  pull_request:
-    paths:
-      - "draft/build/library/**"
-      - "draft/build/server/**"
-      - "draft/packages/**"
-      - "draft/src/library/**"
-      - "draft/src/server/**"
-      - "research/language-design/RT-04/atomic-rmw-fences/**"
-      - ".github/workflows/llmlang-scalar-server.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
