@@ -1,179 +1,212 @@
-# TODO — plan-classes stage: composition and observation checks (C06)
+# TODO — plan-classes stage: managed regions and all-or-nothing publication (C07)
 
-This stage implements the C06 slice of plan-classes.md on top of C01–C05 and
-the verification-run cache: affected paths for embedded values, enclosing
-obligations, exposure tracking at observation boundaries, and one
-affected-state analysis for field access, borrows, and method calls. C07+
-must address the items below; none of them is silently missing from the
-implemented surface.
+This stage implements the C07 slice of plan-classes.md on top of C01–C06:
+managed regions with validated admission, a scoped read view, a
+non-suspending exclusive candidate update, atomic publication at the honest
+`transaction_commit` boundary, and the fail-closed update-protocol rejects.
+C08+ must address the items below; none of them is silently missing from
+the implemented surface.
 
 ## Delivered in this stage
 
-- **Nested state paths and composition shapes.** Shape fields and rule
-  predicates accept dotted canonical paths (`inner.lower`) — ADR-054's
-  "named-field view with canonical field paths". The attachment check
-  (library `validate_structure_contract`) accepts a shape whose paths cover
-  the declaration's scalar leaves exactly, resolved through embedded values;
-  obligation derivation re-checks each attached shape against its revision
-  and rejects mismatched kinds (authoring error, fail-closed). This closes
-  the C05 deferred item "structure-typed (nested) shape fields".
-- **Affected paths for embedded values** (`state_obligations.rs`): writes,
-  reads, borrows, projections (`let inner = p.inner;`), component
-  constructions, and dot calls reach through member chains. Each write
-  carries the revision owning the written leaf plus the `enclosing` chain;
-  `write_contract_pairs` derives the (revision, contract) duties for the
-  leaf owner and every enclosing revision, and obligation rows follow those
-  pairs — a direct component field write through the owner derives and
-  discharges both the component's and the enclosing contract's rules.
-- **Enclosing obligations** verified end to end: a mutator whose nested
-  write breaks the enclosing rule (`self.inner.lower <= self.cap`) is
-  rejected at its declared boundary with a confirmed witness; the guarded
-  variant verifies; the nested write also discharges the component's own
-  invariant over the flattened component symbols.
-- **Exposure tracking at observation boundaries** (`state.py`): every call
-  that hands instance state to a callee — shared/exclusive/owning borrow
-  arguments, owned value arguments, and dot-call receivers (the same borrow
-  form) — asserts the invariant rules whose affected paths the callee's
-  exact footprint can observe, tagged `state exposure:` with the observation
-  boundary. This is also what makes the modular scheme sound: the callee's
-  body assumes entry invariants over its parameters, and the caller-side
-  exposure assert establishes them before the call. A proven disjoint
-  footprint (no read or write of an affected path, whole-instance writes
-  counted as observing everything) runs without the assert — an unrelated
-  effect may execute during private staging. Discarded call statements are
-  kept in the body IR so their exposures and write-backs lower.
-- **Placement at write / operation exit / earlier observation**: write rules
-  snapshot and assert over the whole owner chain of the write; exit rules
-  hold at every observable return for exclusive receivers, the record
-  result, and their component views; observation rules hold at exposures.
-  Construction asserts the component invariants of freshly built aggregates.
-  This also admits the private transient state the C05 conservative
-  placement rejected: `{ self.balance = -1; self.balance = 0; }` under an
-  `operation_exit` invariant now verifies — the exit state is valid and no
-  observation crosses the transient interval (a call exposing the receiver
-  in between would force the invariant at the observation).
-- **Verification contexts** carry the nested footprints and the enclosing
-  chains, and the verifier semantics tag advanced to
-  `llmlang-state-verifier/v2`, so every pre-C06 run is ineligible by
-  construction. Nested-footprint invalidation is exercised end to end (a
-  provider whose writes reach an extra tracked path re-verifies fresh while
-  unrelated providers stay cached).
-- **Conservative suspension stance** (documented, not a mechanism): this
-  edition has no suspension mechanism (plan-threads T07 is unimplemented),
-  so bodies containing `await`/`async` forms are rejected at authoring as
-  outside the source fragment; the test documents the minimal conflicting
-  program and the ADR-054 rule ("no lock or tentative managed reference
-  crosses suspension") the checker would need the effect mechanism for.
-- Acceptance cases as e2e tests (`check_composition` in `mcp_e2e.py`):
-  callback observation orders over bounds `[*, *] -> [cap, cap]` (the
-  lower-first write is rejected through the invalid observed midpoint even
-  though the return state is valid; the upper-first order verifies), proven
-  disjoint staging versus an affected-path observer, the enclosing direct
-  component write, nested footprints with cached/fresh evidence, the
-  nested reference escape, and the conservative suspension rejections; Rust
-  unit tests for dotted predicate paths, the tracked composition surface,
-  and the enclosing write-contract pairs.
+- **The managed-region surface** (`regions.rs`): four reserved source
+  primitives of the record fragment — `region_admit`, `region_lock`,
+  `region_unlock`, `region_publish` — with documented contracts. A bare
+  call of one of these names is always the primitive (the reservation model
+  of `call`/`Some`/`Ok`/`Err`), never an interface binding. The lock and
+  unlock spell the ONE shared-memory synchronization primitive of the
+  slice: a scoped mutex dedicated to managed regions. No general thread or
+  atomic primitive exists.
+- **Admission validates role mappings** (`regions::admit_region`): a
+  managed region is an aggregate revision whose members map a `domain`
+  state contract's roles by name, with the member's exact revision equal to
+  the role's pinned structure reference. `region_admit` takes ownership of
+  the initial values (a plain record literal), validates the mapping, and
+  returns the handle; the construction asserts establish the initial domain
+  rules over it. A member that carries a role's name under another revision
+  is an invalid role mapping; an aggregate that no contract name-covers
+  admits nothing (raw access without an admitted contract); two competing
+  contracts over one aggregate are rejected; a plain literal of an admitted
+  aggregate bypasses nothing — regions admit through `region_admit` only.
+- **Scoped read view**: a shared borrow of the handle is the bounded view —
+  it observes exactly one published version for its lifetime, because the
+  published state is only ever mutated by one atomic publication. The
+  verifier binds a domain contract's roles to the same-named member places
+  of any admitted instance (`regions` and per-role `member` pins in the
+  state program), so two roles of one revision (source and destination
+  accounts) resolve to their distinct places — the C05 deferred item
+  "witness replay through ambiguous component paths" is closed.
+- **`transaction_commit` moved to the actual publication** (`state.py`,
+  `state_obligations.rs`): a rule due at this boundary discharges at
+  `region_publish` — the commit point asserts the domain's preconditions,
+  transition rules (over the stage-to-publish interval: `before` = the
+  published entry state, `after` = the staged candidate), and invariants
+  over the candidate, then swaps the candidate into the published place in
+  one parallel assignment. Invariant-kind rules remain subject to every
+  earlier observation (exposure asserts) and the exit still reports them;
+  transition-kind rules at this boundary are publication-only — a
+  staged-and-failed update completes no publication interval and preserves
+  the prior version. A structure-attached rule at this boundary has no
+  publication point and is an authoring error; a domain rule requires an
+  admitted region mapping (name-cover), and a write into managed state
+  outside the update protocol is rejected everywhere it appears.
+- **Non-suspending exclusive candidate update** (`state_obligations.rs`
+  walker): `region_lock` opens one exclusive scope; the update stages an
+  independent candidate with `region_admit` (a copy of admitted stageable
+  state — copyable components copy out of the borrowed receiver, C07
+  staging), writes only the candidate, takes bounded reads of the published
+  version around the publication, and publishes as one version. The scope
+  is straight-line (lock, unlock, and staging outside branches; publication
+  may happen in a guarded branch), and failure destroys every staged
+  candidate with the scope. The verifier semantics tag advanced to
+  `llmlang-state-verifier/v3`, so every pre-C07 run is ineligible by
+  construction.
+- **Irreversible external effects stay after publication**: the state
+  fragment admits no foreign or native callee inside a managed update at
+  all (the C05 fail-closed rule); a verified effect disjoint from the
+  affected state may run around the publication (the ADR frame rule). The
+  sequenced effect-after-publication form needs the callable-effect
+  mechanism (plan-threads T07) and remains deferred below.
+- **The runtime primitive is a declared boundary** (`regions::boundaries`):
+  the scoped mutex has no target lowering in this edition (plan-threads
+  T05–T06 are unimplemented), so a native build of an update protocol is
+  rejected with that boundary named, and every callable that references a
+  primitive carries an ASSUMED contract row (`kind: "region_primitive"`,
+  outcome/effect documentation, a stable contract identity) in the
+  verification report — ADR-040 style. The verification model proves the
+  update without the mutex: candidates are private and the publication is
+  one assignment.
+- **Update-protocol rejects, fail-closed**: transactions never overlap (a
+  second lock) or nest (a call from an open scope to a transaction opener,
+  derived by token scan); neither view escapes its callback (the candidate
+  and the locked handle cannot be returned or handed out — an exclusive
+  hand-off of the locked region and any candidate exposure are rejected, a
+  tentative candidate is consumed by the publication and destroyed with the
+  scope); suspension with a tentative reference stays rejected at authoring
+  as outside the fragment (the C06 stance — no lock or tentative managed
+  reference crosses suspension); raw or native access without an admitted
+  contract is rejected at `region_admit`/`region_lock` and at every write
+  outside the protocol.
+- **Witness replay over the publication model**: a `transaction_commit`
+  counterexample resolves `before` through the region's member symbols and
+  `after`/invariant reads through the staged candidate's symbols
+  (`_resolve_publication_term`), and the publication asserts capture their
+  state on an assume before the assert, so the replay reads the staged
+  state. Failure resolution names the region aggregate for a domain
+  contract (`region_contracts` in the state report; `state_structure`
+  falls back to it).
+- **Call-site temporaries**: the state lowering now indexes call
+  temporaries per call site, so one callable may call the same reader
+  twice (the barrier reads do), and a backend batch with no scalar
+  functions but a due state program verifies through the state program
+  alone.
+- Acceptance cases as e2e tests (`check_managed_regions` in `mcp_e2e.py`):
+  the 9/4 → 6/7 transfer with one matching journal entry, verified with
+  both barrier reads (the mid-update read observes the old version by
+  frame; the post-publication read observes the new one), admission and the
+  scoped reader, the ASSUMED primitive rows, and the domain obligation
+  rows for the update and the admission; the insufficient-funds and
+  credit-overflow rejects at the publication boundary with confirmed
+  witnesses; the injected journal failure rejected as one version with the
+  old journal in the counterexample; the invalid role mapping, the
+  unadmitted lookalike, the plain literal of an admitted aggregate, the
+  nested and overlapping transactions, the candidate/handle escapes, the
+  suspension with a tentative reference, and the raw writes inside and
+  outside a scope; Rust unit tests for the admission mapping, the
+  primitive token scan, and the ASSUMED boundary rows.
 
 ## Deferred to later stages (do not implement in this stage)
 
-- **C07 — managed regions and atomic publication.** `transaction_commit`
-  rules currently discharge at the operation exit (every earlier
-  observation of the affected state); the managed-commit boundary with
-  staged candidates and all-or-nothing publication is C07.
-- **Suspension exposure as a mechanism.** Tracking suspension exposures
-  (an alias accessible from another task across a suspension point)
-  requires the shared callable-effect surface of plan-threads T07 and the
-  scheduler of T05–T08. The conservative rejection of suspension forms
-  (above) is the implemented slice; the minimal conflicting program is
-  `{ self.balance = next; next.await; next }` under any attached invariant.
-- **State functions with an error channel.** A callable whose result is
-  `Result<…>` is unsupported (the record fragment has no error lowering
-  yet). Minimal conflicting program: `(self: &mut bank.Account, amount:
-  I64) -> Result<Unit, TransferError>` under any attached invariant. The
-  relevant rule: ADR-054's operation_exit table row ("both success and
-  error must expose valid state") requires an outcome model the C05 fragment
-  does not carry.
-- **Scalar callees from state functions.** A state callable calling a
-  scalar (source-dialect) callee is unsupported: the scalar pipeline's
-  two-outcome model has no counterpart in the record fragment. Minimal
-  conflicting program: a mutator body containing
-  `call("<scalar-impl>", "<contract>", x)`. The relevant rule: the call
-  pin's contract obligations require the callee's verified procedure.
+- **The scoped mutex as a runtime.** The synchronization semantics of
+  plan-threads T05–T06 (and the scheduler of T07–T08) would give
+  `region_lock`/`region_unlock` a target lowering and the read view a
+  real snapshot primitive. Until then the primitive is a documented
+  ASSUMED boundary and its native build is rejected; the verification
+  model needs no mutex, because candidates are private and publication is
+  one assignment.
+- **Suspension exposure as a mechanism** (unchanged from C06): tracking a
+  suspension that exposes staged state requires the shared callable-effect
+  surface of plan-threads T07. The conservative rejection of suspension
+  forms is the implemented slice; the minimal conflicting program is
+  `{ region_lock(self); let mut candidate = region_admit(..); ..
+  candidate.await; .. }` under any admitted region.
+- **Irreversible external effects sequenced after publication.** The ADR's
+  staged-effect protocol (prepare, verify, publish, then release staged
+  effects) needs an outcome model the record fragment does not carry
+  (error channels, plan-threads effects). The slice enforces the rule
+  conservatively: no foreign effect inside a managed update; a verified
+  disjoint effect may run around the publication.
+- **Regions across callables and multiple regions per callable.** The
+  scope discipline is per callable: one open transaction at a time,
+  sequential scopes allowed, publication of the open scope only. A region
+  handed through several callables (an update protocol split over helper
+  callables) is not modeled; the state functions reject such callees
+  fail-closed today (native/builtin callees are already outside the
+  profile).
+- **Stageable state beyond copyable components.** The first slice stages
+  only values whose state can be copied without duplicating resource
+  ownership or causing effects (ADR-054). Resources that cannot be safely
+  staged require an admitted update strategy (a later design).
 - **Loops, matches, closures, bound values, and `%` arithmetic** in state
-  callables are unsupported (fail-closed with a report reason); C08
-  refines the modeled fragment as the ownership surface grows.
-- **Writes through shared borrows or owned record parameters** are
-  unsupported (an exclusive receiver or a local is required); the
-  verifier reports the callable instead of guessing alias intent.
-- **Witness replay through ambiguous component paths.** When several
-  embedded values of one revision live inside a single owner instance, the
-  counterexample replay binds the role to the first matching component
-  chain (`_role_bindings`), mirroring the one-instance-per-revision model
-  of the C05 verifier. Multi-instance domains with per-instance exposure
-  attribution await the domain admission work (ADR-054, C07).
+  callables remain unsupported (fail-closed with a report reason), as do
+  writes through shared borrows or owned record parameters and state
+  functions with an error channel; C08+ refines the modeled fragment as
+  the ownership surface grows.
 
 ## Known limitations within this stage
 
-- **Scalar and floating granularity is contour-level.** The scalar Boogie
-  batch verifies a whole proof scope, so any due scalar obligation re-runs
-  the entire batch (and re-records its obligations as fresh). Per-check
-  selective scalar emission would require restructuring the scalar
-  verifier's procedure builder; the cache still skips the whole contour
-  when every scalar obligation is cached. Floating jobs are already per
-  check.
-- **Assumption-based proofs are not cached.** Implementations whose checks
-  resolve through primitive boundary models (`primitive_boundaries`
-  dependencies) never receive run rows: their assumption basis is not part
-  of the obligation context yet. Caching them requires pinning the
-  boundary identities in the verification context hash. Same for floating
-  checks that report `primitive_assumptions`.
-- **Tool versions live in the run's `toolchain_digest`, not in the
-  obligation `verification_context_hash`.** Obligation identities are
-  derived at ChangeSet time from package content only, so a dump's
-  obligation identities cannot depend on the verifying machine's tools; the
-  run-level digest gives the same invalidation guarantee (a toolchain
-  upgrade makes every cached run ineligible) without probing solver
-  binaries during derivation.
-- **Unknown and timed-out outcomes are never cached by construction** (only
-  positive statuses are recorded), and the compatibility probe of a
-  contract without obligation rows — no callable writes its revision —
-  always re-runs. Neither case is reproduced in a test: the unknown-probe
-  path is covered structurally by the positive-only recording rule and the
-  C05 `ustatic` fixture remains too slow to duplicate.
-- **State-scope callers' call-compatibility rows are never cached.** A
-  state callable's edges have no scalar body disposition and the state
-  verifier rejects such calls as unsupported today, so their evidence has
-  no positive contour; the rows stay due (fail-closed) and publication is
-  blocked by the unsupported proof regardless.
-- **Evidence rows in legacy snapshots.** A dump written before this stage
-  lacks `body_conformance` and `public_refinement` obligation rows; import
-  tolerates exactly that absence (stored rows must never disagree with the
-  derivation), and `open_workspace` re-derives them for the working copy.
-  A workspace verified before opening such a snapshot re-runs the scalar
-  contour once (its evidence rows carry no runs yet), then caches.
+- **`transaction_commit` invariants are also exit postconditions.** The
+  published state satisfies them at every observation, so the procedure
+  spec reports them at the observable return (the exposure rule). The
+  transition rules are publication-only; their interval is per publication,
+  not the whole callable.
+- **The domain role mapping is one level deep.** Roles map to direct
+  members of the region aggregate. A region of regions (nested aggregates
+  mapping one contract) would need composed member paths; the admission
+  mapping and the verifier bind top-level members only.
+- **One domain contract per region.** Two contracts mapping the same
+  aggregate by role name are a competing-admission error. A region needing
+  two domains needs the composed-contract design of a later stage.
+- **`region_publish` requires tracked fields.** The publication swaps the
+  tracked surface of the aggregate; a region revision with an empty
+  tracked surface (no contracted members) is rejected at the lowering.
+- **The update protocol rejects exclusive receivers' outer mutation.** An
+  exclusive receiver of a region revision cannot be mutated by any called
+  operation during the update (the exposure discipline); readers share the
+  region read-only. A mutation helper would need the protocol split over
+  callables (deferred above).
 
-## Known limitations carried from C01–C05
+## Known limitations carried from C01–C06
 
 - **Overflow is a proof failure, matching the runtime.** The record
   fragment compiles with `-C overflow-checks=yes`, so the verifier asserts
-  the bounds at every `+`, `-`, `*`, and `/`. A mutator whose addition can
-  overflow the invariant's range fails verification; passing mutators
-  either guard their writes with a branch or operate under two-sided
-  invariants (see the `bank.Vault` and `timer.Timer` fixtures). Requires
-  rules cannot reference receiver fields, so an unguarded unconditional
-  addition under a one-sided invariant is unprovable in this slice.
-- **Refinement for re-bound providers.** A provider whose provided
-  contract differs from the bound interface's public contract stays
-  unsupported (the state verifier proves conformance, not refinement);
-  equal public/provided pairs verify. The stale-evidence fixture re-binds
-  under a new interface name instead.
+  the bounds at every `+`, `-`, `*`, and `/`. Managed updates guard their
+  writes (the acceptance fixtures bound the amount and the journal count);
+  the sum check uses arithmetic that cannot overflow its verification
+  representation (balances capped at 1e9, sums at 2e9).
+- **Scalar and floating granularity is contour-level** (unchanged): any
+  due scalar obligation re-runs the whole scalar batch; the cache skips
+  the contour when every scalar obligation is cached.
+- **Assumption-based proofs are not cached** (unchanged): implementations
+  whose checks resolve through primitive boundary models — now including
+  the region primitives — never receive run rows; their assumption basis
+  is not part of the obligation context yet.
+- **Tool versions live in the run's `toolchain_digest`, not in the
+  obligation `verification_context_hash`** (unchanged).
+- **Unknown and timed-out outcomes are never cached by construction**
+  (unchanged), and a contract probe without obligation rows always re-runs.
+- **State-scope callers' call-compatibility rows are never cached**
+  (unchanged): the rows stay due (fail-closed) and publication is blocked
+  by the unsupported proof regardless.
 - **Authored catalog names resolve against the batch's selected version at
   creation time** (C03 limitation, unchanged); declaration batches are
   separate from writer batches throughout the fixtures.
 - **`self` receivers rename in the emitted translation unit** (C03/C04
-  limitation, unchanged).
-- **Borrow scoping** (C03 limitation, unchanged): borrows remain direct
+  limitation, unchanged). **Borrow scoping** (C03): borrows remain direct
   call arguments.
+- **Refinement for re-bound providers**: a provider whose provided contract
+  differs from the bound interface's public contract stays unsupported
+  (the state verifier proves conformance, not refinement).
 
 ## Server daemon mode
 

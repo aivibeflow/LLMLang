@@ -331,7 +331,7 @@ fn state_failures(package: &Package, report: &Value) -> Result<Vec<Value>> {
                 "kind": kind, "contract_role": "state",
                 "function": function(package, report, &identity)?,
                 "contract": state_contract(package, contract)?,
-                "structure": state_structure(package, contract)?,
+                "structure": state_structure(package, report, contract)?,
                 "rule": rule(package, contract, field(witness, "rule_hash")?)?,
                 "boundary": witness["boundary"].clone(),
                 "affected": witness["paths"].clone(),
@@ -383,17 +383,33 @@ fn state_contract(package: &Package, hash: &str) -> Result<Value> {
 }
 
 /// The structure revision a state contract violation affected: the revision
-/// whose declaration attaches the contract.
-fn state_structure(package: &Package, contract: &str) -> Result<Value> {
-    package
+/// whose declaration attaches the contract, or — for a domain contract,
+/// which no declaration attaches — the admitted region aggregate (C07).
+fn state_structure(package: &Package, report: &Value, contract: &str) -> Result<Value> {
+    if let Some(row) = package
         .tables["structures"]
         .values()
         .find(|row| row["contract_hash"].as_str() == Some(contract))
+    {
+        return Ok(row.clone());
+    }
+    let region = report["state_checks"]["region_contracts"]
+        .get(contract)
+        .and_then(Value::as_str)
+        .ok_or_else(|| {
+            ServerError::new(
+                "ToolError",
+                format!("verification refers to no structure for {contract}"),
+            )
+        })?;
+    package
+        .tables["structures"]
+        .get(region)
         .cloned()
         .ok_or_else(|| {
             ServerError::new(
                 "ToolError",
-                format!("verification refers to absent structures/{contract}"),
+                format!("verification refers to absent structures/{region}"),
             )
         })
 }

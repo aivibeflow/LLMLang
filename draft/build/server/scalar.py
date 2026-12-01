@@ -379,6 +379,13 @@ def handle(request):
     state_program = request.get("state_program")
     jobs = request.get("floating_jobs", [])
     if not jobs and state_program is None:
+        functions = request["package"]["tables"]["functions"]
+        if not functions:
+            # A pure-state package sends no scalar batch. With no due state
+            # batch either, the server has already attached the state
+            # dispositions (including unsupported proofs), so there is
+            # nothing left to run here.
+            return {"ok": True, "report": {"status": "NO_OBLIGATIONS", "checks": []}}
         return scalar_handle(request)
     if action not in {"validate", "verify"}:
         return {"ok": False, "code": "InvalidArguments", "message": "unknown scalar action"}

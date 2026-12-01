@@ -9,6 +9,7 @@ mod operations;
 mod primitive_contracts;
 mod process_contract;
 mod records;
+mod regions;
 mod scalar_source;
 mod simd;
 mod state_contracts;
@@ -1060,6 +1061,11 @@ impl Server {
             boundaries =
                 primitive_contracts::resolve(package, &checked, &edges, native::LINUX_X86_64)?;
             unsupported.append(&mut boundaries.missing);
+            // C07: the managed-region runtime primitives carry documented
+            // ASSUMED contracts in the report (ADR-040 style); they add no
+            // proof dependencies, because the state route verifies the
+            // managed update without the mutex.
+            boundaries.rows.extend(regions::boundaries(package, &checked)?);
             let dependencies = self.dependency_packages(program)?;
             let wrappers = std::iter::once(program)
                 .chain(dependencies.values().copied())

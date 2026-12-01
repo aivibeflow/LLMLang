@@ -60,9 +60,14 @@
 //! - Boundary placement follows the ADR-054 table: `write` rules assert
 //!   after each direct write over that write's interval; `operation_exit`
 //!   rules hold at every observable return (procedure ensures);
-//!   `transaction_commit` rules hold at every earlier observation, which in
-//!   this slice is the operation exit (managed commits are C07). A rule due
-//!   at a later boundary therefore remains subject to the exit observation.
+//!   `transaction_commit` rules discharge at the managed publication (C07):
+//!   the publication asserts the domain's rules over the staged candidate
+//!   and swaps it into the published place as one assignment, and the exit
+//!   remains only an earlier observation for invariant-kind rules. A rule
+//!   due at a later boundary therefore stays subject to every earlier
+//!   observation, and transition-kind rules at `transaction_commit` are
+//!   publication-only — a staged-and-failed update completes no publication
+//!   interval and preserves the prior version.
 //! - Transitions bind the states before and after the declared interval:
 //!   `before` symbols are the entry parameters at exit, and a per-write
 //!   snapshot at write boundaries. Fresh instances (constructions, copies)
@@ -145,6 +150,34 @@
 //! an exposure the checker cannot model blocks publication instead of
 //! being assumed safe.
 //!
+//! # 7. Managed regions and all-or-nothing publication (C07)
+//!
+//! A managed region is an aggregate revision that maps a `domain` state
+//! contract's roles to same-named members ([`super::regions`]). Admission
+//! ([`super::regions::ADMIT`]) validates the mapping and moves the initial
+//! values; the handle is the admitted aggregate. An update opens one
+//! exclusive scope (`region_lock` … `region_unlock` — the edition's single
+//! shared-memory synchronization primitive, dedicated to managed regions),
+//! stages an independent candidate of admitted stageable state, applies
+//! writes to the candidate only, and publishes ([`super::regions::PUBLISH`])
+//! as one version: the publication asserts every rule due at
+//! `transaction_commit` over the candidate against the stage-to-publish
+//! interval, then swaps the candidate into the published place in one
+//! indivisible assignment. A failure path publishes nothing: the candidate
+//! is destroyed and the prior version, which readers observe through their
+//! bounded shared views, is preserved.
+//!
+//! The walker enforces the update protocol fail-closed: writes to the
+//! published place use the update protocol only (no raw or shared backing
+//! between candidate and published state), transactions never overlap or
+//! nest, neither the candidate nor the locked handle escapes its scope,
+//! and the scope is straight-line (lock, unlock, and staging happen outside
+//! branches; publication may happen in a branch). Suspension stays
+//! rejected as outside the fragment. The runtime mutex itself is a declared
+//! boundary ([`super::regions::boundaries`]): the verification model proves
+//! the update without it and every referencing callable carries an ASSUMED
+//! contract row in the report.
+//!
 //! The module never proves a predicate itself; it derives exact duties and
 //! feeds the existing Boogie/Z3 route.
 
@@ -159,9 +192,11 @@ use std::collections::{BTreeMap, BTreeSet};
 /// The verifier semantics tag inside every state verification context. A
 /// change of the lowering itself invalidates all prior state evidence. The
 /// C06 composition model (tracked component paths, enclosing obligations,
-/// and exposure asserts at observations) changes proof outcomes, so the tag
-/// advanced from `v1` and every pre-C06 run is ineligible by construction.
-pub(super) const VERIFIER_SEMANTICS: &str = "llmlang-state-verifier/v2";
+/// and exposure asserts at observations) advanced the tag from `v1`, and
+/// the C07 managed-commit model (publication-point `transaction_commit`
+/// checks, member-mapped domain roles, and the region primitives) advanced
+/// it again: every pre-C07 run is ineligible by construction.
+pub(super) const VERIFIER_SEMANTICS: &str = "llmlang-state-verifier/v3";
 
 /// The obligation kind stored in `verification_obligations` for state rules.
 pub(super) const OBLIGATION_KIND: &str = "state_contract";
@@ -304,6 +339,85 @@ pub(super) fn revision_contracts<'a>(
     found.sort_by_key(|contract| contract.hash.clone());
     found.dedup_by_key(|contract| contract.hash.clone());
     found
+}
+
+/// The canonical tracked leaf paths of one revision: the attached
+/// contract's self-view paths plus every contracted component subtree under
+/// its embedded members, spelled as the dotted paths predicates use (the
+/// tracked surface's flattened names without the flattening). This is the
+/// readable state of a struct-pinned domain role (C07).
+fn canonical_revision_fields(
+    context: &records::StructureContext,
+    contracts: &BTreeMap<String, StateContract>,
+    attached: &BTreeMap<&str, &str>,
+    revision: &str,
+    prefix: &[&str],
+    memo: &mut BTreeMap<String, bool>,
+) -> Result<Vec<(String, String)>> {
+    let mut fields = Vec::new();
+    if let Some(contract_hash) = attached.get(revision) {
+        if let Some(contract) = contracts.get(*contract_hash) {
+            if let Some(self_role) = contract.roles.iter().find(|role| role.name == "self") {
+                for (path, kind) in &self_role.fields {
+                    let mut parts: Vec<String> =
+                        prefix.iter().map(|part| (*part).to_owned()).collect();
+                    parts.push(path.clone());
+                    fields.push((parts.join("."), kind.clone()));
+                }
+            }
+        }
+    }
+    for (member, kind) in context.members(revision)? {
+        let records::MemberKind::Record(child) = kind else {
+            continue;
+        };
+        if !subtree_contracted(context, attached, &child, memo)? {
+            continue;
+        }
+        let mut next: Vec<&str> = prefix.to_vec();
+        next.push(&member);
+        fields.extend(canonical_revision_fields(
+            context, contracts, attached, &child, &next, memo,
+        )?);
+    }
+    Ok(fields)
+}
+
+/// Fill the views of struct-pinned domain roles from the pinned revisions'
+/// tracked surfaces, so predicate lowering can type-check the rule paths
+/// against the state each role actually carries (C07).
+fn fill_role_views(
+    context: &records::StructureContext,
+    contracts: &BTreeMap<String, StateContract>,
+    attached: &BTreeMap<&str, &str>,
+) -> Result<BTreeMap<String, StateContract>> {
+    let mut filled = contracts.clone();
+    for contract in filled.values_mut() {
+        let mut resolved = Vec::with_capacity(contract.roles.len());
+        for role in &contract.roles {
+            if let Some(revision) = &role.struct_hash {
+                if role.fields.is_empty() {
+                    let mut memo = BTreeMap::new();
+                    resolved.push(canonical_revision_fields(
+                        context,
+                        contracts,
+                        attached,
+                        revision,
+                        &[],
+                        &mut memo,
+                    )?);
+                    continue;
+                }
+            }
+            resolved.push(Vec::new());
+        }
+        for (role, fields) in contract.roles.iter_mut().zip(resolved) {
+            if !fields.is_empty() {
+                role.fields = fields;
+            }
+        }
+    }
+    Ok(filled)
 }
 
 /// Validate the shape of every attached structure contract against its
@@ -527,26 +641,37 @@ fn collect_component_fields(
 /// of each written revision and the contracts of every enclosing revision
 /// above the written leaf. This is the C06 affected-path closure — a
 /// component write is charged to the component's contract and to every
-/// enclosing contract whose shape depends on the component.
+/// enclosing contract whose shape depends on the component. A C07
+/// construction write of an admitted region also charges the region's
+/// domain contract: admission establishes the initial domain rules.
 fn write_contract_pairs(
     contracts: &BTreeMap<String, StateContract>,
     attached: &BTreeMap<&str, &str>,
+    regions: &BTreeMap<String, super::regions::Region>,
     writes: &[Value],
 ) -> BTreeSet<(String, String)> {
     let mut pairs = BTreeSet::new();
-    let mut push = |revision: &str, contracts: &BTreeMap<String, StateContract>| {
-        for contract in revision_contracts(contracts, attached.get(revision).copied(), revision) {
-            pairs.insert((revision.to_owned(), contract.hash.clone()));
-        }
-    };
     for write in writes {
         let Some(revision) = write["struct"].as_str() else {
             continue;
         };
-        push(revision, contracts);
+        for contract in
+            revision_contracts(contracts, attached.get(revision).copied(), revision)
+        {
+            pairs.insert((revision.to_owned(), contract.hash.clone()));
+        }
         for enclosing in write["enclosing"].as_array().into_iter().flatten() {
             if let Some(revision) = enclosing.as_str() {
-                push(revision, contracts);
+                for contract in
+                    revision_contracts(contracts, attached.get(revision).copied(), revision)
+                {
+                    pairs.insert((revision.to_owned(), contract.hash.clone()));
+                }
+            }
+        }
+        if write["construction"].as_bool().unwrap_or(false) {
+            if let Some(region) = regions.get(revision) {
+                pairs.insert((revision.to_owned(), region.contract.clone()));
             }
         }
     }
@@ -1060,10 +1185,57 @@ pub(super) fn derive(
     // body may write or read.
     validate_attached_shapes(context, &contracts, &attached)?;
     let tracked = tracked_surface(context, &contracts, &attached)?;
-    // Every revision that carries contract duties: structure attachments
-    // and domain role bindings. A callable whose lowering fails but whose
-    // surface touches contracted state must block publication, because its
-    // write footprint could hide behind the unsupported form.
+    // C07: the admitted regions of the closure and the boundary guards. A
+    // `transaction_commit` rule discharges at the managed publication, so a
+    // structure-attached rule at this boundary has no publication point and
+    // a domain rule at this boundary requires an admitted region mapping.
+    let regions = super::regions::region_revisions(context, &contracts)?;
+    // C07: struct-pinned domain roles read the tracked surface of their
+    // pinned revisions; fill the role views before any predicate lowers.
+    let contracts = fill_role_views(context, &contracts, &attached)?;
+    for contract in contracts.values() {
+        if !contract
+            .rules
+            .iter()
+            .any(|(_, _, boundary, _)| boundary == "transaction_commit")
+        {
+            continue;
+        }
+        match contract.kind {
+            state_contracts::StateContractKind::Structure => {
+                return Err(invalid(format!(
+                    "contract {} declares a transaction_commit rule; the boundary discharges at a managed publication and a structure contract has no region in this profile",
+                    contract.hash
+                )));
+            }
+            state_contracts::StateContractKind::Domain => {
+                // The mapping requirement is name-cover: an aggregate whose
+                // members carry the role names can admit the domain; a
+                // revision mismatch is the admission-time invalid role
+                // mapping ([`super::regions::admit_region`]). A contract
+                // no aggregate name-covers has no publication point.
+                let mapped = context.declarations.keys().any(|revision| {
+                    context.members(revision).is_ok_and(|members| {
+                        contract.roles.iter().all(|role| {
+                            role.struct_hash.is_some()
+                                && members.iter().any(|(member, _)| member == &role.name)
+                        })
+                    })
+                });
+                if !mapped {
+                    return Err(invalid(format!(
+                        "domain contract {} declares a transaction_commit rule but no aggregate maps its roles; admit a managed region for the domain",
+                        contract.hash
+                    )));
+                }
+            }
+        }
+    }
+    // Every revision that carries contract duties: structure attachments,
+    // domain role bindings, and admitted regions. A callable whose lowering
+    // fails but whose surface touches contracted state must block
+    // publication, because its write footprint could hide behind the
+    // unsupported form.
     let mut contracted_revisions = BTreeSet::new();
     for (revision, contract) in &attached {
         contracted_revisions.insert(revision.to_string());
@@ -1075,6 +1247,9 @@ pub(super) fn derive(
                 contracted_revisions.insert(revision.clone());
             }
         }
+    }
+    for revision in regions.keys() {
+        contracted_revisions.insert(revision.clone());
     }
     // Domain contracts with rules over view-shaped roles cannot bind their
     // roles to exact revisions, so per-callable duties would silently go
@@ -1122,6 +1297,20 @@ pub(super) fn derive(
         false
     };
 
+    // C07: the callables that open a managed transaction, by token scan.
+    // A call from inside an open scope to one of these is a nested
+    // transaction entry, which the slice rejects.
+    let mut txn_openers = BTreeSet::new();
+    for (hash_value, row) in &program_tables["functions"] {
+        if row["canonical_body"]
+            .as_str()
+            .and_then(|source| super::regions::referenced(source).ok())
+            .is_some_and(|names| names.contains(super::regions::LOCK))
+        {
+            txn_openers.insert(hash_value.clone());
+        }
+    }
+
     // First pass: lower every native-path callable and collect its duties.
     let mut lowerings: BTreeMap<String, Result<StateFunction>> = BTreeMap::new();
     for (hash_value, row) in &program_tables["functions"] {
@@ -1143,9 +1332,20 @@ pub(super) fn derive(
                 continue;
             }
         };
-        let lowered = StateWalker::run(context, package, catalogs, &tracked, hash_value, &signature, source);
+        let lowered = StateWalker::run(
+            context,
+            package,
+            catalogs,
+            &tracked,
+            &regions,
+            &contracts,
+            &txn_openers,
+            hash_value,
+            &signature,
+            source,
+        );
         let lowered = lowered.map(|mut function| {
-            let pairs = write_contract_pairs(&contracts, &attached, &function.writes);
+            let pairs = write_contract_pairs(&contracts, &attached, &regions, &function.writes);
             let due: BTreeSet<String> = pairs.into_iter().map(|(_, contract)| contract).collect();
             function.due = due;
             function
@@ -1231,7 +1431,8 @@ pub(super) fn derive(
         let Some(Ok(function)) = lowerings.get(hash_value) else {
             continue;
         };
-        let pairs = write_contract_pairs(&contracts, &attached, &function.writes);
+        let pairs =
+            write_contract_pairs(&contracts, &attached, &regions, &function.writes);
         for (revision, contract_hash) in &pairs {
             let contract = contracts.get(contract_hash).expect("pair contract");
             for (rule_hash, rule_kind, _rule_boundary, predicate) in &contract.rules {
@@ -1319,9 +1520,18 @@ pub(super) fn derive(
                 let struct_binding = role.struct_hash.clone().or_else(|| {
                     attached_by_contract.get(&contract.hash).cloned()
                 });
+                // C07: a domain contract admitted by a region resolves each
+                // role to the same-named member of the region aggregate; the
+                // member travels with the role so the verifier can bind the
+                // role's state to the member place of any admitted instance.
+                let member = regions
+                    .values()
+                    .find(|region| region.contract == contract.hash)
+                    .and_then(|region| region.members.get(&role.name).cloned());
                 json!({
                     "name": role.name,
                     "struct": struct_binding,
+                    "member": member,
                     "fields": role.fields.iter().map(|(name, kind)| json!({
                         "name": name, "type": kind,
                     })).collect::<Vec<_>>(),
@@ -1334,6 +1544,10 @@ pub(super) fn derive(
         "semantics": VERIFIER_SEMANTICS,
         "tracked": tracked,
         "contracts": program_contracts,
+        "regions": regions.iter().map(|(revision, region)| (revision.clone(), json!({
+            "contract": region.contract,
+            "members": region.members,
+        }))).collect::<BTreeMap<_, _>>(),
         "functions": functions.values().map(|function| json!({
             "impl_hash": function.impl_hash,
             "params": function.params,
@@ -1450,6 +1664,15 @@ enum ExprKind {
     Record(String),
 }
 
+/// One open managed transaction (C07): the locked region root, its admitted
+/// revision, and whether a publication already happened in this scope.
+#[derive(Clone, Debug)]
+struct Transaction {
+    region: String,
+    region_hash: String,
+    published: bool,
+}
+
 /// The syn-based lowering walk over one callable body. The walk rejects any
 /// form outside the C05 verifier fragment with [`UnsupportedState`]; the
 /// ownership core ([`super::records`]) still runs its own full check in the
@@ -1462,6 +1685,14 @@ struct StateWalker<'a> {
     /// or read must land on a tracked flat field, or its Boogie symbol
     /// would be undeclared.
     tracked: &'a BTreeMap<String, Value>,
+    /// The admitted regions of the closure (C07).
+    regions: &'a BTreeMap<String, super::regions::Region>,
+    /// The stored state contracts: admission validates the exact role
+    /// mapping against them.
+    contracts: &'a BTreeMap<String, StateContract>,
+    /// The callables whose bodies open a managed transaction: a call to one
+    /// of them from inside an open scope is a nested transaction entry.
+    txn_openers: &'a BTreeSet<String>,
     caller: String,
     scopes: Vec<BTreeMap<String, Slot>>,
     body: Vec<Value>,
@@ -1469,6 +1700,15 @@ struct StateWalker<'a> {
     reads: BTreeSet<String>,
     fresh: usize,
     terminated: bool,
+    /// The open managed transaction, if any.
+    txn: Option<Transaction>,
+    /// The staged candidates of the callable: root to whether the
+    /// publication (or the scope's close) already consumed them. A consumed
+    /// candidate is destroyed; any later use is a use-after-destruction.
+    staged: BTreeMap<String, bool>,
+    /// The current branch nesting: the scope is straight-line, so lock,
+    /// unlock, and staging happen only at the top level.
+    branches: usize,
 }
 
 impl StateWalker<'_> {
@@ -1477,6 +1717,9 @@ impl StateWalker<'_> {
         package: &Package,
         bindings: &native::CallBindings,
         tracked: &BTreeMap<String, Value>,
+        regions: &BTreeMap<String, super::regions::Region>,
+        contracts: &BTreeMap<String, StateContract>,
+        txn_openers: &BTreeSet<String>,
         caller: &str,
         signature: &Value,
         source: &str,
@@ -1489,6 +1732,9 @@ impl StateWalker<'_> {
             package,
             bindings,
             tracked,
+            regions,
+            contracts,
+            txn_openers,
             caller: caller.to_owned(),
             scopes: Vec::new(),
             body: Vec::new(),
@@ -1496,6 +1742,9 @@ impl StateWalker<'_> {
             reads: BTreeSet::new(),
             fresh: 0,
             terminated: false,
+            txn: None,
+            staged: BTreeMap::new(),
+            branches: 0,
         };
         let mut params = Vec::new();
         let mut entry = BTreeMap::new();
@@ -1539,6 +1788,11 @@ impl StateWalker<'_> {
         // checker rejects falling off the end for non-unit results.
         if !walker.terminated {
             return unsupported("the body has no reachable return; the result value is undefined");
+        }
+        if walker.txn.is_some() {
+            return unsupported(
+                "the managed scope is not closed; unlock the region before the callable returns",
+            );
         }
         let provided = walker.provided_rules(package)?;
         Ok(StateFunction {
@@ -1734,6 +1988,23 @@ impl StateWalker<'_> {
     }
 
     fn statement(&mut self, statement: &syn::Stmt) -> Result<()> {
+        // C07: the region primitives are statements. A call of one of the
+        // reserved names is always the primitive (never an interface
+        // binding), in statement position and in tail position alike.
+        if let syn::Stmt::Expr(syn::Expr::Call(call), semicolon) = statement {
+            if let Some(name) = Self::primitive_name(call) {
+                if semicolon.is_some() {
+                    return self.region_statement(&name, call);
+                }
+                if name != super::regions::ADMIT {
+                    return unsupported(
+                        "the region primitives are statements; a call of one of them cannot be a tail value",
+                    );
+                }
+                // A tail admission falls through: it is the handle a
+                // factory returns.
+            }
+        }
         match statement {
             syn::Stmt::Local(local) => self.local(local),
             syn::Stmt::Expr(syn::Expr::Assign(assign), _) => {
@@ -1744,6 +2015,7 @@ impl StateWalker<'_> {
                 let Some(value) = &value.expr else {
                     return unsupported("a bare return has no value in the state verifier profile");
                 };
+                self.reject_escaping(value, "returned")?;
                 let expression = self.expression(value, true)?;
                 self.body.push(json!(["return", expression.0]));
                 self.terminated = true;
@@ -1780,6 +2052,22 @@ impl StateWalker<'_> {
             }
             syn::Stmt::Expr(expr, None) => {
                 // A tail expression is the block's value: the return form.
+                // A tail `region_admit` admits the handle the factory
+                // returns; the other primitives produce no value.
+                if let syn::Expr::Call(call) = expr {
+                    if let Some(name) = Self::primitive_name(call) {
+                        if name != super::regions::ADMIT {
+                            return unsupported(
+                                "the region primitives are statements; a call of one of them cannot be a tail value",
+                            );
+                        }
+                        let (value, _) = self.region_expression(&name, call)?;
+                        self.body.push(json!(["return", value]));
+                        self.terminated = true;
+                        return Ok(());
+                    }
+                }
+                self.reject_escaping(expr, "returned")?;
                 let (expression, _) = self.expression(expr, true)?;
                 self.body.push(json!(["return", expression]));
                 self.terminated = true;
@@ -1798,17 +2086,224 @@ impl StateWalker<'_> {
         }
     }
 
+    /// The reserved region primitive a call spells, if any.
+    fn primitive_name(call: &syn::ExprCall) -> Option<String> {
+        let syn::Expr::Path(path) = call.func.as_ref() else {
+            return None;
+        };
+        if path.qself.is_some() || !path.attrs.is_empty() || path.path.get_ident().is_none() {
+            return None;
+        }
+        let name = path.path.get_ident().unwrap().to_string();
+        super::regions::is_primitive(&name).then_some(name)
+    }
+
+    /// One region primitive in statement position (C07). The discipline is
+    /// fail-closed: the scope is straight-line (lock, unlock, and staging
+    /// at the top level; publication may happen in a branch), transactions
+    /// never overlap or nest, and the publication consumes the staged
+    /// candidate of the locked region.
+    fn region_statement(&mut self, name: &str, call: &syn::ExprCall) -> Result<()> {
+        let arguments: Vec<&syn::Expr> = call.args.iter().collect();
+        match name {
+            super::regions::LOCK | super::regions::UNLOCK => {
+                if self.branches > 0 {
+                    return unsupported(
+                        "the managed scope is straight-line in this slice; lock and unlock outside branches",
+                    );
+                }
+                let [region] = arguments.as_slice() else {
+                    return unsupported(format!("{name} takes the region place"));
+                };
+                let root = self.region_root(region, name)?;
+                let ir = self.region_ir(&root).expect("region root slot");
+                if name == super::regions::LOCK {
+                    if self.txn.is_some() {
+                        return unsupported(
+                            "a managed transaction is already open; regions never overlap",
+                        );
+                    }
+                    let hash = match self.lookup(&root).expect("region root slot") {
+                        Slot::Record { hash, .. } => hash.clone(),
+                        Slot::Scalar { .. } => {
+                            return unsupported("the lock takes a region record place")
+                        }
+                    };
+                    self.txn = Some(Transaction {
+                        region: root,
+                        region_hash: hash,
+                        published: false,
+                    });
+                    self.body.push(json!(["region_lock", [ir]]));
+                    return Ok(());
+                }
+                let Some(txn) = &self.txn else {
+                    return unsupported("region_unlock without an open managed scope");
+                };
+                if txn.region != root {
+                    return unsupported("region_unlock names another region than the open scope");
+                }
+                self.txn = None;
+                // Failure destroys every candidate the scope staged: the
+                // prior version is the only state left.
+                for consumed in self.staged.values_mut() {
+                    *consumed = true;
+                }
+                self.body.push(json!(["region_unlock", [ir]]));
+                Ok(())
+            }
+            super::regions::PUBLISH => {
+                let [region, candidate] = arguments.as_slice() else {
+                    return unsupported("region_publish takes the region place and the candidate");
+                };
+                let root = self.region_root(region, name)?;
+                let Some(txn) = self.txn.as_ref() else {
+                    return unsupported("region_publish without an open managed scope");
+                };
+                if txn.region != root {
+                    return unsupported("region_publish names another region than the open scope");
+                }
+                if txn.published {
+                    return unsupported("an update publishes one version; this scope already published");
+                }
+                let region_ir = self.region_ir(&root).expect("region root slot");
+                let Some((candidate_root, candidate_ir, candidate_hash)) =
+                    self.whole_place(candidate, "the region_publish candidate")?
+                else {
+                    return unsupported("the region_publish candidate is a whole local place");
+                };
+                if candidate_hash != txn.region_hash {
+                    return unsupported(
+                        "the candidate has another structure revision than the published region",
+                    );
+                }
+                match self.staged.get(&candidate_root) {
+                    Some(true) => {
+                        return unsupported("use after publication: the candidate is consumed");
+                    }
+                    Some(false) => {}
+                    None => {
+                        return unsupported(
+                            "the publication stages an admitted candidate; pass the value region_admit staged",
+                        );
+                    }
+                }
+                self.txn.as_mut().expect("open transaction").published = true;
+                self.staged.insert(candidate_root, true);
+                self.body
+                    .push(json!(["region_publish", [region_ir], [candidate_ir]]));
+                Ok(())
+            }
+            other => unsupported(format!("unknown region primitive {other:?}")),
+        }
+    }
+
+    /// The source root of a whole region place argument, validated as a
+    /// record place of an admitted region.
+    fn region_root(&self, expr: &syn::Expr, what: &str) -> Result<String> {
+        let Some((root, members)) = place_path(expr) else {
+            return unsupported(format!("{what} takes a place path rooted at a local"));
+        };
+        if !members.is_empty() {
+            return unsupported(format!("{what} takes a whole region place"));
+        }
+        let slot = self
+            .lookup(&root)
+            .ok_or_else(|| uns(format!("unknown local {root}")))?;
+        let Slot::Record { hash, .. } = slot else {
+            return unsupported(format!("{what} takes a region record place"));
+        };
+        if !self.regions.contains_key(hash) {
+            return unsupported(format!(
+                "{what} takes an admitted managed region; {root} carries no domain mapping"
+            ));
+        }
+        Ok(root)
+    }
+
+    /// The IR name of a whole record place root.
+    fn region_ir(&self, root: &str) -> Option<String> {
+        match self.lookup(root)? {
+            Slot::Record { ir, .. } => Some(ir.clone()),
+            Slot::Scalar { .. } => None,
+        }
+    }
+
+    /// The (root, ir, revision) of a whole record place argument.
+    fn whole_place(
+        &self,
+        expr: &syn::Expr,
+        what: &str,
+    ) -> Result<Option<(String, String, String)>> {
+        let Some((root, members)) = place_path(expr) else {
+            return unsupported(format!("{what} is a place path rooted at a local"));
+        };
+        if !members.is_empty() {
+            return Ok(None);
+        }
+        match self.lookup(&root) {
+            Some(Slot::Record { hash, ir, .. }) => {
+                Ok(Some((root, ir.clone(), hash.clone())))
+            }
+            _ => unsupported(format!("{what} is a record place")),
+        }
+    }
+
+    /// Reject a value that moves a staged candidate or the locked region
+    /// handle out of its scope (a tentative reference escaping, C07).
+    /// A whole-place move is the escape; a scalar leaf read is a copy.
+    fn reject_escaping(&self, expr: &syn::Expr, what: &str) -> Result<()> {
+        let Some((root, members)) = place_path(expr) else {
+            return Ok(());
+        };
+        if !members.is_empty() {
+            return Ok(());
+        }
+        if let Some(txn) = &self.txn {
+            if root == txn.region {
+                return unsupported(format!(
+                    "the region handle escapes its update scope: {what} while the scope is open"
+                ));
+            }
+        }
+        if self.staged.get(&root).copied() == Some(false) {
+            return unsupported(format!(
+                "the tentative candidate escapes its update scope: {what}"
+            ));
+        }
+        Ok(())
+    }
+
     fn branch(&mut self, block: &syn::Block, out: &mut Vec<Value>) -> Result<()> {
         self.scopes.push(self.scopes.last().expect("open scope").clone());
         self.terminated = false;
         let saved = std::mem::take(&mut self.body);
+        let saved_txn = self.txn.clone();
+        let saved_published = saved_txn.as_ref().map(|txn| txn.published);
+        self.branches += 1;
         let result = self.block(&block.stmts);
+        self.branches -= 1;
         *out = std::mem::replace(&mut self.body, saved);
         let terminated = self.terminated;
         self.scopes.pop();
         self.terminated = false;
         result?;
         let _ = terminated;
+        // A branch may publish the open scope, nothing else: lock and
+        // unlock and staging are straight-line, so the transaction state
+        // leaves the branch as it entered, with `published` OR-ed in.
+        if let Some(txn) = &self.txn {
+            if txn.region != saved_txn.as_ref().map(|saved| saved.region.as_str()).unwrap_or_default() {
+                return unsupported("the managed scope is straight-line in this slice");
+            }
+            let published = saved_published.unwrap_or(false) || txn.published;
+            self.txn = Some(Transaction {
+                published,
+                ..txn.clone()
+            });
+        } else if saved_txn.is_some() {
+            return unsupported("the managed scope is straight-line in this slice");
+        }
         Ok(())
     }
 
@@ -1878,12 +2373,18 @@ impl StateWalker<'_> {
             }
             ExprKind::Record(hash) => {
                 self.body.push(json!(["let", ir, expression]));
-                self.bind(name, Slot::Record {
+                self.bind(name.clone(), Slot::Record {
                     hash: hash.clone(),
                     ir,
                     mode: SlotMode::Owned,
                     param: false,
                 });
+                // C07: an admission under an open scope stages a candidate
+                // of the locked region; the binding registers it until the
+                // publication consumes it or the scope destroys it.
+                if expression[0] == "region_admit" && self.txn.is_some() {
+                    self.staged.insert(name, false);
+                }
             }
         }
         Ok(())
@@ -1900,6 +2401,7 @@ impl StateWalker<'_> {
         let Some((root, members)) = place_path(&assign.left) else {
             return unsupported("assignment targets a place path rooted at a local");
         };
+        self.reject_destroyed(&root)?;
         let slot = self
             .lookup(&root)
             .cloned()
@@ -1913,6 +2415,41 @@ impl StateWalker<'_> {
                 if *mode == SlotMode::Shared || (*mode == SlotMode::Owned && *param) {
                     return unsupported(
                         "writes through shared borrows or owned record parameters are outside the state verifier profile; use an exclusive receiver or a local",
+                    );
+                }
+                // C07 update protocol: a write into a managed instance uses
+                // the region's update protocol. The touched chain is the
+                // written leaf's owner and every enclosing revision above
+                // it; if any of them is an admitted region, only the write
+                // into an unconsumed staged candidate is legal — a direct
+                // write to the published place would share mutable backing
+                // between the candidate and the version readers observe.
+                let mut chain: Vec<String> = Vec::new();
+                if members.is_empty() {
+                    chain.push(hash.clone());
+                } else {
+                    let mut current = hash.clone();
+                    for member in &members {
+                        match self
+                            .context
+                            .member(&current, member)
+                            .map_err(|error| uns(&error))?
+                        {
+                            records::MemberKind::Record(child) => {
+                                chain.push(std::mem::replace(&mut current, child));
+                            }
+                            records::MemberKind::Plain => break,
+                        }
+                    }
+                    chain.push(current);
+                }
+                if chain
+                    .iter()
+                    .any(|revision| self.regions.contains_key(revision))
+                    && self.staged.get(&root).copied() != Some(false)
+                {
+                    return unsupported(
+                        "a write into a managed region uses the update protocol: stage a candidate with region_admit and publish it",
                     );
                 }
                 if members.is_empty() {
@@ -2065,6 +2602,7 @@ impl StateWalker<'_> {
                     return unsupported("qualified value paths are outside the state verifier profile");
                 }
                 let name = path.path.get_ident().unwrap().to_string();
+                self.reject_destroyed(&name)?;
                 match self.lookup(&name).cloned() {
                     Some(Slot::Scalar { ir, kind }) => {
                         Ok((json!(["var", ir]), ExprKind::Scalar(kind)))
@@ -2083,6 +2621,7 @@ impl StateWalker<'_> {
                 let Some((root, members)) = place_path(expr) else {
                     return unsupported("projections of temporary values are outside the state verifier profile");
                 };
+                self.reject_destroyed(&root)?;
                 let slot = self
                     .lookup(&root)
                     .cloned()
@@ -2124,35 +2663,17 @@ impl StateWalker<'_> {
                         "record literal {spelling:?} does not name a structure"
                     ));
                 };
-                let shape = self
-                    .context
-                    .members(&hash)
-                    .map_err(|error| uns(&error))?;
-                let mut fields = Vec::new();
-                for (index, field) in record.fields.iter().enumerate() {
-                    let syn::Member::Named(member) = &field.member else {
-                        return unsupported("record literals name members");
-                    };
-                    let member = member.to_string();
-                    let Some((expected, _)) = shape.get(index) else {
-                        return unsupported("record literal initializes more members than declared");
-                    };
-                    if expected != &member {
-                        return unsupported(format!(
-                            "record literal initializes {member:?} out of declaration order"
-                        ));
-                    }
-                    let (expression, _) = self.expression(&field.expr, true)?;
-                    fields.push(json!([member.clone(), expression]));
+                // C07: a managed region admits through region_admit — the
+                // admission validates the role mapping and establishes the
+                // initial domain rules. A plain literal of a region revision
+                // would bypass admission.
+                if self.regions.contains_key(&hash) {
+                    return Err(invalid(format!(
+                        "a managed region admits through region_admit; {spelling:?} is an admitted aggregate"
+                    )));
                 }
-                if fields.len() != shape.len() {
-                    return unsupported("record literal is missing initializers");
-                }
-                self.writes.push(json!({
-                    "path": spelling.replace("::", "."), "struct": hash.clone(),
-                    "construction": true, "enclosing": [],
-                }));
-                Ok((json!(["construct", hash.clone(), fields]), ExprKind::Record(hash)))
+                let (construct, hash) = self.record_literal(record, &hash)?;
+                Ok((construct, ExprKind::Record(hash)))
             }
             syn::Expr::Call(call) if call.attrs.is_empty() => self.call(call),
             syn::Expr::MethodCall(call) => self.method_call(call),
@@ -2168,8 +2689,7 @@ impl StateWalker<'_> {
     /// One call: an exact pin, a bound (short or qualified) interface name,
     /// or a builtin trap. State callees lower to the verifier's modular call
     /// form; scalar callees and every other builtin are unsupported.
-    fn call(&mut self, call: &syn::ExprCall) -> Result<(Value, ExprKind)> {
-        let syn::Expr::Path(path) = call.func.as_ref() else {
+    fn call(&mut self, call: &syn::ExprCall) -> Result<(Value, ExprKind)> {        let syn::Expr::Path(path) = call.func.as_ref() else {
             return unsupported("record bodies call plain source names");
         };
         if path.qself.is_some() || !path.attrs.is_empty() {
@@ -2188,6 +2708,12 @@ impl StateWalker<'_> {
             }
             self.terminated = true;
             return Ok((json!(["trap"]), ExprKind::Scalar("never".to_owned())));
+        }
+        // C07: region_admit is an expression — admission of a fresh handle
+        // outside a scope, and candidate staging inside one. The argument is
+        // a record literal of an admitted region revision.
+        if super::regions::is_primitive(&name) {
+            return self.region_expression(&name, call);
         }
         // Resolve the callee: exact pin, qualified spelling, or the unique
         // short bound name (the same resolution order the ownership core
@@ -2239,6 +2765,12 @@ impl StateWalker<'_> {
             )
         };
         let (callee, required, arguments) = resolved;
+        // C07: a call from inside an open scope to a callable that opens a
+        // transaction itself is a nested managed transaction, which the
+        // slice rejects.
+        if self.txn.is_some() && self.txn_openers.contains(&callee) {
+            return unsupported("nested managed transaction entry: the open scope cannot call an update protocol of its own");
+        }
         let callee_row = self.package.tables["functions"]
             .get(&callee)
             .ok_or_else(|| uns("the callee does not resolve in the closure"))?;
@@ -2291,6 +2823,137 @@ impl StateWalker<'_> {
         Ok(binding.pin.name.clone())
     }
 
+    /// The lowered record literal of one `region_admit` argument: admission
+    /// validates the role mapping (the revision must be an admitted
+    /// aggregate) and moves the initial values; under an open scope the
+    /// same form stages a candidate of the published revision, which the
+    /// binding registers as staged.
+    fn region_expression(&mut self, name: &str, call: &syn::ExprCall) -> Result<(Value, ExprKind)> {
+        if name != super::regions::ADMIT {
+            return unsupported(format!("{name} is a statement of the update protocol; it produces no value"));
+        }
+        if self.branches > 0 {
+            return unsupported(
+                "staging is straight-line in this slice; stage the candidate outside branches",
+            );
+        }
+        let Some(syn::Expr::Struct(literal)) = call.args.first() else {
+            return unsupported("region_admit stages a record literal of an admitted region");
+        };
+        let spelling = literal
+            .path
+            .segments
+            .iter()
+            .map(|segment| segment.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::");
+        let Some(hash) = self.context.resolve(&spelling) else {
+            return unsupported(format!("record literal {spelling:?} does not name a structure"));
+        };
+        // C07: admission validates the exact role mapping of the aggregate;
+        // the error names the precise fault (invalid mapping, or raw access
+        // without an admitted contract when nothing maps).
+        let region = super::regions::admit_region(self.context, self.contracts, &hash)?;
+        let _ = region;
+        if let Some(txn) = &self.txn {
+            if txn.region_hash != hash {
+                return unsupported(
+                    "the candidate stages the published region's revision",
+                );
+            }
+        }
+        let (construct, hash) = self.record_literal(literal, &hash)?;
+        Ok((
+            json!(["region_admit", construct]),
+            ExprKind::Record(hash),
+        ))
+    }
+
+    /// The lowered record literal of one construction: declaration-ordered
+    /// members, every initializer consumed, and a construction write.
+    fn record_literal(
+        &mut self,
+        record: &syn::ExprStruct,
+        hash: &str,
+    ) -> Result<(Value, String)> {
+        let spelling = record
+            .path
+            .segments
+            .iter()
+            .map(|segment| segment.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::");
+        let shape = self.context.members(hash).map_err(|error| uns(&error))?;
+        let mut fields = Vec::new();
+        for (index, field) in record.fields.iter().enumerate() {
+            let syn::Member::Named(member) = &field.member else {
+                return unsupported("record literals name members");
+            };
+            let member = member.to_string();
+            let Some((expected, _)) = shape.get(index) else {
+                return unsupported("record literal initializes more members than declared");
+            };
+            if expected != &member {
+                return unsupported(format!(
+                    "record literal initializes {member:?} out of declaration order"
+                ));
+            }
+            let (expression, _) = self.expression(&field.expr, true)?;
+            fields.push(json!([member.clone(), expression]));
+        }
+        if fields.len() != shape.len() {
+            return unsupported("record literal is missing initializers");
+        }
+        self.writes.push(json!({
+            "path": spelling.replace("::", "."), "struct": hash.to_owned(),
+            "construction": true, "enclosing": [],
+        }));
+        Ok((json!(["construct", hash.to_owned(), fields]), hash.to_owned()))
+    }
+
+    /// Any use of a consumed candidate is a use after destruction: the
+    /// publication consumed it, or its scope failed and destroyed it.
+    fn reject_destroyed(&self, root: &str) -> Result<()> {
+        if self.staged.get(root).copied() == Some(true) {
+            return unsupported(
+                "use after destruction: the staged candidate was consumed by the publication or destroyed with its scope",
+            );
+        }
+        Ok(())
+    }
+
+    /// The update-scope exposure discipline of one call argument (C07): a
+    /// tentative candidate never leaves the scope, and the locked region is
+    /// handed out only as a shared borrow — the bounded read view a barrier
+    /// reader takes. Exclusive borrows and whole-value moves of the locked
+    /// region escape the protocol.
+    fn reject_exposure(&self, argument: &syn::Expr, borrowed: bool, exclusive: bool) -> Result<()> {
+        let Some(txn) = &self.txn else {
+            return Ok(());
+        };
+        let place_expr = match argument {
+            syn::Expr::Reference(reference) if reference.attrs.is_empty() => &reference.expr,
+            other => other,
+        };
+        let Some((root, members)) = place_path(place_expr) else {
+            return Ok(());
+        };
+        if !members.is_empty() {
+            return Ok(());
+        }
+        if root == txn.region && (exclusive || !borrowed) {
+            return unsupported(if exclusive {
+                "the locked region is not handed out for mutation during its update; share it read-only"
+            } else {
+                "the region handle escapes its update scope: the update consumes no version"
+            });
+        }
+        if self.staged.get(&root).copied() == Some(false) {
+            return unsupported("the tentative candidate escapes its update scope");
+        }
+        Ok(())
+    }
+
     /// One call argument: a scalar expression, a borrowed place, or a moved
     /// record value, matching the callee parameter mode.
     fn argument(&mut self, parameter: &Value, argument: &syn::Expr) -> Result<Value> {
@@ -2301,6 +2964,7 @@ impl StateWalker<'_> {
                 let expected = structure_reference_hash(inner)
                     .map_err(|error| invalid(error.to_string()))?
                     .ok_or_else(|| uns("a borrow parameter must wrap a structure"))?;
+                self.reject_exposure(argument, true, mode == "exclusive")?;
                 let (place, slot_hash, members_len) = self.borrowed_place(argument)?;
                 if slot_hash != expected {
                     return unsupported("the borrowed argument has another structure revision");
@@ -2309,6 +2973,7 @@ impl StateWalker<'_> {
                 return Ok(json!(["arg_borrow", place, mode]));
             }
         }
+        self.reject_exposure(argument, false, false)?;
         match Self::descriptor(&parameter["type"])? {
             Descriptor::Scalar(_) => {
                 let (expression, kind) = self.expression(argument, false)?;
@@ -2406,6 +3071,18 @@ impl StateWalker<'_> {
             &operation_name,
         )
         .map_err(|error| uns(&error))?;
+        // C07: the update-scope exposure discipline (the receiver is an
+        // ordinary borrow argument) and the nested-transaction rule.
+        self.reject_exposure(
+            &call.receiver,
+            true,
+            operation.mode == super::operations::ReceiverMode::Exclusive
+                || operation.mode == super::operations::ReceiverMode::Owning,
+        )?;
+        if self.txn.is_some() && self.txn_openers.contains(&operation.impl_hash) {
+            return unsupported("nested managed transaction entry: the open scope cannot call an update protocol of its own");
+        }
+        self.reject_destroyed(&root)?;
         let callee_row = &self.package.tables["functions"][&operation.impl_hash];
         if scalar_source::supported_signature(self.package, callee_row) {
             return unsupported("calls to scalar callees are outside the state verifier profile");
@@ -3081,7 +3758,7 @@ mod tests {
             json!({"path": "self.inner.balance", "struct": inner, "construction": false,
                    "enclosing": [outer]}),
         ];
-        let pairs = write_contract_pairs(&contracts, &attached, &writes);
+        let pairs = write_contract_pairs(&contracts, &attached, &BTreeMap::new(), &writes);
         // Both writes charge the component contract; the nested write adds
         // the enclosing revision's contract.
         assert!(pairs.contains(&(inner.clone(), contract_one.clone())), "{pairs:?}");

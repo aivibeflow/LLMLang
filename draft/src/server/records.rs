@@ -422,6 +422,25 @@ pub(super) fn check_functions(
     if context.declarations.is_empty() {
         return Ok(());
     }
+    // C07: the admitted regions of the closure, computed only when some
+    // body references a region primitive (the mapping needs the stored
+    // domain contracts). The contracts travel with the map so admission
+    // can name the precise mapping fault.
+    let needs_regions = package.tables["contracts"].values().any(|row| {
+        row["contract_kind"].as_str() == Some("domain")
+    }) || program_tables["functions"].values().any(|row| {
+        row["canonical_body"]
+            .as_str()
+            .and_then(|source| super::regions::referenced(source).ok())
+            .is_some_and(|names| !names.is_empty())
+    });
+    let (region_map, region_contracts) = if needs_regions {
+        let contracts = super::state_obligations::load_contracts(package)?;
+        let map = super::regions::region_revisions(context, &contracts)?;
+        (map, contracts)
+    } else {
+        (BTreeMap::new(), BTreeMap::new())
+    };
     for (hash, row) in &program_tables["functions"] {
         // Scalar functions keep their own verified fragment; only the native
         // source path carries record forms.
@@ -444,6 +463,9 @@ pub(super) fn check_functions(
             scopes: Vec::new(),
             copyable: BTreeMap::new(),
             terminated: false,
+            regions: region_map.clone(),
+            region_contracts: region_contracts.clone(),
+            txn: None,
         };
         checker.check_function(&signature, source)?;
     }
@@ -576,6 +598,13 @@ struct Checker<'a> {
     caller: String,
     scopes: Vec<BTreeMap<String, Place>>,
     copyable: BTreeMap<String, bool>,
+    /// The admitted regions of the closure (C07).
+    regions: BTreeMap<String, super::regions::Region>,
+    /// The stored state contracts: admission validates the exact role
+    /// mapping against them.
+    region_contracts: BTreeMap<String, super::state_obligations::StateContract>,
+    /// The open managed scope's region root, if any.
+    txn: Option<String>,
     /// The current path ended (a `return` or a call that never returns);
     /// subsequent statements of the block are unreachable.
     terminated: bool,
@@ -857,6 +886,9 @@ impl Checker<'_> {
             .join("::");
         if name == "builtin__trap" {
             return Ok(true);
+        }
+        if super::regions::is_primitive(&name) {
+            return Ok(false);
         }
         if name.starts_with("builtin__") || matches!(name.as_str(), "Some" | "Ok" | "Err") {
             return Ok(false);
@@ -1144,10 +1176,28 @@ impl Checker<'_> {
                     let target = self.resolve_place(&root, &members, false)?;
                     return match &target.kind {
                         MemberKind::Plain => Ok(ValueKind::Plain),
-                        MemberKind::Record(hash) => Ok(ValueKind::Record {
-                            hash: hash.clone(),
-                            borrowed: self.borrowed_root(&root),
-                        }),
+                        MemberKind::Record(hash) => {
+                            // C07 candidate staging: a copyable component
+                            // copies out of a borrowed place under a
+                            // by-value use; the borrow keeps the original
+                            // and the copy is independent backing, which is
+                            // what makes the staged candidate's state
+                            // "stageable" (ADR-054, the first slice stages
+                            // only copyable state).
+                            if usage == Usage::Value
+                                && self.context.copyable(hash, &mut self.copyable)?
+                            {
+                                Ok(ValueKind::Record {
+                                    hash: hash.clone(),
+                                    borrowed: false,
+                                })
+                            } else {
+                                Ok(ValueKind::Record {
+                                    hash: hash.clone(),
+                                    borrowed: self.borrowed_root(&root),
+                                })
+                            }
+                        }
                     };
                 }
                 // A projection of a temporary value, for example
@@ -1864,6 +1914,10 @@ impl Checker<'_> {
             return Ok(ValueKind::Plain);
         } else if name.starts_with("builtin__") {
             return Ok(ValueKind::Plain);
+        } else if super::regions::is_primitive(&name) {
+            // C07: a bare call of a reserved region primitive is always the
+            // primitive, never an interface binding.
+            return self.region_primitive(&name, call);
         } else {
             self.bound_signature(&name)?
         };
@@ -1910,9 +1964,159 @@ impl Checker<'_> {
         self.result_kind(&bound.operation.signature["result"])
     }
 
+    /// One reserved region primitive (C07). The ownership core checks the
+    /// argument shapes and the admitted-region requirement; the update
+    /// discipline (scope pairing, staging, and publication) is checked in
+    /// the state verifier for packages with contracts, and the primitives
+    /// never resolve without one, because admission needs a domain
+    /// contract.
+    fn region_primitive(&mut self, name: &str, call: &syn::ExprCall) -> Result<ValueKind> {
+        let arguments: Vec<&Expr> = call.args.iter().collect();
+        match name {
+            super::regions::ADMIT => {
+                let [initial] = arguments.as_slice() else {
+                    return Err(validation(
+                        "region_admit takes the initial aggregate of the region",
+                    ));
+                };
+                let Expr::Struct(literal) = initial else {
+                    return Err(validation(
+                        "region_admit stages a record literal of an admitted region",
+                    ));
+                };
+                let ValueKind::Record { hash, borrowed: false } = self.literal(literal)? else {
+                    return Err(validation("the admitted value is an owned record"));
+                };
+                // C07: admission validates the exact role mapping; the
+                // error names the precise fault (invalid mapping, or raw
+                // access without an admitted contract when nothing maps).
+                super::regions::admit_region(self.context, &self.region_contracts, &hash)?;
+                Ok(ValueKind::Record { hash, borrowed: false })
+            }
+            super::regions::LOCK | super::regions::UNLOCK => {
+                let [region] = arguments.as_slice() else {
+                    return Err(validation(format!("{name} takes the region place")));
+                };
+                let (root, _hash) = self.exclusive_region_place(region, name)?;
+                if name == super::regions::LOCK {
+                    if self.txn.is_some() {
+                        return Err(validation(
+                            "a managed transaction is already open; regions never overlap",
+                        ));
+                    }
+                    self.txn = Some(root);
+                } else if self.txn.as_deref() != Some(root.as_str()) {
+                    return Err(validation(
+                        "region_unlock names the region of the open scope",
+                    ));
+                } else {
+                    self.txn = None;
+                }
+                Ok(ValueKind::Plain)
+            }
+            super::regions::PUBLISH => {
+                let [region, candidate] = arguments.as_slice() else {
+                    return Err(validation(
+                        "region_publish takes the locked region place and the staged candidate",
+                    ));
+                };
+                let (root, hash) = self.exclusive_region_place(region, name)?;
+                if self.txn.as_deref() != Some(root.as_str()) {
+                    return Err(validation(
+                        "region_publish runs inside the open scope of the region",
+                    ));
+                }
+                let kind = self.expression(candidate, Usage::Value)?;
+                let ValueKind::Record {
+                    hash: staged,
+                    borrowed: false,
+                } = kind
+                else {
+                    return Err(validation(
+                        "the published candidate is an owned record value",
+                    ));
+                };
+                if staged != hash {
+                    return Err(validation(
+                        "the candidate has another structure revision than the published region",
+                    ));
+                }
+                Ok(ValueKind::Plain)
+            }
+            other => Err(validation(format!("unknown region primitive {other:?}"))),
+        }
+    }
+
+    /// The exclusively borrowed region place of one lock, unlock, or
+    /// publish argument: `&mut place` of a mutable local, or a pass-through
+    /// of a place that is already an exclusive borrow (an exclusive
+    /// receiver).
+    fn exclusive_region_place(&mut self, argument: &Expr, what: &str) -> Result<(String, String)> {
+        let referenced = matches!(
+            argument,
+            Expr::Reference(reference)
+                if reference.attrs.is_empty() && reference.mutability.is_some()
+        );
+        let place_expr = match argument {
+            Expr::Reference(reference) if reference.attrs.is_empty() => &reference.expr,
+            other => other,
+        };
+        let Some((root, members)) = self.place_path(place_expr) else {
+            return Err(validation(format!("{what} takes a place path rooted at a local")));
+        };
+        if !members.is_empty() {
+            return Err(validation(format!("{what} takes the whole region place")));
+        }
+        let place = self
+            .lookup(&root)
+            .ok_or_else(|| validation(format!("unknown local {root}")))?
+            .clone();
+        if place.moved {
+            return Err(validation(format!("use after move: {root}")));
+        }
+        if place.bound.is_some() {
+            return Err(validation(format!(
+                "bound method value {root} is not a place; call it"
+            )));
+        }
+        if matches!(self.frozen(&root), Freeze::Shared | Freeze::Exclusive) {
+            return Err(validation(format!(
+                "cannot lock {root} while a bound method value holds it"
+            )));
+        }
+        match place.mode {
+            Mode::Shared => {
+                return Err(validation(format!(
+                    "cannot lock {root} through a shared borrow; the scoped mutex needs the exclusive place"
+                )));
+            }
+            Mode::Exclusive => {}
+            Mode::Owned if !referenced => {
+                return Err(validation(format!(
+                    "{what} takes &mut of the region place; pass &mut {root}"
+                )));
+            }
+            Mode::Owned => {
+                if !place.mutable {
+                    return Err(validation(format!(
+                        "cannot take &mut of immutable local {root}; declare it with let mut"
+                    )));
+                }
+            }
+        }
+        let MemberKind::Record(hash) = &place.kind else {
+            return Err(validation(format!("{what} takes a region record place")));
+        };
+        if !self.regions.contains_key(hash) {
+            return Err(invalid(format!(
+                "{what} takes an admitted managed region; {root} maps no domain contract and raw access without an admitted contract is rejected"
+            )));
+        }
+        Ok((root, hash.clone()))
+    }
+
     /// The typed signature of a direct exact call pin.
-    fn direct_signature(&mut self, call: &syn::ExprCall) -> Result<Value> {
-        let mut args = call.args.iter();
+    fn direct_signature(&mut self, call: &syn::ExprCall) -> Result<Value> {        let mut args = call.args.iter();
         let Some(Expr::Lit(literal)) = args.next() else {
             return Err(validation("call requires a literal implementation hash"));
         };
@@ -2191,11 +2395,20 @@ impl Checker<'_> {
         }
         let outer_terminated = self.terminated;
         let base = self.scopes.last().expect("open scope").clone();
+        // C07: the managed scope is straight-line — a branch neither opens
+        // nor closes it (publication inside a branch keeps the scope open).
+        let txn = self.txn.clone();
         self.scopes.push(base.clone());
         self.terminated = false;
         self.statements(&branch.then_branch.stmts)?;
         let after_then = self.scopes.pop().expect("branch scope");
         let then_terminated = self.terminated;
+        if self.txn != txn {
+            return Err(validation(
+                "the managed scope is straight-line in this slice; lock and unlock outside branches",
+            ));
+        }
+        self.txn = txn.clone();
         let after_else = if let Some((_, otherwise)) = &branch.else_branch {
             self.scopes.push(base.clone());
             self.terminated = false;
@@ -2211,6 +2424,12 @@ impl Checker<'_> {
         } else {
             (base.clone(), false)
         };
+        if self.txn != txn {
+            return Err(validation(
+                "the managed scope is straight-line in this slice; lock and unlock outside branches",
+            ));
+        }
+        self.txn = txn;
         let (after_else, else_terminated) = after_else;
         // A terminated branch contributes no state after the branches; when
         // both terminate, the code after the branches is unreachable.

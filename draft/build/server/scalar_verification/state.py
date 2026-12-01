@@ -35,10 +35,27 @@ during private staging. Whole-instance writes observe every affected path;
 native or builtin callees never reach this program (the server rejects them
 as unsupported), which is the conservative treatment of a missing foreign
 effect declaration.
+
+Managed regions (C07): a domain contract admitted by a region resolves each
+role to the same-named member of the region aggregate (the server derives
+the mapping and sends it as ``regions`` plus per-role ``member`` pins), so
+the domain's rules bind to the member places of any admitted instance. The
+update protocol lowers as follows: ``region_admit`` is a construction (the
+staged candidate of a scope, or the admitted handle of a factory),
+``region_lock``/``region_unlock`` are discipline-only statements (the
+scoped mutex is the runtime boundary; the proof needs no state), and
+``region_publish`` is the commit point: every rule due at
+``transaction_commit`` is asserted over the staged candidate against the
+stage-to-publish interval (``before`` = the published entry state,
+``after`` = the candidate), then the candidate is swapped into the
+published place in one parallel assignment — the indivisible publication
+that makes readers observe exactly one whole version. A scope that fails
+publishes nothing, so the prior version (and its rules) survive untouched.
 """
 
 from hashlib import sha256
 from pathlib import Path
+import json
 import os
 import re
 import shutil
@@ -147,7 +164,7 @@ class Program:
     """The state program: contracts, callables, and stable aliases."""
 
     def __init__(self, program):
-        if program.get("semantics") != "llmlang-state-verifier/v2":
+        if program.get("semantics") != "llmlang-state-verifier/v3":
             raise UnsupportedState("unsupported state program semantics")
         self.contracts = program["contracts"]
         self.functions = program["functions"]
@@ -159,6 +176,19 @@ class Program:
         # The tracked leaf surface per revision (C06): flat field entries and
         # the contracted component chains under its embedded members.
         self.tracked = program.get("tracked") or {}
+        # The admitted regions (C07): revision -> {"contract", "members"}.
+        self.regions = program.get("regions") or {}
+
+    def region_of(self, struct):
+        """The admitted region of one aggregate revision, or None."""
+        return self.regions.get(struct)
+
+    def probe_fields(self, role):
+        """The shape fields one probe role ranges over: a declared field
+        view, or the pinned revision's tracked surface."""
+        if role.get("fields"):
+            return role["fields"]
+        return self.shape_of(role.get("struct"))
 
     def surface_of(self, struct):
         return self.tracked.get(struct) or {}
@@ -207,21 +237,33 @@ class Program:
     def scope_pairs(self, slots, view, instances):
         """The contract/roles pairs bound around one view (top-level slot or
         component view): every role resolves to the first matching view of
-        the instance, or to a top-level instance of the role's revision."""
+        the instance, or to a top-level instance of the role's revision. A
+        C07 domain role with a ``member`` pin resolves to the same-named
+        member place of the admitted region instance, which is what lets
+        two roles share one revision (source and destination accounts)."""
         candidates = self.views_of(view)
         pairs = []
         for contract in self.contracts:
             roles = {}
             complete = True
             for role in contract["roles"]:
-                struct = role.get("struct")
-                target = next(
-                    (candidate for candidate in candidates
-                     if candidate["struct"] == struct),
-                    None,
-                )
-                if target is None:
-                    target = instances.get(struct)
+                member = role.get("member")
+                if member:
+                    target = next(
+                        (candidate for candidate in candidates
+                         if tuple(candidate.get("path", ())) == (member,)
+                         and candidate["struct"] == role.get("struct")),
+                        None,
+                    )
+                else:
+                    struct = role.get("struct")
+                    target = next(
+                        (candidate for candidate in candidates
+                         if candidate["struct"] == struct),
+                        None,
+                    )
+                    if target is None:
+                        target = instances.get(struct)
                 if target is None:
                     complete = False
                     break
@@ -243,6 +285,9 @@ class Emitter:
         self.assertions = 0
         self.operation_index = 0
         self.exit_captures = 0
+        # Call-site counter: temporaries of two calls to one callee must
+        # not collide (a callable may call the same reader twice).
+        self.call_index = 0
 
     # -- symbol table -------------------------------------------------------
 
@@ -326,6 +371,14 @@ class Emitter:
             "struct": struct, "mode": slot.get("mode", "owned"),
             "fields": self.program.shape_of(struct),
         }
+
+    def place_tuple(self, place):
+        """The normalized place tuple: a whole-instance place may spell its
+        root as a bare symbol string (``["place", ir]``), a component place
+        nests the member path."""
+        if isinstance(place, str):
+            return (place,)
+        return tuple(place)
 
     def walk_place(self, place, slots):
         """Resolve a place path through embedded values. Returns the owner
@@ -421,9 +474,13 @@ class Emitter:
                                    f"{rule['boundary']}")
                         ensures.append('  ensures {:msg "' + message + '"} '
                                        + predicate(rule["predicate"], names) + ";")
-                    elif rule["kind"] == "transition" and rule["boundary"] in (
-                        "operation_exit", "transaction_commit"
-                    ):
+                    elif rule["kind"] == "transition" and rule["boundary"] == "operation_exit":
+                        # C07: a transition at `transaction_commit` reads the
+                        # stage-to-publish interval and discharges at the
+                        # managed publication only; the exit is not its
+                        # boundary. A staged-and-failed update completes no
+                        # publication interval, so its exit keeps the prior
+                        # version without a transition duty.
                         before = {}
                         for path in sorted(term_paths(rule["predicate"])):
                             if not path.startswith("before."):
@@ -530,8 +587,93 @@ class Emitter:
             self.statements.append("}")
         elif kind == "trap":
             self.statements.append("assume false;")
+        elif kind in ("region_lock", "region_unlock"):
+            # C07: the scoped mutex is the runtime boundary; the proof needs
+            # no state for the discipline itself.
+            pass
+        elif kind == "region_publish":
+            self.region_publish(parts[0], parts[1], slots)
         else:
             raise UnsupportedState(f"unsupported statement {kind!r}")
+
+    def region_publish(self, region_place, candidate_place, slots):
+        """The managed commit point (C07): assert every rule due at
+        ``transaction_commit`` over the staged candidate against the
+        stage-to-publish interval, then swap the candidate into the
+        published place in ONE parallel assignment. The domain's roles
+        resolve to the region's member places for ``before`` (the entry
+        state of the published version) and to the candidate's member places
+        for ``after`` and the invariant reads."""
+        views, _path, region_struct, leaf = self.walk_place(self.place_tuple(region_place), slots)
+        if leaf is not None or views[-1].get("path", ()):
+            raise UnsupportedState("the publication targets the whole region place")
+        region = views[-1]
+        candidate = slots.get(candidate_place[0])
+        if candidate is None or candidate["form"] != "record" \
+                or candidate["struct"] != region["struct"]:
+            raise UnsupportedState("the publication stages a candidate of the region's revision")
+        entry = self.program.region_of(region_struct)
+        if entry is None:
+            raise UnsupportedState("the publication targets a revision that admits no region")
+        contract_hash = entry["contract"]
+        contract = next(
+            (row for row in self.program.contracts
+             if row["contract_hash"] == contract_hash),
+            None,
+        )
+        if contract is None:
+            raise UnsupportedState("the region's domain contract is outside the state program")
+        members = {
+            role["name"]: role.get("member")
+            for role in contract["roles"]
+            if role.get("member")
+        }
+
+        def resolve(path):
+            segments = path.split(".")
+            view = None
+            if segments[0] in ("before", "after"):
+                view = segments.pop(0)
+            role, field = segments[0], ".".join(segments[1:])
+            member = members.get(role)
+            if member is None:
+                raise UnsupportedState(
+                    f"the publication reads role {role!r} outside the region's member mapping")
+            if view == "before":
+                # The published entry state: the region's plain (entry)
+                # symbols carry it through the whole scope.
+                return view_symbol(region["prefix"], (member,), field)
+            # The invariant reads and the ``after`` view read the candidate.
+            return view_symbol(candidate["prefix"], (member,), field)
+
+        for rule in contract["rules"]:
+            if rule["boundary"] != "transaction_commit":
+                continue
+            self.assertions += 1
+            tag = f"commit_{self.alias}_{self.assertions}"
+            requirement = INVARIANT_REQUIREMENT if rule["kind"] == "invariant" \
+                else TRANSITION_REQUIREMENT
+            message = (f"{requirement}{self.alias}|"
+                       f"{contract['contract_hash']}|{rule['rule_hash']}|"
+                       "transaction_commit")
+            # The capture state rides an assume BEFORE the assert: a
+            # counterexample trace reaches the assume on its way to the
+            # failing assertion, so the replay reads the staged state.
+            self.statements.append(
+                f'assume {{:captureState "{tag}"}} true;')
+            self.statements.append(
+                'assert {:msg "' + message + '"} '
+                + predicate(rule["predicate"], resolve) + ";"
+            )
+        # One parallel assignment: the candidate becomes the published
+        # version indivisibly, and the candidate is consumed.
+        targets = [self.current_symbol(region, field) for field, _ in region["fields"]]
+        values = [field_symbol(candidate["prefix"], field) for field, _ in candidate["fields"]]
+        if not targets:
+            raise UnsupportedState("the publication swaps a region without tracked fields")
+        self.statements.append(
+            ", ".join(targets) + " := " + ", ".join(values) + ";"
+        )
 
     def place_slot(self, place, slots):
         """Compatibility wrapper: the deepest view of a whole place."""
@@ -553,7 +695,7 @@ class Emitter:
                 raise UnsupportedState(f"unbound scalar {parts[0]!r}")
             return slot["symbol"]
         if kind == "field":
-            views, _path, _struct, leaf = self.walk_place(tuple(parts[0]), slots)
+            views, _path, _struct, leaf = self.walk_place(self.place_tuple(parts[0]), slots)
             if leaf is None or views[-1]["form"] != "record":
                 raise UnsupportedState("field reads name a scalar leaf of a record place")
             return self.current_symbol(views[-1], leaf)
@@ -673,6 +815,14 @@ class Emitter:
 
     def bind(self, name, expression, slots):
         kind, *parts = expression
+        if kind == "region_admit":
+            # C07: admission constructs the aggregate (the staged candidate
+            # of an open scope, or the admitted handle of a factory) and
+            # establishes validity over it at the construction.
+            inner, *inner_parts = parts[0]
+            if inner != "construct":
+                raise UnsupportedState("region_admit stages a record literal")
+            kind, parts = inner, inner_parts
         if kind in INT_TYPES or kind == "bool" or kind in {"var", "field", "un", "bin"}:
             value = self.value_expression(expression, slots)
             boogie_type = "bool" if kind == "bool" else "int"
@@ -695,7 +845,7 @@ class Emitter:
             self.component_construction_asserts(slots, slot, instances)
             return
         if kind == "place":
-            views, _path, struct, leaf = self.walk_place(tuple(parts[0]), slots)
+            views, _path, struct, leaf = self.walk_place(self.place_tuple(parts[0]), slots)
             if leaf is not None:
                 raise UnsupportedState("a scalar member is not a record value")
             source = views[-1]
@@ -742,7 +892,7 @@ class Emitter:
         """Lower a record-valued expression to its flat field values."""
         kind, *parts = expression
         if kind == "place":
-            views, _path, struct, leaf = self.walk_place(tuple(parts[0]), slots)
+            views, _path, struct, leaf = self.walk_place(self.place_tuple(parts[0]), slots)
             if leaf is not None:
                 raise UnsupportedState("owned record arguments move a whole record value")
             source = views[-1]
@@ -807,7 +957,7 @@ class Emitter:
 
     def record_assign(self, place, expression, slots):
         instances = self.instances(slots)
-        views, _path, struct, leaf = self.walk_place(tuple(place), slots)
+        views, _path, struct, leaf = self.walk_place(self.place_tuple(place), slots)
         if leaf is not None or views[-1]["form"] != "record":
             raise UnsupportedState("whole-record writes target a record place")
         target = views[-1]
@@ -815,7 +965,7 @@ class Emitter:
         befores = [self.snapshot_before(slots, view, instances) for view in views]
         if kind == "place":
             source_views, _source_path, source_struct, source_leaf = \
-                self.walk_place(tuple(parts[0]), slots)
+                self.walk_place(self.place_tuple(parts[0]), slots)
             if source_leaf is not None or source_struct != struct:
                 raise UnsupportedState("the assigned value has another structure revision")
             source = source_views[-1]
@@ -841,6 +991,13 @@ class Emitter:
     def return_statement(self, expression, slots):
         result = self.function["result"]
         kind, *parts = expression
+        if kind == "region_admit":
+            # C07: a tail admission returns the admitted handle; the
+            # construction establishes validity as usual.
+            inner, *inner_parts = parts[0]
+            if inner != "construct":
+                raise UnsupportedState("region_admit stages a record literal")
+            kind, parts = inner, inner_parts
         if "record" in result:
             lowered = None
             if kind == "construct":
@@ -849,7 +1006,7 @@ class Emitter:
                     raise UnsupportedState("the result has another structure revision")
                 lowered = self.construct_values(record, init, slots)
             elif kind == "place":
-                views, _path, struct, leaf = self.walk_place(tuple(parts[0]), slots)
+                views, _path, struct, leaf = self.walk_place(self.place_tuple(parts[0]), slots)
                 if leaf is not None or struct != result["record"]:
                     raise UnsupportedState("the result has another structure revision")
                 source = views[-1]
@@ -943,7 +1100,7 @@ class Emitter:
             record, mode = kind["record"], kind.get("mode", "owned")
             if arg[0] == "arg_borrow":
                 place, spelled = arg[1], arg[2]
-                views, _path, _struct, leaf = self.walk_place(tuple(place), slots)
+                views, _path, _struct, leaf = self.walk_place(self.place_tuple(place), slots)
                 if leaf is not None:
                     raise UnsupportedState(
                         "a borrowed record argument passes a whole record place")
@@ -961,7 +1118,7 @@ class Emitter:
                 sub_kind = arg[1][0]
                 if sub_kind == "place":
                     views, _path, _struct, leaf = \
-                        self.walk_place(tuple(arg[1][1]), slots)
+                        self.walk_place(self.place_tuple(arg[1][1]), slots)
                     if leaf is not None:
                         raise UnsupportedState(
                             "owned record arguments move a whole record value")
@@ -993,7 +1150,11 @@ class Emitter:
                     f'assert {{:msg "{CALLEE_REQUIREMENT}{callee_alias}"}} '
                     f"{predicate(rule, lambda path: path)};"
                 )
-        # The callee's out symbols, in declaration order.
+        # The callee's out symbols, in declaration order. The temporaries
+        # carry a call-site index, so two calls to one callee in one body
+        # do not collide.
+        self.call_index += 1
+        call_site = self.call_index
         out_symbols = []
         for param in params:
             kind = param["type"]
@@ -1003,17 +1164,17 @@ class Emitter:
         result = function["result"]
         received = {}
         for index, (symbol, field_type) in enumerate(out_symbols):
-            temp = f"t{index}_{callee_alias}"
+            temp = f"t{call_site}_{index}_{callee_alias}"
             self.fresh_local(temp, scalar_type(field_type))
             received[symbol] = temp
         scalar_out = None
         if "record" in result:
             for field, _ in self.program.shape_of(result["record"]):
-                temp = f"t{len(received)}_{callee_alias}"
+                temp = f"t{call_site}_{len(received)}_{callee_alias}"
                 self.fresh_local(temp, "int")
                 received[field_symbol("res", field)] = temp
         elif result.get("kind") not in (None, "never"):
-            temp = f"t{len(received)}_{callee_alias}"
+            temp = f"t{call_site}_{len(received)}_{callee_alias}"
             self.fresh_local(temp, "int")
             received["result_value"] = temp
             scalar_out = temp
@@ -1069,12 +1230,21 @@ class Emitter:
                     bound = roles.get(role)
                     if bound is None:
                         continue
-                    if bound["prefix"] != view["prefix"] \
-                            or tuple(bound.get("path", ())) != tuple(view.get("path", ())):
-                        continue
                     field = ".".join(segments[2:] if segments[0] in ("before", "after")
                                      else segments[1:])
-                    affected.append(tuple(field.split(".")))
+                    # C07: a domain role binds a member place under the
+                    # exposed region instance; the affected path is
+                    # view-relative (the member prefix composed with the
+                    # field), so a callee reading through the member
+                    # observes the rule. A role bound to the view itself
+                    # keeps the bare field path.
+                    bound_path = tuple(bound.get("path", ()))
+                    view_path = tuple(view.get("path", ()))
+                    if bound["prefix"] != view["prefix"] \
+                            or bound_path[:len(view_path)] != view_path:
+                        continue
+                    relative = bound_path[len(view_path):]
+                    affected.append(relative + tuple(field.split(".")))
                 if not affected:
                     continue
                 if not any(candidate == () or affected_entry[:len(candidate)] == candidate
@@ -1138,7 +1308,7 @@ def build_obligations(program, due_functions=None, due_contracts=None):
         probe_index += 1
         variables = []
         for role in contract["roles"]:
-            for field in role["fields"]:
+            for field in batch.probe_fields(role):
                 variables.append(
                     (f"{role['name']}_{flatten(field['name'])}",
                      scalar_type(field["type"]))
@@ -1300,10 +1470,36 @@ def _role_bindings(program, function, contract):
     from the instance to the role's embedded value (empty for a whole
     instance). A role may bind a component view of a record parameter or the
     result (C06): the flat symbols are the owning instance's flattened
-    component fields."""
+    component fields. A C07 domain role with a ``member`` pin binds the
+    same-named member of an admitted region instance, which resolves two
+    same-revision roles (source and destination) to their distinct places."""
     bindings = {}
     for role in contract["roles"]:
+        member = role.get("member")
         struct = role.get("struct")
+        if member:
+            for param in function["params"]:
+                if "record" not in param["type"]:
+                    continue
+                region = program.region_of(param["type"]["record"])
+                if region is None or region.get("contract") != contract["contract_hash"]:
+                    continue
+                suffix = "_o" if param["type"].get("mode") == "exclusive" else ""
+                bindings[role["name"]] = (param["name"], suffix, (member,))
+                break
+            else:
+                if "record" in function.get("result", {}) \
+                        and program.region_of(function["result"]["record"]) is not None \
+                        and program.region_of(function["result"]["record"]).get("contract") \
+                        == contract["contract_hash"]:
+                    bindings[role["name"]] = ("res", "", (member,))
+                    continue
+            if role["name"] not in bindings:
+                # Fail-closed: the region instance is not in this callable's
+                # surface; the witness names the diagnostic instead of
+                # binding a wrong place.
+                bindings[role["name"]] = ("unbound", "", (member,))
+            continue
         for param in function["params"]:
             if "record" in param["type"] and param["type"]["record"] == struct:
                 suffix = "_o" if param["type"].get("mode") == "exclusive" else ""
@@ -1341,6 +1537,88 @@ def _component_path(program, holder, struct):
     return None
 
 
+def _publication_prefixes(program, function):
+    """The (region, candidate) symbol prefixes of one callable's managed
+    publication: the locked region's prefix comes from the parameter that
+    carries the region revision, the candidate's from the last
+    ``region_publish`` statement in the body. (None, None) when the body
+    publishes nothing."""
+    candidate_root = None
+    region_root = None
+
+    def scan(statements):
+        nonlocal candidate_root, region_root
+        for statement in statements:
+            if not isinstance(statement, list):
+                continue
+            if statement[:1] == ["region_publish"]:
+                region_place, candidate_place = statement[1], statement[2]
+                region_root = region_place[0]
+                candidate_root = candidate_place[0]
+                continue
+            for part in statement[1:]:
+                if isinstance(part, list) and part and isinstance(part[0], list):
+                    # A branch body: a list of statements.
+                    scan(part)
+
+    scan(function.get("body", ()))
+    if candidate_root is None or region_root is None:
+        return None, None
+    region_prefix = None
+    for param in function["params"]:
+        if param["name"] == region_root:
+            region_prefix = param["name"]
+            break
+        if param.get("source") == region_root:
+            region_prefix = param["name"]
+            break
+    if region_prefix is None:
+        region_prefix = region_root
+    return region_prefix, candidate_root
+
+
+def _resolve_publication_term(term, program, function, contract, entry_state,
+                              captured, completed):
+    """Evaluate a ``transaction_commit`` rule over the publication model:
+    ``before`` reads the published entry state through the region's member
+    symbols; the invariant reads and ``after`` read the staged candidate's
+    member symbols at the captured assertion state."""
+    region_prefix, candidate_prefix = _publication_prefixes(program, function)
+    if region_prefix is None:
+        raise ValueError("the witness names a publication the body does not spell")
+    members = {
+        role["name"]: role.get("member")
+        for role in contract["roles"]
+        if role.get("member")
+    }
+
+    def resolve(path):
+        segments = path.split(".")
+        view = None
+        if segments[0] in ("before", "after"):
+            view = segments.pop(0)
+        role, field = segments[0], ".".join(segments[1:])
+        member = members.get(role)
+        if member is None:
+            raise ValueError(f"the role {role!r} has no region member pin")
+        if view == "before":
+            return _scalar(entry_state,
+                           view_symbol(region_prefix, (member,), field), completed)
+        return _scalar(captured,
+                       view_symbol(candidate_prefix, (member,), field), completed)
+
+    values = {}
+
+    def walk(node):
+        if node["op"] == "variable":
+            values[node["name"]] = resolve(node["name"])
+        for arg in node.get("args", ()):
+            walk(arg)
+
+    walk(term)
+    return _evaluate(term, values)
+
+
 def _instance_symbol(prefix, suffix, field):
     """The flat Boogie symbol of one canonical field path."""
     return f"{prefix}_{flatten(field)}{suffix}"
@@ -1374,22 +1652,51 @@ def _record_witness(section, model, entry_state, assertion, program, kind):
         }
         witness["paths"] = sorted(term_paths(rule["predicate"]))
         captured = _state(section, _last_capture(model)) or _state(model[1], "<initial>")
-        holds = _resolve_state_term(
-            rule["predicate"], program, function, contract,
-            entry_state, captured, completed,
-        )
+        if rule.get("boundary") == "transaction_commit":
+            holds = _resolve_publication_term(
+                rule["predicate"], program, function, contract,
+                entry_state, captured, completed,
+            )
+        else:
+            holds = _resolve_state_term(
+                rule["predicate"], program, function, contract,
+                entry_state, captured, completed,
+            )
         witness["holds"] = bool(holds)
         if holds is False:
             witness["status"] = "confirmed-contract"
             if kind == "transition":
                 witness["before"] = {}
                 witness["after"] = {}
+                publication = rule.get("boundary") == "transaction_commit"
+                region_prefix, candidate_prefix = _publication_prefixes(program, function)
                 for name in sorted(term_paths(rule["predicate"])):
                     segments = name.split(".")
                     if segments[0] not in ("before", "after"):
                         continue
                     role = segments[1]
                     field = ".".join(segments[2:])
+                    if publication:
+                        member = next(
+                            (entry.get("member")
+                             for entry in contract["roles"]
+                             if entry["name"] == role and entry.get("member")),
+                            None,
+                        )
+                        if member is None or candidate_prefix is None:
+                            continue
+                        before_symbol = view_symbol(region_prefix, (member,), field)
+                        after_symbol = view_symbol(candidate_prefix, (member,), field)
+                        witness["before"][f"{role}.{field}"] = _scalar(
+                            captured if before_symbol in captured else entry_state,
+                            before_symbol, completed,
+                        )
+                        witness["after"][f"{role}.{field}"] = _scalar(
+                            captured if after_symbol in captured else entry_state,
+                            after_symbol, completed,
+                        )
+                        continue
+                    bindings = _role_bindings(program, function, contract)
                     prefix, suffix, cpath = bindings.get(role, ("res", "", ()))
                     current = view_symbol(prefix, cpath, field) + suffix
                     plain = view_symbol(prefix, cpath, field)
@@ -1482,7 +1789,7 @@ def _replay_contradiction(section, model, program, contract_hash):
         state = _state(section, _last_capture(model)) or _state(model[1], "<initial>")
         names = {}
         for role in contract["roles"]:
-            for field in role["fields"]:
+            for field in program.probe_fields(role):
                 names[f"{role['name']}.{field['name']}"] = _scalar(
                     state, f"{role['name']}_{flatten(field['name'])}", completed
                 )
@@ -1526,9 +1833,11 @@ def _record_dispositions(output, checks, program):
             continue
         section = sections.get(check["body_procedure"], "")
         disposition = _DISPOSITION.search(section)
+        # One procedure may fail several assertions at once; Boogie
+        # spells the plural disposition then.
         check["body"] = disposition[1] if disposition else "unreported"
         witnesses = []
-        if check["body"] == "error":
+        if check["body"] in ("error", "errors"):
             previous = 0
             for model in _MODEL.finditer(section):
                 messages = section[previous:model.start()].splitlines()
@@ -1569,6 +1878,9 @@ def verify(program, *, boogie="boogie", z3=None, timeout=30,
 
     ``due_functions`` and ``due_contracts`` select the subset of obligations
     the run cache could not serve; see [`build_obligations`]."""
+    if os.environ.get("LLMLANG_DEBUG_PROGRAM"):
+        Path(os.environ["LLMLANG_DEBUG_PROGRAM"]).write_text(
+            json.dumps(program, indent=1), encoding="utf-8")
     try:
         source, checks = build_obligations(
             program, due_functions=due_functions, due_contracts=due_contracts,
@@ -1579,6 +1891,12 @@ def verify(program, *, boogie="boogie", z3=None, timeout=30,
     boogie_path = shutil.which(boogie)
     z3_path = shutil.which(z3 or "z3")
     report = {
+        # The admitted regions (C07): the domain contract each aggregate
+        # admits, so failure resolution can name the region structure.
+        "region_contracts": {
+            entry["contract"]: revision
+            for revision, entry in (program.get("regions") or {}).items()
+        },
         "checks": checks,
         # The check entries double as the report sections; dispositions
         # mutate them in place, so a deadline still reports per-check

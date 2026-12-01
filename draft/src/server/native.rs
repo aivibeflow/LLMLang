@@ -849,6 +849,9 @@ fn interface_calls<'a>(
     names
         .into_iter()
         .filter(|name| !name.starts_with("builtin__"))
+        // C07: the reserved managed-region primitives are edition-level
+        // source forms, not interface bindings.
+        .filter(|name| !super::regions::is_primitive(name))
         .map(|name| {
             let mut matches = catalog.values().filter(|binding| {
                 let (namespace, symbol) = binding.pin.name.rsplit_once('.').unwrap();
@@ -1412,6 +1415,9 @@ impl VisitMut for Lower<'_, '_, '_> {
             "builtin__write_utf8" if call.args.len() == 2 => {
                 call.func = Box::new(parse_quote!(write_utf8));
             }
+            _ if super::regions::is_primitive(&name) => self.reject(format!(
+                "the managed-region primitive {name} has no target lowering in this edition; the scoped mutex of a managed region is a declared runtime boundary (ADR-040 style), so a build of its update protocol is rejected"
+            )),
             _ => self.reject(format!(
                 "call is outside the native profile or has no pin: {name}"
             )),

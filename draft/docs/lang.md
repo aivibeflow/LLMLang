@@ -496,8 +496,12 @@ defines; the default representation claims no descriptor because its
 placement stays a compiler decision. `F80` fields and the SIMD vector kinds
 are outside the supported C-layout slice in this stage.
 
-State obligations, composition, and managed regions arrive with their own
-stages and keep this reference spelling. [Class plan](../../plan-classes.md)
+State obligations and composition checks (plan-classes C05–C06) and managed
+regions with all-or-nothing publication (C07) keep this reference spelling;
+the reserved region primitives (`region_admit`, `region_lock`,
+`region_unlock`, `region_publish`) and the update protocol they enforce are
+documented in the server source (`draft/src/server/regions.rs`) and staged
+in TODO.md. [Class plan](../../plan-classes.md)
 
 ## Native source syntax
 

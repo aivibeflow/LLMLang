@@ -3267,6 +3267,705 @@ def check_composition(executable, root, python):
         check_suspension_unsupported(client)
 
 
+# ---------------------------------------------------------------------------
+# C07: managed regions and all-or-nothing publication
+# ---------------------------------------------------------------------------
+
+def region_declarations(package="ledger"):
+    """The structures, their contracts, and the region's domain contract."""
+    return [
+    {"op": "set_version", "version": "1", "expected_version": None},
+    {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+     "state_signature": state_signature(),
+     "rules": [state_rule("invariant",
+                          "self.balance >= 0 && self.balance <= 1000000000",
+                          "operation_exit")]},
+    {"op": "put_state_contract", "id": "journal_contract", "kind": "structure",
+     "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+         {"name": "count", "type": "I64"}, {"name": "last", "type": "I64"}]}}],
+          "compatibility": "static"},
+     "rules": [state_rule("invariant",
+                          "self.count >= 0 && self.count <= 2000000000",
+                          "operation_exit")]},
+    # The domain contract of the managed region: roles map to same-named
+    # members of the aggregate, and every rule discharges at the managed
+    # publication. The sum check adds two balances capped at 1e9 each, so
+    # the contract arithmetic (2e9) cannot overflow its verification
+    # representation, and the journal transition pins exactly one new
+    # entry per publication.
+    {"op": "put_state_contract", "id": "ledger_contract", "kind": "domain",
+     "state_signature": {"roles": [
+         {"name": "source", "shape": {"struct_impl_hash": local("account")}},
+         {"name": "destination", "shape": {"struct_impl_hash": local("account")}},
+         {"name": "journal", "shape": {"struct_impl_hash": local("journal")}}],
+          "compatibility": "static"},
+     "rules": [
+         state_rule("invariant",
+                    "source.balance >= 0 && destination.balance >= 0",
+                    "transaction_commit"),
+         state_rule("invariant",
+                    "source.balance <= 1000000000 && destination.balance <= 1000000000",
+                    "transaction_commit"),
+         state_rule("transition",
+                    "after.source.balance + after.destination.balance"
+                    " == before.source.balance + before.destination.balance",
+                    "transaction_commit"),
+         state_rule("transition",
+                    "after.journal.count == before.journal.count + 1",
+                    "transaction_commit"),
+     ]},
+    {"op": "put_structure", "id": "account",
+     "declaration": {"name": f"{package}.Account",
+                     "fields": [{"name": "balance", "type": "I64"}],
+                     "parents": [], "field_access": "owner",
+                     "copy_policy": "structural"},
+     "contract_hash": local("account_contract"), "representation_requirements": {}},
+    {"op": "put_structure", "id": "journal",
+     "declaration": {"name": f"{package}.Journal",
+                     "fields": [{"name": "count", "type": "I64"},
+                                {"name": "last", "type": "I64"}],
+                     "parents": [], "field_access": "owner",
+                     "copy_policy": "structural"},
+     "contract_hash": local("journal_contract"), "representation_requirements": {}},
+    {"op": "put_structure", "id": "ledger",
+     "declaration": {"name": f"{package}.Ledger",
+                     "fields": [
+                         {"name": "source", "type": {"struct_impl_hash": local("account")}},
+                         {"name": "destination", "type": {"struct_impl_hash": local("account")}},
+                         {"name": "journal", "type": {"struct_impl_hash": local("journal")}}],
+                      "parents": [], "field_access": "owner",
+                      "copy_policy": "structural"},
+     "representation_requirements": {}},
+    {"op": "bind_structure", "name": f"{package}.Account", "structure": local("account"),
+     "expected_structure": None},
+    {"op": "bind_structure", "name": f"{package}.Journal", "structure": local("journal"),
+     "expected_structure": None},
+    {"op": "bind_structure", "name": f"{package}.Ledger", "structure": local("ledger"),
+     "expected_structure": None},
+    ]
+
+
+REGION_DECLARATIONS = region_declarations()
+
+
+def region_operation(op_id, signature, body, structure="Ledger", rules=None,
+                     package="ledger"):
+    """A managed-region operation bound under the qualified operation name."""
+    return [
+        {"op": "put_contract", "id": f"{op_id}_contract", "rules": rules or []},
+        {"op": "put_function", "id": op_id, "signature": signature,
+         "canonical_body": body, "provided_contract": local(f"{op_id}_contract")},
+        {"op": "put_interface", "id": f"{op_id}_api",
+         "name": f"{package}.{structure}.{op_id}",
+         "public_contract": local(f"{op_id}_contract")},
+        {"op": "bind", "interface": local(f"{op_id}_api"),
+         "implementation": local(op_id), "expected_implementation": None},
+    ]
+
+
+def region_factories(package="ledger"):
+    """The construction factories and the admission of the region."""
+    return [
+        *region_operation("make_account", f"(amount: I64) -> {package}.Account",
+                          f"{{ {package}::Account {{ balance: amount }} }}",
+                          structure="Account", package=package,
+                          rules=[{"kind": "requires",
+                                  "predicate": "amount >= 0 && amount <= 1000000000"}]),
+        *region_operation("make_journal", f"(count: I64) -> {package}.Journal",
+                          f"{{ {package}::Journal {{ count: count, last: 0 }} }}",
+                          structure="Journal", package=package,
+                          rules=[{"kind": "requires",
+                                  "predicate": "count >= 0 && count <= 1000000000"}]),
+        # Admission: takes ownership of the initial values, validates the
+        # role mapping, establishes the initial domain rules, and returns
+        # the handle.
+        *region_operation(
+            "open",
+            f"(source: {package}.Account, destination: {package}.Account,"
+            f" journal: {package}.Journal) -> {package}.Ledger",
+            f"{{ region_admit({package}::Ledger {{ source: source, destination: destination,"
+            f" journal: journal }}) }}", package=package),
+    ]
+
+
+REGION_FACTORIES = region_factories()
+
+
+def region_snapshot(package="ledger"):
+    """The bounded read view: a shared borrow observes exactly one
+    published version."""
+    return region_operation(
+        "snapshot", f"(self: &{package}.Ledger) -> I64",
+        "{ self.source.balance + self.destination.balance + self.journal.count }",
+        package=package)
+
+
+REGION_SNAPSHOT = region_snapshot()
+
+
+def region_transfer(package="ledger"):
+    """The managed update of the acceptance fixture: stage a candidate of
+    the admitted state, apply the writes, take the two barrier reads, and
+    publish as one version when the guard admits the outcome."""
+    return region_operation(
+    "transfer", f"(self: &mut {package}.Ledger, amount: I64) -> I64",
+    """{
+    region_lock(self);
+    let mut candidate = region_admit(ledger::Ledger {
+        source: self.source,
+        destination: self.destination,
+        journal: self.journal,
+    });
+    candidate.source.balance = candidate.source.balance - amount;
+    candidate.destination.balance = candidate.destination.balance + amount;
+    candidate.journal.count = candidate.journal.count + 1;
+    candidate.journal.last = amount;
+    self.snapshot();
+    if amount > 0 && amount <= self.source.balance
+        && self.destination.balance <= 1000000000 - amount
+        && self.journal.count <= 1999999999 {
+        region_publish(self, candidate);
+    }
+    self.snapshot();
+    region_unlock(self);
+    return 0;
+}""".replace("ledger::", f"{package}::"),
+    package=package,
+    rules=[{"kind": "requires", "predicate": "amount >= 0 && amount <= 1000000000"}])
+
+
+def workspace_with_regions(client, name):
+    """One fresh package: the declarations and structure bindings in the
+    first batch (authored catalog names resolve against the batch's
+    selected version), then the factories once the names are selected."""
+    workspace = client.call("create_package", {"name": name, "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, f"{name}-declarations",
+                                                                 region_declarations(name)))
+    factories = client.call("apply_change_set", apply_request(wid, declarations["revision"],
+                                                              f"{name}-factories",
+                                                              region_factories(name)))
+    return workspace, declarations, factories
+
+
+def check_managed_transfer(client, state_dir):
+    """C07 acceptance, success path: from balances 9 and 4, transferring 3
+    publishes balances 6 and 7 with one new journal entry, and readers see
+    either the complete old state or the complete new one. The update's
+    bounded views (the barrier reads before and after the publication)
+    observe the published version, whose rules hold through the whole
+    scope: before the publication by frame (the candidate is independent
+    backing), after it by the atomic publication asserts. Admission and the
+    scoped reader verify too, and the report carries the ASSUMED contracts
+    of the runtime synchronization primitive."""
+    workspace, declarations, factories = workspace_with_regions(client, "ledger")
+    wid = workspace["workspace_id"]
+    applied = client.call("apply_change_set", apply_request(wid, factories["revision"],
+                                                            "ledger-writers", [
+        *region_snapshot("ledger"), *region_transfer("ledger"),
+    ]))
+    revision = applied["revision"]
+    for name in ("account_contract", "journal_contract", "ledger_contract",
+                 "account", "journal", "ledger"):
+        assert name in declarations["identities"], (name, declarations)
+    for name in ("open", "make_account", "make_journal"):
+        assert name in factories["identities"], (name, factories)
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    assert verification["report"]["ok"], verification
+    report = verification["report"]["report"]
+    # The state contour verifies; the whole-package status names the
+    # documented ASSUMED boundary of the runtime mutex (ADR-040 style).
+    assert report["status"] in ("VERIFIED", "PARTIALLY_VERIFIED"), report
+    state_checks = report["state_checks"]
+    assert state_checks["status"] == "VERIFIED", state_checks
+    functions = {row["impl_hash"]: row for row in state_checks["functions"]}
+    for name in ("open", "make_account", "make_journal", "transfer"):
+        expected = (factories if name in ("open", "make_account", "make_journal")
+                    else applied)["identities"][name]
+        assert functions.get(expected), (name, state_checks)
+    probes = {row["compatibility"]: row["status"] for row in state_checks["compatibility"]}
+    assert probes == {declarations["identities"]["account_contract"]: "compatible",
+                      declarations["identities"]["journal_contract"]: "compatible",
+                      declarations["identities"]["ledger_contract"]: "compatible"}, probes
+    # The runtime synchronization primitive stays a declared boundary: the
+    # transfer carries the documented ASSUMED contract row.
+    rows = [row for row in report["primitive_boundaries"]
+            if row["kind"] == "region_primitive"]
+    assert {row["implementation_hash"] for row in rows} == {
+        factories["identities"]["open"],
+        applied["identities"]["transfer"],
+    }, rows
+    transfer_row, = (row for row in rows
+                     if row["implementation_hash"] == applied["identities"]["transfer"])
+    assert transfer_row["status"] == "ASSUMED", transfer_row
+    assert transfer_row["primitive"] == ["region_admit", "region_lock",
+                                         "region_publish", "region_unlock"], transfer_row
+    assert transfer_row["primitive_contract"]["region_publish"]["outcome"] \
+        == "AtomicPublication", transfer_row
+    # The obligation rows follow the region mapping: the domain rules are
+    # due for the update and the admission (the aggregate construction).
+    stored = json.loads((state_dir / "state.json").read_bytes())
+    rows = state_obligations(stored, wid)
+    domain_rows = [row for row in rows.values()
+                   if row["public_contract_hash"]
+                   == declarations["identities"]["ledger_contract"]]
+    by_caller = {row["caller_impl_hash"] for row in domain_rows}
+    assert applied["identities"]["transfer"] in by_caller, domain_rows
+    assert factories["identities"]["open"] in by_caller, domain_rows
+    assert {row["struct_impl_hash"] for row in domain_rows} <= {
+        declarations["identities"]["account"],
+        declarations["identities"]["journal"],
+        declarations["identities"]["ledger"],
+    }, domain_rows
+    committed = client.call("commit_workspace", scope(workspace, revision))
+    assert committed["snapshot_id"], committed
+
+
+def check_insufficient_funds(client):
+    """C07 acceptance, reject: an update that debits without the guard
+    publishes a negative balance; the transaction_commit invariant of the
+    domain rejects the publication with a confirmed witness at the honest
+    boundary."""
+    workspace, declarations, factories = workspace_with_regions(client, "deficit")
+    snapshot = region_snapshot("deficit")
+    wid = workspace["workspace_id"]
+    applied = client.call("apply_change_set", apply_request(wid, factories["revision"],
+                                                            "deficit-writers", [
+        *snapshot,
+        *region_operation(
+            "transfer", "(self: &mut deficit.Ledger, amount: I64) -> I64",
+            """{
+    region_lock(self);
+    let mut candidate = region_admit(deficit::Ledger {
+        source: self.source,
+        destination: self.destination,
+        journal: self.journal,
+    });
+    candidate.source.balance = candidate.source.balance - amount;
+    candidate.destination.balance = candidate.destination.balance + amount;
+    candidate.journal.count = candidate.journal.count + 1;
+    candidate.journal.last = amount;
+    if amount <= 999999999 && self.journal.count <= 1999999999 {
+        region_publish(self, candidate);
+    }
+    region_unlock(self);
+    return 0;
+}""",
+            rules=[{"kind": "requires", "predicate": "amount >= 0 && amount <= 999999999"}],
+            package="deficit"),
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    report = verification["report"]
+    assert not report["ok"], verification
+    assert report["report"]["status"] == "REJECTED", verification
+    failures = verification["failures"]
+    assert failures, verification
+    floor = "source.balance >= 0 && destination.balance >= 0"
+    cap = "source.balance <= 1000000000 && destination.balance <= 1000000000"
+    for failure in failures:
+        assert failure["kind"] == "state-invariant", failure
+        assert failure["boundary"] == "transaction_commit", failure
+        assert failure["contract"]["contract_hash"] \
+            == declarations["identities"]["ledger_contract"], failure
+        assert failure["rule"]["predicate"] in (floor, cap), failure
+        assert failure["evidence"]["status"] == "confirmed-contract", failure
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+
+
+def check_credit_overflow(client):
+    """C07 acceptance, reject: a credit without the cap guard overflows the
+    admitted range at the publication."""
+    workspace, declarations, factories = workspace_with_regions(client, "spill")
+    snapshot = region_snapshot("spill")
+    wid = workspace["workspace_id"]
+    applied = client.call("apply_change_set", apply_request(wid, factories["revision"],
+                                                            "spill-writers", [
+        *snapshot,
+        *region_operation(
+            "transfer", "(self: &mut spill.Ledger, amount: I64) -> I64",
+            """{
+    region_lock(self);
+    let mut candidate = region_admit(spill::Ledger {
+        source: self.source,
+        destination: self.destination,
+        journal: self.journal,
+    });
+    if amount > 0 && amount <= self.source.balance
+        && self.journal.count <= 1999999999 {
+        candidate.source.balance = candidate.source.balance - amount;
+        candidate.destination.balance = candidate.destination.balance + amount;
+        candidate.journal.count = candidate.journal.count + 1;
+        candidate.journal.last = amount;
+        region_publish(self, candidate);
+    }
+    region_unlock(self);
+    return 0;
+}""",
+            rules=[{"kind": "requires", "predicate": "amount >= 0 && amount <= 1000000000"}],
+            package="spill"),
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    report = verification["report"]
+    assert not report["ok"], verification
+    assert report["report"]["status"] == "REJECTED", verification
+    failure, = verification["failures"]
+    assert failure["kind"] == "state-invariant", failure
+    assert failure["boundary"] == "transaction_commit", failure
+    assert failure["rule"]["predicate"] \
+        == "source.balance <= 1000000000 && destination.balance <= 1000000000", failure
+    witness = failure["evidence"]
+    assert witness["status"] == "confirmed-contract", failure
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+
+
+def check_journal_failure(client):
+    """C07 acceptance, all-or-nothing: the injected journal failure after
+    both candidate writes cannot publish. The journal transition is part of
+    the same transaction_commit boundary, so the candidate that skipped the
+    journal write is rejected as one version, and the witness carries the
+    old balances and the old journal together — the publication preserves
+    the prior version as a whole."""
+    workspace, declarations, factories = workspace_with_regions(client, "noplay")
+    snapshot = region_snapshot("noplay")
+    wid = workspace["workspace_id"]
+    applied = client.call("apply_change_set", apply_request(wid, factories["revision"],
+                                                            "noplay-writers", [
+        *snapshot,
+        *region_operation(
+            "transfer", "(self: &mut noplay.Ledger, amount: I64) -> I64",
+            """{
+    region_lock(self);
+    let mut candidate = region_admit(noplay::Ledger {
+        source: self.source,
+        destination: self.destination,
+        journal: self.journal,
+    });
+    candidate.source.balance = candidate.source.balance - amount;
+    candidate.destination.balance = candidate.destination.balance + amount;
+    if amount > 0 && amount <= self.source.balance
+        && self.destination.balance <= 1000000000 - amount {
+        region_publish(self, candidate);
+    }
+    region_unlock(self);
+    return 0;
+}""",
+            rules=[{"kind": "requires", "predicate": "amount >= 0 && amount <= 1000000000"}],
+            package="noplay"),
+    ]))
+    revision = applied["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    report = verification["report"]
+    assert not report["ok"], verification
+    assert report["report"]["status"] == "REJECTED", verification
+    failure, = verification["failures"]
+    assert failure["kind"] == "state-transition", failure
+    assert failure["boundary"] == "transaction_commit", failure
+    assert failure["rule"]["predicate"] \
+        == "after.journal.count == before.journal.count + 1", failure
+    witness = failure["evidence"]
+    assert witness["status"] == "confirmed-contract", failure
+    # The counterexample stages the moved balances against the old
+    # journal — the version the publication would have mixed — and the
+    # journal transition refuses it as one version: the prior version,
+    # old balances and old journal together, is what remains observable.
+    assert witness["before"]["journal.count"] == witness["after"]["journal.count"], failure
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+
+
+def check_invalid_role_mapping(client):
+    """C07 acceptance, reject: admission validates the role mapping — a
+    member carrying the wrong revision under a role's name is an invalid
+    mapping, and an aggregate no domain contract maps admits nothing (raw
+    access without an admitted contract)."""
+    workspace = client.call("create_package", {"name": "misfit", "language_version": "1.5.8.0.0"})
+    wid = workspace["workspace_id"]
+    declarations = client.call("apply_change_set", apply_request(wid, 0, "misfit-declarations", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+         "state_signature": state_signature(),
+         "rules": [state_rule("invariant", "self.balance >= 0", "operation_exit")]},
+        {"op": "put_state_contract", "id": "ledger_contract", "kind": "domain",
+         "state_signature": {"roles": [
+             {"name": "source", "shape": {"struct_impl_hash": local("account")}},
+             {"name": "destination", "shape": {"struct_impl_hash": local("account")}},
+             {"name": "journal", "shape": {"struct_impl_hash": local("account")}}],
+              "compatibility": "static"},
+         "rules": [state_rule("invariant", "source.balance >= 0",
+                              "transaction_commit")]},
+        {"op": "put_structure", "id": "account",
+         "declaration": {"name": "misfit.Account",
+                         "fields": [{"name": "balance", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": local("account_contract"), "representation_requirements": {}},
+        {"op": "put_structure", "id": "journal_like",
+         "declaration": {"name": "misfit.JournalLike",
+                         "fields": [{"name": "balance", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "representation_requirements": {}},
+        # The near-miss aggregate: the `journal` member carries another
+        # revision than the role pins.
+        {"op": "put_structure", "id": "misfit_ledger",
+         "declaration": {"name": "misfit.Ledger",
+                         "fields": [
+                             {"name": "source", "type": {"struct_impl_hash": local("account")}},
+                             {"name": "destination", "type": {"struct_impl_hash": local("account")}},
+                             {"name": "journal", "type": {"struct_impl_hash": local("journal_like")}}],
+                          "parents": [], "field_access": "owner",
+                          "copy_policy": "structural"},
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": "misfit.Account", "structure": local("account"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "misfit.JournalLike", "structure": local("journal_like"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "misfit.Ledger", "structure": local("misfit_ledger"),
+         "expected_structure": None},
+    ]))
+    revision = declarations["revision"]
+    mapping = client.call("apply_change_set", apply_request(wid, revision, "mapping", [
+        *region_operation(
+            "open",
+            "(source: misfit.Account, destination: misfit.Account,"
+            " journal: misfit.JournalLike) -> misfit.Ledger",
+            "{ region_admit(misfit::Ledger { source: source, destination: destination,"
+            " journal: journal }) }", structure="Ledger", package="misfit"),
+    ]), succeeds=False)
+    assert mapping["code"] in {"ValidationFailed", "InvalidArguments"}, mapping
+    assert "invalid role mapping" in mapping["message"], mapping
+
+    # A lookalike aggregate whose members carry no role names admits
+    # nothing: raw access without an admitted contract is rejected.
+    account = declarations["identities"]["account"]
+    reference = {"struct_impl_hash": account}
+    bare = client.call("apply_change_set", apply_request(wid, revision, "bare", [
+        {"op": "put_structure", "id": "bare_ledger",
+         "declaration": {"name": "misfit.Bare",
+                         "fields": [
+                             {"name": "left", "type": reference},
+                             {"name": "mid", "type": reference},
+                             {"name": "right", "type": reference}],
+                          "parents": [], "field_access": "owner",
+                          "copy_policy": "structural"},
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": "misfit.Bare", "structure": local("bare_ledger"),
+         "expected_structure": None},
+    ]))
+    revision = bare["revision"]
+    unadmitted = client.call("apply_change_set", apply_request(wid, revision, "unadmitted", [
+        *region_operation(
+            "open_bare",
+            "(left: misfit.Account, mid: misfit.Account,"
+            " right: misfit.Account) -> misfit.Bare",
+            "{ region_admit(misfit::Bare { left: left, mid: mid,"
+            " right: right }) }", structure="Bare", package="misfit"),
+    ]), succeeds=False)
+    assert unadmitted["code"] in {"ValidationFailed", "InvalidArguments"}, unadmitted
+    assert "not an admitted managed region" in unadmitted["message"], unadmitted
+    # A plain literal of an admitted aggregate bypasses no admission either.
+    workspace, _, factories = workspace_with_regions(client, "plainbuild")
+    pwid = workspace["workspace_id"]
+    plain = client.call("apply_change_set", apply_request(pwid, factories["revision"],
+                                                         "plain", [
+        *region_operation(
+            "open_plain",
+            "(source: plainbuild.Account, destination: plainbuild.Account,"
+            " journal: plainbuild.Journal) -> plainbuild.Ledger",
+            "{ plainbuild::Ledger { source: source, destination: destination,"
+            " journal: journal } }", package="plainbuild"),
+    ]))
+    revision = plain["revision"]
+    verification = client.call("verify_workspace", scope(workspace, revision))
+    report = verification["report"]
+    assert not report["ok"], verification
+    entries = report["report"].get("unsupported", [])
+    assert any("region_admit" in str(entry.get("reason", "")) for entry in entries), \
+        (verification, entries)
+    blocked = client.call("commit_workspace", scope(workspace, revision), succeeds=False)
+    assert blocked["code"] == "VerificationFailed", blocked
+
+
+def check_transaction_discipline(client):
+    """C07 acceptance, rejects: nested and overlapping transactions, a
+    view escaping its callback, a suspension with a tentative reference,
+    and a raw write outside the update protocol. Authoring rejections
+    leave the revision intact; the managed-protocol cases block
+    publication with the exact unsupported proof."""
+    workspace, _, factories = workspace_with_regions(client, "reentry")
+    wid = workspace["workspace_id"]
+    applied = client.call("apply_change_set", apply_request(wid, factories["revision"],
+                                                            "reentry-writers", [
+        *region_snapshot("reentry"), *region_transfer("reentry"),
+    ]))
+    revision = applied["revision"]
+    # Authoring rejections (the ownership core and the record fragment).
+    authoring_cases = {
+        # Overlapping transactions: a second lock while one is open.
+        "overlapping": (
+            region_operation(
+                "twice", "(self: &mut reentry.Ledger) -> I64",
+                """{
+    region_lock(self);
+    region_lock(self);
+    region_unlock(self);
+    region_unlock(self);
+    return 0;
+}""", package="reentry"),
+            "regions never overlap",
+        ),
+        # The region handle itself escapes its open scope: an exclusive
+        # receiver cannot move.
+        "handle-escape": (
+            region_operation(
+                "steal", "(self: &mut reentry.Ledger) -> reentry.Ledger",
+                """{
+    region_lock(self);
+    return self;
+}""", package="reentry"),
+            "cannot move the borrowed place",
+        ),
+        # Suspension with a tentative reference: this edition has no
+        # suspension mechanism, and a lock or a tentative candidate would
+        # not cross one (the C06 conservative stance).
+        "suspension": (
+            region_operation(
+                "suspend", "(self: &mut reentry.Ledger, amount: I64) -> I64",
+                """{
+    region_lock(self);
+    let mut candidate = region_admit(reentry::Ledger {
+        source: self.source,
+        destination: self.destination,
+        journal: self.journal,
+    });
+    candidate.source.balance = candidate.source.balance - amount;
+    candidate.await;
+    region_unlock(self);
+    return 0;
+}""", package="reentry"),
+            # The await form leaves the fragment; either fragment checker
+            # names the rejection.
+            "outside",
+        ),
+    }
+    for label, (operations, expected) in authoring_cases.items():
+        result = client.call("apply_change_set",
+                             apply_request(wid, revision, label, operations),
+                             succeeds=False)
+        assert result["code"] in {"ValidationFailed", "InvalidArguments"}, (label, result)
+        assert expected in result["message"], (label, result)
+        view = client.call("inspect_workspace", {"workspace_id": wid})
+        assert view["revision"] == revision, (label, view)
+    # Managed-protocol rejections: the callable lowers into the state
+    # program, the discipline rejects the proof, and the unsupported
+    # required obligation blocks publication.
+    protocol_cases = {
+        # Nested entry: the open scope calls an update protocol of its
+        # own. The exclusive receiver of that protocol is itself refused
+        # (the locked region is shared read-only during its update), and
+        # either rejection names the violated discipline.
+        "nested-entry": (
+            region_operation(
+                "flow", "(self: &mut reentry.Ledger, amount: I64) -> I64",
+                """{
+    region_lock(self);
+    self.transfer(amount);
+    region_unlock(self);
+    return 0;
+}""", package="reentry"),
+            ("nested managed transaction entry",
+             "not handed out for mutation"),
+        ),
+        # A view escaping its callback: the tentative candidate is
+        # returned out of the update scope. Returning it after the scope
+        # closed names the destruction; returning it inside would name the
+        # escape — either way the tentative reference cannot leave.
+        "candidate-escape": (
+            region_operation(
+                "leak", "(self: &mut reentry.Ledger, amount: I64) -> reentry.Ledger",
+                """{
+    region_lock(self);
+    let mut candidate = region_admit(reentry::Ledger {
+        source: self.source,
+        destination: self.destination,
+        journal: self.journal,
+    });
+    region_unlock(self);
+    return candidate;
+}""", package="reentry"),
+            ("escapes its update scope",
+             "use after destruction: the staged candidate"),
+        ),
+        # A raw write to the published place inside a scope: the update
+        # writes only its staged candidate.
+        "raw-write": (
+            region_operation(
+                "raw", "(self: &mut reentry.Ledger) -> I64",
+                """{
+    region_lock(self);
+    self.source.balance = 5;
+    region_unlock(self);
+    return self.source.balance;
+}""", package="reentry"),
+            "uses the update protocol",
+        ),
+        # The same raw write outside any scope.
+        "raw-write-unscoped": (
+            region_operation(
+                "raw2", "(self: &mut reentry.Ledger) -> I64",
+                "{ self.source.balance = 5; self.source.balance }",
+                package="reentry"),
+            "uses the update protocol",
+        ),
+    }
+    for label, (operations, expected) in protocol_cases.items():
+        # These cases may reject at authoring or author and block the
+        # proof; either way the protocol discipline rejects the callable.
+        raw = client.client.call_tool("apply_change_set",
+                                      apply_request(wid, revision, label, operations))
+        expected_messages = expected if isinstance(expected, tuple) else (expected,)
+        if raw.get("isError", False):
+            error = json.loads(raw["content"][0]["text"])
+            assert error["code"] in {"ValidationFailed", "InvalidArguments"}, \
+                (label, error)
+            assert any(expected in error["message"] for expected in expected_messages), \
+                (label, error)
+            view = client.call("inspect_workspace", {"workspace_id": wid})
+            assert view["revision"] == revision, (label, view)
+            continue
+        applied_case = raw["structuredContent"]
+        rejected_revision = applied_case["revision"]
+        revision = rejected_revision
+        verification = client.call("verify_workspace", scope(workspace, rejected_revision))
+        report = verification["report"]
+        assert not report["ok"], (label, verification)
+        entries = report["report"].get("unsupported", [])
+        assert any(expected in str(entry.get("reason", ""))
+                   for entry in entries for expected in expected_messages), \
+            (label, entries)
+        blocked = client.call("commit_workspace", scope(workspace, rejected_revision),
+                              succeeds=False)
+        assert blocked["code"] == "VerificationFailed", (label, blocked)
+
+
+def check_managed_regions(executable, root, python):
+    """C07 acceptance: managed regions and all-or-nothing updates —
+    admission, a scoped read view, a non-suspending exclusive candidate
+    update, atomic publication at the honest transaction_commit boundary,
+    and the fail-closed rejects."""
+    with server(executable, root / "regions", python) as client:
+        check_managed_transfer(client, root / "regions")
+        check_insufficient_funds(client)
+        check_credit_overflow(client)
+        check_journal_failure(client)
+        check_invalid_role_mapping(client)
+        check_transaction_discipline(client)
+
+
 def verification_run_entries(report):
     """Every report entry that carries an evidence marker, across the
     scalar, state, and floating contours."""
@@ -3551,6 +4250,7 @@ def exercise(executable, root, python):
         check_state_verification(executable, root, python)
         check_verification_runs(executable, root, python)
         check_composition(executable, root, python)
+        check_managed_regions(executable, root, python)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")
