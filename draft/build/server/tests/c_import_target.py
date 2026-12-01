@@ -222,11 +222,11 @@ Packet update_packet(Packet input) {
     package = "c_import_records"
     workspace = client.call("create_package", {"name": package, "language_version": EDITION})
 
-    def record(local_id, name, fields, access="open"):
+    def record(local_id, name, fields, policy="copyable"):
         name = f"{package}.{name}"
         return [
             {"op": "put_structure", "id": local_id, "name": name, "fields": fields, "parents": [],
-             "field_access": access, "copy_policy": "structural"},
+             "copy_policy": policy},
             {"op": "bind_structure", "name": name, "structure": local(local_id), "expected_structure": None},
         ]
 
@@ -238,11 +238,11 @@ Packet update_packet(Packet input) {
         foreign["c_import"].pop("signature")
         return foreign
 
-    denied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "private-record", [
-        VERSION, PLAIN, *record("mixed", "Mixed", [{"name": "count", "type": "I64"}], access="owner"),
+    denied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "affine-record", [
+        VERSION, PLAIN, *record("mixed", "Mixed", [{"name": "count", "type": "I64"}], policy="forbidden"),
         import_record("update_mixed", "Mixed"),
     ]), succeeds=False)
-    assert "requires open fields and structural copy" in denied["message"], denied
+    assert "requires copy policy copyable" in denied["message"], denied
 
     operations = [VERSION, PLAIN, *record("mixed", "Mixed", [
         {"name": "weight", "type": "F64"}, {"name": "count", "type": "I64"},

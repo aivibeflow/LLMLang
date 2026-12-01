@@ -133,7 +133,6 @@ enum Operation {
         name: String,
         fields: Vec<Value>,
         parents: Vec<Value>,
-        field_access: llmlang_spg::structure::FieldAccess,
         copy_policy: llmlang_spg::structure::CopyPolicy,
         contract_hash: Option<Reference>,
     },
@@ -869,11 +868,11 @@ fn put(
             Ok(identity)
         }
         Operation::PutStructure {
-            name, fields, parents, field_access, copy_policy, contract_hash, ..
+            name, fields, parents, copy_policy, contract_hash, ..
         } => {
             let mut declaration = json!({
                 "name": name, "fields": fields, "parents": parents,
-                "field_access": field_access, "copy_policy": copy_policy,
+                "copy_policy": copy_policy,
             });
             locals.rewrite_ir(&mut declaration)?;
             if let Some(contract) = contract_hash {

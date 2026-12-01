@@ -1732,10 +1732,10 @@ def check_structure_declarations(client, executable, root, python):
     })
     workspace_id = workspace["workspace_id"]
 
-    def structure(id, name, fields, parents=None):
+    def structure(id, name, fields, parents=None, copy_policy="copyable"):
         return {
             "op": "put_structure", "id": id, "name": name, "fields": fields,
-            "parents": parents or [], "field_access": "owner", "copy_policy": "structural",
+            "parents": parents or [], "copy_policy": copy_policy,
         }
 
     def member(name, type):
@@ -1766,6 +1766,10 @@ def check_structure_declarations(client, executable, root, python):
         structure("pair", "records.Pair", [member("first", "I32"), member("second", "U8")]),
         structure("axes", "records.Axes", [member("x", "I32"), member("y", "U8")]),
         structure("reordered", "records.Reordered", [member("y", "U8"), member("x", "I32")]),
+        structure("owned", "records.Owned", [member("value", "I64")], copy_policy="forbidden"),
+        structure("owned_wrapper", "records.OwnedWrapper", [
+            member("owned", {"struct_impl_hash": local("owned")}),
+        ], copy_policy="forbidden"),
         {"op": "put_contract", "id": "plain", "rules": []},
         implementation("scalar", constant(1), local("plain")),
         {"op": "put_interface", "id": "scalar_api", "name": "scalar", "public_contract": local("plain")},
@@ -1782,6 +1786,7 @@ def check_structure_declarations(client, executable, root, python):
         for key in ("pair", "axes", "reordered")
     ]
     assert ids["pair"] != ids["axes"] and pair["type_hash"] == axes["type_hash"]
+    assert "field_access" not in pair["canonical_declaration"], pair
     assert pair["type_hash"] != reordered["type_hash"]
     shapes = [read_object(client, f"{uri}/structure_types/{row['type_hash']}")["row"]
               for row in (pair, reordered)]
@@ -1793,6 +1798,18 @@ def check_structure_declarations(client, executable, root, python):
         ("old-representation-field", [{**structure("bad", "records.Bad", [member("x", "I32")]),
                                         "representation_requirements": "c"}],
          "unknown field `representation_requirements`"),
+        ("old-copy-policy", [structure("bad", "records.Bad", [member("x", "I32")],
+                                       copy_policy="structural")], "unknown variant `structural`"),
+        ("old-field-access", [{**structure("bad", "records.Bad", [member("x", "I32")]),
+                               "field_access": "owner"}], "unknown field `field_access`"),
+        ("removed-field-visibility", [{**structure("bad", "records.Bad", [member("x", "I32")]),
+                                       "field_visibility": "private"}], "unknown field `field_visibility`"),
+        ("copyable-with-forbidden-field", [structure("bad", "records.Bad", [
+            member("owned", {"struct_impl_hash": ids["owned"]}),
+        ])], "member owned has copy policy forbidden"),
+        ("copyable-with-forbidden-parent", [structure("bad", "records.Bad", [], parents=[
+            {"name": "parent", "struct_impl_hash": ids["owned_wrapper"]},
+        ])], "member parent has copy policy forbidden"),
         ("empty-c-record", [structure("bad", "records.Bad", [])], "requires a nonempty record"),
         ("missing", [structure("bad", "records.Bad", [member("x", {"struct_impl_hash": "0"*64})])],
          "missing structure pin"),
@@ -1902,7 +1919,7 @@ def check_state_contracts(client, executable, root, python):
     account = {
         "op": "put_structure", "id": "account", "name": "state_rules.Account",
         "fields": [{"name": "balance", "type": "I64"}], "parents": [],
-        "copy_policy": "structural", "field_access": "open",
+        "copy_policy": "copyable",
         "contract_hash": local("account_contract"),
     }
     transfer = {
@@ -1983,7 +2000,7 @@ def check_state_contracts(client, executable, root, python):
                 {"op": "set_version", "version": "2", "expected_version": "1"},
                 {"op": "put_structure", "id": "wrapper", "name": wrapper, "parents": [],
                  "fields": [{"name": "account", "type": {"struct_impl_hash": ids["account"]}}],
-                 "copy_policy": "structural", "field_access": "owner"},
+                 "copy_policy": "copyable"},
                 {"op": "bind_structure", "name": wrapper, "structure": local("wrapper"),
                  "expected_structure": None},
                 {"op": "put_function", "id": "construct", "signature": "() -> Structure<state_rules.Account>",
@@ -2125,7 +2142,7 @@ def check_native_records(client, executable, root, python):
     def declaration(id, name, policy, members):
         return {"op": "put_structure", "id": id, "name": f"{owner}.{name}",
                 "fields": [{"name": member, "type": kind} for member, kind in members], "parents": [],
-                "copy_policy": policy, "field_access": "owner"}
+                "copy_policy": policy}
 
     def function(id, signature, body, provided=local("plain")):
         return {"op": "put_function", "id": id, "signature": signature,
@@ -2152,8 +2169,6 @@ def check_native_records(client, executable, root, python):
          "expected_structure": None},
         {"op": "bind_structure", "name": f"{owner}.Linear", "structure": local("linear"),
          "expected_structure": None},
-        {"op": "bind_structure", "name": f"{owner}.Visible", "structure": local("visible"),
-         "expected_structure": None},
         plain,
         function("make", f"() -> {pair}", """{
             let mut probe = 0i64;
@@ -2169,9 +2184,8 @@ def check_native_records(client, executable, root, python):
         function("copy_both", f"(value: {pair}) -> I64",
                  "{ let copied = value; value.first * 10 + copied.second }"),
         *export("make"), *export("inspect"), *export("write"), *export("copy_both"),
-        declaration("pair", "Pair", "structural", [("first", "I64"), ("second", "I64")]),
+        declaration("pair", "Pair", "copyable", [("first", "I64"), ("second", "I64")]),
         declaration("linear", "Linear", "forbidden", [("first", "I64")]),
-        {**declaration("visible", "Visible", "structural", [("field", "I64")]), "field_access": "open"},
     ]))
     ids = applied["identities"]
     uri = f"llmlang://workspace/{workspace_id}/object"
@@ -2220,26 +2234,14 @@ fn main() {{
             plain,
             function("main", "() -> ExitStatus", """{
                 let value = record_values::make();
-                let open = record::record_values::Visible { field: 12 };
-                if record_values::inspect(&value) == open.field { 0 } else { 1 }
+                let mut other = record::record_values::Pair { first: 3, second: 2 };
+                other.first = value.first;
+                if record_values::inspect(&value) == record_values::inspect(&other) { 0 } else { 1 }
             }"""),
             *export("main"),
         ]))
         safe = fresh.call("commit_workspace", scope(edits))
         subprocess.run([build(fresh, safe["snapshot_id"])["artifact"]], check=True, timeout=10)
-
-        private_workspace = fresh.call("open_workspace", {"snapshot_id": safe["snapshot_id"]})
-        exact = descriptor({"struct_impl_hash": ids["pair"]})
-        forged = fresh.call("apply_change_set", apply_request(private_workspace["workspace_id"],
-            private_workspace["revision"], "private", [
-                {"op": "set_version", "version": "2", "expected_version": "1"},
-                plain, function("illegal", f"(value: {exact}) -> I64", "{ value.first }"),
-                *export("illegal"),
-            ]))
-        invalid = fresh.call("commit_workspace", scope(forged))
-        rejected = fresh.call("build_package", {"snapshot_id": invalid["snapshot_id"], "target": "linux-x86_64"},
-                              succeeds=False)
-        assert "private" in rejected["message"], rejected
 
     for label, signature, body, message in [
         ("move", f"(value: {linear}) -> I64", "{ let moved = value; moved.first + value.first }", "moved value"),
@@ -2350,10 +2352,10 @@ def check_c_aggregate_exports(client, executable, root, python):
     workspace = client.call("create_package", {"name": "c_records", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
 
-    def declaration(id, name, fields, access="open", policy="structural"):
+    def declaration(id, name, fields, policy="copyable"):
         return [
             {"op": "put_structure", "id": id, "name": f"c_records.{name}", "fields": fields, "parents": [],
-             "copy_policy": policy, "field_access": access},
+             "copy_policy": policy},
             {"op": "bind_structure", "name": f"c_records.{name}", "structure": local(id),
              "expected_structure": None},
         ]
@@ -2378,16 +2380,13 @@ def check_c_aggregate_exports(client, executable, root, python):
     plain = {"op": "put_contract", "id": "plain", "rules": []}
     mixed = "Structure<c_records.Mixed>"
     packet = "Structure<c_records.Packet>"
-    for label, kwargs in [
-        ("private", {"access": "owner"}),
-        ("affine", {"policy": "forbidden"}),
-    ]:
-        rejected = client.call("apply_change_set", apply_request(workspace_id, 0, label, [
-            version, plain, *declaration("hidden", "Hidden", [field("value", "I64")], **kwargs),
-            *declaration("box", "Box", [field("inner", {"struct_impl_hash": local("hidden")})]),
-            *export("identity", "(input: Structure<c_records.Box>) -> Structure<c_records.Box>", "{ input }"),
-        ]), succeeds=False)
-        assert "requires open fields and structural copy" in rejected["message"], rejected
+    rejected = client.call("apply_change_set", apply_request(workspace_id, 0, "affine", [
+        version, plain, *declaration("owned", "Owned", [field("value", "I64")], policy="forbidden"),
+        *declaration("box", "Box", [field("inner", {"struct_impl_hash": local("owned")})],
+                     policy="forbidden"),
+        *export("identity", "(input: Structure<c_records.Box>) -> Structure<c_records.Box>", "{ input }"),
+    ]), succeeds=False)
+    assert "requires copy policy copyable" in rejected["message"], rejected
     for label, alias, message in [
         ("parameter-type", {"parameters": ["int"], "result": None}, "requires LLMLang I32"),
         ("result-sign", {"parameters": [None], "result": "ssize_t"}, "requires LLMLang I64"),

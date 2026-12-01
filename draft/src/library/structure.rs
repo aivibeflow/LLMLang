@@ -54,17 +54,10 @@ pub fn body_record_pins(source: &str) -> Result<BTreeSet<String>> {
     Ok(pins)
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum FieldAccess {
-    Open,
-    Owner,
-}
-
-#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CopyPolicy {
-    Structural,
+    Copyable,
     Forbidden,
 }
 
@@ -122,7 +115,6 @@ pub struct Declaration {
     pub name: String,
     pub fields: Vec<Field>,
     pub parents: Vec<Parent>,
-    pub field_access: FieldAccess,
     pub copy_policy: CopyPolicy,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub contract_hash: Option<String>,
@@ -162,6 +154,28 @@ impl Declaration {
                 MemberType::Structure { struct_impl_hash } => Some(struct_impl_hash.as_str()),
                 MemberType::Scalar(_) => None,
             }))
+    }
+
+    fn check_copy_policy(&self, mut resolve: impl FnMut(&str) -> Result<Self>) -> Result<()> {
+        if self.copy_policy == CopyPolicy::Copyable {
+            let members = self.parents.iter()
+                .map(|parent| (parent.name.as_str(), parent.struct_impl_hash.as_str()))
+                .chain(self.fields.iter().filter_map(|field| match &field.kind {
+                    MemberType::Structure { struct_impl_hash } => {
+                        Some((field.name.as_str(), struct_impl_hash.as_str()))
+                    }
+                    MemberType::Scalar(_) => None,
+                }));
+            for (name, hash) in members {
+                if resolve(hash)?.copy_policy != CopyPolicy::Copyable {
+                    return Err(invalid(format!(
+                        "structure {} declares copyable but member {name} has copy policy forbidden",
+                        self.name
+                    )));
+                }
+            }
+        }
+        Ok(())
     }
 
     pub(crate) fn rows(
@@ -251,11 +265,19 @@ impl Package {
                 "structure declarations require the callable-effects edition",
             ));
         }
-        let (declaration, ty) = declaration.rows(|hash| {
-            let (tables, nested) = std::iter::once(&self.tables)
+        let resolve = |hash: &str| {
+            std::iter::once(&self.tables)
                 .chain(dependencies.iter().copied())
                 .find_map(|tables| Some((tables, tables.get("structures")?.get(hash)?)))
-                .ok_or_else(|| invalid(format!("missing structure pin {hash}")))?;
+                .ok_or_else(|| invalid(format!("missing structure pin {hash}")))
+        };
+        let resolve_declaration = |hash: &str| {
+            let (_, row) = resolve(hash)?;
+            Ok(serde_json::from_value(row["canonical_declaration"].clone())?)
+        };
+        declaration.check_copy_policy(resolve_declaration)?;
+        let (declaration, ty) = declaration.rows(|hash| {
+            let (tables, nested) = resolve(hash)?;
             let nested_type = nested["type_hash"]
                 .as_str()
                 .ok_or_else(|| invalid("missing structure type"))?;
@@ -354,6 +376,7 @@ pub(crate) fn resolve_graph(
     let mut types = BTreeMap::<&str, (&str, &str)>::new();
     while let Some(hash) = ready.pop_first() {
         let (row, declaration) = &declarations[hash];
+        declaration.check_copy_policy(|member| Ok(declarations[member].1.clone()))?;
         let ty = graph
             .get("structure_types", &[&row.type_hash])
             .ok_or_else(|| invalid(format!("missing structure type {}", row.type_hash)))?;
@@ -441,4 +464,43 @@ pub(crate) fn resolve_graph(
         }
     }
     Ok(layouts)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn package_admission_rejects_an_invalid_copy_guarantee() {
+        let edition = CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let mut package = Package::empty(super::super::Manifest {
+            language_version: edition.into(),
+            language_component_registry_digest: super::super::language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        let owned = package.stage_structure(&serde_json::from_value(json!({
+            "name": "records.Owned", "parents": [],
+            "fields": [{"name": "value", "type": "I64"}], "copy_policy": "forbidden",
+        })).unwrap()).unwrap();
+        let invalid: Declaration = serde_json::from_value(json!({
+            "name": "records.Invalid", "parents": [],
+            "fields": [{"name": "owned", "type": {"struct_impl_hash": owned}}],
+            "copy_policy": "copyable",
+        })).unwrap();
+        let member = &package.tables["structures"][&owned];
+        let member_type = member["type_hash"].as_str().unwrap();
+        let identity = package.tables["structure_types"][member_type]["identity_hash"]
+            .as_str().unwrap();
+        // Generate the correct identities without using the validating authoring API.
+        let (row, ty) = invalid.rows(|_| Ok((identity.into(), member_type.into()))).unwrap();
+        package.tables.get_mut("structure_types").unwrap()
+            .insert(ty["type_hash"].as_str().unwrap().into(), ty);
+        package.tables.get_mut("structures").unwrap()
+            .insert(row["struct_impl_hash"].as_str().unwrap().into(), row);
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("package");
+        super::super::save(&path, &package, Default::default()).unwrap();
+        let error = super::super::load_graph(&path, &[edition], Default::default()).unwrap_err();
+        assert!(error.to_string().contains("member owned has copy policy forbidden"), "{error}");
+    }
 }

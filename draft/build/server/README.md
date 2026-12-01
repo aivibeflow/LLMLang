@@ -208,8 +208,8 @@ support are pending. Required proofs for effectful functions fail when
 the verifier has no matching model.
 
 Use `put_structure` with a qualified `name`, ordered `fields` and
-`parents`, `field_access` set to `open` or `owner`, `copy_policy` set to
-`structural` or `forbidden`. This edition uses the target C ABI layout
+`parents`, and `copy_policy` set to `copyable` or `forbidden`.
+This edition uses the target C ABI layout
 for every structure. A field is `{"name":"amount","type":"I64"}`. For an
 embedded record, supply `{"struct_impl_hash":{"local":"inner"}}` as its
 type in the ChangeSet, or supply an exact local declaration hash in place
@@ -236,11 +236,12 @@ record parameter. The shared parameter form uses `"borrow":"shared"`.
 A write through a shared parameter is rejected during native compilation.
 
 The native compiler checks moves and borrows with the Rust backend. It
-derives Copy for a `structural` record if all members are Copy and keeps
-`forbidden` records affine. For `field_access: "owner"` it places fields
-and functions in the verified declaring package's module. An exact hash
-from another package grants type identity while field privacy remains in
-force. The build checks the backend's size,
+derives Copy for a `copyable` record. Authoring and package admission
+require all fields and parent subobjects of that record to be copyable.
+Records with policy `forbidden` transfer ownership by value. Dependent
+packages can use field projections and record literals for exact
+revisions they can name. The same ownership and contract checks apply.
+The build checks the backend's size,
 alignment and offsets against the target layout from the package graph.
 The supported record fields are scalars and other contract-free records.
 
@@ -326,8 +327,8 @@ package-level names.
 Call the selected operation with an explicit receiver, for example
 `ledger::Entry::add(&mut entry, 10i64)`. The ordinary call graph records
 the provider and required contract. Receiver expressions evaluate once
-before the remaining arguments. Native lowering enforces ownership,
-borrow mode and field visibility for the exact structure type. Loading
+before the remaining arguments. Native lowering enforces ownership
+and borrow mode for the exact structure type. Loading
 an older snapshot preserves its method and structure selections.
 
 A dot call supplies the receiver according to the same signature.
@@ -419,8 +420,8 @@ Build with `target: "linux-x86_64"` and `artifact_kind: "c_shared"`.
 The result includes the ELF shared object in `artifact` and its C
 header in `header`. Set `optimize: true` to compile with optimization.
 Exports accept and return fixed-width integers, `Bool`, and eligible
-records by value. Those records require open fields and
-structural copy throughout the embedded record graph. They have no
+records by value. Those records require copy policy `copyable`
+throughout the embedded record graph. They have no
 state contracts. Generated C tags use `llmlang_record_<digest>`, and
 each C member uses `llmlang_field_<name>`. The header checks size,
 alignment and offsets with C11 static assertions. Rust emits System V

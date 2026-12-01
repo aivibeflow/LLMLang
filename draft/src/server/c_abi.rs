@@ -2,7 +2,7 @@
 
 use super::{native, native_record, scalar_source, validation, Package, Result, ServerError};
 use llmlang_spg::{
-    structure::{CopyPolicy, FieldAccess, MemberType},
+    structure::{CopyPolicy, MemberType},
     CExport, CImport, CTypeAlias, Graph,
 };
 use quote::{format_ident, quote};
@@ -75,12 +75,9 @@ impl<'a> Records<'a> {
                 Work::Visit(_) => continue,
             };
             let declaration = native_record::load(self.package, &hash)?;
-            if !matches!(
-                (declaration.field_access, declaration.copy_policy),
-                (FieldAccess::Open, CopyPolicy::Structural)
-            ) {
+            if declaration.copy_policy != CopyPolicy::Copyable {
                 return Err(validation(format!(
-                    "C record {} requires open fields and structural copy",
+                    "C record {} requires copy policy copyable",
                     declaration.name
                 )));
             }

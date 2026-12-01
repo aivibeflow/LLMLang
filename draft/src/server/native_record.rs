@@ -1,7 +1,7 @@
 //! Lower exact record revisions within their declaring package's Rust module.
 
 use super::{native, validation, Package, Result, ServerError};
-use llmlang_spg::structure::{CopyPolicy, Declaration, FieldAccess, MemberType};
+use llmlang_spg::structure::{CopyPolicy, Declaration, MemberType};
 use proc_macro2::{Literal, TokenStream};
 use quote::{format_ident, quote};
 use serde_json::Value;
@@ -309,7 +309,6 @@ impl Reachable {
         let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
         let mut pending = self.pins;
         let mut resolved = BTreeSet::new();
-        let mut copyable = BTreeSet::new();
         let mut ordered = Vec::new();
         let mut declarations = BTreeMap::new();
         let mut requires_state_verification = false;
@@ -361,23 +360,18 @@ impl Reachable {
                 .0;
             let row = &package.tables["structures"][&hash];
             let type_hash = row["type_hash"].as_str().expect("admitted structure type");
-            let visibility =
-                matches!(declaration.field_access, FieldAccess::Open).then(|| quote!(pub));
-            let mut can_copy = matches!(declaration.copy_policy, CopyPolicy::Structural);
             let mut members = Vec::new();
             let mut field_names = Vec::new();
             for parent in &declaration.parents {
                 let name = field_ident(&parent.name)?;
                 let ty = symbol(&parent.struct_impl_hash);
-                can_copy &= copyable.contains(&parent.struct_impl_hash);
-                members.push(quote!(#visibility #name: #ty));
+                members.push(quote!(pub #name: #ty));
                 field_names.push(name);
             }
             for field in &declaration.fields {
                 let name = field_ident(&field.name)?;
                 let ty = match &field.kind {
                     MemberType::Structure { struct_impl_hash } => {
-                        can_copy &= copyable.contains(struct_impl_hash);
                         let ident = symbol(struct_impl_hash);
                         parse_quote!(#ident)
                     }
@@ -387,15 +381,11 @@ impl Reachable {
                         true,
                     )?,
                 };
-                members.push(quote!(#visibility #name: #ty));
+                members.push(quote!(pub #name: #ty));
                 field_names.push(name);
             }
-            let derive = if can_copy {
-                copyable.insert(hash.clone());
-                Some(quote!(#[derive(Clone, Copy)]))
-            } else {
-                None
-            };
+            let derive = (declaration.copy_policy == CopyPolicy::Copyable)
+                .then(|| quote!(#[derive(Clone, Copy)]));
             let name = symbol(&hash);
             let layout = graph
                 .c_structure_layout(type_hash)

@@ -521,8 +521,7 @@ fn operation_schema() -> Value {
             ("parents", json!({"type": "array", "items": record(&[
                 ("name", string()), ("struct_impl_hash", object_ref()),
             ], &[], false)})),
-            ("field_access", json!({"enum": ["open", "owner"]})),
-            ("copy_policy", json!({"enum": ["structural", "forbidden"]})),
+            ("copy_policy", json!({"enum": ["copyable", "forbidden"]})),
             ("contract_hash", object_ref()),
         ], &["contract_hash"]),
         operation("bind_structure", &[
