@@ -253,11 +253,12 @@ the operation requires it. A mutating operation such as
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
 | Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `unsigned_abs` returns the magnitude of an `I64` as `U64`. `to_string` formats a `U64` in decimal. `is_ascii_digit` tests a `U8` for bytes `0` through `9`. |
 | Option or result | `and_then` invokes the function on the contents of `Some` or yields `None`. `ok` maps `Ok(value)` to `Some(value)` and errors to `None`. |
-| Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. `abs_*` computes the absolute value. `is_finite_*` and `is_nan_*` classify `F32` and `F64`. Small formats have `to_f32_*`, `to_f64_*`, `from_f32_*`, and `from_f64_*` with a suffix naming the small format. |
+| Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. Small formats have `to_f32_*`, `to_f64_*`, `from_f32_*`, and `from_f64_*` with a suffix naming the small format. |
 
 The sum-type constructors are `Some(value)`, `Ok(value)`, and
-`Err(error)`. Use `libm` for integral rounding, sign copying, and
-square roots.
+`Err(error)`. Use `libm` for absolute value, integral rounding, sign copying,
+and square roots. The `libm::is_finite_*` and `libm::is_nan_*` functions classify
+`F32` and `F64`.
 
 ### Small floating-point formats
 
@@ -393,7 +394,7 @@ condition to prove obligations on each path. In this body, the
 
 ```text
 {
-    if builtin::is_finite_f64(x) && builtin::abs_f64(x) <= 464.0 {
+    if libm::is_finite_f64(x) && libm::abs_f64(x) <= 464.0 {
         builtin::from_f64_e4m3fn(x)
     } else {
         builtin::from_bits_e4m3fn(0u8)
@@ -404,9 +405,10 @@ condition to prove obligations on each path. In this body, the
 Each arithmetic operation rounds separately to nearest, ties to even.
 A postcondition such as `is_finite(x * x)` can require a finite
 intermediate even when the final result is finite on all paths.
-Registered builtin models cover bit reinterpretation, absolute value,
-wide-float classification, and small-format numeric conversions. Use typed unsigned literals and decimal `F32`/`F64`
-literals with a suffix or a type supplied by their context.
+Registered builtin models cover bit reinterpretation and small-format numeric
+conversions. The verifier can follow the LLMLang bodies in `libm` for
+absolute value and wide-float classification. Use typed unsigned literals and
+decimal `F32`/`F64` literals with a suffix or a type supplied by their context.
 
 Use a typed function such as `libm::sqrt_f64(x)` in a body and
 `sqrt(x)` in a predicate. Square root preserves signed zero.

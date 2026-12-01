@@ -1251,7 +1251,9 @@ required and provided preconditions on the evaluated arguments and
 the caller's path. Expand the selected implementation to model the
 result, even when the callee has no contract rules. Each expanded
 signature and body must fit the fragment or have an applicable
-registered primitive model. Square-root calls in `libm` use typed
+registered primitive model. The `libm` functions for absolute value through
+`F64` and classification of `F32` and `F64` have ordinary LLMLang bodies.
+Square-root calls in `libm` use typed
 `builtin` interfaces, which wrap the `builtin__sqrt_*` primitives.
 Only their exact registered outcomes supply runtime semantics to the
 proof. Recursive calls, loops, and
