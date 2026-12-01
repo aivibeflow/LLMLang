@@ -530,6 +530,23 @@ fn operation_schema() -> Value {
         operation("unbind_structure", &[
             ("name", string()), ("expected_structure", string()),
         ], &[]),
+        operation("put_protocol", &[
+            ("id", string()),
+            ("name", string()),
+            ("slots", json!({"type": "array", "minItems": 1, "items": record(&[
+                ("name", string()),
+                ("signature", string()),
+                ("public_contract", object_ref()),
+            ], &[], false)})),
+        ], &[]),
+        operation("put_protocol_implementation", &[
+            ("id", string()),
+            ("protocol", object_ref()),
+            ("structure", object_ref()),
+            // The total provider map: slot name to a function reference.
+            ("providers", json!({"type": "object", "minProperties": 1,
+                                 "additionalProperties": object_ref()})),
+        ], &[]),
         operation("bind", &[
             ("interface", object_ref()), ("implementation", object_ref()), ("expected_implementation", nullable(string())),
             ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),

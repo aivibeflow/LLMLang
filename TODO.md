@@ -1,4 +1,14 @@
-# TODO — plan-classes stage: ordered parent subobjects (C08)
+# TODO — plan-classes stage: ordered parent subobjects (C08) and protocols (C09)
+
+This stage combines the C08 and C09 slices of plan-classes.md on top of
+C01–C07: inheritance composed from ordered parent subobjects with exact
+pins (C08), and versioned protocol records with exact explicitly selected
+protocol implementations and conformance-gated publication (C09). The
+stage notes of both slices are kept below in full; C10+ must address the
+deferred items of both — none of them is silently missing from the
+implemented surface.
+
+## Stage C08 — ordered parent subobjects (inheritance)
 
 This stage implements the C08 slice of plan-classes.md on top of C01–C07:
 inheritance composed from ordered parent subobjects with exact pins,
@@ -10,7 +20,7 @@ selection, redefinitions, cycles, incompatible inherited rules, restricted
 projections). C09+ must address the items below; none of them is silently
 missing from the implemented surface.
 
-## Delivered in this stage
+### Delivered in this stage
 
 - **Recursive member paths** (`records.rs`): every authored member path
   expands to its complete direct-member path before any check. Each step
@@ -77,7 +87,7 @@ missing from the implemented surface.
   the enclosing write pairs (`records.rs`, `state_obligations.rs`, and the
   new `draft/build/library/tests/inheritance.rs`).
 
-## Deferred to later stages (do not implement in this stage)
+### Deferred to later stages (do not implement in this stage)
 
 - **Cross-package parent pins at staging.** A parent pin into another
   package's restricted revision is rejected at staging because the staged
@@ -100,7 +110,7 @@ missing from the implemented surface.
   mechanism, the scoped mutex as a runtime, loops/matches/closures in
   state callables, and the other items listed in the earlier stage notes.
 
-## Known limitations within this stage
+### Known limitations within this stage
 
 - **One layout descriptor per type identity and target profile** (C01
   rule, now observable): two same-shape declarations under the `c`
@@ -118,7 +128,7 @@ missing from the implemented surface.
   slot is caught when proving a writer or factory over the instance, not
   by a cross-contract static probe at authoring time.
 
-## Known limitations carried from C01–C07
+### Known limitations carried from C01–C07
 
 Unchanged: overflow is a proof failure matching the runtime; scalar and
 floating cache granularity is contour-level; assumption-based proofs are
@@ -129,6 +139,189 @@ the batch's selected version at creation time; `self` receivers rename in
 the emitted translation unit; borrows remain direct call arguments;
 refinement for re-bound providers stays unsupported. See the C07 stage
 notes for the full list.
+
+
+## Stage C09 — protocols and exact implementations
+
+This stage implements the C09 slice of plan-classes.md on top of C01–C07:
+versioned protocol records, exact explicitly selected protocol
+implementations, the restricted `Self` receiver placeholder, callable
+compatibility, and the conformance checks that gate publication. C08
+(inheritance) lands in the same combined stage; C10 (dynamic handles and
+dispatch) must address the items below — none of them is silently missing
+from the implemented surface.
+
+### Delivered in this stage
+
+- **The protocol tables** (ADR-054 *SPG and authoring*): `protocols` (PK
+  `protocol_hash`; `name`, ordered `slots` of
+  `{name, function_signature_hash, public_contract_hash}`) and
+  `protocol_implementations` (PK `protocol_impl_hash`; `protocol_hash`,
+  `struct_impl_hash`, `providers` of `{slot, impl_hash}` stored in protocol
+  slot order). Wire records in `spg.proto`, record and graph mappings,
+  typed primary keys, save/load index and dump validation, and ProtoJSON
+  dumps all follow the structures pattern of C01.
+- **Repository profile v11** (`llmlang.spg.tables.v11`): the current table
+  set adds the two protocol tables. The supported reader still loads
+  `llmlang.spg.tables.v10`, whose packages keep their exact identities and
+  deterministic dumps; a reader that only knows the earlier profile reports
+  its format boundary (`unsupported repository profile`) for the current
+  manifest instead of silently ignoring the protocol tables. Server state
+  layout checks accept both sets, and a package committed without protocol
+  content keeps the earlier profile on disk (unaffected earlier package
+  editions stay byte-identical).
+- **Protocol authoring** (`put_protocol`): the server decodes each slot's
+  canonical signature text against the restricted `Self` rules, stages it
+  in `function_signatures`, requires locally staged function-kind slot
+  contracts, and computes the protocol identity over the canonical name,
+  the ordered slot pins, and the language definition under
+  `llmlang-spg-protocol/v1`. Slot names are unique; the slots list is
+  never empty.
+- **The restricted `Self` receiver placeholder** (`decode_slot_signature`):
+  `Self` may appear only as the first parameter, and that parameter must be
+  named `self`, with mode `shared`, `exclusive`, or `owning` spelled
+  canonically as `{"self": mode}`. Every other position uses concrete
+  types (registered scalar kinds, exact structure references, shared or
+  exclusive borrow descriptors of exact references, or arrays of those).
+  Generic slot signatures and any other `Self` placement are authoring
+  errors (`unsupported-self-placement` reject).
+- **Implementation authoring** (`put_protocol_implementation`): the server
+  orders the provider map by the protocol's slot order, rejects incomplete
+  or unknown provider maps (`missing-slot`, `out-of-order`), requires the
+  protocol, the receiver revision, and every provider to be staged locally,
+  and computes the implementation identity over protocol, receiver
+  revision, and provider list under
+  `llmlang-spg-protocol-implementation/v1`. Restaging identical content is
+  idempotent; protocol revisions are immutable (removal is rejected like
+  structure removal).
+- **Callable compatibility and platform independence**: the provider
+  signature must equal the slot signature with the implementation's
+  receiver revision substituted for `Self` (`substitute_self`), so a wrong
+  receiver — another revision or another receiver mode — never conforms
+  (`wrong-receiver` reject), and a platform-scoped function cannot provide
+  a slot directly (`platform-scoped-provider` reject; a portable provider
+  calls platform code through the ordinary target-selected bindings).
+  Both checks run at authoring and again at graph load, so imported dumps
+  reject nonconforming or forged protocol references (identity
+  recomputation covers both rows).
+- **Exact explicitly selected conformance**: the
+  `protocol_implementations` row is the only conformance evidence. Nothing
+  resolves an implementation by method shape, name, or link order; the
+  graph carries no implicit type-to-protocol edge.
+- **Conformance verification** (`draft/src/server/protocols.rs`): each
+  slot provider owes one `public_refinement` obligation per (provider,
+  slot public contract), derived with the bindings loop of
+  `obligations::evidence_rows` and checked by
+  `verification_report::behavioral_checks`. The proof runs through the
+  floating route over the scalar projection of the provider signature: a
+  stronger public precondition (`provider-precondition`) or weaker public
+  guarantee (`provider-guarantee`) is rejected and blocks publication. The
+  receiver and record arguments drop out of the job signature, and a rule
+  naming them reports unsupported — fail-closed, matching the ADR rule
+  that a public slot contract cannot name implementation-specific fields.
+  A provider whose provided contract equals the slot contract is
+  discharged by its own body conformance.
+- **Known receiver revision for verification**: the provider verifies with
+  the concrete receiver revision (its signature names it after the
+  substitution check), so applicable receiver state obligations derive and
+  discharge through the C05/C06 machinery unchanged; the state verifier
+  semantics tag stays `llmlang-state-verifier/v4` and the scalar run cache
+  keeps its published context shapes, so no cached evidence is invalidated
+  by this stage. The refinement obligation set is keyed by the provider
+  identity: a new provider changes the implementation hash and the
+  matching evidence (`new-provider` acceptance).
+- Acceptance cases as tests: library (`draft/build/library/tests/protocols.rs`)
+  — deterministic round-trip with full typed dependency edges and fresh
+  graph import, independent rejects (duplicate/missing slots, unresolved
+  provider, wrong receiver, platform-scoped provider, unsupported `Self`
+  placement), new-provider identity change, forged and tampered protocol
+  references, the profile boundary discipline, and the canonical `Self`
+  spelling; server (`changes.rs` unit tests) — authoring identities,
+  idempotence, negative batches leaving the revision intact, and the
+  immutability guard; end to end (`check_protocol_conformance` in
+  `mcp_e2e.py`) — author, verify (refinement plus receiver state
+  obligations), commit, fresh import with byte-identical rows, the six
+  authoring rejects on the imported snapshot, the new-provider evidence
+  change, the stronger-precondition and weaker-guarantee verification
+  rejections, and a provider that breaks the receiver invariant rejected
+  with a confirmed `state-invariant` witness.
+
+### Deferred to later stages (do not implement in this stage)
+
+- **Dynamic handles, dispatch, and reachability (C10).** This stage adds
+  no handle construction, no slot lowering, no per-value provider
+  selection, and no reachability metadata. C10 builds directly on these
+  rows: "Construct a handle only from an exact admitted implementation",
+  derive candidate call obligations per reachable exact provider, and
+  retain reachable provider/protocol/receiver metadata in artifacts.
+- **Refinement obligations scoped to the protocol implementation
+  identity.** The refinement duty is keyed (provider, slot public
+  contract), matching the run-cache index model. A C10 design that admits
+  implementations per dispatch context can scope the context further
+  (ADR-054: "one existing call compatibility obligation per candidate
+  exact provider, scoped to the protocol revision and implementation
+  identity").
+- **Joint multi-operation protocol state promises.** A protocol that needs
+  a joint state promise over several slots requires an explicit admitted
+  state contract in a separate design (ADR-054); this slice covers
+  separately specified slots only.
+- **Refinement rules over record arguments.** The refinement profile
+  proves scalar projections; slot contracts with rules naming record
+  arguments or the receiver report unsupported. Generalizing the
+  refinement proof over structured state rides on the state verifier's
+  contract handling (C10+).
+- **Protocol slot contracts with receiver effects.** The ADR allows a
+  public slot contract to name allowed receiver effects; spelling effect
+  clauses in slot contracts needs the callable-effect surface of
+  plan-threads T07.
+
+### Known limitations within this stage
+
+- **Refinement rules stay single-predicate.** The floating contour's
+  predicate grammar has no conjunction operator, so the fixtures spell
+  conjunctions as separate rules. Contracts shared between the scalar/state
+  routes and the refinement route must observe both grammars.
+- **Slot results must be scalar for refinement.** A provider whose result
+  is a record has no supported refinement profile; the duty is reported
+  unsupported and blocks publication (fail-closed) until the structured
+  refinement design lands.
+- **The version switch must precede the writers that use authored names.**
+  Authoring catalog names resolve against the batch's selected version at
+  creation time (C03 limitation, unchanged); the e2e replacement publishes
+  under a new version in its own batch.
+- **Old-reader emulation is constant-level.** The boundary test asserts the
+  profile discipline (`profile_tables` and the manifest's profile string);
+  actually running an older reader binary is a release-evidence task
+  (C11), like the other cross-version checks.
+
+### Known limitations carried from C01–C07
+
+- **Overflow is a proof failure, matching the runtime.** The record
+  fragment compiles with `-C overflow-checks=yes`, so protocol providers
+  guard their writes exactly like the earlier fixtures (bounded invariants
+  and bounded amount rules).
+- **Scalar and floating granularity is contour-level** (unchanged): any
+  due scalar obligation re-runs the whole scalar batch; the cache skips
+  the contour when every scalar obligation is cached.
+- **Assumption-based proofs are not cached** (unchanged): implementations
+  whose checks resolve through primitive boundary models never receive run
+  rows.
+- **Unknown and timed-out outcomes are never cached by construction**
+  (unchanged), and a contract probe without obligation rows always re-runs.
+- **State-scope callers' call-compatibility rows are never cached**
+  (unchanged): the rows stay due (fail-closed) and publication is blocked
+  by the unsupported proof regardless.
+- **Authored catalog names resolve against the batch's selected version at
+  creation time** (C03 limitation, unchanged); declaration batches are
+  separate from writer batches throughout the fixtures.
+- **`self` receivers rename in the emitted translation unit** (C03/C04
+  limitation, unchanged). **Borrow scoping** (C03): borrows remain direct
+  call arguments.
+- **Refinement for re-bound providers**: a provider whose provided contract
+  differs from the bound interface's public contract stays unsupported
+  (the state verifier proves conformance, not refinement). C09 adds the
+  scalar-projection refinement route for protocol providers only; the
+  interface-binding path keeps its behavior.
 
 ## Server daemon mode
 

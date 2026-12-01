@@ -38,9 +38,15 @@ pub fn supports_structures(version: &str) -> bool {
 }
 
 fn require_structures(manifest: &Manifest) -> Result<()> {
+    require_structures_edition(manifest, "structure declarations")
+}
+
+/// Require the structure edition for one class-plan surface (`what` names it
+/// in the diagnostic).
+pub(crate) fn require_structures_edition(manifest: &Manifest, what: &str) -> Result<()> {
     if !supports_structures(&manifest.language_version) {
         return Err(invalid(format!(
-            "structure declarations require language edition {STRUCTURE_LANGUAGE_VERSION}, found {}",
+            "{what} require language edition {STRUCTURE_LANGUAGE_VERSION}, found {}",
             manifest.language_version
         )));
     }
@@ -1088,7 +1094,7 @@ fn declaration_identity(declaration: &StructureDeclaration) -> String {
     declaration.name.clone()
 }
 
-fn stage_row(package: &mut Package, table: &str, key: String, row: Value) -> Result<()> {
+pub(crate) fn stage_row(package: &mut Package, table: &str, key: String, row: Value) -> Result<()> {
     let rows = package.tables.get_mut(table).expect("known table");
     match rows.get(&key) {
         Some(existing) if existing != &row => Err(invalid(format!(

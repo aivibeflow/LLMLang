@@ -1,5 +1,5 @@
 use super::{
-    content_hash, invalid, open_dump, read_frame, read_index, read_manifest, Manifest, Package,
+    content_hash, invalid, open_dump, read_frame, read_index, read_profile, Manifest, Package,
     Result, HEADER, MAGIC, TABLES,
 };
 use serde::Deserialize;
@@ -59,6 +59,12 @@ rows! {
         layout_hash: String, type_hash: String, target_abi_profile: Value, layout_descriptor: Value,
     },
     "structure_bindings" => StructureBinding { version_hash: String, name: String, struct_impl_hash: String },
+    "protocols" => Protocol {
+        protocol_hash: String, name: String, slots: Vec<Value>,
+    },
+    "protocol_implementations" => ProtocolImplementation {
+        protocol_impl_hash: String, protocol_hash: String, struct_impl_hash: String, providers: Vec<Value>,
+    },
     "verification_obligations" => VerificationObligation {
         obligation_hash: String, kind: String, caller_impl_hash: String,
         callee_impl_hash: Option<String>, struct_impl_hash: Option<String>,
@@ -96,6 +102,10 @@ pub enum Relation {
     Caller,
     Callee,
     Obligation,
+    /// A protocol row (referenced by a protocol implementation).
+    Protocol,
+    /// One slot provider of a protocol implementation (a function row).
+    Provider,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -200,7 +210,7 @@ pub fn load_graph(
     supported_versions: &[&str],
     options: GraphLoadOptions<'_>,
 ) -> Result<Graph> {
-    let manifest = read_manifest(path, supported_versions)?;
+    let (manifest, tables_of_profile) = read_profile(path, supported_versions)?;
     let mut graph = Graph::empty(manifest);
 
     let dependencies = graph
@@ -222,7 +232,7 @@ pub fn load_graph(
     }) {
         return Err(invalid("dependency language definition differs"));
     }
-    for table in TABLES {
+    for table in tables_of_profile {
         let mut entries: Vec<_> = read_index(path, table)?.into_iter().collect();
         entries.sort_unstable_by_key(|(_, offset)| *offset);
         if entries
@@ -318,15 +328,21 @@ impl Graph {
                 "resolve package dependencies before building the in-memory graph",
             ));
         }
-        if package.tables.len() != TABLES.len() {
+        if package
+            .tables
+            .keys()
+            .any(|table| !TABLES.contains(&table.as_str()))
+        {
             return Err(invalid("expected the declared SPG tables"));
         }
         let mut graph = Self::empty(package.manifest.clone());
+        // A package carries exactly the table set of its published profile:
+        // the earlier profile omits the protocol tables, and their absence
+        // is the profile boundary, not a missing table.
         for table in TABLES {
-            let rows = package
-                .tables
-                .get(table)
-                .ok_or_else(|| invalid(format!("missing SPG table {table}")))?;
+            let Some(rows) = package.tables.get(table) else {
+                continue;
+            };
             for (key, value) in rows {
                 let row = Row::parse(table, value.clone())?;
                 if row.primary_key().join(":") != *key {
@@ -511,6 +527,7 @@ impl Graph {
             calls.dedup();
         }
         super::structure::validate_graph(self)?;
+        super::protocol::validate_graph(self)?;
         Ok(())
     }
 }
@@ -537,6 +554,8 @@ impl Row {
             Self::StructureType(r) => vec![&r.type_hash],
             Self::StructureLayout(r) => vec![&r.layout_hash],
             Self::StructureBinding(r) => vec![&r.version_hash, &r.name],
+            Self::Protocol(r) => vec![&r.protocol_hash],
+            Self::ProtocolImplementation(r) => vec![&r.protocol_impl_hash],
             Self::VerificationObligation(r) => vec![&r.obligation_hash],
             Self::VerificationRun(r) => vec![&r.run_id],
         }
@@ -592,6 +611,43 @@ impl Row {
             Self::StructureBinding(r) => {
                 add(Version, "versions", &r.version_hash);
                 add(Structure, "structures", &r.struct_impl_hash);
+            }
+            Self::Protocol(r) => {
+                for slot in &r.slots {
+                    let slot = slot.as_object().ok_or_else(|| {
+                        invalid(format!("protocol {} slot must be an object", r.protocol_hash))
+                    })?;
+                    let signature = slot.get("function_signature_hash").and_then(Value::as_str)
+                        .ok_or_else(|| invalid(format!(
+                            "protocol {} slot must name its function signature",
+                            r.protocol_hash
+                        )))?;
+                    add(Signature, "function_signatures", signature);
+                    let contract = slot.get("public_contract_hash").and_then(Value::as_str)
+                        .ok_or_else(|| invalid(format!(
+                            "protocol {} slot must name its public contract",
+                            r.protocol_hash
+                        )))?;
+                    add(PublicContract, "contracts", contract);
+                }
+            }
+            Self::ProtocolImplementation(r) => {
+                add(Protocol, "protocols", &r.protocol_hash);
+                add(Structure, "structures", &r.struct_impl_hash);
+                for provider in &r.providers {
+                    let provider = provider.as_object().ok_or_else(|| {
+                        invalid(format!(
+                            "protocol implementation {} provider must be an object",
+                            r.protocol_impl_hash
+                        ))
+                    })?;
+                    let function = provider.get("impl_hash").and_then(Value::as_str)
+                        .ok_or_else(|| invalid(format!(
+                            "protocol implementation {} provider must name its function",
+                            r.protocol_impl_hash
+                        )))?;
+                    add(Provider, "functions", function);
+                }
             }
             Self::VerificationObligation(r) => {
                 add(Caller, "functions", &r.caller_impl_hash);

@@ -60,6 +60,55 @@ pub(super) fn behavioral_checks<'a>(
             }));
         }
     }
+    // C09: the slot-contract refinement duties of protocol providers. The
+    // check carries the protocol and implementation identities so the
+    // refinement job and its evidence are scoped to the exact conformance
+    // selection.
+    if let Some(implementations) = package.tables.get("protocol_implementations") {
+        for row in implementations.values() {
+            let (Some(protocol_impl_hash), Some(protocol_hash)) = (
+                row["protocol_impl_hash"].as_str(),
+                row["protocol_hash"].as_str(),
+            ) else {
+                continue;
+            };
+            let Some(protocol) =
+                package.tables.get("protocols").and_then(|rows| rows.get(protocol_hash))
+            else {
+                continue;
+            };
+            let Some(providers) = row["providers"].as_array() else {
+                continue;
+            };
+            for (slot, provider) in protocol["slots"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .zip(providers)
+            {
+                let (Some(slot_name), Some(implementation), Some(public)) = (
+                    slot["name"].as_str(),
+                    provider["impl_hash"].as_str(),
+                    slot["public_contract_hash"].as_str(),
+                ) else {
+                    continue;
+                };
+                if provider["slot"].as_str() != Some(slot_name)
+                    || !reachable.contains(implementation)
+                    || !needs_refinement(implementation, public)
+                {
+                    continue;
+                }
+                checks.entry(implementation).or_default().push(json!({
+                    "kind": "public_refinement", "contract_hash": public,
+                    "protocol_hash": protocol_hash,
+                    "protocol_impl_hash": protocol_impl_hash,
+                    "protocol_slot": slot_name,
+                    "struct_impl_hash": row["struct_impl_hash"],
+                }));
+            }
+        }
+    }
     for call in package.tables["verification_obligations"].values() {
         if call["kind"] != "call_compatibility" {
             continue;

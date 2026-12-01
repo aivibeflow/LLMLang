@@ -299,6 +299,71 @@ macro_rules! table_records {
                                 super::signature::validate_block(row["canonical_body"].as_str()
                                     .ok_or_else(|| invalid("canonical body must be source text"))?)?;
                             }
+                            "protocols" => {
+                                let name = row["name"].as_str()
+                                    .ok_or_else(|| invalid("missing protocol name"))?;
+                                super::structure::validate_qualified_name(name)?;
+                                for slot in row["slots"].as_array()
+                                    .ok_or_else(|| invalid("protocol slots must be an array"))?
+                                {
+                                    let slot = slot.as_object()
+                                        .filter(|slot| slot.len() == 3 && slot.contains_key("name")
+                                            && slot.contains_key("function_signature_hash")
+                                            && slot.contains_key("public_contract_hash"))
+                                        .ok_or_else(|| invalid(
+                                            "protocol slot must have exactly name, function_signature_hash, and public_contract_hash",
+                                        ))?;
+                                    super::structure::validate_identifier(
+                                        slot["name"].as_str()
+                                            .ok_or_else(|| invalid("protocol slot name must be a string"))?,
+                                    )?;
+                                    for (column, prefixed) in [
+                                        ("function_signature_hash", true),
+                                        // Function contract identities are
+                                        // bare content digests.
+                                        ("public_contract_hash", false),
+                                    ] {
+                                        let hash = slot[column].as_str().ok_or_else(|| invalid(
+                                            "protocol slot pins must be strings",
+                                        ))?;
+                                        let hex = if prefixed {
+                                            hash.strip_prefix("sha256:")
+                                                .ok_or_else(|| invalid(
+                                                    "protocol slot signature pins must use the sha256: prefix",
+                                                ))?
+                                        } else {
+                                            hash
+                                        };
+                                        super::check_hash(hex)?;
+                                    }
+                                }
+                            }
+                            "protocol_implementations" => {
+                                let hash = row["protocol_hash"].as_str()
+                                    .ok_or_else(|| invalid("missing protocol hash"))?;
+                                super::check_hash(hash.strip_prefix("sha256:")
+                                    .ok_or_else(|| invalid("invalid protocol hash"))?)?;
+                                super::structure::validate_structure_hash(row["struct_impl_hash"]
+                                    .as_str().ok_or_else(|| invalid("missing structure hash"))?)?;
+                                for provider in row["providers"].as_array()
+                                    .ok_or_else(|| invalid("providers must be an array"))?
+                                {
+                                    let provider = provider.as_object()
+                                        .filter(|provider| provider.len() == 2
+                                            && provider.contains_key("slot")
+                                            && provider.contains_key("impl_hash"))
+                                        .ok_or_else(|| invalid(
+                                            "provider entry must have exactly slot and impl_hash",
+                                        ))?;
+                                    super::structure::validate_identifier(provider["slot"]
+                                        .as_str().ok_or_else(|| invalid(
+                                            "provider slot name must be a string",
+                                        ))?)?;
+                                    let impl_hash = provider["impl_hash"].as_str()
+                                        .ok_or_else(|| invalid("provider function pin must be a string"))?;
+                                    super::check_hash(impl_hash)?;
+                                }
+                            }
                             _ => {}
                         }
                         if key != Self::key(table, row)? {
@@ -425,6 +490,17 @@ table_records! {
         version_hash: (true, "versionHash"),
         name: (true, "name"),
         struct_impl_hash: (true, "structImplHash"),
+    },
+    "protocols" => Protocol(ProtocolRecord) [protocol_hash] {
+        protocol_hash: (true, "protocolHash"),
+        name: (true, "name"),
+        slots: (true, "slots"),
+    },
+    "protocol_implementations" => ProtocolImplementation(ProtocolImplementationRecord) [protocol_impl_hash] {
+        protocol_impl_hash: (true, "protocolImplHash"),
+        protocol_hash: (true, "protocolHash"),
+        struct_impl_hash: (true, "structImplHash"),
+        providers: (true, "providers"),
     },
     "verification_obligations" => VerificationObligation(VerificationObligationRecord) [obligation_hash] {
         obligation_hash: (true, "obligationHash"),

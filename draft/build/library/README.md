@@ -123,13 +123,34 @@ with `Graph::get("bindings", &[version_hash, interface_hash, arch, os])`.
 The row map joins these four values with `:`. For example, a portable row
 with version key `v` and interface key `i` has storage key `v:i::`.
 
+## Protocols and exact implementations
+
+[ADR-054] dynamic protocols (language edition `1.5.8.0.0`) persist in the
+`protocols` and `protocol_implementations` tables. `Package::stage_protocol`
+validates the ordered slots — canonical signatures decoded by
+`decode_slot_signature` against the restricted `Self` receiver placeholder
+(`{"self": mode}` in the first parameter named `self`, concrete types
+elsewhere, no generics) and locally staged function-kind slot contracts —
+and hashes the canonical name and ordered slot pins under the edition's
+protocol domain. `Package::stage_protocol_implementation` checks the total
+provider map in slot order, provider platform independence, and callable
+compatibility (the provider signature must equal the slot signature with
+`substitute_self` applied for the implementation's receiver revision), and
+hashes protocol, receiver revision, and provider list into the
+implementation identity. `load_graph` recomputes both identities and
+rechecks every slot and provider reference; conformance is explicit and
+nothing resolves an implementation by method shape.
+
 ## Repository profile
 
 The draft specifies the storage contract and leaves the physical encoding to a
-profile. This crate uses `llmlang.spg.tables.v10`.
+profile. This crate writes `llmlang.spg.tables.v11` and still reads the
+published `llmlang.spg.tables.v10`, whose table set omits the two protocol
+tables; a reader that only knows the earlier profile reports its format
+boundary for the current manifest.
 
 - `manifest.json` contains `profile`, `language_version`, `language_component_registry_digest`, and `dependencies`.
-- Each of the thirteen tables has a lowercase `<table>.dump` and
+- Each table of the package's profile has a lowercase `<table>.dump` and
   `<table>.index.json`, even when empty. The index is a JSON object mapping
   lowercase SHA-256 hex digests to zero-based offsets at the start of a frame.
   Index keys are sorted and the compact encoding ends in a newline.

@@ -46,6 +46,8 @@ enum Table {
     Contracts,
     Functions,
     Interfaces,
+    Protocols,
+    ProtocolImplementations,
     Structures,
 }
 
@@ -55,6 +57,8 @@ impl Table {
             Self::Contracts => "contracts",
             Self::Functions => "functions",
             Self::Interfaces => "interfaces",
+            Self::Protocols => "protocols",
+            Self::ProtocolImplementations => "protocol_implementations",
             Self::Structures => "structures",
         }
     }
@@ -221,6 +225,63 @@ enum Operation {
     UnbindStructure {
         name: String,
         expected_structure: String,
+    },
+    /// Stage one canonical protocol with its ordered slots (ADR-054
+    /// `put_protocol`).
+    ///
+    /// Inputs: `id` is the request-scoped local ID; `name` is the qualified
+    /// protocol name; `slots` are ordered entries `{name, signature,
+    /// public_contract}` where `signature` is the canonical signature text
+    /// carrying the restricted `Self` receiver placeholder — `Self`, `&Self`,
+    /// or `&mut Self` as the first parameter named `self`, concrete types
+    /// elsewhere, no generics — and `public_contract` references a
+    /// function-kind contract by exact hash or local ID.
+    ///
+    /// Identity: the server decodes and validates every slot signature,
+    /// stages it in `function_signatures`, computes the exact protocol
+    /// identity under the edition's protocol domain from the canonical name
+    /// and ordered slot pins, and stages the row. Authored forms are not
+    /// accepted here: a protocol signature must already be canonical, so the
+    /// identity the client receives is exactly the identity the package
+    /// stores.
+    ///
+    /// Errors: non-structures editions, non-canonical or generic signatures,
+    /// unsupported `Self` placements (anywhere but the first parameter named
+    /// `self`), non-concrete other slot types, duplicate slot names, and
+    /// non-function slot contracts fail the whole batch. Restaging identical
+    /// content is idempotent.
+    PutProtocol {
+        id: String,
+        name: String,
+        slots: Vec<Value>,
+    },
+    /// Stage one exact protocol implementation (ADR-054
+    /// `put_protocol_implementation`).
+    ///
+    /// Inputs: `id` is the request-scoped local ID; `protocol` and
+    /// `structure` resolve by exact hash or local ID (the protocol and the
+    /// receiver revision must both be staged in this package); `providers`
+    /// is the total provider map keyed by slot name, each provider
+    /// referencing a function by exact hash or local ID.
+    ///
+    /// Identity: the server orders the provider list by the protocol's slot
+    /// order, checks that every slot occurs exactly once, requires every
+    /// provider to be a platform-independent function (`arch` and `os`
+    /// empty), checks callable compatibility — the provider signature must
+    /// equal the slot signature with the implementation's receiver revision
+    /// substituted for `Self` — and computes the implementation identity
+    /// under the edition's protocol-implementation domain.
+    ///
+    /// Errors: unresolved references, incomplete or unknown provider maps,
+    /// out-of-order maps, platform-scoped providers, and wrong receivers (a
+    /// provider on another revision or another receiver mode) fail the whole
+    /// batch. Conformance is exact and explicitly selected: the staged row is
+    /// the only conformance evidence.
+    PutProtocolImplementation {
+        id: String,
+        protocol: Reference,
+        structure: Reference,
+        providers: BTreeMap<String, Reference>,
     },
     Bind {
         interface: Reference,
@@ -549,6 +610,10 @@ fn local_id(operation: &Operation) -> Option<(&str, Table)> {
         Operation::PutInterface { id, .. } => Some((id, Table::Interfaces)),
         Operation::PutStateContract { id, .. } => Some((id, Table::Contracts)),
         Operation::PutStructure { id, .. } => Some((id, Table::Structures)),
+        Operation::PutProtocol { id, .. } => Some((id, Table::Protocols)),
+        Operation::PutProtocolImplementation { id, .. } => {
+            Some((id, Table::ProtocolImplementations))
+        }
         _ => None,
     }
 }
@@ -696,6 +761,32 @@ fn local_references(operation: &Operation) -> Result<Vec<(String, Table)>> {
             }
             structure_pins(declaration, &mut refs)?;
         }
+        Operation::PutProtocol { slots, .. } => {
+            for slot in slots {
+                let entry = slot
+                    .as_object()
+                    .ok_or_else(|| invalid("a protocol slot entry must be an object"))?;
+                let reference = entry
+                    .get("public_contract")
+                    .ok_or_else(|| invalid("a protocol slot entry requires public_contract"))?;
+                let reference: Reference = serde_json::from_value(reference.clone())
+                    .map_err(|error| invalid(error.to_string()))?;
+                push(&reference, Table::Contracts, &mut refs);
+            }
+        }
+        Operation::PutProtocolImplementation {
+            protocol,
+            structure,
+            providers,
+            ..
+        } => {
+            push(protocol, Table::Protocols, &mut refs);
+            push(structure, Table::Structures, &mut refs);
+            for (slot, reference) in providers {
+                require_text(slot, "slot name")?;
+                push(reference, Table::Functions, &mut refs);
+            }
+        }
         _ => {}
     }
     Ok(refs)
@@ -710,8 +801,9 @@ impl Locals {
     fn resolve(&self, reference: &Reference, table: Table) -> Result<String> {
         match reference {
             Reference::Hash(key) => {
-                if table == Table::Structures {
-                    // Structure identities use the golden sha256: spelling.
+                if matches!(table, Table::Structures | Table::Protocols) {
+                    // Structure and protocol identities use the golden
+                    // sha256: spelling.
                     validate_structure_hash(key).map_err(|error| invalid(error.to_string()))?;
                 } else {
                     require_hash(key, "reference")?;
@@ -1070,6 +1162,98 @@ fn put(
                 .map_err(|error| invalid(error.to_string()))?;
             Ok(identities.struct_impl_hash)
         }
+        Operation::PutProtocol { name, slots, .. } => {
+            let mut staged = Vec::new();
+            for slot in slots {
+                let entry = slot
+                    .as_object()
+                    .ok_or_else(|| invalid("a protocol slot entry must be an object"))?;
+                if entry.len() != 3
+                    || !entry.contains_key("name")
+                    || !entry.contains_key("signature")
+                    || !entry.contains_key("public_contract")
+                {
+                    return Err(invalid(
+                        "a protocol slot entry must have exactly name, signature, and public_contract",
+                    ));
+                }
+                let slot_name = entry["name"]
+                    .as_str()
+                    .ok_or_else(|| invalid("a protocol slot name must be a string"))?;
+                let signature = entry["signature"]
+                    .as_str()
+                    .ok_or_else(|| invalid("a protocol slot signature must be canonical text"))?;
+                let contract: Reference = serde_json::from_value(entry["public_contract"].clone())
+                    .map_err(|error| invalid(error.to_string()))?;
+                let contract = locals.resolve(&contract, Table::Contracts)?;
+                // The canonical signature is validated against the
+                // restricted Self rules and staged under its exact identity;
+                // the slot pins the staged identity.
+                let decoded = llmlang_spg::decode_slot_signature(&package.manifest, signature)
+                    .map_err(|error| invalid(error.to_string()))?;
+                let signature_hash = package
+                    .stage_function_signature(&decoded.typed)
+                    .map_err(|error| invalid(error.to_string()))?;
+                staged.push(llmlang_spg::ProtocolSlot {
+                    name: slot_name.to_owned(),
+                    function_signature_hash: signature_hash,
+                    public_contract_hash: contract,
+                });
+            }
+            let identity = package
+                .stage_protocol(name, &staged)
+                .map_err(|error| invalid(error.to_string()))?;
+            Ok(identity)
+        }
+        Operation::PutProtocolImplementation {
+            protocol,
+            structure,
+            providers,
+            ..
+        } => {
+            let protocol_hash = locals.resolve(protocol, Table::Protocols)?;
+            let struct_impl_hash = locals.resolve(structure, Table::Structures)?;
+            let staged_protocol = package
+                .tables
+                .get("protocols")
+                .and_then(|rows| rows.get(&protocol_hash))
+                .cloned()
+                .ok_or_else(|| missing(format!("protocol {protocol_hash} is not staged in this package")))?;
+            let slots = staged_protocol["slots"]
+                .as_array()
+                .ok_or_else(|| invalid("protocol slots must be an array"))?
+                .to_vec();
+            // The provider map is total and stored in protocol slot order.
+            let mut ordered = Vec::new();
+            for slot in &slots {
+                let slot_name = slot["name"]
+                    .as_str()
+                    .ok_or_else(|| invalid("a protocol slot name must be a string"))?;
+                let Some(reference) = providers.get(slot_name) else {
+                    return Err(invalid(format!(
+                        "the provider map is incomplete: slot {slot_name:?} has no provider"
+                    )));
+                };
+                let provider = locals.resolve(reference, Table::Functions)?;
+                ordered.push((slot_name.to_owned(), provider));
+            }
+            if ordered.len() != providers.len() {
+                let known: BTreeSet<_> = ordered.iter().map(|(slot, _)| slot.as_str()).collect();
+                let unknown = providers
+                    .keys()
+                    .filter(|slot| !known.contains(slot.as_str()))
+                    .cloned()
+                    .collect::<Vec<_>>();
+                return Err(invalid(format!(
+                    "the provider map names slots outside the protocol: {}",
+                    unknown.join(", ")
+                )));
+            }
+            let identity = package
+                .stage_protocol_implementation(&protocol_hash, &struct_impl_hash, &ordered)
+                .map_err(|error| invalid(error.to_string()))?;
+            Ok(identity)
+        }
         _ => unreachable!("only creations have local IDs"),
     }
 }
@@ -1150,12 +1334,14 @@ fn references_to(
     for (id, function) in &package.tables["functions"] {
         let found = match table {
             Table::Contracts => function["provided_contract_hash"].as_str() == Some(hash),
-            Table::Functions | Table::Interfaces | Table::Structures => false,
+            Table::Functions | Table::Interfaces | Table::Structures | Table::Protocols
+            | Table::ProtocolImplementations => false,
         };
         let pin = match table {
             Table::Contracts => Some("required_contract_hash"),
             Table::Functions => Some("callee_impl_hash"),
-            Table::Interfaces | Table::Structures => None,
+            Table::Interfaces | Table::Structures | Table::Protocols
+            | Table::ProtocolImplementations => None,
         };
         let mut found_in_ir = false;
         if let Some(pin) = pin {
@@ -1397,9 +1583,12 @@ pub(crate) fn apply(
                 identity,
                 expected_hash,
             } => {
-                if table == Table::Structures {
+                if matches!(
+                    table,
+                    Table::Structures | Table::Protocols | Table::ProtocolImplementations
+                ) {
                     return Err(invalid(
-                        "structure revisions are immutable; a declaration stays addressable by its exact identity",
+                        "structure and protocol revisions are immutable; they stay addressable by their exact identities",
                     ));
                 }
                 let current = row(&candidate, table, &identity)?;
@@ -1463,7 +1652,9 @@ pub(crate) fn apply(
             // Creations are applied by create_objects; they carry no
             // selection effects and no removed-object seeds.
             | Operation::PutStateContract { .. }
-            | Operation::PutStructure { .. } => {}
+            | Operation::PutStructure { .. }
+            | Operation::PutProtocol { .. }
+            | Operation::PutProtocolImplementation { .. } => {}
         }
     }
     for ((_, identity), table) in removed {
@@ -1980,5 +2171,263 @@ mod tests {
         assert!(error
                 .message
                 .contains("state contracts require language edition 1.5.8.0.0"), "{}", error.message);
+    }
+
+    /// C09 authoring: the declaration batch binds the receiver structure.
+    fn protocol_declaration_operations() -> Value {
+        json!([
+            {"op": "set_version", "version": "1.0.0", "expected_version": null},
+            {"op": "put_structure", "id": "account",
+             "declaration": {"name": "bank.Account",
+                             "fields": [{"name": "balance", "type": "I64"}],
+                             "parents": [], "field_access": "owner",
+                             "copy_policy": "structural"},
+             "representation_requirements": {}},
+            {"op": "bind_structure", "name": "bank.Account",
+             "structure": {"local": "account"}, "expected_structure": null},
+        ])
+    }
+
+    /// C09 authoring: the writer batch stages a provider method, a slot
+    /// contract, a protocol, and its exact implementation. Authored catalog
+    /// names resolve against the selected version at creation time, so the
+    /// declaration batch precedes this one.
+    fn protocol_operations(account: &str) -> Value {
+        json!([
+            {"op": "put_contract", "id": "slot_contract",
+             "rules": [{"kind": "requires", "predicate": "amount >= 0"},
+                       {"kind": "ensures", "predicate": "result >= 0"}]},
+            {"op": "put_function", "id": "provider",
+             "signature": "(self: &bank.Account, amount: I64) -> I64",
+             "canonical_body": "self.balance + amount",
+             "provided_contract": {"local": "slot_contract"}},
+            {"op": "put_protocol", "id": "drawable", "name": "bank.Depositable",
+             "slots": [{"name": "deposit",
+                        "signature": "(self: {\"self\":\"shared\"}, amount: I64) -> I64",
+                        "public_contract": {"local": "slot_contract"}}]},
+            {"op": "put_protocol_implementation", "id": "impl",
+             "protocol": {"local": "drawable"}, "structure": account,
+             "providers": {"deposit": {"local": "provider"}}},
+        ])
+    }
+
+    #[test]
+    fn protocols_and_implementations_author_with_deterministic_identities() {
+        let mut package = structures_package();
+        let mut selection = Selection::default();
+        apply(&mut package, &mut selection, protocol_declaration_operations()).unwrap();
+        let account = selection.structures["bank.Account"].clone();
+        let first = apply(&mut package, &mut selection, protocol_operations(&account)).unwrap();
+        let protocol = &first.identities["drawable"];
+        let implementation = &first.identities["impl"];
+        assert!(protocol.starts_with("sha256:"));
+        assert!(implementation.starts_with("sha256:"));
+        let provider = &first.identities["provider"];
+
+        // The rows carry the ADR payload; the provider map is stored in
+        // protocol slot order.
+        let row = &package.tables["protocols"][protocol];
+        assert_eq!(row["name"], json!("bank.Depositable"));
+        let slot_signature = row["slots"][0]["function_signature_hash"]
+            .as_str()
+            .unwrap();
+        let content = &package.tables["function_signatures"][slot_signature]
+            ["function_signature_content"];
+        assert_eq!(
+            content,
+            &json!("(self: {\"self\":\"shared\"}, amount: I64) -> I64"),
+        );
+        let row = &package.tables["protocol_implementations"][implementation];
+        assert_eq!(row["protocol_hash"], json!(protocol));
+        assert_eq!(row["struct_impl_hash"], json!(account));
+        assert_eq!(
+            row["providers"],
+            json!([{"slot": "deposit", "impl_hash": provider}])
+        );
+        check_identities(&package, &selection).unwrap();
+
+        // Restaging identical content is idempotent: the same batch yields
+        // the same identities.
+        let repackaged = apply(&mut package, &mut selection, protocol_operations(&account)).unwrap();
+        assert_eq!(repackaged.identities["drawable"], *protocol);
+        assert_eq!(repackaged.identities["impl"], *implementation);
+
+        // A different provider body is a different function and a different
+        // implementation identity; the protocol identity is unchanged.
+        let mut changed = protocol_operations(&account).to_string();
+        changed = changed.replace("self.balance + amount", "amount * 2");
+        let changed: Value = serde_json::from_str(&changed).unwrap();
+        let second = apply(&mut package, &mut selection, changed).unwrap();
+        assert_eq!(second.identities["drawable"], *protocol);
+        assert_ne!(second.identities["impl"], *implementation);
+        assert_ne!(second.identities["provider"], *provider);
+        check_identities(&package, &selection).unwrap();
+    }
+
+    #[test]
+    fn protocol_batch_negatives_leave_the_revision_intact() {
+        let mut package = structures_package();
+        let mut selection = Selection::default();
+        apply(&mut package, &mut selection, protocol_declaration_operations()).unwrap();
+        let account = selection.structures["bank.Account"].clone();
+        let accepted = apply(&mut package, &mut selection, protocol_operations(&account)).unwrap();
+        let drawable = accepted.identities["drawable"].clone();
+        let slot_contract = accepted.identities["slot_contract"].clone();
+        let provider_hash = accepted.identities["provider"].clone();
+
+        let previous = package.clone();
+        // Duplicate slot names are rejected.
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "put_protocol", "id": "dup", "name": "bank.Dup",
+             "slots": [
+                 {"name": "deposit",
+                  "signature": "(self: {\"self\":\"shared\"}, amount: I64) -> I64",
+                  "public_contract": {"local": "slot"}},
+                 {"name": "deposit",
+                  "signature": "(self: {\"self\":\"shared\"}, amount: I64) -> I64",
+                  "public_contract": {"local": "slot"}},
+             ]},
+            {"op": "put_contract", "id": "slot", "rules": []},
+        ]))
+        .unwrap_err();
+        assert!(error.message.contains("duplicate protocol slot"), "{}", error.message);
+        assert_eq!(package, previous);
+
+        // Unsupported Self placement: Self outside the receiver.
+        for signature in [
+            "(amount: I64, self: {\"self\":\"shared\"}) -> I64",
+            "(self: {\"self\":\"shared\"}, other: {\"self\":\"owning\"}) -> I64",
+            "(self: {\"self\":\"shared\"}, amount: I64) -> {\"self\":\"owning\"}",
+        ] {
+            let error = apply(&mut package, &mut selection, json!([
+                {"op": "put_protocol", "id": "misplaced", "name": "bank.Misplaced",
+                 "slots": [{"name": "deposit", "signature": signature,
+                            "public_contract": {"local": "slot"}}]},
+                {"op": "put_contract", "id": "slot", "rules": []},
+            ]))
+            .unwrap_err();
+            assert!(
+                error.message.contains("Self"),
+                "{signature}: {}",
+                error.message
+            );
+            assert_eq!(package, previous);
+        }
+
+        // A slot contract must be a function contract.
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "put_state_contract", "id": "state", "kind": "structure",
+             "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+                 {"name": "balance", "type": "I64"}]}}],
+                 "compatibility": "static"},
+             "rules": []},
+            {"op": "put_protocol", "id": "stateful", "name": "bank.Stateful",
+             "slots": [{"name": "deposit",
+                        "signature": "(self: {\"self\":\"shared\"}, amount: I64) -> I64",
+                        "public_contract": {"local": "state"}}]},
+        ]))
+        .unwrap_err();
+        assert!(error.message.contains("function contract"), "{}", error.message);
+        assert_eq!(package, previous);
+
+        // A missing provider slot is rejected; an unknown slot name too.
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "put_protocol_implementation", "id": "incomplete",
+             "protocol": drawable, "structure": account,
+             "providers": {}},
+        ]))
+        .unwrap_err();
+        assert!(error.message.contains("minProperties") || error.message.contains("incomplete") || error.message.contains("every slot"), "{}", error.message);
+        assert_eq!(package, previous);
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "put_protocol_implementation", "id": "incomplete",
+             "protocol": drawable, "structure": account,
+             "providers": {"deposit": provider_hash, "steal": provider_hash}},
+        ]))
+        .unwrap_err();
+        assert!(error.message.contains("outside the protocol"), "{}", error.message);
+        assert_eq!(package, previous);
+
+        // A wrong receiver: the provider's receiver mode disagrees with the
+        // slot.
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "put_function", "id": "exclusive_provider",
+             "signature": "(self: &mut bank.Account, amount: I64) -> I64",
+             "canonical_body": "self.balance + amount",
+             "provided_contract": slot_contract},
+            {"op": "put_protocol_implementation", "id": "wrong",
+             "protocol": drawable, "structure": account,
+             "providers": {"deposit": {"local": "exclusive_provider"}}},
+        ]))
+        .unwrap_err();
+        assert!(
+            error.message.contains("does not match the slot signature"),
+            "{}",
+            error.message
+        );
+        assert_eq!(package, previous);
+
+        // A platform-scoped function cannot provide a slot directly.
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "put_function", "id": "scoped_provider",
+             "signature": "(self: &bank.Account, amount: I64) -> I64",
+             "canonical_body": "self.balance + amount",
+             "provided_contract": slot_contract,
+             "arch": "x86_64", "os": "linux"},
+            {"op": "put_protocol_implementation", "id": "scoped",
+             "protocol": drawable, "structure": account,
+             "providers": {"deposit": {"local": "scoped_provider"}}},
+        ]))
+        .unwrap_err();
+        assert!(error.message.contains("platform-independent"), "{}", error.message);
+        assert_eq!(package, previous);
+
+        // An unresolved provider reference fails the batch.
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "put_protocol_implementation", "id": "unresolved",
+             "protocol": drawable, "structure": account,
+             "providers": {"deposit": {"local": "ghost"}}},
+        ]))
+        .unwrap_err();
+        assert_eq!(error.code, "MissingReference");
+        assert_eq!(package, previous);
+
+        // A different receiver revision is a wrong receiver.
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "put_structure", "id": "vault",
+             "declaration": {"name": "bank.Vault",
+                             "fields": [{"name": "balance", "type": "I64"}],
+                             "parents": [], "field_access": "owner",
+                             "copy_policy": "structural"},
+             "representation_requirements": {}},
+            {"op": "put_protocol_implementation", "id": "other",
+             "protocol": drawable, "structure": {"local": "vault"},
+             "providers": {"deposit": provider_hash}},
+        ]))
+        .unwrap_err();
+        assert!(
+            error.message.contains("does not match the slot signature"),
+            "{}",
+            error.message
+        );
+        assert_eq!(package, previous);
+    }
+
+    #[test]
+    fn removing_a_protocol_revision_is_rejected() {
+        let mut package = structures_package();
+        let mut selection = Selection::default();
+        apply(&mut package, &mut selection, protocol_declaration_operations()).unwrap();
+        let account = selection.structures["bank.Account"].clone();
+        let accepted = apply(&mut package, &mut selection, protocol_operations(&account)).unwrap();
+        let drawable = accepted.identities["drawable"].clone();
+        let previous = package.clone();
+        let error = apply(&mut package, &mut selection, json!([
+            {"op": "remove_object", "table": "protocols", "identity": drawable,
+             "expected_hash": drawable},
+        ]))
+        .unwrap_err();
+        assert!(error.message.contains("immutable"), "{}", error.message);
+        assert_eq!(package, previous);
     }
 }

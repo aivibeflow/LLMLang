@@ -1265,7 +1265,7 @@ def check_committed_library(client, executable, root, python):
     ]))
     committed = client.call("commit_workspace", scope(workspace, applied["revision"]))
     package = Path(committed["package_path"])
-    assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v10"
+    assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v11"
     assert all("profile" not in row and "typedSignature" not in row for row in json.loads((package / "contracts.json").read_text()))
     with server(executable, root / "reloaded", python) as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
@@ -4381,6 +4381,375 @@ def verification_run_entries(report):
     return entries
 
 
+PROTOCOL_SLOT_SIGNATURE = '(self: {"self":"exclusive"}, amount: I64) -> I64'
+# Refinement rules stay single-predicate: the floating contour's predicate
+# grammar has no conjunction operator, so conjunctions spell as separate
+# rules.
+PROTOCOL_REQUIRES = ["amount >= 0", "amount <= 1000"]
+PROTOCOL_INVARIANT = "self.balance >= 0 && self.balance <= 1000000000"
+
+
+def protocol_declaration_operations():
+    """The receiver declaration: a contracted account whose balance stays
+    nonnegative and bounded (C09 writer batches resolve authored names
+    against the selection, so the declaration batch precedes them)."""
+    return [
+        {"op": "set_version", "version": "1.0.0", "expected_version": None},
+        {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+         "state_signature": {
+             "roles": [{"name": "self", "shape": {"fields": [
+                 {"name": "balance", "type": "I64"}]}}],
+             "compatibility": "static"},
+         "rules": [{"kind": "invariant", "predicate": PROTOCOL_INVARIANT,
+                    "check_boundary": "operation_exit"}]},
+        {"op": "put_structure", "id": "account",
+         "declaration": {"name": "deposits.Account",
+                         "fields": [{"name": "balance", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": local("account_contract"),
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": "deposits.Account",
+         "structure": local("account"), "expected_structure": None},
+    ]
+
+
+def protocol_writer_operations(account):
+    """The writer batch: one exclusive-receiver provider whose provided
+    contract is strictly stronger than the slot's public contract (the
+    guarded write bounds the result), the protocol, and its exact
+    implementation."""
+    return [
+        {"op": "put_contract", "id": "slot_contract", "rules": [
+            *[{"kind": "requires", "predicate": bound} for bound in PROTOCOL_REQUIRES],
+            {"kind": "ensures", "predicate": "result >= 0"},
+        ]},
+        {"op": "put_contract", "id": "provider_contract", "rules": [
+            *[{"kind": "requires", "predicate": bound} for bound in PROTOCOL_REQUIRES],
+            {"kind": "ensures", "predicate": "result >= 0"},
+            {"kind": "ensures", "predicate": "result <= 1000000000"},
+        ]},
+        {"op": "put_function", "id": "provider",
+         "signature": "(self: &mut deposits.Account, amount: I64) -> I64",
+         "canonical_body":
+             "{ if self.balance <= 999999000 { self.balance = self.balance + amount; } self.balance }",
+         "provided_contract": local("provider_contract")},
+        {"op": "put_protocol", "id": "protocol", "name": "deposits.Depositable",
+         "slots": [{"name": "credit", "signature": PROTOCOL_SLOT_SIGNATURE,
+                    "public_contract": local("slot_contract")}]},
+        {"op": "put_protocol_implementation", "id": "impl",
+         "protocol": local("protocol"), "structure": account,
+         "providers": {"credit": {"local": "provider"}}},
+    ]
+
+
+def check_protocol_positive(client, executable, root, python, sink):
+    """Round-trip a protocol and its implementation with deterministic
+    hashes, complete typed dependencies, and the matching refinement
+    evidence (C09 acceptance)."""
+    workspace = client.call("create_package", {"name": "deposits", "language_version": "1.5.8.0.0"})
+    ws = workspace["workspace_id"]
+    applied = client.call("apply_change_set",
+                          apply_request(ws, 0, "decl", protocol_declaration_operations()))
+    account = applied["identities"]["account"]
+    writers = client.call("apply_change_set", apply_request(
+        ws, applied["revision"], "writers", protocol_writer_operations(account)))
+    identities = writers["identities"]
+    assert set(identities) >= {"slot_contract", "provider_contract", "provider",
+                               "protocol", "impl"}, identities
+    protocol, implementation, provider = (identities["protocol"],
+                                          identities["impl"], identities["provider"])
+    assert protocol.startswith("sha256:") and implementation.startswith("sha256:")
+
+    # The typed dependency surface: the protocol pins its slot signature and
+    # public contract; the implementation pins protocol, receiver revision,
+    # and provider.
+    uri = f"llmlang://workspace/{ws}"
+    protocol_view = read_object(client, object_uri(uri, "protocols", protocol))
+    relations = {link["relation"] for link in protocol_view["outgoing"]}
+    assert {"Signature", "PublicContract"} <= relations, protocol_view
+    implementation_view = read_object(client, object_uri(uri, "protocol_implementations", implementation))
+    relations = {link["relation"] for link in implementation_view["outgoing"]}
+    assert {"Protocol", "Structure", "Provider"} <= relations, implementation_view
+
+    # Verification proves the refinement duty over the scalar projection and
+    # the receiver state obligations of the provider at its known receiver
+    # revision.
+    verified = client.call("verify_workspace", scope(workspace, writers["revision"]))
+    assert verified["report"]["ok"] and verified["failures"] == [], verified
+    floating = verified["report"]["report"].get("floating_checks") or []
+    refinement = [check for check in floating
+                  if check["kind"] == "public_refinement"
+                  and check["implementation_hash"] == provider]
+    assert refinement and refinement[0]["status"] == "VERIFIED", verified
+    state_checks = verified["report"]["report"]["state_checks"]["functions"]
+    provider_state = [check for check in state_checks if check["impl_hash"] == provider]
+    assert provider_state and all(check["body"] == "verified" for check in provider_state), verified
+
+    # An ordinary export so the package can publish.
+    exports = client.call("apply_change_set", apply_request(ws, writers["revision"], "exports", [
+        {"op": "put_contract", "id": "fn_contract",
+         "rules": [{"kind": "ensures", "predicate": "result == 42"}]},
+        {"op": "put_function", "id": "answer", "signature": "() -> I64",
+         "canonical_body": [["return", ["i64", 42]]],
+         "provided_contract": local("fn_contract")},
+        {"op": "put_interface", "id": "public", "name": "deposits.answer",
+         "public_contract": local("fn_contract")},
+        {"op": "bind", "interface": local("public"),
+         "implementation": local("answer"), "expected_implementation": None},
+    ]))
+    committed = client.call("commit_workspace", scope(workspace, exports["revision"]))
+    sink["identities"] = identities
+    sink["account"] = account
+    sink["protocol_row"] = protocol_view["row"]
+    sink["protocol_view_hash"] = protocol_view["content_hash"]
+    sink["implementation_row"] = implementation_view["row"]
+    return workspace, committed, identities, account
+
+
+def check_protocol_conformance(executable, root, python):
+    """C09 acceptance: persist protocols and check exact implementations —
+    round-trip through a fresh import, independent rejects, a new provider
+    changing the implementation hash and its matching evidence, and the
+    refinement and state-obligation gates."""
+    sink = {}
+    with server(executable, root / "protocol-state", python) as client:
+        workspace, committed, identities, account = check_protocol_positive(
+            client, executable, root, python, sink)
+        ws = workspace["workspace_id"]
+        # Round-trip: import the dump into a fresh server; the protocol and
+        # implementation rows arrive byte-identical under the same
+        # deterministic identities.
+        with server(executable, root / "protocol-import", python) as fresh:
+            loaded = fresh.call("import_package", {"path": committed["package_path"]})
+            assert loaded["snapshot_id"] == committed["snapshot_id"]
+            snapshot = f"llmlang://snapshot/{loaded['snapshot_id']}"
+            protocol = identities["protocol"]
+            implementation = identities["impl"]
+            imported = read_object(fresh, object_uri(snapshot, "protocols", protocol))
+            assert imported["row"] == sink["protocol_row"], imported
+            assert imported["content_hash"] == sink["protocol_view_hash"], imported
+            imported_impl = read_object(fresh, object_uri(
+                snapshot, "protocol_implementations", implementation))
+            assert imported_impl["row"] == sink["implementation_row"], imported_impl
+
+            # Independent authoring rejects; each failed ChangeSet leaves the
+            # reopened revision intact.
+            reopened = fresh.call("open_workspace", {"snapshot_id": loaded["snapshot_id"]})
+            fresh_ws = reopened["workspace_id"]
+            revision = reopened["revision"]
+            slot_contract = identities["slot_contract"]
+            provider = identities["provider"]
+
+            def rejects(key, operations, needle=None):
+                nonlocal revision
+                failed = fresh.call("apply_change_set", apply_request(
+                    fresh_ws, revision, key, operations), succeeds=False)
+                assert failed.get("code") in ("InvalidArguments", "MissingReference", "Conflict"), failed
+                if needle:
+                    assert needle in json.dumps(failed), (needle, failed)
+                inspected = fresh.call("inspect_workspace", {"workspace_id": fresh_ws})
+                assert inspected["revision"] == revision, inspected
+
+            rejects("missing-slot", [
+                {"op": "put_protocol_implementation", "id": "incomplete",
+                 "protocol": protocol, "structure": account, "providers": {}},
+            ], "provider map is incomplete")
+            rejects("duplicate-slot", [
+                {"op": "put_protocol", "id": "dup", "name": "deposits.Dup",
+                 "slots": [
+                     {"name": "credit", "signature": PROTOCOL_SLOT_SIGNATURE,
+                      "public_contract": slot_contract},
+                     {"name": "credit", "signature": PROTOCOL_SLOT_SIGNATURE,
+                      "public_contract": slot_contract},
+                 ]},
+            ], "duplicate protocol slot")
+            rejects("unresolved-method", [
+                {"op": "put_protocol_implementation", "id": "unresolved",
+                 "protocol": protocol, "structure": account,
+                 "providers": {"credit": {"local": "ghost"}}},
+            ], "ghost")
+            rejects("wrong-receiver", [
+                {"op": "put_function", "id": "shared_provider",
+                 "signature": "(self: &deposits.Account, amount: I64) -> I64",
+                 "canonical_body": "{ self.balance + amount }",
+                 "provided_contract": slot_contract},
+                {"op": "put_protocol_implementation", "id": "wrong",
+                 "protocol": protocol, "structure": account,
+                 "providers": {"credit": {"local": "shared_provider"}}},
+            ], "does not match the slot signature")
+            rejects("platform-scoped-provider", [
+                {"op": "put_function", "id": "scoped_provider",
+                 "signature": "(self: &mut deposits.Account, amount: I64) -> I64",
+                 "canonical_body": "{ self.balance = self.balance + amount; self.balance }",
+                 "provided_contract": slot_contract, "arch": "x86_64", "os": "linux"},
+                {"op": "put_protocol_implementation", "id": "scoped",
+                 "protocol": protocol, "structure": account,
+                 "providers": {"credit": {"local": "scoped_provider"}}},
+            ], "platform-independent")
+            rejects("unsupported-self-placement", [
+                {"op": "put_protocol", "id": "misplaced", "name": "deposits.Misplaced",
+                 "slots": [{"name": "credit",
+                            "signature": '(self: {"self":"shared"}, x: {"self":"owning"}) -> I64',
+                            "public_contract": slot_contract}]},
+            ], "Self")
+
+            # A new provider changes the implementation hash and the matching
+            # evidence: the refinement proof names the new provider.
+            writers = fresh.call("apply_change_set", apply_request(
+                fresh_ws, revision, "new-version", [
+                    # The replacement publishes as a new package version;
+                    # the version switch is its own batch so the writer
+                    # batch's authored names resolve against the selection.
+                    {"op": "set_version", "version": "1.1.0", "expected_version": "1.0.0"},
+                ]))
+            revision = fresh.call("inspect_workspace", {"workspace_id": fresh_ws})["revision"]
+            writers = fresh.call("apply_change_set", apply_request(
+                fresh_ws, revision, "new-provider", [
+                    {"op": "put_contract", "id": "new_contract", "rules": [
+                        {"kind": "requires", "predicate": "amount >= 0"},
+                        {"kind": "requires", "predicate": "amount <= 1000"},
+                        {"kind": "ensures", "predicate": "result >= 0"},
+                        {"kind": "ensures", "predicate": "result <= 1000000000"},
+                    ]},
+                    {"op": "put_function", "id": "new_provider",
+                     "signature": "(self: &mut deposits.Account, amount: I64) -> I64",
+                     "canonical_body":
+                         "{ if self.balance + amount <= 1000000000 { self.balance = self.balance + amount; } self.balance }",
+                     "provided_contract": local("new_contract")},
+                    {"op": "put_protocol_implementation", "id": "impl2",
+                     "protocol": protocol, "structure": account,
+                     "providers": {"credit": {"local": "new_provider"}}},
+                ]))
+            revision = writers["revision"]
+            assert writers["identities"]["impl2"] != implementation, writers
+            fresh_uri = f"llmlang://workspace/{fresh_ws}"
+            protocol_row = read_object(fresh, object_uri(fresh_uri, "protocols", protocol))["row"]
+            assert protocol_row == sink["protocol_row"], protocol_row
+            verified = fresh.call("verify_workspace", scope(reopened, revision))
+            assert verified["report"]["ok"], verified
+            floating = verified["report"]["report"].get("floating_checks") or []
+            refinement = [check for check in floating
+                          if check["kind"] == "public_refinement"
+                          and check["implementation_hash"] == writers["identities"]["new_provider"]]
+            assert refinement and refinement[0]["status"] == "VERIFIED", verified
+            fresh.call("commit_workspace", scope(reopened, revision))
+
+    # A stronger precondition and a weaker guarantee are rejected at
+    # verification: the refinement proof gates publication.
+    with server(executable, root / "protocol-stronger", python) as client:
+        workspace = client.call("create_package", {"name": "deposits", "language_version": "1.5.8.0.0"})
+        ws = workspace["workspace_id"]
+        applied = client.call("apply_change_set",
+                              apply_request(ws, 0, "decl", protocol_declaration_operations()))
+        account = applied["identities"]["account"]
+        bad = client.call("apply_change_set", apply_request(
+            ws, applied["revision"], "writers", [
+                {"op": "put_contract", "id": "slot_contract", "rules": [
+                    {"kind": "requires", "predicate": "amount >= 0"},
+                    {"kind": "ensures", "predicate": "result >= 0"},
+                ]},
+                # The provider demands more than the slot demands: a
+                # stronger public precondition.
+                {"op": "put_contract", "id": "provider_contract", "rules": [
+                    {"kind": "requires", "predicate": "amount >= 1"},
+                    {"kind": "requires", "predicate": "amount <= 1000"},
+                    {"kind": "ensures", "predicate": "result >= 0"},
+                ]},
+                {"op": "put_function", "id": "provider",
+                 "signature": "(self: &mut deposits.Account, amount: I64) -> I64",
+                 "canonical_body":
+                     "{ if self.balance <= 999999000 { self.balance = self.balance + amount; } self.balance }",
+                 "provided_contract": local("provider_contract")},
+                {"op": "put_protocol", "id": "protocol", "name": "deposits.Depositable",
+                 "slots": [{"name": "credit", "signature": PROTOCOL_SLOT_SIGNATURE,
+                            "public_contract": local("slot_contract")}]},
+                {"op": "put_protocol_implementation", "id": "impl",
+                 "protocol": local("protocol"), "structure": account,
+                 "providers": {"credit": {"local": "provider"}}},
+            ]))
+        rejected = client.call("verify_workspace", scope(workspace, bad["revision"]))
+        assert not rejected["report"]["ok"], rejected
+        assert any(failure["kind"] == "provider-precondition"
+                   for failure in rejected["failures"]), rejected
+
+    with server(executable, root / "protocol-weaker", python) as client:
+        workspace = client.call("create_package", {"name": "deposits", "language_version": "1.5.8.0.0"})
+        ws = workspace["workspace_id"]
+        applied = client.call("apply_change_set",
+                              apply_request(ws, 0, "decl", protocol_declaration_operations()))
+        account = applied["identities"]["account"]
+        bad = client.call("apply_change_set", apply_request(
+            ws, applied["revision"], "writers", [
+                {"op": "put_contract", "id": "slot_contract", "rules": [
+                    {"kind": "requires", "predicate": "amount >= 0"},
+                    {"kind": "requires", "predicate": "amount <= 1000"},
+                    {"kind": "ensures", "predicate": "result >= 0"},
+                ]},
+                # The provider promises less than the slot promises: a
+                # weaker public guarantee.
+                {"op": "put_contract", "id": "provider_contract", "rules": [
+                    {"kind": "requires", "predicate": "amount >= 0"},
+                    {"kind": "requires", "predicate": "amount <= 1000"},
+                    {"kind": "ensures", "predicate": "result >= -1000"},
+                ]},
+                {"op": "put_function", "id": "provider",
+                 "signature": "(self: &mut deposits.Account, amount: I64) -> I64",
+                 "canonical_body":
+                     "{ if self.balance <= 999999000 { self.balance = self.balance + amount; } self.balance }",
+                 "provided_contract": local("provider_contract")},
+                {"op": "put_protocol", "id": "protocol", "name": "deposits.Depositable",
+                 "slots": [{"name": "credit", "signature": PROTOCOL_SLOT_SIGNATURE,
+                            "public_contract": local("slot_contract")}]},
+                {"op": "put_protocol_implementation", "id": "impl",
+                 "protocol": local("protocol"), "structure": account,
+                 "providers": {"credit": {"local": "provider"}}},
+            ]))
+        rejected = client.call("verify_workspace", scope(workspace, bad["revision"]))
+        assert not rejected["report"]["ok"], rejected
+        assert any(failure["kind"] == "provider-guarantee"
+                   for failure in rejected["failures"]), rejected
+
+    # A provider that breaks the receiver's state obligation cannot publish.
+    with server(executable, root / "protocol-state-negative", python) as client:
+        workspace = client.call("create_package", {"name": "deposits", "language_version": "1.5.8.0.0"})
+        ws = workspace["workspace_id"]
+        applied = client.call("apply_change_set",
+                              apply_request(ws, 0, "decl", protocol_declaration_operations()))
+        account = applied["identities"]["account"]
+        bad = client.call("apply_change_set", apply_request(
+            ws, applied["revision"], "writers", [
+                {"op": "put_contract", "id": "slot_contract", "rules": [
+                    {"kind": "requires", "predicate": "amount >= 0"},
+                    {"kind": "requires", "predicate": "amount <= 1000"},
+                    {"kind": "ensures", "predicate": "result >= 0"},
+                ]},
+                {"op": "put_contract", "id": "provider_contract", "rules": [
+                    {"kind": "requires", "predicate": "amount >= 0"},
+                    {"kind": "requires", "predicate": "amount <= 1000"},
+                    {"kind": "ensures", "predicate": "result >= 0"},
+                ]},
+                # The write can take the balance negative: the attached
+                # invariant is due at the operation exit and fails, while the
+                # provided result guarantee stays provable so the witness is
+                # the one failing obligation.
+                {"op": "put_function", "id": "provider",
+                 "signature": "(self: &mut deposits.Account, amount: I64) -> I64",
+                 "canonical_body": "{ self.balance = self.balance - amount; 0 }",
+                 "provided_contract": local("provider_contract")},
+                {"op": "put_protocol", "id": "protocol", "name": "deposits.Depositable",
+                 "slots": [{"name": "credit", "signature": PROTOCOL_SLOT_SIGNATURE,
+                            "public_contract": local("slot_contract")}]},
+                {"op": "put_protocol_implementation", "id": "impl",
+                 "protocol": local("protocol"), "structure": account,
+                 "providers": {"credit": {"local": "provider"}}},
+            ]))
+        rejected = client.call("verify_workspace", scope(workspace, bad["revision"]))
+        assert not rejected["report"]["ok"], rejected
+        assert any(failure["kind"] == "state-invariant"
+                   for failure in rejected["failures"]), rejected
+
+
 def runs_table(stored, workspace_id):
     """The verification runs of one workspace's program tables."""
     return stored["workspaces"][workspace_id]["program"]["tables"]["verification_runs"]
@@ -4657,6 +5026,7 @@ def exercise(executable, root, python):
         check_composition(executable, root, python)
         check_inheritance(executable, root, python)
         check_managed_regions(executable, root, python)
+        check_protocol_conformance(executable, root, python)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")

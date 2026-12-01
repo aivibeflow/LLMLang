@@ -22,6 +22,12 @@ pub use signature::{
     decode_v9_signature, function_signature_text, parse_function_signature,
     resolve_function_signature, scalar_integer_kind, FunctionSignature,
 };
+mod protocol;
+pub use protocol::{
+    callable_compatible, decode_slot_signature, protocol_identity,
+    protocol_implementation_identity, self_descriptor, self_mode_of, substitute_self,
+    validate_qualified_protocol_name, ProtocolSlot, SelfMode,
+};
 mod structure;
 pub use structure::{
     canonicalize_declaration, canonicalize_type_descriptor, member_kind, selection_digest,
@@ -43,7 +49,29 @@ use std::io::{BufReader, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::Path;
 use tempfile::{tempdir_in, NamedTempFile, TempDir};
 
-pub const TABLES: [&str; 13] = [
+pub const TABLES: [&str; 15] = [
+    "bindings",
+    "contract_rules",
+    "contracts",
+    "function_signatures",
+    "functions",
+    "interfaces",
+    "protocol_implementations",
+    "protocols",
+    "structure_bindings",
+    "structure_layouts",
+    "structure_types",
+    "structures",
+    "verification_obligations",
+    "verification_runs",
+    "versions",
+];
+
+/// The table set of the published scalar-plus-structures profile. The
+/// supported reader still loads packages that declare it (ADR-054: keep old
+/// readers on the formats they support, and keep the supported reader able
+/// to read earlier formats).
+pub const TABLES_V10: [&str; 13] = [
     "bindings",
     "contract_rules",
     "contracts",
@@ -59,7 +87,37 @@ pub const TABLES: [&str; 13] = [
     "versions",
 ];
 
-const PROFILE: &str = "llmlang.spg.tables.v10";
+const PROFILE_V10: &str = "llmlang.spg.tables.v10";
+/// The current repository profile. It extends the published profile with the
+/// ADR-054 dynamic-protocol tables (`protocols`, `protocol_implementations`);
+/// a reader that only knows the earlier profile reports its format boundary
+/// for manifests that declare this one.
+const PROFILE: &str = "llmlang.spg.tables.v11";
+
+/// The table set one repository profile declares, or `None` for a profile
+/// this reader does not support (the reader's format boundary).
+pub fn profile_tables(profile: &str) -> Option<&'static [&'static str]> {
+    match profile {
+        PROFILE_V10 => Some(&TABLES_V10),
+        PROFILE => Some(&TABLES),
+        _ => None,
+    }
+}
+
+/// The repository profile a package's table set is published under. Saving
+/// keeps an unaffected earlier edition at its own profile and writes the
+/// current profile only once the protocol tables carry rows.
+fn profile_of(tables: &Tables) -> Result<&'static str> {
+    const SETS: [(&str, &[&str]); 2] = [(PROFILE_V10, &TABLES_V10), (PROFILE, &TABLES)];
+    for (profile, set) in SETS {
+        if tables.keys().map(String::as_str).eq(set.iter().copied()) {
+            return Ok(profile);
+        }
+    }
+    Err(invalid(
+        "package must contain exactly one supported repository profile table set",
+    ))
+}
 const MANIFEST: &str = "manifest.json";
 const MAGIC: &[u8; 8] = b"LLSPG\x0a\r\n";
 const HEADER: u64 = 40;
@@ -184,32 +242,31 @@ struct PackageManifest {
     dependencies: BTreeMap<String, String>,
 }
 
-fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<Manifest> {
+fn read_profile(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, &'static [&'static str])> {
     let manifest: PackageManifest = serde_json::from_slice(&read_metadata(&path.join(MANIFEST))?)?;
-    if manifest.profile != PROFILE {
+    let Some(tables) = profile_tables(&manifest.profile) else {
         return Err(invalid("unsupported repository profile"));
-    }
+    };
     let result = Manifest {
         language_version: manifest.language_version,
         language_component_registry_digest: manifest.language_component_registry_digest,
         dependencies: manifest.dependencies,
     };
     check_manifest(&result, supported_versions)?;
-    Ok(result)
+    Ok((result, tables))
 }
 
 /// Write a complete package and publish it at a new directory.
 pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> {
     check_manifest(&package.manifest, &[&package.manifest.language_version])?;
-    if !package.tables.keys().map(String::as_str).eq(TABLES) {
-        return Err(invalid(
-            "package must contain exactly the repository profile tables",
-        ));
-    }
+    // The profile follows the package's exact table set: an unaffected
+    // earlier edition keeps its published profile, a package with the
+    // current set is written under the current profile.
+    let profile = profile_of(&package.tables)?;
     check_local_signatures(package)?;
     let staging = stage(path)?;
     let manifest = PackageManifest {
-        profile: PROFILE.into(),
+        profile: profile.into(),
         language_version: package.manifest.language_version.clone(),
         language_component_registry_digest: package
             .manifest
@@ -251,7 +308,7 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
 
 /// Read all records and verify that every index describes its companion dump.
 pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) -> Result<Package> {
-    let manifest = read_manifest(path, supported_versions)?;
+    let (manifest, tables_of_profile) = read_profile(path, supported_versions)?;
     let text = if options.write_text_dump {
         let destination = options
             .text_dump_dir
@@ -267,7 +324,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
         None
     };
     let mut tables = Tables::new();
-    for table in TABLES {
+    for table in tables_of_profile {
         let expected = read_index(path, table)?;
         let mut rows = Rows::new();
         let mut output = TextDump::open(
@@ -284,7 +341,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
             return Err(invalid(format!("{table}: index does not describe dump")));
         }
         output.finish()?;
-        tables.insert(table.into(), rows);
+        tables.insert((*table).to_owned(), rows);
     }
     let package = Package { manifest, tables };
     check_local_signatures(&package)?;
@@ -319,8 +376,8 @@ fn check_local_signatures(package: &Package) -> Result<()> {
 
 /// Rebuild a table index from a fully verified dump and replace it atomically.
 pub fn rebuild_index(path: &Path, supported_versions: &[&str], table: &str) -> Result<Index> {
-    let manifest = read_manifest(path, supported_versions)?;
-    check_table(table)?;
+    let (manifest, tables) = read_profile(path, supported_versions)?;
+    check_table(table, tables)?;
     let index = scan(path, &manifest, table, |_| Ok(()))?;
     write_index(path, table, &index)?;
     Ok(index)
@@ -335,8 +392,8 @@ pub fn load_record(
     hash: &str,
     cache: Option<&BTreeMap<String, (String, Value)>>,
 ) -> Result<Option<(String, Value)>> {
-    let manifest = read_manifest(path, supported_versions)?;
-    check_table(table)?;
+    let (manifest, tables_of_profile) = read_profile(path, supported_versions)?;
+    check_table(table, tables_of_profile)?;
     check_hash(hash)?;
     let index = read_index(path, table)?;
     let Some(&offset) = index.get(hash) else {
@@ -453,14 +510,14 @@ fn insert_hash(index: &mut Index, hash: &[u8; 32], offset: u64) -> Result<()> {
     Ok(())
 }
 
-fn check_table(table: &str) -> Result<()> {
-    if !TABLES.contains(&table) {
+fn check_table(table: &str, tables: &[&str]) -> Result<()> {
+    if !tables.contains(&table) {
         return Err(invalid(format!("unknown SPG table {table}")));
     }
     Ok(())
 }
 
-fn check_hash(hash: &str) -> Result<()> {
+pub(crate) fn check_hash(hash: &str) -> Result<()> {
     if hash.len() != 64
         || !hash
             .bytes()

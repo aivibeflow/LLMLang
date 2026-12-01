@@ -576,6 +576,73 @@ construction destroys only the initialized parts, in reverse order. There
 is no implicit upcast, no inherited method selection, no virtual base, and
 no C++ class ABI anywhere in this edition.
 
+### Protocols and exact implementations
+
+LLMLang `1.5.8.0.0` persists dynamic protocols and their exact
+implementations (ADR-054, *Explicit dynamic protocols*; plan-classes C09).
+A protocol is a versioned set of named callable slots; a protocol
+implementation selects exactly one provider function per slot for one exact
+receiver revision. Conformance is explicit: the
+`put_protocol_implementation` row is the only conformance evidence, and
+nothing resolves an implementation by method shape, name, or link order.
+Dynamic handles and dispatch are the next stage (C10); this slice persists
+the records, authors them through ChangeSets, and checks conformance.
+
+#### Slot signatures and the Self placeholder
+
+A protocol slot pins a canonical function signature and a function-kind
+public contract. The slot signature carries the restricted `Self` receiver
+placeholder as its first parameter, which must be named `self`, with one of
+three receiver modes:
+
+| Authored mode | Canonical descriptor | Meaning |
+| --- | --- | --- |
+| owning | `{"self":"owning"}` | the slot consumes the receiver by value |
+| shared | `{"self":"shared"}` | the slot reads the receiver under its permission |
+| exclusive | `{"self":"exclusive"}` | the slot may mutate the receiver |
+
+`put_protocol` accepts canonical signature text only, so the canonical
+spelling of a shared-receiver, one-argument slot is
+`(self: {"self":"shared"}, amount: I64) -> I64`. `Self` is permitted only
+in that receiver position; every other parameter and the result use
+concrete types (registered scalar kinds, exact
+`{"struct_impl_hash": …}` references, shared or exclusive borrow
+descriptors of exact references, or arrays of those). Generic slot
+signatures are outside the initial protocol subset. A protocol declares at
+least one slot, slot names are unique, and the protocol identity hashes the
+canonical name and the ordered slot pins under the edition's protocol
+domain.
+
+#### Implementations, callable compatibility, and refinement
+
+`put_protocol_implementation` takes the protocol reference, the exact
+receiver structure reference, and the total provider map keyed by slot
+name. The server stores the provider list in protocol slot order, requires
+every slot to occur exactly once, requires every provider to be a
+platform-independent function (`arch` and `os` both empty; platform
+adaptation happens through ordinary target-selected bindings called by the
+portable provider), and checks callable compatibility: the provider
+signature must equal the slot signature with the implementation's receiver
+revision substituted for `Self`, so a provider is verified with its known
+receiver revision. The implementation identity hashes the protocol, the
+receiver revision, and the provider list; a new provider is a new
+implementation identity and changes the matching evidence.
+
+Verification proves each provider's provided contract refines the slot's
+public contract — a provider that strengthens a public precondition
+(`provider-precondition`) or weakens a public guarantee
+(`provider-guarantee`) is rejected and cannot publish — over the scalar
+projection of the provider signature, so slot contracts refer to concrete
+arguments and results and never name the receiver's
+implementation-specific representation (rules that do report unsupported,
+fail-closed). Applicable receiver state obligations ride the concrete
+revision's usual duties and are proved by the state verifier. Protocol and
+implementation rows live in the `protocols` and `protocol_implementations`
+tables of the current repository profile
+(`llmlang.spg.tables.v11`); packages without protocol content keep the
+published earlier profile, and a reader that only knows that profile
+reports its format boundary for the current manifest.
+
 ## Native source syntax
 
 LLMLang `0.2.1.0.0` adds `F64` (IEEE 754 binary64) parameters, results,

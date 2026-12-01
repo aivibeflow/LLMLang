@@ -133,6 +133,25 @@ message StructureBindingRecord {
   optional string struct_impl_hash = 4;
 }
 
+message ProtocolRecord {
+  reserved 1;
+  reserved "key";
+  optional string protocol_hash = 2;
+  optional string name = 3;
+  // Ordered slot entries {name, function_signature_hash, public_contract_hash}.
+  repeated Value slots = 4;
+}
+
+message ProtocolImplementationRecord {
+  reserved 1;
+  reserved "key";
+  optional string protocol_impl_hash = 2;
+  optional string protocol_hash = 3;
+  optional string struct_impl_hash = 4;
+  // Provider entries {slot, impl_hash} stored in protocol slot order.
+  repeated Value providers = 5;
+}
+
 message VerificationObligationRecord {
   reserved 1;
   reserved "key";

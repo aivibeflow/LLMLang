@@ -202,6 +202,46 @@ pub(super) fn evidence_rows(
             push("public_refinement", impl_hash, Some(public))?;
         }
     }
+    // C09: one refinement duty per (slot provider, slot public contract).
+    // The provider's implementation identity determines the row set, so a
+    // new provider changes the matching evidence.
+    for row in local
+        .tables
+        .get("protocol_implementations")
+        .map(|rows| rows.values())
+        .into_iter()
+        .flatten()
+    {
+        let Some(protocol_hash) = row["protocol_hash"].as_str() else {
+            continue;
+        };
+        let slots = package
+            .tables
+            .get("protocols")
+            .and_then(|rows| rows.get(protocol_hash))
+            .and_then(|protocol| protocol["slots"].as_array());
+        let Some(providers) = row["providers"].as_array() else {
+            continue;
+        };
+        for (slot, provider) in slots.into_iter().flatten().zip(providers) {
+            let (Some(_slot_name), Some(impl_hash), Some(public)) = (
+                slot["name"].as_str(),
+                provider["impl_hash"].as_str(),
+                slot["public_contract_hash"].as_str(),
+            ) else {
+                continue;
+            };
+            // Only implementations staged by the local package owe
+            // evidence; dependency packages carry their own rows.
+            let Some(function) = local.tables["functions"].get(impl_hash) else {
+                continue;
+            };
+            let provided = function["provided_contract_hash"].as_str().unwrap_or_default();
+            if ruled.contains(public) || ruled.contains(provided) {
+                push("public_refinement", impl_hash, Some(public))?;
+            }
+        }
+    }
     Ok(rows)
 }
 

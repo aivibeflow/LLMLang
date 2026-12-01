@@ -133,7 +133,7 @@ fn rejects_invalid_versions_indexes_and_frames() {
         .contains("unknown language component registry digest"));
     let old_manifest = String::from_utf8(manifest.clone())
         .unwrap()
-        .replace("llmlang.spg.tables.v10", "llmlang.spg.tables.v6");
+        .replace("llmlang.spg.tables.v11", "llmlang.spg.tables.v6");
     fs::write(path.join("manifest.json"), old_manifest).unwrap();
     let error = load(&path, VERSIONS, LoadOptions::default()).unwrap_err();
     assert!(error.to_string().contains("unsupported repository profile"));

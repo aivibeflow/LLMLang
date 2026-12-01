@@ -8,6 +8,7 @@ mod obligations;
 mod operations;
 mod primitive_contracts;
 mod process_contract;
+mod protocols;
 mod records;
 mod regions;
 mod scalar_source;
@@ -1044,6 +1045,30 @@ impl Server {
                         )?);
                     }
                 }
+                // C09: the protocol refinement duties surface at validation
+                // too, so an unsupported refinement profile is named before
+                // publication.
+                if protocols::is_provider(package, hash) {
+                    for check in checks.iter().filter(|check| {
+                        check["kind"] == "public_refinement"
+                            && check["contract_hash"].as_str()
+                                != package.tables["functions"][hash]["provided_contract_hash"].as_str()
+                    }) {
+                        if let Err(error) = protocols::refinement_job(
+                            package,
+                            hash,
+                            check["contract_hash"].as_str().unwrap_or_default(),
+                        ) {
+                            return Err(ServerError::new(
+                                "UnsupportedProfile",
+                                format!(
+                                    "protocol slot refinement for {hash}: {}",
+                                    error.message
+                                ),
+                            ));
+                        }
+                    }
+                }
             }
         }
         if action == "verify" {
@@ -1232,6 +1257,29 @@ impl Server {
                                 .as_str()
                                 .unwrap_or_default();
                             if check["contract_hash"].as_str() == Some(provided) {
+                                continue;
+                            }
+                        }
+                    }
+                    // C09: a protocol provider's slot-contract refinement
+                    // rides the floating route over the provider signature's
+                    // scalar projection; the substituted receiver revision is
+                    // the implementation's own, whose state duties the C05
+                    // route proves separately.
+                    if kind == "public_refinement" && protocols::is_provider(package, hash) {
+                        match protocols::refinement_job(
+                            package,
+                            hash,
+                            check["contract_hash"].as_str().unwrap_or_default(),
+                        ) {
+                            Ok(job) => {
+                                floating_jobs.push(job);
+                                continue;
+                            }
+                            Err(error) => {
+                                check["implementation_hash"] = json!(hash);
+                                check["reason"] = json!(error.message);
+                                unsupported.push(check);
                                 continue;
                             }
                         }
@@ -2074,12 +2122,15 @@ fn check_state_layout(state: &State) -> Result<()> {
             .map(|workspace| &workspace.program),
     );
     for program in programs {
-        if !program
-            .tables
-            .keys()
-            .map(String::as_str)
-            .eq(llmlang_spg::TABLES)
-        {
+        // A state predating the C09 protocol tables keeps the published
+        // earlier layout; protocol-carrying programs use the current one.
+        let keys = program.tables.keys().map(String::as_str);
+        let layout = if keys.clone().eq(llmlang_spg::TABLES_V10.iter().copied()) {
+            true
+        } else {
+            keys.eq(llmlang_spg::TABLES)
+        };
+        if !layout {
             return Err(ServerError::new(
                 "UnsupportedProfile",
                 "server state uses another package table layout",
