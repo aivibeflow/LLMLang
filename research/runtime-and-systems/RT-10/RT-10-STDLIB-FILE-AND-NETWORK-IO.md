@@ -8,6 +8,14 @@
 
 **Evidence** — Source review and synthesis of existing bounded research. This report proposes interfaces for validation.
 
+**Decision update, 2026-12-01** · [ADR-060](../../../draft/adr/060-stdlib-io-sync-files.md)
+selects seven synchronous regular-file operations under `stdlib.io` for the
+first Linux x86-64 profile. That decision uses a native path and a file-specific
+API. The scoped directory interface, generic byte streams with operation
+control, and separate sync and async namespaces below remain research proposals.
+The [synchronous file comparison](RT-10-SYNCHRONOUS-FILE-IO.md) maps the selected
+operations to C, C++, and Rust.
+
 ## 1. Problem and scope
 
 LLMLang programs need to transform local files, transfer data over the network, and serve requests. A caller and the Toolchain need to know what an operation can touch, what it transfers before failure, when it releases resources, and whether an implementation supports that contract on the selected host. A common API should cover those use cases while retaining platform-specific facilities through a separate provider boundary.
