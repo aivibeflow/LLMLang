@@ -47,6 +47,7 @@
 - [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification](adr/058-x86-crypto-intrinsics.md) — Proposed.
 - [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md) — Accepted on 2026-11-30.
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md) — Accepted on 2026-12-01.
+- [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md) — Accepted on 2026-12-01.
 
 ## Acceptance order for memory, concurrency, and object semantics
 

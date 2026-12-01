@@ -230,7 +230,7 @@ def check_atomics(client, directory, capture, executable):
     package = Path(committed["package_path"])
     snapshot_bytes = {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
     selected = json.loads((package / "manifest.json").read_text())
-    assert primitives["snapshot_id"] in json.dumps(selected)
+    assert selected["dependencies"] == {"builtin": primitives["version"]}
     compiler = os.environ["LLMLANG_REAL_RUSTC"]
     with server(executable, directory / "atomic-import", "python3") as fresh:
         builtin = fresh.call("import_package", {"path": primitives["package_path"]})
