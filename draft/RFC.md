@@ -29,6 +29,12 @@ flowchart LR
 
 A package is a program for the selected startup mode when the corresponding public interface has a valid binding for the build target in the selected snapshot and its implementation has a permitted signature. The binding pins the implementation by `ImplHash`. Ordinary startup performs the required runtime initialization and calls `main() -> ExitStatus` or `main(args: LaunchArgs) -> ExitStatus`. `LaunchArgs` is an ordered sequence of byte arguments and `ExitStatus` is numeric. Embedding and other modes that transfer control directly invoke `_entry` without additional LLMLang runtime initialization. The startup profile defines the `_entry` signature and calling convention.
 
+For ordinary native startup through `main`, the toolchain generates an internal initializer for the linked application. It contains the stores needed to install the checked initial values for the application package and its linked LLMLang dependencies. The initializer takes no arguments and returns no result. It writes each linked static slot once, including when several dependency paths reach the same package. It performs only stores of values prepared at build time, so package ordering does not affect the result.
+
+The toolchain-generated startup code calls this initializer once per program instance, after the target startup has made the storage writable and before any code that can observe the statics, including runtime hooks and the bound `main` implementation. Startup omits the call when the linked application contains no static slots. A backend may install the same values through the target image when it preserves this observable startup behavior.
+
+In direct-entry mode the target image supplies the checked values before the host or platform transfers control to `_entry`. This preserves the direct-entry contract. Reject a direct-entry build if its target profile cannot make those values available at entry.
+
 ## Language, identity, and contracts
 
 - **Built-in functions.** Every LLMLang built-in function name starts with `builtin__`, with two underscores after `builtin`. For example, the system call built-in is named `builtin__syscall`. Only code in the package named `builtin` may reference or call a built-in function directly. The toolchain checks the owning package of each implementation, including dependency and unbound implementations. The `builtin` library wraps supported primitives in typed interfaces. Consumers call those interfaces through bindings and retain their required contracts.
@@ -600,7 +606,7 @@ The Toolchain derives call dependencies from canonical function bodies. Verifica
 
 Every obligation requires `caller_impl_hash`. Call compatibility additionally requires `callee_impl_hash` and `caller_required_contract_hash`. Public refinement additionally requires `public_contract_hash`. Structure contract checks additionally require `struct_impl_hash`. Body conformance has no additional subject or contract reference. Kind-specific fields are absent for other obligation kinds. An obligation with no applicable result has unchecked status for admission.
 
-The logical schema below covers all thirteen tables. PK and FK denote primary and foreign keys. Multiple PK labels form a composite key. `hash` identifies a digest, `ir` a typed intermediate representation, and collection fields hold the listed values. Fields are required unless marked optional or restricted to an obligation or rule kind.
+The logical schema below covers fourteen core and static variable tables. The profile-specific export table is specified separately below. PK and FK denote primary and foreign keys. Multiple PK labels form a composite key. `hash` identifies a digest, `ir` a typed intermediate representation, and collection fields hold the listed values. Fields are required unless marked optional or restricted to an obligation or rule kind.
 
 ```mermaid
 erDiagram
@@ -698,6 +704,13 @@ erDiagram
         ir target_abi_profile "includes profile version"
         ir layout_descriptor
     }
+    STATIC_VARIABLES {
+        hash static_variable_hash PK
+        ascii_string name UK
+        hash struct_impl_hash FK
+        ascii_string canonical_initializer
+    }
+    STRUCTURES ||..o{ STATIC_VARIABLES : types
     STRUCTURE_BINDINGS {
         hash version_hash PK,FK
         text name PK
@@ -723,6 +736,42 @@ The version binding digest includes the selected export rows. The
 ordinary target binding still selects the provider. Changing only the
 export declaration preserves the interface and implementation identities.
 Packages without export rows use profile v11.
+
+#### Package static variables
+
+Each package declares its package-wide storage exclusively in
+`static_variables`, with one row and one explicit initializer per
+variable. Names resolve only inside their owning package. The package's
+function revisions share that table. Native exports expose functions
+under their contracts and keep static symbols internal. An eligible
+variable type resolves to a concrete structure declaration.
+
+The initial profile accepts closed structure literals with explicit
+values for every field and supported parent subobject. Nested structures
+follow the same rule, with Boolean and fixed-width integer literals at
+the leaves. At build time, check the exact type, literal ranges and
+applicable construction invariants, including domain invariants due
+before publication. Initializers cannot refer to statics, read the
+environment, call functions, allocate or defer checks to runtime.
+An explicit zero value is subject to the same checks.
+
+Each loaded package has one storage instance per program instance.
+Ordinary structure functions update that state under applicable
+structure contracts at their declared check boundaries. Ownership,
+memory access and synchronization follow the ownership and memory model.
+
+`static_variables` is a canonical package table and a derived SPG relation scoped to its owning package. All fields are required.
+
+| Column | Type | Constraints |
+| --- | --- | --- |
+| `static_variable_hash` | SHA-256 digest | Primary key and record Content Hash. |
+| `name` | ASCII string | One unqualified identifier under the selected language grammar. Unique in the owning package. Reject non-ASCII input. |
+| `struct_impl_hash` | SHA-256 digest | Foreign key to an exact `STRUCTURES.struct_impl_hash` in the selected, validated package and dependency closure. Apply ordinary type visibility rules. |
+| `canonical_initializer` | ASCII string | One canonical structure literal expression in the selected initializer grammar. Reject non-ASCII input. The owning language definition fixes parsing and canonical spelling. The resolved type must equal `struct_impl_hash`, and the admission rules above apply to every occurrence. |
+
+Compute the row digest using the existing canonical Content Hash envelope, with domain `llmlang-static-variable-v1` and an object containing `name`, `struct_impl_hash`, `canonical_initializer`, the owning package name, and the manifest's `language_version` and `language_component_registry_digest`. Use lowercase hexadecimal digests in this payload and compare canonical content on hash reuse. Changes in the table affect the Snapshot ID. In a repository profile supporting the table, emit one dump and one index per package, including an empty pair. Order records by `name` in ascending ASCII byte order. The repository profile must assign versioned Protobuf encoding and physical names before implementation. Existing profiles remain readable, with no static declarations in their semantic model. The language component registry must identify the new syntax and semantics before use.
+
+A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes the row hash and the package snapshot while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current row hash. Verification inputs include the exact information consumed by each proof, including the current row hash for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initial values. The loaded instance holds the current runtime state.
 
 #### Platform-specific bindings
 
@@ -1239,6 +1288,9 @@ JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in na
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
+Implementation work for package statics includes the repository profile
+encoding, proof of initial invariants, and native target validation.
+
 User-defined parametric functions remain open. Proposed work covers
 explicit type parameters, LLMLang-owned call-site inference,
 specialization identity, and contract instantiation. Evidence for a
@@ -1510,5 +1562,6 @@ integration targets mediated logical read bytes.
 - [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md)
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md)
 - [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md)
+- [ADR-062 — Declare package-private static variables in `static_variables`](adr/062-package-private-static-variables.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
