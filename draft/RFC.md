@@ -352,6 +352,16 @@ package's language version.
 
 `verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes an immutable snapshot and writes its package directory to the configured destination. It returns the snapshot ID and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The MVP server enables per-table ProtoJSON by default on successful commits for debugging. Commit requires a source-backed workspace and evidence under the applicable publication policy. `build_package` builds a selected committed snapshot for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
 
+Verification may reuse a successful result issued by the local verifier
+when the obligation's proof input, consumed premises, and verification
+toolchain match exactly. For scalar proofs, the input covers the generated
+procedures, their domain checks, and required-contract declarations used by
+calls. For floating-point proofs, it covers the complete proof job. The
+server evaluates unresolved obligations and applies the current publication
+policy to the combined results. Imported package statuses require trusted
+evidence before reuse. Explicitly requested process cases still execute
+under the current runtime and harness.
+
 ### Repository package format
 
 A program package is a Git-tracked directory with a separate package manifest

@@ -74,11 +74,15 @@ source and contract references. Missing support results in `UNSUPPORTED`,
 and an unresolved proof results in `UNKNOWN`. Confirmed counterexamples
 reject the relevant obligation.
 
-Validate the complete candidate SPG during `apply_change_set`. Run
-verification for the exact revision in `verify_workspace` and rerun it
-within `commit_workspace` before publishing any package. Publication
-requires evidence for every required obligation under the applicable
-policy. Preserve the prior snapshot and dump when that check fails.
+Validate the complete candidate SPG during `apply_change_set`. Evaluate
+verification for the exact revision in `verify_workspace` and
+`commit_workspace`. The server may reuse a successful local proof result
+when the exact obligation input, consumed premises and verification
+toolchain match. Imported result rows require trusted evidence before
+reuse. Run proof search for unresolved obligations and evaluate process
+cases under their execution policy. Publication requires evidence for
+every required obligation under the applicable policy. Preserve the
+prior snapshot and dump when that check fails.
 
 ### Storage and migration
 

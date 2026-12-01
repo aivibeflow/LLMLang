@@ -247,8 +247,16 @@ implementation, and `contract` is the caller-required contract at that call.
 `evidence` carries available witness inputs and outcomes. The detailed
 report retains inconclusive checks and unconfirmed witnesses.
 
-`commit_workspace` runs the same verifier again even after a successful
-preview. Failed or inconclusive proofs return `VerificationFailed` with the
+`commit_workspace` evaluates verification for the exact revision. The
+server reuses locally proven scalar procedures and floating-point checks
+when their proof inputs and toolchain fingerprints match. The local
+receipts survive restart and an unrelated edit can leave a proof applicable.
+Rejected or inconclusive checks remain eligible for a fresh attempt.
+In the verifier report, `reused_obligations` counts reused scalar
+procedures and `reused_checks` counts fully reused scalar checks.
+Floating-point rows set `reused: true` when their proof came from a receipt.
+
+Failed or inconclusive proofs return `VerificationFailed` with the
 revision-bound report and failure details under `verification` in the tool
 error JSON. A verified workspace can be committed, imported elsewhere, and
 built through the same package pipeline. Unsupported obligations appear under
@@ -268,8 +276,8 @@ table dumps and indexes. Each `evidence_ref` points to a JSON report at
 includes the revision, verification input digest, toolchain information,
 and per-obligation outcomes. `checked_at` is a decimal string giving
 nanoseconds since the Unix epoch. Import verifies the report's digest
-and exposes the saved rows through snapshot resources. The current server
-rechecks the candidate for publication.
+and exposes the saved rows through snapshot resources. Proof reuse depends
+on receipts issued in the server's private state directory.
 
 The server type-checks rules for each supported function signature during
 SPG validation. A function without any behavioral obligations appears under
