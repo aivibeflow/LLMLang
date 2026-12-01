@@ -528,6 +528,84 @@ fn main() {{
     assert output_file.read_bytes() == b"abc"
 
 
+def check_stdlib_io(client, directory):
+    package = PACKAGES / "stdlib.io"
+    before = read_package(package)
+    imported = client.call("import_package", {"path": str(package)})
+    snapshot = imported["snapshot_id"]
+    built = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64"})
+    assert read_package(package) == before
+    exports = built["exports"]
+    assert set(exports) == {"stdlib.io." + name for name in
+                            ("open", "read", "write", "seek", "close", "read_exact", "write_all")}
+    fixtures = Path(__file__).with_name("fixtures")
+    work = Path(directory, "stdlib-io")
+    work.mkdir()
+    os.mkfifo(work / "fifo")
+    harness = work / "stdlib_io.rs"
+    imports = [f"use llmlang_native::{symbol} as {name.rsplit('.', 1)[1]};"
+               for name, symbol in exports.items()]
+    harness.write_text("\n".join(imports) + "\n" + (fixtures / "stdlib_io.rs").read_text())
+    faults = work / "faults.o"
+    subprocess.run(["cc", "-c", "-Wall", "-Wextra", "-Werror",
+                    fixtures / "stdlib_io_faults.c", "-o", faults], check=True, timeout=30)
+    rustc = os.environ["LLMLANG_REAL_RUSTC"]
+    link = [rustc, "--edition=2021", "--extern", f"llmlang_native={built['artifact']}"]
+    executable = work / "stdlib_io"
+    subprocess.run([*link, harness, "-C", f"link-arg={faults}",
+                    "-C", "link-arg=-Wl,--wrap=read,--wrap=write,--wrap=close",
+                    "-o", executable], check=True, timeout=40)
+    subprocess.run([executable], cwd=work, umask=0o027, check=True, timeout=10)
+
+    (work / os.fsdecode(b"data-\xff")).write_bytes(b"x")
+
+    # Exercise calls authored in LLMLang through the ordinary build path.
+    body = """{
+    let options = OpenOptions { access: FileAccess::ReadOnly, creation: FileCreation::OpenExisting,
+                                truncate: false, append: false };
+    let mut file = match stdlib::io::open(b"data-\\xff", options) {
+        Ok(file) => file,
+        Err(_) => return 1,
+    };
+    let mut buf = [0u8; 1];
+    match stdlib::io::read(&mut file, &mut buf) {
+        Ok(ReadOutcome::Bytes(1)) => (),
+        _ => return 2,
+    }
+    match stdlib::io::close(file) {
+        CLOSE_ARMS
+    }
+}"""
+    cases = [
+        ("Ok(()) => 0, Err(_) => 3,", True),
+        ("Ok(()) => { stdlib::io::close(file); 0 }, Err(_) => 3,", False),
+        ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
+    ]
+    for version, (arms, succeeds) in enumerate(cases, 1):
+        workspace = client.call("create_package", {"name": "io-check", "language_version": "1.5.7.0.0"})
+        operations = [
+            {"op": "set_version", "version": str(version), "expected_version": None},
+            {"op": "pin_dependency", "name": "stdlib.io", "snapshot_id": snapshot,
+             "expected_snapshot_id": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+             "canonical_body": body.replace("CLOSE_ARMS", arms), "provided_contract": local("plain")},
+            {"op": "put_interface", "id": "api", "name": "main", "public_contract": local("plain")},
+            {"op": "bind", "interface": local("api"), "implementation": local("main"),
+             "expected_implementation": None},
+            {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+        ]
+        applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "io", operations))
+        committed = client.call("commit_workspace", scope(applied))
+        built = client.call("build_package", {
+            "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
+        }, succeeds=succeeds)
+        if succeeds:
+            subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
+        else:
+            assert "use of moved value" in json.dumps(built), built
+
+
 def check_simd(client, directory, capture):
     workspace = client.call("create_package", {"name": "simdcheck", "language_version": "1.5.7.0.0"})
     operations = [{"op": "set_version", "version": "1", "expected_version": None},
@@ -892,6 +970,7 @@ def exercise(executable, directory):
                 assert execute(artifact) == (0, b"LLMLang TCP echo\x00\xff\n")
             else:
                 assert execute(artifact) == (0, b"")
+        check_stdlib_io(client, directory)
         check_simd(client, directory, capture)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
 
