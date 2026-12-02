@@ -31,17 +31,23 @@ def evaluate(expression, observations):
 
 
 def event(row):
-    order = model.Order(row["order"])
-    if row["kind"] == "fence":
-        return model.Fence(row["name"], order)
+    kind = row["kind"]
+    if kind == "fence":
+        return model.Fence(row["name"], model.Order(row["order"]))
     args = (row["name"], row["location"])
-    if row["kind"] == "load":
+    if kind == "compare_exchange":
+        return model.CompareExchange(
+            *args, row["expected"] % I64_MODULUS, row["desired"] % I64_MODULUS,
+            model.Order(row["success"]), model.Order(row["failure"]), weak=row["weak"],
+        )
+    order = model.Order(row["order"])
+    if kind == "load":
         return model.Load(*args, order)
-    if row["kind"] == "fetch_add":
+    if kind == "fetch_add":
         return model.FetchAdd(*args, row["value"] % I64_MODULUS, order)
-    if row["kind"] == "store":
+    if kind == "store":
         return model.Store(*args, row["value"] % I64_MODULUS, order)
-    raise model.UnsupportedFixture(f"unsupported source event {row['kind']}")
+    raise model.UnsupportedFixture(f"unsupported source event {kind}")
 
 
 def outcomes(execution):

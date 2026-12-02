@@ -277,6 +277,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     assert report["unsupported"] and not report.get("concurrency_checks"), report
 
     fence_snapshots = check_atomic_fences(client, author, source)
+    comparison_snapshots = check_atomic_comparisons(client, author)
     with server(executable, directory / "atomic-publication-import", "python3") as fresh:
         loaded = fresh.call("import_package", {"path": primitives["package_path"]})
         assert loaded["snapshot_id"] == primitives["snapshot_id"], loaded
@@ -285,6 +286,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             (relay_committed, "concurrent_relay.probe", [-1, 0, 1, 3, 5]),
             (wrapping_committed, "concurrent_wrapping_rmw.probe", [-(1 << 63), -1, (1 << 63) - 1]),
             *fence_snapshots,
+            *comparison_snapshots,
         ):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
@@ -352,6 +354,63 @@ def check_atomic_fences(client, author, source):
     assert refused["code"] == "VerificationFailed", refused
     report = refused["verification"]["report"]["report"]
     assert report["unsupported"] and not report.get("concurrency_checks"), report
+    return snapshots
+
+
+def check_atomic_comparisons(client, author):
+    source = """{
+        let value = builtin::atomic_new_i64(-2i64);
+        let unrelated = builtin::atomic_new_i64(0i64);
+        match builtin::thread_run_scoped_i64(|| {
+            builtin::atomic_compare_exchange_i64(&value, -2i64, -3i64, AcqRel, Acquire);
+            let changed = builtin::atomic_load_i64(&value, Relaxed);
+            changed
+        }, || {
+            builtin::atomic_store_i64(&unrelated, 1i64, Relaxed);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+    strong_guarantee = "result == -3 or result == -1"
+    snapshots = []
+    for label, body, primitive, expected, results in (
+        ("concurrent_compare_strong", source, "builtin__atomic_compare_exchange_i64", -2, [-3, -1]),
+        ("concurrent_compare_mismatch", source.replace("&value, -2i64", "&value, 7i64"),
+         "builtin__atomic_compare_exchange_i64", 7, [-2, -1]),
+        ("concurrent_compare_weak", source.replace("atomic_compare_exchange_i64", "atomic_compare_exchange_weak_i64"),
+         "builtin__atomic_compare_exchange_weak_i64", -2, [-3, -2, -1]),
+    ):
+        if -2 in results:
+            rejected_case = author(f"{label}_reject", body, strong_guarantee)
+            rejected = client.call("commit_workspace", scope(rejected_case), succeeds=False)
+            assert rejected["code"] == "VerificationFailed", rejected
+            failures = rejected["verification"]["failures"]
+            assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
+            evidence = failures[0]["evidence"]
+            assert evidence["result"] == -2 and evidence["possible_results"] == results, evidence
+            witness = evidence["witness"]
+            assert dict(witness["comparisons"]) == {"worker:0": False}, witness
+            assert dict(witness["mo"])["value"] == ["init:value"], witness
+            assert dict(witness["rf"]) == {"worker:0": "init:value", "worker:changed": "init:value"}, witness
+
+        workspace = author(label, body, " or ".join(f"result == {value}" for value in results))
+        verification = client.call("verify_workspace", scope(workspace))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        for row in checks:
+            assert row["status"] == "VERIFIED" and row["possible_results"] == results, row
+            comparison, = [event for thread in row["execution"]["threads"]
+                           for event in thread if event["kind"] == "compare_exchange"]
+            assert comparison == {
+                "kind": "compare_exchange", "name": "worker:0", "location": "value",
+                "expected": expected, "desired": -3, "success": "acq_rel", "failure": "acquire",
+                "weak": primitive == "builtin__atomic_compare_exchange_weak_i64",
+            }, row
+            pin, = [item for item in row["primitive_assumptions"] if item["primitive"] == primitive]
+            assert pin["implementation_hash"] and pin["contract_hash"] and pin["runtime_digest"], pin
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
     return snapshots
 
 

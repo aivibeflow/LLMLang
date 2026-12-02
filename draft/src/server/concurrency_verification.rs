@@ -212,6 +212,23 @@ fn thread_events(
                 }
                 required.insert("builtin__atomic_fence");
                 json!({"kind": "fence", "name": name, "order": ordering})
+            } else if let Some((primitive, call, weak)) = [
+                ("builtin__atomic_compare_exchange_i64", false),
+                ("builtin__atomic_compare_exchange_weak_i64", true),
+            ]
+            .into_iter()
+            .find_map(|(primitive, weak)| {
+                builtin(expression, primitive.strip_prefix("builtin__")?)
+                    .map(|call| (primitive, call, weak))
+            }) {
+                let [target, expected, desired, success, failure] =
+                    call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+                required.insert(primitive);
+                json!({
+                    "kind": "compare_exchange", "name": name, "location": location(target, cells)?,
+                    "expected": integer(expected)?, "desired": integer(desired)?,
+                    "success": order(success)?, "failure": order(failure)?, "weak": weak,
+                })
             } else {
                 let call = builtin(expression, "atomic_store_i64")?;
                 let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;

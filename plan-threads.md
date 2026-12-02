@@ -194,8 +194,12 @@ by fetch-add. A release fence before a relaxed flag store synchronizes
 with an acquiring flag load. A release flag store synchronizes with an
 acquire fence after a relaxed flag load. The fixture moves each fence to
 the other side of the flag operation and identifies the stale payload's
-read-from sources. Conditional executions and oversized models fail closed. Persisted
-evidence pins the model profile, target, language edition, and exact
+read-from sources. The fixture checks strong compare exchange with signed
+literal operands, a mismatch, and a weak spurious failure. The witness
+for either failure identifies the read and shows that the comparison
+contributes no write. The verifier supports unused comparison results in
+this subset. Conditional executions and oversized models fail closed.
+Persisted evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the
 observations against the allowed model results.
