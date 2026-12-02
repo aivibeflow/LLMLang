@@ -240,6 +240,15 @@ fn variant<'a>(arm: &'a syn::Arm, variant: &str) -> Option<&'a Pat> {
     pattern.elems.first()
 }
 
+fn fence(call: &ExprCall, name: String, required: &mut BTreeSet<&'static str>) -> Option<Value> {
+    let ordering = order(call.args.first()?)?;
+    if call.args.len() != 1 || !matches!(ordering, "release" | "acquire") {
+        return None;
+    }
+    required.insert("builtin__atomic_fence");
+    Some(json!({"kind": "fence", "name": name, "order": ordering}))
+}
+
 fn fetch_add(name: String, call: &ExprCall, cells: &BTreeMap<String, i64>) -> Option<Value> {
     let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
     Some(json!({"kind": "fetch_add", "name": name, "location": location(target, cells)?,
@@ -319,13 +328,7 @@ fn thread_events(
                 required.insert("builtin__atomic_fetch_add_i64");
                 fetch_add(event_name, call, cells)?
             } else if let Some(call) = builtin(expression, "atomic_fence") {
-                let [ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
-                let ordering = order(ordering)?;
-                if !matches!(ordering, "release" | "acquire") {
-                    return None;
-                }
-                required.insert("builtin__atomic_fence");
-                json!({"kind": "fence", "name": event_name, "order": ordering})
+                fence(call, event_name, required)?
             } else if let Some(event) = compare_exchange(expression, &event_name, cells, required) {
                 event
             } else {
@@ -447,19 +450,24 @@ fn thread_narrow(
             let Stmt::Expr(expression, Some(_)) = statement else {
                 return None;
             };
-            let call = builtin(expression, store)?;
-            let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
-            let ordering = order(ordering)?;
-            if !matches!(ordering, "relaxed" | "release" | "seq_cst") {
-                return None;
+            let event_name = format!("{thread}:{index}");
+            if let (NarrowCell::U32, Some(call)) = (cell, builtin(expression, "atomic_fence")) {
+                fence(call, event_name, required)?
+            } else {
+                let call = builtin(expression, store)?;
+                let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+                let ordering = order(ordering)?;
+                if !matches!(ordering, "relaxed" | "release" | "seq_cst") {
+                    return None;
+                }
+                let literal = integer_with_suffix(value, suffix)?;
+                if !cell.accepts(literal) {
+                    return None;
+                }
+                required.insert(store_primitive);
+                json!({"kind": "store", "name": event_name, "location": location(target, cells)?,
+                    "value": literal, "order": ordering})
             }
-            let literal = integer_with_suffix(value, suffix)?;
-            if !cell.accepts(literal) {
-                return None;
-            }
-            required.insert(store_primitive);
-            json!({"kind": "store", "name": format!("{thread}:{index}"), "location": location(target, cells)?,
-                "value": literal, "order": ordering})
         };
         events.push(event);
     }

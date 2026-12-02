@@ -396,7 +396,7 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
             }
             if unsigned {
                 match &op.kind {
-                    Access::Load => {}
+                    Access::Load | Access::Fence => {}
                     Access::Store {
                         value: StoreOperand::Literal(value),
                     } => {
@@ -410,7 +410,7 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                         }
                     }
                     _ => {
-                        return Err("U32 profile admits only named loads, literal stores, and literal fetch-add".into());
+                        return Err("U32 profile admits only named loads, literal stores, literal fetch-add, and fences".into());
                     }
                 }
             } else if narrow_cells {
@@ -1605,7 +1605,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             count,
-            38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 59 + 2 + 9 + 10 + 9 + 6 + 7 + 9 + 15 + 4
+            38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 59 + 2 + 9 + 10 + 9 + 6 + 7 + 5 + 9 + 15 + 4
         );
         println!("Compared {count} executions and exact first witnesses");
     }

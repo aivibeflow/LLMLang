@@ -364,6 +364,23 @@ def u32_ordered_fetch_add_fixtures():
     yield {**base, "threads": [[ready, data], [write, {**acquire_write, "order": "acq_rel"}]]}
 
 
+def u32_fence_publication_fixtures():
+    ready = {"kind": "load", "name": "ready", "location": "flag", "order": "relaxed"}
+    data = {"kind": "load", "name": "data", "location": "payload", "order": "relaxed"}
+    write = {**data, "kind": "store", "name": "write", "value": 1}
+    publish = {**ready, "kind": "store", "name": "publish", "value": (1 << 32) - 1}
+    acquire = {"kind": "fence", "name": "read_fence", "order": "acquire"}
+    release = {"kind": "fence", "name": "write_fence", "order": "release"}
+    base = {"cell_bits": 32, "cell_unsigned": True, "locations": {"flag": 0, "payload": 0},
+            "start_failure_result": -1, "result": {"op": "add", "left": {"read": "ready"}, "right": {"read": "data"}},
+            "threads": [[ready, acquire, data], [write, release, publish]]}
+    yield base
+    yield {**base, "threads": [[ready, acquire, data], [write, publish, release]]}
+    yield {**base, "threads": [[acquire, ready, data], [write, release, publish]]}
+    for order in ("acq_rel", "seq_cst"):
+        yield {**base, "threads": [[ready, acquire, data], [write, {**release, "order": order}, publish]]}
+
+
 def i32_relaxed_fetch_add_fixtures():
     maximum = (1 << 31) - 1
     fetch = {"kind": "fetch_add", "name": "old", "location": "value", "order": "relaxed", "value": 1}
@@ -484,6 +501,7 @@ def fixtures():
     yield from u32_relaxed_fetch_add_fixtures()
     yield from u32_widened_read_sum_fixtures()
     yield from u32_ordered_fetch_add_fixtures()
+    yield from u32_fence_publication_fixtures()
     yield from i32_relaxed_fetch_add_fixtures()
     yield from i32_widened_read_sum_fixtures()
     yield from narrow_seq_cst_fetch_add_marker_fixtures(unsigned=False)

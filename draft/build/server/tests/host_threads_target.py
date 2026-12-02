@@ -290,6 +290,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     u32_release_snapshots = check_u32_release_fetch_add(client, author)
     u32_acqrel_snapshots = check_u32_acqrel_fetch_add(client, author)
     u32_seq_cst_snapshots = check_u32_seq_cst_fetch_add(client, author)
+    u32_fence_snapshots = check_u32_fence_publication(client, author)
     if python is None:
         python = directory / "unavailable-python"
     with server(executable, directory / "atomic-publication-import", python) as fresh:
@@ -318,6 +319,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             *u32_release_snapshots,
             *u32_acqrel_snapshots,
             *u32_seq_cst_snapshots,
+            *u32_fence_snapshots,
         ):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
@@ -1006,6 +1008,85 @@ def check_u32_relaxed_fetch_add(client, author):
     for suffix, body in outside:
         refused = client.call("commit_workspace", scope(author(f"{label}_{suffix}", body, "result >= -1")),
                               succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        report = refused["verification"]["report"]["report"]
+        assert report["unsupported"] and not report.get("concurrency_checks"), report
+
+    return snapshots
+
+
+def check_u32_fence_publication(client, author):
+    source = """{
+        let payload = builtin::atomic_new_u32(0u32);
+        let flag = builtin::atomic_new_u32(0u32);
+        match builtin::thread_run_scoped_i64(|| {
+            WORKER_OBSERVE
+            let data = builtin::atomic_load_u32(&payload, Relaxed);
+            (ready as I64) + (data as I64)
+        }, || {
+            builtin::atomic_store_u32(&payload, 1u32, Relaxed);
+            PARENT_PUBLISH
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+    ready = "let ready = builtin::atomic_load_u32(&flag, Relaxed);"
+    acquire = "builtin::atomic_fence(Acquire);"
+    publish = "builtin::atomic_store_u32(&flag, 4294967295u32, Relaxed);"
+    release = "builtin::atomic_fence(Release);"
+    linked = source.replace("WORKER_OBSERVE", f"{ready} {acquire}").replace("PARENT_PUBLISH", f"{release} {publish}")
+    late_release = linked.replace(f"{release} {publish}", f"{publish} {release}")
+    early_acquire = linked.replace(f"{ready} {acquire}", f"{acquire} {ready}")
+    maximum = (1 << 32) - 1
+    snapshots = []
+    for case, body, publisher, release_name, acquire_name, synchronized in (
+        ("linked", linked, "parent:2", "parent:1", "worker:1", True),
+        ("release_late", late_release, "parent:1", "parent:2", "worker:1", False),
+        ("acquire_early", early_acquire, "parent:2", "parent:1", "worker:0", False),
+    ):
+        label = f"concurrent_u32_fences_{case}"
+        outcomes = [-1, 0, 1, maximum + 1] if synchronized else [-1, 0, 1, maximum, maximum + 1]
+        workspace = author(label, body, " or ".join(f"result == {value}" for value in outcomes))
+        verification = client.call("verify_workspace", scope(workspace))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        for row in checks:
+            execution = row["execution"]
+            assert execution["cell_bits"] == 32 and execution["cell_unsigned"] is True, row
+            assert row["possible_results"] == outcomes, row
+            fences = [event for thread in execution["threads"] for event in thread if event["kind"] == "fence"]
+            assert fences == [
+                {"kind": "fence", "name": acquire_name, "order": "acquire"},
+                {"kind": "fence", "name": release_name, "order": "release"},
+            ], fences
+            pin, = [item for item in row["primitive_assumptions"] if item["primitive"] == "builtin__atomic_fence"]
+            assert pin["implementation_hash"] and pin["contract_hash"] and pin["runtime_digest"], pin
+        repeat = client.call("verify_workspace", scope(workspace))["report"]["report"]
+        assert repeat["reused_concurrency_checks"] == len(checks) and repeat["concurrency_checks"] == checks, repeat
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", outcomes))
+
+        excluded = maximum + 1 if synchronized else maximum
+        refused = client.call("commit_workspace", scope(author(f"{label}_witness", body, f"result != {excluded}")),
+                              succeeds=False)
+        failures = refused["verification"]["failures"]
+        assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), refused
+        evidence = failures[0]["evidence"]
+        assert evidence["result"] == excluded, evidence
+        witness = evidence["witness"]
+        payload_source = "parent:0" if synchronized else "init:payload"
+        assert witness["rf"] == [["worker:ready", publisher], ["worker:data", payload_source]], witness
+        assert witness["observations"] == [["worker:ready", maximum], ["worker:data", int(synchronized)]], witness
+        assert witness["sw"] == ([[release_name, acquire_name]] if synchronized else []), witness
+        assert (["parent:0", "worker:data"] in witness["hb"]) == synchronized, witness
+
+    signed = linked.replace("4294967295u32", "4u32").replace("u32", "i32")
+    outside = [("signed", signed), ("acqrel", linked.replace(release, "builtin::atomic_fence(AcqRel);")),
+               ("seqcst", linked.replace(release, "builtin::atomic_fence(SeqCst);"))]
+    for label, body in outside:
+        refused = client.call("commit_workspace", scope(author(f"concurrent_u32_fences_unsupported_{label}",
+                                                                body, "result >= -1")), succeeds=False)
         assert refused["code"] == "VerificationFailed", refused
         report = refused["verification"]["report"]["report"]
         assert report["unsupported"] and not report.get("concurrency_checks"), report
