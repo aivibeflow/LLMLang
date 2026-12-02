@@ -176,6 +176,16 @@ remain open.
 
 **Acceptance.** Force migration of a deep suspended fiber between two observed OS thread IDs. Verify the same stack-local addresses, frame contents, FLS address and errno value, with destination worker TLS selected for thread-local operations. Cancel after transfer and compare the ordered cleanup trace. Include C ABI and thread-affinity negative builds, a conservative indirect-call rejection, stale wake and competing-wake controls, and optimized native code inspection. Port a source-level YTsaurus-style scenario with forced/fast wait and executor switch, and compare event order, executor identity, FLS and cleanup. [YTsaurus scheduling fixtures](https://github.com/ytsaurus/ytsaurus/blob/main/yt/yt/core/concurrency/unittests/scheduler_ut.cpp)
 
+The [native context probe](draft/src/server/native_fiber_stack.rs) hands a
+suspended recursive test stack to a second Linux OS thread after checking
+that thread's shadow-stack status. The optimized and unoptimized builds
+observe the same frame address, the receiving thread's TLS value and
+ordered frame destruction on that thread. An injected active shadow
+stack refuses the handoff and leaves the suspended context available
+for resumption on its original thread. This covers the context switch
+under controlled placement. The source-level transfer profile and
+dispatcher integration remain pending.
+
 ## T15. Integrate concurrency evidence and define the release gate
 
 **Implement.** Feed typed accesses, affected regions, synchronization events and callable effects into the concurrency verification path. Attach model edition, target and runtime primitive identity to evidence. Use the T04 reference for the supported finite proof fragment and validate lowered observations against its source outcome sets. Make supported proof limits explicit, including host callbacks, unbounded schedules, liveness, and target-specific assumptions. Missing required proofs produce the existing unsupported-proof diagnostic and block commit. Reused evidence depends on the relevant implementations, model, target and primitive contracts. [Formal verification boundaries](draft/adr/018-formal-verification-backends.md) · [Primitive contracts](draft/adr/040-native-primitive-contracts.md)
