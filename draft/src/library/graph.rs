@@ -559,6 +559,12 @@ impl Graph {
                 _ => None,
             };
             if let Some(signature) = &decoded_signature {
+                for parameter in signature.typed["parameters"].as_array().into_iter().flatten() {
+                    if let Some(handle) = super::signature::managed_read_type(&parameter["type"])? {
+                        references.pins.insert((Relation::ManagedDomain, "contracts", handle.domain));
+                        references.pins.insert((Relation::Structure, "structures", handle.record));
+                    }
+                }
                 ir_pins(
                     &signature.typed,
                     &mut references.pins,

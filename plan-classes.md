@@ -156,8 +156,44 @@ published value. The fixture checks a transfer from balances 9 and 4 to
 6 and 7 with a journal change. Invariant failure, transition failure,
 and an explicit refusal each preserve the published balances and journal.
 Nested calls, escaping views, and suspension in the edit are rejected.
-Static update verification, cross-function handles, and concurrent access
-remain pending.
+The [static publication fixture](draft/build/server/tests/region_static_proof_target.py)
+proves one exact local admission and exclusive literal `I64` update. It checks
+the initial invariant and all publication rules, reuses successful proofs and
+persists phase-specific evidence. Rejected admission and publication cases
+show the before and candidate values. A checked-arithmetic edit outside this
+literal proof profile blocks commit as unsupported. The proved package
+rebuilds after fresh import at optimization levels 0 and 3.
+
+The guarded symbolic variant forwards one `I64` parameter unchanged to the
+update. A leading runtime range check returns false before admission for
+out-of-range inputs. The fixture proves an interval with multiple accepted
+inputs, executes both endpoints after fresh import, and reports a concrete
+input and candidate for a weaker guard. Missing guards, empty ranges and a
+different update request block commit as unsupported.
+
+A synchronous scalar reader can borrow an admitted region through an exact
+`managed_region` parameter. The signature pins the record and domain plus
+the complete role mapping. Its body reads one mapped scalar from the
+published snapshot. The MCP fixture calls the reader from another function,
+and checks the exact graph pins after authoring. Incomplete mappings,
+unmapped or escaping projections, and a mutation body are rejected.
+A separately built candidate with the same record and swapped roles
+fails the native call type check. The [package boundary fixture](draft/build/server/tests/region_package_read_target.py)
+imports an independently authored reader and its consumer in a fresh server.
+It checks the exact graph call, signature pins and role mapping. It rejects
+a different domain, a structurally equivalent record, and swapped roles.
+Both optimization modes execute the selected reader without emitting the
+unused provider. Owned handles and region results remain pending.
+
+The hosted runtime also accepts `region_update_shared(&region, input, edit)`
+with the same bounded checked edit. Scoped workers can read one published
+version as a tuple of field projections. A single writer stages and checks
+the whole candidate while readers can still observe the prior version.
+The production MCP fixture runs a scoped worker and a shared-borrow update.
+A runtime fixture uses barriers to hold a read across publication and
+force a competing writer during staging, then observes the whole published
+or rolled-back state.
+Both fixtures run at optimization levels 0 and 3.
 
 The local edit profile supports checked scalar addition, subtraction and
 signed negation, and a pure `if condition { return false; }` guard. Overflow

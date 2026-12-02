@@ -296,6 +296,66 @@ fn prove(
     Ok(())
 }
 
+fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) -> Result<Vec<Value>> {
+    let mut script = String::new();
+    let mut arguments = BTreeMap::new();
+    if let Some(range) = job.get("input_range") {
+        let input = variable(&mut script, "managed_input".into(), "I64")?;
+        let low = constant(&range["minimum"])?;
+        let high = constant(&range["maximum"])?;
+        writeln!(script, "(assert (<= {low} {input} {high}))").unwrap();
+        arguments.insert(text(&range["parameter"])?.to_owned(), input);
+    }
+    let models = if arguments.is_empty() { &[][..] } else { &[("arguments", &arguments)] };
+    let mut evidence = Vec::new();
+    for rule in list(&job["rules"])? {
+        for phase in ["admission", "publication"] {
+            if phase == "admission" && rule["kind"] != "invariant" {
+                continue;
+            }
+            let guarantee = term(&rule["predicate"], &mut |operand| {
+                let role = text(&operand["role"])?;
+                let member = text(&job["role_mapping"][role])?;
+                let mut path = member.to_owned();
+                for part in list(&operand["path"])? {
+                    path.push('.');
+                    path.push_str(text(part)?);
+                }
+                let state = if phase == "admission" || operand["state"] == "before" {
+                    "before"
+                } else {
+                    "after"
+                };
+                let value = &job[state][path];
+                if let Some(parameter) = value.get("parameter") {
+                    value_at(&arguments, text(parameter)?)
+                } else {
+                    constant(value)
+                }
+            })?;
+            let mut row = base_result(job, rule, "managed_region_update");
+            row["phase"] = json!(phase);
+            row["role_mapping"] = job["role_mapping"].clone();
+            if let Some(range) = job.get("input_range") {
+                row["input_range"] = range.clone();
+            }
+            prove(solver, &script, guarantee, models, &mut row, deadline)?;
+            if row["status"] == "REJECTED" {
+                row["before"] = job["before"].clone();
+                let mut after = job["after"].clone();
+                for value in after.as_object_mut().expect("exact candidate fields").values_mut() {
+                    if let Some(parameter) = value.get("parameter") {
+                        *value = row["arguments"][text(parameter)?].clone();
+                    }
+                }
+                row["after"] = after;
+            }
+            evidence.push(row);
+        }
+    }
+    Ok(evidence)
+}
+
 fn composition_jobs(request: &Value, structures: &Value) -> Result<Value> {
     let composition = &request["state_composition"];
     let mut jobs = Vec::new();
@@ -813,6 +873,7 @@ pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
         ("state_compatibility_jobs", "state_compatibility_checks", &request["state_compatibility_jobs"]),
         ("state_construction_jobs", "state_construction_checks", &request["state_construction_jobs"]),
         ("state_mutation_jobs", "state_mutation_checks", &request["state_mutation_jobs"]),
+        ("managed_region_jobs", "managed_region_checks", &request["managed_region_jobs"]),
         ("state_composition", "state_composition_checks", &composition),
     ] {
         let deadline = Instant::now() + BATCH_LIMIT;
@@ -835,6 +896,7 @@ pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
                 }
                 "state_construction_jobs" => evaluate_construction(job, solver, deadline)?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
+                "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
                 _ => evaluate_mutation(job, structures, solver, deadline)?,
             };
             if let (Some(cache), Some(key)) = (&cache, &key) {
