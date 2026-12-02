@@ -67,8 +67,13 @@ The [hosted C fixture](draft/build/server/tests/libc_io_target.py)
 checks that writing to a pipe with no readers delivers `SIGPIPE` and
 returns `-1` with `EPIPE`. It runs the generated shared-library export
 and host libc as separate calls, checking that each failure sets only its
-own errno slot. The C client runs at `-O0` and `-O2` against unoptimized
-and optimized shared-library builds, respectively.
+own errno slot. On a nonblocking Linux pipe, both providers return zero
+for zero-length reads and writes and preserve both errno values. A
+positive read reports `EAGAIN` on an empty pipe with its writer open. A
+zero-length read preserves a queued byte for the subsequent positive
+read. Closing the writer after draining the pipe makes the positive
+read return EOF. The generated library and C client run at `O0` and
+`O3`.
 [RT-10 nonblocking pipe I/O](research/runtime-and-systems/RT-10/RT-10-POSIX-NONBLOCKING-PIPE-IO.md)
 
 The [signal fixture](draft/build/server/tests/fixtures/posix_interrupt_io.c)
