@@ -19,22 +19,27 @@ CLIENT = Path(__file__).resolve().parents[1] / "mcp_client.py"
 DRAFT = CLIENT.parents[2]
 sys.path.insert(0, str(CLIENT.parent))
 from mcp_client import RpcError, connect
+import run_timing
 
 
 class TestSession:
     def __init__(self, client):
         self.client = client
-        self.request = client.request
+
+    def request(self, method, **params):
+        with run_timing.step("mcp", method):
+            return self.client.request(method, **params)
 
     def call(self, name, arguments, *, succeeds=True):
-        result = self.client.call_tool(name, arguments)
-        assert result.get("isError", False) == (not succeeds), (name, result)
-        if succeeds:
-            assert "structuredContent" in result, result
-            return result["structuredContent"]
-        if "structuredContent" in result:
-            return result["structuredContent"]
-        return json.loads(result["content"][0]["text"])
+        with run_timing.step("mcp", name):
+            result = self.client.call_tool(name, arguments)
+            assert result.get("isError", False) == (not succeeds), (name, result)
+            if succeeds:
+                assert "structuredContent" in result, result
+                return result["structuredContent"]
+            if "structuredContent" in result:
+                return result["structuredContent"]
+            return json.loads(result["content"][0]["text"])
 
 
 @contextmanager
@@ -1456,11 +1461,11 @@ def check_function_targets(client):
 def exercise(executable, root, python):
     state = root / "author"
     with server(executable, state, python) as client:
-        check_documentation(client)
-        check_program_contracts(client, state)
-        check_scalar_source(client)
-        check_contract_reuse(client)
-        check_source_arithmetic(client)
+        run_timing.scenario(check_documentation, client)
+        run_timing.scenario(check_program_contracts, client, state)
+        run_timing.scenario(check_scalar_source, client)
+        run_timing.scenario(check_contract_reuse, client)
+        run_timing.scenario(check_source_arithmetic, client)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")
@@ -1473,12 +1478,12 @@ def exercise(executable, root, python):
         for tool in tools.values():
             assert tool["inputSchema"]["type"] == "object", tool
             assert tool["outputSchema"]["type"] == "object", tool
-        check_scalar_builtin_access(client)
+        run_timing.scenario(check_scalar_builtin_access, client)
         workspace = create(client, "demo")
         args = apply_request(workspace["workspace_id"], workspace["revision"], "first", first_operations())
         applied = client.call("apply_change_set", args)
         assert applied["revision"] == workspace["revision"] + 1, applied
-        check_rejected_edits(client, workspace, applied, args)
+        run_timing.scenario(check_rejected_edits, client, workspace, applied, args)
         identities = applied["identities"]
         stored = json.loads((state / "state.json").read_bytes())
         assert stored["workspaces"][workspace["workspace_id"]]["program"]["tables"]["functions"], stored
@@ -1563,7 +1568,7 @@ def exercise(executable, root, python):
         assert reopened["revision"] == removed["revision"]
         bad_report = client.call("verify_workspace", scope(bad, bad_version["revision"]))["report"]["report"]
         assert bad_report["status"] == "REJECTED" and bad_report["reused_obligations"] > 0, bad_report
-        check_committed_library(client, executable, root, python)
+        run_timing.scenario(check_committed_library, client, executable, root, python)
 
     # A fresh CLI session discovers the same schemas and reads the saved workspace.
     command = [sys.executable, "-B", CLIENT]
@@ -1578,41 +1583,41 @@ def exercise(executable, root, python):
 
     narrowing_state = root / "narrowing-state"
     with server(executable, narrowing_state, python) as client:
-        check_integer_narrowing(client, root, narrowing_state, executable, python)
+        run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable, python)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state, python) as client:
-        check_floating_contracts(client, floating_state)
-        check_floating_calls(client)
-        check_f80(client, root)
-        check_f80_integer(client, executable, root, floating_state, python)
-        check_function_targets(client)
-        check_callable_effects(client, executable, root, python)
-        check_structure_declarations(client, executable, root, python)
-        check_state_contracts(client, executable, root, python)
+        run_timing.scenario(check_floating_contracts, client, floating_state)
+        run_timing.scenario(check_floating_calls, client)
+        run_timing.scenario(check_f80, client, root)
+        run_timing.scenario(check_f80_integer, client, executable, root, floating_state, python)
+        run_timing.scenario(check_function_targets, client)
+        run_timing.scenario(check_callable_effects, client, executable, root, python)
+        run_timing.scenario(check_structure_declarations, client, executable, root, python)
+        run_timing.scenario(check_state_contracts, client, executable, root, python)
         from state_mutation_target import check_state_mutations
-        check_state_mutations(executable, root, python)
-        check_native_records(client, executable, root, python)
-        check_c_exports(client, executable, root, python)
-        check_c_aggregate_exports(client, executable, root, python)
+        run_timing.scenario(check_state_mutations, executable, root, python)
+        run_timing.scenario(check_native_records, client, executable, root, python)
+        run_timing.scenario(check_c_exports, client, executable, root, python)
+        run_timing.scenario(check_c_aggregate_exports, client, executable, root, python)
 
     from c_import_target import check_c_imports
-    check_c_imports(executable, root, python)
+    run_timing.scenario(check_c_imports, executable, root, python)
 
     from c_pointer_target import check_c_pointers
-    check_c_pointers(executable, root, python)
+    run_timing.scenario(check_c_pointers, executable, root, python)
 
     from c_callback_target import check_c_callbacks
-    check_c_callbacks(executable, root, python)
+    run_timing.scenario(check_c_callbacks, executable, root, python)
 
     from libc_io_target import check_libc_io
-    check_libc_io(executable, root, python)
+    run_timing.scenario(check_libc_io, executable, root, python)
 
     from local_tasks_target import check_local_tasks
-    check_local_tasks(executable, root, python)
+    run_timing.scenario(check_local_tasks, executable, root, python)
 
     from associated_operations_target import check_associated_operations
-    check_associated_operations(executable, root, python)
+    run_timing.scenario(check_associated_operations, executable, root, python)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 
@@ -2500,7 +2505,7 @@ def main():
     parser.add_argument("executable", type=Path)
     parser.add_argument("--python", default="python3")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
+    with run_timing.run("mcp-e2e"), tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
         exercise(args.executable.resolve(), Path(directory), args.python)
 
 

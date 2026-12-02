@@ -38,6 +38,29 @@ The server creates its state directory if it is missing. It accepts
 Its default backend is [scalar.py](scalar.py), which uses the
 [scalar verifier](scalar_verification/verify.py).
 
+### Integration run timings
+
+The MCP and native build integration suites write a new JSONL journal under
+`draft/build/server/target/timings/` on each invocation. Set
+`LLMLANG_TIMING_DIR` to choose another directory. CI uploads the journals
+from both verification workflows even when a test step fails.
+
+Each completed step includes its monotonic start, elapsed nanoseconds and
+outcome. Records identify scenarios, MCP operations, verifier process
+invocations by action, solver calls, and compiler and linker calls made by
+the server. The scenario and harness time includes any external commands
+run by test fixtures. Boogie and its Z3 child are measured together.
+The final summary includes call counts and inclusive step time, plus a
+separate wall-time breakdown that assigns a nested interval to its most
+specific measured category. An interrupted run still has the records
+flushed before interruption. For other local commands, use the same
+journal format through the command runner:
+
+```sh
+python3 -B draft/build/server/run_timing.py server-tests -- \
+  cargo test --locked --manifest-path draft/build/server/Cargo.toml
+```
+
 ### Run the daemon with systemd
 
 Use the [system service template](llmlang-server.service.template) to run the

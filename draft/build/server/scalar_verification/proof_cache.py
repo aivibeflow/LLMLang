@@ -1,5 +1,6 @@
 """Local receipts for successful checks issued by this verifier."""
 
+from functools import lru_cache
 from hashlib import sha256
 import json
 import os
@@ -39,6 +40,51 @@ def tool_files(executable, managed=False):
             files.update(root.glob("shared/Microsoft.NETCore.App/*/System.Private.CoreLib.dll"))
             files.update(root.glob("shared/Microsoft.NETCore.App/*/libcoreclr.so"))
     return {str(item): file_digest(item) for item in sorted(files) if item.is_file()}
+
+
+@lru_cache(maxsize=1)
+def z3_toolchain(z3):
+    try:
+        root = Path(z3.__file__).parent
+        mappings = (line.split(maxsplit=5) for line in Path("/proc/self/maps").read_text().splitlines())
+        libraries = {
+            row[5] for row in mappings
+            if len(row) == 6 and Path(row[5]).name.startswith("libz3.so")
+        }
+        if libraries:
+            return [
+                z3.get_full_version(), {path: file_digest(path) for path in sorted(libraries)},
+                {path.name: file_digest(path) for path in sorted(root.glob("*.py"))},
+            ]
+    except OSError:
+        pass
+    return None
+
+
+class VerifiedRows:
+    def __init__(self, cache, toolchain):
+        self.cache = cache
+        self.toolchain = toolchain
+        self.reused = 0
+
+    @staticmethod
+    def successful(rows):
+        return isinstance(rows, list) and bool(rows) and all(
+            isinstance(row, dict) and row.get("status") == "VERIFIED" for row in rows
+        )
+
+    def run(self, backend, inputs, check):
+        if self.toolchain is None:
+            return list(check())
+        key = self.cache.key(backend, self.toolchain, inputs)
+        receipt = self.cache.read(key)
+        if receipt is not None and self.successful(receipt.get("rows")):
+            self.reused += len(receipt["rows"])
+            return receipt["rows"]
+        rows = list(check())
+        if self.successful(rows):
+            self.cache.save(key, {"rows": rows})
+        return rows
 
 
 class ProofCache:

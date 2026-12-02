@@ -10,6 +10,8 @@ import signal
 import subprocess
 from tempfile import TemporaryDirectory
 
+from draft.build.server import run_timing
+
 from . import runtime
 from .proof_cache import file_digest, tool_files
 from .contract import admits_outcome, contract_hash, holds
@@ -622,9 +624,10 @@ def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30, cache=No
     try:
         tools = {}
         for label, executable, flag in (("Boogie", boogie_path, "/version"), ("Z3", z3_path, "--version")):
-            version = subprocess.run(
-                [executable, flag], capture_output=True, text=True, check=True, timeout=timeout,
-            )
+            with run_timing.step("backend-detail", f"{label} version"):
+                version = subprocess.run(
+                    [executable, flag], capture_output=True, text=True, check=True, timeout=timeout,
+                )
             tools[label] = {
                 "version": version.stdout.strip(),
                 "executable_sha256": file_digest(executable),
@@ -681,7 +684,7 @@ def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30, cache=No
         with TemporaryDirectory(prefix="llmlang-proof-") as directory:
             p = Path(directory, "obligations.bpl")
             p.write_text(source, encoding="utf-8")
-            with subprocess.Popen(
+            with run_timing.step("solver", "Boogie and Z3"), subprocess.Popen(
                 [boogie_path, "/proverOpt:SOLVER=z3",
                  f"/proverOpt:PROVER_PATH={Path(z3_path).resolve()}",
                  "/proverWarnings:1", "/trace", "/printModel:1",

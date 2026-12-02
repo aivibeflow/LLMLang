@@ -13,6 +13,7 @@ mod native_methods;
 mod obligations;
 mod primitive_contracts;
 mod process_contract;
+mod run_timing;
 mod scalar_source;
 mod simd;
 mod syscall_contracts;
@@ -1318,21 +1319,24 @@ impl Server {
             });
         }
         let input = serde_json::to_vec(&request)?;
-        let mut child = Command::new(&self.python)
-            .arg(&self.backend)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()?;
-        let write = child.stdin.take().unwrap().write_all(&input);
-        let output = child.wait_with_output()?;
-        write?;
-        if !output.status.success() {
-            return Err(ServerError::new(
-                "ToolError",
-                String::from_utf8_lossy(&output.stderr).trim(),
-            ));
-        }
+        let output = run_timing::measure("backend", action, || {
+            let mut child = Command::new(&self.python)
+                .arg(&self.backend)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()?;
+            let write = child.stdin.take().unwrap().write_all(&input);
+            let output = child.wait_with_output()?;
+            write?;
+            if !output.status.success() {
+                return Err(ServerError::new(
+                    "ToolError",
+                    String::from_utf8_lossy(&output.stderr).trim(),
+                ));
+            }
+            Ok::<_, ServerError>(output)
+        })?;
         let mut reply: Value = serde_json::from_slice(&output.stdout)
             .map_err(|error| ServerError::new("ToolError", error.to_string()))?;
         if reply["ok"] != true && !(action == "verify" && reply["report"].is_object()) {
