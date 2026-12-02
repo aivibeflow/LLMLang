@@ -1629,6 +1629,8 @@ def exercise(executable, root, python):
 
     from associated_operations_target import check_associated_operations
     run_timing.scenario(check_associated_operations, executable, root, python)
+    from dependent_record_target import check_dependent_records
+    run_timing.scenario(check_dependent_records, executable, root, python)
 
     from structure_cleanup_target import check_structure_cleanup
     run_timing.scenario(check_structure_cleanup, executable, root, python)
