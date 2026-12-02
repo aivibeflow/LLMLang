@@ -2191,6 +2191,107 @@ mod __llmlang_local_tasks {
 
         #[cfg(llmlang_stackful)]
         #[test]
+        fn movable_fiber_ready_wait_can_skip_or_force_a_destination_yield() {
+            type Trace = Mutex<Vec<(&'static str, std::thread::ThreadId)>>;
+
+            #[inline(never)]
+            fn worker_id() -> std::thread::ThreadId {
+                std::thread::current().id()
+            }
+
+            fn generation(view: &TaskCompletion) -> u64 {
+                let state = view.queue.state.lock().unwrap();
+                let slot = &state.slots[view.task];
+                assert!(slot.worker == Worker::Destination);
+                assert!(slot.cancel_requested);
+                slot.generation
+            }
+
+            struct Frame<'a> {
+                trace: &'a Trace,
+                view: &'a TaskCompletion,
+                errno: *mut i32,
+            }
+
+            impl Drop for Frame<'_> {
+                fn drop(&mut self) {
+                    assert!(!task_completion_is_ready(self.view));
+                    assert_eq!(current_errno(), Some(self.errno));
+                    assert_eq!(unsafe { *self.errno }, 31);
+                    self.trace.lock().unwrap().push(("cleanup", worker_id()));
+                }
+            }
+
+            let source = worker_id();
+            for force_yield in [false, true] {
+                let control = Arc::new(MovableFiberCancel::default());
+                let trace = Arc::new(Trace::default());
+                let (arrived, destination_running) = mpsc::channel();
+                let (requested, request_ready) = mpsc::channel();
+                let (outcome, requester) = std::thread::scope(|scope| {
+                    let requester_control = Arc::clone(&control);
+                    let requester_trace = Arc::clone(&trace);
+                    let requester = scope.spawn(move || {
+                        destination_running.recv().unwrap();
+                        let worker = worker_id();
+                        requester_trace.lock().unwrap().push(("request", worker));
+                        assert!(requester_control.request_after_handoff());
+                        requested.send(()).unwrap();
+                        worker
+                    });
+                    let fiber_control = Arc::clone(&control);
+                    let fiber_trace = Arc::clone(&trace);
+                    let entry = move || {
+                        let view = fiber_control.completion().unwrap();
+                        let errno = current_errno().unwrap();
+                        unsafe { *errno = 31 };
+                        let _frame = Frame { trace: &fiber_trace, view: &view, errno };
+                        fiber_trace.lock().unwrap().push(("source", worker_id()));
+                        assert!(task_fiber_switch_worker());
+                        let destination = worker_id();
+                        fiber_trace.lock().unwrap().push(("destination", destination));
+                        arrived.send(()).unwrap();
+                        // Test coordination puts the same ready predicate in both paths.
+                        request_ready.recv().unwrap();
+                        let before = generation(&view);
+                        fiber_trace.lock().unwrap().push(("ready", worker_id()));
+                        if force_yield {
+                            assert!(task_fiber_yield());
+                            fiber_trace.lock().unwrap().push(("resumed", worker_id()));
+                        }
+                        assert!(task_fiber_wait_cancel());
+                        assert_eq!(generation(&view), before + u64::from(force_yield));
+                        assert_eq!(current_errno(), Some(errno));
+                        assert!(!task_fiber_switch_worker());
+                        assert!(task_fiber_cancel_current());
+                        fiber_trace.lock().unwrap().push(("observed", worker_id()));
+                        None
+                    };
+                    let outcome = unsafe { task_run_cancellable_movable_fiber_i64(&control, entry) };
+                    (outcome, requester.join().unwrap())
+                });
+                assert_eq!(outcome, Some(None));
+                assert!(task_completion_is_ready(&control.completion().unwrap()));
+                let mut trace = trace.lock().unwrap();
+                trace.push(("terminal", worker_id()));
+                let destination = trace[1].1;
+                assert_ne!(destination, source);
+                assert_ne!(requester, source);
+                assert_ne!(requester, destination);
+                let mut expected = vec![
+                    ("source", source), ("destination", destination), ("request", requester),
+                    ("ready", destination),
+                ];
+                if force_yield {
+                    expected.push(("resumed", destination));
+                }
+                expected.extend([("observed", destination), ("cleanup", destination), ("terminal", source)]);
+                assert_eq!(*trace, expected);
+            }
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
         fn scoped_movable_fiber_requester_does_not_run_on_refused_admission() {
             let _execution = ExecutionGuard::enter().unwrap();
             let outcome = unsafe {

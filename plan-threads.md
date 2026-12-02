@@ -284,8 +284,12 @@ The source driver lends this request to a synchronous scoped callback
 on a separate OS thread after admission. The scope joins the requester
 and exposes the fiber's cooperative exit after cleanup. The compiler
 requires an exact movable entry and rejects escaping the request borrow.
-General live-state inference and transfers across executor queues remain
-pending.
+The native fast/forced wait probe makes cancellation ready after one
+handoff and before either wait. The fast path keeps its dispatch
+generation. The forced path yields once before rechecking readiness.
+Both preserve destination ownership, task errno and cleanup order.
+A source-level forced-ready wait adapter and cross-executor transfers
+remain pending, along with general live-state inference.
 
 ## T15. Integrate concurrency evidence and define the release gate
 
