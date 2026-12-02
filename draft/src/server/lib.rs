@@ -1,6 +1,11 @@
 //! Local, single-principal LLMLang package authoring service.
 
+mod boogie_lower;
+mod boogie_process;
+mod boogie_report;
+mod boogie_verify;
 mod c_abi;
+mod contract_frontend;
 mod atomic;
 mod host_thread;
 mod libc_io;
@@ -18,6 +23,8 @@ mod primitive_contracts;
 mod process_contract;
 mod run_timing;
 mod scalar_backend;
+mod scalar_frontend;
+mod scalar_replay;
 mod scalar_source;
 mod syscall_contracts;
 mod upgrade;
@@ -1455,7 +1462,7 @@ impl Server {
         let mut reply = if self.native_scalar {
             match scalar_backend::handle(
                 &request,
-                |input| self.call_backend(action, &input),
+                |input| boogie_process::call_worker(&self.python, &self.backend, action, &input, |frame| self.solve_smt(frame)),
                 || self.check_state(&request),
             ) {
                 Err(error) if error.code == "ValidationFailed" => json!({
@@ -1507,12 +1514,51 @@ impl Server {
     }
 
     fn check_state(&self, request: &Value) -> Result<Value> {
+        self.with_z3_solver(|solver| state_solver::evaluate(request, solver))
+    }
+
+    fn solve_smt(&self, frame: &Value) -> Result<Value> {
+        self.with_z3_solver(|solver| {
+            if frame["action"] == "smt-profile" {
+                return Ok(json!({
+                    "status": "complete", "version": solver.version, "fingerprint": solver.fingerprint,
+                }));
+            }
+            let profile = &frame["profile"];
+            if profile["version"] != solver.version || profile["fingerprint"] != json!(solver.fingerprint) {
+                return Ok(json!({
+                    "status": "unknown", "reason": "Z3 toolchain changed during verification",
+                }));
+            }
+            let assertions = frame["assertions"].as_str()
+                .ok_or_else(|| validation("floating proof needs SMT-LIB assertions"))?;
+            let symbols = frame["symbols"].as_array()
+                .ok_or_else(|| validation("floating proof needs a model symbol list"))?;
+            let symbols = symbols.iter().map(|symbol| {
+                symbol.as_str()
+                    .filter(|name| name.strip_prefix("llmlang_model_").is_some_and(|index| {
+                        !index.is_empty() && index.bytes().all(|byte| byte.is_ascii_digit())
+                    }))
+                    .ok_or_else(|| validation("invalid floating model symbol"))
+            }).collect::<Result<Vec<_>>>()?;
+            let time = frame["timeout_ms"].as_u64()
+                .ok_or_else(|| validation("floating proof needs a time limit"))?.min(5000);
+            let deadline = std::time::Instant::now() + std::time::Duration::from_millis(time);
+            Ok(match solver.check(assertions, &symbols, false, deadline)? {
+                z3_solver::Outcome::Sat(values) => json!({"status": "sat", "values": values}),
+                z3_solver::Outcome::Unsat(_) => json!({"status": "unsat"}),
+                z3_solver::Outcome::Unknown(reason) => json!({"status": "unknown", "reason": reason}),
+            })
+        })
+    }
+
+    fn with_z3_solver<T>(&self, operation: impl FnOnce(&mut z3_solver::Solver) -> Result<T>) -> Result<T> {
         let mut state = self.state_solver.lock()
             .map_err(|_| ServerError::new("ToolError", "state solver lock failed"))?;
         if state.as_ref().is_none_or(z3_solver::Solver::stopped) {
-            *state = Some(run_timing::measure("backend-detail", "initialize Z3 state solver", z3_solver::Solver::spawn)?);
+            *state = Some(run_timing::measure("backend-detail", "initialize Z3 solver", z3_solver::Solver::spawn)?);
         }
-        let result = state_solver::evaluate(request, state.as_mut().expect("initialized state solver"));
+        let result = operation(state.as_mut().expect("initialized Z3 solver"));
         if result.is_err() {
             *state = None;
         }

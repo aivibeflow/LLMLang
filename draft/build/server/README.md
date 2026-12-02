@@ -33,15 +33,17 @@ the token share the server OS user's authority and workspace access. Package
 and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
-The server creates its state directory if it is missing.
-`--python` selects the interpreter used by the verifier. By default Rust
-prepares scalar source and contract inputs and assembles verification reports.
-State compatibility, construction and mutation proofs use a Rust-supervised
-Z3 SMT-LIB session. The server locates Z3 through the `Z3` environment variable
-or the `z3` executable on `PATH`. The [solver worker](scalar_solver.py) handles
-scalar function and floating-point verification. Use `--solver-worker` to locate the worker in a
-deployed checkout. Use `--backend` for an external backend that implements
-the original package JSON interface.
+The server creates its state directory if it is missing. The default Rust
+backend checks integer and Boolean contracts with Boogie and Z3, replays
+counterexamples, and stores receipts for successful procedures. State
+compatibility, construction and mutation proofs use a Rust-supervised Z3
+SMT-LIB session. The server locates the tools through `BOOGIE`, `Z3`, or
+`PATH`. The [Python worker](scalar_solver.py) prepares floating-point formulas
+and interprets models returned by the Rust-supervised Z3 session. The worker
+also checks the bounded hosted concurrency profile. Use `--solver-worker`
+to locate the worker and `--python` to choose its interpreter.
+Use `--backend` for an external backend implementing the original package JSON
+interface.
 
 ### Integration run timings
 
@@ -626,10 +628,15 @@ This publishes the exact kernel and errno primitives, the
 declarations are scoped to Linux x86-64.
 
 Pin the published `libc` snapshot to call `libc::read`, `libc::write`,
-or `libc::errno_location` from an unsafe block. `linux.syscalls`
+`libc::close`, or `libc::errno_location` from an unsafe block. `linux.syscalls`
 returns the raw kernel value. The libc bodies convert a negative result
 to positive `errno` and return `-1`. Success, including a short
 transfer or EOF, preserves `errno`.
+
+The Linux `close` adapter issues one syscall. Linux releases a valid
+descriptor even if the operation reports `EINTR` or a late I/O error.
+The adapter exposes that error without retrying the descriptor number.
+[Linux close semantics](https://man7.org/linux/man-pages/man2/close.2.html)
 
 Use `libc::errno_get()` and `libc::errno_set(value)` to read and write
 the current slot without exposing a pointer. In an artifact that runs
@@ -640,7 +647,7 @@ slot. All three accessors select the same storage. A raw pointer from
 `errno_location` is valid only in its originating live context.
 
 Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
-generated header provides `llmlang_c_read`, `llmlang_c_write`, and
+generated header provides `llmlang_c_read`, `llmlang_c_write`, `llmlang_c_close`, and
 `llmlang_c_errno_location`, together with the `LLMLANG_ERRNO` lvalue.
 Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header
 and after including system headers to use `errno` for the same slot.
