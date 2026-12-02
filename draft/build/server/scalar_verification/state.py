@@ -287,6 +287,7 @@ def verify_mutation(job, structure, deadline):
         return result
 
     after = before.copy()
+    locals_ = {}
     writes = []
     reads = []
     for step, assignment in enumerate(mutation["steps"], start=1):
@@ -297,17 +298,23 @@ def verify_mutation(job, structure, deadline):
                 if rule["kind"] == "invariant":
                     yield verify_rule(rule, after, after, [], observation["reads"], step, observation)
             continue
-        old = after.copy()
-        field, = assignment["write"]
         value = assignment["value"]
         if "literal" in value:
-            after[field] = constant(value["literal"])
+            assigned = constant(value["literal"])
         elif "field" in value:
-            after[field] = old[value["field"]]
+            assigned = after[value["field"]]
+        elif "local" in value:
+            assigned = locals_[value["local"]]
         else:
-            after[field] = arguments[value["parameter"]]
-        writes.append(assignment["write"])
+            assigned = arguments[value["parameter"]]
         reads.extend(assignment["reads"])
+        if "bind_local" in assignment:
+            locals_[assignment["bind_local"]] = assigned
+            continue
+        old = after.copy()
+        field, = assignment["write"]
+        after[field] = assigned
+        writes.append(assignment["write"])
         yield from verify_boundary("write", old, after, [assignment["write"]], assignment["reads"], step)
     if writes:
         yield from verify_boundary("operation_exit", before, after, writes, reads)

@@ -67,15 +67,19 @@ ownership, and equivalent call obligations after fresh import.
 The [MCP regression](draft/build/server/tests/mcp_e2e.py) checks an
 invariant proof for a flat constructor with literal fields, rejection
 with the actual violating initial state, and native compilation only
-after verification. It checks unsupported proof reports for a local
-value, an embedded contracted record, and a call that receives
+after verification. It checks unsupported proof reports for a constructor
+using a local value, an embedded contracted record, and a call that receives
 contracted state. The [transition fixture](draft/build/server/tests/state_mutation_target.py)
 checks invariant preservation and before/after transition rules for
 sequential direct writes through an exclusive receiver. It compares read and
 write paths, observes the proven provider after fresh import, and
 checks rejection after rebinding its interface. A lower-first update
 fails a write rule at the intermediate state and passes an operation-exit
-rule at the final state. Interprocedural footprints remain pending.
+rule at the final state. Straight-line mutations can copy scalar fields,
+parameters and locals into initialized scalar bindings. Mutable scalar
+locals support reassignment. The fixture checks that a saved field value
+survives a later field write and that only actual field reads and writes
+appear in the state footprint. Interprocedural footprints remain pending.
 The MCP state-contract fixture also checks per-contract static compatibility with Z3,
 including an exact role, a satisfying witness, conflicting rule hashes,
 and the recorded deferred and disabled modes. Compatibility across
