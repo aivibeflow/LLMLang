@@ -6,10 +6,143 @@ use proc_macro2::TokenStream;
 use quote::quote;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
-use syn::{parse_quote, BinOp, Expr, ExprCall, ExprClosure, Ident, Lit, Member, Pat, Stmt, UnOp};
+use syn::ext::IdentExt;
+use syn::visit_mut::{self, VisitMut};
+use syn::{parse_quote, BinOp, Block, Expr, ExprCall, ExprClosure, Ident, Lit, Member, Pat, Stmt, UnOp};
 
 pub(super) fn intrinsic(name: &str) -> bool {
     matches!(name, "region_admit" | "region_read" | "region_update")
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LocalRegion {
+    Admission,
+    Handle,
+}
+
+#[derive(Default)]
+struct RegionFields {
+    locals: BTreeMap<Ident, LocalRegion>,
+    raw_field: bool,
+}
+
+impl RegionFields {
+    fn value(&self, expression: &Expr) -> Option<LocalRegion> {
+        match expression {
+            Expr::Path(path) if path.qself.is_none() => {
+                self.locals.get(&path.path.get_ident()?.unraw()).copied()
+            }
+            Expr::Call(call)
+                if matches!(call.func.as_ref(), Expr::Path(path) if path.qself.is_none()
+                    && path.path.is_ident("region_admit")) =>
+            {
+                Some(LocalRegion::Admission)
+            }
+            Expr::Group(group) => self.value(&group.expr),
+            Expr::Paren(group) => self.value(&group.expr),
+            Expr::Reference(reference) => self.value(&reference.expr),
+            Expr::Unary(unary) if matches!(unary.op, UnOp::Deref(_)) => self.value(&unary.expr),
+            _ => None,
+        }
+    }
+
+    fn bind(&mut self, pattern: &mut Pat, value: Option<LocalRegion>) {
+        // Clear names introduced by ordinary patterns before recording the managed cases.
+        self.visit_pat_mut(pattern);
+        match (pattern, value) {
+            (Pat::Ident(binding), Some(value)) => {
+                self.locals.insert(binding.ident.unraw(), value);
+            }
+            (Pat::TupleStruct(pattern), Some(LocalRegion::Admission))
+                if pattern.path.get_ident().is_some_and(|name| name.unraw() == "Some") =>
+            {
+                if let Some(Pat::Ident(binding)) = pattern.elems.first() {
+                    self.locals.insert(binding.ident.unraw(), LocalRegion::Handle);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl VisitMut for RegionFields {
+    fn visit_pat_ident_mut(&mut self, binding: &mut syn::PatIdent) {
+        self.locals.remove(&binding.ident.unraw());
+        visit_mut::visit_pat_ident_mut(self, binding);
+    }
+
+    fn visit_block_mut(&mut self, block: &mut Block) {
+        let outer = self.locals.clone();
+        visit_mut::visit_block_mut(self, block);
+        self.locals = outer;
+    }
+
+    fn visit_local_mut(&mut self, local: &mut syn::Local) {
+        let value = local.init.as_mut().and_then(|initial| {
+            visit_mut::visit_local_init_mut(self, initial);
+            self.value(&initial.expr)
+        });
+        self.bind(&mut local.pat, value);
+    }
+
+    fn visit_expr_match_mut(&mut self, expression: &mut syn::ExprMatch) {
+        self.visit_expr_mut(&mut expression.expr);
+        let value = self.value(&expression.expr);
+        for arm in &mut expression.arms {
+            let outer = self.locals.clone();
+            self.bind(&mut arm.pat, value);
+            if let Some((_, guard)) = &mut arm.guard {
+                self.visit_expr_mut(guard);
+            }
+            self.visit_expr_mut(&mut arm.body);
+            self.locals = outer;
+        }
+    }
+
+    fn visit_expr_if_mut(&mut self, expression: &mut syn::ExprIf) {
+        if let Expr::Let(condition) = expression.cond.as_mut() {
+            self.visit_expr_mut(&mut condition.expr);
+            let outer = self.locals.clone();
+            self.bind(&mut condition.pat, self.value(&condition.expr));
+            self.visit_block_mut(&mut expression.then_branch);
+            self.locals = outer;
+            if let Some((_, branch)) = &mut expression.else_branch {
+                self.visit_expr_mut(branch);
+            }
+        } else {
+            visit_mut::visit_expr_if_mut(self, expression);
+        }
+    }
+
+    fn visit_expr_for_loop_mut(&mut self, expression: &mut syn::ExprForLoop) {
+        self.visit_expr_mut(&mut expression.expr);
+        let outer = self.locals.clone();
+        self.bind(&mut expression.pat, None);
+        self.visit_block_mut(&mut expression.body);
+        self.locals = outer;
+    }
+
+    fn visit_expr_closure_mut(&mut self, closure: &mut ExprClosure) {
+        let outer = self.locals.clone();
+        visit_mut::visit_expr_closure_mut(self, closure);
+        self.locals = outer;
+    }
+
+    fn visit_expr_field_mut(&mut self, field: &mut syn::ExprField) {
+        self.raw_field |= self.value(&field.base) == Some(LocalRegion::Handle);
+        visit_mut::visit_expr_field_mut(self, field);
+    }
+}
+
+pub(super) fn check_local_fields(body: &mut Block) -> Result<()> {
+    let mut fields = RegionFields::default();
+    fields.visit_block_mut(body);
+    if fields.raw_field {
+        return Err(validation(
+            "managed region handles are opaque; use region_read or region_update",
+        ));
+    }
+    Ok(())
 }
 
 fn text(expression: &Expr) -> Result<String> {
