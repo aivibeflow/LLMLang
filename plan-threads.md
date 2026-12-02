@@ -172,7 +172,10 @@ initialized task-local I64 slots. The native harness checks stable
 addresses and values across handoff, nested access to different keys,
 rejected reentry of the same key, and refusal to switch with either key
 borrowed. Each child starts with its own slots. The executor clears the
-slots before publishing terminal readiness. The opt-in
+slots before publishing terminal readiness. On cancellation after a
+stackless handoff, the frame destructor sees both original addresses and
+values while the completion view is pending. The native dispatch test
+checks that both slots are empty before the task leaves cleanup. The opt-in
 `task_local_with_i64` and `task_local_with_secondary_i64` builtins lend the
 two fixed slots to synchronous source callbacks with restricted access
 to the dereferenced scalars. The

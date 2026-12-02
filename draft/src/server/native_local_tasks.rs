@@ -1740,6 +1740,14 @@ mod __llmlang_local_tasks {
                     drop(state);
                     drop(computation);
                     context.local_i64.clear();
+                    #[cfg(test)]
+                    {
+                        assert!(context.local_i64.slots.iter().all(|slot| slot.borrow().is_none()));
+                        assert_eq!(
+                            queue.state.lock().unwrap().slots[interval.task].execution,
+                            Execution::Cleaning,
+                        );
+                    }
                     drop(active);
                     drop(context);
                     // The claim is ready before observers can see the terminal state.
@@ -2235,6 +2243,7 @@ mod __llmlang_local_tasks {
 
         #[test]
         fn movable_scope_cancellation_waits_for_a_running_poll_and_cleans_a_parked_child() {
+            use FiberLocalI64Key::{Primary, Secondary};
             use std::sync::atomic::{AtomicUsize, Ordering};
             use std::thread;
 
@@ -2243,31 +2252,48 @@ mod __llmlang_local_tasks {
                 owner: thread::ThreadId,
                 address: usize,
                 errno: i32,
-                local: (usize, i64),
+                primary: (usize, i64),
+                secondary: (usize, i64),
+                view: TaskCompletion,
             }
 
             impl Frame {
                 fn new(drops: Arc<AtomicUsize>, errno: i32) -> Self {
                     let slot = current_errno().expect("active task");
                     unsafe { *slot = errno };
-                    let local = fiber_local_with_i64(|value| {
-                        *value = i64::from(errno);
+                    let init = |key, initial| fiber_local_with_key_i64(key, |value| {
+                        *value = initial;
                         (std::ptr::from_mut(value).addr(), *value)
                     }).unwrap();
-                    Self { drops, owner: thread::current().id(), address: slot.addr(), errno, local }
+                    let primary = init(Primary, i64::from(errno));
+                    let secondary = init(Secondary, -i64::from(errno));
+                    assert_ne!(primary.0, secondary.0);
+                    let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
+                    let view = TaskCompletion { queue: Arc::clone(&context.queue), task: context.task };
+                    Self {
+                        drops,
+                        owner: thread::current().id(),
+                        address: slot.addr(),
+                        errno,
+                        primary,
+                        secondary,
+                        view,
+                    }
                 }
             }
 
             impl Drop for Frame {
                 fn drop(&mut self) {
+                    assert!(!task_completion_is_ready(&self.view));
                     let slot = current_errno().expect("cleanup uses the active task");
                     assert_eq!(thread::current().id(), self.owner);
                     assert_eq!(slot.addr(), self.address);
                     assert_eq!(unsafe { *slot }, self.errno);
-                    assert_eq!(
-                        fiber_local_with_i64(|value| (std::ptr::from_mut(value).addr(), *value)),
-                        Ok(self.local),
-                    );
+                    let observe = |key| fiber_local_with_key_i64(key, |value| {
+                        (std::ptr::from_mut(value).addr(), *value)
+                    });
+                    assert_eq!(observe(Primary), Ok(self.primary));
+                    assert_eq!(observe(Secondary), Ok(self.secondary));
                     self.drops.fetch_add(1, Ordering::Relaxed);
                 }
             }
