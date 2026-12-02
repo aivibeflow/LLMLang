@@ -267,6 +267,9 @@ of both waiting endpoints. The checked hosted wrappers in the
 `--local-channel` profile let the authored local pair split the owned
 endpoints, send with a timeout, receive, and close. A task returning an
 endpoint borrow or transferring an endpoint between workers is refused.
+An authored receiver also closes a full slot while the sender is waiting
+on a second send. The receiver recovers the buffered value once, and the
+sender receives its undelivered value with `Closed` before its deadline.
 The authored fixture observes the receiver consume a delivery while
 the sender is still alive. It also cancels a recipient after delivery
 wakes it and before its next poll. Closing the borrowed receiver then

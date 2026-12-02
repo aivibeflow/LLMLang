@@ -205,6 +205,27 @@ def author(client, builtin):
             if builtin::task_channel_close_i64(&mut receiver) != None { return -7i64; }
             29i64
         }"""), *bind("channel_receiver"),
+        function("channel_blocked_sender",
+                 "async (endpoint: TaskChannelSenderI64, phase: AtomicRef<I64>) -> I64", """{
+            let mut sender = endpoint;
+            if builtin::task_channel_send_i64(&mut sender, 71i64, 0u32).await != Ok(()) {
+                return -1i64;
+            }
+            builtin::atomic_store_i64(phase, 1i64, SeqCst);
+            match builtin::task_channel_send_i64(&mut sender, 73i64, 60000u32).await {
+                Err(TaskChannelSendErrorI64::Closed(value))
+                    if builtin::atomic_load_i64(phase, SeqCst) == 2i64 => value,
+                _ => -2i64,
+            }
+        }"""), *bind("channel_blocked_sender"),
+        function("channel_close_with_sender_pending",
+                 "async (receiver: TaskChannelReceiverI64Mut, phase: AtomicRef<I64>) -> I64", """{
+            if builtin::atomic_exchange_i64(phase, 2i64, SeqCst) != 1i64 { return -3i64; }
+            match builtin::task_channel_close_i64(receiver) {
+                Some(buffered) => buffered,
+                None => -4i64,
+            }
+        }"""), *bind("channel_close_with_sender_pending"),
         function("channel_cases", "() -> Bool", """{
             let channel = builtin::task_channel_i64();
             let first = builtin::task_cancel_new();
@@ -220,7 +241,17 @@ def author(client, builtin):
             if builtin::task_channel_close_i64(&mut receiver) != None { return false; }
             match builtin::task_run_pair_i64(
                 local_tasks::channel_sender(closed.sender, true), local_tasks::leaf(37i64)) {
-                Some(pair) => pair.first == 31i64 && pair.second == 41i64,
+                Some(pair) if pair.first == 31i64 && pair.second == 41i64 => (),
+                _ => return false,
+            }
+            let blocked = builtin::task_channel_i64();
+            let mut receiver = blocked.receiver;
+            let phase = builtin::atomic_new_i64(0i64);
+            match builtin::task_run_pair_i64(
+                local_tasks::channel_blocked_sender(blocked.sender, &phase),
+                local_tasks::channel_close_with_sender_pending(&mut receiver, &phase)) {
+                Some(pair) => pair.first == 73i64 && pair.second == 71i64
+                    && builtin::task_channel_close_i64(&mut receiver) == None,
                 None => false,
             }
         }"""), *bind("channel_cases"),
