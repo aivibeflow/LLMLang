@@ -91,11 +91,13 @@ the C conformance fixture.
 - A synchronous round trip from LLMLang through C and back to LLMLang preserves the selected address. On return to the scheduler, outside any coroutine, the worker's original TLS `errno` is visible.
 - The tests exercise the real shared-library boundary under optimization. The executable and shared object must agree on the active context and storage address. An ordinary C thread outside the scheduler continues to use its TLS slot.
 
-The initial [errno selector](draft/build/server/README.md#linux-libc-io-and-errno)
-uses task-local storage in the hosted single-thread executor and TLS
-outside it. The executable test covers task and worker selection.
-The shared-library fixture currently checks the common accessor on
-ordinary threads. The cross-artifact task context gate remains pending.
+The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
+checks that a generated hosted executable and C shared library link the
+same runtime provider. A synchronous C callback checks addresses and
+values across yields in two stackless tasks, and failed reads through
+the shared library set their separate slots to `EBADF` and `EAGAIN`.
+The worker retains its own slot outside task execution. Both optimization
+modes exercise the real ELF boundary.
 
 ## 7. Verify libc behavior after coroutine migration
 
