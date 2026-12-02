@@ -20,6 +20,9 @@ def check_shared_errno(executable, root, python):
     probe = declaration("probe", "probe_shared_errno", archive)
     probe["signature"] = "(expected: I32, expected_error: I32) -> U64"
     probe["c_import"].pop("signature")
+    migrated = declaration("migrated_probe", "probe_migrated_io", archive)
+    migrated["signature"] = "(expected: I32, worker_errno: I32) -> U64"
+    migrated["c_import"].pop("signature")
 
     with server(executable, root / "shared-errno-author", python) as client:
         packages = publish(client.call, pinned_fiber=True, stackless_handoff=True, blocking_offload=True)
@@ -35,11 +38,14 @@ def check_shared_errno(executable, root, python):
             "builtin": packages["builtin"], "libc": packages["libc"],
         }, [
             probe, *binding("probe", target=True),
+            migrated, *binding("migrated_probe", target=True),
             declaration("delegate_c", "probe_delegated_errno", archive), *binding("delegate_c", target=True),
             declaration("worker_id_c", "handoff_worker_id", workers), *binding("worker_id_c", target=True),
             declaration("tls_exchange_c", "handoff_tls_exchange", workers), *binding("tls_exchange_c", target=True),
             *export("observe", "(expected: I32, expected_error: I32) -> U64",
                     "{ shared_errno::probe(expected, expected_error) }"),
+            *export("observe_migrated_io", "(expected: I32, worker_errno: I32) -> U64",
+                    "{ shared_errno::migrated_probe(expected, worker_errno) }"),
             *export("delegate", "(destination: I32) -> I64",
                     "{ shared_errno::delegate_c(destination) as I64 }"),
             *export("worker_id", "() -> I32", "{ shared_errno::worker_id_c(0i32) }"),
@@ -76,7 +82,8 @@ def check_shared_errno(executable, root, python):
                     return -7i64;
                 }
                 if libc::errno_get() != 61i32 || shared_errno::slot_address() != address { return -8i64; }
-                if shared_errno::observe(61i32, 9i32) != address { return -9i64; }
+                if shared_errno::observe_migrated_io(61i32, 93i32) != address
+                    || libc::errno_get() != 9i32 { return -9i64; }
                 libc::errno_set(61i32);
                 match builtin::task_offload_libc_i64(move || shared_errno::delegate(destination)).await {
                     Some(receipt) if receipt.value == -1i64 && receipt.errno == 9i32 => {
@@ -154,6 +161,7 @@ def check_shared_errno(executable, root, python):
             })
             assert {row["symbol"] for row in program["native_imports"].values()} == {
                 "probe_shared_errno", "probe_delegated_errno", "handoff_worker_id", "handoff_tls_exchange",
+                "probe_migrated_io",
             }
             provider = program["runtime_provider"]
             assert provider == library["runtime_provider"] == callback["runtime_provider"], (

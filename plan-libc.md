@@ -209,6 +209,13 @@ request from its live callback is refused and completes before the
 successful handoff. The stackful case exercises the native driver at
 `O0` and `O3`.
 
+After both handoffs, the independent C probe reads a known pipe byte
+through the generated libc with the task's errno unchanged. A subsequent
+failed read sets `EBADF` in the same task slot. The separate observer ELF
+agrees on the address and value. The probe also selects the destination
+worker's actual libc TLS slot in the same synchronous C frame and
+verifies that its preloaded value survives both reads.
+
 ## Follow-up compatibility work
 
 After the end-to-end slice, extend the API and its test matrix to variadic calls, allocation, signals, standard I/O, and POSIX thread cancellation. Define cancellation races and partial I/O outcomes explicitly. A raw Linux syscall and a libc cancellation point can leave different observable effects. [RT-10 libc syscall cancellation](research/runtime-and-systems/RT-10/RT-10-LIBC-SYSCALL-CANCELLATION-2026-11-25.md)
