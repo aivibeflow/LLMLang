@@ -1,17 +1,25 @@
-#define _POSIX_C_SOURCE 200809L
+#define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
 #include <pthread.h>
 #include <stdatomic.h>
+#include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <sys/syscall.h>
 #include <sys/types.h>
 #include <time.h>
+#include <unistd.h>
 
 static pthread_t owner;
 static atomic_int entered;
 static atomic_int released;
 static atomic_int cancelled_failure;
 static int cleanups;
+static int read_pipe[2];
+static char *read_buffer;
+static atomic_long read_worker;
+enum { READ_HANDLE = 1 };
 
 int owner_prepare(int value)
 {
@@ -20,6 +28,7 @@ int owner_prepare(int value)
     atomic_store_explicit(&entered, 0, memory_order_relaxed);
     atomic_store_explicit(&released, 0, memory_order_relaxed);
     atomic_store_explicit(&cancelled_failure, 0, memory_order_relaxed);
+    atomic_store_explicit(&read_worker, 0, memory_order_relaxed);
     cleanups = 0;
     return 0;
 }
@@ -61,7 +70,7 @@ int sibling_release(int expected_errno)
     return 1;
 }
 
-int blocking_libc_failure(int expected)
+static int read_through_libc(int fd, char *byte, int initial_errno, int expected_errno, int expected_result)
 {
     if (pthread_equal(pthread_self(), owner))
         return -2;
@@ -76,12 +85,18 @@ int blocking_libc_failure(int expected)
     int *slot = locate == NULL ? NULL : locate();
     int status = -4;
     if (slot != NULL && slot != &errno && *slot == 0 && read_bytes != NULL) {
-        char byte = 0;
+        *slot = initial_errno;
         errno = EDOM;
-        if (read_bytes(-1, &byte, 1) == -1 && errno == EDOM && *slot == expected)
-            status = -1;
+        if (read_bytes(fd, byte, 1) == expected_result && errno == EDOM && *slot == expected_errno)
+            status = expected_result;
     }
     return dlclose(library) == 0 ? status : -5;
+}
+
+int blocking_libc_failure(int expected)
+{
+    char byte = 0;
+    return read_through_libc(-1, &byte, 0, expected, -1);
 }
 
 int blocking_cancelled_libc_failure(int expected)
@@ -101,13 +116,86 @@ int cancelled_offload_started(int expected_owner_errno)
     return atomic_load_explicit(&entered, memory_order_acquire);
 }
 
-int record_cancelled_cleanup(int errno_difference)
+int prepare_cancelled_read(int unused)
+{
+    (void)unused;
+    int saved = errno;
+    if (read_buffer != NULL || pipe(read_pipe) != 0)
+        return -1;
+    read_buffer = malloc(1);
+    if (read_buffer == NULL) {
+        close(read_pipe[0]);
+        close(read_pipe[1]);
+        return -1;
+    }
+    *read_buffer = 0;
+    errno = saved;
+    return READ_HANDLE;
+}
+
+int blocking_cancelled_libc_read(int handle)
+{
+    if (handle != READ_HANDLE || read_buffer == NULL)
+        return -1;
+    atomic_store_explicit(&read_worker, syscall(SYS_gettid), memory_order_release);
+    int result = read_through_libc(read_pipe[0], read_buffer, 67, 67, 1);
+    if (result == 1 && *read_buffer != 'Q')
+        result = -4;
+    atomic_store_explicit(&cancelled_failure, result, memory_order_release);
+    return result;
+}
+
+int cancelled_read_waiting(int handle)
+{
+    if (!pthread_equal(pthread_self(), owner) || handle != READ_HANDLE || read_buffer == NULL ||
+        atomic_load_explicit(&cancelled_failure, memory_order_acquire) != 0)
+        return -1;
+    long worker = atomic_load_explicit(&read_worker, memory_order_acquire);
+    if (worker == 0)
+        return 0;
+    if (worker < 0)
+        return -1;
+    char path[64];
+    snprintf(path, sizeof path, "/proc/self/task/%ld/syscall", worker);
+    int saved = errno;
+    FILE *file = fopen(path, "r");
+    if (file == NULL)
+        return -1;
+    long call;
+    unsigned long fd, address, count;
+    int fields = fscanf(file, "%ld %lx %lx %lx", &call, &fd, &address, &count);
+    int ok = !ferror(file);
+    ok &= fclose(file) == 0;
+    errno = saved;
+    if (!ok)
+        return -1;
+    return fields == 4 && call == SYS_read && fd == (unsigned long)read_pipe[0] &&
+           address == (uintptr_t)read_buffer && count == 1;
+}
+
+int release_cancelled_read(int handle)
+{
+    if (!pthread_equal(pthread_self(), owner) || handle != READ_HANDLE || read_buffer == NULL)
+        return -1;
+    return write(read_pipe[1], "Q", 1) == 1 ? 1 : -1;
+}
+
+int record_cancelled_cleanup(int handle, int errno_difference)
 {
     if (!pthread_equal(pthread_self(), owner))
         abort();
-    if (errno_difference != 0 ||
-        atomic_load_explicit(&cancelled_failure, memory_order_acquire) != -1)
+    int expected = handle == 0 ? -1 : 1;
+    if (handle != (read_buffer == NULL ? 0 : READ_HANDLE) || errno_difference != 0 ||
+        atomic_load_explicit(&cancelled_failure, memory_order_acquire) != expected)
         return cleanups = -1;
+    if (read_buffer != NULL) {
+        free(read_buffer);
+        read_buffer = NULL;
+        int read_status = close(read_pipe[0]);
+        int write_status = close(read_pipe[1]);
+        if (read_status != 0 || write_status != 0)
+            return cleanups = -1;
+    }
     if (cleanups >= 0)
         ++cleanups;
     return cleanups;

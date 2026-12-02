@@ -190,6 +190,13 @@ the worker observes `EBADF` through the generated libc and returns.
 Cleanup runs once with the cancelled task's saved errno, and the task
 settles without delivering the receipt.
 
+For a blocked pipe read, the C fixture owns the buffer and the task
+holds only its scalar handle. The peer observes the exact Linux read
+arguments before cancelling. It supplies one byte after checking that
+the task still owns the handle. The worker verifies the byte and its
+unchanged errno. Terminal cleanup releases the matching C allocation
+and pipe once in the originating task.
+
 The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 also runs a one-way stackless handoff through the generated libc and the
 separately built observer ELF in both optimization modes. Independent C
