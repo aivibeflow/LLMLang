@@ -1,6 +1,7 @@
 """Publish native Linux x86-64 builtin wrappers through LLMLang MCP."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 
@@ -182,9 +183,13 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         if not host_threads:
             raise ValueError("local conditions require hosted threads")
         version += "-local-condition.2"
-    workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     if host_threads:
         version += "-completion-wait.3-cancel-query.1-cancel-checkpoint.1"
+    # The server accepts package path components of at most 128 bytes.
+    version_bytes = version.encode("utf-8")
+    if len(version_bytes) > 128:
+        version = f"{version.partition('-')[0]}-profile.{sha256(version_bytes).hexdigest()}"
+    workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     plain = {"local": "plain"}
     operations = [
         {"op": "set_version", "version": version, "expected_version": None},
