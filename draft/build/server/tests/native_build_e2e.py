@@ -108,9 +108,29 @@ def check_balance_transfer(artifact):
 
 def check_managed_balance_transfer(executable, root, python):
     example = EXAMPLES / "0010-balance-transfer"
-    publish = runpy.run_path(str(example / "managed.py"))["publish"]
+    fixture = runpy.run_path(str(example / "managed.py"))
     with server(executable, root / "managed-balance-author", python) as author:
-        committed, result_revision = publish(author.call)
+        committed, result_revision = fixture["publish"](author.call)
+    with server(executable, root / "managed-balance-guarded-refusal", python) as author:
+        rejected_scope, ids = fixture["author"](author.call, inject_guarded_failure=True)
+        with run_timing.step("scenario", "managed-balance/guarded-proof-refusal"):
+            rejected = author.call("verify_workspace", rejected_scope)
+            assert rejected["report"]["report"]["status"] == "REJECTED", rejected
+            failures = rejected["failures"]
+            assert len(failures) == 2, failures
+            for failure in failures:
+                row = failure["evidence"]
+                assert failure["kind"] == "managed-publication-rejected" and row["phase"] == "publication", failure
+                assert row["implementation_hash"] == ids["transfer_guarded"], row
+                assert row["contract_hash"] == ids["guarded_domain"], row
+                assert row["struct_impl_hash"] == ids["guarded_ledger"], row
+                amount = row["arguments"]["amount"]
+                assert 1 <= amount <= 100 and row["before"]["journal.entries"] == 0, row
+                assert row["after"] == {"source.balance": 100 - amount, "destination.balance": 50 + amount,
+                                        "journal.entries": 1, "journal.debit": amount, "journal.credit": 0}, row
+            failed_commit = author.call("commit_workspace", rejected_scope, succeeds=False)
+            assert failed_commit["code"] == "VerificationFailed", failed_commit
+            assert failed_commit["verification"]["failures"] == failures, failed_commit
 
     package = Path(committed["package_path"])
     original = read_package(package)
@@ -118,6 +138,7 @@ def check_managed_balance_transfer(executable, root, python):
     probe.write_text('''
 #include <assert.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 int main(void)
 {
@@ -132,29 +153,41 @@ int main(void)
     assert(refused.llmlang_field_source == 100 && refused.llmlang_field_destination == 50);
     assert(refused.llmlang_field_entries == 0);
     assert(refused.llmlang_field_debit == 0 && refused.llmlang_field_credit == 0);
+
+    for (int64_t amount = 1; amount <= 100; ++amount)
+        assert(llmlang_c_managed_transfer_guarded(amount));
+    assert(!llmlang_c_managed_transfer_guarded(INT64_MIN));
+    assert(!llmlang_c_managed_transfer_guarded(0));
+    assert(!llmlang_c_managed_transfer_guarded(101));
+    assert(!llmlang_c_managed_transfer_guarded(INT64_MAX));
 }
 ''', encoding="utf-8")
     with server(executable, root / "managed-balance-builder", python) as builder:
         imported = builder.call("import_package", {"path": str(package)})
         assert imported["snapshot_id"] == committed["snapshot_id"]
         for optimize in (False, True):
-            build = builder.call("build_package", {
-                "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
-                "artifact_kind": "c_shared", "optimize": optimize,
-            })
-            assert build["exports"] == {"managed_balance_transfer.transfer": "llmlang_c_managed_transfer"}
+            level = 3 if optimize else 0
+            with run_timing.step("scenario", f"managed-balance/build O{level}"):
+                build = builder.call("build_package", {
+                    "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+                    "artifact_kind": "c_shared", "optimize": optimize,
+                })
+            assert build["exports"] == {
+                "managed_balance_transfer.transfer": "llmlang_c_managed_transfer",
+                "managed_balance_transfer.transfer_guarded": "llmlang_c_managed_transfer_guarded",
+            }
             compile_args = [
-                "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-O2" if optimize else "-O0",
+                "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
                 "-include", build["header"], f"-DTRANSFER_RESULT=llmlang_record_{result_revision}",
             ]
             cli = root / "managed-transfer"
             journal_check = root / "managed-journal"
             for source, binary in ((example / "managed_cli.c", cli), (probe, journal_check)):
-                with run_timing.step("compiler", f"managed-balance/{source.name}"):
+                with run_timing.step("compiler", f"managed-balance/{source.name} O{level}"):
                     subprocess.run([*compile_args, source, build["artifact"], "-o", binary],
                                    check=True, timeout=30)
             run_timing.scenario(check_balance_transfer, cli)
-            with run_timing.step("scenario", "managed-balance/journal-and-rollback"):
+            with run_timing.step("scenario", f"managed-balance/journal-rollback-and-guarded O{level}"):
                 assert execute(journal_check) == (0, b"")
     assert read_package(package) == original
 

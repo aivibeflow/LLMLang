@@ -643,8 +643,12 @@ fn evaluate_composed_mutation(
         };
         let mut invariants = Vec::new();
         for rule in list(&scope["rules"])? {
-            invariants.push(term(&rule["predicate"], &mut |operand| resolve(operand, true))?);
-            let guarantee = term(&rule["predicate"], &mut |operand| resolve(operand, false))?;
+            if rule["kind"] == "invariant" {
+                invariants.push(term(&rule["predicate"], &mut |operand| resolve(operand, true))?);
+            }
+            let guarantee = term(&rule["predicate"], &mut |operand| {
+                resolve(operand, operand["state"] == "before")
+            })?;
             guarantees.push((scope, rule, guarantee));
         }
         for invariant in invariants {

@@ -5,8 +5,8 @@ import os
 from pathlib import Path
 import subprocess
 
-from associated_operations_target import EDITION, PLAIN, function, publish_as, version
-from mcp_e2e import apply_request, local, scope, server
+from associated_operations_target import EDITION, PLAIN, borrow, function, publish_as, version
+from mcp_e2e import apply_request, local, read_object, scope, server
 import run_timing
 
 
@@ -121,12 +121,25 @@ def check_composed_constructor(executable, root, python):
                  "contract_hash": local("part_rules")},
                 {"op": "bind_structure", "name": "constructor_part.Part", "structure": local("part"),
                  "expected_structure": None},
+                {"op": "put_structure", "id": "branch", "name": "constructor_part.Branch",
+                 "copy_policy": "copyable", "parents": [{"name": "base", "struct_impl_hash": local("part")}],
+                 "fields": []},
+                {"op": "bind_structure", "name": "constructor_part.Branch", "structure": local("branch"),
+                 "expected_structure": None},
+                {"op": "put_structure", "id": "apex", "name": "constructor_part.Apex",
+                 "copy_policy": "copyable", "parents": [{"name": "branch", "struct_impl_hash": local("branch")}],
+                 "fields": []},
+                {"op": "bind_structure", "name": "constructor_part.Apex", "structure": local("apex"),
+                 "expected_structure": None},
                 function("marker", "() -> I64", "{ return 0; }"), *publish_as("marker"),
             ],
         ))
         imported = client.call("commit_workspace", scope(edited))
         part = edited["identities"]["part"]
         part_rules = edited["identities"]["part_rules"]
+        branch = edited["identities"]["branch"]
+        apex = edited["identities"]["apex"]
+        published = []
 
         for variant, left, right, update, status, expected_path in (
             ("exact", "2i64", "0i64", None, "VERIFIED", None),
@@ -138,18 +151,56 @@ def check_composed_constructor(executable, root, python):
             ("update_enclosing", "0i64", "0i64", "self.right.amount = 1i64", "REJECTED", []),
             ("update_computed", "0i64", "0i64", "self.left.amount = 1i64 + 1i64", "UNSUPPORTED", None),
             ("update_transition", "0i64", "0i64", "self.left.amount = 1i64", "UNSUPPORTED", None),
+            ("parent_updated", "0i64", "0i64", "self.left.amount = 1i64", "VERIFIED", None),
+            ("parent_component", "0i64", "0i64", "self.left.amount = -1i64", "REJECTED", ["left"]),
+            ("parent_enclosing", "0i64", "0i64", "self.right.amount = 1i64", "REJECTED", []),
+            ("diamond_updated", "0i64", "0i64", "self.left.base.amount = 1i64", "VERIFIED", None),
+            ("diamond_component", "0i64", "0i64", "self.left.base.amount = -1i64", "REJECTED", ["left", "base"]),
+            ("diamond_enclosing", "0i64", "0i64", "self.right.base.amount = 1i64", "REJECTED", []),
+            ("deep_updated", "0i64", "0i64", "self.left.branch.base.amount = 1i64", "VERIFIED", None),
+            ("deep_component", "0i64", "0i64", "self.left.branch.base.amount = -1i64",
+             "REJECTED", ["left", "branch", "base"]),
+            ("deep_unknown", "0i64", "0i64", "self.left.missing.base.amount = 1i64", "UNSUPPORTED", None),
+            ("deep_skipped", "0i64", "0i64", "self.left.base.amount = 1i64", "UNSUPPORTED", None),
+            ("deep_transition_ok", "0i64", "0i64", "self.left.branch.base.amount = 1i64", "VERIFIED", None),
+            ("deep_transition_violation", "0i64", "0i64", "self.left.branch.base.amount = 0i64", "REJECTED", []),
+            ("deep_transition_multiple", "0i64", "0i64", "self.left.branch.base.amount = 1i64", "UNSUPPORTED", None),
         ):
             name = f"composed_constructor_{variant}"
             workspace = client.call("create_package", {"name": name, "language_version": EDITION})
-            outer_rules = invariant("outer_rules", ["right", "amount"], "le")
+            deep = variant.startswith("deep_")
+            transition_case = variant == "update_transition" or variant.startswith("deep_transition_")
+            transition_boundary = "write" if variant == "deep_transition_violation" else "operation_exit"
+            diamond = deep or variant.startswith("diamond_")
+            inherited = diamond or variant.startswith("parent_")
+            component_pin = apex if deep else branch if diamond else part
+            parents = [{"name": alias, "struct_impl_hash": component_pin}
+                       for alias in ("left", "right")] if inherited else []
+            fields = [] if inherited else [
+                {"name": alias, "type": {"struct_impl_hash": part}} for alias in ("left", "right")
+            ]
+            suffix = ["branch", "base"] if deep else ["base"] if diamond else []
+            left_path = ["left", *suffix, "amount"]
+            right_path = ["right", *suffix, "amount"]
+            left_component = tuple(left_path[:-1])
+            right_component = tuple(right_path[:-1])
+            outer_rules = invariant("outer_rules", right_path, "le")
+            left_init = f"record::constructor_part::Part {{ amount: {left} }}"
+            right_init = f"record::constructor_part::Part {{ amount: {right} }}"
+            if diamond:
+                left_init = f"record::constructor_part::Branch {{ base: {left_init} }}"
+                right_init = f"record::constructor_part::Branch {{ base: {right_init} }}"
+            if deep:
+                left_init = f"record::constructor_part::Apex {{ branch: {left_init} }}"
+                right_init = f"record::constructor_part::Apex {{ branch: {right_init} }}"
             operations = []
             if update is not None:
                 rule = outer_rules["rules"][0]
                 rule["check_boundary"] = "write"
                 shape = outer_rules["state_signature"]["roles"][0]["shape"]["fields"]
-                shape.insert(0, {"path": ["left", "amount"], "type": "I64"})
+                shape.insert(0, {"path": left_path, "type": "I64"})
                 right_amount = rule["predicate"]["left"]
-                left_amount = {**right_amount, "path": ["left", "amount"]}
+                left_amount = {**right_amount, "path": left_path}
                 # A write of 1 to left is safe because the separate right component
                 # establishes right.amount >= 0 at entry.
                 rule["predicate"] = {"op": "binary", "operator": "and", "left": rule["predicate"], "right": {
@@ -158,13 +209,16 @@ def check_composed_constructor(executable, root, python):
                         "right": {"op": "int", "value": 1},
                     },
                 }}
-                if variant == "update_transition":
-                    outer_rules["rules"].append({
-                        "kind": "transition", "check_boundary": "operation_exit",
+                if transition_case:
+                    transition = {
+                        "kind": "transition", "check_boundary": transition_boundary,
                         "predicate": {"op": "binary", "operator": "le",
                                       "left": {**left_amount, "state": "before"},
                                       "right": {**left_amount, "state": "after"}},
-                    })
+                    }
+                    outer_rules["rules"].append(transition)
+                    if variant == "deep_transition_multiple":
+                        outer_rules["rules"].append({**transition, "check_boundary": "write"})
                 receiver = json.dumps({"borrow": "exclusive", "type": f"Structure<{name}.Outer>"},
                                       separators=(",", ":"))
                 operations = [function("update", f"(self: {receiver}) -> Unit", f"{{ {update}; }}"),
@@ -176,15 +230,13 @@ def check_composed_constructor(executable, root, python):
                      "expected_version": None},
                     outer_rules,
                     {"op": "put_structure", "id": "outer", "name": f"{name}.Outer", "copy_policy": "copyable",
-                     "parents": [], "fields": [
-                         {"name": field, "type": {"struct_impl_hash": part}} for field in ("left", "right")
-                     ], "contract_hash": local("outer_rules")},
+                     "parents": parents, "fields": fields, "contract_hash": local("outer_rules")},
                     {"op": "bind_structure", "name": f"{name}.Outer", "structure": local("outer"),
                      "expected_structure": None},
                     function("make", f"() -> Structure<{name}.Outer>", f'''{{
                         record::{name}::Outer {{
-                            left: record::constructor_part::Part {{ amount: {left} }},
-                            right: record::constructor_part::Part {{ amount: {right} }},
+                            left: {left_init},
+                            right: {right_init},
                         }}
                     }}'''), *publish_as("make"), *operations,
                 ],
@@ -199,7 +251,7 @@ def check_composed_constructor(executable, root, python):
                 observed = {(tuple(row["component_path"]), row["struct_impl_hash"], row["contract_hash"])
                             for row in checks}
                 assert observed == {((), ids["outer"], ids["outer_rules"]),
-                                    (("left",), part, part_rules), (("right",), part, part_rules)}, checks
+                                    (left_component, part, part_rules), (right_component, part, part_rules)}, checks
                 assert len(checks) == 3 and all(row["status"] == "VERIFIED"
                                                 and row["root_struct_impl_hash"] == ids["outer"]
                                                 and row["implementation_hash"] == ids["make"]
@@ -209,39 +261,45 @@ def check_composed_constructor(executable, root, python):
                 mutation_checks = report["state_mutation_checks"]
                 assert reused["state_mutation_checks"] == mutation_checks, reused
                 if update is not None:
-                    assert reused["reused_state_checks"] >= 6, reused
-                    assert len(mutation_checks) == 3 and all(
+                    assert reused["reused_state_checks"] >= 6 + transition_case, reused
+                    assert len(mutation_checks) == 3 + transition_case and all(
                         row["status"] == "VERIFIED" and row["root_struct_impl_hash"] == ids["outer"]
                         and row["implementation_hash"] == ids["update"]
-                        and row["writes"] == [["left", "amount"]] and row["reads"] == []
+                        and row["writes"] == [left_path] and row["reads"] == []
                         for row in mutation_checks), mutation_checks
                     assert {(tuple(row["component_path"]), row["struct_impl_hash"], row["contract_hash"])
                             for row in mutation_checks} == observed, mutation_checks
+                    boundaries = {((), "write", 1), (left_component, "operation_exit", None),
+                                  (right_component, "operation_exit", None)}
+                    if transition_case:
+                        proved_transition, = [row for row in mutation_checks if row["rule_kind"] == "transition"]
+                        assert proved_transition["component_path"] == [] and proved_transition["check_boundary"] == "operation_exit"
+                        boundaries.add(((), "operation_exit", None))
                     assert {(tuple(row["component_path"]), row["check_boundary"], row.get("step"))
-                            for row in mutation_checks} == {
-                        ((), "write", 1), (("left",), "operation_exit", None),
-                        (("right",), "operation_exit", None),
-                    }, mutation_checks
+                            for row in mutation_checks} == boundaries, mutation_checks
                 snapshot = client.call("commit_workspace", scope(authored))
-                if update is None:
-                    published = snapshot
-                else:
-                    published_update = snapshot
+                published.append((snapshot, name, int(left.removesuffix("i64")), update is not None, suffix))
                 runs = [json.loads(path.read_text())
                         for path in (Path(snapshot["package_path"]) / "verification").glob("*.json")]
                 receipts = [row for run in runs for row in run["outcomes"].values()
                             if "component_path" in row["context"]]
-                assert {tuple(row["context"]["component_path"]) for row in receipts} == {(), ("left",), ("right",)}
+                assert {tuple(row["context"]["component_path"]) for row in receipts} == {
+                    (), left_component, right_component,
+                }, receipts
                 assert all(row["context"]["root_struct_impl_hash"] == ids["outer"] for row in receipts), receipts
                 if update is not None:
                     mutation_receipts = [row for row in receipts if row["context"]["check_kind"] == "structure_mutation"]
                     assert {tuple(row["context"]["component_path"]) for row in mutation_receipts} == {
-                        (), ("left",), ("right",),
+                        (), left_component, right_component,
                     }, mutation_receipts
                 continue
             if status == "UNSUPPORTED":
                 assert verified["failures"] and all(failure["kind"] == "unsupported-state-contract"
                            for failure in verified["failures"]), verified
+                if deep:
+                    assert not report["state_mutation_checks"], report
+                    assert all(failure["evidence"]["implementation_hash"] == ids["update"]
+                               for failure in verified["failures"]), verified
             else:
                 failure, = verified["failures"]
                 assert failure["kind"] == ("state-invariant-on-construction" if update is None
@@ -253,44 +311,60 @@ def check_composed_constructor(executable, root, python):
                     if update is None:
                         assert evidence["state"] == {"amount": -1}, evidence
                     else:
-                        assert evidence["writes"] == [["left", "amount"]], evidence
-                        assert evidence["before"]["left.amount"] >= 0 and evidence["after"]["left.amount"] == -1, evidence
+                        assert evidence["writes"] == [left_path], evidence
+                        field = ".".join(left_path)
+                        assert evidence["before"][field] >= 0 and evidence["after"][field] == -1, evidence
+                        other = ".".join(right_path)
+                        assert evidence["before"][other] == evidence["after"][other] == 0, evidence
                 else:
                     assert evidence["struct_impl_hash"] == ids["outer"], evidence
                     if update is None:
                         assert evidence["state"] == {"left.amount": 2, "right.amount": 1}, evidence
+                    elif transition_case:
+                        assert evidence["contract_hash"] == ids["outer_rules"], evidence
+                        assert evidence["rule_kind"] == "transition" and evidence["check_boundary"] == "write", evidence
+                        assert evidence["step"] == 1 and evidence["writes"] == [left_path], evidence
+                        field, other = ".".join(left_path), ".".join(right_path)
+                        assert evidence["before"][field] == 1 and evidence["after"][field] == 0, evidence
+                        assert evidence["before"][other] == evidence["after"][other] == 0, evidence
+                        assert all(row["status"] == "VERIFIED" for row in report["state_mutation_checks"]
+                                   if row["rule_kind"] == "invariant"), report
                     else:
-                        assert evidence["writes"] == [["right", "amount"]], evidence
-                        assert evidence["before"]["right.amount"] == 0 and evidence["after"]["right.amount"] == 1, evidence
+                        assert evidence["writes"] == [right_path], evidence
+                        field = ".".join(right_path)
+                        assert evidence["before"][field] == 0 and evidence["after"][field] == 1, evidence
+                        other = ".".join(left_path)
+                        assert evidence["before"][other] == evidence["after"][other], evidence
             denied = client.call("commit_workspace", scope(authored), succeeds=False)
             assert denied["code"] == "VerificationFailed", denied
             assert denied["verification"]["failures"] == verified["failures"], denied
 
     with server(executable, root / "composed-constructor-import", python) as client:
-        for snapshot in (imported, published, published_update):
+        for snapshot in (imported, *(row[0] for row in published)):
             restored = client.call("import_package", {"path": snapshot["package_path"]})
             assert restored["snapshot_id"] == snapshot["snapshot_id"], restored
         source = root / "check-composed-constructor.rs"
         fixture = root / "check-composed-constructor"
         for optimize in (False, True):
             level = 3 if optimize else 0
-            for snapshot, package, initial in ((published, "composed_constructor_exact", 2),
-                                               (published_update, "composed_constructor_updated", 0)):
+            for snapshot, package, initial, updates, suffix in published:
                 with run_timing.step("scenario", f"composed {package} build O{level}"):
                     native = client.call("build_package", {
                         "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
                     })
                 symbol = native["exports"][f"{package}.make"]
                 updater = native["exports"].get(f"{package}.update")
-                assert (updater is not None) == (initial == 0), native
+                assert (updater is not None) == updates, native
+                access = ".".join(["", *suffix, "amount"])
+                balances = f"(value.left{access}, value.right{access})"
                 if updater:
-                    action = f"llmlang_native::{updater}(&mut value); assert_eq!((value.left.amount, value.right.amount), (1, 0));"
+                    action = f"llmlang_native::{updater}(&mut value); assert_eq!({balances}, (1, 0));"
                 else:
                     action = ""
                 binding = "mut value" if updater else "value"
                 source.write_text(f"""fn main() {{
                     let {binding} = llmlang_native::{symbol}();
-                    assert_eq!((value.left.amount, value.right.amount), ({initial}, 0));
+                    assert_eq!({balances}, ({initial}, 0));
                     {action}
                 }}\n""")
                 with run_timing.step("compiler", f"composed {package} probe rustc O{level}"):
@@ -300,3 +374,137 @@ def check_composed_constructor(executable, root, python):
                                    check=True, timeout=30)
                 with run_timing.step("scenario", f"composed {package} execution O{level}"):
                     subprocess.run([fixture], check=True, timeout=10)
+
+
+def check_parent_path_proof_reuse(executable, root, python):
+    owner = "proof_cache_parents"
+    consumer = "proof_cache_child"
+    owned = f"Structure<{consumer}.Child>"
+    signature = f"(self: {borrow(owned, 'exclusive')}) -> Unit"
+    with server(executable, root / "parent-proof-cache-author", python) as client:
+        workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
+        operations = [version("1"), PLAIN]
+        for role, name, comparison in (("left", "Weak", "ge"), ("right", "Strong", "gt")):
+            operations.extend([
+                invariant(f"{role}_rules", ["amount"], comparison),
+                {"op": "put_structure", "id": role, "name": f"{owner}.{name}", "parents": [],
+                 "copy_policy": "copyable", "fields": [{"name": "amount", "type": "I64"}],
+                 "contract_hash": local(f"{role}_rules")},
+                {"op": "bind_structure", "name": f"{owner}.{name}", "structure": local(role),
+                 "expected_structure": None},
+            ])
+        edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "parents", [
+            *operations, function("marker", "() -> I64", "{ return 0i64; }"), *publish_as("marker"),
+        ]))
+        parents = edited["identities"]
+        provider = client.call("commit_workspace", scope(edited))
+        uri = f"llmlang://snapshot/{provider['snapshot_id']}/object/structures"
+        weak, strong = (read_object(client, f"{uri}/{parents[role]}")["row"] for role in ("left", "right"))
+        assert parents["left"] != parents["right"] and weak["type_hash"] == strong["type_hash"]
+
+        workspace = client.call("create_package", {"name": consumer, "language_version": EDITION})
+        edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "child", [
+            version("1"), PLAIN,
+            {"op": "pin_dependency", "name": owner, "version": provider["version"], "expected_version": None},
+            {"op": "put_structure", "id": "child", "name": f"{consumer}.Child", "copy_policy": "copyable",
+             "parents": [{"name": role, "struct_impl_hash": parents[role]} for role in ("left", "right")],
+             "fields": []},
+            {"op": "bind_structure", "name": f"{consumer}.Child", "structure": local("child"),
+             "expected_structure": None},
+            function("make", f"() -> {owned}", f"""{{ record::{consumer}::Child {{
+                left: record::{owner}::Weak {{ amount: 1i64 }},
+                right: record::{owner}::Strong {{ amount: 1i64 }},
+            }} }}"""), *publish_as("make"),
+            function("update", signature, "{ self.left.amount = 0i64; }"), *publish_as("update"),
+        ]))
+        ids = edited["identities"]
+        first = client.call("commit_workspace", scope(edited))
+        workspace = client.call("open_workspace", {"snapshot_id": first["snapshot_id"]})
+
+        def mutation_checks(report, implementation, write):
+            checks = [row for row in report["state_mutation_checks"] if row["implementation_hash"] == implementation]
+            assert len(checks) == 2, checks
+            by_path = {tuple(row["component_path"]): row for row in checks}
+            assert set(by_path) == {("left",), ("right",)}, checks
+            for role in ("left", "right"):
+                row = by_path[(role,)]
+                assert row["writes"] == [[write, "amount"]], row
+                assert row["root_struct_impl_hash"] == ids["child"], row
+                assert row["struct_impl_hash"] == parents[role] and row["contract_hash"] == parents[f"{role}_rules"], row
+            return by_path
+
+        warm = client.call("verify_workspace", scope(workspace))["report"]["report"]
+        assert warm["status"] == "VERIFIED", warm
+        state_sections = ("state_compatibility_checks", "state_composition_checks", "state_construction_checks",
+                          "state_mutation_checks")
+        assert warm["reused_state_checks"] == sum(len(warm[section]) for section in state_sections), warm
+        old = mutation_checks(warm, ids["update"], "left")
+        assert all(row["status"] == "VERIFIED" for row in old.values()), old
+
+        def replace_update(current, previous, key, body, operations=()):
+            return client.call("apply_change_set", apply_request(workspace["workspace_id"], current["revision"], key, [
+                *operations, function(key, signature, body, ids["plain"]),
+                {"op": "bind", "interface": ids["update_api"], "implementation": local(key),
+                 "expected_implementation": previous},
+            ]))
+
+        with run_timing.step("scenario", "parent-proof-cache/rebound path refusal"):
+            invalid = replace_update(workspace, ids["update"], "invalid", "{ self.right.amount = 0i64; }",
+                                     [version("2", "1")])
+            invalid_pin = invalid["identities"]["invalid"]
+            verified = client.call("verify_workspace", scope(invalid))
+            report = verified["report"]["report"]
+            assert report["status"] == "REJECTED", report
+            assert mutation_checks(report, ids["update"], "left") == old, report
+            checks = mutation_checks(report, invalid_pin, "right")
+            assert checks[("left",)]["status"] == "VERIFIED", checks
+            failure, = verified["failures"]
+            evidence = failure["evidence"]
+            assert failure["kind"] == "state-contract-on-mutation" and evidence == checks[("right",)], failure
+            assert evidence["rule_hash"] == old[("right",)]["rule_hash"], evidence
+            assert evidence["before"]["right.amount"] > 0 and evidence["after"]["right.amount"] == 0, evidence
+            assert evidence["before"]["left.amount"] == evidence["after"]["left.amount"], evidence
+            denied = client.call("commit_workspace", scope(invalid), succeeds=False)
+            assert denied["code"] == "VerificationFailed" and denied["verification"]["failures"] == [failure], denied
+
+        with run_timing.step("scenario", "parent-proof-cache/corrected path proof"):
+            uri = f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{invalid_pin}"
+            discard = {"op": "remove_object", "table": "functions", "identity": invalid_pin,
+                       "expected_hash": read_object(client, uri)["content_hash"]}
+            corrected = replace_update(invalid, invalid_pin, "corrected", "{ self.right.amount = 2i64; }", [discard])
+            corrected_pin = corrected["identities"]["corrected"]
+            report = client.call("verify_workspace", scope(corrected))["report"]["report"]
+            assert report["status"] == "VERIFIED", report
+            checks = mutation_checks(report, corrected_pin, "right")
+            assert all(row["status"] == "VERIFIED" for row in checks.values()), checks
+            reused = client.call("verify_workspace", scope(corrected))["report"]["report"]
+            assert reused["state_mutation_checks"] == report["state_mutation_checks"], reused
+            assert reused["reused_state_checks"] == report["reused_state_checks"] + len(checks), reused
+            second = client.call("commit_workspace", scope(corrected))
+
+    with server(executable, root / "parent-proof-cache-import", python) as client:
+        for snapshot in (provider, first, second):
+            imported = client.call("import_package", {"path": snapshot["package_path"]})
+            assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
+        source = root / "check-parent-proof-cache.rs"
+        probe = root / "check-parent-proof-cache"
+        for snapshot, expected in ((first, (0, 1)), (second, (1, 2))):
+            for level in (0, 3):
+                label = f"parent-proof-cache/v{snapshot['version']} O{level}"
+                with run_timing.step("scenario", f"{label} build"):
+                    built = client.call("build_package", {
+                        "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "optimize": level == 3,
+                    })
+                make, update = (built["exports"][f"{consumer}.{name}"] for name in ("make", "update"))
+                source.write_text(f"""fn main() {{
+                    let mut value = llmlang_native::{make}();
+                    assert_eq!(std::mem::size_of_val(&value), 16);
+                    llmlang_native::{update}(&mut value);
+                    assert_eq!((value.left.amount, value.right.amount), {expected});
+                }}\n""")
+                with run_timing.step("compiler", f"{label} probe rustc"):
+                    subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",
+                                    "--extern", f"llmlang_native={built['artifact']}", source, "-o", probe],
+                                   check=True, timeout=30)
+                with run_timing.step("scenario", f"{label} execution"):
+                    subprocess.run([probe], check=True, timeout=10)
