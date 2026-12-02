@@ -288,8 +288,12 @@ The native fast/forced wait probe makes cancellation ready after one
 handoff and before either wait. The fast path keeps its dispatch
 generation. The forced path yields once before rechecking readiness.
 Both preserve destination ownership, task errno and cleanup order.
-A source-level forced-ready wait adapter and cross-executor transfers
-remain pending, along with general live-state inference.
+The source fixture uses its first cancellation wait to establish
+readiness after handoff. It compares a direct repeat with an explicit
+yield followed by the same repeat. The scalar traces record handoff,
+readiness, optional yield and the repeated observation in that order.
+A general forced-ready wait adapter, cross-executor transfers and
+live-state inference remain pending.
 
 ## T15. Integrate concurrency evidence and define the release gate
 
