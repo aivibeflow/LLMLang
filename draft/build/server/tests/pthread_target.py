@@ -28,10 +28,12 @@ def check_pthreads(executable, root, python, packages):
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
         snapshot = author_thread_probe(client, packages)
         for optimize in (False, True):
-            output = client.call("build_package", {
-                "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
-                "artifact_kind": "c_shared", "optimize": optimize,
-            })
+            level = "O3" if optimize else "O0"
+            with step("scenario", f"POSIX pthread library build {level}"):
+                output = client.call("build_package", {
+                    "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
+                    "artifact_kind": "c_shared", "optimize": optimize,
+                })
             run_thread_probe(root, output, optimize)
 
 
