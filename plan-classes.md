@@ -47,6 +47,12 @@ Parse authored names against the selected catalog. Canonicalize them to exact st
 
 **Acceptance.** Construct and read a record through a function admitted by the server. Test declaration-ordered initializers with observable effects, duplicate and missing initializers, reads of uninitialized fields, use after move, shared receiver mutation, and a field projection by an external package. Check construction and projection in a dependent package. A failed initializer destroys each earlier initialized field once in reverse order. Copyable records are usable after a copy. A record with an owning resource or prohibited Copy moves once and destroys each component once. Compare size, alignment, offsets and stride of supported C-layout records with a separately built C fixture.
 
+The [dependent record fixture](draft/build/server/tests/dependent_record_target.py)
+constructs an exact imported record with two same-type parent subobjects.
+It observes each parent and the own field separately, checks that their
+values survive a move, and rejects projection from the moved-from record.
+It imports both packages into a fresh server before both native builds.
+
 ## C04. Implement receiver operations and bound methods
 
 **Implement.** Resolve associated operations through `<package>.<local-structure-name>.<operation>` in the owning package's selected operation catalog. A value's exact declaration determines the lookup. Check that the first parameter is the matching `self` in shared, exclusive, or owning mode, and lower the dot form to the same typed call as the explicit operation. Evaluate the receiver once, then arguments in order. Keep the resolved `ImplHash` and required contract in the standard call obligations. Build both forms using the ordinary target bindings. Implement explicit bound method values using the exact operation and a captured receiver with the ordinary ownership and lifetime rules. Constructors remain ordinary factories with no receiver.
