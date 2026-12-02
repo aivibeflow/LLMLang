@@ -3,7 +3,7 @@
 use super::{native_record, validation, Package, Result};
 use llmlang_spg::structure::{receiver_type, Declaration, MemberType, ReceiverMode};
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use syn::{Expr, Lit, Member, Stmt, UnOp};
 
 pub(super) enum Body {
@@ -59,11 +59,11 @@ pub(super) fn extract(
         .as_array()
         .expect("canonical parameters");
     match (body.stmts.as_slice(), parameters.as_slice()) {
-        ([Stmt::Expr(Expr::Struct(record), None)], [])
+        ([Stmt::Expr(Expr::Struct(record), None)], parameters)
             if signature["result"]["struct_impl_hash"] == hash
                 && checks.iter().any(|check| check["rule_kind"] == "invariant") =>
         {
-            Ok(construction(record, hash, &declaration).map(Body::Construction))
+            Ok(construction(record, hash, &declaration, parameters).map(Body::Construction))
         }
         (statements, [receiver, parameters @ ..])
             if !statements.is_empty()
@@ -77,7 +77,12 @@ pub(super) fn extract(
     }
 }
 
-fn construction(record: &syn::ExprStruct, hash: &str, declaration: &Declaration) -> Option<Value> {
+fn construction(
+    record: &syn::ExprStruct,
+    hash: &str,
+    declaration: &Declaration,
+    parameters: &[Value],
+) -> Option<Value> {
     if record.qself.is_some()
         || record.rest.is_some()
         || native_record::exact_path(&record.path).as_deref() != Some(hash)
@@ -85,22 +90,30 @@ fn construction(record: &syn::ExprStruct, hash: &str, declaration: &Declaration)
     {
         return None;
     }
+    let parameters = scalar_parameters(parameters)?;
     let mut fields = BTreeMap::new();
+    let mut arguments = BTreeMap::new();
+    let mut seen = BTreeSet::new();
     for field in &record.fields {
         let Member::Named(name) = &field.member else {
             return None;
         };
         let name = name.to_string();
-        let value = literal(field_kind(declaration, &name)?, &field.expr)?;
-        if fields.insert(name, value).is_some() {
+        let kind = field_kind(declaration, &name)?;
+        if !seen.insert(name.clone()) {
             return None;
         }
+        if let Some(value) = literal(kind, &field.expr) {
+            fields.insert(name, value);
+        } else {
+            arguments.insert(name, parameter(&field.expr, kind, &parameters)?);
+        }
     }
-    Some(json!(fields))
+    Some(json!({"fields": fields, "field_arguments": arguments, "parameters": parameters}))
 }
 
-fn mutation(statements: &[Stmt], declaration: &Declaration, parameters: &[Value]) -> Option<Value> {
-    let parameters: BTreeMap<_, _> = parameters
+fn scalar_parameters(parameters: &[Value]) -> Option<BTreeMap<&str, &str>> {
+    parameters
         .iter()
         .map(|parameter| {
             let kind = parameter["type"]
@@ -111,7 +124,11 @@ fn mutation(statements: &[Stmt], declaration: &Declaration, parameters: &[Value]
                 kind,
             ))
         })
-        .collect::<Option<_>>()?;
+        .collect()
+}
+
+fn mutation(statements: &[Stmt], declaration: &Declaration, parameters: &[Value]) -> Option<Value> {
+    let parameters = scalar_parameters(parameters)?;
     let steps = statements
         .iter()
         .map(|statement| {
@@ -141,20 +158,17 @@ fn assignment(
         reads.push(vec![source.clone()]);
         json!({"field": source})
     } else {
-        let Expr::Path(path) = write.right.as_ref() else {
-            return None;
-        };
-        let name = path
-            .path
-            .get_ident()
-            .filter(|_| path.qself.is_none())?
-            .to_string();
-        if parameters.get(name.as_str()).copied() != Some(kind) {
-            return None;
-        }
-        json!({"parameter": name})
+        json!({"parameter": parameter(&write.right, kind, parameters)?})
     };
     Some(json!({"write": [field], "reads": reads, "value": value}))
+}
+
+fn parameter(expression: &Expr, kind: &str, parameters: &BTreeMap<&str, &str>) -> Option<String> {
+    let Expr::Path(path) = expression else {
+        return None;
+    };
+    let name = path.path.get_ident().filter(|_| path.qself.is_none())?.to_string();
+    (parameters.get(name.as_str()).copied() == Some(kind)).then_some(name)
 }
 
 fn receiver_field(expression: &Expr) -> Option<String> {

@@ -93,20 +93,17 @@ def term(predicate, read_field):
 
 
 class Invariants:
-    def __init__(self, roles, structures, solver, values=None):
+    def __init__(self, roles, structures, solver):
         self.roles = {role["name"]: role["shape"] for role in roles}
         self.structures = structures
         self.solver = solver
         self.fields = {}
-        self.values = values
 
     def field(self, role, path):
         key = (role, tuple(path))
         if key in self.fields:
             return self.fields[key]
         kind = field_type(self.roles[role], path, self.structures)
-        if self.values is not None:
-            return constant(self.values[path[0]])
         name = f"field_{len(self.fields)}"
         value = symbolic_value(self.solver, name, kind)
         self.fields[key] = value
@@ -160,32 +157,51 @@ def run(jobs, structures, proofs=None):
     )]
 
 
-def construction_checks(job, structures):
-    terms = Invariants(job["signature"]["roles"], structures, None, job["fields"])
+def construction_checks(job, deadline):
+    construction = job["construction"]
+    fields = construction["fields"]
+    solver = z3.Solver()
+    arguments = {
+        name: symbolic_value(solver, f"arg_{index}", kind)
+        for index, (name, kind) in enumerate(construction["parameters"].items())
+    }
+    values = {name: constant(value) for name, value in fields.items()}
+    values.update((name, arguments[argument])
+                  for name, argument in construction["field_arguments"].items())
     for rule in job["rules"]:
         if rule["kind"] != "invariant":
             continue
-        holds = z3.simplify(terms.term(rule["predicate"]))
-        status = "UNKNOWN"
-        if z3.is_true(holds):
-            status = "VERIFIED"
-        elif z3.is_false(holds):
-            status = "REJECTED"
-        yield {
+        holds = z3.simplify(term(rule["predicate"], lambda field: values[field["path"][0]]))
+        result = {
             "kind": "structure_construction",
             "implementation_hash": job["implementation_hash"],
             "struct_impl_hash": job["struct_impl_hash"],
             "contract_hash": job["contract_hash"],
             "rule_hash": rule["rule_hash"],
             "check_boundary": rule["check_boundary"],
-            "state": job["fields"],
-            "status": status,
+            "status": "VERIFIED",
         }
+        if not construction["field_arguments"]:
+            result["state"] = fields
+        if not z3.is_true(holds):
+            solver.push()
+            solver.add(z3.Not(holds))
+            outcome, reason = bounded_check(solver, deadline)
+            if outcome == z3.sat:
+                model = solver.model()
+                result.update(status="REJECTED", state=model_values(model, values))
+                if construction["field_arguments"]:
+                    result["arguments"] = model_values(model, arguments)
+            elif outcome == z3.unknown:
+                result.update(status="UNKNOWN", reason=reason)
+            solver.pop()
+        yield result
 
 
 def constructions(jobs, structures, proofs=None):
+    deadline = time.monotonic() + 30
     return [result for job in jobs for result in checked_job(
-        "construction", job, structures, proofs, lambda: construction_checks(job, structures)
+        "construction", job, structures, proofs, lambda: construction_checks(job, deadline)
     )]
 
 

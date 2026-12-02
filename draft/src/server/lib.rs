@@ -1103,8 +1103,8 @@ impl Server {
                                 "rules": rules_by_contract[contract],
                             });
                             match body {
-                                state_verification::Body::Construction(fields) => {
-                                    job["fields"] = fields;
+                                state_verification::Body::Construction(construction) => {
+                                    job["construction"] = construction;
                                     state_construction_jobs.push(job);
                                 }
                                 state_verification::Body::Mutation(mutation) => {
