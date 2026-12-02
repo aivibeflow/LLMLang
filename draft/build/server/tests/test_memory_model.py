@@ -217,6 +217,21 @@ class MemoryModelTest(unittest.TestCase):
         self.assertEqual({dict(w.rf)["read"] for w in equal if dict(w.observations)["read"] == 1},
                          {"first", "second"})
 
+    def test_write_order_search_respects_thread_order_before_the_candidate_bound(self):
+        location = (atomic("x"),)
+        writes = tuple(Store(f"write{index}", "x", 1, R) for index in range(10))
+        sequential = explore(Fixture(location, (writes,)))
+        self.assertEqual([dict(witness.mo)["x"] for witness in sequential],
+                         [("init:x", *(write.name for write in writes))])
+
+        # With writes only to one object, every thread-respecting
+        # interleaving supplies a modification order, even for equal values.
+        concurrent_fixture = Fixture(location, (writes[:5], writes[5:]))
+        concurrent = explore(concurrent_fixture)
+        self.assertEqual({(w.mo, w.rf, w.observations) for w in concurrent},
+                         sc_interleavings(concurrent_fixture))
+        self.assertEqual(len(concurrent), 252)
+
     def test_same_value_plain_store_breaks_release_sequence(self):
         witnesses = explore(interrupted_relay())
         clean, broken = set(), set()

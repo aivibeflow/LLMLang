@@ -33,10 +33,13 @@ the token share the server OS user's authority and workspace access. Package
 and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
-The server creates its state directory if it is missing. It accepts
-`--python` and `--backend` overrides for the trusted scalar toolchain.
-Its default backend is [scalar.py](scalar.py), which uses the
-[scalar verifier](scalar_verification/verify.py).
+The server creates its state directory if it is missing.
+`--python` selects the interpreter used by the verifier. By default Rust
+prepares scalar source and contract inputs and assembles verification reports.
+The [solver worker](scalar_solver.py) uses the existing Python frontend, Boogie
+and Z3 implementations. Use `--solver-worker` to locate the worker in a
+deployed checkout. Use `--backend` for an external backend that implements
+the original package JSON interface.
 
 ### Integration run timings
 
@@ -70,8 +73,8 @@ uses other names.
 
 Copy the template to a working file named `llmlang-server.service`. Set the
 absolute paths in `ExecStart` to the built server binary, Python interpreter,
-and `draft/build/server/scalar.py` in the deployed checkout. The service user
-must be able to traverse and read the checkout and run the toolchain.
+and `draft/build/server/scalar_solver.py` in the deployed checkout. The
+service user must be able to read the checkout and run the toolchain.
 Adjust `--listen` if needed. The template uses loopback port 8765. systemd
 creates the persistent, owner-private state directory at `%S/llmlang`,
 normally `/var/lib/llmlang`. If you change the directory name, update both
@@ -793,7 +796,10 @@ Race witnesses keep their event relations and report the conflicting pair.
 Defined ordinary reads assemble the latest visible writes byte by byte.
 
 The fixture bound is 12 events and 12 locations with at most 20,000
-candidate executions. The supported inputs are fixed execution paths,
+candidate executions. The search applies sequenced-before write coherence
+while enumerating modification orders. For a given object it explores all
+orders that preserve the sequence of writes in each thread. The supported
+inputs are fixed execution paths,
 including explicit guard conditions. The model reports unsupported
 fixtures for ordered phase transitions between atomic and ordinary views
 of the same storage and for uninitialized ordinary reads. Allocation
