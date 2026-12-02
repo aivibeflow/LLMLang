@@ -167,7 +167,17 @@ The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 checks the same provider across a generated hosted executable and C
 shared library. Both optimization levels preserve the active task address
 through a synchronous C callback and restore the worker slot afterward.
-General FLS keys and stackful context selection remain pending.
+The native executor also carries a single lazily initialized task-local
+I64 slot. The native harness checks a scoped exclusive callback, stable
+address and value through nested await and handoff, isolated child and
+worker values, and access during fiber cancellation cleanup. The
+executor clears the slot before publishing terminal readiness. The opt-in
+`task_local_with_i64` builtin lends this slot to a synchronous source
+callback with restricted access to the dereferenced scalar. The
+[handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
+checks task isolation, refused reentry and preserved FLS through migration.
+It rejects reference escape, suspension and forged wrappers. General
+typed keys and reverse multi-key destruction remain pending.
 
 ## T12. Implement pinned stackful fibers
 
@@ -248,6 +258,10 @@ compiler requires movable direct providers throughout the suspended
 call chain and rejects references and indirect calls in these frames.
 The native test checks worker identities, the address and value of
 task-local errno, and ordered frame destruction on the new worker.
+The source fixture yields repeatedly on both sides of the handoff.
+The native probes verify that each yield keeps the current owner, that
+a stale source wake cannot requeue a parked destination fiber, and
+that competing wakes for its current wait resume it once.
 The native cancellation gate accepts a request once the shared scheduler
 assigns the suspended stack to the destination. Its readiness view
 stays pending through explicit cancellation and ordered destruction on
@@ -255,8 +269,16 @@ that worker. The same task-local errno remains active during cleanup.
 Checked movable source frames can call the exact hosted cancellation
 wait and early-return operations. The non-cancellable driver leaves
 both operations inactive on either worker.
-General live-state inference, transfers across executor queues and a
-source driver with a cancellation requester after transfer remain pending.
+The native control can issue an owned request token for an admitted
+fiber. An external thread can wait for handoff with this token and
+record one cancellation across competing requesters. Settlement
+before handoff or executor abort releases waiting requesters.
+The source driver lends this request to a synchronous scoped callback
+on a separate OS thread after admission. The scope joins the requester
+and exposes the fiber's cooperative exit after cleanup. The compiler
+requires an exact movable entry and rejects escaping the request borrow.
+General live-state inference and transfers across executor queues remain
+pending.
 
 ## T15. Integrate concurrency evidence and define the release gate
 

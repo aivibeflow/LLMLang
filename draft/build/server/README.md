@@ -819,13 +819,42 @@ explicitly movable direct providers. `builtin::task_fiber_switch_worker()`
 hands the same stack to the shared movable-task dispatcher. The stack
 resumes on one validated destination OS thread, and the checkpoint
 returns `true` there. It returns `false` on a pinned fiber or after the
-one permitted handoff. The driver returns `None` if target admission
-fails before entry.
+one permitted handoff. Checked movable frames can also call
+`builtin::task_fiber_yield()` before and after transfer. Each yield
+resumes on the current owner. The driver returns `None` if target
+admission fails before entry.
+
+For cooperative cancellation after transfer, a synchronous function calls
+`builtin::task_run_cancellable_movable_fiber_pair_i64(|| package::entry(), |request| package::request_cancel(request))`.
+The runtime lends a `MovableFiberCancelRequestRef` to the requester on a
+separate scoped OS thread after admission. The requester calls
+`builtin::task_request_movable_fiber_cancel(request)` to wait for handoff
+and record one request. It returns `false` if the fiber settles without a
+handoff or if the request has already been recorded. The movable entry can
+observe the request and return through its suspending frames. The scope
+joins the requester and publishes both results after fiber cleanup.
 
 The [pinned-fiber fixture](tests/pinned_fiber_target.py) checks recursive
 resumption, distinct task errno values, stack alignment, saved
 floating-point controls, guarded overflow and frame cleanup on both
 normal return and explicit cancellation.
+
+Publish with `--host-threads --fiber-local` to enable a single task-local
+`I64` value, initialized to zero on first access. The callback reads or
+assigns through its one scoped parameter and returns an `I64`.
+
+```text
+builtin::task_local_with_i64(|slot| {
+    *slot = 42i64;
+    *slot
+})
+```
+
+The operation returns `Result<I64, FiberLocalError>`. Outside a task or
+during reentry, the callback is skipped and the call returns an error.
+The callback must finish synchronously. Access through the scoped
+parameter is limited to reading and assigning the dereferenced scalar.
+The value belongs to the task and is retained after worker handoff.
 
 Publish the hosted builtins with `--blocking-offload` to enable
 `builtin::task_offload_i64(move || wrapper(arg)).await`. The zero-argument

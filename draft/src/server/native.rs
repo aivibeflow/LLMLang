@@ -1108,6 +1108,11 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
+            if name == "builtin::task_local_with_i64" {
+                if let Err(error) = host_thread::check_task_local_callback(&mut call.args) {
+                    self.error.get_or_insert(error);
+                }
+            }
             let is_offload = matches!(name.as_str(), "builtin::task_offload_i64" | "builtin::task_offload_libc_i64");
             if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && super::native_region::intrinsic(&name)
@@ -1307,12 +1312,14 @@ impl VisitMut for SourceCalls<'_> {
                 }
             }
             for (index, argument) in call.args.iter_mut().enumerate() {
-                if matches!((name.as_str(), index), ("builtin::task_run_fiber_pair_i64", 0)
-                    | ("builtin::task_run_movable_fiber_i64", 0)
+                let movable_entry = index == 0 && matches!(name.as_str(),
+                    "builtin::task_run_movable_fiber_i64" | "builtin::task_run_cancellable_movable_fiber_pair_i64");
+                if (movable_entry || matches!((name.as_str(), index), ("builtin::task_run_fiber_pair_i64", 0)
                     | ("builtin::task_run_cancellable_fiber_pair_i64", 1))
+                    )
                     && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 {
-                    self.visit_fiber_entry(argument, name == "builtin::task_run_movable_fiber_i64");
+                    self.visit_fiber_entry(argument, movable_entry);
                 } else {
                     self.visit_expr_mut(argument);
                 }
@@ -1708,13 +1715,13 @@ fn resolve_source(
         }
         let movable_entry = source.movable_fiber_entries.contains(&source_name);
         if (movable || movable_entry) && !signature.is_movable_fiber() {
-            // These exact runtime calls use the active task's cancellation state
-            // on either worker. An authored entry still needs the movable effect.
-            let cancellation_operation = movable && !movable_entry && namespace == BUILTIN
-                && matches!(name, "task_fiber_wait_cancel" | "task_fiber_cancel_current")
+            // These exact runtime calls use the current stack, wait registration,
+            // or cancellation state on either worker.
+            let transfer_safe_operation = movable && !movable_entry && namespace == BUILTIN
+                && matches!(name, "task_fiber_yield" | "task_fiber_wait_cancel" | "task_fiber_cancel_current")
                 && host_thread::primitive(package, callee, target)?
                     .is_some_and(|primitive| primitive.name == name);
-            if !cancellation_operation {
+            if !transfer_safe_operation {
                 return Err(validation("movable fiber requires an explicitly movable direct provider"));
             }
         }
@@ -2038,6 +2045,7 @@ impl VisitMut for Lower<'_> {
             }
             if let Some(task_type) = host_thread::local_task_type(self.language_version, &spelling) {
                 self.requirements.local_tasks = true;
+                self.requirements.stackful |= spelling == "MovableFiberCancelRequestRef";
                 *kind = task_type;
                 return;
             }
@@ -3200,6 +3208,8 @@ pub(super) fn lower(
             .chain(std::iter::once(&signature["result"]))
             .filter_map(Value::as_str)
             .any(|kind| host_thread::local_task_type(version, kind).is_some());
+        requirements.stackful |= parameters.iter().any(|parameter|
+            parameter["type"] == "MovableFiberCancelRequestRef");
         let receiver = native_record::receiver_binding(package, row)?;
         let variables = generic_variables(&signature)?;
         let generics = (!variables.is_empty()).then(|| quote!(<#(#variables),*>));
