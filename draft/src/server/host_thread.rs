@@ -24,6 +24,7 @@ pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
         "TaskChannelReceiverI64" => parse_quote!(__llmlang_local_tasks::TaskChannelReceiverI64),
         "TaskChannelSenderI64Mut" => parse_quote!(&mut __llmlang_local_tasks::TaskChannelSenderI64),
         "TaskChannelReceiverI64Mut" => parse_quote!(&mut __llmlang_local_tasks::TaskChannelReceiverI64),
+        "TaskChannelReceiveOutcomeI64" => parse_quote!(__llmlang_local_tasks::TaskChannelReceiveOutcomeI64),
         "TaskChannelSendErrorI64" => parse_quote!(__llmlang_local_tasks::TaskChannelSendErrorI64),
         "Result<Unit,TaskChannelSendErrorI64>" => {
             parse_quote!(Result<(), __llmlang_local_tasks::TaskChannelSendErrorI64>)
@@ -187,6 +188,11 @@ impl Primitive {
                 "task_channel_receive_i64", &["receiver"],
                 "async (receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
                 "await_a_buffered_value_or_end_of_stream",
+            ),
+            "task_channel_receive_for_i64" => (
+                "task_channel_receive_for_i64", &["receiver", "timeout_ms"],
+                "async (receiver: TaskChannelReceiverI64Mut, timeout_ms: U32) -> TaskChannelReceiveOutcomeI64",
+                "await_a_buffered_value_closure_or_monotonic_deadline",
             ),
             "task_channel_close_i64" => (
                 "task_channel_close_i64", &["receiver"],

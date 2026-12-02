@@ -145,7 +145,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
     if local_channel:
         if not host_threads:
             raise ValueError("local channels require hosted threads")
-        version += "-local-channel.1"
+        version += "-local-channel.2"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     if host_threads:
         version += "-completion-wait.1"
@@ -206,6 +206,9 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
              "{ builtin__task_channel_send_i64(sender, value, timeout_ms) }"),
             ("task_channel_receive_i64", "async (receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
              "{ builtin__task_channel_receive_i64(receiver) }"),
+            ("task_channel_receive_for_i64",
+             "async (receiver: TaskChannelReceiverI64Mut, timeout_ms: U32) -> TaskChannelReceiveOutcomeI64",
+             "{ builtin__task_channel_receive_for_i64(receiver, timeout_ms) }"),
             ("task_channel_close_i64", "(receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
              "{ builtin__task_channel_close_i64(receiver) }"),
         ))

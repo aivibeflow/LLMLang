@@ -195,10 +195,14 @@ def author(client, builtin):
             if builtin::task_channel_receive_i64(&mut receiver).await != Some(17i64) {
                 return -4i64;
             }
-            if builtin::task_channel_receive_i64(&mut receiver).await != None {
-                return -5i64;
+            match builtin::task_channel_receive_for_i64(&mut receiver, 0u32).await {
+                TaskChannelReceiveOutcomeI64::Closed => (),
+                _ => return -5i64,
             }
-            if builtin::task_channel_close_i64(&mut receiver) != None { return -6i64; }
+            if builtin::task_channel_receive_i64(&mut receiver).await != None {
+                return -6i64;
+            }
+            if builtin::task_channel_close_i64(&mut receiver) != None { return -7i64; }
             29i64
         }"""), *bind("channel_receiver"),
         function("channel_cases", "() -> Bool", """{
@@ -223,7 +227,14 @@ def author(client, builtin):
         function("channel_waiting_receiver",
                  "async (receiver: TaskChannelReceiverI64Mut, phase: AtomicRef<I64>) -> I64", """{
             if builtin::atomic_exchange_i64(phase, 1i64, SeqCst) != 0i64 { return -1i64; }
-            if builtin::task_channel_receive_i64(receiver).await != Some(53i64) { return -2i64; }
+            match builtin::task_channel_receive_for_i64(receiver, 0u32).await {
+                TaskChannelReceiveOutcomeI64::TimedOut => (),
+                _ => return -2i64,
+            }
+            match builtin::task_channel_receive_for_i64(receiver, 60000u32).await {
+                TaskChannelReceiveOutcomeI64::Value(53i64) => (),
+                _ => return -3i64,
+            }
             builtin::atomic_store_i64(phase, 2i64, SeqCst);
             53i64
         }"""), *bind("channel_waiting_receiver"),
@@ -339,6 +350,7 @@ def author(client, builtin):
         "builtin__task_completion_wait_for", "builtin__task_sleep_for",
         "builtin__task_channel_i64", "builtin__task_channel_send_i64",
         "builtin__task_channel_receive_i64", "builtin__task_channel_close_i64",
+        "builtin__task_channel_receive_for_i64",
     }, tasks
     assert all(row["status"] == "ASSUMED" and row["calls"] for row in tasks.values())
     return client.call("commit_workspace", scope(edited))

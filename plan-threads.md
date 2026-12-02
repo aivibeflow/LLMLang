@@ -267,7 +267,11 @@ endpoint borrow or transferring an endpoint between workers is refused.
 The authored fixture observes the receiver consume a delivery while
 the sender is still alive. It also cancels a recipient after delivery
 wakes it and before its next poll. Closing the borrowed receiver then
-returns the buffered value once.
+returns the buffered value once. Timed receive uses the same deadline
+queue and returns `Value`, `Closed`, or `TimedOut`. A buffered value
+or closure observed at the deadline takes precedence over timeout.
+Once the receive settles or is cancelled, its waiter and timer are
+removed.
 
 ## T14. Implement movable stackful fibers on the initial target
 

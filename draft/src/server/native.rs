@@ -1063,6 +1063,8 @@ impl VisitMut for SourceCalls<'_> {
                 "LlmlangError::ArithmeticOverflow"
                     | "LlmlangError::DivisionByZero"
                     | "LlmlangError::InvalidInput"
+                    | "TaskChannelReceiveOutcomeI64::Closed"
+                    | "TaskChannelReceiveOutcomeI64::TimedOut"
             );
         if (path.qself.is_some()
             || path.path.leading_colon.is_some()
@@ -2093,7 +2095,9 @@ impl VisitMut for Lower<'_> {
             && path.leading_colon.is_none()
             && path.segments.iter().all(|segment| segment.arguments.is_empty())
             && matches!(call_spelling(path).as_str(),
-                "TaskChannelSendErrorI64::Closed" | "TaskChannelSendErrorI64::TimedOut")
+                "TaskChannelSendErrorI64::Closed" | "TaskChannelSendErrorI64::TimedOut"
+                    | "TaskChannelReceiveOutcomeI64::Value" | "TaskChannelReceiveOutcomeI64::Closed"
+                    | "TaskChannelReceiveOutcomeI64::TimedOut")
         {
             *path = parse_quote!(__llmlang_local_tasks::#path);
             self.requirements.local_tasks = true;
