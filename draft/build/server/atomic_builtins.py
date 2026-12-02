@@ -86,7 +86,7 @@ def libc_wrappers():
     yield ("libc_errno_set", "(value: I32) -> Unit", "{ builtin__libc_errno_set(value) }")
 
 
-def publish(call, *, host_threads=False, libc=False, blocking_offload=False):
+def publish(call, *, host_threads=False, libc=False, blocking_offload=False, stackless_handoff=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     if libc:
         version = "2.5.8.1.1-libc-threads.5" if host_threads else "2.5.8.1.1-libc.2"
@@ -96,6 +96,10 @@ def publish(call, *, host_threads=False, libc=False, blocking_offload=False):
         if not host_threads:
             raise ValueError("blocking offload requires hosted threads")
         version += "-offload.1"
+    if stackless_handoff:
+        if not host_threads:
+            raise ValueError("stackless handoff requires hosted threads")
+        version += "-handoff.1"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     plain = {"local": "plain"}
     operations = [
@@ -109,6 +113,12 @@ def publish(call, *, host_threads=False, libc=False, blocking_offload=False):
         declarations.append((
             "task_offload_i64", "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
             "{ builtin__task_offload_i64(entry) }",
+        ))
+    if stackless_handoff:
+        declarations.extend((
+            ("task_run_movable_i64", "(task: ComputationI64) -> Option<I64>",
+             "{ builtin__task_run_movable_i64(task) }"),
+            ("task_switch_worker", "async () -> Bool", "{ builtin__task_switch_worker() }"),
         ))
     if libc:
         declarations.extend(libc_wrappers())
@@ -137,9 +147,12 @@ def main():
     parser.add_argument("--python", default="python3")
     parser.add_argument("--host-threads", action="store_true")
     parser.add_argument("--blocking-offload", action="store_true")
+    parser.add_argument("--stackless-handoff", action="store_true")
     args = parser.parse_args()
     if args.blocking_offload and not args.host_threads:
         parser.error("--blocking-offload requires --host-threads")
+    if args.stackless_handoff and not args.host_threads:
+        parser.error("--stackless-handoff requires --host-threads")
     with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
@@ -148,7 +161,8 @@ def main():
             return reply["structuredContent"]
 
         print(json.dumps(publish(call, host_threads=args.host_threads,
-                                 blocking_offload=args.blocking_offload), indent=2))
+                                 blocking_offload=args.blocking_offload,
+                                 stackless_handoff=args.stackless_handoff), indent=2))
 
 
 if __name__ == "__main__":

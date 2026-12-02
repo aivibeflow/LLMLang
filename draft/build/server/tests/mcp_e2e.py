@@ -1617,6 +1617,9 @@ def exercise(executable, root, python):
     from blocking_offload_target import check_blocking_offload
     run_timing.scenario(check_blocking_offload, executable, root, python)
 
+    from stackless_handoff_target import check_stackless_handoff
+    run_timing.scenario(check_stackless_handoff, executable, root, python)
+
     from local_tasks_target import check_local_tasks
     run_timing.scenario(check_local_tasks, executable, root, python)
 

@@ -161,6 +161,14 @@ the originating task and invocation. The fixture checks that a sibling
 runs while the call is blocked and that cancellation waits for worker
 settlement. [Blocking offload fixture](draft/build/server/tests/blocking_offload_target.py)
 
+The hosted stackless handoff slice transfers a cold scalar computation to a
+second OS worker after an explicit suspension. The native backend checks
+that the computation is transferable. The fixture compares worker IDs,
+the task's errno value, and each worker's independent TLS. The runtime
+test compares the task's errno address and exercises duplicate and stale
+wakeups during the transfer.
+[Stackless handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
+
 ## T14. Implement movable stackful fibers on the initial target
 
 **Implement.** Establish a transfer-safe variant of the structured stackful effect. At each potentially suspending call site and park, compute the values and drop obligations live across suspension. Require transferable live state in the current frame and a compatible checked summary for the callee. Propagate this condition through recursive components and callable types so every suspended LLMLang frame is covered. An unknown indirect target cannot supply the summary. Reject unaudited suspending providers, live C frames and OS-thread-affine values. Keep the stack allocation fixed and transfer the continuation only after the old worker releases the execution right. Restore task-local context before resuming. Model TLS as a property of the receiving thread, leaving the target thread pointer under the OS TLS ABI. Validate platform details such as context and unwind metadata, stack protection and applicable hardening. Treat unavailable transfer support as a target capability error.

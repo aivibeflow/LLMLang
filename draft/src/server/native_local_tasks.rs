@@ -337,8 +337,38 @@ mod __llmlang_local_tasks {
 
     #[derive(Default)]
     struct TaskContext {
-        errno: UnsafeCell<i32>,
+        errno: TaskErrno,
         blocking: Option<BlockingContext>,
+        placement: Cell<Placement>,
+    }
+
+    enum TaskErrno {
+        Local(UnsafeCell<i32>),
+        Movable(Box<UnsafeCell<i32>>),
+    }
+
+    impl Default for TaskErrno {
+        fn default() -> Self {
+            Self::Local(UnsafeCell::new(0))
+        }
+    }
+
+    impl TaskErrno {
+        fn get(&self) -> *mut i32 {
+            match self {
+                Self::Local(slot) => slot.get(),
+                Self::Movable(slot) => slot.get(),
+            }
+        }
+    }
+
+    #[derive(Clone, Copy, Default, PartialEq, Eq)]
+    enum Placement {
+        #[default]
+        Local,
+        Source,
+        Transfer,
+        Destination,
     }
 
     struct ActiveTask<'a> {
@@ -600,9 +630,189 @@ mod __llmlang_local_tasks {
         .await;
     }
 
+    struct MovableTask<F> {
+        computation: Pin<Box<F>>,
+        errno: Box<UnsafeCell<i32>>,
+    }
+
+    enum MovableExit<F> {
+        Returned(i64),
+        Transfer(MovableTask<F>),
+    }
+
+    fn drive_movable<F: Future<Output = i64>>(
+        queue: &Arc<Queue>,
+        task: MovableTask<F>,
+        placement: Placement,
+    ) -> MovableExit<F> {
+        let MovableTask { mut computation, errno } = task;
+        let context = TaskContext {
+            errno: TaskErrno::Movable(errno),
+            placement: Cell::new(placement),
+            ..TaskContext::default()
+        };
+        loop {
+            let interval = queue.next().expect("movable scope still owns its task");
+            let waker = Waker::from(Arc::new(Registration {
+                queue: Arc::downgrade(queue),
+                interval,
+            }));
+            let active = context.enter();
+            match computation.as_mut().poll(&mut Context::from_waker(&waker)) {
+                Poll::Ready(value) => {
+                    assert!(queue.state.lock().unwrap().cleanup_when_settled(interval));
+                    drop(computation);
+                    drop(active);
+                    queue.state.lock().unwrap().settle(interval);
+                    return MovableExit::Returned(value);
+                }
+                Poll::Pending => {
+                    drop(active);
+                    queue.state.lock().unwrap().finish_pending(interval);
+                    if context.placement.get() == Placement::Transfer {
+                        let TaskErrno::Movable(errno) = context.errno else {
+                            unreachable!("movable task owns its errno slot");
+                        };
+                        return MovableExit::Transfer(MovableTask { computation, errno });
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn task_run_movable_i64<F: Future<Output = i64> + Send>(computation: F) -> Option<i64> {
+        let _execution = ExecutionGuard::enter()?;
+        let task = MovableTask {
+            computation: Box::pin(computation),
+            errno: Box::new(UnsafeCell::new(0)),
+        };
+        let queue = Queue::new(1);
+        std::thread::scope(|scope| {
+            let (send, receive) = mpsc::sync_channel(1);
+            let worker_queue = Arc::clone(&queue);
+            let worker = std::thread::Builder::new()
+                .spawn_scoped(scope, move || {
+                    let _execution = ExecutionGuard::enter().expect("fresh destination worker");
+                    let task = receive.recv().ok()?;
+                    match drive_movable(&worker_queue, task, Placement::Destination) {
+                        MovableExit::Returned(value) => Some(value),
+                        MovableExit::Transfer(_) => unreachable!("one-way movable scope"),
+                    }
+                })
+                .ok()?;
+            let source = match drive_movable(&queue, task, Placement::Source) {
+                MovableExit::Returned(value) => Some(value),
+                MovableExit::Transfer(task) => {
+                    // Publish the only owners after releasing the source's poll interval.
+                    send.send(task).ok()?;
+                    None
+                }
+            };
+            drop(send);
+            let destination = worker
+                .join()
+                .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+            source.or(destination)
+        })
+    }
+
+    pub async fn task_switch_worker() -> bool {
+        let mut requested = false;
+        poll_fn(|poll| {
+            let Some(context) = ACTIVE_TASK.get() else {
+                return Poll::Ready(false);
+            };
+            if FOREIGN.get() {
+                return Poll::Ready(false);
+            }
+            let placement = &unsafe { context.as_ref() }.placement;
+            match placement.get() {
+                Placement::Source => {
+                    requested = true;
+                    placement.set(Placement::Transfer);
+                    poll.waker().wake_by_ref();
+                    Poll::Pending
+                }
+                Placement::Destination => Poll::Ready(requested),
+                Placement::Transfer => Poll::Pending,
+                Placement::Local => Poll::Ready(false),
+            }
+        })
+        .await
+    }
+
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        #[test]
+        fn movable_task_hands_off_one_running_right_and_the_same_errno_slot() {
+            use std::sync::atomic::{AtomicUsize, Ordering};
+            use std::thread;
+
+            thread_local! {
+                static WORKER_TLS: Cell<i32> = const { Cell::new(0) };
+            }
+
+            struct Frame<'a>(&'a AtomicUsize);
+            impl Drop for Frame<'_> {
+                fn drop(&mut self) {
+                    let slot = current_errno().expect("cleanup uses the active task slot");
+                    assert_eq!(unsafe { *slot }, 91);
+                    assert_eq!(WORKER_TLS.get(), 44);
+                    self.0.fetch_add(1, Ordering::Relaxed);
+                }
+            }
+
+            let source = thread::current().id();
+            let dropped = AtomicUsize::new(0);
+            let mut work = Box::pin(async {
+                let _frame = Frame(&dropped);
+                assert_eq!(thread::current().id(), source);
+                assert_eq!(WORKER_TLS.get(), 17);
+                let address = {
+                    let slot = current_errno().unwrap();
+                    assert_eq!(unsafe { *slot }, 0);
+                    unsafe { *slot = 91 };
+                    slot.addr()
+                };
+                assert!(task_switch_worker().await);
+                let destination = thread::current().id();
+                assert_ne!(destination, source);
+                assert_eq!(WORKER_TLS.replace(44), 0);
+                let slot = current_errno().unwrap();
+                assert_eq!(slot.addr(), address);
+                assert_eq!(unsafe { *slot }, 91);
+                assert!(!task_switch_worker().await);
+                task_yield().await;
+                assert_eq!(thread::current().id(), destination);
+                91
+            });
+            let mut polls = 0;
+            let mut stale: Option<Waker> = None;
+            WORKER_TLS.set(17);
+            let result = task_run_movable_i64(poll_fn(|context| {
+                polls += 1;
+                if polls == 1 {
+                    stale = Some(context.waker().clone());
+                    context.waker().wake_by_ref();
+                    context.waker().wake_by_ref();
+                } else {
+                    stale.as_ref().unwrap().wake_by_ref();
+                }
+                work.as_mut().poll(context)
+            }));
+            assert_eq!(result, Some(91));
+            assert_eq!(polls, 3);
+            assert_eq!(dropped.load(Ordering::Relaxed), 1);
+            assert_eq!(WORKER_TLS.get(), 17);
+            assert!(current_errno().is_none());
+            assert_eq!(task_run_movable_i64(async { 25 }), Some(25));
+            assert_eq!(
+                task_run_pair_i64(async { i64::from(task_switch_worker().await) }, async { 3 }),
+                Some(TaskPairI64 { first: 0, second: 3 }),
+            );
+        }
 
         #[test]
         fn cancelled_offload_waits_for_worker_settlement() {
