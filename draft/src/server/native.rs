@@ -1063,6 +1063,8 @@ impl VisitMut for SourceCalls<'_> {
                 "LlmlangError::ArithmeticOverflow"
                     | "LlmlangError::DivisionByZero"
                     | "LlmlangError::InvalidInput"
+                    | "TaskChannelReceiveOutcomeI64::Closed"
+                    | "TaskChannelReceiveOutcomeI64::TimedOut"
             );
         if (path.qself.is_some()
             || path.path.leading_colon.is_some()
@@ -1108,7 +1110,10 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
-            if name == "builtin::task_local_with_i64" {
+            if matches!(
+                name.as_str(),
+                "builtin::task_local_with_i64" | "builtin::task_local_with_secondary_i64"
+            ) {
                 if let Err(error) = host_thread::check_task_local_callback(&mut call.args) {
                     self.error.get_or_insert(error);
                 }
@@ -1428,18 +1433,77 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         return Err(validation("movable fiber frames require scalar parameters and results"));
     }
 
-    struct Scalars(bool);
+    fn bare_local(expr: &Expr) -> Option<&syn::Ident> {
+        match expr {
+            Expr::Path(path) if path.attrs.is_empty() && path.qself.is_none() => path.path.get_ident(),
+            _ => None,
+        }
+    }
+
+    fn dereferences_local(expr: &Expr, name: &syn::Ident) -> bool {
+        matches!(expr, Expr::Unary(read)
+            if matches!(read.op, syn::UnOp::Deref(_)) && read.attrs.is_empty()
+                && bare_local(&read.expr) == Some(name))
+    }
+
+    fn scoped_scalar_access(block: &syn::ExprBlock) -> bool {
+        let [syn::Stmt::Local(local), rest @ ..] = block.block.stmts.as_slice() else {
+            return false;
+        };
+        let (syn::Pat::Ident(binding), Some(init)) = (&local.pat, &local.init) else {
+            return false;
+        };
+        let Expr::Reference(borrow) = init.expr.as_ref() else {
+            return false;
+        };
+        if !block.attrs.is_empty() || block.label.is_some() || !local.attrs.is_empty()
+            || init.diverge.is_some() || !binding.attrs.is_empty() || binding.by_ref.is_some()
+            || binding.mutability.is_some() || binding.subpat.is_some()
+            || !borrow.attrs.is_empty() || bare_local(&borrow.expr).is_none()
+        {
+            return false;
+        }
+        let name = &binding.ident;
+        match (borrow.mutability.is_some(), rest) {
+            (false, [syn::Stmt::Expr(read, None)]) => dereferences_local(read, name),
+            (true, [syn::Stmt::Expr(Expr::Assign(write), Some(_)), syn::Stmt::Expr(read, None)]) => {
+                let scalar_value = match write.right.as_ref() {
+                    Expr::Lit(literal) => literal.attrs.is_empty()
+                        && matches!(literal.lit, syn::Lit::Int(_) | syn::Lit::Bool(_)),
+                    other => bare_local(other).is_some_and(|local| local != name),
+                };
+                write.attrs.is_empty() && dereferences_local(&write.left, name)
+                    && scalar_value && dereferences_local(read, name)
+            }
+            _ => false,
+        }
+    }
+
+    struct Scalars {
+        valid: bool,
+        seen_potential_park: bool,
+    }
 
     impl VisitMut for Scalars {
         fn visit_expr_mut(&mut self, expr: &mut Expr) {
             match expr {
+                // The reference is created and consumed inside a call-free
+                // block. Only its scalar value can leave the block.
+                Expr::Block(block) if !self.seen_potential_park && scoped_scalar_access(block) => return,
                 Expr::Call(call) => {
-                    let Expr::Path(path) = call.func.as_ref() else { self.0 = false; return };
+                    let Expr::Path(path) = call.func.as_ref() else { self.valid = false; return };
                     let exact = path.path.is_ident("call");
                     if path.qself.is_some() || !exact && path.path.segments.len() == 1 {
-                        self.0 = false;
+                        self.valid = false;
                         return;
                     }
+                    // The exact hosted wrapper is checked during binding. It
+                    // either returns from the frame or continues without a park.
+                    let cancel_exit = path.path.leading_colon.is_none()
+                        && call.args.is_empty()
+                        && path.path.segments.iter().all(|part| part.arguments.is_none())
+                        && call_spelling(&path.path) == "builtin::task_fiber_cancel_current";
+                    self.seen_potential_park |= !cancel_exit;
                     for argument in call.args.iter_mut().skip(if exact { 2 } else { 0 }) {
                         self.visit_expr_mut(argument);
                     }
@@ -1451,20 +1515,20 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                 Expr::Unary(unary) if matches!(unary.op, syn::UnOp::Neg(_) | syn::UnOp::Not(_)) => {}
                 Expr::Binary(_) | Expr::Block(_) | Expr::Group(_) | Expr::If(_) | Expr::Paren(_)
                 | Expr::Return(_) => {}
-                _ => { self.0 = false; return; }
+                _ => { self.valid = false; return; }
             }
             visit_mut::visit_expr_mut(self, expr);
         }
 
         fn visit_pat_mut(&mut self, pattern: &mut syn::Pat) {
-            self.0 &= matches!(pattern, syn::Pat::Wild(_)) || matches!(pattern, syn::Pat::Ident(binding)
+            self.valid &= matches!(pattern, syn::Pat::Wild(_)) || matches!(pattern, syn::Pat::Ident(binding)
                 if binding.by_ref.is_none() && binding.subpat.is_none());
         }
     }
 
-    let mut scalars = Scalars(true);
+    let mut scalars = Scalars { valid: true, seen_potential_park: false };
     scalars.visit_block_mut(body);
-    if !scalars.0 {
+    if !scalars.valid {
         return Err(validation("movable fiber frames require scalar locals and direct calls"));
     }
     Ok(())
@@ -1491,13 +1555,14 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         }
     } else {
         let mut body = prepared_body(package, row, catalog)?;
-        super::native_region::check_read_provider(package, &signature.typed, &body)?;
+        super::native_region::check_provider(package, &signature.typed, &body)?;
         if calls.package.is_some() && source.contains("region_admit") {
             super::native_region::check_local_fields(&mut body)?;
         }
         if signature.is_movable_fiber()
             && !host_thread::primitive(package, row, LINUX_X86_64)?
-                .is_some_and(|primitive| primitive.name == "task_fiber_switch_worker")
+                .is_some_and(|primitive| matches!(primitive.name,
+                    "task_fiber_switch_worker" | "task_fiber_return_worker"))
         {
             check_movable_body(&signature.typed, &mut body)?;
         }
@@ -1551,6 +1616,35 @@ fn check_offload_target(signature: &llmlang_spg::FunctionSignature) -> Result<()
         return Ok(());
     }
     Err(validation("task offload requires a concrete synchronous provider returning I64 and taking only scalar arguments"))
+}
+
+fn is_direct_safe_i64_identity(callee: &Value, signature: &llmlang_spg::FunctionSignature) -> bool {
+    let typed = &signature.typed;
+    if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        || typed.get("type_parameters").is_some()
+        || typed["safety"] != "safe"
+        || typed["result"] != "I64"
+        || callee.get("c_import").is_some()
+    {
+        return false;
+    }
+    let Some([parameter]) = typed["parameters"].as_array().map(Vec::as_slice) else {
+        return false;
+    };
+    let Some(name) = parameter["name"].as_str() else { return false };
+    if parameter["type"] != "I64" {
+        return false;
+    }
+    let Some(body) = callee["canonical_body"].as_str()
+        .and_then(|source| syn::parse_str::<syn::Block>(source).ok()) else {
+        return false;
+    };
+    let [syn::Stmt::Expr(Expr::Return(returned), Some(_))] = body.stmts.as_slice() else {
+        return false;
+    };
+    returned.attrs.is_empty()
+        && matches!(returned.expr.as_deref(), Some(Expr::Path(path))
+            if path.attrs.is_empty() && path.qself.is_none() && path.path.is_ident(name))
 }
 
 pub(super) fn interface_call<'a>(name: &str, catalog: &'a Catalog) -> Result<&'a InterfaceBinding> {
@@ -1715,13 +1809,22 @@ fn resolve_source(
         }
         let movable_entry = source.movable_fiber_entries.contains(&source_name);
         if (movable || movable_entry) && !signature.is_movable_fiber() {
-            // These exact runtime calls use the current stack, wait registration,
-            // or cancellation state on either worker.
+            // These exact runtime calls use the selected context on either worker.
+            // Scalar errno access never lends the slot or crosses a foreign frame.
             let transfer_safe_operation = movable && !movable_entry && namespace == BUILTIN
-                && matches!(name, "task_fiber_yield" | "task_fiber_wait_cancel" | "task_fiber_cancel_current")
-                && host_thread::primitive(package, callee, target)?
-                    .is_some_and(|primitive| primitive.name == name);
-            if !transfer_safe_operation {
+                && match name {
+                    "task_fiber_yield" | "task_fiber_wait_cancel"
+                    | "task_fiber_wait_cancel_forced" | "task_fiber_cancel_current" => {
+                        host_thread::primitive(package, callee, target)?
+                            .is_some_and(|primitive| primitive.name == name)
+                    }
+                    "libc_errno_get" | "libc_errno_set" => libc_io::primitive(package, callee, target)?
+                        .is_some_and(|primitive| primitive.name == name),
+                    _ => false,
+                };
+            let scalar_identity = movable && !movable_entry && namespace != BUILTIN
+                && is_direct_safe_i64_identity(callee, &signature);
+            if !transfer_safe_operation && !scalar_identity {
                 return Err(validation("movable fiber requires an explicitly movable direct provider"));
             }
         }
@@ -2086,6 +2189,18 @@ impl VisitMut for Lower<'_> {
     }
 
     fn visit_path_mut(&mut self, path: &mut syn::Path) {
+        if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && path.leading_colon.is_none()
+            && path.segments.iter().all(|segment| segment.arguments.is_empty())
+            && matches!(call_spelling(path).as_str(),
+                "TaskChannelSendErrorI64::Closed" | "TaskChannelSendErrorI64::TimedOut"
+                    | "TaskChannelReceiveOutcomeI64::Value" | "TaskChannelReceiveOutcomeI64::Closed"
+                    | "TaskChannelReceiveOutcomeI64::TimedOut")
+        {
+            *path = parse_quote!(__llmlang_local_tasks::#path);
+            self.requirements.local_tasks = true;
+            return;
+        }
         if let Some(first) = path.segments.first().map(|segment| segment.ident.to_string()) {
             self.requirements.requires_io_types |= io_value_type(&first);
             self.requirements.requires_io |= first == "File";
@@ -3214,13 +3329,14 @@ pub(super) fn lower(
         let variables = generic_variables(&signature)?;
         let generics = (!variables.is_empty()).then(|| quote!(<#(#variables),*>));
         for kind in parameters.iter().map(|parameter| &parameter["type"]).chain([&signature["result"]]) {
+            requirements.managed_regions |= kind.get("managed_region").is_some();
             requirements.requires_io_types |= contains_io_signature_type(kind);
             requirements.requires_io |= kind.as_str().is_some_and(|kind| {
                 matches!(kind, "File" | "&mut File")
                     || io_result_type(kind).is_some_and(|(value, _)| value == "File")
             });
         }
-        requirements.requires_std |= requirements.requires_io;
+        requirements.requires_std |= requirements.requires_io || requirements.managed_regions;
         let parameters = parameters
             .iter()
             .map(|parameter| {

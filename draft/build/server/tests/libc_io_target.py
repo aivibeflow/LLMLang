@@ -29,6 +29,8 @@ def check_libc_io(executable, root, python):
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
             run_hosted(root, hosted, optimize)
+            for operation in ("seek", "openat"):
+                run_file_fixture(root, hosted, optimize, operation)
             run_interrupted_io(root, hosted, optimize)
             run_posix_cancellation_control(root, hosted, optimize)
             run_atomic_pipe_write(root, hosted, optimize)
@@ -45,21 +47,21 @@ def check_libc_io(executable, root, python):
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
             run_shared_observer(root, shared)
-        for package, removed_symbol in ((renamed, False), (erased, True)):
-            output = fresh.call("build_package", {
-                "snapshot_id": package["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
-            })
-            symbols = set(output["exports"].values())
-            assert "llmlang_c_errno_location" not in symbols, symbols
-            assert ("llmlang_c_current_errno" not in symbols) == removed_symbol, symbols
-            dynamic_symbols = {line.split()[-1] for line in subprocess.check_output(
-                ["nm", "-D", "--defined-only", output["artifact"]], text=True,
-            ).splitlines() if line}
-            assert "llmlang_c_errno_location" not in dynamic_symbols, dynamic_symbols
-            assert ("llmlang_c_current_errno" not in dynamic_symbols) == removed_symbol, dynamic_symbols
-            header = Path(output["header"]).read_text()
-            assert ("llmlang_c_current_errno(" not in header) == removed_symbol, header
+            check_export_artifacts(root, fresh, hosted, renamed, erased, optimize)
     check_pthreads(executable, root, python, packages)
+
+
+def run_file_fixture(root, output, optimize, operation):
+    source = Path(__file__).with_name("fixtures") / f"libc_{operation}.c"
+    level = "O3" if optimize else "O0"
+    binary = root / f"libc_{operation}_{level}"
+    with step("compiler", f"cc-libc-{operation}-{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror",
+            f"-{level}", "-include", output["header"], source, output["artifact"], "-o", binary,
+        ], check=True, timeout=30)
+    with step("command", f"run-libc-{operation}-{level}"):
+        subprocess.run([binary], cwd=root, check=True, timeout=10)
 
 
 def run_interrupted_io(root, output, optimize):
@@ -124,6 +126,43 @@ def check_export_table(client, libc):
     ]))
     erased = client.call("commit_workspace", scope(edited))
     return renamed, erased
+
+
+def check_export_artifacts(root, client, original, renamed, erased, optimize):
+    level = "O3" if optimize else "O0"
+    outputs = []
+    for package, removed_symbol in ((renamed, False), (erased, True)):
+        output = client.call("build_package", {
+            "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
+            "artifact_kind": "c_shared", "optimize": optimize,
+        })
+        symbols = set(output["exports"].values())
+        assert "llmlang_c_errno_location" not in symbols, symbols
+        assert ("llmlang_c_current_errno" not in symbols) == removed_symbol, symbols
+        with step("command", f"inspect-export-symbols-{package['version']}-{level}"):
+            dynamic_symbols = {line.split()[-1] for line in subprocess.check_output(
+                ["nm", "-D", "--defined-only", output["artifact"]], text=True, timeout=5,
+            ).splitlines() if line}
+        assert "llmlang_c_errno_location" not in dynamic_symbols, dynamic_symbols
+        assert ("llmlang_c_current_errno" not in dynamic_symbols) == removed_symbol, dynamic_symbols
+        header = Path(output["header"]).read_text()
+        assert "llmlang_c_errno_location(" not in header, header
+        assert ("llmlang_c_current_errno(" not in header) == removed_symbol, header
+        outputs.append(output)
+
+    renamed_output, erased_output = outputs
+    source = Path(__file__).with_name("fixtures") / "libc_export_rename.c"
+    binary = root / f"libc_export_rename_{level}"
+    with step("compiler", f"cc-libc-export-rename-{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-{level}",
+            "-include", renamed_output["header"], source, renamed_output["artifact"],
+            "-ldl", "-o", binary,
+        ], check=True, timeout=30)
+    with step("command", f"run-libc-export-rename-{level}"):
+        subprocess.run([
+            binary, original["artifact"], renamed_output["artifact"], erased_output["artifact"],
+        ], check=True, timeout=10)
 
 
 def author_shared_observer(client, libc):
@@ -231,6 +270,15 @@ def author_independent(client, packages):
             if libc::close(1i32) != 0i32 || *slot != 45i32 { return 19; }
             if linux::syscalls::close(1i32) != -9i64 || *slot != 45i32 { return 20; }
             if libc::close(1i32) != -1i32 || *slot != 9i32 { return 21; }
+            *slot = 34i32;
+            if linux::syscalls::lseek(-1i32, 0i64, 1i32) != -9i64 || *slot != 34i32 { return 22; }
+            if libc::lseek(-1i32, 0i64, 1i32) != -1i64 || *slot != 9i32 { return 23; }
+            let path = b"llmlang-openat-probe\\0";
+            let path_pointer = &path[0] as CConstPtr<U8>;
+            *slot = 34i32;
+            if linux::syscalls::openat(-1i32, path_pointer, 0i32, 0u16) != -9i64
+                || *slot != 34i32 { return 24; }
+            if libc::openat(-1i32, path_pointer, 0i32, 0u32) != -1i32 || *slot != 9i32 { return 25; }
         }
         0
     }"""
@@ -248,8 +296,11 @@ def author_independent(client, packages):
     report = client.call("verify_workspace", scope(edited))["report"]["report"]
     assumed = {row["primitive"]: row["primitive_contract"]
                for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
-    for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write", "builtin__libc_linux_close"):
+    for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write",
+                      "builtin__libc_linux_close", "builtin__libc_linux_lseek", "builtin__libc_linux_openat"):
         assert assumed[primitive]["posix_cancellation_point"] is False, assumed
+    assert assumed["builtin__libc_linux_lseek"]["syscall_number"] == 8, assumed
+    assert assumed["builtin__libc_linux_openat"]["syscall_number"] == 257, assumed
     assert "builtin__libc_errno_location" in assumed, assumed
     return client.call("commit_workspace", scope(edited))
 
@@ -268,7 +319,7 @@ def run_hosted(root, output, optimize):
     library = Path(output["artifact"])
     assert set(output["exports"].values()) == {
         "llmlang_c_read", "llmlang_c_write", "llmlang_c_close", "llmlang_c_errno_location",
-        "llmlang_c_pthread_create", "llmlang_c_pthread_join",
+        "llmlang_c_lseek", "llmlang_c_openat", "llmlang_c_pthread_create", "llmlang_c_pthread_join",
     }
     symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
     assert re.search(r"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+__llmlang_context_v1_errno_location\b",

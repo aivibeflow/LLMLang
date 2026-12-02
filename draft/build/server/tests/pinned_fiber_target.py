@@ -75,16 +75,38 @@ def author(client, builtin):
             builtin::task_yield().await;
             if builtin::task_completion_is_ready(&completion) { 29i64 } else { -3i64 }
         }"""), *bind("cancel_peer"),
+        function("i64_identity", "safe (value: I64) -> I64", "{ return value; }"), *bind("i64_identity"),
+        function("i64_arithmetic", "safe (value: I64) -> I64",
+                 "{ return value + 1; }"), *bind("i64_arithmetic"),
         function("move_at_depth", "(depth: I64, input: I64) -> I64 effects(suspends, movable)", """{
             if depth == 0i64 {
-                let value = input * 3i64 - 2i64;
+                builtin::task_fiber_cancel_current();
+                let calculated = input * 3i64 - 2i64;
+                let value = {
+                    let borrowed = &calculated;
+                    *borrowed
+                };
+                let mut saved = 0i64;
+                let value = {
+                    let borrowed = &mut saved;
+                    *borrowed = value;
+                    *borrowed
+                };
+                if saved != value { return -101i64; }
                 let positive = value > 0i64;
-                if builtin::task_fiber_yield() && builtin::task_fiber_yield()
-                    && !builtin::task_fiber_wait_cancel() && builtin::task_fiber_switch_worker()
+                if !builtin::task_fiber_return_worker()
+                    && builtin::task_fiber_yield() && builtin::task_fiber_yield()
+                    && !builtin::task_fiber_wait_cancel() && !builtin::task_fiber_wait_cancel_forced()
+                    && builtin::task_fiber_switch_worker()
                     && builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_switch_worker() && !builtin::task_fiber_wait_cancel()
                     && !builtin::task_fiber_cancel_current() {
-                    if positive { value } else { -value }
+                    let copied = pinned_fiber::i64_identity(value);
+                    if !builtin::task_fiber_return_worker() || !builtin::task_fiber_yield()
+                        || builtin::task_fiber_switch_worker() || builtin::task_fiber_return_worker() {
+                        return -102i64;
+                    }
+                    if positive { copied } else { -copied }
                 } else {
                     -100i64
                 }
@@ -115,12 +137,13 @@ def author(client, builtin):
             if !builtin::task_fiber_wait_cancel() { return -2i64; }
             let ready = 12i64;
             let trace = if force_yield {
-                if !builtin::task_fiber_yield() { return -3i64; }
+                if !builtin::task_fiber_wait_cancel_forced() { return -3i64; }
                 ready * 10i64 + 3i64
             } else {
+                if !builtin::task_fiber_wait_cancel() { return -4i64; }
                 ready
             };
-            if !builtin::task_fiber_wait_cancel() || builtin::task_fiber_switch_worker() {
+            if builtin::task_fiber_switch_worker() {
                 return -4i64;
             }
             trace * 10i64 + 4i64
@@ -129,6 +152,22 @@ def author(client, builtin):
                  "{ pinned_fiber::movable_ready_wait(false) }"), *bind("movable_ready_fast_entry"),
         function("movable_ready_forced_entry", "() -> I64 effects(suspends, movable)",
                  "{ pinned_fiber::movable_ready_wait(true) }"), *bind("movable_ready_forced_entry"),
+        function("movable_return_cancel_entry", "() -> I64 effects(suspends, movable)", """{
+            if !builtin::task_fiber_switch_worker() || !builtin::task_fiber_return_worker()
+                || !builtin::task_fiber_wait_cancel() { return -10i64; }
+            builtin::task_fiber_cancel_current();
+            -11i64
+        }"""), *bind("movable_return_cancel_entry"),
+        function("movable_handoff_without_return", "() -> I64 effects(suspends, movable)", """{
+            if builtin::task_fiber_switch_worker() { 71i64 } else { -1i64 }
+        }"""), *bind("movable_handoff_without_return"),
+        function("request_movable_cancel_after_return", "(request: MovableFiberCancelRequestRef) -> I64", """{
+            if builtin::task_request_movable_fiber_cancel_after_return(request) {
+                if builtin::task_request_movable_fiber_cancel_after_return(request) { -1i64 } else { 41i64 }
+            } else {
+                43i64
+            }
+        }"""), *bind("request_movable_cancel_after_return"),
         function("request_movable_cancel", "(request: MovableFiberCancelRequestRef) -> I64", """{
             if builtin::task_request_movable_fiber_cancel(request) {
                 if builtin::task_request_movable_fiber_cancel(request) { -1i64 } else { 41i64 }
@@ -173,6 +212,18 @@ def author(client, builtin):
                 |request| pinned_fiber::request_movable_cancel(request)) {
                 Some(pair) if pair.first == Some(1234i64) && pair.second == Some(41i64) => {},
                 _ => return 9,
+            }
+            match builtin::task_run_cancellable_movable_fiber_pair_i64(
+                || pinned_fiber::movable_return_cancel_entry(),
+                |request| pinned_fiber::request_movable_cancel_after_return(request)) {
+                Some(pair) if pair.first == None && pair.second == Some(41i64) => {},
+                _ => return 10,
+            }
+            match builtin::task_run_cancellable_movable_fiber_pair_i64(
+                || pinned_fiber::movable_handoff_without_return(),
+                |request| pinned_fiber::request_movable_cancel_after_return(request)) {
+                Some(pair) if pair.first == Some(71i64) && pair.second == Some(43i64) => {},
+                _ => return 11,
             }
             builtin::libc_errno_set(75i32);
             match builtin::task_run_fiber_pair_i64(|| pinned_fiber::entry(), pinned_fiber::peer()) {
@@ -236,8 +287,14 @@ def author(client, builtin):
          "{ 0i64 }", "movable fiber cancellation request borrows are synchronous parameter types"),
         ("movable-calls-pinned", "() -> I64 effects(suspends, movable)",
          "{ pinned_fiber::entry() }", "movable fiber requires an explicitly movable direct provider"),
-        ("movable-calls-unadmitted-host-primitive", "() -> I64 effects(suspends, movable)",
-         "{ builtin::libc_errno_get(); 0i64 }",
+        ("movable-calls-unproven-ordinary-helper", "(value: I64) -> I64 effects(suspends, movable)",
+         "{ pinned_fiber::i64_arithmetic(value) }", "movable fiber requires an explicitly movable direct provider"),
+        ("ordinary-helper-as-movable-entry", "() -> I64", """{
+            builtin::task_run_movable_fiber_i64(|| pinned_fiber::i64_identity(1i64));
+            0i64
+        }""", "fiber entry requires a zero-argument closure calling a declared suspending provider"),
+        ("movable-calls-errno-pointer", "() -> I64 effects(suspends, movable)",
+         "{ builtin::libc_errno_location(); 0i64 }",
          "movable fiber requires an explicitly movable direct provider"),
         ("indirect-movable-call", "() -> I64 effects(suspends, movable)", """{
             let entry = pinned_fiber::movable_entry;
@@ -253,6 +310,55 @@ def author(client, builtin):
                 && builtin::task_fiber_yield() { *borrowed } else { -100i64 }
         }""",
          "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-block-escape", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let escaped = {
+                let borrowed = &input;
+                borrowed
+            };
+            builtin::task_fiber_switch_worker();
+            *escaped
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-block-live-call", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let value = {
+                let borrowed = &input;
+                builtin::task_fiber_yield();
+                *borrowed
+            };
+            value
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-block-after-yield", "(input: I64) -> I64 effects(suspends, movable)", """{
+            builtin::task_fiber_yield();
+            let value = {
+                let borrowed = &input;
+                *borrowed
+            };
+            value
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-block-after-movable-provider", "(input: I64) -> I64 effects(suspends, movable)", """{
+            pinned_fiber::movable_without_transfer();
+            let value = {
+                let borrowed = &input;
+                *borrowed
+            };
+            value
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("mutable-borrow-block-call", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let mut value = input;
+            {
+                let borrowed = &mut value;
+                *borrowed = pinned_fiber::movable_without_transfer();
+                *borrowed
+            }
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("mutable-borrow-block-after-handoff", "(input: I64) -> I64 effects(suspends, movable)", """{
+            builtin::task_fiber_switch_worker();
+            let mut value = input;
+            {
+                let borrowed = &mut value;
+                *borrowed = 17i64;
+                *borrowed
+            }
+        }""", "movable fiber frames require scalar locals and direct calls"),
     ):
         bad = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], edited["revision"], label, [
@@ -269,9 +375,11 @@ def author(client, builtin):
     primitives = {
         "builtin__task_fiber_yield", "builtin__task_run_fiber_pair_i64",
         "builtin__task_run_cancellable_fiber_pair_i64", "builtin__task_fiber_wait_cancel",
-        "builtin__task_fiber_cancel_current",
-        "builtin__task_fiber_switch_worker", "builtin__task_run_movable_fiber_i64",
-        "builtin__task_request_movable_fiber_cancel", "builtin__task_run_cancellable_movable_fiber_pair_i64",
+        "builtin__task_fiber_cancel_current", "builtin__task_fiber_wait_cancel_forced",
+        "builtin__task_fiber_switch_worker", "builtin__task_fiber_return_worker",
+        "builtin__task_run_movable_fiber_i64",
+        "builtin__task_request_movable_fiber_cancel", "builtin__task_request_movable_fiber_cancel_after_return",
+        "builtin__task_run_cancellable_movable_fiber_pair_i64",
     }
     fiber = {row["primitive"]: row for row in evidence["primitive_boundaries"] if row["primitive"] in primitives}
     assert set(fiber) == primitives, fiber

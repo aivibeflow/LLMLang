@@ -29,12 +29,16 @@ fn identifier(pattern: &Pat) -> Option<String> {
 }
 
 fn integer(expression: &Expr) -> Option<i64> {
+    integer_with_suffix(expression, "i64")
+}
+
+fn integer_with_suffix(expression: &Expr, suffix: &str) -> Option<i64> {
     match expression {
         Expr::Lit(literal) => {
             let Lit::Int(value) = &literal.lit else {
                 return None;
             };
-            if !matches!(value.suffix(), "" | "i64") {
+            if !(value.suffix().is_empty() || value.suffix() == suffix) {
                 return None;
             }
             value.base10_parse().ok()
@@ -42,16 +46,16 @@ fn integer(expression: &Expr) -> Option<i64> {
         Expr::Unary(value) if matches!(value.op, UnOp::Neg(_)) => {
             if let Expr::Lit(literal) = value.expr.as_ref() {
                 if let Lit::Int(magnitude) = &literal.lit {
-                    if matches!(magnitude.suffix(), "" | "i64")
+                    if (magnitude.suffix().is_empty() || magnitude.suffix() == suffix)
                         && magnitude.base10_parse::<u64>().ok() == Some(1 << 63)
                     {
                         return Some(i64::MIN);
                     }
                 }
             }
-            integer(&value.expr)?.checked_neg()
+            integer_with_suffix(&value.expr, suffix)?.checked_neg()
         }
-        Expr::Paren(wrapped) => integer(&wrapped.expr),
+        Expr::Paren(wrapped) => integer_with_suffix(&wrapped.expr, suffix),
         _ => None,
     }
 }
@@ -238,11 +242,8 @@ fn variant<'a>(arm: &'a syn::Arm, variant: &str) -> Option<&'a Pat> {
 
 fn fetch_add(name: String, call: &ExprCall, cells: &BTreeMap<String, i64>) -> Option<Value> {
     let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
-    if order(ordering)? != "relaxed" {
-        return None;
-    }
     Some(json!({"kind": "fetch_add", "name": name, "location": location(target, cells)?,
-        "value": integer(value)?, "order": "relaxed"}))
+        "value": integer(value)?, "order": order(ordering)?}))
 }
 
 fn compare_exchange(
@@ -313,10 +314,10 @@ fn thread_events(
             let Stmt::Expr(expression, Some(_)) = statement else {
                 return None;
             };
-            let name = format!("{thread}:{index}");
+            let event_name = format!("{thread}:{index}");
             if let Some(call) = builtin(expression, "atomic_fetch_add_i64") {
                 required.insert("builtin__atomic_fetch_add_i64");
-                fetch_add(name, call, cells)?
+                fetch_add(event_name, call, cells)?
             } else if let Some(call) = builtin(expression, "atomic_fence") {
                 let [ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
                 let ordering = order(ordering)?;
@@ -324,8 +325,8 @@ fn thread_events(
                     return None;
                 }
                 required.insert("builtin__atomic_fence");
-                json!({"kind": "fence", "name": name, "order": ordering})
-            } else if let Some(event) = compare_exchange(expression, &name, cells, required) {
+                json!({"kind": "fence", "name": event_name, "order": ordering})
+            } else if let Some(event) = compare_exchange(expression, &event_name, cells, required) {
                 event
             } else {
                 let call = builtin(expression, "atomic_store_i64")?;
@@ -335,13 +336,123 @@ fn thread_events(
                 if !matches!(ordering, "relaxed" | "release" | "seq_cst") {
                     return None;
                 }
-                json!({"kind": "store", "name": name,
-                    "location": location(target, cells)?, "value": integer(value)?, "order": ordering})
+                let operand = if let Some(value) = integer(value) {
+                    json!(value)
+                } else {
+                    let (source, operation, delta) = match value {
+                        Expr::Binary(binary) => {
+                            let left = binary.left.as_ref();
+                            let right = binary.right.as_ref();
+                            match binary.op {
+                                BinOp::Add(_) => match integer(right) {
+                                    Some(delta) => (left, "add", delta),
+                                    None => (right, "add", integer(left)?),
+                                },
+                                BinOp::Sub(_) => (left, "subtract", integer(right)?),
+                                _ => return None,
+                            }
+                        }
+                        value => (value, "add", 0),
+                    };
+                    let ThreadBinding::Read(read) = bindings.get(&name(source)?)? else {
+                        return None;
+                    };
+                    if !events.iter().any(|event: &Value| event["name"] == *read && event["kind"] == "load") {
+                        return None;
+                    }
+                    json!({"read": read, (operation): delta})
+                };
+                json!({"kind": "store", "name": event_name,
+                    "location": location(target, cells)?, "value": operand, "order": ordering})
             }
         };
         events.push(event);
     }
     Some(events)
+}
+
+fn thread_i32(
+    statements: &[Stmt],
+    cells: &BTreeMap<String, i64>,
+    bindings: &mut BTreeMap<String, ThreadBinding>,
+    thread: &str,
+    required: &mut BTreeSet<&'static str>,
+) -> Option<Vec<Value>> {
+    let mut events = Vec::new();
+    for (index, statement) in statements.iter().enumerate() {
+        let event = if let Some((binding, initializer)) = local(statement) {
+            if cells.contains_key(&binding) || bindings.contains_key(&binding) {
+                return None;
+            }
+            let event_name = format!("{thread}:{binding}");
+            bindings.insert(binding, ThreadBinding::Read(event_name.clone()));
+            if let Some(call) = builtin(initializer, "atomic_fetch_add_i32") {
+                let [target, delta, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+                let ordering = order(ordering)?;
+                let delta = i32::try_from(integer_with_suffix(delta, "i32")?).ok()?;
+                required.insert("builtin__atomic_fetch_add_i32");
+                json!({"kind": "fetch_add", "name": event_name, "location": location(target, cells)?,
+                    "value": delta, "order": ordering})
+            } else {
+                let call = builtin(initializer, "atomic_load_i32")?;
+                let [target, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+                let ordering = order(ordering)?;
+                if !matches!(ordering, "relaxed" | "acquire" | "seq_cst") {
+                    return None;
+                }
+                required.insert("builtin__atomic_load_i32");
+                json!({"kind": "load", "name": event_name, "location": location(target, cells)?,
+                    "order": ordering})
+            }
+        } else {
+            let Stmt::Expr(expression, Some(_)) = statement else {
+                return None;
+            };
+            let call = builtin(expression, "atomic_store_i32")?;
+            let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+            let ordering = order(ordering)?;
+            if !matches!(ordering, "relaxed" | "release" | "seq_cst") {
+                return None;
+            }
+            let literal = i32::try_from(integer_with_suffix(value, "i32")?).ok()?;
+            required.insert("builtin__atomic_store_i32");
+            json!({"kind": "store", "name": format!("{thread}:{index}"), "location": location(target, cells)?,
+                "value": literal, "order": ordering})
+        };
+        events.push(event);
+    }
+    Some(events)
+}
+
+fn widened_i32_read(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
+    if let Expr::Paren(wrapped) = expression {
+        return widened_i32_read(&wrapped.expr, bindings);
+    }
+    let Expr::Cast(cast) = expression else {
+        return None;
+    };
+    let syn::Type::Path(target) = cast.ty.as_ref() else {
+        return None;
+    };
+    if target.qself.is_some() || !target.path.is_ident("I64") {
+        return None;
+    }
+    let ThreadBinding::Read(read) = bindings.get(&name(&cast.expr)?)? else {
+        return None;
+    };
+    Some(json!({"read": read}))
+}
+
+fn i32_result(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
+    match expression {
+        Expr::Paren(wrapped) => i32_result(&wrapped.expr, bindings),
+        Expr::Binary(binary) if matches!(binary.op, BinOp::Add(_)) => Some(json!({
+            "op": "add",
+            "left": widened_i32_read(&binary.left, bindings)?,
+            "right": widened_i32_read(&binary.right, bindings)?,
+        })),
+        _ => widened_i32_read(expression, bindings),
+    }
 }
 
 fn execution(body: Block) -> Option<(Value, BTreeSet<&'static str>)> {
@@ -357,13 +468,19 @@ fn execution(body: Block) -> Option<(Value, BTreeSet<&'static str>)> {
         return None;
     }
     let fallback = integer(&failure.body)?;
+    let i32_cells = builtin(local(initializers.first()?)?.1, "atomic_new_i32").is_some();
+    let (initializer_name, initializer_primitive, suffix) = if i32_cells {
+        ("atomic_new_i32", "builtin__atomic_new_i32", "i32")
+    } else {
+        ("atomic_new_i64", "builtin__atomic_new_i64", "i64")
+    };
     let mut cells = BTreeMap::new();
     for statement in initializers {
         let (key, initializer) = local(statement)?;
-        let call = builtin(initializer, "atomic_new_i64")?;
+        let call = builtin(initializer, initializer_name)?;
         let [value] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
-        let value = integer(value)?;
-        if cells.insert(key, value).is_some() {
+        let value = integer_with_suffix(value, suffix)?;
+        if (i32_cells && i32::try_from(value).is_err()) || cells.insert(key, value).is_some() {
             return None;
         }
     }
@@ -372,9 +489,19 @@ fn execution(body: Block) -> Option<(Value, BTreeSet<&'static str>)> {
     let (Stmt::Expr(result, None), child) = closure(child)?.stmts.split_last()? else {
         return None;
     };
-    let mut required =
-        BTreeSet::from(["builtin__atomic_new_i64", "builtin__thread_run_scoped_i64"]);
+    let mut required = BTreeSet::from([initializer_primitive, "builtin__thread_run_scoped_i64"]);
     let mut bindings = BTreeMap::new();
+    if i32_cells {
+        let worker = thread_i32(child, &cells, &mut bindings, "worker", &mut required)?;
+        let parent = thread_i32(
+            &closure(parent)?.stmts, &cells, &mut BTreeMap::new(), "parent", &mut required,
+        )?;
+        if parent.is_empty() {
+            return None;
+        }
+        return Some((json!({"cell_bits": 32, "locations": cells, "threads": [worker, parent],
+            "result": i32_result(result, &bindings)?, "start_failure_result": fallback}), required));
+    }
     let worker = thread_events(child, &cells, &mut bindings, true, &mut required)?;
     let parent = thread_events(
         &closure(parent)?.stmts,

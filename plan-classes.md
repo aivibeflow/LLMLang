@@ -89,6 +89,28 @@ parameters and locals into initialized scalar bindings. Mutable scalar
 locals support reassignment. The fixture checks that a saved field value
 survives a later field write and that only actual field reads and writes
 appear in the state footprint. Interprocedural footprints remain pending.
+
+The [composition fixture](draft/build/server/tests/state_composition_target.py)
+checks one before-and-after rule for an exclusive literal write through a
+qualified parent path. It proves an operation-exit rule, reports a rejected
+write rule with the preceding and updated states, and checks the enclosing
+and component invariants independently.
+
+The same write can carry two transition rules at separate boundaries. The
+fixture checks independent outcomes and separate receipts. Writing zero
+preserves the sibling field and its operation-exit transition, but violates
+the monotonic write rule and blocks publication.
+
+The composed fixture also checks two direct literal writes to the same
+qualified parent field. Separate write goals use the adjacent states and
+an operation-exit goal uses the initial and final states. Rejection reports
+either the failing write ordinal or the whole operation boundary.
+
+Two direct writes can also target distinct fields of one exact parent. The
+fixture checks that the second write sees the reserve set by the first,
+that the failing second write reports the updated reserve, and that writes
+through different parent paths remain unsupported.
+
 The MCP state-contract fixture also checks per-contract static compatibility with Z3,
 including an exact role, a satisfying witness, conflicting rule hashes,
 and the recorded deferred and disabled modes.
@@ -140,12 +162,26 @@ component invariant at entry. The fixture checks refusal for a violated
 component or enclosing invariant, and executes the successful update after
 fresh import at O0 and O3.
 
+For a qualified parent `I64` field, one local mutable borrow can carry the
+same literal assignment. Verification reports the original path and applies
+the enclosing and parent rules, including a transition rule. The fixture
+runs the accepted case after fresh import at O0 and O3 and verifies refusals
+for a violating value, a reborrow and a borrow of an embedded field.
+
 The [exact observer fixture](draft/build/server/tests/state_observation_target.py)
 checks a whole-receiver shared reborrow at an exact synchronous call in a flat
 exclusive update. The callee projects a scalar field directly. The verifier
 keeps its implementation and required contract pins, checks invariants at the
 observation, and reports the invalid midpoint even when both endpoint rules
 pass. Other call shapes remain outside this proof fragment.
+
+The composed fixture verifies a direct literal write through a named parent
+at O0 and O3. Calling the parent's independently verified operation through
+that projected receiver still requires call-boundary modeling. An exact
+call pin is retained in the graph. Verification refuses publication with
+the missing proof for the parent contract. The failure and its stored
+verification outcome include the exact callee implementation and required
+function contract.
 
 The [exact exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
 replays one direct whole-receiver reborrow into a synchronous assignment-only
@@ -224,7 +260,25 @@ imports an independently authored reader and its consumer in a fresh server.
 It checks the exact graph call, signature pins and role mapping. It rejects
 a different domain, a structurally equivalent record, and swapped roles.
 Both optimization modes execute the selected reader without emitting the
-unused provider. Owned handles and region results remain pending.
+unused provider. A typed reader can return mapped scalars as a copyable
+record from one published version. The package fixture checks both result
+fields, the exact result pin, and refusal for an unmapped read or swapped
+roles. A synchronous scalar reader can instead take the exact branded
+handle by value and share it only during its bounded scalar read. The
+caller transfers ownership of the admitted region to the selected reader.
+The fixture checks the same exact signature and graph pins after fresh
+import, both optimization modes, a brand with swapped roles, and rejection
+of use after move. A separate exact forwarding profile returns the owned
+parameter unchanged and by value. The result pins the same record, domain
+and complete role mapping. A fixture builds the forwarding library alone,
+then uses its returned handle from a separate package at O0 and O3. It
+rejects a changed result mapping, reuse of the original binding, and C
+export of the forwarding signature. A parameterless factory can directly
+admit a complete literal record and return the optional owned handle
+across a package boundary. The result preserves the exact record revision,
+runtime domain and complete role mapping. The package fixture executes
+both successful admission and invariant refusal after fresh import at O0
+and O3. It rejects mismatched pins, computed candidates and C export.
 
 The hosted runtime also accepts `region_update_shared(&region, input, edit)`
 with the same bounded checked edit. Scoped workers can read one published
@@ -259,6 +313,39 @@ preceding initialization events. Writing through one qualified parent
 path preserves the other parent's field, even when both share one
 declaration pin. The fixture runs at both optimization levels.
 
+The [cleanup fixture](draft/build/server/tests/structure_cleanup_target.py)
+records four early returns while initializing two parent subobjects and two
+own fields. The initialized prefix cleans up in reverse order. An early
+return from the last field cleans the completed own field first, then the
+second parent and first parent. The complete owner cleanup runs when all
+fields finish initialization. The trace comes from a pinned native observer
+after fresh package import at O0 and O3.
+
+The [composition fixture](draft/build/server/tests/state_composition_target.py)
+checks an exclusive literal write through one explicit parent path. Its
+write rule depends on an invariant of the other parent, even though both
+parents pin the same imported type. The verifier retains both paths and
+flags either an enclosing or a parent violation with the witnessed states.
+The verified update runs after fresh package import at O0 and O3.
+
+The diamond variant selects `left.base.amount` through two explicit parent
+aliases. The proofs distinguish the two paths to the same imported base
+revision. The accepted update uses the unchanged `right.base` invariant.
+Counterexamples retain the full path, before-state and after-state, and
+publication is refused for an invalid write.
+
+The same fixture extends the path to `left.branch.base.amount` with three
+named parent steps. Each step resolves against the current exact parent
+declaration. The update runs after fresh import at O0 and O3. Unknown
+aliases and omitted intermediate steps leave the required proof unsupported
+and prevent publication.
+
+The proof reuse fixture changes a write from `left.amount` to `right.amount`
+in one workspace. The two imported parents have equal type hashes and
+separate exact contracts. The new path must prove the stronger bound before
+commit. Both the original and corrected versions execute after fresh import
+at O0 and O3.
+
 ## C11. Integrate production examples and release checks
 
 **Implement.** Port [0010-balance-transfer](draft/examples/0010-balance-transfer) after C07, preserving its user-visible behavior. Use real `Account` values and contracts in that package. Keep a fixture for the managed journal and publication failure. Add focused SPG fixtures for C08. Run authoring, verification, commit, dump and fresh import, native build, and execution through the production pipeline. Attach the structure ABI comparison and independently compiled C client to the supported native interop configuration. Run both debug and optimized builds where the behavior depends on lowering, memory layout or observation. Record target, language edition, toolchain, relevant exact inputs and proof coverage.
@@ -272,6 +359,13 @@ table covers the existing CLI behavior. A C probe checks publication of
 the balances and journal and rollback when the staged credit fails journal reconciliation.
 The domain checks use runtime compatibility, and the C driver handles
 argument parsing and output.
+
+The managed example also exports one statically verified C ABI transfer for
+fixed signed balances and an amount in `1..=100`. The native fixture checks
+admission, both arithmetic steps and publication proofs, then calls the
+export over the entire interval and tests the source guard at O0 and O3.
+A staged credit mismatch yields a concrete publication failure and blocks
+commit. The general CLI uses the runtime-checked transfer above.
 
 Use the existing suites as entry points. Build the server before running the Python integration clients.
 
