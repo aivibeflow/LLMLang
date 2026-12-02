@@ -123,6 +123,7 @@ fn render_signature(typed: &Value, render_type: fn(&Value) -> Result<String>) ->
         None => ("", ""),
         Some(kind) if kind == "async" => ("async ", ""),
         Some(kind) if kind == "suspending" => ("", " effects(suspends)"),
+        Some(kind) if kind == "movable_suspending" => ("", " effects(suspends, movable)"),
         _ => return Err(invalid("invalid callable kind")),
     };
     let safety = match fields.get("safety").map(Value::as_str) {
@@ -369,9 +370,12 @@ fn decode_signature(text: &str) -> Result<Value> {
         (text, None)
     };
     let (text, is_async) = text.strip_prefix("async ").map_or((text, false), |rest| (rest, true));
-    let (text, suspends) = text.strip_suffix(" effects(suspends)")
-        .map_or((text, false), |rest| (rest, true));
-    if is_async && suspends {
+    let (text, suspension) = if let Some(rest) = text.strip_suffix(" effects(suspends, movable)") {
+        (rest, Some("movable_suspending"))
+    } else {
+        text.strip_suffix(" effects(suspends)").map_or((text, None), |rest| (rest, Some("suspending")))
+    };
+    if is_async && suspension.is_some() {
         return Err(invalid("an async signature cannot declare the stackful suspension effect"));
     }
     let (type_parameters, body) = if let Some(generic) = text.strip_prefix('<') {
@@ -413,8 +417,8 @@ fn decode_signature(text: &str) -> Result<Value> {
     }
     if is_async {
         typed["callable_kind"] = json!("async");
-    } else if suspends {
-        typed["callable_kind"] = json!("suspending");
+    } else if let Some(suspension) = suspension {
+        typed["callable_kind"] = json!(suspension);
     }
     if !input.is_empty() {
         return Err(invalid("noncanonical function signature text"));
@@ -636,9 +640,13 @@ impl FunctionSignature {
     pub fn callable_kind(&self) -> CallableKind {
         match self.typed["callable_kind"].as_str() {
             Some("async") => CallableKind::Async,
-            Some("suspending") => CallableKind::Suspending,
+            Some("suspending" | "movable_suspending") => CallableKind::Suspending,
             _ => CallableKind::Synchronous,
         }
+    }
+
+    pub fn is_movable_fiber(&self) -> bool {
+        self.typed["callable_kind"] == "movable_suspending"
     }
 
     /// Convert the common typed signature to the scalar verifier's input shape.

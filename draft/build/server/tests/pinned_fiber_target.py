@@ -68,7 +68,35 @@ def author(client, builtin):
             builtin::task_yield().await;
             if builtin::task_completion_is_ready(&completion) { 29i64 } else { -3i64 }
         }"""), *bind("cancel_peer"),
+        function("move_at_depth", "(depth: I64) -> I64 effects(suspends, movable)", """{
+            if depth == 0i64 {
+                if !builtin::task_fiber_wait_cancel() && builtin::task_fiber_switch_worker()
+                    && !builtin::task_fiber_switch_worker() && !builtin::task_fiber_wait_cancel()
+                    && !builtin::task_fiber_cancel_current() {
+                    7i64
+                } else {
+                    -100i64
+                }
+            } else {
+                let live = depth * 2i64;
+                pinned_fiber::move_at_depth(depth - 1i64) + live
+            }
+        }"""), *bind("move_at_depth"),
+        function("movable_entry", "() -> I64 effects(suspends, movable)",
+                 "{ pinned_fiber::move_at_depth(3i64) }"), *bind("movable_entry"),
         function("main", "() -> ExitStatus", """{
+            if builtin::task_run_movable_fiber_i64(|| pinned_fiber::movable_entry()) != Some(19i64) {
+                return 4;
+            }
+            let cancelled_scope = builtin::task_run_movable_scope_i64(|scope| {
+                if builtin::task_submit_movable_i64(scope, pinned_fiber::peer())
+                    && builtin::task_cancel_movable_scope(scope) {
+                    5i64
+                } else {
+                    -1i64
+                }
+            });
+            if cancelled_scope != Some(5i64) { return 5; }
             builtin::libc_errno_set(75i32);
             match builtin::task_run_fiber_pair_i64(|| pinned_fiber::entry(), pinned_fiber::peer()) {
                 Some(pair) if pair.first == 19i64 && pair.second == 23i64
@@ -108,17 +136,39 @@ def author(client, builtin):
             builtin::task_fiber_cancel_current();
             0i64
         }""", "stackful suspension requires a declared suspending caller"),
+        ("ordinary-pinned-entry", "() -> I64", """{
+            builtin::task_run_movable_fiber_i64(|| pinned_fiber::entry());
+            0i64
+        }""", "movable fiber requires an explicitly movable direct provider"),
+        ("movable-calls-pinned", "() -> I64 effects(suspends, movable)",
+         "{ pinned_fiber::entry() }", "movable fiber requires an explicitly movable direct provider"),
+        ("movable-calls-pinned-yield", "() -> I64 effects(suspends, movable)",
+         "{ builtin::task_fiber_yield(); 0i64 }",
+         "movable fiber requires an explicitly movable direct provider"),
+        ("indirect-movable-call", "() -> I64 effects(suspends, movable)",
+         "{ let entry = pinned_fiber::movable_entry; entry() }",
+         "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-in-movable-frame", "() -> I64 effects(suspends, movable)",
+         "{ let value = 5i64; let borrowed = &value; pinned_fiber::movable_entry() }",
+         "movable fiber frames require scalar locals and direct calls"),
     ):
         bad = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], edited["revision"], label, [
                 {**function("bad", signature, body), "provided_contract": edited["identities"]["plain"]},
             ]), succeeds=False)
         assert message in bad["message"], bad
+    c_export = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], edited["revision"], "movable-c-export", [
+            {"op": "put_export", "interface": edited["identities"]["movable_entry_api"],
+             "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_invalid_fiber"}},
+        ]), succeeds=False)
+    assert "C exports require an ordinary synchronous signature" in c_export["message"], c_export
     evidence = client.call("verify_workspace", scope(edited))["report"]["report"]
     primitives = {
         "builtin__task_fiber_yield", "builtin__task_run_fiber_pair_i64",
         "builtin__task_run_cancellable_fiber_pair_i64", "builtin__task_fiber_wait_cancel",
         "builtin__task_fiber_cancel_current",
+        "builtin__task_fiber_switch_worker", "builtin__task_run_movable_fiber_i64",
     }
     fiber = {row["primitive"]: row for row in evidence["primitive_boundaries"] if row["primitive"] in primitives}
     assert set(fiber) == primitives, fiber
@@ -128,7 +178,7 @@ def author(client, builtin):
 
 def check_pinned_fiber(executable, root, python):
     with server(executable, root / "pinned-fiber-author", python) as client:
-        builtin = publish(client.call, pinned_fiber=True, libc=True)
+        builtin = publish(client.call, pinned_fiber=True, libc=True, movable_scope=True)
         app = author(client, builtin)
     with server(executable, root / "pinned-fiber-import", python) as client:
         for snapshot in (builtin, app):

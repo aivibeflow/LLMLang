@@ -811,6 +811,17 @@ Frame destructors see the fiber's own errno on the owning thread. The
 dispatcher releases the task context and guarded stack before publishing
 its outcome in `Option<TaskPairOutcomeI64>`.
 
+A synchronous function can run a movable entry with
+`builtin::task_run_movable_fiber_i64(|| package::entry())`. The entry
+has signature `() -> I64 effects(suspends, movable)`. Its suspended
+frames admit scalar parameters and results, scalar locals and calls to
+explicitly movable direct providers. `builtin::task_fiber_switch_worker()`
+hands the same stack to the shared movable-task dispatcher. The stack
+resumes on one validated destination OS thread, and the checkpoint
+returns `true` there. It returns `false` on a pinned fiber or after the
+one permitted handoff. The driver returns `None` if target admission
+fails before entry.
+
 The [pinned-fiber fixture](tests/pinned_fiber_target.py) checks recursive
 resumption, distinct task errno values, stack alignment, saved
 floating-point controls, guarded overflow and frame cleanup on both
@@ -819,10 +830,10 @@ normal return and explicit cancellation.
 Publish the hosted builtins with `--blocking-offload` to enable
 `builtin::task_offload_i64(move || wrapper(arg)).await`. The zero-argument
 `move` closure calls one synchronous `I64` function with scalar captures.
-The synchronous LLMLang wrapper can call a scalar C import. A bounded pool
-owned by the local pair runs the closure while the calling task is
-suspended. Pool admission failure or use outside a running local task
-returns `None`.
+The synchronous LLMLang wrapper can call a scalar C import. The local pair
+and the destination of a fixed movable pair each own a bounded pool that
+runs the closure while the task is suspended. Pool admission failure or
+submission without an active blocking dispatcher returns `None`.
 
 On Linux x86-64, an admitted offload returns `Some(BlockingResultI64)`
 with the call's `value` and captured `errno` when the call returns normally.
@@ -852,6 +863,39 @@ switch once to the same destination. Admission closes at batch entry.
 The driver waits for both tasks to settle, joins the destination worker,
 and returns a `TaskPairI64` in input order. The existing local pair keeps
 its cancellation and blocking offload controls on its owning thread.
+
+Publish with `--host-threads --movable-scope` to admit cold computations
+during a synchronous `builtin::task_run_movable_scope_i64(|scope| ...)` call.
+The callback borrows the scope. It uses
+`builtin::task_submit_movable_i64(scope, task)` to submit an owned
+`I64` computation. Each admitted task starts on a worker and can switch
+once to the second worker. The native backend checks that the computation
+is `Send` and owns its captures or borrows static data.
+`builtin::task_close_movable_admission(scope)` closes admission once and
+leaves scheduled work intact. A submission after closure returns `false`
+and drops the cold computation in the submitting context.
+When the callback returns, the driver closes admission and joins both
+workers after all admitted tasks settle. It returns the callback's value.
+`builtin::task_submit_movable_i64` discards child results after cleanup.
+
+Use `builtin::task_submit_movable_child_i64(scope, task)` to retain one
+result handle for an admitted child. The handle can only live within the
+admission callback. `builtin::task_movable_child_completion(&child)`
+returns a readiness view that can be observed independently of the result.
+The view uses the existing completion checks and asynchronous waits.
+After cleanup, `builtin::task_take_movable_result_i64(&mut child)`
+transfers the outcome once. It returns `Ok(None)` while pending,
+`Ok(Some(Some(value)))` for normal completion, `Ok(Some(None))` for
+cancellation, and `Err(TaskAlreadyJoined)` after the outcome is claimed.
+Readiness remains observable after a claim. Scope exit discards unclaimed
+outcomes.
+
+`builtin::task_cancel_movable_scope(scope)` closes admission and requests
+cancellation of admitted children under the same queue lock. It returns
+`true` if admission closed or a child received a new request. An active
+poll can continue to its next suspension or return. A parked child wakes
+for cleanup on its owning worker. The driver joins both workers before
+returning the callback's value.
 [Stackless handoff fixture](tests/stackless_handoff_target.py)
 
 Compiler built-ins use the `builtin__` prefix. The server returns
