@@ -414,6 +414,8 @@ mod __llmlang_local_tasks {
         errno: UnsafeCell<i32>,
         queue: Arc<Queue>,
         task: usize,
+        #[cfg(llmlang_stackful)]
+        cancellation: Option<TaskCompletion>,
     }
 
     struct ActiveTask<'a> {
@@ -473,14 +475,30 @@ mod __llmlang_local_tasks {
         }
     }
 
-    type Computation<'a> = Pin<Box<dyn Future<Output = i64> + 'a>>;
+    enum Computation<'a> {
+        Stackless(Pin<Box<dyn Future<Output = i64> + 'a>>),
+        #[cfg(llmlang_stackful)]
+        Fiber(Pin<Box<pinned_fiber::Fiber<'a>>>),
+    }
+
+    impl Computation<'_> {
+        fn poll(&mut self, context: &mut Context<'_>) -> Poll<Option<i64>> {
+            match self {
+                Self::Stackless(task) => task.as_mut().poll(context).map(Some),
+                #[cfg(llmlang_stackful)]
+                Self::Fiber(task) => task.as_mut().poll(context),
+            }
+        }
+    }
 
     pub fn task_run_pair_i64<'a>(
         first: impl Future<Output = i64> + 'a,
         second: impl Future<Output = i64> + 'a,
     ) -> Option<TaskPairI64> {
         let _execution = ExecutionGuard::enter()?;
-        let outcomes = drive_pair(Queue::new(2), [Box::pin(first), Box::pin(second)]);
+        let outcomes = drive_pair(Queue::new(2), [
+            Computation::Stackless(Box::pin(first)), Computation::Stackless(Box::pin(second)),
+        ], None);
         Some(TaskPairI64 {
             first: outcomes.first.unwrap(),
             second: outcomes.second.unwrap(),
@@ -494,6 +512,13 @@ mod __llmlang_local_tasks {
         second: impl Future<Output = i64> + 'a,
     ) -> Option<TaskPairOutcomeI64> {
         let _execution = ExecutionGuard::enter()?;
+        let queue = cancellable_pair(first_control, second_control)?;
+        Some(drive_pair(queue, [
+            Computation::Stackless(Box::pin(first)), Computation::Stackless(Box::pin(second)),
+        ], None))
+    }
+
+    fn cancellable_pair(first_control: &TaskCancel, second_control: &TaskCancel) -> Option<Arc<Queue>> {
         if std::ptr::eq(first_control, second_control)
             || first_control.target.get().is_some()
             || second_control.target.get().is_some()
@@ -515,21 +540,36 @@ mod __llmlang_local_tasks {
                 queue.state.lock().unwrap().request_cancel(task);
             }
         }
-        Some(drive_pair(queue, [Box::pin(first), Box::pin(second)]))
+        Some(queue)
     }
 
-    fn drive_pair(queue: Arc<Queue>, [first, second]: [Computation<'_>; 2]) -> TaskPairOutcomeI64 {
+    fn drive_pair(
+        queue: Arc<Queue>,
+        [first, second]: [Computation<'_>; 2],
+        cooperative_first: Option<TaskCompletion>,
+    ) -> TaskPairOutcomeI64 {
         let mut tasks = [Some(first), Some(second)];
-        let contexts = Box::new([0, 1].map(|task| TaskContext {
+        // Each live context stays at a fixed address until its task settles.
+        let mut contexts = Box::new([0, 1].map(|task| Some(TaskContext {
             errno: UnsafeCell::new(0),
             queue: Arc::clone(&queue),
             task,
-        }));
+            #[cfg(llmlang_stackful)]
+            cancellation: None,
+        })));
+        let resume_live_first = cooperative_first.is_some();
+        #[cfg(llmlang_stackful)]
+        {
+            contexts[0].as_mut().unwrap().cancellation = cooperative_first;
+        }
         let mut results = [None; 2];
         while let Some(interval) = queue.next() {
             let task = &mut tasks[interval.task];
-            let active = contexts[interval.task].enter();
-            let outcome = if interval.cancel_requested {
+            let context = &mut contexts[interval.task];
+            let active = context.as_ref().expect("runnable task has a context").enter();
+            // A started fiber must leave its own stack through ordinary returns.
+            let resume_for_cleanup = resume_live_first && interval.task == 0 && interval.generation > 1;
+            let outcome = if interval.cancel_requested && !resume_for_cleanup {
                 Poll::Ready(None)
             } else {
                 let waker = Waker::from(Arc::new(Registration {
@@ -538,15 +578,14 @@ mod __llmlang_local_tasks {
                 }));
                 task.as_mut()
                     .expect("runnable task has a future")
-                    .as_mut()
                     .poll(&mut Context::from_waker(&waker))
-                    .map(Some)
             };
             match outcome {
                 Poll::Ready(value) => {
                     queue.state.lock().unwrap().begin_cleanup(interval);
                     drop(task.take());
                     drop(active);
+                    drop(context.take());
                     results[interval.task] = value;
                     queue.settle(interval);
                 }
@@ -566,20 +605,30 @@ mod __llmlang_local_tasks {
         use crate::native_fiber_stack::{__llmlang_fiber_switch, Context as FiberContext, Stack};
         use std::{ffi::c_void, io};
 
-        #[derive(Default)]
         struct Switch {
             scheduler: FiberContext,
             fiber: FiberContext,
             waker: Option<Waker>,
-            result: Option<i64>,
+            result: Poll<Option<i64>>,
+        }
+
+        impl Default for Switch {
+            fn default() -> Self {
+                Self {
+                    scheduler: FiberContext::default(),
+                    fiber: FiberContext::default(),
+                    waker: None,
+                    result: Poll::Pending,
+                }
+            }
         }
 
         struct Frame<'a> {
             switch: Switch,
-            entry: Option<Box<dyn FnOnce() -> i64 + 'a>>,
+            entry: Option<Box<dyn FnOnce() -> Option<i64> + 'a>>,
         }
 
-        struct Fiber<'a> {
+        pub(super) struct Fiber<'a> {
             frame: Box<UnsafeCell<Frame<'a>>>,
             _stack: Stack,
         }
@@ -589,7 +638,7 @@ mod __llmlang_local_tasks {
         }
 
         impl<'a> Fiber<'a> {
-            fn new(entry: impl FnOnce() -> i64 + 'a) -> io::Result<Self> {
+            fn new(entry: impl FnOnce() -> Option<i64> + 'a) -> io::Result<Self> {
                 let stack = Stack::allocate()?;
                 let frame = Box::new(UnsafeCell::new(Frame {
                     switch: Switch::default(),
@@ -605,11 +654,11 @@ mod __llmlang_local_tasks {
         }
 
         impl Future for Fiber<'_> {
-            type Output = i64;
+            type Output = Option<i64>;
 
-            fn poll(self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<i64> {
+            fn poll(self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<Self::Output> {
                 let switch = unsafe { &raw mut (*self.frame.get()).switch };
-                assert!(unsafe { (*switch).result.is_none() });
+                assert!(unsafe { (*switch).result.is_pending() });
                 unsafe { (*switch).waker = Some(context.waker().clone()) };
                 assert!(ACTIVE_FIBER.replace(switch).is_null());
                 unsafe {
@@ -619,7 +668,7 @@ mod __llmlang_local_tasks {
                 }
                 ACTIVE_FIBER.set(std::ptr::null_mut());
                 unsafe { (*switch).waker = None };
-                unsafe { (*switch).result }.map_or(Poll::Pending, Poll::Ready)
+                unsafe { (*switch).result }
             }
         }
 
@@ -627,7 +676,7 @@ mod __llmlang_local_tasks {
             fn drop(&mut self) {
                 let frame = self.frame.get_mut();
                 // Unmapping a suspended stack would skip its live Rust values.
-                if frame.entry.is_none() && frame.switch.result.is_none() {
+                if frame.entry.is_none() && frame.switch.result.is_pending() {
                     std::process::abort();
                 }
             }
@@ -638,7 +687,7 @@ mod __llmlang_local_tasks {
             let entry = unsafe { (*frame).entry.take() }.expect("cold fiber entry");
             let result = entry();
             unsafe {
-                (*frame).switch.result = Some(result);
+                (*frame).switch.result = Poll::Ready(result);
                 park(&raw mut (*frame).switch);
             }
             std::process::abort()
@@ -664,19 +713,60 @@ mod __llmlang_local_tasks {
             true
         }
 
+        fn active_cancel_request() -> Option<bool> {
+            if ACTIVE_FIBER.get().is_null() || FOREIGN.get() {
+                return None;
+            }
+            let context = ACTIVE_TASK.get()?;
+            let target = unsafe { context.as_ref() }.cancellation.as_ref()?;
+            let requested = target.queue.state.lock().unwrap().slots[target.task].cancel_requested;
+            Some(requested)
+        }
+
+        pub fn task_fiber_wait_cancel() -> bool {
+            loop {
+                match active_cancel_request() {
+                    Some(true) => return true,
+                    Some(false) => unsafe { park(ACTIVE_FIBER.get()) },
+                    None => return false,
+                }
+            }
+        }
+
+        pub fn task_fiber_cancel_current() -> bool {
+            active_cancel_request() == Some(true)
+        }
+
         pub fn task_run_fiber_pair_i64<'a>(
-            first: impl FnOnce() -> i64 + 'a,
+            first: impl FnOnce() -> Option<i64> + 'a,
             second: impl Future<Output = i64> + 'a,
         ) -> Option<TaskPairI64> {
             let _execution = ExecutionGuard::enter()?;
             let fiber = Fiber::new(first).ok()?;
-            let outcomes = drive_pair(Queue::new(2), [Box::pin(fiber), Box::pin(second)]);
+            let outcomes = drive_pair(Queue::new(2), [
+                Computation::Fiber(Box::pin(fiber)), Computation::Stackless(Box::pin(second)),
+            ], None);
             Some(TaskPairI64 { first: outcomes.first?, second: outcomes.second? })
+        }
+
+        pub fn task_run_cancellable_fiber_pair_i64<'a>(
+            first_control: &TaskCancel,
+            first: impl FnOnce() -> Option<i64> + 'a,
+            second_control: &TaskCancel,
+            second: impl Future<Output = i64> + 'a,
+        ) -> Option<TaskPairOutcomeI64> {
+            let _execution = ExecutionGuard::enter()?;
+            let fiber = Fiber::new(first).ok()?;
+            let queue = cancellable_pair(first_control, second_control)?;
+            Some(drive_pair(queue, [
+                Computation::Fiber(Box::pin(fiber)), Computation::Stackless(Box::pin(second)),
+            ], task_completion(first_control)))
         }
     }
 
     #[cfg(llmlang_stackful)]
-    pub use pinned_fiber::{task_fiber_yield, task_run_fiber_pair_i64};
+    pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel, task_fiber_yield,
+        task_run_cancellable_fiber_pair_i64, task_run_fiber_pair_i64};
 
     pub async fn task_yield() {
         let mut first = true;
@@ -703,7 +793,7 @@ mod __llmlang_local_tasks {
                 assert_eq!(phase.replace(1), 0);
                 assert!(task_fiber_yield());
                 assert_eq!(phase.replace(3), 2);
-                17
+                Some(17)
             }, async {
                 assert_eq!(phase.replace(2), 1);
                 task_yield().await;
@@ -712,6 +802,112 @@ mod __llmlang_local_tasks {
             });
             assert_eq!(result, Some(TaskPairI64 { first: 17, second: 23 }));
             assert!(!task_fiber_yield());
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn pinned_fiber_cancellation_releases_frames_on_the_owner_before_settlement() {
+            struct FrameDrop<'a> {
+                depth: u8,
+                address: *mut i32,
+                owner: std::thread::ThreadId,
+                drops: &'a std::cell::RefCell<Vec<u8>>,
+                control: &'a TaskCancel,
+            }
+
+            impl Drop for FrameDrop<'_> {
+                fn drop(&mut self) {
+                    assert_eq!(std::thread::current().id(), self.owner);
+                    assert_eq!(current_errno(), Some(self.address));
+                    assert_eq!(unsafe { *self.address }, 37);
+                    assert!(!task_completion_is_ready(&task_completion(self.control).unwrap()));
+                    self.drops.borrow_mut().push(self.depth);
+                }
+            }
+
+            fn descend(guard: FrameDrop<'_>, parked: &Cell<bool>) -> Option<i64> {
+                if guard.depth > 0 {
+                    return Some(descend(FrameDrop { depth: guard.depth - 1, ..guard }, parked)? + 1);
+                }
+                parked.set(true);
+                assert!(task_fiber_wait_cancel());
+                assert!(task_fiber_cancel_current());
+                None
+            }
+
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let owner = std::thread::current().id();
+            let fiber_errno = Cell::new(std::ptr::null_mut());
+            let parked = Cell::new(false);
+            let drops = std::cell::RefCell::new(Vec::new());
+            let result = task_run_cancellable_fiber_pair_i64(&first, || {
+                assert!(!task_fiber_cancel_current());
+                let address = current_errno().unwrap();
+                unsafe { *address = 37 };
+                fiber_errno.set(address);
+                descend(FrameDrop { depth: 3, address, owner, drops: &drops, control: &first }, &parked)
+            }, &second, async {
+                assert_eq!(std::thread::current().id(), owner);
+                assert!(parked.get());
+                let address = current_errno().unwrap();
+                assert_ne!(address, fiber_errno.get());
+                unsafe { *address = 51 };
+                assert!(drops.borrow().is_empty());
+                let completion = task_completion(&first).unwrap();
+                assert!(!task_completion_is_ready(&completion));
+                assert!(task_cancel(&first));
+                assert!(!task_cancel(&first));
+                assert!(!task_completion_is_ready(&completion));
+                task_yield().await;
+                assert_eq!(&*drops.borrow(), &[0, 1, 2, 3]);
+                assert!(task_completion_is_ready(&completion));
+                assert_eq!(current_errno(), Some(address));
+                assert_eq!(unsafe { *address }, 51);
+                23
+            });
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(23) }));
+            assert_eq!(&*drops.borrow(), &[0, 1, 2, 3]);
+            assert_eq!(current_errno(), None);
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn pinned_fiber_skips_pre_cancelled_body_and_can_return_after_a_request() {
+            struct Capture<'a>(&'a Cell<u8>);
+
+            impl Drop for Capture<'_> {
+                fn drop(&mut self) {
+                    assert!(current_errno().is_some());
+                    self.0.set(self.0.get() + 1);
+                }
+            }
+
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let dropped = Cell::new(0);
+            let capture = Capture(&dropped);
+            assert!(task_cancel(&first));
+            let result = task_run_cancellable_fiber_pair_i64(&first, move || {
+                drop(capture);
+                panic!("pre-cancelled fiber ran");
+            }, &second, async {
+                assert_eq!(dropped.get(), 1);
+                23
+            });
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(23) }));
+            assert_eq!(dropped.get(), 1);
+
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let result = task_run_cancellable_fiber_pair_i64(&first, || {
+                assert!(task_fiber_wait_cancel());
+                Some(17)
+            }, &second, async {
+                assert!(task_cancel(&first));
+                23
+            });
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: Some(17), second: Some(23) }));
         }
 
         #[test]

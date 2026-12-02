@@ -77,6 +77,21 @@ impl Primitive {
                 "(first: FiberEntryI64, second: ComputationI64) -> Option<TaskPairI64>",
                 "drive_a_pinned_fiber_and_stackless_task_to_settlement",
             ),
+            "task_run_cancellable_fiber_pair_i64" => (
+                "task_run_cancellable_fiber_pair_i64", &["first_control", "first", "second_control", "second"],
+                "(first_control: TaskCancelRef, first: FiberEntryI64, second_control: TaskCancelRef, second: ComputationI64) -> Option<TaskPairOutcomeI64>",
+                "drive_a_cancellable_pinned_fiber_and_stackless_task_to_settlement",
+            ),
+            "task_fiber_wait_cancel" => (
+                "task_fiber_wait_cancel", &[],
+                "() -> Bool effects(suspends)",
+                "park_the_active_controlled_fiber_until_a_cancellation_request",
+            ),
+            "task_fiber_cancel_current" => (
+                "task_fiber_cancel_current", &[],
+                "() -> Bool effects(suspends)",
+                "exit_the_active_fiber_through_checked_source_frames_when_cancellation_is_requested",
+            ),
             "task_fiber_yield" => (
                 "task_fiber_yield", &[],
                 "() -> Bool effects(suspends)",
@@ -180,12 +195,14 @@ impl Primitive {
                 | "thread_pthread_join"
                 | "task_run_pair_i64"
                 | "task_run_fiber_pair_i64"
+                | "task_run_cancellable_fiber_pair_i64"
                 | "task_run_cancellable_pair_i64"
         )
     }
 
     pub fn is_stackful(self) -> bool {
-        matches!(self.name, "task_run_fiber_pair_i64" | "task_fiber_yield")
+        self.name.starts_with("task_fiber_") || matches!(self.name,
+            "task_run_fiber_pair_i64" | "task_run_cancellable_fiber_pair_i64")
     }
 
     pub fn is_local_task(self) -> bool {
@@ -225,7 +242,14 @@ impl Primitive {
     pub fn lower(self, arguments: &Punctuated<Expr, Token![,]>) -> Expr {
         let operation = format_ident!("{}", self.name);
         let args = arguments.iter();
-        if self.is_local_task() {
+        if self.name == "task_fiber_cancel_current" {
+            parse_quote!({
+                if __llmlang_local_tasks::task_fiber_cancel_current() {
+                    return core::option::Option::None;
+                }
+                false
+            })
+        } else if self.is_local_task() {
             parse_quote!(__llmlang_local_tasks::#operation(#(#args),*))
         } else if self.is_pthread() {
             parse_quote!(unsafe { __llmlang_pthread::#operation(#(#args),*) })
