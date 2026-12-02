@@ -163,6 +163,13 @@ General FLS keys and stackful context selection remain pending.
 
 **Acceptance.** Force a stackless task to suspend on worker A and continue on worker B. Observe both worker IDs, the unchanged task and scope identity, the same task FLS address and value, and unchanged worker TLS values. Verify that a delegated operation finishing on the blocking worker still reports the original task, scope, and invocation. Test refusal of a live thread-affine capture, one dispatch right under concurrent wakes, admission racing with shutdown, all admitted work settling, and own-worker shutdown rejection. An explicit blocking C failure carries the captured error while another task continues on the cooperative pool. A timed-out channel send preserves the documented ownership state, semaphore cancellation leaks no permit, and a spurious condition wake does not consume work. A serialized executor permits B to run while A sleeps and prevents overlapping execution intervals.
 
+
+The initial hosted slice delegates an explicit blocking C call from a local
+stackless pair. The worker captures the C result and host libc errno for
+the originating task and invocation. The fixture checks that a sibling
+runs while the call is blocked and that cancellation waits for worker
+settlement. [Blocking offload fixture](draft/build/server/tests/blocking_offload_target.py)
+
 ## T14. Implement movable stackful fibers on the initial target
 
 **Implement.** Establish a transfer-safe variant of the structured stackful effect. At each potentially suspending call site and park, compute the values and drop obligations live across suspension. Require transferable live state in the current frame and a compatible checked summary for the callee. Propagate this condition through recursive components and callable types so every suspended LLMLang frame is covered. An unknown indirect target cannot supply the summary. Reject unaudited suspending providers, live C frames and OS-thread-affine values. Keep the stack allocation fixed and transfer the continuation only after the old worker releases the execution right. Restore task-local context before resuming. Model TLS as a property of the receiving thread, leaving the target thread pointer under the OS TLS ABI. Validate platform details such as context and unwind metadata, stack protection and applicable hardening. Treat unavailable transfer support as a target capability error.

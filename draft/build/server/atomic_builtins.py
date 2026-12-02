@@ -90,12 +90,16 @@ def libc_wrappers():
     yield ("libc_errno_set", "(value: I32) -> Unit", "{ builtin__libc_errno_set(value) }")
 
 
-def publish(call, *, host_threads=False, libc=False):
+def publish(call, *, host_threads=False, libc=False, blocking_offload=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     if libc:
         version = "2.5.8.1.1-libc-threads.5" if host_threads else "2.5.8.1.1-libc.2"
     else:
         version = "2.5.8.1.1-host-threads.4" if host_threads else VERSION
+    if blocking_offload:
+        if not host_threads:
+            raise ValueError("blocking offload requires hosted threads")
+        version += "-offload.1"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     plain = {"local": "plain"}
     operations = [
@@ -105,6 +109,11 @@ def publish(call, *, host_threads=False, libc=False):
     declarations = list(wrappers())
     if host_threads:
         declarations.extend(hosted_thread_wrappers())
+    if blocking_offload:
+        declarations.append((
+            "task_offload_i64", "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
+            "{ builtin__task_offload_i64(entry) }",
+        ))
     if libc:
         declarations.extend(libc_wrappers())
     for name, signature, body in declarations:
@@ -131,7 +140,10 @@ def main():
     parser.add_argument("--state-dir", type=Path, required=True)
     parser.add_argument("--python", default="python3")
     parser.add_argument("--host-threads", action="store_true")
+    parser.add_argument("--blocking-offload", action="store_true")
     args = parser.parse_args()
+    if args.blocking_offload and not args.host_threads:
+        parser.error("--blocking-offload requires --host-threads")
     with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
@@ -139,7 +151,8 @@ def main():
                 raise RuntimeError(reply["content"][0]["text"])
             return reply["structuredContent"]
 
-        print(json.dumps(publish(call, host_threads=args.host_threads), indent=2))
+        print(json.dumps(publish(call, host_threads=args.host_threads,
+                                 blocking_offload=args.blocking_offload), indent=2))
 
 
 if __name__ == "__main__":
