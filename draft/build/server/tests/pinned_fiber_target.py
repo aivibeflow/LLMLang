@@ -236,8 +236,8 @@ def author(client, builtin):
          "{ 0i64 }", "movable fiber cancellation request borrows are synchronous parameter types"),
         ("movable-calls-pinned", "() -> I64 effects(suspends, movable)",
          "{ pinned_fiber::entry() }", "movable fiber requires an explicitly movable direct provider"),
-        ("movable-calls-unadmitted-host-primitive", "() -> I64 effects(suspends, movable)",
-         "{ builtin::libc_errno_get(); 0i64 }",
+        ("movable-calls-errno-pointer", "() -> I64 effects(suspends, movable)",
+         "{ builtin::libc_errno_location(); 0i64 }",
          "movable fiber requires an explicitly movable direct provider"),
         ("indirect-movable-call", "() -> I64 effects(suspends, movable)", """{
             let entry = pinned_fiber::movable_entry;

@@ -8,7 +8,25 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 
-uint64_t probe_shared_errno(int expected, int expected_error)
+extern int *__llmlang_context_v1_errno_location(void);
+extern int *__llmlang_context_v1_swap_errno(int *slot);
+
+static bool read_pipe_byte(ssize_t (*read_bytes)(int, void *, size_t), int *slot, int expected)
+{
+    int fds[2];
+    if (pipe(fds) != 0)
+        return false;
+    ssize_t queued = write(fds[1], "Q", 1);
+    char byte = 0;
+    errno = EDOM;
+    bool equal = queued == 1 && read_bytes(fds[0], &byte, 1) == 1 && byte == 'Q'
+                 && *slot == expected && errno == EDOM;
+    close(fds[0]);
+    close(fds[1]);
+    return equal;
+}
+
+static uint64_t observe_errno(int expected, int expected_error, bool read_successfully)
 {
     const char *path = getenv("LLMLANG_TEST_LIBC_PATH");
     if (path == NULL)
@@ -21,6 +39,8 @@ uint64_t probe_shared_errno(int expected, int expected_error)
     ssize_t (*read_bytes)(int, void *, size_t) = dlsym(library, "llmlang_c_read");
     int *slot = locate == NULL ? NULL : locate();
     int equal = slot != NULL && *slot == expected;
+    if (equal && read_successfully)
+        equal = read_bytes != NULL && read_pipe_byte(read_bytes, slot, expected);
     if (equal && expected_error != 0) {
         int fds[2];
         int would_block = expected_error == EAGAIN;
@@ -52,6 +72,32 @@ uint64_t probe_shared_errno(int expected, int expected_error)
     }
     uint64_t address = equal ? (uintptr_t)slot : 0;
     return dlclose(library) == 0 ? address : 0;
+}
+
+uint64_t probe_shared_errno(int expected, int expected_error)
+{
+    return observe_errno(expected, expected_error, false);
+}
+
+uint64_t probe_migrated_io(int expected, int worker_errno)
+{
+    /* Sample the same worker's fallback only in this synchronous C frame. */
+    int *task = __llmlang_context_v1_swap_errno(NULL);
+    int *worker = __llmlang_context_v1_errno_location();
+    bool initial = task != NULL && worker != task && *worker == 0;
+    if (initial)
+        *worker = worker_errno;
+    __llmlang_context_v1_swap_errno(task);
+    if (!initial)
+        return 0;
+
+    uint64_t address = (uintptr_t)task;
+    bool task_ok = observe_errno(expected, 0, true) == address &&
+                   probe_shared_errno(expected, EBADF) == address;
+    int *saved = __llmlang_context_v1_swap_errno(NULL);
+    uint64_t fallback = probe_shared_errno(worker_errno, 0);
+    __llmlang_context_v1_swap_errno(saved);
+    return task_ok && saved == task && fallback == (uintptr_t)worker ? address : 0;
 }
 
 int probe_delegated_errno(int destination)

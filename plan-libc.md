@@ -57,6 +57,16 @@ EOF and checks that a second close returns `EBADF`. The independent
 executable also checks that the raw syscall preserves the errno slot
 when returning a negative kernel error.
 
+The hosted Linux x86-64 adapter also exposes `lseek` with C `off_t`
+and LLMLang `I64`. The [C fixture](draft/build/server/tests/fixtures/libc_seek.c)
+checks 64-bit and negative relative offsets, the resulting read position,
+and `EINVAL`, `EBADF`, and `ESPIPE` at `O0` and `O3`.
+
+The [fixed-arity openat fixture](draft/build/server/tests/fixtures/libc_openat.c)
+checks directory-relative creation and reopen, mode after umask,
+`O_CLOEXEC`, and the selected error slot for `EEXIST`, `ENOENT`, and
+`EBADF`. The generated Linux x86-64 library and host C run at `O0` and `O3`.
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.
@@ -112,6 +122,13 @@ destructor then observes `ESRCH` for the claimed token while the main
 join waits for cleanup. Both errors preserve the result output and
 LLMLang `errno`. The generated adapter and C client run at `O0` and
 `O3`.
+
+Two independently started host C threads also join the same live
+generated token. The contender that receives `ESRCH` releases the
+worker. The successful join receives the result after one cleanup, and
+both callers preserve their own host and LLMLang errno values.
+The host-call controls also change host `errno` during creation and join
+and check that the generated adapters restore it.
 
 ## 5. Integrate the single-thread coroutine runtime
 
@@ -176,6 +193,24 @@ generated-libc calls validate the worker's zeroed slot on entry. The
 originating task retains its errno until it applies the captured value.
 Both optimization modes exercise the shared object.
 
+The same fixture cancels a stackless task while a C call waits on a
+blocking worker. Completion and owned frame cleanup stay pending until
+the worker observes `EBADF` through the generated libc and returns.
+Cleanup runs once with the cancelled task's saved errno, and the task
+settles without delivering the receipt.
+
+For a blocked pipe read, the C fixture owns the buffer and the task
+holds only its scalar handle. The peer observes the exact Linux read
+arguments before cancelling. It supplies one byte after checking that
+the task still owns the handle. The worker verifies the byte and its
+unchanged errno. Terminal cleanup releases the matching C allocation
+and pipe once in the originating task.
+
+The peer then reuses the C resource slot with a fresh scalar handle in
+the same scheduler run. The second pipe read returns two bytes and its
+own errno receipt. The peer keeps its original errno, and each
+allocation is released once after its matching call settles.
+
 The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 also runs a one-way stackless handoff through the generated libc and the
 separately built observer ELF in both optimization modes. Independent C
@@ -201,6 +236,21 @@ own errno slot after the fiber settles. A C caller tests that a switch
 request from its live callback is refused and completes before the
 successful handoff. The stackful case exercises the native driver at
 `O0` and `O3`.
+
+After both handoffs, the independent C probe reads a known pipe byte
+through the generated libc with the task's errno unchanged. A subsequent
+failed read sets `EBADF` in the same task slot. The separate observer ELF
+agrees on the address and value. The probe also selects the destination
+worker's actual libc TLS slot in the same synchronous C frame and
+verifies that its preloaded value survives both reads.
+
+A checked movable fiber uses the exact Linux builtin scalar errno
+get and set before and after the handoff. Its executable and generated
+libc share a runtime provider. Independent C code seeds and checks the
+destination's TLS before and after dispatch. The source checks its
+original TLS value after the driver joins the destination. The compiler
+checks the exact registration and rejects raw errno pointers and C
+imports in these movable frames.
 
 ## Follow-up compatibility work
 

@@ -1720,12 +1720,18 @@ fn resolve_source(
         }
         let movable_entry = source.movable_fiber_entries.contains(&source_name);
         if (movable || movable_entry) && !signature.is_movable_fiber() {
-            // These exact runtime calls use the current stack, wait registration,
-            // or cancellation state on either worker.
+            // These exact runtime calls use the selected context on either worker.
+            // Scalar errno access never lends the slot or crosses a foreign frame.
             let transfer_safe_operation = movable && !movable_entry && namespace == BUILTIN
-                && matches!(name, "task_fiber_yield" | "task_fiber_wait_cancel" | "task_fiber_cancel_current")
-                && host_thread::primitive(package, callee, target)?
-                    .is_some_and(|primitive| primitive.name == name);
+                && match name {
+                    "task_fiber_yield" | "task_fiber_wait_cancel" | "task_fiber_cancel_current" => {
+                        host_thread::primitive(package, callee, target)?
+                            .is_some_and(|primitive| primitive.name == name)
+                    }
+                    "libc_errno_get" | "libc_errno_set" => libc_io::primitive(package, callee, target)?
+                        .is_some_and(|primitive| primitive.name == name),
+                    _ => false,
+                };
             if !transfer_safe_operation {
                 return Err(validation("movable fiber requires an explicitly movable direct provider"));
             }
