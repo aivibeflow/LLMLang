@@ -145,7 +145,11 @@ completion view. Publication wakes registered waiters after cleanup.
 A false wake triggers another readiness check, and dropping a cancelled
 waiter unregisters it without changing the target. The MCP fixture
 awaits a normal and a cancelled peer and checks the pair executor's
-results. Deadline arbitration and general joins remain pending.
+results. A bounded monotonic deadline can wake a parked stackless
+waiter. Ready wins over deadline at the decision point, and cancellation
+before poll takes precedence over either outcome. The timed fixture
+checks that a target can settle normally after its observer times out.
+General joins remain pending.
 
 ## T11. Implement FLS and the shared `errno` context
 

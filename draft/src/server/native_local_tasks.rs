@@ -8,6 +8,7 @@ mod __llmlang_local_tasks {
     use std::ptr::NonNull;
     use std::sync::{Arc, Condvar, Mutex, Weak};
     use std::task::{Context, Poll, Wake, Waker};
+    use std::time::{Duration, Instant};
 
     #[derive(Debug, Eq, PartialEq)]
     pub struct TaskPairI64 {
@@ -49,6 +50,8 @@ mod __llmlang_local_tasks {
         runnable: VecDeque<usize>,
         outstanding: usize,
         next_completion_wait: u64,
+        timers: BTreeMap<(Instant, u64), Interval>,
+        next_timer: u64,
     }
 
     impl State {
@@ -65,6 +68,8 @@ mod __llmlang_local_tasks {
                 runnable: (0..count).collect(),
                 outstanding: count,
                 next_completion_wait: 0,
+                timers: BTreeMap::new(),
+                next_timer: 0,
             }
         }
 
@@ -151,6 +156,17 @@ mod __llmlang_local_tasks {
             self.outstanding -= 1;
             std::mem::take(&mut slot.completion_waiters)
         }
+
+        fn wake_expired(&mut self, now: Instant) {
+            while self
+                .timers
+                .first_key_value()
+                .is_some_and(|(&(deadline, _), _)| deadline <= now)
+            {
+                let (_, interval) = self.timers.pop_first().expect("an expired timer");
+                self.wake(interval);
+            }
+        }
     }
 
     struct Queue {
@@ -169,13 +185,23 @@ mod __llmlang_local_tasks {
         fn next(&self) -> Option<Interval> {
             let mut state = self.state.lock().unwrap();
             loop {
+                if !state.timers.is_empty() {
+                    state.wake_expired(Instant::now());
+                }
                 if let Some(interval) = state.dispatch() {
                     return Some(interval);
                 }
                 if state.outstanding == 0 {
                     return None;
                 }
-                state = self.changed.wait(state).unwrap();
+                state = if let Some((&(deadline, _), _)) = state.timers.first_key_value() {
+                    self.changed
+                        .wait_timeout(state, deadline.saturating_duration_since(Instant::now()))
+                        .unwrap()
+                        .0
+                } else {
+                    self.changed.wait(state).unwrap()
+                };
             }
         }
 
@@ -221,15 +247,64 @@ mod __llmlang_local_tasks {
     struct CompletionWait<'a> {
         completion: &'a TaskCompletion,
         registration: Option<u64>,
+        deadline: Option<CompletionDeadline>,
+    }
+
+    struct CompletionDeadline {
+        queue: Arc<Queue>,
+        task: usize,
+        expires: Instant,
+        timer: Option<u64>,
+    }
+
+    impl CompletionDeadline {
+        fn arm(&mut self) {
+            let mut state = self.queue.state.lock().unwrap();
+            let slot = &state.slots[self.task];
+            let interval = Interval {
+                task: self.task,
+                generation: slot.generation,
+                cancel_requested: slot.cancel_requested,
+            };
+            let timer = *self.timer.get_or_insert_with(|| {
+                state.next_timer = state
+                    .next_timer
+                    .checked_add(1)
+                    .expect("timer identity exhausted");
+                state.next_timer
+            });
+            // A re-poll replaces the old dispatch generation after an unrelated wake.
+            state.timers.insert((self.expires, timer), interval);
+        }
+    }
+
+    impl Drop for CompletionDeadline {
+        fn drop(&mut self) {
+            if let Some(timer) = self.timer {
+                self.queue
+                    .state
+                    .lock()
+                    .unwrap()
+                    .timers
+                    .remove(&(self.expires, timer));
+            }
+        }
     }
 
     impl CompletionWait<'_> {
-        fn poll(&mut self, context: &Context<'_>) -> Poll<()> {
+        fn poll(&mut self, context: &Context<'_>, now: impl FnOnce() -> Instant) -> Poll<bool> {
             let waker = context.waker().clone();
             let mut state = self.completion.queue.state.lock().unwrap();
             let task = self.completion.task;
             if state.slots[task].execution == Execution::Terminal {
-                return Poll::Ready(());
+                return Poll::Ready(true);
+            }
+            if self
+                .deadline
+                .as_ref()
+                .is_some_and(|deadline| deadline.expires <= now())
+            {
+                return Poll::Ready(false);
             }
             let registration = *self.registration.get_or_insert_with(|| {
                 state.next_completion_wait = state
@@ -245,6 +320,9 @@ mod __llmlang_local_tasks {
                 .insert(registration, waker);
             drop(state);
             drop(previous);
+            if let Some(deadline) = &mut self.deadline {
+                deadline.arm();
+            }
             Poll::Pending
         }
     }
@@ -264,8 +342,28 @@ mod __llmlang_local_tasks {
         let mut wait = CompletionWait {
             completion,
             registration: None,
+            deadline: None,
         };
-        poll_fn(|context| wait.poll(context)).await;
+        poll_fn(|context| wait.poll(context, Instant::now)).await;
+    }
+
+    pub async fn task_completion_wait_for(completion: &TaskCompletion, timeout_ms: u32) -> bool {
+        let context = ACTIVE_TASK
+            .get()
+            .expect("timed wait requires the local executor");
+        // The active interval guard keeps the context alive during this poll.
+        let context = unsafe { context.as_ref() };
+        let mut wait = CompletionWait {
+            completion,
+            registration: None,
+            deadline: Some(CompletionDeadline {
+                queue: Arc::clone(&context.queue),
+                task: context.task,
+                expires: Instant::now() + Duration::from_millis(u64::from(timeout_ms)),
+                timer: None,
+            }),
+        };
+        poll_fn(|context| wait.poll(context, Instant::now)).await
     }
 
     pub fn task_cancel(control: &TaskCancel) -> bool {
@@ -312,9 +410,10 @@ mod __llmlang_local_tasks {
         static ACTIVE_TASK: Cell<Option<NonNull<TaskContext>>> = const { Cell::new(None) };
     }
 
-    #[derive(Default)]
     struct TaskContext {
         errno: UnsafeCell<i32>,
+        queue: Arc<Queue>,
+        task: usize,
     }
 
     struct ActiveTask<'a> {
@@ -421,7 +520,11 @@ mod __llmlang_local_tasks {
 
     fn drive_pair(queue: Arc<Queue>, [first, second]: [Computation<'_>; 2]) -> TaskPairOutcomeI64 {
         let mut tasks = [Some(first), Some(second)];
-        let contexts: Box<[TaskContext; 2]> = Box::default();
+        let contexts = Box::new([0, 1].map(|task| TaskContext {
+            errno: UnsafeCell::new(0),
+            queue: Arc::clone(&queue),
+            task,
+        }));
         let mut results = [None; 2];
         while let Some(interval) = queue.next() {
             let task = &mut tasks[interval.task];
@@ -720,6 +823,107 @@ mod __llmlang_local_tasks {
                 Some(TaskPairOutcomeI64 {
                     first: Some(14),
                     second: None,
+                })
+            );
+        }
+
+        #[test]
+        fn completion_deadline_rechecks_a_ready_target_before_expiration() {
+            let queue = Queue::new(2);
+            let waiter = queue.next().unwrap();
+            let view = TaskCompletion {
+                queue: Arc::clone(&queue),
+                task: 1,
+            };
+            let expires = Instant::now() + Duration::from_secs(60);
+            let mut wait = CompletionWait {
+                completion: &view,
+                registration: None,
+                deadline: Some(CompletionDeadline {
+                    queue: Arc::clone(&queue),
+                    task: waiter.task,
+                    expires,
+                    timer: None,
+                }),
+            };
+            let context = Context::from_waker(Waker::noop());
+            assert_eq!(wait.poll(&context, || expires), Poll::Ready(false));
+            assert!(wait.poll(&context, Instant::now).is_pending());
+            let mut state = queue.state.lock().unwrap();
+            state.finish_pending(waiter);
+            let target = state.dispatch().unwrap();
+            assert!(state.wake(waiter));
+            let resumed = state.dispatch().unwrap();
+            assert_ne!(resumed.generation, waiter.generation);
+            drop(state);
+            assert!(wait.poll(&context, Instant::now).is_pending());
+            let mut state = queue.state.lock().unwrap();
+            state.finish_pending(resumed);
+            state.wake_expired(expires);
+            assert!(state.timers.is_empty());
+            assert_eq!(state.dispatch().unwrap().task, waiter.task);
+            state.begin_cleanup(target);
+            assert_eq!(state.settle(target).len(), 1);
+            drop(state);
+            assert_eq!(wait.poll(&context, || expires), Poll::Ready(true));
+        }
+
+        #[test]
+        fn timed_completion_wait_parks_until_the_executor_deadline() {
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &first,
+                async {
+                    let completion = task_completion(&second).unwrap();
+                    assert!(!task_completion_wait_for(&completion, 10).await);
+                    assert!(!task_completion_is_ready(&completion));
+                    14
+                },
+                &second,
+                async {
+                    let completion = task_completion(&first).unwrap();
+                    task_completion_wait(&completion).await;
+                    assert!(task_completion_wait_for(&completion, 0).await);
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    99
+                },
+            );
+            assert_eq!(
+                result,
+                Some(TaskPairOutcomeI64 {
+                    first: Some(14),
+                    second: Some(99)
+                })
+            );
+        }
+
+        #[test]
+        fn cancelling_timed_wait_removes_its_timer_and_keeps_the_target_result() {
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &first,
+                async {
+                    task_completion_wait_for(&task_completion(&second).unwrap(), 60_000).await;
+                    panic!("cancelled waiter resumed");
+                },
+                &second,
+                async {
+                    let completion = task_completion(&first).unwrap();
+                    assert_eq!(completion.queue.state.lock().unwrap().timers.len(), 1);
+                    assert!(task_cancel(&first));
+                    task_yield().await;
+                    assert!(task_completion_is_ready(&completion));
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    99
+                },
+            );
+            assert_eq!(
+                result,
+                Some(TaskPairOutcomeI64 {
+                    first: None,
+                    second: Some(99)
                 })
             );
         }

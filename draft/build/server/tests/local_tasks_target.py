@@ -81,6 +81,37 @@ def author(client, builtin):
             builtin::task_completion_wait(&completion).await;
             builtin::atomic_load_i64(state, SeqCst)
         }"""), *bind("wait_for_peer"),
+        function("deadline_waiter", "async (peer: TaskCancelRef) -> I64", """{
+            let completion = match builtin::task_completion(peer) {
+                Some(completion) => completion,
+                None => return -1i64,
+            };
+            if builtin::task_completion_wait_for(&completion, 10u32).await { return -2i64; }
+            if builtin::task_completion_is_ready(&completion) { return -3i64; }
+            21i64
+        }"""), *bind("deadline_waiter"),
+        function("deadline_peer", "async (peer: TaskCancelRef) -> I64", """{
+            let completion = match builtin::task_completion(peer) {
+                Some(completion) => completion,
+                None => return -1i64,
+            };
+            builtin::task_completion_wait(&completion).await;
+            if !builtin::task_completion_wait_for(&completion, 0u32).await { return -2i64; }
+            34i64
+        }"""), *bind("deadline_peer"),
+        function("deadline_cases", "() -> Bool", """{
+            let first = builtin::task_cancel_new();
+            let second = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &first, local_tasks::deadline_waiter(&second),
+                &second, local_tasks::deadline_peer(&first)) {
+                Some(pair) => match (pair.first, pair.second) {
+                    (Some(21), Some(34)) => true,
+                    _ => false,
+                },
+                None => false,
+            }
+        }"""), *bind("deadline_cases"),
         function("wait_cases", "() -> Bool", """{
             let state = builtin::atomic_new_i64(0i64);
             let first = builtin::task_cancel_new();
@@ -136,6 +167,7 @@ def author(client, builtin):
         function("main", "() -> ExitStatus", """{
             if !local_tasks::cancel_cases() { return 10; }
             if !local_tasks::wait_cases() { return 14; }
+            if !local_tasks::deadline_cases() { return 15; }
             let state = builtin::atomic_new_i64(0i64);
             let _unpolled = local_tasks::left(&state, 99i64);
             let cold = local_tasks::left(&state, 37i64);
@@ -178,6 +210,7 @@ def author(client, builtin):
         "builtin__task_run_pair_i64", "builtin__task_yield", "builtin__task_cancel_new",
         "builtin__task_cancel", "builtin__task_cancel_requested", "builtin__task_run_cancellable_pair_i64",
         "builtin__task_completion", "builtin__task_completion_is_ready", "builtin__task_completion_wait",
+        "builtin__task_completion_wait_for",
     }, tasks
     assert all(row["status"] == "ASSUMED" and row["calls"] for row in tasks.values())
     return client.call("commit_workspace", scope(edited))
