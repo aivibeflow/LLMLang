@@ -407,13 +407,23 @@ mod __llmlang_local_tasks {
 
     struct ActiveTask<'a> {
         previous: Option<NonNull<TaskContext>>,
+        #[cfg(llmlang_shared_context)]
+        previous_errno: *mut i32,
         _context: &'a TaskContext,
+    }
+
+    #[cfg(llmlang_shared_context)]
+    extern "C" {
+        fn __llmlang_context_v1_swap_errno(slot: *mut i32) -> *mut i32;
     }
 
     impl TaskContext {
         fn enter(&self) -> ActiveTask<'_> {
             ActiveTask {
                 previous: ACTIVE_TASK.replace(Some(NonNull::from(self))),
+                #[cfg(llmlang_shared_context)]
+                // The guard retains the slot for the entire execution interval.
+                previous_errno: unsafe { __llmlang_context_v1_swap_errno(self.errno.get()) },
                 _context: self,
             }
         }
@@ -421,6 +431,11 @@ mod __llmlang_local_tasks {
 
     impl Drop for ActiveTask<'_> {
         fn drop(&mut self) {
+            #[cfg(llmlang_shared_context)]
+            // Restore the previous slot before releasing the task context.
+            unsafe {
+                __llmlang_context_v1_swap_errno(self.previous_errno);
+            }
             ACTIVE_TASK.set(self.previous);
         }
     }

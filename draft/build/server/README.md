@@ -614,21 +614,27 @@ Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header
 and after including system headers to use `errno` for the same slot.
 Hosted symbols are prefixed to coexist with the process's system libc.
 
-Hosted artifacts use the loader's TLS. Each ordinary OS thread starts
-with a zeroed slot and sees one stable address while both the thread
-and the artifact are live.
+Hosted executables and C shared libraries that use the errno context
+link a common runtime provider. The `runtime_provider` build result
+gives its ELF SONAME and artifact path. Keep the provider beside the
+generated artifact when moving it. Each ordinary OS thread starts with
+a zeroed slot and sees a stable address while the thread and provider
+are live. While a local stackless task
+executes or drops its frame, the provider selects that task's slot.
+LLMLang code and the generated C export see the same slot across a
+synchronous callback through an independently linked library.
 Independent executables set up the initial thread's TLS at Linux
 `_start` before calling LLMLang code. The current independent runtime
-covers the initial thread. A C export and LLMLang code within the same
-loaded artifact share its runtime slot. Cross-artifact runtime
-selection and task-local `errno` remain pending.
+covers the initial thread.
 
 The [libc target fixture](tests/libc_io_target.py) checks the selected
 ELF provider, raw error versus libc error conversion, short transfers,
 EOF, successful calls preserving `errno`, and two concurrently live
 host threads with distinct addresses. It also checks a shared artifact
 that contains both calling paths and an independent executable with no
-dynamic libc dependency.
+dynamic libc dependency. The [shared errno fixture](tests/shared_errno_target.py)
+compares the selector across a generated hosted executable and shared
+library in both optimization modes.
 
 ### Hosted pthread adapters
 
@@ -735,21 +741,6 @@ active. This profile supports cooperative yield and normal returns.
 The [pinned-fiber fixture](tests/pinned_fiber_target.py) checks recursive
 resumption, distinct task errno values, stack alignment, saved
 floating-point controls, frame cleanup and guarded overflow.
-
-Publish with `--host-threads --stackless-handoff` to enable
-`builtin::task_run_movable_i64(task)` and
-`builtin::task_switch_worker().await`. The synchronous driver takes a cold
-`I64` computation and returns its result after the destination worker has
-joined. Admission failure returns `None`. One explicit switch returns
-`true` after the computation resumes on the destination worker. A switch
-in a local task or a second switch on the destination returns `false`.
-The generated Rust requires the complete computation to satisfy `Send`.
-After parking the computation, the source transfers the pinned frame and
-its task-local errno slot together. The destination installs the slot
-before polling. This scoped driver supports one handoff between two OS
-threads and keeps local cancellation controls on their owning thread.
-[Stackless handoff fixture](tests/stackless_handoff_target.py)
-
 
 Publish the hosted builtins with `--blocking-offload` to enable
 `builtin::task_offload_i64(move || wrapper(arg)).await`. The zero-argument

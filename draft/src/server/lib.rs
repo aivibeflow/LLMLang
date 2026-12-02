@@ -1744,7 +1744,7 @@ impl Server {
         let mut package = self.validate(program)?;
         let c_shared = args.artifact_kind == ArtifactKind::CShared;
         let (output, header) = self.native_output_for(program, &mut package, target, c_shared)?;
-        native::compile(&output, &staged, c_shared, args.optimize, &args.native_archives)?;
+        let runtime = native::compile(&output, &staged, c_shared, args.optimize, &args.native_archives)?;
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
             return Err(ServerError::new(
@@ -1765,6 +1765,13 @@ impl Server {
             "artifact": artifact, "exports": exports, "verification_status": "unchecked"});
         if !output.imports.is_empty() {
             response["native_imports"] = json!(output.imports);
+        }
+        if let Some(runtime) = runtime {
+            let soname = runtime.file_name().and_then(|name| name.to_str())
+                .expect("ASCII runtime provider filename");
+            let destination = artifact.with_file_name(soname);
+            fs::rename(&runtime, &destination)?;
+            response["runtime_provider"] = json!({"soname": soname, "artifact": destination});
         }
         if executable {
             let debug = native::split_debug(&staged, &name)?;

@@ -2190,6 +2190,7 @@ pub(super) struct Output {
     pub local_tasks: bool,
     pub stackful: bool,
     pub requires_state_verification: bool,
+    hosted_errno: bool,
 }
 
 fn lower_body(
@@ -2874,9 +2875,9 @@ pub(super) fn lower(
     } else {
         if requirements.libc_errno {
             if requirements.local_tasks {
-                translation_unit.push_str("use self::__llmlang_local_tasks::current_errno as __llmlang_task_errno;\n");
+                translation_unit.push_str("#[cfg(not(llmlang_shared_context))] use self::__llmlang_local_tasks::current_errno as __llmlang_task_errno;\n");
             } else {
-                translation_unit.push_str("fn __llmlang_task_errno() -> Option<*mut i32> { None }\n");
+                translation_unit.push_str("#[cfg(not(llmlang_shared_context))] fn __llmlang_task_errno() -> Option<*mut i32> { None }\n");
             }
             translation_unit.push_str(include_str!("native_errno.rs"));
         }
@@ -2911,18 +2912,20 @@ pub(super) fn lower(
         local_tasks: requirements.local_tasks,
         stackful: requirements.stackful,
         requires_state_verification,
+        hosted_errno: requirements.libc_errno && !freestanding,
     })
 }
 
 pub(super) fn compile(
     output: &Output, artifact: &Path, c_shared: bool, optimize: bool,
     native_archives: &BTreeMap<String, PathBuf>,
-) -> Result<()> {
+) -> Result<Option<PathBuf>> {
     let directory = tempfile::tempdir()?;
     let archives = c_abi::stage_archives(&output.imports, native_archives, directory.path())?;
     let source = directory.path().join("package.rs");
     fs::write(&source, &output.source)?;
-    let mut compiler = Command::new(std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into()));
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let mut compiler = Command::new(&rustc);
     compiler.current_dir(directory.path()).args([
         "--edition=2021",
         "--target",
@@ -2971,7 +2974,36 @@ pub(super) fn compile(
             "link-arg=-static",
         ]);
     }
-    run_build_tool(compiler.arg("-o").arg(artifact).arg(&source))
+    let provider = if (c_shared || output.executable) && (output.hosted_errno || output.local_tasks) {
+        let provider_source = include_str!("native_errno_provider.rs");
+        let identity = Sha256::digest(provider_source);
+        let library = format!("llmlang_context_v1_{identity:x}");
+        let soname = format!("lib{library}.so");
+        let provider = artifact.with_file_name(&soname);
+        let input = directory.path().join("context.rs");
+        fs::write(&input, provider_source)?;
+        run_build_tool(
+            Command::new(&rustc)
+                .current_dir(directory.path())
+                .args([
+                    "--edition=2021", "--target", "x86_64-unknown-linux-gnu",
+                    "--crate-name", "llmlang_errno_context", "--crate-type", "cdylib",
+                    "-C", "panic=abort", "-C", "opt-level=2",
+                ])
+                .arg("-C")
+                .arg(format!("link-arg=-Wl,-soname,{soname}"))
+                .arg("-o").arg(&provider).arg(input),
+        )?;
+        compiler.args(["--cfg", "llmlang_shared_context", "-L"])
+            .arg(provider.parent().expect("artifact directory"))
+            .arg("-l").arg(format!("dylib={library}"))
+            .args(["-C", "link-arg=-Wl,-rpath,$ORIGIN"]);
+        Some(provider)
+    } else {
+        None
+    };
+    run_build_tool(compiler.arg("-o").arg(artifact).arg(&source))?;
+    Ok(provider)
 }
 
 fn run_build_tool(command: &mut Command) -> Result<()> {

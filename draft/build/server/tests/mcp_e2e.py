@@ -1619,6 +1619,9 @@ def exercise(executable, root, python):
     from libc_io_target import check_libc_io
     run_timing.scenario(check_libc_io, executable, root, python)
 
+    from shared_errno_target import check_shared_errno
+    run_timing.scenario(check_shared_errno, executable, root, python)
+
     from blocking_offload_target import check_blocking_offload
     run_timing.scenario(check_blocking_offload, executable, root, python)
 
