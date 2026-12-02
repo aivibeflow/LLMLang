@@ -47,6 +47,12 @@ documents the synchronous callback fixture.
 
 **Depends on steps 1 and 2.** Specify thread-local initialization, access, and lifetime. Implement `read`, `write`, `__errno_location`, and the `errno` header macro. Keep error conversion in the shared LLMLang implementation and use `linux.syscalls` for kernel access. Implement the common accessor with a TLS slot. Exercise ELF TLS in the hosted shared-object fixture and provide startup initialization for the independent native slice.
 
+The same Linux x86-64 packages expose `close` to C and LLMLang.
+Success leaves `errno` unchanged. The fixture closes a writer, observes
+EOF and checks that a second close returns `EBADF`. The independent
+executable also checks that the raw syscall preserves the errno slot
+when returning a negative kernel error.
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.
