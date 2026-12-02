@@ -1,11 +1,14 @@
 """Check the local executor protocol and authored stackless computations."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
 from atomic_builtins import EDITION, publish
+from c_import_target import make_archive
+from run_timing import step
 
 
 def function(name, signature, body):
@@ -88,6 +91,8 @@ def author(client, builtin):
             };
             if builtin::task_completion_wait_for(&completion, 10u32).await { return -2i64; }
             if builtin::task_completion_is_ready(&completion) { return -3i64; }
+            builtin::task_sleep_for(0u32).await;
+            builtin::task_sleep_for(1u32).await;
             21i64
         }"""), *bind("deadline_waiter"),
         function("deadline_peer", "async (peer: TaskCancelRef) -> I64", """{
@@ -189,6 +194,9 @@ def author(client, builtin):
                 Some(_) => false,
             }
         }"""), *bind("foreign", c_symbol="llmlang_c_foreign"),
+        function("task_errno_slot", "() -> CMutPtr<I32>",
+                 "{ unsafe { builtin::libc_errno_location() } }"),
+        *bind("task_errno_slot", c_symbol="llmlang_c_errno_location"),
     ]))
     bad = client.call("apply_change_set", apply_request(workspace["workspace_id"], edited["revision"],
                       "run-on-worker", [
@@ -210,7 +218,7 @@ def author(client, builtin):
         "builtin__task_run_pair_i64", "builtin__task_yield", "builtin__task_cancel_new",
         "builtin__task_cancel", "builtin__task_cancel_requested", "builtin__task_run_cancellable_pair_i64",
         "builtin__task_completion", "builtin__task_completion_is_ready", "builtin__task_completion_wait",
-        "builtin__task_completion_wait_for",
+        "builtin__task_completion_wait_for", "builtin__task_sleep_for",
     }, tasks
     assert all(row["status"] == "ASSUMED" and row["calls"] for row in tasks.values())
     return client.call("commit_workspace", scope(edited))
@@ -218,7 +226,7 @@ def author(client, builtin):
 
 def check_local_tasks(executable, root, python):
     with server(executable, root / "local-tasks", python) as client:
-        builtin = publish(client.call, host_threads=True)
+        builtin = publish(client.call, host_threads=True, libc=True)
         app = author(client, builtin)
     paths = [Path(snapshot["package_path"]) for snapshot in (builtin, app)]
     originals = [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
@@ -230,9 +238,17 @@ def check_local_tasks(executable, root, python):
         for optimize in (False, True):
             args = {"snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize}
             artifact = client.call("build_package", args)["artifact"]
-            subprocess.run([artifact], check=True, timeout=10)
+            level = 3 if optimize else 0
+            with step("command", f"run-generated-stackless-O{level}"):
+                subprocess.run([artifact], check=True, timeout=10)
+            with step("command", f"inspect-generated-stackless-O{level}"):
+                symbols = subprocess.check_output(["readelf", "--wide", "--syms", artifact],
+                                                  text=True, timeout=5)
+                assert "__llmlang_fiber_switch" not in symbols, symbols
+                assert "__llmlang_fiber_bootstrap" not in symbols, symbols
             c_shared = client.call("build_package", {**args, "artifact_kind": "c_shared"})
             run_foreign_probe(root, c_shared)
+            run_busy_foreign_probe(root, c_shared, optimize)
     assert originals == [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
                          for package in paths]
     check_protocol(root)
@@ -250,11 +266,62 @@ def run_foreign_probe(root, output):
     subprocess.run([program], check=True, timeout=10)
 
 
+def run_busy_foreign_probe(root, output, optimize):
+    fixtures = Path(__file__).with_name("fixtures")
+    runtime = Path(__file__).resolve().parents[3] / "src/server"
+    provider = Path(output["runtime_provider"]["artifact"])
+    library = Path(output["artifact"])
+    level = "O3" if optimize else "O0"
+    with step("command", f"compile-busy-scheduler-c-{level}"):
+        archive = make_archive(root, f"busy_scheduler_callback_{level}",
+                               (fixtures / "busy_scheduler_callback.c").read_text(),
+                               f"-{level}", "-include", output["header"])
+    harness = root / "busy-scheduler-callback.rs"
+    harness.write_text(
+        '#![allow(dead_code)]\n'
+        f'include!("{runtime / "native_local_tasks.rs"}");\n'
+        f'include!("{fixtures / "busy_scheduler_callback.rs"}");\n',
+        encoding="utf-8",
+    )
+    binary = root / f"busy-scheduler-callback-{level}"
+    compiler = os.environ.get("RUSTC", "rustc")
+    with step("compiler", f"rustc-busy-scheduler-{level}"):
+        subprocess.run([
+            compiler, "--edition=2021", "--cfg", "llmlang_shared_context", "-C", f"opt-level={level[1:]}",
+            "-C", f"link-arg={archive}", "-C", f"link-arg={library}",
+            "-C", f"link-arg={provider}", "-C", f"link-arg=-Wl,-rpath,{library.parent}",
+            harness, "-o", binary,
+        ], check=True, timeout=60)
+    with step("command", f"run-busy-scheduler-callback-{level}"):
+        subprocess.run([binary], check=True, timeout=10)
+
+
 def check_protocol(root):
     compiler = os.environ.get("RUSTC", "rustc")
     runtime = Path(__file__).resolve().parents[3] / "src/server/native_local_tasks.rs"
+    unavailable = ("task_run_movable_fiber_i64", "task_run_cancellable_movable_fiber_pair_i64")
+    probe = root / "disabled-stackful-entry.rs"
+    probe.write_text(
+        f'include!("{runtime}");\n'
+        f'use __llmlang_local_tasks::{{{", ".join(unavailable)}}};\n'
+        'fn main() {}\n',
+        encoding="utf-8",
+    )
     for optimize in ("0", "3"):
         harness = root / f"task-protocol-{optimize}"
-        subprocess.run([compiler, "--edition=2021", "--test", "-C", f"opt-level={optimize}", runtime,
-                        "-o", harness], check=True, timeout=30)
-        subprocess.run([harness, "--test-threads=1"], check=True, timeout=10)
+        flags = [compiler, "--edition=2021", "-C", f"opt-level={optimize}"]
+        with step("compiler", f"rustc-stackless-protocol-O{optimize}"):
+            subprocess.run([*flags, "--test", runtime, "-o", harness], check=True, timeout=30)
+        with step("command", f"run-stackless-protocol-O{optimize}"):
+            subprocess.run([harness, "--test-threads=1"], check=True, timeout=10)
+        with step("compiler", f"reject-disabled-movable-entry-O{optimize}"):
+            rejected = subprocess.run(
+                [*flags, "--emit=metadata", "--error-format=json", probe,
+                 "-o", root / f"disabled-stackful-entry-{optimize}.rmeta"],
+                capture_output=True, text=True, timeout=30,
+            )
+            diagnostics = [json.loads(line) for line in rejected.stderr.splitlines()]
+            unresolved = [item for item in diagnostics if (item.get("code") or {}).get("code") == "E0432"]
+            assert rejected.returncode == 1 and len(unresolved) == 1, rejected.stderr
+            assert all(name in unresolved[0]["message"] for name in unavailable), rejected.stderr
+            assert "llmlang_stackful" in unresolved[0]["rendered"], rejected.stderr

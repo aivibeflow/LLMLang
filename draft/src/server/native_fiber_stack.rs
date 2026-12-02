@@ -178,11 +178,16 @@ mod tests {
         static WORKER_MARKER: Cell<usize> = const { Cell::new(0) };
     }
 
+    const SOURCE_ROUNDING: u16 = 1;
+    const FIBER_ROUNDING: u16 = 2;
+    const DESTINATION_ROUNDING: u16 = 3;
+
     #[derive(Debug, Eq, PartialEq)]
     struct Observation {
         tid: isize,
         marker: usize,
         frame_address: usize,
+        rounding: (u16, u16),
     }
 
     #[derive(Default)]
@@ -224,6 +229,40 @@ mod tests {
         word
     }
 
+    fn rounding() -> (u16, u16) {
+        (((mxcsr() >> 13) & 3) as u16, (x87_control() >> 10) & 3)
+    }
+
+    #[inline(always)]
+    fn write_control(mxcsr: u32, x87: u16) {
+        unsafe {
+            std::arch::asm!(
+                "ldmxcsr [{mxcsr}]",
+                "fldcw [{x87}]",
+                mxcsr = in(reg) &mxcsr,
+                x87 = in(reg) &x87,
+                options(nostack, preserves_flags),
+            );
+        }
+    }
+
+    #[inline(always)]
+    fn set_rounding(mode: u16) {
+        write_control(
+            (mxcsr() & !0x6000) | (u32::from(mode) << 13),
+            (x87_control() & !0x0c00) | (mode << 10),
+        );
+    }
+
+    struct RestoreControl(u32, u16);
+
+    impl Drop for RestoreControl {
+        #[inline(always)]
+        fn drop(&mut self) {
+            write_control(self.0, self.1);
+        }
+    }
+
     fn gettid() -> isize {
         const SYS_GETTID: isize = 186;
         unsafe { syscall(SYS_GETTID) }
@@ -235,6 +274,7 @@ mod tests {
             tid: gettid(),
             marker: WORKER_MARKER.get(),
             frame_address: std::hint::black_box(frame.as_ptr()) as usize,
+            rounding: rounding(),
         }
     }
 
@@ -277,15 +317,9 @@ mod tests {
     extern "C" fn entry(argument: *mut c_void, alignment: usize) -> ! {
         let probe = argument.cast::<Probe>();
         unsafe { (*probe).entry_alignment = alignment };
-        let rounding = (mxcsr() & !0x6000) | 0x4000;
-        let x87_rounding = (x87_control() & !0x0c00) | 0x0800;
-        unsafe {
-            std::arch::asm!("ldmxcsr [{}]", in(reg) &rounding, options(nostack, preserves_flags));
-            std::arch::asm!("fldcw [{}]", in(reg) &x87_rounding, options(nostack, preserves_flags));
-        }
+        set_rounding(FIBER_ROUNDING);
         visit(probe, 3);
-        assert_eq!(mxcsr() & 0x6000, 0x4000);
-        assert_eq!(x87_control() & 0x0c00, 0x0800);
+        assert_eq!(rounding(), (FIBER_ROUNDING, FIBER_ROUNDING));
         unsafe { park(probe) };
         std::process::abort()
     }
@@ -326,6 +360,9 @@ mod tests {
 
             let probe = receive_probe.recv().unwrap();
             WORKER_MARKER.set(29);
+            let _restore = RestoreControl(mxcsr(), x87_control());
+            set_rounding(DESTINATION_ROUNDING);
+            assert_eq!(rounding(), (DESTINATION_ROUNDING, DESTINATION_ROUNDING));
             let caller_mxcsr = mxcsr();
             let caller_x87 = x87_control();
             let state = probe.get();
@@ -361,8 +398,14 @@ mod tests {
     #[test]
     fn suspended_stack_resumes_at_same_address_on_the_admitted_os_thread() {
         let stack = Stack::allocate().unwrap();
+        let _restore = RestoreControl(mxcsr(), x87_control());
+        set_rounding(SOURCE_ROUNDING);
+        assert_eq!(rounding(), (SOURCE_ROUNDING, SOURCE_ROUNDING));
+        let caller_control = (mxcsr(), x87_control());
         let source_tid = gettid();
-        let (probe, destination) = resume_on_admitted_worker(parked_probe(&stack), Stack::check_target);
+        let parked = parked_probe(&stack);
+        assert_eq!((mxcsr(), x87_control()), caller_control);
+        let (probe, destination) = resume_on_admitted_worker(parked, Stack::check_target);
         let destination_tid = destination.unwrap();
         let probe = probe.into_inner();
         let [first, second] = probe.deepest.as_slice() else { panic!("expected a park and resume") };
@@ -371,19 +414,27 @@ mod tests {
         assert_eq!((first.tid, second.tid), (source_tid, destination_tid));
         assert_eq!((first.marker, second.marker), (17, 29));
         assert_eq!(first.frame_address, second.frame_address);
+        assert_eq!(first.rounding, (FIBER_ROUNDING, FIBER_ROUNDING));
+        assert_eq!(second.rounding, first.rounding);
         assert_eq!(probe.events, [3, 2, 1, 0, 12, 13, 14, 15]);
         assert_eq!(probe.drop_workers, [destination_tid; 4]);
         assert_eq!(WORKER_MARKER.get(), 17);
+        assert_eq!((mxcsr(), x87_control()), caller_control);
     }
 
     #[test]
     fn incompatible_worker_does_not_take_the_suspended_context() {
         let stack = Stack::allocate().unwrap();
+        let _restore = RestoreControl(mxcsr(), x87_control());
+        set_rounding(SOURCE_ROUNDING);
+        assert_eq!(rounding(), (SOURCE_ROUNDING, SOURCE_ROUNDING));
+        let caller_control = (mxcsr(), x87_control());
         let source_tid = gettid();
         let (probe, refusal) = resume_on_admitted_worker(parked_probe(&stack), || validate_shadow_stack_status(Ok(1)));
         let error = refusal.unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::Unsupported);
         assert_eq!(error.to_string(), "active x86 shadow stack");
+        assert_eq!((mxcsr(), x87_control()), caller_control);
         let state = probe.get();
         unsafe {
             assert_eq!((*state).events, [3, 2, 1, 0]);
@@ -394,8 +445,10 @@ mod tests {
         let [first, second] = probe.deepest.as_slice() else { panic!("expected a park and resume") };
         assert_eq!(first, second);
         assert_eq!(first.tid, source_tid);
+        assert_eq!(first.rounding, (FIBER_ROUNDING, FIBER_ROUNDING));
         assert_eq!(probe.events, [3, 2, 1, 0, 12, 13, 14, 15]);
         assert_eq!(probe.drop_workers, [source_tid; 4]);
+        assert_eq!((mxcsr(), x87_control()), caller_control);
     }
 
     #[test]

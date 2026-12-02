@@ -45,6 +45,12 @@ def check_stackless_handoff(executable, root, python):
                     if before == 0i64 && handoff::reenter_task_local() == 1i64 { *slot } else { -1i64 }
                 }) != Ok(191i64) { return -9i64; }
                 builtin::libc_errno_set(91i32);
+                builtin::task_sleep_for(2u32).await;
+                if handoff::worker_id() != source || handoff::tls_exchange(17i32) != 17i32
+                    || builtin::libc_errno_get() != 91i32
+                    || builtin::task_local_with_i64(|slot| *slot) != Ok(191i64) {
+                    return -11i64;
+                }
                 if !builtin::task_switch_worker().await { return -3i64; }
                 let destination = handoff::worker_id();
                 if destination == source || destination <= 0i32 { return -4i64; }
@@ -53,8 +59,13 @@ def check_stackless_handoff(executable, root, python):
                 if builtin::task_local_with_i64(|slot| *slot) != Ok(191i64) { return -10i64; }
                 if builtin::task_switch_worker().await { return -7i64; }
                 builtin::task_yield().await;
+                builtin::task_sleep_for(2u32).await;
                 if handoff::worker_id() != destination || handoff::tls_exchange(44i32) != 44i32 {
                     return -8i64;
+                }
+                if builtin::libc_errno_get() != 91i32
+                    || builtin::task_local_with_i64(|slot| *slot) != Ok(191i64) {
+                    return -12i64;
                 }
                 91i64
             }"""), *bind("move_once"),
