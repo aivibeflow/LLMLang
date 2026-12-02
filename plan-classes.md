@@ -212,7 +212,10 @@ imports an independently authored reader and its consumer in a fresh server.
 It checks the exact graph call, signature pins and role mapping. It rejects
 a different domain, a structurally equivalent record, and swapped roles.
 Both optimization modes execute the selected reader without emitting the
-unused provider. Owned handles and region results remain pending.
+unused provider. A typed reader can return mapped scalars as a copyable
+record from one published version. The package fixture checks both result
+fields, the exact result pin, and refusal for an unmapped read or swapped
+roles. Owned region handles and handle results remain pending.
 
 The hosted runtime also accepts `region_update_shared(&region, input, edit)`
 with the same bounded checked edit. Scoped workers can read one published

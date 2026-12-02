@@ -401,7 +401,11 @@ pub(super) fn check_read_provider(package: &Package, signature: &Value, body: &B
     }).collect();
     let mapped = roles(domain, &declaration, members)?;
 
-    let invalid = || validation("a managed projection body must directly read one mapped scalar from its shared region parameter");
+    let invalid = || validation(if signature["result"].is_string() {
+        "a managed projection body must directly read one mapped scalar from its shared region parameter"
+    } else {
+        "a managed projection body must directly read mapped scalars from its shared region parameter"
+    });
     let [statement] = body.stmts.as_slice() else { return Err(invalid()) };
     let source = match statement {
         Stmt::Expr(Expr::Return(result), _) => result.expr.as_deref().ok_or_else(invalid)?,
@@ -417,30 +421,60 @@ pub(super) fn check_read_provider(package: &Package, signature: &Value, body: &B
     }
     let Expr::Closure(view) = &call.args[1] else { return Err(invalid()) };
     let arguments = callback_arguments(view, 1).ok_or_else(invalid)?;
-    let mut field = view.body.as_ref();
-    let mut path = Vec::new();
-    while let Expr::Field(projection) = field {
-        let Member::Named(name) = &projection.member else { return Err(invalid()) };
-        path.push(name.unraw().to_string());
-        field = &projection.base;
-    }
-    if !local(field, arguments[0]) {
-        return Err(invalid());
-    }
-    let named = path.pop().ok_or_else(invalid)?;
-    let (_, mut record) = mapped.values().find(|(member, _)| member.unraw() == named)
-        .cloned().ok_or_else(invalid)?;
-    while let Some(member) = path.pop() {
-        let declaration = native_record::declaration(package, &record)?;
-        match member_type(&declaration, &member) {
-            Some(MemberType::Structure { struct_impl_hash }) => record = struct_impl_hash,
-            Some(MemberType::Scalar(kind)) if path.is_empty() && signature["result"] == kind => {
-                return Ok(());
-            }
-            _ => return Err(invalid()),
+    if let Some(result) = signature["result"].as_str() {
+        if mapped_scalar(package, &view.body, arguments[0], &mapped, result)? {
+            return Ok(());
         }
+    } else if let Expr::Struct(snapshot) = view.body.as_ref() {
+        if native_record::exact_path(&snapshot.path).as_deref() != signature["result"]["struct_impl_hash"].as_str() {
+            return Err(invalid());
+        }
+        for (field, kind) in snapshot_fields(package, snapshot)? {
+            if !mapped_scalar(package, field, arguments[0], &mapped, &kind)? {
+                return Err(invalid());
+            }
+        }
+        return Ok(());
     }
     Err(invalid())
+}
+
+fn mapped_scalar(package: &Package, field: &Expr, receiver: &Ident, mapped: &Roles, expected: &str) -> Result<bool> {
+    let Some(path) = scalar_path(field, receiver) else { return Ok(false) };
+    let mut members = path.split('.');
+    let named = members.next().expect("field path has a member");
+    let Some((_, mut record)) = mapped.values().find(|(member, _)| member.unraw() == named).cloned() else {
+        return Ok(false);
+    };
+    while let Some(member) = members.next() {
+        let declaration = native_record::declaration(package, &record)?;
+        match member_type(&declaration, member) {
+            Some(MemberType::Structure { struct_impl_hash }) => record = struct_impl_hash,
+            Some(MemberType::Scalar(kind)) => return Ok(members.next().is_none() && kind == expected),
+            _ => return Ok(false),
+        }
+    }
+    Ok(false)
+}
+
+fn snapshot_fields<'a>(package: &Package, snapshot: &'a syn::ExprStruct) -> Result<Vec<(&'a Expr, String)>> {
+    let invalid = || validation("a managed snapshot requires a complete copyable record of scalar projections");
+    let pin = native_record::exact_path(&snapshot.path).ok_or_else(invalid)?;
+    let declaration = native_record::declaration(package, &pin)?;
+    if snapshot.qself.is_some() || snapshot.rest.is_some() || declaration.copy_policy != CopyPolicy::Copyable
+        || declaration.contract_hash.is_some() || declaration.cleanup.is_some() || !declaration.parents.is_empty()
+        || declaration.variants.is_some() || declaration.fields.is_empty() || snapshot.fields.len() != declaration.fields.len()
+    {
+        return Err(invalid());
+    }
+    let mut fields = declaration.fields.into_iter().map(|field| (field.name, field.kind)).collect::<BTreeMap<_, _>>();
+    snapshot.fields.iter().map(|field| {
+        let Member::Named(name) = &field.member else { return Err(invalid()) };
+        match fields.remove(&name.unraw().to_string()) {
+            Some(MemberType::Scalar(kind)) if matches!(kind.as_str(), "I64" | "U64" | "Bool") => Ok((&field.expr, kind)),
+            _ => Err(invalid()),
+        }
+    }).collect()
 }
 
 fn admit(
@@ -536,7 +570,7 @@ fn callback_arguments(closure: &ExprClosure, count: usize) -> Option<Vec<&Ident>
         .collect()
 }
 
-fn read(region: &Expr, view: &Expr) -> Result<Expr> {
+fn read(package: &Package, region: &Expr, view: &Expr) -> Result<Expr> {
     let invalid = || validation("managed read requires an inline callback with a field projection");
     let Expr::Closure(closure) = view else {
         return Err(invalid());
@@ -546,6 +580,8 @@ fn read(region: &Expr, view: &Expr) -> Result<Expr> {
     let projected = match closure.body.as_ref() {
         Expr::Tuple(fields) => !fields.elems.is_empty()
             && fields.elems.iter().all(|field| projection(field, receiver)),
+        Expr::Struct(snapshot) => snapshot_fields(package, snapshot)?.iter()
+            .all(|(field, _)| projection(field, receiver)),
         field => projection(field, receiver),
     };
     if !projected {
@@ -684,7 +720,7 @@ pub(super) fn lower(package: &Package, name: &str, call: &ExprCall) -> Result<Ex
         ("region_admit", [domain, record, value, mapping]) => {
             admit(package, domain, record, value, mapping)
         }
-        ("region_read", [region, view]) => read(region, view),
+        ("region_read", [region, view]) => read(package, region, view),
         ("region_update" | "region_update_shared", [region, input, edit]) => {
             update(region, input, edit, name == "region_update_shared")
         }

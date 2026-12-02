@@ -530,10 +530,11 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
             || typed.get("callable_kind").is_some()
             || typed.get("type_parameters").is_some()
             || typed["safety"] == "unsafe"
-            || !matches!(typed["result"].as_str(), Some("I64" | "U64" | "Bool"))
+            || (!matches!(typed["result"].as_str(), Some("I64" | "U64" | "Bool"))
+                && typed["result"].get("struct_impl_hash").is_none())
             || managed_read_type(&parameter["type"])?.is_none()
         {
-            return Err(invalid("a managed region read requires a synchronous projection of one shared region to a scalar"));
+            return Err(invalid("a managed region read requires a synchronous projection of one shared region to a scalar or record"));
         }
     }
     if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
