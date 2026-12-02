@@ -26,21 +26,22 @@ pub(super) struct Stack {
     page: usize,
 }
 
+fn validate_shadow_stack_status(status: io::Result<usize>) -> io::Result<()> {
+    match status {
+        Ok(0) => Ok(()),
+        Ok(_) => Err(io::Error::new(io::ErrorKind::Unsupported, "active x86 shadow stack")),
+        // Old kernels report EINVAL or ENOSYS for this status operation.
+        Err(error) if matches!(error.raw_os_error(), Some(22 | 38)) => Ok(()),
+        Err(error) => Err(error),
+    }
+}
+
 impl Stack {
     pub(super) fn check_target() -> io::Result<()> {
         let mut features = 0usize;
-        // Old kernels report EINVAL or ENOSYS for this status operation.
         // A live hardware shadow stack cannot follow this backend's ret switch.
         let status = unsafe { syscall(SYS_ARCH_PRCTL, ARCH_SHSTK_STATUS, &mut features) };
-        if status != 0 {
-            let error = io::Error::last_os_error();
-            if !matches!(error.raw_os_error(), Some(22 | 38)) {
-                return Err(error);
-            }
-        } else if features != 0 {
-            return Err(io::Error::new(io::ErrorKind::Unsupported, "active x86 shadow stack"));
-        }
-        Ok(())
+        validate_shadow_stack_status(if status == 0 { Ok(features) } else { Err(io::Error::last_os_error()) })
     }
 
     pub(super) fn allocate() -> io::Result<Self> {
@@ -171,7 +172,18 @@ std::arch::global_asm!(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{os::unix::process::ExitStatusExt, process::Command};
+    use std::{cell::{Cell, UnsafeCell}, os::unix::process::ExitStatusExt, process::Command, sync::mpsc, thread};
+
+    thread_local! {
+        static WORKER_MARKER: Cell<usize> = const { Cell::new(0) };
+    }
+
+    #[derive(Debug, Eq, PartialEq)]
+    struct Observation {
+        tid: isize,
+        marker: usize,
+        frame_address: usize,
+    }
 
     #[derive(Default)]
     struct Probe {
@@ -179,7 +191,8 @@ mod tests {
         fiber: Context,
         events: Vec<usize>,
         entry_alignment: usize,
-        deepest: Vec<usize>,
+        deepest: Vec<Observation>,
+        drop_workers: Vec<isize>,
     }
 
     std::arch::global_asm!(
@@ -211,6 +224,20 @@ mod tests {
         word
     }
 
+    fn gettid() -> isize {
+        const SYS_GETTID: isize = 186;
+        unsafe { syscall(SYS_GETTID) }
+    }
+
+    #[inline(never)]
+    fn observe_frame(frame: &[usize; 3]) -> Observation {
+        Observation {
+            tid: gettid(),
+            marker: WORKER_MARKER.get(),
+            frame_address: std::hint::black_box(frame.as_ptr()) as usize,
+        }
+    }
+
     unsafe fn park(probe: *mut Probe) {
         unsafe {
             __llmlang_fiber_switch(&raw mut (*probe).fiber, &raw const (*probe).scheduler);
@@ -226,6 +253,7 @@ mod tests {
         fn drop(&mut self) {
             unsafe {
                 (*self.probe).events.push(std::hint::black_box(self.values)[2] + 10);
+                (*self.probe).drop_workers.push(gettid());
             }
         }
     }
@@ -237,10 +265,9 @@ mod tests {
         unsafe {
             (*probe).events.push(depth);
             if depth == 0 {
-                let identify = || std::hint::black_box(frame.values.as_ptr()) as usize;
-                (*probe).deepest.push(identify());
+                (*probe).deepest.push(observe_frame(&frame.values));
                 park(probe);
-                (*probe).deepest.push(identify());
+                (*probe).deepest.push(observe_frame(&frame.values));
             } else {
                 visit(probe, depth - 1);
             }
@@ -282,6 +309,103 @@ mod tests {
         assert_eq!(before, after);
         assert_eq!(mxcsr(), caller_mxcsr);
         assert_eq!(x87_control(), caller_x87);
+    }
+
+    fn resume_on_admitted_worker(
+        probe: Box<UnsafeCell<Probe>>, check_worker: fn() -> io::Result<()>,
+    ) -> (Box<UnsafeCell<Probe>>, io::Result<isize>) {
+        let (send_check, receive_check) = mpsc::sync_channel(0);
+        let (send_probe, receive_probe) = mpsc::sync_channel::<Box<UnsafeCell<Probe>>>(0);
+        let worker = thread::spawn(move || {
+            let check = check_worker();
+            let supported = check.is_ok();
+            send_check.send(check).unwrap();
+            if !supported {
+                return None;
+            }
+
+            let probe = receive_probe.recv().unwrap();
+            WORKER_MARKER.set(29);
+            let caller_mxcsr = mxcsr();
+            let caller_x87 = x87_control();
+            let state = probe.get();
+            unsafe { __llmlang_fiber_switch(&raw mut (*state).scheduler, &raw const (*state).fiber) };
+            assert_eq!(mxcsr(), caller_mxcsr);
+            assert_eq!(x87_control(), caller_x87);
+            Some((probe, gettid()))
+        });
+        if let Err(error) = receive_check.recv().unwrap() {
+            assert!(worker.join().unwrap().is_none());
+            return (probe, Err(error));
+        }
+        // The source is off the fiber stack and transfers the only owner of the
+        // saved context after the destination has checked its own thread.
+        send_probe.send(probe).unwrap();
+        let (probe, worker) = worker.join().unwrap().unwrap();
+        (probe, Ok(worker))
+    }
+
+    fn parked_probe(stack: &Stack) -> Box<UnsafeCell<Probe>> {
+        WORKER_MARKER.set(17);
+        let probe = Box::new(UnsafeCell::new(Probe::default()));
+        let state = probe.get();
+        unsafe {
+            (*state).fiber = Context::start(stack, __llmlang_fiber_test_entry, state.cast());
+            __llmlang_fiber_switch(&raw mut (*state).scheduler, &raw const (*state).fiber);
+            assert_eq!((*state).events, [3, 2, 1, 0]);
+            assert!((*state).drop_workers.is_empty());
+        }
+        probe
+    }
+
+    #[test]
+    fn suspended_stack_resumes_at_same_address_on_the_admitted_os_thread() {
+        let stack = Stack::allocate().unwrap();
+        let source_tid = gettid();
+        let (probe, destination) = resume_on_admitted_worker(parked_probe(&stack), Stack::check_target);
+        let destination_tid = destination.unwrap();
+        let probe = probe.into_inner();
+        let [first, second] = probe.deepest.as_slice() else { panic!("expected a park and resume") };
+        assert!(source_tid > 0 && destination_tid > 0);
+        assert_ne!(source_tid, destination_tid);
+        assert_eq!((first.tid, second.tid), (source_tid, destination_tid));
+        assert_eq!((first.marker, second.marker), (17, 29));
+        assert_eq!(first.frame_address, second.frame_address);
+        assert_eq!(probe.events, [3, 2, 1, 0, 12, 13, 14, 15]);
+        assert_eq!(probe.drop_workers, [destination_tid; 4]);
+        assert_eq!(WORKER_MARKER.get(), 17);
+    }
+
+    #[test]
+    fn incompatible_worker_does_not_take_the_suspended_context() {
+        let stack = Stack::allocate().unwrap();
+        let source_tid = gettid();
+        let (probe, refusal) = resume_on_admitted_worker(parked_probe(&stack), || validate_shadow_stack_status(Ok(1)));
+        let error = refusal.unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::Unsupported);
+        assert_eq!(error.to_string(), "active x86 shadow stack");
+        let state = probe.get();
+        unsafe {
+            assert_eq!((*state).events, [3, 2, 1, 0]);
+            assert!((*state).drop_workers.is_empty());
+            __llmlang_fiber_switch(&raw mut (*state).scheduler, &raw const (*state).fiber);
+        }
+        let probe = probe.into_inner();
+        let [first, second] = probe.deepest.as_slice() else { panic!("expected a park and resume") };
+        assert_eq!(first, second);
+        assert_eq!(first.tid, source_tid);
+        assert_eq!(probe.events, [3, 2, 1, 0, 12, 13, 14, 15]);
+        assert_eq!(probe.drop_workers, [source_tid; 4]);
+    }
+
+    #[test]
+    fn shadow_stack_check_refuses_an_unexpected_kernel_error() {
+        assert!(validate_shadow_stack_status(Ok(0)).is_ok());
+        for error in [22, 38] {
+            assert!(validate_shadow_stack_status(Err(io::Error::from_raw_os_error(error))).is_ok());
+        }
+        let denied = validate_shadow_stack_status(Err(io::Error::from_raw_os_error(1))).unwrap_err();
+        assert_eq!(denied.raw_os_error(), Some(1));
     }
 
     #[test]

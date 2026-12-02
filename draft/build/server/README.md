@@ -653,21 +653,29 @@ Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header
 and after including system headers to use `errno` for the same slot.
 Hosted symbols are prefixed to coexist with the process's system libc.
 
-Hosted artifacts use the loader's TLS. Each ordinary OS thread starts
-with a zeroed slot and sees one stable address while both the thread
-and the artifact are live.
+Hosted executables and C shared libraries that use the errno context
+link a common runtime provider. The `runtime_provider` build result
+gives its ELF SONAME and artifact path. Keep the provider beside the
+generated artifact when moving it. Each ordinary OS thread starts with
+a zeroed slot and sees a stable address while the thread and provider
+are live. When the dispatcher enters a stackless task or a pinned
+fiber, the provider selects that computation's slot.
+LLMLang code and the generated C export see the same slot across a
+synchronous callback through an independently linked library.
 Independent executables set up the initial thread's TLS at Linux
 `_start` before calling LLMLang code. The current independent runtime
-covers the initial thread. A C export and LLMLang code within the same
-loaded artifact share its runtime slot. Cross-artifact runtime
-selection and task-local `errno` remain pending.
+covers the initial thread.
 
 The [libc target fixture](tests/libc_io_target.py) checks the selected
 ELF provider, raw error versus libc error conversion, short transfers,
 EOF, successful calls preserving `errno`, and two concurrently live
 host threads with distinct addresses. It also checks a shared artifact
 that contains both calling paths and an independent executable with no
-dynamic libc dependency.
+dynamic libc dependency. The [shared errno fixture](tests/shared_errno_target.py)
+checks the selector before and after suspension in stackless tasks and
+pinned fibers. The hosted executable calls independently compiled C,
+which calls the generated libc and a separate LLMLang callback library
+in both optimization modes.
 
 ### Hosted pthread adapters
 
@@ -748,10 +756,28 @@ views observe the same terminal state, while the result remains with the
 pair executor. The view retains queue metadata without retaining the
 computation or its result.
 
+`builtin::task_completion_wait(&completion).await` returns immediately
+when the task has settled, or suspends the waiter until terminal
+publication. The target's queue checks readiness and registers the
+waiter's waker under one lock. A new poll replaces the waker with the
+current dispatch generation. Dropping the wait during cancellation
+withdraws its registration. An await borrows the view, so callers may
+await it again. The executor retains ownership of the result. The
+caller must choose a target that can settle while the waiter is parked.
+
+`builtin::task_completion_wait_for(&completion, timeout_ms).await` uses
+a monotonic deadline starting at the first poll. The timeout is a `U32`
+number of milliseconds. The local queue parks only until the earliest
+registered timer and uses the existing dispatch generation when waking
+an expired waiter. A settled target returns `true` even if the deadline
+is also due. Expiration returns `false` and leaves the target and its
+result with the executor. A cancellation already pending at dispatch
+settles the waiter as cancelled and removes both registrations.
+
 The fixture also checks cancellation before body entry, cancellation by
 a sibling after a yield, a parked frame, repeated requests and a normal
-return during cancellation. Scoped join handles, deadline arbitration,
-and suspending cleanup remain pending.
+return during cancellation. Scoped join handles and suspending cleanup
+remain pending.
 
 ### Pinned stackful tasks
 
@@ -770,10 +796,63 @@ guard pages. It saves callee-preserved registers and floating-point
 control across each yield. A stack is released after switching back to
 the dispatcher. Admission returns `None` if allocation or the target
 capability check fails, including when a hardware shadow stack is
-active. This profile supports cooperative yield and normal returns.
+active.
+
+A synchronous function can also call
+`builtin::task_run_cancellable_fiber_pair_i64(&fiber_control, || package::entry(), &peer_control, peer)`
+with a fresh cancellation control for each task. A pre-cancelled fiber
+releases its captures before running the provider. A started fiber can
+park with `builtin::task_fiber_wait_cancel()`. The wait returns `true`
+when its request is pending and `false` outside a controlled fiber.
+`builtin::task_fiber_cancel_current()` exits through the declared
+suspending call chain when a request is pending and returns `false`
+otherwise. The provider can also return normally after a request.
+Frame destructors see the fiber's own errno on the owning thread. The
+dispatcher releases the task context and guarded stack before publishing
+its outcome in `Option<TaskPairOutcomeI64>`.
+
 The [pinned-fiber fixture](tests/pinned_fiber_target.py) checks recursive
 resumption, distinct task errno values, stack alignment, saved
-floating-point controls, frame cleanup and guarded overflow.
+floating-point controls, guarded overflow and frame cleanup on both
+normal return and explicit cancellation.
+
+Publish the hosted builtins with `--blocking-offload` to enable
+`builtin::task_offload_i64(move || wrapper(arg)).await`. The zero-argument
+`move` closure calls one synchronous `I64` function with scalar captures.
+The synchronous LLMLang wrapper can call a scalar C import. A bounded pool
+owned by the local pair runs the closure while the calling task is
+suspended. Pool admission failure or use outside a running local task
+returns `None`.
+
+On Linux x86-64, an admitted offload returns `Some(BlockingResultI64)`
+with the call's `value` and captured `errno` when the call returns normally.
+Use `task_offload_i64` for operations that write host C errno and
+`task_offload_libc_i64` for operations that write the generated LLMLang
+libc slot. Both require the same direct-call closure shape. The worker
+clears the selected slot before entering the call and restores its
+previous value after capture. The initiating task can apply the received
+error in its own slot. Cancellation defers frame cleanup until the
+worker settles. The [blocking offload fixture](tests/blocking_offload_target.py)
+checks both errno sources through independently compiled C, with a
+sibling releasing the host C call on the initiating thread.
+
+Publish with `--host-threads --stackless-handoff` to enable
+`builtin::task_run_movable_i64(task)` and
+`builtin::task_switch_worker().await`. The synchronous driver takes a cold
+`I64` computation and returns its result after the destination worker has
+joined. Admission failure returns `None`. One explicit switch returns
+`true` after the computation resumes on the destination worker. A switch
+in a local task or a second switch on the destination returns `false`.
+The generated Rust requires the complete computation to satisfy `Send`.
+After parking the computation, the source transfers the pinned frame and
+its task-local errno slot together. The destination installs the slot
+before polling. `builtin::task_run_movable_pair_i64(first, second)` admits
+two such computations at once. Each starts on the source thread and can
+switch once to the same destination. Admission closes at batch entry.
+The driver waits for both tasks to settle, joins the destination worker,
+and returns a `TaskPairI64` in input order. The existing local pair keeps
+its cancellation and blocking offload controls on its owning thread.
+[Stackless handoff fixture](tests/stackless_handoff_target.py)
 
 Compiler built-ins use the `builtin__` prefix. The server returns
 `ValidationFailed` for a direct reference outside the [`builtin` package](../../packages/builtin/README.md).

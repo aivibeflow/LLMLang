@@ -53,6 +53,12 @@ PTHREAD_JOIN = "(handle: U64, result: CMutPtr<CMutPtr<Void>>) -> I32"
 def pinned_fiber_wrappers():
     yield ("task_run_fiber_pair_i64", "(first: FiberEntryI64, second: ComputationI64) -> Option<TaskPairI64>",
            "{ builtin__task_run_fiber_pair_i64(first, second) }")
+    yield ("task_run_cancellable_fiber_pair_i64",
+           "(first_control: TaskCancelRef, first: FiberEntryI64, second_control: TaskCancelRef, second: ComputationI64)"
+           " -> Option<TaskPairOutcomeI64>",
+           "{ builtin__task_run_cancellable_fiber_pair_i64(first_control, first, second_control, second) }")
+    yield ("task_fiber_wait_cancel", "() -> Bool effects(suspends)", "{ builtin__task_fiber_wait_cancel() }")
+    yield ("task_fiber_cancel_current", "() -> Bool effects(suspends)", "{ builtin__task_fiber_cancel_current() }")
     yield ("task_fiber_yield", "() -> Bool effects(suspends)", "{ builtin__task_fiber_yield() }")
 
 
@@ -67,6 +73,10 @@ def hosted_thread_wrappers():
            "{ builtin__task_completion(control) }")
     yield ("task_completion_is_ready", "(completion: TaskCompletionRef) -> Bool",
            "{ builtin__task_completion_is_ready(completion) }")
+    yield ("task_completion_wait", "async (completion: TaskCompletionRef) -> Unit",
+           "{ builtin__task_completion_wait(completion) }")
+    yield ("task_completion_wait_for", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
+           "{ builtin__task_completion_wait_for(completion, timeout_ms) }")
     yield ("task_run_cancellable_pair_i64",
            "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64)"
            " -> Option<TaskPairOutcomeI64>",
@@ -97,16 +107,26 @@ def libc_wrappers():
     yield ("libc_errno_set", "(value: I32) -> Unit", "{ builtin__libc_errno_set(value) }")
 
 
-def publish(call, *, host_threads=False, libc=False, pinned_fiber=False):
+def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     host_threads |= pinned_fiber
     if libc:
         version = "2.5.8.1.1-libc-threads.6" if host_threads else "2.5.8.1.1-libc.3"
     else:
-        version = "2.5.8.1.1-host-threads.4" if host_threads else VERSION
+        version = "2.5.8.1.1-host-threads.5" if host_threads else VERSION
+    if blocking_offload:
+        if not host_threads:
+            raise ValueError("blocking offload requires hosted threads")
+        version += "-offload.2"
     if pinned_fiber:
-        version += "-pinned-fiber.1"
+        version += "-pinned-fiber.2"
+    if stackless_handoff:
+        if not host_threads:
+            raise ValueError("stackless handoff requires hosted threads")
+        version += "-handoff.2"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
+    if host_threads:
+        version += "-completion-wait.1"
     plain = {"local": "plain"}
     operations = [
         {"op": "set_version", "version": version, "expected_version": None},
@@ -117,6 +137,20 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False):
         declarations.extend(hosted_thread_wrappers())
     if pinned_fiber:
         declarations.extend(pinned_fiber_wrappers())
+    if stackless_handoff:
+        declarations.extend((
+            ("task_run_movable_i64", "(task: ComputationI64) -> Option<I64>",
+             "{ builtin__task_run_movable_i64(task) }"),
+            ("task_run_movable_pair_i64", "(first: ComputationI64, second: ComputationI64) -> Option<TaskPairI64>",
+             "{ builtin__task_run_movable_pair_i64(first, second) }"),
+            ("task_switch_worker", "async () -> Bool", "{ builtin__task_switch_worker() }"),
+        ))
+    if blocking_offload:
+        for name in ("task_offload_i64", "task_offload_libc_i64"):
+            declarations.append((
+                name, "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
+                f"{{ builtin__{name}(entry) }}",
+            ))
     if libc:
         declarations.extend(libc_wrappers())
     for name, signature, body in declarations:
@@ -144,7 +178,13 @@ def main():
     parser.add_argument("--python", default="python3")
     parser.add_argument("--host-threads", action="store_true")
     parser.add_argument("--pinned-fiber", action="store_true")
+    parser.add_argument("--stackless-handoff", action="store_true")
+    parser.add_argument("--blocking-offload", action="store_true")
     args = parser.parse_args()
+    if args.stackless_handoff and not args.host_threads:
+        parser.error("--stackless-handoff requires --host-threads")
+    if args.blocking_offload and not args.host_threads:
+        parser.error("--blocking-offload requires --host-threads")
     with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
@@ -154,6 +194,7 @@ def main():
 
         print(json.dumps(publish(
             call, host_threads=args.host_threads, pinned_fiber=args.pinned_fiber,
+            stackless_handoff=args.stackless_handoff, blocking_offload=args.blocking_offload,
         ), indent=2))
 
 

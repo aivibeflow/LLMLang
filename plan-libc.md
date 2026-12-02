@@ -105,11 +105,15 @@ the C conformance fixture.
 - A synchronous round trip from LLMLang through C and back to LLMLang preserves the selected address. On return to the scheduler, outside any coroutine, the worker's original TLS `errno` is visible.
 - The tests exercise the real shared-library boundary under optimization. The executable and shared object must agree on the active context and storage address. An ordinary C thread outside the scheduler continues to use its TLS slot.
 
-The initial [errno selector](draft/build/server/README.md#linux-libc-io-and-errno)
-uses task-local storage in the hosted single-thread executor and TLS
-outside it. The executable test covers task and worker selection.
-The shared-library fixture currently checks the common accessor on
-ordinary threads. The cross-artifact task context gate remains pending.
+The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
+checks two stackless tasks and a pinned fiber interleaved with a
+stackless task. Independently compiled C calls the generated libc and
+passes the selected address to a LLMLang callback in a separate shared
+object. Each task retains its address across suspension and observes
+`EBADF` or `EAGAIN` from the generated libc. The worker's original TLS
+address and value remain visible after both runs. The executable and
+both shared objects declare the same runtime provider in both
+optimization modes.
 
 ## 7. Verify libc behavior after coroutine migration
 
@@ -120,6 +124,15 @@ ordinary threads. The cross-artifact task context gate remains pending.
 - A test forces a coroutine to suspend on one worker and resume on a different worker, with both identities observed. Its FLS `errno` retains both value and address through the move. The source and destination workers keep their own distinct TLS values.
 - The scheduler never executes one coroutine simultaneously on two workers. Negative cases exercise ineligible migration and a live synchronous C call. A delegated failing C call delivers the captured error even when the receiving worker has a different TLS value.
 - The end-to-end CI fixture drives both the LLMLang and independently compiled C paths through the production library artifact and reruns the TLS, FLS, and migration cases with compiler optimization enabled.
+
+
+The [blocking offload fixture](draft/build/server/tests/blocking_offload_target.py)
+runs a C call through the generated libc and observes `-1` and `EBADF`
+in the originating task's receipt while host C errno contains a separate
+value. It also checks the host C path in the same execution. Repeated
+generated-libc calls validate the worker's zeroed slot on entry. The
+originating task retains its errno until it applies the captured value.
+Both optimization modes exercise the shared object.
 
 ## Follow-up compatibility work
 
