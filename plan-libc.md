@@ -132,4 +132,12 @@ syscalls without POSIX cancellation points. Implementing POSIX
 cancellation points and handling requests racing blocking I/O remain
 separate work.
 
+The [atomic pipe write fixture](draft/build/server/tests/fixtures/posix_atomic_pipe_write.c)
+leaves one byte free in a nonblocking pipe. A two-byte write within
+`PIPE_BUF` returns `EAGAIN` and sets only the adapter's errno slot.
+A one-byte write then succeeds, and draining the pipe yields the
+original prefix followed by that byte. The generated LLMLang shared
+library and host libc are checked at both optimization levels.
+[RT-10 nonblocking pipe I/O](research/runtime-and-systems/RT-10/RT-10-POSIX-NONBLOCKING-PIPE-IO.md)
+
 Treat binary compatibility with a pinned glibc release as a separate milestone. Audit symbol versions, startup objects, dynamic loading, public data layouts, and assumptions behind cached `__errno_location()` results. The success criterion for any claimed compatibility subset is an isolated run of C binaries built against that glibc release, with explicit coverage of the claimed symbols and behaviors, including the supported interactions with coroutine execution.

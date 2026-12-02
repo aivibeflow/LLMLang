@@ -30,6 +30,7 @@ def check_libc_io(executable, root, python):
             run_hosted(root, hosted)
             run_interrupted_io(root, hosted, optimize)
             run_posix_cancellation_control(root, hosted, optimize)
+            run_atomic_pipe_write(root, hosted, optimize)
             output = fresh.call("build_package", {
                 "snapshot_id": independent["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
             })
@@ -69,6 +70,17 @@ def run_interrupted_io(root, output, optimize):
         source, output["artifact"], "-o", binary,
     ], check=True, timeout=30)
     subprocess.run([binary], check=True, timeout=15)
+
+
+def run_atomic_pipe_write(root, output, optimize):
+    source = Path(__file__).with_name("fixtures") / "posix_atomic_pipe_write.c"
+    binary = root / "posix_atomic_pipe_write"
+    subprocess.run([
+        "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
+        "-O2" if optimize else "-O0", "-include", output["header"],
+        source, output["artifact"], "-o", binary,
+    ], check=True, timeout=30)
+    subprocess.run([binary], check=True, timeout=10)
 
 
 def check_export_table(client, libc):
