@@ -114,3 +114,68 @@ fn scoped_movable_child_retains_result_after_cancelled_and_timed_out_join() {
     });
     assert_eq!(result, Some(12));
 }
+
+#[test]
+fn failing_movable_scope_cancels_parked_child_before_resuming_parent_panic() {
+    use __llmlang_local_tasks::*;
+    use std::{
+        panic::{catch_unwind, panic_any, AssertUnwindSafe},
+        sync::{
+            atomic::{AtomicBool, Ordering},
+            mpsc, Arc,
+        },
+        time::Duration,
+    };
+
+    struct Cleanup(mpsc::SyncSender<()>);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let errno = current_errno().expect("cleanup retains task identity");
+            assert_eq!(unsafe { *errno }, 37);
+            self.0.send(()).unwrap();
+        }
+    }
+
+    let (settled, cleanup_receipt) = mpsc::sync_channel(1);
+    let (after_park, wait_for_park) = mpsc::sync_channel(0);
+    let resumed = Arc::new(AtomicBool::new(false));
+    let mut readiness = None;
+    let panic = catch_unwind(AssertUnwindSafe(|| {
+        task_run_movable_scope_i64(|scope| {
+            let child_resumed = Arc::clone(&resumed);
+            let child = task_submit_movable_child_i64(scope, async move {
+                unsafe {
+                    *current_errno().expect("active child") = 37;
+                }
+                let cleanup = Cleanup(settled);
+                // Bound the runtime regression if scope unwinding forgets to cancel.
+                task_sleep_for(2_000).await;
+                child_resumed.store(true, Ordering::SeqCst);
+                drop(cleanup);
+                91
+            })
+            .unwrap();
+            readiness = Some(task_movable_child_completion(&child));
+            // Both start on the source worker. This marker runs after the child parks.
+            assert!(task_submit_movable_i64(scope, async move {
+                after_park.send(()).unwrap();
+                0
+            }));
+            wait_for_park.recv_timeout(Duration::from_secs(5)).unwrap();
+            assert!(!task_completion_is_ready(readiness.as_ref().unwrap()));
+            panic_any(73_i64);
+        })
+    }))
+    .unwrap_err();
+    assert_eq!(panic.downcast_ref::<i64>(), Some(&73));
+    assert_eq!(cleanup_receipt.try_recv(), Ok(()));
+    assert_eq!(
+        cleanup_receipt.try_recv(),
+        Err(mpsc::TryRecvError::Disconnected)
+    );
+    assert!(task_completion_is_ready(readiness.as_ref().unwrap()));
+    assert!(
+        !resumed.load(Ordering::SeqCst),
+        "failing scope did not cancel its parked child"
+    );
+}

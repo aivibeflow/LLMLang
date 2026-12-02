@@ -1683,7 +1683,12 @@ mod __llmlang_local_tasks {
 
     impl Drop for MovableScope<'_> {
         fn drop(&mut self) {
-            task_close_movable_admission(self);
+            // On unwind, cancel children before the enclosing thread scope joins them.
+            if std::thread::panicking() {
+                task_cancel_movable_scope(self);
+            } else {
+                task_close_movable_admission(self);
+            }
         }
     }
 

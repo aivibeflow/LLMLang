@@ -907,6 +907,9 @@ leaves scheduled work intact. A submission after closure returns `false`
 and drops the cold computation in the submitting context.
 When the callback returns, the driver closes admission and joins both
 workers after all admitted tasks settle. It returns the callback's value.
+On targets that unwind, scope cleanup closes admission and requests child
+cancellation under the same queue lock. The driver joins both workers before
+the panic leaves the scope.
 `builtin::task_submit_movable_i64` discards child results after cleanup.
 
 Use `builtin::task_submit_movable_child_i64(scope, task)` to retain one
@@ -920,6 +923,14 @@ transfers the outcome once. It returns `Ok(None)` while pending,
 cancellation, and `Err(TaskAlreadyJoined)` after the outcome is claimed.
 Readiness remains observable after a claim. Scope exit discards unclaimed
 outcomes.
+
+A same-executor asynchronous join needs a scope body that the dispatcher
+can suspend and resume as the parent task. The current callback is
+synchronous. The current submission path accepts `Send + 'static` frames,
+so it cannot admit a frame that borrows a child handle from that callback.
+An async scope body needs a lifetime tied to its exact scope, with the
+scope retaining and settling its children before it releases the parent
+frame. The first async scope can keep owned child captures.
 
 `builtin::task_cancel_movable_scope(scope)` closes admission and requests
 cancellation of admitted children under the same queue lock. It returns

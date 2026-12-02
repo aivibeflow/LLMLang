@@ -7,7 +7,7 @@ import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
 from atomic_builtins import EDITION, publish
-from c_import_target import make_archive
+from c_import_target import binding, declaration, file_digest, make_archive
 from libc_packages import export, publish_package
 from run_timing import step
 
@@ -254,6 +254,7 @@ def check_local_tasks(executable, root, python):
                          for package in paths]
     check_protocol(root)
     check_scoped_movable_join_source(executable, root)
+    check_movable_scope_unwind(executable, root)
 
 
 def check_scoped_movable_join_source(executable, root):
@@ -306,6 +307,60 @@ def check_scoped_movable_join_source(executable, root):
                 })["artifact"]
             with step("scenario", f"scoped movable async join run O{level}"):
                 subprocess.run([artifact], check=True, timeout=10)
+
+
+def check_movable_scope_unwind(executable, root):
+    python = root / "unavailable-python"
+    with step("compiler", "prepare-movable-scope-unwind-marker"):
+        archive = make_archive(root, "scope_unwind_marker", """
+            #include <stdatomic.h>
+            static atomic_int state;
+            int scope_unwind_marker(int flag) {
+                return atomic_fetch_or_explicit(&state, flag, memory_order_seq_cst);
+            }
+        """)
+    with server(executable, root / "movable-unwind-author", python) as client:
+        builtin = publish(client.call, host_threads=True, movable_scope=True)
+        app = publish_package(client.call, "movable_scope_unwind", {"builtin": builtin}, [
+            declaration("marker_c", "scope_unwind_marker", archive), *binding("marker_c", target=True),
+            *export("marker", "(flag: I32) -> I32", "{ movable_scope_unwind::marker_c(flag) }"),
+            *export("parked", "async () -> I64", """{
+                builtin::task_sleep_for(60_000u32).await;
+                7i64
+            }"""),
+            *export("after_park", "async () -> I64", """{
+                movable_scope_unwind::marker(1i32);
+                0i64
+            }"""),
+            *export("main", "() -> ExitStatus", """{
+                builtin::task_run_movable_scope_i64(|scope| {
+                    if !builtin::task_submit_movable_i64(scope, movable_scope_unwind::parked()) {
+                        return -1i64;
+                    }
+                    if !builtin::task_submit_movable_i64(scope, movable_scope_unwind::after_park()) {
+                        return -2i64;
+                    }
+                    while movable_scope_unwind::marker(0i32) == 0i32 {}
+                    let value = 2_147_483_647i32 + movable_scope_unwind::marker(0i32);
+                    value as I64
+                });
+                1
+            }"""),
+        ])
+    with server(executable, root / "movable-unwind-fresh", python) as client:
+        for snapshot in (builtin, app):
+            imported = client.call("import_package", {"path": snapshot["package_path"]})
+            assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
+        for optimize in (False, True):
+            level = 3 if optimize else 0
+            with step("scenario", f"movable scope unwind build O{level}"):
+                artifact = client.call("build_package", {
+                    "snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                    "native_archives": {file_digest(archive): str(archive)},
+                })["artifact"]
+            with step("command", f"movable scope unwind exits without waiting for timer O{level}"):
+                result = subprocess.run([artifact], capture_output=True, text=True, timeout=10)
+                assert result.returncode == 101 and "attempt to add with overflow" in result.stderr, result
 
 
 def run_foreign_probe(root, output):
