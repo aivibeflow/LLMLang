@@ -9,12 +9,56 @@ use std::collections::BTreeSet;
 
 /// Exact record type references are identifiers so native source stays a braced block.
 pub fn source_record_pin(identifier: &str) -> Option<&str> {
-    identifier.strip_prefix("Record_").filter(|hash| {
-        hash.len() == 64
-            && hash
-                .bytes()
-                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-    })
+    identifier.strip_prefix("Record_").filter(|hash| exact_digest(hash))
+}
+
+pub(crate) fn exact_digest(hash: &str) -> bool {
+    hash.len() == 64 && hash.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+pub(crate) fn managed_region_pins(source: &str) -> Result<BTreeSet<(String, String)>> {
+    fn scan(tokens: TokenStream, pins: &mut BTreeSet<(String, String)>) -> Result<()> {
+        let tokens: Vec<_> = tokens.into_iter().collect();
+        for (index, token) in tokens.iter().enumerate() {
+            if let TokenTree::Group(group) = token {
+                scan(group.stream(), pins)?;
+            }
+            if !matches!(token, TokenTree::Ident(name) if name == "region_admit")
+                || index.checked_sub(1).is_some_and(|previous| {
+                    matches!(&tokens[previous], TokenTree::Punct(p) if matches!(p.as_char(), ':' | '.'))
+                })
+            {
+                continue;
+            }
+            let Some(TokenTree::Group(group)) = tokens.get(index + 1) else { continue };
+            if group.delimiter() != proc_macro2::Delimiter::Parenthesis {
+                continue;
+            }
+            let mut args = group.stream().into_iter();
+            let mut pin = || -> Result<String> {
+                if let (Some(TokenTree::Literal(literal)), Some(TokenTree::Punct(comma))) =
+                    (args.next(), args.next())
+                {
+                    let literal = literal.to_string();
+                    if let Some(hash) = literal.strip_prefix('"').and_then(|value| value.strip_suffix('"')) {
+                        if comma.as_char() == ',' && exact_digest(hash) {
+                            return Ok(hash.into());
+                        }
+                    }
+                }
+                Err(invalid("region admission requires exact domain and record digest literals"))
+            };
+            pins.insert((pin()?, pin()?));
+        }
+        Ok(())
+    }
+
+    let mut pins = BTreeSet::new();
+    if source.contains("region_admit") {
+        let tokens = source.parse().map_err(|error| invalid(format!("invalid managed region source: {error}")))?;
+        scan(tokens, &mut pins)?;
+    }
+    Ok(pins)
 }
 
 pub fn contains_named_source_record(tokens: TokenStream) -> bool {

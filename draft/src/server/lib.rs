@@ -9,6 +9,7 @@ mod f80_literal;
 mod float_verification;
 mod native;
 mod native_record;
+mod native_region;
 mod native_methods;
 mod obligations;
 mod primitive_contracts;

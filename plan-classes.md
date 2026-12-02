@@ -93,6 +93,15 @@ composed contracts remains pending.
 
 **Acceptance.** With balances 9 and 4, move 3 and append one matching journal record. Readers see either the complete old state or balances 6 and 7 with the new record. Inject journal failure after both candidate writes and observe old balances and old journal together. Use barriers to force reads during an update and after publication. Test insufficient funds, credit overflow, an invalid role mapping, and nested entry. The sum check uses arithmetic that cannot overflow its verification representation. [Managed-state research](research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md)
 
+The [local admission fixture](draft/build/server/tests/region_admission_target.py)
+checks a runtime-compatible domain with exact child revisions. Admission
+requires a copyable, contract-free candidate and maps its domain roles to
+distinct members. An invalid initial invariant returns no handle. A local
+read takes a shared handle and evaluates a scoped field projection. The
+fixture checks graph pins, bad mappings, refusal of an escaping view,
+fresh import, and native execution at both optimization levels. Checked
+updates and handles crossing function boundaries remain pending.
+
 ## C08. Implement ordered parent subobjects
 
 **Implement.** Use the ordered parent aliases and exact declaration pins in C01. Derive recursive member paths and layout for LLMLang targets. Reject inheritance and by-value layout cycles. Preserve each parent subobject and its contract under its complete path. Resolve an inherited unqualified name only when one path matches, and check ownership and contract obligations along the whole path. Explicit parent borrows retain applicable enclosing obligations. Initialize parents explicitly in declaration order, then own fields, and observe the reverse order during destruction. No implicit upcast, inherited method selection, virtual base, or C++ class ABI is introduced.
