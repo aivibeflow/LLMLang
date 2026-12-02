@@ -305,14 +305,15 @@ fn managed_value(value: &Value, arguments: &BTreeMap<String, String>) -> Result<
         "sub" => "-",
         _ => return Err(invalid("unsupported managed checked arithmetic")),
     };
-    Ok(format!("({operator} {} {argument})", constant(&value["base"])?))
+    Ok(format!("({operator} {} {argument})", managed_value(&value["base"], arguments)?))
 }
 
 fn managed_counterexample(value: &Value, arguments: &Value) -> Result<Value> {
     let Some(parameter) = value.get("parameter") else { return Ok(value.clone()) };
     let argument = &arguments[text(parameter)?];
     let Some(operator) = value.get("operator") else { return Ok(argument.clone()) };
-    let base = value["base"].as_i64().ok_or_else(|| invalid("invalid managed arithmetic base"))?;
+    let base = managed_counterexample(&value["base"], arguments)?
+        .as_i64().ok_or_else(|| invalid("invalid managed arithmetic base"))?;
     let input = argument.as_i64().ok_or_else(|| invalid("invalid managed arithmetic witness"))?;
     match text(operator)? {
         "add" => base.checked_add(input),
@@ -335,6 +336,7 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
     let mut evidence = Vec::new();
     let low = constant(&json!(i64::MIN))?;
     let high = constant(&json!(i64::MAX))?;
+    let mut arithmetic_script = script.clone();
     for arithmetic in job["arithmetic"].as_array().into_iter().flatten() {
         let expression = managed_value(&arithmetic["value"], &arguments)?;
         let guarantee = format!("(<= {low} {expression} {high})");
@@ -347,11 +349,18 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
             "input_range": job["input_range"], "step": arithmetic["step"],
             "writes": [field.split('.').collect::<Vec<_>>()], "arithmetic": arithmetic["value"],
         });
-        prove(solver, &script, guarantee, models, &mut row, deadline)?;
+        prove(solver, &arithmetic_script, guarantee.clone(), models, &mut row, deadline)?;
         if row["status"] == "REJECTED" {
             row["before"] = job["before"].clone();
+            let operation = &arithmetic["value"];
+            row["operands"] = json!({
+                "base": managed_counterexample(&operation["base"], &row["arguments"])?,
+                "request": row["arguments"][text(&operation["parameter"])?],
+            });
         }
         evidence.push(row);
+        // Checked arithmetic can reach the next step only if this one fit in I64.
+        writeln!(arithmetic_script, "(assert {guarantee})").unwrap();
     }
     let publication_safe = evidence.iter().all(|row| row["status"] == "VERIFIED");
     for rule in list(&job["rules"])? {
@@ -544,6 +553,11 @@ fn evaluate_construction(
         .filter(|rule| rule["kind"] == "invariant")
     {
         let mut result = base_result(job, rule, "structure_construction");
+        let scoped = construction.get("component_path");
+        if let Some(path) = scoped {
+            result["component_path"] = path.clone();
+            result["root_struct_impl_hash"] = construction["root_struct_impl_hash"].clone();
+        }
         let models = if field_arguments.is_empty() {
             result["state"] = fields.clone();
             vec![("state", &values)]
@@ -551,7 +565,12 @@ fn evaluate_construction(
             vec![("state", &values), ("arguments", &arguments)]
         };
         let predicate = term(&rule["predicate"], &mut |operand| {
-            value_at(&values, first_field(operand)?)
+            if scoped.is_some() {
+                let path = list(&operand["path"])?.iter().map(text).collect::<Result<Vec<_>>>()?;
+                value_at(&values, &path.join("."))
+            } else {
+                value_at(&values, first_field(operand)?)
+            }
         })?;
         prove(solver, &script, predicate, &models, &mut result, deadline)?;
         reports.push(result);
@@ -587,6 +606,80 @@ fn assign_field(
     let old = state.clone();
     state.insert(text(field)?.into(), assigned);
     Ok(old)
+}
+
+fn evaluate_composed_mutation(
+    job: &Value,
+    structures: &Value,
+    solver: &mut Solver,
+    deadline: Instant,
+) -> Result<Vec<Value>> {
+    let mutation = &job["composed_mutation"];
+    let write = list(&mutation["write"])?.iter().map(text).collect::<Result<Vec<_>>>()?.join(".");
+    let value = constant(&mutation["value"])?;
+    let shape = json!({"struct_impl_hash": job["struct_impl_hash"]});
+    let mut script = String::new();
+    let mut before = BTreeMap::new();
+    before.insert(write.clone(), variable(&mut script, "before_0".into(), "I64")?);
+    let mut guarantees = Vec::new();
+    for scope in list(&mutation["scopes"])? {
+        let prefix = list(&scope["component_path"])?.iter().map(text).collect::<Result<Vec<_>>>()?;
+        let mut resolve = |operand: &Value, entry: bool| {
+            let mut path = prefix.iter().map(|name| (*name).to_owned()).collect::<Vec<_>>();
+            for part in list(&operand["path"])? {
+                path.push(text(part)?.to_owned());
+            }
+            let key = path.join(".");
+            if !entry && key == write {
+                return Ok(value.clone());
+            }
+            if let Some(name) = before.get(&key) {
+                return Ok(name.clone());
+            }
+            let kind = field_type(&shape, &path, structures)?;
+            let name = variable(&mut script, format!("before_{}", before.len()), kind)?;
+            before.insert(key, name.clone());
+            Ok(name)
+        };
+        let mut invariants = Vec::new();
+        for rule in list(&scope["rules"])? {
+            invariants.push(term(&rule["predicate"], &mut |operand| resolve(operand, true))?);
+            let guarantee = term(&rule["predicate"], &mut |operand| resolve(operand, false))?;
+            guarantees.push((scope, rule, guarantee));
+        }
+        for invariant in invariants {
+            writeln!(script, "(assert {invariant})").unwrap();
+        }
+    }
+    let mut after = before.clone();
+    after.insert(write, value);
+    let entry = solver.check(&script, &[], false, deadline)?;
+    let mut reports = Vec::new();
+    for (scope, rule, guarantee) in guarantees {
+        let mut result = base_result(job, rule, "structure_mutation");
+        result["struct_impl_hash"] = scope["struct_impl_hash"].clone();
+        result["contract_hash"] = scope["contract_hash"].clone();
+        result["component_path"] = scope["component_path"].clone();
+        result["root_struct_impl_hash"] = job["struct_impl_hash"].clone();
+        result["rule_kind"] = rule["kind"].clone();
+        result["write"] = mutation["write"].clone();
+        result["writes"] = json!([mutation["write"]]);
+        result["reads"] = json!([]);
+        if rule["check_boundary"] == "write" {
+            result["step"] = json!(1);
+        }
+        match &entry {
+            Outcome::Unknown(reason) => unknown(&mut result, reason.clone()),
+            Outcome::Unsat(_) => {
+                result["status"] = json!("REJECTED");
+                result["reason"] = json!("entry invariants admit no state");
+            }
+            Outcome::Sat(_) => prove(solver, &script, guarantee,
+                &[("before", &before), ("after", &after)], &mut result, deadline)?,
+        }
+        reports.push(result);
+    }
+    Ok(reports)
 }
 
 fn evaluate_mutation(
@@ -941,6 +1034,9 @@ pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
                 "state_construction_jobs" => evaluate_construction(job, solver, deadline)?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
+                _ if job.get("composed_mutation").is_some() => {
+                    evaluate_composed_mutation(job, structures, solver, deadline)?
+                }
                 _ => evaluate_mutation(job, structures, solver, deadline)?,
             };
             if let (Some(cache), Some(key)) = (&cache, &key) {

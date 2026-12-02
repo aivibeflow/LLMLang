@@ -1287,6 +1287,22 @@ impl Server {
                     }
                     if !checks.is_empty() {
                         state_checks.insert(hash);
+                        if matches!(&self.backend, Backend::Native { .. }) {
+                            if let Some(jobs) = state_verification::composed_construction(
+                                package, hash, &checks, &rules_by_contract,
+                            )? {
+                                state_construction_jobs.extend(jobs);
+                                modeled.push((hash, checks));
+                                continue;
+                            }
+                            if let Some(job) = state_verification::composed_mutation(
+                                package, hash, &checks, &rules_by_contract,
+                            )? {
+                                state_mutation_jobs.push(job);
+                                modeled.push((hash, checks));
+                                continue;
+                            }
+                        }
                         if let Some(body) = state_verification::extract(package, hash, &checks, call_pins.get(hash))? {
                             let structure = &checks[0]["struct_impl_hash"];
                             let contract = checks[0]["contract_hash"].as_str().expect("state contract pin");
