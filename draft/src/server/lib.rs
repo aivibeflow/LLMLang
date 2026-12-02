@@ -2,6 +2,7 @@
 
 mod boogie_process;
 mod c_abi;
+mod contract_frontend;
 mod atomic;
 mod host_thread;
 mod libc_io;
@@ -16,6 +17,7 @@ mod primitive_contracts;
 mod process_contract;
 mod run_timing;
 mod scalar_backend;
+mod scalar_frontend;
 mod scalar_source;
 mod simd;
 mod syscall_contracts;
