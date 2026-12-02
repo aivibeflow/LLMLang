@@ -704,11 +704,19 @@ current dispatch generation. Dropping the wait during cancellation
 withdraws its registration. An await borrows the view, so callers may
 await it again. The executor retains ownership of the result. The
 caller must choose a target that can settle while the waiter is parked.
-This operation has no deadline.
+
+`builtin::task_completion_wait_for(&completion, timeout_ms).await` uses
+a monotonic deadline starting at the first poll. The timeout is a `U32`
+number of milliseconds. The local queue parks only until the earliest
+registered timer and uses the existing dispatch generation when waking
+an expired waiter. A settled target returns `true` even if the deadline
+is also due. Expiration returns `false` and leaves the target and its
+result with the executor. A cancellation already pending at dispatch
+settles the waiter as cancelled and removes both registrations.
 
 The fixture also checks cancellation before body entry, cancellation by
 a sibling after a yield, a parked frame, repeated requests and a normal
-return during cancellation. Scoped join handles, deadline arbitration,
+return during cancellation. Scoped join handles,
 suspending cleanup, stackful continuations and task-local `errno` remain
 pending.
 
