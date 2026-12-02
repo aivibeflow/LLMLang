@@ -1055,6 +1055,16 @@ this profile.
 The model derives fence synchronization through the publication
 read-from link and retains each fence's position in the thread. The source
 verifier supports the Release and Acquire fence orders.
+A separate profile checks local I32 atomics with named loads, literal
+stores, and named literal-delta fetch-add with Relaxed, Acquire,
+Release, AcqRel, or SeqCst ordering.
+Fetch-add wraps at 32 bits and returns its predecessor's value. The
+worker returns one
+observation or adds two observations, each explicitly widened with
+`as I64`. The model checks I32 literal
+bounds, records 32-bit observation bits, and sign-extends the result.
+Mixed cell widths require another proof profile.
+
 This proof depends on the exact selected Linux x86-64 primitive bindings.
 A rejected guarantee reports the model's exact read-from witness. Other
 source shapes require a supported model to pass the verification gate.

@@ -277,6 +277,77 @@ def seq_cst_fetch_add_echo_fixtures():
         }
 
 
+def i32_load_store_fixtures():
+    minimum, maximum = -(1 << 31), (1 << 31) - 1
+    load = {"kind": "load", "name": "read", "location": "value", "order": "acquire"}
+    store = {"kind": "store", "name": "publish", "location": "value", "order": "release", "value": maximum}
+    base = {"cell_bits": 32, "locations": {"value": minimum}, "threads": [[load], [store]],
+            "result": {"read": "read"}, "start_failure_result": -7}
+    yield base
+    yield {**base, "locations": {"value": -1}, "threads": [[load], [{**store, "value": 0}]]}
+    yield {**base, "locations": {"value": maximum + 1}}
+    yield {**base, "locations": {"value": minimum - 1}}
+    yield {**base, "threads": [[load], [{**store, "value": maximum + 1}]]}
+    yield {**base, "result": {"constant": 0}}
+    yield {**base, "threads": [[load, {**store, "value": {"read": "read", "add": 0}}], []]}
+    yield {**base, "threads": [[load], [{**store, "kind": "fetch_add"}]]}
+    yield {**base, "cell_bits": 16}
+
+
+def i32_relaxed_fetch_add_fixtures():
+    maximum = (1 << 31) - 1
+    fetch = {"kind": "fetch_add", "name": "old", "location": "value", "order": "relaxed", "value": 1}
+    after = {"kind": "load", "name": "after", "location": "value", "order": "relaxed"}
+    base = {"cell_bits": 32, "locations": {"value": maximum}, "threads": [[fetch, after], []],
+            "result": {"read": "after"}, "start_failure_result": -1}
+    yield base
+    yield {**base, "result": {"read": "old"}}
+    yield {**base, "locations": {"value": -(1 << 31)}, "threads": [[{**fetch, "value": -1}, after], []]}
+    yield {**base, "threads": [[{**fetch, "value": maximum + 1}, after], []]}
+    for order in ("acquire", "release", "acq_rel", "seq_cst"):
+        yield {**base, "threads": [[{**fetch, "order": order}, after], []]}
+    yield {**base, "locations": {"value": -(1 << 31)},
+           "threads": [[{**fetch, "order": "acq_rel", "value": -1}, after], []]}
+
+
+def i32_widened_read_sum_fixtures():
+    ready = {"kind": "load", "name": "ready", "location": "flag", "order": "acquire"}
+    data = {"kind": "load", "name": "data", "location": "payload", "order": "relaxed"}
+    write = {**data, "kind": "store", "name": "write", "value": 1}
+    publish = {**write, "name": "publish", "location": "flag", "order": "release", "value": 2}
+    result = {"op": "add", "left": {"read": "ready"}, "right": {"read": "data"}}
+    base = {"cell_bits": 32, "locations": {"flag": 0, "payload": 0}, "start_failure_result": -1,
+            "result": result, "threads": [[ready, data], [write, publish]]}
+    yield base
+    yield {**base, "threads": [[{**ready, "order": "relaxed"}, data], [write, publish]]}
+    fetch_add = {**ready, "kind": "fetch_add", "order": "relaxed", "value": 1}
+    yield {**base, "threads": [[fetch_add, data], [write, publish]]}
+    for order in ("acquire", "release", "acq_rel"):
+        yield {**base, "threads": [[{**fetch_add, "order": order}, data], [write, publish]]}
+    for order in ("relaxed", "acquire", "release", "acq_rel"):
+        yield {**base, "threads": [[ready, data], [write, {**publish, "kind": "fetch_add", "order": order}]]}
+    for bound in (-(1 << 31), (1 << 31) - 1):
+        yield {**base, "locations": {"flag": bound, "payload": bound}, "threads": [[ready, data], []]}
+    yield {**base, "result": {**result, "op": "multiply"}}
+    yield {**base, "result": {**result, "right": {"constant": 1}}}
+    yield {**base, "result": {**result, "left": result}}
+
+
+def i32_seq_cst_fetch_add_marker_fixtures():
+    marker = {"kind": "load", "name": "marker", "location": "x", "order": "seq_cst"}
+    store = {"kind": "store", "name": "publish", "location": "y", "value": 1, "order": "seq_cst"}
+    for order in ("seq_cst", "acq_rel"):
+        yield {
+            "cell_bits": 32, "locations": {"x": 0, "y": 0}, "start_failure_result": -1,
+            "threads": [
+                [marker, {"kind": "fetch_add", "name": "old", "location": "y", "value": 1, "order": order}],
+                [store, {**store, "name": "anchor", "location": "x", "value": 2},
+                 {**store, "name": "signal", "location": "x", "value": 4, "order": "relaxed"}],
+            ],
+            "result": {"op": "add", "left": {"read": "marker"}, "right": {"read": "old"}},
+        }
+
+
 def fixtures():
     kinds = {
         "load": ("relaxed", "acquire", "seq_cst"),
@@ -336,6 +407,10 @@ def fixtures():
     yield from compare_dependency_fixtures()
     yield from ordered_fetch_add_fixtures()
     yield from seq_cst_fetch_add_echo_fixtures()
+    yield from i32_load_store_fixtures()
+    yield from i32_relaxed_fetch_add_fixtures()
+    yield from i32_widened_read_sum_fixtures()
+    yield from i32_seq_cst_fetch_add_marker_fixtures()
 
 
 def witness_row(witness):

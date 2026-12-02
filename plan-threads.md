@@ -400,6 +400,22 @@ model rejects a cycle in which two copies depend on each other. A
 dependent store whose arithmetic can overflow rejects verification. Atomic
 effects in the worker's result expression, statement-level conditional
 executions, and oversized models fail closed.
+A homogeneous I32 load/store case checks both signed bounds and an
+explicit load-result widening to I64. The witness retains the original
+32-bit observation. A literal Relaxed I32 fetch-add checks the old
+value and wraps the write in both directions at the signed bounds.
+The sum of two explicitly widened observations distinguishes stale
+payload data after observing a publication flag. An acquire load or
+acquire fetch-add that observes the release rules out that witness.
+A Release fetch-add publishes to an acquiring reader. The Acquire-only
+writer control retains the stale payload witness. A Release fetch-add
+on the reader side also admits the stale payload. In the same publication
+fixture, AcqRel fetch-add rules out stale payload in either role. The
+Relaxed variants admit it in both roles. The I32 SeqCst fetch-add
+fixture uses an intervening Relaxed marker store. Coherence through
+that store orders the two SeqCst operations on the marker cell. The
+result distinguishes the permitted AcqRel execution from the outcome
+excluded by the SeqCst total order. The mixed-width control fails closed.
 Persisted evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the
