@@ -164,6 +164,11 @@ impl Primitive {
                 "async (completion: TaskCompletionRef) -> Unit",
                 "await_terminal_publication_without_taking_result",
             ),
+            "task_sleep_for" => (
+                "task_sleep_for", &["duration_ms"],
+                "async (duration_ms: U32) -> Unit",
+                "park_the_current_task_until_a_monotonic_deadline",
+            ),
             "task_completion_wait_for" => (
                 "task_completion_wait_for", &["completion", "timeout_ms"],
                 "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",

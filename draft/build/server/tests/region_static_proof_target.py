@@ -13,7 +13,7 @@ import run_timing
 
 def author(client, variant, initial=9, credit=7, arithmetic=False, *,
            input_range=None, unguarded=False, altered_request=False,
-           transfer=False, opening_credit=4, wrong_field=False):
+           transfer=False, opening_credit=4, wrong_field=False, repetitions=1, cancel=False):
     name = f"static_region_{variant}"
     workspace = client.call("create_package", {"name": name, "language_version": EDITION})
     workspace_id = workspace["workspace_id"]
@@ -75,6 +75,12 @@ def author(client, variant, initial=9, credit=7, arithmetic=False, *,
     if transfer:
         debit = f"draft.{'right' if wrong_field else 'left'}.balance - request"
         credit_value = "draft.right.balance + request"
+    assignments = [f"draft.left.balance = {debit};", f"draft.right.balance = {credit_value};"]
+    if repetitions > 1:
+        following = (["draft.left.balance = draft.left.balance + request;",
+                      "draft.right.balance = draft.right.balance - request;"] if cancel else assignments)
+        assignments = assignments + following * (repetitions - 1)
+    writes = "\n                ".join(assignments)
     body = f'''{{
         {guard}
         match region_admit("{ids['domain']}", "{ids['record']}", record::{name}::Ledger {{
@@ -82,8 +88,7 @@ def author(client, variant, initial=9, credit=7, arithmetic=False, *,
             right: record::{name}::Account {{ balance: {opening_credit}i64 }},
         }}, [("source", "left"), ("destination", "right")]) {{
             Some(mut region) => region_update(&mut region, {request}, |draft, request| {{
-                draft.left.balance = {debit};
-                draft.right.balance = {credit_value};
+                {writes}
                 true
             }}),
             None => false,
@@ -243,12 +248,20 @@ def _solver_calls():
 
 def check_region_checked_transfer(executable, root, python):
     maximum = 2**63 - 1
+    accepted = []
     with server(executable, root / "managed-transfer-author", python) as client:
         for variant, options, status in (
             ("transfer_exact", {"input_range": (1, 3)}, "VERIFIED"),
             ("transfer_overflow", {"input_range": (1, 2), "opening_credit": maximum - 1}, "REJECTED"),
             ("transfer_contract", {"input_range": (1, 10)}, "REJECTED"),
             ("transfer_other_field", {"input_range": (1, 3), "wrong_field": True}, "UNSUPPORTED"),
+            ("chained_exact", {"input_range": (1, 3), "repetitions": 2}, "VERIFIED"),
+            ("chained_overflow", {"input_range": (1, 2), "repetitions": 2,
+                                  "opening_credit": maximum - 2}, "REJECTED"),
+            ("chained_cancel", {"input_range": (1, 2), "repetitions": 2, "cancel": True,
+                                "opening_credit": maximum - 1}, "REJECTED"),
+            ("chained_contract", {"input_range": (1, 5), "repetitions": 2}, "REJECTED"),
+            ("chained_three", {"input_range": (1, 2), "repetitions": 3}, "UNSUPPORTED"),
         ):
             program, ids = author(client, variant, transfer=True, **options)
             verified = client.call("verify_workspace", scope(program))
@@ -257,28 +270,39 @@ def check_region_checked_transfer(executable, root, python):
             if status == "VERIFIED":
                 evidence = report["managed_region_checks"]
                 steps = [row for row in evidence if row["phase"] == "arithmetic"]
-                assert len(evidence) == 5 and all(row["status"] == "VERIFIED" for row in evidence), evidence
-                assert [(row["step"], row["writes"], row["arithmetic"]["operator"]) for row in steps] == [
-                    (1, [["left", "balance"]], "sub"),
-                    (2, [["right", "balance"]], "add"),
-                ], steps
-                assert all(row["implementation_hash"] == ids["probe"] for row in evidence), evidence
-                published = client.call("commit_workspace", scope(program))
+                repeats = options.get("repetitions", 1)
+                expected_steps = [
+                    (2 * index + offset, [[field, "balance"]], operator)
+                    for index in range(repeats)
+                    for offset, field, operator in ((1, "left", "sub"), (2, "right", "add"))
+                ]
+                assert len(evidence) == 2 * repeats + 3, evidence
+                assert all(row["status"] == "VERIFIED" and row["implementation_hash"] == ids["probe"]
+                           for row in evidence), evidence
+                assert [(row["step"], row["writes"], row["arithmetic"]["operator"]) for row in steps] == expected_steps
+                if repeats == 2:
+                    assert steps[2]["arithmetic"]["base"] == steps[0]["arithmetic"], steps
+                    assert steps[3]["arithmetic"]["base"] == steps[1]["arithmetic"], steps
+                accepted.append((variant, len(evidence), client.call("commit_workspace", scope(program))))
                 continue
 
             failure, = verified["failures"]
             row = failure["evidence"]
             assert row["implementation_hash"] == ids["probe"], row
-            if variant == "transfer_overflow":
+            if variant in ("transfer_overflow", "chained_overflow", "chained_cancel"):
                 assert failure["kind"] == "managed-arithmetic-out-of-range", failure
-                assert row["phase"] == "arithmetic" and row["step"] == 2, row
+                second = variant == "chained_overflow"
+                assert row["phase"] == "arithmetic" and row["step"] == (4 if second else 2), row
                 assert row["arguments"] == {"value": 2} and row["writes"] == [["right", "balance"]], row
-                assert row["arithmetic"] == {"operator": "add", "base": maximum - 1, "parameter": "value"}, row
-                assert row["before"] == {"left.balance": 9, "right.balance": maximum - 1}, row
+                first = {"operator": "add", "base": options["opening_credit"], "parameter": "value"}
+                assert row["arithmetic"] == ({**first, "base": first} if second else first), row
+                assert row["operands"] == {"base": maximum if second else maximum - 1, "request": 2}, row
+                assert row["before"] == {"left.balance": 9, "right.balance": options["opening_credit"]}, row
                 assert "after" not in row, row
-            elif variant == "transfer_contract":
+            elif variant in ("transfer_contract", "chained_contract"):
                 assert failure["kind"] == "managed-publication-rejected", failure
-                assert row["phase"] == "publication" and row["arguments"] == {"value": 10}, row
+                failing_input = 5 if variant == "chained_contract" else 10
+                assert row["phase"] == "publication" and row["arguments"] == {"value": failing_input}, row
                 assert row["after"] == {"left.balance": -1, "right.balance": 14}, row
             else:
                 assert failure["kind"] == "unsupported-managed-publication", failure
@@ -287,18 +311,18 @@ def check_region_checked_transfer(executable, root, python):
             assert rejected["verification"]["failures"] == [failure], rejected
 
     with server(executable, root / "managed-transfer-import", python) as client:
-        imported = client.call("import_package", {"path": published["package_path"]})
-        assert imported["snapshot_id"] == published["snapshot_id"], imported
-        for optimize in (False, True):
-            before = _solver_calls()
-            with run_timing.step("scenario", f"guarded transfer build O{3 if optimize else 0}"):
-                built = client.call("build_package", {
-                    "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
-                })
-            if before is not None:
-                # The fresh O0 build checks five obligations. O3 changes code
-                # generation and reuses the successful proof in the same store.
-                calls = _solver_calls() - before
-                assert calls == (0 if optimize else 5), (optimize, calls)
-            with run_timing.step("scenario", "guarded transfer execution"):
-                subprocess.run([built["artifact"]], check=True, timeout=10)
+        for variant, proof_count, published in accepted:
+            imported = client.call("import_package", {"path": published["package_path"]})
+            assert imported["snapshot_id"] == published["snapshot_id"], imported
+            for optimize in (False, True):
+                before = _solver_calls()
+                with run_timing.step("scenario", f"{variant} build O{3 if optimize else 0}"):
+                    built = client.call("build_package", {
+                        "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                    })
+                if before is not None:
+                    # O3 changes code generation and reuses the successful proof in the same store.
+                    calls = _solver_calls() - before
+                    assert calls == (0 if optimize else proof_count), (variant, optimize, calls)
+                with run_timing.step("scenario", f"{variant} execution"):
+                    subprocess.run([built["artifact"]], check=True, timeout=10)

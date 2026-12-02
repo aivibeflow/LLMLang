@@ -115,6 +115,19 @@ each conflicting invariant. Publication refuses a contradiction even
 when the exported function never touches the structure. Explicit runtime
 compatibility remains deferred.
 
+The composition fixture also proves a closed native constructor with
+literal `I64` leaves and two occurrences of an exact imported component.
+The enclosing and component rules are checked independently at their
+complete paths. Rejection names either the root or the failing component
+and its actual values. The package retains separate receipts for both
+occurrences and executes after fresh import at O0 and O3.
+
+The same fixture checks one exclusive literal assignment to a directly
+embedded `I64` field. The enclosing invariant depends on a separate
+component invariant at entry. The fixture checks refusal for a violated
+component or enclosing invariant, and executes the successful update after
+fresh import at O0 and O3.
+
 The [exact observer fixture](draft/build/server/tests/state_observation_target.py)
 checks a whole-receiver shared reborrow at an exact synchronous call in a flat
 exclusive update. The callee projects a scalar field directly. The verifier
@@ -178,6 +191,14 @@ precise addition step when the destination would overflow, and reports
 the concrete candidate when a contract fails with representable values.
 A fresh build proves the five obligations. The optimized build reuses
 them and executes the same boundary cases.
+
+The chained transfer fixture proves two consecutive arithmetic assignments
+to each field, so the second uses the first assignment's result. It checks
+a concrete overflow at the second credit and a separate intermediate
+overflow followed by mathematical cancellation. The report identifies a
+reachable failing step and its evaluated operands. A third
+consecutive arithmetic assignment is outside this proof profile.
+The optimized build reuses all seven successful obligations.
 
 A synchronous scalar reader can borrow an admitted region through an exact
 `managed_region` parameter. The signature pins the record and domain plus

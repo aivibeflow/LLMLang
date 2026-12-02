@@ -7,6 +7,7 @@ import subprocess
 
 from atomic_builtins import EDITION, publish
 from mcp_e2e import apply_request, local, scope, server
+import run_timing
 
 
 def check_host_threads(client, directory, executable):
@@ -846,7 +847,8 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
 }
 """)
     library = directory / "thread-start-fault.so"
-    subprocess.run(["cc", "-shared", "-fPIC", injector, "-o", library], check=True, timeout=30)
+    with run_timing.step("compiler", "hosted thread start fault injector"):
+        subprocess.run(["cc", "-shared", "-fPIC", injector, "-o", library], check=True, timeout=30)
     return library
 
 
@@ -867,6 +869,18 @@ impl Drop for DropCount {
     }
 }
 
+struct DropOnCaller {
+    count: Arc<AtomicUsize>,
+    caller: std::thread::ThreadId,
+}
+
+impl Drop for DropOnCaller {
+    fn drop(&mut self) {
+        assert_eq!(std::thread::current().id(), self.caller);
+        self.count.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
 struct ObserveExit(mpsc::Sender<Result<i64, ThreadLocalError>>);
 impl Drop for ObserveExit {
     fn drop(&mut self) {
@@ -881,18 +895,36 @@ thread_local! {
 
 fn main() {
     let count = Arc::new(AtomicUsize::new(0));
-    let owned = DropCount(count.clone());
     if std::env::args_os().nth(1).is_some() {
-        let start = thread_spawn_i64(move || { drop(owned); 1 });
+        let caller = std::thread::current().id();
+        let owned = DropOnCaller { count: count.clone(), caller };
+        let start = thread_spawn_i64(move || {
+            drop(owned);
+            panic!("owned worker entered after a failed start");
+        });
         assert!(matches!(start, Err(ThreadSpawnError { os_code: Some(11) })));
         assert_eq!(count.load(Ordering::Relaxed), 1);
-        let scoped = DropCount(count.clone());
-        let start = thread_run_scoped_i64(|| { drop(scoped); 1 }, || panic!("parent ran"));
+
+        let scoped = DropOnCaller { count: count.clone(), caller };
+        let parent_count = Arc::new(AtomicUsize::new(0));
+        let parent = DropOnCaller { count: parent_count.clone(), caller };
+        let start = thread_run_scoped_i64(
+            move || {
+                drop(scoped);
+                panic!("scoped worker entered after a failed start");
+            },
+            move || {
+                drop(parent);
+                panic!("parent ran after a failed start");
+            },
+        );
         assert!(matches!(start, Err(ScopedThreadError::Start(ThreadSpawnError { os_code: Some(11) }))));
         assert_eq!(count.load(Ordering::Relaxed), 2);
+        assert_eq!(parent_count.load(Ordering::Relaxed), 1);
         return;
     }
 
+    let owned = DropCount(count.clone());
     let main_thread = std::thread::current().id();
     let main_address = thread_local_with_i64(|| 1, |value| value as *const i64 as i64).unwrap();
     let barrier = Arc::new(Barrier::new(2));
@@ -950,11 +982,16 @@ fn main() {
     assert_eq!(after_unwind, Ok(24));
 }
 """)
-    binary = directory / "thread-runtime-probe"
-    subprocess.run([compiler, "--edition=2021", source, "-o", binary], check=True, timeout=30)
-    subprocess.run([binary], check=True, timeout=10)
-    subprocess.run([binary, "expect-failure"], check=True, timeout=10,
-                   env={**os.environ, "LD_PRELOAD": str(fault_library)})
+    for level in (0, 3):
+        binary = directory / f"thread-runtime-probe-O{level}"
+        with run_timing.step("compiler", f"hosted thread lifecycle rustc O{level}"):
+            subprocess.run([compiler, "--edition=2021", "-C", f"opt-level={level}",
+                            source, "-o", binary], check=True, timeout=30)
+        with run_timing.step("scenario", f"hosted thread lifecycle O{level}"):
+            subprocess.run([binary], check=True, timeout=10)
+        with run_timing.step("scenario", f"hosted thread failed start O{level}"):
+            subprocess.run([binary, "expect-failure"], check=True, timeout=10,
+                           env={**os.environ, "LD_PRELOAD": str(fault_library)})
 
 
 def check_borrow_rejections(client, builtin_version):

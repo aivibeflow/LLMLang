@@ -257,6 +257,10 @@ fn project(
                 "callee_impl_hash": check["callee_impl_hash"],
                 "step": check["step"], "writes": check["writes"], "reads": check["reads"],
             });
+            if let Some(path) = check.get("component_path") {
+                context["component_path"] = path.clone();
+                context["root_struct_impl_hash"] = check["root_struct_impl_hash"].clone();
+            }
             if check["kind"] == "managed_region_update" {
                 context["phase"] = check["phase"].clone();
                 context["role_mapping"] = check["role_mapping"].clone();
