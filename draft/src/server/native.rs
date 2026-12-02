@@ -93,6 +93,7 @@ enum Call {
         implementation: String,
         arity: usize,
         raw_abi: bool,
+        slice_arguments: BTreeSet<usize>,
     },
 }
 
@@ -305,6 +306,7 @@ pub(super) fn call_spelling(path: &syn::Path) -> String {
 struct SourceCalls<'a> {
     names: BTreeSet<String>,
     arities: BTreeMap<String, BTreeSet<usize>>,
+    callable_parameters: BTreeSet<String>,
     atomic_arguments: BTreeMap<String, Vec<Vec<Option<String>>>>,
     thread_arguments: BTreeMap<String, Vec<Vec<host_thread::ArgumentShape>>>,
     direct: BTreeSet<ResolvedCall>,
@@ -515,7 +517,8 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
                 TokenTree::Punct(second), TokenTree::Ident(name)]
                 if first.as_char() == ':' && second.as_char() == ':'
                     && ((owner == BUILTIN && (f80_integer_direction(&name.to_string()).is_some()
-                            || name.to_string().starts_with("atomic_")))
+                            || name.to_string().starts_with("atomic_")
+                            || name == "simd_extrq_u64"))
                         || ((owner == BUILTIN || owner == "stdlib")
                             && super::simd::operation(&name.to_string()).is_some())))
         }) || native_interfaces && nodes.windows(5).any(|path| {
@@ -528,6 +531,32 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
     let native_interfaces = language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
     native_interfaces && (uses_unsafe_source(source) || uses_method_syntax(source))
         || source.parse::<TokenStream>().is_ok_and(|tokens| scan(tokens, native_interfaces))
+        || llmlang_spg::supports_simd(language_version) && uses_short_circuit(source)
+}
+
+// The checked scalar fragment does not have short-circuit operators.
+fn uses_short_circuit(source: &str) -> bool {
+    if !source.contains("&&") && !source.contains("||") {
+        return false;
+    }
+
+    #[derive(Default)]
+    struct ShortCircuit(bool);
+    impl VisitMut for ShortCircuit {
+        fn visit_expr_binary_mut(&mut self, expr: &mut syn::ExprBinary) {
+            self.0 |= matches!(expr.op, syn::BinOp::And(_) | syn::BinOp::Or(_));
+            if !self.0 {
+                visit_mut::visit_expr_binary_mut(self, expr);
+            }
+        }
+    }
+
+    let Ok(mut body) = syn::parse_str(source) else {
+        return false;
+    };
+    let mut visitor = ShortCircuit::default();
+    visitor.visit_block_mut(&mut body);
+    visitor.0
 }
 
 pub(super) fn proof_only_float_conversion(row: &Value) -> Result<bool> {
@@ -979,7 +1008,10 @@ impl VisitMut for SourceCalls<'_> {
                 } else if name == "c_offset" && self.unsafe_depth == 0 {
                     self.error.get_or_insert_with(|| validation("C pointer offset requires an unsafe block"));
                 }
-            } else if matches!(name.as_str(), "Some" | "Ok" | "Err") || io_constructor(&name) {
+            } else if matches!(name.as_str(), "Some" | "Ok" | "Err")
+                || io_constructor(&name)
+                || self.callable_parameters.contains(&name)
+            {
                 if call.args.len() != 1 {
                     self.error
                         .get_or_insert_with(|| invalid(format!("{name} requires one argument")));
@@ -1102,10 +1134,12 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
     let source = row["canonical_body"]
         .as_str()
         .ok_or_else(|| invalid("native implementation requires plain source"))?;
+    let signature = package.function_signature(row).map_err(validation)?;
     let mut calls = SourceCalls {
+        callable_parameters: callable_parameters(&signature.typed),
         language_version: &package.manifest.language_version,
         package: (package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION).then_some(package),
-        callable_kind: package.function_signature(row).map_err(validation)?.callable_kind(),
+        callable_kind: signature.callable_kind(),
         ..SourceCalls::default()
     };
     if is_syscall_wrapper(owner, row) {
@@ -1323,10 +1357,17 @@ fn resolve_source(
             let params = signature["parameters"]
                 .as_array()
                 .ok_or_else(|| invalid("missing native parameters"))?;
+            let arity = params.len();
+            if source.arities.get(&source_name).is_some_and(|counts| {
+                counts.iter().any(|count| *count != arity)
+            }) {
+                return Err(validation(format!("{source_name}: wrong native argument count")));
+            }
             Call::Source {
                 implementation: implementation.into(),
-                arity: params.len(),
+                arity,
                 raw_abi: signature["result"] == "AbiResult",
+                slice_arguments: slice_parameters(&signature),
             }
         };
         calls.insert(source_name, call);
@@ -1436,6 +1477,7 @@ struct Lower<'a> {
     language_version: &'a str,
     package: &'a Package,
     receiver: Option<syn::Ident>,
+    callable_parameters: BTreeSet<String>,
     error: Option<ServerError>,
 }
 
@@ -1720,8 +1762,15 @@ impl VisitMut for Lower<'_> {
             match direct_pin(call) {
                 Ok(pin) => {
                     let target = source_symbol(&pin.callee_impl_hash);
-                    let arguments = call.args.iter().skip(2);
-                    *expr = parse_quote!(#target(#(#arguments),*));
+                    let callee = &self.package.tables["functions"][&pin.callee_impl_hash];
+                    match self.package.function_signature(callee) {
+                        Ok(signature) => {
+                            let slice_arguments = slice_parameters(&signature.typed);
+                            let arguments = adapt_sequence_arguments(call.args.iter().skip(2), &slice_arguments);
+                            *expr = parse_quote!(#target(#(#arguments),*));
+                        }
+                        Err(error) => { self.error.get_or_insert_with(|| validation(error)); }
+                    }
                 }
                 Err(error) => {
                     self.error.get_or_insert(error);
@@ -1733,6 +1782,7 @@ impl VisitMut for Lower<'_> {
             implementation,
             arity,
             raw_abi,
+            slice_arguments,
         }) = self.calls.get(&name)
         {
             if call.args.len() != *arity {
@@ -1741,12 +1791,12 @@ impl VisitMut for Lower<'_> {
             }
             self.used.insert(name);
             let symbol = source_symbol(implementation);
-            if *raw_abi {
-                let args = &call.args;
-                *expr = parse_quote!(unsafe { #symbol(#args) });
+            let args = adapt_sequence_arguments(call.args.iter(), slice_arguments);
+            *expr = if *raw_abi {
+                parse_quote!(unsafe { #symbol(#(#args),*) })
             } else {
-                call.func = Box::new(parse_quote!(#symbol));
-            }
+                parse_quote!(#symbol(#(#args),*))
+            };
             return;
         }
         if let Some(Call::Syscall(native)) = self.calls.get(&name).cloned() {
@@ -1809,7 +1859,8 @@ impl VisitMut for Lower<'_> {
         }
         match name.as_str() {
             "Some" | "Ok" | "Err" if call.args.len() == 1 => {}
-            _ if io_constructor(&name) && call.args.len() == 1 => {}
+            _ if (io_constructor(&name) || self.callable_parameters.contains(&name))
+                && call.args.len() == 1 => {}
             "builtin__size_of" if call.args.is_empty() => {
                 let generics = &callee.path.segments.last().unwrap().arguments;
                 call.func = Box::new(parse_quote!(core::mem::size_of #generics));
@@ -1922,6 +1973,7 @@ fn lower_body(
         language_version: &package.manifest.language_version,
         package,
         receiver: native_record::receiver_binding(package, row)?.map(|(ident, _)| ident),
+        callable_parameters: callable_parameters(&package.function_signature(row).map_err(validation)?.typed),
         error: None,
     };
     lower.visit_block_mut(&mut body);
@@ -1949,6 +2001,110 @@ fn lower_body(
             .map(|call| call.callee_impl_hash.clone()),
     );
     Ok((body, resolved))
+}
+
+fn callable_parameters(signature: &Value) -> BTreeSet<String> {
+    signature["parameters"].as_array().into_iter().flatten()
+        .filter(|parameter| parameter["type"].as_str().is_some_and(|kind| kind.starts_with("Callable<")))
+        .filter_map(|parameter| parameter["name"].as_str().map(str::to_owned))
+        .collect()
+}
+
+fn slice_parameters(signature: &Value) -> BTreeSet<usize> {
+    signature["parameters"].as_array().into_iter().flatten().enumerate()
+        .filter(|(_, parameter)| {
+            parameter["type"].as_str().is_some_and(|kind| kind.starts_with("Sequence<"))
+        })
+        .map(|(index, _)| index)
+        .collect()
+}
+
+fn adapt_sequence_arguments<'a>(
+    arguments: impl Iterator<Item = &'a Expr> + 'a,
+    slice_arguments: &'a BTreeSet<usize>,
+) -> impl Iterator<Item = TokenStream> + 'a {
+    arguments.enumerate().map(|(index, argument)| {
+        if slice_arguments.contains(&index) {
+            quote!(&(#argument)[..])
+        } else {
+            quote!(#argument)
+        }
+    })
+}
+
+fn generic_library_type(
+    version: &str,
+    kind: &Type,
+    variables: &[syn::Ident],
+    parameter: bool,
+) -> Result<Type> {
+    let bad_type = || invalid("unsupported native generic signature type");
+    let Type::Path(path) = kind else {
+        return Err(bad_type());
+    };
+    let segment = path.path.segments.first().filter(|_| path.path.segments.len() == 1)
+        .ok_or_else(bad_type)?;
+    if path.qself.is_some() || path.path.leading_colon.is_some() {
+        return Err(bad_type());
+    }
+    if segment.arguments.is_empty() {
+        if variables.contains(&segment.ident) {
+            return Ok(kind.clone());
+        }
+        return library_type(version, &json!(segment.ident.to_string()), parameter);
+    }
+    let syn::PathArguments::AngleBracketed(arguments) = &segment.arguments else {
+        return Err(bad_type());
+    };
+    let args = arguments
+        .args
+        .iter()
+        .map(|argument| match argument {
+            syn::GenericArgument::Type(kind) => {
+                generic_library_type(version, kind, variables, false)
+            }
+            _ => Err(bad_type()),
+        })
+        .collect::<Result<Vec<_>>>()?;
+    match (segment.ident.to_string().as_str(), args.as_slice()) {
+        ("Option", [value]) => Ok(parse_quote!(Option<#value>)),
+        ("Result", [value, error]) => Ok(parse_quote!(Result<#value, #error>)),
+        ("Sequence", [element]) if parameter => Ok(parse_quote!(&[#element])),
+        ("Callable", [input, output]) if parameter => Ok(parse_quote!(impl FnOnce(#input) -> #output)),
+        _ => Err(bad_type()),
+    }
+}
+
+fn signature_rust_type(
+    version: &str, kind: &Value, parameter: bool, variables: &[syn::Ident],
+) -> Result<Type> {
+    if variables.is_empty() {
+        return library_type(version, kind, parameter);
+    }
+    let spelling = kind.as_str().ok_or_else(|| invalid("expected native generic signature type"))?;
+    let parsed = syn::parse_str(spelling).map_err(validation)?;
+    generic_library_type(version, &parsed, variables, parameter)
+        .or_else(|_| library_type(version, kind, parameter))
+}
+
+fn generic_variables(signature: &Value) -> Result<Vec<syn::Ident>> {
+    signature["type_parameters"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|variable| {
+            syn::parse_str::<syn::Ident>(variable.as_str().unwrap_or_default()).map_err(validation)
+        })
+        .collect()
+}
+
+pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Result<()> {
+    let variables = generic_variables(signature)?;
+    for parameter in signature["parameters"].as_array().into_iter().flatten() {
+        signature_rust_type(version, &parameter["type"], true, &variables)?;
+    }
+    signature_rust_type(version, &signature["result"], false, &variables)?;
+    Ok(())
 }
 
 pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
@@ -2060,6 +2216,7 @@ fn syscall_target(
         implementation,
         arity: 7,
         raw_abi: true,
+        ..
     }) = calls.get("builtin::syscall")
     else {
         return Err(invalid("native syscall wrapper must pin builtin.syscall"));
@@ -2278,6 +2435,8 @@ pub(super) fn lower(
             .filter_map(Value::as_str)
             .any(|kind| host_thread::local_task_type(version, kind).is_some());
         let receiver = native_record::receiver_binding(package, row)?;
+        let variables = generic_variables(&signature)?;
+        let generics = (!variables.is_empty()).then(|| quote!(<#(#variables),*>));
         if parameters
             .iter()
             .map(|parameter| &parameter["type"])
@@ -2290,7 +2449,7 @@ pub(super) fn lower(
         let parameters = parameters
             .iter()
             .map(|parameter| {
-                let kind = library_type(version, &parameter["type"], true)?;
+                let kind = signature_rust_type(version, &parameter["type"], true, &variables)?;
                 let name = parameter["name"].as_str().unwrap_or("");
                 if name == "self" {
                     if let Some((binding, mode)) = &receiver {
@@ -2303,11 +2462,7 @@ pub(super) fn lower(
                 Ok(quote!(#name: #kind))
             })
             .collect::<Result<Vec<_>>>()?;
-        let mut result = library_type(
-            &package.manifest.language_version,
-            &signature["result"],
-            false,
-        )?;
+        let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
         if super::scalar_source::supported_signature(package, row) {
             checked_arithmetic = true;
             result = parse_quote!(core::result::Result<#result, LlmlangError>);
@@ -2329,7 +2484,7 @@ pub(super) fn lower(
             owner: owners.get(&implementation).cloned().flatten(),
             name: symbol.clone(),
             public: public_sources.contains(&implementation),
-            item: parse_quote!(#unsafe_lint #inline #async_prefix #safety fn #symbol(#(#parameters),*) -> #result #body),
+            item: parse_quote!(#unsafe_lint #inline #async_prefix #safety fn #symbol #generics (#(#parameters),*) -> #result #body),
         });
         resolved_calls.insert(implementation, resolved);
     }

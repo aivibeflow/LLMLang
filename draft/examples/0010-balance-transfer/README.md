@@ -3,13 +3,15 @@
 This SPG v9 package implements [Task 0010](../../../examples/0010-balance-transfer.md).
 The program body is stored as `canonicalBody` in [functions.json](functions.json).
 The package exports `main(args: LaunchArgs) -> ExitStatus` and pins
-`builtin` version `0.3.1` for writing the report and diagnostics.
+`builtin` version `0.3.4` for writing the report and diagnostics.
+It uses `stdlib` version `0.6.3` for input validation and option handling.
 
 ## Build and run
 
 Start the [MCP server](../../docs/bootstrap.md#build-and-run-native-examples)
-on Linux x86-64. Call `import_package` with `draft/packages/builtin` and then with
-`draft/examples/0010-balance-transfer`. Pass the second import's
+on Linux x86-64. Call `import_package` with `draft/packages/builtin`,
+`draft/packages/stdlib`, and `draft/examples/0010-balance-transfer` in
+that order. Pass the example import's
 `snapshot_id` and the target `linux-x86_64` to `build_package`. Run its
 returned artifact.
 

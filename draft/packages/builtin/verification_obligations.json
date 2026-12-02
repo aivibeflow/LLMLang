@@ -1,1 +1,3 @@
-[]
+[
+{"calleeImplHash":"5c805885815b14c60a76e1ad167154680d68bd2f157802f62888ff1e206ecea0","callerImplHash":"e504fc1b0ef7df8ccaa37cf063b459ccb50e1648cb45fc124a8700012d61d211","callerRequiredContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4","kind":"call_compatibility","obligationHash":"21bed835d0d733995b842f9ee5fd4f8f3ae82d588ef639d5b993306d28123e17","verificationContextHash":"a75336e364ad60930e5bda23e767f0273c9a0317b43462e7a3158e6cad4e2d20"}
+]

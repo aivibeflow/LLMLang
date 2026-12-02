@@ -547,7 +547,8 @@ def check_primitive_boundaries(client, snapshot):
     registry = json.loads((DRAFT / "src/server/primitive_contracts.json").read_text())["contracts"]
     wrappers = json.loads((DRAFT / "packages/builtin/functions.json").read_text())
     assert {row["implementation_hash"]: row["primitive"] for row in boundaries} == {
-        row["implHash"]: registry[row["implHash"]]["primitive"] for row in wrappers
+        row["implHash"]: registry[row["implHash"]]["primitive"]
+        for row in wrappers if "builtin__" in row["canonicalBody"]
     }
     for row in boundaries:
         assert row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"], row
@@ -555,7 +556,7 @@ def check_primitive_boundaries(client, snapshot):
         assert re.fullmatch(r"sha256:[0-9a-f]{64}", row["primitive_contract_hash"]), row
     trap = next(row for row in boundaries if row["primitive"] == "builtin__trap")
     operations = [
-        {"op": "set_version", "version": "0.3.2", "expected_version": workspace["version"]},
+        {"op": "set_version", "version": "test-primitive-boundaries", "expected_version": workspace["version"]},
         contract("answer_contract", 42),
         implementation("answer", constant(42), local("answer_contract")),
         {"op": "put_function", "id": "modified_trap", "signature": "() -> Never",
@@ -580,7 +581,7 @@ def check_primitive_boundaries(client, snapshot):
 
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
     claim = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "native-proof", [
-        {"op": "set_version", "version": "0.3.2", "expected_version": workspace["version"]},
+        {"op": "set_version", "version": "test-primitive-boundaries", "expected_version": workspace["version"]},
         {"op": "put_contract", "id": "claim", "rules": [{"kind": "ensures", "predicate": True}]},
         {"op": "put_interface", "id": "trap_claim", "name": "builtin.trap_claim",
          "public_contract": local("claim")},
@@ -1279,6 +1280,7 @@ def check_floating_calls(client):
         ("wrong-method-arity", "{ input.to_bits(0) }", "unsupported LLMLang method"),
         ("old-constructor", "{ F32::from_bits(0u32) }", "has no interface"),
         ("wrong-builtin-arity", "{ builtin::to_bits_f32(input, 0) }", "wrong builtin argument count"),
+        ("wrong-library-arity", "{ libm::abs_f32(input, 0) }", "wrong native argument count"),
         ("host-function", "{ std::convert::identity(input) }", "has no interface"),
         ("host-macro", "{ vec![input][0] }", "macros are unsupported"),
         ("host-type", "{ let other: std::primitive::f32 = input; other }", "type is outside"),
@@ -1375,7 +1377,7 @@ def check_floating_calls(client):
 
     workspace = client.call("open_workspace", {"snapshot_id": primitives["snapshot_id"]})
     changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "modified-sqrt", [
-        {"op": "set_version", "version": "0.3.2", "expected_version": workspace["version"]},
+        {"op": "set_version", "version": "test-primitive-boundaries", "expected_version": workspace["version"]},
         {"op": "put_function", "id": "modified", "signature": "(value: F64) -> F64",
          "canonical_body": "{ builtin__sqrt_f64(-value) }", "provided_contract": builtin["contract_hash"]},
     ]))

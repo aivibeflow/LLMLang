@@ -50,8 +50,15 @@ The function implementation identity uses the decoded typed signature as
 part of its input with the canonical body and provided contract. Thus
 the ordered type variables affect both signature and implementation
 identity. Use the same SPG table layout for concrete and generic signatures.
-`builtin` is the only package that can author generic implementations
-in this MVP, and their bodies must reference a source primitive.
+Generic implementations in this MVP belong to `builtin` or `stdlib`.
+Only `builtin` can wrap source primitives. Both packages can provide
+ordinary LLMLang bodies. These bodies support type variables,
+`Option<T>`, `Result<T,E>`, and native concrete types. Parameter types
+also support `Sequence<T>` and `Callable<T,U>`. A sequence parameter
+borrows an array, slice, or vector as a shared slice. A callable
+parameter consumes a synchronous unary callable and can invoke it
+by its parameter name. The Rust backend infers types and checks
+borrows and moves at each use.
 
 ### Resolution and compilation
 
@@ -60,10 +67,10 @@ in this MVP, and their bodies must reference a source primitive.
    binding for the build target using the existing architecture and OS
    priority rules. Direct implementation pins to registered source
    operations are rejected.
-2. Load the selected wrapper and match its exact `ImplHash`, provided
-   contract and target against the toolchain registry. Check that the
-   entry declares the selected source operation. Check arity against the
-   operation before lowering.
+2. Load the selected implementation. For a primitive wrapper, match its
+   exact `ImplHash`, provided contract and target against the registry
+   and check that the entry declares the selected operation. For an
+   ordinary body, use its typed signature. Check arity before lowering.
 3. Record the `call_compatibility` obligation with the caller
    implementation, selected callee implementation and required
    contract. The verification context identifies the target, selected
@@ -72,15 +79,17 @@ in this MVP, and their bodies must reference a source primitive.
 4. Apply the registered receiver convention and lower the operation.
    The current Rust backend infers concrete types and checks the
    receiver, borrowing, and result use during compilation. The source
-   operation is instantiated in the caller. Generic source operations
-   have no standalone native ABI export.
+   operation is instantiated in the caller. For an ordinary generic body,
+   lower the definition to a generic Rust function and let the compiler
+   instantiate it at concrete uses. Such an export is a generic Rust
+   item and does not provide a C ABI entry point.
 
 ```mermaid
 flowchart LR
     C["Source call and operands"] --> B["Resolve interface and target binding"]
-    B --> R["Check exact wrapper and primitive contract"]
-    R --> G["Record SPG call obligation"]
-    R --> L["Specialize in the caller"]
+    B --> G["Record SPG call obligation"]
+    B --> R["Check primitive wrapper or ordinary signature"]
+    R --> L["Lower primitive or instantiate ordinary body"]
     G --> E["Revision-bound verification evidence"]
 ```
 
@@ -120,4 +129,6 @@ binders. Native execution covers one `len` interface instantiated
 for arrays of `F32` and `F16`. Migrated packages and examples exercise
 sequence, iterator, checked integer, and float operations. The MCP
 suite exercises rejected method calls, bad arity, and registered
-float proof evidence. This validates the implemented fragment.
+float proof evidence. The native integration suite exercises sequence
+borrowing, consuming result values, and invoking a move-only callback
+in an ordinary generic body.

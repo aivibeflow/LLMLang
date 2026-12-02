@@ -1,9 +1,13 @@
 [
+{"functionSignatureContent":"(value: U8) -> Bool","functionSignatureHash":"0ebd0b849279ac147dd62264672aeb4797fc24849c0516563d29eb15a240a67c"},
 {"functionSignatureContent":"(file: \"&mut File\", src: \"&[U8]\") -> Result<Unit,TransferError>","functionSignatureHash":"17001fcc30834dd81539dafcae8815a2ccf3339db4a5a7a1aabffd7035b40093"},
 {"functionSignatureContent":"(file: File) -> Result<Unit,IoError>","functionSignatureHash":"3ba20c2142c7e9e3f3b029cf9f232618310e606be947b9e080269146c951a619"},
 {"functionSignatureContent":"(file: \"&mut File\", dst: \"&mut [U8]\") -> Result<ReadOutcome,IoError>","functionSignatureHash":"501f94d2c764ac648758b32d48535ab406e153b5df6157ae84ff3a95174478a2"},
+{"functionSignatureContent":"<T>(value: Sequence<T>) -> Bool","functionSignatureHash":"8f76dc5c548137ec97e30fb6343733a98fdeda30e3bf096ca5af1d45a16d2705"},
+{"functionSignatureContent":"<T, U>(value: Option<T>, other: Callable<T,Option<U>>) -> Option<U>","functionSignatureHash":"99688789d3922a887ad12a34dbcd0a0748a186eea3dbf6d84cc29a8b1d4c473f"},
 {"functionSignatureContent":"(path: \"&Path\", options: OpenOptions) -> Result<File,IoError>","functionSignatureHash":"a841d14f3bbab07e55596d51f2a878c14f850384a97c3bf09ee08ed97cabd2a2"},
 {"functionSignatureContent":"(file: \"&mut File\", src: \"&[U8]\") -> Result<U64,IoError>","functionSignatureHash":"b629df3932ef6991019b6e671e9fefe9b065e9a0c2c9efa99739328100946361"},
 {"functionSignatureContent":"(file: \"&mut File\", from: SeekFrom) -> Result<U64,IoError>","functionSignatureHash":"b7a1fa852187ca9b1238e2940788c537948a37ba244a6e5782db12252c9ab83e"},
+{"functionSignatureContent":"<T, E>(value: Result<T,E>) -> Option<T>","functionSignatureHash":"cdf7d2288468964c3c755b1caa822103046bca9b7c289b806e4117ad42ef5038"},
 {"functionSignatureContent":"(file: \"&mut File\", dst: \"&mut [U8]\") -> Result<Unit,TransferError>","functionSignatureHash":"e4e27ff5d04308e966f3579a2fb3e5c0403d5ed34414c06035fb17a02b19da86"}
 ]

@@ -49,14 +49,13 @@
                 assert_eq!(pshufb(source, control, selected).0, expected);
             }
             for index in 0..64 {
-                for width in 0..64 {
-                    let word = 0x7654_32ff_1200_ffea;
-                    let wanted = if width == 0 { 64 } else { width };
-                    let mut expected = 0;
-                    for bit in 0..wanted.min(64 - index) {
-                        expected |= ((word >> (index + bit)) & 1) << bit;
-                    }
-                    assert_eq!(extrq(word, index, width, selected), expected);
+                for width in 1..=64 - index {
+                    let word = 0xf654_32ff_1200_ffea_u64;
+                    let expected = ((u128::from(word) >> index) % (1u128 << width)) as u64;
+                    assert_eq!(
+                        try_extrq(word, index, width, selected),
+                        (selected & SSE4A != 0).then_some(expected),
+                    );
                 }
             }
             let transport = |words: [u64; 2]| Vector(core::array::from_fn(|i| {

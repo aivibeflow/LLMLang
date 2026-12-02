@@ -1797,8 +1797,15 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             .and_then(|id| program.tables["function_signatures"].get(id))
             .and_then(|signature| signature["function_signature_content"].as_str())
             .is_some_and(|signature| signature.starts_with('<'));
-        if generic && (program.name != BUILTIN || !body.as_str().is_some_and(native::uses_source_primitive)) {
-            return Err(validation("generic functions are currently limited to source primitive wrappers in builtin"));
+        if generic {
+            if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
+                return Err(validation("generic functions are currently limited to builtin and stdlib"));
+            }
+            if !body.as_str().is_some_and(native::uses_source_primitive) {
+                let package = program.package();
+                let signature = package.function_signature(row).map_err(validation)?;
+                native::validate_generic_signature(&program.manifest.language_version, &signature.typed)?;
+            }
         }
         if program.name == BUILTIN {
             continue;
@@ -2273,7 +2280,7 @@ mod tests {
         assert!(
             (error.message.starts_with("builtin__")
                 && error.message.ends_with("(found in package stdlib)"))
-                || error.message == "generic functions are currently limited to source primitive wrappers in builtin"
+                || error.message == "generic functions are currently limited to builtin and stdlib"
         );
         assert!(!server.state.snapshots.contains_key(&id));
 

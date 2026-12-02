@@ -337,18 +337,16 @@ mod llmlang_simd {
     }
 
     #[inline]
-    pub fn simd_extrq_u64(word: u64, index: u8, length: u8) -> u64 {
-        extrq(word, index, length, features())
+    pub fn simd_try_extrq_u64(word: u64, index: u8, width: u8) -> Option<u64> {
+        try_extrq(word, index, width, features())
     }
 
-    fn extrq(word: u64, index: u8, length: u8, features: u8) -> u64 {
-        let index = index & 63;
-        let length = length & 63;
-        let width = if length == 0 { 64 } else { length }.min(64 - index);
-        if features & SSE4A != 0 {
-            unsafe { extrq_native(word, index, width) }
+    #[inline]
+    fn try_extrq(word: u64, index: u8, width: u8, features: u8) -> Option<u64> {
+        if features & SSE4A != 0 && index < 64 && width != 0 && width <= 64 - index {
+            Some(unsafe { extrq_native(word, index, width) })
         } else {
-            (word >> index) & (u64::MAX >> (64 - width))
+            None
         }
     }
 }
