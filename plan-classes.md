@@ -56,7 +56,10 @@ Parse authored names against the selected catalog. Canonicalize them to exact st
 The [qualified operation profile](draft/build/server/README.md#qualified-structure-operations)
 documents qualified calls, dot calls and local bound values for safe
 synchronous operations. The linked fixture checks exact revisions,
-ownership, and equivalent call obligations after fresh import.
+ownership, and equivalent call obligations after fresh import. Both dot
+and qualified calls evaluate an effectful receiver once, then evaluate
+two effectful arguments in source order. The native fixture checks
+their result and the final mutation trace at both optimization levels.
 
 ## C05. Generate and discharge state obligations
 
