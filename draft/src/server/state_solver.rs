@@ -377,12 +377,16 @@ fn evaluate_mutation(
                         new: &BTreeMap<String, String>,
                         writes: &[Value],
                         reads: &[Value],
-                        step: Option<usize>|
+                        step: Option<usize>,
+                        observation: Option<&Value>|
      -> Result<()> {
-        for rule in rules
-            .iter()
-            .filter(|rule| rule["check_boundary"] == boundary)
-        {
+        for rule in rules.iter().filter(|rule| {
+            if observation.is_some() {
+                rule["kind"] == "invariant"
+            } else {
+                rule["check_boundary"] == boundary
+            }
+        }) {
             let mut result = base_result(job, rule, "structure_mutation");
             result["rule_kind"] = rule["kind"].clone();
             result["write"] = if let [write] = writes {
@@ -394,6 +398,15 @@ fn evaluate_mutation(
             result["reads"] = json!(reads);
             if let Some(step) = step {
                 result["step"] = json!(step);
+            }
+            if let Some(observation) = observation {
+                result["declared_boundary"] = rule["check_boundary"].clone();
+                result["check_boundary"] = json!("observation");
+                for pin in ["callee_impl_hash", "required_contract_hash"] {
+                    if let Some(value) = observation.get(pin) {
+                        result[pin] = value.clone();
+                    }
+                }
             }
             match &entry {
                 Outcome::Unknown(reason) => unknown(&mut result, reason.clone()),
@@ -429,6 +442,21 @@ fn evaluate_mutation(
     let mut writes = Vec::new();
     let mut reads = Vec::new();
     for (index, assignment) in list(&mutation["steps"])?.iter().enumerate() {
+        if let Some(observation) = assignment.get("observe") {
+            let footprint = list(&observation["reads"])?;
+            reads.extend_from_slice(footprint);
+            boundary(
+                "observation",
+                &after,
+                &after,
+                &[],
+                footprint,
+                Some(index + 1),
+                Some(observation),
+            )?;
+            continue;
+        }
+
         let value = &assignment["value"];
         let assigned = if let Some(literal) = value.get("literal") {
             constant(literal)?
@@ -459,9 +487,20 @@ fn evaluate_mutation(
             std::slice::from_ref(write),
             footprint,
             Some(index + 1),
+            None,
         )?;
     }
-    boundary("operation_exit", &before, &after, &writes, &reads, None)?;
+    if !writes.is_empty() {
+        boundary(
+            "operation_exit",
+            &before,
+            &after,
+            &writes,
+            &reads,
+            None,
+            None,
+        )?;
+    }
     Ok(reports)
 }
 
