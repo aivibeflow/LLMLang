@@ -133,6 +133,13 @@ observes pending readiness after a cancellation request and ready status
 after cleanup. The runtime test checks the view during the frame destructor
 and verifies that multiple observers leave the executor's result intact.
 
+The same profile supports asynchronous readiness waits over an admitted
+completion view. Publication wakes registered waiters after cleanup.
+A false wake triggers another readiness check, and dropping a cancelled
+waiter unregisters it without changing the target. The MCP fixture
+awaits a normal and a cancelled peer and checks the pair executor's
+results. Deadline arbitration and general joins remain pending.
+
 ## T11. Implement FLS and the shared `errno` context
 
 **Implement.** Add stable per-task storage and `FiberLocal<T>.with` with the same scoped access discipline as TLS. Install current task in OS TLS before each execution interval, including cleanup, and restore the previous context on departure. Scope nesting and nested await retain task identity. Explicit spawn gets independent FLS. Reject slot reentry and escape, and destroy initialized slots in reverse order without permitting reinitialization during teardown. Reserve an eagerly initialized C `int` errno slot in both task and thread contexts. Use one selector for LLMLang and `__errno_location()`. The accessor makes no scheduler transition and requires no lazy heap allocation.
