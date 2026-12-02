@@ -56,3 +56,37 @@ validation rejects zero before considering a transfer.
 Process cases check the published state and report bytes for the task
 scenarios, including a combined balance above the unsigned range and
 a report write failure. [Verify the workspace](../../docs/server.md#verify-executable-contracts)
+
+## Managed transaction variant
+
+The [MCP authoring fixture](managed.py) publishes the same transfer as a
+managed transaction in edition 2.5.8.1.1. Each transfer starts with two
+`Account` values and an empty journal. The domain contract checks the
+initial journal on admission and checks the candidate balances and
+journal at commit. A successful update publishes both balances and one
+reconciled entry. The failure fixture stages the two balance changes and a
+mismatched journal credit. The contract refuses publication, so the region
+still holds both original balances and an empty journal.
+
+Call `publish(call)` with an MCP client method that accepts a tool name
+and argument object. It returns the committed snapshot metadata and the
+exact result structure revision. In a fresh server, import the returned
+`package_path` and build that snapshot with target `linux-x86_64` and
+`artifact_kind` set to `c_shared`. Compile the [C driver](managed_cli.c)
+with the generated header, result revision and shared library. For
+example, after setting `header`, `result_revision`, and `artifact` to
+those values, run the following command.
+
+```sh
+cc -std=c17 -include "$header" \
+  -DTRANSFER_RESULT="llmlang_record_${result_revision}" \
+  draft/examples/0010-balance-transfer/managed_cli.c "$artifact" -o managed-transfer
+./managed-transfer 100 50 30
+```
+
+The driver handles input parsing and reporting, including write failures.
+The managed contracts run at runtime within the LLMLang transfer.
+The [native suite](../../build/server/tests/native_build_e2e.py) uses the
+same CLI cases for both entry points and tests the full journal and
+rollback through an independently compiled C client. It builds and runs
+the managed variant with optimization both disabled and enabled.

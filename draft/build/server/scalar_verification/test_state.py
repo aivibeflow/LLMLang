@@ -90,6 +90,30 @@ class StateCompatibilityTests(unittest.TestCase):
         self.assertEqual(check["rule_hashes"], ["rule"])
         self.assertEqual(check["reason"], "verification time limit")
 
+    def test_expired_composition_check_blocks_verification(self):
+        structures = {
+            "outer": {"canonical_declaration": {
+                "parents": [{"name": "nested", "struct_impl_hash": "inner"}], "fields": [],
+            }},
+            "inner": {"canonical_declaration": {"parents": [], "fields": []}},
+        }
+        request = {
+            "action": "verify",
+            "package": {"tables": {"structures": structures, "functions": {}}},
+            "state_composition": {"roots": ["outer"], "contracts": {
+                pin: {"contract_hash": pin, "rules": [{
+                    "rule_hash": pin, "predicate": {"op": "bool", "value": True},
+                }]} for pin in structures
+            }},
+        }
+        with patch.object(state.time, "monotonic", side_effect=[100, 131]):
+            result = scalar.handle(request)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["report"]["status"], "UNKNOWN")
+        check, = result["report"]["state_composition_checks"]
+        self.assertEqual(check["struct_impl_hash"], "outer")
+        self.assertEqual(check["reason"], "verification time limit")
+
     def test_explicit_compatibility_modes_preserve_mutation_obligations(self):
         predicate = {"op": "binary", "operator": "ge",
                      "left": {"op": "field", "role": "self", "path": ["balance"], "state": "current"},

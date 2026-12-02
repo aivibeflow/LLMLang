@@ -15,6 +15,7 @@ mod f80_literal;
 mod float_verification;
 mod native;
 mod native_record;
+mod native_region;
 mod native_constant;
 mod native_resource;
 mod native_methods;
@@ -1114,6 +1115,7 @@ impl Server {
         let obligations = verification_report::behavioral_checks(package, &checked);
         let mut floating_jobs = Vec::new();
         let mut state_compatibility_jobs = Vec::new();
+        let mut state_composition = Value::Null;
         let mut state_construction_jobs = Vec::new();
         let mut state_mutation_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
@@ -1179,9 +1181,39 @@ impl Server {
                             }
                         }
                     }
+                    let composed: Vec<_> = program.tables["structures"].iter()
+                        .filter(|(_, row)| {
+                            let declaration = &row["canonical_declaration"];
+                            declaration["parents"].as_array().is_some_and(|parents| !parents.is_empty())
+                                || declaration["fields"].as_array().is_some_and(|fields| {
+                                    fields.iter().any(|field| field["type"].get("struct_impl_hash").is_some())
+                                })
+                        })
+                        .map(|(hash, _)| hash)
+                        .collect();
+                    if !composed.is_empty() {
+                        let contracts: BTreeMap<_, _> = package.tables["structures"].iter()
+                            .filter_map(|(structure, row)| {
+                                let contract = row["contract_hash"].as_str()?;
+                                let signature = &package.tables["contracts"][contract]["state_signature"];
+                                if signature["compatibility"] != "static" {
+                                    return None;
+                                }
+                                let rules = rules_by_contract.get(contract)?.iter()
+                                    .filter(|rule| rule["kind"] == "invariant")
+                                    .collect::<Vec<_>>();
+                                (!rules.is_empty()).then(|| (structure, json!({
+                                    "contract_hash": contract, "rules": rules,
+                                })))
+                            })
+                            .collect();
+                        if !contracts.is_empty() {
+                            state_composition = json!({"roots": composed, "contracts": contracts});
+                        }
+                    }
                 }
                 let mut modeled = Vec::new();
-                let mut observed = BTreeMap::<&str, BTreeSet<(String, String)>>::new();
+                let mut modeled_calls = BTreeMap::<&str, BTreeSet<(String, String)>>::new();
                 for &hash in &checked {
                     let checks = verification_report::structure_checks(
                         package, hash, &rules_by_contract,
@@ -1222,11 +1254,14 @@ impl Server {
                                 }
                                 state_verification::Body::Mutation(mutation) => {
                                     for step in mutation["steps"].as_array().into_iter().flatten() {
+                                        let Some(call) = step.get("observe").or_else(|| step.get("exclusive_call")) else {
+                                            continue;
+                                        };
                                         if let (Some(callee), Some(required)) = (
-                                            step["observe"]["callee_impl_hash"].as_str(),
-                                            step["observe"]["required_contract_hash"].as_str(),
+                                            call["callee_impl_hash"].as_str(),
+                                            call["required_contract_hash"].as_str(),
                                         ) {
-                                            observed.entry(hash).or_default().insert((callee.into(), required.into()));
+                                            modeled_calls.entry(hash).or_default().insert((callee.into(), required.into()));
                                         }
                                     }
                                     job["mutation"] = mutation;
@@ -1239,18 +1274,17 @@ impl Server {
                         }
                     }
                 }
-                // Gate every incoming contracted-state call except the exact shared
-                // projections already proved at their call sites.
+                // Contracted-state calls can proceed when their exact call sites are modeled.
                 for (callee, checks) in modeled {
                     for (&caller, callees) in &edges {
                         if !checked.contains(caller) || !callees.contains(&callee) {
                             continue;
                         }
-                        if let (Some(pins), Some(observations)) = (call_pins.get(caller), observed.get(caller)) {
+                        if let (Some(pins), Some(calls)) = (call_pins.get(caller), modeled_calls.get(caller)) {
                             let mut requirements = pins.iter().filter(|(hash, _)| *hash == callee).peekable();
                             if requirements.peek().is_some() && requirements.all(|&(hash, contract)| {
-                                observations.iter().any(|(observed_hash, required)| {
-                                    observed_hash == hash && required == contract
+                                calls.iter().any(|(callee_hash, required)| {
+                                    callee_hash == hash && required == contract
                                 })
                             }) {
                                 continue;
@@ -1365,6 +1399,7 @@ impl Server {
                 }
             }
             if checked.is_empty() && floating_jobs.is_empty() && state_compatibility_jobs.is_empty()
+                && state_composition.is_null()
                 && state_construction_jobs.is_empty()
                 && state_mutation_jobs.is_empty()
                 && concurrency_jobs.is_empty()
@@ -1448,6 +1483,7 @@ impl Server {
             "version_hash": version_hash,
             "floating_jobs": floating_jobs,
             "state_compatibility_jobs": state_compatibility_jobs,
+            "state_composition": state_composition,
             "state_construction_jobs": state_construction_jobs,
             "state_mutation_jobs": state_mutation_jobs,
             "concurrency_jobs": concurrency_jobs,
@@ -1824,7 +1860,7 @@ impl Server {
         let mut package = self.validate(program)?;
         let c_shared = args.artifact_kind == ArtifactKind::CShared;
         let (output, header) = self.native_output_for(program, &mut package, target, c_shared)?;
-        native::compile(&output, &staged, c_shared, args.optimize, &args.native_archives)?;
+        let runtime = native::compile(&output, &staged, c_shared, args.optimize, &args.native_archives)?;
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
             return Err(ServerError::new(
@@ -1845,6 +1881,13 @@ impl Server {
             "artifact": artifact, "exports": exports, "verification_status": "unchecked"});
         if !output.imports.is_empty() {
             response["native_imports"] = json!(output.imports);
+        }
+        if let Some(runtime) = runtime {
+            let soname = runtime.file_name().and_then(|name| name.to_str())
+                .expect("ASCII runtime provider filename");
+            let destination = artifact.with_file_name(soname);
+            fs::rename(&runtime, &destination)?;
+            response["runtime_provider"] = json!({"soname": soname, "artifact": destination});
         }
         if executable {
             let debug = native::split_debug(&staged, &name)?;

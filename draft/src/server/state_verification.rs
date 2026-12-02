@@ -4,7 +4,7 @@ use super::{native, native_record, validation, Package, Result};
 use llmlang_spg::structure::{receiver_type, Declaration, MemberType, ReceiverMode};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
-use syn::{Expr, Lit, Member, Stmt, UnOp};
+use syn::{Expr, Lit, Member, Pat, Stmt, UnOp};
 
 pub(super) type CallPins<'a> = BTreeSet<(&'a str, &'a str)>;
 
@@ -74,10 +74,9 @@ pub(super) fn extract(
                 && receiver["name"] == "self"
                 && receiver_type(&receiver["type"]) == Some((hash, ReceiverMode::Exclusive)) =>
         {
-            let observer = |call: &syn::ExprCall| {
-                observation(package, call, hash, &declaration, pins?)
-            };
-            Ok(mutation(statements, &declaration, parameters, observer).map(Body::Mutation))
+            let resolve_call =
+                |call: &syn::ExprCall| state_call(package, call, hash, &declaration, pins?);
+            Ok(mutation_with_field_aliases(statements, &declaration, parameters, resolve_call).map(Body::Mutation))
         }
         (_, [_]) if checks.iter().any(|check| check["rule_kind"] == "invariant") => {
             let Some(field) = shared_projection(package, row, &signature, hash, &declaration) else {
@@ -127,6 +126,165 @@ fn construction(
     Some(json!({"fields": fields, "field_arguments": arguments, "parameters": parameters}))
 }
 
+struct FieldAlias<'a> {
+    place: &'a Expr,
+    field: String,
+    writable: bool,
+    last_use: Option<usize>,
+}
+
+impl FieldAlias<'_> {
+    fn overlaps(&self, field: &str, step: usize, write: bool) -> bool {
+        self.field == field
+            && (self.writable || write)
+            && self.last_use.is_some_and(|last_use| last_use >= step)
+    }
+}
+
+fn mutation_with_field_aliases(
+    statements: &[Stmt],
+    declaration: &Declaration,
+    parameters: &[Value],
+    observer: impl Fn(&syn::ExprCall) -> Option<Value>,
+) -> Option<Value> {
+    let has_aliases = statements.iter().any(|statement| matches!(
+        statement, Stmt::Local(local)
+            if local.init.as_ref().is_some_and(|init| matches!(init.expr.as_ref(), Expr::Reference(_)))
+    ));
+    if !has_aliases {
+        return mutation(statements, declaration, parameters, observer);
+    }
+
+    // A direct borrow of a scalar field has no state effect. Resolve each
+    // dereference to its exact receiver field before deriving the footprint.
+    let mut last_uses = BTreeMap::new();
+    for (index, statement) in statements.iter().enumerate() {
+        let operands: &[&Expr] = match statement {
+            Stmt::Expr(Expr::Assign(write), _) => &[&write.left, &write.right],
+            Stmt::Local(local) => &[&local.init.as_ref()?.expr],
+            _ => &[],
+        };
+        for name in operands.iter().filter_map(|expr| dereference(expr)) {
+            last_uses.insert(name, index);
+        }
+    }
+    let mut aliases = BTreeMap::<String, FieldAlias<'_>>::new();
+    let mut expanded = Vec::new();
+    let mut scalar_locals = std::collections::BTreeSet::new();
+    for (index, statement) in statements.iter().enumerate() {
+        match statement {
+            Stmt::Local(local) => {
+                let syn::Pat::Ident(binding) = &local.pat else {
+                    return None;
+                };
+                let initializer = local.init.as_ref()?;
+                let name = binding.ident.to_string();
+                let Expr::Reference(reference) = initializer.expr.as_ref() else {
+                    if aliases.contains_key(&name) {
+                        return None;
+                    }
+                    scalar_locals.insert(name);
+                    let mut scalar = local.clone();
+                    *scalar.init.as_mut()?.expr = alias_place(&initializer.expr, &aliases, index, false)?.clone();
+                    expanded.push(Stmt::Local(scalar));
+                    continue;
+                };
+                if name == "self"
+                    || binding.by_ref.is_some()
+                    || binding.mutability.is_some()
+                    || binding.subpat.is_some()
+                    || initializer.diverge.is_some()
+                    || scalar_locals.contains(&name)
+                    || parameters.iter().any(|parameter| parameter["name"] == name)
+                {
+                    return None;
+                }
+                let field = receiver_field(&reference.expr)?;
+                field_kind(declaration, &field)?;
+                let writable = reference.mutability.is_some();
+                if aliases
+                    .values()
+                    .any(|alias| alias.overlaps(&field, index, writable))
+                {
+                    return None;
+                }
+                let alias = FieldAlias {
+                    place: &reference.expr,
+                    field,
+                    writable,
+                    last_use: last_uses.get(&name).copied(),
+                };
+                if aliases.insert(name, alias).is_some() {
+                    return None;
+                }
+            }
+            Stmt::Expr(Expr::Assign(write), semi) => {
+                let mut assignment = write.clone();
+                *assignment.left = alias_place(&write.left, &aliases, index, true)?.clone();
+                *assignment.right = alias_place(&write.right, &aliases, index, false)?.clone();
+                expanded.push(Stmt::Expr(Expr::Assign(assignment), *semi));
+            }
+            Stmt::Expr(Expr::Call(_), Some(_))
+                if aliases.values().all(|alias| alias.last_use.is_none_or(|last| last < index)) =>
+            {
+                expanded.push(statement.clone());
+            }
+            _ => return None,
+        }
+    }
+    if expanded.is_empty() {
+        return None;
+    }
+    mutation(&expanded, declaration, parameters, observer)
+}
+
+fn alias_place<'a>(
+    expression: &'a Expr,
+    aliases: &BTreeMap<String, FieldAlias<'a>>,
+    index: usize,
+    write: bool,
+) -> Option<&'a Expr> {
+    let expression = operand(expression);
+    if let Some(name) = dereference(expression) {
+        let alias = aliases.get(&name)?;
+        return (!write || alias.writable).then_some(alias.place);
+    }
+    if let Some(field) = receiver_field(expression) {
+        // A direct assignment writes only after the right-hand side has read
+        // its operands. A borrow whose final use was that read has ended.
+        let access = index + usize::from(write);
+        if aliases
+            .values()
+            .any(|alias| alias.overlaps(&field, access, write))
+        {
+            return None;
+        }
+    }
+    Some(expression)
+}
+
+fn dereference(expression: &Expr) -> Option<String> {
+    let Expr::Unary(unary) = operand(expression) else {
+        return None;
+    };
+    if !matches!(unary.op, UnOp::Deref(_)) {
+        return None;
+    }
+    let Expr::Path(path) = operand(&unary.expr) else {
+        return None;
+    };
+    let name = path.path.get_ident().filter(|_| path.qself.is_none())?;
+    Some(name.to_string())
+}
+
+fn operand(expression: &Expr) -> &Expr {
+    match expression {
+        Expr::Paren(wrapped) => operand(&wrapped.expr),
+        Expr::Group(wrapped) => operand(&wrapped.expr),
+        _ => expression,
+    }
+}
+
 fn scalar_parameters(parameters: &[Value]) -> Option<BTreeMap<&str, &str>> {
     parameters
         .iter()
@@ -146,21 +304,68 @@ fn mutation(
     statements: &[Stmt],
     declaration: &Declaration,
     parameters: &[Value],
-    observation: impl Fn(&syn::ExprCall) -> Option<Value>,
+    resolve_call: impl Fn(&syn::ExprCall) -> Option<Value>,
 ) -> Option<Value> {
     let parameters = scalar_parameters(parameters)?;
-    let steps = statements
+    let mut scope = MutationScope {
+        declaration,
+        parameters: &parameters,
+        locals: BTreeMap::new(),
+    };
+    let mut steps = Vec::new();
+    let mut has_record_write = false;
+    let mut exclusive_calls = 0;
+    for statement in statements {
+        let step = match statement {
+            Stmt::Local(local) => scope.define(local)?,
+            Stmt::Expr(Expr::Assign(write), _) => scope.assign(write)?,
+            Stmt::Expr(Expr::Call(call), Some(_)) => resolve_call(call)?,
+            _ => return None,
+        };
+        has_record_write |= step.get("write").is_some();
+        exclusive_calls += usize::from(step.get("exclusive_call").is_some());
+        steps.push(step);
+    }
+    (exclusive_calls == 1 || (exclusive_calls == 0 && has_record_write)).then(|| json!({"steps": steps, "parameters": parameters}))
+}
+
+fn exclusive_assignments(
+    package: &Package,
+    row: &Value,
+    signature: &Value,
+    hash: &str,
+    declaration: &Declaration,
+) -> Option<Vec<Value>> {
+    let [receiver] = signature["parameters"].as_array()?.as_slice() else {
+        return None;
+    };
+    if receiver["name"] != "self"
+        || receiver_type(&receiver["type"]) != Some((hash, ReceiverMode::Exclusive))
+        || signature["result"] != "Unit"
+        || signature.get("callable_kind").is_some()
+        || signature.get("type_parameters").is_some()
+        || native::requires_unsafe_call(&package.manifest.language_version, signature, row)
+    {
+        return None;
+    }
+    let body: syn::Block = syn::parse_str(row["canonical_body"].as_str()?).ok()?;
+    if body.stmts.is_empty() {
+        return None;
+    }
+    let scope = MutationScope {
+        declaration,
+        parameters: &BTreeMap::new(),
+        locals: BTreeMap::new(),
+    };
+    body.stmts
         .iter()
         .map(|statement| {
-            match statement {
-                Stmt::Expr(Expr::Assign(write), _) => assignment(write, declaration, &parameters),
-                Stmt::Expr(Expr::Call(call), Some(_)) => observation(call),
-                _ => None,
-            }
+            let Stmt::Expr(Expr::Assign(write), _) = statement else {
+                return None;
+            };
+            scope.assign(write)
         })
-        .collect::<Option<Vec<_>>>()?;
-    steps.iter().any(|step| step.get("write").is_some())
-        .then(|| json!({"steps": steps, "parameters": parameters}))
+        .collect()
 }
 
 fn shared_projection(
@@ -194,7 +399,7 @@ fn shared_projection(
     (signature["result"] == field_kind(declaration, &field)?).then_some(field)
 }
 
-fn observation(
+fn state_call(
     package: &Package,
     call: &syn::ExprCall,
     hash: &str,
@@ -213,8 +418,7 @@ fn observation(
     let Expr::Unary(reborrow) = argument.expr.as_ref() else {
         return None;
     };
-    if argument.mutability.is_some()
-        || !matches!(reborrow.op, UnOp::Deref(_))
+    if !matches!(reborrow.op, UnOp::Deref(_))
         || !matches!(reborrow.expr.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.is_ident("self"))
     {
         return None;
@@ -225,42 +429,135 @@ fn observation(
     }
     let row = package.tables["functions"].get(&pin.callee_impl_hash)?;
     let signature = package.function_signature(row).ok()?.typed;
-    let field = shared_projection(package, row, &signature, hash, declaration)?;
-    Some(json!({"observe": {
-        "reads": [[field]],
+    let mut context = json!({
         "callee_impl_hash": pin.callee_impl_hash,
         "required_contract_hash": pin.required_contract_hash,
-    }}))
+    });
+    if argument.mutability.is_some() {
+        context["steps"] = json!(exclusive_assignments(package, row, &signature, hash, declaration)?);
+        Some(json!({"exclusive_call": context}))
+    } else {
+        let field = shared_projection(package, row, &signature, hash, declaration)?;
+        context["reads"] = json!([[field]]);
+        Some(json!({"observe": context}))
+    }
 }
 
-fn assignment(
-    write: &syn::ExprAssign,
-    declaration: &Declaration,
-    parameters: &BTreeMap<&str, &str>,
-) -> Option<Value> {
-    let field = receiver_field(&write.left)?;
-    let kind = field_kind(declaration, &field)?;
-    let mut reads = Vec::new();
-    let value = if let Some(value) = literal(kind, &write.right) {
-        json!({"literal": value})
-    } else if let Some(source) = receiver_field(&write.right) {
-        if field_kind(declaration, &source)? != kind {
+struct MutationScope<'a> {
+    declaration: &'a Declaration,
+    parameters: &'a BTreeMap<&'a str, &'a str>,
+    locals: BTreeMap<String, ScalarLocal>,
+}
+
+struct ScalarLocal {
+    kind: String,
+    writable: bool,
+}
+
+impl MutationScope<'_> {
+    fn define(&mut self, local: &syn::Local) -> Option<Value> {
+        let Pat::Ident(binding) = &local.pat else {
+            return None;
+        };
+        let initializer = local.init.as_ref()?;
+        if binding.ident == "self"
+            || binding.by_ref.is_some()
+            || binding.subpat.is_some()
+            || initializer.diverge.is_some()
+        {
             return None;
         }
-        reads.push(vec![source.clone()]);
-        json!({"field": source})
-    } else {
-        json!({"parameter": parameter(&write.right, kind, parameters)?})
+        let name = binding.ident.to_string();
+        let (kind, value, reads) = self.operand(&initializer.expr, None)?;
+        self.locals.insert(
+            name.clone(),
+            ScalarLocal {
+                kind,
+                writable: binding.mutability.is_some(),
+            },
+        );
+        Some(json!({"bind_local": name, "reads": reads, "value": value}))
+    }
+
+    fn assign(&self, write: &syn::ExprAssign) -> Option<Value> {
+        if let Some(name) = receiver_field(&write.left) {
+            let kind = field_kind(self.declaration, &name)?;
+            let (_, value, reads) = self.operand(&write.right, Some(kind))?;
+            return Some(json!({"write": [name], "reads": reads, "value": value}));
+        }
+        let name = scalar_name(&write.left)?;
+        let local = self.locals.get(&name).filter(|local| local.writable)?;
+        let (_, value, reads) = self.operand(&write.right, Some(&local.kind))?;
+        Some(json!({"bind_local": name, "reads": reads, "value": value}))
+    }
+
+    fn operand(
+        &self,
+        expression: &Expr,
+        expected: Option<&str>,
+    ) -> Option<(String, Value, Vec<Vec<String>>)> {
+        let expression = match expression {
+            Expr::Paren(wrapped) => return self.operand(&wrapped.expr, expected),
+            Expr::Group(wrapped) => return self.operand(&wrapped.expr, expected),
+            expression => expression,
+        };
+        let (kind, value, reads) = if let Some(name) = receiver_field(expression) {
+            let kind = field_kind(self.declaration, &name)?;
+            (kind, json!({"field": name}), vec![vec![name]])
+        } else if let Some(name) = scalar_name(expression) {
+            if let Some(local) = self.locals.get(&name) {
+                (local.kind.as_str(), json!({"local": name}), Vec::new())
+            } else {
+                (
+                    *self.parameters.get(name.as_str())?,
+                    json!({"parameter": name}),
+                    Vec::new(),
+                )
+            }
+        } else {
+            let kind = expected.or_else(|| suffixed_literal_kind(expression))?;
+            (
+                kind,
+                json!({"literal": literal(kind, expression)?}),
+                Vec::new(),
+            )
+        };
+        expected
+            .is_none_or(|expected| expected == kind)
+            .then(|| (kind.into(), value, reads))
+    }
+}
+
+fn suffixed_literal_kind(expression: &Expr) -> Option<&'static str> {
+    let expression = match expression {
+        Expr::Unary(unary) if matches!(unary.op, UnOp::Neg(_)) => unary.expr.as_ref(),
+        expression => expression,
     };
-    Some(json!({"write": [field], "reads": reads, "value": value}))
+    let Expr::Lit(expression) = expression else {
+        return None;
+    };
+    match &expression.lit {
+        Lit::Bool(_) => Some("Bool"),
+        Lit::Int(value) => ["I8", "I16", "I32", "I64", "U8", "U16", "U32", "U64"]
+            .into_iter()
+            .find(|kind| llmlang_spg::scalar_integer_kind(kind) == Some(value.suffix())),
+        _ => None,
+    }
 }
 
 fn parameter(expression: &Expr, kind: &str, parameters: &BTreeMap<&str, &str>) -> Option<String> {
+    let name = scalar_name(expression)?;
+    (parameters.get(name.as_str()).copied() == Some(kind)).then_some(name)
+}
+
+fn scalar_name(expression: &Expr) -> Option<String> {
     let Expr::Path(path) = expression else {
         return None;
     };
-    let name = path.path.get_ident().filter(|_| path.qself.is_none())?.to_string();
-    (parameters.get(name.as_str()).copied() == Some(kind)).then_some(name)
+    path.path
+        .get_ident()
+        .filter(|_| path.qself.is_none())
+        .map(ToString::to_string)
 }
 
 fn receiver_field(expression: &Expr) -> Option<String> {

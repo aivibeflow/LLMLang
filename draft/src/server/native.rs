@@ -94,6 +94,7 @@ enum Call {
         arity: usize,
         raw_abi: bool,
         slice_arguments: BTreeSet<usize>,
+        suspending: bool,
     },
 }
 
@@ -318,6 +319,8 @@ struct SourceCalls<'a> {
     awaited_direct: BTreeSet<ResolvedCall>,
     closure_names: BTreeSet<String>,
     closure_direct: BTreeSet<ResolvedCall>,
+    offload_names: BTreeSet<String>,
+    offload_direct: BTreeSet<ResolvedCall>,
     closure_depth: usize,
     fiber_entry: bool,
     fiber_entry_names: BTreeSet<String>,
@@ -612,6 +615,7 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
                 || matches!(token, TokenTree::Literal(value) if value.to_string().ends_with("f80"))
                 || native_interfaces && matches!(token, TokenTree::Ident(name)
                     if name == "c_invoke" || name == "CFunction" || c_pointer_intrinsic(&name.to_string()).is_some()
+                        || super::native_region::intrinsic(&name.to_string())
                         || llmlang_spg::c_pointer_constructor(&name.to_string()))
         }) || nodes.windows(4).any(|path| {
             matches!(path, [TokenTree::Ident(owner), TokenTree::Punct(first),
@@ -1099,6 +1103,18 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
+            let is_offload = matches!(name.as_str(), "builtin::task_offload_i64" | "builtin::task_offload_libc_i64");
+            if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && super::native_region::intrinsic(&name)
+            {
+                if let Err(error) = super::native_region::lower(
+                    self.package.expect("package native source"), &name, call,
+                ) {
+                    self.error.get_or_insert(error);
+                }
+                visit_mut::visit_expr_call_mut(self, call);
+                return;
+            }
             if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && matches!(name.as_str(), "bind_method" | "call_bound")
             {
@@ -1243,8 +1259,45 @@ impl VisitMut for SourceCalls<'_> {
             if let Expr::Path(path) = call.func.as_mut() {
                 visit_mut::visit_expr_path_mut(self, path);
             }
+            if is_offload {
+                let entry = call.args.first().and_then(|argument| {
+                    let Expr::Closure(closure) = argument else { return None };
+                    if closure.capture.is_none() || closure.asyncness.is_some() || !closure.inputs.is_empty() {
+                        return None;
+                    }
+                    let Expr::Call(entry) = closure.body.as_ref() else { return None };
+                    let Expr::Path(path) = entry.func.as_ref() else { return None };
+                    if !entry.args.iter().all(|arg| match arg {
+                        Expr::Lit(_) => true,
+                        Expr::Path(path) => path.qself.is_none() && path.path.get_ident().is_some(),
+                        _ => false,
+                    }) {
+                        return None;
+                    }
+                    Some((entry, call_spelling(&path.path)))
+                });
+                match entry {
+                    Some((entry, name)) if name == "call" => match direct_pin(entry) {
+                        Ok(pin) => { self.offload_direct.insert(pin); }
+                        Err(error) => { self.error.get_or_insert(error); }
+                    },
+                    Some((_, name))
+                        if !name.starts_with("builtin::")
+                            && !name.starts_with("builtin__")
+                            && !self.callable_parameters.contains(&name) =>
+                    {
+                        self.offload_names.insert(name);
+                    }
+                    _ => {
+                        self.error.get_or_insert_with(|| validation(
+                            "task offload requires a zero-argument move closure making one direct call",
+                        ));
+                    }
+                }
+            }
             for (index, argument) in call.args.iter_mut().enumerate() {
-                if name == "builtin::task_run_fiber_pair_i64" && index == 0
+                if matches!((name.as_str(), index), ("builtin::task_run_fiber_pair_i64", 0)
+                    | ("builtin::task_run_cancellable_fiber_pair_i64", 1))
                     && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 {
                     self.visit_fiber_entry(argument);
@@ -1364,6 +1417,9 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         }
     } else {
         let mut body = prepared_body(package, row, catalog)?;
+        if calls.package.is_some() && source.contains("region_admit") {
+            super::native_region::check_local_fields(&mut body)?;
+        }
         calls.visit_block_mut(&mut body);
     }
     if let Some(error) = calls.error.take() {
@@ -1398,6 +1454,22 @@ fn check_fiber_entry_signature(signature: &llmlang_spg::FunctionSignature) -> Re
         return Err(validation("fiber entry requires a provider with signature () -> I64 effects(suspends)"));
     }
     Ok(())
+}
+
+fn check_offload_target(signature: &llmlang_spg::FunctionSignature) -> Result<()> {
+    let scalar_parameters = signature.typed["parameters"].as_array().is_some_and(|parameters| {
+        parameters.iter().all(|parameter| parameter["type"].as_str().is_some_and(|kind| {
+            matches!(kind, "Bool" | "Usize") || llmlang_spg::scalar_integer_kind(kind).is_some()
+        }))
+    });
+    if signature.callable_kind() == llmlang_spg::CallableKind::Synchronous
+        && signature.typed.get("type_parameters").is_none()
+        && signature.typed["result"] == "I64"
+        && scalar_parameters
+    {
+        return Ok(());
+    }
+    Err(validation("task offload requires a concrete synchronous provider returning I64 and taking only scalar arguments"))
 }
 
 pub(super) fn interface_call<'a>(name: &str, catalog: &'a Catalog) -> Result<&'a InterfaceBinding> {
@@ -1504,6 +1576,9 @@ fn resolve_source(
         }
         check_direct_target(callee)?;
         let signature = package.function_signature(callee).map_err(validation)?;
+        if source.offload_direct.contains(pin) {
+            check_offload_target(&signature)?;
+        }
         if source.safe_direct.contains(pin)
             && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee) {
             return Err(validation("calls to unsafe functions require an unsafe block"));
@@ -1550,6 +1625,9 @@ fn resolve_source(
             super::syscall_contracts::resource_boundary(package, callee, target, &primitive, *operation)?;
         }
         let signature = package.function_signature(callee).map_err(validation)?;
+        if source.offload_names.contains(&source_name) {
+            check_offload_target(&signature)?;
+        }
         if source.safe_names.contains(&source_name)
             && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee)
         {
@@ -1573,6 +1651,7 @@ fn resolve_source(
         if fiber_entry {
             check_fiber_entry_signature(&signature)?;
         }
+        let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
         let call = if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
             && namespace == BUILTIN && name.starts_with("atomic_")
@@ -1645,6 +1724,7 @@ fn resolve_source(
                 arity,
                 raw_abi: signature["result"] == "AbiResult",
                 slice_arguments: slice_parameters(&signature),
+                suspending,
             }
         };
         calls.insert(source_name, call);
@@ -1725,6 +1805,7 @@ struct RuntimeRequirements {
     host_pthreads: bool,
     local_tasks: bool,
     stackful: bool,
+    managed_regions: bool,
     libc_errno: bool,
     libc_raw_io: bool,
     requires_io_types: bool,
@@ -1757,6 +1838,8 @@ struct Lower<'a> {
     package: &'a Package,
     receiver: Option<syn::Ident>,
     callable_parameters: BTreeSet<String>,
+    suspending: bool,
+    closure_depth: usize,
     error: Option<ServerError>,
 }
 
@@ -1807,6 +1890,20 @@ impl Lower<'_> {
 }
 
 impl VisitMut for Lower<'_> {
+    fn visit_expr_closure_mut(&mut self, expr: &mut syn::ExprClosure) {
+        self.closure_depth += 1;
+        visit_mut::visit_expr_closure_mut(self, expr);
+        self.closure_depth -= 1;
+    }
+
+    fn visit_expr_return_mut(&mut self, expr: &mut syn::ExprReturn) {
+        visit_mut::visit_expr_return_mut(self, expr);
+        if self.suspending && self.closure_depth == 0 {
+            let value = expr.expr.take().unwrap_or_else(|| Box::new(parse_quote!(())));
+            expr.expr = Some(Box::new(parse_quote!(core::option::Option::Some(#value))));
+        }
+    }
+
     fn visit_expr_path_mut(&mut self, expr: &mut syn::ExprPath) {
         if expr.qself.is_none() && expr.path.is_ident("self") {
             if let Some(receiver) = &self.receiver {
@@ -2086,6 +2183,17 @@ impl VisitMut for Lower<'_> {
             return;
         }
         if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            if super::native_region::intrinsic(&name) {
+                match super::native_region::lower(self.package, &name, call) {
+                    Ok(lowered) => {
+                        self.requirements.requires_std = true;
+                        self.requirements.managed_regions = true;
+                        *expr = lowered;
+                    }
+                    Err(error) => { self.error.get_or_insert(error); }
+                }
+                return;
+            }
             match (name.as_str(), call.args.first()) {
                 ("bind_method", Some(receiver)) => {
                     let Expr::Closure(closure) = &call.args[1] else {
@@ -2140,6 +2248,7 @@ impl VisitMut for Lower<'_> {
             self.requirements.host_pthreads |= operation.is_pthread();
             self.requirements.local_tasks |= operation.is_local_task();
             self.requirements.stackful |= operation.is_stackful();
+            self.requirements.libc_errno |= operation.uses_libc_errno();
             *expr = operation.lower(&call.args);
             return;
         }
@@ -2174,6 +2283,11 @@ impl VisitMut for Lower<'_> {
                             let slice_arguments = slice_parameters(&signature.typed);
                             let arguments = adapt_sequence_arguments(call.args.iter().skip(2), &slice_arguments);
                             *expr = parse_quote!(#target(#(#arguments),*));
+                            if signature.callable_kind() == llmlang_spg::CallableKind::Suspending
+                                && self.closure_depth == 0
+                            {
+                                *expr = parse_quote!((#expr)?);
+                            }
                         }
                         Err(error) => { self.error.get_or_insert_with(|| validation(error)); }
                     }
@@ -2189,6 +2303,7 @@ impl VisitMut for Lower<'_> {
             arity,
             raw_abi,
             slice_arguments,
+            suspending,
         }) = self.calls.get(&name)
         {
             if call.args.len() != *arity {
@@ -2203,6 +2318,9 @@ impl VisitMut for Lower<'_> {
             } else {
                 parse_quote!(#symbol(#(#args),*))
             };
+            if *suspending && self.closure_depth == 0 {
+                *expr = parse_quote!((#expr)?);
+            }
             return;
         }
         if let Some(Call::Syscall(native)) = self.calls.get(&name).cloned() {
@@ -2382,6 +2500,7 @@ pub(super) struct Output {
     pub local_tasks: bool,
     pub stackful: bool,
     pub requires_state_verification: bool,
+    hosted_errno: bool,
 }
 
 fn lower_body(
@@ -2408,6 +2527,8 @@ fn lower_body(
     }
     let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
     let mut body = prepared_body(package, row, &bindings[row["impl_hash"].as_str().unwrap()])?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
     let mut lower = Lower {
         calls: &calls,
         used: BTreeSet::new(),
@@ -2415,7 +2536,9 @@ fn lower_body(
         language_version: &package.manifest.language_version,
         package,
         receiver: native_record::receiver_binding(package, row)?.map(|(ident, _)| ident),
-        callable_parameters: callable_parameters(&package.function_signature(row).map_err(validation)?.typed),
+        callable_parameters: callable_parameters(&signature.typed),
+        suspending,
+        closure_depth: 0,
         error: None,
     };
     lower.visit_block_mut(&mut body);
@@ -2442,6 +2565,11 @@ fn lower_body(
             .filter(|call| call.binding.is_none())
             .map(|call| call.callee_impl_hash.clone()),
     );
+    if suspending {
+        // The extra option carries cooperative cancellation independently of
+        // the provider's source return type.
+        body = parse_quote!({ core::option::Option::Some(#body) });
+    }
     Ok((body, resolved))
 }
 
@@ -2957,6 +3085,7 @@ pub(super) fn lower(
         let signature = package.function_signature(row).map_err(validation)?;
         let async_prefix = (signature.callable_kind() == llmlang_spg::CallableKind::Async)
             .then(|| quote!(async));
+        let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
         let source = row["canonical_body"].as_str().expect("native function source");
         records.add_signature(&signature);
@@ -3010,6 +3139,9 @@ pub(super) fn lower(
             checked_arithmetic = true;
             result = parse_quote!(core::result::Result<#result, LlmlangError>);
         }
+        if suspending {
+            result = parse_quote!(core::option::Option<#result>);
+        }
         if matches!(
             signature["result"].as_str(),
             Some("ByteVec" | "CStringResult")
@@ -3060,6 +3192,9 @@ pub(super) fn lower(
             translation_unit.push_str("}\n");
         }
     }
+    if requirements.managed_regions {
+        translation_unit.push_str(include_str!("native_region_runtime.rs"));
+    }
     if llmlang_spg::float_kind(&package.manifest.language_version, "F16").is_some() {
         translation_unit.push_str(include_str!("native_small_float.rs"));
     }
@@ -3079,9 +3214,9 @@ pub(super) fn lower(
     } else {
         if requirements.libc_errno {
             if requirements.local_tasks {
-                translation_unit.push_str("use self::__llmlang_local_tasks::current_errno as __llmlang_task_errno;\n");
+                translation_unit.push_str("#[cfg(not(llmlang_shared_context))] use self::__llmlang_local_tasks::current_errno as __llmlang_task_errno;\n");
             } else {
-                translation_unit.push_str("fn __llmlang_task_errno() -> Option<*mut i32> { None }\n");
+                translation_unit.push_str("#[cfg(not(llmlang_shared_context))] fn __llmlang_task_errno() -> Option<*mut i32> { None }\n");
             }
             translation_unit.push_str(include_str!("native_errno.rs"));
         }
@@ -3116,18 +3251,20 @@ pub(super) fn lower(
         local_tasks: requirements.local_tasks,
         stackful: requirements.stackful,
         requires_state_verification,
+        hosted_errno: requirements.libc_errno && !freestanding,
     })
 }
 
 pub(super) fn compile(
     output: &Output, artifact: &Path, c_shared: bool, optimize: bool,
     native_archives: &BTreeMap<String, PathBuf>,
-) -> Result<()> {
+) -> Result<Option<PathBuf>> {
     let directory = tempfile::tempdir()?;
     let archives = c_abi::stage_archives(&output.imports, native_archives, directory.path())?;
     let source = directory.path().join("package.rs");
     fs::write(&source, &output.source)?;
-    let mut compiler = Command::new(std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into()));
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let mut compiler = Command::new(&rustc);
     compiler.current_dir(directory.path()).args([
         "--edition=2021",
         "--target",
@@ -3176,7 +3313,36 @@ pub(super) fn compile(
             "link-arg=-static",
         ]);
     }
-    run_build_tool(compiler.arg("-o").arg(artifact).arg(&source))
+    let provider = if (c_shared || output.executable) && (output.hosted_errno || output.local_tasks) {
+        let provider_source = include_str!("native_errno_provider.rs");
+        let identity = Sha256::digest(provider_source);
+        let library = format!("llmlang_context_v1_{identity:x}");
+        let soname = format!("lib{library}.so");
+        let provider = artifact.with_file_name(&soname);
+        let input = directory.path().join("context.rs");
+        fs::write(&input, provider_source)?;
+        run_build_tool(
+            Command::new(&rustc)
+                .current_dir(directory.path())
+                .args([
+                    "--edition=2021", "--target", "x86_64-unknown-linux-gnu",
+                    "--crate-name", "llmlang_errno_context", "--crate-type", "cdylib",
+                    "-C", "panic=abort", "-C", "opt-level=2",
+                ])
+                .arg("-C")
+                .arg(format!("link-arg=-Wl,-soname,{soname}"))
+                .arg("-o").arg(&provider).arg(input),
+        )?;
+        compiler.args(["--cfg", "llmlang_shared_context", "-L"])
+            .arg(provider.parent().expect("artifact directory"))
+            .arg("-l").arg(format!("dylib={library}"))
+            .args(["-C", "link-arg=-Wl,-rpath,$ORIGIN"]);
+        Some(provider)
+    } else {
+        None
+    };
+    run_build_tool(compiler.arg("-o").arg(artifact).arg(&source))?;
+    Ok(provider)
 }
 
 fn run_build_tool(command: &mut Command) -> Result<()> {

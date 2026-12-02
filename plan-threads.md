@@ -90,6 +90,13 @@ covers C start and join through the same substrate.
 
 **Acceptance.** Accept a deep ordinary LLMLang chain with a declared stackful effect and a separately submitted stackful operation awaited by a stackless task. Reject effect erasure by function pointer or interface binding, a direct stackful wait in a stackless body, and a suspension or cancellation exit through a live C call chain. An attempted unauthorized reentrant scheduler entry from a synchronous C frame cannot park that frame. Reject `async` and `effects(suspends)` providers selected as the ordinary `main` binding. Preserve both synchronous entry signatures.
 
+The [C callback fixture](draft/build/server/tests/c_callback_target.py)
+passes an exported LLMLang callback to C through the generated shared
+library. Its synchronous call chain runs after a fresh package import at
+both optimization levels. Candidate edits that introduce a suspending
+provider in the chain fail during authoring through both a named binding
+and an exact call pin.
+
 ## T08. Implement the common scheduler and local executor
 
 **Implement.** Use a common task control block and a locked protocol for the first implementation. Use the same protocol for both continuation backends. The control block keeps execution state, cancellation request, current wait identity, pending wake, and one terminal result. Body versus cleanup is a separate phase so cleanup can park without restarting the body. Executor queues own runnable rights. A dispatcher owns one running right. Wait registrations carry task identity and a non-reused wait generation while delayed registrations can still exist. Keep poll, cleanup, destructor, and foreign calls outside scheduler locks. Notify waiters after releasing the object lock. Publish scheduling state and queue ownership as one logical handoff, with a single lock or a documented lock order. [Wait predicates](research/runtime-and-systems/RT-10/RT-10-WAIT-PREDICATES-AND-CANCELLATION-2026-11-25.md)
@@ -133,6 +140,17 @@ observes pending readiness after a cancellation request and ready status
 after cleanup. The runtime test checks the view during the frame destructor
 and verifies that multiple observers leave the executor's result intact.
 
+The same profile supports asynchronous readiness waits over an admitted
+completion view. Publication wakes registered waiters after cleanup.
+A false wake triggers another readiness check, and dropping a cancelled
+waiter unregisters it without changing the target. The MCP fixture
+awaits a normal and a cancelled peer and checks the pair executor's
+results. A bounded monotonic deadline can wake a parked stackless
+waiter. Ready wins over deadline at the decision point, and cancellation
+before poll takes precedence over either outcome. The timed fixture
+checks that a target can settle normally after its observer times out.
+General joins remain pending.
+
 ## T11. Implement FLS and the shared `errno` context
 
 **Implement.** Add stable per-task storage and `FiberLocal<T>.with` with the same scoped access discipline as TLS. Install current task in OS TLS before each execution interval, including cleanup, and restore the previous context on departure. Scope nesting and nested await retain task identity. Explicit spawn gets independent FLS. Reject slot reentry and escape, and destroy initialized slots in reverse order without permitting reinitialization during teardown. Reserve an eagerly initialized C `int` errno slot in both task and thread contexts. Use one selector for LLMLang and `__errno_location()`. The accessor makes no scheduler transition and requires no lazy heap allocation.
@@ -145,8 +163,11 @@ The [local executor](draft/src/server/native_local_tasks.rs) installs
 the active task context across polling and frame cleanup. The
 [libc fixture](draft/build/server/tests/libc_io_target.py) exercises
 distinct task values, nested await, and restoration of worker TLS.
-General FLS keys and one shared runtime provider across artifacts
-remain pending.
+The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
+checks the same provider across a generated hosted executable and C
+shared library. Both optimization levels preserve the active task address
+through a synchronous C callback and restore the worker slot afterward.
+General FLS keys and stackful context selection remain pending.
 
 ## T12. Implement pinned stackful fibers
 
@@ -161,7 +182,11 @@ frames on their original OS thread. Both tasks retain their own errno
 values, and the worker's value is restored after the pair settles. The
 native probe checks stack alignment, saved floating-point controls,
 destruction on return, and guard pages at both optimization levels.
-Completion waits, explicit fiber cancellation, and queue switching
+The stackless peer can request cancellation after the recursive fiber
+parks. The fiber exits through the same declared frames, whose
+destructors run once on its owner with its task-local errno before
+settlement. The mixed driver also covers cancellation before body entry
+and normal return after a request. Completion waits and queue switching
 remain open.
 
 ## T13. Add worker pools and movable stackless tasks
@@ -170,11 +195,40 @@ remain open.
 
 **Acceptance.** Force a stackless task to suspend on worker A and continue on worker B. Observe both worker IDs, the unchanged task and scope identity, the same task FLS address and value, and unchanged worker TLS values. Verify that a delegated operation finishing on the blocking worker still reports the original task, scope, and invocation. Test refusal of a live thread-affine capture, one dispatch right under concurrent wakes, admission racing with shutdown, all admitted work settling, and own-worker shutdown rejection. An explicit blocking C failure carries the captured error while another task continues on the cooperative pool. A timed-out channel send preserves the documented ownership state, semaphore cancellation leaks no permit, and a spurious condition wake does not consume work. A serialized executor permits B to run while A sleeps and prevents overlapping execution intervals.
 
+The initial hosted slice delegates an explicit blocking C call from a local
+stackless pair. The worker captures the C result and host libc errno for
+the originating task and invocation. The fixture checks that a sibling
+runs while the call is blocked and that cancellation waits for worker
+settlement. [Blocking offload fixture](draft/build/server/tests/blocking_offload_target.py)
+
+The hosted stackless handoff slice transfers a cold scalar computation to a
+second OS worker after an explicit suspension. The native backend checks
+that the computation is transferable. The fixture compares worker IDs,
+the task's errno value, and each worker's independent TLS. The runtime
+test compares the task's errno address and exercises duplicate and stale
+wakeups during the transfer. The fixed two-task batch shares the same
+source and destination workers. Its acceptance program has one task
+reach the destination while its sibling is still on the source, then
+observes both tasks on the same destination with independent errno.
+The driver closes admission at entry and drains both tasks before
+returning their results.
+[Stackless handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
+
 ## T14. Implement movable stackful fibers on the initial target
 
 **Implement.** Establish a transfer-safe variant of the structured stackful effect. At each potentially suspending call site and park, compute the values and drop obligations live across suspension. Require transferable live state in the current frame and a compatible checked summary for the callee. Propagate this condition through recursive components and callable types so every suspended LLMLang frame is covered. An unknown indirect target cannot supply the summary. Reject unaudited suspending providers, live C frames and OS-thread-affine values. Keep the stack allocation fixed and transfer the continuation only after the old worker releases the execution right. Restore task-local context before resuming. Model TLS as a property of the receiving thread, leaving the target thread pointer under the OS TLS ABI. Validate platform details such as context and unwind metadata, stack protection and applicable hardening. Treat unavailable transfer support as a target capability error.
 
 **Acceptance.** Force migration of a deep suspended fiber between two observed OS thread IDs. Verify the same stack-local addresses, frame contents, FLS address and errno value, with destination worker TLS selected for thread-local operations. Cancel after transfer and compare the ordered cleanup trace. Include C ABI and thread-affinity negative builds, a conservative indirect-call rejection, stale wake and competing-wake controls, and optimized native code inspection. Port a source-level YTsaurus-style scenario with forced/fast wait and executor switch, and compare event order, executor identity, FLS and cleanup. [YTsaurus scheduling fixtures](https://github.com/ytsaurus/ytsaurus/blob/main/yt/yt/core/concurrency/unittests/scheduler_ut.cpp)
+
+The [native context probe](draft/src/server/native_fiber_stack.rs) hands a
+suspended recursive test stack to a second Linux OS thread after checking
+that thread's shadow-stack status. The optimized and unoptimized builds
+observe the same frame address, the receiving thread's TLS value and
+ordered frame destruction on that thread. An injected active shadow
+stack refuses the handoff and leaves the suspended context available
+for resumption on its original thread. This covers the context switch
+under controlled placement. The source-level transfer profile and
+dispatcher integration remain pending.
 
 ## T15. Integrate concurrency evidence and define the release gate
 
@@ -194,9 +248,22 @@ checks result contracts for a straight-line scoped child and its calling
 thread over local `I64` atomics. It proves release/acquire publication,
 rejects relaxed publication with an exact read-from witness, and accounts
 for thread-start failure separately. The source subset uses literal stores,
-named loads, and checked scalar result arithmetic, with at most six atomic
-events. Conditional executions and oversized models fail closed. Persisted
-evidence pins the model profile, target, language edition, and exact
+named loads, relaxed fetch-add with a literal delta, release and acquire
+fences, and checked scalar
+result arithmetic, with at most six atomic events. The fixture checks
+that a relaxed fetch-add relays a release to an acquire and that a
+same-value relaxed store between the release and the fetch-add breaks the
+sequence. It also checks wrapping arithmetic and the old value returned
+by fetch-add. A release fence before a relaxed flag store synchronizes
+with an acquiring flag load. A release flag store synchronizes with an
+acquire fence after a relaxed flag load. The fixture moves each fence to
+the other side of the flag operation and identifies the stale payload's
+read-from sources. The fixture checks strong compare exchange with signed
+literal operands, a mismatch, and a weak spurious failure. The witness
+for either failure identifies the read and shows that the comparison
+contributes no write. The verifier supports unused comparison results in
+this subset. Conditional executions and oversized models fail closed.
+Persisted evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the
 observations against the allowed model results.

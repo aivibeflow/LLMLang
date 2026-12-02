@@ -267,7 +267,11 @@ def run_hosted(root, output, optimize):
         "llmlang_c_pthread_create", "llmlang_c_pthread_join",
     }
     symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
-    assert re.search(r"\bTLS\s+LOCAL\s+DEFAULT\s+\d+\s+\S*LLMLANG_ERRNO", symbols), symbols
+    assert re.search(r"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+__llmlang_context_v1_errno_location\b",
+                     symbols), symbols
+    provider = output["runtime_provider"]["artifact"]
+    provider_symbols = subprocess.check_output(["readelf", "--syms", "--wide", provider], text=True)
+    assert re.search(r"\bTLS\s+LOCAL\s+DEFAULT\s+\d+\s+\S*THREAD_ERRNO", provider_symbols), provider_symbols
     source = root / "libc_consumer.c"
     source.write_text(f"""
 #define _GNU_SOURCE

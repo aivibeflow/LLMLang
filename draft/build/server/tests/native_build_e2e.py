@@ -106,6 +106,59 @@ def check_balance_transfer(artifact):
         assert execute(artifact, "100", "50", "30", stdout=full) == (2, None)
 
 
+def check_managed_balance_transfer(executable, root, python):
+    example = EXAMPLES / "0010-balance-transfer"
+    publish = runpy.run_path(str(example / "managed.py"))["publish"]
+    with server(executable, root / "managed-balance-author", python) as author:
+        committed, result_revision = publish(author.call)
+
+    package = Path(committed["package_path"])
+    original = read_package(package)
+    probe = root / "managed-journal.c"
+    probe.write_text('''
+#include <assert.h>
+#include <stdbool.h>
+
+int main(void)
+{
+    struct TRANSFER_RESULT committed = llmlang_c_managed_transfer(100, 50, 30, false);
+    assert(committed.llmlang_field_status == 0);
+    assert(committed.llmlang_field_source == 70 && committed.llmlang_field_destination == 80);
+    assert(committed.llmlang_field_entries == 1);
+    assert(committed.llmlang_field_debit == 30 && committed.llmlang_field_credit == 30);
+
+    struct TRANSFER_RESULT refused = llmlang_c_managed_transfer(100, 50, 30, true);
+    assert(refused.llmlang_field_status == 4);
+    assert(refused.llmlang_field_source == 100 && refused.llmlang_field_destination == 50);
+    assert(refused.llmlang_field_entries == 0);
+    assert(refused.llmlang_field_debit == 0 && refused.llmlang_field_credit == 0);
+}
+''', encoding="utf-8")
+    with server(executable, root / "managed-balance-builder", python) as builder:
+        imported = builder.call("import_package", {"path": str(package)})
+        assert imported["snapshot_id"] == committed["snapshot_id"]
+        for optimize in (False, True):
+            build = builder.call("build_package", {
+                "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+                "artifact_kind": "c_shared", "optimize": optimize,
+            })
+            assert build["exports"] == {"managed_balance_transfer.transfer": "llmlang_c_managed_transfer"}
+            compile_args = [
+                "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-O2" if optimize else "-O0",
+                "-include", build["header"], f"-DTRANSFER_RESULT=llmlang_record_{result_revision}",
+            ]
+            cli = root / "managed-transfer"
+            journal_check = root / "managed-journal"
+            for source, binary in ((example / "managed_cli.c", cli), (probe, journal_check)):
+                with run_timing.step("compiler", f"managed-balance/{source.name}"):
+                    subprocess.run([*compile_args, source, build["artifact"], "-o", binary],
+                                   check=True, timeout=30)
+            run_timing.scenario(check_balance_transfer, cli)
+            with run_timing.step("scenario", "managed-balance/journal-and-rollback"):
+                assert execute(journal_check) == (0, b"")
+    assert read_package(package) == original
+
+
 def check_executable(artifact, debug, freestanding):
     assert debug.is_file() and debug.parent == artifact.parent
     sections = subprocess.check_output(["readelf", "-SW", artifact], text=True)
@@ -1572,6 +1625,7 @@ def exercise(executable, directory, qemu=None):
         run_timing.scenario(check_host_threads, client, directory, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
     run_timing.scenario(check_syscall_file_abi, executable, Path(directory), sys.executable)
+    run_timing.scenario(check_managed_balance_transfer, executable, Path(directory), sys.executable)
 
 
 if __name__ == "__main__":
