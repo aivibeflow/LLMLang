@@ -167,12 +167,13 @@ The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 checks the same provider across a generated hosted executable and C
 shared library. Both optimization levels preserve the active task address
 through a synchronous C callback and restore the worker slot afterward.
-The native executor also carries a single lazily initialized task-local
-I64 slot. The native harness checks a scoped exclusive callback, stable
-address and value through nested await and handoff, isolated child and
-worker values, and access during fiber cancellation cleanup. The
-executor clears the slot before publishing terminal readiness. The opt-in
-`task_local_with_i64` builtin lends this slot to a synchronous source
+The native executor carries two fixed, independently borrowed and lazily
+initialized task-local I64 slots. The native harness checks stable
+addresses and values across handoff, nested access to different keys,
+rejected reentry of the same key, and refusal to switch with either key
+borrowed. Each child starts with its own slots. The executor clears the
+slots before publishing terminal readiness. The opt-in
+`task_local_with_i64` builtin lends the primary slot to a synchronous source
 callback with restricted access to the dereferenced scalar. The
 [handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 checks task isolation, refused reentry and preserved FLS through migration.

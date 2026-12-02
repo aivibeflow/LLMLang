@@ -757,15 +757,22 @@ mod __llmlang_local_tasks {
 
     #[derive(Default)]
     struct TaskLocalI64 {
-        value: RefCell<Option<Box<i64>>>,
+        slots: [RefCell<Option<Box<i64>>>; 2],
         tearing_down: Cell<bool>,
     }
 
     impl TaskLocalI64 {
         fn clear(&self) {
             self.tearing_down.set(true);
-            self.value.borrow_mut().take();
+            for slot in &self.slots {
+                slot.borrow_mut().take();
+            }
         }
+    }
+
+    pub enum FiberLocalI64Key {
+        Primary,
+        Secondary,
     }
 
     #[derive(Debug, Eq, PartialEq)]
@@ -775,10 +782,17 @@ mod __llmlang_local_tasks {
         TearingDown,
     }
 
-    /// Accesses the native executor's single I64 slot in the active task.
+    /// Accesses the primary slot used by the hosted LLMLang wrapper.
+    pub fn fiber_local_with_i64<R>(
+        access: impl FnOnce(&mut i64) -> R,
+    ) -> Result<R, FiberLocalError> {
+        fiber_local_with_key_i64(FiberLocalI64Key::Primary, access)
+    }
+
     // Resolve the task slot on the worker running this callback.
     #[inline(never)]
-    pub fn fiber_local_with_i64<R>(
+    pub fn fiber_local_with_key_i64<R>(
+        key: FiberLocalI64Key,
         access: impl FnOnce(&mut i64) -> R,
     ) -> Result<R, FiberLocalError> {
         let context = ACTIVE_TASK.get().ok_or(FiberLocalError::NoTask)?;
@@ -787,7 +801,9 @@ mod __llmlang_local_tasks {
         if local.tearing_down.get() {
             return Err(FiberLocalError::TearingDown);
         }
-        let mut slot = local.value.try_borrow_mut().map_err(|_| FiberLocalError::AlreadyBorrowed)?;
+        let mut slot = local.slots[key as usize]
+            .try_borrow_mut()
+            .map_err(|_| FiberLocalError::AlreadyBorrowed)?;
         Ok(access(slot.get_or_insert_with(|| Box::new(0))))
     }
 
@@ -798,7 +814,7 @@ mod __llmlang_local_tasks {
     }
 
     fn task_has_local_borrow(context: &TaskContext) -> bool {
-        context.local_i64.value.try_borrow().is_err()
+        context.local_i64.slots.iter().any(|slot| slot.try_borrow().is_err())
     }
 
     #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -2111,13 +2127,66 @@ mod __llmlang_local_tasks {
         }
 
         #[test]
+        fn native_local_i64_keys_keep_distinct_borrows_and_addresses_after_handoff() {
+            use FiberLocalI64Key::{Primary, Secondary};
+
+            fn observe(key: FiberLocalI64Key) -> (usize, i64) {
+                fiber_local_with_key_i64(key, |slot| (std::ptr::from_mut(slot).addr(), *slot))
+                    .unwrap()
+            }
+
+            let source = std::thread::current().id();
+            let result = task_run_movable_pair_i64(async {
+                let (primary, secondary) = fiber_local_with_key_i64(Primary, |first| {
+                    assert_eq!(*first, 0);
+                    assert_eq!(fiber_local_with_i64(|_| ()), Err(FiberLocalError::AlreadyBorrowed));
+                    *first = 43;
+                    let second = fiber_local_with_key_i64(Secondary, |slot| {
+                        assert_eq!(*slot, 0);
+                        assert_eq!(
+                            fiber_local_with_key_i64(Secondary, |_| ()),
+                            Err(FiberLocalError::AlreadyBorrowed),
+                        );
+                        *slot = 57;
+                        std::ptr::from_mut(slot).addr()
+                    }).unwrap();
+                    (std::ptr::from_mut(first).addr(), second)
+                }).unwrap();
+                assert_ne!(primary, secondary);
+                fiber_local_with_key_i64(Secondary, |_| {
+                    let mut transfer = std::pin::pin!(task_switch_worker());
+                    assert_eq!(
+                        transfer.as_mut().poll(&mut Context::from_waker(Waker::noop())),
+                        Poll::Ready(false),
+                    );
+                }).unwrap();
+                assert!(task_switch_worker().await);
+                assert_ne!(std::thread::current().id(), source);
+                assert_eq!(observe(Primary), (primary, 43));
+                assert_eq!(observe(Secondary), (secondary, 57));
+                7
+            }, async {
+                assert_eq!(observe(Primary).1, 0);
+                assert_eq!(observe(Secondary).1, 0);
+                8
+            });
+            assert_eq!(result, Some(TaskPairI64 { first: 7, second: 8 }));
+            assert_eq!(fiber_local_with_key_i64(Secondary, |_| ()), Err(FiberLocalError::NoTask));
+        }
+
+        #[test]
         fn native_local_i64_teardown_prevents_reinitialization() {
             let result = task_run_pair_i64(async {
                 fiber_local_with_i64(|slot| *slot = 17).unwrap();
+                fiber_local_with_key_i64(FiberLocalI64Key::Secondary, |slot| *slot = 21).unwrap();
                 let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
                 context.local_i64.clear();
-                assert!(context.local_i64.value.borrow().is_none());
+                assert!(context.local_i64.slots.iter().all(|slot| slot.borrow().is_none()));
                 assert_eq!(fiber_local_with_i64(|_| ()), Err(FiberLocalError::TearingDown));
+                assert_eq!(
+                    fiber_local_with_key_i64(FiberLocalI64Key::Secondary, |_| ()),
+                    Err(FiberLocalError::TearingDown),
+                );
                 7
             }, async {
                 assert_eq!(fiber_local_with_i64(|slot| *slot), Ok(0));
@@ -2255,6 +2324,13 @@ mod __llmlang_local_tasks {
                     *slot = 43;
                     std::ptr::from_mut(slot).addr()
                 }).unwrap();
+                let second_address = fiber_local_with_key_i64(FiberLocalI64Key::Secondary, |slot| {
+                    *slot = 53;
+                    assert!(!task_fiber_yield());
+                    assert!(!task_fiber_switch_worker());
+                    std::ptr::from_mut(slot).addr()
+                }).unwrap();
+                assert_ne!(local_address, second_address);
                 for _ in 0..2 {
                     assert!(task_fiber_yield());
                     assert_eq!(std::thread::current().id(), source);
@@ -2265,6 +2341,12 @@ mod __llmlang_local_tasks {
                 assert_eq!(
                     fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
                     Ok((local_address, 43)),
+                );
+                assert_eq!(
+                    fiber_local_with_key_i64(FiberLocalI64Key::Secondary, |slot| {
+                        (std::ptr::from_mut(slot).addr(), *slot)
+                    }),
+                    Ok((second_address, 53)),
                 );
                 let destination = std::thread::current().id();
                 assert_ne!(destination, source);
