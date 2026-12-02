@@ -131,6 +131,63 @@ def compare_projection_fixtures():
         }
 
 
+def copy_store_fixtures():
+    read_x = {"kind": "load", "name": "read-x", "location": "x", "order": "relaxed"}
+    read_y = {**read_x, "name": "read-y", "location": "y"}
+    observe = {**read_y, "name": "observe"}
+    write_y = {
+        "kind": "store", "name": "write-y", "location": "y", "order": "relaxed",
+        "value": {"read": "read-x", "add": 0},
+    }
+    write_x = {**write_y, "name": "write-x", "location": "x", "value": {"read": "read-y", "add": 0}}
+    base = {"locations": {"x": 7, "y": -4}, "result": {"read": "observe"}, "start_failure_result": -1}
+    loads = ("relaxed", "acquire", "seq_cst")
+    stores = ("relaxed", "release", "seq_cst")
+    for rx, ry, wx, wy in product(loads, loads, stores, stores):
+        worker = [{**read_x, "order": rx}, {**write_y, "order": wy}, observe]
+        parent = [{**read_y, "order": ry}, {**write_x, "order": wx}]
+        yield {**base, "threads": [worker, parent]}
+        yield {**base, "threads": [worker, [parent[0], {**parent[1], "value": 9}]]}
+
+    add = {**write_x, "kind": "fetch_add", "value": 1}
+    yield {**base, "threads": [[read_x, write_y, observe], [add]]}
+    offset = {**write_y, "value": {"read": "read-x", "add": 1}}
+    yield {**base, "threads": [[read_x, offset, observe], [{**write_x, "value": 9}]]}
+    yield {**base, "threads": [[read_x, offset, observe], [read_y, write_x]]}
+    negative = {**offset, "value": {"read": "read-x", "add": -9}}
+    yield {**base, "threads": [[read_x, negative, observe], [{**write_x, "value": 9}]]}
+
+    maximum = (1 << 63) - 1
+    minimum = -(1 << 63)
+    yield {**base, "threads": [[read_x, offset, observe], [{**write_x, "value": maximum}]]}
+    yield {**base, "locations": {"x": minimum, "y": -4},
+           "threads": [[read_x, negative, observe], []]}
+    yield {**base, "locations": {"x": maximum, "y": -4},
+           "threads": [[{**write_x, "value": 7}, read_x, offset, observe], []]}
+
+
+def compare_dependency_fixtures():
+    read_y = {"kind": "load", "name": "r", "location": "y", "order": "relaxed"}
+    write_x = {
+        "kind": "store", "name": "wx", "location": "x", "order": "relaxed",
+        "value": {"read": "r", "add": 0},
+    }
+    read_x = {**read_y, "name": "s", "location": "x"}
+    write_y = {**write_x, "name": "wy", "location": "y", "value": {"read": "s", "add": 0}}
+    for offset, weak, independent in product((0, 1), (False, True), (False, True)):
+        expected = 1 + offset
+        seeded = expected if independent else 0
+        worker_store = {**write_x, "value": {"read": "r", "add": offset}}
+        compare = {"kind": "compare_exchange", "name": "cas", "location": "x",
+                   "success": "relaxed", "failure": "relaxed", "weak": weak,
+                   "expected": expected, "desired": 1}
+        yield {
+            "locations": {"x": seeded, "y": 0},
+            "threads": [[read_y, worker_store], [compare, read_x, write_y]],
+            "result": {"read": "r"}, "start_failure_result": -1,
+        }
+
+
 def fixtures():
     kinds = {
         "load": ("relaxed", "acquire", "seq_cst"),
@@ -185,6 +242,8 @@ def fixtures():
     yield from fence_publication_fixtures()
     yield from compare_exchange_fixtures()
     yield from compare_projection_fixtures()
+    yield from copy_store_fixtures()
+    yield from compare_dependency_fixtures()
 
 
 def witness_row(witness):

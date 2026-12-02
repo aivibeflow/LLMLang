@@ -315,6 +315,22 @@ class MemoryModelTest(unittest.TestCase):
         race = next(w for w in relaxed if dict(w.rf)["cas"] == "publish")
         self.assertEqual(race.races, (("data_write", "read"),))
 
+    def test_successful_comparison_requires_an_independent_expected_value(self):
+        for offset, weak in product((0, 1), (False, True)):
+            with self.subTest(offset=offset, weak=weak):
+                fixture = Fixture((atomic("x"), atomic("y")), (
+                    (Load("r", "y", R), Store("wx", "x", Observed("r", offset), R)),
+                    (CompareExchange("cas", "x", 1 + offset, 1, R, R, weak=weak),
+                     Load("s", "x", R), Store("wy", "y", Observed("s"), R)),
+                ))
+                cyclic = explore(fixture)
+                self.assertEqual(values(cyclic, ("r",)), {(0,)})
+                self.assertTrue(all(not dict(w.comparisons)["cas"] for w in cyclic))
+                seeded = explore(replace(fixture, locations=(atomic("x", 1 + offset), atomic("y"))))
+                self.assertTrue(any(dict(w.comparisons)["cas"]
+                                    and dict(w.observations)["r"] == 1
+                                    and dict(w.rf)["cas"] == "init:x" for w in seeded))
+
     def test_conservative_data_and_control_dependency_cycles(self):
         constant = dependency_control()
         self.assertIn((1, 1), values(explore(constant), ("ry", "rx")))

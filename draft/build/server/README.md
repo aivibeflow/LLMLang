@@ -1032,13 +1032,20 @@ release and acquire fences, the child's checked result arithmetic, and
 the declared start-failure value. Fetch-add wraps
 at 64 bits and a named result observes the immediately preceding write
 in modification order. A successful comparison adds one RMW to
-modification order. A mismatched or spuriously failing comparison uses
+modification order. Its write depends on the read that establishes the
+comparison's success. A mismatched or spuriously failing comparison uses
 its failure ordering, and its witness records the read without a write.
 A named comparison result exposes `.observed` in the worker's result
 arithmetic and `.success` as a condition selecting a result expression.
 Both fields can be bound to immutable locals. The model evaluates both
 fields from the same atomic event. Result arms contain only expressions
 in the supported arithmetic and observation fragment.
+A store can also use the value of an earlier named atomic load from the
+same thread, with an optional addition of a signed I64 literal. The model
+follows the load's read-from source, excludes cyclic value dependencies,
+and rejects the proof if the addition can overflow in a modeled execution.
+Other store operand arithmetic and conditional atomic effects lie outside
+this profile.
 The model derives fence synchronization through the publication
 read-from link and retains each fence's position in the thread. The source
 verifier supports the Release and Acquire fence orders.
@@ -1051,7 +1058,7 @@ for successful checks. The integration fixture disables the server's Python
 interpreter and checks reuse of successful proofs and replay of rejected
 comparisons. The differential test compares sorted I64 outcomes, exact
 first witnesses, and refusals for overflow and fixture bounds against the
-Python reference over 38,518 fixtures.
+Python reference over 38,682 fixtures.
 
 ```sh
 cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib \

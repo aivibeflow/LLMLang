@@ -282,6 +282,8 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     fence_snapshots = check_atomic_fences(client, author, source)
     comparison_snapshots = check_atomic_comparisons(client, author)
     projection_snapshots = check_atomic_compare_projections(client, author)
+    dependency_snapshots = check_atomic_compare_dependencies(client, author)
+    copy_snapshots = check_atomic_copies(client, author)
     if python is None:
         python = directory / "unavailable-python"
     with server(executable, directory / "atomic-publication-import", python) as fresh:
@@ -294,6 +296,8 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             *fence_snapshots,
             *comparison_snapshots,
             *projection_snapshots,
+            *dependency_snapshots,
+            *copy_snapshots,
         ):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
@@ -427,6 +431,48 @@ def check_atomic_comparisons(client, author):
     return snapshots
 
 
+def check_atomic_compare_dependencies(client, author):
+    source = """{{
+        let x = builtin::atomic_new_i64({seed}i64);
+        let y = builtin::atomic_new_i64(0i64);
+        match builtin::thread_run_scoped_i64(|| {{
+            let seen = builtin::atomic_load_i64(&y, Relaxed);
+            builtin::atomic_store_i64(&x, {operand}, Relaxed);
+            seen
+        }}, || {{
+            builtin::atomic_compare_exchange_i64(&x, {expected}i64, 1i64, Relaxed, Relaxed);
+            let changed = builtin::atomic_load_i64(&x, Relaxed);
+            builtin::atomic_store_i64(&y, changed, Relaxed);
+        }}) {{
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }}
+    }}"""
+    snapshots = []
+    for offset, operand in ((0, "seen"), (1, "seen + 1i64")):
+        expected = 1 + offset
+        for seed, results in ((0, [-1, 0]), (expected, [-1, 0, 1])):
+            body = source.format(seed=seed, operand=operand, expected=expected)
+            label = f"concurrent_compare_dependency_{offset}_{seed}"
+            predicate = " or ".join(f"result == {value}" for value in results)
+            workspace = author(label, body, predicate)
+            verification = client.call("verify_workspace", scope(workspace))["report"]
+            assert verification["ok"], verification
+            checks = verification["report"]["concurrency_checks"]
+            assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+            assert all(row["possible_results"] == results for row in checks), checks
+            snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
+            if seed:
+                rejected = client.call("commit_workspace",
+                                       scope(author(f"{label}_witness", body, "result != 1")), succeeds=False)
+                failures = rejected["verification"]["failures"]
+                assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), rejected
+                witness = failures[0]["evidence"]["witness"]
+                assert dict(witness["comparisons"]) == {"parent:0": True}, witness
+                assert dict(witness["rf"])["parent:0"] == "init:x", witness
+    return snapshots
+
+
 def check_atomic_compare_projections(client, author):
     source = """{
         let value = builtin::atomic_new_i64(-7i64);
@@ -491,6 +537,69 @@ def check_atomic_compare_projections(client, author):
     refused = client.call("commit_workspace", scope(workspace), succeeds=False)
     assert refused["code"] == "VerificationFailed", refused
     report = refused["verification"]["report"]["report"]
+    assert report["unsupported"] and not report.get("concurrency_checks"), report
+    return snapshots
+
+
+def check_atomic_copies(client, author):
+    source = """{
+        let x = builtin::atomic_new_i64(7i64);
+        let y = builtin::atomic_new_i64(4i64);
+        match builtin::thread_run_scoped_i64(|| {
+            let old = builtin::atomic_load_i64(&x, Relaxed);
+            builtin::atomic_store_i64(&y, old, Relaxed);
+            let copied = builtin::atomic_load_i64(&y, Relaxed);
+            copied
+        }, || {
+            let seen = builtin::atomic_load_i64(&y, Relaxed);
+            builtin::atomic_store_i64(&x, 9i64, Relaxed);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+    cycle = source.replace("atomic_store_i64(&x, 9i64", "atomic_store_i64(&x, seen")
+    with_offset = source.replace("atomic_store_i64(&y, old, ", "atomic_store_i64(&y, old + 1i64, ")
+    snapshots = []
+    for label, body, results, add in (
+        ("concurrent_copy_store", source, [-1, 7, 9], 0),
+        ("concurrent_copy_cycle", cycle, [-1, 4, 7], 0),
+        ("concurrent_copy_offset", with_offset, [-1, 8, 10], 1),
+    ):
+        workspace = author(label, body, " or ".join(f"result == {value}" for value in results))
+        verification = client.call("verify_workspace", scope(workspace))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        for row in checks:
+            assert row["possible_results"] == results, row
+            assert row["execution"]["threads"][0][1]["value"] == {"read": "worker:old", "add": add}, row
+        repeated = client.call("verify_workspace", scope(workspace))["report"]["report"]
+        assert repeated["reused_concurrency_checks"] == len(checks), repeated
+        assert repeated["concurrency_checks"] == checks, repeated
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
+
+    rejected = client.call("commit_workspace", scope(author("concurrent_copy_witness", with_offset, "result != 10")),
+                           succeeds=False)
+    failures = rejected["verification"]["failures"]
+    assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
+    witness = failures[0]["evidence"]["witness"]
+    sources = dict(witness["rf"])
+    assert sources["worker:old"] == "parent:1" and sources["worker:copied"] == "worker:1", witness
+
+    overflow = with_offset.replace("9i64", "9223372036854775807i64")
+    rejected = client.call("commit_workspace", scope(author("concurrent_copy_overflow", overflow, "result >= -1")),
+                           succeeds=False)
+    failures = rejected["verification"]["failures"]
+    assert failures and all(row["kind"] == "unsupported-concurrency-proof" for row in failures), rejected
+    assert all(row["evidence"]["reason"] == "the computed store operand can overflow I64"
+               for row in failures), rejected
+
+    other_arithmetic = with_offset.replace("old + 1i64", "old * 1i64")
+    rejected = client.call("commit_workspace", scope(author("concurrent_copy_multiply", other_arithmetic, "result >= -1")),
+                           succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    report = rejected["verification"]["report"]["report"]
     assert report["unsupported"] and not report.get("concurrency_checks"), report
     return snapshots
 
