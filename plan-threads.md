@@ -277,6 +277,10 @@ The [source fixture](draft/build/server/tests/pinned_fiber_target.py)
 declares recursive scalar providers with `effects(suspends, movable)`.
 `task_run_movable_fiber_i64` admits one exact zero-argument entry, and
 `task_fiber_switch_worker` transfers the suspended stack once. The
+non-cancellable driver also supports one explicit return to its original
+worker with `task_fiber_return_worker`. The native gate checks worker
+identities, stable stack and FLS addresses, and cleanup on the original
+worker. A live FLS borrow or foreign frame prevents the return. The
 compiler requires movable direct providers throughout the suspended
 call chain. A call-free nested block before any potential park can borrow
 an existing scalar and return its copied value. The compiler rejects

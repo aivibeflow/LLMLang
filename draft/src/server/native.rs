@@ -1556,7 +1556,8 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         }
         if signature.is_movable_fiber()
             && !host_thread::primitive(package, row, LINUX_X86_64)?
-                .is_some_and(|primitive| primitive.name == "task_fiber_switch_worker")
+                .is_some_and(|primitive| matches!(primitive.name,
+                    "task_fiber_switch_worker" | "task_fiber_return_worker"))
         {
             check_movable_body(&signature.typed, &mut body)?;
         }

@@ -119,6 +119,11 @@ impl Primitive {
                 "() -> Bool effects(suspends, movable)",
                 "handoff_the_current_movable_fiber_to_one_checked_destination_worker",
             ),
+            "task_fiber_return_worker" => (
+                "task_fiber_return_worker", &[],
+                "() -> Bool effects(suspends, movable)",
+                "return_the_current_non_cancellable_movable_fiber_to_its_original_worker_once",
+            ),
             "task_run_movable_fiber_i64" => (
                 "task_run_movable_fiber_i64", &["entry"],
                 "(entry: FiberEntryI64) -> Option<I64>",

@@ -94,13 +94,18 @@ def author(client, builtin):
                 };
                 if saved != value { return -101i64; }
                 let positive = value > 0i64;
-                if builtin::task_fiber_yield() && builtin::task_fiber_yield()
+                if !builtin::task_fiber_return_worker()
+                    && builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_wait_cancel() && !builtin::task_fiber_wait_cancel_forced()
                     && builtin::task_fiber_switch_worker()
                     && builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_switch_worker() && !builtin::task_fiber_wait_cancel()
                     && !builtin::task_fiber_cancel_current() {
                     let copied = pinned_fiber::i64_identity(value);
+                    if !builtin::task_fiber_return_worker() || !builtin::task_fiber_yield()
+                        || builtin::task_fiber_switch_worker() || builtin::task_fiber_return_worker() {
+                        return -102i64;
+                    }
                     if positive { copied } else { -copied }
                 } else {
                     -100i64
@@ -128,7 +133,7 @@ def author(client, builtin):
         function("movable_without_transfer", "() -> I64 effects(suspends, movable)",
                  "{ 17i64 }"), *bind("movable_without_transfer"),
         function("movable_ready_wait", "(force_yield: Bool) -> I64 effects(suspends, movable)", """{
-            if !builtin::task_fiber_switch_worker() { return -1i64; }
+            if !builtin::task_fiber_switch_worker() || builtin::task_fiber_return_worker() { return -1i64; }
             if !builtin::task_fiber_wait_cancel() { return -2i64; }
             let ready = 12i64;
             let trace = if force_yield {
@@ -343,7 +348,8 @@ def author(client, builtin):
         "builtin__task_fiber_yield", "builtin__task_run_fiber_pair_i64",
         "builtin__task_run_cancellable_fiber_pair_i64", "builtin__task_fiber_wait_cancel",
         "builtin__task_fiber_cancel_current", "builtin__task_fiber_wait_cancel_forced",
-        "builtin__task_fiber_switch_worker", "builtin__task_run_movable_fiber_i64",
+        "builtin__task_fiber_switch_worker", "builtin__task_fiber_return_worker",
+        "builtin__task_run_movable_fiber_i64",
         "builtin__task_request_movable_fiber_cancel", "builtin__task_run_cancellable_movable_fiber_pair_i64",
     }
     fiber = {row["primitive"]: row for row in evidence["primitive_boundaries"] if row["primitive"] in primitives}
