@@ -1,0 +1,285 @@
+//! Type-check canonical scalar actions and pin exact calls for verification.
+
+use super::{
+    scalar_backend::{identifier, integer_type, signature},
+    Result, ServerError,
+};
+use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+
+type Pin<'a> = (&'a str, &'a str);
+type Bindings = BTreeMap<String, String>;
+
+fn invalid(message: impl Into<String>) -> ServerError {
+    ServerError::new("ValidationFailed", message)
+}
+
+fn list(value: &Value) -> Result<&[Value]> {
+    value
+        .as_array()
+        .map(Vec::as_slice)
+        .ok_or_else(|| invalid("invalid scalar action list"))
+}
+
+fn string(value: &Value) -> Result<&str> {
+    value
+        .as_str()
+        .ok_or_else(|| invalid("expected scalar string"))
+}
+
+struct Lowerer<'a, 'b> {
+    functions: &'b BTreeMap<&'a str, &'a Value>,
+    aliases: &'b BTreeMap<Pin<'a>, String>,
+    contract_hashes: &'b BTreeMap<String, String>,
+    completed: Map<String, Value>,
+    active: BTreeSet<Pin<'a>>,
+}
+
+pub(super) fn compile<'a>(
+    functions: &BTreeMap<&'a str, &'a Value>,
+    aliases: &BTreeMap<Pin<'a>, String>,
+    contract_hashes: &BTreeMap<String, String>,
+) -> Result<Value> {
+    let mut lowerer = Lowerer {
+        functions,
+        aliases,
+        contract_hashes,
+        completed: Map::new(),
+        active: BTreeSet::new(),
+    };
+    for &pin in aliases.keys() {
+        lowerer.function(pin)?;
+    }
+    Ok(json!({"schema":"llmlang-spg/v1", "functions":lowerer.completed}))
+}
+
+impl<'a> Lowerer<'a, '_> {
+    fn function(&mut self, pin: Pin<'a>) -> Result<String> {
+        let identity = self
+            .aliases
+            .get(&pin)
+            .ok_or_else(|| invalid("unresolved exact scalar call"))?;
+        if let Some(function) = self.completed.get(identity) {
+            return Ok(string(&function["impl_hash"])?.to_owned());
+        }
+        let identity = identity.clone();
+        if !self.active.insert(pin) {
+            return Err(invalid(format!(
+                "recursive call to {identity:?} is outside the scalar profile"
+            )));
+        }
+        let function = self
+            .functions
+            .get(pin.0)
+            .copied()
+            .ok_or_else(|| invalid(format!("missing scalar implementation {}", pin.0)))?;
+        let (parameters, result) = signature(&function["typed_signature"])?;
+        let mut bindings = parameters
+            .iter()
+            .map(|(name, kind)| (name.to_string(), kind.to_string()))
+            .collect();
+        let (body, complete) =
+            self.block(list(&function["canonical_body"])?, &mut bindings, result)?;
+        if !complete {
+            return Err(invalid(format!(
+                "function {identity:?} must return or fail on every path"
+            )));
+        }
+        let provided = self
+            .contract_hashes
+            .get(&identity)
+            .ok_or_else(|| invalid("missing scalar provided contract"))?;
+        let mut function = json!({
+            "params":parameters, "result":result, "body":body, "provided_contract_hash":provided,
+        });
+        let mut digest = Sha256::new();
+        digest.update(b"llmlang-mvp/implementation/v1\0");
+        digest.update(serde_json::to_vec(&function)?);
+        let hash = format!("sha256:{:x}", digest.finalize());
+        function["impl_hash"] = json!(hash);
+        self.completed.insert(identity, function);
+        self.active.remove(&pin);
+        Ok(hash)
+    }
+
+    fn block(
+        &mut self,
+        statements: &'a [Value],
+        bindings: &mut Bindings,
+        result: &str,
+    ) -> Result<(Vec<Value>, bool)> {
+        let mut compiled = Vec::new();
+        let mut complete = false;
+        for statement in statements {
+            if complete {
+                return Err(invalid("unreachable statement"));
+            }
+            match list(statement)? {
+                [tag, name, value] if tag == "let" => {
+                    let name = identifier(name)?;
+                    if bindings.contains_key(name) {
+                        return Err(invalid(format!("binding {name:?} already exists")));
+                    }
+                    let (term, kind) = self.expression(value, bindings)?;
+                    bindings.insert(name.to_owned(), kind);
+                    compiled.push(json!(["let", name, term]));
+                }
+                [tag, condition, yes, no] if tag == "if" => {
+                    let (term, kind) = self.expression(condition, bindings)?;
+                    if kind != "bool" {
+                        return Err(invalid("if condition must have type bool"));
+                    }
+                    let yes = list(yes)?;
+                    if yes.is_empty() {
+                        return Err(invalid("expected a nonempty scalar then branch"));
+                    }
+                    let (then_body, then_complete) =
+                        self.block(yes, &mut bindings.clone(), result)?;
+                    let (else_body, else_complete) =
+                        self.block(list(no)?, &mut bindings.clone(), result)?;
+                    compiled.push(json!(["if", term, then_body, else_body]));
+                    complete = then_complete && else_complete;
+                }
+                [tag, value] if tag == "return" => {
+                    let (term, kind) = self.expression(value, bindings)?;
+                    if kind != result {
+                        return Err(invalid(format!(
+                            "expected return type {result}, got {kind}"
+                        )));
+                    }
+                    compiled.push(json!(["return", term]));
+                    complete = true;
+                }
+                [tag, name]
+                    if tag == "fail"
+                        && matches!(
+                            name.as_str(),
+                            Some("ArithmeticOverflow" | "DivisionByZero" | "InvalidInput")
+                        ) =>
+                {
+                    compiled.push(statement.clone());
+                    complete = true;
+                }
+                _ => return Err(invalid(format!("invalid scalar statement {statement}"))),
+            }
+        }
+        Ok((compiled, complete))
+    }
+
+    fn expression(
+        &mut self,
+        expression: &'a Value,
+        bindings: &Bindings,
+    ) -> Result<(Value, String)> {
+        if expression.is_object() {
+            let pin = (
+                string(&expression["callee_impl_hash"])?,
+                string(&expression["required_contract_hash"])?,
+            );
+            let callee = self
+                .functions
+                .get(pin.0)
+                .copied()
+                .ok_or_else(|| invalid(format!("missing scalar implementation {}", pin.0)))?;
+            let alias = self
+                .aliases
+                .get(&pin)
+                .ok_or_else(|| invalid("unresolved exact scalar call"))?
+                .clone();
+            let (params, result) = signature(&callee["typed_signature"])?;
+            let arguments = list(&expression["arguments"])?;
+            if arguments.len() != params.len() {
+                return Err(invalid(format!(
+                    "argument count mismatch in call to {alias:?}"
+                )));
+            }
+            let mut lowered = Vec::new();
+            for ((_, expected), argument) in params.into_iter().zip(arguments) {
+                let (term, actual) = self.expression(argument, bindings)?;
+                if actual != expected {
+                    return Err(invalid(format!(
+                        "expected argument type {expected}, got {actual}"
+                    )));
+                }
+                lowered.push(term);
+            }
+            let hash = self.function(pin)?;
+            return Ok((json!(["call", alias, lowered, hash]), result.into()));
+        }
+        match list(expression)? {
+            [tag, target, mode, line, column, value] if tag == "integer_conversion" => {
+                let target = string(target)?;
+                let mode = string(mode)?;
+                if integer_type(target).is_none()
+                    || !matches!(mode, "proof" | "runtime" | "disable")
+                    || line.as_u64().unwrap_or(0) == 0
+                    || column.as_u64().unwrap_or(0) == 0
+                {
+                    return Err(invalid("invalid integer conversion"));
+                }
+                let (term, source) = self.expression(value, bindings)?;
+                if integer_type(&source).is_none() {
+                    return Err(invalid("integer conversion requires an integer value"));
+                }
+                if source == target && mode == "proof" {
+                    Ok((term, source))
+                } else {
+                    Ok((
+                        json!(["integer_conversion", target, mode, line, column, term]),
+                        target.into(),
+                    ))
+                }
+            }
+            [tag, value] if tag == "bool" && value.is_boolean() => {
+                Ok((expression.clone(), "bool".into()))
+            }
+            [tag, name] if tag == "var" => {
+                let name = identifier(name)?;
+                let kind = bindings
+                    .get(name)
+                    .ok_or_else(|| invalid(format!("unknown variable {name:?}")))?;
+                Ok((expression.clone(), kind.clone()))
+            }
+            [tag, operator, left, right] if tag == "bin" => {
+                let operator = string(operator)?;
+                let (left, lhs) = self.expression(left, bindings)?;
+                let (right, rhs) = self.expression(right, bindings)?;
+                let kind = match operator {
+                    "+" | "-" | "*" | "/" => {
+                        if lhs != rhs || integer_type(&lhs).is_none() {
+                            return Err(invalid(
+                                "arithmetic operands must have the same integer type",
+                            ));
+                        }
+                        lhs
+                    }
+                    "==" | "!=" | "<" | "<=" | ">" | ">=" => {
+                        if lhs != rhs
+                            || (!matches!(operator, "==" | "!=") && integer_type(&lhs).is_none())
+                        {
+                            return Err(invalid("incompatible comparison operands"));
+                        }
+                        "bool".into()
+                    }
+                    _ => return Err(invalid(format!("invalid scalar operator {operator:?}"))),
+                };
+                Ok((json!(["bin", operator, left, right]), kind))
+            }
+            [tag, value] => {
+                let kind = string(tag)?;
+                let (low, high) = integer_type(kind)
+                    .ok_or_else(|| invalid(format!("invalid scalar expression {expression}")))?;
+                let number = value
+                    .as_i64()
+                    .map(i128::from)
+                    .or_else(|| value.as_u64().map(i128::from));
+                if !number.is_some_and(|number| (low..=high).contains(&number)) {
+                    return Err(invalid(format!("integer literal outside {kind} range")));
+                }
+                Ok((expression.clone(), kind.into()))
+            }
+            _ => Err(invalid(format!("invalid scalar expression {expression}"))),
+        }
+    }
+}

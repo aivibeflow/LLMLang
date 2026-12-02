@@ -10,7 +10,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from draft.build.server import run_timing
-from draft.build.server.scalar_verification import contract, frontend, proof_cache, verify
+from draft.build.server.scalar_verification import contract, proof_cache, verify
 
 
 def local_cache(request):
@@ -31,31 +31,28 @@ def local_cache(request):
 def scalar_report(request, cache, reply, tools_runner):
     instances = {}
     for implementation, contracts in request["contracts"].items():
-        typed = instances[implementation] = {}
-        for pin, clauses in contracts.items():
-            try:
-                typed[pin] = contract.parse_contract({**clauses, "parameters": dict(clauses["parameters"])})
-            except ValueError as error:
-                raise ValueError(f"contract {pin} on implementation {implementation}: {error}") from error
-
-    definitions = {}
-    provided_hashes = {}
-    for alias, identity in request["identities"].items():
-        typed = instances[identity["implementation_hash"]]
-        provided = typed[identity["provided_contract_hash"]]
-        definitions[alias] = {"provided": provided, "public": typed[identity["required_or_public_contract_hash"]]}
-        provided_hashes[alias] = contract.contract_hash(provided)
-    program = frontend.parse(request["source"], provided_contract_hashes=provided_hashes)
-    if request["action"] == "verify":
-        reply["scalar_report"] = verify.verify(
-            program, definitions, boogie=os.environ.get("BOOGIE", "boogie"),
-            z3=os.environ.get("Z3"), timeout=30, cache=cache, tools_runner=tools_runner,
-        )
-        reply["contract_ir"] = {
-            impl: {pin: value.to_ir() for pin, value in contracts.items()}
-            for impl, contracts in instances.items()
+        instances[implementation] = {
+            pin: contract.Contract(
+                parameters=tuple(tuple(parameter) for parameter in canonical["parameters"]),
+                returns=canonical["returns"],
+                _requires=tuple(canonical["requires"]),
+                _ensures=tuple(canonical["ensures"]),
+                _errors=tuple((name, tuple(guards)) for name, guards in canonical["errors"]),
+            )
+            for pin, canonical in contracts.items()
         }
 
+    definitions = {}
+    for alias, identity in request["identities"].items():
+        typed = instances[identity["implementation_hash"]]
+        definitions[alias] = {
+            "provided": typed[identity["provided_contract_hash"]],
+            "public": typed[identity["required_or_public_contract_hash"]],
+        }
+    reply["scalar_report"] = verify.verify(
+        request["program"], definitions, boogie=os.environ.get("BOOGIE", "boogie"),
+        z3=os.environ.get("Z3"), timeout=30, cache=cache, tools_runner=tools_runner,
+    )
 
 def handle(request, tools_runner=None):
     with run_timing.step("backend-detail", "initialize proof cache"):
@@ -72,7 +69,7 @@ def handle(request, tools_runner=None):
     reply = {"ok": True}
     if floats and action == "validate":
         floating.run(floats, action)
-    if request["source"]:
+    if action == "verify" and request["program"]["functions"]:
         scalar_report(request, cache, reply, tools_runner)
     if floats and action == "verify":
         reply["floating_checks"] = floating.run(floats, action, cache=cache)

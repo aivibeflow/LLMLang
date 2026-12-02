@@ -1,10 +1,9 @@
 //! Prepare canonical scalar programs and assemble reports from the solver worker.
 
-use super::{Result, ServerError};
+use super::{contract_frontend, scalar_frontend, Result, ServerError};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt::Write as _;
 
 type Pair<'a> = (&'a str, &'a str);
 type Aliases<'a> = BTreeMap<Pair<'a>, String>;
@@ -44,15 +43,13 @@ fn index<'a>(tables: &'a Value, table: &str, field: &str) -> Result<BTreeMap<&'a
     Ok(result)
 }
 
-fn identifier(value: &Value) -> Result<&str> {
-    let name = string(value)?;
+pub(super) fn valid_identifier(name: &str) -> bool {
     let mut bytes = name.bytes();
-    if !bytes
+    bytes
         .next()
         .is_some_and(|byte| byte.is_ascii_alphabetic() || byte == b'_')
-        || !bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
-        || name.starts_with("builtin__")
-        || matches!(
+        && bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+        && !matches!(
             name,
             "False"
                 | "None"
@@ -90,13 +87,17 @@ fn identifier(value: &Value) -> Result<&str> {
                 | "with"
                 | "yield"
         )
-    {
+}
+
+pub(super) fn identifier(value: &Value) -> Result<&str> {
+    let name = string(value)?;
+    if !valid_identifier(name) || name.starts_with("builtin__") {
         return Err(invalid(format!("invalid scalar identifier {name:?}")));
     }
     Ok(name)
 }
 
-fn integer_type(kind: &str) -> Option<(i128, i128)> {
+pub(super) fn integer_type(kind: &str) -> Option<(i128, i128)> {
     let width = match kind {
         "i8" | "u8" => 8,
         "i16" | "u16" => 16,
@@ -122,7 +123,7 @@ fn contract_type(kind: &str) -> Result<String> {
     }
 }
 
-fn signature(value: &Value) -> Result<(Vec<Pair<'_>>, &str)> {
+pub(super) fn signature(value: &Value) -> Result<(Vec<Pair<'_>>, &str)> {
     let result = string(&value["result"])?;
     contract_type(result)?;
     let mut params = Vec::new();
@@ -290,114 +291,6 @@ fn check_conversion_modes(body: &Value, rules: &[&Value]) -> Result<()> {
     Ok(())
 }
 
-fn expression(node: &Value, aliases: &Aliases<'_>) -> Result<String> {
-    if node.is_object() {
-        let pair = (
-            string(&node["callee_impl_hash"])?,
-            string(&node["required_contract_hash"])?,
-        );
-        let name = aliases
-            .get(&pair)
-            .ok_or_else(|| invalid("unresolved scalar call"))?;
-        let args = list(&node["arguments"])?
-            .iter()
-            .map(|child| expression(child, aliases))
-            .collect::<Result<Vec<_>>>()?;
-        return Ok(format!("{name}({})", args.join(", ")));
-    }
-    match list(node)? {
-        [tag, target, mode, line, column, value] if tag == "integer_conversion" => Ok(format!(
-            "integer_conversion({}, {}, {}, {line}, {column})",
-            expression(value, aliases)?,
-            serde_json::to_string(string(target)?)?,
-            serde_json::to_string(string(mode)?)?,
-        )),
-        [tag, value] if tag == "bool" && value.is_boolean() => {
-            Ok(if value == true { "True" } else { "False" }.into())
-        }
-        [tag, name] if tag == "var" => Ok(identifier(name)?.into()),
-        [tag, operator, left, right]
-            if tag == "bin"
-                && matches!(
-                    operator.as_str(),
-                    Some("+" | "-" | "*" | "/" | "==" | "!=" | "<" | "<=" | ">" | ">=")
-                ) =>
-        {
-            Ok(format!(
-                "({} {} {})",
-                expression(left, aliases)?,
-                string(operator)?,
-                expression(right, aliases)?,
-            ))
-        }
-        [tag, value] => {
-            let kind = string(tag)?;
-            let (low, high) = integer_type(kind)
-                .ok_or_else(|| invalid(format!("invalid scalar expression {node}")))?;
-            let number = value
-                .as_i64()
-                .map(i128::from)
-                .or_else(|| value.as_u64().map(i128::from))
-                .filter(|value| (low..=high).contains(value))
-                .ok_or_else(|| invalid(format!("integer literal outside {kind} range")))?;
-            Ok(if kind == "i64" {
-                number.to_string()
-            } else {
-                format!("{kind}({number})")
-            })
-        }
-        _ => Err(invalid(format!("invalid scalar expression {node}"))),
-    }
-}
-
-fn block(
-    source: &mut String,
-    statements: &[Value],
-    aliases: &Aliases<'_>,
-    depth: usize,
-) -> Result<()> {
-    if statements.is_empty() {
-        return Err(invalid("expected a nonempty scalar body or then branch"));
-    }
-    let indent = "    ".repeat(depth);
-    for statement in statements {
-        match list(statement)? {
-            [tag, name, value] if tag == "let" => {
-                writeln!(
-                    source,
-                    "{indent}{} = {}",
-                    identifier(name)?,
-                    expression(value, aliases)?
-                )
-                .unwrap();
-            }
-            [tag, value] if tag == "return" => {
-                writeln!(source, "{indent}return {}", expression(value, aliases)?).unwrap();
-            }
-            [tag, name]
-                if tag == "fail"
-                    && matches!(
-                        name.as_str(),
-                        Some("ArithmeticOverflow" | "DivisionByZero" | "InvalidInput")
-                    ) =>
-            {
-                writeln!(source, "{indent}return builtin__fail({name})").unwrap()
-            }
-            [tag, condition, yes, no] if tag == "if" => {
-                writeln!(source, "{indent}if {}:", expression(condition, aliases)?).unwrap();
-                block(source, list(yes)?, aliases, depth + 1)?;
-                let no = list(no)?;
-                if !no.is_empty() {
-                    writeln!(source, "{indent}else:").unwrap();
-                    block(source, no, aliases, depth + 1)?;
-                }
-            }
-            _ => return Err(invalid(format!("invalid scalar statement {statement}"))),
-        }
-    }
-    Ok(())
-}
-
 fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection> {
     let functions = index(tables, "functions", "impl_hash")?;
     let interfaces = index(tables, "interfaces", "interface_hash")?;
@@ -467,8 +360,8 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
         })
         .collect();
     let mut identities = Map::new();
-    let mut instances = BTreeMap::<&str, BTreeMap<&str, Value>>::new();
-    let mut source = String::new();
+    let mut instances = BTreeMap::<&str, BTreeMap<&str, contract_frontend::Contract>>::new();
+    let mut provided_hashes = BTreeMap::new();
     for (&(implementation, required), alias) in &aliases {
         let row = functions
             .get(implementation)
@@ -481,14 +374,19 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
                 let rules = contracts
                     .get(pin)
                     .ok_or_else(|| invalid(format!("missing function contract {pin}")))?;
-                slot.insert(clauses(rules, &parameters, result).map_err(|error| {
-                    invalid(format!(
-                        "contract {pin} on implementation {implementation}: {}",
-                        error.message
-                    ))
-                })?);
+                slot.insert(
+                    clauses(rules, &parameters, result)
+                        .and_then(|raw| contract_frontend::compile(&raw))
+                        .map_err(|error| {
+                            invalid(format!(
+                                "contract {pin} on implementation {implementation}: {}",
+                                error.message
+                            ))
+                        })?,
+                );
             }
         }
+        provided_hashes.insert(alias.clone(), typed[provided].hash.clone());
         identities.insert(
             alias.clone(),
             json!({
@@ -496,15 +394,22 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
                 "provided_contract_hash": provided,
             }),
         );
-        let formals = parameters
-            .iter()
-            .map(|(name, kind)| format!("{name}: {}", if *kind == "i64" { "int" } else { kind }))
-            .collect::<Vec<_>>()
-            .join(", ");
-        let result = if result == "i64" { "int" } else { result };
-        writeln!(source, "def {alias}({formals}) -> {result}:").unwrap();
-        block(&mut source, list(&row["canonical_body"])?, &aliases, 1)?;
     }
+    let program = scalar_frontend::compile(&functions, &aliases, &provided_hashes)?;
+    let instances_json = |project: fn(&contract_frontend::Contract) -> &Value| {
+        json!(instances
+            .iter()
+            .map(|(implementation, contracts)| {
+                (
+                    implementation,
+                    contracts
+                        .iter()
+                        .map(|(pin, contract)| (pin, project(contract)))
+                        .collect::<BTreeMap<_, _>>(),
+                )
+            })
+            .collect::<BTreeMap<_, _>>())
+    };
     if let Some(entry) = entry.as_str() {
         if !functions.get(entry).is_some_and(|target| {
             target["typed_signature"]["params"]
@@ -517,16 +422,18 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
         }
     }
     Ok(Projection {
-        source,
-        instances: json!(instances),
+        program,
+        contracts: instances_json(|contract| &contract.canonical),
+        contract_ir: instances_json(|contract| &contract.ir),
         identities,
         calls,
     })
 }
 
 struct Projection {
-    source: String,
-    instances: Value,
+    program: Value,
+    contracts: Value,
+    contract_ir: Value,
     identities: Map<String, Value>,
     calls: Vec<Value>,
 }
@@ -566,7 +473,7 @@ pub(super) fn handle(
             &request["entry_impl_hash"],
         )
     })?;
-    let has_functions = !projection.source.is_empty();
+    let has_functions = !projection.identities.is_empty();
     let has_float = !list(&request["floating_jobs"])?.is_empty();
     let mut has_state = false;
     for name in [
@@ -583,14 +490,14 @@ pub(super) fn handle(
             "ok": false, "code": "ValidationFailed", "message": "package contains no functions",
         }));
     }
-    if action == "validate" && !has_functions && !has_float {
+    if action == "validate" && !has_float {
         return Ok(json!({"ok": true}));
     }
     let manifest = &package["manifest"];
     let worker = if has_functions || has_float || has_concurrency {
         solve(json!({
             "action": action,
-            "source": projection.source, "contracts": projection.instances,
+            "program": projection.program, "contracts": projection.contracts,
             "identities": projection.identities,
             "floating_jobs": request["floating_jobs"],
             "concurrency_jobs": request["concurrency_jobs"],
@@ -614,7 +521,7 @@ pub(super) fn handle(
             ));
         }
         report["scalar_status"] = report["status"].clone();
-        report["contract_ir"] = worker["contract_ir"].clone();
+        report["contract_ir"] = projection.contract_ir;
         if let Some(checks) = report["checks"].as_array_mut() {
             for check in checks {
                 let implementation = check["function"]
