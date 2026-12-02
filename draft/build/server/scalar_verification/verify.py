@@ -605,11 +605,18 @@ def _record_dispositions(output, checks, program, contracts, reused=()):
     return probe_errors
 
 
-def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30, cache=None, tools_runner=None):
+def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30, cache=None, tools_runner=None, prepared=None):
     """Verify the input snapshot under the Boogie + Z3 scalar evidence policy."""
     try:
         proof_inputs = {} if cache is not None else None
-        source, checks = build_obligations(program, contracts, proof_inputs)
+        if prepared is None:
+            source, checks = build_obligations(program, contracts, proof_inputs)
+        elif "unsupported" in prepared:
+            raise Unsupported(prepared["unsupported"])
+        else:
+            source, checks = prepared["source"], prepared["checks"]
+            if proof_inputs is not None:
+                proof_inputs = prepared["proof_inputs"]
     except (Unsupported, ValueError, KeyError) as exc:
         return {"status": "UNSUPPORTED", "diagnostic": str(exc), "checks": []}
     boogie_path = shutil.which(boogie)
