@@ -1622,6 +1622,9 @@ def exercise(executable, root, python):
     from local_tasks_target import check_local_tasks
     run_timing.scenario(check_local_tasks, executable, root, python)
 
+    from pinned_fiber_target import check_pinned_fiber
+    run_timing.scenario(check_pinned_fiber, executable, root, python)
+
     from associated_operations_target import check_associated_operations
     run_timing.scenario(check_associated_operations, executable, root, python)
 
