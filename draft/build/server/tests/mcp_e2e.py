@@ -1595,6 +1595,7 @@ def exercise(executable, root, python):
         run_timing.scenario(check_callable_effects, client, executable, root, python)
         run_timing.scenario(check_structure_declarations, client, executable, root, python)
         run_timing.scenario(check_state_contracts, client, executable, root, python)
+        run_timing.scenario(check_parameterized_constructors, client)
         from state_mutation_target import check_state_mutations
         run_timing.scenario(check_state_mutations, executable, root, python)
         run_timing.scenario(check_native_records, client, executable, root, python)
@@ -2151,6 +2152,51 @@ def check_state_contracts(client, executable, root, python):
                 assert blocked["code"] == "VerificationFailed", blocked
                 failure, = blocked["verification"]["failures"]
                 assert failure["evidence"]["callee_impl_hash"] == candidate["identities"]["construct"], failure
+
+
+def check_parameterized_constructors(client):
+    for kind, expected in (("I64", "REJECTED"), ("U64", "VERIFIED")):
+        package = f"account_{kind.lower()}"
+        record = f"{package}.Account"
+        workspace = client.call("create_package", {"name": package, "language_version": "2.5.8.1.1"})
+        candidate = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], "account-constructor", [
+                {"op": "set_version", "version": "1", "expected_version": None},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_state_contract", "id": "nonnegative", "kind": "structure",
+                 "state_signature": {"roles": [{"name": "self",
+                     "shape": {"fields": [{"path": ["balance"], "type": kind}]}}]},
+                 "rules": [{"kind": "invariant", "check_boundary": "operation_exit",
+                            "predicate": {"op": "binary", "operator": "ge",
+                                          "left": {"op": "field", "role": "self",
+                                                   "state": "current", "path": ["balance"]},
+                                          "right": {"op": "int", "value": 0}}}]},
+                {"op": "put_structure", "id": "account", "name": record, "parents": [],
+                 "fields": [{"name": "balance", "type": kind}], "copy_policy": "copyable",
+                 "contract_hash": local("nonnegative")},
+                {"op": "bind_structure", "name": record, "structure": local("account"),
+                 "expected_structure": None},
+                {"op": "put_function", "id": "make", "signature": f"(amount: {kind}) -> Structure<{record}>",
+                 "canonical_body": f"{{ record::{package}::Account {{ balance: amount }} }}",
+                 "provided_contract": local("plain")},
+                {"op": "put_interface", "id": "make_api", "name": "make", "public_contract": local("plain")},
+                {"op": "bind", "interface": local("make_api"), "implementation": local("make"),
+                 "expected_implementation": None},
+            ]))
+        for _ in range(2):
+            verification = client.call("verify_workspace", scope(candidate))
+            evidence, = verification["report"]["report"]["state_construction_checks"]
+            assert evidence["status"] == expected, evidence
+            if expected == "REJECTED":
+                amount = evidence["arguments"]["amount"]
+                assert amount < 0 and evidence["state"] == {"balance": amount}, evidence
+        if expected == "REJECTED":
+            refused = client.call("commit_workspace", scope(candidate), succeeds=False)
+            assert refused["code"] == "VerificationFailed", refused
+            failure, = refused["verification"]["failures"]
+            assert failure["kind"] == "state-invariant-on-construction", failure
+        else:
+            assert client.call("commit_workspace", scope(candidate))["snapshot_id"]
 
 
 def check_native_records(client, executable, root, python):
