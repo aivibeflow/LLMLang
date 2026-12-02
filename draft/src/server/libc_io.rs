@@ -55,6 +55,12 @@ impl Primitive {
                 "dirfd, path, flags, mode",
                 "(dirfd: I32, path: CConstPtr<U8>, flags: I32, mode: U16) -> I64",
             ),
+            "libc_linux_dup3" => (
+                "libc_linux_dup3",
+                Some(292),
+                "oldfd, newfd, flags",
+                "(oldfd: I32, newfd: I32, flags: I32) -> I64",
+            ),
             "libc_errno_location" => ("libc_errno_location", None, "", "() -> CMutPtr<I32>"),
             "libc_errno_get" => ("libc_errno_get", None, "", "() -> I32"),
             "libc_errno_set" => ("libc_errno_set", None, "value", "(value: I32) -> Unit"),
@@ -71,7 +77,7 @@ impl Primitive {
     pub fn arity(self) -> usize {
         match self.name {
             "libc_linux_openat" => 4,
-            "libc_linux_read" | "libc_linux_write" | "libc_linux_lseek" => 3,
+            "libc_linux_read" | "libc_linux_write" | "libc_linux_lseek" | "libc_linux_dup3" => 3,
             "libc_linux_truncate" | "libc_linux_ftruncate" => 2,
             "libc_linux_close" | "libc_linux_dup" | "libc_errno_set" => 1,
             _ => 0,
@@ -145,6 +151,14 @@ impl Primitive {
                 "posix_cancellation_point": false,
                 "descriptor_effect": "returns a new descriptor on success",
                 "premises": "path refers to a readable NUL-terminated byte string for the call",
+            });
+        }
+        if self.name == "libc_linux_dup3" {
+            return json!({
+                "operation": self.name, "syscall_number": 292,
+                "result": "raw Linux returns, including negative errno",
+                "posix_cancellation_point": false,
+                "descriptor_effect": "atomically replaces the requested descriptor, setting close-on-exec if requested",
             });
         }
         if let Some(number) = self.syscall {

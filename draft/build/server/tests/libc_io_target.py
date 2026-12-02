@@ -8,7 +8,7 @@ import subprocess
 from mcp_e2e import apply_request, local, scope, server
 from run_timing import step
 from libc_packages import (
-    EDITION, ERRNO, RAW_FD_SIGNATURE, RAW_FTRUNCATE, RAW_TRUNCATE, READ,
+    EDITION, ERRNO, RAW_DUP3, RAW_FD_SIGNATURE, RAW_FTRUNCATE, RAW_TRUNCATE, READ,
     export, publish, publish_package,
 )
 from pthread_target import check_pthreads, run_posix_cancellation_control
@@ -58,9 +58,10 @@ def run_file_fixture(root, output, optimize, operation):
     source = Path(__file__).with_name("fixtures") / f"libc_{operation}.c"
     level = "O3" if optimize else "O0"
     binary = root / f"libc_{operation}_{level}"
+    feature_macro = "-D_GNU_SOURCE" if operation == "dup" else "-D_POSIX_C_SOURCE=200809L"
     with step("compiler", f"cc-libc-{operation}-{level}"):
         subprocess.run([
-            "cc", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror",
+            "cc", "-std=c17", feature_macro, "-Wall", "-Wextra", "-Werror",
             f"-{level}", "-include", output["header"], source, output["artifact"], "-o", binary,
         ], check=True, timeout=30)
     with step("command", f"run-libc-{operation}-{level}"):
@@ -246,6 +247,7 @@ def reject_forged_primitives(client, builtin):
     for name, signature, body in (
         ("read", READ, "{ builtin__libc_linux_read(fd, buffer, count + 1u64) }"),
         ("dup", RAW_FD_SIGNATURE, "{ builtin__libc_linux_dup(fd + 1i32) }"),
+        ("dup3", RAW_DUP3, "{ builtin__libc_linux_dup3(oldfd, newfd, flags + 1i32) }"),
         ("ftruncate", RAW_FTRUNCATE, "{ builtin__libc_linux_ftruncate(fd, length + 1i64) }"),
         ("truncate", RAW_TRUNCATE, "{ builtin__libc_linux_truncate(path, length + 1i64) }"),
     ):
@@ -302,6 +304,10 @@ def author_independent(client, packages):
             *slot = 34i32;
             if libc::dup(0i32) != 1i32 || *slot != 34i32 { return 32; }
             if libc::close(1i32) != 0i32 || *slot != 34i32 { return 33; }
+            if linux::syscalls::dup3(0i32, 0i32, 0i32) != -22i64 || *slot != 34i32 { return 34; }
+            if libc::dup3(0i32, 0i32, 0i32) != -1i32 || *slot != 22i32 { return 35; }
+            if libc::dup3(0i32, 1i32, 0i32) != 1i32 || *slot != 22i32 { return 36; }
+            if libc::close(1i32) != 0i32 || *slot != 22i32 { return 37; }
         }
         0
     }"""
@@ -322,10 +328,12 @@ def author_independent(client, packages):
     for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write",
                       "builtin__libc_linux_close", "builtin__libc_linux_lseek",
                       "builtin__libc_linux_openat", "builtin__libc_linux_ftruncate",
-                      "builtin__libc_linux_truncate", "builtin__libc_linux_dup"):
+                      "builtin__libc_linux_truncate", "builtin__libc_linux_dup",
+                      "builtin__libc_linux_dup3"):
         assert assumed[primitive]["posix_cancellation_point"] is False, assumed
     assert assumed["builtin__libc_linux_lseek"]["syscall_number"] == 8, assumed
     assert assumed["builtin__libc_linux_dup"]["syscall_number"] == 32, assumed
+    assert assumed["builtin__libc_linux_dup3"]["syscall_number"] == 292, assumed
     assert assumed["builtin__libc_linux_ftruncate"]["syscall_number"] == 77, assumed
     assert assumed["builtin__libc_linux_truncate"]["syscall_number"] == 76, assumed
     assert assumed["builtin__libc_linux_openat"]["syscall_number"] == 257, assumed
@@ -348,7 +356,7 @@ def run_hosted(root, output, optimize):
     assert set(output["exports"].values()) == {
         "llmlang_c_read", "llmlang_c_write", "llmlang_c_close", "llmlang_c_errno_location",
         "llmlang_c_lseek", "llmlang_c_openat", "llmlang_c_ftruncate", "llmlang_c_truncate",
-        "llmlang_c_dup", "llmlang_c_pthread_create", "llmlang_c_pthread_join",
+        "llmlang_c_dup", "llmlang_c_dup3", "llmlang_c_pthread_create", "llmlang_c_pthread_join",
     }
     symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
     assert re.search(r"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+__llmlang_context_v1_errno_location\b",

@@ -93,6 +93,13 @@ and select their own slot for `EBADF`. The independent LLMLang case
 checks raw and converted errors and reuse of a known free descriptor.
 [RT-10 file identity](research/runtime-and-systems/RT-10/RT-10-POSIX-FILE-IDENTITY-2026-11-25.md)
 
+The same fixture checks the fixed Linux `dup3` adapter. It replaces the
+specified descriptor, shares the original offset, and sets or clears
+close-on-exec according to the flags. A surviving duplicate still reads
+the replaced description. Invalid flags, identical descriptors, and a
+bad source return their errors with the target intact. The independent
+LLMLang case checks raw and converted `EINVAL` and successful replacement.
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.
