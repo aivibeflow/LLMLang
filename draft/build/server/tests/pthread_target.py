@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 from mcp_e2e import server
+from run_timing import step
 from libc_packages import ERRNO, PTHREAD_CREATE, PTHREAD_JOIN, export, publish_package
 
 
@@ -31,7 +32,7 @@ def check_pthreads(executable, root, python, packages):
                 "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
-            run_thread_probe(root, output)
+            run_thread_probe(root, output, optimize)
 
 
 def author_thread_probe(client, packages):
@@ -68,7 +69,7 @@ def author_thread_probe(client, packages):
     ])
 
 
-def run_thread_probe(root, output):
+def run_thread_probe(root, output, optimize):
     header = Path(output["header"])
     library = Path(output["artifact"])
     source = root / "pthread_consumer.c"
@@ -77,6 +78,7 @@ def run_thread_probe(root, output):
 #include <assert.h>
 #include <errno.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdatomic.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -96,16 +98,27 @@ struct State {{
     uint64_t token;
     unsigned waits;
     bool proceed;
-    bool check_self;
+    bool check_live_join;
     bool checked;
     uintptr_t slot;
     int input;
     int output;
 }};
 
-static void cleanup(void *value) {{
-    assert(value);
+static int probe_failed_join(struct State *state) {{
+    void *result = &state->input;
+    int status = join(state->token, &result);
+    assert(result == &state->input);
     assert(LLMLANG_ERRNO == 19);
+    return status;
+}}
+
+static void cleanup(void *value) {{
+    struct State *state = value;
+    assert(state);
+    assert(LLMLANG_ERRNO == 19);
+    if (state->check_live_join)
+        assert(probe_failed_join(state) == ESRCH);
     atomic_fetch_add_explicit(&cleaned, 1, memory_order_relaxed);
 }}
 
@@ -121,13 +134,19 @@ static void *entry(void *ptr) {{
         assert(pthread_cond_broadcast(&state->change) == 0);
         assert(pthread_cond_wait(&state->change, &state->lock) == 0);
     }}
-    if (state->check_self) {{
-        assert(join(state->token, NULL) == EDEADLK);
-        assert(LLMLANG_ERRNO == 19);
+    if (state->check_live_join) {{
+        assert(probe_failed_join(state) == EDEADLK);
         state->checked = true;
         assert(pthread_cond_broadcast(&state->change) == 0);
     }}
     assert(pthread_mutex_unlock(&state->lock) == 0);
+    if (state->check_live_join) {{
+        /* Stay alive until the main thread claims the token and waits for us. */
+        int status;
+        while ((status = probe_failed_join(state)) == EDEADLK)
+            assert(sched_yield() == 0);
+        assert(status == ESRCH);
+    }}
     state->output = state->input * 2;
     return &state->output;
 }}
@@ -153,7 +172,7 @@ int main(int argc, char **argv) {{
     assert(pthread_key_create(&cleanup_key, cleanup) == 0);
     struct State state = {{
         .lock = PTHREAD_MUTEX_INITIALIZER, .change = PTHREAD_COND_INITIALIZER,
-        .check_self = true, .input = 21,
+        .check_live_join = true, .input = 21,
     }};
     assert(start(&token, NULL, entry, &state) == 0);
     assert(pthread_mutex_lock(&state.lock) == 0);
@@ -179,7 +198,7 @@ int main(int argc, char **argv) {{
     assert(LLMLANG_ERRNO == 72);
 
     /* Work and notification arrive before the second worker enters its wait. */
-    state.check_self = false;
+    state.check_live_join = false;
     state.waits = 0;
     assert(pthread_cond_broadcast(&state.change) == 0);
     assert(start(&token, NULL, entry, &state) == 0);
@@ -192,14 +211,17 @@ int main(int argc, char **argv) {{
     assert(pthread_mutex_destroy(&state.lock) == 0);
 }}
 """)
-    binary = root / "pthread_consumer"
-    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-pthread",
-                    "-I", header.parent, source, library, "-o", binary], check=True, timeout=30)
-    subprocess.run([binary], check=True, timeout=10)
-    build_start_fault(root, binary)
+    level = "O3" if optimize else "O0"
+    binary = root / f"pthread_consumer_{level}"
+    with step("command", f"compile-pthread-consumer-{level}"):
+        subprocess.run(["cc", "-std=c17", f"-{level}", "-Wall", "-Wextra", "-Werror", "-pthread",
+                        "-I", header.parent, source, library, "-o", binary], check=True, timeout=30)
+    with step("command", f"run-pthread-consumer-{level}"):
+        subprocess.run([binary], check=True, timeout=10)
+    build_start_fault(root, binary, level)
 
 
-def build_start_fault(root, binary):
+def build_start_fault(root, binary, level):
     injector = root / "pthread_fault.c"
     injector.write_text("""
 #include <errno.h>
@@ -213,7 +235,10 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
     return EAGAIN;
 }
 """)
-    library = root / "libpthread_fault.so"
-    subprocess.run(["cc", "-shared", "-fPIC", injector, "-o", library], check=True, timeout=30)
-    subprocess.run([binary, "expect-failure"], check=True, timeout=10,
-                   env={**os.environ, "LD_PRELOAD": str(library)})
+    library = root / f"libpthread_fault_{level}.so"
+    with step("command", f"compile-pthread-start-fault-{level}"):
+        subprocess.run(["cc", f"-{level}", "-shared", "-fPIC", injector, "-o", library],
+                       check=True, timeout=30)
+    with step("command", f"run-pthread-start-fault-{level}"):
+        subprocess.run([binary, "expect-failure"], check=True, timeout=10,
+                       env={**os.environ, "LD_PRELOAD": str(library)})

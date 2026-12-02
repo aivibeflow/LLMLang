@@ -6,6 +6,7 @@ import re
 import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
+from run_timing import step
 from libc_packages import EDITION, ERRNO, READ, export, publish, publish_package
 from pthread_target import check_pthreads, run_posix_cancellation_control
 
@@ -63,13 +64,16 @@ def check_libc_io(executable, root, python):
 
 def run_interrupted_io(root, output, optimize):
     source = Path(__file__).with_name("fixtures") / "posix_interrupt_io.c"
-    binary = root / "posix_interrupt_io"
-    subprocess.run([
-        "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
-        "-O2" if optimize else "-O0", "-include", output["header"],
-        source, output["artifact"], "-o", binary,
-    ], check=True, timeout=30)
-    subprocess.run([binary], check=True, timeout=15)
+    level = "O3" if optimize else "O0"
+    binary = root / f"posix_interrupt_io_{level}"
+    with step("command", f"compile-posix-interrupt-io-{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
+            f"-{level}", "-include", output["header"],
+            source, output["artifact"], "-o", binary,
+        ], check=True, timeout=30)
+    with step("command", f"run-posix-interrupt-io-{level}"):
+        subprocess.run([binary], check=True, timeout=15)
 
 
 def run_atomic_pipe_write(root, output, optimize):
@@ -332,6 +336,38 @@ static void check_broken_pipe(void) {{
     assert(sigaction(SIGPIPE, &previous, NULL) == 0);
 }}
 
+static void check_zero_pipe_io(ssize_t (*read_bytes)(int, void *, size_t),
+                               ssize_t (*write_bytes)(int, const void *, size_t),
+                               int *error, int *other_error) {{
+    int pipefd[2];
+    assert(pipe2(pipefd, O_NONBLOCK) == 0);
+    uint8_t received = 0x5a;
+    const uint8_t queued = 0xa7;
+    *error = EINVAL;
+    *other_error = EDOM;
+
+    assert(read_bytes(pipefd[0], &received, 0) == 0 && received == 0x5a);
+    assert(*error == EINVAL && *other_error == EDOM);
+    assert(write_bytes(pipefd[1], &queued, 0) == 0);
+    assert(*error == EINVAL && *other_error == EDOM);
+    assert(read_bytes(pipefd[0], &received, 1) == -1 && received == 0x5a);
+    assert(*error == EAGAIN && *other_error == EDOM);
+
+    *error = EINVAL;
+    assert(write_bytes(pipefd[1], &queued, 1) == 1);
+    assert(read_bytes(pipefd[0], &received, 0) == 0 && received == 0x5a);
+    assert(*error == EINVAL && *other_error == EDOM);
+    assert(read_bytes(pipefd[0], &received, 1) == 1 && received == queued);
+    assert(*error == EINVAL && *other_error == EDOM);
+
+    assert(close(pipefd[1]) == 0);
+    *error = EINVAL;
+    *other_error = EDOM;
+    assert(read_bytes(pipefd[0], &received, 1) == 0 && received == queued);
+    assert(*error == EINVAL && *other_error == EDOM);
+    assert(close(pipefd[0]) == 0);
+}}
+
 static void *peer(void *unused) {{
     (void)unused;
     int *slot = &errno;
@@ -405,11 +441,15 @@ int main(int argc, char **argv) {{
     assert(pthread_join(thread, NULL) == 0);
     assert(pthread_barrier_destroy(&rendezvous) == 0);
     check_broken_pipe();
+    check_zero_pipe_io(read_bytes, write_bytes, slot, host_errno_address());
+    check_zero_pipe_io(read, write, host_errno_address(), slot);
 }}
 """)
-    probe = root / "libc_consumer"
-    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-pthread",
-                    "-O2" if optimize else "-O0",
-                    "-I", header.parent, source, library, "-ldl", "-o", probe],
-                   check=True, timeout=30)
-    subprocess.run([probe, library], check=True, timeout=10)
+    level = "O3" if optimize else "O0"
+    probe = root / f"libc_consumer_{level}"
+    with step("command", f"compile-hosted-libc-consumer-{level}"):
+        subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-pthread",
+                        f"-{level}", "-I", header.parent, source, library, "-ldl", "-o", probe],
+                       check=True, timeout=30)
+    with step("command", f"run-hosted-libc-consumer-{level}"):
+        subprocess.run([probe, library], check=True, timeout=10)
