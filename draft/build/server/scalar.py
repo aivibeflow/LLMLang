@@ -11,6 +11,7 @@ import sys
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
+from draft.build.server import run_timing
 from draft.build.server.scalar_verification import contract, frontend, proof_cache, verify
 
 TYPES = {kind: kind for kind in frontend.INTEGER_TYPES} | {"i64": "int", "bool": "bool"}
@@ -386,7 +387,8 @@ def handle_function_checks(request, cache):
 
 
 def handle(request):
-    cache = local_cache(request)
+    with run_timing.step("backend-detail", "initialize proof cache"):
+        cache = local_cache(request)
     jobs = request.get("state_compatibility_jobs", [])
     construction_jobs = request.get("state_construction_jobs", [])
     mutation_jobs = request.get("state_mutation_jobs", [])
@@ -406,12 +408,15 @@ def handle(request):
     else:
         reply = {"ok": True, "report": {"status": "NO_OBLIGATIONS", "checks": []}}
     report = reply["report"]
-    checks = state.run(jobs, tables["structures"]) if jobs else []
+    toolchain = proof_cache.z3_toolchain(state.z3) if cache is not None else None
+    proofs = proof_cache.VerifiedRows(cache, toolchain)
+    checks = state.run(jobs, tables["structures"], proofs) if jobs else []
     report["state_compatibility_checks"] = checks
-    construction = state.constructions(construction_jobs, tables["structures"])
+    construction = state.constructions(construction_jobs, tables["structures"], proofs)
     report["state_construction_checks"] = construction
-    mutations = state.mutations(mutation_jobs, tables["structures"]) if mutation_jobs else []
+    mutations = state.mutations(mutation_jobs, tables["structures"], proofs) if mutation_jobs else []
     report["state_mutation_checks"] = mutations
+    report["reused_state_checks"] = proofs.reused
     report["state_solver"] = {"name": "Z3", "version": state.z3.get_version_string()}
     statuses = {row["status"] for row in [*checks, *construction, *mutations]}
     if any(row["status"] == "REJECTED" for row in construction):

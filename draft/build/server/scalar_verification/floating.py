@@ -6,10 +6,10 @@ from dataclasses import dataclass
 from decimal import Decimal
 import re
 import time
-from pathlib import Path
 
 import z3
-from .proof_cache import file_digest
+from draft.build.server import run_timing
+from .proof_cache import z3_toolchain
 
 
 # SMT-LIB encodes the leading significand bit implicitly, even for F80.
@@ -678,7 +678,8 @@ def run_job(job, action, deadline):
         solver = z3.Solver()
         solver.set(timeout=min(remaining, 5000))
         solver.add(*body.constraints, *terms)
-        status = solver.check()
+        with run_timing.step("solver", "Z3"):
+            status = solver.check()
         if status == z3.unknown:
             return status, solver.reason_unknown()
         return status, solver.model() if status == z3.sat else None
@@ -752,22 +753,7 @@ def run_job(job, action, deadline):
 
 
 def run(jobs, action, cache=None):
-    toolchain = None
-    if cache is not None and action == "verify":
-        try:
-            root = Path(z3.__file__).parent
-            mappings = (line.split(maxsplit=5) for line in Path("/proc/self/maps").read_text().splitlines())
-            libraries = {
-                row[5] for row in mappings
-                if len(row) == 6 and Path(row[5]).name.startswith("libz3.so")
-            }
-            if libraries:
-                toolchain = [
-                    z3.get_full_version(), {path: file_digest(path) for path in sorted(libraries)},
-                    {path.name: file_digest(path) for path in sorted(root.glob("*.py"))},
-                ]
-        except OSError:
-            pass
+    toolchain = z3_toolchain(z3) if cache is not None and action == "verify" else None
     deadline = time.monotonic() + 30
     checks = []
     for job in jobs:

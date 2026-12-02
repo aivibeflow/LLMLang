@@ -2623,20 +2623,22 @@ pub(super) fn compile(
 }
 
 fn run_build_tool(command: &mut Command) -> Result<()> {
-    let program = command.get_program().to_string_lossy().into_owned();
-    let result = command
-        .output()
-        .map_err(|error| ServerError::new("BuildFailed", format!("{program}: {error}")))?;
-    if !result.status.success() {
-        return Err(ServerError::new(
-            "BuildFailed",
-            format!(
-                "{program}: {}",
-                String::from_utf8_lossy(&result.stderr).trim()
-            ),
-        ));
-    }
-    Ok(())
+    super::run_timing::measure("compiler", "rustc", || {
+        let program = command.get_program().to_string_lossy().into_owned();
+        let result = command
+            .output()
+            .map_err(|error| ServerError::new("BuildFailed", format!("{program}: {error}")))?;
+        if !result.status.success() {
+            return Err(ServerError::new(
+                "BuildFailed",
+                format!(
+                    "{program}: {}",
+                    String::from_utf8_lossy(&result.stderr).trim()
+                ),
+            ));
+        }
+        Ok(())
+    })
 }
 
 pub(super) fn split_debug(artifact: &Path, name: &str) -> Result<PathBuf> {

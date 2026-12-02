@@ -15,6 +15,7 @@ import tempfile
 import json
 
 from mcp_e2e import apply_request, local, read_object, scope, server
+import run_timing
 from atomic_target import check_atomics
 from host_threads_target import check_host_threads
 
@@ -905,7 +906,7 @@ def exercise(executable, directory):
         assert len(programs) == 5
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
-        check_libm(client, directory)
+        run_timing.scenario(check_libm, client, directory)
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
             before = read_package(package)
@@ -937,10 +938,10 @@ def exercise(executable, directory):
                     "0006-syscall-pipe-poll", "0008-syscall-tcp-echo", "0009-syscall-hello-world",
                 }
                 assert ("#![no_std]" in generated_source) == freestanding, package
-                check_executable(artifact, Path(build["debug_artifact"]), freestanding)
+                run_timing.scenario(check_executable, artifact, Path(build["debug_artifact"]), freestanding)
             if package == builtin:
                 assert artifact.suffix == ".rlib" and not generated
-                check_builtin(artifact, build["exports"], directory)
+                run_timing.scenario(check_builtin, artifact, build["exports"], directory)
                 builtin_symbols = build["exports"]
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
@@ -985,7 +986,7 @@ def exercise(executable, directory):
                 assert artifact.suffix == ".rlib"
                 assert len(generated) == 355
                 assert {"rt_sigreturn", "vfork", "uretprobe"}.isdisjoint(generated)
-                check_syscall_words(artifact, build["exports"], directory)
+                run_timing.scenario(check_syscall_words, artifact, build["exports"], directory)
                 linux_exports = selected_exports(before)
                 continue
 
@@ -993,8 +994,8 @@ def exercise(executable, directory):
                 assert artifact.suffix == ".rlib"
                 assert not generated and not reachable_builtin
                 assert "stdlib.write_bytes" not in selected_exports(before)
-                check_stdlib_io(client, directory, build)
-                check_stdlib_source(artifact, build["exports"], directory)
+                run_timing.scenario(check_stdlib_io, client, directory, build)
+                run_timing.scenario(check_stdlib_source, artifact, build["exports"], directory)
                 stdlib_exports = selected_exports(before)
                 continue
 
@@ -1053,7 +1054,7 @@ def exercise(executable, directory):
                                    builtin_exports["builtin.write"])
             elif package == syscall_hello:
                 assert callee_pins == {linux_exports["linux.syscalls.write"], source_exports["builtin.len"]}
-                check_syscall_contracts(client, syscall_snapshot, imported["snapshot_id"], main, linux_exports)
+                run_timing.scenario(check_syscall_contracts, client, syscall_snapshot, imported["snapshot_id"], main, linux_exports)
             if package in (hello, syscall_hello):
                 assert execute(artifact) == (0, b"Hello, world!\n")
                 assert execute(artifact, "ignored", data=b"ignored") == (0, b"Hello, world!\n")
@@ -1072,13 +1073,13 @@ def exercise(executable, directory):
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
             elif package == calculator:
                 assert linux_calls == {"read", "write"} and len(local_calls) == 4
-                check_calculator(artifact)
+                run_timing.scenario(check_calculator, artifact)
             elif package == balance_transfer:
                 assert builtin_calls == {"builtin.write"}
                 assert stdlib_calls == {"stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.and_then"}
                 assert not linux_calls
                 assert len(local_calls) == 3 and main["implHash"] not in local_calls
-                check_balance_transfer(artifact)
+                run_timing.scenario(check_balance_transfer, artifact)
             elif package.name == "0004-syscall-echo":
                 read_impl = linux_exports["linux.syscalls.read"]
                 wrapper = next(link for link in main_object["outgoing"]
@@ -1118,9 +1119,9 @@ def exercise(executable, directory):
                 assert execute(artifact) == (0, b"LLMLang TCP echo\x00\xff\n")
             else:
                 assert execute(artifact) == (0, b"")
-        check_simd(client, directory, capture)
-        check_atomics(client, directory, capture, executable)
-        check_host_threads(client, directory, executable)
+        run_timing.scenario(check_simd, client, directory, capture)
+        run_timing.scenario(check_atomics, client, directory, capture, executable)
+        run_timing.scenario(check_host_threads, client, directory, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
 
 
@@ -1128,6 +1129,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory() as directory:
+    with run_timing.run("native-build-e2e"), tempfile.TemporaryDirectory() as directory:
         exercise(args.server.resolve(), directory)
     print("Native package build, reachability, execution, and read-only package checks passed")
