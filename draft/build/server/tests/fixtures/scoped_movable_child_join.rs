@@ -267,6 +267,7 @@ fn current_own_request_is_masked_in_a_foreign_frame() {
             assert_eq!(task_current_cancel_requested(), Some(true));
             let foreign = enter_foreign();
             assert_eq!(task_current_cancel_requested(), None);
+            assert!(!task_cancel_checkpoint().await);
             drop(foreign);
             assert_eq!(task_current_cancel_requested(), Some(true));
             71
@@ -285,4 +286,85 @@ fn current_own_request_is_masked_in_a_foreign_frame() {
         })
     );
     assert_eq!(task_current_cancel_requested(), None);
+}
+
+#[test]
+fn cancellation_checkpoint_drops_nested_frames_before_terminal_readiness() {
+    use __llmlang_local_tasks::*;
+    use std::{
+        cell::RefCell,
+        future::Future,
+        pin::pin,
+        task::{Context, Poll, Waker},
+    };
+
+    struct Cleanup<'a> {
+        name: &'static str,
+        task: &'a TaskCancel,
+        drops: &'a RefCell<Vec<&'static str>>,
+    }
+
+    impl Drop for Cleanup<'_> {
+        fn drop(&mut self) {
+            assert_eq!(task_current_cancel_requested(), Some(true));
+            let errno = current_errno().expect("cleanup retains task identity");
+            assert_eq!(unsafe { *errno }, 37);
+            assert!(!task_completion_is_ready(
+                &task_completion(self.task).unwrap()
+            ));
+            self.drops.borrow_mut().push(self.name);
+        }
+    }
+
+    async fn nested(task: &TaskCancel, drops: &RefCell<Vec<&'static str>>) {
+        let _inner = Cleanup {
+            name: "inner",
+            task,
+            drops,
+        };
+        task_cancel_checkpoint().await;
+        panic!("a cancelled checkpoint resumed");
+    }
+
+    let mut outside = pin!(task_cancel_checkpoint());
+    assert_eq!(
+        outside
+            .as_mut()
+            .poll(&mut Context::from_waker(Waker::noop())),
+        Poll::Ready(false)
+    );
+    let task = task_cancel_new();
+    let peer = task_cancel_new();
+    let drops = RefCell::new(Vec::new());
+    let result = task_run_cancellable_pair_i64(
+        &task,
+        async {
+            assert!(task_cancel_checkpoint().await);
+            unsafe {
+                *current_errno().expect("active task") = 37;
+            }
+            let _outer = Cleanup {
+                name: "outer",
+                task: &task,
+                drops: &drops,
+            };
+            assert!(task_cancel(&task));
+            nested(&task, &drops).await;
+            panic!("the outer frame resumed after nested cancellation");
+        },
+        &peer,
+        async {
+            let view = task_completion(&task).unwrap();
+            task_completion_wait(&view).await;
+            assert_eq!(*drops.borrow(), ["inner", "outer"]);
+            71
+        },
+    );
+    assert_eq!(
+        result,
+        Some(TaskPairOutcomeI64 {
+            first: None,
+            second: Some(71)
+        })
+    );
 }

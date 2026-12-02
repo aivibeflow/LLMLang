@@ -154,6 +154,11 @@ impl Primitive {
                 "() -> Option<Bool>",
                 "observe_the_current_tasks_monotonic_cancellation_request_without_settlement",
             ),
+            "task_cancel_checkpoint" => (
+                "task_cancel_checkpoint", &[],
+                "async () -> Bool",
+                "suspend_for_cancellation_cleanup_if_the_current_task_has_a_request",
+            ),
             "task_completion" => (
                 "task_completion", &["control"],
                 "(control: TaskCancelRef) -> Option<TaskCompletion>",

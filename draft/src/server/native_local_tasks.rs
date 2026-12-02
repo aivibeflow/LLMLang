@@ -382,6 +382,16 @@ mod __llmlang_local_tasks {
         Some(requested)
     }
 
+    pub async fn task_cancel_checkpoint() -> bool {
+        match task_current_cancel_requested() {
+            Some(false) => true,
+            None => false,
+            // A pending interval with a recorded request is settled by the
+            // dispatcher. It drops the frame after any foreign receipt settles.
+            Some(true) => std::future::pending().await,
+        }
+    }
+
     pub fn task_completion(control: &TaskCancel) -> Option<TaskCompletion> {
         control.target.get().cloned()
     }

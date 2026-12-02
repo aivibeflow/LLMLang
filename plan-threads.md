@@ -159,6 +159,10 @@ that the request leaves the exclusive result claim intact.
 The hosted current-task query reads that request inside the active interval.
 The local and movable fixtures observe a request and still return a normal
 result. The hosted C callback fixture checks refusal in a foreign frame.
+The hosted stackless cancellation checkpoint exits through an explicit
+await. The fixtures distinguish an ordinary return after a query from
+cancellation at the checkpoint and observe nested frame cleanup before
+terminal readiness.
 
 ## T11. Implement FLS and the shared `errno` context
 

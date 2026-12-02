@@ -936,6 +936,15 @@ Calling outside a task or from a foreign frame returns `None`. The query
 neither parks nor exits the task. An active poll can observe the request and
 still finish with its ordinary return value.
 
+An authored hosted stackless body can use
+`builtin::task_cancel_checkpoint().await` to act on a pending request.
+It returns `true` when the current task has no request and `false` when
+the context cannot enter a checkpoint. With a recorded request, execution
+stops at the await. The dispatcher drops the suspended frames, including
+nested awaits, and publishes cancellation after any outstanding foreign
+receipt and task cleanup settle. The caller observes a cancelled task
+outcome through the existing result interface.
+
 A same-executor asynchronous join needs a scope body that the dispatcher
 can suspend and resume as the parent task. The current callback is
 synchronous. The current submission path accepts `Send + 'static` frames,

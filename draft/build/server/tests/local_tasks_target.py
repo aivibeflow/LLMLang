@@ -178,6 +178,33 @@ def author(client, builtin):
                 || builtin::task_current_cancel_requested() != Some(true) { return -3i64; }
             71i64
         }"""), *bind("observe_own_cancellation"),
+        function("nested_checkpoint", "async (state: AtomicRef<I64>) -> I64", """{
+            if !builtin::task_cancel_checkpoint().await { return -1i64; }
+            builtin::atomic_store_i64(state, 99i64, SeqCst);
+            72i64
+        }"""), *bind("nested_checkpoint"),
+        function("exit_at_checkpoint", "async (control: TaskCancelRef, state: AtomicRef<I64>) -> I64", """{
+            if !builtin::task_cancel_checkpoint().await { return -1i64; }
+            builtin::atomic_store_i64(state, 1i64, SeqCst);
+            if !builtin::task_cancel(control) { return -2i64; }
+            local_tasks::nested_checkpoint(state).await;
+            builtin::atomic_store_i64(state, 100i64, SeqCst);
+            73i64
+        }"""), *bind("exit_at_checkpoint"),
+        function("checkpoint_cases", "() -> Bool", """{
+            let first = builtin::task_cancel_new();
+            let second = builtin::task_cancel_new();
+            let state = builtin::atomic_new_i64(0i64);
+            match builtin::task_run_cancellable_pair_i64(
+                &first, local_tasks::exit_at_checkpoint(&first, &state),
+                &second, local_tasks::wait_for_peer(&state, &first)) {
+                Some(pair) => match (pair.first, pair.second) {
+                    (None, Some(1)) => true,
+                    _ => false,
+                },
+                None => false,
+            }
+        }"""), *bind("checkpoint_cases"),
         function("query_cases", "() -> Bool", """{
             if builtin::task_current_cancel_requested() != None { return false; }
             let first = builtin::task_cancel_new();
@@ -196,6 +223,7 @@ def author(client, builtin):
             if !local_tasks::wait_cases() { return 14; }
             if !local_tasks::deadline_cases() { return 15; }
             if !local_tasks::query_cases() { return 16; }
+            if !local_tasks::checkpoint_cases() { return 17; }
             let state = builtin::atomic_new_i64(0i64);
             let _unpolled = local_tasks::left(&state, 99i64);
             let cold = local_tasks::left(&state, 37i64);
@@ -230,6 +258,13 @@ def author(client, builtin):
         }"""), "provided_contract": edited["identities"]["plain"]},
     ]), succeeds=False)
     assert "can block the OS thread and requires a synchronous body" in bad["message"], bad
+    invalid_checkpoint = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], edited["revision"], "await-checkpoint-in-sync-body", [
+            {**function("bad_checkpoint", "() -> Bool", "{ builtin::task_cancel_checkpoint().await }"),
+             "provided_contract": edited["identities"]["plain"]},
+        ],
+    ), succeeds=False)
+    assert "await requires an async function body" in invalid_checkpoint["message"], invalid_checkpoint
     borrowed = client.call("apply_change_set", apply_request(workspace["workspace_id"], edited["revision"],
                            "return-completion-borrow", [
         {**function("bad_borrow", "(view: TaskCompletionRef) -> TaskCompletionRef", "{ view }"),
@@ -242,6 +277,7 @@ def author(client, builtin):
         "builtin__task_run_pair_i64", "builtin__task_yield", "builtin__task_cancel_new",
         "builtin__task_cancel", "builtin__task_cancel_requested", "builtin__task_run_cancellable_pair_i64",
         "builtin__task_current_cancel_requested",
+        "builtin__task_cancel_checkpoint",
         "builtin__task_completion", "builtin__task_completion_is_ready", "builtin__task_completion_wait",
         "builtin__task_completion_wait_for", "builtin__task_sleep_for",
     }, tasks
