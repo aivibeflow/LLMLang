@@ -2,7 +2,7 @@
 
 mod __llmlang_local_tasks {
     use std::cell::{Cell, OnceCell, UnsafeCell};
-    use std::collections::VecDeque;
+    use std::collections::{BTreeMap, VecDeque};
     use std::future::{poll_fn, Future};
     use std::pin::Pin;
     use std::ptr::NonNull;
@@ -34,6 +34,7 @@ mod __llmlang_local_tasks {
         generation: u64,
         execution: Execution,
         cancel_requested: bool,
+        completion_waiters: BTreeMap<u64, Waker>,
     }
 
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -47,6 +48,7 @@ mod __llmlang_local_tasks {
         slots: Vec<Slot>,
         runnable: VecDeque<usize>,
         outstanding: usize,
+        next_completion_wait: u64,
     }
 
     impl State {
@@ -57,10 +59,12 @@ mod __llmlang_local_tasks {
                         generation: 0,
                         execution: Execution::Runnable,
                         cancel_requested: false,
+                        completion_waiters: BTreeMap::new(),
                     })
                     .collect(),
                 runnable: (0..count).collect(),
                 outstanding: count,
+                next_completion_wait: 0,
             }
         }
 
@@ -139,12 +143,13 @@ mod __llmlang_local_tasks {
             self.running_slot(interval).execution = Execution::Cleaning;
         }
 
-        fn settle(&mut self, interval: Interval) {
+        fn settle(&mut self, interval: Interval) -> BTreeMap<u64, Waker> {
             let slot = &mut self.slots[interval.task];
             assert_eq!(slot.generation, interval.generation);
             assert_eq!(slot.execution, Execution::Cleaning);
             slot.execution = Execution::Terminal;
             self.outstanding -= 1;
+            std::mem::take(&mut slot.completion_waiters)
         }
     }
 
@@ -171,6 +176,13 @@ mod __llmlang_local_tasks {
                     return None;
                 }
                 state = self.changed.wait(state).unwrap();
+            }
+        }
+
+        fn settle(&self, interval: Interval) {
+            let waiters = self.state.lock().unwrap().settle(interval);
+            for waiter in waiters.into_values() {
+                waiter.wake();
             }
         }
     }
@@ -204,6 +216,56 @@ mod __llmlang_local_tasks {
     pub fn task_completion_is_ready(completion: &TaskCompletion) -> bool {
         completion.queue.state.lock().unwrap().slots[completion.task].execution
             == Execution::Terminal
+    }
+
+    struct CompletionWait<'a> {
+        completion: &'a TaskCompletion,
+        registration: Option<u64>,
+    }
+
+    impl CompletionWait<'_> {
+        fn poll(&mut self, context: &Context<'_>) -> Poll<()> {
+            let waker = context.waker().clone();
+            let mut state = self.completion.queue.state.lock().unwrap();
+            let task = self.completion.task;
+            if state.slots[task].execution == Execution::Terminal {
+                return Poll::Ready(());
+            }
+            let registration = *self.registration.get_or_insert_with(|| {
+                state.next_completion_wait = state
+                    .next_completion_wait
+                    .checked_add(1)
+                    .expect("completion registration exhausted");
+                state.next_completion_wait
+            });
+            // Replace the previous poll's waker, which may have an older
+            // dispatch generation. Drop it after releasing the queue lock.
+            let previous = state.slots[task]
+                .completion_waiters
+                .insert(registration, waker);
+            drop(state);
+            drop(previous);
+            Poll::Pending
+        }
+    }
+
+    impl Drop for CompletionWait<'_> {
+        fn drop(&mut self) {
+            if let Some(registration) = self.registration {
+                let removed = self.completion.queue.state.lock().unwrap().slots[self.completion.task]
+                    .completion_waiters
+                    .remove(&registration);
+                drop(removed);
+            }
+        }
+    }
+
+    pub async fn task_completion_wait(completion: &TaskCompletion) {
+        let mut wait = CompletionWait {
+            completion,
+            registration: None,
+        };
+        poll_fn(|context| wait.poll(context)).await;
     }
 
     pub fn task_cancel(control: &TaskCancel) -> bool {
@@ -383,7 +445,7 @@ mod __llmlang_local_tasks {
                     drop(task.take());
                     drop(active);
                     results[interval.task] = value;
-                    queue.state.lock().unwrap().settle(interval);
+                    queue.settle(interval);
                 }
                 Poll::Pending => {
                     drop(active);
@@ -589,6 +651,77 @@ mod __llmlang_local_tasks {
             assert!(!state.wake(interval));
             assert_eq!(state.outstanding, 0);
             assert!(state.dispatch().is_none());
+        }
+
+        #[test]
+        fn completion_wait_rechecks_readiness_and_replaces_the_old_waker() {
+            use std::sync::atomic::{AtomicUsize, Ordering};
+
+            struct Probe(Arc<Queue>, AtomicUsize);
+            impl Wake for Probe {
+                fn wake(self: Arc<Self>) {
+                    assert!(self.0.state.try_lock().is_ok());
+                    self.1.fetch_add(1, Ordering::Relaxed);
+                }
+            }
+
+            let queue = Queue::new(1);
+            let interval = queue.next().unwrap();
+            let view = TaskCompletion {
+                queue: Arc::clone(&queue),
+                task: interval.task,
+            };
+            let mut wait = std::pin::pin!(task_completion_wait(&view));
+            let first = Arc::new(Probe(Arc::clone(&queue), AtomicUsize::new(0)));
+            let old_waker = Waker::from(Arc::clone(&first));
+            assert!(wait.as_mut().poll(&mut Context::from_waker(&old_waker)).is_pending());
+            old_waker.wake_by_ref();
+
+            let current = Arc::new(Probe(Arc::clone(&queue), AtomicUsize::new(0)));
+            let new_waker = Waker::from(Arc::clone(&current));
+            queue.state.lock().unwrap().begin_cleanup(interval);
+            let mut context = Context::from_waker(&new_waker);
+            assert!(wait.as_mut().poll(&mut context).is_pending());
+            queue.settle(interval);
+            assert_eq!(first.1.load(Ordering::Relaxed), 1);
+            assert_eq!(current.1.load(Ordering::Relaxed), 1);
+            assert!(wait.as_mut().poll(&mut context).is_ready());
+            assert!(std::pin::pin!(task_completion_wait(&view)).poll(&mut context).is_ready());
+        }
+
+        #[test]
+        fn cancelling_completion_waiter_detaches_it_and_leaves_result_with_executor() {
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &first,
+                async {
+                    task_yield().await;
+                    let completion = task_completion(&first).unwrap();
+                    let waiter_count = || {
+                        completion.queue.state.lock().unwrap().slots[completion.task]
+                            .completion_waiters
+                            .len()
+                    };
+                    assert_eq!(waiter_count(), 1);
+                    assert!(task_cancel(&second));
+                    task_yield().await;
+                    assert_eq!(waiter_count(), 0);
+                    14
+                },
+                &second,
+                async {
+                    task_completion_wait(&task_completion(&first).unwrap()).await;
+                    99
+                },
+            );
+            assert_eq!(
+                result,
+                Some(TaskPairOutcomeI64 {
+                    first: Some(14),
+                    second: None,
+                })
+            );
         }
 
         #[test]
@@ -809,7 +942,7 @@ mod __llmlang_local_tasks {
                 assert!(!task_cancel(&first));
                 assert!(!task_completion_is_ready(&observer));
                 assert!(!dropped.get());
-                task_yield().await;
+                task_completion_wait(&completion).await;
                 assert!(dropped.get());
                 assert!(task_completion_is_ready(&completion));
                 assert!(task_completion_is_ready(&observer));
