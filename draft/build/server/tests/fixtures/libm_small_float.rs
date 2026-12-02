@@ -89,7 +89,7 @@ impl Reference {
 macro_rules! exercise_small_float {
     ($type:ident, $storage:ty, $reference:expr, $all_pairs:expr,
      $abs:ident, $copy:ident, $trunc:ident, $floor:ident, $ceil:ident,
-     $nearest:ident, $sqrt:ident) => {{
+     $nearest:ident, $sqrt:ident, $from_f32:ident, $to_f32:ident) => {{
         let reference = $reference;
         let sign_bit = reference.sign_bit;
         let all_bits = sign_bit | (sign_bit - 1);
@@ -111,10 +111,11 @@ macro_rules! exercise_small_float {
             let numeric = reference.decode(bits);
             if numeric.is_nan() {
                 assert!(value.to_f64().is_nan());
+                assert!($to_f32(value).is_nan());
             } else {
                 assert_eq!(value.to_f64().to_bits(), numeric.to_bits());
-                assert_eq!(value.to_f32().to_bits(), (numeric as f32).to_bits());
-                assert_eq!($type::from_f32(numeric as f32).to_bits(), value.to_bits());
+                assert_eq!($to_f32(value).to_bits(), (numeric as f32).to_bits());
+                assert_eq!($from_f32(numeric as f32).to_bits(), value.to_bits());
             }
 
             assert_eq!(u16::from($abs(value).to_bits()), bits & !sign_bit);
@@ -185,6 +186,20 @@ macro_rules! exercise_small_float {
             }
         }
 
+        for bits in [0x7f80_0001, 0x7fc0_0000, 0xff80_0001, 0xffc0_0000] {
+            let value = f32::from_bits(bits);
+            assert_eq!(u16::from($from_f32(value).to_bits()), reference.encode(f64::from(value)));
+        }
+        let midpoints = reference.finite.windows(2).map(|pair| ((pair[0] + pair[1]) * 0.5) as f32);
+        for midpoint in midpoints.chain([reference.overflow_at as f32]) {
+            let bits = midpoint.to_bits();
+            for magnitude in [f32::from_bits(bits - 1), midpoint, f32::from_bits(bits + 1)] {
+                for value in [magnitude, -magnitude] {
+                    assert_eq!(u16::from($from_f32(value).to_bits()), reference.encode(f64::from(value)));
+                }
+            }
+        }
+
         // Test both adjacent binary64 inputs and the exact midpoint for every
         // destination interval, including underflow and the overflow boundary.
         let midpoints = reference
@@ -218,7 +233,9 @@ fn check_small_floats() {
         floor_f16,
         ceil_f16,
         round_ties_even_f16,
-        sqrt_f16
+        sqrt_f16,
+        from_f32_f16,
+        to_f32_f16
     );
     exercise_small_float!(
         F8E4M3FN,
@@ -231,7 +248,9 @@ fn check_small_floats() {
         floor_e4m3fn,
         ceil_e4m3fn,
         round_ties_even_e4m3fn,
-        sqrt_e4m3fn
+        sqrt_e4m3fn,
+        from_f32_e4m3fn,
+        to_f32_e4m3fn
     );
     exercise_small_float!(
         F8E5M2,
@@ -244,6 +263,8 @@ fn check_small_floats() {
         floor_e5m2,
         ceil_e5m2,
         round_ties_even_e5m2,
-        sqrt_e5m2
+        sqrt_e5m2,
+        from_f32_e5m2,
+        to_f32_e5m2
     );
 }

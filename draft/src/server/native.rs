@@ -609,7 +609,7 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
     match (small, method) {
         (_, "from_bits" | "to_bits" | "abs")
         | (false, "is_finite" | "is_nan")
-        | (true, "from_f32" | "from_f64" | "to_f32" | "to_f64") => {}
+        | (true, "from_f64" | "to_f64") => {}
         _ => return None,
     }
     Some(SourceOperation {

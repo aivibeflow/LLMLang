@@ -436,6 +436,13 @@ class Body:
             case ["float", kind, spelling]:
                 literal = decimal_literal(spelling, source=True)
                 return literal_at(literal, kind) if kind else literal
+            case ["float_cast", kind, child] if kind in {"F32", "F64"}:
+                value = evaluate(child)
+                if not isinstance(value, Value) or value.kind not in {"F32", "F64"}:
+                    raise Unsupported("floating casts require an F32 or F64 operand")
+                if kind == value.kind:
+                    return value
+                return encode(kind, as_float(value), self.nan_bits(kind))
             case ["observe", site, child]:
                 value = evaluate(child)
                 if len(self.active) > 1:

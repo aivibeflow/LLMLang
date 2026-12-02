@@ -256,7 +256,7 @@ the operation requires it. A mutating operation such as
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
 | Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `unsigned_abs` returns the magnitude of an `I64` as `U64`. `to_string` formats a `U64` in decimal. |
-| Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. Small formats have `to_f32_*`, `to_f64_*`, `from_f32_*`, and `from_f64_*` with a suffix naming the small format. |
+| Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. Small formats have `to_f64_*` and `from_f64_*`. Their `to_f32_*` and `from_f32_*` operations are in `libm`. |
 
 The sum-type constructors are `Some(value)`, `Ok(value)`, and
 `Err(error)`. Use `stdlib::and_then` and `stdlib::ok` for option and
@@ -285,8 +285,8 @@ encodings are finite.
 For exact bit reinterpretation, including NaN and signed-zero encodings,
 use functions such as `builtin::from_bits_f16(bits)` and
 `builtin::to_bits_f16(value)`. Narrowing rounds to nearest, ties to even.
-For example, write `let half: F16 = builtin::from_f32_f16(0.5);`.
-Widening through `builtin::to_f32_f16(half)` or
+For example, write `let half: F16 = libm::from_f32_f16(0.5);`.
+Widening through `libm::to_f32_f16(half)` or
 `builtin::to_f64_f16(half)` preserves finite values exactly.
 
 The types support same-type `+`, `-`, `*`, and `/`, unary negation and

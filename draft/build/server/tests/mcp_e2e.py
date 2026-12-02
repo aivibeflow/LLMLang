@@ -897,7 +897,7 @@ def check_floating_contracts(client, state):
     ]:
         declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ builtin::from_f64_{suffix}(x) }}",
                 "is_finite(result)", f"is_finite(x) and abs(x) {operator} {bound}")
-        declare(f"widen_{suffix}", f"(x: {kind}) -> F32", f"{{ builtin::to_f32_{suffix}(x) }}",
+        declare(f"widen_{suffix}", f"(x: {kind}) -> F32", f"{{ libm::to_f32_{suffix}(x) }}",
                 "exact(x, result)", "is_finite(x)")
 
     declare("exact_e4m3fn", "(x: F64) -> F8E4M3FN", "{ builtin::from_f64_e4m3fn(x) }",
@@ -947,7 +947,7 @@ def check_floating_contracts(client, state):
     operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
     declare("lost_value", "(x: F64) -> F8E4M3FN", "{ builtin::from_f64_e4m3fn(x) }",
             "exact(x, result)", "x == 464")
-    declare("overflow", "(x: F32) -> F16", "{ builtin::from_f32_f16(x) }",
+    declare("overflow", "(x: F32) -> F16", "{ libm::from_f32_f16(x) }",
             "is_finite(result)", "x == 65520")
     declare("overflow_e5m2", "(x: F64) -> F8E5M2", "{ builtin::from_f64_e5m2(x) }",
             "is_finite(result)", "x == 61440")
@@ -983,7 +983,7 @@ def check_floating_contracts(client, state):
         assert failure["contract"]["contract_hash"] == edited["identities"][f"{name}_contract"], failure
         assert failure["evidence"]["counterexample"]["result"] == {"type": result_type, "bits": result_bits}
     narrowing, = failures[edited["identities"]["overflow"]]["evidence"]["intermediates"]
-    assert narrowing["operation"] == "from_f32_f16" and narrowing["bits"] == "0x7c00", narrowing
+    assert narrowing["operation"] == "from_f64_f16" and narrowing["bits"] == "0x7c00", narrowing
     assert narrowing["classification"] == "infinite" and narrowing["implementation_hash"], narrowing
     refinement = failures[edited["identities"]["narrow_provider"]]
     assert refinement["kind"] == "provider-precondition", refinement
