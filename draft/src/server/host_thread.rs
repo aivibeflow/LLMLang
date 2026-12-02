@@ -102,6 +102,11 @@ impl Primitive {
                 "(completion: TaskCompletionRef) -> Bool",
                 "observe_terminal_publication_after_cleanup",
             ),
+            "task_completion_wait" => (
+                "task_completion_wait", &["completion"],
+                "async (completion: TaskCompletionRef) -> Unit",
+                "await_terminal_publication_without_taking_result",
+            ),
             "task_run_cancellable_pair_i64" => (
                 "task_run_cancellable_pair_i64", &["first_control", "first", "second_control", "second"],
                 "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64) -> Option<TaskPairOutcomeI64>",

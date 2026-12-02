@@ -699,6 +699,16 @@ views observe the same terminal state, while the result remains with the
 pair executor. The view retains queue metadata without retaining the
 computation or its result.
 
+`builtin::task_completion_wait(&completion).await` returns immediately
+when the task has settled, or suspends the waiter until terminal
+publication. The target's queue checks readiness and registers the
+waiter's waker under one lock. A new poll replaces the waker with the
+current dispatch generation. Dropping the wait during cancellation
+withdraws its registration. An await borrows the view, so callers may
+await it again. The executor retains ownership of the result. The
+caller must choose a target that can settle while the waiter is parked.
+This operation has no deadline.
+
 The fixture also checks cancellation before body entry, cancellation by
 a sibling after a yield, a parked frame, repeated requests and a normal
 return during cancellation. Scoped join handles, deadline arbitration,

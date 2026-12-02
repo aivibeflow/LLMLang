@@ -61,6 +61,8 @@ def hosted_thread_wrappers():
            "{ builtin__task_completion(control) }")
     yield ("task_completion_is_ready", "(completion: TaskCompletionRef) -> Bool",
            "{ builtin__task_completion_is_ready(completion) }")
+    yield ("task_completion_wait", "async (completion: TaskCompletionRef) -> Unit",
+           "{ builtin__task_completion_wait(completion) }")
     yield ("task_run_cancellable_pair_i64",
            "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64)"
            " -> Option<TaskPairOutcomeI64>",
@@ -97,6 +99,8 @@ def publish(call, *, host_threads=False, libc=False):
     else:
         version = "2.5.8.1.1-host-threads.4" if host_threads else VERSION
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
+    if host_threads:
+        version += "-completion-wait.1"
     plain = {"local": "plain"}
     operations = [
         {"op": "set_version", "version": version, "expected_version": None},
