@@ -14,6 +14,7 @@ mod obligations;
 mod primitive_contracts;
 mod process_contract;
 mod run_timing;
+mod scalar_backend;
 mod scalar_source;
 mod simd;
 mod syscall_contracts;
@@ -172,39 +173,65 @@ pub struct Server {
     root: PathBuf,
     python: String,
     backend: PathBuf,
+    native_scalar: bool,
     principal_uid: u32,
     state: State,
     _lock: File,
 }
 
+fn solver_worker(worker: Option<&Path>) -> &Path {
+    worker.unwrap_or_else(|| Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/scalar_solver.py")))
+}
+
 impl Server {
     /// Convert a private, disposable copy after the old server has released it.
-    pub fn migrate_copy(
+    pub fn migrate_copy(state_dir: &Path, python: &str, backend: &Path, format: u8) -> Result<Value> {
+        Self::migrate_with_backend(state_dir, python, backend, false, format)
+    }
+
+    pub fn migrate_default(
+        state_dir: &Path, python: &str, worker: Option<&Path>, format: u8,
+    ) -> Result<Value> {
+        Self::migrate_with_backend(state_dir, python, solver_worker(worker), true, format)
+    }
+
+    fn migrate_with_backend(
         state_dir: &Path,
         python: &str,
         backend: &Path,
+        native_scalar: bool,
         format: u8,
     ) -> Result<Value> {
         if !state_dir.is_dir()
             || state_dir.join("pending.json").try_exists()?
             || state_dir.join("pending-package").try_exists()?
         {
-            return Err(conflict(
-                "state must be an offline copy with no pending commit",
-            ));
+            return Err(conflict("state must be an offline copy with no pending commit"));
         }
-        let mut server = Self::open_state(state_dir, python, backend)?;
+        let mut server = Self::open_state(state_dir, python, backend, native_scalar)?;
         upgrade::migrate(&mut server, format)
     }
 
     pub fn open(state_dir: &Path, python: &str, backend: &Path) -> Result<Self> {
-        let mut server = Self::open_state(state_dir, python, backend)?;
+        Self::open_with_backend(state_dir, python, backend, false)
+    }
+
+    pub fn open_default(state_dir: &Path, python: &str, worker: Option<&Path>) -> Result<Self> {
+        Self::open_with_backend(state_dir, python, solver_worker(worker), true)
+    }
+
+    fn open_with_backend(
+        state_dir: &Path, python: &str, backend: &Path, native_scalar: bool,
+    ) -> Result<Self> {
+        let mut server = Self::open_state(state_dir, python, backend, native_scalar)?;
         check_current_state(&server.state)?;
         server.recover()?;
         Ok(server)
     }
 
-    fn open_state(state_dir: &Path, python: &str, backend: &Path) -> Result<Self> {
+    fn open_state(
+        state_dir: &Path, python: &str, backend: &Path, native_scalar: bool,
+    ) -> Result<Self> {
         fs::DirBuilder::new()
             .recursive(true)
             .mode(0o700)
@@ -231,6 +258,7 @@ impl Server {
             root,
             python: python.into(),
             backend: backend.canonicalize()?,
+            native_scalar,
             principal_uid: metadata.uid(),
             _lock: lock,
         };
@@ -1318,27 +1346,16 @@ impl Server {
                 "target": "linux-x86_64",
             });
         }
-        let input = serde_json::to_vec(&request)?;
-        let output = run_timing::measure("backend", action, || {
-            let mut child = Command::new(&self.python)
-                .arg(&self.backend)
-                .stdin(Stdio::piped())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped())
-                .spawn()?;
-            let write = child.stdin.take().unwrap().write_all(&input);
-            let output = child.wait_with_output()?;
-            write?;
-            if !output.status.success() {
-                return Err(ServerError::new(
-                    "ToolError",
-                    String::from_utf8_lossy(&output.stderr).trim(),
-                ));
+        let mut reply = if self.native_scalar {
+            match scalar_backend::handle(&request, |input| self.call_backend(action, &input)) {
+                Err(error) if error.code == "ValidationFailed" => json!({
+                    "ok": false, "code": error.code, "message": error.message,
+                }),
+                result => result?,
             }
-            Ok::<_, ServerError>(output)
-        })?;
-        let mut reply: Value = serde_json::from_slice(&output.stdout)
-            .map_err(|error| ServerError::new("ToolError", error.to_string()))?;
+        } else {
+            self.call_backend(action, &request)?
+        };
         if reply["ok"] != true && !(action == "verify" && reply["report"].is_object()) {
             let code = match reply["code"].as_str() {
                 Some("UnsupportedProfile") => "UnsupportedProfile",
@@ -1369,6 +1386,30 @@ impl Server {
             syscalls.attach(&mut reply, syscall_checks);
         }
         Ok(reply)
+    }
+
+    fn call_backend(&self, action: &str, request: &Value) -> Result<Value> {
+        let input = serde_json::to_vec(request)?;
+        let output = run_timing::measure("backend", action, || {
+            let mut child = Command::new(&self.python)
+                .arg(&self.backend)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()?;
+            let write = child.stdin.take().unwrap().write_all(&input);
+            let output = child.wait_with_output()?;
+            write?;
+            if !output.status.success() {
+                return Err(ServerError::new(
+                    "ToolError",
+                    String::from_utf8_lossy(&output.stderr).trim(),
+                ));
+            }
+            Ok::<_, ServerError>(output)
+        })?;
+        serde_json::from_slice(&output.stdout)
+            .map_err(|error| ServerError::new("ToolError", error.to_string()))
     }
 
     fn verify_revision(&self, args: &RevisionInput) -> Result<Value> {
