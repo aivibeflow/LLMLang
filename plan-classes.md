@@ -93,14 +93,25 @@ composed contracts remains pending.
 
 **Acceptance.** With balances 9 and 4, move 3 and append one matching journal record. Readers see either the complete old state or balances 6 and 7 with the new record. Inject journal failure after both candidate writes and observe old balances and old journal together. Use barriers to force reads during an update and after publication. Test insufficient funds, credit overflow, an invalid role mapping, and nested entry. The sum check uses arithmetic that cannot overflow its verification representation. [Managed-state research](research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md)
 
-The [local admission fixture](draft/build/server/tests/region_admission_target.py)
+The [local managed-region fixture](draft/build/server/tests/region_admission_target.py)
 checks a runtime-compatible domain with exact child revisions. Admission
 requires a copyable, contract-free candidate and maps its domain roles to
 distinct members. An invalid initial invariant returns no handle. A local
 read takes a shared handle and evaluates a scoped field projection. The
 fixture checks graph pins, bad mappings, refusal of an escaping view,
-fresh import, and native execution at both optimization levels. Checked
-updates and handles crossing function boundaries remain pending.
+fresh import, and native execution at both optimization levels.
+
+`region_update(&mut region, input, |candidate, request| { …; true })`
+uses exclusive local access, an `I64` request, and an inline sequence of
+field assignments followed by a Boolean decision. The edit can read the
+candidate and request. The runtime checks invariants on the resulting
+copy and transitions against the previous version before replacing the
+published value. The fixture checks a transfer from balances 9 and 4 to
+6 and 7 with a journal change. Invariant failure, transition failure,
+and an explicit refusal each preserve the published balances and journal.
+Nested calls, escaping views, and suspension in the edit are rejected.
+Static update verification, cross-function handles, and concurrent access
+remain pending.
 
 ## C08. Implement ordered parent subobjects
 

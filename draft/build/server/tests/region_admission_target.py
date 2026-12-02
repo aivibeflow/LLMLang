@@ -1,4 +1,4 @@
-"""Exercise local managed region admission and reads through the MCP server."""
+"""Exercise local managed region admission, reads and updates through MCP."""
 
 from pathlib import Path
 import subprocess
@@ -30,8 +30,8 @@ def author(client):
     def member(name, revision):
         return {"name": name, "type": {"struct_impl_hash": local(revision)}}
 
-    def field(role):
-        return {"op": "field", "role": role, "state": "current", "path": ["balance"]}
+    def field(role, phase="current"):
+        return {"op": "field", "role": role, "state": phase, "path": ["balance"]}
 
     def binary(operator, left, right):
         return {"op": "binary", "operator": operator, "left": left, "right": right}
@@ -40,18 +40,23 @@ def author(client):
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         record("account", "Account", [{"name": "balance", "type": "I64"}]),
-        record("other", "Other", [{"name": "balance", "type": "I64"}]),
-        record("ledger", "Ledger", [member("left", "account"), member("right", "account"), member("other", "other")]),
+        record("journal", "Journal", [{"name": "entries", "type": "I64"}]),
+        record("ledger", "Ledger", [member("left", "account"), member("right", "account"), member("journal", "journal")]),
         *({"op": "bind_structure", "name": f"region_admission.{name}", "structure": local(id),
-           "expected_structure": None} for id, name in (("account", "Account"), ("other", "Other"), ("ledger", "Ledger"))),
+           "expected_structure": None} for id, name in (("account", "Account"), ("journal", "Journal"), ("ledger", "Ledger"))),
         {"op": "put_state_contract", "id": "domain", "kind": "domain",
          "state_signature": {"compatibility": "runtime", "roles": [
              {"name": name, "shape": {"struct_impl_hash": local("account")}}
              for name in ("source", "destination")
          ]},
-         "rules": [{"kind": "invariant", "check_boundary": "transaction_commit", "predicate": binary(
-             "eq", binary("add", field("source"), field("destination")), {"op": "int", "value": 13},
-         )}]},
+         "rules": [
+             {"kind": "invariant", "check_boundary": "transaction_commit", "predicate": binary(
+                 "eq", binary("add", field("source"), field("destination")), {"op": "int", "value": 13},
+             )},
+             {"kind": "transition", "check_boundary": "transaction_commit", "predicate": binary(
+                 "ge", field("destination", "after"), field("destination", "before"),
+             )},
+         ]},
     ]))
     ids = declarations["identities"]
     mapping = '[("source", "left"), ("destination", "right")]'
@@ -60,17 +65,33 @@ def author(client):
         return f'''region_admit("{domain}", "{ids["ledger"]}", record::region_admission::Ledger {{
             left: record::region_admission::Account {{ balance: {amount}i64 }},
             right: record::region_admission::Account {{ balance: 4i64 }},
-            other: record::region_admission::Other {{ balance: 0i64 }},
+            journal: record::region_admission::Journal {{ entries: 0i64 }},
         }}, {roles})'''
 
     def function(source):
         return {"op": "put_function", "id": "entry", "signature": "() -> ExitStatus",
                 "canonical_body": source, "provided_contract": ids["plain"]}
 
+    def rejected_update(call):
+        return f'''{{
+            match {expression()} {{
+                Some(mut region) => {{ {call}; 0 }},
+                None => 1,
+            }}
+        }}'''
+
+    def published_snapshot(exit_code):
+        return f'''
+            if region_read(&region, |view| view.left.balance) != 6i64
+                || region_read(&region, |view| view.right.balance) != 7i64
+                || region_read(&region, |view| view.journal.entries) != 1i64
+            {{ return {exit_code}; }}
+        '''
+
     for label, source, error in [
         ("aliased-roles", f'{{ let candidate = {expression(roles=mapping.replace("right", "left"))}; 0 }}',
          "overlapping region members"),
-        ("wrong-revision", f'{{ let candidate = {expression(roles=mapping.replace("right", "other"))}; 0 }}',
+        ("wrong-revision", f'{{ let candidate = {expression(roles=mapping.replace("right", "journal"))}; 0 }}',
          "requires its exact record revision"),
         ("not-a-domain", f'{{ let candidate = {expression(domain=ids["plain"])}; 0 }}',
          "requires an exact domain contract"),
@@ -80,6 +101,24 @@ def author(client):
                 None => 1,
             }}
         }}''', "managed read requires an inline callback with a field projection"),
+        ("shared-update", rejected_update(
+            "region_update(&region, 0i64, |draft, amount| { draft.left.balance = amount; true })"),
+         "managed update requires an exclusive local region"),
+        ("nested-update", rejected_update(
+            "region_update(&mut region, 0i64, |draft, amount| { "
+            "region_update(&mut region, amount, |nested, value| { nested.left.balance = value; true }); "
+            "true })"),
+         "managed update requires an exclusive local region"),
+        ("reentrant-read", rejected_update(
+            "region_update(&mut region, 0i64, |draft, amount| { "
+            "draft.left.balance = amount; region_read(&region, |view| view.left.balance) == 9i64 })"),
+         "managed update requires an exclusive local region"),
+        ("escaping-update", rejected_update(
+            "region_update(&mut region, 0i64, |draft, amount| { &draft.left.balance })"),
+         "managed update requires an exclusive local region"),
+        ("suspending-update", rejected_update(
+            "region_update(&mut region, 0i64, async |draft, amount| { draft.left.balance = amount; true })"),
+         "managed update requires an exclusive local region"),
     ]:
         rejected = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], declarations["revision"], label, [function(source)],
@@ -90,9 +129,39 @@ def author(client):
         workspace["workspace_id"], declarations["revision"], "admit-and-read", [
             function(f'''{{
                 match {expression()} {{
-                    Some(region) => {{
+                    Some(mut region) => {{
                         if region_read(&region, |view| view.left.balance) != 9i64 {{ return 1; }}
                         if region_read(&region, |view| view.right.balance) != 4i64 {{ return 2; }}
+                        let amount = 3i64;
+                        if !region_update(&mut region, amount, |draft, request| {{
+                            draft.left.balance = draft.left.balance - request;
+                            draft.right.balance = draft.right.balance + request;
+                            draft.journal.entries = 1i64;
+                            true
+                        }}) {{ return 5; }}
+                        {published_snapshot(6)}
+
+                        if region_update(&mut region, 2i64, |draft, request| {{
+                            draft.left.balance = 5i64;
+                            draft.right.balance = draft.right.balance + request;
+                            draft.journal.entries = 2i64;
+                            true
+                        }}) {{ return 9; }}
+                        {published_snapshot(7)}
+                        if region_update(&mut region, 1i64, |draft, request| {{
+                            draft.left.balance = draft.left.balance + request;
+                            draft.right.balance = draft.right.balance - request;
+                            draft.journal.entries = 3i64;
+                            true
+                        }}) {{ return 10; }}
+                        {published_snapshot(8)}
+                        if region_update(&mut region, 1i64, |draft, request| {{
+                            draft.left.balance = draft.left.balance - request;
+                            draft.right.balance = draft.right.balance + request;
+                            draft.journal.entries = 4i64;
+                            false
+                        }}) {{ return 11; }}
+                        {published_snapshot(12)}
                     }},
                     None => return 3,
                 }}

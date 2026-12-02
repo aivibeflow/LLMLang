@@ -1,4 +1,4 @@
-//! Runtime admission and scoped reads for local managed records.
+//! Runtime admission, scoped reads and transactional edits of local managed records.
 
 use super::{native_record, validation, Package, Result};
 use llmlang_spg::structure::{CopyPolicy, Declaration, MemberType};
@@ -6,10 +6,10 @@ use proc_macro2::TokenStream;
 use quote::quote;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
-use syn::{parse_quote, Expr, ExprCall, Ident, Lit, Member, Pat};
+use syn::{parse_quote, BinOp, Expr, ExprCall, ExprClosure, Ident, Lit, Member, Pat, Stmt, UnOp};
 
 pub(super) fn intrinsic(name: &str) -> bool {
-    matches!(name, "region_admit" | "region_read")
+    matches!(name, "region_admit" | "region_read" | "region_update")
 }
 
 fn text(expression: &Expr) -> Result<String> {
@@ -133,7 +133,7 @@ fn roles(signature: &Value, declaration: &Declaration, mapping: &Expr) -> Result
     Ok(resolved)
 }
 
-fn field(package: &Package, value: &Value, roles: &Roles) -> Result<TokenStream> {
+fn field(package: &Package, value: &Value, roles: &Roles, transition: bool) -> Result<TokenStream> {
     let (member, record) = value["role"]
         .as_str()
         .and_then(|role| roles.get(role))
@@ -142,7 +142,11 @@ fn field(package: &Package, value: &Value, roles: &Roles) -> Result<TokenStream>
         .as_array()
         .ok_or_else(|| validation("missing managed field path"))?;
     let mut declaration = native_record::declaration(package, record)?;
-    let mut expression = quote!(candidate.#member);
+    let mut expression = match (transition, value["state"].as_str()) {
+        (false, Some("current")) | (true, Some("after")) => quote!(candidate.#member),
+        (true, Some("before")) => quote!(before.#member),
+        _ => return Err(validation("invalid managed region predicate phase")),
+    };
     for (index, name) in path.iter().enumerate() {
         let name = name
             .as_str()
@@ -165,7 +169,12 @@ fn field(package: &Package, value: &Value, roles: &Roles) -> Result<TokenStream>
     Err(validation("managed predicates require scalar fields"))
 }
 
-fn predicate(package: &Package, value: &Value, roles: &Roles) -> Result<TokenStream> {
+fn predicate(
+    package: &Package,
+    value: &Value,
+    roles: &Roles,
+    transition: bool,
+) -> Result<TokenStream> {
     Ok(match value["op"].as_str() {
         Some("bool") => {
             let literal = value["value"]
@@ -179,14 +188,14 @@ fn predicate(package: &Package, value: &Value, roles: &Roles) -> Result<TokenStr
                 .ok_or_else(|| validation("invalid region integer"))?;
             quote!(i128::from(#literal))
         }
-        Some("field") if value["state"] == "current" => field(package, value, roles)?,
+        Some("field") => field(package, value, roles, transition)?,
         Some("not") => {
-            let operand = predicate(package, &value["operand"], roles)?;
+            let operand = predicate(package, &value["operand"], roles, transition)?;
             quote!(!(#operand))
         }
         Some("binary") => {
-            let left = predicate(package, &value["left"], roles)?;
-            let right = predicate(package, &value["right"], roles)?;
+            let left = predicate(package, &value["left"], roles, transition)?;
+            let right = predicate(package, &value["right"], roles, transition)?;
             let op = match value["operator"].as_str() {
                 Some("and") => quote!(&&),
                 Some("or") => quote!(||),
@@ -202,7 +211,7 @@ fn predicate(package: &Package, value: &Value, roles: &Roles) -> Result<TokenStr
             };
             quote!((#left) #op (#right))
         }
-        _ => return Err(validation("unsupported managed region invariant")),
+        _ => return Err(validation("unsupported managed region predicate")),
     })
 }
 
@@ -234,7 +243,8 @@ fn admit(
     check_candidate(package, &root)?;
     let declaration = native_record::declaration(package, &root)?;
     let roles = roles(signature, &declaration, mapping)?;
-    let mut checks = Vec::new();
+    let mut invariants = Vec::new();
+    let mut transitions = Vec::new();
     for rule in package.tables["contract_rules"]
         .values()
         .filter(|rule| rule["contract_hash"] == domain)
@@ -244,14 +254,65 @@ fn admit(
                 "managed region rules require the transaction_commit boundary",
             ));
         }
-        if rule["kind"] == "invariant" {
-            checks.push(predicate(package, &rule["predicate"], &roles)?);
+        match rule["kind"].as_str() {
+            Some("invariant") => {
+                invariants.push(predicate(package, &rule["predicate"], &roles, false)?)
+            }
+            Some("transition") => {
+                transitions.push(predicate(package, &rule["predicate"], &roles, true)?)
+            }
+            _ => return Err(validation("unsupported managed region rule")),
         }
     }
+    let publication = invariants.iter().chain(&transitions);
     let root = native_record::symbol(&root);
     Ok(parse_quote! {
-        crate::__llmlang_region::admit(#value, |candidate: &#root| true #(&& (#checks))*)
+        crate::__llmlang_region::admit(
+            #value,
+            |candidate: &#root| true #(&& (#invariants))*,
+            |before: &#root, candidate: &#root| true #(&& (#publication))*,
+        )
     })
+}
+
+fn projection(expression: &Expr, receiver: &Ident) -> bool {
+    let Expr::Field(field) = expression else {
+        return false;
+    };
+    let mut field = field;
+    loop {
+        if !matches!(field.member, Member::Named(_)) {
+            return false;
+        }
+        match field.base.as_ref() {
+            Expr::Field(parent) => field = parent,
+            base => return local(base, receiver),
+        }
+    }
+}
+
+fn local(expression: &Expr, name: &Ident) -> bool {
+    matches!(expression, Expr::Path(path) if path.qself.is_none() && path.path.is_ident(name))
+}
+
+fn callback_arguments(closure: &ExprClosure, count: usize) -> Option<Vec<&Ident>> {
+    if closure.inputs.len() != count || closure.asyncness.is_some() {
+        return None;
+    }
+    closure
+        .inputs
+        .iter()
+        .map(|pattern| match pattern {
+            Pat::Ident(binding)
+                if binding.by_ref.is_none()
+                    && binding.subpat.is_none()
+                    && binding.mutability.is_none() =>
+            {
+                Some(&binding.ident)
+            }
+            _ => None,
+        })
+        .collect()
 }
 
 fn read(region: &Expr, view: &Expr) -> Result<Expr> {
@@ -259,34 +320,93 @@ fn read(region: &Expr, view: &Expr) -> Result<Expr> {
     let Expr::Closure(closure) = view else {
         return Err(invalid());
     };
-    let Some(Pat::Ident(receiver)) = closure.inputs.first() else {
+    let arguments = callback_arguments(closure, 1).ok_or_else(invalid)?;
+    if !projection(&closure.body, arguments[0]) {
         return Err(invalid());
+    }
+    Ok(parse_quote!(crate::__llmlang_region::read(#region, #view)))
+}
+
+fn update_value(expression: &Expr, candidate: &Ident, input: &Ident) -> bool {
+    match expression {
+        Expr::Lit(expression) => matches!(expression.lit, Lit::Bool(_) | Lit::Int(_)),
+        Expr::Field(_) => projection(expression, candidate),
+        Expr::Path(_) => local(expression, input),
+        Expr::Paren(group) => update_value(&group.expr, candidate, input),
+        Expr::Unary(unary) if matches!(unary.op, UnOp::Neg(_) | UnOp::Not(_)) => {
+            update_value(&unary.expr, candidate, input)
+        }
+        Expr::Binary(binary)
+            if matches!(
+                binary.op,
+                BinOp::Add(_)
+                    | BinOp::Sub(_)
+                    | BinOp::Eq(_)
+                    | BinOp::Ne(_)
+                    | BinOp::Lt(_)
+                    | BinOp::Le(_)
+                    | BinOp::Gt(_)
+                    | BinOp::Ge(_)
+                    | BinOp::And(_)
+                    | BinOp::Or(_)
+            ) =>
+        {
+            update_value(&binary.left, candidate, input)
+                && update_value(&binary.right, candidate, input)
+        }
+        _ => false,
+    }
+}
+
+fn update_input(expression: &Expr) -> bool {
+    match expression {
+        Expr::Path(path) => path.qself.is_none() && path.path.get_ident().is_some(),
+        Expr::Lit(expression) => matches!(expression.lit, Lit::Int(_)),
+        Expr::Paren(group) => update_input(&group.expr),
+        Expr::Unary(unary) if matches!(unary.op, UnOp::Neg(_)) => update_input(&unary.expr),
+        _ => false,
+    }
+}
+
+fn update(region: &Expr, input: &Expr, edit: &Expr) -> Result<Expr> {
+    let invalid = || {
+        validation(
+        "managed update requires an exclusive local region and an inline edit with candidate field assignments and a Boolean decision",
+    )
     };
-    if closure.inputs.len() != 1
-        || closure.asyncness.is_some()
-        || receiver.by_ref.is_some()
-        || receiver.subpat.is_some()
-        || receiver.mutability.is_some()
+    if !matches!(region, Expr::Reference(reference) if reference.mutability.is_some()
+        && matches!(reference.expr.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.get_ident().is_some()))
+        || !update_input(input)
     {
         return Err(invalid());
     }
-    let Expr::Field(projection) = closure.body.as_ref() else {
+    let Expr::Closure(closure) = edit else {
         return Err(invalid());
     };
-    let mut base = projection;
-    loop {
-        if !matches!(base.member, Member::Named(_)) {
-            return Err(invalid());
-        }
-        match base.base.as_ref() {
-            Expr::Field(parent) => base = parent,
-            Expr::Path(path) if path.qself.is_none() && path.path.is_ident(&receiver.ident) => {
-                break
-            }
-            _ => return Err(invalid()),
-        }
+    if closure.capture.is_some()
+        || closure.constness.is_some()
+        || closure.movability.is_some()
+        || closure.lifetimes.is_some()
+    {
+        return Err(invalid());
     }
-    Ok(parse_quote!(crate::__llmlang_region::read(#region, #view)))
+    let arguments = callback_arguments(closure, 2).ok_or_else(invalid)?;
+    let (candidate, request) = (arguments[0], arguments[1]);
+    let Expr::Block(block) = closure.body.as_ref() else {
+        return Err(invalid());
+    };
+    let Some((Stmt::Expr(decision, None), assignments)) = block.block.stmts.split_last() else {
+        return Err(invalid());
+    };
+    if candidate == request
+        || !update_value(decision, candidate, request)
+        || !assignments.iter().all(|statement| matches!(statement,
+            Stmt::Expr(Expr::Assign(write), Some(_))
+                if projection(&write.left, candidate) && update_value(&write.right, candidate, request)))
+    {
+        return Err(invalid());
+    }
+    Ok(parse_quote!(crate::__llmlang_region::update(#region, #input, #edit)))
 }
 
 pub(super) fn lower(package: &Package, name: &str, call: &ExprCall) -> Result<Expr> {
@@ -296,6 +416,7 @@ pub(super) fn lower(package: &Package, name: &str, call: &ExprCall) -> Result<Ex
             admit(package, domain, record, value, mapping)
         }
         ("region_read", [region, view]) => read(region, view),
+        ("region_update", [region, input, edit]) => update(region, input, edit),
         _ => Err(validation(format!("wrong argument count for {name}"))),
     }
 }
