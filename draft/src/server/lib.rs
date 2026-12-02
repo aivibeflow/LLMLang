@@ -189,7 +189,16 @@ pub struct Server {
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
     principal_uid: u32,
     state: State,
-    _lock: File,
+    _lock: StateDirectoryLock,
+}
+
+struct StateDirectoryLock(File);
+
+impl Drop for StateDirectoryLock {
+    fn drop(&mut self) {
+        // A concurrent subprocess can retain the file description until exec.
+        let _ = FileExt::unlock(&self.0);
+    }
 }
 
 fn solver_worker(worker: Option<&Path>) -> &Path {
@@ -264,6 +273,7 @@ impl Server {
             .open(root.join("lock"))?;
         lock.try_lock_exclusive()
             .map_err(|_| conflict("state directory is already in use"))?;
+        let lock = StateDirectoryLock(lock);
         fs::create_dir_all(root.join("packages"))?;
         fs::create_dir_all(root.join("artifacts"))?;
         let server = Self {
@@ -2709,9 +2719,16 @@ mod tests {
         )
         .unwrap();
         publish_new(&staged, &destination).unwrap();
+        // The extra descriptor models what a concurrent fork retains until exec.
+        let inherited_lock = server._lock.0.try_clone().unwrap();
+        let Err(error) = Server::open(directory.path(), "python3", &backend) else {
+            panic!("a live server must retain its state lock");
+        };
+        assert_eq!(error.code, "Conflict");
         drop(server);
 
         let server = Server::open(directory.path(), "python3", &backend).unwrap();
+        drop(inherited_lock);
         assert!(server.state.snapshots.contains_key(&id));
         assert!(destination.is_dir());
         assert!(!server.root.join("pending.json").exists());
