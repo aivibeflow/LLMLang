@@ -102,6 +102,12 @@ composed contracts remains pending.
 The MCP structure fixture rejects an own field that redefines a direct or
 transitively inherited field. A diamond can keep both paths to the same
 ancestor. The SPG loader applies the same name rule to imported packages.
+The native record fixture records the initialization of two parent
+subobjects followed by the child's own fields after a fresh import.
+Early returns from the second parent or first own field leave only the
+preceding initialization events. Writing through one qualified parent
+path preserves the other parent's field, even when both share one
+declaration pin. The fixture runs at both optimization levels.
 
 ## C11. Integrate production examples and release checks
 
