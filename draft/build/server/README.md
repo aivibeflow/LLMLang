@@ -731,10 +731,25 @@ guard pages. It saves callee-preserved registers and floating-point
 control across each yield. A stack is released after switching back to
 the dispatcher. Admission returns `None` if allocation or the target
 capability check fails, including when a hardware shadow stack is
-active. This profile supports cooperative yield and normal returns.
+active.
+
+A synchronous function can also call
+`builtin::task_run_cancellable_fiber_pair_i64(&fiber_control, || package::entry(), &peer_control, peer)`
+with a fresh cancellation control for each task. A pre-cancelled fiber
+releases its captures before running the provider. A started fiber can
+park with `builtin::task_fiber_wait_cancel()`. The wait returns `true`
+when its request is pending and `false` outside a controlled fiber.
+`builtin::task_fiber_cancel_current()` exits through the declared
+suspending call chain when a request is pending and returns `false`
+otherwise. The provider can also return normally after a request.
+Frame destructors see the fiber's own errno on the owning thread. The
+dispatcher releases the task context and guarded stack before publishing
+its outcome in `Option<TaskPairOutcomeI64>`.
+
 The [pinned-fiber fixture](tests/pinned_fiber_target.py) checks recursive
 resumption, distinct task errno values, stack alignment, saved
-floating-point controls, frame cleanup and guarded overflow.
+floating-point controls, guarded overflow and frame cleanup on both
+normal return and explicit cancellation.
 
 Compiler built-ins use the `builtin__` prefix. The server returns
 `ValidationFailed` for a direct reference outside the [`builtin` package](../../packages/builtin/README.md).

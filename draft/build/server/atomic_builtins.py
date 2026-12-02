@@ -53,6 +53,12 @@ PTHREAD_JOIN = "(handle: U64, result: CMutPtr<CMutPtr<Void>>) -> I32"
 def pinned_fiber_wrappers():
     yield ("task_run_fiber_pair_i64", "(first: FiberEntryI64, second: ComputationI64) -> Option<TaskPairI64>",
            "{ builtin__task_run_fiber_pair_i64(first, second) }")
+    yield ("task_run_cancellable_fiber_pair_i64",
+           "(first_control: TaskCancelRef, first: FiberEntryI64, second_control: TaskCancelRef, second: ComputationI64)"
+           " -> Option<TaskPairOutcomeI64>",
+           "{ builtin__task_run_cancellable_fiber_pair_i64(first_control, first, second_control, second) }")
+    yield ("task_fiber_wait_cancel", "() -> Bool effects(suspends)", "{ builtin__task_fiber_wait_cancel() }")
+    yield ("task_fiber_cancel_current", "() -> Bool effects(suspends)", "{ builtin__task_fiber_cancel_current() }")
     yield ("task_fiber_yield", "() -> Bool effects(suspends)", "{ builtin__task_fiber_yield() }")
 
 
@@ -104,7 +110,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False):
     else:
         version = "2.5.8.1.1-host-threads.4" if host_threads else VERSION
     if pinned_fiber:
-        version += "-pinned-fiber.1"
+        version += "-pinned-fiber.2"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     plain = {"local": "plain"}
     operations = [

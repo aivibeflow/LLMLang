@@ -161,7 +161,11 @@ frames on their original OS thread. Both tasks retain their own errno
 values, and the worker's value is restored after the pair settles. The
 native probe checks stack alignment, saved floating-point controls,
 destruction on return, and guard pages at both optimization levels.
-Completion waits, explicit fiber cancellation, and queue switching
+The stackless peer can request cancellation after the recursive fiber
+parks. The fiber exits through the same declared frames, whose
+destructors run once on its owner with its task-local errno before
+settlement. The mixed driver also covers cancellation before body entry
+and normal return after a request. Completion waits and queue switching
 remain open.
 
 ## T13. Add worker pools and movable stackless tasks
