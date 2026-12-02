@@ -199,6 +199,8 @@ def construction_checks(job, deadline):
 
 
 def constructions(jobs, structures, proofs=None):
+    if not jobs:
+        return []
     deadline = time.monotonic() + 30
     return [result for job in jobs for result in checked_job(
         "construction", job, structures, proofs, lambda: construction_checks(job, deadline)
