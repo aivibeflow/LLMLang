@@ -1599,6 +1599,8 @@ def exercise(executable, root, python):
         run_timing.scenario(check_callable_effects, client, executable, root, python)
         run_timing.scenario(check_structure_declarations, client, executable, root, python)
         run_timing.scenario(check_state_contracts, client, executable, root, python)
+        from state_composition_target import check_state_composition
+        run_timing.scenario(check_state_composition, client)
         from state_mutation_target import check_state_mutations
         run_timing.scenario(check_state_mutations, executable, root, python)
         run_timing.scenario(check_native_records, client, executable, root, python)
@@ -1608,6 +1610,9 @@ def exercise(executable, root, python):
     from state_observation_target import check_state_observation
     run_timing.scenario(check_state_observation, executable, root, python)
 
+    from state_exclusive_call_target import check_state_exclusive_call
+    run_timing.scenario(check_state_exclusive_call, executable, root, python)
+
     from c_import_target import check_c_imports
     run_timing.scenario(check_c_imports, executable, root, python)
 
@@ -1616,6 +1621,9 @@ def exercise(executable, root, python):
 
     from c_callback_target import check_c_callbacks
     run_timing.scenario(check_c_callbacks, executable, root, python)
+
+    from region_admission_target import check_region_admission
+    run_timing.scenario(check_region_admission, executable, root, python)
 
     from libc_io_target import check_libc_io
     run_timing.scenario(check_libc_io, executable, root, python)
@@ -1637,6 +1645,8 @@ def exercise(executable, root, python):
 
     from associated_operations_target import check_associated_operations
     run_timing.scenario(check_associated_operations, executable, root, python)
+    from dependent_record_target import check_dependent_records
+    run_timing.scenario(check_dependent_records, executable, root, python)
 
     from structure_cleanup_target import check_structure_cleanup
     run_timing.scenario(check_structure_cleanup, executable, root, python)
