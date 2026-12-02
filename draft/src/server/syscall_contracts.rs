@@ -380,6 +380,47 @@ fn registry() -> Result<&'static Registry> {
         .map_err(|error| super::ServerError::new("ToolError", error.clone()))
 }
 
+pub(super) fn resource_boundary(
+    package: &Package,
+    row: &Value,
+    target: native::Target<'_>,
+    primitive: &str,
+    operation: super::native_resource::Operation,
+) -> Result<()> {
+    use super::native_resource::Operation;
+    let (name, number) = match operation {
+        Operation::Acquire => ("openat", 257),
+        Operation::Release => ("close", 3),
+        Operation::Get => return Ok(()),
+    };
+    let implementation = row["impl_hash"].as_str().unwrap_or_default();
+    if target == native::LINUX_X86_64
+        && native::matches_syscall(package, row, name, number)?
+        && matches!(registry()?.wrappers.get(implementation), Some(Entry::Recorded {
+            syscall, number: recorded_number, provided_contract_hash,
+            primitive_implementation_hash, outcome, effects, ..
+        }) if syscall == name && *recorded_number == number
+            && row["provided_contract_hash"] == provided_contract_hash.as_str()
+            && primitive_implementation_hash == primitive
+            && match operation {
+                Operation::Acquire => matches!(outcome,
+                    Outcome::ValueRange { min_success: 0, max_success: 2147483647,
+                        meaning: ValueMeaning::FileDescriptor, can_fail: true })
+                    && effects.iter().any(|effect| matches!(effect, Effect::AllocateDescriptor)),
+                Operation::Release => matches!(outcome,
+                    Outcome::ValueRange { min_success: 0, max_success: 0,
+                        meaning: ValueMeaning::Status, can_fail: true })
+                    && effects.iter().any(|effect| matches!(effect, Effect::MayCloseDescriptor)),
+                Operation::Get => false,
+            })
+    {
+        return Ok(());
+    }
+    Err(validation(format!(
+        "resource boundary requires the exact recorded Linux syscall {name} and raw primitive"
+    )))
+}
+
 pub(super) fn is_range(predicate: &Value) -> bool {
     predicate
         .as_str()

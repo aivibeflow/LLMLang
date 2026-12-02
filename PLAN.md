@@ -8,6 +8,8 @@ Only explicitly accepted project decisions enter the candidate specification in 
 
 The stages are ordered. Work inside a stage may proceed in parallel when its dependencies are satisfied. A later stage may be explored early, but it must not be treated as architecturally settled before its prerequisites pass their exit criteria.
 
+The [synchronous file I/O migration plan](plan-stdlib-io.md) tracks the language and package changes needed for the hosted Linux implementation.
+
 ## 2. Status vocabulary
 
 Use these statuses for each item:

@@ -17,6 +17,7 @@ import json
 from mcp_e2e import apply_request, local, read_object, scope, server
 from atomic_target import check_atomics
 from host_threads_target import check_host_threads
+from syscall_file_abi_target import check_syscall_file_abi
 
 DRAFT = Path(__file__).resolve().parents[3]
 EXAMPLES = DRAFT / "examples"
@@ -29,7 +30,8 @@ CLI_CASES = (
 
 
 def read_package(path):
-    return {file.name: file.read_bytes() for file in sorted(path.iterdir())}
+    return {file.relative_to(path).as_posix(): file.read_bytes()
+            for file in sorted(path.rglob("*")) if file.is_file()}
 
 
 def selected_exports(files):
@@ -607,6 +609,10 @@ def check_stdlib_io(client, directory, built):
                     "-o", executable], check=True, timeout=40)
     subprocess.run([executable], cwd=work, umask=0o027, check=True, timeout=10)
 
+    check_stdlib_io_consumers(client, work, stdlib_version, "1.5.7.0.0")
+
+
+def check_stdlib_io_consumers(client, work, stdlib_version, edition):
     (work / os.fsdecode(b"data-\xff")).write_bytes(b"x")
 
     # Exercise calls authored in LLMLang through the ordinary build path.
@@ -631,8 +637,9 @@ def check_stdlib_io(client, directory, built):
         ("Ok(()) => { stdlib::io::close(file); 0 }, Err(_) => 3,", False),
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
+    name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
     for version, (arms, succeeds) in enumerate(cases, 1):
-        workspace = client.call("create_package", {"name": "io-check", "language_version": "1.5.7.0.0"})
+        workspace = client.call("create_package", {"name": name, "language_version": edition})
         operations = [
             {"op": "set_version", "version": str(version), "expected_version": None},
             {"op": "pin_dependency", "name": "stdlib", "version": stdlib_version,
@@ -654,6 +661,69 @@ def check_stdlib_io(client, directory, built):
             subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
         else:
             assert "use of moved value" in json.dumps(built), built
+
+
+def check_source_stdlib_io(client, directory, capture):
+    package = PACKAGES / "stdlib"
+    snapshot = client.call("import_package", {"path": str(package)})
+    built = client.call("build_package", {
+        "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
+    })
+    names = ("open", "read", "write", "seek", "close", "read_exact", "write_all")
+    assert set(built["exports"]) == {"stdlib.io." + name for name in names}
+    exports = {name: built["exports"]["stdlib.io." + name] for name in names}
+    source = capture.read_text()
+    assert "mod llmlang_io" not in source
+    for syscall in ("openat", "fstat", "stat", "read", "write", "lseek", "close"):
+        assert f"llmlang_syscall_{syscall}__" in source, syscall
+
+    structures = json.loads((package / "structures.json").read_text())
+    file_hash, = (row["structImplHash"] for row in structures)
+    work = Path(directory, "source-stdlib-io")
+    work.mkdir()
+    os.mkfifo(work / "fifo")
+    harness = work / "stdlib_io.rs"
+    imports = [f"use llmlang_native::{symbol} as {name};" for name, symbol in exports.items()]
+    imports.append(f"use llmlang_native::Record_{file_hash} as File;")
+    fixture = Path(__file__).with_name("fixtures") / "stdlib_io.rs"
+    harness.write_text("\n".join(imports) + "\n" + fixture.read_text())
+    executable = work / "stdlib_io"
+    rustc = os.environ["LLMLANG_REAL_RUSTC"]
+    compile_harness = [rustc, "--edition=2021", "--cfg", "llmlang_raw_syscalls"]
+    subprocess.run([*compile_harness, "--cfg", "llmlang_uninstrumented_syscalls",
+                    "--extern", f"llmlang_native={built['artifact']}", harness,
+                    "-o", executable], check=True, timeout=40)
+    subprocess.run([executable], cwd=work, umask=0o027, preexec_fn=limit_file_size, check=True, timeout=10)
+
+    # Recompile the same generated source with only the raw syscall boundary
+    # replaced to exercise deterministic kernel outcomes.
+    faults = work / "faults.o"
+    subprocess.run(["cc", "-DLLMLANG_RAW_SYSCALL_TEST", "-c", "-Wall", "-Wextra", "-Werror",
+                    fixture.with_name("stdlib_io_faults.c"), "-o", faults], check=True, timeout=30)
+    shim = """unsafe fn raw_syscall(number: usize, args: [usize; 6]) -> isize {
+        extern "C" { fn script_raw_syscall(number: usize, args: *const usize) -> isize; }
+        unsafe { script_raw_syscall(number, args.as_ptr()) }
+    }"""
+    anchor = "unsafe fn raw_syscall(number: usize, args: [usize; 6]) -> isize {"
+    assert source.count(anchor) == 1
+    instrumented = work / "instrumented.rs"
+    instrumented.write_text(source.replace(anchor, anchor.replace("raw_syscall", "raw_syscall_host"))
+                            + "\n" + shim)
+    library = work / "libllmlang_native_instrumented.rlib"
+    subprocess.run([rustc, "--edition=2021", "--crate-name", "llmlang_native", "--crate-type", "rlib",
+                    "-A", "warnings", "-o", library, instrumented], check=True, timeout=40)
+    executable = work / "stdlib_io_instrumented"
+    subprocess.run([*compile_harness, "--extern", f"llmlang_native={library}", harness,
+                    "-C", f"link-arg={faults}", "-C", "link-arg=-Wl,--wrap=read,--wrap=write,--wrap=close",
+                    "-o", executable], check=True, timeout=40)
+    fault_work = work / "scripted"
+    fault_work.mkdir()
+    os.mkfifo(fault_work / "fifo")
+    subprocess.run([executable], cwd=fault_work, umask=0o027, preexec_fn=limit_file_size,
+                   check=True, timeout=10)
+    check_stdlib_io_consumers(client, work, snapshot["version"], "2.5.8.1.1")
+    from resource_ownership_target import check_resource_ownership
+    check_resource_ownership(client, snapshot["version"])
 
 
 def check_simd(client, directory, capture):
@@ -806,13 +876,13 @@ def exercise(executable, directory):
     with server(executable, Path(directory, "state"), "python3") as client:
         builtin = PACKAGES / "builtin"
         dependency = PACKAGES / "linux.syscalls"
-        stdlib = PACKAGES / "stdlib"
+        stdlib = PACKAGES / "stdlib-0.6.0"
         hello = EXAMPLES / "0001-hello-world"
         echo_args = EXAMPLES / "0002-echo"
         calculator = EXAMPLES / "0003-calculator"
         syscall_hello = EXAMPLES / "0009-syscall-hello-world"
         balance_transfer = EXAMPLES / "0010-balance-transfer"
-        original_dependencies = {path: read_package(path) for path in (builtin, dependency, stdlib)}
+        original_dependencies = {path: read_package(path) for path in (builtin, dependency, stdlib, PACKAGES / "stdlib")}
         programs = sorted(EXAMPLES.glob("000[4-8]-syscall-*"))
         assert len(programs) == 5
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
@@ -1022,10 +1092,12 @@ def exercise(executable, directory):
                 assert execute(artifact) == (0, b"LLMLang TCP echo\x00\xff\n")
             else:
                 assert execute(artifact) == (0, b"")
+        check_source_stdlib_io(client, directory, capture)
         check_simd(client, directory, capture)
         check_atomics(client, directory, capture, executable)
         check_host_threads(client, directory, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
+    check_syscall_file_abi(executable, Path(directory), sys.executable)
 
 
 if __name__ == "__main__":

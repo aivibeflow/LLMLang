@@ -1611,6 +1611,8 @@ def exercise(executable, root, python):
 
     from associated_operations_target import check_associated_operations
     check_associated_operations(executable, root, python)
+    from structure_cleanup_target import check_structure_cleanup
+    check_structure_cleanup(executable, root, python)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 

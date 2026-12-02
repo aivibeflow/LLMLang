@@ -522,14 +522,23 @@ fn operation_schema() -> Value {
                 ("name", string()), ("struct_impl_hash", object_ref()),
             ], &[], false)})),
             ("copy_policy", json!({"enum": ["copyable", "forbidden"]})),
+            ("cleanup", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
+            ("resource", record(&[
+                ("field", string()),
+                ("profile", json!({"enum": ["linux_file_descriptor"]})),
+            ], &[], false)),
             ("contract_hash", object_ref()),
-        ], &["contract_hash"]),
+        ], &["cleanup", "contract_hash", "resource"]),
         operation("bind_structure", &[
             ("name", string()), ("structure", object_ref()), ("expected_structure", nullable(string())),
-        ], &[]),
+            ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
+            ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
+        ], &["arch", "os"]),
         operation("unbind_structure", &[
             ("name", string()), ("expected_structure", string()),
-        ], &[]),
+            ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
+            ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
+        ], &["arch", "os"]),
         operation("bind", &[
             ("interface", object_ref()), ("implementation", object_ref()), ("expected_implementation", nullable(string())),
             ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),

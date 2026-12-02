@@ -134,16 +134,26 @@ enum Operation {
         fields: Vec<Value>,
         parents: Vec<Value>,
         copy_policy: llmlang_spg::structure::CopyPolicy,
+        cleanup: Option<String>,
+        resource: Option<llmlang_spg::structure::Resource>,
         contract_hash: Option<Reference>,
     },
     BindStructure {
         name: String,
         structure: Reference,
+        #[serde(default)]
+        arch: String,
+        #[serde(default)]
+        os: String,
         #[serde(deserialize_with = "Deserialize::deserialize")]
         expected_structure: Option<String>,
     },
     UnbindStructure {
         name: String,
+        #[serde(default)]
+        arch: String,
+        #[serde(default)]
+        os: String,
         expected_structure: String,
     },
     Bind {
@@ -178,8 +188,9 @@ enum Operation {
 }
 
 type Exports = BTreeMap<(String, String, String), (String, String)>;
-type StructureSelections = BTreeMap<String, String>;
-type StructureCatalog = BTreeMap<String, Vec<Reference>>;
+type StructureKey = (String, String, String);
+type StructureSelections = BTreeMap<StructureKey, String>;
+type StructureCatalog = BTreeMap<StructureKey, Vec<Reference>>;
 
 fn invalid(message: impl Into<String>) -> ServerError {
     ServerError::new("InvalidArguments", message)
@@ -419,7 +430,9 @@ fn structure_selections(package: &Package) -> Result<StructureSelections> {
     if structure_edition(package) {
         for binding in package.tables["structure_bindings"].values() {
             let name = string(binding, "name")?;
-            if selections.insert(name.into(), string(binding, "struct_impl_hash")?.into()).is_some() {
+            let (arch, os) = llmlang_spg::structure::binding_scope(binding).map_err(crate::validation)?;
+            let key = (name.into(), arch.into(), os.into());
+            if selections.insert(key, string(binding, "struct_impl_hash")?.into()).is_some() {
                 return Err(conflict(format!("duplicate structure selection {name}")));
             }
         }
@@ -435,10 +448,12 @@ fn authoring_catalog(
         .collect();
     for operation in operations {
         match operation {
-            Operation::BindStructure { name, structure, .. } => {
-                local.insert(name.clone(), structure.clone());
+            Operation::BindStructure { name, structure, arch, os, .. } => {
+                local.insert((name.clone(), arch.clone(), os.clone()), structure.clone());
             }
-            Operation::UnbindStructure { name, .. } => { local.remove(name); }
+            Operation::UnbindStructure { name, arch, os, .. } => {
+                local.remove(&(name.clone(), arch.clone(), os.clone()));
+            }
             _ => {}
         }
     }
@@ -447,7 +462,8 @@ fn authoring_catalog(
         for binding in tables["structure_bindings"].values() {
             let name = string(binding, "name")?;
             let hash = string(binding, "struct_impl_hash")?;
-            let bindings = catalog.entry(name.into()).or_default();
+            let (arch, os) = llmlang_spg::structure::binding_scope(binding).map_err(crate::validation)?;
+            let bindings = catalog.entry((name.into(), arch.into(), os.into())).or_default();
             let reference = Reference::Hash(hash.into());
             if !bindings.contains(&reference) {
                 bindings.push(reference);
@@ -458,11 +474,15 @@ fn authoring_catalog(
     Ok(catalog)
 }
 
-fn selected_structure<'a>(catalog: &'a StructureCatalog, name: &str) -> Result<&'a Reference> {
-    match catalog.get(name).map(Vec::as_slice) {
+fn selected_structure<'a>(
+    catalog: &'a StructureCatalog, name: &str, scope: (&str, &str),
+) -> Result<&'a Reference> {
+    match llmlang_spg::structure::select_target(scope, |arch, os| {
+        Ok(catalog.get(&(name.into(), arch.into(), os.into())).map(Vec::as_slice))
+    }).map_err(crate::validation)? {
         Some([reference]) => Ok(reference),
         Some(_) => Err(conflict(format!("ambiguous structure selection {name}"))),
-        None => Err(missing(format!("no selected structure {name}"))),
+        None => Err(missing(format!("no selected structure {name} for target scope {scope:?}"))),
     }
 }
 
@@ -493,10 +513,16 @@ fn write_selection(
                 json!({"version_hash":version_hash,"interface_hash":interface,"arch":arch,"os":os,"impl_hash":implementation}),
             )?;
         }
-        for (name, structure) in structures {
+        for ((name, arch, os), structure) in structures {
+            let mut key = format!("{version_hash}:{name}");
+            let mut row = json!({"version_hash": version_hash, "name": name, "struct_impl_hash": structure});
+            if !arch.is_empty() || !os.is_empty() {
+                key.push_str(&format!(":{arch}:{os}"));
+                row["arch"] = json!(arch);
+                row["os"] = json!(os);
+            }
             insert_row(
-                package, "structure_bindings", &format!("{version_hash}:{name}"),
-                json!({"version_hash": version_hash, "name": name, "struct_impl_hash": structure}),
+                package, "structure_bindings", &key, row,
             )?;
         }
         let native_exports = package.tables.get_mut("exports").unwrap();
@@ -608,15 +634,17 @@ fn local_references<'a>(operation: &'a Operation, catalog: &'a StructureCatalog)
             signature,
             canonical_body,
             provided_contract,
+            arch,
+            os,
             ..
         } => {
             push(provided_contract, Table::Contracts, &mut refs);
             for name in authored_structure_names(signature).map_err(crate::validation)? {
-                push(selected_structure(catalog, &name)?, Table::Structures, &mut refs);
+                push(selected_structure(catalog, &name, (arch, os))?, Table::Structures, &mut refs);
             }
             if let Some(source) = canonical_body.as_str() {
                 for name in native_record::authored_names(source)? {
-                    push(selected_structure(catalog, &name)?, Table::Structures, &mut refs);
+                    push(selected_structure(catalog, &name, (arch, os))?, Table::Structures, &mut refs);
                 }
             }
             pins(canonical_body, &mut refs)?;
@@ -780,7 +808,7 @@ fn put(
             let provided = locals.resolve(provided_contract, Table::Contracts)?;
             let resolved = authored_structure_names(signature).map_err(crate::validation)?
                 .into_iter().map(|name| {
-                    let hash = locals.resolve(selected_structure(catalog, &name)?, Table::Structures)?;
+                    let hash = locals.resolve(selected_structure(catalog, &name, (arch, os))?, Table::Structures)?;
                     Ok((name, hash))
                 }).collect::<Result<BTreeMap<_, _>>>()?;
             let parsed = parse_authored_function_signature(&package.manifest, signature, |name| {
@@ -808,7 +836,7 @@ fn put(
             if structure_edition(package) {
                 if let Some(source) = body.as_str() {
                     if let Some(canonical) = native_record::canonicalize(source, &mut |name| {
-                        locals.resolve(selected_structure(catalog, name)?, Table::Structures)
+                        locals.resolve(selected_structure(catalog, name, (arch, os))?, Table::Structures)
                     })? {
                         body = json!(canonical);
                     }
@@ -868,12 +896,18 @@ fn put(
             Ok(identity)
         }
         Operation::PutStructure {
-            name, fields, parents, copy_policy, contract_hash, ..
+            name, fields, parents, copy_policy, contract_hash, cleanup, resource, ..
         } => {
             let mut declaration = json!({
                 "name": name, "fields": fields, "parents": parents,
                 "copy_policy": copy_policy,
             });
+            if let Some(cleanup) = cleanup {
+                declaration["cleanup"] = json!(cleanup);
+            }
+            if let Some(resource) = resource {
+                declaration["resource"] = json!(resource);
+            }
             locals.rewrite_ir(&mut declaration)?;
             if let Some(contract) = contract_hash {
                 declaration["contract_hash"] = json!(locals.resolve(contract, Table::Contracts)?);
@@ -1184,21 +1218,29 @@ pub(crate) fn apply<'a>(
                 exports.remove(&key);
                 seeds.insert(expected_implementation);
             }
-            Operation::BindStructure { name, structure, expected_structure } => {
+            Operation::BindStructure { name, structure, expected_structure, arch, os } => {
                 if !structure_edition(&candidate) {
                     return Err(invalid("structure selections require the callable-effects edition"));
                 }
-                check_expected(structures.get(&name), expected_structure.as_ref(), "structure selection")?;
+                if !llmlang_spg::valid_binding_target(&arch, &os) {
+                    return Err(invalid("unregistered structure binding architecture or OS target"));
+                }
+                let key = (name, arch, os);
+                check_expected(structures.get(&key), expected_structure.as_ref(), "structure selection")?;
                 let structure = locals.resolve(&structure, Table::Structures)?;
                 let declaration = &row(&candidate, Table::Structures, &structure)?["canonical_declaration"];
-                if declaration["name"] != name {
+                if declaration["name"] != key.0 {
                     return Err(invalid("selected structure name does not match the declaration"));
                 }
-                structures.insert(name, structure);
+                structures.insert(key, structure);
             }
-            Operation::UnbindStructure { name, expected_structure } => {
-                check_expected(structures.get(&name), Some(&expected_structure), "structure selection")?;
-                structures.remove(&name);
+            Operation::UnbindStructure { name, expected_structure, arch, os } => {
+                if !llmlang_spg::valid_binding_target(&arch, &os) {
+                    return Err(invalid("unregistered structure binding architecture or OS target"));
+                }
+                let key = (name, arch, os);
+                check_expected(structures.get(&key), Some(&expected_structure), "structure selection")?;
+                structures.remove(&key);
             }
             Operation::SetEntryPoint {
                 implementation,

@@ -90,7 +90,8 @@ absolute package paths on the server filesystem.
    `draft/packages/builtin` (version `0.3.1`).
 2. Read the example's `manifest.json`. Import each listed dependency in the same
    session. The package directories are `draft/packages/linux.syscalls`
-   (version `v6.12-2`) and `draft/packages/stdlib` (version `0.6.0`).
+   (version `v6.12-2`), `draft/packages/stdlib` (version `0.7.0`), and
+   `draft/packages/stdlib-0.6.0` for consumers pinned to version `0.6.0`.
 3. Import the example directory and use its returned `snapshot_id` as the
    `snapshot_id` argument to `build_package`. Set `target` to
    `linux-x86_64`.

@@ -1,38 +1,25 @@
 # Standard library
 
-Import `builtin` version `0.3.1` before this package.
+Version `0.7.0` implements synchronous regular-file I/O for hosted Linux
+x86-64 in LLMLang edition `2.5.8.1.1`. Import [builtin 0.3.1](../builtin/README.md)
+and [linux.syscalls v6.12-2](../linux.syscalls/README.md) before importing this
+package.
 
-## Synchronous file I/O
+Call `stdlib::io::open`, `read`, `write`, `seek`, `close`,
+`read_exact`, and `write_all` through the `stdlib::io` namespace. The
+[public contract](../../RFC.md#synchronous-file-io) covers access modes,
+progress, EOF, seek, and portable errors. Linux paths are byte slices.
+The compound operations report the completed prefix when a transfer fails.
 
-Version `0.6.0` exports the [synchronous file interface](../../RFC.md#synchronous-file-io)
-for hosted Linux x86-64. Call the operations as `stdlib::io::open`,
-`stdlib::io::read`, `stdlib::io::write`, `stdlib::io::seek`,
-`stdlib::io::close`, `stdlib::io::read_exact`, and `stdlib::io::write_all`.
+`stdlib.File` is a target-selected move-only record. A successful kernel
+open yields the resource needed to construct it. Moving it transfers
+ownership. Explicit `close` consumes it on either outcome. Destruction
+invokes the package's cleanup through the same single-attempt release
+protocol. The seven operation bodies call the existing Linux syscall
+interfaces and translate their raw results.
 
-`OpenOptions` is a record with `access`, `creation`, `truncate`, and
-`append` fields. On Linux, pass a borrowed byte path. In canonical SPG signature text,
-borrow types appear as quoted strings such as `"&mut File"` and
-`"&mut [U8]"`. Match on `ReadOutcome` to distinguish progress, EOF, and an
-empty request. A failed compound
-operation returns a portable `IoError` in `cause` and the successful byte
-count in `transferred`. Closing moves the `File` into the operation on
-either outcome.
-
-The SPG bodies for `read_exact` and `write_all` call the public primitive
-bindings. The other five bodies call typed `builtin.file_*` interfaces
-through ordinary SPG bindings. Those interfaces wrap registered
-`builtin__file_*` operations backed by the Linux libc ABI.
-Portable errors and progress counts are the only results exposed to
-callers.
-
-The compiler currently supplies a native representation for the opaque
-`File` owner. Move checking and exclusive borrows are enforced by the Rust
-lowering. A LLMLang class can replace this representation when it supports
-private state, move-only ownership, and consuming cleanup. Keep the
-seven public operation signatures and their ownership contracts when
-moving the owner into LLMLang.
-
-The [native integration suite](../../build/server/tests/native_build_e2e.py)
-imports and builds `stdlib` and exercises its public I/O bindings. It also
-injects short transfers and native failures to check progress and error
-normalization, and checks that a caller cannot reuse a consumed owner.
+The [source publisher](../../build/server/stdlib_io_packages.py) authors
+the package through MCP. Publication metadata records the actual verification
+run, so two publications can have different snapshot identifiers. The
+[historical 0.6.0 snapshot](../stdlib-0.6.0/README.md) remains available for
+clients pinned to that version.

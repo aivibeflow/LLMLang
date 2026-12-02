@@ -446,10 +446,14 @@ Use `stdlib.io.write` to report the byte count from one write and
 with its completed prefix length. Both operations borrow an owned regular
 file.
 
-The `stdlib` package binds all seven `stdlib.io` operations for
-hosted Linux x86-64. The five primitive operations call typed `builtin` interfaces through
-normal SPG bindings. The native backend supplies the opaque owner. SPG
-bodies implement both compound transfers.
+The hosted Linux x86-64 `stdlib` 0.7.0 binds all seven operations to
+LLMLang bodies. The implementation uses the existing `linux.syscalls`
+bindings through the common syscall primitive and translates kernel errors
+into portable results. A target-bound `stdlib.File` structure owns the
+descriptor and releases it through its synchronous cleanup operation.
+Explicit close consumes the owner and makes a single close attempt.
+The historical 0.6.0 package uses five typed builtin interfaces and a
+native owner.
 
 The hosted provider uses the Linux libc ABI, captures failure information
 at the native boundary, and delegates move and borrow checking for `File`
@@ -476,9 +480,17 @@ A dependency selects an imported package by its exact name and published
 version. The matching version supplies the public interface and target
 bindings used to resolve calls. A published pair identifies one immutable
 selection. The same rules apply through transitive dependencies. The
-consumer and each dependency must use the same language version and
-language component registry digest. A missing pair produces `MissingDependency` even if another version
-contains the required implementations. Dependency resolution has no
+consumer and each dependency must use the same language component registry
+digest. Language editions must match except that edition `2.5.8.1.1` can link
+the registered `builtin` version `0.3.1` and `linux.syscalls` version
+`v6.12-2` from edition `1.5.7.0.0`. The server validates the shipped
+snapshot identities and resolves linked signatures under their original
+edition. The compatibility profile carries function contracts and ordinary call
+obligations. Structure and state declarations, foreign declarations, and stored
+proof runs require their native edition. Local functions use their own edition
+for signatures. A missing pair
+produces `MissingDependency` even if another version contains the required
+implementations. Dependency resolution has no
 snapshot-ID lookup, range matching, or latest-version fallback.
 
 `pin_dependency` takes `name` and `version` strings and a required
@@ -561,6 +573,10 @@ flowchart LR
 ### Relational SPG projection
 
 The Toolchain builds the projection from validated canonical package inputs. Versions select exact structure declarations and provide the bindings used to select exact interface implementations for a build target. A structure declaration stores its ordered named field types and can pin its own contract. Functions refer to exact structure declarations by `StructImplHash` in their signatures or bodies. Edition `2.5.8.1.1` uses the selected target's C ABI layout for every structure. Concrete layouts are resolved for particular target profiles.
+
+The draft native server supports scoped `STRUCTURE_BINDINGS` rows. Each row has required `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier` equal to the selected declaration's name, and `struct_impl_hash: Hash` referencing `STRUCTURES`. A portable row omits both optional target columns and is keyed by `(version_hash, name)`. A scoped row adds `arch: String` and `os: String` to the key. Both columns are present and at least one is nonempty. A nonempty dimension must match a registered target. Authoring resolves names using the function's declared target scope and selected package version. An exact match wins over a partial match. Conflicting partial matches require an exact match, and the portable row is the fallback. Portable functions can author references through portable rows. Canonical pins keep the resolved declaration across builds.
+
+The canonical signature represents an owned record as `{"struct_impl_hash":"<Hash>"}` and an owned result as `{"result":[<SuccessType>,<ErrorType>]}` with ordered payload descriptors. Result payloads may use exact record pins. Parameter borrow descriptors pair `"borrow":"shared"` or `"borrow":"exclusive"` with a `type` that identifies an exact record or a byte slice `{"slice":"U8"}`. The native backend lowers these to owned records, results, and parameter borrows.
 
 Each structure declaration requires a `copy_policy`. The value `copyable` guarantees implicit copying by value and requires every field and parent subobject to be copyable along exact declaration pins. The Toolchain rejects a declaration that violates this requirement during authoring and package admission. The value `forbidden` selects ownership transfer on by-value use and is valid regardless of the members' copyability.
 
@@ -1489,12 +1505,22 @@ settlement. Resource policies and enforcement remain open.
 Structure authoring and object behavior remain open. The proposed
 extension adds version-selected structure authoring and state contracts
 through MCP, explicit receiver modes and method call syntax, checked
-initialization, structural drop, and cross-package field access. It defines observation and transaction boundaries for field
+initialization, structural drop, and cross-package field access. General proof support for implicit cleanup effects remains open. It defines observation and transaction boundaries for field
 updates, including aliases, callbacks and suspension. Composition and
 explicit parent subobjects preserve applicable state obligations. A
 separate dynamic protocol handle carries an exact receiver and verified
 provider selection. These operations, runtime semantics, and protocol
 records are proposed pending review and implementation evidence.
+
+The native build for edition `2.5.8.1.1` supports an optional `cleanup` in the canonical structure declaration payload and in MCP `put_structure`. The payload contains the qualified `name`, ordered `fields` entries with `name` and `type`, ordered `parents` entries with `name` and exact `struct_impl_hash`, required `copy_policy`, optional `contract_hash`, and optional `cleanup`. The cleanup value is an unqualified operation identifier and requires `copy_policy: forbidden`. Its presence affects `StructImplHash` and leaves the structural type and layout unchanged. The declaring package's version and target binding select the associated function. Lowering requires a locally defined, safe, synchronous, concrete source provider with one exclusive `self` for the exact revision and result `Unit`. Neither the public nor the provided function contract may impose a precondition. A missing or incompatible selected provider prevents lowering a reachable record.
+
+Destroying a fully initialized owner calls this operation before structural field cleanup. Moving the value transfers the cleanup obligation. Automatic cleanup has no ordinary failure result. An explicit consuming release can report a result and leave its resource in an inert state so the automatic operation skips release. Native lowering uses Rust drop scopes and field destruction in layout declaration order. Abort carries no cleanup guarantee. Required behavioral or state proof checking reports unsupported when the relevant scope contains automatic structure cleanup.
+
+The same native edition implements a bounded resource ownership contract. An optional `resource` declaration payload field is an object containing exactly `field: Identifier` and `profile: ResourceProfile`. It extends the existing structure identity and leaves the structural type and target layout unchanged. The implemented profile is `linux_file_descriptor`. It requires an own `I32` field, forbidden copying, and cleanup. The compiler checks that direct `resource::acquire` and `resource::release` forms select the recorded Linux x86-64 `openat` or `close` implementation and raw syscall primitive. Acquisition evaluates other member initializers before the call and creates one owner only on success. Release requires exclusive access, moves the descriptor to the close attempt, and clears the owner's state before any returned outcome. Generated private storage prevents forging or replacing the owned field by ordinary source access. Only the declaring package can acquire or release through these forms. `resource::get` returns the number through a borrow and preserves ownership. The resource profile requires its implicit cleanup provider to release unconditionally and excludes that provider from ordinary calls and exports. General formal reasoning about resource contracts and effects remains open.
+
+The draft callable-effects edition distinguishes local unsafe operations from call-site safety. Ordinary synchronous canonical signatures may begin with `safe` or `unsafe`. An explicit unsafe call requires a lexical unsafe block and puts the operation's additional safety premises on the caller. An explicit safe wrapper can establish those premises internally in local unsafe blocks. Raw C pointer and `AbiResult` signatures cannot declare explicit safety. Unqualified signatures retain their edition-specific inference. The prefix is stored in the existing signature text and participates in the signature hash. Target bindings of one interface preserve effective call safety. General safety proof support for unsafe operations remains open.
+
+The proposed general resource checker tracks a fresh acquisition identity independently of the native handle number. It associates authority with a live owning value, transfers it on a move, and lends only permitted access during a borrow. A release contract describes the ownership disposition of each result branch, including consumption, retention, or profile-specific reconciliation. The checker would cover constructions, writes through aliases, exits, and implicit cleanup. The current native descriptor profile implements a bounded subset, and a general contract encoding remains open.
 
 Resource accounting remains open. The proposed runtime attributes
 typed metrics to an initiating task or an explicit native scope.
@@ -1565,5 +1591,8 @@ integration targets mediated logical read bytes.
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md)
 - [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md)
 - [ADR-062 — Declare package-private static variables in `static_variables`](adr/062-package-private-static-variables.md)
+- [ADR-063 — Define automatic cleanup for owned structures (proposed)](adr/063-structure-cleanup.md)
+- [ADR-064 — Declare callable safety separately from local unsafe operations (proposed)](adr/064-callable-safety.md)
+- [ADR-065 — Track affine resource authority in contracts (proposed)](adr/065-affine-resource-contracts.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

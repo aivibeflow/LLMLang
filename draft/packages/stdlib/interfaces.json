@@ -1,9 +1,10 @@
 [
-{"interfaceHash":"0f23b42a4c87a5b978d767a9c9a8a63723ff15f47bad5240dbd9f941105530ed","name":"stdlib.io.open","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"},
-{"interfaceHash":"10564ce94159a704ea5180bbeaaa355aa55073b9714a7cf3ef74affb77d05648","name":"stdlib.io.seek","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"},
-{"interfaceHash":"1af7c2630926123e3521515058cf177f869e75fadd2b5616d23a890adb88c885","name":"stdlib.io.write","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"},
-{"interfaceHash":"5513e9937be79690f55e78937ee53775ede3a35935c3f1f5e4035e1b4466cf4f","name":"stdlib.io.read","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"},
-{"interfaceHash":"5e926d1dca3381b1c04b8a7469653cad2719b28d69cf28476c6b3931fc4d02dd","name":"stdlib.io.write_all","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"},
-{"interfaceHash":"9988f697d8bcae9733a9d5868715594906056636061766633c41e8c3a9911a21","name":"stdlib.io.close","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"},
-{"interfaceHash":"a0b596080a1bf688697b481d9099a6aab0d9b021bdc701f95baae11b287a341e","name":"stdlib.io.read_exact","publicContractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"}
+{"interfaceHash":"0a2f653127a344dedb7ac830c97a734341932818a5e203adae27f10c7c1bdb1e","name":"stdlib.File.dispose","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"22cd7dfd4d2ce3007711aa83f67f71b9dd2f3b9d9764a1042fd3e23af05c9079","name":"stdlib.io.write_all","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"4184dff33c25ce5718d2f18895ccb73682a85063dca9823b6f4ef2ef9d1e23d0","name":"stdlib.io.read","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"a660e23284ed6b20e3d444ba52ef57dcbcbcca65084a515256a5fd6f41f67047","name":"stdlib.io.read_exact","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"a750c18300697537a4a1a82f89611fcb1f92c74310af44a30f698e9fd49d6d78","name":"stdlib.io.seek","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"b2c8beae3e1916e0955a48cf1f15b9383ed380f4612b3e48b632796e8893ad36","name":"stdlib.io.write","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"c41df7acdc7a0156f5d39deca5076a2fa32ce9e903f84b0da8e9d5833938fcd6","name":"stdlib.io.close","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"e0b28c27ee4a9b592ac58a4a1d52532c774ee90708d9442bc8f7b67b5e8c08f6","name":"stdlib.io.open","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"}
 ]

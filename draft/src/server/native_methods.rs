@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use syn::{
     parse_quote,
     visit_mut::{self, VisitMut},
-    Arm, Block, Expr, ExprCall, ExprClosure, ExprForLoop, ExprIf, ExprMethodCall, ExprWhile, Local,
+    Arm, Block, Expr, ExprCall, ExprClosure, ExprForLoop, ExprIf, ExprMatch, ExprMethodCall, ExprWhile, Local,
     Member, Pat, Path, Type, UnOp,
 };
 
@@ -20,10 +20,32 @@ struct Receiver {
     mode: ReceiverMode,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 enum LocalShape {
     Record(Receiver),
+    Result([Option<Box<LocalShape>>; 2]),
     BoundMethod(usize),
+}
+
+impl LocalShape {
+    fn from_kind(value: &Value) -> Option<Self> {
+        if let Some(record) = Receiver::from_kind(value) {
+            return Some(Self::Record(record));
+        }
+        let items = value.get("result")?.as_array()?;
+        let [success, error] = items.as_slice() else { return None };
+        Some(Self::Result([
+            Self::from_kind(success).map(Box::new),
+            Self::from_kind(error).map(Box::new),
+        ]))
+    }
+
+    fn into_record(self) -> Option<Receiver> {
+        match self {
+            Self::Record(record) => Some(record),
+            _ => None,
+        }
+    }
 }
 
 impl Receiver {
@@ -66,6 +88,7 @@ impl Receiver {
 pub(super) fn lower(
     package: &Package,
     catalog: &native::Catalog,
+    scope: native::Target<'_>,
     signature: &Value,
     body: &mut Block,
 ) -> Result<()> {
@@ -78,13 +101,14 @@ pub(super) fn lower(
             let name = parameter["name"]
                 .as_str()
                 .expect("canonical parameter name");
-            let shape = Receiver::from_kind(&parameter["type"]).map(LocalShape::Record);
+            let shape = LocalShape::from_kind(&parameter["type"]);
             (name.to_owned(), shape)
         })
         .collect();
     let mut lower = Lower {
         package,
         catalog,
+        scope,
         scopes: vec![variables],
         error: None,
     };
@@ -95,6 +119,7 @@ pub(super) fn lower(
 struct Lower<'a> {
     package: &'a Package,
     catalog: &'a native::Catalog,
+    scope: native::Target<'a>,
     scopes: Vec<BTreeMap<String, Option<LocalShape>>>,
     error: Option<ServerError>,
 }
@@ -120,7 +145,7 @@ impl Lower<'_> {
         match unparenthesized(expr) {
             Expr::Path(path) => match self.local_shape(path)? {
                 LocalShape::BoundMethod(arity) => Some(*arity),
-                LocalShape::Record(_) => None,
+                _ => None,
             },
             Expr::Call(call) if intrinsic(call) == Some("bind_method") => {
                 let Expr::Closure(closure) = call.args.iter().nth(1)? else {
@@ -132,7 +157,7 @@ impl Lower<'_> {
         }
     }
 
-    fn call_result(&self, call: &ExprCall, awaited: bool) -> Option<Receiver> {
+    fn call_result(&self, call: &ExprCall, awaited: bool) -> Option<LocalShape> {
         let Expr::Path(path) = call.func.as_ref() else {
             return None;
         };
@@ -143,7 +168,7 @@ impl Lower<'_> {
             match (awaited, signature.callable_kind()) {
                 (true, CallableKind::Async)
                 | (false, CallableKind::Synchronous | CallableKind::Suspending) => {
-                    Receiver::from_kind(&signature.typed["result"])
+                    LocalShape::from_kind(&signature.typed["result"])
                 }
                 _ => None,
             }
@@ -154,6 +179,10 @@ impl Lower<'_> {
         // Desugaring is shared by authoring and all target builds. An
         // inferred receiver therefore needs one result shape across providers.
         let binding = native::interface_call(&name, self.catalog).ok()?;
+        if !self.scope.0.is_empty() && !self.scope.1.is_empty() {
+            let (_, implementation) = binding.select(self.scope, &self.package.tables["functions"]).ok()?;
+            return result(implementation);
+        }
         let mut providers = implementations(binding);
         let first = result(providers.next()?)?;
         providers
@@ -162,11 +191,27 @@ impl Lower<'_> {
     }
 
     fn infer(&self, expr: &Expr) -> Option<Receiver> {
-        match expr {
-            Expr::Path(path) => match self.local_shape(path)? {
-                LocalShape::Record(shape) => Some(shape.clone()),
-                LocalShape::BoundMethod(_) => None,
+        self.infer_shape(expr)?.into_record()
+    }
+
+    fn infer_shape(&self, expr: &Expr) -> Option<LocalShape> {
+        match unparenthesized(expr) {
+            Expr::Path(path) => self.local_shape(path).cloned(),
+            Expr::Call(call) => self.call_result(call, false),
+            Expr::Await(awaited) => match unparenthesized(&awaited.base) {
+                Expr::Call(call) => self.call_result(call, true),
+                _ => None,
             },
+            Expr::Try(operand) => match self.infer_shape(&operand.expr)? {
+                LocalShape::Result([success, _]) => success.map(|success| *success),
+                _ => None,
+            },
+            expr => self.infer_record_expression(expr).map(LocalShape::Record),
+        }
+    }
+
+    fn infer_record_expression(&self, expr: &Expr) -> Option<Receiver> {
+        match expr {
             Expr::Struct(record) if record.qself.is_none() => Some(Receiver {
                 hash: native_record::exact_path(&record.path)?,
                 mode: ReceiverMode::Owned,
@@ -206,13 +251,6 @@ impl Lower<'_> {
                     mode: ReceiverMode::Owned,
                 })
             }
-            Expr::Call(call) => self.call_result(call, false),
-            Expr::Await(awaited) => match unparenthesized(&awaited.base) {
-                Expr::Call(call) => self.call_result(call, true),
-                _ => None,
-            },
-            Expr::Paren(wrapped) => self.infer(&wrapped.expr),
-            Expr::Group(wrapped) => self.infer(&wrapped.expr),
             _ => None,
         }
     }
@@ -234,9 +272,13 @@ impl Lower<'_> {
             .get(&name)
             .filter(|binding| binding.associated)
             .ok_or_else(|| validation(format!("no selected associated operation {name}")))?;
-        let implementation = implementations(binding)
-            .next()
-            .ok_or_else(|| validation(format!("no selected provider for {name}")))?;
+        let implementation = if !self.scope.0.is_empty() && !self.scope.1.is_empty() {
+            binding.select(self.scope, &self.package.tables["functions"])?.1
+        } else {
+            implementations(binding)
+                .next()
+                .ok_or_else(|| validation(format!("no selected provider for {name}")))?
+        };
         let row = self.package.tables["functions"]
             .get(implementation)
             .ok_or_else(|| validation(format!("missing associated provider for {name}")))?;
@@ -322,6 +364,10 @@ impl Lower<'_> {
         for name in pattern_names(pattern) {
             scope.insert(name, None);
         }
+        Self::bind_shape(scope, pattern, inferred);
+    }
+
+    fn bind_shape(scope: &mut BTreeMap<String, Option<LocalShape>>, pattern: &Pat, inferred: Option<LocalShape>) {
         let (pattern, shape) = match pattern {
             Pat::Type(typed) => {
                 let shape = if matches!(typed.ty.as_ref(), Type::Infer(_)) {
@@ -336,6 +382,13 @@ impl Lower<'_> {
         if let Pat::Ident(binding) = pattern {
             if binding.subpat.is_none() && binding.by_ref.is_none() {
                 scope.insert(local_name(&binding.ident), shape);
+            }
+        } else if let (Pat::TupleStruct(pattern), Some(LocalShape::Result([success, error]))) = (pattern, shape) {
+            let Some(payload) = pattern.elems.first().filter(|_| pattern.elems.len() == 1) else { return };
+            if pattern.path.is_ident("Ok") {
+                Self::bind_shape(scope, payload, success.map(|value| *value));
+            } else if pattern.path.is_ident("Err") {
+                Self::bind_shape(scope, payload, error.map(|value| *value));
             }
         }
     }
@@ -357,10 +410,20 @@ impl Lower<'_> {
             }
             Expr::Let(pattern) => {
                 self.visit_expr_mut(&mut pattern.expr);
-                self.bind(&pattern.pat, None);
+                self.bind(&pattern.pat, self.infer_shape(&pattern.expr));
             }
             condition => self.visit_expr_mut(condition),
         }
+    }
+
+    fn visit_arm(&mut self, arm: &mut Arm, shape: Option<LocalShape>) {
+        self.scopes.push(BTreeMap::new());
+        self.bind(&arm.pat, shape);
+        if let Some((_, guard)) = &mut arm.guard {
+            self.visit_condition(guard);
+        }
+        self.visit_expr_mut(&mut arm.body);
+        self.scopes.pop();
     }
 }
 
@@ -417,8 +480,7 @@ impl VisitMut for Lower<'_> {
         visit_mut::visit_local_mut(self, local);
         let inferred = local.init.as_ref().and_then(|initializer| {
             let expr = &initializer.expr;
-            self.infer(expr)
-                .map(LocalShape::Record)
+            self.infer_shape(expr)
                 .or_else(|| self.bound_arity(expr).map(LocalShape::BoundMethod))
         });
         self.bind(&local.pat, inferred);
@@ -433,14 +495,12 @@ impl VisitMut for Lower<'_> {
         self.scopes.pop();
     }
 
-    fn visit_arm_mut(&mut self, arm: &mut Arm) {
-        self.scopes.push(BTreeMap::new());
-        self.bind(&arm.pat, None);
-        if let Some((_, guard)) = &mut arm.guard {
-            self.visit_condition(guard);
+    fn visit_expr_match_mut(&mut self, expression: &mut ExprMatch) {
+        self.visit_expr_mut(&mut expression.expr);
+        let shape = self.infer_shape(&expression.expr);
+        for arm in &mut expression.arms {
+            self.visit_arm(arm, shape.clone());
         }
-        self.visit_expr_mut(&mut arm.body);
-        self.scopes.pop();
     }
 
     fn visit_expr_if_mut(&mut self, branch: &mut ExprIf) {

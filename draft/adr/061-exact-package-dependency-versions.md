@@ -39,10 +39,26 @@ under the same pair is rejected with `Conflict`. Publishing a newer version leav
 previously imported versions available. If a required version is absent,
 resolution fails with `MissingDependency`, even when a different version
 contains all of the required function bodies. The same rules apply to
-transitive dependencies. Each resolved package must use the same
-language version and language component registry digest as the consumer.
+transitive dependencies. Each resolved package must use the same language component registry digest.
+Language editions must match except for the registered system packages below.
 A version string matches exactly. Resolution has
 no snapshot-ID lookup, range matching, or latest-version fallback.
+
+### System packages across the two supported editions
+
+A package in edition `2.5.8.1.1` may depend on the registered
+`builtin` version `0.3.1` and `linux.syscalls` version `v6.12-2` from
+edition `1.5.7.0.0` with the same language component registry. The server
+checks the shipped snapshot identities for both entries. The reference
+still uses the exact package name and version. The linked graph validates
+each legacy signature under its original language edition and preserves its
+hash. The compatibility profile carries function contracts and ordinary call
+obligations. Structure declarations and bindings, state contracts, foreign
+declarations, and stored proof runs require their native edition. Local functions
+use their own edition for signatures. A consumer of
+a new-edition package can reach the same legacy system packages through
+its dependencies. Other cross-edition edges require a separate profile.
+
 
 After version resolution, qualified calls select an interface, its
 required contract, and an implementation binding for the build target.
@@ -89,7 +105,12 @@ repository dump profile remains `llmlang.spg.tables.v11`.
 
 The [native integration suite](../build/server/tests/native_build_e2e.py)
 checks version-based authoring and rejects both the former MCP fields
-and a known snapshot ID supplied as a version. The
+and a known snapshot ID supplied as a version. The linked graph tests
+check legacy signature validation, including a transitive link and rejection
+of local functions that reference the legacy signature hash. The
+[file syscall ABI fixture](../build/server/tests/syscall_file_abi_target.py)
+builds a callable-effects package against the registered system snapshots
+and exercises their unchanged target bindings. The
 [upgrade harness](../build/server/tests/mcp_upgrade_e2e.py) checks legacy
 conversion, builds from the converted state, and exercises rollback and
 interruption recovery.

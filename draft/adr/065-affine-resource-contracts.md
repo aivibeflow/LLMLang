@@ -1,0 +1,37 @@
+# ADR-065 — Track affine resource authority in contracts
+
+- **Status** — Proposed. The general checker is open.
+- **Date** — 2026-12-02
+- **Scope** — Ownership capabilities, operation outcomes, and verification of resource cleanup
+- **Related decisions** — [Structure contracts](026-structure-contracts-and-invariant-verification.md) · [Ownership and memory](052-ownership-and-memory-model.md) · [Structure cleanup](063-structure-cleanup.md) · [Synchronous file I/O](060-stdlib-io-sync-files.md)
+
+## Context
+
+A file descriptor number can be observed, copied, and reused by the kernel. A predicate over the number cannot establish the authority to close that instance of the resource. Operation failures can also produce different ownership outcomes. Some release operations consume the resource on an error, and others return a live owner for recovery. [Cleanup failure and ownership transfer](../../research/language-design/RT-04/RESEARCH-SCENARIO-39-CLEANUP-FAILURE-AND-OWNERSHIP-TRANSFER.md) · [Ownership in matched results](../../research/language-design/RT-04/RESEARCH-SCENARIO-119-OWNED-RESULT-MATCHING.md)
+
+## Proposal
+
+A capability is a checker-tracked fact identified by a resource kind and a fresh acquisition identity. The profile relates that identity to the native handle. A structure can hold the authority in its live state. Reading the handle yields ordinary data. Moving the structure transfers the authority and its cleanup obligation. A borrow lends only the operations allowed by the contract, for the borrow lifetime. While a conflicting loan is active, the owner cannot release or replace the resource.
+
+Only an admitted acquisition boundary can issue a fresh capability, on the declared result branch. A contract for an ordinary function can receive existing authority, lend it, transfer it into a result or a structure, or consume it through an admitted release boundary. Construction and writes through aliases must preserve the relationship between the owner, the capability and the native handle. Joining control flow must preserve the ownership disposition of each reachable branch. A path that still owns a live resource must transfer it or discharge it through an applicable release before it exits under a cleanup guarantee.
+
+Declare the disposition per result branch. A consuming outcome carries no live authority. A retaining outcome must return the owner or leave it at an explicitly designated owned location. An unknown outcome requires a profile-defined reconciliation protocol before further use. Implicit cleanup follows the same contract rules and must discharge the authority on the paths where cleanup is guaranteed. A release operation that may require caller recovery needs an explicit result channel for that recovery.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Live: admitted acquisition succeeds
+    Live --> Live: move owner or lend access
+    Live --> Empty: admitted release consumes authority
+    Live --> Live: release retains authority
+    Live --> Reconcile: release reports unknown disposition
+    Reconcile --> Live: reconciliation confirms retention
+    Reconcile --> Empty: reconciliation confirms consumption
+```
+
+The diagram tracks one acquisition identity. The retaining and unknown branches apply only to profiles that declare those outcomes. Linux file descriptor close consumes authority on either returned outcome, so that profile follows the transition to `Empty`.
+
+## Implementation boundary and validation
+
+The current `linux_file_descriptor` profile uses protected, move-only structure storage and compiler-checked acquisition and release forms tied to recorded Linux syscalls. It checks release on the automatic cleanup path, prevents external fabrication and field replacement, and permits reading the numeric handle through a borrow. [Implemented profile](063-structure-cleanup.md) · [Ownership integration tests](../build/server/tests/resource_ownership_target.py)
+
+The proposed general model still needs a contract encoding and checker for branch-dependent authority, alias and borrow effects, and implicit cleanup through control flow. This ADR introduces no persistent schema. Before selecting an encoding, validate that the checker rejects duplicate authority even after handle-number reuse, rejects mutation through aliases that would break authority, closes on errors after acquisition, and distinguishes consuming errors from retaining errors. The verifier must identify the exact admitted native contract assumptions and report unsupported obligations where the model is incomplete.

@@ -15,7 +15,7 @@ use language_version::check_manifest;
 pub use language_version::{
     float_kind, language_component_registry_digest, F32_LANGUAGE_VERSION, F64_LANGUAGE_VERSION,
     F80_LANGUAGE_VERSION, INITIAL_SMALL_FLOAT_LANGUAGE_VERSION, LANGUAGE_VERSION,
-    supports_simd, CALLABLE_EFFECTS_LANGUAGE_VERSION, SIMD_LANGUAGE_VERSION, SMALL_FLOAT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS,
+    supports_legacy_system_dependency, supports_simd, CALLABLE_EFFECTS_LANGUAGE_VERSION, SIMD_LANGUAGE_VERSION, SMALL_FLOAT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS,
     UNSIGNED_LANGUAGE_VERSION,
 };
 mod simd_type;
@@ -144,12 +144,47 @@ pub struct Manifest {
 pub struct Package {
     pub manifest: Manifest,
     pub tables: Tables,
+    legacy_signatures: std::collections::BTreeSet<String>,
 }
 
 impl Package {
+    pub fn with_tables(manifest: Manifest, tables: Tables) -> Self {
+        Self {
+            manifest,
+            tables,
+            legacy_signatures: Default::default(),
+        }
+    }
+
+    /// Keep the original edition of signatures in a transient linked view.
+    pub fn link_legacy_system_signatures(
+        &mut self,
+        dependency: &Manifest,
+        name: &str,
+        version: &str,
+        tables: &Tables,
+    ) -> Result<()> {
+        if !supports_legacy_system_dependency(&self.manifest, dependency, name, version) {
+            return Err(invalid("dependency language definition differs"));
+        }
+        let signatures = tables.get("function_signatures")
+            .ok_or_else(|| invalid("missing system dependency signature table"))?;
+        for (hash, row) in signatures {
+            check_signature_record(dependency, "function_signatures", hash, row)?;
+        }
+        self.legacy_signatures.extend(signatures.keys().cloned());
+        Ok(())
+    }
+
+    /// Identify signatures that belong to a linked legacy system package.
+    pub fn is_legacy_signature(&self, hash: &str) -> bool {
+        self.legacy_signatures.contains(hash)
+    }
+
     pub fn empty(manifest: Manifest) -> Self {
         Self {
             manifest,
+            legacy_signatures: Default::default(),
             tables: TABLES
                 .into_iter()
                 .map(|table| (table.into(), Rows::new()))
@@ -296,7 +331,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
         output.finish()?;
         tables.insert(table.into(), rows);
     }
-    let package = Package { manifest, tables };
+    let package = Package::with_tables(manifest, tables);
     check_local_signatures(&package)?;
     if let Some((staging, destination)) = text {
         publish(staging, destination)?;

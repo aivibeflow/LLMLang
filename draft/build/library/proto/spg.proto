@@ -138,6 +138,8 @@ message StructureBindingRecord {
   optional string version_hash = 2;
   optional string name = 3;
   optional string struct_impl_hash = 4;
+  optional string arch = 5;
+  optional string os = 6;
 }
 
 message VerificationObligationRecord {
