@@ -169,7 +169,159 @@ def author(client, builtin):
                 None => false,
             }
         }"""), *bind("cancel_cases"),
+        function("channel_sender", "async (endpoint: TaskChannelSenderI64, closed: Bool) -> I64", """{
+            let mut sender = endpoint;
+            if closed {
+                return match builtin::task_channel_send_i64(&mut sender, 31i64, 0u32).await {
+                    Err(TaskChannelSendErrorI64::Closed(returned)) => returned,
+                    _ => -7i64,
+                };
+            }
+            if builtin::task_channel_send_i64(&mut sender, 17i64, 0u32).await != Ok(()) {
+                return -1i64;
+            }
+            match builtin::task_channel_send_i64(&mut sender, 23i64, 1u32).await {
+                Err(TaskChannelSendErrorI64::TimedOut(returned)) => returned,
+                _ => -2i64,
+            }
+        }"""), *bind("channel_sender"),
+        function("channel_receiver", "async (endpoint: TaskChannelReceiverI64, peer: TaskCancelRef) -> I64", """{
+            let mut receiver = endpoint;
+            let completion = match builtin::task_completion(peer) {
+                Some(completion) => completion,
+                None => return -3i64,
+            };
+            builtin::task_completion_wait(&completion).await;
+            if builtin::task_channel_receive_i64(&mut receiver).await != Some(17i64) {
+                return -4i64;
+            }
+            match builtin::task_channel_receive_for_i64(&mut receiver, 0u32).await {
+                TaskChannelReceiveOutcomeI64::Closed => (),
+                _ => return -5i64,
+            }
+            if builtin::task_channel_receive_i64(&mut receiver).await != None {
+                return -6i64;
+            }
+            if builtin::task_channel_close_i64(&mut receiver) != None { return -7i64; }
+            29i64
+        }"""), *bind("channel_receiver"),
+        function("channel_blocked_sender",
+                 "async (endpoint: TaskChannelSenderI64, phase: AtomicRef<I64>) -> I64", """{
+            let mut sender = endpoint;
+            if builtin::task_channel_send_i64(&mut sender, 71i64, 0u32).await != Ok(()) {
+                return -1i64;
+            }
+            builtin::atomic_store_i64(phase, 1i64, SeqCst);
+            match builtin::task_channel_send_i64(&mut sender, 73i64, 60000u32).await {
+                Err(TaskChannelSendErrorI64::Closed(value))
+                    if builtin::atomic_load_i64(phase, SeqCst) == 2i64 => value,
+                _ => -2i64,
+            }
+        }"""), *bind("channel_blocked_sender"),
+        function("channel_close_with_sender_pending",
+                 "async (receiver: TaskChannelReceiverI64Mut, phase: AtomicRef<I64>) -> I64", """{
+            if builtin::atomic_exchange_i64(phase, 2i64, SeqCst) != 1i64 { return -3i64; }
+            match builtin::task_channel_close_i64(receiver) {
+                Some(buffered) => buffered,
+                None => -4i64,
+            }
+        }"""), *bind("channel_close_with_sender_pending"),
+        function("channel_cases", "() -> Bool", """{
+            let channel = builtin::task_channel_i64();
+            let first = builtin::task_cancel_new();
+            let second = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &first, local_tasks::channel_sender(channel.sender, false),
+                &second, local_tasks::channel_receiver(channel.receiver, &first)) {
+                Some(pair) if pair.first == Some(23i64) && pair.second == Some(29i64) => (),
+                _ => return false,
+            }
+            let closed = builtin::task_channel_i64();
+            let mut receiver = closed.receiver;
+            if builtin::task_channel_close_i64(&mut receiver) != None { return false; }
+            match builtin::task_run_pair_i64(
+                local_tasks::channel_sender(closed.sender, true), local_tasks::leaf(37i64)) {
+                Some(pair) if pair.first == 31i64 && pair.second == 41i64 => (),
+                _ => return false,
+            }
+            let blocked = builtin::task_channel_i64();
+            let mut receiver = blocked.receiver;
+            let phase = builtin::atomic_new_i64(0i64);
+            match builtin::task_run_pair_i64(
+                local_tasks::channel_blocked_sender(blocked.sender, &phase),
+                local_tasks::channel_close_with_sender_pending(&mut receiver, &phase)) {
+                Some(pair) => pair.first == 73i64 && pair.second == 71i64
+                    && builtin::task_channel_close_i64(&mut receiver) == None,
+                None => false,
+            }
+        }"""), *bind("channel_cases"),
+        function("channel_waiting_receiver",
+                 "async (receiver: TaskChannelReceiverI64Mut, phase: AtomicRef<I64>) -> I64", """{
+            if builtin::atomic_exchange_i64(phase, 1i64, SeqCst) != 0i64 { return -1i64; }
+            match builtin::task_channel_receive_for_i64(receiver, 0u32).await {
+                TaskChannelReceiveOutcomeI64::TimedOut => (),
+                _ => return -2i64,
+            }
+            match builtin::task_channel_receive_for_i64(receiver, 60000u32).await {
+                TaskChannelReceiveOutcomeI64::Value(53i64) => (),
+                _ => return -3i64,
+            }
+            builtin::atomic_store_i64(phase, 2i64, SeqCst);
+            53i64
+        }"""), *bind("channel_waiting_receiver"),
+        function("channel_deliver_to_waiter",
+                 "async (endpoint: TaskChannelSenderI64, peer: TaskCancelRef, phase: AtomicRef<I64>, cancel: Bool) -> I64", """{
+            let mut sender = endpoint;
+            if builtin::atomic_load_i64(phase, SeqCst) != 1i64 { return -3i64; }
+            let completion = match builtin::task_completion(peer) {
+                Some(completion) => completion,
+                None => return -4i64,
+            };
+            if builtin::task_channel_send_i64(&mut sender, 53i64, 0u32).await != Ok(()) {
+                return -5i64;
+            }
+            if builtin::task_completion_is_ready(&completion) { return -6i64; }
+            if cancel {
+                if !builtin::task_cancel(peer) { return -7i64; }
+                builtin::task_completion_wait(&completion).await;
+                if builtin::atomic_load_i64(phase, SeqCst) != 1i64 { return -8i64; }
+                return match builtin::task_channel_send_i64(&mut sender, 59i64, 0u32).await {
+                    Err(TaskChannelSendErrorI64::TimedOut(returned)) => returned,
+                    _ => -9i64,
+                };
+            }
+            builtin::task_yield().await;
+            if builtin::atomic_load_i64(phase, SeqCst) == 2i64
+                && builtin::task_completion_is_ready(&completion) {
+                61i64
+            } else {
+                -10i64
+            }
+        }"""), *bind("channel_deliver_to_waiter"),
+        function("channel_woken_receiver_case", "(cancel: Bool) -> Bool", """{
+            let channel = builtin::task_channel_i64();
+            let mut receiver = channel.receiver;
+            let receiving = builtin::task_cancel_new();
+            let sending = builtin::task_cancel_new();
+            let phase = builtin::atomic_new_i64(0i64);
+            let result = builtin::task_run_cancellable_pair_i64(
+                &receiving, local_tasks::channel_waiting_receiver(&mut receiver, &phase),
+                &sending, local_tasks::channel_deliver_to_waiter(channel.sender, &receiving, &phase, cancel));
+            match result {
+                Some(pair) if cancel && pair.first == None && pair.second == Some(59i64) => {
+                    builtin::task_channel_close_i64(&mut receiver) == Some(53i64)
+                        && builtin::task_channel_close_i64(&mut receiver) == None
+                }
+                Some(pair) if !cancel && pair.first == Some(53i64) && pair.second == Some(61i64) => {
+                    builtin::task_channel_close_i64(&mut receiver) == None
+                }
+                _ => false,
+            }
+        }"""), *bind("channel_woken_receiver_case"),
         function("main", "() -> ExitStatus", """{
+            if !local_tasks::channel_cases() { return 16; }
+            if !local_tasks::channel_woken_receiver_case(false)
+                || !local_tasks::channel_woken_receiver_case(true) { return 17; }
             if !local_tasks::cancel_cases() { return 10; }
             if !local_tasks::wait_cases() { return 14; }
             if !local_tasks::deadline_cases() { return 15; }
@@ -212,6 +364,14 @@ def author(client, builtin):
          "provided_contract": edited["identities"]["plain"]},
     ]), succeeds=False)
     assert "task completion view borrows are parameter types" in borrowed["message"], borrowed
+    escaped_endpoint = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], edited["revision"], "return-channel-borrow", [
+            {**function("bad_channel_borrow",
+                        "(sender: TaskChannelSenderI64Mut) -> Result<I64,TaskChannelSenderI64Mut>",
+                        "{ Err(sender) }"), "provided_contract": edited["identities"]["plain"]},
+        ],
+    ), succeeds=False)
+    assert "task channel borrows are direct parameter types" in escaped_endpoint["message"], escaped_endpoint
     evidence = client.call("verify_workspace", scope(edited))["report"]["report"]
     tasks = {row["primitive"]: row for row in evidence["primitive_boundaries"] if row["primitive"].startswith("builtin__task_")}
     assert set(tasks) == {
@@ -219,15 +379,48 @@ def author(client, builtin):
         "builtin__task_cancel", "builtin__task_cancel_requested", "builtin__task_run_cancellable_pair_i64",
         "builtin__task_completion", "builtin__task_completion_is_ready", "builtin__task_completion_wait",
         "builtin__task_completion_wait_for", "builtin__task_sleep_for",
+        "builtin__task_channel_i64", "builtin__task_channel_send_i64",
+        "builtin__task_channel_receive_i64", "builtin__task_channel_close_i64",
+        "builtin__task_channel_receive_for_i64",
     }, tasks
     assert all(row["status"] == "ASSUMED" and row["calls"] for row in tasks.values())
     return client.call("commit_workspace", scope(edited))
 
 
+def reject_movable_channel(client, builtin):
+    workspace = client.call("create_package", {"name": "movable_channel_refusal", "language_version": EDITION})
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "movable-channel", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+        function("transfer", "async (endpoint: TaskChannelSenderI64) -> I64", """{
+            let mut sender = endpoint;
+            builtin::task_switch_worker().await;
+            match builtin::task_channel_send_i64(&mut sender, 1i64, 0u32).await {
+                Ok(()) => 1i64,
+                Err(_) => 0i64,
+            }
+        }"""), *bind("transfer"),
+        function("main", "() -> ExitStatus", """{
+            let channel = builtin::task_channel_i64();
+            builtin::task_run_movable_i64(movable_channel_refusal::transfer(channel.sender));
+            0
+        }"""), *bind("main"),
+    ]))
+    refused = client.call("commit_workspace", scope(edited))
+    rejected = client.call("build_package", {
+        "snapshot_id": refused["snapshot_id"], "target": "linux-x86_64",
+    }, succeeds=False)
+    assert rejected["code"] == "BuildFailed" and "cannot be sent between threads safely" in rejected["message"], rejected
+
+
 def check_local_tasks(executable, root, python):
     with server(executable, root / "local-tasks", python) as client:
-        builtin = publish(client.call, host_threads=True, libc=True)
+        builtin = publish(
+            client.call, host_threads=True, libc=True, stackless_handoff=True, local_channel=True,
+        )
         app = author(client, builtin)
+        reject_movable_channel(client, builtin)
     paths = [Path(snapshot["package_path"]) for snapshot in (builtin, app)]
     originals = [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
                  for package in paths]

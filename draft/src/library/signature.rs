@@ -437,6 +437,20 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         }
     }
 
+    fn channel_borrow(kind: &str) -> bool {
+        matches!(kind, "TaskChannelSenderI64Mut" | "TaskChannelReceiverI64Mut")
+    }
+
+    fn contains_channel_borrow(kind: &Value) -> bool {
+        match kind {
+            Value::String(name) => name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                .any(channel_borrow),
+            Value::Array(values) => values.iter().any(contains_channel_borrow),
+            Value::Object(fields) => fields.values().any(contains_channel_borrow),
+            _ => false,
+        }
+    }
+
     fn validate_constant_references(kind: &Value, supported: bool) -> Result<()> {
         match kind {
             Value::String(name) if name.contains("Enum<") => {
@@ -569,6 +583,14 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         }))
     {
         return Err(invalid("movable fiber cancellation request borrows are synchronous parameter types"));
+    }
+    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && (contains_channel_borrow(&typed["result"]) || parameters.iter().any(|parameter| {
+            let kind = &parameter["type"];
+            contains_channel_borrow(kind) && !kind.as_str().is_some_and(channel_borrow)
+        }))
+    {
+        return Err(invalid("task channel borrows are direct parameter types"));
     }
     if matches!(typed["result"].as_str().and_then(|name| super::atomic_type(&manifest.language_version, name)),
         Some((super::AtomicType::Borrow, _))

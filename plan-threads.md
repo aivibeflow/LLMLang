@@ -167,13 +167,18 @@ The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 checks the same provider across a generated hosted executable and C
 shared library. Both optimization levels preserve the active task address
 through a synchronous C callback and restore the worker slot afterward.
-The native executor also carries a single lazily initialized task-local
-I64 slot. The native harness checks a scoped exclusive callback, stable
-address and value through nested await and handoff, isolated child and
-worker values, and access during fiber cancellation cleanup. The
-executor clears the slot before publishing terminal readiness. The opt-in
-`task_local_with_i64` builtin lends this slot to a synchronous source
-callback with restricted access to the dereferenced scalar. The
+The native executor carries two fixed, independently borrowed and lazily
+initialized task-local I64 slots. The native harness checks stable
+addresses and values across handoff, nested access to different keys,
+rejected reentry of the same key, and refusal to switch with either key
+borrowed. Each child starts with its own slots. The executor clears the
+slots before publishing terminal readiness. On cancellation after a
+stackless handoff, the frame destructor sees both original addresses and
+values while the completion view is pending. The native dispatch test
+checks that both slots are empty before the task leaves cleanup. The opt-in
+`task_local_with_i64` and `task_local_with_secondary_i64` builtins lend the
+two fixed slots to synchronous source callbacks with restricted access
+to the dereferenced scalars. The
 [handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 checks task isolation, refused reentry and preserved FLS through migration.
 It rejects reference escape, suspension and forged wrappers. General
@@ -246,6 +251,33 @@ The handoff fixture sleeps on each worker while retaining task-local
 values. The native cancellation test waits for a registered timer on
 the destination before cancelling. It checks timer removal, one cleanup
 with the same task-local addresses, and a cancelled result after cleanup.
+The single-worker local executor test records a pending sleep, a peer
+poll while that timer is armed, and the peer's completion after
+cancellation. A guard around each poll checks that the intervals do
+not overlap.
+
+The local native runtime has a one-slot `I64` channel with a single
+sender and receiver. A blocked send retains its input until the slot
+accepts it. Timeout and receiver closure return that input. Explicit
+receiver closure recovers the queued value, and sender closure allows
+the receiver to drain the slot before reporting end of stream. Polling
+rechecks readiness before testing the deadline. The native fixture
+injects an early wake and checks timeout, closure, and cancellation
+of both waiting endpoints. The checked hosted wrappers in the
+`--local-channel` profile let the authored local pair split the owned
+endpoints, send with a timeout, receive, and close. A task returning an
+endpoint borrow or transferring an endpoint between workers is refused.
+An authored receiver also closes a full slot while the sender is waiting
+on a second send. The receiver recovers the buffered value once, and the
+sender receives its undelivered value with `Closed` before its deadline.
+The authored fixture observes the receiver consume a delivery while
+the sender is still alive. It also cancels a recipient after delivery
+wakes it and before its next poll. Closing the borrowed receiver then
+returns the buffered value once. Timed receive uses the same deadline
+queue and returns `Value`, `Closed`, or `TimedOut`. A buffered value
+or closure observed at the deadline takes precedence over timeout.
+Once the receive settles or is cancelled, its waiter and timer are
+removed.
 
 ## T14. Implement movable stackful fibers on the initial target
 
