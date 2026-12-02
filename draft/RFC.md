@@ -1139,6 +1139,12 @@ Boogie does not consume native primitive facts as axioms. The floating
 proof route uses exact registered square-root and floating source
 operations with a single supported outcome and empty `requires` and
 `effects`.
+It also admits an audited complete floating provider keyed by its
+implementation hash when the target, provided contract, native primitive
+set and resolved callee implementations match the registry. The report
+records a `guarded_floating_provider` assumption alongside the assembly
+and CPU-feature boundaries. Other assembly and feature queries supply
+no floating proof model.
 A required proof reaching a primitive outside its route's model is
 unsupported. With no missing required checks, an open native boundary
 results in `ASSUMPTIONS_RECORDED` or `PARTIALLY_VERIFIED` if all formal

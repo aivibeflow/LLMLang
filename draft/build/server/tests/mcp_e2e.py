@@ -988,7 +988,7 @@ def check_floating_contracts(client, state):
         assert failure["contract"]["contract_hash"] == edited["identities"][f"{name}_contract"], failure
         assert failure["evidence"]["counterexample"]["result"] == {"type": result_type, "bits": result_bits}
     narrowing, = failures[edited["identities"]["overflow"]]["evidence"]["intermediates"]
-    assert narrowing["operation"] == "from_f64_f16" and narrowing["bits"] == "0x7c00", narrowing
+    assert narrowing["operation"] == "from_f32_f16" and narrowing["bits"] == "0x7c00", narrowing
     assert narrowing["classification"] == "infinite" and narrowing["implementation_hash"], narrowing
     refinement = failures[edited["identities"]["narrow_provider"]]
     assert refinement["kind"] == "provider-precondition", refinement
@@ -1013,9 +1013,19 @@ def check_floating_contracts(client, state):
     operations = [{"op": "set_version", "version": "3", "expected_version": None}]
     declare("unknown_math", "(x: F32) -> F32", "{ let mut value = x; value = x; value }",
             "is_finite(result)", "x == 4")
+    declare("unreviewed_register", "(x: F16) -> F32",
+            '{ if cpu_supports("f16c") { asm_xmm_f16c("vcvtph2ps", x) } else { 0.0f32 } }',
+            "exact(x, result)", "is_finite(x)")
+    for operation in operations:
+        if (operation.get("id") == "unreviewed_register"
+                or operation.get("implementation") == local("unreviewed_register")):
+            operation.update(arch="x86_64", os="linux")
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "unsupported-float-body", operations))
     report = client.call("verify_workspace", scope(edited))["report"]
     assert not report["ok"] and report["report"]["status"] == "UNSUPPORTED", report
+    primitives = {row["primitive"] for row in report["report"]["primitive_boundaries"]
+                  if row["implementation_hash"] == edited["identities"]["unreviewed_register"]}
+    assert primitives == {"cpu_supports", "register_asm"}, primitives
 
 
 def check_f80(client, root):
@@ -1337,17 +1347,22 @@ def check_floating_calls(client):
     report = verified["report"]["report"]
     assert report["status"] == "PARTIALLY_VERIFIED", report
     assumptions = {row["primitive_contract_hash"]: row for row in report["primitive_boundaries"]}
-    assert {row["primitive"] for row in assumptions.values()} == {
+    roots = [row for row in assumptions.values() if row["primitive"].startswith("builtin__sqrt_")]
+    assert {row["primitive"] for row in roots} == {
         f"builtin__sqrt_{suffix}" for suffix in ("f64", "f32", "f16", "e4m3fn", "e5m2")
     }, assumptions
     assert all(row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"] == [
         {"kind": "floating_square_root", "parameter": "value"}
-    ] for row in assumptions.values()), assumptions
+    ] for row in roots), assumptions
     checks = report["floating_checks"]
     proof = next(row for row in checks if row["kind"] == "body_conformance"
                  and row["implementation_hash"] == applied["identities"]["half_root"])
     assumption, = proof["primitive_assumptions"]
-    assert assumptions[assumption]["primitive"] == "builtin__sqrt_f16", proof
+    guarded = assumptions[assumption]
+    assert guarded["primitive"] == "guarded_floating_provider" and guarded["status"] == "ASSUMED", proof
+    assert guarded["primitive_contract"]["outcome"] == {
+        "kind": "floating_square_root", "parameter": "value",
+    }, guarded
     assert any(row["kind"] == "callee_precondition" and row["callee_impl_hash"] == callee
                and row["status"] == "VERIFIED" for row in checks), checks
     committed = client.call("commit_workspace", scope(applied))
