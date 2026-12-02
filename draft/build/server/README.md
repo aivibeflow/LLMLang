@@ -818,8 +818,10 @@ lifetime changes remain pending.
 The server extracts one straight-line `thread_run_scoped_i64` call over
 separately declared local `I64` atomic cells for an ordinary result
 guarantee, with at most six atomic events in the two threads. It checks
-named loads and literal stores, the child's checked result arithmetic,
-and the declared start-failure value.
+named loads, literal stores, relaxed fetch-add with a literal delta,
+the child's checked result arithmetic, and the declared start-failure
+value. Fetch-add wraps at 64 bits and a named result observes the
+immediately preceding write in modification order.
 This proof depends on the exact selected Linux x86-64 primitive bindings.
 A rejected guarantee reports the model's exact read-from witness. Other
 source shapes require a supported model to pass the verification gate.

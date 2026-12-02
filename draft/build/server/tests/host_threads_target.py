@@ -207,32 +207,111 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     assert not unsupported["ok"] and unsupported["report"]["unsupported"], unsupported
     assert not unsupported["report"].get("concurrency_checks"), unsupported
 
+    relay_body = source.replace(
+        "builtin::atomic_store_i64(&flag, 1i64, Release);",
+        """builtin::atomic_store_i64(&flag, 1i64, Release);
+            builtin::atomic_fetch_add_i64(&flag, 1i64, Relaxed);""",
+    )
+    relay_guarantee = "result == -1 or (result >= 0 and result != 2 and result != 4)"
+    relay = author("concurrent_relay", relay_body, relay_guarantee)
+    relay_report = client.call("verify_workspace", scope(relay))["report"]
+    assert relay_report["ok"], relay_report
+    relay_checks = relay_report["report"]["concurrency_checks"]
+    assert {row["kind"] for row in relay_checks} == {"body_conformance", "public_refinement"}, relay_checks
+    for row in relay_checks:
+        assert row["status"] == "VERIFIED" and row["possible_results"] == [-1, 0, 1, 3, 5], row
+        rmw, = [pin for pin in row["primitive_assumptions"]
+                if pin["primitive"] == "builtin__atomic_fetch_add_i64"]
+        assert rmw["contract_hash"] and rmw["runtime_digest"], rmw
+    repeated = client.call("verify_workspace", scope(relay))["report"]["report"]
+    assert repeated["reused_concurrency_checks"] == len(relay_checks), repeated
+    assert repeated["concurrency_checks"] == relay_checks, repeated
+    relay_committed = client.call("commit_workspace", scope(relay))
+
+    interrupted = author("concurrent_relay_interrupted", relay_body.replace(
+        "builtin::atomic_fetch_add_i64(&flag, 1i64, Relaxed);",
+        """builtin::atomic_store_i64(&flag, 1i64, Relaxed);
+            builtin::atomic_fetch_add_i64(&flag, 1i64, Relaxed);""",
+    ), "result != 4")
+    rejected = client.call("commit_workspace", scope(interrupted), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    failures = rejected["verification"]["failures"]
+    assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
+    counterexample = failures[0]["evidence"]
+    assert counterexample["result"] == 4, counterexample
+    witness = counterexample["witness"]
+    assert dict(witness["observations"]) == {"worker:ready": 2, "worker:data": 0, "parent:3": 1}, witness
+    assert dict(witness["rf"]) == {
+        "parent:3": "parent:2", "worker:ready": "parent:3", "worker:data": "init:payload",
+    }, witness
+    assert ["parent:1", "worker:ready"] not in witness["sw"], witness
+
+    wrapping_body = """{
+        let value = builtin::atomic_new_i64(-9223372036854775808i64);
+        match builtin::thread_run_scoped_i64(|| {
+            let old = builtin::atomic_fetch_add_i64(&value, 1i64, Relaxed);
+            old
+        }, || {
+            builtin::atomic_fetch_add_i64(&value, -1i64, Relaxed);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+    wrapping_guarantee = "result == -1 or result == -9223372036854775808 or result == 9223372036854775807"
+    wrapping = author("concurrent_wrapping_rmw", wrapping_body, wrapping_guarantee)
+    wrapping_report = client.call("verify_workspace", scope(wrapping))["report"]
+    assert wrapping_report["ok"], wrapping_report
+    wrapping_checks = wrapping_report["report"]["concurrency_checks"]
+    assert wrapping_checks and all(row["possible_results"] == [-(1 << 63), -1, (1 << 63) - 1]
+                                   for row in wrapping_checks), wrapping_report
+    wrapping_committed = client.call("commit_workspace", scope(wrapping))
+
+    unsupported_rmw = author(
+        "concurrent_unsupported_rmw", wrapping_body.replace("1i64, Relaxed);", "1i64, AcqRel);", 1),
+        wrapping_guarantee,
+    )
+    refused = client.call("commit_workspace", scope(unsupported_rmw), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    report = refused["verification"]["report"]["report"]
+    assert report["unsupported"] and not report.get("concurrency_checks"), report
+
     with server(executable, directory / "atomic-publication-import", "python3") as fresh:
-        for snapshot in (primitives, committed):
+        loaded = fresh.call("import_package", {"path": primitives["package_path"]})
+        assert loaded["snapshot_id"] == primitives["snapshot_id"], loaded
+        for snapshot, export, outcomes in (
+            (committed, "concurrent_publish.probe", [-1, 0, 1, 3]),
+            (relay_committed, "concurrent_relay.probe", [-1, 0, 1, 3, 5]),
+            (wrapping_committed, "concurrent_wrapping_rmw.probe", [-(1 << 63), -1, (1 << 63) - 1]),
+        ):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
-            assert loaded["snapshot_id"] == snapshot["snapshot_id"]
-        for optimized in (False, True):
-            output = fresh.call("build_package", {
-                "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64", "optimize": optimized,
-            })
-            probe = output["exports"]["concurrent_publish.probe"]
-            source = directory / "atomic-publication-driver.rs"
-            source.write_text(f"""fn main() {{
+            assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
+            check_native_atomic_outcomes(fresh, directory, compiler, fault_library, snapshot, export, outcomes)
+
+
+def check_native_atomic_outcomes(client, directory, compiler, fault_library, snapshot, export, outcomes):
+    for optimized in (False, True):
+        output = client.call("build_package", {
+            "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "optimize": optimized,
+        })
+        probe = output["exports"][export]
+        source = directory / "atomic-publication-driver.rs"
+        source.write_text(f"""fn main() {{
     if std::env::args_os().nth(1).is_some() {{
         assert_eq!(llmlang_native::{probe}(), -1);
     }} else {{
         for _ in 0..64 {{
-            assert!([-1, 0, 1, 3].contains(&llmlang_native::{probe}()));
+            assert!({outcomes}.contains(&llmlang_native::{probe}()));
         }}
     }}
 }}
 """)
-            binary = directory / "atomic-publication-driver"
-            subprocess.run([compiler, "--edition=2021", "--extern", f"llmlang_native={output['artifact']}",
-                            source, "-o", binary], check=True, timeout=30)
-            subprocess.run([binary], check=True, timeout=10)
-            subprocess.run([binary, "expect-failure"], check=True, timeout=10,
-                           env={**os.environ, "LD_PRELOAD": str(fault_library)})
+        binary = directory / "atomic-publication-driver"
+        subprocess.run([compiler, "--edition=2021", "--extern", f"llmlang_native={output['artifact']}",
+                        source, "-o", binary], check=True, timeout=30)
+        subprocess.run([binary], check=True, timeout=10)
+        subprocess.run([binary, "expect-failure"], check=True, timeout=10,
+                       env={**os.environ, "LD_PRELOAD": str(fault_library)})
 
 
 def build_start_fault(directory):

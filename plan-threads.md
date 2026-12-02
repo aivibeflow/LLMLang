@@ -184,8 +184,12 @@ checks result contracts for a straight-line scoped child and its calling
 thread over local `I64` atomics. It proves release/acquire publication,
 rejects relaxed publication with an exact read-from witness, and accounts
 for thread-start failure separately. The source subset uses literal stores,
-named loads, and checked scalar result arithmetic, with at most six atomic
-events. Conditional executions and oversized models fail closed. Persisted
+named loads, relaxed fetch-add with a literal delta, and checked scalar
+result arithmetic, with at most six atomic events. The fixture checks
+that a relaxed fetch-add relays a release to an acquire and that a
+same-value relaxed store between the release and the fetch-add breaks the
+sequence. It also checks wrapping arithmetic and the old value returned
+by fetch-add. Conditional executions and oversized models fail closed. Persisted
 evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the

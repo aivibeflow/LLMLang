@@ -158,6 +158,15 @@ fn variant<'a>(arm: &'a syn::Arm, variant: &str) -> Option<&'a Pat> {
     pattern.elems.first()
 }
 
+fn fetch_add(name: String, call: &ExprCall, cells: &BTreeMap<String, i64>) -> Option<Value> {
+    let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+    if order(ordering)? != "relaxed" {
+        return None;
+    }
+    Some(json!({"kind": "fetch_add", "name": name, "location": location(target, cells)?,
+        "value": integer(value)?, "order": "relaxed"}))
+}
+
 fn thread_events(
     statements: &[Stmt],
     cells: &BTreeMap<String, i64>,
@@ -172,28 +181,40 @@ fn thread_events(
             if cells.contains_key(&binding) || !reads.insert(binding.clone()) {
                 return None;
             }
-            let call = builtin(initializer, "atomic_load_i64")?;
-            let [target, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
-            required.insert("builtin__atomic_load_i64");
-            let ordering = order(ordering)?;
-            if !matches!(ordering, "relaxed" | "acquire" | "seq_cst") {
-                return None;
+            let name = format!("{thread}:{binding}");
+            if let Some(call) = builtin(initializer, "atomic_fetch_add_i64") {
+                required.insert("builtin__atomic_fetch_add_i64");
+                fetch_add(name, call, cells)?
+            } else {
+                let call = builtin(initializer, "atomic_load_i64")?;
+                let [target, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+                required.insert("builtin__atomic_load_i64");
+                let ordering = order(ordering)?;
+                if !matches!(ordering, "relaxed" | "acquire" | "seq_cst") {
+                    return None;
+                }
+                json!({"kind": "load", "name": name,
+                    "location": location(target, cells)?, "order": ordering})
             }
-            json!({"kind": "load", "name": format!("{thread}:{binding}"),
-                "location": location(target, cells)?, "order": ordering})
         } else {
             let Stmt::Expr(expression, Some(_)) = statement else {
                 return None;
             };
-            let call = builtin(expression, "atomic_store_i64")?;
-            let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
-            required.insert("builtin__atomic_store_i64");
-            let ordering = order(ordering)?;
-            if !matches!(ordering, "relaxed" | "release" | "seq_cst") {
-                return None;
+            let name = format!("{thread}:{index}");
+            if let Some(call) = builtin(expression, "atomic_fetch_add_i64") {
+                required.insert("builtin__atomic_fetch_add_i64");
+                fetch_add(name, call, cells)?
+            } else {
+                let call = builtin(expression, "atomic_store_i64")?;
+                let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+                required.insert("builtin__atomic_store_i64");
+                let ordering = order(ordering)?;
+                if !matches!(ordering, "relaxed" | "release" | "seq_cst") {
+                    return None;
+                }
+                json!({"kind": "store", "name": name,
+                    "location": location(target, cells)?, "value": integer(value)?, "order": ordering})
             }
-            json!({"kind": "store", "name": format!("{thread}:{index}"),
-                "location": location(target, cells)?, "value": integer(value)?, "order": ordering})
         };
         events.push(event);
     }
