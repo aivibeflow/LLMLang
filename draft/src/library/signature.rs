@@ -369,6 +369,11 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
     {
         return Err(invalid("task cancellation control borrows are parameter types"));
     }
+    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && typed["result"] == "TaskCompletionRef"
+    {
+        return Err(invalid("task completion view borrows are parameter types"));
+    }
     if matches!(typed["result"].as_str().and_then(|name| super::atomic_type(&manifest.language_version, name)),
         Some((super::AtomicType::Borrow, _))
     ) {

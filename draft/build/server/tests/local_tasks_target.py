@@ -59,15 +59,26 @@ def author(client, builtin):
         }"""), *bind("cancellable"),
         function("cancel_peer", "async (state: AtomicRef<I64>, control: TaskCancelRef) -> I64", """{
             if builtin::atomic_load_i64(state, SeqCst) != 1i64 { return -1i64; }
+            let completion = match builtin::task_completion(control) {
+                Some(completion) => completion,
+                None => return -3i64,
+            };
+            if builtin::task_completion_is_ready(&completion) { return -4i64; }
             if !builtin::task_cancel(control) || builtin::task_cancel(control)
                 || !builtin::task_cancel_requested(control) { return -2i64; }
+            if builtin::task_completion_is_ready(&completion) { return -5i64; }
             builtin::task_yield().await;
+            if !builtin::task_completion_is_ready(&completion) { return -6i64; }
             builtin::atomic_load_i64(state, SeqCst)
         }"""), *bind("cancel_peer"),
         function("cancel_cases", "() -> Bool", """{
             let state = builtin::atomic_new_i64(0i64);
             let first: TaskCancel = builtin::task_cancel_new();
             let second: TaskCancel = builtin::task_cancel_new();
+            match builtin::task_completion(&first) {
+                Some(_) => return false,
+                None => {},
+            }
             if !builtin::task_cancel(&first) { return false; }
             let outcomes: Option<TaskPairOutcomeI64> = builtin::task_run_cancellable_pair_i64(
                 &first, local_tasks::cancellable(&state), &second, local_tasks::leaf(3i64));
@@ -85,6 +96,11 @@ def author(client, builtin):
             let sibling = builtin::task_cancel_new();
             let outcomes = builtin::task_run_cancellable_pair_i64(
                 &parked, local_tasks::cancellable(&state), &sibling, local_tasks::cancel_peer(&state, &parked));
+            let completion: TaskCompletion = match builtin::task_completion(&sibling) {
+                Some(completion) => completion,
+                None => return false,
+            };
+            if !builtin::task_completion_is_ready(&completion) { return false; }
             match outcomes {
                 Some(pair) => match (pair.first, pair.second) {
                     (None, Some(1)) => !builtin::task_cancel(&sibling),
@@ -125,11 +141,18 @@ def author(client, builtin):
         }"""), "provided_contract": edited["identities"]["plain"]},
     ]), succeeds=False)
     assert "can block the OS thread and requires a synchronous body" in bad["message"], bad
+    borrowed = client.call("apply_change_set", apply_request(workspace["workspace_id"], edited["revision"],
+                           "return-completion-borrow", [
+        {**function("bad_borrow", "(view: TaskCompletionRef) -> TaskCompletionRef", "{ view }"),
+         "provided_contract": edited["identities"]["plain"]},
+    ]), succeeds=False)
+    assert "task completion view borrows are parameter types" in borrowed["message"], borrowed
     evidence = client.call("verify_workspace", scope(edited))["report"]["report"]
     tasks = {row["primitive"]: row for row in evidence["primitive_boundaries"] if row["primitive"].startswith("builtin__task_")}
     assert set(tasks) == {
         "builtin__task_run_pair_i64", "builtin__task_yield", "builtin__task_cancel_new",
         "builtin__task_cancel", "builtin__task_cancel_requested", "builtin__task_run_cancellable_pair_i64",
+        "builtin__task_completion", "builtin__task_completion_is_ready",
     }, tasks
     assert all(row["status"] == "ASSUMED" and row["calls"] for row in tasks.values())
     return client.call("commit_workspace", scope(edited))
