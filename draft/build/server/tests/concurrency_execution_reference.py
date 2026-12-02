@@ -197,6 +197,42 @@ def compare_dependency_fixtures():
         }
 
 
+def ordered_fetch_add_fixtures():
+    ready = {"kind": "load", "name": "ready", "location": "flag"}
+    data = {"kind": "load", "name": "data", "location": "payload", "order": "relaxed"}
+    write = {"kind": "store", "name": "write", "location": "payload", "order": "relaxed", "value": 1}
+    publish = {**write, "name": "publish", "location": "flag"}
+    result = {"locations": {"flag": 0, "payload": 0}, "start_failure_result": -1,
+              "result": result_expression(["ready", "data"])}
+    orders = ("relaxed", "acquire", "release", "acq_rel")
+    for fetch in orders:
+        for store in ("relaxed", "release", "seq_cst"):
+            yield {**result, "threads": [
+                [{**ready, "kind": "fetch_add", "order": fetch, "value": 1}, data],
+                [write, {**publish, "order": store}],
+            ]}
+        for load in ("relaxed", "acquire", "seq_cst"):
+            yield {**result, "threads": [
+                [{**ready, "order": load}, data],
+                [write, {**publish, "kind": "fetch_add", "order": fetch}],
+            ]}
+    for first, second in product(orders, repeat=2):
+        yield {
+            "locations": {"flag": 0},
+            "threads": [[{**ready, "kind": "fetch_add", "order": first, "value": 1},
+                         {**ready, "name": "after", "order": "acquire"}],
+                        [{**publish, "kind": "fetch_add", "order": second}]],
+            "result": result_expression(["ready", "after", "publish"]), "start_failure_result": -1,
+        }
+    for fetch in ("acquire", "release", "acq_rel", "seq_cst"):
+        yield {
+            "locations": {"flag": (1 << 63) - 1},
+            "threads": [[{**ready, "kind": "fetch_add", "order": fetch, "value": 1},
+                         {**ready, "name": "wrapped", "order": "relaxed"}], []],
+            "result": {"read": "wrapped"}, "start_failure_result": -1,
+        }
+
+
 def fixtures():
     kinds = {
         "load": ("relaxed", "acquire", "seq_cst"),
@@ -253,6 +289,7 @@ def fixtures():
     yield from compare_projection_fixtures()
     yield from copy_store_fixtures()
     yield from compare_dependency_fixtures()
+    yield from ordered_fetch_add_fixtures()
 
 
 def witness_row(witness):

@@ -270,15 +270,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
                                    for row in wrapping_checks), wrapping_report
     wrapping_committed = client.call("commit_workspace", scope(wrapping))
 
-    unsupported_rmw = author(
-        "concurrent_unsupported_rmw", wrapping_body.replace("1i64, Relaxed);", "1i64, AcqRel);", 1),
-        wrapping_guarantee,
-    )
-    refused = client.call("commit_workspace", scope(unsupported_rmw), succeeds=False)
-    assert refused["code"] == "VerificationFailed", refused
-    report = refused["verification"]["report"]["report"]
-    assert report["unsupported"] and not report.get("concurrency_checks"), report
-
+    ordered_fetch_add_snapshots = check_ordered_fetch_add(client, author, source)
     fence_snapshots = check_atomic_fences(client, author, source)
     comparison_snapshots = check_atomic_comparisons(client, author)
     projection_snapshots = check_atomic_compare_projections(client, author)
@@ -293,6 +285,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             (committed, "concurrent_publish.probe", [-1, 0, 1, 3]),
             (relay_committed, "concurrent_relay.probe", [-1, 0, 1, 3, 5]),
             (wrapping_committed, "concurrent_wrapping_rmw.probe", [-(1 << 63), -1, (1 << 63) - 1]),
+            *ordered_fetch_add_snapshots,
             *fence_snapshots,
             *comparison_snapshots,
             *projection_snapshots,
@@ -302,6 +295,59 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
             check_native_atomic_outcomes(fresh, directory, compiler, fault_library, snapshot, export, outcomes)
+
+
+def check_ordered_fetch_add(client, author, source):
+    load_flag = "let ready = builtin::atomic_load_i64(&flag, Acquire);"
+    store_flag = "builtin::atomic_store_i64(&flag, 1i64, Release);"
+    reads_publication = source.replace(
+        load_flag, "let ready = builtin::atomic_fetch_add_i64(&flag, 1i64, RMW_ORDER);")
+    writes_publication = source.replace(
+        store_flag, "builtin::atomic_fetch_add_i64(&flag, 1i64, RMW_ORDER);")
+    snapshots = []
+    for label, body, order, stale in (
+        ("concurrent_fetch_add_acquires", reads_publication, "AcqRel", False),
+        ("concurrent_fetch_add_release_only", reads_publication, "Release", True),
+        ("concurrent_fetch_add_releases", writes_publication, "AcqRel", False),
+        ("concurrent_fetch_add_acquire_only", writes_publication, "Acquire", True),
+    ):
+        body = body.replace("RMW_ORDER", order)
+        results = [-1, 0, 1, 2, 3] if stale else [-1, 0, 1, 3]
+        workspace = author(label, body, " or ".join(f"result == {value}" for value in results))
+        verification = client.call("verify_workspace", scope(workspace))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        for row in checks:
+            assert row["possible_results"] == results, row
+            fetch, = [event for thread in row["execution"]["threads"] for event in thread
+                      if event["kind"] == "fetch_add"]
+            assert fetch["order"] == {"AcqRel": "acq_rel", "Acquire": "acquire", "Release": "release"}[order], fetch
+        repeated = client.call("verify_workspace", scope(workspace))["report"]["report"]
+        assert repeated["reused_concurrency_checks"] == len(checks), repeated
+        assert repeated["concurrency_checks"] == checks, repeated
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
+        if stale:
+            rejected = client.call("commit_workspace", scope(author(f"{label}_witness", body, "result != 2")),
+                                   succeeds=False)
+            failures = rejected["verification"]["failures"]
+            assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), rejected
+            witness = failures[0]["evidence"]["witness"]
+            assert dict(witness["rf"])["worker:ready"] == "parent:1", witness
+            assert dict(witness["rf"])["worker:data"] == "init:payload" and not witness["sw"], witness
+
+    nonliteral = source.replace(
+        load_flag, load_flag + "\n            builtin::atomic_fetch_add_i64(&flag, ready, AcqRel);")
+    for label, body in (
+        ("concurrent_ordered_fetch_add_seq_cst", writes_publication.replace("RMW_ORDER", "SeqCst")),
+        ("concurrent_ordered_fetch_add_nonliteral", nonliteral),
+    ):
+        refused = client.call("commit_workspace", scope(author(label, body, "result >= -1")), succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        report = refused["verification"]["report"]["report"]
+        assert report["unsupported"] and not report.get("concurrency_checks"), report
+
+    return snapshots
 
 
 def check_atomic_fences(client, author, source):

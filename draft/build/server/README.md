@@ -1026,14 +1026,14 @@ lifetime changes remain pending.
 The server extracts one straight-line `thread_run_scoped_i64` call over
 separately declared local `I64` atomic cells for an ordinary result
 guarantee, with at most six atomic events in the two threads. It checks
-named loads, literal stores, relaxed fetch-add with a literal delta,
-strong and weak compare exchange with literal operands, standalone
-release and acquire fences, the child's checked result arithmetic, and
-the declared start-failure value. Fetch-add wraps
-at 64 bits and a named result observes the immediately preceding write
-in modification order. A successful comparison adds one RMW to
-modification order. Its write depends on the read that establishes the
-comparison's success. A mismatched or spuriously failing comparison uses
+named loads, literal stores, fetch-add with a literal delta, strong and
+weak compare exchange with literal operands, standalone release and
+acquire fences, the child's checked result arithmetic, and the declared
+start-failure value. The fetch-add orders in this profile are Relaxed,
+Acquire, Release, and AcqRel. A fetch-add wraps at 64 bits and its named
+result observes the immediately preceding write in modification order.
+A successful comparison adds one RMW to modification order. Its write
+depends on the read that establishes the comparison's success. A mismatched or spuriously failing comparison uses
 its failure ordering, and its witness records the read without a write.
 A named comparison result exposes `.observed` in the worker's result
 arithmetic and `.success` as a condition selecting a result expression.

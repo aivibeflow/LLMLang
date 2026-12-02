@@ -362,7 +362,15 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                         Access::Store { .. },
                         Some(order @ (Order::Relaxed | Order::Release | Order::SeqCst)),
                     )
-                    | (Access::FetchAdd { .. }, Some(order @ Order::Relaxed))
+                    | (
+                        Access::FetchAdd { .. },
+                        Some(
+                            order @ (Order::Relaxed
+                            | Order::Acquire
+                            | Order::Release
+                            | Order::AcqRel),
+                        ),
+                    )
                     | (Access::Fence, Some(order @ (Order::Release | Order::Acquire))) => {
                         (access, order)
                     }
@@ -919,6 +927,28 @@ mod tests {
     }
 
     #[test]
+    fn fetch_add_uses_the_acquire_and_release_halves_of_its_order() {
+        for (thread, index, without_half) in [(0, 0, "release"), (1, 1, "acquire")] {
+            let mut fixture = publication("acquire");
+            let operation = &mut fixture["threads"][thread][index];
+            operation["kind"] = json!("fetch_add");
+            operation["order"] = json!("acq_rel");
+            operation["value"] = json!(1);
+            let ordered = outcomes(&execution(fixture.clone())).unwrap();
+            assert_eq!(ordered.keys().copied().collect::<Vec<_>>(), [-1, 0, 1, 3]);
+            let witness = ordered[&3].as_ref().unwrap();
+            assert_eq!(json!(witness.sw), json!([["publish", "ready"]]));
+            assert!(witness.hb.contains(&("write".into(), "value".into())));
+
+            fixture["threads"][thread][index]["order"] = json!(without_half);
+            let one_sided = outcomes(&execution(fixture)).unwrap();
+            let stale = one_sided[&2].as_ref().unwrap();
+            assert!(stale.sw.is_empty());
+            assert!(stale.rf.contains(&("value".into(), "init:data".into())));
+        }
+    }
+
+    #[test]
     fn fetch_add_returns_the_old_value_and_wraps_the_write() {
         let results = outcomes(&execution(json!({
             "locations": {"x": i64::MAX},
@@ -1209,7 +1239,7 @@ mod tests {
             Ok::<_, serde_json::Error>(count)
         })
         .unwrap();
-        assert_eq!(count, 38_416 + 16 + 78 + 8 + 177 + 8);
+        assert_eq!(count, 38_416 + 16 + 78 + 8 + 177 + 8 + 44);
         println!("Compared {count} executions and exact first witnesses");
     }
 }
