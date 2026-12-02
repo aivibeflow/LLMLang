@@ -183,12 +183,21 @@ impl Expression {
         &self,
         observations: &[(&str, u64)],
         comparisons: &[(&str, bool)],
+        cell_bits: u8,
     ) -> Result<i64, String> {
         match self {
             Self::Constant { constant } => Ok(*constant),
             Self::Read { read } => observations
                 .iter()
-                .find_map(|&(name, bits)| (name == read).then_some(bits as i64))
+                .find_map(|&(name, bits)| {
+                    (name == read).then(|| {
+                        if cell_bits == 32 {
+                            bits as i32 as i64
+                        } else {
+                            bits as i64
+                        }
+                    })
+                })
                 .ok_or_else(|| format!("unknown worker result read {read}")),
             Self::Select {
                 condition,
@@ -200,11 +209,11 @@ impl Expression {
                 } else {
                     otherwise
                 };
-                selected.evaluate(observations, comparisons)
+                selected.evaluate(observations, comparisons, cell_bits)
             }
             Self::Arithmetic { op, left, right } => {
-                let left = left.evaluate(observations, comparisons)?;
-                let right = right.evaluate(observations, comparisons)?;
+                let left = left.evaluate(observations, comparisons, cell_bits)?;
+                let right = right.evaluate(observations, comparisons, cell_bits)?;
                 match op {
                     Arithmetic::Add => left.checked_add(right),
                     Arithmetic::Multiply => left.checked_mul(right),
@@ -217,10 +226,16 @@ impl Expression {
 
 #[derive(Deserialize)]
 pub(super) struct Execution {
+    #[serde(default = "i64_cell_bits")]
+    cell_bits: u8,
     locations: BTreeMap<String, i64>,
     threads: Vec<Vec<Operation>>,
     result: Expression,
     start_failure_result: i64,
+}
+
+fn i64_cell_bits() -> u8 {
+    64
 }
 
 #[derive(Clone, Serialize)]
@@ -313,6 +328,29 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
     if execution.locations.len() > MAX_LOCATIONS {
         return Err("execution fixture exceeds the event or location bound".into());
     }
+    if !matches!(execution.cell_bits, 32 | 64) {
+        return Err("unsupported atomic cell width".into());
+    }
+    let i32_cells = execution.cell_bits == 32;
+    if i32_cells {
+        let valid_result = match &execution.result {
+            Expression::Read { .. } => true,
+            Expression::Arithmetic {
+                op: Arithmetic::Add,
+                left,
+                right,
+            } => {
+                matches!(left.as_ref(), Expression::Read { .. })
+                    && matches!(right.as_ref(), Expression::Read { .. })
+            }
+            _ => false,
+        };
+        if !valid_result {
+            return Err(
+                "I32 profile requires a widened read or the sum of two widened reads".into(),
+            );
+        }
+    }
     let mut sb = Relation::default();
     let mut initialized_and_sequenced = Relation::default();
     let mut events = Vec::new();
@@ -325,6 +363,9 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
     for (location, (name, &value)) in execution.locations.iter().enumerate() {
         if name.is_empty() {
             return Err("invalid location ".into());
+        }
+        if i32_cells && i32::try_from(value).is_err() {
+            return Err(format!("I32 initial value out of range: {name}"));
         }
         locations.insert(name.as_str(), location);
         events.push(Event {
@@ -343,6 +384,26 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
         for op in thread {
             if op.name.is_empty() || op.name.starts_with("init:") || !names.insert(&op.name) {
                 return Err("event names must be distinct and cannot use the init: prefix".into());
+            }
+            if i32_cells {
+                match &op.kind {
+                    Access::Load => {}
+                    Access::Store {
+                        value: StoreOperand::Literal(value),
+                    } => {
+                        if i32::try_from(*value).is_err() {
+                            return Err(format!("I32 store literal out of range: {}", op.name));
+                        }
+                    }
+                    Access::FetchAdd { value } => {
+                        if i32::try_from(*value).is_err() {
+                            return Err(format!("I32 fetch-add delta out of range: {}", op.name));
+                        }
+                    }
+                    _ => {
+                        return Err("I32 profile admits only named loads, literal stores, and literal fetch-add".into())
+                    }
+                }
             }
             let current = events.len();
             let (access, order) = match op.kind.clone() {
@@ -477,15 +538,27 @@ impl Explorer<'_> {
         let value = match &self.events[write].access {
             Access::Store {
                 value: StoreOperand::Literal(value),
-            } => *value as u64,
+            } => {
+                if self.execution.cell_bits == 32 {
+                    *value as u32 as u64
+                } else {
+                    *value as u64
+                }
+            }
             Access::ComputedStore { read, arithmetic } => {
                 let source_value =
                     self.write_value(source_by_read[*read], source_by_read, writes, pending)?;
                 arithmetic.candidate_value(source_value)
             }
-            Access::FetchAdd { value } => self
-                .write_value(source_by_read[write], source_by_read, writes, pending)?
-                .wrapping_add(*value as u64),
+            Access::FetchAdd { value } => {
+                let old =
+                    self.write_value(source_by_read[write], source_by_read, writes, pending)?;
+                if self.execution.cell_bits == 32 {
+                    u64::from((old as u32).wrapping_add(*value as u32))
+                } else {
+                    old.wrapping_add(*value as u64)
+                }
+            }
             Access::CompareExchange(comparison) => {
                 // Equality with the observed value justifies the existence
                 // of this write, even though its value is a literal.
@@ -695,7 +768,10 @@ impl Explorer<'_> {
             })
             .collect::<Vec<_>>();
         self.found_schedule = true;
-        let result = self.execution.result.evaluate(&observed, &comparisons)?;
+        let result =
+            self.execution
+                .result
+                .evaluate(&observed, &comparisons, self.execution.cell_bits)?;
         self.results.entry(result).or_insert_with(|| {
             Some(Witness {
                 mo: self
@@ -831,6 +907,188 @@ mod tests {
             },
             "start_failure_result": -1,
         })
+    }
+
+    #[test]
+    fn i32_load_sign_extends_its_result_and_preserves_witness_bits() {
+        let mut fixture = json!({
+            "cell_bits": 32,
+            "locations": {"value": i32::MIN},
+            "threads": [
+                [{"kind": "load", "name": "read", "location": "value", "order": "acquire"}],
+                [{"kind": "store", "name": "publish", "location": "value", "order": "release",
+                  "value": i32::MAX}],
+            ],
+            "result": {"read": "read"},
+            "start_failure_result": -7,
+        });
+        let result = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(
+            result.keys().copied().collect::<Vec<_>>(),
+            [i32::MIN as i64, -7, i32::MAX as i64]
+        );
+        let negative = result[&(i32::MIN as i64)].as_ref().unwrap();
+        assert_eq!(negative.observations, [("read".into(), 1 << 31)]);
+        assert_eq!(negative.rf, [("read".into(), "init:value".into())]);
+        fixture["threads"][1][0]["value"] = json!(i32::MAX as i64 + 1);
+        assert!(matches!(outcomes(&execution(fixture)), Err(reason) if
+            reason == "I32 store literal out of range: publish"));
+    }
+
+    #[test]
+    fn i32_relaxed_fetch_add_wraps_to_width_and_keeps_unsigned_observation_bits() {
+        let mut fixture = json!({
+            "cell_bits": 32,
+            "locations": {"value": i32::MAX},
+            "threads": [[
+                {"kind": "fetch_add", "name": "old", "location": "value", "order": "relaxed", "value": 1},
+                {"kind": "load", "name": "new", "location": "value", "order": "relaxed"},
+            ], []],
+            "result": {"read": "new"},
+            "start_failure_result": -1,
+        });
+        let result = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(
+            result.keys().copied().collect::<Vec<_>>(),
+            [i32::MIN as i64, -1]
+        );
+        let negative = result[&(i32::MIN as i64)].as_ref().unwrap();
+        assert_eq!(
+            negative.observations,
+            [("old".into(), i32::MAX as u64), ("new".into(), 1 << 31)]
+        );
+        assert_eq!(
+            negative.rf,
+            [
+                ("old".into(), "init:value".into()),
+                ("new".into(), "old".into())
+            ]
+        );
+        fixture["result"]["read"] = json!("old");
+        let old = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(
+            old.keys().copied().collect::<Vec<_>>(),
+            [-1, i32::MAX as i64]
+        );
+        fixture["threads"][0][0]["order"] = json!("seq_cst");
+        fixture["result"]["read"] = json!("new");
+        let ordered = outcomes(&execution(fixture)).unwrap();
+        let wrapped = ordered[&(i32::MIN as i64)].as_ref().unwrap();
+        assert_eq!(wrapped.observations, negative.observations);
+        assert_eq!(wrapped.sc, ["old"]);
+    }
+
+    #[test]
+    fn i32_sum_widens_both_values_before_addition() {
+        let minimum = i32::MIN as i64;
+        let mut fixture = json!({
+            "cell_bits": 32, "locations": {"x": minimum, "y": minimum},
+            "threads": [[
+                {"kind": "load", "name": "a", "location": "x", "order": "relaxed"},
+                {"kind": "load", "name": "b", "location": "y", "order": "relaxed"},
+            ], []],
+            "result": {"op": "add", "left": {"read": "a"}, "right": {"read": "b"}},
+            "start_failure_result": -1,
+        });
+        let result = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(
+            result.keys().copied().collect::<Vec<_>>(),
+            [2 * minimum, -1]
+        );
+        assert_eq!(
+            result[&(2 * minimum)].as_ref().unwrap().observations,
+            [("a".into(), 1 << 31), ("b".into(), 1 << 31)]
+        );
+        fixture["result"]["right"] = json!({"constant": 1});
+        assert!(matches!(outcomes(&execution(fixture)), Err(reason) if
+            reason == "I32 profile requires a widened read or the sum of two widened reads"));
+    }
+
+    #[test]
+    fn i32_fetch_add_uses_its_acquire_and_release_halves() {
+        let mut fixture = publication("acquire");
+        fixture["cell_bits"] = json!(32);
+        fixture["result"] =
+            json!({"op": "add", "left": {"read": "ready"}, "right": {"read": "value"}});
+        fixture["threads"][1][1]["value"] = json!(2);
+
+        let mut reader = fixture.clone();
+        reader["threads"][0][0]["kind"] = json!("fetch_add");
+        reader["threads"][0][0]["value"] = json!(1);
+        for order in ["acquire", "acq_rel"] {
+            reader["threads"][0][0]["order"] = json!(order);
+            let acquired = outcomes(&execution(reader.clone())).unwrap();
+            assert_eq!(acquired.keys().copied().collect::<Vec<_>>(), [-1, 0, 1, 3]);
+            assert_eq!(
+                json!(acquired[&3].as_ref().unwrap().sw),
+                json!([["publish", "ready"]])
+            );
+        }
+        for order in ["relaxed", "release"] {
+            reader["threads"][0][0]["order"] = json!(order);
+            let one_sided = outcomes(&execution(reader.clone())).unwrap();
+            assert!(one_sided[&2].as_ref().unwrap().sw.is_empty());
+        }
+
+        fixture["threads"][1][1]["kind"] = json!("fetch_add");
+        for order in ["relaxed", "acquire"] {
+            fixture["threads"][1][1]["order"] = json!(order);
+            let publisher = outcomes(&execution(fixture.clone())).unwrap();
+            let stale = publisher[&2].as_ref().unwrap();
+            assert!(stale.sw.is_empty());
+            assert_eq!(
+                json!(stale.rf),
+                json!([
+                    ["ready", "publish"],
+                    ["value", "init:data"],
+                    ["publish", "init:flag"]
+                ])
+            );
+        }
+        for order in ["release", "acq_rel"] {
+            fixture["threads"][1][1]["order"] = json!(order);
+            let publisher = outcomes(&execution(fixture.clone())).unwrap();
+            assert_eq!(publisher.keys().copied().collect::<Vec<_>>(), [-1, 0, 1, 3]);
+            assert_eq!(
+                json!(publisher[&3].as_ref().unwrap().sw),
+                json!([["publish", "ready"]])
+            );
+        }
+    }
+
+    #[test]
+    fn i32_seq_cst_fetch_add_respects_coherence_through_a_relaxed_marker() {
+        let mut fixture = json!({
+            "cell_bits": 32, "locations": {"x": 0, "y": 0},
+            "threads": [
+                [
+                    {"kind": "load", "name": "marker", "location": "x", "order": "seq_cst"},
+                    {"kind": "fetch_add", "name": "old", "location": "y", "value": 1, "order": "seq_cst"},
+                ],
+                [
+                    {"kind": "store", "name": "publish", "location": "y", "value": 1, "order": "seq_cst"},
+                    {"kind": "store", "name": "anchor", "location": "x", "value": 2, "order": "seq_cst"},
+                    {"kind": "store", "name": "signal", "location": "x", "value": 4, "order": "relaxed"},
+                ],
+            ],
+            "result": {"op": "add", "left": {"read": "marker"}, "right": {"read": "old"}},
+            "start_failure_result": -1,
+        });
+        let result = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(result.keys().copied().collect::<Vec<_>>(), [-1, 0, 1, 3, 5]);
+        assert_eq!(
+            result[&5].as_ref().unwrap().sc,
+            ["publish", "anchor", "marker", "old"]
+        );
+
+        fixture["threads"][0][1]["order"] = json!("acq_rel");
+        let control = outcomes(&execution(fixture)).unwrap();
+        let marker_with_initial = control[&4].as_ref().unwrap();
+        assert_eq!(
+            json!(marker_with_initial.rf),
+            json!([["marker", "signal"], ["old", "init:y"]])
+        );
+        assert!(marker_with_initial.sw.is_empty());
     }
 
     #[test]
@@ -1317,7 +1575,10 @@ mod tests {
             Ok::<_, serde_json::Error>(count)
         })
         .unwrap();
-        assert_eq!(count, 38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 59 + 2);
+        assert_eq!(
+            count,
+            38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 59 + 2 + 9 + 9 + 15 + 2
+        );
         println!("Compared {count} executions and exact first witnesses");
     }
 }
