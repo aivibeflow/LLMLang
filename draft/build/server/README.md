@@ -627,8 +627,9 @@ This publishes the exact kernel and errno primitives, the
 declarations are scoped to Linux x86-64.
 
 Pin the published `libc` snapshot to call `libc::openat`, `libc::read`,
-`libc::write`, `libc::close`, `libc::lseek`, `libc::ftruncate`,
-`libc::truncate`, or `libc::errno_location` from an unsafe block. `linux.syscalls` returns the raw kernel value. The libc bodies
+`libc::write`, `libc::close`, `libc::dup`, `libc::lseek`,
+`libc::ftruncate`, `libc::truncate`, or `libc::errno_location` from an
+unsafe block. `linux.syscalls` returns the raw kernel value. The libc bodies
 convert an encoded error to positive `errno` and return `-1`. Success,
 including a short transfer or EOF, preserves `errno`.
 
@@ -659,6 +660,11 @@ descriptor even if the operation reports `EINTR` or a late I/O error.
 The adapter exposes that error without retrying the descriptor number.
 [Linux close semantics](https://man7.org/linux/man-pages/man2/close.2.html)
 
+The Linux `dup` adapter returns a new descriptor for the same open
+file description. The file offset is shared and the new descriptor's
+`FD_CLOEXEC` flag is clear. The C header exposes `llmlang_c_dup(int)`.
+[Linux dup semantics](https://man7.org/linux/man-pages/man2/dup.2.html)
+
 Use `libc::errno_get()` and `libc::errno_set(value)` to read and write
 the current slot without exposing a pointer. In an artifact that runs
 the hosted local executor, each task starts with a zeroed slot and
@@ -670,7 +676,7 @@ slot. All three accessors select the same storage. A raw pointer from
 Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
 generated header provides `llmlang_c_openat`, `llmlang_c_read`,
 `llmlang_c_write`, `llmlang_c_close`, `llmlang_c_lseek`,
-`llmlang_c_ftruncate`, and `llmlang_c_truncate`.
+`llmlang_c_ftruncate`, `llmlang_c_truncate`, and `llmlang_c_dup`.
 It also provides `llmlang_c_errno_location` and the
 `LLMLANG_ERRNO` lvalue.
 Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header

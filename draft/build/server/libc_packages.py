@@ -9,11 +9,11 @@ from mcp_client import connect
 
 
 ABI = "linux-x86_64-sysv"
-VERSION = "2.5.8.1.1-io.11"
+VERSION = "2.5.8.1.1-io.12"
 READ = "(fd: I32, buffer: CMutPtr<U8>, count: U64) -> I64"
 WRITE = "(fd: I32, buffer: CConstPtr<U8>, count: U64) -> I64"
-RAW_CLOSE = "(fd: I32) -> I64"
-CLOSE = "(fd: I32) -> I32"
+RAW_FD_SIGNATURE = "(fd: I32) -> I64"
+FD_SIGNATURE = "(fd: I32) -> I32"
 LSEEK = "(fd: I32, offset: I64, whence: I32) -> I64"
 RAW_TRUNCATE = "(path: CConstPtr<U8>, length: I64) -> I64"
 TRUNCATE = "(path: CConstPtr<U8>, length: I64) -> I32"
@@ -67,8 +67,9 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
     syscalls = publish_package(call, "linux.syscalls", {"builtin": builtin}, [
         *export("read", READ, "{ unsafe { builtin::libc_linux_read(fd, buffer, count) } }"),
         *export("write", WRITE, "{ unsafe { builtin::libc_linux_write(fd, buffer, count) } }"),
-        *export("close", RAW_CLOSE, "{ unsafe { builtin::libc_linux_close(fd) } }"),
+        *export("close", RAW_FD_SIGNATURE, "{ unsafe { builtin::libc_linux_close(fd) } }"),
         *export("lseek", LSEEK, "{ unsafe { builtin::libc_linux_lseek(fd, offset, whence) } }"),
+        *export("dup", RAW_FD_SIGNATURE, "{ unsafe { builtin::libc_linux_dup(fd) } }"),
         *export("truncate", RAW_TRUNCATE, "{ unsafe { builtin::libc_linux_truncate(path, length) } }"),
         *export("ftruncate", RAW_FTRUNCATE, "{ unsafe { builtin::libc_linux_ftruncate(fd, length) } }"),
         *export("openat", RAW_OPENAT, "{ unsafe { builtin::libc_linux_openat(dirfd, path, flags, mode) } }"),
@@ -91,7 +92,7 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
                 }}
             }}
         }}""", c_symbol=f"llmlang_c_{name}", c_signature=abi_signature))
-    operations.extend(export("close", CLOSE, """{
+    operations.extend(export("close", FD_SIGNATURE, """{
         unsafe {
             let raw = linux::syscalls::close(fd);
             if raw < 0i64 {
@@ -114,6 +115,17 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
         }
     }""", c_symbol="llmlang_c_lseek",
                              c_signature={"parameters": ["int", "off_t", "int"], "result": "off_t"}))
+    operations.extend(export("dup", FD_SIGNATURE, """{
+        unsafe {
+            let raw = linux::syscalls::dup(fd);
+            if raw < 0i64 {
+                *libc::errno_location() = (-raw) as I32;
+                -1i32
+            } else {
+                raw as I32
+            }
+        }
+    }""", c_symbol="llmlang_c_dup", c_signature={"parameters": ["int"], "result": "int"}))
     for name, signature, operand, c_operand in (
         ("truncate", TRUNCATE, "path", "const_char_ptr"),
         ("ftruncate", FTRUNCATE, "fd", "int"),

@@ -36,6 +36,7 @@ impl Primitive {
                 "fd, offset, whence",
                 "(fd: I32, offset: I64, whence: I32) -> I64",
             ),
+            "libc_linux_dup" => ("libc_linux_dup", Some(32), "fd", "(fd: I32) -> I64"),
             "libc_linux_truncate" => (
                 "libc_linux_truncate",
                 Some(76),
@@ -72,7 +73,7 @@ impl Primitive {
             "libc_linux_openat" => 4,
             "libc_linux_read" | "libc_linux_write" | "libc_linux_lseek" => 3,
             "libc_linux_truncate" | "libc_linux_ftruncate" => 2,
-            "libc_linux_close" | "libc_errno_set" => 1,
+            "libc_linux_close" | "libc_linux_dup" | "libc_errno_set" => 1,
             _ => 0,
         }
     }
@@ -110,6 +111,14 @@ impl Primitive {
                 "result": "raw Linux returns, including negative errno",
                 "posix_cancellation_point": false,
                 "descriptor_effect": "adjusts the open file description offset on success",
+            });
+        }
+        if self.name == "libc_linux_dup" {
+            return json!({
+                "operation": self.name, "syscall_number": 32,
+                "result": "raw Linux returns, including negative errno",
+                "posix_cancellation_point": false,
+                "descriptor_effect": "allocates the lowest free descriptor for the same open file description with close-on-exec cleared",
             });
         }
         if self.name == "libc_linux_truncate" {

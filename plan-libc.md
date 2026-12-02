@@ -84,6 +84,15 @@ The fixture also replaces the pathname after opening the original file.
 descriptor resizes the original. The shared offset and the two
 independent offsets keep their values across both calls.
 
+The [dup fixture](draft/build/server/tests/fixtures/libc_dup.c) verifies
+that the hosted Linux `dup` adapter allocates the lowest free descriptor,
+shares the original description's offset, and clears `FD_CLOEXEC` on
+the new descriptor. The duplicate stays usable after the original is
+closed. Host and generated libc preserve both errno slots on success
+and select their own slot for `EBADF`. The independent LLMLang case
+checks raw and converted errors and reuse of a known free descriptor.
+[RT-10 file identity](research/runtime-and-systems/RT-10/RT-10-POSIX-FILE-IDENTITY-2026-11-25.md)
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.
