@@ -2086,6 +2086,16 @@ impl VisitMut for Lower<'_> {
     }
 
     fn visit_path_mut(&mut self, path: &mut syn::Path) {
+        if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && path.leading_colon.is_none()
+            && path.segments.iter().all(|segment| segment.arguments.is_empty())
+            && matches!(call_spelling(path).as_str(),
+                "TaskChannelSendErrorI64::Closed" | "TaskChannelSendErrorI64::TimedOut")
+        {
+            *path = parse_quote!(__llmlang_local_tasks::#path);
+            self.requirements.local_tasks = true;
+            return;
+        }
         if let Some(first) = path.segments.first().map(|segment| segment.ident.to_string()) {
             self.requirements.requires_io_types |= io_value_type(&first);
             self.requirements.requires_io |= first == "File";

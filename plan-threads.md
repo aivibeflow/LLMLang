@@ -246,6 +246,22 @@ The handoff fixture sleeps on each worker while retaining task-local
 values. The native cancellation test waits for a registered timer on
 the destination before cancelling. It checks timer removal, one cleanup
 with the same task-local addresses, and a cancelled result after cleanup.
+The single-worker local executor test records a pending sleep, a peer
+poll while that timer is armed, and the peer's completion after
+cancellation. A guard around each poll checks that the intervals do
+not overlap.
+
+The local native runtime has a one-slot `I64` channel with a single
+sender and receiver. A blocked send retains its input until the slot
+accepts it. Timeout and receiver closure return that input. Explicit
+receiver closure recovers the queued value, and sender closure allows
+the receiver to drain the slot before reporting end of stream. Polling
+rechecks readiness before testing the deadline. The native fixture
+injects an early wake and checks timeout, closure, and cancellation
+of both waiting endpoints. The checked hosted wrappers in the
+`--local-channel` profile let the authored local pair split the owned
+endpoints, send with a timeout, receive, and close. A task returning an
+endpoint borrow or transferring an endpoint between workers is refused.
 
 ## T14. Implement movable stackful fibers on the initial target
 

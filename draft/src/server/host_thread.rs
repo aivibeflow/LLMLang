@@ -19,6 +19,15 @@ pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
     }
     Some(match spelling {
         "FiberLocalError" => parse_quote!(__llmlang_local_tasks::FiberLocalError),
+        "TaskChannelI64" => parse_quote!(__llmlang_local_tasks::TaskChannelI64),
+        "TaskChannelSenderI64" => parse_quote!(__llmlang_local_tasks::TaskChannelSenderI64),
+        "TaskChannelReceiverI64" => parse_quote!(__llmlang_local_tasks::TaskChannelReceiverI64),
+        "TaskChannelSenderI64Mut" => parse_quote!(&mut __llmlang_local_tasks::TaskChannelSenderI64),
+        "TaskChannelReceiverI64Mut" => parse_quote!(&mut __llmlang_local_tasks::TaskChannelReceiverI64),
+        "TaskChannelSendErrorI64" => parse_quote!(__llmlang_local_tasks::TaskChannelSendErrorI64),
+        "Result<Unit,TaskChannelSendErrorI64>" => {
+            parse_quote!(Result<(), __llmlang_local_tasks::TaskChannelSendErrorI64>)
+        }
         "TaskPairI64" => parse_quote!(__llmlang_local_tasks::TaskPairI64),
         "BlockingResultI64" => parse_quote!(__llmlang_local_tasks::BlockingResultI64),
         "Option<BlockingResultI64>" => parse_quote!(Option<__llmlang_local_tasks::BlockingResultI64>),
@@ -163,6 +172,26 @@ impl Primitive {
                 "task_completion_wait", &["completion"],
                 "async (completion: TaskCompletionRef) -> Unit",
                 "await_terminal_publication_without_taking_result",
+            ),
+            "task_channel_i64" => (
+                "task_channel_i64", &[],
+                "() -> TaskChannelI64",
+                "create_one_local_channel_slot_with_two_owned_endpoints",
+            ),
+            "task_channel_send_i64" => (
+                "task_channel_send_i64", &["sender", "value", "timeout_ms"],
+                "async (sender: TaskChannelSenderI64Mut, value: I64, timeout_ms: U32) -> Result<Unit,TaskChannelSendErrorI64>",
+                "await_capacity_and_return_undelivered_value_on_timeout_or_closure",
+            ),
+            "task_channel_receive_i64" => (
+                "task_channel_receive_i64", &["receiver"],
+                "async (receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
+                "await_a_buffered_value_or_end_of_stream",
+            ),
+            "task_channel_close_i64" => (
+                "task_channel_close_i64", &["receiver"],
+                "(receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
+                "close_the_receiver_and_reclaim_the_buffered_value",
             ),
             "task_sleep_for" => (
                 "task_sleep_for", &["duration_ms"],
