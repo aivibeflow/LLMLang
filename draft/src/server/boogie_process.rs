@@ -152,6 +152,7 @@ pub(super) fn call_worker(
     script: &std::path::Path,
     action: &str,
     input: &Value,
+    mut smt: impl FnMut(&Value) -> super::Result<Value>,
 ) -> super::Result<Value> {
     use super::ServerError;
     use std::io::{BufRead, BufReader, Write};
@@ -180,7 +181,18 @@ pub(super) fn call_worker(
                         return Ok(Some(frame["result"].clone()))
                     }
                     Some("tool") => {
-                        serde_json::to_writer(&mut commands, &run(&frame))?;
+                        let result =
+                            if matches!(frame["action"].as_str(), Some("smt" | "smt-profile")) {
+                                match smt(&frame) {
+                                    Ok(result) => result,
+                                    Err(error) => {
+                                        json!({"status": "error", "message": error.message})
+                                    }
+                                }
+                            } else {
+                                run(&frame)
+                            };
+                        serde_json::to_writer(&mut commands, &result)?;
                         commands.write_all(b"\n")?;
                     }
                     _ => {

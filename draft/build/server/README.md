@@ -38,10 +38,12 @@ backend checks integer and Boolean contracts with Boogie and Z3, replays
 counterexamples, and stores receipts for successful procedures. State
 compatibility, construction and mutation proofs use a Rust-supervised Z3
 SMT-LIB session. The server locates the tools through `BOOGIE`, `Z3`, or
-`PATH`. The [Python worker](scalar_solver.py) checks floating-point contracts.
-Use `--solver-worker` to locate the worker in a deployed checkout and
-`--python` to select its interpreter. Use `--backend` for an external backend
-that implements the original package JSON interface.
+`PATH`. The [Python worker](scalar_solver.py) prepares floating-point formulas
+and interprets models returned by the Rust-supervised Z3 session. The worker
+also checks the bounded hosted concurrency profile. Use `--solver-worker`
+to locate the worker and `--python` to choose its interpreter.
+Use `--backend` for an external backend implementing the original package JSON
+interface.
 
 ### Integration run timings
 

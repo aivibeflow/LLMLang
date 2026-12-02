@@ -327,6 +327,15 @@ impl Sexp {
     fn scalar(&self) -> Result<Value> {
         match self {
             Self::Atom(value) if value == "true" || value == "false" => Ok(json!(value == "true")),
+            Self::Atom(value)
+                if value.strip_prefix("#x").is_some_and(|bits| {
+                    !bits.is_empty() && bits.bytes().all(|bit| bit.is_ascii_hexdigit())
+                }) || value.strip_prefix("#b").is_some_and(|bits| {
+                    !bits.is_empty() && bits.bytes().all(|bit| matches!(bit, b'0' | b'1'))
+                }) =>
+            {
+                Ok(json!(value))
+            }
             Self::Atom(value) => {
                 let number = value
                     .parse::<u64>()
