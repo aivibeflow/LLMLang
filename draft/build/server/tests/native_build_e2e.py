@@ -1598,7 +1598,12 @@ fn main() {
                and row["function"]["impl_hash"] == applied["identities"]["wrapper"] for row in failures), rejected
 
 
-def exercise(executable, directory, qemu=None):
+def check_native_concurrency(client, directory, capture, executable):
+    run_timing.scenario(check_atomics, client, directory, capture, executable)
+    run_timing.scenario(check_host_threads, client, directory, executable)
+
+
+def exercise(executable, directory, qemu=None, suite="all"):
     compiler = Path(directory, "rustc")
     capture = Path(directory, "captured.rs")
     compile_tmp = Path(directory, "compiler-tmp")
@@ -1620,20 +1625,28 @@ def exercise(executable, directory, qemu=None):
     os.environ["RUSTC"] = str(compiler)
     os.environ["TMPDIR"] = str(compile_tmp)
 
-    with server(executable, Path(directory, "state"), Path(directory, "unavailable-python")) as client:
-        builtin = PACKAGES / "builtin"
-        dependency = PACKAGES / "linux.syscalls"
-        stdlib = PACKAGES / "stdlib-0.6.4"
+    builtin = PACKAGES / "builtin"
+    dependency = PACKAGES / "linux.syscalls"
+    stdlib = PACKAGES / "stdlib-0.6.4"
+    original_dependencies = {
+        path: read_package(path)
+        for path in (builtin, dependency, LINUX_CONSTANTS, stdlib, PACKAGES / "stdlib-0.6.0",
+                     PACKAGES / "stdlib", PACKAGES / "stdlib-0.7.0")
+    }
+    state = Path(directory, "state")
+    unavailable_python = Path(directory, "unavailable-python")
+    if suite == "concurrency":
+        with server(executable, state, unavailable_python) as client:
+            check_native_concurrency(client, directory, capture, executable)
+        assert all(read_package(path) == original for path, original in original_dependencies.items())
+        return
+
+    with server(executable, state, unavailable_python) as client:
         hello = EXAMPLES / "0001-hello-world"
         echo_args = EXAMPLES / "0002-echo"
         calculator = EXAMPLES / "0003-calculator"
         syscall_hello = EXAMPLES / "0009-syscall-hello-world"
         balance_transfer = EXAMPLES / "0010-balance-transfer"
-        original_dependencies = {
-            path: read_package(path)
-            for path in (builtin, dependency, LINUX_CONSTANTS, stdlib, PACKAGES / "stdlib-0.6.0",
-                         PACKAGES / "stdlib", PACKAGES / "stdlib-0.7.0")
-        }
         programs = sorted(EXAMPLES.glob("000[4-8]-syscall-*"))
         assert len(programs) == 5
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
@@ -1852,8 +1865,8 @@ def exercise(executable, directory, qemu=None):
                 assert execute(artifact) == (0, b"")
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_simd, client, directory, capture, qemu)
-        run_timing.scenario(check_atomics, client, directory, capture, executable)
-        run_timing.scenario(check_host_threads, client, directory, executable)
+        if suite == "all":
+            check_native_concurrency(client, directory, capture, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
     run_timing.scenario(check_retired_simd_consumer, executable, directory)
     run_timing.scenario(check_stdlib_v11_upgrade, executable, Path(directory), sys.executable)
@@ -1865,7 +1878,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--qemu", help="Run the SIMD artifact with SSE4a enabled and disabled")
+    parser.add_argument("--suite", choices=("all", "packages", "concurrency"), default="all",
+                        help="Run the whole suite, the package checks, or the native concurrency checks")
     args = parser.parse_args()
-    with run_timing.run("native-build-e2e"), tempfile.TemporaryDirectory() as directory:
-        exercise(args.server.resolve(), directory, args.qemu)
-    print("Native package build, reachability, execution, and read-only package checks passed")
+    label = "native-build-e2e" if args.suite == "all" else f"native-build-e2e-{args.suite}"
+    with run_timing.run(label), tempfile.TemporaryDirectory() as directory:
+        exercise(args.server.resolve(), directory, args.qemu, args.suite)
+    if args.suite == "all":
+        print("Native package build, reachability, execution, and read-only package checks passed")
+    else:
+        print(f"Native MCP suite passed ({args.suite})")
