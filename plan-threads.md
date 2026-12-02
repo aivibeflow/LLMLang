@@ -145,8 +145,11 @@ The [local executor](draft/src/server/native_local_tasks.rs) installs
 the active task context across polling and frame cleanup. The
 [libc fixture](draft/build/server/tests/libc_io_target.py) exercises
 distinct task values, nested await, and restoration of worker TLS.
-General FLS keys and one shared runtime provider across artifacts
-remain pending.
+The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
+checks the same provider across a generated hosted executable and C
+shared library. Both optimization levels preserve the active task address
+through a synchronous C callback and restore the worker slot afterward.
+General FLS keys and stackful context selection remain pending.
 
 ## T12. Implement pinned stackful fibers
 
