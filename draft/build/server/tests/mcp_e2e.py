@@ -1776,6 +1776,16 @@ def check_structure_declarations(client, executable, root, python):
         structure("pair", "records.Pair", [member("first", "I32"), member("second", "U8")]),
         structure("axes", "records.Axes", [member("x", "I32"), member("y", "U8")]),
         structure("reordered", "records.Reordered", [member("y", "U8"), member("x", "I32")]),
+        structure("left", "records.Left", [member("left_tag", "I32")], parents=[
+            {"name": "pair", "struct_impl_hash": local("pair")},
+        ]),
+        structure("right", "records.Right", [member("right_tag", "I32")], parents=[
+            {"name": "pair", "struct_impl_hash": local("pair")},
+        ]),
+        structure("diamond", "records.Diamond", [member("tag", "I32")], parents=[
+            {"name": "left", "struct_impl_hash": local("left")},
+            {"name": "right", "struct_impl_hash": local("right")},
+        ]),
         structure("owned", "records.Owned", [member("value", "I64")], copy_policy="forbidden"),
         structure("owned_wrapper", "records.OwnedWrapper", [
             member("owned", {"struct_impl_hash": local("owned")}),
@@ -1820,6 +1830,12 @@ def check_structure_declarations(client, executable, root, python):
         ("copyable-with-forbidden-parent", [structure("bad", "records.Bad", [], parents=[
             {"name": "parent", "struct_impl_hash": ids["owned_wrapper"]},
         ])], "member parent has copy policy forbidden"),
+        ("redefined-parent-field", [structure("bad", "records.Bad", [member("first", "I32")], parents=[
+            {"name": "base", "struct_impl_hash": ids["pair"]},
+        ])], "redefines inherited field first"),
+        ("redefined-transitive-field", [structure("bad", "records.Bad", [member("second", "I32")], parents=[
+            {"name": "diamond", "struct_impl_hash": ids["diamond"]},
+        ])], "redefines inherited field second"),
         ("empty-c-record", [structure("bad", "records.Bad", [])], "requires a nonempty record"),
         ("missing", [structure("bad", "records.Bad", [member("x", {"struct_impl_hash": "0"*64})])],
          "missing structure pin"),

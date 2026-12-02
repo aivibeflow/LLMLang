@@ -7,6 +7,7 @@ import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
 from libc_packages import EDITION, ERRNO, READ, export, publish, publish_package
+from pthread_target import check_pthreads, run_posix_cancellation_control
 
 
 def check_libc_io(executable, root, python):
@@ -27,6 +28,8 @@ def check_libc_io(executable, root, python):
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
             run_hosted(root, hosted)
+            run_interrupted_io(root, hosted, optimize)
+            run_posix_cancellation_control(root, hosted, optimize)
             output = fresh.call("build_package", {
                 "snapshot_id": independent["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
             })
@@ -54,8 +57,18 @@ def check_libc_io(executable, root, python):
             assert ("llmlang_c_current_errno" not in dynamic_symbols) == removed_symbol, dynamic_symbols
             header = Path(output["header"]).read_text()
             assert ("llmlang_c_current_errno(" not in header) == removed_symbol, header
-    from pthread_target import check_pthreads
     check_pthreads(executable, root, python, packages)
+
+
+def run_interrupted_io(root, output, optimize):
+    source = Path(__file__).with_name("fixtures") / "posix_interrupt_io.c"
+    binary = root / "posix_interrupt_io"
+    subprocess.run([
+        "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
+        "-O2" if optimize else "-O0", "-include", output["header"],
+        source, output["artifact"], "-o", binary,
+    ], check=True, timeout=30)
+    subprocess.run([binary], check=True, timeout=15)
 
 
 def check_export_table(client, libc):
@@ -214,8 +227,11 @@ def author_independent(client, packages):
          "expected_implementation": None},
     ]))
     report = client.call("verify_workspace", scope(edited))["report"]["report"]
-    assumed = {row["primitive"] for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
-    assert {"builtin__libc_linux_read", "builtin__libc_linux_write", "builtin__libc_errno_location"} <= assumed
+    assumed = {row["primitive"]: row["primitive_contract"]
+               for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
+    for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write"):
+        assert assumed[primitive]["posix_cancellation_point"] is False, assumed
+    assert "builtin__libc_errno_location" in assumed, assumed
     return client.call("commit_workspace", scope(edited))
 
 
