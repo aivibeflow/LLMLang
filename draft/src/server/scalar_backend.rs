@@ -1,6 +1,6 @@
 //! Prepare canonical scalar programs and assemble reports from the solver worker.
 
-use super::{contract_frontend, scalar_frontend, Result, ServerError};
+use super::{boogie_lower, contract_frontend, scalar_frontend, Result, ServerError};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -362,6 +362,7 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
     let mut identities = Map::new();
     let mut instances = BTreeMap::<&str, BTreeMap<&str, contract_frontend::Contract>>::new();
     let mut provided_hashes = BTreeMap::new();
+    let mut boogie_contracts = Map::new();
     for (&(implementation, required), alias) in &aliases {
         let row = functions
             .get(implementation)
@@ -387,6 +388,15 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
             }
         }
         provided_hashes.insert(alias.clone(), typed[provided].hash.clone());
+        let provider = &typed[provided];
+        let public = &typed[required];
+        boogie_contracts.insert(
+            alias.clone(),
+            json!({
+                "provided": {"hash": provider.hash, "ir": provider.ir},
+                "public": {"hash": public.hash, "ir": public.ir},
+            }),
+        );
         identities.insert(
             alias.clone(),
             json!({
@@ -424,6 +434,7 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
     Ok(Projection {
         program,
         contracts: instances_json(|contract| &contract.canonical),
+        boogie_contracts: Value::Object(boogie_contracts),
         contract_ir: instances_json(|contract| &contract.ir),
         identities,
         calls,
@@ -433,6 +444,7 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
 struct Projection {
     program: Value,
     contracts: Value,
+    boogie_contracts: Value,
     contract_ir: Value,
     identities: Map<String, Value>,
     calls: Vec<Value>,
@@ -494,9 +506,20 @@ pub(super) fn handle(
     }
     let manifest = &package["manifest"];
     let worker = if has_functions || has_float {
+        let boogie_input = if has_functions && action == "verify" {
+            match super::run_timing::measure("backend-detail", "lower Boogie obligations", || {
+                boogie_lower::lower(&projection.program, &projection.boogie_contracts)
+            }) {
+                Ok(input) => input,
+                Err(error) => json!({"unsupported": error.message}),
+            }
+        } else {
+            Value::Null
+        };
         solve(json!({
             "action": action,
             "program": projection.program, "contracts": projection.contracts,
+            "boogie_input": boogie_input,
             "identities": projection.identities,
             "floating_jobs": request["floating_jobs"],
             "proof_cache": request["proof_cache"],

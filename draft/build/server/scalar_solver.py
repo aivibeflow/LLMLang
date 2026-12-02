@@ -51,7 +51,7 @@ def scalar_report(request, cache, reply, tools_runner):
         }
     reply["scalar_report"] = verify.verify(
         request["program"], definitions, boogie=os.environ.get("BOOGIE", "boogie"),
-        z3=os.environ.get("Z3"), timeout=30, cache=cache, tools_runner=tools_runner,
+        z3=os.environ.get("Z3"), timeout=30, cache=cache, tools_runner=tools_runner, prepared=request["boogie_input"],
     )
 
 def handle(request, tools_runner=None):

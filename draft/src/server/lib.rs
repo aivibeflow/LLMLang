@@ -1,5 +1,6 @@
 //! Local, single-principal LLMLang package authoring service.
 
+mod boogie_lower;
 mod boogie_process;
 mod c_abi;
 mod contract_frontend;
