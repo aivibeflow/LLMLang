@@ -8,6 +8,7 @@ import subprocess
 from mcp_e2e import apply_request, local, scope, server
 from atomic_builtins import EDITION, publish
 from c_import_target import make_archive
+from libc_packages import export, publish_package
 from run_timing import step
 
 
@@ -252,6 +253,59 @@ def check_local_tasks(executable, root, python):
     assert originals == [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
                          for package in paths]
     check_protocol(root)
+    check_scoped_movable_join_source(executable, root)
+
+
+def check_scoped_movable_join_source(executable, root):
+    python = root / "unavailable-python"
+    with server(executable, root / "scoped-join-author", python) as client:
+        builtin = publish(client.call, host_threads=True, movable_scope=True)
+        app = publish_package(client.call, "scoped_movable_join", {"builtin": builtin}, [
+            *export("child", "async () -> I64", "{ 41i64 }"),
+            *export("join_for", "async (child: MovableChildI64Mut) -> I64", """{
+                let view = builtin::task_movable_child_completion(child);
+                if !builtin::task_completion_wait_for(&view, 5000u32).await { return -1i64; }
+                match builtin::task_take_movable_result_i64(child) {
+                    Ok(Some(Some(value))) => value,
+                    _ => -2i64,
+                }
+            }"""),
+            *export("main", "() -> ExitStatus", """{
+                let result = builtin::task_run_movable_scope_i64(|scope| {
+                    let mut child = match builtin::task_submit_movable_child_i64(scope, scoped_movable_join::child()) {
+                        Some(child) => child,
+                        None => return -3i64,
+                    };
+                    let joined = builtin::thread_run_scoped_i64(|| {
+                        match builtin::task_run_pair_i64(
+                            scoped_movable_join::join_for(&mut child), scoped_movable_join::child()) {
+                            Some(pair) => pair.first,
+                            None => -4i64,
+                        }
+                    }, || {});
+                    match joined {
+                        Ok(41i64) => match builtin::task_take_movable_result_i64(&mut child) {
+                            Err(_) => 0i64,
+                            _ => -5i64,
+                        },
+                        _ => -6i64,
+                    }
+                });
+                match result { Some(0i64) => 0, _ => 1 }
+            }"""),
+        ])
+    with server(executable, root / "scoped-join-fresh", python) as client:
+        for snapshot in (builtin, app):
+            imported = client.call("import_package", {"path": snapshot["package_path"]})
+            assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
+        for optimize in (False, True):
+            level = 3 if optimize else 0
+            with step("scenario", f"scoped movable async join build O{level}"):
+                artifact = client.call("build_package", {
+                    "snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                })["artifact"]
+            with step("scenario", f"scoped movable async join run O{level}"):
+                subprocess.run([artifact], check=True, timeout=10)
 
 
 def run_foreign_probe(root, output):
