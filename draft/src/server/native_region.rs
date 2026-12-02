@@ -882,12 +882,29 @@ pub(super) fn static_update_job(
     }
     let mut after: BTreeMap<_, _> = before.iter()
         .map(|(field, value)| (field.clone(), json!(value))).collect();
-    for statement in writes {
+    let mut arithmetic = Vec::new();
+    for (index, statement) in writes.iter().enumerate() {
         let Stmt::Expr(Expr::Assign(write), Some(_)) = statement else { return None };
         let path = scalar_path(&write.left, arguments[0])?;
-        *after.get_mut(&path)? = match &input {
-            Some((name, _, _)) if local(&write.right, arguments[1]) => {
+        let current = after.get_mut(&path)?;
+        *current = match (&input, write.right.as_ref()) {
+            (Some((name, _, _)), value) if local(value, arguments[1]) => {
                 json!({"parameter": name.unraw().to_string()})
+            }
+            (Some((name, _, _)), Expr::Binary(binary))
+                if scalar_path(&binary.left, arguments[0]).as_deref() == Some(path.as_str())
+                    && local(&binary.right, arguments[1]) =>
+            {
+                let operator = match binary.op {
+                    BinOp::Add(_) => "add",
+                    BinOp::Sub(_) => "sub",
+                    _ => return None,
+                };
+                let value = json!({
+                    "operator": operator, "base": current.as_i64()?, "parameter": name.unraw().to_string(),
+                });
+                arithmetic.push(json!({"step": index + 1, "field": path, "value": value}));
+                value
             }
             _ => json!(i64_literal(&write.right)?),
         };
@@ -900,6 +917,9 @@ pub(super) fn static_update_job(
     });
     if let Some((name, low, high)) = input {
         job["input_range"] = json!({"parameter": name.unraw().to_string(), "minimum": low, "maximum": high});
+    }
+    if !arithmetic.is_empty() {
+        job["arithmetic"] = json!(arithmetic);
     }
     Some(job)
 }

@@ -171,6 +171,14 @@ inputs, executes both endpoints after fresh import, and reports a concrete
 input and candidate for a weaker guard. Missing guards, empty ranges and a
 different update request block commit as unsupported.
 
+The guarded transfer variant subtracts the request from one field and adds
+it to another. Each assignment uses the field's own known `I64` value.
+The fixture proves both arithmetic bounds and conservation, shows the
+precise addition step when the destination would overflow, and reports
+the concrete candidate when a contract fails with representable values.
+A fresh build proves the five obligations. The optimized build reuses
+them and executes the same boundary cases.
+
 A synchronous scalar reader can borrow an admitted region through an exact
 `managed_region` parameter. The signature pins the record and domain plus
 the complete role mapping. Its body reads one mapped scalar from the

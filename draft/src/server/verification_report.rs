@@ -185,6 +185,8 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
                 if evidence["check_boundary"] == "observation" => "state-invariant-on-observation",
             (Some("structure_mutation"), Some("REJECTED")) => "state-contract-on-mutation",
             (Some("structure_mutation"), Some("UNKNOWN")) => "unknown-state-on-mutation",
+            (Some("managed_region_update"), Some("REJECTED"))
+                if evidence["phase"] == "arithmetic" => "managed-arithmetic-out-of-range",
             (Some("managed_region_update"), Some("REJECTED")) => "managed-publication-rejected",
             (Some("managed_region_update"), Some("UNKNOWN")) => "unknown-managed-publication",
             _ => continue,

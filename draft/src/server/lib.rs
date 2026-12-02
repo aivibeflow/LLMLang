@@ -2298,7 +2298,8 @@ fn safe_name(value: &str) -> Result<()> {
 fn managed_boundary_count(job: &Value) -> usize {
     job["rules"].as_array().expect("extracted managed rules").iter()
         .map(|rule| 1 + usize::from(rule["kind"] == "invariant"))
-        .sum()
+        .sum::<usize>()
+        + job["arithmetic"].as_array().map_or(0, Vec::len)
 }
 
 fn hash(value: &impl Serialize) -> Result<String> {

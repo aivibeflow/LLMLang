@@ -296,6 +296,31 @@ fn prove(
     Ok(())
 }
 
+fn managed_value(value: &Value, arguments: &BTreeMap<String, String>) -> Result<String> {
+    let Some(parameter) = value.get("parameter") else { return constant(value) };
+    let argument = value_at(arguments, text(parameter)?)?;
+    let Some(operator) = value.get("operator") else { return Ok(argument) };
+    let operator = match text(operator)? {
+        "add" => "+",
+        "sub" => "-",
+        _ => return Err(invalid("unsupported managed checked arithmetic")),
+    };
+    Ok(format!("({operator} {} {argument})", constant(&value["base"])?))
+}
+
+fn managed_counterexample(value: &Value, arguments: &Value) -> Result<Value> {
+    let Some(parameter) = value.get("parameter") else { return Ok(value.clone()) };
+    let argument = &arguments[text(parameter)?];
+    let Some(operator) = value.get("operator") else { return Ok(argument.clone()) };
+    let base = value["base"].as_i64().ok_or_else(|| invalid("invalid managed arithmetic base"))?;
+    let input = argument.as_i64().ok_or_else(|| invalid("invalid managed arithmetic witness"))?;
+    match text(operator)? {
+        "add" => base.checked_add(input),
+        "sub" => base.checked_sub(input),
+        _ => None,
+    }.map(|result| json!(result)).ok_or_else(|| invalid("managed publication witness is outside I64"))
+}
+
 fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) -> Result<Vec<Value>> {
     let mut script = String::new();
     let mut arguments = BTreeMap::new();
@@ -308,9 +333,32 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
     }
     let models = if arguments.is_empty() { &[][..] } else { &[("arguments", &arguments)] };
     let mut evidence = Vec::new();
+    let low = constant(&json!(i64::MIN))?;
+    let high = constant(&json!(i64::MAX))?;
+    for arithmetic in job["arithmetic"].as_array().into_iter().flatten() {
+        let expression = managed_value(&arithmetic["value"], &arguments)?;
+        let guarantee = format!("(<= {low} {expression} {high})");
+        let field = text(&arithmetic["field"])?;
+        let mut row = json!({
+            "kind": "managed_region_update", "phase": "arithmetic",
+            "implementation_hash": job["implementation_hash"],
+            "struct_impl_hash": job["struct_impl_hash"], "contract_hash": job["contract_hash"],
+            "check_boundary": "transaction_commit", "role_mapping": job["role_mapping"],
+            "input_range": job["input_range"], "step": arithmetic["step"],
+            "writes": [field.split('.').collect::<Vec<_>>()], "arithmetic": arithmetic["value"],
+        });
+        prove(solver, &script, guarantee, models, &mut row, deadline)?;
+        if row["status"] == "REJECTED" {
+            row["before"] = job["before"].clone();
+        }
+        evidence.push(row);
+    }
+    let publication_safe = evidence.iter().all(|row| row["status"] == "VERIFIED");
     for rule in list(&job["rules"])? {
         for phase in ["admission", "publication"] {
-            if phase == "admission" && rule["kind"] != "invariant" {
+            if (phase == "admission" && rule["kind"] != "invariant")
+                || (phase == "publication" && !publication_safe)
+            {
                 continue;
             }
             let guarantee = term(&rule["predicate"], &mut |operand| {
@@ -326,12 +374,7 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
                 } else {
                     "after"
                 };
-                let value = &job[state][path];
-                if let Some(parameter) = value.get("parameter") {
-                    value_at(&arguments, text(parameter)?)
-                } else {
-                    constant(value)
-                }
+                managed_value(&job[state][path], &arguments)
             })?;
             let mut row = base_result(job, rule, "managed_region_update");
             row["phase"] = json!(phase);
@@ -342,13 +385,14 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
             prove(solver, &script, guarantee, models, &mut row, deadline)?;
             if row["status"] == "REJECTED" {
                 row["before"] = job["before"].clone();
-                let mut after = job["after"].clone();
-                for value in after.as_object_mut().expect("exact candidate fields").values_mut() {
-                    if let Some(parameter) = value.get("parameter") {
-                        *value = row["arguments"][text(parameter)?].clone();
-                    }
+                if publication_safe {
+                    let after: Map<String, Value> = obj(&job["after"])?.iter()
+                        .map(|(field, value)| {
+                            Ok((field.clone(), managed_counterexample(value, &row["arguments"])?))
+                        })
+                        .collect::<Result<_>>()?;
+                    row["after"] = Value::Object(after);
                 }
-                row["after"] = after;
             }
             evidence.push(row);
         }
