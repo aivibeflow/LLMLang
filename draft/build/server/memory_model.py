@@ -361,6 +361,10 @@ def _atomic_observations(events, rf, dependencies, guards):
     for name, event in events.items():
         if event.writes and event.location.atomic:
             nodes.add((name, "write"))
+            if event.reads:
+                # A successful comparison's write depends on its read even
+                # with a literal desired value. Failure has no write node.
+                edges.add(((name, "read"), (name, "write")))
             if isinstance(event.value, Observed):
                 edges.add(((event.value.read, "read"), (name, "write")))
     edges.update(((read, "read"), (writer, "write")) for read, writer in dependencies

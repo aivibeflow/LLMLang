@@ -25,15 +25,16 @@ pub struct ManagedReadType<'a> {
     pub domain: &'a str,
     pub record: &'a str,
     pub mapping: &'a serde_json::Map<String, Value>,
+    pub owned: bool,
 }
 
 pub fn managed_read_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
     let Some(region) = kind.get("managed_region") else { return Ok(None) };
-    let invalid_type = || invalid("managed read type requires a shared mode and exact domain, record and role_mapping");
+    let invalid_type = || invalid("managed read type requires a shared or owned mode and exact domain, record and role_mapping");
     let exact = |value: &Value| value.as_str().is_some_and(|pin| super::check_hash(pin).is_ok());
     if kind.as_object().is_none_or(|fields| fields.len() != 1)
         || region.as_object().is_none_or(|fields| fields.len() != 4)
-        || region["mode"] != "shared"
+        || !matches!(region["mode"].as_str(), Some("shared" | "owned"))
         || !exact(&region["domain_contract_hash"])
         || region["record"].as_object().is_none_or(|fields| fields.len() != 1)
         || !exact(&region["record"]["struct_impl_hash"])
@@ -50,7 +51,18 @@ pub fn managed_read_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
         domain: region["domain_contract_hash"].as_str().unwrap(),
         record: region["record"]["struct_impl_hash"].as_str().unwrap(),
         mapping,
+        owned: region["mode"] == "owned",
     }))
+}
+
+/// The optional owned result of a closed managed-region admission.
+pub fn managed_option_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
+    let Some(value) = kind.get("option") else { return Ok(None) };
+    let Some(handle) = managed_read_type(value)? else { return Ok(None) };
+    if kind.as_object().is_none_or(|fields| fields.len() != 1) || !handle.owned {
+        return Err(invalid("a managed optional result requires one owned region type"));
+    }
+    Ok(Some(handle))
 }
 
 fn contains_managed_region(kind: &Value) -> bool {
@@ -437,6 +449,20 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         }
     }
 
+    fn channel_borrow(kind: &str) -> bool {
+        matches!(kind, "TaskChannelSenderI64Mut" | "TaskChannelReceiverI64Mut")
+    }
+
+    fn contains_channel_borrow(kind: &Value) -> bool {
+        match kind {
+            Value::String(name) => name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                .any(channel_borrow),
+            Value::Array(values) => values.iter().any(contains_channel_borrow),
+            Value::Object(fields) => fields.values().any(contains_channel_borrow),
+            _ => false,
+        }
+    }
+
     fn validate_constant_references(kind: &Value, supported: bool) -> Result<()> {
         match kind {
             Value::String(name) if name.contains("Enum<") => {
@@ -523,17 +549,45 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         .as_array()
         .expect("canonical parameters");
     if contains_managed_region(typed) {
-        let [parameter] = parameters.as_slice() else {
-            return Err(invalid("a managed projection requires one shared region parameter"));
-        };
+        let invalid_projection = || invalid(
+            "a managed region read requires a synchronous projection of one region to a scalar or record",
+        );
+        let result = &typed["result"];
+        let factory = managed_option_type(result)?.is_some();
         if manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION
             || typed.get("callable_kind").is_some()
             || typed.get("type_parameters").is_some()
             || typed["safety"] == "unsafe"
-            || !matches!(typed["result"].as_str(), Some("I64" | "U64" | "Bool"))
-            || managed_read_type(&parameter["type"])?.is_none()
         {
-            return Err(invalid("a managed region read requires a synchronous projection of one shared region to a scalar"));
+            return Err(invalid_projection());
+        }
+        if factory {
+            if !parameters.is_empty() {
+                return Err(invalid("a managed region factory takes no parameters"));
+            }
+        } else {
+            let [parameter] = parameters.as_slice() else {
+                return Err(invalid("a managed projection requires one exact region parameter"));
+            };
+            let Some(handle) = managed_read_type(&parameter["type"])? else {
+                return Err(invalid_projection());
+            };
+            if managed_read_type(result)?.is_some() {
+                if !handle.owned {
+                    return Err(invalid_projection());
+                }
+                if result != &parameter["type"] {
+                    return Err(invalid("a managed result requires an identical owned region parameter"));
+                }
+            } else {
+                let scalar = matches!(result.as_str(), Some("I64" | "U64" | "Bool"));
+                if handle.owned && !scalar {
+                    return Err(invalid("a managed region read with an owned handle must return a scalar"));
+                }
+                if !scalar && result.get("struct_impl_hash").is_none() {
+                    return Err(invalid_projection());
+                }
+            }
         }
     }
     if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
@@ -569,6 +623,14 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         }))
     {
         return Err(invalid("movable fiber cancellation request borrows are synchronous parameter types"));
+    }
+    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && (contains_channel_borrow(&typed["result"]) || parameters.iter().any(|parameter| {
+            let kind = &parameter["type"];
+            contains_channel_borrow(kind) && !kind.as_str().is_some_and(channel_borrow)
+        }))
+    {
+        return Err(invalid("task channel borrows are direct parameter types"));
     }
     if matches!(typed["result"].as_str().and_then(|name| super::atomic_type(&manifest.language_version, name)),
         Some((super::AtomicType::Borrow, _))

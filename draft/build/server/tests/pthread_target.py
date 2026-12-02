@@ -153,6 +153,70 @@ static void *entry(void *ptr) {{
     return &state->output;
 }}
 
+struct JoinAttempt {{
+    struct State *state;
+    uint64_t token;
+    unsigned cleanups_before;
+    int marker;
+    int status;
+    uintptr_t slot;
+}};
+
+static void *concurrent_join(void *arg) {{
+    struct JoinAttempt *attempt = arg;
+    struct State *state = attempt->state;
+    attempt->slot = (uintptr_t)llmlang_c_errno_location();
+    assert(LLMLANG_ERRNO == 0);
+    LLMLANG_ERRNO = attempt->marker;
+    errno = EDOM;
+    void *result = &attempt->marker;
+    attempt->status = join(attempt->token, &result);
+    assert(LLMLANG_ERRNO == attempt->marker && errno == EDOM);
+    if (attempt->status == ESRCH) {{
+        assert(result == &attempt->marker);
+        assert(atomic_load_explicit(&cleaned, memory_order_relaxed) == attempt->cleanups_before);
+        assert(pthread_mutex_lock(&state->lock) == 0);
+        state->proceed = true;
+        assert(pthread_cond_broadcast(&state->change) == 0);
+        assert(pthread_mutex_unlock(&state->lock) == 0);
+    }} else {{
+        assert(attempt->status == 0);
+        assert(result == &state->output && *(int *)result == 42);
+        assert(atomic_load_explicit(&cleaned, memory_order_relaxed) == attempt->cleanups_before + 1);
+    }}
+    return NULL;
+}}
+
+static void check_concurrent_joins(void) {{
+    struct State state = {{
+        .lock = PTHREAD_MUTEX_INITIALIZER, .change = PTHREAD_COND_INITIALIZER, .input = 21,
+    }};
+    unsigned cleanups_before = atomic_load_explicit(&cleaned, memory_order_relaxed);
+    uint64_t token;
+    assert(start(&token, NULL, entry, &state) == 0);
+    assert(pthread_mutex_lock(&state.lock) == 0);
+    while (state.waits == 0)
+        assert(pthread_cond_wait(&state.change, &state.lock) == 0);
+    assert(pthread_mutex_unlock(&state.lock) == 0);
+
+    /* Only the contender that receives ESRCH can release the held worker. */
+    struct JoinAttempt attempts[] = {{
+        {{ .state = &state, .token = token, .cleanups_before = cleanups_before, .marker = 83 }},
+        {{ .state = &state, .token = token, .cleanups_before = cleanups_before, .marker = 84 }},
+    }};
+    pthread_t contenders[2];
+    for (unsigned index = 0; index < 2; ++index)
+        assert(pthread_create(&contenders[index], NULL, concurrent_join, &attempts[index]) == 0);
+    for (unsigned index = 0; index < 2; ++index)
+        assert(pthread_join(contenders[index], NULL) == 0);
+    assert((attempts[0].status == 0 && attempts[1].status == ESRCH) ||
+           (attempts[1].status == 0 && attempts[0].status == ESRCH));
+    assert(attempts[0].slot != attempts[1].slot);
+    assert(attempts[0].slot != state.slot && attempts[1].slot != state.slot);
+    assert(pthread_cond_destroy(&state.change) == 0);
+    assert(pthread_mutex_destroy(&state.lock) == 0);
+}}
+
 static void *unexpected_entry(void *arg) {{
     (void)arg;
     abort();
@@ -163,8 +227,9 @@ int main(int argc, char **argv) {{
     LLMLANG_ERRNO = 72;
     uint64_t token = UINT64_MAX;
     if (argc > 1) {{
+        errno = EDOM;
         assert(start(&token, NULL, unexpected_entry, NULL) == EAGAIN);
-        assert(token == UINT64_MAX && LLMLANG_ERRNO == 72);
+        assert(token == UINT64_MAX && LLMLANG_ERRNO == 72 && errno == EDOM);
         return 0;
     }}
     assert(start(NULL, NULL, unexpected_entry, NULL) == EINVAL);
@@ -207,6 +272,8 @@ int main(int argc, char **argv) {{
     assert(join(token, NULL) == 0);
     assert(state.waits == 0 && state.output == 42);
     assert(atomic_load_explicit(&cleaned, memory_order_relaxed) == 2);
+    check_concurrent_joins();
+    assert(atomic_load_explicit(&cleaned, memory_order_relaxed) == 3);
     assert(llmlang_c_language_thread() == 57 && LLMLANG_ERRNO == 72);
     assert(pthread_key_delete(cleanup_key) == 0);
     assert(pthread_cond_destroy(&state.change) == 0);
@@ -221,11 +288,27 @@ int main(int argc, char **argv) {{
     with step("command", f"run-pthread-consumer-{level}"):
         subprocess.run([binary], check=True, timeout=10)
     build_start_fault(root, binary, level)
+    run_pthread_fault(root, binary, level, "join-errno", """
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <errno.h>
+#include <pthread.h>
+#include <stdlib.h>
+
+int pthread_join(pthread_t thread, void **result)
+{
+    int (*join)(pthread_t, void **) = dlsym(RTLD_NEXT, "pthread_join");
+    if (join == NULL)
+        abort();
+    int status = join(thread, result);
+    errno = EAGAIN;
+    return status;
+}
+""")
 
 
 def build_start_fault(root, binary, level):
-    injector = root / "pthread_fault.c"
-    injector.write_text("""
+    run_pthread_fault(root, binary, level, "start", """
 #include <errno.h>
 #include <pthread.h>
 int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
@@ -234,13 +317,19 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
     (void)attr;
     (void)entry;
     (void)context;
+    errno = EBUSY;
     return EAGAIN;
 }
-""")
-    library = root / f"libpthread_fault_{level}.so"
-    with step("command", f"compile-pthread-start-fault-{level}"):
-        subprocess.run(["cc", f"-{level}", "-shared", "-fPIC", injector, "-o", library],
+""", "expect-failure")
+
+
+def run_pthread_fault(root, binary, level, name, source, *arguments):
+    injector = root / f"pthread_{name}_fault.c"
+    injector.write_text(source)
+    library = root / f"libpthread_{name}_fault_{level}.so"
+    with step("command", f"compile-pthread-{name}-fault-{level}"):
+        subprocess.run(["cc", f"-{level}", "-shared", "-fPIC", injector, "-ldl", "-o", library],
                        check=True, timeout=30)
-    with step("command", f"run-pthread-start-fault-{level}"):
-        subprocess.run([binary, "expect-failure"], check=True, timeout=10,
+    with step("command", f"run-pthread-{name}-fault-{level}"):
+        subprocess.run([binary, *arguments], check=True, timeout=10,
                        env={**os.environ, "LD_PRELOAD": str(library)})

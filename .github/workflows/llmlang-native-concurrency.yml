@@ -1,0 +1,37 @@
+name: LLMLang native concurrency
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-concurrency:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python solver
+        run: python -m pip install z3-solver==4.13.3.0
+      - name: Install Rust
+        run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Build the draft server
+        run: python -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml
+      - name: Run native atomics and hosted threads through MCP
+        run: |
+          export RUSTUP_TOOLCHAIN=1.85.1
+          python -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite concurrency
+      - name: Save native concurrency timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-native-concurrency-timings
+          path: draft/build/server/target/timings/*.jsonl
+          if-no-files-found: ignore

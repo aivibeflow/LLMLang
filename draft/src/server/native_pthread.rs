@@ -18,6 +18,31 @@ mod __llmlang_pthread {
 
     type CEntry = unsafe extern "C" fn(*mut c_void) -> *mut c_void;
 
+    extern "C" {
+        fn __errno_location() -> *mut i32;
+    }
+
+    struct HostErrno {
+        slot: *mut i32,
+        saved: i32,
+    }
+
+    impl HostErrno {
+        fn preserve() -> Self {
+            // These synchronous adapters stay on the calling OS thread.
+            unsafe {
+                let slot = __errno_location();
+                Self { slot, saved: slot.read() }
+            }
+        }
+    }
+
+    impl Drop for HostErrno {
+        fn drop(&mut self) {
+            unsafe { self.slot.write(self.saved) };
+        }
+    }
+
     struct TransferPointer(*mut c_void);
 
     // The unsafe C boundary requires the context to remain valid on the worker
@@ -39,6 +64,7 @@ mod __llmlang_pthread {
         entry: Option<CEntry>,
         context: *mut c_void,
     ) -> i32 {
+        let _host_errno = HostErrno::preserve();
         let Some(entry) = entry else { return EINVAL };
         if output.is_null() {
             return EINVAL;
@@ -62,6 +88,7 @@ mod __llmlang_pthread {
     }
 
     pub unsafe fn thread_pthread_join(id: u64, output: *mut *mut c_void) -> i32 {
+        let _host_errno = HostErrno::preserve();
         let handle = {
             let mut threads = THREADS.lock().unwrap();
             let Some(handle) = threads.get(&id) else {

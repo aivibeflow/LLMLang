@@ -149,7 +149,23 @@ results. A bounded monotonic deadline can wake a parked stackless
 waiter. Ready wins over deadline at the decision point, and cancellation
 before poll takes precedence over either outcome. The timed fixture
 checks that a target can settle normally after its observer times out.
+The hosted stackless forced-ready adapter yields once after observing
+readiness and rechecks before delivery. The source fixture distinguishes
+the fast and forced paths and cancels a waiter during the forced yield.
 General joins remain pending.
+
+The hosted movable scope accepts a monotonic cancellation request through
+one scoped child handle. The handoff fixture checks that a parked child
+settles as cancelled, a sibling keeps its normal outcome, and admission
+stays open. The native harness keeps cleanup pending while it verifies
+that the request leaves the exclusive result claim intact.
+The hosted current-task query reads that request inside the active interval.
+The local and movable fixtures observe a request and still return a normal
+result. The hosted C callback fixture checks refusal in a foreign frame.
+The hosted stackless cancellation checkpoint exits through an explicit
+await. The fixtures distinguish an ordinary return after a query from
+cancellation at the checkpoint and observe nested frame cleanup before
+terminal readiness.
 
 ## T11. Implement FLS and the shared `errno` context
 
@@ -167,13 +183,18 @@ The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 checks the same provider across a generated hosted executable and C
 shared library. Both optimization levels preserve the active task address
 through a synchronous C callback and restore the worker slot afterward.
-The native executor also carries a single lazily initialized task-local
-I64 slot. The native harness checks a scoped exclusive callback, stable
-address and value through nested await and handoff, isolated child and
-worker values, and access during fiber cancellation cleanup. The
-executor clears the slot before publishing terminal readiness. The opt-in
-`task_local_with_i64` builtin lends this slot to a synchronous source
-callback with restricted access to the dereferenced scalar. The
+The native executor carries two fixed, independently borrowed and lazily
+initialized task-local I64 slots. The native harness checks stable
+addresses and values across handoff, nested access to different keys,
+rejected reentry of the same key, and refusal to switch with either key
+borrowed. Each child starts with its own slots. The executor clears the
+slots before publishing terminal readiness. On cancellation after a
+stackless handoff, the frame destructor sees both original addresses and
+values while the completion view is pending. The native dispatch test
+checks that both slots are empty before the task leaves cleanup. The opt-in
+`task_local_with_i64` and `task_local_with_secondary_i64` builtins lend the
+two fixed slots to synchronous source callbacks with restricted access
+to the dereferenced scalars. The
 [handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 checks task isolation, refused reentry and preserved FLS through migration.
 It rejects reference escape, suspension and forged wrappers. General
@@ -236,6 +257,13 @@ The acceptance program checks pending, completed and cancelled outcomes,
 refuses a second claim, and rejects a handle escaping its scope.
 [Stackless handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 
+An ordinary hosted thread can observe terminal readiness with
+`task_completion_block_for`. It waits against a monotonic timeout and
+checks readiness first. A worker driving an executor or entering a
+foreign frame is refused. The movable child fixture imports a readiness
+view into an ordinary thread and checks that the original child handle
+can still claim the single result after the thread observes readiness.
+
 The hosted stackless `task_sleep_for` operation starts a monotonic timer
 when first polled. A zero duration completes immediately. A pending
 sleep parks the computation and removes its timer registration when
@@ -246,6 +274,33 @@ The handoff fixture sleeps on each worker while retaining task-local
 values. The native cancellation test waits for a registered timer on
 the destination before cancelling. It checks timer removal, one cleanup
 with the same task-local addresses, and a cancelled result after cleanup.
+The single-worker local executor test records a pending sleep, a peer
+poll while that timer is armed, and the peer's completion after
+cancellation. A guard around each poll checks that the intervals do
+not overlap.
+
+The local native runtime has a one-slot `I64` channel with a single
+sender and receiver. A blocked send retains its input until the slot
+accepts it. Timeout and receiver closure return that input. Explicit
+receiver closure recovers the queued value, and sender closure allows
+the receiver to drain the slot before reporting end of stream. Polling
+rechecks readiness before testing the deadline. The native fixture
+injects an early wake and checks timeout, closure, and cancellation
+of both waiting endpoints. The checked hosted wrappers in the
+`--local-channel` profile let the authored local pair split the owned
+endpoints, send with a timeout, receive, and close. A task returning an
+endpoint borrow or transferring an endpoint between workers is refused.
+An authored receiver also closes a full slot while the sender is waiting
+on a second send. The receiver recovers the buffered value once, and the
+sender receives its undelivered value with `Closed` before its deadline.
+The authored fixture observes the receiver consume a delivery while
+the sender is still alive. It also cancels a recipient after delivery
+wakes it and before its next poll. Closing the borrowed receiver then
+returns the buffered value once. Timed receive uses the same deadline
+queue and returns `Value`, `Closed`, or `TimedOut`. A buffered value
+or closure observed at the deadline takes precedence over timeout.
+Once the receive settles or is cancelled, its waiter and timer are
+removed.
 
 ## T14. Implement movable stackful fibers on the initial target
 
@@ -355,11 +410,18 @@ The [hosted atomic publication fixture](draft/build/server/tests/host_threads_ta
 checks result contracts for a straight-line scoped child and its calling
 thread over local `I64` atomics. It proves release/acquire publication,
 rejects relaxed publication with an exact read-from witness, and accounts
-for thread-start failure separately. The source subset uses literal stores,
-named loads, relaxed fetch-add with a literal delta, release and acquire
-fences, and checked scalar
-result arithmetic, with at most six atomic events. The fixture checks
-that a relaxed fetch-add relays a release to an acquire and that a
+for thread-start failure separately. The source subset uses stores of
+literals or earlier named loads with optional checked I64 literal
+arithmetic. Addition accepts the literal on either side. Subtraction
+takes the load value on the left. The profile also supports literal
+fetch-add in Relaxed, Acquire, Release, AcqRel, and SeqCst order,
+release and acquire fences, and checked scalar result arithmetic. It
+admits at most six atomic events. The fixture checks the acquire and
+release halves of AcqRel fetch-add in separate publication cases. In a
+store-buffering fixture, the SeqCst fetch-add prevents both threads from
+observing the initial values. The AcqRel control permits this outcome.
+The fixture also checks that a relaxed fetch-add relays a release to an
+acquire and that a
 same-value relaxed store between the release and the fetch-add breaks the
 sequence. It also checks wrapping arithmetic and the old value returned
 by fetch-add. A release fence before a relaxed flag store synchronizes
@@ -369,12 +431,34 @@ the other side of the flag operation and identifies the stale payload's
 read-from sources. The fixture checks strong compare exchange with signed
 literal operands, a mismatch, and a weak spurious failure. The witness
 for either failure identifies the read and shows that the comparison
-contributes no write. The worker can use a comparison's observed value
+contributes no write. In store buffering, failed SeqCst comparisons
+participate in the total order and prevent both reads from observing the
+initial values. The same test with Acquire failure ordering admits that
+outcome. The worker can use a comparison's observed value
 and success flag together in its result. The fixture checks that a
 failed strong comparison reads the competing store and that a weak
-comparison can fail while observing the expected value. Atomic effects
-in the worker's result expression, statement-level conditional
+comparison can fail while observing the expected value. The copy fixtures
+preserve the precise read-from witness from an independent write, and the
+model rejects a cycle in which two copies depend on each other. A
+dependent store whose arithmetic can overflow rejects verification. Atomic
+effects in the worker's result expression, statement-level conditional
 executions, and oversized models fail closed.
+A homogeneous I32 load/store case checks both signed bounds and an
+explicit load-result widening to I64. The witness retains the original
+32-bit observation. A literal Relaxed I32 fetch-add checks the old
+value and wraps the write in both directions at the signed bounds.
+The sum of two explicitly widened observations distinguishes stale
+payload data after observing a publication flag. An acquire load or
+acquire fetch-add that observes the release rules out that witness.
+A Release fetch-add publishes to an acquiring reader. The Acquire-only
+writer control retains the stale payload witness. A Release fetch-add
+on the reader side also admits the stale payload. In the same publication
+fixture, AcqRel fetch-add rules out stale payload in either role. The
+Relaxed variants admit it in both roles. The I32 SeqCst fetch-add
+fixture uses an intervening Relaxed marker store. Coherence through
+that store orders the two SeqCst operations on the marker cell. The
+result distinguishes the permitted AcqRel execution from the outcome
+excluded by the SeqCst total order. The mixed-width control fails closed.
 Persisted evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the

@@ -9,11 +9,14 @@ from mcp_client import connect
 
 
 ABI = "linux-x86_64-sysv"
-VERSION = "2.5.8.1.1-io.7"
+VERSION = "2.5.8.1.1-io.9"
 READ = "(fd: I32, buffer: CMutPtr<U8>, count: U64) -> I64"
 WRITE = "(fd: I32, buffer: CConstPtr<U8>, count: U64) -> I64"
 RAW_CLOSE = "(fd: I32) -> I64"
 CLOSE = "(fd: I32) -> I32"
+LSEEK = "(fd: I32, offset: I64, whence: I32) -> I64"
+RAW_OPENAT = "(dirfd: I32, path: CConstPtr<U8>, flags: I32, mode: U16) -> I64"
+OPENAT = "(dirfd: I32, path: CConstPtr<U8>, flags: I32, mode: U32) -> I32"
 ERRNO = "() -> CMutPtr<I32>"
 
 
@@ -61,6 +64,8 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
         *export("read", READ, "{ unsafe { builtin::libc_linux_read(fd, buffer, count) } }"),
         *export("write", WRITE, "{ unsafe { builtin::libc_linux_write(fd, buffer, count) } }"),
         *export("close", RAW_CLOSE, "{ unsafe { builtin::libc_linux_close(fd) } }"),
+        *export("lseek", LSEEK, "{ unsafe { builtin::libc_linux_lseek(fd, offset, whence) } }"),
+        *export("openat", RAW_OPENAT, "{ unsafe { builtin::libc_linux_openat(dirfd, path, flags, mode) } }"),
     ])
     operations = export("errno_location", ERRNO, "{ unsafe { builtin::libc_errno_location() } }",
                         c_symbol="llmlang_c_errno_location",
@@ -91,6 +96,31 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
             }
         }
     }""", c_symbol="llmlang_c_close", c_signature={"parameters": ["int"], "result": "int"}))
+    operations.extend(export("lseek", LSEEK, """{
+        unsafe {
+            let raw = linux::syscalls::lseek(fd, offset, whence);
+            if raw >= -4095i64 && raw < 0i64 {
+                *libc::errno_location() = (-raw) as I32;
+                -1i64
+            } else {
+                raw
+            }
+        }
+    }""", c_symbol="llmlang_c_lseek",
+                             c_signature={"parameters": ["int", "off_t", "int"], "result": "off_t"}))
+    operations.extend(export("openat", OPENAT, """{
+        unsafe {
+            let raw = linux::syscalls::openat(dirfd, path, flags, mode as U16);
+            if raw < 0i64 {
+                *libc::errno_location() = (-raw) as I32;
+                -1i32
+            } else {
+                raw as I32
+            }
+        }
+    }""", c_symbol="llmlang_c_openat",
+                             c_signature={"parameters": ["int", "const_char_ptr", "int", "mode_t"],
+                                          "result": "int"}))
     operations.extend(export("pthread_create", PTHREAD_CREATE,
                              "{ unsafe { builtin::thread_pthread_create(handle, attributes, entry, context) } }",
                              c_symbol="llmlang_c_pthread_create",

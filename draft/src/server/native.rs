@@ -1063,6 +1063,8 @@ impl VisitMut for SourceCalls<'_> {
                 "LlmlangError::ArithmeticOverflow"
                     | "LlmlangError::DivisionByZero"
                     | "LlmlangError::InvalidInput"
+                    | "TaskChannelReceiveOutcomeI64::Closed"
+                    | "TaskChannelReceiveOutcomeI64::TimedOut"
             );
         if (path.qself.is_some()
             || path.path.leading_colon.is_some()
@@ -1108,7 +1110,10 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
-            if name == "builtin::task_local_with_i64" {
+            if matches!(
+                name.as_str(),
+                "builtin::task_local_with_i64" | "builtin::task_local_with_secondary_i64"
+            ) {
                 if let Err(error) = host_thread::check_task_local_callback(&mut call.args) {
                     self.error.get_or_insert(error);
                 }
@@ -1550,7 +1555,7 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         }
     } else {
         let mut body = prepared_body(package, row, catalog)?;
-        super::native_region::check_read_provider(package, &signature.typed, &body)?;
+        super::native_region::check_provider(package, &signature.typed, &body)?;
         if calls.package.is_some() && source.contains("region_admit") {
             super::native_region::check_local_fields(&mut body)?;
         }
@@ -1804,13 +1809,19 @@ fn resolve_source(
         }
         let movable_entry = source.movable_fiber_entries.contains(&source_name);
         if (movable || movable_entry) && !signature.is_movable_fiber() {
-            // These exact runtime calls use the current stack, wait registration,
-            // or cancellation state on either worker.
+            // These exact runtime calls use the selected context on either worker.
+            // Scalar errno access never lends the slot or crosses a foreign frame.
             let transfer_safe_operation = movable && !movable_entry && namespace == BUILTIN
-                && matches!(name, "task_fiber_yield" | "task_fiber_wait_cancel"
-                    | "task_fiber_wait_cancel_forced" | "task_fiber_cancel_current")
-                && host_thread::primitive(package, callee, target)?
-                    .is_some_and(|primitive| primitive.name == name);
+                && match name {
+                    "task_fiber_yield" | "task_fiber_wait_cancel"
+                    | "task_fiber_wait_cancel_forced" | "task_fiber_cancel_current" => {
+                        host_thread::primitive(package, callee, target)?
+                            .is_some_and(|primitive| primitive.name == name)
+                    }
+                    "libc_errno_get" | "libc_errno_set" => libc_io::primitive(package, callee, target)?
+                        .is_some_and(|primitive| primitive.name == name),
+                    _ => false,
+                };
             let scalar_identity = movable && !movable_entry && namespace != BUILTIN
                 && is_direct_safe_i64_identity(callee, &signature);
             if !transfer_safe_operation && !scalar_identity {
@@ -2178,6 +2189,18 @@ impl VisitMut for Lower<'_> {
     }
 
     fn visit_path_mut(&mut self, path: &mut syn::Path) {
+        if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && path.leading_colon.is_none()
+            && path.segments.iter().all(|segment| segment.arguments.is_empty())
+            && matches!(call_spelling(path).as_str(),
+                "TaskChannelSendErrorI64::Closed" | "TaskChannelSendErrorI64::TimedOut"
+                    | "TaskChannelReceiveOutcomeI64::Value" | "TaskChannelReceiveOutcomeI64::Closed"
+                    | "TaskChannelReceiveOutcomeI64::TimedOut")
+        {
+            *path = parse_quote!(__llmlang_local_tasks::#path);
+            self.requirements.local_tasks = true;
+            return;
+        }
         if let Some(first) = path.segments.first().map(|segment| segment.ident.to_string()) {
             self.requirements.requires_io_types |= io_value_type(&first);
             self.requirements.requires_io |= first == "File";
@@ -3306,13 +3329,14 @@ pub(super) fn lower(
         let variables = generic_variables(&signature)?;
         let generics = (!variables.is_empty()).then(|| quote!(<#(#variables),*>));
         for kind in parameters.iter().map(|parameter| &parameter["type"]).chain([&signature["result"]]) {
+            requirements.managed_regions |= kind.get("managed_region").is_some();
             requirements.requires_io_types |= contains_io_signature_type(kind);
             requirements.requires_io |= kind.as_str().is_some_and(|kind| {
                 matches!(kind, "File" | "&mut File")
                     || io_result_type(kind).is_some_and(|(value, _)| value == "File")
             });
         }
-        requirements.requires_std |= requirements.requires_io;
+        requirements.requires_std |= requirements.requires_io || requirements.managed_regions;
         let parameters = parameters
             .iter()
             .map(|parameter| {
