@@ -4254,7 +4254,7 @@ mod tests {
 
     #[test]
     fn inherited_path_writes_charge_leaf_and_enclosing_contracts() -> Result<()> {
-        let (_, context, names) = inheritance_context()?;
+        let (_, _context, names) = inheritance_context()?;
         let base = names["D"].clone();
         let b = names["B"].clone();
         let child = names["Child"].clone();

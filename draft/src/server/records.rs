@@ -4621,7 +4621,7 @@ mod tests {
         let bindings = BTreeMap::new();
         {
             let mut package = package.clone();
-            let caller_hash = stage_function(&mut package, &caller, &by_value);
+            let _caller_hash = stage_function(&mut package, &caller, &by_value);
             let tables = package.tables.clone();
             let error = check_functions(&context, OWNER, &tables, &package, &bindings)
                 .unwrap_err();

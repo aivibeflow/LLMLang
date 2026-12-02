@@ -539,3 +539,17 @@ Unchanged from C07: the server verifier needs `z3-solver`, Boogie 3.5.8
 `PATH` for the native build (rustc 1.95; the system rustc 1.75 rejects
 `core::mem::offset_of!`). The state verifier shares the scalar route's
 30-second Boogie deadline.
+
+One frozen end-to-end block depends on a solver verdict, not only on the
+toolchain being present: the `check_unknown_compatibility` block in
+`mcp_e2e.py` builds its probe over the Fermat n=3 conjunction
+(`a*a*a + b*b*b == c*c*c` with `a`, `b`, `c` positive) and asserts
+`probe["status"] == "unknown"` in the static mode plus a green commit in
+the runtime mode. Z3 4.8.12 cannot decide that conjunction, so the probe
+answers unknown; a future Z3 that proves the conjunction unsatisfiable
+would flip the probe to `contradiction` and fail both assertions. The
+block is frozen, so this is recorded as a known mine: revisit it when the
+CI pins a new Z3 (the acceptance intent — an unknown static probe is
+never a silent success and is tolerated only under the explicit runtime
+alternative — could then be carried by a conjunction the new solver still
+cannot decide).
