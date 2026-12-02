@@ -728,7 +728,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version == "0.9.0":
+    if stdlib_version in {"0.9.0", "0.9.1"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -776,7 +776,7 @@ def check_linux_io_constants(client):
     return companion["version"], linux_rows
 
 
-def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdlib-0.7.0"):
+def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdlib"):
     package_enums = (package / "constants.json").is_file()
     companion_version, linux_rows = check_linux_io_constants(client) if package_enums else (None, ())
     snapshot = client.call("import_package", {"path": str(package)})
@@ -882,7 +882,8 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
                    check=True, timeout=10)
     check_stdlib_io_consumers(client, work, snapshot["version"], "2.5.8.1.1")
     from resource_ownership_target import check_resource_ownership
-    check_resource_ownership(client, snapshot["version"])
+    syscalls_version = json.loads((package / "manifest.json").read_text())["dependencies"]["linux.syscalls"]
+    check_resource_ownership(client, snapshot["version"], syscalls_version, package_enums)
     if package_enums:
         check_enum_rejections(client, snapshot["version"])
 
@@ -1338,7 +1339,7 @@ def exercise(executable, directory, qemu=None):
     with server(executable, Path(directory, "state"), "python3") as client:
         builtin = PACKAGES / "builtin"
         dependency = PACKAGES / "linux.syscalls"
-        stdlib = PACKAGES / "stdlib-0.6.3"
+        stdlib = PACKAGES / "stdlib-0.6.4"
         hello = EXAMPLES / "0001-hello-world"
         echo_args = EXAMPLES / "0002-echo"
         calculator = EXAMPLES / "0003-calculator"
