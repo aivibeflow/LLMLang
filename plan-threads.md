@@ -249,6 +249,10 @@ observe the same frame address, the receiving thread's TLS value and
 ordered frame destruction on that thread. An injected active shadow
 stack refuses the handoff and leaves the suspended context available
 for resumption on its original thread.
+Separate source, fiber and destination rounding modes check that
+transfer preserves the fiber's MXCSR and x87 controls and restores
+each worker's controls. The refusal probe verifies control restoration
+when the source resumes the returned context.
 
 The [source fixture](draft/build/server/tests/pinned_fiber_target.py)
 declares recursive scalar providers with `effects(suspends, movable)`.
