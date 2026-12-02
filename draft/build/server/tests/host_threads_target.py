@@ -560,11 +560,19 @@ def check_atomic_copies(client, author):
     }"""
     cycle = source.replace("atomic_store_i64(&x, 9i64", "atomic_store_i64(&x, seen")
     with_offset = source.replace("atomic_store_i64(&y, old, ", "atomic_store_i64(&y, old + 1i64, ")
+    with_subtract = source.replace("atomic_store_i64(&y, old, ", "atomic_store_i64(&y, old - 1i64, ")
+    minimum = (
+        with_subtract.replace("old - 1i64", "old - (-9223372036854775808i64)")
+        .replace("atomic_new_i64(7i64)", "atomic_new_i64(-9223372036854775808i64)")
+        .replace("atomic_store_i64(&x, 9i64", "atomic_store_i64(&x, -9223372036854775807i64")
+    )
     snapshots = []
-    for label, body, results, add in (
-        ("concurrent_copy_store", source, [-1, 7, 9], 0),
-        ("concurrent_copy_cycle", cycle, [-1, 4, 7], 0),
-        ("concurrent_copy_offset", with_offset, [-1, 8, 10], 1),
+    for label, body, results, operation in (
+        ("concurrent_copy_store", source, [-1, 7, 9], {"add": 0}),
+        ("concurrent_copy_cycle", cycle, [-1, 4, 7], {"add": 0}),
+        ("concurrent_copy_offset", with_offset, [-1, 8, 10], {"add": 1}),
+        ("concurrent_copy_subtract", with_subtract, [-1, 6, 8], {"subtract": 1}),
+        ("concurrent_copy_subtract_min", minimum, [-1, 0, 1], {"subtract": -(1 << 63)}),
     ):
         workspace = author(label, body, " or ".join(f"result == {value}" for value in results))
         verification = client.call("verify_workspace", scope(workspace))["report"]
@@ -573,34 +581,42 @@ def check_atomic_copies(client, author):
         assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
         for row in checks:
             assert row["possible_results"] == results, row
-            assert row["execution"]["threads"][0][1]["value"] == {"read": "worker:old", "add": add}, row
+            assert row["execution"]["threads"][0][1]["value"] == {"read": "worker:old", **operation}, row
         repeated = client.call("verify_workspace", scope(workspace))["report"]["report"]
         assert repeated["reused_concurrency_checks"] == len(checks), repeated
         assert repeated["concurrency_checks"] == checks, repeated
         snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
 
-    rejected = client.call("commit_workspace", scope(author("concurrent_copy_witness", with_offset, "result != 10")),
-                           succeeds=False)
-    failures = rejected["verification"]["failures"]
-    assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
-    witness = failures[0]["evidence"]["witness"]
-    sources = dict(witness["rf"])
-    assert sources["worker:old"] == "parent:1" and sources["worker:copied"] == "worker:1", witness
+    for label, body, excluded in (
+        ("concurrent_copy_witness", with_offset, 10),
+        ("concurrent_copy_subtract_witness", minimum, 1),
+    ):
+        rejected = client.call("commit_workspace", scope(author(label, body, f"result != {excluded}")),
+                               succeeds=False)
+        failures = rejected["verification"]["failures"]
+        assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
+        witness = failures[0]["evidence"]["witness"]
+        sources = dict(witness["rf"])
+        assert sources["worker:old"] == "parent:1" and sources["worker:copied"] == "worker:1", witness
 
-    overflow = with_offset.replace("9i64", "9223372036854775807i64")
-    rejected = client.call("commit_workspace", scope(author("concurrent_copy_overflow", overflow, "result >= -1")),
-                           succeeds=False)
-    failures = rejected["verification"]["failures"]
-    assert failures and all(row["kind"] == "unsupported-concurrency-proof" for row in failures), rejected
-    assert all(row["evidence"]["reason"] == "the computed store operand can overflow I64"
-               for row in failures), rejected
+    for label, body in (
+        ("concurrent_copy_overflow", with_offset.replace("9i64", "9223372036854775807i64")),
+        ("concurrent_copy_subtract_overflow", minimum.replace("-9223372036854775807i64", "0i64")),
+    ):
+        rejected = client.call("commit_workspace", scope(author(label, body, "result >= -1")), succeeds=False)
+        failures = rejected["verification"]["failures"]
+        assert failures and all(row["kind"] == "unsupported-concurrency-proof" for row in failures), rejected
+        assert all(row["evidence"]["reason"] == "the computed store operand can overflow I64"
+                   for row in failures), rejected
 
-    other_arithmetic = with_offset.replace("old + 1i64", "old * 1i64")
-    rejected = client.call("commit_workspace", scope(author("concurrent_copy_multiply", other_arithmetic, "result >= -1")),
-                           succeeds=False)
-    assert rejected["code"] == "VerificationFailed", rejected
-    report = rejected["verification"]["report"]["report"]
-    assert report["unsupported"] and not report.get("concurrency_checks"), report
+    for label, body in (
+        ("concurrent_copy_multiply", with_offset.replace("old + 1i64", "old * 1i64")),
+        ("concurrent_copy_subtract_read", with_subtract.replace("old - 1i64", "old - old")),
+    ):
+        rejected = client.call("commit_workspace", scope(author(label, body, "result >= -1")), succeeds=False)
+        assert rejected["code"] == "VerificationFailed", rejected
+        report = rejected["verification"]["report"]["report"]
+        assert report["unsupported"] and not report.get("concurrency_checks"), report
     return snapshots
 
 

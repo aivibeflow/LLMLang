@@ -48,7 +48,7 @@ enum Access {
     #[serde(skip)]
     ComputedStore {
         read: usize,
-        add: i64,
+        arithmetic: StoreArithmetic,
     },
     FetchAdd {
         value: i64,
@@ -61,7 +61,30 @@ enum Access {
 #[serde(untagged, deny_unknown_fields)]
 enum StoreOperand {
     Literal(i64),
-    Observed { read: String, add: i64 },
+    Add { read: String, add: i64 },
+    Subtract { read: String, subtract: i64 },
+}
+
+#[derive(Clone, Copy)]
+enum StoreArithmetic {
+    Add(i64),
+    Subtract(i64),
+}
+
+impl StoreArithmetic {
+    fn candidate_value(self, value: u64) -> u64 {
+        match self {
+            Self::Add(delta) => value.wrapping_add(delta as u64),
+            Self::Subtract(delta) => value.wrapping_sub(delta as u64),
+        }
+    }
+
+    fn checked_value(self, value: i64) -> Option<i64> {
+        match self {
+            Self::Add(delta) => value.checked_add(delta),
+            Self::Subtract(delta) => value.checked_sub(delta),
+        }
+    }
 }
 
 impl Access {
@@ -346,22 +369,31 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                     _ => return Err(format!("invalid access order for {}", op.name)),
                 },
             };
-            let access = match access {
+            let computed = match &access {
                 Access::Store {
-                    value: StoreOperand::Observed { read, add },
-                } => {
-                    let source = (first..current)
-                        .find(|&id| {
-                            events[id].name == read
-                                && matches!(events[id].access, Access::Load)
-                                && !comparisons.iter().any(|&(comparison, _)| comparison == id)
-                        })
-                        .ok_or_else(|| {
-                            format!("computed store requires an earlier named load: {read}")
-                        })?;
-                    Access::ComputedStore { read: source, add }
+                    value: StoreOperand::Add { read, add },
+                } => Some((read, StoreArithmetic::Add(*add))),
+                Access::Store {
+                    value: StoreOperand::Subtract { read, subtract },
+                } => Some((read, StoreArithmetic::Subtract(*subtract))),
+                _ => None,
+            };
+            let access = if let Some((read, arithmetic)) = computed {
+                let source = (first..current)
+                    .find(|&id| {
+                        events[id].name == *read
+                            && matches!(events[id].access, Access::Load)
+                            && !comparisons.iter().any(|&(comparison, _)| comparison == id)
+                    })
+                    .ok_or_else(|| {
+                        format!("computed store requires an earlier named load: {read}")
+                    })?;
+                Access::ComputedStore {
+                    read: source,
+                    arithmetic,
                 }
-                access => access,
+            } else {
+                access
             };
             let location = if matches!(access, Access::Fence) {
                 if order == Order::Release {
@@ -446,9 +478,11 @@ impl Explorer<'_> {
             Access::Store {
                 value: StoreOperand::Literal(value),
             } => *value as u64,
-            Access::ComputedStore { read, add } => self
-                .write_value(source_by_read[*read], source_by_read, writes, pending)?
-                .wrapping_add(*add as u64),
+            Access::ComputedStore { read, arithmetic } => {
+                let source_value =
+                    self.write_value(source_by_read[*read], source_by_read, writes, pending)?;
+                arithmetic.candidate_value(source_value)
+            }
             Access::FetchAdd { value } => self
                 .write_value(source_by_read[write], source_by_read, writes, pending)?
                 .wrapping_add(*value as u64),
@@ -632,9 +666,9 @@ impl Explorer<'_> {
             }
         }
         for event in self.events.iter() {
-            if let Access::ComputedStore { read, add } = event.access {
+            if let Access::ComputedStore { read, arithmetic } = event.access {
                 let old = writes[source_by_read[read]].expect("computed store source has a value");
-                if (old as i64).checked_add(add).is_none() {
+                if arithmetic.checked_value(old as i64).is_none() {
                     return Err("the computed store operand can overflow I64".into());
                 }
             }
@@ -1042,6 +1076,36 @@ mod tests {
     }
 
     #[test]
+    fn subtracts_the_minimum_literal_only_when_the_result_fits() {
+        let mut fixture = json!({
+            "locations": {"x": i64::MIN, "y": 0},
+            "threads": [[
+                {"kind": "load", "name": "old", "location": "x", "order": "relaxed"},
+                {"kind": "store", "name": "write", "location": "y", "order": "relaxed",
+                 "value": {"read": "old", "subtract": i64::MIN}},
+                {"kind": "load", "name": "new", "location": "y", "order": "relaxed"},
+            ], []],
+            "result": {"read": "new"},
+            "start_failure_result": -1,
+        });
+        let result = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(result.keys().copied().collect::<Vec<_>>(), [-1, 0]);
+        assert_eq!(
+            result[&0].as_ref().unwrap().rf,
+            [
+                ("old".into(), "init:x".into()),
+                ("new".into(), "write".into())
+            ]
+        );
+
+        fixture["locations"]["x"] = json!(0);
+        assert!(matches!(
+            outcomes(&execution(fixture)), Err(reason) if
+            reason == "the computed store operand can overflow I64"
+        ));
+    }
+
+    #[test]
     fn successful_comparison_cannot_justify_its_own_expected_value() {
         let mut fixture = json!({
             "locations": {"x": 0, "y": 0},
@@ -1145,7 +1209,7 @@ mod tests {
             Ok::<_, serde_json::Error>(count)
         })
         .unwrap();
-        assert_eq!(count, 38_416 + 16 + 78 + 8 + 169 + 8);
+        assert_eq!(count, 38_416 + 16 + 78 + 8 + 177 + 8);
         println!("Compared {count} executions and exact first witnesses");
     }
 }

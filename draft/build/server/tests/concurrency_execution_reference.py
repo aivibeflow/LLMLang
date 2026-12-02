@@ -165,6 +165,15 @@ def copy_store_fixtures():
     yield {**base, "locations": {"x": maximum, "y": -4},
            "threads": [[{**write_x, "value": 7}, read_x, offset, observe], []]}
 
+    subtract = {**write_y, "value": {"read": "read-x", "subtract": 1}}
+    yield {**base, "threads": [[read_x, subtract, observe], [{**write_x, "value": 9}]]}
+    yield {**base, "threads": [[read_x, subtract, observe], [read_y, write_x]]}
+    for initial, literal in ((minimum, minimum), (0, minimum), (-maximum, 1), (minimum, 1), (maximum, -1)):
+        store = {**write_y, "value": {"read": "read-x", "subtract": literal}}
+        yield {**base, "locations": {"x": initial, "y": -4}, "threads": [[read_x, store, observe], []]}
+    yield {**base, "locations": {"x": minimum, "y": -4},
+           "threads": [[{**write_x, "value": 7}, read_x, subtract, observe], []]}
+
 
 def compare_dependency_fixtures():
     read_y = {"kind": "load", "name": "r", "location": "y", "order": "relaxed"}

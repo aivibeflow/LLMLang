@@ -338,11 +338,16 @@ fn thread_events(
                 let operand = if let Some(value) = integer(value) {
                     json!(value)
                 } else {
-                    let (source, add) = match value {
-                        Expr::Binary(binary) if matches!(binary.op, BinOp::Add(_)) => {
-                            (binary.left.as_ref(), integer(&binary.right)?)
+                    let (source, operation, delta) = match value {
+                        Expr::Binary(binary) => {
+                            let operation = match binary.op {
+                                BinOp::Add(_) => "add",
+                                BinOp::Sub(_) => "subtract",
+                                _ => return None,
+                            };
+                            (binary.left.as_ref(), operation, integer(&binary.right)?)
                         }
-                        value => (value, 0),
+                        value => (value, "add", 0),
                     };
                     let ThreadBinding::Read(read) = bindings.get(&name(source)?)? else {
                         return None;
@@ -350,7 +355,7 @@ fn thread_events(
                     if !events.iter().any(|event: &Value| event["name"] == *read && event["kind"] == "load") {
                         return None;
                     }
-                    json!({"read": read, "add": add})
+                    json!({"read": read, (operation): delta})
                 };
                 json!({"kind": "store", "name": event_name,
                     "location": location(target, cells)?, "value": operand, "order": ordering})

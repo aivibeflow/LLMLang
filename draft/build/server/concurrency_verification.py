@@ -57,10 +57,14 @@ def event(row):
     if kind == "store":
         value = row["value"]
         if isinstance(value, dict):
-            if (set(value) != {"read", "add"} or type(value["add"]) is not int
-                    or not -(I64_MODULUS // 2) <= value["add"] < I64_MODULUS // 2):
+            operation = "add" if "add" in value else "subtract"
+            if (set(value) != {"read", operation} or type(value[operation]) is not int
+                    or not -(I64_MODULUS // 2) <= value[operation] < I64_MODULUS // 2):
                 raise model.UnsupportedFixture("computed store requires a signed I64 offset")
-            return model.Store(*args, model.Observed(value["read"], value["add"]), order)
+            literal = value[operation]
+            # Python integers preserve the exact offset even for subtraction of I64::MIN.
+            offset = literal if operation == "add" else -literal
+            return model.Store(*args, model.Observed(value["read"], offset), order)
         return model.Store(*args, value % I64_MODULUS, order)
     raise model.UnsupportedFixture(f"unsupported source event {kind}")
 

@@ -298,10 +298,10 @@ checks result contracts for a straight-line scoped child and its calling
 thread over local `I64` atomics. It proves release/acquire publication,
 rejects relaxed publication with an exact read-from witness, and accounts
 for thread-start failure separately. The source subset uses stores of
-literals or earlier named loads with an optional checked I64 literal
-offset. It also supports relaxed fetch-add with a literal delta, release
-and acquire fences, and checked scalar result arithmetic. The profile
-admits at most six atomic events. The fixture checks
+literals or earlier named loads with optional checked I64 literal
+addition or subtraction. It also supports relaxed fetch-add with a
+literal delta, release and acquire fences, and checked scalar result
+arithmetic. The profile admits at most six atomic events. The fixture checks
 that a relaxed fetch-add relays a release to an acquire and that a
 same-value relaxed store between the release and the fetch-add breaks the
 sequence. It also checks wrapping arithmetic and the old value returned
@@ -318,7 +318,7 @@ failed strong comparison reads the competing store and that a weak
 comparison can fail while observing the expected value. The copy fixtures
 preserve the precise read-from witness from an independent write, and the
 model rejects a cycle in which two copies depend on each other. A
-dependent store whose addition can overflow rejects verification. Atomic
+dependent store whose arithmetic can overflow rejects verification. Atomic
 effects in the worker's result expression, statement-level conditional
 executions, and oversized models fail closed.
 Persisted evidence pins the model profile, target, language edition, and exact
