@@ -239,12 +239,12 @@ def verify_mutation(job, structure, deadline):
     if job["signature"]["compatibility"] == "static":
         entry, entry_reason = bounded_check(solver, deadline)
 
-    def verify_boundary(boundary, old, new, writes, reads, step=None):
+    def verify_boundary(boundary, old, new, writes, reads, step=None, context=None):
         for rule in job["rules"]:
             if rule["check_boundary"] == boundary:
-                yield verify_rule(rule, old, new, writes, reads, step)
+                yield verify_rule(rule, old, new, writes, reads, step, context)
 
-    def verify_rule(rule, old, new, writes, reads, step, observation=None):
+    def verify_rule(rule, old, new, writes, reads, step, context=None):
         result = {
             "kind": "structure_mutation",
             "implementation_hash": job["implementation_hash"],
@@ -259,12 +259,8 @@ def verify_mutation(job, structure, deadline):
         }
         if step is not None:
             result["step"] = step
-        if observation is not None:
-            result["declared_boundary"] = result["check_boundary"]
-            result["check_boundary"] = "observation"
-            for pin in ("callee_impl_hash", "required_contract_hash"):
-                if pin in observation:
-                    result[pin] = observation[pin]
+        if context is not None:
+            result.update(context)
         if entry == z3.unknown:
             return {**result, "status": "UNKNOWN", "reason": entry_reason}
         if entry == z3.unsat:
@@ -286,6 +282,28 @@ def verify_mutation(job, structure, deadline):
         solver.pop()
         return result
 
+    def verify_observation(current, reads, step, context):
+        for rule in job["rules"]:
+            if rule["kind"] == "invariant":
+                details = {**context, "check_boundary": "observation",
+                           "declared_boundary": rule["check_boundary"]}
+                yield verify_rule(rule, current, current, [], reads, step, details)
+
+    def call_pins(call):
+        return {pin: call[pin] for pin in ("callee_impl_hash", "required_contract_hash") if pin in call}
+
+    def write_field(current, assignment):
+        old = current.copy()
+        field, = assignment["write"]
+        value = assignment["value"]
+        if "literal" in value:
+            current[field] = constant(value["literal"])
+        elif "field" in value:
+            current[field] = old[value["field"]]
+        else:
+            current[field] = arguments[value["parameter"]]
+        return old
+
     after = before.copy()
     writes = []
     reads = []
@@ -293,19 +311,28 @@ def verify_mutation(job, structure, deadline):
         if "observe" in assignment:
             observation = assignment["observe"]
             reads.extend(observation["reads"])
-            for rule in job["rules"]:
-                if rule["kind"] == "invariant":
-                    yield verify_rule(rule, after, after, [], observation["reads"], step, observation)
+            yield from verify_observation(after, observation["reads"], step, call_pins(observation))
             continue
-        old = after.copy()
-        field, = assignment["write"]
-        value = assignment["value"]
-        if "literal" in value:
-            after[field] = constant(value["literal"])
-        elif "field" in value:
-            after[field] = old[value["field"]]
-        else:
-            after[field] = arguments[value["parameter"]]
+        if "exclusive_call" in assignment:
+            call = assignment["exclusive_call"]
+            pins = call_pins(call)
+            call_entry = after.copy()
+            yield from verify_observation(call_entry, [], step, pins)
+            call_writes = []
+            call_reads = []
+            for callee_step, nested in enumerate(call["steps"], start=1):
+                old = write_field(after, nested)
+                call_writes.append(nested["write"])
+                call_reads.extend(nested["reads"])
+                yield from verify_boundary(
+                    "write", old, after, [nested["write"]], nested["reads"], step,
+                    {**pins, "callee_step": callee_step},
+                )
+            yield from verify_boundary("operation_exit", call_entry, after, call_writes, call_reads, step, pins)
+            writes.extend(call_writes)
+            reads.extend(call_reads)
+            continue
+        old = write_field(after, assignment)
         writes.append(assignment["write"])
         reads.extend(assignment["reads"])
         yield from verify_boundary("write", old, after, [assignment["write"]], assignment["reads"], step)

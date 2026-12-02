@@ -334,6 +334,36 @@ fn evaluate_construction(
     Ok(reports)
 }
 
+fn assignment_value(
+    value: &Value,
+    state: &BTreeMap<String, String>,
+    locals: &BTreeMap<String, String>,
+    arguments: &BTreeMap<String, String>,
+) -> Result<String> {
+    if let Some(literal) = value.get("literal") {
+        constant(literal)
+    } else if let Some(field) = value.get("field") {
+        value_at(state, text(field)?)
+    } else if let Some(local) = value.get("local") {
+        value_at(locals, text(local)?)
+    } else {
+        value_at(arguments, text(&value["parameter"])?)
+    }
+}
+
+fn assign_field(
+    state: &mut BTreeMap<String, String>,
+    write: &Value,
+    assigned: String,
+) -> Result<BTreeMap<String, String>> {
+    let [field] = list(write)? else {
+        return Err(invalid("state assignment requires one scalar field"));
+    };
+    let old = state.clone();
+    state.insert(text(field)?.into(), assigned);
+    Ok(old)
+}
+
 fn evaluate_mutation(
     job: &Value,
     structures: &Value,
@@ -378,10 +408,10 @@ fn evaluate_mutation(
                         writes: &[Value],
                         reads: &[Value],
                         step: Option<usize>,
-                        observation: Option<&Value>|
+                        call: Option<(&Value, Option<usize>)>|
      -> Result<()> {
         for rule in rules.iter().filter(|rule| {
-            if observation.is_some() {
+            if boundary == "observation" {
                 rule["kind"] == "invariant"
             } else {
                 rule["check_boundary"] == boundary
@@ -399,13 +429,18 @@ fn evaluate_mutation(
             if let Some(step) = step {
                 result["step"] = json!(step);
             }
-            if let Some(observation) = observation {
+            if boundary == "observation" {
                 result["declared_boundary"] = rule["check_boundary"].clone();
                 result["check_boundary"] = json!("observation");
+            }
+            if let Some((call, ordinal)) = call {
                 for pin in ["callee_impl_hash", "required_contract_hash"] {
-                    if let Some(value) = observation.get(pin) {
+                    if let Some(value) = call.get(pin) {
                         result[pin] = value.clone();
                     }
+                }
+                if let Some(ordinal) = ordinal {
+                    result["callee_step"] = json!(ordinal);
                 }
             }
             match &entry {
@@ -442,6 +477,7 @@ fn evaluate_mutation(
     let mut writes = Vec::new();
     let mut reads = Vec::new();
     for (index, assignment) in list(&mutation["steps"])?.iter().enumerate() {
+        let step = Some(index + 1);
         if let Some(observation) = assignment.get("observe") {
             let footprint = list(&observation["reads"])?;
             reads.extend_from_slice(footprint);
@@ -451,22 +487,50 @@ fn evaluate_mutation(
                 &after,
                 &[],
                 footprint,
-                Some(index + 1),
-                Some(observation),
+                step,
+                Some((observation, None)),
             )?;
             continue;
         }
+        if let Some(call) = assignment.get("exclusive_call") {
+            let call_entry = after.clone();
+            let call_boundary = Some((call, None));
+            boundary("observation", &call_entry, &call_entry, &[], &[], step, call_boundary)?;
+            let leaf_scope = BTreeMap::new();
+            let mut call_writes = Vec::new();
+            let mut call_reads = Vec::new();
+            for (ordinal, nested) in list(&call["steps"])?.iter().enumerate() {
+                let assigned = assignment_value(&nested["value"], &after, &leaf_scope, &leaf_scope)?;
+                let write = &nested["write"];
+                let footprint = list(&nested["reads"])?;
+                let old = assign_field(&mut after, write, assigned)?;
+                call_writes.push(write.clone());
+                call_reads.extend_from_slice(footprint);
+                boundary(
+                    "write",
+                    &old,
+                    &after,
+                    std::slice::from_ref(write),
+                    footprint,
+                    step,
+                    Some((call, Some(ordinal + 1))),
+                )?;
+            }
+            boundary(
+                "operation_exit",
+                &call_entry,
+                &after,
+                &call_writes,
+                &call_reads,
+                step,
+                call_boundary,
+            )?;
+            writes.extend(call_writes);
+            reads.extend(call_reads);
+            continue;
+        }
 
-        let value = &assignment["value"];
-        let assigned = if let Some(literal) = value.get("literal") {
-            constant(literal)?
-        } else if let Some(field) = value.get("field") {
-            value_at(&after, text(field)?)?
-        } else if let Some(local) = value.get("local") {
-            value_at(&locals, text(local)?)?
-        } else {
-            value_at(&arguments, text(&value["parameter"])?)?
-        };
+        let assigned = assignment_value(&assignment["value"], &after, &locals, &arguments)?;
         let footprint = list(&assignment["reads"])?;
         reads.extend_from_slice(footprint);
         if let Some(local) = assignment.get("bind_local") {
@@ -474,11 +538,7 @@ fn evaluate_mutation(
             continue;
         }
         let write = &assignment["write"];
-        let [field] = list(write)? else {
-            return Err(invalid("state assignment requires one scalar field"));
-        };
-        let old = after.clone();
-        after.insert(text(field)?.into(), assigned);
+        let old = assign_field(&mut after, write, assigned)?;
         writes.push(write.clone());
         boundary(
             "write",
@@ -486,7 +546,7 @@ fn evaluate_mutation(
             &after,
             std::slice::from_ref(write),
             footprint,
-            Some(index + 1),
+            step,
             None,
         )?;
     }

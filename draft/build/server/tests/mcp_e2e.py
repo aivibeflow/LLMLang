@@ -1607,6 +1607,9 @@ def exercise(executable, root, python):
     from state_observation_target import check_state_observation
     run_timing.scenario(check_state_observation, executable, root, python)
 
+    from state_exclusive_call_target import check_state_exclusive_call
+    run_timing.scenario(check_state_exclusive_call, executable, root, python)
+
     from c_import_target import check_c_imports
     run_timing.scenario(check_c_imports, executable, root, python)
 
