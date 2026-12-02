@@ -38,6 +38,10 @@ pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
         "Result<Unit,TaskChannelSendErrorCancelToken>" => {
             parse_quote!(Result<(), __llmlang_local_tasks::TaskChannelSendErrorCancelToken>)
         }
+        "TaskChannelTrySendErrorCancelToken" => parse_quote!(__llmlang_local_tasks::TaskChannelTrySendErrorCancelToken),
+        "Result<Unit,TaskChannelTrySendErrorCancelToken>" => {
+            parse_quote!(Result<(), __llmlang_local_tasks::TaskChannelTrySendErrorCancelToken>)
+        }
         "TaskMutexI64" => parse_quote!(__llmlang_local_tasks::TaskMutexI64),
         "TaskMutexI64Ref" => parse_quote!(&__llmlang_local_tasks::TaskMutexI64),
         "TaskConditionI64" => parse_quote!(__llmlang_local_tasks::TaskConditionI64),
@@ -222,6 +226,11 @@ impl Primitive {
                 "task_channel_send_cancel_token", &["sender", "value", "timeout_ms"],
                 "async (sender: TaskChannelSenderCancelTokenMut, value: TaskCancel, timeout_ms: U32) -> Result<Unit,TaskChannelSendErrorCancelToken>",
                 "await_capacity_and_return_the_original_owned_control_on_timeout_or_closure",
+            ),
+            "task_channel_try_send_cancel_token" => (
+                "task_channel_try_send_cancel_token", &["sender", "value"],
+                "(sender: TaskChannelSenderCancelTokenMut, value: TaskCancel) -> Result<Unit,TaskChannelTrySendErrorCancelToken>",
+                "deliver_without_waiting_or_return_the_original_control_on_full_or_closure",
             ),
             "task_channel_receive_cancel_token" => (
                 "task_channel_receive_cancel_token", &["receiver"],

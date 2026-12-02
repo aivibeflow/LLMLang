@@ -288,6 +288,10 @@ The checked hosted `--local-cancel-channel` profile also specializes the
 slot to the owned `TaskCancel` type. Its source fixture sends an owned
 control, recovers a bound control with its terminal completion on both
 timeout and closure, and rejects using the control after moving it.
+The synchronous `try_send` uses the same slot check without registering
+a waiter or deadline. It returns the original control with `Full` or
+`Closed`. An exclusive sender borrow prevents a second send from
+bypassing a pending send, and only successful delivery wakes a receiver.
 
 A local native `I64` mutex queues contenders and rechecks the payload's
 exclusive borrow after every wake. The guard exposes the payload through
