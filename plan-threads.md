@@ -253,6 +253,10 @@ Separate source, fiber and destination rounding modes check that
 transfer preserves the fiber's MXCSR and x87 controls and restores
 each worker's controls. The refusal probe verifies control restoration
 when the source resumes the returned context.
+The hosted admission probe refuses an incompatible destination before
+entry. The source drops the cold capture once, and the readiness
+channel closes before publishing a completion or cancellation
+capability. A subsequent admitted handoff can use the same control.
 
 The [source fixture](draft/build/server/tests/pinned_fiber_target.py)
 declares recursive scalar providers with `effects(suspends, movable)`.

@@ -1271,16 +1271,53 @@ mod __llmlang_local_tasks {
         #[cfg(test)]
         #[test]
         fn incompatible_destination_refuses_the_fiber_before_entry() {
+            struct Capture(Arc<Mutex<Vec<std::thread::ThreadId>>>);
+
+            impl Drop for Capture {
+                fn drop(&mut self) {
+                    assert_eq!(current_errno(), None);
+                    self.0.lock().unwrap().push(std::thread::current().id());
+                }
+            }
+
+            static CHECKED_WORKER: Mutex<Option<std::thread::ThreadId>> = Mutex::new(None);
+            let source = std::thread::current().id();
+            let drops = Arc::new(Mutex::new(Vec::new()));
+            let capture = Capture(Arc::clone(&drops));
+            let control = MovableFiberCancel::default();
+            let (publish, completion) = mpsc::channel();
             let result = run_movable(
                 || {
-                    let fiber = Fiber::new(|| panic!("refused fiber reached its body")).ok()?;
+                    let fiber = Fiber::new(move || {
+                        drop(capture);
+                        panic!("refused fiber reached its body");
+                    }).ok()?;
                     Some([MovableTask::new(MovableFiber(fiber))])
                 },
-                Some(|| false),
+                Some(|| {
+                    *CHECKED_WORKER.lock().unwrap() = Some(std::thread::current().id());
+                    false
+                }),
                 false,
-                None,
+                Some(MovableAdmission { target: &control.target, publish: Some(publish) }),
             );
+            let checked = CHECKED_WORKER.lock().unwrap().take().expect("destination checked");
+            assert_ne!(checked, source);
             assert_eq!(result, None);
+            assert_eq!(&*drops.lock().unwrap(), &[source]);
+            assert!(control.completion().is_none());
+            assert!(control.requester().is_none());
+            assert!(!control.request_after_handoff());
+            assert!(matches!(completion.try_recv(), Err(mpsc::TryRecvError::Disconnected)));
+
+            let outcome = unsafe {
+                task_run_cancellable_movable_fiber_i64(&control, || {
+                    task_fiber_switch_worker().then_some(17)
+                })
+            };
+            assert_eq!(outcome, Some(Some(17)));
+            assert!(task_completion_is_ready(&control.completion().unwrap()));
+            assert_eq!(&*drops.lock().unwrap(), &[source]);
         }
 
         #[cfg(test)]
