@@ -51,6 +51,8 @@
 - [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md) — Proposed.
 - [ADR-064 — Declare callable safety separately from local unsafe operations](adr/064-callable-safety.md) — Proposed.
 - [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Proposed.
+- [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md) — Proposed.
+- [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md) — Proposed.
 
 ## Acceptance order for memory, concurrency, and object semantics
 

@@ -103,6 +103,61 @@ fn legacy_system_signature_keeps_its_edition_in_linked_graphs() {
 }
 
 #[test]
+fn graph_resolves_exact_constant_pins_from_signatures_and_source() {
+    use llmlang_spg::{
+        constant::{Declaration, Variant}, structure::CopyPolicy, Graph,
+        CALLABLE_EFFECTS_LANGUAGE_VERSION,
+    };
+
+    let mut package = package();
+    package.manifest.language_version = CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
+    contract(&mut package);
+    let status = package.stage_constant("example.Status", &Declaration::Enum {
+        variants: vec![Variant { name: "Ready".into(), payload: Vec::new() }],
+        copy_policy: CopyPolicy::Copyable,
+    }).unwrap();
+    let code = package.stage_constant("example.Code", &Declaration::Literal {
+        kind: "I32".into(), value: json!("7"),
+    }).unwrap();
+    let signature = package.stage_function_signature(&json!({
+        "parameters": [{"name": "status", "type": {"constant_hash": status}}], "result": "I32",
+    })).unwrap();
+    insert(&mut package, "functions", FUNCTION, json!({
+        "impl_hash": FUNCTION,
+        "function_signature_hash": signature,
+        "canonical_body": format!(r#"{{
+            // Constant_{MISSING}
+            let text = "Constant_{MISSING}";
+            Constant_{code}
+        }}"#),
+        "provided_contract_hash": CONTRACT, "arch": "", "os": "",
+    }));
+    let graph = Graph::from_package(&package).unwrap();
+    let signature_row = graph.get("function_signatures", &[&signature]).unwrap();
+    assert!(signature_row.outgoing().any(|(relation, node)| {
+        relation == Relation::Constant && node.object().storage_key == status
+    }));
+    let function_row = graph.get("functions", &[FUNCTION]).unwrap();
+    assert!(function_row.outgoing().any(|(relation, node)| {
+        relation == Relation::Constant && node.object().storage_key == code
+    }));
+
+    let mut forged = package.clone();
+    forged.tables.get_mut("functions").unwrap().get_mut(FUNCTION).unwrap()
+        ["canonical_body"] = json!(format!("{{ r#Constant_{MISSING} }}"));
+    assert!(Graph::from_package(&forged).unwrap_err().to_string()
+        .contains("missing Constant target constants"));
+
+    let bad_signature = package.stage_function_signature(&json!({
+        "parameters": [{"name": "code", "type": {"constant_hash": code}}], "result": "I32",
+    })).unwrap();
+    package.tables.get_mut("functions").unwrap().get_mut(FUNCTION).unwrap()
+        ["function_signature_hash"] = json!(bad_signature);
+    assert!(Graph::from_package(&package).unwrap_err().to_string()
+        .contains("constant pin must name a nominal enum"));
+}
+
+#[test]
 fn generic_builtin_signature_round_trips() {
     let mut package = package();
     let text = "<T, U>(value: Iterator<T>, other: Iterator<U>) -> Iterator<Pair<T,U>>";
@@ -558,6 +613,7 @@ fn c_record_layout_matches_independent_native_compiler() {
         contract_hash: None,
         cleanup: None,
         resource: None,
+        variants: None,
     };
     let pair = data.stage_structure(
         &declaration("layout.Inner", vec![scalar("value", "I32"), scalar("tag", "U8")]),

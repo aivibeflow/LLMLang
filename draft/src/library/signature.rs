@@ -206,9 +206,19 @@ pub fn parse_function_signature(manifest: &Manifest, text: &str) -> Result<Funct
     Ok(FunctionSignature { typed })
 }
 
-fn map_structure_names(value: &mut Value, map: &mut impl FnMut(&str) -> Result<Option<Value>>) -> Result<()> {
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum NamedType {
+    Structure,
+    Enum,
+}
+
+fn named_type(name: &str) -> bool {
+    name.contains("Structure<") || name.contains("Enum<")
+}
+
+fn map_type_names(value: &mut Value, map: &mut impl FnMut(NamedType, &str) -> Result<Option<Value>>) -> Result<()> {
     match value {
-        Value::String(name) if name.starts_with("Result<") && name.contains("Structure<") => {
+        Value::String(name) if name.starts_with("Result<") && named_type(name) => {
             let arguments = name.strip_prefix("Result<").and_then(|name| name.strip_suffix('>'))
                 .ok_or_else(|| invalid("invalid Result type descriptor"))?;
             let mut input = arguments;
@@ -220,24 +230,28 @@ fn map_structure_names(value: &mut Value, map: &mut impl FnMut(&str) -> Result<O
                 return Err(invalid("Result requires two type arguments"));
             }
             *value = json!({"result": [success, error]});
-            map_structure_names(value, map)?;
+            map_type_names(value, map)?;
         }
-        Value::String(name) if name.contains("Structure<") => {
-            let name = name.strip_prefix("Structure<").and_then(|name| name.strip_suffix('>'))
+        Value::String(name) if named_type(name) => {
+            let (category, name) = name.strip_prefix("Structure<")
+                .map(|name| (NamedType::Structure, name))
+                .or_else(|| name.strip_prefix("Enum<").map(|name| (NamedType::Enum, name)))
+                .ok_or_else(|| invalid("use Structure<package.Name> or Enum<package.Name> as a complete type descriptor"))?;
+            let name = name.strip_suffix('>')
                 .filter(|name| name.contains('.') && name.split('.').all(identifier))
-                .ok_or_else(|| invalid("use Structure<package.Name> as a complete type descriptor"))?;
-            if let Some(resolved) = map(name)? {
+                .ok_or_else(|| invalid("named type requires a qualified declaration name"))?;
+            if let Some(resolved) = map(category, name)? {
                 *value = resolved;
             }
         }
         Value::Array(values) => {
             for value in values {
-                map_structure_names(value, map)?;
+                map_type_names(value, map)?;
             }
         }
         Value::Object(fields) => {
             for value in fields.values_mut() {
-                map_structure_names(value, map)?;
+                map_type_names(value, map)?;
             }
         }
         _ => {}
@@ -247,10 +261,21 @@ fn map_structure_names(value: &mut Value, map: &mut impl FnMut(&str) -> Result<O
 
 /// List names whose selected declarations must exist when this signature is authored.
 pub fn authored_structure_names(text: &str) -> Result<BTreeSet<String>> {
+    authored_names(text, NamedType::Structure)
+}
+
+/// List enum constant declarations needed by an authored signature.
+pub fn authored_constant_names(text: &str) -> Result<BTreeSet<String>> {
+    authored_names(text, NamedType::Enum)
+}
+
+fn authored_names(text: &str, category: NamedType) -> Result<BTreeSet<String>> {
     let mut names = BTreeSet::new();
-    if text.contains("Structure<") {
-        map_structure_names(&mut decode_signature(text)?, &mut |name| {
-            names.insert(name.to_owned());
+    if named_type(text) {
+        map_type_names(&mut decode_signature(text)?, &mut |kind, name| {
+            if kind == category {
+                names.insert(name.to_owned());
+            }
             Ok(None)
         })?;
     }
@@ -259,20 +284,36 @@ pub fn authored_structure_names(text: &str) -> Result<BTreeSet<String>> {
 
 /// Resolve the authored structure names before computing the canonical signature identity.
 pub fn parse_authored_function_signature(
-    manifest: &Manifest, text: &str, mut resolve: impl FnMut(&str) -> Result<String>,
+    manifest: &Manifest, text: &str, resolve: impl FnMut(&str) -> Result<String>,
 ) -> Result<FunctionSignature> {
-    if !text.contains("Structure<") {
+    parse_authored_function_signature_with_constants(manifest, text, resolve, |name| {
+        Err(invalid(format!("no enum declaration {name}")))
+    })
+}
+
+pub fn parse_authored_function_signature_with_constants(
+    manifest: &Manifest,
+    text: &str,
+    mut resolve_structure: impl FnMut(&str) -> Result<String>,
+    mut resolve_constant: impl FnMut(&str) -> Result<String>,
+) -> Result<FunctionSignature> {
+    if !named_type(text) {
         return parse_function_signature(manifest, text);
     }
     super::check_manifest(manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
-    if manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-        return Err(invalid("named structure types require the callable-effects edition"));
-    }
     let mut typed = decode_signature(text)?;
     if function_signature_text(&typed)? != text {
         return Err(invalid("noncanonical function signature text"));
     }
-    map_structure_names(&mut typed, &mut |name| Ok(Some(json!({"struct_impl_hash": resolve(name)?}))))?;
+    map_type_names(&mut typed, &mut |kind, name| Ok(Some(match kind {
+        NamedType::Structure if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
+            json!({"struct_impl_hash": resolve_structure(name)?})
+        }
+        NamedType::Enum if super::constant::supports(&manifest.language_version) => {
+            json!({"constant_hash": resolve_constant(name)?})
+        }
+        _ => return Err(invalid("named type is unavailable in this language edition")),
+    })))?;
     check_signature_types(manifest, &typed)?;
     Ok(FunctionSignature { typed })
 }
@@ -340,10 +381,33 @@ fn decode_signature(text: &str) -> Result<Value> {
 }
 
 fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
+    fn validate_constant_references(kind: &Value, supported: bool) -> Result<()> {
+        match kind {
+            Value::String(name) if name.contains("Enum<") => {
+                return Err(invalid("canonical signatures require exact enum references"));
+            }
+            Value::Object(fields) => {
+                if let Some(pin) = fields.get("constant_hash") {
+                    if !supported || fields.len() != 1
+                        || !pin.as_str().is_some_and(|pin| super::check_hash(pin).is_ok())
+                    {
+                        return Err(invalid("invalid exact enum type reference"));
+                    }
+                }
+                fields.values().try_for_each(|kind| validate_constant_references(kind, supported))?;
+            }
+            Value::Array(values) => {
+                values.iter().try_for_each(|kind| validate_constant_references(kind, supported))?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     fn validate_structure_references(kind: &Value) -> Result<()> {
         match kind {
-            Value::String(name) if name.contains("Structure<") => {
-                return Err(invalid("canonical signatures require exact structure references"));
+            Value::String(name) if named_type(name) => {
+                return Err(invalid("canonical signatures require exact named type references"));
             }
             Value::Object(fields) => {
                 if let Some(result) = fields.get("result") {
@@ -361,7 +425,7 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
                         pin.len() == 64 && pin.bytes().all(|byte|
                             byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
                     }) {
-                        return Err(invalid("invalid exact structure type reference"));
+                        return Err(invalid("invalid exact named type reference"));
                     }
                 }
                 for value in fields.values() {
@@ -437,6 +501,7 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         .map(|parameter| &parameter["type"])
         .chain([&typed["result"]])
     {
+        validate_constant_references(kind, super::constant::supports(&manifest.language_version))?;
         if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
             validate_structure_references(kind)?;
         }

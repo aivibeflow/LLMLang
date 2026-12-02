@@ -37,7 +37,7 @@ def dependency_declarations(roots, structures):
             continue
         declaration = structures[revision]["canonical_declaration"]
         declarations[revision] = declaration
-        pending.extend(kind["struct_impl_hash"] for _, kind in members(declaration) if isinstance(kind, dict))
+        pending.extend(kind["struct_impl_hash"] for _, kind in members(declaration) if isinstance(kind, dict) and "struct_impl_hash" in kind)
     return declarations
 
 
@@ -169,7 +169,7 @@ def composition_check(root, declarations, contracts, structures, deadline):
             scopes.append((path, revision, contracts[revision]))
         pending.extend(
             ((*path, name), kind["struct_impl_hash"])
-            for name, kind in reversed(list(members(declarations[revision]))) if isinstance(kind, dict)
+            for name, kind in reversed(list(members(declarations[revision]))) if isinstance(kind, dict) and "struct_impl_hash" in kind
         )
     if len(scopes) < 2:
         return []

@@ -23,6 +23,7 @@ from syscall_file_abi_target import check_syscall_file_abi
 DRAFT = Path(__file__).resolve().parents[3]
 EXAMPLES = DRAFT / "examples"
 PACKAGES = DRAFT / "packages"
+LINUX_CONSTANTS = PACKAGES / "linux.syscalls.constants"
 NATIVE_EXPORT = re.compile(r"pub unsafe fn llmlang_syscall_(\w+)__[0-9a-f]{64}\s*\(")
 FILE_LIMIT = 4096
 CLI_CASES = (
@@ -745,6 +746,11 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
+    if stdlib_version == "0.9.0":
+        name = "io-check-source-enums"
+        for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
+            body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
+        body = body.replace("OpenOptions {", "record::stdlib::OpenOptions {")
     for version, (arms, succeeds) in enumerate(cases, 1):
         workspace = client.call("create_package", {"name": name, "language_version": edition})
         operations = [
@@ -770,8 +776,27 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
             assert "use of moved value" in json.dumps(built), built
 
 
-def check_source_stdlib_io(client, directory, capture):
-    package = PACKAGES / "stdlib"
+def check_linux_io_constants(client):
+    companion = client.call("import_package", {"path": str(LINUX_CONSTANTS)})
+    assert companion["version"] == "1.0.0", companion
+    expected_literals = {
+        "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
+        "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
+        "LINUX_O_NONBLOCK": {"type": "I32", "signedValue": str(0o4000)},
+        "LINUX_O_NOCTTY": {"type": "I32", "signedValue": str(0o400)},
+        "LINUX_CREATION_MODE": {"type": "U16", "unsignedValue": str(0o666)},
+    }
+    linux_rows = json.loads((LINUX_CONSTANTS / "constants.json").read_text())
+    assert {row["name"]: row["canonicalDeclaration"] for row in linux_rows} == {
+        f"linux.syscalls.constants.{name}": {"literal": declaration}
+        for name, declaration in expected_literals.items()
+    }
+    return companion["version"], linux_rows
+
+
+def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdlib-0.7.0"):
+    package_enums = (package / "constants.json").is_file()
+    companion_version, linux_rows = check_linux_io_constants(client) if package_enums else (None, ())
     snapshot = client.call("import_package", {"path": str(package)})
     built = client.call("build_package", {
         "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
@@ -781,23 +806,53 @@ def check_source_stdlib_io(client, directory, capture):
     exports = {name: built["exports"]["stdlib.io." + name] for name in names}
     source = capture.read_text()
     assert "mod llmlang_io" not in source
+    assert ("pub enum IoError" not in source) == package_enums
+    for row in linux_rows:
+        assert f"pub const Constant_{row['constantHash']}" in source, row["name"]
     for syscall in ("openat", "fstat", "stat", "read", "write", "lseek", "close"):
         assert f"llmlang_syscall_{syscall}__" in source, syscall
 
     structures = json.loads((package / "structures.json").read_text())
-    file_hash, = (row["structImplHash"] for row in structures)
-    work = Path(directory, "source-stdlib-io")
+    def declared_name(row):
+        fields = row["canonicalDeclaration"]["objectValue"]["fields"]
+        return next(field["value"]["stringValue"] for field in fields if field["key"] == "name")
+
+    aliases = {declared_name(row).removeprefix("stdlib."): f"Record_{row['structImplHash']}"
+               for row in structures}
+    constants = package / "constants.json"
+    if package_enums:
+        enum_names = {"FileAccess", "FileCreation", "IoError", "ReadOutcome", "SeekFrom"}
+        assert set(aliases) == {"File", "OpenOptions", "TransferError"}
+        manifest = json.loads((package / "manifest.json").read_text())
+        assert manifest["profile"] == "llmlang.spg.tables.v14", manifest
+        assert manifest["dependencies"]["linux.syscalls.constants"] == companion_version, manifest
+        constant_rows = json.loads(constants.read_text())
+        assert {row["name"] for row in constant_rows} == {f"stdlib.{name}" for name in enum_names}
+        assert all("enumeration" in row["canonicalDeclaration"] for row in constant_rows), constant_rows
+        enum_aliases = {
+            row["name"].removeprefix("stdlib."): f"Constant_{row['constantHash']}"
+            for row in constant_rows
+        }
+        aliases.update(enum_aliases)
+    expected_aliases = {"File"}
+    if package_enums:
+        expected_aliases.update(("FileAccess", "FileCreation", "IoError", "OpenOptions",
+                                 "ReadOutcome", "SeekFrom", "TransferError"))
+    assert set(aliases) == expected_aliases
+    work = Path(directory, f"source-stdlib-io-{snapshot['version']}")
     work.mkdir()
     run_timing.scenario(check_stdlib_source, Path(built["artifact"]), built["exports"], work)
     os.mkfifo(work / "fifo")
     harness = work / "stdlib_io.rs"
     imports = [f"use llmlang_native::{symbol} as {name};" for name, symbol in exports.items()]
-    imports.append(f"use llmlang_native::Record_{file_hash} as File;")
+    imports.extend(f"use llmlang_native::{item} as {name};" for name, item in aliases.items())
     fixture = Path(__file__).with_name("fixtures") / "stdlib_io.rs"
     harness.write_text("\n".join(imports) + "\n" + fixture.read_text())
     executable = work / "stdlib_io"
     rustc = os.environ["LLMLANG_REAL_RUSTC"]
     compile_harness = [rustc, "--edition=2021", "--cfg", "llmlang_raw_syscalls"]
+    if package_enums:
+        compile_harness.extend(("--cfg", "llmlang_package_enums"))
     subprocess.run([*compile_harness, "--cfg", "llmlang_uninstrumented_syscalls",
                     "--extern", f"llmlang_native={built['artifact']}", harness,
                     "-o", executable], check=True, timeout=40)
@@ -846,6 +901,39 @@ def check_source_stdlib_io(client, directory, capture):
     check_stdlib_io_consumers(client, work, snapshot["version"], "2.5.8.1.1")
     from resource_ownership_target import check_resource_ownership
     check_resource_ownership(client, snapshot["version"])
+    if package_enums:
+        check_enum_rejections(client, snapshot["version"])
+
+
+def check_enum_rejections(client, stdlib_version):
+    for name, body, stage, diagnostic in [
+        ("enum_arity", "{ let v = constant::stdlib::ReadOutcome::Bytes(); 0 }",
+         "apply", "wrong enum constructor arity"),
+        ("enum_match", """{
+            match constant::stdlib::ReadOutcome::Eof {
+                constant::stdlib::ReadOutcome::Eof => 0,
+            }
+        }""", "build", "non-exhaustive patterns"),
+    ]:
+        workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "pin_dependency", "name": "stdlib", "version": stdlib_version, "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+             "canonical_body": body, "provided_contract": local("plain")},
+            {"op": "put_interface", "id": "api", "name": "main", "public_contract": local("plain")},
+            {"op": "bind", "interface": local("api"), "implementation": local("main"),
+             "expected_implementation": None},
+        ]
+        result = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], 0, name, operations), succeeds=stage != "apply")
+        if stage == "build":
+            snapshot = client.call("commit_workspace", scope(result))
+            result = client.call("build_package", {
+                "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
+            }, succeeds=False)
+        assert diagnostic in result["message"], result
 
 
 def check_simd(client, directory, capture):
@@ -1041,7 +1129,8 @@ def exercise(executable, directory):
         balance_transfer = EXAMPLES / "0010-balance-transfer"
         original_dependencies = {
             path: read_package(path)
-            for path in (builtin, dependency, stdlib, PACKAGES / "stdlib-0.6.0", PACKAGES / "stdlib")
+            for path in (builtin, dependency, LINUX_CONSTANTS, stdlib, PACKAGES / "stdlib-0.6.0",
+                         PACKAGES / "stdlib", PACKAGES / "stdlib-0.7.0")
         }
         programs = sorted(EXAMPLES.glob("000[4-8]-syscall-*"))
         assert len(programs) == 5
@@ -1261,6 +1350,7 @@ def exercise(executable, directory):
             else:
                 assert execute(artifact) == (0, b"")
         run_timing.scenario(check_source_stdlib_io, client, directory, capture)
+        run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_simd, client, directory, capture)
         run_timing.scenario(check_atomics, client, directory, capture, executable)
         run_timing.scenario(check_host_threads, client, directory, executable)

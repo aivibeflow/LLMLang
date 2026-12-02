@@ -461,12 +461,14 @@ bindings through the common syscall primitive and translates kernel errors
 into portable results. A target-bound `stdlib.File` structure owns the
 descriptor and releases it through its synchronous cleanup operation.
 Explicit close consumes the owner and makes a single close attempt.
+Version 0.9.0 stores its tagged I/O value types in the package constants table.
+Earlier structure-backed enum declarations remain readable under their original profile.
 The historical 0.6.0 package uses five typed builtin interfaces and a
 native owner.
 
-The hosted provider uses the Linux libc ABI, captures failure information
-at the native boundary, and delegates move and borrow checking for `File`
-to the Rust lowering. End-to-end validation covers file access and creation
+The historical 0.6.0 provider used the Linux libc ABI and captured failure
+information at the native boundary. Native lowering delegates the move and
+borrow checks for `File` to Rust. End-to-end validation covers file access and creation
 modes, empty transfers and EOF, short progress and interruption, failure
 after a successful prefix, seek and append behavior, and owner consumption
 after both close outcomes. It also covers normalization of known and
@@ -581,7 +583,7 @@ flowchart LR
 
 ### Relational SPG projection
 
-The Toolchain builds the projection from validated canonical package inputs. Versions select exact structure declarations and provide the bindings used to select exact interface implementations for a build target. A structure declaration stores its ordered named field types and can pin its own contract. Functions refer to exact structure declarations by `StructImplHash` in their signatures or bodies. Edition `2.5.8.1.1` uses the selected target's C ABI layout for every structure. Concrete layouts are resolved for particular target profiles.
+The Toolchain builds the projection from validated canonical package inputs. Versions select exact structure declarations and provide the bindings used to select exact interface implementations for a build target. A structure declaration stores its ordered named field types and can pin its own contract. Functions refer to exact structure declarations by `StructImplHash` in their signatures or bodies. Edition `2.5.8.1.1` uses the selected target's C ABI layout for ordinary records. Concrete layouts are resolved for particular target profiles.
 
 The draft native server supports scoped `STRUCTURE_BINDINGS` rows. Each row has required `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier` equal to the selected declaration's name, and `struct_impl_hash: Hash` referencing `STRUCTURES`. A portable row omits both optional target columns and is keyed by `(version_hash, name)`. A scoped row adds `arch: String` and `os: String` to the key. Both columns are present and at least one is nonempty. A nonempty dimension must match a registered target. Authoring resolves names using the function's declared target scope and selected package version. An exact match wins over a partial match. Conflicting partial matches require an exact match, and the portable row is the fallback. Portable functions can author references through portable rows. Canonical pins keep the resolved declaration across builds.
 
@@ -762,7 +764,61 @@ include a C signature with parameter and result overrides.
 The version binding digest includes the selected export rows. The
 ordinary target binding still selects the provider. Changing only the
 export declaration preserves the interface and implementation identities.
-Packages without export rows use profile v11.
+Packages without constants or export rows use profile v11.
+
+#### Package constants
+
+Repository profiles `llmlang.spg.tables.v13` and `llmlang.spg.tables.v14` include the `CONSTANTS` table.
+The primary key is `constant_hash: Hash`. The two other required
+columns are the qualified `name: String` and the tagged
+`canonical_declaration: Value`. A name has at least two identifier
+segments separated by dots, belongs to its owning package namespace, and
+is unique within its package snapshot.
+Compute `constant_hash` as SHA-256 of the ASCII domain
+`llmlang-constant/v1`, a zero byte, and canonical UTF-8 JSON for
+`[name, canonical_declaration]`. Canonical JSON sorts object keys,
+preserves array order, and omits whitespace outside strings. Validate
+the declaration and recompute its identity on import.
+
+| Tag | Required fields |
+| --- | --- |
+| `kind: "literal"` | `type: ScalarType` and `value`. The type is a fixed-width integer type or `Bool`. The value is an in-range decimal string with no leading zeros, leading plus sign, or negative zero for an integer, or a JSON Boolean for `Bool`. Integer types are `I8`, `I16`, `I32`, `I64`, `U8`, `U16`, `U32`, and `U64`. |
+| `kind: "enum"` | `copy_policy: CopyPolicy` and `variants: List<Variant>`. The copy policy is `copyable` or `forbidden`. The ordered variant list has one through `U32::MAX` entries. Each variant has a unique unqualified `name: Identifier` and ordered `payload: List<ScalarType>`. An empty payload denotes a unit variant. |
+
+Profile v14 writes constants as typed Protobuf messages.
+
+| Message | Fields and constraints |
+| --- | --- |
+| `ConstantRecord` | Required `2 constant_hash: string`, `3 name: string`, and `5 canonical_declaration: ConstantDeclaration`. Field numbers 1 and 4 and the name `key` are reserved. |
+| `ConstantDeclaration` | Oneof `1 literal: ConstantLiteral` or `2 enumeration: ConstantEnum`. Exactly one arm is required. |
+| `ConstantLiteral` | Required `1 type: ConstantScalar` and a matching oneof value. Use `2 bool_value: bool` for `Bool`, `3 signed_value: sint64` for signed integers, or `4 unsigned_value: uint64` for unsigned integers. Zero and false select a value arm. |
+| `ConstantEnum` | `1 copy_forbidden: bool` defaults to false for `copyable`. True means `forbidden`. `2 variants: repeated ConstantVariant` preserves the nonempty ordered variant list. |
+| `ConstantVariant` | Required `1 name: string` and packed `2 payload: repeated ConstantScalar`. An empty payload denotes a unit variant. |
+
+Scalar identifiers are `BOOL=1`, `I8=2`, `I16=3`, `I32=4`, `I64=5`,
+`U8=6`, `U16=7`, `U32=8`, and `U64=9`. Type ID 0 is
+`CONSTANT_SCALAR_UNSPECIFIED`. A declaration must use an assigned
+nonzero ID. Decode and validate the logical declaration,
+including agreement between a literal's scalar type and value arm and
+its numeric bounds. The semantic hash and record Content Hash use the
+logical row. The typed encoding leaves both hashes and snapshot identity
+unchanged.
+
+The v13 loader uses `LegacyConstantRecord` with the same hash and name
+fields at 2 and 3 and a repository-local `llmlang.spg.storage.v7.Value`
+declaration at field 4. Resaving a constants package writes v14. Both
+profiles use the existing dump framing and Content Hash index formats for
+`constants.dump` and `constants.index.json` and include the exports
+dump and index even when exports are empty. Text-dump mode emits
+`constants.json` as ProtoJSON of the selected physical message. In v14
+it contains the selected `canonicalDeclaration` arm, scalar enum names,
+and 64-bit numeric values as decimal strings. MCP and the SPG graph
+continue to expose the logical declaration.
+
+Packages without constants use v12 or v11 according to the presence
+of exports. Those loaders provide an empty in-memory constants table
+and preserve their original physical inventories and digest encodings.
+The repository profile is independent of the language edition.
 
 #### Package static variables
 
@@ -1547,6 +1603,45 @@ The draft callable-effects edition distinguishes local unsafe operations from ca
 
 The proposed general resource checker tracks a fresh acquisition identity independently of the native handle number. It associates authority with a live owning value, transfers it on a move, and lends only permitted access during a borrow. A release contract describes the ownership disposition of each result branch, including consumption, retention, or profile-specific reconciliation. The checker would cover constructions, writes through aliases, exits, and implicit cleanup. The current native descriptor profile implements a bounded subset, and a general contract encoding remains open.
 
+Author package literals and closed enums through MCP `put_constant {id, name, type, value}` and
+`put_enum {id, name, copy_policy, variants}`. The structure authoring
+operation creates records. Existing structure-backed enum snapshots
+retain their original declarations and exact references. Authored signatures use
+`Enum<pkg.Type>`. Authored expressions use `constant::pkg::Value` and
+`constant::pkg::Type::Variant`. Source resolves the names in the calling
+package's selected dependency context and rejects ambiguity. Constants
+have no separate version or target binding. Canonical code pins exact
+declarations as `Constant_<hash>` or `Constant_<hash>::Variant`, and
+canonical signatures refer to the exact enum as `{"constant_hash":"…"}`.
+The native backend checks constructor types, match exhaustiveness, and
+ownership and uses a `U32` discriminant followed by a union for payload
+variants. Records can embed enum fields through exact `{constant_hash: Hash}` type
+references. The supported C ABI excludes
+enum values and records that contain them. General enum proof support
+remains open.
+
+The proposed UTF-8 value model admits non-ASCII text only in the `value`
+of a named `Utf8` package constant. All other LLMLang text uses printable
+ASCII (`U+0020` through `U+007E`), including names, comments, syntax and
+decoded textual language fields. LF may frame source lines outside
+tokens. Raw tabs, carriage returns and other control characters are
+excluded outside the permitted value. Byte literals and foreign byte
+operands use ASCII spellings and may encode byte data through escapes.
+External Toolchain metadata retains its own formats. A function may use
+read-only references to declared string constants. Inline and dynamically
+constructed UTF-8 values are outside the proposal.
+
+A proposed UTF-8 literal uses the logical declaration
+`{"kind":"literal","type":"Utf8","value":"…"}` in the constants row. The
+value is a valid UTF-8 sequence with no Unicode normalization. The constant
+identity continues to hash the qualified name and canonical typed value.
+Compute SHA-256 over `llmlang-constant/v1`, a zero byte, and canonical
+UTF-8 JSON for `[name, canonical_declaration]`. Different names or typed
+values produce different identities. Different escape spellings for the
+same name and decoded value produce the same identity. Exact references
+store the resulting hash. UTF-8 constants and their language restrictions
+remain proposed and require a compatible language and repository profile.
+
 Resource accounting remains open. The proposed runtime attributes
 typed metrics to an initiating task or an explicit native scope.
 Execution intervals, delegated work and terminal receipts feed
@@ -1619,5 +1714,7 @@ integration targets mediated logical read bytes.
 - [ADR-063 — Define automatic cleanup for owned structures (proposed)](adr/063-structure-cleanup.md)
 - [ADR-064 — Declare callable safety separately from local unsafe operations (proposed)](adr/064-callable-safety.md)
 - [ADR-065 — Track affine resource authority in contracts (proposed)](adr/065-affine-resource-contracts.md)
+- [ADR-066 — Declare package constants and closed enums (proposed)](adr/066-closed-enums.md)
+- [ADR-067 — Declare UTF-8 string values as named constants (proposed)](adr/067-utf8-constant-values.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

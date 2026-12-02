@@ -56,7 +56,7 @@ pub(super) fn structure_checks(
         pending.extend(
             declaration.fields.into_iter().filter_map(|field| match field.kind {
                 MemberType::Structure { struct_impl_hash } => Some(struct_impl_hash),
-                MemberType::Scalar(_) => None,
+                MemberType::Scalar(_) | MemberType::Constant { .. } => None,
             }),
         );
     }

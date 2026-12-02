@@ -78,9 +78,9 @@ fn round_trip_binary_and_protojson() {
         read(&with_text, "manifest.json")
     );
     for table in TABLES {
-        if table == "exports" {
-            assert!(!binary.join("exports.dump").exists());
-            assert!(!with_text.join("exports.json").exists());
+        if matches!(table, "constants" | "exports") {
+            assert!(!binary.join(format!("{table}.dump")).exists());
+            assert!(!with_text.join(format!("{table}.json")).exists());
             continue;
         }
         for extension in ["dump", "index.json"] {
@@ -100,6 +100,245 @@ fn round_trip_binary_and_protojson() {
     assert_eq!(rows[1]["implHash"], SECOND);
     assert_eq!(rows[1]["canonicalBody"], "{ 2 }");
     assert!(rows[1].get("key").is_none());
+}
+
+#[test]
+fn constants_profile_round_trips_and_protects_optional_tables() {
+    use llmlang_spg::{constant::Declaration, CALLABLE_EFFECTS_LANGUAGE_VERSION};
+
+    let mut package = Package::empty(Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+        dependencies: Default::default(),
+    });
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("package");
+    let constant_hash = package.stage_constant("example.Max", &Declaration::Literal {
+        kind: "U64".into(), value: json!(u64::MAX.to_string()),
+    }).unwrap();
+    save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
+    assert!(path.join("exports.dump").is_file());
+    assert!(path.join("constants.dump").is_file());
+    let manifest: serde_json::Value = serde_json::from_slice(&read(&path, "manifest.json")).unwrap();
+    assert_eq!(manifest["profile"], "llmlang.spg.tables.v14");
+    let versions = [CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    assert_eq!(load(&path, &versions, LoadOptions::default()).unwrap(), package);
+    let digest = content_hash(&constant_hash, &package.tables["constants"][&constant_hash]).unwrap();
+    let (key, row) = load_record(&path, &versions, "constants", &digest, None).unwrap().unwrap();
+    assert_eq!(key, constant_hash);
+    assert_eq!(row, package.tables["constants"][&constant_hash]);
+    assert!(rebuild_index(&path, &versions, "constants").unwrap().contains_key(&digest));
+
+    let rows: serde_json::Value = serde_json::from_slice(&read(&path, "constants.json")).unwrap();
+    assert_eq!(rows[0]["constantHash"], constant_hash);
+    assert_eq!(rows[0]["name"], "example.Max");
+
+    let legacy = directory.path().join("legacy-constant");
+    let mut legacy_package = package.clone();
+    legacy_package.manifest.language_version = SIMD_LANGUAGE_VERSION.into();
+    save(&legacy, &legacy_package, SaveOptions::default()).unwrap();
+    assert_eq!(
+        load(&legacy, &[SIMD_LANGUAGE_VERSION], LoadOptions::default()).unwrap(),
+        legacy_package
+    );
+
+    let mut spoofed_manifest: serde_json::Value =
+        serde_json::from_slice(&read(&legacy, "manifest.json")).unwrap();
+    spoofed_manifest["language_version"] = json!(LANGUAGE_VERSION);
+    fs::write(legacy.join("manifest.json"), serde_json::to_vec(&spoofed_manifest).unwrap()).unwrap();
+    assert!(load(&legacy, &[LANGUAGE_VERSION], LoadOptions::default()).unwrap_err()
+        .to_string().contains("constants require the SIMD or callable-effects edition"));
+    assert!(load_graph(&legacy, &[LANGUAGE_VERSION], GraphLoadOptions::default()).unwrap_err()
+        .to_string().contains("constants require the SIMD or callable-effects edition"));
+
+    let mut duplicate = package.clone();
+    let extra = llmlang_spg::constant::row("example.Max", &Declaration::Literal {
+        kind: "U64".into(), value: json!("0"),
+    }).unwrap();
+    let extra_hash = extra["constant_hash"].as_str().unwrap().to_owned();
+    duplicate.tables.get_mut("constants").unwrap().insert(extra_hash, extra);
+    assert!(save(&directory.path().join("duplicate"), &duplicate, SaveOptions::default())
+        .unwrap_err().to_string().contains("duplicate constant name example.Max"));
+
+    let fake = directory.path().join("fake-old");
+    save(&fake, &Package::empty(package.manifest.clone()), SaveOptions::default()).unwrap();
+    fs::copy(path.join("constants.dump"), fake.join("constants.dump")).unwrap();
+    assert!(load(&fake, &versions, LoadOptions::default()).unwrap_err()
+        .to_string().contains("constants require"));
+}
+
+#[test]
+fn compact_constants_round_trip_numeric_extremes_and_ordered_enum_payloads() {
+    use llmlang_spg::{
+        constant::{Declaration, Variant},
+        structure::CopyPolicy,
+        CALLABLE_EFFECTS_LANGUAGE_VERSION,
+    };
+
+    let mut package = Package::empty(Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    });
+    for (name, kind, value) in [
+        ("Minimum", "I64", json!(i64::MIN.to_string())),
+        ("Maximum", "U64", json!(u64::MAX.to_string())),
+        ("Zero", "U8", json!("0")),
+        ("Off", "Bool", json!(false)),
+    ] {
+        package.stage_constant(
+            &format!("example.{name}"),
+            &Declaration::Literal { kind: kind.into(), value },
+        ).unwrap();
+    }
+    package.stage_constant(
+        "example.Decision",
+        &Declaration::Enum {
+            variants: vec![
+                Variant { name: "Zebra".into(), payload: vec!["U64".into(), "I8".into()] },
+                Variant { name: "Alpha".into(), payload: Vec::new() },
+                Variant { name: "Middle".into(), payload: vec!["Bool".into(), "U16".into()] },
+            ],
+            copy_policy: CopyPolicy::Forbidden,
+        },
+    ).unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("package");
+    save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
+    let versions = [CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    assert_eq!(load(&path, &versions, LoadOptions::default()).unwrap(), package);
+    load_graph(&path, &versions, GraphLoadOptions::default()).unwrap();
+
+    let rows: Vec<serde_json::Value> = serde_json::from_slice(&read(&path, "constants.json")).unwrap();
+    let declaration = |name| {
+        &rows.iter().find(|row| row["name"] == name).unwrap()["canonicalDeclaration"]
+    };
+    assert_eq!(declaration("example.Minimum"), &json!({
+        "literal": {"type": "I64", "signedValue": i64::MIN.to_string()},
+    }));
+    assert_eq!(declaration("example.Maximum"), &json!({
+        "literal": {"type": "U64", "unsignedValue": u64::MAX.to_string()},
+    }));
+    assert_eq!(declaration("example.Zero"), &json!({
+        "literal": {"type": "U8", "unsignedValue": "0"},
+    }));
+    assert_eq!(declaration("example.Off"), &json!({
+        "literal": {"type": "BOOL", "boolValue": false},
+    }));
+    assert_eq!(declaration("example.Decision"), &json!({
+        "enumeration": {
+            "copyForbidden": true,
+            "variants": [
+                {"name": "Zebra", "payload": ["U64", "I8"]},
+                {"name": "Alpha"},
+                {"name": "Middle", "payload": ["BOOL", "U16"]},
+            ],
+        },
+    }));
+}
+
+fn legacy_constant_message(hash: &str, name: &str, value: &str) -> Vec<u8> {
+    use prost::encoding::{encode_key, encode_varint, WireType};
+
+    fn field(message: &mut Vec<u8>, number: u32, bytes: &[u8]) {
+        encode_key(number, WireType::LengthDelimited, message);
+        encode_varint(bytes.len() as u64, message);
+        message.extend_from_slice(bytes);
+    }
+
+    // Encode the previous field-4 Value schema independently of the current
+    // writer. The Object requires lexicographically ordered keys.
+    let mut object = Vec::new();
+    for (key, value) in [("kind", "literal"), ("type", "U64"), ("value", value)] {
+        let mut string_value = Vec::new();
+        field(&mut string_value, 4, value.as_bytes());
+        let mut entry = Vec::new();
+        field(&mut entry, 1, key.as_bytes());
+        field(&mut entry, 2, &string_value);
+        field(&mut object, 1, &entry);
+    }
+    let mut declaration = Vec::new();
+    field(&mut declaration, 6, &object);
+    let mut row = Vec::new();
+    field(&mut row, 2, hash.as_bytes());
+    field(&mut row, 3, name.as_bytes());
+    field(&mut row, 4, &declaration);
+    row
+}
+
+#[test]
+fn compact_constants_preserve_verbose_v13_identity_and_reject_mixed_profiles() {
+    use llmlang_spg::{constant::Declaration, CALLABLE_EFFECTS_LANGUAGE_VERSION};
+
+    let mut package = Package::empty(Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    });
+    let name = "example.Max";
+    let value = u64::MAX.to_string();
+    let hash = package.stage_constant(
+        name, &Declaration::Literal { kind: "U64".into(), value: json!(value) },
+    ).unwrap();
+    let row = &package.tables["constants"][&hash];
+    let digest = content_hash(&hash, row).unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("package");
+    let rewritten = directory.path().join("rewritten");
+    let legacy_text = directory.path().join("legacy-text");
+    save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
+    let compact_dump = read(&path, "constants.dump");
+    let compact_index = read(&path, "constants.index.json");
+    let compact_manifest = read(&path, "manifest.json");
+    let versions = [CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    let compact_graph = load_graph(&path, &versions, GraphLoadOptions::default()).unwrap();
+    let cache = BTreeMap::from([(digest.clone(), (hash.clone(), row.clone()))]);
+
+    let verbose = legacy_constant_message(&hash, name, &value);
+    let compressed = lz4::block::compress(
+        &verbose, Some(lz4::block::CompressionMode::FAST(1)), false,
+    ).unwrap();
+    let compact_raw_size = u32::from_le_bytes(compact_dump[12..16].try_into().unwrap());
+    assert!((compact_raw_size as usize) < verbose.len());
+    let mut legacy_dump = b"LLSPG\x0b\r\n".to_vec();
+    legacy_dump.extend_from_slice(&(compressed.len() as u32).to_le_bytes());
+    legacy_dump.extend_from_slice(&(verbose.len() as u32).to_le_bytes());
+    legacy_dump.extend_from_slice(&hex::decode(&digest).unwrap());
+    legacy_dump.extend_from_slice(&compressed);
+    fs::write(path.join("constants.dump"), &legacy_dump).unwrap();
+    assert!(load(&path, &versions, LoadOptions::default()).is_err());
+    assert!(load_graph(&path, &versions, GraphLoadOptions::default()).is_err());
+    assert!(load_graph(&path, &versions, GraphLoadOptions {
+        previous: Some(&compact_graph), ..GraphLoadOptions::default()
+    }).is_err());
+    assert!(load_record(&path, &versions, "constants", &digest, Some(&cache)).is_err());
+    assert!(rebuild_index(&path, &versions, "constants").is_err());
+
+    let mut legacy_manifest: serde_json::Value = serde_json::from_slice(&compact_manifest).unwrap();
+    legacy_manifest["profile"] = json!("llmlang.spg.tables.v13");
+    fs::write(path.join("manifest.json"), serde_json::to_vec(&legacy_manifest).unwrap()).unwrap();
+    let restored = load(&path, &versions, LoadOptions {
+        write_text_dump: true, text_dump_dir: Some(&legacy_text),
+    }).unwrap();
+    assert_eq!(restored, package);
+    let rows: Vec<serde_json::Value> =
+        serde_json::from_slice(&read(&legacy_text, "constants.json")).unwrap();
+    assert!(rows[0]["canonicalDeclaration"]["objectValue"].is_object());
+    load_graph(&path, &versions, GraphLoadOptions::default()).unwrap();
+    assert!(rebuild_index(&path, &versions, "constants").unwrap().contains_key(&digest));
+    assert_eq!(read(&path, "constants.index.json"), compact_index);
+    assert_eq!(
+        load_record(&path, &versions, "constants", &digest, None).unwrap(),
+        Some((hash, row.clone())),
+    );
+    save(&rewritten, &restored, SaveOptions::default()).unwrap();
+    assert_eq!(read(&rewritten, "constants.dump"), compact_dump);
+    assert_eq!(read(&rewritten, "constants.index.json"), compact_index);
+    assert_eq!(read(&rewritten, "manifest.json"), compact_manifest);
+
+    fs::write(path.join("constants.dump"), &compact_dump).unwrap();
+    assert!(load(&path, &versions, LoadOptions::default()).is_err());
+    assert!(load_graph(&path, &versions, GraphLoadOptions::default()).is_err());
 }
 
 #[test]

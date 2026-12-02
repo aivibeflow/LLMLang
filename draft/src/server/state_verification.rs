@@ -581,7 +581,7 @@ fn field_kind<'a>(declaration: &'a Declaration, name: &str) -> Option<&'a str> {
         .kind
     {
         MemberType::Scalar(kind) => Some(kind),
-        MemberType::Structure { .. } => None,
+        MemberType::Structure { .. } | MemberType::Constant { .. } => None,
     }
 }
 
