@@ -567,6 +567,202 @@ mod __llmlang_local_tasks {
         .await;
     }
 
+    #[derive(Debug, Eq, PartialEq)]
+    pub enum TaskChannelSendErrorI64 {
+        Closed(i64),
+        TimedOut(i64),
+    }
+
+    #[derive(Debug, Eq, PartialEq)]
+    pub enum TaskChannelReceiveOutcomeI64 {
+        Value(i64),
+        Closed,
+        TimedOut,
+    }
+
+    pub struct TaskChannelSenderI64 {
+        slot: Rc<RefCell<TaskChannelSlotI64>>,
+    }
+
+    pub struct TaskChannelReceiverI64 {
+        slot: Rc<RefCell<TaskChannelSlotI64>>,
+    }
+
+    struct TaskChannelSlotI64 {
+        value: Option<i64>,
+        sender_open: bool,
+        receiver_open: bool,
+        sender_waker: Option<Waker>,
+        receiver_waker: Option<Waker>,
+    }
+
+    pub struct TaskChannelI64 {
+        pub sender: TaskChannelSenderI64,
+        pub receiver: TaskChannelReceiverI64,
+    }
+
+    pub fn task_channel_i64() -> TaskChannelI64 {
+        let slot = Rc::new(RefCell::new(TaskChannelSlotI64 {
+            value: None,
+            sender_open: true,
+            receiver_open: true,
+            sender_waker: None,
+            receiver_waker: None,
+        }));
+        TaskChannelI64 {
+            sender: TaskChannelSenderI64 { slot: Rc::clone(&slot) },
+            receiver: TaskChannelReceiverI64 { slot },
+        }
+    }
+
+    pub async fn task_channel_send_i64(
+        sender: &mut TaskChannelSenderI64, value: i64, timeout_ms: u32,
+    ) -> Result<(), TaskChannelSendErrorI64> {
+        let mut send = TaskChannelSendI64 {
+            sender,
+            value,
+            deadline: TaskDeadline::after(timeout_ms),
+        };
+        poll_fn(|context| send.poll(context, Instant::now())).await
+    }
+
+    pub async fn task_channel_receive_i64(receiver: &mut TaskChannelReceiverI64) -> Option<i64> {
+        use TaskChannelReceiveOutcomeI64::{Closed, TimedOut, Value};
+        let mut receive = TaskChannelReceiveI64 { receiver, deadline: None };
+        match poll_fn(|context| receive.poll(context, Instant::now)).await {
+            Value(value) => Some(value),
+            Closed => None,
+            TimedOut => unreachable!("an untimed receive cannot expire"),
+        }
+    }
+
+    pub async fn task_channel_receive_for_i64(
+        receiver: &mut TaskChannelReceiverI64, timeout_ms: u32,
+    ) -> TaskChannelReceiveOutcomeI64 {
+        let mut receive = TaskChannelReceiveI64 {
+            receiver,
+            deadline: Some(TaskDeadline::after(timeout_ms)),
+        };
+        poll_fn(|context| receive.poll(context, Instant::now)).await
+    }
+
+    pub fn task_channel_close_i64(receiver: &mut TaskChannelReceiverI64) -> Option<i64> {
+        let (value, wake) = {
+            let mut slot = receiver.slot.borrow_mut();
+            slot.receiver_open = false;
+            (slot.value.take(), slot.sender_waker.take())
+        };
+        if let Some(waker) = wake {
+            waker.wake();
+        }
+        value
+    }
+
+    impl Drop for TaskChannelSenderI64 {
+        fn drop(&mut self) {
+            let wake = {
+                let mut slot = self.slot.borrow_mut();
+                slot.sender_open = false;
+                slot.receiver_waker.take()
+            };
+            if let Some(waker) = wake {
+                waker.wake();
+            }
+        }
+    }
+
+    struct TaskChannelSendI64<'a> {
+        sender: &'a mut TaskChannelSenderI64,
+        value: i64,
+        deadline: TaskDeadline,
+    }
+
+    impl TaskChannelSendI64<'_> {
+        fn poll(
+            &mut self, context: &Context<'_>, now: Instant,
+        ) -> Poll<Result<(), TaskChannelSendErrorI64>> {
+            let waker = context.waker().clone();
+            let mut slot = self.sender.slot.borrow_mut();
+            if !slot.receiver_open {
+                return Poll::Ready(Err(TaskChannelSendErrorI64::Closed(self.value)));
+            }
+            // Readiness takes precedence over an expired deadline.
+            if slot.value.is_none() {
+                slot.value = Some(self.value);
+                let wake = slot.receiver_waker.take();
+                drop(slot);
+                if let Some(waker) = wake {
+                    waker.wake();
+                }
+                return Poll::Ready(Ok(()));
+            }
+            if self.deadline.expires <= now {
+                return Poll::Ready(Err(TaskChannelSendErrorI64::TimedOut(self.value)));
+            }
+            let previous = slot.sender_waker.replace(waker);
+            drop(slot);
+            drop(previous);
+            self.deadline.arm();
+            Poll::Pending
+        }
+    }
+
+    impl Drop for TaskChannelSendI64<'_> {
+        fn drop(&mut self) {
+            let previous = self.sender.slot.borrow_mut().sender_waker.take();
+            drop(previous);
+        }
+    }
+
+    impl Drop for TaskChannelReceiverI64 {
+        fn drop(&mut self) {
+            task_channel_close_i64(self);
+        }
+    }
+
+    struct TaskChannelReceiveI64<'a> {
+        receiver: &'a mut TaskChannelReceiverI64,
+        deadline: Option<TaskDeadline>,
+    }
+
+    impl TaskChannelReceiveI64<'_> {
+        fn poll(
+            &mut self, context: &Context<'_>, now: impl FnOnce() -> Instant,
+        ) -> Poll<TaskChannelReceiveOutcomeI64> {
+            use TaskChannelReceiveOutcomeI64::{Closed, TimedOut, Value};
+            let waker = context.waker().clone();
+            let mut slot = self.receiver.slot.borrow_mut();
+            if let Some(value) = slot.value.take() {
+                let wake = slot.sender_waker.take();
+                drop(slot);
+                if let Some(waker) = wake {
+                    waker.wake();
+                }
+                return Poll::Ready(Value(value));
+            }
+            if !slot.sender_open || !slot.receiver_open {
+                return Poll::Ready(Closed);
+            }
+            if self.deadline.as_ref().is_some_and(|deadline| deadline.expires <= now()) {
+                return Poll::Ready(TimedOut);
+            }
+            let previous = slot.receiver_waker.replace(waker);
+            drop(slot);
+            drop(previous);
+            if let Some(deadline) = &mut self.deadline {
+                deadline.arm();
+            }
+            Poll::Pending
+        }
+    }
+
+    impl Drop for TaskChannelReceiveI64<'_> {
+        fn drop(&mut self) {
+            let previous = self.receiver.slot.borrow_mut().receiver_waker.take();
+            drop(previous);
+        }
+    }
+
     pub fn task_cancel(control: &TaskCancel) -> bool {
         if control.requested.get() {
             return false;
@@ -649,15 +845,22 @@ mod __llmlang_local_tasks {
 
     #[derive(Default)]
     struct TaskLocalI64 {
-        value: RefCell<Option<Box<i64>>>,
+        slots: [RefCell<Option<Box<i64>>>; 2],
         tearing_down: Cell<bool>,
     }
 
     impl TaskLocalI64 {
         fn clear(&self) {
             self.tearing_down.set(true);
-            self.value.borrow_mut().take();
+            for slot in &self.slots {
+                slot.borrow_mut().take();
+            }
         }
+    }
+
+    pub enum FiberLocalI64Key {
+        Primary,
+        Secondary,
     }
 
     #[derive(Debug, Eq, PartialEq)]
@@ -667,10 +870,17 @@ mod __llmlang_local_tasks {
         TearingDown,
     }
 
-    /// Accesses the native executor's single I64 slot in the active task.
+    /// Accesses the primary slot used by the hosted LLMLang wrapper.
+    pub fn fiber_local_with_i64<R>(
+        access: impl FnOnce(&mut i64) -> R,
+    ) -> Result<R, FiberLocalError> {
+        fiber_local_with_key_i64(FiberLocalI64Key::Primary, access)
+    }
+
     // Resolve the task slot on the worker running this callback.
     #[inline(never)]
-    pub fn fiber_local_with_i64<R>(
+    pub fn fiber_local_with_key_i64<R>(
+        key: FiberLocalI64Key,
         access: impl FnOnce(&mut i64) -> R,
     ) -> Result<R, FiberLocalError> {
         let context = ACTIVE_TASK.get().ok_or(FiberLocalError::NoTask)?;
@@ -679,7 +889,9 @@ mod __llmlang_local_tasks {
         if local.tearing_down.get() {
             return Err(FiberLocalError::TearingDown);
         }
-        let mut slot = local.value.try_borrow_mut().map_err(|_| FiberLocalError::AlreadyBorrowed)?;
+        let mut slot = local.slots[key as usize]
+            .try_borrow_mut()
+            .map_err(|_| FiberLocalError::AlreadyBorrowed)?;
         Ok(access(slot.get_or_insert_with(|| Box::new(0))))
     }
 
@@ -689,8 +901,14 @@ mod __llmlang_local_tasks {
         fiber_local_with_i64(callback)
     }
 
+    pub fn task_local_with_secondary_i64(
+        callback: impl FnOnce(&mut i64) -> i64,
+    ) -> Result<i64, FiberLocalError> {
+        fiber_local_with_key_i64(FiberLocalI64Key::Secondary, callback)
+    }
+
     fn task_has_local_borrow(context: &TaskContext) -> bool {
-        context.local_i64.value.try_borrow().is_err()
+        context.local_i64.slots.iter().any(|slot| slot.try_borrow().is_err())
     }
 
     #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -1578,6 +1796,14 @@ mod __llmlang_local_tasks {
                     drop(state);
                     drop(computation);
                     context.local_i64.clear();
+                    #[cfg(test)]
+                    {
+                        assert!(context.local_i64.slots.iter().all(|slot| slot.borrow().is_none()));
+                        assert_eq!(
+                            queue.state.lock().unwrap().slots[interval.task].execution,
+                            Execution::Cleaning,
+                        );
+                    }
                     drop(active);
                     drop(context);
                     // The claim is ready before observers can see the terminal state.
@@ -2032,13 +2258,66 @@ mod __llmlang_local_tasks {
         }
 
         #[test]
+        fn native_local_i64_keys_keep_distinct_borrows_and_addresses_after_handoff() {
+            use FiberLocalI64Key::{Primary, Secondary};
+
+            fn observe(key: FiberLocalI64Key) -> (usize, i64) {
+                fiber_local_with_key_i64(key, |slot| (std::ptr::from_mut(slot).addr(), *slot))
+                    .unwrap()
+            }
+
+            let source = std::thread::current().id();
+            let result = task_run_movable_pair_i64(async {
+                let (primary, secondary) = fiber_local_with_key_i64(Primary, |first| {
+                    assert_eq!(*first, 0);
+                    assert_eq!(fiber_local_with_i64(|_| ()), Err(FiberLocalError::AlreadyBorrowed));
+                    *first = 43;
+                    let second = fiber_local_with_key_i64(Secondary, |slot| {
+                        assert_eq!(*slot, 0);
+                        assert_eq!(
+                            fiber_local_with_key_i64(Secondary, |_| ()),
+                            Err(FiberLocalError::AlreadyBorrowed),
+                        );
+                        *slot = 57;
+                        std::ptr::from_mut(slot).addr()
+                    }).unwrap();
+                    (std::ptr::from_mut(first).addr(), second)
+                }).unwrap();
+                assert_ne!(primary, secondary);
+                fiber_local_with_key_i64(Secondary, |_| {
+                    let mut transfer = std::pin::pin!(task_switch_worker());
+                    assert_eq!(
+                        transfer.as_mut().poll(&mut Context::from_waker(Waker::noop())),
+                        Poll::Ready(false),
+                    );
+                }).unwrap();
+                assert!(task_switch_worker().await);
+                assert_ne!(std::thread::current().id(), source);
+                assert_eq!(observe(Primary), (primary, 43));
+                assert_eq!(observe(Secondary), (secondary, 57));
+                7
+            }, async {
+                assert_eq!(observe(Primary).1, 0);
+                assert_eq!(observe(Secondary).1, 0);
+                8
+            });
+            assert_eq!(result, Some(TaskPairI64 { first: 7, second: 8 }));
+            assert_eq!(fiber_local_with_key_i64(Secondary, |_| ()), Err(FiberLocalError::NoTask));
+        }
+
+        #[test]
         fn native_local_i64_teardown_prevents_reinitialization() {
             let result = task_run_pair_i64(async {
                 fiber_local_with_i64(|slot| *slot = 17).unwrap();
+                fiber_local_with_key_i64(FiberLocalI64Key::Secondary, |slot| *slot = 21).unwrap();
                 let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
                 context.local_i64.clear();
-                assert!(context.local_i64.value.borrow().is_none());
+                assert!(context.local_i64.slots.iter().all(|slot| slot.borrow().is_none()));
                 assert_eq!(fiber_local_with_i64(|_| ()), Err(FiberLocalError::TearingDown));
+                assert_eq!(
+                    fiber_local_with_key_i64(FiberLocalI64Key::Secondary, |_| ()),
+                    Err(FiberLocalError::TearingDown),
+                );
                 7
             }, async {
                 assert_eq!(fiber_local_with_i64(|slot| *slot), Ok(0));
@@ -2049,6 +2328,7 @@ mod __llmlang_local_tasks {
 
         #[test]
         fn movable_scope_cancellation_waits_for_a_running_poll_and_cleans_a_parked_child() {
+            use FiberLocalI64Key::{Primary, Secondary};
             use std::sync::atomic::{AtomicUsize, Ordering};
             use std::thread;
 
@@ -2057,31 +2337,48 @@ mod __llmlang_local_tasks {
                 owner: thread::ThreadId,
                 address: usize,
                 errno: i32,
-                local: (usize, i64),
+                primary: (usize, i64),
+                secondary: (usize, i64),
+                view: TaskCompletion,
             }
 
             impl Frame {
                 fn new(drops: Arc<AtomicUsize>, errno: i32) -> Self {
                     let slot = current_errno().expect("active task");
                     unsafe { *slot = errno };
-                    let local = fiber_local_with_i64(|value| {
-                        *value = i64::from(errno);
+                    let init = |key, initial| fiber_local_with_key_i64(key, |value| {
+                        *value = initial;
                         (std::ptr::from_mut(value).addr(), *value)
                     }).unwrap();
-                    Self { drops, owner: thread::current().id(), address: slot.addr(), errno, local }
+                    let primary = init(Primary, i64::from(errno));
+                    let secondary = init(Secondary, -i64::from(errno));
+                    assert_ne!(primary.0, secondary.0);
+                    let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
+                    let view = TaskCompletion { queue: Arc::clone(&context.queue), task: context.task };
+                    Self {
+                        drops,
+                        owner: thread::current().id(),
+                        address: slot.addr(),
+                        errno,
+                        primary,
+                        secondary,
+                        view,
+                    }
                 }
             }
 
             impl Drop for Frame {
                 fn drop(&mut self) {
+                    assert!(!task_completion_is_ready(&self.view));
                     let slot = current_errno().expect("cleanup uses the active task");
                     assert_eq!(thread::current().id(), self.owner);
                     assert_eq!(slot.addr(), self.address);
                     assert_eq!(unsafe { *slot }, self.errno);
-                    assert_eq!(
-                        fiber_local_with_i64(|value| (std::ptr::from_mut(value).addr(), *value)),
-                        Ok(self.local),
-                    );
+                    let observe = |key| fiber_local_with_key_i64(key, |value| {
+                        (std::ptr::from_mut(value).addr(), *value)
+                    });
+                    assert_eq!(observe(Primary), Ok(self.primary));
+                    assert_eq!(observe(Secondary), Ok(self.secondary));
                     self.drops.fetch_add(1, Ordering::Relaxed);
                 }
             }
@@ -2176,6 +2473,13 @@ mod __llmlang_local_tasks {
                     *slot = 43;
                     std::ptr::from_mut(slot).addr()
                 }).unwrap();
+                let second_address = fiber_local_with_key_i64(FiberLocalI64Key::Secondary, |slot| {
+                    *slot = 53;
+                    assert!(!task_fiber_yield());
+                    assert!(!task_fiber_switch_worker());
+                    std::ptr::from_mut(slot).addr()
+                }).unwrap();
+                assert_ne!(local_address, second_address);
                 for _ in 0..2 {
                     assert!(task_fiber_yield());
                     assert_eq!(std::thread::current().id(), source);
@@ -2186,6 +2490,12 @@ mod __llmlang_local_tasks {
                 assert_eq!(
                     fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
                     Ok((local_address, 43)),
+                );
+                assert_eq!(
+                    fiber_local_with_key_i64(FiberLocalI64Key::Secondary, |slot| {
+                        (std::ptr::from_mut(slot).addr(), *slot)
+                    }),
+                    Ok((second_address, 53)),
                 );
                 let destination = std::thread::current().id();
                 assert_ne!(destination, source);
@@ -3106,27 +3416,283 @@ mod __llmlang_local_tasks {
         }
 
         #[test]
-        fn cancelling_a_sleep_clears_its_deadline() {
+        fn serialized_local_executor_runs_a_peer_while_a_task_sleeps() {
+            async fn trace_polls(
+                task: impl Future<Output = i64>,
+                name: &'static str,
+                active: &Cell<bool>,
+                trace: &RefCell<Vec<(&'static str, Poll<()>)>>,
+            ) -> i64 {
+                let mut task = std::pin::pin!(task);
+                poll_fn(|context| {
+                    assert!(!active.replace(true), "local task polls overlapped");
+                    let result = task.as_mut().poll(context);
+                    assert!(active.replace(false));
+                    trace.borrow_mut().push((name, result.map(|_| ())));
+                    result
+                })
+                .await
+            }
+
             let sleeper = task_cancel_new();
             let peer = task_cancel_new();
+            let active = Cell::new(false);
+            let trace = RefCell::new(Vec::new());
             let result = task_run_cancellable_pair_i64(
                 &sleeper,
-                async {
-                    task_sleep_for(0).await;
-                    task_sleep_for(u32::MAX).await;
-                    panic!("cancelled sleeper resumed");
-                },
+                trace_polls(
+                    async {
+                        task_sleep_for(0).await;
+                        task_sleep_for(u32::MAX).await;
+                        panic!("cancelled sleeper resumed");
+                    },
+                    "sleeper",
+                    &active,
+                    &trace,
+                ),
                 &peer,
-                async {
-                    let completion = task_completion(&sleeper).unwrap();
-                    assert_eq!(completion.queue.state.lock().unwrap().timers.len(), 1);
-                    assert!(task_cancel(&sleeper));
-                    task_completion_wait(&completion).await;
-                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
-                    41
-                },
+                trace_polls(
+                    async {
+                        let completion = task_completion(&sleeper).unwrap();
+                        assert!(!task_completion_is_ready(&completion));
+                        assert_eq!(completion.queue.state.lock().unwrap().timers.len(), 1);
+                        assert!(task_cancel(&sleeper));
+                        task_completion_wait(&completion).await;
+                        assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                        41
+                    },
+                    "peer",
+                    &active,
+                    &trace,
+                ),
             );
             assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(41) }));
+            assert!(!active.get());
+            assert_eq!(trace.into_inner(), [
+                ("sleeper", Poll::Pending),
+                ("peer", Poll::Pending),
+                ("peer", Poll::Ready(())),
+            ]);
+        }
+
+        #[test]
+        fn channel_send_and_sender_closure_wake_the_receiver() {
+            let TaskChannelI64 { mut sender, mut receiver } = task_channel_i64();
+            let result = task_run_pair_i64(
+                async move {
+                    assert_eq!(task_channel_receive_i64(&mut receiver).await, Some(41));
+                    assert_eq!(
+                        task_channel_receive_for_i64(&mut receiver, u32::MAX).await,
+                        TaskChannelReceiveOutcomeI64::Closed,
+                    );
+                    43
+                },
+                async move {
+                    assert_eq!(task_channel_send_i64(&mut sender, 41, 0).await, Ok(()));
+                    task_yield().await;
+                    47
+                },
+            );
+            assert_eq!(result, Some(TaskPairI64 { first: 43, second: 47 }));
+        }
+
+        #[test]
+        fn channel_timeout_returns_undelivered_value_and_keeps_buffer() {
+            let TaskChannelI64 { mut sender, mut receiver } = task_channel_i64();
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &first,
+                async move {
+                    assert_eq!(task_channel_send_i64(&mut sender, 7, 0).await, Ok(()));
+                    assert_eq!(
+                        task_channel_send_i64(&mut sender, 9, 10).await,
+                        Err(TaskChannelSendErrorI64::TimedOut(9)),
+                    );
+                    11
+                },
+                &second,
+                async {
+                    let completion = task_completion(&first).unwrap();
+                    task_completion_wait(&completion).await;
+                    assert!(receiver.slot.borrow().sender_waker.is_none());
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    assert_eq!(task_channel_receive_i64(&mut receiver).await, Some(7));
+                    assert_eq!(task_channel_receive_i64(&mut receiver).await, None);
+                    13
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: Some(11), second: Some(13) }));
+        }
+
+        #[test]
+        fn channel_vacancy_wins_over_the_send_deadline() {
+            let TaskChannelI64 { mut sender, mut receiver } = task_channel_i64();
+            let queue = Queue::new(1);
+            let interval = queue.next().unwrap();
+            sender.slot.borrow_mut().value = Some(7);
+            let before = Instant::now();
+            let expires = before + Duration::from_secs(1);
+            let context = Context::from_waker(Waker::noop());
+            let mut send = TaskChannelSendI64 {
+                sender: &mut sender,
+                value: 9,
+                deadline: TaskDeadline {
+                    queue: Arc::clone(&queue),
+                    task: interval.task,
+                    expires,
+                    timer: None,
+                },
+            };
+            assert!(send.poll(&context, before).is_pending());
+            let mut receive = TaskChannelReceiveI64 { receiver: &mut receiver, deadline: None };
+            assert_eq!(receive.poll(&context, Instant::now), Poll::Ready(TaskChannelReceiveOutcomeI64::Value(7)));
+            assert_eq!(send.poll(&context, expires), Poll::Ready(Ok(())));
+            drop(send);
+            assert!(queue.state.lock().unwrap().timers.is_empty());
+            assert_eq!(receive.poll(&context, Instant::now), Poll::Ready(TaskChannelReceiveOutcomeI64::Value(9)));
+        }
+
+        #[test]
+        fn channel_receive_prefers_a_buffered_value_and_then_closure_to_timeout() {
+            use TaskChannelReceiveOutcomeI64::{Closed, Value};
+            let TaskChannelI64 { sender, mut receiver } = task_channel_i64();
+            let queue = Queue::new(1);
+            let interval = queue.next().unwrap();
+            let before = Instant::now();
+            let expires = before + Duration::from_secs(1);
+            let context = Context::from_waker(Waker::noop());
+            let deadline = || TaskDeadline {
+                queue: Arc::clone(&queue),
+                task: interval.task,
+                expires,
+                timer: None,
+            };
+            let mut receive = TaskChannelReceiveI64 {
+                receiver: &mut receiver, deadline: Some(deadline()),
+            };
+            assert!(receive.poll(&context, || before).is_pending());
+            sender.slot.borrow_mut().value = Some(19);
+            drop(sender);
+            assert_eq!(receive.poll(&context, || expires), Poll::Ready(Value(19)));
+            drop(receive);
+            assert!(queue.state.lock().unwrap().timers.is_empty());
+            let mut closed = TaskChannelReceiveI64 {
+                receiver: &mut receiver, deadline: Some(deadline()),
+            };
+            assert_eq!(closed.poll(&context, || expires), Poll::Ready(Closed));
+        }
+
+        #[test]
+        fn channel_receive_parks_until_the_executor_deadline() {
+            use TaskChannelReceiveOutcomeI64::TimedOut;
+            let TaskChannelI64 { mut sender, mut receiver } = task_channel_i64();
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &first,
+                async {
+                    assert_eq!(task_channel_receive_for_i64(&mut receiver, 10).await, TimedOut);
+                    11
+                },
+                &second,
+                async {
+                    let completion = task_completion(&first).unwrap();
+                    task_completion_wait(&completion).await;
+                    assert!(sender.slot.borrow().receiver_waker.is_none());
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    assert_eq!(task_channel_send_i64(&mut sender, 19, 0).await, Ok(()));
+                    23
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: Some(11), second: Some(23) }));
+            assert_eq!(task_channel_close_i64(&mut receiver), Some(19));
+        }
+
+        #[test]
+        fn channel_receiver_close_wakes_pending_send_and_reclaims_buffer() {
+            let TaskChannelI64 { mut sender, mut receiver } = task_channel_i64();
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &first,
+                async move {
+                    assert_eq!(task_channel_send_i64(&mut sender, 7, 0).await, Ok(()));
+                    assert_eq!(
+                        task_channel_send_i64(&mut sender, 9, u32::MAX).await,
+                        Err(TaskChannelSendErrorI64::Closed(9)),
+                    );
+                    17
+                },
+                &second,
+                async {
+                    let completion = task_completion(&first).unwrap();
+                    let wake = receiver.slot.borrow().sender_waker.clone().unwrap();
+                    wake.wake();
+                    task_yield().await;
+                    assert!(receiver.slot.borrow().sender_waker.is_some());
+                    assert_eq!(task_channel_close_i64(&mut receiver), Some(7));
+                    assert_eq!(task_channel_receive_i64(&mut receiver).await, None);
+                    task_completion_wait(&completion).await;
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    19
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: Some(17), second: Some(19) }));
+        }
+
+        #[test]
+        fn channel_cancellation_removes_pending_send_and_receive() {
+            let TaskChannelI64 { mut sender, mut receiver } = task_channel_i64();
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &first,
+                async {
+                    assert_eq!(task_channel_send_i64(&mut sender, 7, 0).await, Ok(()));
+                    let _ = task_channel_send_i64(&mut sender, 9, u32::MAX).await;
+                    panic!("cancelled sender resumed");
+                },
+                &second,
+                async {
+                    let completion = task_completion(&first).unwrap();
+                    assert!(receiver.slot.borrow().sender_waker.is_some());
+                    assert_eq!(completion.queue.state.lock().unwrap().timers.len(), 1);
+                    // Free capacity and wake the sender, then cancel before its next poll.
+                    assert_eq!(task_channel_receive_i64(&mut receiver).await, Some(7));
+                    assert!(task_cancel(&first));
+                    task_completion_wait(&completion).await;
+                    assert!(receiver.slot.borrow().sender_waker.is_none());
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    assert!(receiver.slot.borrow().value.is_none());
+                    23
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(23) }));
+
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &first,
+                async {
+                    let _ = task_channel_receive_for_i64(&mut receiver, u32::MAX).await;
+                    panic!("cancelled receiver resumed");
+                },
+                &second,
+                async {
+                    let completion = task_completion(&first).unwrap();
+                    assert!(sender.slot.borrow().receiver_waker.is_some());
+                    assert_eq!(completion.queue.state.lock().unwrap().timers.len(), 1);
+                    assert!(task_cancel(&first));
+                    task_completion_wait(&completion).await;
+                    assert!(sender.slot.borrow().receiver_waker.is_none());
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    assert_eq!(task_channel_send_i64(&mut sender, 29, 0).await, Ok(()));
+                    31
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(31) }));
+            assert_eq!(task_channel_close_i64(&mut receiver), Some(29));
         }
 
         #[test]

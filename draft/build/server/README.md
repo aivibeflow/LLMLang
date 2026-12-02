@@ -848,8 +848,8 @@ resumption, distinct task errno values, stack alignment, saved
 floating-point controls, guarded overflow and frame cleanup on both
 normal return and explicit cancellation.
 
-Publish with `--host-threads --fiber-local` to enable a single task-local
-`I64` value, initialized to zero on first access. The callback reads or
+Publish with `--host-threads --fiber-local` to enable two fixed task-local
+`I64` values, each initialized to zero on first access. The callback reads or
 assigns through its one scoped parameter and returns an `I64`.
 
 ```text
@@ -859,11 +859,14 @@ builtin::task_local_with_i64(|slot| {
 })
 ```
 
-The operation returns `Result<I64, FiberLocalError>`. Outside a task or
-during reentry, the callback is skipped and the call returns an error.
+Use `builtin::task_local_with_secondary_i64` with the same callback shape
+to access the second slot. Both operations return `Result<I64, FiberLocalError>`.
+Outside a task or during reentry into the same slot, the callback is skipped
+and the call returns an error. A synchronous helper can access the other slot
+while the first callback is active.
 The callback must finish synchronously. Access through the scoped
 parameter is limited to reading and assigning the dereferenced scalar.
-The value belongs to the task and is retained after worker handoff.
+Both values belong to the task and are retained after worker handoff.
 
 Publish the hosted builtins with `--blocking-offload` to enable
 `builtin::task_offload_i64(move || wrapper(arg)).await`. The zero-argument
@@ -1071,22 +1074,42 @@ lifetime changes remain pending.
 The server extracts one straight-line `thread_run_scoped_i64` call over
 separately declared local `I64` atomic cells for an ordinary result
 guarantee, with at most six atomic events in the two threads. It checks
-named loads, literal stores, relaxed fetch-add with a literal delta,
-strong and weak compare exchange with literal operands, standalone
-release and acquire fences, the child's checked result arithmetic, and
-the declared start-failure value. Fetch-add wraps
-at 64 bits and a named result observes the immediately preceding write
-in modification order. A successful comparison adds one RMW to
-modification order. A mismatched or spuriously failing comparison uses
-its failure ordering, and its witness records the read without a write.
+named loads, literal stores, fetch-add with a literal delta, strong and
+weak compare exchange with literal operands, standalone release and
+acquire fences, the child's checked result arithmetic, and the declared
+start-failure value. The fetch-add orders in this profile are Relaxed,
+Acquire, Release, AcqRel, and SeqCst. A fetch-add wraps at 64 bits. Its
+named result observes the immediately preceding write in modification
+order. A successful comparison adds one RMW to modification order. Its
+write depends on the read that establishes the comparison's success. A
+mismatched or spuriously failing comparison uses its failure ordering,
+and its witness records the read without a write.
 A named comparison result exposes `.observed` in the worker's result
 arithmetic and `.success` as a condition selecting a result expression.
 Both fields can be bound to immutable locals. The model evaluates both
 fields from the same atomic event. Result arms contain only expressions
 in the supported arithmetic and observation fragment.
+A store can also use the value of an earlier named atomic load from the
+same thread, with an optional addition or subtraction of a signed I64
+literal. An addition accepts the literal on either side. A subtraction
+uses the load value as its left operand. The model follows the load's
+read-from source, excludes cyclic value dependencies, and rejects the
+proof if the store arithmetic can overflow in a modeled execution.
+Other store operand arithmetic and conditional atomic effects lie outside
+this profile.
 The model derives fence synchronization through the publication
 read-from link and retains each fence's position in the thread. The source
 verifier supports the Release and Acquire fence orders.
+A separate profile checks local I32 atomics with named loads, literal
+stores, and named literal-delta fetch-add with Relaxed, Acquire,
+Release, AcqRel, or SeqCst ordering.
+Fetch-add wraps at 32 bits and returns its predecessor's value. The
+worker returns one
+observation or adds two observations, each explicitly widened with
+`as I64`. The model checks I32 literal
+bounds, records 32-bit observation bits, and sign-extends the result.
+Mixed cell widths require another proof profile.
+
 This proof depends on the exact selected Linux x86-64 primitive bindings.
 A rejected guarantee reports the model's exact read-from witness. Other
 source shapes require a supported model to pass the verification gate.
@@ -1096,7 +1119,7 @@ for successful checks. The integration fixture disables the server's Python
 interpreter and checks reuse of successful proofs and replay of rejected
 comparisons. The differential test compares sorted I64 outcomes, exact
 first witnesses, and refusals for overflow and fixture bounds against the
-Python reference over 38,518 fixtures.
+Python reference over 38,682 fixtures.
 
 ```sh
 cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib \

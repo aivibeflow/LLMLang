@@ -110,9 +110,29 @@ def check_balance_transfer(artifact):
 
 def check_managed_balance_transfer(executable, root, python):
     example = EXAMPLES / "0010-balance-transfer"
-    publish = runpy.run_path(str(example / "managed.py"))["publish"]
+    fixture = runpy.run_path(str(example / "managed.py"))
     with server(executable, root / "managed-balance-author", python) as author:
-        committed, result_revision = publish(author.call)
+        committed, result_revision = fixture["publish"](author.call)
+    with server(executable, root / "managed-balance-guarded-refusal", python) as author:
+        rejected_scope, ids = fixture["author"](author.call, inject_guarded_failure=True)
+        with run_timing.step("scenario", "managed-balance/guarded-proof-refusal"):
+            rejected = author.call("verify_workspace", rejected_scope)
+            assert rejected["report"]["report"]["status"] == "REJECTED", rejected
+            failures = rejected["failures"]
+            assert len(failures) == 2, failures
+            for failure in failures:
+                row = failure["evidence"]
+                assert failure["kind"] == "managed-publication-rejected" and row["phase"] == "publication", failure
+                assert row["implementation_hash"] == ids["transfer_guarded"], row
+                assert row["contract_hash"] == ids["guarded_domain"], row
+                assert row["struct_impl_hash"] == ids["guarded_ledger"], row
+                amount = row["arguments"]["amount"]
+                assert 1 <= amount <= 100 and row["before"]["journal.entries"] == 0, row
+                assert row["after"] == {"source.balance": 100 - amount, "destination.balance": 50 + amount,
+                                        "journal.entries": 1, "journal.debit": amount, "journal.credit": 0}, row
+            failed_commit = author.call("commit_workspace", rejected_scope, succeeds=False)
+            assert failed_commit["code"] == "VerificationFailed", failed_commit
+            assert failed_commit["verification"]["failures"] == failures, failed_commit
 
     package = Path(committed["package_path"])
     original = read_package(package)
@@ -120,6 +140,7 @@ def check_managed_balance_transfer(executable, root, python):
     probe.write_text('''
 #include <assert.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 int main(void)
 {
@@ -134,29 +155,41 @@ int main(void)
     assert(refused.llmlang_field_source == 100 && refused.llmlang_field_destination == 50);
     assert(refused.llmlang_field_entries == 0);
     assert(refused.llmlang_field_debit == 0 && refused.llmlang_field_credit == 0);
+
+    for (int64_t amount = 1; amount <= 100; ++amount)
+        assert(llmlang_c_managed_transfer_guarded(amount));
+    assert(!llmlang_c_managed_transfer_guarded(INT64_MIN));
+    assert(!llmlang_c_managed_transfer_guarded(0));
+    assert(!llmlang_c_managed_transfer_guarded(101));
+    assert(!llmlang_c_managed_transfer_guarded(INT64_MAX));
 }
 ''', encoding="utf-8")
     with server(executable, root / "managed-balance-builder", python) as builder:
         imported = builder.call("import_package", {"path": str(package)})
         assert imported["snapshot_id"] == committed["snapshot_id"]
         for optimize in (False, True):
-            build = builder.call("build_package", {
-                "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
-                "artifact_kind": "c_shared", "optimize": optimize,
-            })
-            assert build["exports"] == {"managed_balance_transfer.transfer": "llmlang_c_managed_transfer"}
+            level = 3 if optimize else 0
+            with run_timing.step("scenario", f"managed-balance/build O{level}"):
+                build = builder.call("build_package", {
+                    "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+                    "artifact_kind": "c_shared", "optimize": optimize,
+                })
+            assert build["exports"] == {
+                "managed_balance_transfer.transfer": "llmlang_c_managed_transfer",
+                "managed_balance_transfer.transfer_guarded": "llmlang_c_managed_transfer_guarded",
+            }
             compile_args = [
-                "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-O2" if optimize else "-O0",
+                "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
                 "-include", build["header"], f"-DTRANSFER_RESULT=llmlang_record_{result_revision}",
             ]
             cli = root / "managed-transfer"
             journal_check = root / "managed-journal"
             for source, binary in ((example / "managed_cli.c", cli), (probe, journal_check)):
-                with run_timing.step("compiler", f"managed-balance/{source.name}"):
+                with run_timing.step("compiler", f"managed-balance/{source.name} O{level}"):
                     subprocess.run([*compile_args, source, build["artifact"], "-o", binary],
                                    check=True, timeout=30)
             run_timing.scenario(check_balance_transfer, cli)
-            with run_timing.step("scenario", "managed-balance/journal-and-rollback"):
+            with run_timing.step("scenario", f"managed-balance/journal-rollback-and-guarded O{level}"):
                 assert execute(journal_check) == (0, b"")
     assert read_package(package) == original
 
@@ -1565,7 +1598,12 @@ fn main() {
                and row["function"]["impl_hash"] == applied["identities"]["wrapper"] for row in failures), rejected
 
 
-def exercise(executable, directory, qemu=None):
+def check_native_concurrency(client, directory, capture, executable):
+    run_timing.scenario(check_atomics, client, directory, capture, executable)
+    run_timing.scenario(check_host_threads, client, directory, executable)
+
+
+def exercise(executable, directory, qemu=None, suite="all"):
     compiler = Path(directory, "rustc")
     capture = Path(directory, "captured.rs")
     compile_tmp = Path(directory, "compiler-tmp")
@@ -1587,20 +1625,28 @@ def exercise(executable, directory, qemu=None):
     os.environ["RUSTC"] = str(compiler)
     os.environ["TMPDIR"] = str(compile_tmp)
 
-    with server(executable, Path(directory, "state"), Path(directory, "unavailable-python")) as client:
-        builtin = PACKAGES / "builtin"
-        dependency = PACKAGES / "linux.syscalls"
-        stdlib = PACKAGES / "stdlib-0.6.4"
+    builtin = PACKAGES / "builtin"
+    dependency = PACKAGES / "linux.syscalls"
+    stdlib = PACKAGES / "stdlib-0.6.4"
+    original_dependencies = {
+        path: read_package(path)
+        for path in (builtin, dependency, LINUX_CONSTANTS, stdlib, PACKAGES / "stdlib-0.6.0",
+                     PACKAGES / "stdlib", PACKAGES / "stdlib-0.7.0")
+    }
+    state = Path(directory, "state")
+    unavailable_python = Path(directory, "unavailable-python")
+    if suite == "concurrency":
+        with server(executable, state, unavailable_python) as client:
+            check_native_concurrency(client, directory, capture, executable)
+        assert all(read_package(path) == original for path, original in original_dependencies.items())
+        return
+
+    with server(executable, state, unavailable_python) as client:
         hello = EXAMPLES / "0001-hello-world"
         echo_args = EXAMPLES / "0002-echo"
         calculator = EXAMPLES / "0003-calculator"
         syscall_hello = EXAMPLES / "0009-syscall-hello-world"
         balance_transfer = EXAMPLES / "0010-balance-transfer"
-        original_dependencies = {
-            path: read_package(path)
-            for path in (builtin, dependency, LINUX_CONSTANTS, stdlib, PACKAGES / "stdlib-0.6.0",
-                         PACKAGES / "stdlib", PACKAGES / "stdlib-0.7.0")
-        }
         programs = sorted(EXAMPLES.glob("000[4-8]-syscall-*"))
         assert len(programs) == 5
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
@@ -1819,8 +1865,8 @@ def exercise(executable, directory, qemu=None):
                 assert execute(artifact) == (0, b"")
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_simd, client, directory, capture, qemu)
-        run_timing.scenario(check_atomics, client, directory, capture, executable)
-        run_timing.scenario(check_host_threads, client, directory, executable)
+        if suite == "all":
+            check_native_concurrency(client, directory, capture, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
     run_timing.scenario(check_retired_simd_consumer, executable, directory)
     run_timing.scenario(check_stdlib_v11_upgrade, executable, Path(directory), sys.executable)
@@ -1832,7 +1878,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--qemu", help="Run the SIMD artifact with SSE4a enabled and disabled")
+    parser.add_argument("--suite", choices=("all", "packages", "concurrency"), default="all",
+                        help="Run the whole suite, the package checks, or the native concurrency checks")
     args = parser.parse_args()
-    with run_timing.run("native-build-e2e"), tempfile.TemporaryDirectory() as directory:
-        exercise(args.server.resolve(), directory, args.qemu)
-    print("Native package build, reachability, execution, and read-only package checks passed")
+    label = "native-build-e2e" if args.suite == "all" else f"native-build-e2e-{args.suite}"
+    with run_timing.run(label), tempfile.TemporaryDirectory() as directory:
+        exercise(args.server.resolve(), directory, args.qemu, args.suite)
+    if args.suite == "all":
+        print("Native package build, reachability, execution, and read-only package checks passed")
+    else:
+        print(f"Native MCP suite passed ({args.suite})")

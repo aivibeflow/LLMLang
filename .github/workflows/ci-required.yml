@@ -13,6 +13,8 @@ permissions:
 jobs:
   llmlang-linux-syscalls:
     uses: ./.github/workflows/llmlang-linux-syscalls.yml
+  llmlang-native-concurrency:
+    uses: ./.github/workflows/llmlang-native-concurrency.yml
   llmlang-scalar-server:
     uses: ./.github/workflows/llmlang-scalar-server.yml
   logos-binding:
@@ -35,6 +37,7 @@ jobs:
     if: ${{ always() }}
     needs:
       - llmlang-linux-syscalls
+      - llmlang-native-concurrency
       - llmlang-scalar-server
       - logos-binding
       - package-identity
