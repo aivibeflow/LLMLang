@@ -615,12 +615,22 @@ fn evaluate_composed_mutation(
     deadline: Instant,
 ) -> Result<Vec<Value>> {
     let mutation = &job["composed_mutation"];
-    let write = list(&mutation["write"])?.iter().map(text).collect::<Result<Vec<_>>>()?.join(".");
-    let values = list(&mutation["values"])?.iter().map(constant).collect::<Result<Vec<_>>>()?;
+    let writes = list(&mutation["writes"])?;
+    let paths = writes.iter().map(|write| &write["path"]).collect::<Vec<_>>();
     let shape = json!({"struct_impl_hash": job["struct_impl_hash"]});
     let mut script = String::new();
     let mut before = BTreeMap::new();
-    before.insert(write.clone(), variable(&mut script, "before_0".into(), "I64")?);
+    let mut changes = vec![BTreeMap::new()];
+    for (write, path) in writes.iter().zip(&paths) {
+        let field = list(path)?.iter().map(text).collect::<Result<Vec<_>>>()?.join(".");
+        if !before.contains_key(&field) {
+            let name = variable(&mut script, format!("before_{}", before.len()), "I64")?;
+            before.insert(field.clone(), name);
+        }
+        let mut updated = changes.last().expect("entry state present").clone();
+        updated.insert(field, constant(&write["value"])?);
+        changes.push(updated);
+    }
     let mut guarantees = Vec::new();
     for scope in list(&mutation["scopes"])? {
         let prefix = list(&scope["component_path"])?.iter().map(text).collect::<Result<Vec<_>>>()?;
@@ -630,8 +640,8 @@ fn evaluate_composed_mutation(
                 path.push(text(part)?.to_owned());
             }
             let key = path.join(".");
-            if state > 0 && key == write {
-                return Ok(values[state - 1].clone());
+            if let Some(value) = changes[state].get(&key) {
+                return Ok(value.clone());
             }
             if let Some(name) = before.get(&key) {
                 return Ok(name.clone());
@@ -654,23 +664,22 @@ fn evaluate_composed_mutation(
                 Ok(())
             };
             if rule["check_boundary"] == "write" {
-                for step in 1..=values.len() {
+                for step in 1..=writes.len() {
                     add_goal(step - 1, step, Some(step))?;
                 }
             } else {
-                add_goal(0, values.len(), None)?;
+                add_goal(0, writes.len(), None)?;
             }
         }
         for invariant in invariants {
             writeln!(script, "(assert {invariant})").unwrap();
         }
     }
-    let mut states = vec![before];
-    for value in &values {
-        let mut state = states[0].clone();
-        state.insert(write.clone(), value.clone());
-        states.push(state);
-    }
+    let states = changes.into_iter().map(|changes| {
+        let mut state = before.clone();
+        state.extend(changes);
+        state
+    }).collect::<Vec<_>>();
     let entry = solver.check(&script, &[], false, deadline)?;
     let mut reports = Vec::new();
     for (scope, rule, guarantee, before, after, step) in guarantees {
@@ -680,9 +689,9 @@ fn evaluate_composed_mutation(
         result["component_path"] = scope["component_path"].clone();
         result["root_struct_impl_hash"] = job["struct_impl_hash"].clone();
         result["rule_kind"] = rule["kind"].clone();
-        let count = if step.is_some() { 1 } else { values.len() };
-        result["writes"] = json!(vec![&mutation["write"]; count]);
-        result["write"] = if count == 1 { mutation["write"].clone() } else { Value::Null };
+        let footprint = step.map_or(paths.as_slice(), |step| &paths[step - 1..step]);
+        result["writes"] = json!(footprint);
+        result["write"] = if let [path] = footprint { (*path).clone() } else { Value::Null };
         result["reads"] = json!([]);
         if let Some(step) = step {
             result["step"] = json!(step);

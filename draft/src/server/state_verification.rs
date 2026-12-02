@@ -154,7 +154,7 @@ pub(super) fn composed_construction(
     Ok((!jobs.is_empty()).then_some(jobs))
 }
 
-/// Model literal writes to one nested I64 place, with a borrow allowed for one write.
+/// Model literal writes to nested I64 fields, with a borrow allowed for one write.
 pub(super) fn composed_mutation(
     package: &Package,
     implementation: &str,
@@ -189,13 +189,14 @@ pub(super) fn composed_mutation(
     let Some((place, rhs, through_alias)) = composed_assignment(first) else { return Ok(None) };
     let Some(write_path) = composed_write_path(package, root, place)? else { return Ok(None) };
     let Some(value) = literal("I64", rhs) else { return Ok(None) };
-    let mut values = vec![value];
+    let mut writes = vec![json!({"path": write_path, "value": value})];
     if let Some(second) = second {
-        if composed_write_path(package, root, &second.left)?.as_ref() != Some(&write_path) {
+        let Some(path) = composed_write_path(package, root, &second.left)? else { return Ok(None) };
+        if path[..path.len() - 1] != write_path[..write_path.len() - 1] {
             return Ok(None);
         }
         let Some(value) = literal("I64", &second.right) else { return Ok(None) };
-        values.push(value);
+        writes.push(json!({"path": path, "value": value}));
     }
     if (through_alias || second.is_some() || checks.iter().any(|check| check["rule_kind"] == "transition"))
         && !native_record::declaration(package, root)?.parents.iter().any(|parent| parent.name == write_path[0])
@@ -225,7 +226,7 @@ pub(super) fn composed_mutation(
     Ok(Some(json!({
         "implementation_hash": implementation, "struct_impl_hash": root,
         "signature": {"roles": []},
-        "composed_mutation": {"scopes": scopes, "write": write_path, "values": values},
+        "composed_mutation": {"scopes": scopes, "writes": writes},
     })))
 }
 

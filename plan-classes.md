@@ -106,6 +106,11 @@ qualified parent field. Separate write goals use the adjacent states and
 an operation-exit goal uses the initial and final states. Rejection reports
 either the failing write ordinal or the whole operation boundary.
 
+Two direct writes can also target distinct fields of one exact parent. The
+fixture checks that the second write sees the reserve set by the first,
+that the failing second write reports the updated reserve, and that writes
+through different parent paths remain unsupported.
+
 The MCP state-contract fixture also checks per-contract static compatibility with Z3,
 including an exact role, a satisfying witness, conflicting rule hashes,
 and the recorded deferred and disabled modes.
