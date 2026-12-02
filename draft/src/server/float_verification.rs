@@ -281,6 +281,17 @@ fn expression(expr: &Expr) -> Option<Value> {
             }
             _ => None,
         },
+        Expr::Cast(cast) if cast.attrs.is_empty() => {
+            let syn::Type::Path(target) = cast.ty.as_ref() else { return None };
+            if target.qself.is_some() {
+                return None;
+            }
+            let target = target.path.get_ident()?.to_string();
+            if !matches!(target.as_str(), "F32" | "F64") {
+                return None;
+            }
+            Some(json!(["float_cast", target, expression(&cast.expr)?]))
+        }
         Expr::Call(call) if call.attrs.is_empty() => {
             let Expr::Path(path) = call.func.as_ref() else {
                 return None;

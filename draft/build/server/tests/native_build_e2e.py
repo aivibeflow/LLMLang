@@ -233,7 +233,9 @@ def check_libm(client, directory):
     aliases.update({f"{c_names.get(name, name)}l": f"{name}_f80" for name in operations})
     classification = {f"is_{predicate}_{kind}" for predicate in ("finite", "nan")
                       for kind in ("f32", "f64")}
-    names.update(classification)
+    conversions = {f"{direction}_f32_{kind}" for direction in ("from", "to")
+                   for kind in ("f16", "e4m3fn", "e5m2")}
+    names.update(classification | conversions)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
             for operation in ("splat", "load", "store", "add_wrap")}
@@ -244,7 +246,7 @@ def check_libm(client, directory):
         assert implementations[f"libm.{alias}"] == implementations[f"libm.{operation}"]
         assert exports[f"libm.{alias}"] == exports[f"libm.{operation}"]
     primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
-    moved = classification | {f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80")}
+    moved = classification | conversions | {f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80")}
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
     small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")
@@ -368,10 +370,10 @@ fn check_f32() {
     let input: U32 = 0x4180_0000u32;
     let narrow: F32 = libm::sqrtf(builtin::from_bits_f32(input));
     let half: F16 = libm::sqrtf16(builtin::from_bits_f16(0x4400u16));
-    let tiny: F8E4M3FN = libm::ceil_e4m3fn(builtin::from_f32_e4m3fn(1.5));
+    let tiny: F8E4M3FN = libm::ceil_e4m3fn(libm::from_f32_e4m3fn(1.5));
     let wide: F8E5M2 = libm::round_ties_even_e5m2(builtin::from_f64_e5m2(2.5));
     if root == 3.0 && narrow == 4.0 && builtin::to_f64_f16(half) == 2.0
-        && builtin::to_bits_e4m3fn(tiny) == 0x40u8 && builtin::to_f32_e5m2(wide) == 2.0
+        && builtin::to_bits_e4m3fn(tiny) == 0x40u8 && libm::to_f32_e5m2(wide) == 2.0
         && builtin::to_f64_f80(libm::sqrtl(builtin::from_f32_f80(9.0))) == 3.0
         && libm::truncl(-1.5f80) == -1.0f80 && libm::floorl(-1.5f80) == -2.0f80
         && libm::ceill(-1.5f80) == -1.0f80 && libm::fabsl(-2.0f80) == 2.0f80
@@ -943,7 +945,7 @@ def exercise(executable, directory):
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
-                assert len(declared) == 119 and len(source_exports) == 53
+                assert len(declared) == 113 and len(source_exports) == 53
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 scoped = {impl for name, impl in source_exports.items() if name.startswith("builtin.simd_")}

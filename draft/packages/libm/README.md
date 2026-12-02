@@ -61,6 +61,13 @@ C naming is supported for the operations listed above. The C ABI, dynamic
 rounding modes, floating-point exception flags and C `errno` behavior
 remain deferred.
 
+## F32 conversions for small formats
+
+`from_f32_f16`, `from_f32_e4m3fn`, and `from_f32_e5m2` first widen
+the input to F64, then round it to the destination format. Widening a
+finite F32 to F64 is exact. The matching `to_f32_*` functions decode
+through F64 and preserve every finite value of the small format.
+
 ## Fixed-width SIMD
 
 For Linux x86-64, `libm::simd_*` exports splats, exact-block loads and
