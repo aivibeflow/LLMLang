@@ -1,0 +1,394 @@
+//! Supervise one Z3 SMT-LIB session. The executable is the same trusted Z3 used by Boogie.
+
+use super::{run_timing, verification_runs::file_digest, Result, ServerError};
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+use std::env;
+use std::ffi::OsStr;
+use std::fs;
+use std::io::{BufRead, BufReader, Write};
+use std::os::unix::fs::MetadataExt;
+use std::os::unix::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::time::{Duration, Instant};
+
+const RESPONSE_END: &str = "llmlang-response-end";
+const MAX_RESPONSE: usize = 16 * 1024 * 1024;
+const MAX_CHECK: Duration = Duration::from_secs(5);
+
+fn tool_error(message: impl Into<String>) -> ServerError {
+    ServerError::new("ToolError", message)
+}
+
+pub(super) struct Solver {
+    child: Child,
+    commands: Sender<String>,
+    output: Receiver<std::io::Result<String>>,
+    stopped: bool,
+    pub version: String,
+    pub fingerprint: Option<Value>,
+}
+
+pub(super) enum Outcome {
+    Sat(Vec<Value>),
+    Unsat(Vec<String>),
+    Unknown(String),
+}
+
+impl Solver {
+    pub fn spawn() -> Result<Self> {
+        let program = env::var_os("Z3").unwrap_or_else(|| "z3".into());
+        let mut child = Command::new(&program)
+            .args(["-in", "-smt2"])
+            .process_group(0)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|error| tool_error(format!("Z3 is required: {error}")))?;
+        let mut input = child.stdin.take().expect("piped solver input");
+        let output = child.stdout.take().expect("piped solver output");
+        let (commands, queue) = mpsc::channel::<String>();
+        let (responses, output_lines) = mpsc::channel();
+        std::thread::spawn(move || {
+            for command in queue {
+                if input.write_all(command.as_bytes()).is_err() {
+                    break;
+                }
+            }
+        });
+        std::thread::spawn(move || {
+            for line in BufReader::new(output).lines() {
+                let failed = line.is_err();
+                if responses.send(line).is_err() || failed {
+                    break;
+                }
+            }
+        });
+        let mut solver = Self {
+            child,
+            commands,
+            output: output_lines,
+            stopped: false,
+            version: String::new(),
+            fingerprint: None,
+        };
+        let version = solver
+            .command("(get-info :version)", Instant::now() + MAX_CHECK)?
+            .ok_or_else(|| tool_error("Z3 did not report its version"))?;
+        let root = sexp(&version)?;
+        let parts = root.list()?;
+        if parts.len() != 2 || parts[0].atom()? != ":version" {
+            return Err(tool_error("Z3 returned an invalid version response"));
+        }
+        solver.version = parts[1].atom()?.to_owned();
+        solver.fingerprint = fingerprint(&program, solver.child.id(), &solver.version).ok();
+        Ok(solver)
+    }
+
+    pub fn stopped(&self) -> bool {
+        self.stopped
+    }
+
+    fn stop(&mut self) {
+        if self.stopped {
+            return;
+        }
+        self.stopped = true;
+        if let Some(pid) = i32::try_from(self.child.id())
+            .ok()
+            .and_then(rustix::process::Pid::from_raw)
+        {
+            let _ = rustix::process::kill_process_group(pid, rustix::process::Signal::Kill);
+        }
+        let _ = self.child.wait();
+    }
+
+    fn command(&mut self, command: &str, deadline: Instant) -> Result<Option<String>> {
+        if self.stopped || Instant::now() >= deadline {
+            return Ok(None);
+        }
+        self.commands
+            .send(format!("{command}\n(echo \"{RESPONSE_END}\")\n"))
+            .map_err(|_| tool_error("Z3 stopped reading commands"))?;
+        let mut response = String::new();
+        loop {
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            match self.output.recv_timeout(remaining) {
+                Ok(Ok(line)) => {
+                    let line = line.trim();
+                    if line == RESPONSE_END {
+                        return Ok(Some(response));
+                    }
+                    if line.starts_with("(error") || line == "unsupported" {
+                        return Err(tool_error(format!(
+                            "Z3 rejected the SMT-LIB request: {line}"
+                        )));
+                    }
+                    if response.len().saturating_add(line.len()) >= MAX_RESPONSE {
+                        return Err(tool_error("Z3 response exceeded the size limit"));
+                    }
+                    response.push_str(line);
+                    response.push('\n');
+                }
+                Ok(Err(error)) => return Err(tool_error(format!("Z3 output: {error}"))),
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    return Err(tool_error("Z3 exited before completing its response"))
+                }
+                Err(mpsc::RecvTimeoutError::Timeout) => {
+                    self.stop();
+                    return Ok(None);
+                }
+            }
+        }
+    }
+
+    pub fn check(
+        &mut self,
+        assertions: &str,
+        values: &[&str],
+        core: bool,
+        deadline: Instant,
+    ) -> Result<Outcome> {
+        let remaining = deadline
+            .saturating_duration_since(Instant::now())
+            .min(MAX_CHECK);
+        if remaining.as_millis() == 0 || self.stopped {
+            return Ok(Outcome::Unknown("verification time limit".into()));
+        }
+        let check_deadline = Instant::now() + remaining;
+        let script = format!(
+            "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores {core})\n(set-option :timeout {})\n{assertions}\n(check-sat)",
+            remaining.as_millis()
+        );
+        let response =
+            run_timing::measure("solver", "Z3", || self.command(&script, check_deadline))?;
+        let Some(response) = response else {
+            return Ok(Outcome::Unknown("verification time limit".into()));
+        };
+        match response.trim() {
+            "sat" if values.is_empty() => Ok(Outcome::Sat(Vec::new())),
+            "sat" => {
+                let expression = format!("(get-value ({}))", values.join(" "));
+                let Some(model) = self.command(&expression, check_deadline)? else {
+                    return Ok(Outcome::Unknown("verification time limit".into()));
+                };
+                let parsed = sexp(&model)?;
+                let pairs = parsed.list()?;
+                if pairs.len() != values.len() {
+                    return Err(tool_error("Z3 model lacked requested values"));
+                }
+                let values = pairs
+                    .iter()
+                    .map(|pair| {
+                        let pair = pair.list()?;
+                        if pair.len() != 2 {
+                            return Err(tool_error("Z3 model returned an invalid pair"));
+                        }
+                        pair[1].scalar()
+                    })
+                    .collect::<Result<Vec<_>>>()?;
+                Ok(Outcome::Sat(values))
+            }
+            "unsat" if !core => Ok(Outcome::Unsat(Vec::new())),
+            "unsat" => {
+                let Some(core) = self.command("(get-unsat-core)", check_deadline)? else {
+                    return Ok(Outcome::Unknown("verification time limit".into()));
+                };
+                Ok(Outcome::Unsat(
+                    sexp(&core)?
+                        .list()?
+                        .iter()
+                        .map(|value| Ok(value.atom()?.to_owned()))
+                        .collect::<Result<Vec<_>>>()?,
+                ))
+            }
+            "unknown" => {
+                let reason = self.command("(get-info :reason-unknown)", check_deadline)?;
+                let reason = match reason {
+                    Some(response) => {
+                        let node = sexp(&response)?;
+                        let info = node.list()?;
+                        if info.len() != 2 || info[0].atom()? != ":reason-unknown" {
+                            return Err(tool_error("Z3 returned an invalid unknown reason"));
+                        }
+                        info[1].atom()?.to_owned()
+                    }
+                    None => "verification time limit".into(),
+                };
+                Ok(Outcome::Unknown(reason))
+            }
+            _ => Err(tool_error(format!(
+                "unexpected Z3 verdict: {}",
+                response.trim()
+            ))),
+        }
+    }
+}
+
+impl Drop for Solver {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+fn configured_path(program: &OsStr) -> std::io::Result<PathBuf> {
+    let path = Path::new(program);
+    if path.components().count() > 1 {
+        return fs::canonicalize(path);
+    }
+    for directory in env::split_paths(&env::var_os("PATH").unwrap_or_default()) {
+        let candidate = directory.join(path);
+        if candidate
+            .metadata()
+            .is_ok_and(|metadata| metadata.is_file() && metadata.mode() & 0o111 != 0)
+        {
+            return fs::canonicalize(candidate);
+        }
+    }
+    Err(std::io::ErrorKind::NotFound.into())
+}
+
+fn fingerprint(program: &OsStr, pid: u32, version: &str) -> Result<Value> {
+    let proc = PathBuf::from(format!("/proc/{pid}"));
+    let image = fs::read_link(proc.join("exe"))?;
+    let executable = configured_path(program)?;
+    let maps = fs::read_to_string(proc.join("maps"))?;
+    let mut files = BTreeMap::<String, String>::new();
+    for row in maps.lines() {
+        let mut parts = row.split_ascii_whitespace();
+        let _ = parts.nth(3);
+        let inode = parts
+            .next()
+            .and_then(|value| value.parse::<u64>().ok())
+            .ok_or_else(|| tool_error("cannot identify mapped Z3 dependencies"))?;
+        if inode == 0 {
+            continue;
+        }
+        let path = parts.collect::<Vec<_>>().join(" ");
+        if path.is_empty() || path.ends_with(" (deleted)") {
+            return Err(tool_error("a Z3 dependency was replaced while loading"));
+        }
+        if files.contains_key(&path) {
+            continue;
+        }
+        let initial = fs::metadata(&path)?;
+        if initial.ino() != inode {
+            return Err(tool_error("a Z3 dependency changed identity"));
+        }
+        let digest = file_digest(Path::new(&path))?;
+        let current = fs::metadata(&path)?;
+        if initial.ino() != current.ino()
+            || initial.dev() != current.dev()
+            || initial.len() != current.len()
+            || initial.modified()? != current.modified()?
+        {
+            return Err(tool_error("a Z3 dependency changed while hashing"));
+        }
+        files.insert(path, digest);
+    }
+    if !files.contains_key(&image.to_string_lossy().to_string()) {
+        return Err(tool_error("could not fingerprint the running Z3 image"));
+    }
+    let executable_digest = match files.get(executable.to_string_lossy().as_ref()) {
+        Some(digest) => digest.clone(),
+        None => file_digest(&executable)?,
+    };
+    Ok(json!({
+        "version": version,
+        "executable": executable,
+        "executable_digest": executable_digest,
+        "mapped_files": files,
+    }))
+}
+
+enum Sexp {
+    Atom(String),
+    List(Vec<Sexp>),
+}
+
+impl Sexp {
+    fn list(&self) -> Result<&[Self]> {
+        match self {
+            Self::List(values) => Ok(values),
+            _ => Err(tool_error("expected a list in the Z3 output")),
+        }
+    }
+
+    fn atom(&self) -> Result<&str> {
+        match self {
+            Self::Atom(value) => Ok(value),
+            _ => Err(tool_error("expected an atom in the Z3 output")),
+        }
+    }
+
+    fn scalar(&self) -> Result<Value> {
+        match self {
+            Self::Atom(value) if value == "true" || value == "false" => Ok(json!(value == "true")),
+            Self::Atom(value) => {
+                let number = value
+                    .parse::<u64>()
+                    .map_err(|_| tool_error("non-integer Z3 model value"))?;
+                Ok(json!(number))
+            }
+            Self::List(parts) if parts.len() == 2 && parts[0].atom()? == "-" => {
+                let value = parts[1]
+                    .atom()?
+                    .parse::<i128>()
+                    .map_err(|_| tool_error("non-integer Z3 model value"))?;
+                let signed = i64::try_from(-value)
+                    .map_err(|_| tool_error("Z3 model value outside the integer range"))?;
+                Ok(json!(signed))
+            }
+            _ => Err(tool_error("expected a scalar Z3 model value")),
+        }
+    }
+}
+
+fn sexp(input: &str) -> Result<Sexp> {
+    let mut stack = vec![Vec::new()];
+    let mut chars = input.chars().peekable();
+    while let Some(character) = chars.next() {
+        let token = match character {
+            '(' => {
+                stack.push(Vec::new());
+                continue;
+            }
+            ')' if stack.len() > 1 => Sexp::List(stack.pop().unwrap()),
+            ')' => return Err(tool_error("unexpected delimiter in Z3 response")),
+            character if character.is_whitespace() => continue,
+            '"' => {
+                let mut value = String::new();
+                loop {
+                    match chars.next() {
+                        Some('"') if chars.peek() == Some(&'"') => {
+                            chars.next();
+                            value.push('"');
+                        }
+                        Some('"') => break,
+                        Some(character) => value.push(character),
+                        None => return Err(tool_error("unterminated string in Z3 response")),
+                    }
+                }
+                Sexp::Atom(value)
+            }
+            first => {
+                let mut value = String::from(first);
+                while let Some(character) =
+                    chars.next_if(|item| !item.is_whitespace() && *item != '(' && *item != ')')
+                {
+                    value.push(character);
+                }
+                Sexp::Atom(value)
+            }
+        };
+        stack.last_mut().unwrap().push(token);
+    }
+    let mut root = stack.pop().unwrap();
+    if !stack.is_empty() || root.len() != 1 {
+        return Err(tool_error("malformed Z3 response"));
+    }
+    Ok(root.pop().unwrap())
+}

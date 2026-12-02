@@ -36,8 +36,10 @@ and artifact paths refer to the server filesystem. Requests with an HTTP
 The server creates its state directory if it is missing.
 `--python` selects the interpreter used by the verifier. By default Rust
 prepares scalar source and contract inputs and assembles verification reports.
-The [solver worker](scalar_solver.py) uses the existing Python frontend, Boogie
-and Z3 implementations. Use `--solver-worker` to locate the worker in a
+State compatibility, construction and mutation proofs use a Rust-supervised
+Z3 SMT-LIB session. The server locates Z3 through the `Z3` environment variable
+or the `z3` executable on `PATH`. The [solver worker](scalar_solver.py) handles
+scalar function and floating-point verification. Use `--solver-worker` to locate the worker in a
 deployed checkout. Use `--backend` for an external backend that implements
 the original package JSON interface.
 
