@@ -564,7 +564,7 @@ pub(super) fn handle(request: &Value, solve: impl FnOnce(Value) -> Result<Value>
     })?;
     let has_functions = !projection.source.is_empty();
     let has_float = !list(&request["floating_jobs"])?.is_empty();
-    let mut has_state = false;
+    let mut has_state = !request["state_composition"].is_null();
     for name in [
         "state_compatibility_jobs",
         "state_construction_jobs",
@@ -590,6 +590,7 @@ pub(super) fn handle(request: &Value, solve: impl FnOnce(Value) -> Result<Value>
         "state": has_state.then(|| json!({
             "structures": tables["structures"],
             "compatibility": request["state_compatibility_jobs"],
+            "composition": request["state_composition"],
             "construction": request["state_construction_jobs"],
             "mutation": request["state_mutation_jobs"],
         })),
@@ -673,6 +674,10 @@ pub(super) fn handle(request: &Value, solve: impl FnOnce(Value) -> Result<Value>
             (
                 "state_mutation_checks",
                 "record mutation does not satisfy its state contract",
+            ),
+            (
+                "state_composition_checks",
+                "composed structure invariants are incompatible",
             ),
             (
                 "state_compatibility_checks",

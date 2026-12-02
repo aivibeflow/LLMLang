@@ -87,6 +87,15 @@ composed contracts remains pending.
 
 **Acceptance.** Use bounds initially `[0,0]` and finally `[1,1]`. A callback after the lower-first write would observe `[1,0]`; reject it even when the return state or rollback is valid. An upper-first update permits that observation, and a provably disjoint callback can run during private staging. Reject an enclosing invariant violation caused by a direct component field write. Verify nested field footprints, an alias crossing publication, a safe suspension with no reachable invalid state where supported, and an invalid escape across await. [Callback observation fixture](research/language-design/RT-04/RT-04-CALLBACK-CONTRACT-INVARIANT-2026-11-25.md)
 
+The [composition fixture](draft/build/server/tests/state_composition_target.py)
+checks static compatibility across exact parent and embedded paths. An
+outer invariant and a component invariant can be satisfiable on their
+own while contradicting each other when applied to the same field.
+Verification reports the exact contract, rule, declaration, and path for
+each conflicting invariant. Publication refuses a contradiction even
+when the exported function never touches the structure. Explicit runtime
+compatibility remains deferred.
+
 ## C07. Implement managed regions and all-or-nothing updates
 
 **Implement.** Expose admission, a scoped read view, and a non-suspending exclusive candidate update. Admission takes ownership, validates role mappings, establishes the initial domain rules and returns a handle. For the first publication mechanism, protect the region through a single shared-memory synchronization boundary. In an update, take an independent candidate of admitted stageable state, apply writes, finish all due checks, then publish as one version. A reader acquires one version for the lifetime of its bounded view. Failure destroys the candidate and preserves the prior version. Reject mutable backing shared between candidate and published values, overlapping or nested transactions, a view escaping its callback, suspension with a tentative reference, and raw/native access without an admitted contract. Keep irreversible external effects after publication.

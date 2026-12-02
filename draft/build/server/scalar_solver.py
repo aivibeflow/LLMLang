@@ -89,6 +89,8 @@ def handle(request):
         proofs = proof_cache.VerifiedRows(cache, toolchain)
         jobs = state_jobs["compatibility"]
         reply["state_compatibility_checks"] = state.run(jobs, structures, proofs) if jobs else []
+        composition = state_jobs["composition"]
+        reply["state_composition_checks"] = state.compositions(composition, structures, proofs) if composition else []
         reply["state_construction_checks"] = state.constructions(state_jobs["construction"], structures, proofs)
         jobs = state_jobs["mutation"]
         reply["state_mutation_checks"] = state.mutations(jobs, structures, proofs) if jobs else []

@@ -390,9 +390,10 @@ def handle(request):
     with run_timing.step("backend-detail", "initialize proof cache"):
         cache = local_cache(request)
     jobs = request.get("state_compatibility_jobs", [])
+    composition = request.get("state_composition")
     construction_jobs = request.get("state_construction_jobs", [])
     mutation_jobs = request.get("state_mutation_jobs", [])
-    if not (jobs or construction_jobs or mutation_jobs) or request["action"] != "verify":
+    if not (jobs or composition or construction_jobs or mutation_jobs) or request["action"] != "verify":
         return handle_function_checks(request, cache)
     try:
         from draft.build.server.scalar_verification import state
@@ -412,13 +413,15 @@ def handle(request):
     proofs = proof_cache.VerifiedRows(cache, toolchain)
     checks = state.run(jobs, tables["structures"], proofs) if jobs else []
     report["state_compatibility_checks"] = checks
+    compounds = state.compositions(composition, tables["structures"], proofs) if composition else []
+    report["state_composition_checks"] = compounds
     construction = state.constructions(construction_jobs, tables["structures"], proofs)
     report["state_construction_checks"] = construction
     mutations = state.mutations(mutation_jobs, tables["structures"], proofs) if mutation_jobs else []
     report["state_mutation_checks"] = mutations
     report["reused_state_checks"] = proofs.reused
     report["state_solver"] = {"name": "Z3", "version": state.z3.get_version_string()}
-    statuses = {row["status"] for row in [*checks, *construction, *mutations]}
+    statuses = {row["status"] for row in [*checks, *compounds, *construction, *mutations]}
     if any(row["status"] == "REJECTED" for row in construction):
         report["status"] = "REJECTED"
         reply["message"] = "record construction violates a state invariant"
@@ -426,6 +429,10 @@ def handle(request):
     elif any(row["status"] == "REJECTED" for row in mutations):
         report["status"] = "REJECTED"
         reply["message"] = "record mutation does not satisfy its state contract"
+        reply["ok"] = False
+    elif any(row["status"] == "REJECTED" for row in compounds):
+        report["status"] = "REJECTED"
+        reply["message"] = "composed structure invariants are incompatible"
         reply["ok"] = False
     elif "REJECTED" in statuses:
         report["status"] = "REJECTED"
