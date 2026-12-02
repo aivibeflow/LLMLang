@@ -10,8 +10,7 @@ The Rust sources are in [draft/src/server](../../src/server).
 
 ## Build and run the daemon
 
-Use Rust 1.85.1 or newer, Python 3.10 or newer, Boogie with its .NET runtime,
-and Z3. Native Linux x86-64 executable builds also use GNU `objcopy`. Run the following from the
+Use Rust 1.85.1 or newer, Boogie with its .NET runtime, and Z3. Native Linux x86-64 executable builds also use GNU `objcopy`. Run the following from the
 repository root.
 
 ```sh
@@ -19,7 +18,7 @@ cargo build --locked --manifest-path draft/build/server/Cargo.toml
 
 export BOOGIE=/path/to/boogie
 export Z3=/path/to/z3
-export LLMLANG_MCP_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export LLMLANG_MCP_TOKEN="$(openssl rand -hex 32)"
 
 draft/build/server/target/debug/llmlang-server --daemon --state-dir /path/to/private-state
 ```
@@ -34,16 +33,14 @@ and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
 The server creates its state directory if it is missing. The default Rust
-backend checks integer and Boolean contracts with Boogie and Z3, replays
-counterexamples, and stores receipts for successful procedures. State
-compatibility, construction and mutation proofs use a Rust-supervised Z3
-SMT-LIB session. The server locates the tools through `BOOGIE`, `Z3`, or
-`PATH`. The [Python worker](scalar_solver.py) prepares floating-point formulas
-and interprets models returned by the Rust-supervised Z3 session. The worker
-also checks the bounded hosted concurrency profile. Use `--solver-worker`
-to locate the worker and `--python` to choose its interpreter.
-Use `--backend` for an external backend implementing the original package JSON
-interface.
+backend verifies scalar contracts with Boogie and Z3. It builds and checks
+floating-point and state obligations through a supervised Z3 SMT-LIB session.
+The server selects Boogie and Z3 from `BOOGIE` and `Z3` or from `PATH`.
+Process cases directly supervise the compiled executable. Python is used by
+the bundled MCP client and compatibility tools. Use `--backend` to select
+an external verifier that implements the original package JSON interface,
+and `--python` to choose its interpreter. The optional `--solver-worker`
+retains the Python floating-point worker for compatibility.
 
 ### Integration run timings
 
@@ -76,9 +73,8 @@ The template uses `llmlang` for both. Adjust `User` and `Group` if the host
 uses other names.
 
 Copy the template to a working file named `llmlang-server.service`. Set the
-absolute paths in `ExecStart` to the built server binary, Python interpreter,
-and `draft/build/server/scalar_solver.py` in the deployed checkout. The
-service user must be able to read the checkout and run the toolchain.
+absolute path in `ExecStart` to the built server binary. The service user
+must be able to read the packages and run the toolchain.
 Adjust `--listen` if needed. The template uses loopback port 8765. systemd
 creates the persistent, owner-private state directory at `%S/llmlang`,
 normally `/var/lib/llmlang`. If you change the directory name, update both
@@ -811,18 +807,58 @@ Frame destructors see the fiber's own errno on the owning thread. The
 dispatcher releases the task context and guarded stack before publishing
 its outcome in `Option<TaskPairOutcomeI64>`.
 
+A synchronous function can run a movable entry with
+`builtin::task_run_movable_fiber_i64(|| package::entry())`. The entry
+has signature `() -> I64 effects(suspends, movable)`. Its suspended
+frames admit scalar parameters and results, scalar locals and calls to
+explicitly movable direct providers. `builtin::task_fiber_switch_worker()`
+hands the same stack to the shared movable-task dispatcher. The stack
+resumes on one validated destination OS thread, and the checkpoint
+returns `true` there. It returns `false` on a pinned fiber or after the
+one permitted handoff. Checked movable frames can also call
+`builtin::task_fiber_yield()` before and after transfer. Each yield
+resumes on the current owner. The driver returns `None` if target
+admission fails before entry.
+
+For cooperative cancellation after transfer, a synchronous function calls
+`builtin::task_run_cancellable_movable_fiber_pair_i64(|| package::entry(), |request| package::request_cancel(request))`.
+The runtime lends a `MovableFiberCancelRequestRef` to the requester on a
+separate scoped OS thread after admission. The requester calls
+`builtin::task_request_movable_fiber_cancel(request)` to wait for handoff
+and record one request. It returns `false` if the fiber settles without a
+handoff or if the request has already been recorded. The movable entry can
+observe the request and return through its suspending frames. The scope
+joins the requester and publishes both results after fiber cleanup.
+
 The [pinned-fiber fixture](tests/pinned_fiber_target.py) checks recursive
 resumption, distinct task errno values, stack alignment, saved
 floating-point controls, guarded overflow and frame cleanup on both
 normal return and explicit cancellation.
 
+Publish with `--host-threads --fiber-local` to enable a single task-local
+`I64` value, initialized to zero on first access. The callback reads or
+assigns through its one scoped parameter and returns an `I64`.
+
+```text
+builtin::task_local_with_i64(|slot| {
+    *slot = 42i64;
+    *slot
+})
+```
+
+The operation returns `Result<I64, FiberLocalError>`. Outside a task or
+during reentry, the callback is skipped and the call returns an error.
+The callback must finish synchronously. Access through the scoped
+parameter is limited to reading and assigning the dereferenced scalar.
+The value belongs to the task and is retained after worker handoff.
+
 Publish the hosted builtins with `--blocking-offload` to enable
 `builtin::task_offload_i64(move || wrapper(arg)).await`. The zero-argument
 `move` closure calls one synchronous `I64` function with scalar captures.
-The synchronous LLMLang wrapper can call a scalar C import. A bounded pool
-owned by the local pair runs the closure while the calling task is
-suspended. Pool admission failure or use outside a running local task
-returns `None`.
+The synchronous LLMLang wrapper can call a scalar C import. The local pair
+and the destination of a fixed movable pair each own a bounded pool that
+runs the closure while the task is suspended. Pool admission failure or
+submission without an active blocking dispatcher returns `None`.
 
 On Linux x86-64, an admitted offload returns `Some(BlockingResultI64)`
 with the call's `value` and captured `errno` when the call returns normally.
@@ -852,6 +888,39 @@ switch once to the same destination. Admission closes at batch entry.
 The driver waits for both tasks to settle, joins the destination worker,
 and returns a `TaskPairI64` in input order. The existing local pair keeps
 its cancellation and blocking offload controls on its owning thread.
+
+Publish with `--host-threads --movable-scope` to admit cold computations
+during a synchronous `builtin::task_run_movable_scope_i64(|scope| ...)` call.
+The callback borrows the scope. It uses
+`builtin::task_submit_movable_i64(scope, task)` to submit an owned
+`I64` computation. Each admitted task starts on a worker and can switch
+once to the second worker. The native backend checks that the computation
+is `Send` and owns its captures or borrows static data.
+`builtin::task_close_movable_admission(scope)` closes admission once and
+leaves scheduled work intact. A submission after closure returns `false`
+and drops the cold computation in the submitting context.
+When the callback returns, the driver closes admission and joins both
+workers after all admitted tasks settle. It returns the callback's value.
+`builtin::task_submit_movable_i64` discards child results after cleanup.
+
+Use `builtin::task_submit_movable_child_i64(scope, task)` to retain one
+result handle for an admitted child. The handle can only live within the
+admission callback. `builtin::task_movable_child_completion(&child)`
+returns a readiness view that can be observed independently of the result.
+The view uses the existing completion checks and asynchronous waits.
+After cleanup, `builtin::task_take_movable_result_i64(&mut child)`
+transfers the outcome once. It returns `Ok(None)` while pending,
+`Ok(Some(Some(value)))` for normal completion, `Ok(Some(None))` for
+cancellation, and `Err(TaskAlreadyJoined)` after the outcome is claimed.
+Readiness remains observable after a claim. Scope exit discards unclaimed
+outcomes.
+
+`builtin::task_cancel_movable_scope(scope)` closes admission and requests
+cancellation of admitted children under the same queue lock. It returns
+`true` if admission closed or a child received a new request. An active
+poll can continue to its next suspension or return. A parked child wakes
+for cleanup on its owning worker. The driver joins both workers before
+returning the callback's value.
 [Stackless handoff fixture](tests/stackless_handoff_target.py)
 
 Compiler built-ins use the `builtin__` prefix. The server returns
@@ -958,19 +1027,36 @@ The server extracts one straight-line `thread_run_scoped_i64` call over
 separately declared local `I64` atomic cells for an ordinary result
 guarantee, with at most six atomic events in the two threads. It checks
 named loads, literal stores, relaxed fetch-add with a literal delta,
-strong and weak compare exchange with literal operands and a discarded
-return value, standalone release and acquire fences, the child's checked
-result arithmetic, and the declared start-failure value. Fetch-add wraps
+strong and weak compare exchange with literal operands, standalone
+release and acquire fences, the child's checked result arithmetic, and
+the declared start-failure value. Fetch-add wraps
 at 64 bits and a named result observes the immediately preceding write
 in modification order. A successful comparison adds one RMW to
 modification order. A mismatched or spuriously failing comparison uses
 its failure ordering, and its witness records the read without a write.
+A named comparison result exposes `.observed` in the worker's result
+arithmetic and `.success` as a condition selecting a result expression.
+Both fields can be bound to immutable locals. The model evaluates both
+fields from the same atomic event. Result arms contain only expressions
+in the supported arithmetic and observation fragment.
 The model derives fence synchronization through the publication
 read-from link and retains each fence's position in the thread. The source
 verifier supports the Release and Acquire fence orders.
 This proof depends on the exact selected Linux x86-64 primitive bindings.
 A rejected guarantee reports the model's exact read-from witness. Other
 source shapes require a supported model to pass the verification gate.
+
+The native server evaluates this profile in Rust and stores local receipts
+for successful checks. The integration fixture disables the server's Python
+interpreter and checks reuse of successful proofs and replay of rejected
+comparisons. The differential test compares sorted I64 outcomes, exact
+first witnesses, and refusals for overflow and fixture bounds against the
+Python reference over 38,518 fixtures.
+
+```sh
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib \
+  concurrency_execution::tests::agrees_with_the_production_python_model -- --ignored --nocapture
+```
 
 The [witness ledger](tests/fixtures/adr_052_witnesses.jsonl) records the
 complete outcomes and read-source and modification-order witnesses for
@@ -1001,6 +1087,7 @@ python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/targe
 The transport test checks the HTTP daemon, the stdio bridge, and the
 compatibility subprocess without Boogie or Z3.
 The verifier test uses Boogie and Z3 and checks publication, import, and compilation.
+It passes an unavailable interpreter path to the server by default.
 The native test imports packages, builds artifacts, and executes the binaries.
 For edition `2.5.8.1.1`, the MCP test covers exact and interface-bound async calls,
 versioned structure signatures and dependency pins, state contract authoring
@@ -1020,7 +1107,7 @@ and the `draft` directory from the previous source checkout. Pass
 `--old-format 6`, `--old-format 7`, or `--old-format 9` for the respective
 fixtures. The default is v8. For the retired unsigned spelling scenario,
 use the executable and fixtures from `dbc3c978` with `--old-format 9 --ui-era`.
-Install `z3-solver` in the Python interpreter used by the server for that run.
+Install `z3-solver` for the previous server when its verifier uses Python.
 
 ```sh
 python3 -B draft/build/server/tests/mcp_upgrade_e2e.py \

@@ -123,6 +123,7 @@ fn render_signature(typed: &Value, render_type: fn(&Value) -> Result<String>) ->
         None => ("", ""),
         Some(kind) if kind == "async" => ("async ", ""),
         Some(kind) if kind == "suspending" => ("", " effects(suspends)"),
+        Some(kind) if kind == "movable_suspending" => ("", " effects(suspends, movable)"),
         _ => return Err(invalid("invalid callable kind")),
     };
     let safety = match fields.get("safety").map(Value::as_str) {
@@ -369,9 +370,12 @@ fn decode_signature(text: &str) -> Result<Value> {
         (text, None)
     };
     let (text, is_async) = text.strip_prefix("async ").map_or((text, false), |rest| (rest, true));
-    let (text, suspends) = text.strip_suffix(" effects(suspends)")
-        .map_or((text, false), |rest| (rest, true));
-    if is_async && suspends {
+    let (text, suspension) = if let Some(rest) = text.strip_suffix(" effects(suspends, movable)") {
+        (rest, Some("movable_suspending"))
+    } else {
+        text.strip_suffix(" effects(suspends)").map_or((text, None), |rest| (rest, Some("suspending")))
+    };
+    if is_async && suspension.is_some() {
         return Err(invalid("an async signature cannot declare the stackful suspension effect"));
     }
     let (type_parameters, body) = if let Some(generic) = text.strip_prefix('<') {
@@ -413,8 +417,8 @@ fn decode_signature(text: &str) -> Result<Value> {
     }
     if is_async {
         typed["callable_kind"] = json!("async");
-    } else if suspends {
-        typed["callable_kind"] = json!("suspending");
+    } else if let Some(suspension) = suspension {
+        typed["callable_kind"] = json!(suspension);
     }
     if !input.is_empty() {
         return Err(invalid("noncanonical function signature text"));
@@ -423,6 +427,16 @@ fn decode_signature(text: &str) -> Result<Value> {
 }
 
 fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
+    fn contains_cancel_request(kind: &Value) -> bool {
+        match kind {
+            Value::String(name) => name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                .any(|part| part == "MovableFiberCancelRequestRef"),
+            Value::Array(values) => values.iter().any(contains_cancel_request),
+            Value::Object(fields) => fields.values().any(contains_cancel_request),
+            _ => false,
+        }
+    }
+
     fn validate_constant_references(kind: &Value, supported: bool) -> Result<()> {
         match kind {
             Value::String(name) if name.contains("Enum<") => {
@@ -547,6 +561,15 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
     {
         return Err(invalid("task completion view borrows are parameter types"));
     }
+    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && (contains_cancel_request(&typed["result"]) || parameters.iter().any(|parameter| {
+            let kind = &parameter["type"];
+            contains_cancel_request(kind)
+                && (kind != "MovableFiberCancelRequestRef" || typed.get("callable_kind").is_some())
+        }))
+    {
+        return Err(invalid("movable fiber cancellation request borrows are synchronous parameter types"));
+    }
     if matches!(typed["result"].as_str().and_then(|name| super::atomic_type(&manifest.language_version, name)),
         Some((super::AtomicType::Borrow, _))
     ) {
@@ -636,9 +659,13 @@ impl FunctionSignature {
     pub fn callable_kind(&self) -> CallableKind {
         match self.typed["callable_kind"].as_str() {
             Some("async") => CallableKind::Async,
-            Some("suspending") => CallableKind::Suspending,
+            Some("suspending" | "movable_suspending") => CallableKind::Suspending,
             _ => CallableKind::Synchronous,
         }
+    }
+
+    pub fn is_movable_fiber(&self) -> bool {
+        self.typed["callable_kind"] == "movable_suspending"
     }
 
     /// Convert the common typed signature to the scalar verifier's input shape.

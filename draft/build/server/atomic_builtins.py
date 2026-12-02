@@ -60,6 +60,15 @@ def pinned_fiber_wrappers():
     yield ("task_fiber_wait_cancel", "() -> Bool effects(suspends)", "{ builtin__task_fiber_wait_cancel() }")
     yield ("task_fiber_cancel_current", "() -> Bool effects(suspends)", "{ builtin__task_fiber_cancel_current() }")
     yield ("task_fiber_yield", "() -> Bool effects(suspends)", "{ builtin__task_fiber_yield() }")
+    yield ("task_fiber_switch_worker", "() -> Bool effects(suspends, movable)",
+           "{ builtin__task_fiber_switch_worker() }")
+    yield ("task_run_movable_fiber_i64", "(entry: FiberEntryI64) -> Option<I64>",
+           "{ builtin__task_run_movable_fiber_i64(entry) }")
+    yield ("task_run_cancellable_movable_fiber_pair_i64",
+           "(entry: FiberEntryI64, requester: MovableFiberCancelRequesterI64) -> Option<TaskPairOutcomeI64>",
+           "{ builtin__task_run_cancellable_movable_fiber_pair_i64(entry, requester) }")
+    yield ("task_request_movable_fiber_cancel", "(request: MovableFiberCancelRequestRef) -> Bool",
+           "{ builtin__task_request_movable_fiber_cancel(request) }")
 
 
 def hosted_thread_wrappers():
@@ -107,7 +116,8 @@ def libc_wrappers():
     yield ("libc_errno_set", "(value: I32) -> Unit", "{ builtin__libc_errno_set(value) }")
 
 
-def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False):
+def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
+            movable_scope=False, fiber_local=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     host_threads |= pinned_fiber
     if libc:
@@ -119,11 +129,17 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             raise ValueError("blocking offload requires hosted threads")
         version += "-offload.2"
     if pinned_fiber:
-        version += "-pinned-fiber.2"
-    if stackless_handoff:
+        version += "-pinned-fiber.4"
+    if stackless_handoff or movable_scope:
         if not host_threads:
             raise ValueError("stackless handoff requires hosted threads")
         version += "-handoff.2"
+    if movable_scope:
+        version += "-scope.3"
+    if fiber_local:
+        if not host_threads:
+            raise ValueError("fiber-local access requires hosted threads")
+        version += "-fls.1"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     if host_threads:
         version += "-completion-wait.1"
@@ -137,7 +153,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         declarations.extend(hosted_thread_wrappers())
     if pinned_fiber:
         declarations.extend(pinned_fiber_wrappers())
-    if stackless_handoff:
+    if stackless_handoff or movable_scope:
         declarations.extend((
             ("task_run_movable_i64", "(task: ComputationI64) -> Option<I64>",
              "{ builtin__task_run_movable_i64(task) }"),
@@ -151,6 +167,29 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
                 name, "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
                 f"{{ builtin__{name}(entry) }}",
             ))
+    if movable_scope:
+        declarations.extend((
+            ("task_run_movable_scope_i64", "(body: MovableScopeEntryI64) -> Option<I64>",
+             "{ builtin__task_run_movable_scope_i64(body) }"),
+            ("task_submit_movable_i64", "(scope: MovableScopeRef, task: ComputationI64) -> Bool",
+             "{ builtin__task_submit_movable_i64(scope, task) }"),
+            ("task_submit_movable_child_i64", "(scope: MovableScopeRef, task: ComputationI64) -> Option<MovableChildI64>",
+             "{ builtin__task_submit_movable_child_i64(scope, task) }"),
+            ("task_movable_child_completion", "(child: MovableChildI64Ref) -> TaskCompletion",
+             "{ builtin__task_movable_child_completion(child) }"),
+            ("task_take_movable_result_i64",
+             "(child: MovableChildI64Mut) -> Result<Option<Option<I64>>,TaskAlreadyJoined>",
+             "{ builtin__task_take_movable_result_i64(child) }"),
+            ("task_close_movable_admission", "(scope: MovableScopeRef) -> Bool",
+             "{ builtin__task_close_movable_admission(scope) }"),
+            ("task_cancel_movable_scope", "(scope: MovableScopeRef) -> Bool",
+             "{ builtin__task_cancel_movable_scope(scope) }"),
+        ))
+    if fiber_local:
+        declarations.append((
+            "task_local_with_i64", "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
+            "{ builtin__task_local_with_i64(callback) }",
+        ))
     if libc:
         declarations.extend(libc_wrappers())
     for name, signature, body in declarations:
@@ -180,11 +219,17 @@ def main():
     parser.add_argument("--pinned-fiber", action="store_true")
     parser.add_argument("--stackless-handoff", action="store_true")
     parser.add_argument("--blocking-offload", action="store_true")
+    parser.add_argument("--movable-scope", action="store_true")
+    parser.add_argument("--fiber-local", action="store_true")
     args = parser.parse_args()
     if args.stackless_handoff and not args.host_threads:
         parser.error("--stackless-handoff requires --host-threads")
     if args.blocking_offload and not args.host_threads:
         parser.error("--blocking-offload requires --host-threads")
+    if args.movable_scope and not args.host_threads:
+        parser.error("--movable-scope requires --host-threads")
+    if args.fiber_local and not (args.host_threads or args.pinned_fiber):
+        parser.error("--fiber-local requires hosted threads")
     with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
@@ -195,6 +240,7 @@ def main():
         print(json.dumps(publish(
             call, host_threads=args.host_threads, pinned_fiber=args.pinned_fiber,
             stackless_handoff=args.stackless_handoff, blocking_offload=args.blocking_offload,
+            movable_scope=args.movable_scope, fiber_local=args.fiber_local,
         ), indent=2))
 
 

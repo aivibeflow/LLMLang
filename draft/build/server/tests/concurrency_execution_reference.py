@@ -1,0 +1,207 @@
+"""Produce full reference result and witness rows for the Rust evaluator test."""
+
+from dataclasses import asdict
+from itertools import product
+import json
+
+from draft.build.server import memory_model as model
+from draft.build.server.concurrency_verification import outcomes
+
+
+def result_expression(reads):
+    result = {"constant": 0}
+    for read in reads:
+        result = {
+            "op": "add",
+            "left": {"op": "multiply", "left": result, "right": {"constant": 7}},
+            "right": {"read": read},
+        }
+    return result
+
+
+def fixture(operations):
+    return {
+        "locations": {"x": -2, "y": -3},
+        "threads": [operations[:2], operations[2:]],
+        "result": result_expression([op["name"] for op in operations if op["kind"] != "store"]),
+        "start_failure_result": -1,
+    }
+
+
+def fence_publication_fixtures():
+    ready = {"kind": "load", "name": "ready", "location": "x", "order": "acquire"}
+    payload = {"kind": "load", "name": "payload", "location": "y", "order": "relaxed"}
+    write = {"kind": "store", "name": "write", "location": "y", "order": "relaxed", "value": 1}
+    publish = {**write, "name": "publish", "location": "x", "order": "release"}
+    release_fence = {"kind": "fence", "name": "release-fence", "order": "release"}
+    acquire_fence = {"kind": "fence", "name": "acquire-fence", "order": "acquire"}
+    relaxed_store = {**publish, "order": "relaxed"}
+    relaxed_load = {**ready, "order": "relaxed"}
+    writer_threads = [
+        [write, publish],
+        [write, release_fence, relaxed_store],
+        [write, relaxed_store, release_fence],
+    ]
+    reader_threads = [
+        [ready, payload],
+        [relaxed_load, acquire_fence, payload],
+        [acquire_fence, relaxed_load, payload],
+    ]
+    for pair in product(reader_threads, writer_threads):
+        if pair == (reader_threads[0], writer_threads[0]):
+            continue
+        yield {
+            "locations": {"x": 0, "y": 0},
+            "threads": list(pair),
+            "result": result_expression(["ready", "payload"]),
+            "start_failure_result": -1,
+        }
+
+
+def compare_exchange_fixtures():
+    comparison = {
+        "kind": "compare_exchange", "name": "compare", "location": "x",
+        "expected": -2, "desired": -3, "success": "acq_rel", "failure": "acquire", "weak": True,
+    }
+    observe = {"kind": "load", "name": "observe", "location": "x", "order": "seq_cst"}
+    passenger = {**observe, "name": "unused", "location": "y", "order": "relaxed"}
+    acquire = ("acquire", "acq_rel", "seq_cst")
+    order_pairs = [(success, "relaxed") for success in ("relaxed", "release", *acquire)]
+    order_pairs.extend((success, "acquire") for success in acquire)
+    order_pairs.append(("seq_cst", "seq_cst"))
+    for (success, failure), weak, expected in product(order_pairs, (False, True), (-2, 7)):
+        compare = {**comparison, "success": success, "failure": failure, "weak": weak, "expected": expected}
+        own = {**fixture([compare, observe, passenger]), "result": {"read": "observe"}}
+        yield own
+        rival = {**comparison, "name": "rival", "expected": -3, "desired": -4}
+        yield {**own, "threads": [own["threads"][0], [rival, passenger]]}
+
+    ready = {**observe, "name": "ready", "order": "relaxed"}
+    payload = {**ready, "name": "payload", "location": "y"}
+    write = {**payload, "kind": "store", "name": "write", "value": 1}
+    publish = {**write, "name": "publish", "location": "x", "order": "release"}
+    publication = {
+        "locations": {"x": 0, "y": 0},
+        "start_failure_result": -1,
+        "result": result_expression(["ready", "payload"]),
+    }
+    for failure in ("acquire", "relaxed"):
+        compare = {**comparison, "expected": 2, "desired": 3, "failure": failure, "weak": False}
+        yield {**publication, "threads": [[ready, compare, payload], [write, publish]]}
+    for success in ("acq_rel", "relaxed"):
+        compare = {**comparison, "expected": 1, "desired": 2, "success": success, "failure": "relaxed"}
+        yield {**publication, "threads": [[compare, ready, payload], [write, publish]]}
+
+    refused = {**comparison, "success": "release", "failure": "acquire"}
+    yield {**fixture([refused, observe, passenger]), "result": {"read": "observe"}}
+    repeated = {**comparison, "desired": comparison["expected"]}
+    yield {**fixture([repeated, observe, passenger]), "result": {"read": "observe"}}
+
+
+def compare_projection_fixtures():
+    comparison = {
+        "kind": "compare_exchange", "name": "attempt", "location": "x",
+        "expected": -7, "desired": 11, "success": "acq_rel", "failure": "acquire", "weak": False,
+    }
+    release = {"kind": "store", "name": "publish", "location": "x", "order": "release", "value": -2}
+    old = {"read": "attempt"}
+    success = {"comparison": "attempt"}
+    failure_value = {"op": "add", "left": {"constant": 100}, "right": old}
+    base = {"locations": {"x": -7, "y": -9}, "start_failure_result": -1}
+    for weak, negated in product((False, True), repeat=2):
+        then, otherwise = (failure_value, old) if negated else (old, failure_value)
+        yield {
+            **base, "threads": [[{**comparison, "weak": weak}], [release]],
+            "result": {"condition": {"not": success} if negated else success, "then": then, "else": otherwise},
+        }
+
+    unrelated = {**release, "location": "y"}
+    other = {**comparison, "name": "second", "expected": 11, "desired": 17, "weak": True}
+    for name in ("attempt", "second"):
+        yield {
+            **base, "threads": [[comparison, other], [unrelated]],
+            "result": {"condition": {"comparison": name}, "then": {"read": name}, "else": {"constant": 50}},
+        }
+
+    overflow = {"op": "add", "left": {"constant": (1 << 63) - 1}, "right": {"constant": 1}}
+    for weak in (False, True):
+        yield {
+            **base, "threads": [[{**comparison, "weak": weak}], [unrelated]],
+            "result": {"condition": success, "then": old, "else": overflow},
+        }
+
+
+def fixtures():
+    kinds = {
+        "load": ("relaxed", "acquire", "seq_cst"),
+        "store": ("relaxed", "release", "seq_cst"),
+        "fetch_add": ("relaxed",),
+    }
+    options = [
+        {"kind": kind, "location": location, "order": order}
+        for kind, orders in kinds.items()
+        for location, order in product(("y", "x"), orders)
+    ]
+    for selected in product(options, repeat=4):
+        operations = []
+        for index, (name, operation) in enumerate(zip(("z", "r", "p", "a"), selected, strict=True)):
+            row = {**operation, "name": name}
+            if row["kind"] != "load":
+                row["value"] = (index % 2) * 2 - 1
+            operations.append(row)
+        yield fixture(operations)
+
+    read = {"kind": "load", "name": "read", "order": "seq_cst", "location": "x"}
+    store = {"kind": "store", "name": "store", "order": "seq_cst", "location": "x", "value": 1}
+    six = fixture([read, store, *({**store, "name": f"w{i}"} for i in range(4))])
+    yield six
+    yield {**six, "threads": [*six["threads"], [{**store, "name": "seventh"}]]}
+    yield {**six, "locations": {f"unused{i}": 0 for i in range(13)}}
+    yield {
+        **fixture([read, store]),
+        "locations": {"x": (1 << 63) - 1},
+        "result": {"op": "multiply", "left": {"read": "read"}, "right": {"constant": 2}},
+    }
+    yield {**fixture([read, store]), "result": {"constant": -1}}
+
+    ready = {**read, "name": "ready", "order": "acquire"}
+    payload = {**read, "name": "payload", "location": "y", "order": "relaxed"}
+    write = {**store, "name": "write", "location": "y", "order": "relaxed"}
+    publish = {**store, "name": "publish", "order": "release"}
+    relay = {**store, "name": "relay", "kind": "fetch_add", "order": "relaxed"}
+    publication = {
+        **fixture([ready, payload, write, publish, relay]),
+        "locations": {"x": 0, "y": 0},
+        "result": result_expression(["ready", "payload"]),
+    }
+    yield publication
+    break_sequence = {**store, "name": "break", "order": "relaxed"}
+    yield {**publication, "threads": [[ready, payload], [write, publish, break_sequence, relay]]}
+    yield {
+        **fixture([relay, read]),
+        "locations": {"x": (1 << 63) - 1},
+        "result": {"read": "relay"},
+    }
+    yield from fence_publication_fixtures()
+    yield from compare_exchange_fixtures()
+    yield from compare_projection_fixtures()
+
+
+def witness_row(witness):
+    if witness is None:
+        return None
+    return {**asdict(witness), "sb": sorted(witness.sb), "sw": sorted(witness.sw),
+            "hb": sorted(witness.hb)}
+
+
+def main():
+    for item in fixtures():
+        try:
+            expected = [(result, witness_row(witness)) for result, witness in sorted(outcomes(item).items())]
+        except (model.InvalidFixture, model.UnsupportedFixture) as error:
+            expected = str(error)
+        print(json.dumps((item, expected), separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

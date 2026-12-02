@@ -134,6 +134,32 @@ generated-libc calls validate the worker's zeroed slot on entry. The
 originating task retains its errno until it applies the captured value.
 Both optimization modes exercise the shared object.
 
+The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
+also runs a one-way stackless handoff through the generated libc and the
+separately built observer ELF in both optimization modes. Independent C
+code observes different Linux thread IDs and distinct worker TLS values.
+The task and the C callback agree on the task slot's address and value
+before and after the handoff. A failed generated-libc read sets `EBADF`
+in the resumed task, and the original worker's slot is restored when the
+driver returns. The additional address observation carries an integer
+between intervals, with each synchronous C call completing before
+suspension. Once transferred, a task in the fixed movable pair delegates a second
+failing read to the destination's bounded blocking pool. The C probe checks the
+blocking worker's thread ID and selected errno slot. The task resumes on
+the destination with its former slot value and applies the received
+`EBADF` explicitly. Submission before the handoff returns `None`.
+
+The same fixture also links the native movable fiber driver against the
+generated runtime provider and runs the independently compiled C probe
+against the generated libc and observer ELF. The Linux thread ID changes
+while the task's errno address and initial value hold. The failing read
+on the destination records `EBADF` in the same slot. A separate C TLS value
+starts independently on each worker, and the source worker recovers its
+own errno slot after the fiber settles. A C caller tests that a switch
+request from its live callback is refused and completes before the
+successful handoff. The stackful case exercises the native driver at
+`O0` and `O3`.
+
 ## Follow-up compatibility work
 
 After the end-to-end slice, extend the API and its test matrix to variadic calls, allocation, signals, standard I/O, and POSIX thread cancellation. Define cancellation races and partial I/O outcomes explicitly. A raw Linux syscall and a libc cancellation point can leave different observable effects. [RT-10 libc syscall cancellation](research/runtime-and-systems/RT-10/RT-10-LIBC-SYSCALL-CANCELLATION-2026-11-25.md)

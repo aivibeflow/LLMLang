@@ -11,15 +11,18 @@ from run_timing import step
 
 
 def check_shared_errno(executable, root, python):
-    source = Path(__file__).with_name("fixtures") / "shared_errno_callback.c"
+    fixtures = Path(__file__).with_name("fixtures")
     with step("command", "compile-shared-errno-c"):
-        archive = make_archive(root, "shared_errno_callback", source.read_text(), "-O2")
+        archive = make_archive(root, "shared_errno_callback",
+                               (fixtures / "shared_errno_callback.c").read_text(), "-O2")
+        workers = make_archive(root, "shared_errno_worker",
+                               (fixtures / "stackless_handoff.c").read_text(), "-O2")
     probe = declaration("probe", "probe_shared_errno", archive)
     probe["signature"] = "(expected: I32, expected_error: I32) -> U64"
     probe["c_import"].pop("signature")
 
     with server(executable, root / "shared-errno-author", python) as client:
-        packages = publish(client.call, pinned_fiber=True)
+        packages = publish(client.call, pinned_fiber=True, stackless_handoff=True, blocking_offload=True)
         observer = publish_package(client.call, "errno_observer", {"libc": packages["libc"]}, [
             *export("observe", "(slot: CMutPtr<I32>, expected: I32) -> Bool", """{
                 unsafe {
@@ -32,8 +35,16 @@ def check_shared_errno(executable, root, python):
             "builtin": packages["builtin"], "libc": packages["libc"],
         }, [
             probe, *binding("probe", target=True),
+            declaration("delegate_c", "probe_delegated_errno", archive), *binding("delegate_c", target=True),
+            declaration("worker_id_c", "handoff_worker_id", workers), *binding("worker_id_c", target=True),
+            declaration("tls_exchange_c", "handoff_tls_exchange", workers), *binding("tls_exchange_c", target=True),
             *export("observe", "(expected: I32, expected_error: I32) -> U64",
                     "{ shared_errno::probe(expected, expected_error) }"),
+            *export("delegate", "(destination: I32) -> I64",
+                    "{ shared_errno::delegate_c(destination) as I64 }"),
+            *export("worker_id", "() -> I32", "{ shared_errno::worker_id_c(0i32) }"),
+            *export("tls_exchange", "(value: I32) -> I32", "{ shared_errno::tls_exchange_c(value) }"),
+            *export("slot_address", "safe () -> U64", "{ unsafe { libc::errno_location() as U64 } }"),
             *export("child", "async (expected: I32) -> I64", """{
                 let address = shared_errno::observe(0i32, 0i32);
                 if address == 0u64 { return -1i64; }
@@ -43,6 +54,43 @@ def check_shared_errno(executable, root, python):
                 if shared_errno::observe(expected + 24i32, expected) != address { return -3i64; }
                 if libc::errno_get() != expected { return -4i64; }
                 address as I64
+            }"""),
+            *export("move_once", "async (source: I32) -> I64", """{
+                if shared_errno::worker_id() != source || libc::errno_get() != 0i32 {
+                    return -1i64;
+                }
+                if shared_errno::tls_exchange(17i32) != 17i32 { return -2i64; }
+                libc::errno_set(61i32);
+                let address = shared_errno::slot_address();
+                if address == 0u64 || shared_errno::observe(61i32, 0i32) != address { return -3i64; }
+                match builtin::task_offload_libc_i64(move || shared_errno::delegate(source)).await {
+                    None => {},
+                    Some(_) => return -10i64,
+                }
+                if !builtin::task_switch_worker().await { return -4i64; }
+                let destination = shared_errno::worker_id();
+                if destination <= 0i32 || destination == source { return -5i64; }
+                if shared_errno::tls_exchange(44i32) != 0i32 { return -6i64; }
+                builtin::task_yield().await;
+                if shared_errno::worker_id() != destination || shared_errno::tls_exchange(44i32) != 44i32 {
+                    return -7i64;
+                }
+                if libc::errno_get() != 61i32 || shared_errno::slot_address() != address { return -8i64; }
+                if shared_errno::observe(61i32, 9i32) != address { return -9i64; }
+                libc::errno_set(61i32);
+                match builtin::task_offload_libc_i64(move || shared_errno::delegate(destination)).await {
+                    Some(receipt) if receipt.value == -1i64 && receipt.errno == 9i32 => {
+                        if shared_errno::worker_id() != destination
+                            || shared_errno::tls_exchange(44i32) != 44i32
+                            || shared_errno::observe(61i32, 0i32) != address {
+                            return -11i64;
+                        }
+                        libc::errno_set(receipt.errno);
+                    }
+                    _ => return -12i64,
+                }
+                if shared_errno::observe(9i32, 0i32) != address { return -13i64; }
+                libc::errno_get() as I64
             }"""),
             *export("fiber", "() -> I64 effects(suspends)", """{
                 let address = shared_errno::observe(0i32, 0i32);
@@ -74,6 +122,16 @@ def check_shared_errno(executable, root, python):
                 }
                 if unsafe { libc::errno_location() } != slot { return 5; }
                 if shared_errno::observe(87i32, 0i32) != slot as U64 { return 6; }
+                let source = shared_errno::worker_id();
+                if source <= 0i32 || shared_errno::tls_exchange(17i32) != 0i32 { return 7; }
+                match builtin::task_run_movable_pair_i64(shared_errno::move_once(source), shared_errno::child(11i32)) {
+                    Some(pair) if pair.first == 9i64 && pair.second > 0i64 && pair.second != slot as I64 => {},
+                    _ => return 8,
+                }
+                if shared_errno::worker_id() != source || shared_errno::tls_exchange(17i32) != 17i32 {
+                    return 9;
+                }
+                if shared_errno::observe(87i32, 0i32) != slot as U64 { return 10; }
                 0
             }"""),
         ])
@@ -92,8 +150,11 @@ def check_shared_errno(executable, root, python):
             })
             program = client.call("build_package", {
                 **target, "snapshot_id": consumer["snapshot_id"],
-                "native_archives": {file_digest(archive): str(archive)},
+                "native_archives": {file_digest(path): str(path) for path in (archive, workers)},
             })
+            assert {row["symbol"] for row in program["native_imports"].values()} == {
+                "probe_shared_errno", "probe_delegated_errno", "handoff_worker_id", "handoff_tls_exchange",
+            }
             provider = program["runtime_provider"]
             assert provider == library["runtime_provider"] == callback["runtime_provider"], (
                 program, library, callback,
@@ -104,9 +165,40 @@ def check_shared_errno(executable, root, python):
                 for output in (library, callback, program):
                     dynamic = subprocess.check_output(["readelf", "-d", output["artifact"]], text=True, timeout=5)
                     assert f"Shared library: [{provider['soname']}]" in dynamic, dynamic
+            environment = {
+                **os.environ,
+                "LLMLANG_TEST_LIBC_PATH": library["artifact"],
+                "LLMLANG_TEST_ERRNO_OBSERVER_PATH": callback["artifact"],
+            }
             with step("command", f"run-shared-errno-{label}"):
-                subprocess.run([program["artifact"]], check=True, timeout=10, env={
-                    **os.environ,
-                    "LLMLANG_TEST_LIBC_PATH": library["artifact"],
-                    "LLMLANG_TEST_ERRNO_OBSERVER_PATH": callback["artifact"],
-                })
+                subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
+            check_movable_fiber_errno(root, provider, archive, workers, optimize, environment)
+
+
+def check_movable_fiber_errno(root, provider, archive, workers, optimize, environment):
+    runtime = Path(__file__).resolve().parents[3] / "src/server"
+    fixture = Path(__file__).with_name("fixtures") / "movable_shared_errno.rs"
+    harness = root / "movable-shared-errno.rs"
+    harness.write_text(
+        '#![allow(dead_code, unused_imports)]\n'
+        f'#[path = "{runtime / "native_fiber_stack.rs"}"]\nmod native_fiber_stack;\n'
+        f'include!("{runtime / "native_local_tasks.rs"}");\n'
+        f'include!("{fixture}");\n',
+        encoding="utf-8",
+    )
+    level = 3 if optimize else 0
+    binary = root / f"movable-shared-errno-O{level}"
+    provider_elf = Path(provider["artifact"])
+    compiler = os.environ.get("RUSTC", "rustc")
+    with step("compiler", f"rustc-movable-fiber-errno-O{level}"):
+        subprocess.run([
+            compiler, "--edition=2021", "--cfg", "llmlang_stackful",
+            "--cfg", "llmlang_shared_context", "-C", f"opt-level={level}",
+            "-C", f"link-arg={archive}", "-C", f"link-arg={workers}",
+            "-C", f"link-arg={provider_elf}", "-C", f"link-arg=-Wl,-rpath,{provider_elf.parent}",
+            harness, "-o", binary,
+        ], check=True, timeout=60)
+    with step("command", f"run-movable-fiber-errno-O{level}"):
+        dynamic = subprocess.check_output(["readelf", "-d", binary], text=True, timeout=5)
+        assert f"Shared library: [{provider['soname']}]" in dynamic, dynamic
+        subprocess.run([binary], check=True, timeout=10, env=environment)
