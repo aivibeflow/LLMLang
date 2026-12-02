@@ -708,7 +708,8 @@ valid through worker completion. Start success writes a token. Join consumes
 the token, waits for thread cleanup, and publishes the result. The caller
 joins each successful start to release its runtime record. A null result
 output discards the pointer value. Failures return positive POSIX error
-numbers directly and preserve the LLMLang `errno` slot. Self-join
+numbers directly. Both adapters preserve the caller's host and LLMLang
+`errno` slots. Self-join
 returns `EDEADLK` and preserves the token for a different joiner.
 Detach, cancellation, custom attributes, and interoperability with
 system `pthread_t` values remain outside this hosted profile.

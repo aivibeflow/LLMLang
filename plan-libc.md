@@ -119,6 +119,13 @@ join waits for cleanup. Both errors preserve the result output and
 LLMLang `errno`. The generated adapter and C client run at `O0` and
 `O3`.
 
+Two independently started host C threads also join the same live
+generated token. The contender that receives `ESRCH` releases the
+worker. The successful join receives the result after one cleanup, and
+both callers preserve their own host and LLMLang errno values.
+The host-call controls also change host `errno` during creation and join
+and check that the generated adapters restore it.
+
 ## 5. Integrate the single-thread coroutine runtime
 
 **Runtime prerequisite.** [T07–T10](plan-threads.md#t07-check-suspension-and-foreign-call-boundaries) own the compiler's suspension checks, scheduler, stackless lowering, single-thread executor and cancellation semantics. Use those production entry points for this integration gate. The libc work adds a fixture that starts from synchronous `main`, drives the executor, and invokes the synchronous C exports and callbacks. A future async API exposed to C uses explicit task handles.
