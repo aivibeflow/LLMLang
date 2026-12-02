@@ -112,6 +112,16 @@ impl Primitive {
                 "async () -> Unit",
                 "yield_once_and_resume_in_the_same_task",
             ),
+            "task_run_movable_i64" => (
+                "task_run_movable_i64", &["task"],
+                "(task: ComputationI64) -> Option<I64>",
+                "drive_one_transferable_computation_with_an_explicit_worker_handoff",
+            ),
+            "task_switch_worker" => (
+                "task_switch_worker", &[],
+                "async () -> Bool",
+                "park_and_resume_on_the_destination_worker_in_a_movable_scope",
+            ),
             "thread_spawn_i64" => (
                 "thread_spawn_i64", &["entry"],
                 "(entry: ThreadEntryI64) -> Result<Thread<I64>,ThreadSpawnError>",
@@ -160,6 +170,7 @@ impl Primitive {
                 | "thread_pthread_join"
                 | "task_run_pair_i64"
                 | "task_run_cancellable_pair_i64"
+                | "task_run_movable_i64"
         )
     }
 
