@@ -10,6 +10,7 @@ import yaml
 WORKFLOW = Path('.github/workflows/ci-required.yml')
 REQUIRED_SUITES = {
     'llmlang-linux-syscalls',
+    'llmlang-native-concurrency',
     'llmlang-scalar-server',
     'logos-binding',
     'package-identity',

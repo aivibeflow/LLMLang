@@ -10,7 +10,7 @@ permissions:
 jobs:
   linux-x86-64:
     runs-on: ubuntu-24.04
-    # Allow the native MCP suite and both historical package migrations to finish.
+    # Allow the native package suite and both historical package migrations to finish.
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +39,7 @@ jobs:
       - name: Run draft native packages through MCP
         run: |
           export RUSTUP_TOOLCHAIN=1.85.1
-          python -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --qemu qemu-x86_64
+          python -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite packages --qemu qemu-x86_64
       - uses: actions/checkout@v4
         with:
           ref: cdf4bf06adcc488edbf6a8a3d109a1c01b0f6c37
