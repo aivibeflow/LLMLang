@@ -74,10 +74,9 @@ pub(super) fn extract(
                 && receiver["name"] == "self"
                 && receiver_type(&receiver["type"]) == Some((hash, ReceiverMode::Exclusive)) =>
         {
-            let observer = |call: &syn::ExprCall| {
-                observation(package, call, hash, &declaration, pins?)
-            };
-            Ok(mutation_with_field_aliases(statements, &declaration, parameters, observer).map(Body::Mutation))
+            let resolve_call =
+                |call: &syn::ExprCall| state_call(package, call, hash, &declaration, pins?);
+            Ok(mutation_with_field_aliases(statements, &declaration, parameters, resolve_call).map(Body::Mutation))
         }
         (_, [_]) if checks.iter().any(|check| check["rule_kind"] == "invariant") => {
             let Some(field) = shared_projection(package, row, &signature, hash, &declaration) else {
@@ -305,7 +304,7 @@ fn mutation(
     statements: &[Stmt],
     declaration: &Declaration,
     parameters: &[Value],
-    observation: impl Fn(&syn::ExprCall) -> Option<Value>,
+    resolve_call: impl Fn(&syn::ExprCall) -> Option<Value>,
 ) -> Option<Value> {
     let parameters = scalar_parameters(parameters)?;
     let mut scope = MutationScope {
@@ -315,17 +314,58 @@ fn mutation(
     };
     let mut steps = Vec::new();
     let mut has_record_write = false;
+    let mut exclusive_calls = 0;
     for statement in statements {
         let step = match statement {
             Stmt::Local(local) => scope.define(local)?,
             Stmt::Expr(Expr::Assign(write), _) => scope.assign(write)?,
-            Stmt::Expr(Expr::Call(call), Some(_)) => observation(call)?,
+            Stmt::Expr(Expr::Call(call), Some(_)) => resolve_call(call)?,
             _ => return None,
         };
         has_record_write |= step.get("write").is_some();
+        exclusive_calls += usize::from(step.get("exclusive_call").is_some());
         steps.push(step);
     }
-    has_record_write.then(|| json!({"steps": steps, "parameters": parameters}))
+    (exclusive_calls == 1 || (exclusive_calls == 0 && has_record_write)).then(|| json!({"steps": steps, "parameters": parameters}))
+}
+
+fn exclusive_assignments(
+    package: &Package,
+    row: &Value,
+    signature: &Value,
+    hash: &str,
+    declaration: &Declaration,
+) -> Option<Vec<Value>> {
+    let [receiver] = signature["parameters"].as_array()?.as_slice() else {
+        return None;
+    };
+    if receiver["name"] != "self"
+        || receiver_type(&receiver["type"]) != Some((hash, ReceiverMode::Exclusive))
+        || signature["result"] != "Unit"
+        || signature.get("callable_kind").is_some()
+        || signature.get("type_parameters").is_some()
+        || native::requires_unsafe_call(&package.manifest.language_version, signature, row)
+    {
+        return None;
+    }
+    let body: syn::Block = syn::parse_str(row["canonical_body"].as_str()?).ok()?;
+    if body.stmts.is_empty() {
+        return None;
+    }
+    let scope = MutationScope {
+        declaration,
+        parameters: &BTreeMap::new(),
+        locals: BTreeMap::new(),
+    };
+    body.stmts
+        .iter()
+        .map(|statement| {
+            let Stmt::Expr(Expr::Assign(write), _) = statement else {
+                return None;
+            };
+            scope.assign(write)
+        })
+        .collect()
 }
 
 fn shared_projection(
@@ -359,7 +399,7 @@ fn shared_projection(
     (signature["result"] == field_kind(declaration, &field)?).then_some(field)
 }
 
-fn observation(
+fn state_call(
     package: &Package,
     call: &syn::ExprCall,
     hash: &str,
@@ -378,8 +418,7 @@ fn observation(
     let Expr::Unary(reborrow) = argument.expr.as_ref() else {
         return None;
     };
-    if argument.mutability.is_some()
-        || !matches!(reborrow.op, UnOp::Deref(_))
+    if !matches!(reborrow.op, UnOp::Deref(_))
         || !matches!(reborrow.expr.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.is_ident("self"))
     {
         return None;
@@ -390,12 +429,18 @@ fn observation(
     }
     let row = package.tables["functions"].get(&pin.callee_impl_hash)?;
     let signature = package.function_signature(row).ok()?.typed;
-    let field = shared_projection(package, row, &signature, hash, declaration)?;
-    Some(json!({"observe": {
-        "reads": [[field]],
+    let mut context = json!({
         "callee_impl_hash": pin.callee_impl_hash,
         "required_contract_hash": pin.required_contract_hash,
-    }}))
+    });
+    if argument.mutability.is_some() {
+        context["steps"] = json!(exclusive_assignments(package, row, &signature, hash, declaration)?);
+        Some(json!({"exclusive_call": context}))
+    } else {
+        let field = shared_projection(package, row, &signature, hash, declaration)?;
+        context["reads"] = json!([[field]]);
+        Some(json!({"observe": context}))
+    }
 }
 
 struct MutationScope<'a> {

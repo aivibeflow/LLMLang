@@ -122,6 +122,15 @@ keeps its implementation and required contract pins, checks invariants at the
 observation, and reports the invalid midpoint even when both endpoint rules
 pass. Other call shapes remain outside this proof fragment.
 
+The [exact exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
+replays one direct whole-receiver reborrow into a synchronous assignment-only
+leaf for the same flat record revision. It checks valid entry, the leaf's
+write and exit boundaries, and the caller's own exit. The leaf's transition
+uses the state at the call site for `before`. Evidence retains the exact
+callee and required contract, the caller step, and the leaf write ordinal.
+The fixture rejects a failing leaf transition even when the caller restores
+a valid endpoint. Calls through a second mutator remain outside this fragment.
+
 ## C07. Implement managed regions and all-or-nothing updates
 
 **Implement.** Expose admission, a scoped read view, and a non-suspending exclusive candidate update. Admission takes ownership, validates role mappings, establishes the initial domain rules and returns a handle. For the first publication mechanism, protect the region through a single shared-memory synchronization boundary. In an update, take an independent candidate of admitted stageable state, apply writes, finish all due checks, then publish as one version. A reader acquires one version for the lifetime of its bounded view. Failure destroys the candidate and preserves the prior version. Reject mutable backing shared between candidate and published values, overlapping or nested transactions, a view escaping its callback, suspension with a tentative reference, and raw/native access without an admitted contract. Keep irreversible external effects after publication.

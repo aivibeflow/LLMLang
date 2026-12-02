@@ -1189,7 +1189,7 @@ impl Server {
                     }
                 }
                 let mut modeled = Vec::new();
-                let mut observed = BTreeMap::<&str, BTreeSet<(String, String)>>::new();
+                let mut modeled_calls = BTreeMap::<&str, BTreeSet<(String, String)>>::new();
                 for &hash in &checked {
                     let checks = verification_report::structure_checks(
                         package, hash, &rules_by_contract,
@@ -1230,11 +1230,14 @@ impl Server {
                                 }
                                 state_verification::Body::Mutation(mutation) => {
                                     for step in mutation["steps"].as_array().into_iter().flatten() {
+                                        let Some(call) = step.get("observe").or_else(|| step.get("exclusive_call")) else {
+                                            continue;
+                                        };
                                         if let (Some(callee), Some(required)) = (
-                                            step["observe"]["callee_impl_hash"].as_str(),
-                                            step["observe"]["required_contract_hash"].as_str(),
+                                            call["callee_impl_hash"].as_str(),
+                                            call["required_contract_hash"].as_str(),
                                         ) {
-                                            observed.entry(hash).or_default().insert((callee.into(), required.into()));
+                                            modeled_calls.entry(hash).or_default().insert((callee.into(), required.into()));
                                         }
                                     }
                                     job["mutation"] = mutation;
@@ -1247,18 +1250,17 @@ impl Server {
                         }
                     }
                 }
-                // Gate every incoming contracted-state call except the exact shared
-                // projections already proved at their call sites.
+                // Contracted-state calls can proceed when their exact call sites are modeled.
                 for (callee, checks) in modeled {
                     for (&caller, callees) in &edges {
                         if !checked.contains(caller) || !callees.contains(&callee) {
                             continue;
                         }
-                        if let (Some(pins), Some(observations)) = (call_pins.get(caller), observed.get(caller)) {
+                        if let (Some(pins), Some(calls)) = (call_pins.get(caller), modeled_calls.get(caller)) {
                             let mut requirements = pins.iter().filter(|(hash, _)| *hash == callee).peekable();
                             if requirements.peek().is_some() && requirements.all(|&(hash, contract)| {
-                                observations.iter().any(|(observed_hash, required)| {
-                                    observed_hash == hash && required == contract
+                                calls.iter().any(|(callee_hash, required)| {
+                                    callee_hash == hash && required == contract
                                 })
                             }) {
                                 continue;

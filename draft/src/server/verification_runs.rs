@@ -251,6 +251,9 @@ fn project(
             if let Some(required) = check.get("required_contract_hash") {
                 context["required_contract_hash"] = required.clone();
             }
+            if let Some(step) = check.get("callee_step") {
+                context["callee_step"] = step.clone();
+            }
             add(
                 json!({"kind": "structure_contract_check", "caller_impl_hash": implementation,
                        "struct_impl_hash": check["struct_impl_hash"]}),
