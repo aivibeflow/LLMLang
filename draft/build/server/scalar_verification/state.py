@@ -21,6 +21,13 @@ OPERATORS = {
 }
 
 
+def members(declaration):
+    for parent in declaration.get("parents", ()):
+        yield parent["name"], {"struct_impl_hash": parent["struct_impl_hash"]}
+    for field in declaration["fields"]:
+        yield field["name"], field["type"]
+
+
 def dependency_declarations(roots, structures):
     declarations = {}
     pending = list(roots)
@@ -30,11 +37,7 @@ def dependency_declarations(roots, structures):
             continue
         declaration = structures[revision]["canonical_declaration"]
         declarations[revision] = declaration
-        pending.extend(parent["struct_impl_hash"] for parent in declaration.get("parents", ()))
-        pending.extend(
-            field["type"]["struct_impl_hash"]
-            for field in declaration["fields"] if isinstance(field["type"], dict)
-        )
+        pending.extend(kind["struct_impl_hash"] for _, kind in members(declaration) if isinstance(kind, dict))
     return declarations
 
 
@@ -54,11 +57,7 @@ def field_type(shape, path, structures):
         return next(field["type"] for field in shape["fields"] if field["path"] == path)
     for member in path:
         declaration = structures[shape["struct_impl_hash"]]["canonical_declaration"]
-        parent = next((entry for entry in declaration["parents"] if entry["name"] == member), None)
-        if parent is not None:
-            shape = {"struct_impl_hash": parent["struct_impl_hash"]}
-        else:
-            shape = next(field["type"] for field in declaration["fields"] if field["name"] == member)
+        shape = next(kind for name, kind in members(declaration) if name == member)
     return shape
 
 
@@ -155,6 +154,81 @@ def run(jobs, structures, proofs=None):
     return [result for job in jobs for result in checked_job(
         "compatibility", job, structures, proofs, lambda: [check(job, structures, deadline)]
     )]
+
+
+def composition_check(root, declarations, contracts, structures, deadline):
+    result = {"struct_impl_hash": root}
+    expired = [dict(result, status="UNKNOWN", reason="verification time limit")]
+    pending = [((), root)]
+    scopes = []
+    while pending:
+        if time.monotonic() >= deadline:
+            return expired
+        path, revision = pending.pop()
+        if revision in contracts:
+            scopes.append((path, revision, contracts[revision]))
+        pending.extend(
+            ((*path, name), kind["struct_impl_hash"])
+            for name, kind in reversed(list(members(declarations[revision]))) if isinstance(kind, dict)
+        )
+    if len(scopes) < 2:
+        return []
+
+    solver = z3.Solver()
+    invariants = Invariants([{"name": "self", "shape": {"struct_impl_hash": root}}],
+                            structures, solver)
+    provenance = []
+    for path, revision, contract in scopes:
+        if time.monotonic() >= deadline:
+            return expired
+        for rule in contract["rules"]:
+            predicate = term(
+                rule["predicate"], lambda field: invariants.field("self", (*path, *field["path"]))
+            )
+            solver.assert_and_track(predicate, f"rule_{len(provenance)}")
+            provenance.append({
+                "component_path": list(path), "struct_impl_hash": revision,
+                "contract_hash": contract["contract_hash"], "rule_hash": rule["rule_hash"],
+            })
+
+    result["rules"] = provenance
+    outcome, reason = bounded_check(solver, deadline)
+    if outcome == z3.unsat:
+        core = {str(label) for label in solver.unsat_core()}
+        result.update(status="REJECTED", conflicts=[
+            rule for index, rule in enumerate(provenance) if f"rule_{index}" in core
+        ])
+    elif outcome == z3.unknown:
+        result.update(status="UNKNOWN", reason=reason)
+    else:
+        witness = {}
+        values = {path: value for (_, path), value in invariants.fields.items()}
+        for (*prefix, name), value in model_values(solver.model(), values).items():
+            record = witness
+            for member in prefix:
+                record = record.setdefault(member, {})
+            record[name] = value
+        result.update(status="VERIFIED", witness=witness)
+    return [result]
+
+
+def compositions(composition, structures, proofs=None):
+    deadline = time.monotonic() + 30
+    results = []
+    for root in composition["roots"]:
+        declarations = dependency_declarations([root], structures)
+        contracts = {pin: composition["contracts"][pin]
+                     for pin in declarations if pin in composition["contracts"]}
+        if not contracts:
+            continue
+
+        def check():
+            return composition_check(root, declarations, contracts, structures, deadline)
+        if proofs is None:
+            results.extend(check())
+        else:
+            results.extend(proofs.run("state-composition", [root, declarations, contracts], check))
+    return results
 
 
 def construction_checks(job, deadline):

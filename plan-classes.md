@@ -82,14 +82,22 @@ survives a later field write and that only actual field reads and writes
 appear in the state footprint. Interprocedural footprints remain pending.
 The MCP state-contract fixture also checks per-contract static compatibility with Z3,
 including an exact role, a satisfying witness, conflicting rule hashes,
-and the recorded deferred and disabled modes. Compatibility across
-composed contracts remains pending.
+and the recorded deferred and disabled modes.
 
 ## C06. Propagate composition and observation obligations
 
 **Implement.** Derive affected paths for embedded values, checked aliases, nested calls, and ownership projections. Include enclosing obligations that depend on a component. Place checks at a write, operation exit, or an earlier actual observation when applicable. Track exposure by callback, reference escape, shared publication, or suspension. A proven disjoint effect can run during private staging. Treat a missing foreign effect declaration conservatively. Use the shared callable-effect mechanism for suspension. Ordinary field access and method calls must use the same affected-state analysis.
 
 **Acceptance.** Use bounds initially `[0,0]` and finally `[1,1]`. A callback after the lower-first write would observe `[1,0]`; reject it even when the return state or rollback is valid. An upper-first update permits that observation, and a provably disjoint callback can run during private staging. Reject an enclosing invariant violation caused by a direct component field write. Verify nested field footprints, an alias crossing publication, a safe suspension with no reachable invalid state where supported, and an invalid escape across await. [Callback observation fixture](research/language-design/RT-04/RT-04-CALLBACK-CONTRACT-INVARIANT-2026-11-25.md)
+
+The [composition fixture](draft/build/server/tests/state_composition_target.py)
+checks static compatibility across exact parent and embedded paths. An
+outer invariant and a component invariant can be satisfiable on their
+own while contradicting each other when applied to the same field.
+Verification reports the exact contract, rule, declaration, and path for
+each conflicting invariant. Publication refuses a contradiction even
+when the exported function never touches the structure. Explicit runtime
+compatibility remains deferred.
 
 The [exact observer fixture](draft/build/server/tests/state_observation_target.py)
 checks a whole-receiver shared reborrow at an exact synchronous call in a flat

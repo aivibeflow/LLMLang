@@ -1092,6 +1092,7 @@ impl Server {
         let obligations = verification_report::behavioral_checks(package, &checked);
         let mut floating_jobs = Vec::new();
         let mut state_compatibility_jobs = Vec::new();
+        let mut state_composition = Value::Null;
         let mut state_construction_jobs = Vec::new();
         let mut state_mutation_jobs = Vec::new();
         let mut unsupported = Vec::new();
@@ -1154,6 +1155,36 @@ impl Server {
                                     "contract_hash": hash, "signature": signature, "rules": rules,
                                 }));
                             }
+                        }
+                    }
+                    let composed: Vec<_> = program.tables["structures"].iter()
+                        .filter(|(_, row)| {
+                            let declaration = &row["canonical_declaration"];
+                            declaration["parents"].as_array().is_some_and(|parents| !parents.is_empty())
+                                || declaration["fields"].as_array().is_some_and(|fields| {
+                                    fields.iter().any(|field| field["type"].is_object())
+                                })
+                        })
+                        .map(|(hash, _)| hash)
+                        .collect();
+                    if !composed.is_empty() {
+                        let contracts: BTreeMap<_, _> = package.tables["structures"].iter()
+                            .filter_map(|(structure, row)| {
+                                let contract = row["contract_hash"].as_str()?;
+                                let signature = &package.tables["contracts"][contract]["state_signature"];
+                                if signature["compatibility"] != "static" {
+                                    return None;
+                                }
+                                let rules = rules_by_contract.get(contract)?.iter()
+                                    .filter(|rule| rule["kind"] == "invariant")
+                                    .collect::<Vec<_>>();
+                                (!rules.is_empty()).then(|| (structure, json!({
+                                    "contract_hash": contract, "rules": rules,
+                                })))
+                            })
+                            .collect();
+                        if !contracts.is_empty() {
+                            state_composition = json!({"roots": composed, "contracts": contracts});
                         }
                     }
                 }
@@ -1338,6 +1369,7 @@ impl Server {
                 }
             }
             if checked.is_empty() && floating_jobs.is_empty() && state_compatibility_jobs.is_empty()
+                && state_composition.is_null()
                 && state_construction_jobs.is_empty()
                 && state_mutation_jobs.is_empty()
             {
@@ -1420,6 +1452,7 @@ impl Server {
             "version_hash": version_hash,
             "floating_jobs": floating_jobs,
             "state_compatibility_jobs": state_compatibility_jobs,
+            "state_composition": state_composition,
             "state_construction_jobs": state_construction_jobs,
             "state_mutation_jobs": state_mutation_jobs,
         });

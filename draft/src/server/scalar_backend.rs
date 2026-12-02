@@ -568,7 +568,7 @@ pub(super) fn handle(
     })?;
     let has_functions = !projection.source.is_empty();
     let has_float = !list(&request["floating_jobs"])?.is_empty();
-    let mut has_state = false;
+    let mut has_state = !request["state_composition"].is_null();
     for name in [
         "state_compatibility_jobs",
         "state_construction_jobs",
@@ -676,6 +676,10 @@ pub(super) fn handle(
             (
                 "state_mutation_checks",
                 "record mutation does not satisfy its state contract",
+            ),
+            (
+                "state_composition_checks",
+                "composed structure invariants are incompatible",
             ),
             (
                 "state_compatibility_checks",

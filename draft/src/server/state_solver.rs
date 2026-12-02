@@ -296,6 +296,127 @@ fn prove(
     Ok(())
 }
 
+fn composition_jobs(request: &Value, structures: &Value) -> Result<Value> {
+    let composition = &request["state_composition"];
+    let mut jobs = Vec::new();
+    if !composition.is_null() {
+        for root in list(&composition["roots"])? {
+            let mut job = json!({"struct_impl_hash": root, "signature": {"roles": []}});
+            let declarations = structure_dependencies(&job, structures)?;
+            let contracts: Map<String, Value> = declarations.keys()
+                .filter_map(|&revision| composition["contracts"].get(revision)
+                    .map(|contract| (revision.to_owned(), contract.clone())))
+                .collect();
+            if !contracts.is_empty() {
+                job["contracts"] = Value::Object(contracts);
+                jobs.push(job);
+            }
+        }
+    }
+    Ok(Value::Array(jobs))
+}
+
+fn evaluate_composition(
+    job: &Value,
+    structures: &Value,
+    solver: &mut Solver,
+    deadline: Instant,
+) -> Result<Vec<Value>> {
+    let root = text(&job["struct_impl_hash"])?;
+    let mut result = json!({"struct_impl_hash": root});
+    let mut scopes = Vec::new();
+    let mut pending = vec![(Vec::<String>::new(), root)];
+    while let Some((path, revision)) = pending.pop() {
+        if Instant::now() >= deadline {
+            result["status"] = json!("UNKNOWN");
+            result["reason"] = json!("verification time limit");
+            return Ok(vec![result]);
+        }
+        if let Some(contract) = job["contracts"].get(revision) {
+            scopes.push((path.clone(), revision, contract));
+        }
+        let declaration = &structures[revision]["canonical_declaration"];
+        let children = list(&declaration["parents"])?.iter()
+            .map(|parent| (&parent["name"], &parent["struct_impl_hash"]))
+            .chain(list(&declaration["fields"])?.iter()
+                .filter_map(|field| field["type"].get("struct_impl_hash")
+                    .map(|pin| (&field["name"], pin))));
+        for (name, pin) in children.rev() {
+            let mut child_path = path.clone();
+            child_path.push(text(name)?.to_owned());
+            pending.push((child_path, text(pin)?));
+        }
+    }
+    if scopes.len() < 2 {
+        return Ok(Vec::new());
+    }
+
+    let shape = json!({"struct_impl_hash": root});
+    let mut fields = BTreeMap::<Vec<String>, String>::new();
+    let mut script = String::new();
+    let mut provenance = Vec::new();
+    for (prefix, revision, contract) in scopes {
+        for rule in list(&contract["rules"])? {
+            if Instant::now() >= deadline {
+                result["status"] = json!("UNKNOWN");
+                result["reason"] = json!("verification time limit");
+                return Ok(vec![result]);
+            }
+            let predicate = term(&rule["predicate"], &mut |operand| {
+                let mut path = prefix.clone();
+                for part in list(&operand["path"])? {
+                    path.push(text(part)?.to_owned());
+                }
+                if let Some(name) = fields.get(&path) {
+                    return Ok(name.clone());
+                }
+                let kind = field_type(&shape, &path, structures)?;
+                let name = variable(&mut script, format!("field_{}", fields.len()), kind)?;
+                fields.insert(path, name.clone());
+                Ok(name)
+            })?;
+            let index = provenance.len();
+            writeln!(script, "(assert (! {predicate} :named rule_{index}))").unwrap();
+            provenance.push(json!({
+                "component_path": prefix, "struct_impl_hash": revision,
+                "contract_hash": contract["contract_hash"], "rule_hash": rule["rule_hash"],
+            }));
+        }
+    }
+    let names = fields.values().map(String::as_str).collect::<Vec<_>>();
+    match solver.check(&script, &names, true, deadline)? {
+        Outcome::Sat(model) => {
+            let mut witness = json!({});
+            for (path, value) in fields.keys().zip(model) {
+                let mut slot = &mut witness;
+                for member in path {
+                    slot = &mut slot[member];
+                }
+                *slot = value;
+            }
+            result["status"] = json!("VERIFIED");
+            result["witness"] = witness;
+        }
+        Outcome::Unsat(core) => {
+            let conflicts = provenance.iter().enumerate()
+                .filter(|(index, _)| core.contains(&format!("rule_{index}")))
+                .map(|(_, rule)| rule)
+                .collect::<Vec<_>>();
+            if conflicts.is_empty() {
+                return Err(invalid("Z3 returned a conflict without composed state rules"));
+            }
+            result["status"] = json!("REJECTED");
+            result["conflicts"] = json!(conflicts);
+        }
+        Outcome::Unknown(reason) => {
+            result["status"] = json!("UNKNOWN");
+            result["reason"] = json!(reason);
+        }
+    }
+    result["rules"] = json!(provenance);
+    Ok(vec![result])
+}
+
 fn evaluate_construction(
     job: &Value,
     solver: &mut Solver,
@@ -627,14 +748,16 @@ pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
         })?;
     let mut reused = 0;
     let mut report = json!({});
-    for (section, output) in [
-        ("state_compatibility_jobs", "state_compatibility_checks"),
-        ("state_construction_jobs", "state_construction_checks"),
-        ("state_mutation_jobs", "state_mutation_checks"),
+    let composition = composition_jobs(request, structures)?;
+    for (section, output, jobs) in [
+        ("state_compatibility_jobs", "state_compatibility_checks", &request["state_compatibility_jobs"]),
+        ("state_construction_jobs", "state_construction_checks", &request["state_construction_jobs"]),
+        ("state_mutation_jobs", "state_mutation_checks", &request["state_mutation_jobs"]),
+        ("state_composition", "state_composition_checks", &composition),
     ] {
         let deadline = Instant::now() + BATCH_LIMIT;
         let mut rows = Vec::new();
-        for job in list(&request[section])? {
+        for job in list(jobs)? {
             let key = cache
                 .as_ref()
                 .map(|cache| cache.key(section, job, structures))
@@ -651,6 +774,7 @@ pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
                     evaluate_compatibility(job, structures, solver, deadline)?
                 }
                 "state_construction_jobs" => evaluate_construction(job, solver, deadline)?,
+                "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
                 _ => evaluate_mutation(job, structures, solver, deadline)?,
             };
             if let (Some(cache), Some(key)) = (&cache, &key) {

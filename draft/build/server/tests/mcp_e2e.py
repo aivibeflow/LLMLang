@@ -1598,6 +1598,8 @@ def exercise(executable, root, python):
         run_timing.scenario(check_callable_effects, client, executable, root, python)
         run_timing.scenario(check_structure_declarations, client, executable, root, python)
         run_timing.scenario(check_state_contracts, client, executable, root, python)
+        from state_composition_target import check_state_composition
+        run_timing.scenario(check_state_composition, client)
         from state_mutation_target import check_state_mutations
         run_timing.scenario(check_state_mutations, executable, root, python)
         run_timing.scenario(check_native_records, client, executable, root, python)
