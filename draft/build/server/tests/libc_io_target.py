@@ -30,6 +30,7 @@ def check_libc_io(executable, root, python):
             run_hosted(root, hosted, optimize)
             run_interrupted_io(root, hosted, optimize)
             run_posix_cancellation_control(root, hosted, optimize)
+            run_atomic_pipe_write(root, hosted, optimize)
             output = fresh.call("build_package", {
                 "snapshot_id": independent["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
             })
@@ -69,6 +70,17 @@ def run_interrupted_io(root, output, optimize):
         source, output["artifact"], "-o", binary,
     ], check=True, timeout=30)
     subprocess.run([binary], check=True, timeout=15)
+
+
+def run_atomic_pipe_write(root, output, optimize):
+    source = Path(__file__).with_name("fixtures") / "posix_atomic_pipe_write.c"
+    binary = root / "posix_atomic_pipe_write"
+    subprocess.run([
+        "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
+        "-O2" if optimize else "-O0", "-include", output["header"],
+        source, output["artifact"], "-o", binary,
+    ], check=True, timeout=30)
+    subprocess.run([binary], check=True, timeout=10)
 
 
 def check_export_table(client, libc):
@@ -212,6 +224,9 @@ def author_independent(client, packages):
             if libc::write(1i32, first as CConstPtr<U8>, 3u64) != 3i64 || *slot != 45i32 { return 16; }
             if libc::read(0i32, first, 4u64) != 0i64 || *slot != 45i32 { return 17; }
             if libc::errno_location() != slot { return 18; }
+            if libc::close(1i32) != 0i32 || *slot != 45i32 { return 19; }
+            if linux::syscalls::close(1i32) != -9i64 || *slot != 45i32 { return 20; }
+            if libc::close(1i32) != -1i32 || *slot != 9i32 { return 21; }
         }
         0
     }"""
@@ -229,7 +244,7 @@ def author_independent(client, packages):
     report = client.call("verify_workspace", scope(edited))["report"]["report"]
     assumed = {row["primitive"]: row["primitive_contract"]
                for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
-    for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write"):
+    for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write", "builtin__libc_linux_close"):
         assert assumed[primitive]["posix_cancellation_point"] is False, assumed
     assert "builtin__libc_errno_location" in assumed, assumed
     return client.call("commit_workspace", scope(edited))
@@ -248,7 +263,7 @@ def run_hosted(root, output, optimize):
     header = Path(output["header"])
     library = Path(output["artifact"])
     assert set(output["exports"].values()) == {
-        "llmlang_c_read", "llmlang_c_write", "llmlang_c_errno_location",
+        "llmlang_c_read", "llmlang_c_write", "llmlang_c_close", "llmlang_c_errno_location",
         "llmlang_c_pthread_create", "llmlang_c_pthread_join",
     }
     symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
@@ -337,6 +352,7 @@ int main(int argc, char **argv) {{
     assert(argc == 2);
     verify_provider((const void *)llmlang_c_read, argv[1]);
     verify_provider((const void *)llmlang_c_write, argv[1]);
+    verify_provider((const void *)llmlang_c_close, argv[1]);
     verify_provider((const void *)llmlang_c_errno_location, argv[1]);
     ssize_t (*read_bytes)(int, void *, size_t) = llmlang_c_read;
     ssize_t (*write_bytes)(int, const void *, size_t) = llmlang_c_write;
@@ -353,9 +369,12 @@ int main(int argc, char **argv) {{
     assert(write_bytes(pipefd[1], (const uint8_t *)"xyz", 3) == 3 && errno == 81);
     assert(read_bytes(pipefd[0], buffer, sizeof buffer) == 3 && errno == 81);
     assert(memcmp(buffer, "xyz", 3) == 0);
-    assert(close(pipefd[1]) == 0);
+    assert(llmlang_c_close(pipefd[1]) == 0 && errno == 81);
     assert(read_bytes(pipefd[0], buffer, sizeof buffer) == 0 && errno == 81);
+    assert(llmlang_c_close(pipefd[1]) == -1 && errno == EBADF);
+    assert(*host_errno_address() == EDOM);
     assert(close(pipefd[0]) == 0);
+    errno = 81;
     assert(read_bytes(-1, buffer, sizeof buffer) == -1 && errno == EBADF);
     assert(write_bytes(-1, buffer, sizeof buffer) == -1 && LLMLANG_ERRNO == EBADF);
     assert(*host_errno_address() == EDOM);
