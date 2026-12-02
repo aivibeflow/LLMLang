@@ -100,6 +100,15 @@ LLMLang `errno`. The generated adapter and C client run at `O0` and
 - Cancellation tests distinguish a request, task termination, and completed cleanup. The terminal result becomes observable only after required cleanup, and each owned resource is released once.
 - The compiler rejects suspension through a synchronous C entry point. A synchronous C callback completes on the originating thread and sees the expected context. [RT-10 async scheduling](research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-58-ASYNC-FUNCTION-TYPES-AND-SCHEDULING.md) · [RT-10 terminal settlement](research/runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md)
 
+The [local executor fixture](draft/build/server/tests/local_tasks_target.py)
+also calls independent C while a task is polling. C attempts a nested
+launch through the busy native scheduler and the generated C export.
+Both refuse the launch while preserving the address and value of the
+task's errno. The original task resumes after yielding to its peer
+and releases its owned guard once before the scheduler returns. The
+generated shared library, C bridge and native driver run at `O0` and
+`O3`.
+
 ## 6. Verify shared errno through FLS and the C ABI
 
 **Depends on steps 3 and 5 and [T11](plan-threads.md#t11-implement-fls-and-the-shared-errno-context).** Use T11's FLS storage and current-context selector. The libc work binds the C accessor and generated header to that selector, checks pointer lifetime and compiler annotations at the C boundary, and verifies the shared runtime owner in the linked artifacts. Repeat the fixture with both coroutine kinds after [T12](plan-threads.md#t12-implement-pinned-stackful-fibers).

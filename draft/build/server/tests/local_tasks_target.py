@@ -6,6 +6,8 @@ import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
 from atomic_builtins import EDITION, publish
+from c_import_target import make_archive
+from run_timing import step
 
 
 def function(name, signature, body):
@@ -189,6 +191,9 @@ def author(client, builtin):
                 Some(_) => false,
             }
         }"""), *bind("foreign", c_symbol="llmlang_c_foreign"),
+        function("task_errno_slot", "() -> CMutPtr<I32>",
+                 "{ unsafe { builtin::libc_errno_location() } }"),
+        *bind("task_errno_slot", c_symbol="llmlang_c_errno_location"),
     ]))
     bad = client.call("apply_change_set", apply_request(workspace["workspace_id"], edited["revision"],
                       "run-on-worker", [
@@ -218,7 +223,7 @@ def author(client, builtin):
 
 def check_local_tasks(executable, root, python):
     with server(executable, root / "local-tasks", python) as client:
-        builtin = publish(client.call, host_threads=True)
+        builtin = publish(client.call, host_threads=True, libc=True)
         app = author(client, builtin)
     paths = [Path(snapshot["package_path"]) for snapshot in (builtin, app)]
     originals = [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
@@ -233,6 +238,7 @@ def check_local_tasks(executable, root, python):
             subprocess.run([artifact], check=True, timeout=10)
             c_shared = client.call("build_package", {**args, "artifact_kind": "c_shared"})
             run_foreign_probe(root, c_shared)
+            run_busy_foreign_probe(root, c_shared, optimize)
     assert originals == [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
                          for package in paths]
     check_protocol(root)
@@ -248,6 +254,36 @@ def run_foreign_probe(root, output):
     subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-I", header.parent,
                     source, library, "-o", program], check=True, timeout=30)
     subprocess.run([program], check=True, timeout=10)
+
+
+def run_busy_foreign_probe(root, output, optimize):
+    fixtures = Path(__file__).with_name("fixtures")
+    runtime = Path(__file__).resolve().parents[3] / "src/server"
+    provider = Path(output["runtime_provider"]["artifact"])
+    library = Path(output["artifact"])
+    level = "O3" if optimize else "O0"
+    with step("command", f"compile-busy-scheduler-c-{level}"):
+        archive = make_archive(root, f"busy_scheduler_callback_{level}",
+                               (fixtures / "busy_scheduler_callback.c").read_text(),
+                               f"-{level}", "-include", output["header"])
+    harness = root / "busy-scheduler-callback.rs"
+    harness.write_text(
+        '#![allow(dead_code)]\n'
+        f'include!("{runtime / "native_local_tasks.rs"}");\n'
+        f'include!("{fixtures / "busy_scheduler_callback.rs"}");\n',
+        encoding="utf-8",
+    )
+    binary = root / f"busy-scheduler-callback-{level}"
+    compiler = os.environ.get("RUSTC", "rustc")
+    with step("compiler", f"rustc-busy-scheduler-{level}"):
+        subprocess.run([
+            compiler, "--edition=2021", "--cfg", "llmlang_shared_context", "-C", f"opt-level={level[1:]}",
+            "-C", f"link-arg={archive}", "-C", f"link-arg={library}",
+            "-C", f"link-arg={provider}", "-C", f"link-arg=-Wl,-rpath,{library.parent}",
+            harness, "-o", binary,
+        ], check=True, timeout=60)
+    with step("command", f"run-busy-scheduler-callback-{level}"):
+        subprocess.run([binary], check=True, timeout=10)
 
 
 def check_protocol(root):
