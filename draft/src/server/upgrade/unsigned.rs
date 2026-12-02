@@ -433,6 +433,28 @@ fn convert_contracts(program: &mut Program, ids: &mut BTreeMap<String, String>) 
     Ok(())
 }
 
+// The v9 catalog can contain the retired F32 conversion wrappers.
+fn rewrite_small_float_conversion(body: String) -> String {
+    let source = body.trim();
+    let Some(call) = source.strip_prefix('{').and_then(|block| block.strip_suffix('}')) else {
+        return body;
+    };
+    let Some(name) = call.trim().strip_prefix("builtin__").and_then(|call| call.strip_suffix("(value)")) else {
+        return body;
+    };
+    let Some((direction, suffix)) = name.split_once("_f32_") else {
+        return body;
+    };
+    if !matches!(suffix, "f16" | "e4m3fn" | "e5m2") {
+        return body;
+    }
+    match direction {
+        "from" => format!("{{ builtin::from_f64_{suffix}(value as F64) }}"),
+        "to" => format!("{{ builtin::to_f64_{suffix}(value) as F32 }}"),
+        _ => body,
+    }
+}
+
 fn convert_functions(
     server: &Server,
     program: &mut Program,
@@ -474,7 +496,12 @@ fn convert_functions(
             .map(|(old, _)| old.clone())
             .ok_or_else(|| validation("unresolved v9 direct call during migration"))?;
         let (mut row, edits) = pending.remove(&old).unwrap();
-        row["canonical_body"] = json!(edits.rewrite(text(&row, "canonical_body")?, ids));
+        let body = edits.rewrite(text(&row, "canonical_body")?, ids);
+        row["canonical_body"] = if program.name == BUILTIN {
+            json!(rewrite_small_float_conversion(body))
+        } else {
+            json!(body)
+        };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.
         let new = if old.starts_with("sha256:") {
             native::implementation_identity(&program.name, &combined, &row, &catalogs[&old])?

@@ -167,7 +167,13 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 old_tables = catalog["snapshots"][old_id]["tables"]
                 for table in ("function_signatures", "functions", "contracts", "contract_rules",
                               "interfaces", "bindings", "verification_obligations"):
-                    assert len(migrated["tables"][table]) == len(old_tables[table]), (name, table)
+                    added_calls = 6 if name == "builtin" and table == "verification_obligations" else 0
+                    assert len(migrated["tables"][table]) == len(old_tables[table]) + added_calls, (name, table)
+                if name == "builtin":
+                    bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
+                    for suffix in ("f16", "e4m3fn", "e5m2"):
+                        assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
+                        assert f"{{ builtin::to_f64_{suffix}(value) as F32 }}" in bodies
                 for row in migrated["tables"]["function_signatures"].values():
                     assert not any(f"UI{width}" in row["function_signature_content"]
                                    for width in (8, 16, 32, 64))
