@@ -283,6 +283,9 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     i32_fetch_add_snapshots = check_i32_relaxed_fetch_add(client, author)
     i32_sum_snapshots = check_i32_widened_read_sum(client, author)
     i32_seq_cst_snapshots = check_i32_seq_cst_fetch_add(client, author)
+    u32_snapshots = check_u32_load_store(client, author)
+    u32_fetch_add_snapshots = check_u32_relaxed_fetch_add(client, author)
+    u32_sum_snapshots = check_u32_widened_read_sum(client, author)
     if python is None:
         python = directory / "unavailable-python"
     with server(executable, directory / "atomic-publication-import", python) as fresh:
@@ -304,6 +307,9 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             *i32_fetch_add_snapshots,
             *i32_sum_snapshots,
             *i32_seq_cst_snapshots,
+            *u32_snapshots,
+            *u32_fetch_add_snapshots,
+            *u32_sum_snapshots,
         ):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
@@ -873,6 +879,134 @@ def check_i32_load_store(client, author):
     return [(snapshot, "concurrent_i32_signed_bounds.probe", results)]
 
 
+def check_u32_load_store(client, author):
+    source = """{
+        let value = builtin::atomic_new_u32(2147483648u32);
+        match builtin::thread_run_scoped_i64(|| {
+            let old = builtin::atomic_load_u32(&value, Acquire);
+            old as I64
+        }, || {
+            builtin::atomic_store_u32(&value, 4294967295u32, Release);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+    high_bit, maximum = 1 << 31, (1 << 32) - 1
+    results = [-1, high_bit, maximum]
+    label = "concurrent_u32_unsigned_bounds"
+    workspace = author(label, source, " or ".join(f"result == {value}" for value in results))
+    verification = client.call("verify_workspace", scope(workspace))["report"]
+    assert verification["ok"], verification
+    checks = verification["report"]["concurrency_checks"]
+    assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+    for row in checks:
+        assert row["possible_results"] == results, row
+        assert row["execution"]["cell_bits"] == 32 and row["execution"]["cell_unsigned"] is True, row
+        assert row["execution"]["locations"] == {"value": high_bit}, row
+    repeat = client.call("verify_workspace", scope(workspace))["report"]["report"]
+    assert repeat["reused_concurrency_checks"] == len(checks) and repeat["concurrency_checks"] == checks, repeat
+    snapshot = client.call("commit_workspace", scope(workspace))
+
+    for excluded, producer in ((high_bit, "init:value"), (maximum, "parent:0")):
+        rejected = client.call("commit_workspace", scope(author(f"{label}_{excluded}", source, f"result != {excluded}")),
+                               succeeds=False)
+        failures = rejected["verification"]["failures"]
+        assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), rejected
+        witness = failures[0]["evidence"]["witness"]
+        assert witness["observations"] == [["worker:old", excluded]], witness
+        assert witness["rf"] == [["worker:old", producer]], witness
+        assert witness["sw"] == ([[producer, "worker:old"]] if excluded == maximum else []), witness
+
+    initializer = "match builtin::thread_run_scoped_i64"
+    for other in ("i32", "i64"):
+        mixed = source.replace(initializer, f"let other = builtin::atomic_new_{other}(0{other}); " + initializer)
+        mixed = mixed.replace("4294967295u32, Release);",
+                              f"4294967295u32, Release); builtin::atomic_store_{other}(&other, 2{other}, Release);")
+        refused = client.call("commit_workspace", scope(author(f"{label}_mix_{other}", mixed, "result >= -1")),
+                              succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        report = refused["verification"]["report"]["report"]
+        assert report["unsupported"] and not report.get("concurrency_checks"), report
+
+    computed = source.replace("builtin::atomic_store_u32(&value, 4294967295u32, Release);",
+                              "let read = builtin::atomic_load_u32(&value, Relaxed);"
+                              "builtin::atomic_store_u32(&value, read, Release);")
+    refused = client.call("commit_workspace", scope(author(f"{label}_computed", computed, "result >= -1")),
+                          succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    report = refused["verification"]["report"]["report"]
+    assert report["unsupported"] and not report.get("concurrency_checks"), report
+    return [(snapshot, f"{label}.probe", results)]
+
+
+def check_u32_relaxed_fetch_add(client, author):
+    source = """{
+        let value = builtin::atomic_new_u32(4294967295u32);
+        let other = builtin::atomic_new_u32(0u32);
+        match builtin::thread_run_scoped_i64(|| {
+            let old = builtin::atomic_fetch_add_u32(&value, 1u32, Relaxed);
+            let wrapped = builtin::atomic_load_u32(&value, Relaxed);
+            RETURN as I64
+        }, || {
+            builtin::atomic_store_u32(&other, 2u32, Relaxed);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+    label = "concurrent_u32_relaxed_fetch_add"
+    maximum = (1 << 32) - 1
+    snapshots = []
+    for result, expected in (("old", maximum), ("wrapped", 0)):
+        body = source.replace("RETURN", result)
+        package = f"{label}_{result}"
+        results = [-1, expected]
+        workspace = author(package, body, f"result == -1 or result == {expected}")
+        verification = client.call("verify_workspace", scope(workspace))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        for row in checks:
+            execution = row["execution"]
+            assert execution["cell_bits"] == 32 and execution["cell_unsigned"] is True, row
+            assert row["possible_results"] == results, row
+            assert execution["threads"][0][0] == {
+                "kind": "fetch_add", "name": "worker:old", "location": "value", "value": 1, "order": "relaxed",
+            }, row
+        repeat = client.call("verify_workspace", scope(workspace))["report"]["report"]
+        assert repeat["reused_concurrency_checks"] == len(checks) and repeat["concurrency_checks"] == checks, repeat
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{package}.probe", results))
+        rejected = client.call("commit_workspace", scope(author(f"{package}_witness", body, f"result != {expected}")),
+                               succeeds=False)
+        failures = rejected["verification"]["failures"]
+        assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), rejected
+        witness = failures[0]["evidence"]["witness"]
+        assert witness["observations"] == [["worker:old", maximum], ["worker:wrapped", 0]], witness
+        assert witness["rf"] == [["worker:old", "init:value"], ["worker:wrapped", "worker:old"]], witness
+        assert dict(witness["mo"])["value"] == ["init:value", "worker:old"] and not witness["sw"], witness
+
+    source = source.replace("RETURN", "wrapped")
+    operation = "atomic_fetch_add_u32(&value, 1u32, Relaxed)"
+    dynamic = source.replace("let old = builtin::" + operation, (
+        "let delta = builtin::atomic_load_u32(&other, Relaxed); "
+        "let old = builtin::atomic_fetch_add_u32(&value, delta, Relaxed)"
+    ))
+    mixed = source.replace("other = builtin::atomic_new_u32(0u32)", "other = builtin::atomic_new_i32(0i32)")
+    mixed = mixed.replace("atomic_store_u32(&other, 2u32", "atomic_store_i32(&other, 2i32")
+    outside = [("dynamic", dynamic), ("mixed", mixed)]
+    for order in ("Acquire", "Release", "AcqRel", "SeqCst"):
+        outside.append((order.lower(), source.replace(operation, operation.replace("Relaxed", order))))
+    for suffix, body in outside:
+        refused = client.call("commit_workspace", scope(author(f"{label}_{suffix}", body, "result >= -1")),
+                              succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        report = refused["verification"]["report"]["report"]
+        assert report["unsupported"] and not report.get("concurrency_checks"), report
+
+    return snapshots
+
+
 def check_i32_relaxed_fetch_add(client, author):
     source = """{
         let value = builtin::atomic_new_i32(2147483647i32);
@@ -929,6 +1063,79 @@ def check_i32_relaxed_fetch_add(client, author):
                         ("concurrent_i32_fetch_add_dynamic", dynamic)):
         refused = client.call("commit_workspace", scope(author(label, body, "result >= -2147483648")),
                               succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        report = refused["verification"]["report"]["report"]
+        assert report["unsupported"] and not report.get("concurrency_checks"), report
+
+    return snapshots
+
+
+def check_u32_widened_read_sum(client, author):
+    source = """{
+        let payload = builtin::atomic_new_u32(0u32);
+        let flag = builtin::atomic_new_u32(0u32);
+        match builtin::thread_run_scoped_i64(|| {
+            let ready = builtin::atomic_load_u32(&flag, Acquire);
+            let data = builtin::atomic_load_u32(&payload, Relaxed);
+            (ready as I64) + (data as I64)
+        }, || {
+            builtin::atomic_store_u32(&payload, 1u32, Relaxed);
+            builtin::atomic_store_u32(&flag, 4294967295u32, Release);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+    maximum = (1 << 32) - 1
+    relaxed = source.replace("atomic_load_u32(&flag, Acquire)", "atomic_load_u32(&flag, Relaxed)")
+    initialized_max = source.replace("atomic_new_u32(0u32)", f"atomic_new_u32({maximum}u32)")
+    initialized_max = initialized_max.replace("match builtin::thread_run_scoped_i64",
+                                              "let other = builtin::atomic_new_u32(0u32);\n"
+                                              "        match builtin::thread_run_scoped_i64")
+    initialized_max = initialized_max.replace("&payload, 1u32, Relaxed", "&other, 1u32, Relaxed")
+    initialized_max = initialized_max.replace("            builtin::atomic_store_u32(&flag, 4294967295u32, Release);\n", "")
+
+    snapshots = []
+    for case, body, results, excluded, observed, read_from, sync in (
+        ("acquire", source, [-1, 0, 1, maximum + 1], maximum + 1, [maximum, 1],
+         ["parent:1", "parent:0"], [["parent:1", "worker:ready"]]),
+        ("relaxed", relaxed, [-1, 0, 1, maximum, maximum + 1], maximum, [maximum, 0],
+         ["parent:1", "init:payload"], []),
+        ("maximum", initialized_max, [-1, 2 * maximum], 2 * maximum, [maximum, maximum],
+         ["init:flag", "init:payload"], []),
+    ):
+        label = f"concurrent_u32_sum_{case}"
+        workspace = author(label, body, " or ".join(f"result == {value}" for value in results))
+        verification = client.call("verify_workspace", scope(workspace))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        for row in checks:
+            execution = row["execution"]
+            assert execution["cell_bits"] == 32 and execution["cell_unsigned"] is True, row
+            assert row["possible_results"] == results, row
+            assert execution["result"] == {
+                "op": "add", "left": {"read": "worker:ready"}, "right": {"read": "worker:data"},
+            }, row
+        repeat = client.call("verify_workspace", scope(workspace))["report"]["report"]
+        assert repeat["reused_concurrency_checks"] == len(checks) and repeat["concurrency_checks"] == checks, repeat
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
+        rejected = client.call("commit_workspace", scope(author(f"{label}_witness", body, f"result != {excluded}")),
+                               succeeds=False)
+        failures = rejected["verification"]["failures"]
+        assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), rejected
+        witness = failures[0]["evidence"]["witness"]
+        reads = ["worker:ready", "worker:data"]
+        assert witness["observations"] == [list(pair) for pair in zip(reads, observed, strict=True)], witness
+        assert witness["rf"] == [list(pair) for pair in zip(reads, read_from, strict=True)], witness
+        assert witness["sw"] == sync, witness
+        assert (["parent:0", "worker:data"] in witness["hb"]) == (case == "acquire"), witness
+
+    late_cast = initialized_max.replace("(ready as I64) + (data as I64)", "(ready + data) as I64")
+    mixed = initialized_max.replace("other = builtin::atomic_new_u32(0u32)", "other = builtin::atomic_new_i64(0i64)")
+    mixed = mixed.replace("atomic_store_u32(&other, 1u32", "atomic_store_i64(&other, 1i64")
+    for label, body in (("concurrent_u32_sum_late_cast", late_cast), ("concurrent_u32_sum_mixed", mixed)):
+        refused = client.call("commit_workspace", scope(author(label, body, "result >= -1")), succeeds=False)
         assert refused["code"] == "VerificationFailed", refused
         report = refused["verification"]["report"]["report"]
         assert report["unsupported"] and not report.get("concurrency_checks"), report

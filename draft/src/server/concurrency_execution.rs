@@ -183,7 +183,7 @@ impl Expression {
         &self,
         observations: &[(&str, u64)],
         comparisons: &[(&str, bool)],
-        cell_bits: u8,
+        execution: &Execution,
     ) -> Result<i64, String> {
         match self {
             Self::Constant { constant } => Ok(*constant),
@@ -191,7 +191,7 @@ impl Expression {
                 .iter()
                 .find_map(|&(name, bits)| {
                     (name == read).then(|| {
-                        if cell_bits == 32 {
+                        if execution.cell_bits == 32 && !execution.cell_unsigned {
                             bits as i32 as i64
                         } else {
                             bits as i64
@@ -209,11 +209,11 @@ impl Expression {
                 } else {
                     otherwise
                 };
-                selected.evaluate(observations, comparisons, cell_bits)
+                selected.evaluate(observations, comparisons, execution)
             }
             Self::Arithmetic { op, left, right } => {
-                let left = left.evaluate(observations, comparisons, cell_bits)?;
-                let right = right.evaluate(observations, comparisons, cell_bits)?;
+                let left = left.evaluate(observations, comparisons, execution)?;
+                let right = right.evaluate(observations, comparisons, execution)?;
                 match op {
                     Arithmetic::Add => left.checked_add(right),
                     Arithmetic::Multiply => left.checked_mul(right),
@@ -228,6 +228,8 @@ impl Expression {
 pub(super) struct Execution {
     #[serde(default = "i64_cell_bits")]
     cell_bits: u8,
+    #[serde(default)]
+    cell_unsigned: bool,
     locations: BTreeMap<String, i64>,
     threads: Vec<Vec<Operation>>,
     result: Expression,
@@ -328,11 +330,14 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
     if execution.locations.len() > MAX_LOCATIONS {
         return Err("execution fixture exceeds the event or location bound".into());
     }
-    if !matches!(execution.cell_bits, 32 | 64) {
+    if !matches!(execution.cell_bits, 32 | 64)
+        || (execution.cell_unsigned && execution.cell_bits != 32)
+    {
         return Err("unsupported atomic cell width".into());
     }
-    let i32_cells = execution.cell_bits == 32;
-    if i32_cells {
+    let narrow_cells = execution.cell_bits == 32;
+    let unsigned = execution.cell_unsigned;
+    if narrow_cells {
         let valid_result = match &execution.result {
             Expression::Read { .. } => true,
             Expression::Arithmetic {
@@ -346,9 +351,10 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
             _ => false,
         };
         if !valid_result {
-            return Err(
-                "I32 profile requires a widened read or the sum of two widened reads".into(),
-            );
+            let cell_type = if unsigned { "U32" } else { "I32" };
+            return Err(format!(
+                "{cell_type} profile requires a widened read or the sum of two widened reads"
+            ));
         }
     }
     let mut sb = Relation::default();
@@ -364,7 +370,10 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
         if name.is_empty() {
             return Err("invalid location ".into());
         }
-        if i32_cells && i32::try_from(value).is_err() {
+        if unsigned && u32::try_from(value).is_err() {
+            return Err(format!("U32 initial value out of range: {name}"));
+        }
+        if narrow_cells && !unsigned && i32::try_from(value).is_err() {
             return Err(format!("I32 initial value out of range: {name}"));
         }
         locations.insert(name.as_str(), location);
@@ -385,7 +394,29 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
             if op.name.is_empty() || op.name.starts_with("init:") || !names.insert(&op.name) {
                 return Err("event names must be distinct and cannot use the init: prefix".into());
             }
-            if i32_cells {
+            if unsigned {
+                match &op.kind {
+                    Access::Load => {}
+                    Access::Store {
+                        value: StoreOperand::Literal(value),
+                    } => {
+                        if u32::try_from(*value).is_err() {
+                            return Err(format!("U32 store literal out of range: {}", op.name));
+                        }
+                    }
+                    Access::FetchAdd { value } => {
+                        if op.order != Some(Order::Relaxed) {
+                            return Err("U32 fetch-add requires Relaxed ordering".into());
+                        }
+                        if u32::try_from(*value).is_err() {
+                            return Err(format!("U32 fetch-add delta out of range: {}", op.name));
+                        }
+                    }
+                    _ => {
+                        return Err("U32 profile admits only named loads, literal stores, and Relaxed literal fetch-add".into());
+                    }
+                }
+            } else if narrow_cells {
                 match &op.kind {
                     Access::Load => {}
                     Access::Store {
@@ -771,7 +802,7 @@ impl Explorer<'_> {
         let result =
             self.execution
                 .result
-                .evaluate(&observed, &comparisons, self.execution.cell_bits)?;
+                .evaluate(&observed, &comparisons, self.execution)?;
         self.results.entry(result).or_insert_with(|| {
             Some(Witness {
                 mo: self
@@ -1577,7 +1608,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             count,
-            38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 59 + 2 + 9 + 9 + 15 + 2
+            38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 59 + 2 + 9 + 10 + 9 + 6 + 9 + 15 + 2
         );
         println!("Compared {count} executions and exact first witnesses");
     }
