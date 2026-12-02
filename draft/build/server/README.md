@@ -38,8 +38,10 @@ The server creates its state directory if it is missing.
 prepares scalar source and contract inputs and assembles verification reports.
 State compatibility, construction and mutation proofs use a Rust-supervised
 Z3 SMT-LIB session. The server locates Z3 through the `Z3` environment variable
-or the `z3` executable on `PATH`. The [solver worker](scalar_solver.py) handles
-scalar function and floating-point verification. Use `--solver-worker` to locate the worker in a
+or the `z3` executable on `PATH`. The [solver worker](scalar_solver.py) lowers
+scalar obligations and interprets Boogie reports. Rust starts Boogie,
+constrains its runtime and collects its output. The worker still handles
+floating-point verification. Use `--solver-worker` to locate the worker in a
 deployed checkout. Use `--backend` for an external backend that implements
 the original package JSON interface.
 

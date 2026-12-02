@@ -234,7 +234,7 @@ impl Drop for Solver {
     }
 }
 
-fn configured_path(program: &OsStr) -> std::io::Result<PathBuf> {
+pub(super) fn configured_path(program: &OsStr) -> std::io::Result<PathBuf> {
     let path = Path::new(program);
     if path.components().count() > 1 {
         return fs::canonicalize(path);
