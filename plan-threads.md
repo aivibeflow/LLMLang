@@ -281,6 +281,8 @@ compiler requires movable direct providers throughout the suspended
 call chain. A call-free nested block before any potential park can borrow
 an existing scalar and return its copied value. The compiler rejects
 an escaping borrow, any call inside that block, and indirect calls.
+The mutable form also permits one write from a scalar literal or local
+before copying the new value out of the block.
 The exact hosted cancellation exit may precede the block because its
 continuing path does not park. Other calls end the allowed prefix.
 The [C archive fixture](draft/build/server/tests/c_import_target.py)

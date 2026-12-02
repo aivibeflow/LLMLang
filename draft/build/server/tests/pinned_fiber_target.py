@@ -83,6 +83,13 @@ def author(client, builtin):
                     let borrowed = &calculated;
                     *borrowed
                 };
+                let mut saved = 0i64;
+                let value = {
+                    let borrowed = &mut saved;
+                    *borrowed = value;
+                    *borrowed
+                };
+                if saved != value { return -101i64; }
                 let positive = value > 0i64;
                 if builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_wait_cancel() && !builtin::task_fiber_wait_cancel_forced()
@@ -291,6 +298,23 @@ def author(client, builtin):
                 *borrowed
             };
             value
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("mutable-borrow-block-call", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let mut value = input;
+            {
+                let borrowed = &mut value;
+                *borrowed = pinned_fiber::movable_without_transfer();
+                *borrowed
+            }
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("mutable-borrow-block-after-handoff", "(input: I64) -> I64 effects(suspends, movable)", """{
+            builtin::task_fiber_switch_worker();
+            let mut value = input;
+            {
+                let borrowed = &mut value;
+                *borrowed = 17i64;
+                *borrowed
+            }
         }""", "movable fiber frames require scalar locals and direct calls"),
     ):
         bad = client.call("apply_change_set", apply_request(

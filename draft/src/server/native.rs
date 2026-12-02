@@ -1428,28 +1428,50 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         return Err(validation("movable fiber frames require scalar parameters and results"));
     }
 
-    fn scoped_scalar_read(block: &syn::ExprBlock) -> bool {
-        let [syn::Stmt::Local(local), syn::Stmt::Expr(Expr::Unary(read), None)] =
-            block.block.stmts.as_slice() else {
+    fn bare_local(expr: &Expr) -> Option<&syn::Ident> {
+        match expr {
+            Expr::Path(path) if path.attrs.is_empty() && path.qself.is_none() => path.path.get_ident(),
+            _ => None,
+        }
+    }
+
+    fn dereferences_local(expr: &Expr, name: &syn::Ident) -> bool {
+        matches!(expr, Expr::Unary(read)
+            if matches!(read.op, syn::UnOp::Deref(_)) && read.attrs.is_empty()
+                && bare_local(&read.expr) == Some(name))
+    }
+
+    fn scoped_scalar_access(block: &syn::ExprBlock) -> bool {
+        let [syn::Stmt::Local(local), rest @ ..] = block.block.stmts.as_slice() else {
             return false;
         };
-        let (syn::Pat::Ident(binding), Some(init), syn::UnOp::Deref(_)) =
-            (&local.pat, &local.init, &read.op) else {
+        let (syn::Pat::Ident(binding), Some(init)) = (&local.pat, &local.init) else {
             return false;
         };
-        let (Expr::Reference(borrow), Expr::Path(use_ref)) =
-            (init.expr.as_ref(), read.expr.as_ref()) else {
+        let Expr::Reference(borrow) = init.expr.as_ref() else {
             return false;
         };
-        matches!(borrow.expr.as_ref(), Expr::Path(origin)
-            if origin.attrs.is_empty() && origin.qself.is_none() && origin.path.get_ident().is_some())
-            && block.attrs.is_empty() && block.label.is_none()
-            && local.attrs.is_empty() && init.diverge.is_none()
-            && binding.attrs.is_empty() && binding.by_ref.is_none()
-            && binding.mutability.is_none() && binding.subpat.is_none()
-            && borrow.attrs.is_empty() && borrow.mutability.is_none()
-            && read.attrs.is_empty() && use_ref.attrs.is_empty() && use_ref.qself.is_none()
-            && use_ref.path.is_ident(&binding.ident)
+        if !block.attrs.is_empty() || block.label.is_some() || !local.attrs.is_empty()
+            || init.diverge.is_some() || !binding.attrs.is_empty() || binding.by_ref.is_some()
+            || binding.mutability.is_some() || binding.subpat.is_some()
+            || !borrow.attrs.is_empty() || bare_local(&borrow.expr).is_none()
+        {
+            return false;
+        }
+        let name = &binding.ident;
+        match (borrow.mutability.is_some(), rest) {
+            (false, [syn::Stmt::Expr(read, None)]) => dereferences_local(read, name),
+            (true, [syn::Stmt::Expr(Expr::Assign(write), Some(_)), syn::Stmt::Expr(read, None)]) => {
+                let scalar_value = match write.right.as_ref() {
+                    Expr::Lit(literal) => literal.attrs.is_empty()
+                        && matches!(literal.lit, syn::Lit::Int(_) | syn::Lit::Bool(_)),
+                    other => bare_local(other).is_some_and(|local| local != name),
+                };
+                write.attrs.is_empty() && dereferences_local(&write.left, name)
+                    && scalar_value && dereferences_local(read, name)
+            }
+            _ => false,
+        }
     }
 
     struct Scalars {
@@ -1460,9 +1482,9 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
     impl VisitMut for Scalars {
         fn visit_expr_mut(&mut self, expr: &mut Expr) {
             match expr {
-                // The only reference admitted here is created and consumed within
-                // two call-free statements. The rest of the frame remains scalar.
-                Expr::Block(block) if !self.seen_potential_park && scoped_scalar_read(block) => return,
+                // The reference is created and consumed inside a call-free
+                // block. Only its scalar value can leave the block.
+                Expr::Block(block) if !self.seen_potential_park && scoped_scalar_access(block) => return,
                 Expr::Call(call) => {
                     let Expr::Path(path) = call.func.as_ref() else { self.valid = false; return };
                     let exact = path.path.is_ident("call");
