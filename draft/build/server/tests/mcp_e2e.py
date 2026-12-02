@@ -1463,7 +1463,6 @@ def exercise(executable, root, python):
     with server(executable, state, python) as client:
         run_timing.scenario(check_documentation, client)
         run_timing.scenario(check_program_contracts, client, state)
-        run_timing.scenario(check_scalar_source, client)
         run_timing.scenario(check_contract_reuse, client)
         run_timing.scenario(check_source_arithmetic, client)
         templates = client.request("resources/templates/list")["resourceTemplates"]
@@ -1581,11 +1580,13 @@ def exercise(executable, root, python):
     )
     assert json.loads(json.loads(saved)["contents"][0]["text"])["revision"] == removed["revision"]
 
+    unavailable_python = root / "unavailable-python"
     narrowing_state = root / "narrowing-state"
-    with server(executable, narrowing_state, python) as client:
-        run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable, python)
+    with server(executable, narrowing_state, unavailable_python) as client:
+        run_timing.scenario(check_scalar_source, client)
+        run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable, unavailable_python)
 
-    with server(executable, root / "constructors-state", root / "unavailable-python") as client:
+    with server(executable, root / "constructors-state", unavailable_python) as client:
         run_timing.scenario(check_parameterized_constructors, client)
 
     floating_state = root / "floating-state"

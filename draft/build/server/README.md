@@ -33,17 +33,15 @@ the token share the server OS user's authority and workspace access. Package
 and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
-The server creates its state directory if it is missing.
-`--python` selects the interpreter used by the verifier. By default Rust
-prepares scalar source and contract inputs and assembles verification reports.
-State compatibility, construction and mutation proofs use a Rust-supervised
-Z3 SMT-LIB session. The server locates Z3 through the `Z3` environment variable
-or the `z3` executable on `PATH`. The [solver worker](scalar_solver.py) lowers
-scalar obligations and interprets Boogie reports. Rust starts Boogie,
-constrains its runtime and collects its output. The worker still handles
-floating-point verification. Use `--solver-worker` to locate the worker in a
-deployed checkout. Use `--backend` for an external backend that implements
-the original package JSON interface.
+The server creates its state directory if it is missing. The default Rust
+backend checks integer and Boolean contracts with Boogie and Z3, replays
+counterexamples, and stores receipts for successful procedures. State
+compatibility, construction and mutation proofs use a Rust-supervised Z3
+SMT-LIB session. The server locates the tools through `BOOGIE`, `Z3`, or
+`PATH`. The [Python worker](scalar_solver.py) checks floating-point contracts.
+Use `--solver-worker` to locate the worker in a deployed checkout and
+`--python` to select its interpreter. Use `--backend` for an external backend
+that implements the original package JSON interface.
 
 ### Integration run timings
 
