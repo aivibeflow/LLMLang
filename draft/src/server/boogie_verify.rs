@@ -1,0 +1,478 @@
+//! Check prepared scalar obligations and keep receipts for discharged procedures.
+
+use super::{
+    boogie_lower, boogie_process, boogie_report, run_timing, verification_runs::file_digest,
+    z3_solver::configured_path,
+};
+use regex::Regex;
+use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::io::{self, Write};
+use std::os::unix::{
+    ffi::OsStrExt,
+    fs::{DirBuilderExt, MetadataExt},
+};
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
+
+const TIMEOUT_SECONDS: u64 = 30;
+static SUMMARY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"finished with ([0-9]+) verified, ([0-9]+) errors?").unwrap());
+static INDETERMINATE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)timed out|out of (?:resources?|memory)|inconclusive").unwrap()
+});
+static TOOL_FAILURE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)prover (?:error|warning)|fatal error|internal error").unwrap()
+});
+
+fn digest(value: Value) -> Option<String> {
+    Some(format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(&value).ok()?)
+    ))
+}
+
+struct Cache {
+    directory: PathBuf,
+    scope: String,
+}
+
+impl Cache {
+    fn open(request: &Value, toolchain: &Value) -> Option<Self> {
+        let settings = &request["proof_cache"];
+        let directory = PathBuf::from(settings["directory"].as_str()?);
+        let mut environment: Vec<_> = std::env::vars_os()
+            .map(|(key, value)| (key.as_bytes().to_vec(), value.as_bytes().to_vec()))
+            .collect();
+        environment.sort_unstable();
+        let manifest = &request["package"]["manifest"];
+        let scope = digest(json!([
+            "llmlang-rust-boogie-proof/v1",
+            settings["server_digest"],
+            settings["target"],
+            manifest["language_version"],
+            manifest["language_component_registry_digest"],
+            std::env::consts::ARCH,
+            std::env::consts::OS,
+            toolchain,
+            TIMEOUT_SECONDS,
+            environment,
+        ]))?;
+        Some(Self { directory, scope })
+    }
+
+    fn key(&self, inputs: &Value) -> Option<String> {
+        digest(json!([self.scope, inputs]))
+    }
+
+    fn read(&self, key: &str) -> Option<Value> {
+        let receipt: Value =
+            serde_json::from_slice(&fs::read(self.directory.join(key)).ok()?).ok()?;
+        let proof = receipt["proof"].as_object()?;
+        (receipt["digest"] == digest(json!([key, proof]))?).then(|| receipt["proof"].clone())
+    }
+
+    fn save(&self, key: &str, proof: &Value) {
+        let write = || -> io::Result<()> {
+            let Some(integrity) = digest(json!([key, proof])) else {
+                return Ok(());
+            };
+            fs::DirBuilder::new()
+                .mode(0o700)
+                .recursive(true)
+                .create(&self.directory)?;
+            let mut pending = tempfile::NamedTempFile::new_in(&self.directory)?;
+            serde_json::to_writer(&mut pending, &json!({"proof":proof, "digest":integrity}))?;
+            pending.flush()?;
+            pending.persist(self.directory.join(key))?;
+            Ok(())
+        };
+        let _ = write();
+    }
+}
+
+fn stable_digest(path: &Path) -> super::Result<String> {
+    let old = path.metadata()?;
+    let digest = file_digest(path)?;
+    let new = path.metadata()?;
+    if old.ino() != new.ino()
+        || old.dev() != new.dev()
+        || old.len() != new.len()
+        || old.modified()? != new.modified()?
+    {
+        return Err(super::ServerError::new(
+            "ToolError",
+            "solver input changed during fingerprinting",
+        ));
+    }
+    Ok(digest)
+}
+
+fn executable(variable: &str, default: &str) -> io::Result<PathBuf> {
+    configured_path(&std::env::var_os(variable).unwrap_or_else(|| default.into()))
+}
+
+fn managed_files(directory: &Path, deep: bool, files: &mut BTreeSet<PathBuf>) -> io::Result<()> {
+    for entry in directory.read_dir()? {
+        let entry = entry?;
+        let path = entry.path();
+        if deep && entry.file_type()?.is_dir() {
+            managed_files(&path, true, files)?;
+        } else if path.is_file()
+            && matches!(
+                path.extension().and_then(|ext| ext.to_str()),
+                Some("dll" | "json" | "so")
+            )
+        {
+            files.insert(path);
+        }
+    }
+    Ok(())
+}
+
+fn toolchain(boogie: &Path, z3: &Path, tools: &Value) -> super::Result<Value> {
+    let mut files = BTreeSet::from([boogie.to_owned(), z3.to_owned()]);
+    if let Some(directory) = boogie.parent() {
+        let store = directory.join(".store").join("boogie");
+        if store.is_dir() {
+            managed_files(&store, true, &mut files)?;
+        }
+        if boogie.with_extension("dll").is_file() {
+            managed_files(directory, false, &mut files)?;
+        }
+    }
+    let runtime = std::env::var_os("DOTNET_ROOT_X64")
+        .or_else(|| std::env::var_os("DOTNET_ROOT"))
+        .map(PathBuf::from)
+        .or_else(|| {
+            configured_path(std::ffi::OsStr::new("dotnet"))
+                .ok()?
+                .parent()
+                .map(Path::to_owned)
+        });
+    if let Some(runtime) = runtime {
+        for (root, names) in [
+            ("host/fxr", &["libhostfxr.so"][..]),
+            (
+                "shared/Microsoft.NETCore.App",
+                &["System.Private.CoreLib.dll", "libcoreclr.so"][..],
+            ),
+        ] {
+            let directory = runtime.join(root);
+            if directory.is_dir() {
+                for version in directory.read_dir()? {
+                    let version = version?.path();
+                    for name in names {
+                        let file = version.join(name);
+                        if file.is_file() {
+                            files.insert(file);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let files = files
+        .into_iter()
+        .map(|path| Ok((path.to_string_lossy().into_owned(), stable_digest(&path)?)))
+        .collect::<super::Result<BTreeMap<_, _>>>()?;
+    Ok(json!([tools, files]))
+}
+
+fn verified(check: &Value, key: &str) -> bool {
+    check[key] == "verified"
+}
+
+fn domain_inhabited(check: &Value, role: &str) -> bool {
+    check["domains"][role]["status"] == "inhabited"
+}
+
+fn successful_parts(check: &Value) -> Value {
+    let mut proof = Map::new();
+    let mut domains = Map::new();
+    for role in ["provided", "public"] {
+        if domain_inhabited(check, role) {
+            domains.insert(role.into(), check["domains"][role].clone());
+        }
+    }
+    if domains.contains_key("provided") && verified(check, "body") {
+        proof.insert("body".into(), json!("verified"));
+    }
+    if domains.len() == 2 && verified(check, "refinement") {
+        proof.insert("refinement".into(), json!("verified"));
+    }
+    if !domains.is_empty() {
+        proof.insert("domains".into(), json!(domains));
+    }
+    Value::Object(proof)
+}
+
+fn restore(check: &mut Value, proof: &Value, reused: &mut BTreeSet<String>) -> (usize, usize) {
+    if !proof["domains"].is_object() {
+        return (0, 0);
+    }
+    let mut restored = Vec::new();
+    let mut probes = 0;
+    for role in ["provided", "public"] {
+        let Some(procedure) = check["domains"][role]["procedure"].as_str() else {
+            continue;
+        };
+        let receipt = &proof["domains"][role];
+        if receipt["procedure"] == procedure && receipt["status"] == "inhabited" {
+            restored.push(procedure.to_owned());
+            probes += 1;
+            check["domains"][role] = receipt.clone();
+        }
+    }
+    let mut verified = 0;
+    for (part, roles) in [
+        ("body", &["provided"][..]),
+        ("refinement", &["provided", "public"][..]),
+    ] {
+        if proof[part] == "verified" && roles.iter().all(|role| domain_inhabited(check, role)) {
+            if let Some(procedure) = check[format!("{part}_procedure")].as_str() {
+                restored.push(procedure.to_owned());
+                check[part] = json!("verified");
+                verified += 1;
+            }
+        }
+    }
+    if !restored.is_empty() {
+        reused.extend(restored.iter().cloned());
+        check["reused_procedures"] = json!(restored);
+    }
+    (verified, probes)
+}
+
+fn verdict(mut report: Value, status: &str, diagnostic: &str) -> Value {
+    report["status"] = json!(status);
+    report["diagnostic"] = json!(diagnostic);
+    report
+}
+
+fn tool_error(report: Value, result: &Value) -> Value {
+    if result["status"] == "timeout" {
+        verdict(report, "UNKNOWN", "verification deadline exceeded")
+    } else {
+        verdict(
+            report,
+            "ERROR",
+            result["message"]
+                .as_str()
+                .unwrap_or("cannot run verification tool"),
+        )
+    }
+}
+
+pub(super) fn verify(request: &Value, program: &Value, contracts: &Value) -> super::Result<Value> {
+    let prepared = run_timing::measure("backend-detail", "lower Boogie obligations", || {
+        boogie_lower::lower(program, contracts)
+    });
+    let prepared = match prepared {
+        Ok(prepared) => prepared,
+        Err(error) => {
+            return Ok(json!({"status":"UNSUPPORTED", "diagnostic":error.message, "checks":[]}))
+        }
+    };
+    let source = prepared["source"].as_str().expect("prepared Boogie source");
+    let mut checks = prepared["checks"]
+        .as_array()
+        .expect("prepared checks")
+        .clone();
+    let mut report = json!({
+        "checks": checks, "boogie_source_sha256":format!("{:x}", Sha256::digest(source.as_bytes())),
+        "timeout_seconds":TIMEOUT_SECONDS,
+    });
+    let (Ok(boogie), Ok(z3)) = (executable("BOOGIE", "boogie"), executable("Z3", "z3")) else {
+        return Ok(verdict(
+            report,
+            "ERROR",
+            "Boogie and Z3 executables are required",
+        ));
+    };
+    let mut tools = Map::new();
+    for (label, path) in [("Boogie", &boogie), ("Z3", &z3)] {
+        let result = boogie_process::run(&json!({"action":"version", "tool":label}));
+        if result["status"] != "complete" || result["returncode"] != 0 {
+            return Ok(tool_error(report, &result));
+        }
+        let version = result["stdout"].as_str().unwrap_or_default().trim();
+        let digest = match stable_digest(path) {
+            Ok(digest) => digest,
+            Err(error) => return Ok(verdict(report, "ERROR", &error.message)),
+        };
+        tools.insert(
+            label.into(),
+            json!({"version":version, "executable_sha256":digest}),
+        );
+    }
+    report["tools"] = json!(tools);
+
+    let fingerprint = if request["proof_cache"].is_object() {
+        run_timing::measure("backend-detail", "fingerprint Boogie toolchain", || {
+            toolchain(&boogie, &z3, &report["tools"])
+        })
+        .ok()
+    } else {
+        None
+    };
+    let cache = fingerprint
+        .as_ref()
+        .and_then(|toolchain| Cache::open(request, toolchain));
+    let mut keys = BTreeMap::new();
+    let mut reused = BTreeSet::new();
+    let mut reused_verified = 0;
+    let mut reused_probes = 0;
+    if let Some(cache) = &cache {
+        for check in &mut checks {
+            let name = check["function"]
+                .as_str()
+                .expect("typed function check")
+                .to_owned();
+            if let Some(key) = cache.key(&prepared["proof_inputs"][&name]) {
+                if let Some(proof) = cache.read(&key) {
+                    let (verified, probes) = restore(check, &proof, &mut reused);
+                    reused_verified += verified;
+                    reused_probes += probes;
+                }
+                keys.insert(name, key);
+            }
+        }
+    }
+    let fresh = checks
+        .iter()
+        .flat_map(|check| {
+            [
+                check["body_procedure"].as_str(),
+                check["refinement_procedure"].as_str(),
+                check["domains"]["provided"]["procedure"].as_str(),
+                check["domains"]["public"]["procedure"].as_str(),
+            ]
+        })
+        .flatten()
+        .filter(|name| !reused.contains(*name))
+        .collect::<Vec<_>>();
+    if !reused.is_empty() {
+        report["reused_obligations"] = json!(reused.len());
+        report["reused_checks"] = json!(checks
+            .iter()
+            .filter(|check| verified(check, "body") && verified(check, "refinement"))
+            .count());
+    }
+    if fresh.is_empty() {
+        report["checks"] = json!(checks);
+        report["boogie_summary"] = json!({
+            "verified":reused_verified, "errors":reused_probes,
+            "expected_input_domain_probe_errors":reused_probes,
+        });
+        return Ok(verdict(report, "VERIFIED", ""));
+    }
+    let procedures = if reused.is_empty() {
+        Vec::new()
+    } else if fresh.len() < reused.len() {
+        fresh.iter().map(|name| format!("/proc:{name}")).collect()
+    } else {
+        reused
+            .iter()
+            .map(|name| format!("/noProc:{name}"))
+            .collect()
+    };
+    let result =
+        boogie_process::run(&json!({"action":"prove", "source":source, "procedures":procedures}));
+    if result["status"] != "complete" {
+        report["checks"] = json!(checks);
+        return Ok(tool_error(report, &result));
+    }
+    let output = format!(
+        "{}{}",
+        result["stdout"].as_str().unwrap_or_default(),
+        result["stderr"].as_str().unwrap_or_default()
+    )
+    .replace("\r\n", "\n");
+    let probes = run_timing::measure("backend-detail", "replay Boogie counterexamples", || {
+        boogie_report::record(&output, &mut checks, program, contracts, &reused)
+    })?;
+    let summary = SUMMARY.captures(&output).and_then(|matched| {
+        Some((
+            matched[1].parse::<usize>().ok()?,
+            matched[2].parse::<usize>().ok()?,
+        ))
+    });
+    let indeterminate = INDETERMINATE.is_match(&output);
+    let status = if let Some((verified_count, errors)) = summary {
+        report["boogie_summary"] = json!({
+            "verified":verified_count.saturating_add(reused_verified), "errors":errors.saturating_add(reused_probes),
+            "expected_input_domain_probe_errors":probes.saturating_add(reused_probes),
+        });
+        let domains = checks
+            .iter()
+            .flat_map(|check| [&check["domains"]["provided"], &check["domains"]["public"]]);
+        if indeterminate {
+            "UNKNOWN"
+        } else if TOOL_FAILURE.is_match(&output) {
+            "ERROR"
+        } else if domains.clone().any(|domain| domain["status"] == "empty") {
+            "REJECTED"
+        } else if errors > probes {
+            let confirmed = checks
+                .iter()
+                .flat_map(|check| {
+                    ["body_counterexamples", "refinement_counterexamples"]
+                        .into_iter()
+                        .flat_map(move |key| check[key].as_array().into_iter().flatten())
+                })
+                .any(|witness| {
+                    matches!(
+                        witness["status"].as_str(),
+                        Some("confirmed-source" | "confirmed-contract")
+                    )
+                });
+            if confirmed {
+                "REJECTED"
+            } else {
+                "UNKNOWN"
+            }
+        } else if domains
+            .clone()
+            .any(|domain| domain["status"] != "inhabited")
+        {
+            "UNKNOWN"
+        } else if result["returncode"] == 0
+            && verified_count.checked_add(reused_verified) == Some(2 * checks.len())
+            && errors == probes
+            && checks
+                .iter()
+                .all(|check| verified(check, "body") && verified(check, "refinement"))
+        {
+            "VERIFIED"
+        } else {
+            "ERROR"
+        }
+    } else if indeterminate {
+        "UNKNOWN"
+    } else {
+        "ERROR"
+    };
+    if let Some(cache) = &cache {
+        if status != "ERROR"
+            && !indeterminate
+            && summary.is_some()
+            && fingerprint.is_some_and(|prior| {
+                toolchain(&boogie, &z3, &report["tools"]).is_ok_and(|after| prior == after)
+            })
+        {
+            for check in &checks {
+                let proof = successful_parts(check);
+                if let Some(key) = check["function"].as_str().and_then(|name| keys.get(name)) {
+                    if proof.as_object().is_some_and(|proof| !proof.is_empty()) {
+                        cache.save(key, &proof);
+                    }
+                }
+            }
+        }
+    }
+    report["checks"] = json!(checks);
+    Ok(verdict(report, status, &boogie_report::diagnostic(&output)))
+}

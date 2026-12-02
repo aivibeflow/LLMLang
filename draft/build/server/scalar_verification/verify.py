@@ -605,7 +605,7 @@ def _record_dispositions(output, checks, program, contracts, reused=()):
     return probe_errors
 
 
-def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30, cache=None):
+def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30, cache=None, tools_runner=None):
     """Verify the input snapshot under the Boogie + Z3 scalar evidence policy."""
     try:
         proof_inputs = {} if cache is not None else None
@@ -624,12 +624,18 @@ def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30, cache=No
     try:
         tools = {}
         for label, executable, flag in (("Boogie", boogie_path, "/version"), ("Z3", z3_path, "--version")):
-            with run_timing.step("backend-detail", f"{label} version"):
-                version = subprocess.run(
-                    [executable, flag], capture_output=True, text=True, check=True, timeout=timeout,
-                )
+            if tools_runner is None:
+                with run_timing.step("backend-detail", f"{label} version"):
+                    version = subprocess.run(
+                        [executable, flag], capture_output=True, text=True, check=True, timeout=timeout,
+                    )
+                version_text = version.stdout
+            else:
+                status, version_text, _ = tools_runner("version", tool=label)
+                if status:
+                    raise subprocess.CalledProcessError(status, [executable, flag])
             tools[label] = {
-                "version": version.stdout.strip(),
+                "version": version_text.strip(),
                 "executable_sha256": file_digest(executable),
             }
         report["tools"] = tools
@@ -681,27 +687,30 @@ def verify(program, contracts, *, boogie="boogie", z3=None, timeout=30, cache=No
                 [f"/proc:{name}" for name in fresh] if len(fresh) < len(reused)
                 else [f"/noProc:{name}" for name in sorted(reused)]
             )
-        with TemporaryDirectory(prefix="llmlang-proof-") as directory:
-            p = Path(directory, "obligations.bpl")
-            p.write_text(source, encoding="utf-8")
-            with run_timing.step("solver", "Boogie and Z3"), subprocess.Popen(
-                [boogie_path, "/proverOpt:SOLVER=z3",
-                 f"/proverOpt:PROVER_PATH={Path(z3_path).resolve()}",
-                 "/proverWarnings:1", "/trace", "/printModel:1",
-                 *procedures, p.name],
-                cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                text=True, start_new_session=True,
-            ) as verifier:
-                try:
-                    stdout, stderr = verifier.communicate(timeout=timeout)
-                except subprocess.TimeoutExpired:
+        if tools_runner is None:
+            with TemporaryDirectory(prefix="llmlang-proof-") as directory:
+                p = Path(directory, "obligations.bpl")
+                p.write_text(source, encoding="utf-8")
+                with run_timing.step("solver", "Boogie and Z3"), subprocess.Popen(
+                    [boogie_path, "/proverOpt:SOLVER=z3",
+                     f"/proverOpt:PROVER_PATH={Path(z3_path).resolve()}",
+                     "/proverWarnings:1", "/trace", "/printModel:1",
+                     *procedures, p.name],
+                    cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    text=True, start_new_session=True,
+                ) as verifier:
                     try:
-                        os.killpg(verifier.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                    verifier.communicate()
-                    raise
-                returncode = verifier.returncode
+                        stdout, stderr = verifier.communicate(timeout=timeout)
+                    except subprocess.TimeoutExpired:
+                        try:
+                            os.killpg(verifier.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        verifier.communicate()
+                        raise
+                    returncode = verifier.returncode
+        else:
+            returncode, stdout, stderr = tools_runner("prove", source=source, procedures=procedures)
     except subprocess.TimeoutExpired:
         return dict(report, status="UNKNOWN", diagnostic="verification deadline exceeded")
     except (OSError, subprocess.CalledProcessError) as exc:

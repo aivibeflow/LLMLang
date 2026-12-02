@@ -36,12 +36,54 @@ def author(client, builtin):
             builtin::task_yield().await;
             if builtin::libc_errno_get() == 11i32 { 23i64 } else { -4i64 }
         }"""), *bind("peer"),
+        function("optional", "(value: Option<I64>) -> Option<I64> effects(suspends)", """{
+            let present = match value { Some(present) => present, None => return None };
+            Some(present + 1i64)
+        }"""), *bind("optional"),
+        function("cancel_at_depth", "(depth: I64) -> I64 effects(suspends)", """{
+            if depth == 0i64 {
+                if builtin::task_fiber_wait_cancel() {
+                    builtin::task_fiber_cancel_current();
+                }
+                return -100i64;
+            }
+            pinned_fiber::cancel_at_depth(depth - 1i64) + depth
+        }"""), *bind("cancel_at_depth"),
+        function("cancel_entry", "() -> I64 effects(suspends)", """{
+            if builtin::task_fiber_cancel_current() { return -1i64; }
+            match pinned_fiber::optional(None) {
+                None => pinned_fiber::cancel_at_depth(3i64),
+                Some(_) => -2i64,
+            }
+        }"""), *bind("cancel_entry"),
+        function("cancel_peer", "async (control: TaskCancelRef) -> I64", """{
+            let completion = match builtin::task_completion(control) {
+                Some(completion) => completion,
+                None => return -1i64,
+            };
+            if builtin::task_completion_is_ready(&completion)
+                || !builtin::task_cancel(control)
+                || builtin::task_cancel(control)
+                || builtin::task_completion_is_ready(&completion) { return -2i64; }
+            builtin::task_yield().await;
+            if builtin::task_completion_is_ready(&completion) { 29i64 } else { -3i64 }
+        }"""), *bind("cancel_peer"),
         function("main", "() -> ExitStatus", """{
             builtin::libc_errno_set(75i32);
             match builtin::task_run_fiber_pair_i64(|| pinned_fiber::entry(), pinned_fiber::peer()) {
                 Some(pair) if pair.first == 19i64 && pair.second == 23i64
-                    && builtin::libc_errno_get() == 75i32 => 0,
-                _ => 1,
+                    && builtin::libc_errno_get() == 75i32 => {},
+                _ => return 1,
+            }
+            let first = builtin::task_cancel_new();
+            let second = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_fiber_pair_i64(
+                &first, || pinned_fiber::cancel_entry(), &second, pinned_fiber::cancel_peer(&first)) {
+                Some(pair) => match (pair.first, pair.second) {
+                    (None, Some(29)) if builtin::libc_errno_get() == 75i32 => 0,
+                    _ => 2,
+                },
+                None => 3,
             }
         }"""), *bind("main"),
     ]))
@@ -62,6 +104,10 @@ def author(client, builtin):
             builtin::task_run_fiber_pair_i64(|| 7i64, pinned_fiber::peer());
             0i64
         }""", "fiber entry requires a zero-argument closure"),
+        ("cancel-outside-effect", "() -> I64", """{
+            builtin::task_fiber_cancel_current();
+            0i64
+        }""", "stackful suspension requires a declared suspending caller"),
     ):
         bad = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], edited["revision"], label, [
@@ -69,9 +115,13 @@ def author(client, builtin):
             ]), succeeds=False)
         assert message in bad["message"], bad
     evidence = client.call("verify_workspace", scope(edited))["report"]["report"]
-    fiber = {row["primitive"]: row for row in evidence["primitive_boundaries"]
-             if row["primitive"] in {"builtin__task_fiber_yield", "builtin__task_run_fiber_pair_i64"}}
-    assert set(fiber) == {"builtin__task_fiber_yield", "builtin__task_run_fiber_pair_i64"}, fiber
+    primitives = {
+        "builtin__task_fiber_yield", "builtin__task_run_fiber_pair_i64",
+        "builtin__task_run_cancellable_fiber_pair_i64", "builtin__task_fiber_wait_cancel",
+        "builtin__task_fiber_cancel_current",
+    }
+    fiber = {row["primitive"]: row for row in evidence["primitive_boundaries"] if row["primitive"] in primitives}
+    assert set(fiber) == primitives, fiber
     assert all(row["status"] == "ASSUMED" and row["calls"] for row in fiber.values()), fiber
     return client.call("commit_workspace", scope(edited))
 

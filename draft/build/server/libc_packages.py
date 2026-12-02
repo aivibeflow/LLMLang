@@ -9,9 +9,11 @@ from mcp_client import connect
 
 
 ABI = "linux-x86_64-sysv"
-VERSION = "2.5.8.1.1-io.6"
+VERSION = "2.5.8.1.1-io.7"
 READ = "(fd: I32, buffer: CMutPtr<U8>, count: U64) -> I64"
 WRITE = "(fd: I32, buffer: CConstPtr<U8>, count: U64) -> I64"
+RAW_CLOSE = "(fd: I32) -> I64"
+CLOSE = "(fd: I32) -> I32"
 ERRNO = "() -> CMutPtr<I32>"
 
 
@@ -52,11 +54,13 @@ def publish_package(call, name, dependencies, declarations):
     })
 
 
-def publish(call):
-    builtin = publish_builtins(call, host_threads=True, libc=True)
+def publish(call, *, pinned_fiber=False, blocking_offload=False):
+    builtin = publish_builtins(call, host_threads=True, libc=True, pinned_fiber=pinned_fiber,
+                               blocking_offload=blocking_offload)
     syscalls = publish_package(call, "linux.syscalls", {"builtin": builtin}, [
         *export("read", READ, "{ unsafe { builtin::libc_linux_read(fd, buffer, count) } }"),
         *export("write", WRITE, "{ unsafe { builtin::libc_linux_write(fd, buffer, count) } }"),
+        *export("close", RAW_CLOSE, "{ unsafe { builtin::libc_linux_close(fd) } }"),
     ])
     operations = export("errno_location", ERRNO, "{ unsafe { builtin::libc_errno_location() } }",
                         c_symbol="llmlang_c_errno_location",
@@ -76,6 +80,17 @@ def publish(call):
                 }}
             }}
         }}""", c_symbol=f"llmlang_c_{name}", c_signature=abi_signature))
+    operations.extend(export("close", CLOSE, """{
+        unsafe {
+            let raw = linux::syscalls::close(fd);
+            if raw < 0i64 {
+                *libc::errno_location() = (-raw) as I32;
+                -1i32
+            } else {
+                0i32
+            }
+        }
+    }""", c_symbol="llmlang_c_close", c_signature={"parameters": ["int"], "result": "int"}))
     operations.extend(export("pthread_create", PTHREAD_CREATE,
                              "{ unsafe { builtin::thread_pthread_create(handle, attributes, entry, context) } }",
                              c_symbol="llmlang_c_pthread_create",
