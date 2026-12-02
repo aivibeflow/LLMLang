@@ -141,6 +141,11 @@ address and value remain visible after both runs. The executable and
 both shared objects declare the same runtime provider in both
 optimization modes.
 
+An independent C executable includes the generated libc header and calls
+the accessor directly before, during, and after the provider selects a
+task slot on the same worker. At `O0` and `O3` it checks the address and
+value selected by both the accessor and the header's `errno` macro.
+
 ## 7. Verify libc behavior after coroutine migration
 
 **Depends on steps 4–6 and [T13](plan-threads.md#t13-add-worker-pools-and-movable-stackless-tasks).** Reuse the worker pools, placement checks and blocking call adapter from the threads plan. The libc work verifies that a blocking C failure carries its captured error and that applying it in the resumed task follows the operation contract. Run the same FLS and C ABI checks for stackful migration when [T14](plan-threads.md#t14-implement-movable-stackful-fibers-on-the-initial-target) supplies it.
