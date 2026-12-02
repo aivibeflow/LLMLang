@@ -119,6 +119,15 @@ optimization modes.
 - The scheduler never executes one coroutine simultaneously on two workers. Negative cases exercise ineligible migration and a live synchronous C call. A delegated failing C call delivers the captured error even when the receiving worker has a different TLS value.
 - The end-to-end CI fixture drives both the LLMLang and independently compiled C paths through the production library artifact and reruns the TLS, FLS, and migration cases with compiler optimization enabled.
 
+
+The [blocking offload fixture](draft/build/server/tests/blocking_offload_target.py)
+runs a C call through the generated libc and observes `-1` and `EBADF`
+in the originating task's receipt while host C errno contains a separate
+value. It also checks the host C path in the same execution. Repeated
+generated-libc calls validate the worker's zeroed slot on entry. The
+originating task retains its errno until it applies the captured value.
+Both optimization modes exercise the shared object.
+
 ## Follow-up compatibility work
 
 After the end-to-end slice, extend the API and its test matrix to variadic calls, allocation, signals, standard I/O, and POSIX thread cancellation. Define cancellation races and partial I/O outcomes explicitly. A raw Linux syscall and a libc cancellation point can leave different observable effects. [RT-10 libc syscall cancellation](research/runtime-and-systems/RT-10/RT-10-LIBC-SYSCALL-CANCELLATION-2026-11-25.md)

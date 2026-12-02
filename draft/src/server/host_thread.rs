@@ -144,6 +144,11 @@ impl Primitive {
                 "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
                 "run_owned_call_on_blocking_worker_and_return_host_errno_receipt",
             ),
+            "task_offload_libc_i64" => (
+                "task_offload_libc_i64", &["entry"],
+                "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
+                "run_owned_call_on_blocking_worker_and_return_llmlang_libc_errno_receipt",
+            ),
             "thread_spawn_i64" => (
                 "thread_spawn_i64", &["entry"],
                 "(entry: ThreadEntryI64) -> Result<Thread<I64>,ThreadSpawnError>",
@@ -214,7 +219,7 @@ impl Primitive {
             )));
         }
         match self.name {
-            "task_offload_i64" if arguments[0] != Some((0, true)) => {
+            "task_offload_i64" | "task_offload_libc_i64" if arguments[0] != Some((0, true)) => {
                 return Err(validation(
                     "task offload requires a zero-argument move closure making one direct call",
                 ));
@@ -241,10 +246,18 @@ impl Primitive {
         matches!(self.name, "thread_pthread_create" | "thread_pthread_join")
     }
 
+    pub fn uses_libc_errno(self) -> bool {
+        self.name == "task_offload_libc_i64"
+    }
+
     pub fn lower(self, arguments: &Punctuated<Expr, Token![,]>) -> Expr {
         let operation = format_ident!("{}", self.name);
         let args = arguments.iter();
-        if self.is_local_task() {
+        if self.uses_libc_errno() {
+            parse_quote!(__llmlang_local_tasks::task_offload_with_errno_i64(
+                #(#args),*, crate::__llmlang_errno_location
+            ))
+        } else if self.is_local_task() {
             parse_quote!(__llmlang_local_tasks::#operation(#(#args),*))
         } else if self.is_pthread() {
             parse_quote!(unsafe { __llmlang_pthread::#operation(#(#args),*) })

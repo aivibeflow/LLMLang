@@ -752,14 +752,17 @@ owned by the local pair runs the closure while the calling task is
 suspended. Pool admission failure or use outside a running local task
 returns `None`.
 
-On Linux x86-64, a successful offload returns `Some(BlockingResultI64)`
-containing `value` and the worker's captured host libc `errno`. The
-worker starts the call with errno zero and restores its previous value
-afterward. The caller can apply the received error in its own task
-context. Cancellation defers frame cleanup until any admitted call
-settles. The [blocking offload fixture](tests/blocking_offload_target.py)
-demonstrates an explicit C failure while a sibling runs on the initiating
-thread.
+On Linux x86-64, an admitted offload returns `Some(BlockingResultI64)`
+with the call's `value` and captured `errno` when the call returns normally.
+Use `task_offload_i64` for operations that write host C errno and
+`task_offload_libc_i64` for operations that write the generated LLMLang
+libc slot. Both require the same direct-call closure shape. The worker
+clears the selected slot before entering the call and restores its
+previous value after capture. The initiating task can apply the received
+error in its own slot. Cancellation defers frame cleanup until the
+worker settles. The [blocking offload fixture](tests/blocking_offload_target.py)
+checks both errno sources through independently compiled C, with a
+sibling releasing the host C call on the initiating thread.
 
 Publish with `--host-threads --stackless-handoff` to enable
 `builtin::task_run_movable_i64(task)` and

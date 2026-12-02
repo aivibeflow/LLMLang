@@ -106,7 +106,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
     if blocking_offload:
         if not host_threads:
             raise ValueError("blocking offload requires hosted threads")
-        version += "-offload.1"
+        version += "-offload.2"
     if pinned_fiber:
         version += "-pinned-fiber.1"
     if stackless_handoff:
@@ -133,10 +133,11 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             ("task_switch_worker", "async () -> Bool", "{ builtin__task_switch_worker() }"),
         ))
     if blocking_offload:
-        declarations.append((
-            "task_offload_i64", "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
-            "{ builtin__task_offload_i64(entry) }",
-        ))
+        for name in ("task_offload_i64", "task_offload_libc_i64"):
+            declarations.append((
+                name, "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
+                f"{{ builtin__{name}(entry) }}",
+            ))
     if libc:
         declarations.extend(libc_wrappers())
     for name, signature, body in declarations:

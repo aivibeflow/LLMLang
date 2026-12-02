@@ -1,7 +1,10 @@
 #define _POSIX_C_SOURCE 200809L
+#include <dlfcn.h>
 #include <errno.h>
 #include <pthread.h>
 #include <stdatomic.h>
+#include <stdlib.h>
+#include <sys/types.h>
 #include <time.h>
 
 static pthread_t owner;
@@ -44,4 +47,27 @@ int sibling_release(int expected_errno)
 
     atomic_store_explicit(&released, 1, memory_order_release);
     return 1;
+}
+
+int blocking_libc_failure(int expected)
+{
+    if (pthread_equal(pthread_self(), owner))
+        return -2;
+
+    const char *path = getenv("LLMLANG_TEST_BLOCKING_LIBC_PATH");
+    void *library = path == NULL ? NULL : dlopen(path, RTLD_NOW | RTLD_LOCAL);
+    if (library == NULL)
+        return -3;
+
+    int *(*locate)(void) = dlsym(library, "llmlang_c_errno_location");
+    ssize_t (*read_bytes)(int, void *, size_t) = dlsym(library, "llmlang_c_read");
+    int *slot = locate == NULL ? NULL : locate();
+    int status = -4;
+    if (slot != NULL && slot != &errno && *slot == 0 && read_bytes != NULL) {
+        char byte = 0;
+        errno = EDOM;
+        if (read_bytes(-1, &byte, 1) == -1 && errno == EDOM && *slot == expected)
+            status = -1;
+    }
+    return dlclose(library) == 0 ? status : -5;
 }
