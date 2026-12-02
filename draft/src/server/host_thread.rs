@@ -109,6 +109,11 @@ impl Primitive {
                 "() -> Bool effects(suspends)",
                 "park_the_active_controlled_fiber_until_a_cancellation_request",
             ),
+            "task_fiber_wait_cancel_forced" => (
+                "task_fiber_wait_cancel_forced", &[],
+                "() -> Bool effects(suspends)",
+                "wait_for_fiber_cancellation_and_yield_once_if_already_ready",
+            ),
             "task_fiber_cancel_current" => (
                 "task_fiber_cancel_current", &[],
                 "() -> Bool effects(suspends)",
@@ -124,6 +129,11 @@ impl Primitive {
                 "() -> Bool effects(suspends, movable)",
                 "handoff_the_current_movable_fiber_to_one_checked_destination_worker",
             ),
+            "task_fiber_return_worker" => (
+                "task_fiber_return_worker", &[],
+                "() -> Bool effects(suspends, movable)",
+                "return_the_current_movable_fiber_to_its_original_worker_once",
+            ),
             "task_run_movable_fiber_i64" => (
                 "task_run_movable_fiber_i64", &["entry"],
                 "(entry: FiberEntryI64) -> Option<I64>",
@@ -138,6 +148,11 @@ impl Primitive {
                 "task_request_movable_fiber_cancel", &["request"],
                 "(request: MovableFiberCancelRequestRef) -> Bool",
                 "wait_for_handoff_and_request_cancellation_of_one_admitted_fiber",
+            ),
+            "task_request_movable_fiber_cancel_after_return" => (
+                "task_request_movable_fiber_cancel_after_return", &["request"],
+                "(request: MovableFiberCancelRequestRef) -> Bool",
+                "wait_for_return_to_the_original_worker_and_request_cancellation_of_one_admitted_fiber",
             ),
             "task_run_pair_i64" => (
                 "task_run_pair_i64", &["first", "second"],
@@ -366,7 +381,7 @@ impl Primitive {
                 | "task_run_cancellable_fiber_pair_i64"
                 | "task_run_movable_fiber_i64"
                 | "task_run_cancellable_movable_fiber_pair_i64"
-                | "task_request_movable_fiber_cancel"
+                | "task_request_movable_fiber_cancel" | "task_request_movable_fiber_cancel_after_return"
                 | "task_run_cancellable_pair_i64"
                 | "task_run_movable_i64"
                 | "task_run_movable_pair_i64"
@@ -377,7 +392,7 @@ impl Primitive {
     pub fn is_stackful(self) -> bool {
         self.name.starts_with("task_fiber_") || matches!(self.name,
             "task_run_fiber_pair_i64" | "task_run_cancellable_fiber_pair_i64" | "task_run_movable_fiber_i64"
-            | "task_run_cancellable_movable_fiber_pair_i64" | "task_request_movable_fiber_cancel")
+            | "task_run_cancellable_movable_fiber_pair_i64" | "task_request_movable_fiber_cancel" | "task_request_movable_fiber_cancel_after_return")
     }
 
     pub fn is_local_task(self) -> bool {

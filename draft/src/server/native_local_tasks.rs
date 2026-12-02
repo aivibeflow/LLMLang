@@ -60,6 +60,7 @@ mod __llmlang_local_tasks {
         cancel_requested: bool,
         blocking: Option<BlockingCall>,
         worker: Worker,
+        returned_to_source: bool,
         completion_waiters: BTreeMap<u64, Waker>,
     }
 
@@ -69,6 +70,15 @@ mod __llmlang_local_tasks {
     }
 
     impl Slot {
+        fn interval(&self, task: usize) -> Interval {
+            Interval {
+                task,
+                generation: self.generation,
+                cancel_requested: self.cancel_requested,
+                returned_to_source: self.returned_to_source,
+            }
+        }
+
         fn blocking_pending(&self) -> bool {
             self.blocking.as_ref().is_some_and(|call| call.receipt.is_none())
         }
@@ -79,6 +89,7 @@ mod __llmlang_local_tasks {
         task: usize,
         generation: u64,
         cancel_requested: bool,
+        returned_to_source: bool,
     }
 
     struct State {
@@ -120,6 +131,7 @@ mod __llmlang_local_tasks {
                 cancel_requested: false,
                 blocking: None,
                 worker: Worker::Source,
+                returned_to_source: false,
                 completion_waiters: BTreeMap::new(),
             });
             self.outstanding += 1;
@@ -141,11 +153,7 @@ mod __llmlang_local_tasks {
             slot.execution = Execution::Running {
                 pending_wake: false,
             };
-            Some(Interval {
-                task,
-                generation: slot.generation,
-                cancel_requested: slot.cancel_requested,
-            })
+            Some(slot.interval(task))
         }
 
         // Return whether a parked task became newly runnable.
@@ -250,9 +258,7 @@ mod __llmlang_local_tasks {
                 return false;
             };
             call.receipt = Some(receipt);
-            let interval = Interval {
-                task, generation: slot.generation, cancel_requested: slot.cancel_requested,
-            };
+            let interval = slot.interval(task);
             self.wake(interval)
         }
 
@@ -449,11 +455,7 @@ mod __llmlang_local_tasks {
         fn arm(&mut self) {
             let mut state = self.queue.state.lock().unwrap();
             let slot = &state.slots[self.task];
-            let interval = Interval {
-                task: self.task,
-                generation: slot.generation,
-                cancel_requested: slot.cancel_requested,
-            };
+            let interval = slot.interval(self.task);
             let timer = *self.timer.get_or_insert_with(|| {
                 state.next_timer = state
                     .next_timer
@@ -918,6 +920,8 @@ mod __llmlang_local_tasks {
         Source,
         Transfer,
         Destination,
+        Returning,
+        ReturnedSource,
     }
 
     #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1374,17 +1378,31 @@ mod __llmlang_local_tasks {
         }
 
         #[inline(never)]
-        pub fn task_fiber_wait_cancel() -> bool {
+        fn wait_cancel(mut force_ready_yield: bool) -> bool {
             if ACTIVE_TASK.get().is_some_and(|context| task_has_local_borrow(unsafe { context.as_ref() })) {
                 return false;
             }
             loop {
                 match active_cancel_request() {
+                    Some(true) if force_ready_yield => {
+                        if !task_fiber_yield() {
+                            return false;
+                        }
+                    }
                     Some(true) => return true,
                     Some(false) => unsafe { park(ACTIVE_FIBER.get()) },
                     None => return false,
                 }
+                force_ready_yield = false;
             }
+        }
+
+        pub fn task_fiber_wait_cancel() -> bool {
+            wait_cancel(false)
+        }
+
+        pub fn task_fiber_wait_cancel_forced() -> bool {
+            wait_cancel(true)
         }
 
         #[inline(never)]
@@ -1394,6 +1412,16 @@ mod __llmlang_local_tasks {
 
         #[inline(never)]
         pub fn task_fiber_switch_worker() -> bool {
+            request_fiber_move(Placement::Source, Placement::Transfer)
+        }
+
+        #[inline(never)]
+        pub fn task_fiber_return_worker() -> bool {
+            request_fiber_move(Placement::Destination, Placement::Returning)
+        }
+
+        #[inline(never)]
+        fn request_fiber_move(from: Placement, pending: Placement) -> bool {
             let switch = ACTIVE_FIBER.get();
             if switch.is_null() || FOREIGN.get() {
                 return false;
@@ -1401,10 +1429,10 @@ mod __llmlang_local_tasks {
             let requested = ACTIVE_TASK.get().is_some_and(|context| {
                 let context = unsafe { context.as_ref() };
                 let placement = &context.placement;
-                if placement.get() != Placement::Source || task_has_local_borrow(context) {
+                if placement.get() != from || task_has_local_borrow(context) {
                     return false;
                 }
-                placement.set(Placement::Transfer);
+                placement.set(pending);
                 true
             });
             if !requested {
@@ -1445,10 +1473,19 @@ mod __llmlang_local_tasks {
             /// Blocks an external thread until handoff, settlement, or executor abort.
             /// Returns whether this requester recorded a new cancellation.
             pub fn request_when_handed_off(&self) -> bool {
+                self.request_when(CancellationCheckpoint::Handoff)
+            }
+
+            /// Waits specifically for the scheduler to return ownership to the original worker.
+            pub fn request_when_returned(&self) -> bool {
+                self.request_when(CancellationCheckpoint::Return)
+            }
+
+            fn request_when(&self, checkpoint: CancellationCheckpoint) -> bool {
                 if EXECUTING.get() || FOREIGN.get() || ACTIVE_TASK.get().is_some() {
                     return false;
                 }
-                request_movable_fiber_cancellation(&self.0, true)
+                request_movable_fiber_cancellation(&self.0, checkpoint, true)
             }
         }
 
@@ -1462,13 +1499,22 @@ mod __llmlang_local_tasks {
                 self.completion().map(MovableFiberCancelRequest)
             }
 
-            /// Records at most one request once scheduler ownership moves to the destination.
+            /// Records at most one request after the first scheduler handoff.
             pub fn request_after_handoff(&self) -> bool {
-                self.target.get().is_some_and(|target| request_movable_fiber_cancellation(target, false))
+                self.target.get().is_some_and(|target|
+                    request_movable_fiber_cancellation(target, CancellationCheckpoint::Handoff, false))
             }
         }
 
-        fn request_movable_fiber_cancellation(target: &TaskCompletion, wait_for_handoff: bool) -> bool {
+        #[derive(Clone, Copy)]
+        enum CancellationCheckpoint {
+            Handoff,
+            Return,
+        }
+
+        fn request_movable_fiber_cancellation(
+            target: &TaskCompletion, checkpoint: CancellationCheckpoint, wait: bool,
+        ) -> bool {
             let queue = &target.queue;
             let enqueued = {
                 let mut state = queue.state.lock().unwrap();
@@ -1477,10 +1523,15 @@ mod __llmlang_local_tasks {
                     if state.dispatch_aborted || slot.execution == Execution::Terminal {
                         return false;
                     }
-                    if slot.worker == Worker::Destination {
+                    let reached = match checkpoint {
+                        CancellationCheckpoint::Handoff =>
+                            slot.worker == Worker::Destination || slot.returned_to_source,
+                        CancellationCheckpoint::Return => slot.returned_to_source,
+                    };
+                    if reached {
                         break state.request_cancel(target.task);
                     }
-                    if !wait_for_handoff {
+                    if !wait {
                         return false;
                     }
                     state = queue.changed.wait(state).unwrap();
@@ -1492,7 +1543,7 @@ mod __llmlang_local_tasks {
             enqueued.is_some()
         }
 
-        /// The entry must have a checked movable call chain with one-way transfer.
+        /// The entry must have a checked movable call chain. It may return once to the first worker.
         pub unsafe fn task_run_movable_fiber_i64(
             entry: impl FnOnce() -> Option<i64> + Send + 'static,
         ) -> Option<i64> {
@@ -1504,7 +1555,7 @@ mod __llmlang_local_tasks {
             ).map(|[value]| value.expect("checked movable fiber has no cancellation exit"))
         }
 
-        /// The checked entry can return `None` after acknowledging a request on the destination.
+        /// The checked entry can return `None` after acknowledging a request following handoff.
         ///
         /// # Safety
         ///
@@ -1555,6 +1606,10 @@ mod __llmlang_local_tasks {
 
         pub fn task_request_movable_fiber_cancel(request: &MovableFiberCancelRequest) -> bool {
             request.request_when_handed_off()
+        }
+
+        pub fn task_request_movable_fiber_cancel_after_return(request: &MovableFiberCancelRequest) -> bool {
+            request.request_when_returned()
         }
 
         #[cfg(test)]
@@ -1696,9 +1751,11 @@ mod __llmlang_local_tasks {
     }
 
     #[cfg(llmlang_stackful)]
-    pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel, task_fiber_yield,
-        task_fiber_switch_worker, task_run_cancellable_fiber_pair_i64,
-        task_request_movable_fiber_cancel, task_run_cancellable_movable_fiber_i64,
+    pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel,
+        task_fiber_wait_cancel_forced, task_fiber_yield,
+        task_fiber_switch_worker, task_fiber_return_worker, task_run_cancellable_fiber_pair_i64,
+        task_request_movable_fiber_cancel, task_request_movable_fiber_cancel_after_return,
+        task_run_cancellable_movable_fiber_i64,
         task_run_cancellable_movable_fiber_pair_i64, task_run_fiber_pair_i64, task_run_movable_fiber_i64,
         MovableFiberCancel, MovableFiberCancelRequest};
 
@@ -1760,12 +1817,12 @@ mod __llmlang_local_tasks {
             Worker::Destination => Placement::Destination,
         };
         while let Some(interval) = queue.next_on(worker) {
-            let MovableTask { mut computation, errno, local_i64, deferred_exit, receipt } = tasks.lock().unwrap()[interval.task]
-                .take().expect("runnable task owns a frame");
+            let MovableTask { mut computation, errno, local_i64, deferred_exit, receipt } =
+                tasks.lock().unwrap()[interval.task].take().expect("runnable task owns a frame");
             let context = TaskContext {
                 errno: TaskErrno::Movable(errno),
                 local_i64,
-                placement: Cell::new(placement),
+                placement: Cell::new(if interval.returned_to_source { Placement::ReturnedSource } else { placement }),
                 blocking: blocking_pool.as_ref().map(|pool| BlockingContext {
                     queue: Arc::downgrade(queue),
                     task: interval.task,
@@ -1774,7 +1831,8 @@ mod __llmlang_local_tasks {
                 queue: Arc::clone(queue),
                 task: interval.task,
                 #[cfg(llmlang_stackful)]
-                cancellation: cancellable_fiber.then(|| TaskCompletion {
+                cancellation: (cancellable_fiber && (worker == Worker::Destination || interval.returned_to_source))
+                    .then(|| TaskCompletion {
                     queue: Arc::clone(queue), task: interval.task,
                 }),
             };
@@ -1825,6 +1883,16 @@ mod __llmlang_local_tasks {
             let TaskErrno::Movable(errno) = context.errno else {
                 unreachable!("movable task owns its errno slot");
             };
+            let move_to = if outcome.is_pending() {
+                match context.placement.get() {
+                    Placement::Transfer if !state.running_slot(interval).cancel_requested => Some(Worker::Destination),
+                    // A request racing the committed return follows the current scheduler owner.
+                    Placement::Returning => Some(Worker::Source),
+                    _ => None,
+                }
+            } else {
+                None
+            };
             // Publish the frame before releasing its dispatch right, retaining a decided exit
             // when a discarded receipt future leaves the foreign call running.
             tasks.lock().unwrap()[interval.task] = Some(MovableTask {
@@ -1837,14 +1905,14 @@ mod __llmlang_local_tasks {
             match outcome {
                 Poll::Ready(_) => assert!(!state.cleanup_when_settled(interval)),
                 Poll::Pending => {
-                    let slot = state.running_slot(interval);
-                    let transfer = context.placement.get() == Placement::Transfer && !slot.cancel_requested;
-                    if transfer {
-                        slot.worker = Worker::Destination;
+                    if let Some(worker) = move_to {
+                        let slot = state.running_slot(interval);
+                        slot.worker = worker;
+                        slot.returned_to_source |= worker == Worker::Source;
                     }
                     state.finish_pending(interval);
                     drop(state);
-                    if transfer {
+                    if move_to.is_some() {
                         queue.changed.notify_all();
                     }
                 }
@@ -1911,7 +1979,8 @@ mod __llmlang_local_tasks {
                 }
             }
             let mut source = [None; N];
-            drive_movable(queue, tasks, Worker::Source, None, false, |task, value| source[task] = Some(value));
+            drive_movable(queue, tasks, Worker::Source, None, cancellable_fiber,
+                |task, value| source[task] = Some(value));
             let destination = worker
                 .join()
                 .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
@@ -2087,6 +2156,7 @@ mod __llmlang_local_tasks {
                 }
                 Placement::Destination => Poll::Ready(requested),
                 Placement::Transfer => Poll::Pending,
+                Placement::Returning | Placement::ReturnedSource => unreachable!("stackless handoff is one-way"),
                 Placement::Local => Poll::Ready(false),
             }
         })
@@ -2452,6 +2522,131 @@ mod __llmlang_local_tasks {
 
         #[cfg(llmlang_stackful)]
         #[test]
+        fn returned_fiber_observes_one_cancellation_and_cleans_up_on_its_origin() {
+            struct Cleanup {
+                source: std::thread::ThreadId,
+                view: TaskCompletion,
+                local: usize,
+                trace: Arc<Mutex<Vec<&'static str>>>,
+            }
+
+            impl Drop for Cleanup {
+                fn drop(&mut self) {
+                    assert_eq!(std::thread::current().id(), self.source);
+                    assert!(!task_completion_is_ready(&self.view));
+                    assert_eq!(unsafe { *current_errno().unwrap() }, 67);
+                    assert_eq!(fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
+                        Ok((self.local, 79)));
+                    self.trace.lock().unwrap().push("cleanup");
+                }
+            }
+
+            let source = std::thread::current().id();
+            let trace = Arc::new(Mutex::new(Vec::new()));
+            let captured = Arc::clone(&trace);
+            let control = Arc::new(MovableFiberCancel::default());
+            let owner = Arc::clone(&control);
+            let (send_return, receive_return) = mpsc::channel();
+            std::thread::scope(|scope| {
+                let requester = scope.spawn(move || {
+                    let request: MovableFiberCancelRequest = receive_return.recv().unwrap();
+                    assert!(request.request_when_returned());
+                    assert!(!request.request_when_returned());
+                    assert!(!request.request_when_handed_off());
+                });
+                let result = unsafe { task_run_cancellable_movable_fiber_i64(&control, move || {
+                    let view = owner.completion().unwrap();
+                    let local = fiber_local_with_i64(|slot| {
+                        *slot = 79;
+                        std::ptr::from_mut(slot).addr()
+                    }).unwrap();
+                    *current_errno().unwrap() = 67;
+                    let _cleanup = Cleanup {
+                        source, view: view.clone(), local, trace: captured,
+                    };
+                    assert!(!owner.request_after_handoff());
+                    assert!(task_fiber_switch_worker());
+                    assert_ne!(std::thread::current().id(), source);
+                    let stale = view.queue.state.lock().unwrap().slots[view.task].interval(view.task);
+                    send_return.send(owner.requester().unwrap()).unwrap();
+                    assert!(task_fiber_return_worker());
+                    assert_eq!(std::thread::current().id(), source);
+                    assert!(!task_fiber_switch_worker());
+                    {
+                        let mut state = view.queue.state.lock().unwrap();
+                        let slot = &state.slots[view.task];
+                        assert_ne!(slot.generation, stale.generation);
+                        assert_eq!(slot.execution, Execution::Running { pending_wake: false });
+                        assert!(!state.wake(stale));
+                        assert_eq!(state.slots[view.task].execution, Execution::Running { pending_wake: false });
+                    }
+                    assert!(task_fiber_wait_cancel());
+                    assert!(task_fiber_cancel_current());
+                    None
+                }) };
+                assert_eq!(result, Some(None));
+                requester.join().unwrap();
+            });
+            assert_eq!(&*trace.lock().unwrap(), &["cleanup"]);
+            assert!(task_completion_is_ready(&control.completion().unwrap()));
+            assert!(!control.request_after_handoff());
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn movable_fiber_returns_once_with_its_stack_and_task_locals() {
+            let source = std::thread::current().id();
+            let cleanup = Arc::new(Mutex::new(Vec::new()));
+            let observer = Arc::clone(&cleanup);
+            let result = unsafe { task_run_movable_fiber_i64(move || {
+                struct Cleanup(Arc<Mutex<Vec<std::thread::ThreadId>>>);
+                impl Drop for Cleanup {
+                    fn drop(&mut self) {
+                        assert_eq!(unsafe { *current_errno().unwrap() }, 31);
+                        self.0.lock().unwrap().push(std::thread::current().id());
+                    }
+                }
+                let _cleanup = Cleanup(observer);
+                let mut value = 17i64;
+                let address = std::ptr::from_mut(std::hint::black_box(&mut value)).addr();
+                let errno = current_errno().unwrap();
+                *errno = 31;
+                let local = fiber_local_with_i64(|slot| {
+                    *slot = 43;
+                    std::ptr::from_mut(slot).addr()
+                }).unwrap();
+                assert!(!task_fiber_return_worker());
+                assert!(task_fiber_switch_worker());
+                assert_ne!(std::thread::current().id(), source);
+                fiber_local_with_i64(|slot| {
+                    assert_eq!((std::ptr::from_mut(slot).addr(), *slot), (local, 43));
+                    assert!(!task_fiber_return_worker());
+                    *slot = 47;
+                }).unwrap();
+                {
+                    let _foreign = enter_foreign();
+                    assert!(!task_fiber_return_worker());
+                }
+                assert!(task_fiber_return_worker());
+                assert_eq!(std::thread::current().id(), source);
+                assert!(task_fiber_yield());
+                assert_eq!(std::thread::current().id(), source);
+                assert_eq!(current_errno(), Some(errno));
+                assert_eq!(*errno, 31);
+                assert_eq!(std::ptr::from_mut(std::hint::black_box(&mut value)).addr(), address);
+                assert_eq!(fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
+                    Ok((local, 47)));
+                assert!(!task_fiber_switch_worker());
+                assert!(!task_fiber_return_worker());
+                Some(value)
+            }) };
+            assert_eq!(result, Some(17));
+            assert_eq!(*cleanup.lock().unwrap(), [source]);
+            assert_eq!(current_errno(), None);
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
         fn movable_fiber_switches_once_with_task_errno_and_recursive_frames() {
             struct Frame<'a>(u8, &'a Mutex<Vec<(u8, std::thread::ThreadId)>>);
             impl Drop for Frame<'_> {
@@ -2559,11 +2754,12 @@ mod __llmlang_local_tasks {
                 assert_eq!(current_errno(), Some(errno));
                 assert_eq!(fiber_local_with_i64(|slot| {
                     assert!(!task_fiber_wait_cancel());
+                    assert!(!task_fiber_wait_cancel_forced());
                     assert!(!task_fiber_yield());
                     *slot
                 }), Ok(73));
                 arrived.send(destination).unwrap();
-                assert!(task_fiber_wait_cancel());
+                assert!(task_fiber_wait_cancel_forced());
                 assert!(task_fiber_cancel_current());
                 None
             }
@@ -2682,6 +2878,7 @@ mod __llmlang_local_tasks {
                 trace: &'a Trace,
                 view: &'a TaskCompletion,
                 errno: *mut i32,
+                local: (usize, i64),
             }
 
             impl Drop for Frame<'_> {
@@ -2689,6 +2886,10 @@ mod __llmlang_local_tasks {
                     assert!(!task_completion_is_ready(self.view));
                     assert_eq!(current_errno(), Some(self.errno));
                     assert_eq!(unsafe { *self.errno }, 31);
+                    assert_eq!(
+                        fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
+                        Ok(self.local),
+                    );
                     self.trace.lock().unwrap().push(("cleanup", worker_id()));
                 }
             }
@@ -2716,7 +2917,11 @@ mod __llmlang_local_tasks {
                         let view = fiber_control.completion().unwrap();
                         let errno = current_errno().unwrap();
                         unsafe { *errno = 31 };
-                        let _frame = Frame { trace: &fiber_trace, view: &view, errno };
+                        let local = fiber_local_with_i64(|slot| {
+                            *slot = 73;
+                            (std::ptr::from_mut(slot).addr(), *slot)
+                        }).unwrap();
+                        let _frame = Frame { trace: &fiber_trace, view: &view, errno, local };
                         fiber_trace.lock().unwrap().push(("source", worker_id()));
                         assert!(task_fiber_switch_worker());
                         let destination = worker_id();
@@ -2725,14 +2930,23 @@ mod __llmlang_local_tasks {
                         // Test coordination puts the same ready predicate in both paths.
                         request_ready.recv().unwrap();
                         let before = generation(&view);
+                        let foreign = enter_foreign();
+                        assert!(!task_fiber_wait_cancel_forced());
+                        drop(foreign);
+                        assert_eq!(generation(&view), before);
                         fiber_trace.lock().unwrap().push(("ready", worker_id()));
                         if force_yield {
-                            assert!(task_fiber_yield());
+                            assert!(task_fiber_wait_cancel_forced());
                             fiber_trace.lock().unwrap().push(("resumed", worker_id()));
+                        } else {
+                            assert!(task_fiber_wait_cancel());
                         }
-                        assert!(task_fiber_wait_cancel());
                         assert_eq!(generation(&view), before + u64::from(force_yield));
                         assert_eq!(current_errno(), Some(errno));
+                        assert_eq!(
+                            fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
+                            Ok(local),
+                        );
                         assert!(!task_fiber_switch_worker());
                         assert!(task_fiber_cancel_current());
                         fiber_trace.lock().unwrap().push(("observed", worker_id()));

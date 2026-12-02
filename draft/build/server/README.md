@@ -841,10 +841,23 @@ dispatcher releases the task context and guarded stack before publishing
 its outcome in `Option<TaskPairOutcomeI64>`.
 
 A synchronous function can run a movable entry with
-`builtin::task_run_movable_fiber_i64(|| package::entry())`. The entry
-has signature `() -> I64 effects(suspends, movable)`. Its suspended
+`builtin::task_run_movable_fiber_i64(|| package::entry())`.
+After switching to the destination with `builtin::task_fiber_switch_worker()`,
+the fiber may call `builtin::task_fiber_return_worker()` once to resume on its
+original worker. The entry has signature `() -> I64 effects(suspends, movable)`. Its suspended
 frames admit scalar parameters and results, scalar locals and calls to
-explicitly movable direct providers. `builtin::task_fiber_switch_worker()`
+explicitly movable direct providers. A frame can also call a directly
+bound `safe (value: I64) -> I64` provider whose whole body
+returns its parameter as `{ return value; }`.
+Before a call that may park the fiber, an unlabeled
+nested block of the form `{ let borrowed = &value; *borrowed }` may read
+an existing scalar through a shared reference. A mutable reference in
+`{ let borrowed = &mut value; *borrowed = replacement; *borrowed }`
+can write one scalar literal or copy one scalar local. Only the copied
+value leaves either block. The exact `builtin::task_fiber_cancel_current()` may
+precede this block because it either exits the frame or continues without
+parking. Other calls conservatively end the allowed prefix.
+`builtin::task_fiber_switch_worker()`
 hands the same stack to the shared movable-task dispatcher. The stack
 resumes on one validated destination OS thread, and the checkpoint
 returns `true` there. It returns `false` on a pinned fiber or after the
@@ -858,10 +871,22 @@ For cooperative cancellation after transfer, a synchronous function calls
 The runtime lends a `MovableFiberCancelRequestRef` to the requester on a
 separate scoped OS thread after admission. The requester calls
 `builtin::task_request_movable_fiber_cancel(request)` to wait for handoff
-and record one request. It returns `false` if the fiber settles without a
-handoff or if the request has already been recorded. The movable entry can
-observe the request and return through its suspending frames. The scope
+and record one request. The requester can instead call
+`builtin::task_request_movable_fiber_cancel_after_return(request)` to
+wait for ownership to return to the original worker. If the fiber
+settles before the selected transition, the requester returns `false`.
+Once the first handoff has happened, the original request operation
+can still record cancellation after the fiber returns. Both operations
+return `false` if cancellation has already been requested. The movable
+entry can observe the request and return through its suspending frames. The scope
 joins the requester and publishes both results after fiber cleanup.
+
+`builtin::task_fiber_wait_cancel()` returns immediately for a ready
+cancellation request. `builtin::task_fiber_wait_cancel_forced()` yields
+once on the current owner if the first observation is ready, then
+rechecks the request. A pending request parks through the same wait as
+the fast form. Both refuse a call without an active cancellation
+context, through a foreign frame, or during a live task-local borrow.
 
 The [pinned-fiber fixture](tests/pinned_fiber_target.py) checks recursive
 resumption, distinct task errno values, stack alignment, saved

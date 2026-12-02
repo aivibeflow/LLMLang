@@ -1433,18 +1433,77 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         return Err(validation("movable fiber frames require scalar parameters and results"));
     }
 
-    struct Scalars(bool);
+    fn bare_local(expr: &Expr) -> Option<&syn::Ident> {
+        match expr {
+            Expr::Path(path) if path.attrs.is_empty() && path.qself.is_none() => path.path.get_ident(),
+            _ => None,
+        }
+    }
+
+    fn dereferences_local(expr: &Expr, name: &syn::Ident) -> bool {
+        matches!(expr, Expr::Unary(read)
+            if matches!(read.op, syn::UnOp::Deref(_)) && read.attrs.is_empty()
+                && bare_local(&read.expr) == Some(name))
+    }
+
+    fn scoped_scalar_access(block: &syn::ExprBlock) -> bool {
+        let [syn::Stmt::Local(local), rest @ ..] = block.block.stmts.as_slice() else {
+            return false;
+        };
+        let (syn::Pat::Ident(binding), Some(init)) = (&local.pat, &local.init) else {
+            return false;
+        };
+        let Expr::Reference(borrow) = init.expr.as_ref() else {
+            return false;
+        };
+        if !block.attrs.is_empty() || block.label.is_some() || !local.attrs.is_empty()
+            || init.diverge.is_some() || !binding.attrs.is_empty() || binding.by_ref.is_some()
+            || binding.mutability.is_some() || binding.subpat.is_some()
+            || !borrow.attrs.is_empty() || bare_local(&borrow.expr).is_none()
+        {
+            return false;
+        }
+        let name = &binding.ident;
+        match (borrow.mutability.is_some(), rest) {
+            (false, [syn::Stmt::Expr(read, None)]) => dereferences_local(read, name),
+            (true, [syn::Stmt::Expr(Expr::Assign(write), Some(_)), syn::Stmt::Expr(read, None)]) => {
+                let scalar_value = match write.right.as_ref() {
+                    Expr::Lit(literal) => literal.attrs.is_empty()
+                        && matches!(literal.lit, syn::Lit::Int(_) | syn::Lit::Bool(_)),
+                    other => bare_local(other).is_some_and(|local| local != name),
+                };
+                write.attrs.is_empty() && dereferences_local(&write.left, name)
+                    && scalar_value && dereferences_local(read, name)
+            }
+            _ => false,
+        }
+    }
+
+    struct Scalars {
+        valid: bool,
+        seen_potential_park: bool,
+    }
 
     impl VisitMut for Scalars {
         fn visit_expr_mut(&mut self, expr: &mut Expr) {
             match expr {
+                // The reference is created and consumed inside a call-free
+                // block. Only its scalar value can leave the block.
+                Expr::Block(block) if !self.seen_potential_park && scoped_scalar_access(block) => return,
                 Expr::Call(call) => {
-                    let Expr::Path(path) = call.func.as_ref() else { self.0 = false; return };
+                    let Expr::Path(path) = call.func.as_ref() else { self.valid = false; return };
                     let exact = path.path.is_ident("call");
                     if path.qself.is_some() || !exact && path.path.segments.len() == 1 {
-                        self.0 = false;
+                        self.valid = false;
                         return;
                     }
+                    // The exact hosted wrapper is checked during binding. It
+                    // either returns from the frame or continues without a park.
+                    let cancel_exit = path.path.leading_colon.is_none()
+                        && call.args.is_empty()
+                        && path.path.segments.iter().all(|part| part.arguments.is_none())
+                        && call_spelling(&path.path) == "builtin::task_fiber_cancel_current";
+                    self.seen_potential_park |= !cancel_exit;
                     for argument in call.args.iter_mut().skip(if exact { 2 } else { 0 }) {
                         self.visit_expr_mut(argument);
                     }
@@ -1456,20 +1515,20 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                 Expr::Unary(unary) if matches!(unary.op, syn::UnOp::Neg(_) | syn::UnOp::Not(_)) => {}
                 Expr::Binary(_) | Expr::Block(_) | Expr::Group(_) | Expr::If(_) | Expr::Paren(_)
                 | Expr::Return(_) => {}
-                _ => { self.0 = false; return; }
+                _ => { self.valid = false; return; }
             }
             visit_mut::visit_expr_mut(self, expr);
         }
 
         fn visit_pat_mut(&mut self, pattern: &mut syn::Pat) {
-            self.0 &= matches!(pattern, syn::Pat::Wild(_)) || matches!(pattern, syn::Pat::Ident(binding)
+            self.valid &= matches!(pattern, syn::Pat::Wild(_)) || matches!(pattern, syn::Pat::Ident(binding)
                 if binding.by_ref.is_none() && binding.subpat.is_none());
         }
     }
 
-    let mut scalars = Scalars(true);
+    let mut scalars = Scalars { valid: true, seen_potential_park: false };
     scalars.visit_block_mut(body);
-    if !scalars.0 {
+    if !scalars.valid {
         return Err(validation("movable fiber frames require scalar locals and direct calls"));
     }
     Ok(())
@@ -1502,7 +1561,8 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         }
         if signature.is_movable_fiber()
             && !host_thread::primitive(package, row, LINUX_X86_64)?
-                .is_some_and(|primitive| primitive.name == "task_fiber_switch_worker")
+                .is_some_and(|primitive| matches!(primitive.name,
+                    "task_fiber_switch_worker" | "task_fiber_return_worker"))
         {
             check_movable_body(&signature.typed, &mut body)?;
         }
@@ -1556,6 +1616,35 @@ fn check_offload_target(signature: &llmlang_spg::FunctionSignature) -> Result<()
         return Ok(());
     }
     Err(validation("task offload requires a concrete synchronous provider returning I64 and taking only scalar arguments"))
+}
+
+fn is_direct_safe_i64_identity(callee: &Value, signature: &llmlang_spg::FunctionSignature) -> bool {
+    let typed = &signature.typed;
+    if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        || typed.get("type_parameters").is_some()
+        || typed["safety"] != "safe"
+        || typed["result"] != "I64"
+        || callee.get("c_import").is_some()
+    {
+        return false;
+    }
+    let Some([parameter]) = typed["parameters"].as_array().map(Vec::as_slice) else {
+        return false;
+    };
+    let Some(name) = parameter["name"].as_str() else { return false };
+    if parameter["type"] != "I64" {
+        return false;
+    }
+    let Some(body) = callee["canonical_body"].as_str()
+        .and_then(|source| syn::parse_str::<syn::Block>(source).ok()) else {
+        return false;
+    };
+    let [syn::Stmt::Expr(Expr::Return(returned), Some(_))] = body.stmts.as_slice() else {
+        return false;
+    };
+    returned.attrs.is_empty()
+        && matches!(returned.expr.as_deref(), Some(Expr::Path(path))
+            if path.attrs.is_empty() && path.qself.is_none() && path.path.is_ident(name))
 }
 
 pub(super) fn interface_call<'a>(name: &str, catalog: &'a Catalog) -> Result<&'a InterfaceBinding> {
@@ -1724,7 +1813,8 @@ fn resolve_source(
             // Scalar errno access never lends the slot or crosses a foreign frame.
             let transfer_safe_operation = movable && !movable_entry && namespace == BUILTIN
                 && match name {
-                    "task_fiber_yield" | "task_fiber_wait_cancel" | "task_fiber_cancel_current" => {
+                    "task_fiber_yield" | "task_fiber_wait_cancel"
+                    | "task_fiber_wait_cancel_forced" | "task_fiber_cancel_current" => {
                         host_thread::primitive(package, callee, target)?
                             .is_some_and(|primitive| primitive.name == name)
                     }
@@ -1732,7 +1822,9 @@ fn resolve_source(
                         .is_some_and(|primitive| primitive.name == name),
                     _ => false,
                 };
-            if !transfer_safe_operation {
+            let scalar_identity = movable && !movable_entry && namespace != BUILTIN
+                && is_direct_safe_i64_identity(callee, &signature);
+            if !transfer_safe_operation && !scalar_identity {
                 return Err(validation("movable fiber requires an explicitly movable direct provider"));
             }
         }

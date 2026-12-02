@@ -332,8 +332,22 @@ The [source fixture](draft/build/server/tests/pinned_fiber_target.py)
 declares recursive scalar providers with `effects(suspends, movable)`.
 `task_run_movable_fiber_i64` admits one exact zero-argument entry, and
 `task_fiber_switch_worker` transfers the suspended stack once. The
+driver also supports one explicit return to its original
+worker with `task_fiber_return_worker`. The native gate checks worker
+identities, stable stack and FLS addresses, and cleanup on the original
+worker. A live FLS borrow or foreign frame prevents the return. The
 compiler requires movable direct providers throughout the suspended
-call chain and rejects references and indirect calls in these frames.
+call chain. A call-free nested block before any potential park can borrow
+an existing scalar and return its copied value. The compiler rejects
+an escaping borrow, any call inside that block, and indirect calls.
+The mutable form also permits one write from a scalar literal or local
+before copying the new value out of the block.
+The exact hosted cancellation exit may precede the block because its
+continuing path does not park. Other calls end the allowed prefix.
+The resolver also admits a directly bound synchronous I64 identity
+helper with an explicit safe signature within a movable frame. The source fixture calls it
+after handoff and rejects an ordinary arithmetic helper outside the
+recognized body shape.
 The [C archive fixture](draft/build/server/tests/c_import_target.py)
 rejects a movable C import signature and a call to a bound C import
 from a movable frame. The same archive links for synchronous callers.
@@ -360,18 +374,24 @@ record one cancellation across competing requesters. Settlement
 before handoff or executor abort releases waiting requesters.
 The source driver lends this request to a synchronous scoped callback
 on a separate OS thread after admission. The scope joins the requester
-and exposes the fiber's cooperative exit after cleanup. The compiler
+and exposes the fiber's cooperative exit after cleanup. The requester
+can wait specifically for return to the original worker. A request
+follows the same task across the return. The native gate checks the
+stale destination wake, single cancellation, FLS during cleanup,
+and readiness only after cleanup. The compiler
 requires an exact movable entry and rejects escaping the request borrow.
 The native fast/forced wait probe makes cancellation ready after one
 handoff and before either wait. The fast path keeps its dispatch
 generation. The forced path yields once before rechecking readiness.
 Both preserve destination ownership, task errno and cleanup order.
 The source fixture uses its first cancellation wait to establish
-readiness after handoff. It compares a direct repeat with an explicit
-yield followed by the same repeat. The scalar traces record handoff,
-readiness, optional yield and the repeated observation in that order.
-A general forced-ready wait adapter, cross-executor transfers and
-live-state inference remain pending.
+readiness after handoff. It compares the existing fast wait with
+`task_fiber_wait_cancel_forced`, which yields once when the first
+observation is already ready. A pending cancellation wait parks
+directly. The native probe checks the dispatch generation and the same
+FLS address and value before resumption and during cleanup.
+General readiness adapters, cross-executor transfers and live-state
+inference remain pending.
 
 ## T15. Integrate concurrency evidence and define the release gate
 
