@@ -57,6 +57,10 @@ def hosted_thread_wrappers():
     yield ("task_cancel_new", "() -> TaskCancel", "{ builtin__task_cancel_new() }")
     yield ("task_cancel", "(control: TaskCancelRef) -> Bool", "{ builtin__task_cancel(control) }")
     yield ("task_cancel_requested", "(control: TaskCancelRef) -> Bool", "{ builtin__task_cancel_requested(control) }")
+    yield ("task_completion", "(control: TaskCancelRef) -> Option<TaskCompletion>",
+           "{ builtin__task_completion(control) }")
+    yield ("task_completion_is_ready", "(completion: TaskCompletionRef) -> Bool",
+           "{ builtin__task_completion_is_ready(completion) }")
     yield ("task_run_cancellable_pair_i64",
            "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64)"
            " -> Option<TaskPairOutcomeI64>",

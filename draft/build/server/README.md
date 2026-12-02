@@ -692,6 +692,15 @@ A poll that returns normally still supplies its value, including when a
 request arrived while the poll or cleanup ran. The executor drops the
 frame outside the queue lock before publishing its terminal outcome.
 
+`builtin::task_completion(&control)` returns `Some(TaskCompletion)` after
+the control is admitted, including after the executor has settled the task.
+A fresh control has no completion view. Query the view by borrowing it with
+`builtin::task_completion_is_ready(&completion)`. An accepted cancellation
+request leaves the view pending until the frame has been destroyed. Multiple
+views observe the same terminal state, while the result remains with the
+pair executor. The view retains queue metadata without retaining the
+computation or its result.
+
 The fixture also checks cancellation before body entry, cancellation by
 a sibling after a yield, a parked frame, repeated requests and a normal
 return during cancellation. Scoped join handles, deadline arbitration,
@@ -789,7 +798,10 @@ Race witnesses keep their event relations and report the conflicting pair.
 Defined ordinary reads assemble the latest visible writes byte by byte.
 
 The fixture bound is 12 events and 12 locations with at most 20,000
-candidate executions. The supported inputs are fixed execution paths,
+candidate executions. The search applies sequenced-before write coherence
+while enumerating modification orders. For a given object it explores all
+orders that preserve the sequence of writes in each thread. The supported
+inputs are fixed execution paths,
 including explicit guard conditions. The model reports unsupported
 fixtures for ordered phase transitions between atomic and ordinary views
 of the same storage and for uninitialized ordinary reads. Allocation

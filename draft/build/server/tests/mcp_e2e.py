@@ -2213,9 +2213,10 @@ def check_native_records(client, executable, root, python):
     def borrow(spelling, access):
         return descriptor({"borrow": access, "type": spelling})
 
-    def declaration(id, name, policy, members):
+    def declaration(id, name, policy, members, parents=()):
         return {"op": "put_structure", "id": id, "name": f"{owner}.{name}",
-                "fields": [{"name": member, "type": kind} for member, kind in members], "parents": [],
+                "fields": [{"name": member, "type": kind} for member, kind in members],
+                "parents": [{"name": alias, "struct_impl_hash": local(parent)} for alias, parent in parents],
                 "copy_policy": policy}
 
     def function(id, signature, body, provided=local("plain")):
@@ -2243,6 +2244,8 @@ def check_native_records(client, executable, root, python):
          "expected_structure": None},
         {"op": "bind_structure", "name": f"{owner}.Linear", "structure": local("linear"),
          "expected_structure": None},
+        {"op": "bind_structure", "name": f"{owner}.Derived", "structure": local("derived"),
+         "expected_structure": None},
         plain,
         function("make", f"() -> {pair}", """{
             let mut probe = 0i64;
@@ -2257,9 +2260,36 @@ def check_native_records(client, executable, root, python):
                  "{ value.first = 3; }"),
         function("copy_both", f"(value: {pair}) -> I64",
                  "{ let copied = value; value.first * 10 + copied.second }"),
-        *export("make"), *export("inspect"), *export("write"), *export("copy_both"),
+        function("initialize_parents", f"(trace: {borrow(linear, 'exclusive')}, stop: I64) -> I64", """{
+            let mut value = record::record_values::Derived {
+                z_parent: record::record_values::Pair {
+                    first: { trace.first = trace.first * 10i64 + 1i64; 3i64 },
+                    second: 0i64,
+                },
+                a_parent: record::record_values::Pair {
+                    first: {
+                        if stop == 2i64 { return -2i64; }
+                        trace.first = trace.first * 10i64 + 2i64;
+                        5i64
+                    },
+                    second: 0i64,
+                },
+                z_own: {
+                    if stop == 3i64 { return -3i64; }
+                    trace.first = trace.first * 10i64 + 3i64;
+                    7i64
+                },
+                a_own: { trace.first = trace.first * 10i64 + 4i64; 9i64 },
+            };
+            value.z_parent.first = value.z_parent.first + 1i64;
+            value.z_parent.first * 1000i64 + value.a_parent.first * 100i64
+                + value.z_own * 10i64 + value.a_own
+        }"""),
+        *export("make"), *export("inspect"), *export("write"), *export("copy_both"), *export("initialize_parents"),
         declaration("pair", "Pair", "copyable", [("first", "I64"), ("second", "I64")]),
         declaration("linear", "Linear", "forbidden", [("first", "I64")]),
+        declaration("derived", "Derived", "copyable", [("z_own", "I64"), ("a_own", "I64")],
+                    parents=[("z_parent", "pair"), ("a_parent", "pair")]),
     ]))
     ids = applied["identities"]
     uri = f"llmlang://workspace/{workspace_id}/object"
@@ -2280,10 +2310,12 @@ def check_native_records(client, executable, root, python):
     with server(executable, root / "native-records-import", python) as fresh:
         imported = fresh.call("import_package", {"path": committed["package_path"]})
         assert imported["snapshot_id"] == committed["snapshot_id"]
-        built = build(fresh, imported["snapshot_id"], optimize=True)
-        symbols = {name.split(".")[-1]: symbol for name, symbol in built["exports"].items()}
         source = root / "record-harness.rs"
-        source.write_text(f"""
+        harness = root / "record-harness"
+        for optimize in (False, True):
+            built = build(fresh, imported["snapshot_id"], optimize=optimize)
+            symbols = {name.split(".")[-1]: symbol for name, symbol in built["exports"].items()}
+            source.write_text(f"""
 fn main() {{
     let mut value = llmlang_native::{symbols['make']}();
     assert_eq!(llmlang_native::{symbols['inspect']}(&value), 12);
@@ -2292,13 +2324,17 @@ fn main() {{
     assert_eq!(llmlang_native::{symbols['inspect']}(&value), 32);
     assert_eq!(std::mem::size_of_val(&value), 16);
     assert_eq!(std::mem::align_of_val(&value), 8);
+    for (stop, result, events) in [(0, 4579, 1234), (2, -2, 1), (3, -3, 12)] {{
+        let mut trace = llmlang_native::Record_{ids['linear']} {{ first: 0 }};
+        assert_eq!(llmlang_native::{symbols['initialize_parents']}(&mut trace, stop), result);
+        assert_eq!(trace.first, events);
+    }}
 }}
 """)
-        harness = root / "record-harness"
-        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
-                        f"llmlang_native={built['artifact']}", "-o", harness, source],
-                       check=True, timeout=30)
-        subprocess.run([harness], check=True, timeout=10)
+            subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
+                            f"llmlang_native={built['artifact']}", "-o", harness, source],
+                           check=True, timeout=30)
+            subprocess.run([harness], check=True, timeout=10)
 
         consumer = fresh.call("create_package", {"name": "record_client", "language_version": edition})
         edits = fresh.call("apply_change_set", apply_request(consumer["workspace_id"], 0, "client", [
