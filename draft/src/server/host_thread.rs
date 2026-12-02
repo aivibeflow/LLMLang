@@ -174,6 +174,11 @@ impl Primitive {
                 "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
                 "await_terminal_publication_until_monotonic_deadline_without_taking_result",
             ),
+            "task_completion_block_for" => (
+                "task_completion_block_for", &["completion", "timeout_ms"],
+                "(completion: TaskCompletionRef, timeout_ms: U32) -> Option<Bool>",
+                "block_an_os_thread_until_terminal_publication_or_monotonic_deadline",
+            ),
             "task_run_cancellable_pair_i64" => (
                 "task_run_cancellable_pair_i64", &["first_control", "first", "second_control", "second"],
                 "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64) -> Option<TaskPairOutcomeI64>",
@@ -293,6 +298,7 @@ impl Primitive {
         matches!(
             self.name,
             "thread_join_i64"
+                | "task_completion_block_for"
                 | "thread_run_scoped_i64"
                 | "thread_pthread_join"
                 | "task_run_pair_i64"

@@ -770,6 +770,12 @@ is also due. Expiration returns `false` and leaves the target and its
 result with the executor. A cancellation already pending at dispatch
 settles the waiter as cancelled and removes both registrations.
 
+`builtin::task_completion_block_for(&completion, timeout_ms)` borrows the
+same view from an ordinary OS thread. The result is `Some(true)` for a
+settled task, `Some(false)` when the monotonic timeout expires first, or
+`None` from an active executor or foreign frame. A zero timeout checks
+current readiness. Observing readiness leaves the result with its owner.
+
 The fixture also checks cancellation before body entry, cancellation by
 a sibling after a yield, a parked frame, repeated requests and a normal
 return during cancellation. Scoped join handles and suspending cleanup

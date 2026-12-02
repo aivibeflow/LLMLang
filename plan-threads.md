@@ -236,6 +236,13 @@ The acceptance program checks pending, completed and cancelled outcomes,
 refuses a second claim, and rejects a handle escaping its scope.
 [Stackless handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 
+An ordinary hosted thread can observe terminal readiness with
+`task_completion_block_for`. It waits against a monotonic timeout and
+checks readiness first. A worker driving an executor or entering a
+foreign frame is refused. The movable child fixture imports a readiness
+view into an ordinary thread and checks that the original child handle
+can still claim the single result after the thread observes readiness.
+
 The hosted stackless `task_sleep_for` operation starts a monotonic timer
 when first polled. A zero duration completes immediately. A pending
 sleep parks the computation and removes its timer registration when

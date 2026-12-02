@@ -342,6 +342,7 @@ mod __llmlang_local_tasks {
 
         fn settle(&self, interval: Interval) {
             let waiters = self.state.lock().unwrap().settle(interval);
+            self.changed.notify_all();
             for waiter in waiters.into_values() {
                 waiter.wake();
             }
@@ -377,6 +378,25 @@ mod __llmlang_local_tasks {
     pub fn task_completion_is_ready(completion: &TaskCompletion) -> bool {
         completion.queue.state.lock().unwrap().slots[completion.task].execution
             == Execution::Terminal
+    }
+
+    pub fn task_completion_block_for(completion: &TaskCompletion, timeout_ms: u32) -> Option<bool> {
+        if EXECUTING.get() || FOREIGN.get() || ACTIVE_TASK.get().is_some() {
+            return None;
+        }
+        let deadline = Instant::now() + Duration::from_millis(u64::from(timeout_ms));
+        let queue = &completion.queue;
+        let mut state = queue.state.lock().unwrap();
+        loop {
+            if state.slots[completion.task].execution == Execution::Terminal {
+                return Some(true);
+            }
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Some(false);
+            }
+            state = queue.changed.wait_timeout(state, remaining).unwrap().0;
+        }
     }
 
     struct CompletionWait<'a> {
@@ -527,7 +547,8 @@ mod __llmlang_local_tasks {
                 return false;
             };
             if enqueued {
-                queue.changed.notify_one();
+                // Thread completion waiters share this condition with dispatch.
+                queue.changed.notify_all();
             }
         }
         control.requested.set(true);
@@ -1532,7 +1553,6 @@ mod __llmlang_local_tasks {
                         value
                     };
                     queue.settle(interval);
-                    queue.changed.notify_all();
                     if let Some(value) = value {
                         complete(interval.task, value);
                     }
@@ -1837,7 +1857,13 @@ mod __llmlang_local_tasks {
             let result = task_run_movable_scope_i64(|scope| {
                 let mut completed = task_submit_movable_child_i64(scope, async move {
                     unsafe { *current_errno().unwrap() = 37 };
+                    let current = {
+                        let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
+                        TaskCompletion { queue: Arc::clone(&context.queue), task: context.task }
+                    };
+                    assert_eq!(task_completion_block_for(&current, 0), None);
                     assert!(task_switch_worker().await);
+                    assert_eq!(task_completion_block_for(&current, 0), None);
                     let _cleanup = Cleanup { started, finish };
                     41
                 }).unwrap();
@@ -1846,8 +1872,23 @@ mod __llmlang_local_tasks {
                 cleaning.recv_timeout(Duration::from_secs(5)).unwrap();
                 assert!(!task_completion_is_ready(&first_view));
                 assert_eq!(task_take_movable_result_i64(&mut completed), Ok(None));
+                let (timed_out, timeout_observed) = mpsc::channel();
+                let observer_view = first_view.clone();
+                let observer = std::thread::spawn(move || {
+                    let foreign = enter_foreign();
+                    assert_eq!(task_completion_block_for(&observer_view, 0), None);
+                    drop(foreign);
+                    assert_eq!(task_completion_block_for(&observer_view, 0), Some(false));
+                    let earliest = Instant::now() + Duration::from_millis(1);
+                    assert_eq!(task_completion_block_for(&observer_view, 1), Some(false));
+                    assert!(Instant::now() >= earliest);
+                    timed_out.send(()).unwrap();
+                    assert_eq!(task_completion_block_for(&observer_view, 5_000), Some(true));
+                    assert_eq!(task_completion_block_for(&observer_view, 0), Some(true));
+                });
+                timeout_observed.recv_timeout(Duration::from_secs(5)).unwrap();
                 release.send(()).unwrap();
-                wait_ready(&first_view);
+                observer.join().unwrap();
                 assert!(task_completion_is_ready(&second_view));
                 assert_eq!(task_take_movable_result_i64(&mut completed), Ok(Some(Some(41))));
                 assert_eq!(task_take_movable_result_i64(&mut completed), Err(TaskAlreadyJoined));

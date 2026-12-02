@@ -155,6 +155,15 @@ def check_stackless_handoff(executable, root, python):
                 builtin::task_completion_wait(&view).await;
                 handoff::drain_gate(256i32) as I64
             }"""), *bind("observe_receipt"),
+            function("block_on_receipt", "(view: TaskCompletion) -> I64", """{
+                let initial = builtin::task_completion_block_for(&view, 0u32);
+                handoff::drain_gate(512i32);
+                if initial != Some(false) { return -1i64; }
+                if builtin::task_completion_block_for(&view, 5000u32) == Some(true)
+                    && builtin::task_completion_block_for(&view, 0u32) == Some(true) {
+                    43i64
+                } else { -2i64 }
+            }"""), *bind("block_on_receipt"),
             function("main", "() -> ExitStatus", """{
                 let source = handoff::worker_id();
                 if source <= 0i32 || handoff::tls_exchange(17i32) != 0i32 { return 1; }
@@ -214,6 +223,7 @@ def check_stackless_handoff(executable, root, python):
                     };
                     let view = builtin::task_movable_child_completion(&finished);
                     let other_view = builtin::task_movable_child_completion(&finished);
+                    let thread_view = builtin::task_movable_child_completion(&finished);
                     while handoff::drain_gate(0i32) & 8i32 == 0i32 {}
                     if !builtin::task_submit_movable_i64(scope, handoff::observe_receipt(other_view)) {
                         handoff::drain_gate(16i32);
@@ -225,9 +235,23 @@ def check_stackless_handoff(executable, root, python):
                             && handoff::drain_gate(0i32) & 256i32 == 0i32,
                         _ => false,
                     };
+                    if !pending {
+                        handoff::drain_gate(16i32);
+                        return -2i64;
+                    }
+                    let observer = match builtin::thread_spawn_i64(move || handoff::block_on_receipt(thread_view)) {
+                        Ok(observer) => observer,
+                        Err(_) => {
+                            handoff::drain_gate(16i32);
+                            return -11i64;
+                        }
+                    };
+                    while handoff::drain_gate(0i32) & 512i32 == 0i32 {}
                     handoff::drain_gate(16i32);
-                    if !pending { return -2i64; }
-                    while !builtin::task_completion_is_ready(&view) {}
+                    match builtin::thread_join_i64(observer) {
+                        Ok(43i64) => {},
+                        _ => return -12i64,
+                    }
                     match builtin::task_take_movable_result_i64(&mut finished) {
                         Ok(Some(Some(41i64))) => {},
                         _ => return -4i64,
@@ -270,6 +294,15 @@ def check_stackless_handoff(executable, root, python):
             ],
         ), succeeds=False)
         assert "movable scope requires a one-argument admission closure" in invalid_closure["message"], invalid_closure
+        blocking_worker = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], edited["revision"], "blocking-completion-worker", [
+                {**function("invalid", "async (view: TaskCompletion) -> I64", """{
+                    builtin::task_completion_block_for(&view, 0u32);
+                    0i64
+                }"""), "provided_contract": edited["identities"]["plain"]},
+            ],
+        ), succeeds=False)
+        assert "can block the OS thread and requires a synchronous body" in blocking_worker["message"], blocking_worker
         for label, body, expected in (
             ("fls-arity", "{ builtin::task_local_with_i64(|| 1i64); 0i64 }",
              "task-local access requires one scoped parameter name"),
@@ -302,6 +335,7 @@ def check_stackless_handoff(executable, root, python):
             ("task_close_movable_admission", False), ("task_cancel_movable_scope", False),
             ("task_submit_movable_child_i64", False), ("task_movable_child_completion", False),
             ("task_take_movable_result_i64", False),
+            ("task_completion_block_for", True),
         ]:
             row = boundaries[f"builtin__{operation}"]
             assert row["status"] == "ASSUMED", row
