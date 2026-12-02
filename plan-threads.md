@@ -257,6 +257,10 @@ The hosted admission probe refuses an incompatible destination before
 entry. The source drops the cold capture once, and the readiness
 channel closes before publishing a completion or cancellation
 capability. A subsequent admitted handoff can use the same control.
+The [stackless fixture](draft/build/server/tests/local_tasks_target.py)
+executes generated stackless ELF artifacts without fiber switch or
+bootstrap symbols. Its configuration check rejects both movable fiber
+drivers when the stackful build flag is absent.
 
 The [source fixture](draft/build/server/tests/pinned_fiber_target.py)
 declares recursive scalar providers with `effects(suspends, movable)`.

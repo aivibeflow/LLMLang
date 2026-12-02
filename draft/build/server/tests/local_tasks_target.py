@@ -1,5 +1,6 @@
 """Check the local executor protocol and authored stackless computations."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -235,7 +236,14 @@ def check_local_tasks(executable, root, python):
         for optimize in (False, True):
             args = {"snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize}
             artifact = client.call("build_package", args)["artifact"]
-            subprocess.run([artifact], check=True, timeout=10)
+            level = 3 if optimize else 0
+            with step("command", f"run-generated-stackless-O{level}"):
+                subprocess.run([artifact], check=True, timeout=10)
+            with step("command", f"inspect-generated-stackless-O{level}"):
+                symbols = subprocess.check_output(["readelf", "--wide", "--syms", artifact],
+                                                  text=True, timeout=5)
+                assert "__llmlang_fiber_switch" not in symbols, symbols
+                assert "__llmlang_fiber_bootstrap" not in symbols, symbols
             c_shared = client.call("build_package", {**args, "artifact_kind": "c_shared"})
             run_foreign_probe(root, c_shared)
             run_busy_foreign_probe(root, c_shared, optimize)
@@ -289,8 +297,29 @@ def run_busy_foreign_probe(root, output, optimize):
 def check_protocol(root):
     compiler = os.environ.get("RUSTC", "rustc")
     runtime = Path(__file__).resolve().parents[3] / "src/server/native_local_tasks.rs"
+    unavailable = ("task_run_movable_fiber_i64", "task_run_cancellable_movable_fiber_pair_i64")
+    probe = root / "disabled-stackful-entry.rs"
+    probe.write_text(
+        f'include!("{runtime}");\n'
+        f'use __llmlang_local_tasks::{{{", ".join(unavailable)}}};\n'
+        'fn main() {}\n',
+        encoding="utf-8",
+    )
     for optimize in ("0", "3"):
         harness = root / f"task-protocol-{optimize}"
-        subprocess.run([compiler, "--edition=2021", "--test", "-C", f"opt-level={optimize}", runtime,
-                        "-o", harness], check=True, timeout=30)
-        subprocess.run([harness, "--test-threads=1"], check=True, timeout=10)
+        flags = [compiler, "--edition=2021", "-C", f"opt-level={optimize}"]
+        with step("compiler", f"rustc-stackless-protocol-O{optimize}"):
+            subprocess.run([*flags, "--test", runtime, "-o", harness], check=True, timeout=30)
+        with step("command", f"run-stackless-protocol-O{optimize}"):
+            subprocess.run([harness, "--test-threads=1"], check=True, timeout=10)
+        with step("compiler", f"reject-disabled-movable-entry-O{optimize}"):
+            rejected = subprocess.run(
+                [*flags, "--emit=metadata", "--error-format=json", probe,
+                 "-o", root / f"disabled-stackful-entry-{optimize}.rmeta"],
+                capture_output=True, text=True, timeout=30,
+            )
+            diagnostics = [json.loads(line) for line in rejected.stderr.splitlines()]
+            unresolved = [item for item in diagnostics if (item.get("code") or {}).get("code") == "E0432"]
+            assert rejected.returncode == 1 and len(unresolved) == 1, rejected.stderr
+            assert all(name in unresolved[0]["message"] for name in unavailable), rejected.stderr
+            assert "llmlang_stackful" in unresolved[0]["rendered"], rejected.stderr
