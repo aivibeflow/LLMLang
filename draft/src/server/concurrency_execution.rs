@@ -38,32 +38,74 @@ struct Operation {
     kind: Access,
 }
 
-#[derive(Clone, Copy, Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum Access {
     Load,
-    Store { value: i64 },
-    FetchAdd { value: i64 },
+    Store {
+        value: StoreOperand,
+    },
+    #[serde(skip)]
+    ComputedStore {
+        read: usize,
+        arithmetic: StoreArithmetic,
+    },
+    FetchAdd {
+        value: i64,
+    },
     Fence,
     CompareExchange(Comparison),
 }
 
+#[derive(Clone, Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum StoreOperand {
+    Literal(i64),
+    Add { read: String, add: i64 },
+    Subtract { read: String, subtract: i64 },
+}
+
+#[derive(Clone, Copy)]
+enum StoreArithmetic {
+    Add(i64),
+    Subtract(i64),
+}
+
+impl StoreArithmetic {
+    fn candidate_value(self, value: u64) -> u64 {
+        match self {
+            Self::Add(delta) => value.wrapping_add(delta as u64),
+            Self::Subtract(delta) => value.wrapping_sub(delta as u64),
+        }
+    }
+
+    fn checked_value(self, value: i64) -> Option<i64> {
+        match self {
+            Self::Add(delta) => value.checked_add(delta),
+            Self::Subtract(delta) => value.checked_sub(delta),
+        }
+    }
+}
+
 impl Access {
-    fn is_read(self) -> bool {
+    fn is_read(&self) -> bool {
         matches!(
             self,
             Self::Load | Self::FetchAdd { .. } | Self::CompareExchange(_)
         )
     }
 
-    fn is_write(self) -> bool {
+    fn is_write(&self) -> bool {
         matches!(
             self,
-            Self::Store { .. } | Self::FetchAdd { .. } | Self::CompareExchange(_)
+            Self::Store { .. }
+                | Self::ComputedStore { .. }
+                | Self::FetchAdd { .. }
+                | Self::CompareExchange(_)
         )
     }
 
-    fn is_rmw(self) -> bool {
+    fn is_rmw(&self) -> bool {
         matches!(self, Self::FetchAdd { .. } | Self::CompareExchange(_))
     }
 }
@@ -289,7 +331,9 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
             name: format!("init:{name}"),
             location: Some(location),
             order: None,
-            access: Access::Store { value },
+            access: Access::Store {
+                value: StoreOperand::Literal(value),
+            },
         });
     }
     let initial_count = events.len();
@@ -301,7 +345,7 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                 return Err("event names must be distinct and cannot use the init: prefix".into());
             }
             let current = events.len();
-            let (access, order) = match op.kind {
+            let (access, order) = match op.kind.clone() {
                 Access::CompareExchange(comparison) if comparison.valid_orders() => {
                     comparisons.push((current, comparison));
                     (Access::Load, comparison.failure)
@@ -309,7 +353,7 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                 Access::CompareExchange(_) => {
                     return Err(format!("invalid comparison order pair for {}", op.name));
                 }
-                access => match (access, op.order) {
+                access => match (&access, op.order) {
                     (
                         Access::Load,
                         Some(order @ (Order::Relaxed | Order::Acquire | Order::SeqCst)),
@@ -318,12 +362,38 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                         Access::Store { .. },
                         Some(order @ (Order::Relaxed | Order::Release | Order::SeqCst)),
                     )
-                    | (Access::FetchAdd { .. }, Some(order @ Order::Relaxed))
+                    | (Access::FetchAdd { .. }, Some(order))
                     | (Access::Fence, Some(order @ (Order::Release | Order::Acquire))) => {
                         (access, order)
                     }
                     _ => return Err(format!("invalid access order for {}", op.name)),
                 },
+            };
+            let computed = match &access {
+                Access::Store {
+                    value: StoreOperand::Add { read, add },
+                } => Some((read, StoreArithmetic::Add(*add))),
+                Access::Store {
+                    value: StoreOperand::Subtract { read, subtract },
+                } => Some((read, StoreArithmetic::Subtract(*subtract))),
+                _ => None,
+            };
+            let access = if let Some((read, arithmetic)) = computed {
+                let source = (first..current)
+                    .find(|&id| {
+                        events[id].name == *read
+                            && matches!(events[id].access, Access::Load)
+                            && !comparisons.iter().any(|&(comparison, _)| comparison == id)
+                    })
+                    .ok_or_else(|| {
+                        format!("computed store requires an earlier named load: {read}")
+                    })?;
+                Access::ComputedStore {
+                    read: source,
+                    arithmetic,
+                }
+            } else {
+                access
             };
             let location = if matches!(access, Access::Fence) {
                 if order == Order::Release {
@@ -387,6 +457,47 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
 }
 
 impl Explorer<'_> {
+    fn write_value(
+        &self,
+        write: usize,
+        source_by_read: &[usize; MAX_EVENTS],
+        writes: &mut [Option<u64>; MAX_EVENTS],
+        visiting: u32,
+    ) -> Option<u64> {
+        if let Some(value) = writes[write] {
+            return Some(value);
+        }
+        let flag = 1 << write;
+        if visiting & flag != 0 {
+            return None;
+        }
+        let pending = visiting | flag;
+        // Resolve operands through read-from. Check signed overflow after
+        // rejecting candidates with inconsistent comparisons.
+        let value = match &self.events[write].access {
+            Access::Store {
+                value: StoreOperand::Literal(value),
+            } => *value as u64,
+            Access::ComputedStore { read, arithmetic } => {
+                let source_value =
+                    self.write_value(source_by_read[*read], source_by_read, writes, pending)?;
+                arithmetic.candidate_value(source_value)
+            }
+            Access::FetchAdd { value } => self
+                .write_value(source_by_read[write], source_by_read, writes, pending)?
+                .wrapping_add(*value as u64),
+            Access::CompareExchange(comparison) => {
+                // Equality with the observed value justifies the existence
+                // of this write, even though its value is a literal.
+                self.write_value(source_by_read[write], source_by_read, writes, pending)?;
+                comparison.desired as u64
+            }
+            _ => unreachable!("modification order contains only validated writes"),
+        };
+        writes[write] = Some(value);
+        Some(value)
+    }
+
     fn choose_comparisons(&mut self, choice: usize) -> Result<(), String> {
         let Some(&(id, comparison)) = self.comparisons.get(choice) else {
             return if self.mo.is_empty() {
@@ -474,8 +585,10 @@ impl Explorer<'_> {
     ) -> Result<(), String> {
         let mut sw = Relation::default();
         let mut read_rank = [0; MAX_EVENTS];
+        let mut source_by_read = [0; MAX_EVENTS];
         for (&read, &source) in self.reads.iter().zip(sources) {
             read_rank[read] = ranks[source];
+            source_by_read[read] = source;
             // The read-from link also couples release fences sequenced before
             // its source to acquire fences sequenced after the read.
             let mut sinks = self.sb.0[read] & self.acquire_fences;
@@ -523,7 +636,7 @@ impl Explorer<'_> {
                 } else {
                     read_rank[event]
                 };
-                let next = self.events[after].access;
+                let next = &self.events[after].access;
                 if next.is_write() && prior >= ranks[after]
                     || next.is_read() && prior > read_rank[after]
                 {
@@ -534,35 +647,42 @@ impl Explorer<'_> {
         let Some(sc) = self.sequential_order(&sw, &hb, sources, ranks) else {
             return Ok(());
         };
-        let mut writes = [0u64; MAX_EVENTS];
-        for order in &self.mo {
-            let mut last = 0u64;
-            for &write in order {
-                last = match self.events[write].access {
-                    Access::Store { value } => value as u64,
-                    Access::FetchAdd { value } => last.wrapping_add(value as u64),
-                    Access::CompareExchange(comparison) => comparison.desired as u64,
-                    Access::Load | Access::Fence => {
-                        unreachable!("modification order contains only writes")
-                    }
-                };
-                writes[write] = last;
+        let mut writes = [None; MAX_EVENTS];
+        for &write in self.mo.iter().flatten() {
+            if self
+                .write_value(write, &source_by_read, &mut writes, 0)
+                .is_none()
+            {
+                // This read-from selection would make a write justify itself.
+                return Ok(());
             }
         }
         for &(id, comparison) in &self.comparisons {
-            let location = self.events[id].location.expect("comparison has a location");
-            let old = writes[self.mo[location][read_rank[id]]];
+            let old = writes[source_by_read[id]].expect("comparison source has a value");
             let equal = old == comparison.expected as u64;
             let succeeded = self.successes & (1 << id) != 0;
             if succeeded && !equal || !succeeded && equal && !comparison.weak {
                 return Ok(());
             }
         }
+        for event in self.events.iter() {
+            if let Access::ComputedStore { read, arithmetic } = event.access {
+                let old = writes[source_by_read[read]].expect("computed store source has a value");
+                if arithmetic.checked_value(old as i64).is_none() {
+                    return Err("the computed store operand can overflow I64".into());
+                }
+            }
+        }
         let observed = self
             .reads
             .iter()
             .zip(sources)
-            .map(|(&read, &source)| (self.events[read].name.as_str(), writes[source]))
+            .map(|(&read, &source)| {
+                (
+                    self.events[read].name.as_str(),
+                    writes[source].expect("read source has a value"),
+                )
+            })
             .collect::<Vec<_>>();
         let comparisons = self
             .comparisons
@@ -799,6 +919,69 @@ mod tests {
     }
 
     #[test]
+    fn fetch_add_uses_the_acquire_and_release_halves_of_its_order() {
+        for (thread, index, without_half) in [(0, 0, "release"), (1, 1, "acquire")] {
+            let mut fixture = publication("acquire");
+            let operation = &mut fixture["threads"][thread][index];
+            operation["kind"] = json!("fetch_add");
+            operation["order"] = json!("acq_rel");
+            operation["value"] = json!(1);
+            let ordered = outcomes(&execution(fixture.clone())).unwrap();
+            assert_eq!(ordered.keys().copied().collect::<Vec<_>>(), [-1, 0, 1, 3]);
+            let witness = ordered[&3].as_ref().unwrap();
+            assert_eq!(json!(witness.sw), json!([["publish", "ready"]]));
+            assert!(witness.hb.contains(&("write".into(), "value".into())));
+
+            fixture["threads"][thread][index]["order"] = json!(without_half);
+            let one_sided = outcomes(&execution(fixture)).unwrap();
+            let stale = one_sided[&2].as_ref().unwrap();
+            assert!(stale.sw.is_empty());
+            assert!(stale.rf.contains(&("value".into(), "init:data".into())));
+        }
+    }
+
+    #[test]
+    fn seq_cst_fetch_add_orders_both_components_as_one_event() {
+        let mut fixture = json!({
+            "locations": {"x": 0, "y": 0},
+            "threads": [
+                [
+                    {"kind": "store", "name": "write-x", "location": "x", "order": "seq_cst", "value": 1},
+                    {"kind": "fetch_add", "name": "add-y", "location": "y", "order": "seq_cst", "value": 1},
+                ],
+                [
+                    {"kind": "store", "name": "write-y", "location": "y", "order": "seq_cst", "value": 1},
+                    {"kind": "load", "name": "read-x", "location": "x", "order": "seq_cst"},
+                ],
+            ],
+            "result": {"read": "add-y"},
+            "start_failure_result": -1,
+        });
+        let result = outcomes(&execution(fixture.clone())).unwrap();
+        let zero = result[&0].as_ref().unwrap();
+        assert_eq!(
+            json!(zero.rf),
+            json!([["add-y", "init:y"], ["read-x", "write-x"]])
+        );
+        assert_eq!(
+            json!(zero.sc),
+            json!(["write-x", "add-y", "write-y", "read-x"])
+        );
+
+        fixture["threads"][0][1]["order"] = json!("acq_rel");
+        let control = outcomes(&execution(fixture)).unwrap();
+        let both_initial = control[&0].as_ref().unwrap();
+        assert_eq!(
+            json!(both_initial.rf),
+            json!([["add-y", "init:y"], ["read-x", "init:x"]])
+        );
+        assert_eq!(
+            json!(both_initial.sc),
+            json!(["write-y", "read-x", "write-x"])
+        );
+    }
+
+    #[test]
     fn fetch_add_returns_the_old_value_and_wraps_the_write() {
         let results = outcomes(&execution(json!({
             "locations": {"x": i64::MAX},
@@ -846,6 +1029,51 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn seq_cst_comparison_failures_participate_in_the_global_order() {
+        let mut fixture = json!({
+            "locations": {"x": 0, "y": 0},
+            "threads": [
+                [
+                    {"kind": "store", "name": "write-x", "location": "x", "order": "seq_cst", "value": 1},
+                    {"kind": "compare_exchange", "name": "read-y", "location": "y",
+                     "expected": 7, "desired": 2, "success": "seq_cst", "failure": "seq_cst", "weak": false},
+                ],
+                [
+                    {"kind": "store", "name": "write-y", "location": "y", "order": "seq_cst", "value": 1},
+                    {"kind": "compare_exchange", "name": "read-x", "location": "x",
+                     "expected": 7, "desired": 2, "success": "seq_cst", "failure": "seq_cst", "weak": false},
+                ],
+            ],
+            "result": {"read": "read-y"},
+            "start_failure_result": -1,
+        });
+        let result = outcomes(&execution(fixture.clone())).unwrap();
+        let zero = result[&0].as_ref().unwrap();
+        assert_eq!(
+            json!(zero.comparisons),
+            json!([["read-y", false], ["read-x", false]])
+        );
+        assert_eq!(
+            json!(zero.rf),
+            json!([["read-y", "init:y"], ["read-x", "write-x"]])
+        );
+        assert_eq!(
+            json!(zero.sc),
+            json!(["write-x", "read-y", "write-y", "read-x"])
+        );
+
+        fixture["threads"][0][1]["failure"] = json!("acquire");
+        fixture["threads"][1][1]["failure"] = json!("acquire");
+        let control = outcomes(&execution(fixture)).unwrap();
+        let both_initial = control[&0].as_ref().unwrap();
+        assert_eq!(
+            json!(both_initial.rf),
+            json!([["read-y", "init:y"], ["read-x", "init:x"]])
+        );
+        assert_eq!(json!(both_initial.sc), json!(["write-x", "write-y"]));
     }
 
     #[test]
@@ -915,6 +1143,114 @@ mod tests {
     }
 
     #[test]
+    fn computed_store_copies_a_source_value_and_disallows_self_justifying_cycles() {
+        let mut fixture = json!({
+            "locations": {"x": 7, "y": 4},
+            "threads": [
+                [
+                    {"kind": "load", "name": "read-x", "location": "x", "order": "relaxed"},
+                    {"kind": "store", "name": "write-y", "location": "y", "order": "relaxed",
+                     "value": {"read": "read-x", "add": 0}},
+                    {"kind": "load", "name": "observe", "location": "y", "order": "relaxed"},
+                ],
+                [
+                    {"kind": "load", "name": "read-y", "location": "y", "order": "relaxed"},
+                    {"kind": "store", "name": "write-x", "location": "x", "order": "relaxed",
+                     "value": {"read": "read-y", "add": 0}},
+                ],
+            ],
+            "result": {"read": "observe"},
+            "start_failure_result": -1,
+        });
+        let cycle = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(cycle.keys().copied().collect::<Vec<_>>(), [-1, 4, 7]);
+        fixture["threads"][1][1]["value"] = json!(9);
+        let independent = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(independent.keys().copied().collect::<Vec<_>>(), [-1, 7, 9]);
+        let sources = &independent[&9].as_ref().unwrap().rf;
+        assert!(sources.contains(&("read-x".into(), "write-x".into())));
+        assert!(sources.contains(&("observe".into(), "write-y".into())));
+
+        fixture["threads"][0][1]["value"]["add"] = json!(1);
+        let offset = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(offset.keys().copied().collect::<Vec<_>>(), [-1, 8, 10]);
+        assert_eq!(offset[&10].as_ref().unwrap().rf, *sources);
+
+        fixture["threads"][1][1]["value"] = json!(i64::MAX);
+        assert!(matches!(
+            outcomes(&execution(fixture)), Err(reason) if
+            reason == "the computed store operand can overflow I64"
+        ));
+    }
+
+    #[test]
+    fn subtracts_the_minimum_literal_only_when_the_result_fits() {
+        let mut fixture = json!({
+            "locations": {"x": i64::MIN, "y": 0},
+            "threads": [[
+                {"kind": "load", "name": "old", "location": "x", "order": "relaxed"},
+                {"kind": "store", "name": "write", "location": "y", "order": "relaxed",
+                 "value": {"read": "old", "subtract": i64::MIN}},
+                {"kind": "load", "name": "new", "location": "y", "order": "relaxed"},
+            ], []],
+            "result": {"read": "new"},
+            "start_failure_result": -1,
+        });
+        let result = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(result.keys().copied().collect::<Vec<_>>(), [-1, 0]);
+        assert_eq!(
+            result[&0].as_ref().unwrap().rf,
+            [
+                ("old".into(), "init:x".into()),
+                ("new".into(), "write".into())
+            ]
+        );
+
+        fixture["locations"]["x"] = json!(0);
+        assert!(matches!(
+            outcomes(&execution(fixture)), Err(reason) if
+            reason == "the computed store operand can overflow I64"
+        ));
+    }
+
+    #[test]
+    fn successful_comparison_cannot_justify_its_own_expected_value() {
+        let mut fixture = json!({
+            "locations": {"x": 0, "y": 0},
+            "threads": [
+                [
+                    {"kind": "load", "name": "r", "location": "y", "order": "relaxed"},
+                    {"kind": "store", "name": "wx", "location": "x", "order": "relaxed",
+                     "value": {"read": "r", "add": 0}},
+                ],
+                [
+                    {"kind": "compare_exchange", "name": "cas", "location": "x",
+                     "success": "relaxed", "failure": "relaxed", "weak": false,
+                     "expected": 1, "desired": 1},
+                    {"kind": "load", "name": "s", "location": "x", "order": "relaxed"},
+                    {"kind": "store", "name": "wy", "location": "y", "order": "relaxed",
+                     "value": {"read": "s", "add": 0}},
+                ],
+            ],
+            "result": {"read": "r"},
+            "start_failure_result": -1,
+        });
+        let cyclic = outcomes(&execution(fixture.clone())).unwrap();
+        assert_eq!(cyclic.keys().copied().collect::<Vec<_>>(), [-1, 0]);
+        assert_eq!(
+            cyclic[&0].as_ref().unwrap().comparisons,
+            [("cas".into(), false)]
+        );
+
+        fixture["locations"]["x"] = json!(1);
+        let seeded = outcomes(&execution(fixture)).unwrap();
+        assert_eq!(seeded.keys().copied().collect::<Vec<_>>(), [-1, 0, 1]);
+        let first = seeded[&1].as_ref().unwrap();
+        assert_eq!(first.comparisons, [("cas".into(), true)]);
+        assert!(first.rf.contains(&("cas".into(), "init:x".into())));
+    }
+
+    #[test]
     fn preserves_start_failure_precedence_and_rejects_overflow_and_event_bound() {
         let mut fixture = publication("acquire");
         fixture["result"] = json!({"constant": -1});
@@ -981,7 +1317,7 @@ mod tests {
             Ok::<_, serde_json::Error>(count)
         })
         .unwrap();
-        assert_eq!(count, 38_416 + 16 + 78 + 8);
+        assert_eq!(count, 38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 59 + 2);
         println!("Compared {count} executions and exact first witnesses");
     }
 }

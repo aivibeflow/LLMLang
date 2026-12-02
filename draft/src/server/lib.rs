@@ -58,6 +58,14 @@ use std::process::{Command, Stdio};
 
 const VERSIONS: &[&str] = llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS;
 const BUILTIN: &str = "builtin";
+const ARCHIVED_BUILTIN_0_3_1: &str =
+    "88afae0820d984e60858742199ebbc02ed427fd5005d69639e66f19b808a234d";
+const ARCHIVED_BUILTIN_0_3_4: &str =
+    "ecc764dcc9e266786ef6141c1821dd307a4a5dec5390085e80e4143e4f3449c6";
+const ARCHIVED_CRC32C_IMPL: &str =
+    "2ad23b5cda3d5ad22af5069609ddde9af9e603583ef52f4f30492aad6086dde0";
+const ARCHIVED_EXTRQ_IMPL: &str =
+    "a4c388660d3ba4a200bd974b527a4bbaf4ffefee801bd0a78a3875862d4811cf";
 type Result<T> = std::result::Result<T, ServerError>;
 
 #[derive(Debug)]
@@ -139,6 +147,15 @@ fn serialize_program_tables<S: serde::Serializer>(tables: &Tables, output: S) ->
 }
 
 impl Program {
+    fn is_archived_builtin_with_retired_simd(&self) -> Result<bool> {
+        let expected = match (self.name.as_str(), self.selection.version.as_deref()) {
+            (BUILTIN, Some("0.3.1")) => ARCHIVED_BUILTIN_0_3_1,
+            (BUILTIN, Some("0.3.4")) => ARCHIVED_BUILTIN_0_3_4,
+            _ => return Ok(false),
+        };
+        Ok(snapshot_id(self)? == expected)
+    }
+
     fn package(&self) -> Package {
         Package::with_tables(self.manifest.clone(), self.tables.clone())
     }
@@ -195,7 +212,16 @@ pub struct Server {
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
     principal_uid: u32,
     state: State,
-    _lock: File,
+    _lock: StateDirectoryLock,
+}
+
+struct StateDirectoryLock(File);
+
+impl Drop for StateDirectoryLock {
+    fn drop(&mut self) {
+        // A concurrent subprocess can retain the file description until exec.
+        let _ = FileExt::unlock(&self.0);
+    }
 }
 
 enum Backend<P> {
@@ -281,6 +307,7 @@ impl Server {
             .open(root.join("lock"))?;
         lock.try_lock_exclusive()
             .map_err(|_| conflict("state directory is already in use"))?;
+        let lock = StateDirectoryLock(lock);
         fs::create_dir_all(root.join("packages"))?;
         fs::create_dir_all(root.join("artifacts"))?;
         let server = Self {
@@ -506,9 +533,9 @@ impl Server {
                     == manifest.language_component_registry_digest;
             let registered_system_package = matches!(
                 (name.as_str(), pin.as_str(), id.as_str()),
-                ("builtin", "0.3.1", "88afae0820d984e60858742199ebbc02ed427fd5005d69639e66f19b808a234d")
+                ("builtin", "0.3.1", ARCHIVED_BUILTIN_0_3_1)
                     | ("linux.syscalls", "v6.12-2", "ea3ff6587897e4688f9ca4ed397bdcbb8ded83bc959711704b39c7044fc2d363")
-                    | ("builtin", "0.3.4", "ecc764dcc9e266786ef6141c1821dd307a4a5dec5390085e80e4143e4f3449c6")
+                    | ("builtin", "0.3.4", ARCHIVED_BUILTIN_0_3_4)
                     | ("linux.syscalls", "v6.12-5", "25ae0cdbd6c0f51d68de22230ef98190da311dae7fa3c646368cb7719094304e")
                     | ("builtin", "0.3.5", "09113840a7cbe79e84c6dc9b8f5cca2739f75073adbafe1155e7d9d8da368078")
                     | ("linux.syscalls", "v6.12-6", "710de09750836598064226976fb3b3bdc50248c5651629eb7fdca986ba37779e")
@@ -930,6 +957,12 @@ impl Server {
             if let Some(error) = missing {
                 return Err(error);
             }
+        }
+        if program.is_archived_builtin_with_retired_simd()? {
+            return Err(ServerError::new(
+                "MissingImplementation",
+                "archived builtin exports retired SIMD providers",
+            ));
         }
         let mut owners = BTreeMap::new();
         if !package.tables["structures"].is_empty() {
@@ -2150,8 +2183,31 @@ impl Server {
     }
 }
 
+fn is_archived_scalar_simd(row: &Value) -> bool {
+    let (body, signature) = match row["impl_hash"].as_str() {
+        Some(ARCHIVED_CRC32C_IMPL) => (
+            "{ builtin__simd_crc32c_u32(accumulator, word) }",
+            "3006b7e26567660547cb943ab368faa15c0491ba7446ed97847e7b87bfeff81c",
+        ),
+        Some(ARCHIVED_EXTRQ_IMPL) => (
+            "{ builtin__simd_extrq_u64(word, index, length) }",
+            "a363e02f8a3075cd6fee17d7c8d6f16a52e8223b06be9f6a9d03ec306ef9d302",
+        ),
+        _ => return false,
+    };
+    row["canonical_body"] == body
+        && row["function_signature_hash"] == signature
+        && row["provided_contract_hash"]
+            == "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"
+        && row["arch"] == "x86_64"
+        && row["os"] == "linux"
+}
+
 fn check_builtin_access(program: &Program) -> Result<()> {
     for row in program.tables["functions"].values() {
+        if is_archived_scalar_simd(row) && !program.is_archived_builtin_with_retired_simd()? {
+            return Err(validation("retired SIMD provider requires an exact registered builtin archive"));
+        }
         let body = &row["canonical_body"];
         let generic = row["function_signature_hash"].as_str()
             .and_then(|id| program.tables["function_signatures"].get(id))
@@ -2577,6 +2633,59 @@ mod tests {
     }
 
     #[test]
+    fn archived_builtin_preserves_retired_simd_without_a_proof_or_build() {
+        check_archived_builtin("0.3.1", ARCHIVED_BUILTIN_0_3_1, &[ARCHIVED_CRC32C_IMPL, ARCHIVED_EXTRQ_IMPL]);
+        check_archived_builtin("0.3.4", ARCHIVED_BUILTIN_0_3_4, &[ARCHIVED_CRC32C_IMPL]);
+    }
+
+    fn check_archived_builtin(version: &str, snapshot: &str, retired: &[&str]) {
+        let directory = private_state_directory();
+        let python = directory.path().join("unavailable-python");
+        let mut server = Server::open_default(directory.path(), python.to_str().unwrap(), None).unwrap();
+        let archive = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../packages/builtin-{version}"));
+        let imported = server.call("import_package", json!({"path": archive})).unwrap();
+        assert_eq!(imported["snapshot_id"], snapshot);
+        assert_eq!(imported["verification_status"], "unchecked");
+
+        let error = server.call("build_package", json!({
+            "snapshot_id": snapshot,
+            "target": "linux-x86_64",
+        })).unwrap_err();
+        assert_eq!(error.code, "MissingImplementation");
+        assert!(fs::read_dir(server.root.join("artifacts")).unwrap().next().is_none());
+
+        let program = &server.state.snapshots[snapshot];
+        let package = server.validate(program).unwrap();
+        let roots: BTreeSet<_> = retired.iter().copied().collect();
+        let proof = server.backend("verify", program, &package, Some(&roots)).unwrap();
+        let boundaries = proof["report"]["primitive_boundaries"].as_array().unwrap();
+        assert_eq!(boundaries.len(), roots.len());
+        for boundary in boundaries {
+            assert!(roots.contains(boundary["implementation_hash"].as_str().unwrap()));
+            assert_eq!(boundary["status"], "UNSUPPORTED");
+            assert!(boundary.get("primitive_contract_hash").is_none());
+        }
+        assert_eq!(proof["ok"], false);
+
+        let mut lookalike = program.clone();
+        let mut extra = package.tables["functions"][ARCHIVED_CRC32C_IMPL].clone();
+        extra["canonical_body"] = json!("{ return accumulator; }");
+        let signature = package.function_signature(&extra).unwrap();
+        let id = changes::function_identity(
+            &signature.typed,
+            &extra["canonical_body"],
+            extra["provided_contract_hash"].as_str().unwrap(),
+            native::LINUX_X86_64,
+        ).unwrap();
+        extra["impl_hash"] = json!(id);
+        lookalike.tables.get_mut("functions").unwrap().insert(id, extra);
+        let Err(error) = server.validate(&lookalike) else {
+            panic!("a different package must not admit the retired wrapper");
+        };
+        assert_eq!(error.message, "retired SIMD provider requires an exact registered builtin archive");
+    }
+
+    #[test]
     fn rejects_unregistered_legacy_system_snapshot_with_matching_name_and_version() {
         let directory = private_state_directory();
         let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -2756,9 +2865,16 @@ mod tests {
         )
         .unwrap();
         publish_new(&staged, &destination).unwrap();
+        // The extra descriptor models what a concurrent fork retains until exec.
+        let inherited_lock = server._lock.0.try_clone().unwrap();
+        let Err(error) = Server::open(directory.path(), "python3", &backend) else {
+            panic!("a live server must retain its state lock");
+        };
+        assert_eq!(error.code, "Conflict");
         drop(server);
 
         let server = Server::open(directory.path(), "python3", &backend).unwrap();
+        drop(inherited_lock);
         assert!(server.state.snapshots.contains_key(&id));
         assert!(destination.is_dir());
         assert!(!server.root.join("pending.json").exists());

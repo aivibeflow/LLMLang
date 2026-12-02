@@ -236,6 +236,17 @@ The acceptance program checks pending, completed and cancelled outcomes,
 refuses a second claim, and rejects a handle escaping its scope.
 [Stackless handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 
+The hosted stackless `task_sleep_for` operation starts a monotonic timer
+when first polled. A zero duration completes immediately. A pending
+sleep parks the computation and removes its timer registration when
+the computation is cancelled. The local executor fixture exercises
+zero and positive durations after a fresh package import.
+[Local tasks fixture](draft/build/server/tests/local_tasks_target.py)
+The handoff fixture sleeps on each worker while retaining task-local
+values. The native cancellation test waits for a registered timer on
+the destination before cancelling. It checks timer removal, one cleanup
+with the same task-local addresses, and a cancelled result after cleanup.
+
 ## T14. Implement movable stackful fibers on the initial target
 
 **Implement.** Establish a transfer-safe variant of the structured stackful effect. At each potentially suspending call site and park, compute the values and drop obligations live across suspension. Require transferable live state in the current frame and a compatible checked summary for the callee. Propagate this condition through recursive components and callable types so every suspended LLMLang frame is covered. An unknown indirect target cannot supply the summary. Reject unaudited suspending providers, live C frames and OS-thread-affine values. Keep the stack allocation fixed and transfer the continuation only after the old worker releases the execution right. Restore task-local context before resuming. Model TLS as a property of the receiving thread, leaving the target thread pointer under the OS TLS ABI. Validate platform details such as context and unwind metadata, stack protection and applicable hardening. Treat unavailable transfer support as a target capability error.
@@ -249,6 +260,18 @@ observe the same frame address, the receiving thread's TLS value and
 ordered frame destruction on that thread. An injected active shadow
 stack refuses the handoff and leaves the suspended context available
 for resumption on its original thread.
+Separate source, fiber and destination rounding modes check that
+transfer preserves the fiber's MXCSR and x87 controls and restores
+each worker's controls. The refusal probe verifies control restoration
+when the source resumes the returned context.
+The hosted admission probe refuses an incompatible destination before
+entry. The source drops the cold capture once, and the readiness
+channel closes before publishing a completion or cancellation
+capability. A subsequent admitted handoff can use the same control.
+The [stackless fixture](draft/build/server/tests/local_tasks_target.py)
+executes generated stackless ELF artifacts without fiber switch or
+bootstrap symbols. Its configuration check rejects both movable fiber
+drivers when the stackful build flag is absent.
 
 The [source fixture](draft/build/server/tests/pinned_fiber_target.py)
 declares recursive scalar providers with `effects(suspends, movable)`.
@@ -256,9 +279,16 @@ declares recursive scalar providers with `effects(suspends, movable)`.
 `task_fiber_switch_worker` transfers the suspended stack once. The
 compiler requires movable direct providers throughout the suspended
 call chain and rejects references and indirect calls in these frames.
+The [C archive fixture](draft/build/server/tests/c_import_target.py)
+rejects a movable C import signature and a call to a bound C import
+from a movable frame. The same archive links for synchronous callers.
 The native test checks worker identities, the address and value of
 task-local errno, and ordered frame destruction on the new worker.
-The source fixture yields repeatedly on both sides of the handoff.
+The source fixture consumes signed integer and Boolean values after
+repeated yields on both sides of the handoff. A pinned entry can use
+a live stack reference after yielding twice. The movable checker
+rejects the same body, a reference dereferenced after handoff, and
+an indirect callable used after handoff.
 The native probes verify that each yield keeps the current owner, that
 a stale source wake cannot requeue a parked destination fiber, and
 that competing wakes for its current wait resume it once.
@@ -277,8 +307,16 @@ The source driver lends this request to a synchronous scoped callback
 on a separate OS thread after admission. The scope joins the requester
 and exposes the fiber's cooperative exit after cleanup. The compiler
 requires an exact movable entry and rejects escaping the request borrow.
-General live-state inference and transfers across executor queues remain
-pending.
+The native fast/forced wait probe makes cancellation ready after one
+handoff and before either wait. The fast path keeps its dispatch
+generation. The forced path yields once before rechecking readiness.
+Both preserve destination ownership, task errno and cleanup order.
+The source fixture uses its first cancellation wait to establish
+readiness after handoff. It compares a direct repeat with an explicit
+yield followed by the same repeat. The scalar traces record handoff,
+readiness, optional yield and the repeated observation in that order.
+A general forced-ready wait adapter, cross-executor transfers and
+live-state inference remain pending.
 
 ## T15. Integrate concurrency evidence and define the release gate
 
@@ -297,11 +335,18 @@ The [hosted atomic publication fixture](draft/build/server/tests/host_threads_ta
 checks result contracts for a straight-line scoped child and its calling
 thread over local `I64` atomics. It proves release/acquire publication,
 rejects relaxed publication with an exact read-from witness, and accounts
-for thread-start failure separately. The source subset uses literal stores,
-named loads, relaxed fetch-add with a literal delta, release and acquire
-fences, and checked scalar
-result arithmetic, with at most six atomic events. The fixture checks
-that a relaxed fetch-add relays a release to an acquire and that a
+for thread-start failure separately. The source subset uses stores of
+literals or earlier named loads with optional checked I64 literal
+arithmetic. Addition accepts the literal on either side. Subtraction
+takes the load value on the left. The profile also supports literal
+fetch-add in Relaxed, Acquire, Release, AcqRel, and SeqCst order,
+release and acquire fences, and checked scalar result arithmetic. It
+admits at most six atomic events. The fixture checks the acquire and
+release halves of AcqRel fetch-add in separate publication cases. In a
+store-buffering fixture, the SeqCst fetch-add prevents both threads from
+observing the initial values. The AcqRel control permits this outcome.
+The fixture also checks that a relaxed fetch-add relays a release to an
+acquire and that a
 same-value relaxed store between the release and the fetch-add breaks the
 sequence. It also checks wrapping arithmetic and the old value returned
 by fetch-add. A release fence before a relaxed flag store synchronizes
@@ -311,11 +356,17 @@ the other side of the flag operation and identifies the stale payload's
 read-from sources. The fixture checks strong compare exchange with signed
 literal operands, a mismatch, and a weak spurious failure. The witness
 for either failure identifies the read and shows that the comparison
-contributes no write. The worker can use a comparison's observed value
+contributes no write. In store buffering, failed SeqCst comparisons
+participate in the total order and prevent both reads from observing the
+initial values. The same test with Acquire failure ordering admits that
+outcome. The worker can use a comparison's observed value
 and success flag together in its result. The fixture checks that a
 failed strong comparison reads the competing store and that a weak
-comparison can fail while observing the expected value. Atomic effects
-in the worker's result expression, statement-level conditional
+comparison can fail while observing the expected value. The copy fixtures
+preserve the precise read-from witness from an independent write, and the
+model rejects a cycle in which two copies depend on each other. A
+dependent store whose arithmetic can overflow rejects verification. Atomic
+effects in the worker's result expression, statement-level conditional
 executions, and oversized models fail closed.
 Persisted evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
