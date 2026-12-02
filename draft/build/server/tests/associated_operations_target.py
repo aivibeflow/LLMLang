@@ -124,6 +124,9 @@ def author_first_version(client):
         function("add", f"(self: {borrow(ENTRY, 'exclusive')}, amount: I64) -> I64",
                  "{ self.amount = self.amount + amount; self.amount }"),
         *publish_as("add", f"{STRUCTURE}.add"),
+        function("encode", f"(self: {borrow(ENTRY, 'exclusive')}, first: I64, second: I64) -> I64",
+                 "{ self.amount * 1000000i64 + first * 1000i64 + second }"),
+        *publish_as("encode", f"{STRUCTURE}.encode"),
         function("take", f"(self: {ENTRY}) -> I64",
                  "{ self.amount = self.amount + 1i64; self.amount }"),
         *publish_as("take", f"{STRUCTURE}.take"),
@@ -157,7 +160,7 @@ def author_new_revision(client, v1, ids):
         {"op": "bind", "interface": ids["read_api"], "implementation": local("read_v2"),
          "expected_implementation": ids["read"]},
         *({"op": "unbind", "name": f"{STRUCTURE}.{name}", "expected_implementation": ids[name]}
-          for name in ("add", "take", "unsafe_read")),
+          for name in ("add", "encode", "take", "unsafe_read")),
     ]))
     return client.call("commit_workspace", scope(edited))
 
@@ -205,6 +208,8 @@ def author_success(client, v1, ids):
         if counter.read() != 9i64 {{ return 16; }}
         if call_bound(take_observed) != 10i64 || counter.read() != 9i64 {{ return 17; }}
         if bound_read(&second) != dot_read(&second) {{ return 18; }}
+        if evaluate_dot() != 2023234i64 {{ return 19; }}
+        if evaluate_qualified() != 2023234i64 {{ return 20; }}
         0
     }}""")
     signature = f"(value: {borrow(ENTRY, 'shared')}) -> I64"
@@ -216,6 +221,27 @@ def author_success(client, v1, ids):
         function("dot_via_self", f"(self: {borrow(ENTRY, 'exclusive')}, amount: I64) -> I64",
                  "{ self.add(amount) }"), *publish_as("dot_via_self"),
     ])
+    changes.extend([
+        function("mark_argument", f"(trace: {borrow(ENTRY, 'exclusive')}, digit: I64) -> I64",
+                 "{ trace.amount = trace.amount * 10i64 + digit; trace.amount }"),
+        *publish_as("mark_argument"),
+    ])
+    # The receiver changes 1 to 2, then the arguments append 3 and 4.
+    receiver = f"{OWNER}::make_seen(&mut trace)"
+    args = "mark_argument(&mut trace, 3i64), mark_argument(&mut trace, 4i64)"
+    for name, call in (
+        ("evaluate_dot", f"{receiver}.encode({args})"),
+        ("evaluate_qualified", f"{OWNER}::Entry::encode(&mut {receiver}, {args})"),
+    ):
+        changes.extend([
+            function(name, "() -> I64", f"""{{
+                let mut trace = {OWNER}::make(1i64);
+                let result = {call};
+                if trace.amount != 234i64 {{ return -1i64; }}
+                result
+            }}"""),
+            *publish_as(name),
+        ])
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "methods", changes))
     main = edited["identities"]["main"]
     node = read_object(client, f'llmlang://workspace/{workspace["workspace_id"]}/object/functions/{main}')
@@ -228,7 +254,19 @@ def author_success(client, v1, ids):
         node = read_object(client, f'llmlang://workspace/{workspace["workspace_id"]}/object/functions/{implementation}')
         edges.append({edge["uri"].rsplit("/", 1)[-1] for edge in node["outgoing"]})
     assert edges[0] == edges[1] == edges[2] and {ids["read"], ids["plain"]} <= edges[0], edges
-    return client.call("commit_workspace", scope(edited))
+    snapshot = client.call("commit_workspace", scope(edited))
+    obligations = json.loads((Path(snapshot["package_path"]) / "verification_obligations.json").read_text())
+    expected_calls = {(callee, ids["plain"]) for callee in (
+        ids["make"], ids["make_seen"], ids["encode"], edited["identities"]["mark_argument"],
+    )}
+    for name in ("evaluate_dot", "evaluate_qualified"):
+        calls = {
+            (row["calleeImplHash"], row["callerRequiredContractHash"])
+            for row in obligations
+            if row["kind"] == "call_compatibility" and row["callerImplHash"] == edited["identities"][name]
+        }
+        assert calls == expected_calls, (name, calls, expected_calls)
+    return snapshot
 
 
 def check_bad_calls(client, v1, v2):
