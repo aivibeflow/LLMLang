@@ -687,6 +687,15 @@ A poll that returns normally still supplies its value, including when a
 request arrived while the poll or cleanup ran. The executor drops the
 frame outside the queue lock before publishing its terminal outcome.
 
+`builtin::task_completion(&control)` returns `Some(TaskCompletion)` after
+the control is admitted, including after the executor has settled the task.
+A fresh control has no completion view. Query the view by borrowing it with
+`builtin::task_completion_is_ready(&completion)`. An accepted cancellation
+request leaves the view pending until the frame has been destroyed. Multiple
+views observe the same terminal state, while the result remains with the
+pair executor. The view retains queue metadata without retaining the
+computation or its result.
+
 The fixture also checks cancellation before body entry, cancellation by
 a sibling after a yield, a parked frame, repeated requests and a normal
 return during cancellation. Scoped join handles, deadline arbitration,
