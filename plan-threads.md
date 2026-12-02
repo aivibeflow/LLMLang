@@ -278,9 +278,11 @@ declares recursive scalar providers with `effects(suspends, movable)`.
 `task_run_movable_fiber_i64` admits one exact zero-argument entry, and
 `task_fiber_switch_worker` transfers the suspended stack once. The
 compiler requires movable direct providers throughout the suspended
-call chain. A call-free nested block before the first call can borrow
+call chain. A call-free nested block before any potential park can borrow
 an existing scalar and return its copied value. The compiler rejects
 an escaping borrow, any call inside that block, and indirect calls.
+The exact hosted cancellation exit may precede the block because its
+continuing path does not park. Other calls end the allowed prefix.
 The [C archive fixture](draft/build/server/tests/c_import_target.py)
 rejects a movable C import signature and a call to a bound C import
 from a movable frame. The same archive links for synchronous callers.

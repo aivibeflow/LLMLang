@@ -77,6 +77,7 @@ def author(client, builtin):
         }"""), *bind("cancel_peer"),
         function("move_at_depth", "(depth: I64, input: I64) -> I64 effects(suspends, movable)", """{
             if depth == 0i64 {
+                builtin::task_fiber_cancel_current();
                 let calculated = input * 3i64 - 2i64;
                 let value = {
                     let borrowed = &calculated;
@@ -277,6 +278,14 @@ def author(client, builtin):
         }""", "movable fiber frames require scalar locals and direct calls"),
         ("borrow-block-after-yield", "(input: I64) -> I64 effects(suspends, movable)", """{
             builtin::task_fiber_yield();
+            let value = {
+                let borrowed = &input;
+                *borrowed
+            };
+            value
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-block-after-movable-provider", "(input: I64) -> I64 effects(suspends, movable)", """{
+            pinned_fiber::movable_without_transfer();
             let value = {
                 let borrowed = &input;
                 *borrowed

@@ -1454,7 +1454,7 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
 
     struct Scalars {
         valid: bool,
-        seen_call: bool,
+        seen_potential_park: bool,
     }
 
     impl VisitMut for Scalars {
@@ -1462,15 +1462,21 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
             match expr {
                 // The only reference admitted here is created and consumed within
                 // two call-free statements. The rest of the frame remains scalar.
-                Expr::Block(block) if !self.seen_call && scoped_scalar_read(block) => return,
+                Expr::Block(block) if !self.seen_potential_park && scoped_scalar_read(block) => return,
                 Expr::Call(call) => {
-                    self.seen_call = true;
                     let Expr::Path(path) = call.func.as_ref() else { self.valid = false; return };
                     let exact = path.path.is_ident("call");
                     if path.qself.is_some() || !exact && path.path.segments.len() == 1 {
                         self.valid = false;
                         return;
                     }
+                    // The exact hosted wrapper is checked during binding. It
+                    // either returns from the frame or continues without a park.
+                    let cancel_exit = path.path.leading_colon.is_none()
+                        && call.args.is_empty()
+                        && path.path.segments.iter().all(|part| part.arguments.is_none())
+                        && call_spelling(&path.path) == "builtin::task_fiber_cancel_current";
+                    self.seen_potential_park |= !cancel_exit;
                     for argument in call.args.iter_mut().skip(if exact { 2 } else { 0 }) {
                         self.visit_expr_mut(argument);
                     }
@@ -1493,7 +1499,7 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         }
     }
 
-    let mut scalars = Scalars { valid: true, seen_call: false };
+    let mut scalars = Scalars { valid: true, seen_potential_park: false };
     scalars.visit_block_mut(body);
     if !scalars.valid {
         return Err(validation("movable fiber frames require scalar locals and direct calls"));

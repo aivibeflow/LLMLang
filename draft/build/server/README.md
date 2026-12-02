@@ -811,10 +811,13 @@ A synchronous function can run a movable entry with
 `builtin::task_run_movable_fiber_i64(|| package::entry())`. The entry
 has signature `() -> I64 effects(suspends, movable)`. Its suspended
 frames admit scalar parameters and results, scalar locals and calls to
-explicitly movable direct providers. Before the first call, an unlabeled
+explicitly movable direct providers. Before a call that may park the fiber, an unlabeled
 nested block of the form `{ let borrowed = &value; *borrowed }` may read
 an existing scalar through a shared reference. Only the copied value
-leaves the block. `builtin::task_fiber_switch_worker()`
+leaves the block. The exact `builtin::task_fiber_cancel_current()` may
+precede this block because it either exits the frame or continues without
+parking. Other calls conservatively end the allowed prefix.
+`builtin::task_fiber_switch_worker()`
 hands the same stack to the shared movable-task dispatcher. The stack
 resumes on one validated destination OS thread, and the checkpoint
 returns `true` there. It returns `false` on a pinned fiber or after the
