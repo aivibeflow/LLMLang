@@ -627,8 +627,8 @@ This publishes the exact kernel and errno primitives, the
 declarations are scoped to Linux x86-64.
 
 Pin the published `libc` snapshot to call `libc::openat`, `libc::read`,
-`libc::write`, `libc::close`, `libc::lseek`, or `libc::errno_location` from an unsafe
-block. `linux.syscalls` returns the raw kernel value. The libc bodies
+`libc::write`, `libc::close`, `libc::lseek`, `libc::ftruncate`,
+`libc::truncate`, or `libc::errno_location` from an unsafe block. `linux.syscalls` returns the raw kernel value. The libc bodies
 convert an encoded error to positive `errno` and return `-1`. Success,
 including a short transfer or EOF, preserves `errno`.
 
@@ -636,6 +636,14 @@ The Linux `lseek` adapter takes a signed offset and the native `SEEK_*`
 origin. It returns the resulting offset and preserves `errno` on
 success. The C header exposes `llmlang_c_lseek(int, off_t, int)`
 with an `off_t` return.
+
+The Linux `ftruncate` adapter resizes a writable regular file with a
+signed 64-bit length and preserves the open file offset. The C header
+exposes `llmlang_c_ftruncate(int, off_t)`. Success returns `0` and
+preserves `errno`. A failure returns `-1` and sets the selected slot.
+`llmlang_c_truncate(const char *, off_t)` uses the same convention and
+resolves a readable NUL-terminated path on each call.
+[Linux truncate and ftruncate semantics](https://man7.org/linux/man-pages/man2/truncate.2.html)
 
 The C export `llmlang_c_openat(int, const char *, int, mode_t)` and
 `libc::openat` require an explicit mode argument. The path must point
@@ -661,7 +669,8 @@ slot. All three accessors select the same storage. A raw pointer from
 
 Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
 generated header provides `llmlang_c_openat`, `llmlang_c_read`,
-`llmlang_c_write`, `llmlang_c_close`, and `llmlang_c_lseek`.
+`llmlang_c_write`, `llmlang_c_close`, `llmlang_c_lseek`,
+`llmlang_c_ftruncate`, and `llmlang_c_truncate`.
 It also provides `llmlang_c_errno_location` and the
 `LLMLANG_ERRNO` lvalue.
 Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header

@@ -36,6 +36,18 @@ impl Primitive {
                 "fd, offset, whence",
                 "(fd: I32, offset: I64, whence: I32) -> I64",
             ),
+            "libc_linux_truncate" => (
+                "libc_linux_truncate",
+                Some(76),
+                "path, length",
+                "(path: CConstPtr<U8>, length: I64) -> I64",
+            ),
+            "libc_linux_ftruncate" => (
+                "libc_linux_ftruncate",
+                Some(77),
+                "fd, length",
+                "(fd: I32, length: I64) -> I64",
+            ),
             "libc_linux_openat" => (
                 "libc_linux_openat",
                 Some(257),
@@ -59,6 +71,7 @@ impl Primitive {
         match self.name {
             "libc_linux_openat" => 4,
             "libc_linux_read" | "libc_linux_write" | "libc_linux_lseek" => 3,
+            "libc_linux_truncate" | "libc_linux_ftruncate" => 2,
             "libc_linux_close" | "libc_errno_set" => 1,
             _ => 0,
         }
@@ -97,6 +110,23 @@ impl Primitive {
                 "result": "raw Linux returns, including negative errno",
                 "posix_cancellation_point": false,
                 "descriptor_effect": "adjusts the open file description offset on success",
+            });
+        }
+        if self.name == "libc_linux_truncate" {
+            return json!({
+                "operation": self.name, "syscall_number": 76,
+                "result": "raw Linux returns, including negative errno",
+                "posix_cancellation_point": false,
+                "filesystem_effect": "resizes the file selected by pathname without changing open file offsets",
+                "premises": "path refers to a readable NUL-terminated byte string for the call",
+            });
+        }
+        if self.name == "libc_linux_ftruncate" {
+            return json!({
+                "operation": self.name, "syscall_number": 77,
+                "result": "raw Linux returns, including negative errno",
+                "posix_cancellation_point": false,
+                "descriptor_effect": "resizes the file without changing the open file description offset",
             });
         }
         if self.name == "libc_linux_openat" {

@@ -67,6 +67,19 @@ checks directory-relative creation and reopen, mode after umask,
 `O_CLOEXEC`, and the selected error slot for `EEXIST`, `ENOENT`, and
 `EBADF`. The generated Linux x86-64 library and host C run at `O0` and `O3`.
 
+The fixed-width Linux x86-64 `ftruncate` adapter takes C `off_t` and
+LLMLang `I64`. It preserves the open file offset when shrinking or
+zero-extending a writable regular file and preserves `errno` on success.
+The [C fixture](draft/build/server/tests/fixtures/libc_truncate.c) checks
+resize effects and `EINVAL` and `EBADF` for both host and generated libc
+at `O0` and `O3`. The independent LLMLang case checks the raw negative
+kernel result separately from the converted libc error.
+The same fixture checks pathname-based `truncate(const char *, off_t)`.
+It resizes the named file without moving an already open descriptor's
+offset. After unlink, pathname lookup reports `ENOENT` while that
+descriptor still reads the resized file. LLMLang separately checks the
+raw and converted forms of the missing-path outcome.
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.
