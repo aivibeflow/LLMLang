@@ -149,6 +149,9 @@ results. A bounded monotonic deadline can wake a parked stackless
 waiter. Ready wins over deadline at the decision point, and cancellation
 before poll takes precedence over either outcome. The timed fixture
 checks that a target can settle normally after its observer times out.
+The hosted stackless forced-ready adapter yields once after observing
+readiness and rechecks before delivery. The source fixture distinguishes
+the fast and forced paths and cancels a waiter during the forced yield.
 General joins remain pending.
 
 The hosted movable scope accepts a monotonic cancellation request through

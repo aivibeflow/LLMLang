@@ -544,6 +544,16 @@ mod __llmlang_local_tasks {
         poll_fn(|context| wait.poll(context, Instant::now)).await
     }
 
+    pub async fn task_completion_wait_yield_for(completion: &TaskCompletion, timeout_ms: u32) -> bool {
+        let observed_ready = task_completion_wait_for(completion, timeout_ms).await;
+        if observed_ready {
+            task_yield().await;
+        }
+        let ready = observed_ready && task_completion_is_ready(completion);
+        task_cancel_checkpoint().await;
+        ready
+    }
+
     pub async fn task_sleep_for(duration_ms: u32) {
         let mut deadline = TaskDeadline::after(duration_ms);
         poll_fn(|_| {

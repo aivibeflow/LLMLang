@@ -184,6 +184,11 @@ impl Primitive {
                 "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
                 "await_terminal_publication_until_monotonic_deadline_without_taking_result",
             ),
+            "task_completion_wait_yield_for" => (
+                "task_completion_wait_yield_for", &["completion", "timeout_ms"],
+                "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
+                "yield_once_after_observing_terminal_readiness_before_delivering_it",
+            ),
             "task_completion_block_for" => (
                 "task_completion_block_for", &["completion", "timeout_ms"],
                 "(completion: TaskCompletionRef, timeout_ms: U32) -> Option<Bool>",

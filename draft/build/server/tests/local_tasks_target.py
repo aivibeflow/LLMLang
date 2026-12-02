@@ -91,7 +91,7 @@ def author(client, builtin):
                 Some(completion) => completion,
                 None => return -1i64,
             };
-            if builtin::task_completion_wait_for(&completion, 10u32).await { return -2i64; }
+            if builtin::task_completion_wait_yield_for(&completion, 10u32).await { return -2i64; }
             if builtin::task_completion_is_ready(&completion) { return -3i64; }
             builtin::task_sleep_for(0u32).await;
             builtin::task_sleep_for(1u32).await;
@@ -119,6 +119,62 @@ def author(client, builtin):
                 None => false,
             }
         }"""), *bind("deadline_cases"),
+        function("ready_waiter", "async (view: TaskCompletionRef, phase: AtomicRef<I64>, force: Bool) -> I64", """{
+            builtin::atomic_store_i64(phase, 1i64, SeqCst);
+            let ready = if force {
+                builtin::task_completion_wait_yield_for(view, 0u32).await
+            } else {
+                builtin::task_completion_wait_for(view, 0u32).await
+            };
+            if !ready { return -1i64; }
+            builtin::atomic_exchange_i64(phase, 3i64, SeqCst)
+        }"""), *bind("ready_waiter"),
+        function("ready_wait_peer", "async (phase: AtomicRef<I64>) -> I64", """{
+            let entry = builtin::atomic_exchange_i64(phase, 2i64, SeqCst);
+            builtin::task_yield().await;
+            builtin::atomic_store_i64(phase, 4i64, SeqCst);
+            entry
+        }"""), *bind("ready_wait_peer"),
+        function("cancel_ready_waiter", "async (phase: AtomicRef<I64>, waiter: TaskCancelRef) -> I64", """{
+            if builtin::atomic_load_i64(phase, SeqCst) != 1i64 || !builtin::task_cancel(waiter) {
+                return -1i64;
+            }
+            9i64
+        }"""), *bind("cancel_ready_waiter"),
+        function("ready_yield_cases", "() -> Bool", """{
+            let target = builtin::task_cancel_new();
+            let peer = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &target, local_tasks::leaf(1i64), &peer, local_tasks::leaf(2i64)) {
+                Some(pair) if pair.first == Some(5i64) && pair.second == Some(6i64) => (),
+                _ => return false,
+            }
+            let view = match builtin::task_completion(&target) {
+                Some(view) => view,
+                None => return false,
+            };
+            let phase = builtin::atomic_new_i64(0i64);
+            match builtin::task_run_pair_i64(
+                local_tasks::ready_waiter(&view, &phase, false), local_tasks::ready_wait_peer(&phase)) {
+                Some(pair) if pair.first == 1i64 && pair.second == 3i64 => (),
+                _ => return false,
+            }
+            match builtin::task_run_pair_i64(
+                local_tasks::ready_waiter(&view, &phase, true), local_tasks::ready_wait_peer(&phase)) {
+                Some(pair) if pair.first == 2i64 && pair.second == 1i64 => (),
+                _ => return false,
+            }
+            let waiter = builtin::task_cancel_new();
+            let canceller = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &waiter, local_tasks::ready_waiter(&view, &phase, true),
+                &canceller, local_tasks::cancel_ready_waiter(&phase, &waiter)) {
+                Some(pair) => pair.first == None && pair.second == Some(9i64)
+                    && builtin::atomic_load_i64(&phase, SeqCst) == 1i64
+                    && builtin::task_completion_is_ready(&view),
+                None => false,
+            }
+        }"""), *bind("ready_yield_cases"),
         function("wait_cases", "() -> Bool", """{
             let state = builtin::atomic_new_i64(0i64);
             let first = builtin::task_cancel_new();
@@ -224,6 +280,7 @@ def author(client, builtin):
             if !local_tasks::deadline_cases() { return 15; }
             if !local_tasks::query_cases() { return 16; }
             if !local_tasks::checkpoint_cases() { return 17; }
+            if !local_tasks::ready_yield_cases() { return 18; }
             let state = builtin::atomic_new_i64(0i64);
             let _unpolled = local_tasks::left(&state, 99i64);
             let cold = local_tasks::left(&state, 37i64);
@@ -280,6 +337,7 @@ def author(client, builtin):
         "builtin__task_cancel_checkpoint",
         "builtin__task_completion", "builtin__task_completion_is_ready", "builtin__task_completion_wait",
         "builtin__task_completion_wait_for", "builtin__task_sleep_for",
+        "builtin__task_completion_wait_yield_for",
     }, tasks
     assert all(row["status"] == "ASSUMED" and row["calls"] for row in tasks.values())
     return client.call("commit_workspace", scope(edited))
@@ -325,7 +383,7 @@ def check_scoped_movable_join_source(executable, root):
             *export("child", "async () -> I64", "{ 41i64 }"),
             *export("join_for", "async (child: MovableChildI64Mut) -> I64", """{
                 let view = builtin::task_movable_child_completion(child);
-                if !builtin::task_completion_wait_for(&view, 5000u32).await { return -1i64; }
+                if !builtin::task_completion_wait_yield_for(&view, 5000u32).await { return -1i64; }
                 match builtin::task_take_movable_result_i64(child) {
                     Ok(Some(Some(value))) => value,
                     _ => -2i64,

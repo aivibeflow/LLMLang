@@ -770,6 +770,13 @@ is also due. Expiration returns `false` and leaves the target and its
 result with the executor. A cancellation already pending at dispatch
 settles the waiter as cancelled and removes both registrations.
 
+`builtin::task_completion_wait_yield_for(&completion, timeout_ms).await`
+uses the same deadline. It yields once when it first observes readiness,
+then rechecks readiness before returning. A request to cancel the waiter
+takes effect before the wait reports its outcome. Expiration before
+readiness returns `false` without the extra yield. The wait leaves the
+target's exclusive result claim with its owner.
+
 `builtin::task_completion_block_for(&completion, timeout_ms)` borrows the
 same view from an ordinary OS thread. The result is `Some(true)` for a
 settled task, `Some(false)` when the monotonic timeout expires first, or

@@ -90,6 +90,8 @@ def hosted_thread_wrappers():
            "{ builtin__task_sleep_for(duration_ms) }")
     yield ("task_completion_wait_for", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
            "{ builtin__task_completion_wait_for(completion, timeout_ms) }")
+    yield ("task_completion_wait_yield_for", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
+           "{ builtin__task_completion_wait_yield_for(completion, timeout_ms) }")
     yield ("task_completion_block_for", "(completion: TaskCompletionRef, timeout_ms: U32) -> Option<Bool>",
            "{ builtin__task_completion_block_for(completion, timeout_ms) }")
     yield ("task_run_cancellable_pair_i64",
@@ -148,7 +150,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         version += "-fls.1"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     if host_threads:
-        version += "-completion-wait.2-cancel-query.1-cancel-checkpoint.1"
+        version += "-completion-wait.3-cancel-query.1-cancel-checkpoint.1"
     plain = {"local": "plain"}
     operations = [
         {"op": "set_version", "version": version, "expected_version": None},
