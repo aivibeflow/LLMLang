@@ -1,6 +1,6 @@
 //! Prepare canonical scalar programs and assemble reports from the solver worker.
 
-use super::{boogie_lower, contract_frontend, scalar_frontend, Result, ServerError};
+use super::{boogie_verify, contract_frontend, scalar_frontend, Result, ServerError};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -433,7 +433,6 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
     }
     Ok(Projection {
         program,
-        contracts: instances_json(|contract| &contract.canonical),
         boogie_contracts: Value::Object(boogie_contracts),
         contract_ir: instances_json(|contract| &contract.ir),
         identities,
@@ -443,7 +442,6 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
 
 struct Projection {
     program: Value,
-    contracts: Value,
     boogie_contracts: Value,
     contract_ir: Value,
     identities: Map<String, Value>,
@@ -505,23 +503,15 @@ pub(super) fn handle(
     if action == "validate" && !has_float {
         return Ok(json!({"ok": true}));
     }
+    let mut report = if has_functions && action == "verify" {
+        boogie_verify::verify(request, &projection.program, &projection.boogie_contracts)?
+    } else {
+        no_obligations()
+    };
     let manifest = &package["manifest"];
-    let worker = if has_functions || has_float || has_concurrency {
-        let boogie_input = if has_functions && action == "verify" {
-            match super::run_timing::measure("backend-detail", "lower Boogie obligations", || {
-                boogie_lower::lower(&projection.program, &projection.boogie_contracts)
-            }) {
-                Ok(input) => input,
-                Err(error) => json!({"unsupported": error.message}),
-            }
-        } else {
-            Value::Null
-        };
+    let worker = if has_float || has_concurrency {
         solve(json!({
             "action": action,
-            "program": projection.program, "contracts": projection.contracts,
-            "boogie_input": boogie_input,
-            "identities": projection.identities,
             "floating_jobs": request["floating_jobs"],
             "concurrency_jobs": request["concurrency_jobs"],
             "proof_cache": request["proof_cache"],
@@ -535,12 +525,11 @@ pub(super) fn handle(
         return Ok(worker);
     }
 
-    let mut report = if has_functions {
-        let mut report = worker["scalar_report"].clone();
+    if has_functions {
         if !report["status"].is_string() {
             return Err(ServerError::new(
                 "ToolError",
-                "solver worker omitted the scalar report",
+                "Boogie omitted the scalar report",
             ));
         }
         report["scalar_status"] = report["status"].clone();
@@ -567,10 +556,7 @@ pub(super) fn handle(
         }
         report["identities"] = Value::Object(projection.identities);
         report["calls"] = Value::Array(projection.calls);
-        report
-    } else {
-        no_obligations()
-    };
+    }
 
     let mut message = has_functions.then(|| {
         format!(

@@ -1,0 +1,365 @@
+//! Independently replay Boogie witnesses in the scalar semantic graph.
+
+use super::scalar_backend::integer_type;
+use serde_json::{json, Map, Value};
+use std::collections::BTreeMap;
+
+const MAX_STACK_DEPTH: usize = 256;
+const MAX_STEPS: usize = 1_000_000;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Scalar {
+    Boolean(bool),
+    Integer(i128),
+}
+
+impl Scalar {
+    fn parse(value: &Value, kind: &str) -> Option<Self> {
+        if kind == "bool" {
+            value.as_bool().map(Self::Boolean)
+        } else {
+            let number = value
+                .as_i64()
+                .map(i128::from)
+                .or_else(|| value.as_u64().map(i128::from))?;
+            Self::fits(number, kind).then_some(Self::Integer(number))
+        }
+    }
+
+    fn fits(number: i128, kind: &str) -> bool {
+        integer_type(kind).is_some_and(|(low, high)| (low..=high).contains(&number))
+    }
+
+    fn as_json(self) -> Value {
+        match self {
+            Self::Boolean(value) => json!(value),
+            Self::Integer(value) if value < 0 => json!(value as i64),
+            Self::Integer(value) => json!(value as u64),
+        }
+    }
+}
+
+pub(super) enum ReplayError {
+    Diagnostic(String),
+    Narrowing {
+        function: String,
+        line: u64,
+        column: u64,
+        value: Value,
+    },
+    Semantic(String),
+}
+
+impl ReplayError {
+    pub(super) fn diagnostic(&self) -> String {
+        match self {
+            Self::Diagnostic(diagnostic) | Self::Semantic(diagnostic) => diagnostic.clone(),
+            Self::Narrowing {
+                value,
+                line,
+                column,
+                ..
+            } => format!(
+                "integer conversion value {value} is outside the target range at {line}:{column}"
+            ),
+        }
+    }
+}
+
+fn invalid(message: impl Into<String>) -> ReplayError {
+    ReplayError::Diagnostic(message.into())
+}
+
+fn list(value: &Value) -> Result<&[Value], ReplayError> {
+    value
+        .as_array()
+        .map(Vec::as_slice)
+        .ok_or_else(|| invalid("invalid SPG list"))
+}
+
+fn name(value: &Value) -> Result<&str, ReplayError> {
+    value.as_str().ok_or_else(|| invalid("invalid scalar name"))
+}
+
+type Typed<'a> = (Scalar, &'a str);
+type Locals<'a> = BTreeMap<&'a str, Typed<'a>>;
+
+struct Interpreter<'a, F> {
+    functions: &'a Map<String, Value>,
+    observe: F,
+    steps: usize,
+}
+
+impl<'a, F> Interpreter<'a, F>
+where
+    F: FnMut(&str, &str, &[Value]) -> Result<(), ReplayError>,
+{
+    fn tick(&mut self, depth: usize) -> Result<(), ReplayError> {
+        self.steps += 1;
+        if depth > MAX_STACK_DEPTH || self.steps > MAX_STEPS {
+            return Err(invalid("scalar replay exceeded its execution limit"));
+        }
+        Ok(())
+    }
+
+    fn binary(
+        &self,
+        operator: &str,
+        left: Typed<'a>,
+        right: Typed<'a>,
+    ) -> Result<Typed<'a>, ReplayError> {
+        let ((left, kind), (right, right_kind)) = (left, right);
+        if kind != right_kind {
+            return Err(invalid("inconsistent operand types"));
+        }
+        if operator == "==" || operator == "!=" {
+            return Ok((
+                Scalar::Boolean((left == right) == (operator == "==")),
+                "bool",
+            ));
+        }
+        let (Scalar::Integer(left), Scalar::Integer(right)) = (left, right) else {
+            return Err(invalid(format!(
+                "invalid operands for SPG operator {operator:?}"
+            )));
+        };
+        let compared = match operator {
+            "<" => Some(left < right),
+            "<=" => Some(left <= right),
+            ">" => Some(left > right),
+            ">=" => Some(left >= right),
+            _ => None,
+        };
+        if let Some(result) = compared {
+            return Ok((Scalar::Boolean(result), "bool"));
+        }
+        let result = match operator {
+            "/" if right == 0 => return Err(ReplayError::Semantic("DivisionByZero".into())),
+            "/" => left.checked_div(right),
+            "+" => left.checked_add(right),
+            "-" => left.checked_sub(right),
+            "*" => left.checked_mul(right),
+            _ => {
+                return Err(invalid(format!(
+                    "unsupported SPG binary operator {operator:?}"
+                )))
+            }
+        }
+        .filter(|number| Scalar::fits(*number, kind))
+        .ok_or_else(|| ReplayError::Semantic("ArithmeticOverflow".into()))?;
+        Ok((Scalar::Integer(result), kind))
+    }
+
+    fn expression(
+        &mut self,
+        expression: &'a Value,
+        locals: &Locals<'a>,
+        caller: &str,
+        depth: usize,
+    ) -> Result<Typed<'a>, ReplayError> {
+        self.tick(depth)?;
+        match list(expression)? {
+            [tag, value] if tag == "var" => {
+                let variable = name(value)?;
+                locals
+                    .get(variable)
+                    .copied()
+                    .ok_or_else(|| invalid(format!("unknown SPG variable {variable:?}")))
+            }
+            [kind, value] => {
+                let kind = name(kind)?;
+                let scalar = Scalar::parse(value, kind)
+                    .ok_or_else(|| invalid(format!("invalid SPG literal of type {kind:?}")))?;
+                Ok((scalar, kind))
+            }
+            [tag, symbol, left, right] if tag == "bin" => {
+                let left = self.expression(left, locals, caller, depth + 1)?;
+                let right = self.expression(right, locals, caller, depth + 1)?;
+                self.binary(name(symbol)?, left, right)
+            }
+            [tag, target, mode, line, column, operand] if tag == "integer_conversion" => {
+                let (operand, source) = self.expression(operand, locals, caller, depth + 1)?;
+                let Scalar::Integer(value) = operand else {
+                    return Err(invalid("expected fixed-width integers at conversion"));
+                };
+                let target = name(target)?;
+                let Some((low, high)) = integer_type(target) else {
+                    return Err(invalid("expected fixed-width integers at conversion"));
+                };
+                if !Scalar::fits(value, source) {
+                    return Err(invalid("expected fixed-width integers at conversion"));
+                }
+                let converted = if (low..=high).contains(&value) {
+                    value
+                } else {
+                    match name(mode)? {
+                        "proof" => {
+                            return Err(ReplayError::Narrowing {
+                                function: caller.into(),
+                                line: line
+                                    .as_u64()
+                                    .ok_or_else(|| invalid("invalid narrowing line"))?,
+                                column: column
+                                    .as_u64()
+                                    .ok_or_else(|| invalid("invalid narrowing column"))?,
+                                value: operand.as_json(),
+                            })
+                        }
+                        "runtime" => {
+                            return Err(ReplayError::Semantic("ArithmeticOverflow".into()))
+                        }
+                        "disable" => (value - low).rem_euclid(high - low + 1) + low,
+                        _ => return Err(invalid("invalid conversion mode")),
+                    }
+                };
+                Ok((Scalar::Integer(converted), target))
+            }
+            [tag, callee, arguments, pin] if tag == "call" => {
+                let callee = name(callee)?;
+                let function = self
+                    .functions
+                    .get(callee)
+                    .filter(|function| function["impl_hash"] == *pin)
+                    .ok_or_else(|| {
+                        invalid(format!(
+                            "stale or unresolved SPG call binding for {callee:?}"
+                        ))
+                    })?;
+                let mut values = Vec::new();
+                for argument in list(arguments)? {
+                    values.push(self.expression(argument, locals, caller, depth + 1)?.0);
+                }
+                let observed = values
+                    .iter()
+                    .map(|value| value.as_json())
+                    .collect::<Vec<_>>();
+                (self.observe)(caller, callee, &observed)?;
+                self.invoke(function, callee, &values, depth + 1)
+            }
+            _ => Err(invalid(format!("unsupported SPG expression {expression}"))),
+        }
+    }
+
+    fn block(
+        &mut self,
+        statements: &'a Value,
+        locals: &mut Locals<'a>,
+        caller: &str,
+        depth: usize,
+    ) -> Result<Option<Typed<'a>>, ReplayError> {
+        self.tick(depth)?;
+        for statement in list(statements)? {
+            self.tick(depth)?;
+            match list(statement)? {
+                [tag, binding, expression] if tag == "let" => {
+                    let binding = name(binding)?;
+                    if locals.contains_key(binding) {
+                        return Err(invalid(format!("duplicate SPG variable {binding:?}")));
+                    }
+                    locals.insert(
+                        binding,
+                        self.expression(expression, locals, caller, depth + 1)?,
+                    );
+                }
+                [tag, expression] if tag == "return" => {
+                    return self
+                        .expression(expression, locals, caller, depth + 1)
+                        .map(Some);
+                }
+                [tag, error] if tag == "fail" => {
+                    return Err(ReplayError::Semantic(name(error)?.into()));
+                }
+                [tag, condition, then, otherwise] if tag == "if" => {
+                    let (Scalar::Boolean(condition), _) =
+                        self.expression(condition, locals, caller, depth + 1)?
+                    else {
+                        return Err(invalid("SPG branch condition must be bool"));
+                    };
+                    let branch = if condition { then } else { otherwise };
+                    if let Some(outcome) =
+                        self.block(branch, &mut locals.clone(), caller, depth + 1)?
+                    {
+                        return Ok(Some(outcome));
+                    }
+                }
+                _ => return Err(invalid(format!("unsupported SPG statement {statement}"))),
+            }
+        }
+        Ok(None)
+    }
+
+    fn invoke(
+        &mut self,
+        function: &'a Value,
+        caller: &str,
+        arguments: &[Scalar],
+        depth: usize,
+    ) -> Result<Typed<'a>, ReplayError> {
+        let parameters = list(&function["params"])?;
+        if parameters.len() != arguments.len() {
+            return Err(invalid(format!(
+                "expected {} arguments, got {}",
+                parameters.len(),
+                arguments.len()
+            )));
+        }
+        let mut locals = Locals::new();
+        for (parameter, &value) in parameters.iter().zip(arguments) {
+            let [binding, kind] = list(parameter)? else {
+                return Err(invalid("invalid SPG parameter"));
+            };
+            let (binding, kind) = (name(binding)?, name(kind)?);
+            if Scalar::parse(&value.as_json(), kind).is_none() {
+                return Err(invalid(format!("argument {binding:?} must be {kind}")));
+            }
+            locals.insert(binding, (value, kind));
+        }
+        let (value, kind) = self
+            .block(&function["body"], &mut locals, caller, depth + 1)?
+            .ok_or_else(|| invalid("SPG function did not return"))?;
+        if kind != name(&function["result"])? || Scalar::parse(&value.as_json(), kind).is_none() {
+            return Err(invalid(
+                "SPG function did not return a value of the declared type",
+            ));
+        }
+        Ok((value, kind))
+    }
+}
+
+pub(super) fn evaluate(
+    program: &Value,
+    target: &str,
+    arguments: &Map<String, Value>,
+    observe: impl FnMut(&str, &str, &[Value]) -> Result<(), ReplayError>,
+) -> Result<Value, ReplayError> {
+    if program["schema"] != "llmlang-spg/v1" {
+        return Err(invalid("unsupported SPG schema"));
+    }
+    let functions = program["functions"]
+        .as_object()
+        .ok_or_else(|| invalid("invalid SPG functions"))?;
+    let function = functions
+        .get(target)
+        .ok_or_else(|| invalid(format!("unknown SPG function {target:?}")))?;
+    let mut interpreter = Interpreter {
+        functions,
+        observe,
+        steps: 0,
+    };
+    let mut values = Vec::new();
+    for parameter in list(&function["params"])? {
+        let [binding, kind] = list(parameter)? else {
+            return Err(invalid("invalid SPG parameter"));
+        };
+        let (binding, kind) = (name(binding)?, name(kind)?);
+        values.push(
+            Scalar::parse(&arguments[binding], kind)
+                .ok_or_else(|| invalid(format!("argument {binding:?} must be {kind}")))?,
+        );
+    }
+    match interpreter.invoke(function, target, &values, 0) {
+        Ok((value, _)) => Ok(json!({"value": value.as_json(), "error": null})),
+        Err(ReplayError::Semantic(error)) => Ok(json!({"value": null, "error":error})),
+        Err(error) => Err(error),
+    }
+}

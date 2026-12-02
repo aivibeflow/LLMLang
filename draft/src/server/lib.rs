@@ -2,6 +2,8 @@
 
 mod boogie_lower;
 mod boogie_process;
+mod boogie_report;
+mod boogie_verify;
 mod c_abi;
 mod contract_frontend;
 mod atomic;
@@ -22,6 +24,7 @@ mod process_contract;
 mod run_timing;
 mod scalar_backend;
 mod scalar_frontend;
+mod scalar_replay;
 mod scalar_source;
 mod simd;
 mod syscall_contracts;

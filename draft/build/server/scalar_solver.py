@@ -1,7 +1,6 @@
-"""Private frontend and solver worker for the Rust scalar backend."""
+"""Private floating-point formula worker for the Rust scalar backend."""
 
 import json
-import os
 import subprocess
 from pathlib import Path
 import sys
@@ -10,7 +9,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from draft.build.server import run_timing
-from draft.build.server.scalar_verification import contract, proof_cache, verify
+from draft.build.server.scalar_verification import proof_cache
 
 
 def local_cache(request):
@@ -21,38 +20,12 @@ def local_cache(request):
         settings["server_digest"], settings["target"],
         request["language_version"], request["language_component_registry_digest"],
     ]
-    sources = [Path(__file__), *sorted(Path(verify.__file__).parent.glob("*.py"))]
+    sources = [Path(__file__), *sorted(Path(proof_cache.__file__).parent.glob("*.py"))]
     try:
         return proof_cache.ProofCache(settings["directory"], scope, sources)
     except OSError:
         return None
 
-
-def scalar_report(request, cache, reply, tools_runner):
-    instances = {}
-    for implementation, contracts in request["contracts"].items():
-        instances[implementation] = {
-            pin: contract.Contract(
-                parameters=tuple(tuple(parameter) for parameter in canonical["parameters"]),
-                returns=canonical["returns"],
-                _requires=tuple(canonical["requires"]),
-                _ensures=tuple(canonical["ensures"]),
-                _errors=tuple((name, tuple(guards)) for name, guards in canonical["errors"]),
-            )
-            for pin, canonical in contracts.items()
-        }
-
-    definitions = {}
-    for alias, identity in request["identities"].items():
-        typed = instances[identity["implementation_hash"]]
-        definitions[alias] = {
-            "provided": typed[identity["provided_contract_hash"]],
-            "public": typed[identity["required_or_public_contract_hash"]],
-        }
-    reply["scalar_report"] = verify.verify(
-        request["program"], definitions, boogie=os.environ.get("BOOGIE", "boogie"),
-        z3=os.environ.get("Z3"), timeout=30, cache=cache, tools_runner=tools_runner, prepared=request["boogie_input"],
-    )
 
 def handle(request, tools_runner=None):
     with run_timing.step("backend-detail", "initialize proof cache"):
@@ -69,8 +42,6 @@ def handle(request, tools_runner=None):
     reply = {"ok": True}
     if floats and action == "validate":
         floating.run(floats, action)
-    if action == "verify" and request["program"]["functions"]:
-        scalar_report(request, cache, reply, tools_runner)
     if floats and action == "verify":
         reply["floating_checks"] = floating.run(floats, action, cache=cache)
         reply["floating_solver"] = {"name": "Z3", "version": floating.z3.get_version_string()}
