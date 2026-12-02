@@ -113,6 +113,14 @@ def author(client):
             "region_update(&mut region, 0i64, |draft, amount| { "
             "draft.left.balance = amount; region_read(&region, |view| view.left.balance) == 9i64 })"),
          "managed update requires an exclusive local region"),
+        ("guard-cannot-accept", rejected_update(
+            "region_update(&mut region, 0i64, |draft, amount| { "
+            "if amount == 0i64 { return true; } draft.left.balance = amount; false })"),
+         "managed update requires an exclusive local region"),
+        ("guard-cannot-reenter", rejected_update(
+            "region_update(&mut region, 0i64, |draft, amount| { "
+            "if region_read(&region, |view| view.left.balance) == amount { return false; } true })"),
+         "managed update requires an exclusive local region"),
         ("escaping-update", rejected_update(
             "region_update(&mut region, 0i64, |draft, amount| { &draft.left.balance })"),
          "managed update requires an exclusive local region"),
@@ -134,6 +142,7 @@ def author(client):
                         if region_read(&region, |view| view.right.balance) != 4i64 {{ return 2; }}
                         let amount = 3i64;
                         if !region_update(&mut region, amount, |draft, request| {{
+                            if request <= 0i64 || request > draft.left.balance {{ return false; }}
                             draft.left.balance = draft.left.balance - request;
                             draft.right.balance = draft.right.balance + request;
                             draft.journal.entries = 1i64;
@@ -162,6 +171,33 @@ def author(client):
                             false
                         }}) {{ return 11; }}
                         {published_snapshot(12)}
+
+                        if region_update(&mut region, 7i64, |draft, request| {{
+                            draft.journal.entries = 2 + 3;
+                            if request > draft.left.balance {{ return false; }}
+                            draft.left.balance = draft.left.balance - request;
+                            draft.right.balance = draft.right.balance + request;
+                            true
+                        }}) {{ return 13; }}
+                        {published_snapshot(14)}
+                        if region_update(&mut region, 9223372036854775807i64, |draft, request| {{
+                            draft.journal.entries = 6i64;
+                            draft.left.balance = draft.left.balance - request;
+                            draft.right.balance = draft.right.balance + request;
+                            true
+                        }}) {{ return 15; }}
+                        {published_snapshot(16)}
+                        if region_update(&mut region, -9223372036854775808i64, |draft, request| {{
+                            draft.journal.entries = 7i64;
+                            draft.left.balance = -request;
+                            true
+                        }}) {{ return 17; }}
+                        {published_snapshot(18)}
+                        if !region_update(&mut region, 9223372036854775807i64, |draft, request| {{
+                            (true || draft.right.balance + request > 0i64)
+                                && !(false && draft.right.balance + request > 0i64)
+                        }}) {{ return 19; }}
+                        {published_snapshot(20)}
                     }},
                     None => return 3,
                 }}

@@ -327,34 +327,72 @@ fn read(region: &Expr, view: &Expr) -> Result<Expr> {
     Ok(parse_quote!(crate::__llmlang_region::read(#region, #view)))
 }
 
-fn update_value(expression: &Expr, candidate: &Ident, input: &Ident) -> bool {
+fn update_value(expression: &Expr, candidate: &Ident, input: &Ident) -> Option<Expr> {
     match expression {
-        Expr::Lit(expression) => matches!(expression.lit, Lit::Bool(_) | Lit::Int(_)),
-        Expr::Field(_) => projection(expression, candidate),
-        Expr::Path(_) => local(expression, input),
-        Expr::Paren(group) => update_value(&group.expr, candidate, input),
-        Expr::Unary(unary) if matches!(unary.op, UnOp::Neg(_) | UnOp::Not(_)) => {
-            update_value(&unary.expr, candidate, input)
+        Expr::Lit(literal) if matches!(literal.lit, Lit::Bool(_) | Lit::Int(_)) => {
+            Some(expression.clone())
         }
-        Expr::Binary(binary)
-            if matches!(
-                binary.op,
-                BinOp::Add(_)
-                    | BinOp::Sub(_)
-                    | BinOp::Eq(_)
-                    | BinOp::Ne(_)
-                    | BinOp::Lt(_)
-                    | BinOp::Le(_)
-                    | BinOp::Gt(_)
-                    | BinOp::Ge(_)
-                    | BinOp::And(_)
-                    | BinOp::Or(_)
-            ) =>
-        {
-            update_value(&binary.left, candidate, input)
-                && update_value(&binary.right, candidate, input)
+        Expr::Field(_) if projection(expression, candidate) => Some(expression.clone()),
+        Expr::Path(_) if local(expression, input) => Some(expression.clone()),
+        Expr::Paren(group) => {
+            let value = update_value(&group.expr, candidate, input)?;
+            Some(parse_quote!((#value)))
         }
-        _ => false,
+        Expr::Unary(unary) => {
+            let value = update_value(&unary.expr, candidate, input)?;
+            match unary.op {
+                // A signed minimum is expressed as one negative literal.
+                UnOp::Neg(_) if matches!(unary.expr.as_ref(), Expr::Lit(_)) => {
+                    Some(expression.clone())
+                }
+                UnOp::Neg(_) => Some(parse_quote!(crate::__llmlang_region::checked_neg(#value)?)),
+                UnOp::Not(_) => Some(parse_quote!(!#value)),
+                _ => None,
+            }
+        }
+        Expr::Binary(binary) => {
+            let left = update_value(&binary.left, candidate, input)?;
+            let right = update_value(&binary.right, candidate, input)?;
+            let op = &binary.op;
+            match op {
+                BinOp::Add(_) => Some(parse_quote!(crate::__llmlang_region::checked_add(#left, #right)?)),
+                BinOp::Sub(_) => Some(parse_quote!(crate::__llmlang_region::checked_sub(#left, #right)?)),
+                BinOp::Eq(_)
+                | BinOp::Ne(_)
+                | BinOp::Lt(_)
+                | BinOp::Le(_)
+                | BinOp::Gt(_)
+                | BinOp::Ge(_)
+                | BinOp::And(_)
+                | BinOp::Or(_) => Some(parse_quote!(#left #op #right)),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+fn update_statement(statement: &Stmt, candidate: &Ident, input: &Ident) -> Option<Stmt> {
+    match statement {
+        Stmt::Expr(Expr::Assign(write), Some(_)) if projection(&write.left, candidate) => {
+            let place = &write.left;
+            let value = update_value(&write.right, candidate, input)?;
+            Some(parse_quote!(#place = #value;))
+        }
+        Stmt::Expr(Expr::If(guard), _) if guard.else_branch.is_none() => {
+            let [Stmt::Expr(Expr::Return(refusal), _)] = guard.then_branch.stmts.as_slice() else {
+                return None;
+            };
+            let Some(Expr::Lit(value)) = refusal.expr.as_deref() else {
+                return None;
+            };
+            if !matches!(&value.lit, Lit::Bool(boolean) if !boolean.value) {
+                return None;
+            }
+            let condition = update_value(&guard.cond, candidate, input)?;
+            Some(parse_quote!(if #condition { return ::core::option::Option::Some(false); }))
+        }
+        _ => None,
     }
 }
 
@@ -395,18 +433,22 @@ fn update(region: &Expr, input: &Expr, edit: &Expr) -> Result<Expr> {
     let Expr::Block(block) = closure.body.as_ref() else {
         return Err(invalid());
     };
-    let Some((Stmt::Expr(decision, None), assignments)) = block.block.stmts.split_last() else {
+    let Some((Stmt::Expr(decision, None), statements)) = block.block.stmts.split_last() else {
         return Err(invalid());
     };
-    if candidate == request
-        || !update_value(decision, candidate, request)
-        || !assignments.iter().all(|statement| matches!(statement,
-            Stmt::Expr(Expr::Assign(write), Some(_))
-                if projection(&write.left, candidate) && update_value(&write.right, candidate, request)))
-    {
+    if candidate == request {
         return Err(invalid());
     }
-    Ok(parse_quote!(crate::__llmlang_region::update(#region, #input, #edit)))
+    let decision = update_value(decision, candidate, request).ok_or_else(invalid)?;
+    let statements = statements
+        .iter()
+        .map(|statement| update_statement(statement, candidate, request))
+        .collect::<Option<Vec<_>>>()
+        .ok_or_else(invalid)?;
+    Ok(parse_quote!(crate::__llmlang_region::update(#region, #input, |#candidate, #request| {
+        #(#statements)*
+        ::core::option::Option::Some(#decision)
+    })))
 }
 
 pub(super) fn lower(package: &Package, name: &str, call: &ExprCall) -> Result<Expr> {
