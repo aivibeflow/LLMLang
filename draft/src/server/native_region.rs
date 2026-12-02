@@ -722,7 +722,7 @@ fn i64_literal(expression: &Expr) -> Option<i64> {
     i64::try_from(if negative { -magnitude } else { magnitude }).ok()
 }
 
-fn literal_snapshot(
+pub(super) fn literal_snapshot(
     package: &Package,
     expression: &Expr,
     revision: &str,
@@ -900,8 +900,11 @@ pub(super) fn static_update_job(
                     BinOp::Sub(_) => "sub",
                     _ => return None,
                 };
+                if current.get("operator").is_some() && current["base"].get("operator").is_some() {
+                    return None;
+                }
                 let value = json!({
-                    "operator": operator, "base": current.as_i64()?, "parameter": name.unraw().to_string(),
+                    "operator": operator, "base": current.clone(), "parameter": name.unraw().to_string(),
                 });
                 arithmetic.push(json!({"step": index + 1, "field": path, "value": value}));
                 value

@@ -1,7 +1,7 @@
 //! Extract the closed constructor and mutation fragments for state verification.
 
 use super::{native, native_record, validation, Package, Result};
-use llmlang_spg::structure::{receiver_type, Declaration, MemberType, ReceiverMode};
+use llmlang_spg::structure::{receiver_type, CopyPolicy, Declaration, MemberType, ReceiverMode};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::{Expr, Lit, Member, Pat, Stmt, UnOp};
@@ -89,6 +89,78 @@ pub(super) fn extract(
         }
         _ => Ok(None),
     }
+}
+
+/// Extract exact invariant jobs for every instance in a closed composed literal.
+pub(super) fn composed_construction(
+    package: &Package,
+    implementation: &str,
+    checks: &[Value],
+    rules_by_contract: &BTreeMap<&str, Vec<&Value>>,
+) -> Result<Option<Vec<Value>>> {
+    if checks.iter().any(|check| {
+        !matches!(check["rule_kind"].as_str(), Some("invariant" | "transition"))
+            || !matches!(check["check_boundary"].as_str(), Some("write" | "operation_exit"))
+    }) {
+        return Ok(None);
+    }
+    let row = &package.tables["functions"][implementation];
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    let Some(root) = signature["result"]["struct_impl_hash"].as_str() else { return Ok(None) };
+    if signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some()
+        || !signature["parameters"].as_array().is_some_and(Vec::is_empty)
+    {
+        return Ok(None);
+    }
+    let declaration = native_record::declaration(package, root)?;
+    let composed = !declaration.parents.is_empty() || declaration.fields.iter()
+        .any(|field| matches!(field.kind, MemberType::Structure { .. }));
+    if !composed {
+        return Ok(None);
+    }
+    let Some(body) = row["canonical_body"].as_str().and_then(|source| syn::parse_str::<syn::Block>(source).ok())
+    else { return Ok(None) };
+    let [Stmt::Expr(expression @ Expr::Struct(_), None)] = body.stmts.as_slice() else { return Ok(None) };
+    let mut fields = BTreeMap::new();
+    if super::native_region::literal_snapshot(package, expression, root, "", &mut fields).is_none() {
+        return Ok(None);
+    }
+
+    let mut jobs = Vec::new();
+    let mut pending = vec![(Vec::<String>::new(), root.to_owned())];
+    while let Some((path, revision)) = pending.pop() {
+        let declaration = native_record::declaration(package, &revision)?;
+        if declaration.copy_policy != CopyPolicy::Copyable || declaration.cleanup.is_some() {
+            return Ok(None);
+        }
+        if let Some(contract) = declaration.contract_hash.as_deref() {
+            let Some(rules) = rules_by_contract.get(contract) else { return Ok(None) };
+            if rules.iter().any(|rule| rule["kind"] == "invariant") {
+                let prefix = if path.is_empty() { String::new() } else { format!("{}.", path.join(".")) };
+                let relative = fields.iter()
+                    .filter_map(|(name, value)| name.strip_prefix(&prefix).map(|name| (name, value)))
+                    .collect::<BTreeMap<_, _>>();
+                jobs.push(json!({
+                    "implementation_hash": implementation, "struct_impl_hash": revision,
+                    "contract_hash": contract, "rules": rules,
+                    "signature": package.tables["contracts"][contract]["state_signature"],
+                    "construction": {"fields": relative, "field_arguments": {}, "parameters": {},
+                                     "component_path": path, "root_struct_impl_hash": root},
+                }));
+            }
+        }
+        let children = declaration.parents.into_iter().map(|parent| (parent.name, parent.struct_impl_hash))
+            .chain(declaration.fields.into_iter().filter_map(|field| match field.kind {
+                MemberType::Structure { struct_impl_hash } => Some((field.name, struct_impl_hash)),
+                _ => None,
+            }));
+        for (alias, child) in children {
+            let mut child_path = path.clone();
+            child_path.push(alias);
+            pending.push((child_path, child));
+        }
+    }
+    Ok((!jobs.is_empty()).then_some(jobs))
 }
 
 fn construction(
