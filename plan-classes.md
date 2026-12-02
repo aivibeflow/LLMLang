@@ -186,6 +186,14 @@ declaration pin. The fixture runs at both optimization levels.
 
 **Acceptance.** All earlier task gates pass under CI on the initial configuration. The scalar and existing native package suites stay green. Imports reject forged structure and function references, build leaves package contents intact, and artifacts omit unreachable provider code. Demonstrate one verified passing structure contract, one rejected violation with resolved state evidence, and one identified unsupported required proof that prevents commit. Report simulated and actual C ABI coverage separately. General template constraints, foreign class layout and persistent object graphs retain the scope stated in ADR-054.
 
+The [managed balance-transfer variant](draft/examples/0010-balance-transfer/README.md#managed-transaction-variant)
+uses MCP authoring, verification and commit, followed by fresh import
+and native C ABI execution with and without optimization. The case
+table covers the existing CLI behavior. A C probe checks publication of
+the balances and journal and rollback when the staged credit fails journal reconciliation.
+The domain checks use runtime compatibility, and the C driver handles
+argument parsing and output.
+
 Use the existing suites as entry points. Build the server before running the Python integration clients.
 
 ```sh
