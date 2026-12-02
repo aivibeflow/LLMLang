@@ -39,6 +39,14 @@ pub(super) enum Outcome {
 
 impl Solver {
     pub fn spawn() -> Result<Self> {
+        Self::spawn_before(Instant::now() + MAX_CHECK)
+    }
+
+    pub fn spawn_before(deadline: Instant) -> Result<Self> {
+        let deadline = deadline.min(Instant::now() + MAX_CHECK);
+        if deadline <= Instant::now() {
+            return Err(tool_error("Z3 startup deadline exceeded"));
+        }
         let program = env::var_os("Z3").unwrap_or_else(|| "z3".into());
         let mut child = Command::new(&program)
             .args(["-in", "-smt2"])
@@ -76,7 +84,7 @@ impl Solver {
             fingerprint: None,
         };
         let version = solver
-            .command("(get-info :version)", Instant::now() + MAX_CHECK)?
+            .command("(get-info :version)", deadline)?
             .ok_or_else(|| tool_error("Z3 did not report its version"))?;
         let root = sexp(&version)?;
         let parts = root.list()?;

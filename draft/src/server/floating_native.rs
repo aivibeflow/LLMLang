@@ -1,0 +1,553 @@
+//! Check bit-level floating contracts and retain successful local receipts.
+
+use super::{
+    floating_body::{clauses, list, Body, Environment, Precondition},
+    floating_terms::{describe, invalid, Formula, Kind, Symbol},
+    run_timing,
+    z3_solver::{Outcome, Solver},
+    Result, ServerError,
+};
+use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::io::{self, Write};
+use std::os::unix::{ffi::OsStrExt, fs::DirBuilderExt};
+use std::path::PathBuf;
+use std::time::{Duration, Instant};
+
+const FAMILY_TIME: Duration = Duration::from_secs(30);
+
+fn string(value: &Value) -> Result<&str> {
+    value
+        .as_str()
+        .ok_or_else(|| invalid("invalid floating proof input"))
+}
+
+fn digest(value: Value) -> Option<String> {
+    Some(format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(&value).ok()?)
+    ))
+}
+
+struct ReceiptCache {
+    directory: PathBuf,
+    scope: String,
+}
+
+impl ReceiptCache {
+    fn new(request: &Value, solver: &Solver) -> Option<Self> {
+        let settings = &request["proof_cache"];
+        let directory = PathBuf::from(settings["directory"].as_str()?);
+        let fingerprint = solver.fingerprint.as_ref()?;
+        let mut environment: Vec<_> = std::env::vars_os()
+            .map(|(key, value)| (key.as_bytes().to_vec(), value.as_bytes().to_vec()))
+            .collect();
+        environment.sort_unstable();
+        let manifest = &request["package"]["manifest"];
+        let scope = digest(json!([
+            "llmlang-rust-floating-proof/v1",
+            settings["server_digest"],
+            settings["target"],
+            manifest["language_version"],
+            manifest["language_component_registry_digest"],
+            std::env::consts::ARCH,
+            std::env::consts::OS,
+            fingerprint,
+            FAMILY_TIME.as_secs(),
+            environment,
+        ]))?;
+        Some(Self { directory, scope })
+    }
+
+    fn key(&self, job: &Value) -> Option<String> {
+        digest(json!([self.scope, job]))
+    }
+
+    fn read(&self, key: &str) -> Option<Value> {
+        let receipt: Value =
+            serde_json::from_slice(&fs::read(self.directory.join(key)).ok()?).ok()?;
+        let row = receipt["proof"].as_object()?;
+        (receipt["digest"] == digest(json!([key, row]))?
+            && row.get("status").is_some_and(|status| status == "VERIFIED")
+            && !row.contains_key("primitive_assumptions"))
+        .then(|| receipt["proof"].clone())
+    }
+
+    fn save(&self, key: &str, row: &Value) {
+        let write = || -> io::Result<()> {
+            let Some(integrity) = digest(json!([key, row])) else {
+                return Ok(());
+            };
+            fs::DirBuilder::new()
+                .mode(0o700)
+                .recursive(true)
+                .create(&self.directory)?;
+            let mut pending = tempfile::NamedTempFile::new_in(&self.directory)?;
+            serde_json::to_writer(&mut pending, &json!({"proof":row, "digest":integrity}))?;
+            pending.flush()?;
+            pending.persist(self.directory.join(key))?;
+            Ok(())
+        };
+        let _ = write();
+    }
+}
+
+fn describe_env(values: &Environment, model: &BTreeMap<Symbol, Value>) -> Result<Value> {
+    Ok(Value::Object(
+        values
+            .iter()
+            .map(|(name, value)| Ok((name.clone(), describe(*value, model)?)))
+            .collect::<Result<Map<_, _>>>()?,
+    ))
+}
+
+type Rule<'a> = (&'a Value, Symbol);
+
+struct Job<'a> {
+    row: Value,
+    formula: Formula,
+    inputs: Environment,
+    output: super::floating_terms::Term,
+    provided_domain: Symbol,
+    required_domain: Symbol,
+    provided_guarantees: Vec<Rule<'a>>,
+    required_guarantees: Vec<Rule<'a>>,
+}
+
+impl<'a> Job<'a> {
+    fn prepare(job: &'a Value) -> Result<Self> {
+        let mut formula = Formula::default();
+        let signature = &job["signature"];
+        let mut inputs = Environment::new();
+        for parameter in list(&signature["parameters"])? {
+            let name = string(&parameter["name"])?;
+            if name == "result" {
+                return Err(invalid(
+                    "result is reserved for floating-point postconditions",
+                ));
+            }
+            let kind = Kind::parse(string(&parameter["type"])?)?;
+            inputs.insert(name.to_owned(), formula.input(kind)?);
+        }
+        let output = formula.input(Kind::parse(string(&signature["result"])?)?)?;
+        let mut with_result = inputs.clone();
+        with_result.insert("result".into(), output);
+        let provided = &job["provided_rules"];
+        let required = &job["required_rules"];
+        let provided_requires = clauses(&mut formula, provided, "requires", &inputs)?;
+        let required_requires = clauses(&mut formula, required, "requires", &inputs)?;
+        let provided_domain = formula.and(
+            &provided_requires
+                .iter()
+                .map(|(_, term)| *term)
+                .collect::<Vec<_>>(),
+        );
+        let required_domain = formula.and(
+            &required_requires
+                .iter()
+                .map(|(_, term)| *term)
+                .collect::<Vec<_>>(),
+        );
+        let provided_guarantees = clauses(&mut formula, provided, "ensures", &with_result)?;
+        let required_guarantees = clauses(&mut formula, required, "ensures", &with_result)?;
+        let row = Value::Object(
+            [
+                "implementation_hash",
+                "contract_hash",
+                "provided_contract_hash",
+                "kind",
+                "interface_hash",
+                "caller_impl_hash",
+                "callee_impl_hash",
+            ]
+            .into_iter()
+            .filter_map(|field| Some((field.into(), job.get(field)?.clone())))
+            .collect(),
+        );
+        Ok(Self {
+            row,
+            formula,
+            inputs,
+            output,
+            provided_domain,
+            required_domain,
+            provided_guarantees,
+            required_guarantees,
+        })
+    }
+
+    fn verify(mut self, job: &'a Value, solver: &mut Solver, deadline: Instant) -> Result<Value> {
+        let mut body = Body::new(job, deadline);
+        let checks_body = matches!(
+            job["kind"].as_str(),
+            Some("body_conformance" | "callee_precondition")
+        );
+        if list(&job["provided_rules"])?
+            .iter()
+            .chain(list(&job["required_rules"])?)
+            .any(|rule| !matches!(rule["kind"].as_str(), Some("requires" | "ensures")))
+        {
+            return Ok(status(
+                self.row,
+                "UNSUPPORTED",
+                Some("floating-point proofs support requires and ensures rules"),
+            ));
+        }
+        if checks_body {
+            let result =
+                run_timing::measure("backend-detail", "expand floating scalar body", || {
+                    let always = self.formula.boolean(true);
+                    self.output = body.evaluate(
+                        &mut self.formula,
+                        string(&job["implementation_hash"])?,
+                        &self.inputs,
+                        always,
+                    )?;
+                    if job["kind"] == "body_conformance" {
+                        let mut with_result = self.inputs.clone();
+                        with_result.insert("result".into(), self.output);
+                        self.provided_guarantees = clauses(
+                            &mut self.formula,
+                            &job["provided_rules"],
+                            "ensures",
+                            &with_result,
+                        )?;
+                    }
+                    Ok::<_, ServerError>(())
+                });
+            if let Err(error) = result {
+                let code = if error.code == "FloatingDeadline" {
+                    "UNKNOWN"
+                } else {
+                    "UNSUPPORTED"
+                };
+                return Ok(status(self.row, code, Some(&error.message)));
+            }
+            if !body.primitive_assumptions.is_empty() {
+                self.row["primitive_assumptions"] = json!(body.primitive_assumptions);
+            }
+        }
+        let mut domains = vec![(
+            "provided",
+            self.provided_domain,
+            &job["provided_contract_hash"],
+        )];
+        if !checks_body && job["contract_hash"] != job["provided_contract_hash"] {
+            domains.push(("required", self.required_domain, &job["contract_hash"]));
+        }
+        for (role, term, contract_hash) in domains {
+            let query = self
+                .formula
+                .assertions(body.constraints.iter().copied().chain([term]));
+            match solver.check(&query, &[], false, deadline)? {
+                Outcome::Unknown(reason) => return Ok(status(self.row, "UNKNOWN", Some(&reason))),
+                Outcome::Unsat(_) => {
+                    let mut row = status(
+                        self.row,
+                        "REJECTED",
+                        Some(&format!("the {role} contract has no admissible inputs")),
+                    );
+                    row["contract_hash"] = contract_hash.clone();
+                    row["failed"] = json!("empty-domain");
+                    return Ok(row);
+                }
+                Outcome::Sat(_) => {}
+            }
+        }
+
+        let mut with_result = self.inputs.clone();
+        with_result.insert("result".into(), self.output);
+        let mut prover = Prover::new(&mut self.formula, &body, &self.row, solver, deadline)?;
+        if checks_body {
+            let mut required_call = false;
+            for precondition in &body.preconditions {
+                if job["kind"] == "callee_precondition" {
+                    if precondition.site["caller_impl_hash"] != self.row["implementation_hash"]
+                        || precondition.site["callee_impl_hash"] != self.row["callee_impl_hash"]
+                        || precondition.rule["contract_hash"] != self.row["contract_hash"]
+                    {
+                        continue;
+                    }
+                    required_call = true;
+                }
+                let assumptions = prover
+                    .formula
+                    .and(&[self.provided_domain, precondition.path]);
+                if let Some(failure) = prover.prove(
+                    assumptions,
+                    precondition.guarantee,
+                    "callee-precondition",
+                    &self.inputs,
+                    Some(precondition.rule),
+                    Some(precondition),
+                )? {
+                    return Ok(failure);
+                }
+            }
+            if job["kind"] == "callee_precondition" {
+                if !required_call {
+                    return Ok(status(
+                        self.row,
+                        "UNSUPPORTED",
+                        Some("unresolved floating-point call site"),
+                    ));
+                }
+            } else {
+                for (rule, guarantee) in self.provided_guarantees {
+                    if let Some(failure) = prover.prove(
+                        self.provided_domain,
+                        guarantee,
+                        "body-postcondition",
+                        &with_result,
+                        Some(rule),
+                        None,
+                    )? {
+                        return Ok(failure);
+                    }
+                }
+            }
+        } else {
+            if let Some(failure) = prover.prove(
+                self.required_domain,
+                self.provided_domain,
+                "provider-precondition",
+                &self.inputs,
+                None,
+                None,
+            )? {
+                return Ok(failure);
+            }
+            let assumptions = prover.formula.and(
+                &std::iter::once(self.required_domain)
+                    .chain(
+                        self.provided_guarantees
+                            .into_iter()
+                            .map(|(_, guarantee)| guarantee),
+                    )
+                    .collect::<Vec<_>>(),
+            );
+            for (rule, guarantee) in self.required_guarantees {
+                if let Some(failure) = prover.prove(
+                    assumptions,
+                    guarantee,
+                    "provider-guarantee",
+                    &with_result,
+                    Some(rule),
+                    None,
+                )? {
+                    return Ok(failure);
+                }
+            }
+        }
+        Ok(status(self.row, "VERIFIED", None))
+    }
+}
+
+fn status(mut row: Value, status: &str, diagnostic: Option<&str>) -> Value {
+    row["status"] = json!(status);
+    if let Some(diagnostic) = diagnostic {
+        row["diagnostic"] = json!(diagnostic);
+    }
+    row
+}
+
+struct Prover<'a, 'b> {
+    formula: &'a mut Formula,
+    body: &'a Body<'b>,
+    row: &'a Value,
+    solver: &'a mut Solver,
+    deadline: Instant,
+    observed: Vec<[Symbol; 4]>,
+}
+
+impl<'a, 'b> Prover<'a, 'b> {
+    fn new(
+        formula: &'a mut Formula,
+        body: &'a Body<'b>,
+        row: &'a Value,
+        solver: &'a mut Solver,
+        deadline: Instant,
+    ) -> Result<Self> {
+        let observed = body
+            .observations
+            .iter()
+            .map(|observation| {
+                Ok([
+                    observation.path,
+                    observation.value.bits,
+                    formula.is_nan(observation.value)?,
+                    formula.is_finite(observation.value)?,
+                ])
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(Self {
+            formula,
+            body,
+            row,
+            solver,
+            deadline,
+            observed,
+        })
+    }
+
+    fn prove(
+        &mut self,
+        assumptions: Symbol,
+        guarantee: Symbol,
+        failure: &str,
+        values: &Environment,
+        rule: Option<&Value>,
+        call: Option<&Precondition<'_>>,
+    ) -> Result<Option<Value>> {
+        let negated = self.formula.not(guarantee);
+        let assertions = self.formula.assertions(
+            self.body
+                .constraints
+                .iter()
+                .copied()
+                .chain([assumptions, negated]),
+        );
+        let mut observed = values
+            .values()
+            .map(|value| value.bits)
+            .collect::<BTreeSet<_>>();
+        observed.extend(self.observed.iter().flatten().copied());
+        if let Some(call) = call {
+            observed.extend(call.arguments.values().map(|argument| argument.bits));
+        }
+        let names = observed.iter().map(ToString::to_string).collect::<Vec<_>>();
+        let names = names.iter().map(String::as_str).collect::<Vec<_>>();
+        let outcome = self
+            .solver
+            .check(&assertions, &names, false, self.deadline)?;
+        let model = match outcome {
+            Outcome::Unsat(_) => return Ok(None),
+            Outcome::Unknown(reason) => {
+                return Ok(Some(status(self.row.clone(), "UNKNOWN", Some(&reason))))
+            }
+            Outcome::Sat(values) => observed.into_iter().zip(values).collect::<BTreeMap<_, _>>(),
+        };
+        let mut row = status(self.row.clone(), "REJECTED", None);
+        row["failed"] = json!(failure);
+        row["counterexample"] = describe_env(values, &model)?;
+        if !self.observed.is_empty() {
+            let mut intermediates = Vec::new();
+            for (observation, [path, _, nan, finite]) in
+                self.body.observations.iter().zip(&self.observed)
+            {
+                if model.get(path).and_then(Value::as_bool) != Some(true) {
+                    continue;
+                }
+                let mut site = observation.site.clone();
+                let encoding = describe(observation.value, &model)?;
+                for (field, value) in encoding.as_object().expect("typed bit observation") {
+                    site[field] = value.clone();
+                }
+                let classification = if model.get(nan).and_then(Value::as_bool) == Some(true) {
+                    "nan"
+                } else if model.get(finite).and_then(Value::as_bool) == Some(true) {
+                    "finite"
+                } else {
+                    "infinite"
+                };
+                site["classification"] = json!(classification);
+                intermediates.push(site);
+            }
+            row["intermediates"] = json!(intermediates);
+        }
+        if let Some(rule) = rule {
+            row["rule_hash"] = rule["rule_hash"].clone();
+            row["predicate"] = rule["predicate"].clone();
+        }
+        if let Some(call) = call {
+            let mut site = call.site.clone();
+            site["contract_hash"] = call.rule["contract_hash"].clone();
+            site["arguments"] = describe_env(&call.arguments, &model)?;
+            row["call"] = site;
+        }
+        Ok(Some(row))
+    }
+}
+
+fn resume_solver(solver: &mut Solver, deadline: Instant) -> Result<()> {
+    let unresolved_identity = || {
+        ServerError::new(
+            "ToolError",
+            "could not confirm Z3 toolchain identity after timeout",
+        )
+    };
+    let expected_fingerprint = solver
+        .fingerprint
+        .as_ref()
+        .ok_or_else(unresolved_identity)?;
+    let replacement = run_timing::measure("backend-detail", "restart floating Z3 solver", || {
+        Solver::spawn_before(deadline)
+    })?;
+    let replacement_fingerprint = replacement
+        .fingerprint
+        .as_ref()
+        .ok_or_else(unresolved_identity)?;
+    if solver.version != replacement.version || expected_fingerprint != replacement_fingerprint {
+        return Err(ServerError::new(
+            "ToolError",
+            "Z3 toolchain changed during verification",
+        ));
+    }
+    *solver = replacement;
+    Ok(())
+}
+
+pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Value> {
+    let cache = solver
+        .as_ref()
+        .and_then(|solver| ReceiptCache::new(request, solver));
+    let deadline = Instant::now() + FAMILY_TIME;
+    let mut checks = Vec::new();
+    let mut restart_failure = None;
+    for job in list(&request["floating_jobs"])? {
+        let key = cache.as_ref().and_then(|cache| cache.key(job));
+        if let (Some(cache), Some(key)) = (&cache, &key) {
+            if let Some(mut proof) = cache.read(key) {
+                proof["reused"] = json!(true);
+                checks.push(proof);
+                continue;
+            }
+        }
+        let checked = run_timing::measure(
+            "backend-detail",
+            "lower floating contract obligations",
+            || Job::prepare(job),
+        )
+        .map_err(|error| {
+            invalid(format!(
+                "floating contract {} on {}: {}",
+                job["contract_hash"], job["implementation_hash"], error.message,
+            ))
+        })?;
+        if let Some(solver) = solver.as_deref_mut() {
+            if restart_failure.is_none() && solver.stopped() && Instant::now() < deadline {
+                restart_failure = resume_solver(solver, deadline)
+                    .err()
+                    .map(|error| error.message);
+            }
+            let row = if let Some(reason) = &restart_failure {
+                status(checked.row, "UNKNOWN", Some(reason))
+            } else {
+                checked.verify(job, solver, deadline)?
+            };
+            if let (Some(cache), Some(key)) = (&cache, &key) {
+                if row["status"] == "VERIFIED" && row.get("primitive_assumptions").is_none() {
+                    cache.save(key, &row);
+                }
+            }
+            checks.push(row);
+        }
+    }
+    Ok(if let Some(solver) = solver {
+        json!({"ok":true, "floating_checks":checks, "floating_solver":{"name":"Z3", "version":solver.version}})
+    } else {
+        json!({"ok":true})
+    })
+}
