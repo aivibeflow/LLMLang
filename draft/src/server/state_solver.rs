@@ -615,7 +615,8 @@ fn evaluate_composed_mutation(
     deadline: Instant,
 ) -> Result<Vec<Value>> {
     let mutation = &job["composed_mutation"];
-    let writes = list(&mutation["writes"])?;
+    let observation = mutation.get("observe");
+    let writes = if observation.is_some() { &[] } else { list(&mutation["writes"])? };
     let paths = writes.iter().map(|write| &write["path"]).collect::<Vec<_>>();
     let shape = json!({"struct_impl_hash": job["struct_impl_hash"]});
     let mut script = String::new();
@@ -663,7 +664,9 @@ fn evaluate_composed_mutation(
                 guarantees.push((scope, rule, guarantee, before, after, step));
                 Ok(())
             };
-            if rule["check_boundary"] == "write" {
+            if observation.is_some() {
+                add_goal(0, 0, None)?;
+            } else if rule["check_boundary"] == "write" {
                 for step in 1..=writes.len() {
                     add_goal(step - 1, step, Some(step))?;
                 }
@@ -693,7 +696,14 @@ fn evaluate_composed_mutation(
         result["writes"] = json!(footprint);
         result["write"] = if let [path] = footprint { (*path).clone() } else { Value::Null };
         result["reads"] = json!([]);
-        if let Some(step) = step {
+        if let Some(observation) = observation {
+            result["declared_boundary"] = rule["check_boundary"].clone();
+            result["check_boundary"] = json!("observation");
+            for key in ["reads", "parent_projection", "callee_impl_hash", "required_contract_hash"] {
+                result[key] = observation[key].clone();
+            }
+            result["step"] = json!(1);
+        } else if let Some(step) = step {
             result["step"] = json!(step);
         }
         match &entry {

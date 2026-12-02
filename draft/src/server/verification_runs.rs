@@ -271,6 +271,9 @@ fn project(
             if let Some(required) = check.get("required_contract_hash") {
                 context["required_contract_hash"] = required.clone();
             }
+            if let Some(projection) = check.get("parent_projection") {
+                context["parent_projection"] = projection.clone();
+            }
             if let Some(step) = check.get("callee_step") {
                 context["callee_step"] = step.clone();
             }
