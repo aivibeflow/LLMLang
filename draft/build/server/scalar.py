@@ -447,9 +447,41 @@ def handle(request):
     return reply
 
 
+def handle_request(request):
+    jobs = request.get("concurrency_jobs", [])
+    if request["action"] != "verify" or not jobs:
+        return handle(request)
+    has_state = any(request.get(name) for name in (
+        "state_compatibility_jobs", "state_construction_jobs", "state_mutation_jobs", "state_composition",
+    ))
+    if request["package"]["tables"]["functions"] or request.get("floating_jobs") or has_state:
+        reply = handle(request)
+        if "report" not in reply:
+            return reply
+    else:
+        reply = {"ok": True, "report": {"status": "NO_OBLIGATIONS", "checks": []}}
+    with run_timing.step("backend-detail", "initialize proof cache"):
+        cache = local_cache(request)
+    from draft.build.server import concurrency_verification
+
+    checks, reused = concurrency_verification.verify(jobs, cache)
+    report = reply["report"]
+    report["concurrency_checks"] = checks
+    report["reused_concurrency_checks"] = reused
+    if any(row["status"] == "REJECTED" for row in checks):
+        report["status"] = "REJECTED"
+        reply.update(ok=False, message="a concurrent execution violates the function contract")
+    elif reply["ok"] and any(row["status"] != "VERIFIED" for row in checks):
+        report["status"] = "UNSUPPORTED"
+        reply.update(ok=False, message="required concurrency verification is unsupported")
+    elif report["status"] == "NO_OBLIGATIONS":
+        report["status"] = "VERIFIED"
+    return reply
+
+
 def main():
     try:
-        result = handle(json.load(sys.stdin))
+        result = handle_request(json.load(sys.stdin))
     except (TypeError, ValueError, KeyError, RecursionError) as error:
         result = {"ok": False, "code": "ValidationFailed", "message": str(error)}
     print(json.dumps(result, allow_nan=False, separators=(",", ":")))

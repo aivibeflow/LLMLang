@@ -5,6 +5,7 @@ mod atomic;
 mod host_thread;
 mod libc_io;
 mod changes;
+mod concurrency_verification;
 mod f80_literal;
 mod float_verification;
 mod native;
@@ -1096,6 +1097,7 @@ impl Server {
         let mut state_composition = Value::Null;
         let mut state_construction_jobs = Vec::new();
         let mut state_mutation_jobs = Vec::new();
+        let mut concurrency_jobs = Vec::new();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
         let mut boundaries = primitive_contracts::Boundaries::default();
@@ -1300,6 +1302,10 @@ impl Server {
                         .unwrap_or_default();
                     if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);
+                    } else if let Some(job) = catalogs.get(hash).and_then(|catalog| {
+                        concurrency_verification::job(package, hash, &check, rules, &boundaries, catalog)
+                    }) {
+                        concurrency_jobs.push(job);
                     } else if let Some(signature) = float_signature
                         .as_ref()
                         .filter(|_| float_verification::handles(&check))
@@ -1375,6 +1381,7 @@ impl Server {
                 && state_composition.is_null()
                 && state_construction_jobs.is_empty()
                 && state_mutation_jobs.is_empty()
+                && concurrency_jobs.is_empty()
             {
                 let mut reply = if unsupported.is_empty() {
                     let status = if boundaries.rows.is_empty() {
@@ -1458,6 +1465,7 @@ impl Server {
             "state_composition": state_composition,
             "state_construction_jobs": state_construction_jobs,
             "state_mutation_jobs": state_mutation_jobs,
+            "concurrency_jobs": concurrency_jobs,
         });
         if action == "verify" {
             request["proof_cache"] = json!({
@@ -1495,6 +1503,14 @@ impl Server {
             ));
         }
         if action == "verify" {
+            if reply["ok"] == true && !concurrency_jobs.is_empty()
+                && reply["report"]["concurrency_checks"].as_array().is_none_or(|checks| {
+                    checks.len() != concurrency_jobs.len()
+                        || checks.iter().any(|check| check["status"] != "VERIFIED")
+                })
+            {
+                return Err(ServerError::new("ToolError", "backend omitted required concurrency proofs"));
+            }
             reply["report"]["no_behavioral_obligations"] = json!(no_behavioral_obligations);
             if !unsupported.is_empty() {
                 reply["report"]["unsupported"] = json!(unsupported);

@@ -130,6 +130,7 @@ fn project(
         "unsupported",
         "floating_checks",
         "syscall_checks",
+        "concurrency_checks",
     ] {
         for entry in rows(report, section) {
             let (Some(implementation), Some(contract)) = (
@@ -206,7 +207,12 @@ fn project(
     ))?;
     let mut obligations = BTreeMap::new();
     let mut outcomes = BTreeMap::new();
-    let mut add = |mut row: Value, context: Value, check: Check<'_>| -> Result<()> {
+    let mut add = |mut row: Value, mut context: Value, check: Check<'_>| -> Result<()> {
+        if check.evidence.get("execution").is_some() && check.evidence.get("model").is_some() {
+            for key in ["model", "language_version", "target", "primitive_assumptions"] {
+                context[key] = check.evidence[key].clone();
+            }
+        }
         let id = obligation(&mut row, &context, &input)?;
         obligations.insert(id.clone(), row);
         outcomes.insert(
@@ -474,8 +480,12 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
         }
         result["state_solver"] = solver.clone();
     }
+    if report.get("concurrency_checks").is_some() {
+        for name in ["concurrency_verification.py", "memory_model.py"] {
+            result["sources"][name] = json!(file_digest(&server.backend.with_file_name(name))?);
+        }
+    }
     Ok(result)
-
 }
 
 fn copy_blob(root: &Path, reference: &str, bytes: &[u8]) -> Result<()> {
