@@ -14,6 +14,11 @@ def check_resource_ownership(client, stdlib_version):
             Ok(file) => file, Err(_) => return 1,
         };
     """
+    package_enums = stdlib_version == "0.9.0"
+    if package_enums:
+        open_file = (open_file.replace("OpenOptions {", "record::stdlib::OpenOptions {")
+                     .replace("FileAccess::", "constant::stdlib::FileAccess::")
+                     .replace("FileCreation::", "constant::stdlib::FileCreation::"))
     acquire = """
         let acquired = resource::acquire(
             record::stdlib::File { access: 0u8 },
@@ -35,7 +40,10 @@ def check_resource_ownership(client, stdlib_version):
         ("numeric-read", open_file + "if resource::get(&file) < 0 { return 2; }", "", "ok"),
     ]
     for label, fragment, diagnostic, stage in cases:
-        workspace = client.call("create_package", {"name": "resource_probe", "language_version": "2.5.8.1.1"})
+        if package_enums:
+            fragment = fragment.replace("access: 0u8", "access: constant::stdlib::FileAccess::ReadOnly")
+        name = "resource_enum_probe" if package_enums else "resource_probe"
+        workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
         operations = [
             version(label), PLAIN,
             {"op": "pin_dependency", "name": "stdlib", "version": stdlib_version, "expected_version": None},

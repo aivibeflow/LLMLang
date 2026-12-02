@@ -9,4 +9,12 @@ The migration targets the seven public operations and the synchronous Linux x86-
 5. Implement Linux regular-file operations as LLMLang package bodies. Implement `open`, `read`, `write`, `seek`, `close`, `read_exact`, and `write_all` with the public result categories and progress semantics. Attach `cleanup` to the owning structure. Explicit close takes the capability before attempting the syscall, reports its result, and leaves cleanup with an empty state. A failed operation after acquisition closes the descriptor before returning.
 6. Verify public parity before cutting over. Import and build the package, exercise its ordinary LLMLang callers, and compare the seven operations against the public contract. Cover access and creation modes, nonregular files, partial transfers, interruption, EOF, seek, error normalization, and automatic and explicit close. Test rejection of forged ownership, mutation of protected state, and reuse after move. Keep legacy primitive lowering for historical package versions and ensure the new package closure reaches only the common syscall boundary.
 
-The checked-in [0.7.0 package](draft/packages/stdlib/README.md) contains the Linux source implementation. The compiler enforces its descriptor capability when constructing, moving, borrowing, and releasing an owner. The [resource contract decision](draft/adr/063-structure-cleanup.md) records the first profile and verification boundary. The public tagged value types still use the existing compatibility representation. Formal proof of arbitrary resource transitions and implicit cleanup remains open.
+The checked-in [0.9.0 package](draft/packages/stdlib/README.md) contains the
+Linux source implementation. The compiler enforces its descriptor capability
+when constructing, moving, borrowing, and releasing an owner. The [resource
+contract decision](draft/adr/063-structure-cleanup.md) records the first
+profile and verification boundary. Version 0.9.0 stores its public enums and
+immutable literals through the package constants table. The archived
+[0.7.0 package](draft/packages/stdlib-0.7.0/README.md) retains the
+compatibility representation. Formal proof of arbitrary resource
+transitions and implicit cleanup remains open.

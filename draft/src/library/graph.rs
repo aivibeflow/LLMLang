@@ -46,6 +46,9 @@ rows! {
         state_signature: Option<Value>,
         user_request_texts: Vec<String>, review_records: Vec<Value>,
     },
+    "constants" => Constant {
+        constant_hash: String, name: String, canonical_declaration: Value,
+    },
     "contract_rules" => ContractRule {
         contract_hash: String, rule_hash: String, kind: String,
         error_label: Option<String>, predicate: Option<Value>, check_boundary: Option<Value>,
@@ -98,6 +101,7 @@ pub enum Relation {
     OwningContract,
     Structure,
     StructureType,
+    Constant,
     Caller,
     Callee,
     Obligation,
@@ -212,7 +216,7 @@ pub fn load_graph(
     supported_versions: &[&str],
     options: GraphLoadOptions<'_>,
 ) -> Result<Graph> {
-    let (manifest, has_exports) = read_manifest(path, supported_versions)?;
+    let (manifest, profile) = read_manifest(path, supported_versions)?;
     let mut graph = Graph::empty(manifest);
 
     let mut dependencies = Vec::new();
@@ -230,7 +234,8 @@ pub fn load_graph(
                         graph.legacy_signatures.insert(row.function_signature_hash.clone());
                     }
                     Row::Structure(_) | Row::StructureType(_) | Row::StructureLayout(_)
-                    | Row::StructureBinding(_) | Row::Export(_) | Row::VerificationRun(_) => {
+                    | Row::StructureBinding(_) | Row::Export(_) | Row::Constant(_)
+                    | Row::VerificationRun(_) => {
                         return Err(invalid(format!(
                             "legacy system dependency {name} has an unsupported {} row", object.table,
                         )));
@@ -256,8 +261,9 @@ pub fn load_graph(
         graph.legacy_signatures.extend(dependency.legacy_signatures.iter().cloned());
         dependencies.push(dependency);
     }
+    let mut constants = BTreeSet::new();
     for table in TABLES {
-        if table == "exports" && !has_exports {
+        if !profile.stores(table) {
             continue;
         }
         let mut entries: Vec<_> = read_index(path, table)?.into_iter().collect();
@@ -290,7 +296,7 @@ pub fn load_graph(
                         .iter()
                         .find_map(|graph| graph.by_content_hash(table, hash))
                 });
-            let object = if let Some(node) = cached {
+            let object = if let Some(node) = cached.filter(|_| table != "constants") {
                 Arc::clone(node.object())
             } else {
                 if dump.is_none() {
@@ -298,25 +304,34 @@ pub fn load_graph(
                 }
                 let (reader, size) = dump.as_mut().unwrap();
                 reader.seek(SeekFrom::Start(*offset))?;
-                let frame = read_frame(reader, &graph.manifest, *offset, *size, table)?;
+                let frame = read_frame(reader, &graph.manifest, profile, *offset, *size, table)?;
                 let next = entries.get(position + 1).map_or(*size, |entry| entry.1);
                 if hex::encode(frame.hash) != *hash || frame.next != next {
                     return Err(invalid(format!(
                         "{table}: index does not match frame at {offset}"
                     )));
                 }
-                Arc::new(Object {
-                    table,
-                    content_hash: hash.clone(),
-                    storage_key: frame.key,
-                    row: Row::parse(table, frame.row)?,
-                })
+                if let Some(node) = cached {
+                    Arc::clone(node.object())
+                } else {
+                    Arc::new(Object {
+                        table,
+                        content_hash: hash.clone(),
+                        storage_key: frame.key,
+                        row: Row::parse(table, frame.row)?,
+                    })
+                }
             };
             // Cache reuse must not bypass the local edition check.
             if let Row::SignatureRow(row) = &object.row {
                 super::resolve_function_signature(
                     &graph.manifest, &row.function_signature_hash, &row.function_signature_content,
                 )?;
+            }
+            if let Row::Constant(row) = &object.row {
+                if !constants.insert(row.name.clone()) {
+                    return Err(invalid(format!("duplicate constant name {}", row.name)));
+                }
             }
             if let Row::Function(row) = &object.row {
                 if graph.legacy_signatures.contains(&row.function_signature_hash) {
@@ -447,6 +462,12 @@ impl Graph {
         let mut bound_names = BTreeMap::new();
         let mut obligation_calls = Vec::new();
         for (source, object) in self.objects.iter().enumerate() {
+            if let Row::Constant(row) = &object.row {
+                super::check_semantic_record(
+                    &self.manifest, "constants", &row.constant_hash,
+                    &serde_json::json!({"name": row.name, "canonical_declaration": row.canonical_declaration}),
+                )?;
+            }
             if let Row::Export(export) = &object.row {
                 super::CExport::from_value(&self.manifest, &export.declaration)?;
             }
@@ -493,16 +514,26 @@ impl Graph {
             };
             let mut outgoing = Vec::new();
             let body_records;
+            let body_constants;
             let mut references = object.row.references()?;
-            if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-                if let Row::Function(function) = &object.row {
-                    if let Some(source) = function.canonical_body.as_ref().and_then(Value::as_str) {
+            if let Row::Function(function) = &object.row {
+                if let Some(source) = function.canonical_body.as_ref().and_then(Value::as_str) {
+                    body_constants = super::constant::body_constant_pins(source)?;
+                    if !body_constants.is_empty() && !super::constant::supports(&self.manifest.language_version) {
+                        return Err(invalid("constant source pins require the SIMD or callable-effects edition"));
+                    }
+                    for hash in &body_constants {
+                        references.pins.insert((Relation::Constant, "constants", hash));
+                    }
+                    if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                         body_records = super::structure::body_record_pins(source)?;
                         for hash in &body_records {
                             references.pins.insert((Relation::Structure, "structures", hash));
                         }
                     }
                 }
+            }
+            if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 if let Row::StructureType(ty) = &object.row {
                     for member in &ty.ordered_member_types {
                         if let Some(hash) = member.get("type_hash") {
@@ -537,6 +568,13 @@ impl Graph {
                         ))
                     })?
                     .index;
+                if let (Row::SignatureRow(_), Relation::Constant, Row::Constant(row)) =
+                    (&object.row, relation, &self.objects[target].row)
+                {
+                    if row.canonical_declaration["kind"] != "enum" {
+                        return Err(invalid("function signature constant pin must name a nominal enum"));
+                    }
+                }
                 if let (Some(import), Relation::Signature, Row::SignatureRow(row)) =
                     (&import, relation, &self.objects[target].row)
                 {
@@ -619,6 +657,7 @@ impl Row {
         match self {
             Self::Version(r) => vec![&r.version_hash],
             Self::Interface(r) => vec![&r.interface_hash],
+            Self::Constant(r) => vec![&r.constant_hash],
             Self::Export(r) => vec![&r.version_hash, &r.interface_hash],
             Self::Function(r) => vec![&r.impl_hash],
             Self::SignatureRow(r) => vec![&r.function_signature_hash],
@@ -647,7 +686,7 @@ impl Row {
             pins.insert((relation, table, key));
         };
         match self {
-            Self::Version(_) => {}
+            Self::Version(_) | Self::Constant(_) => {}
             Self::Interface(r) => add(PublicContract, "contracts", &r.public_contract_hash),
             Self::Export(r) => {
                 add(Version, "versions", &r.version_hash);
@@ -746,6 +785,9 @@ fn ir_pins<'a>(
         Value::Object(object) => {
             if let Some(hash) = object.get("struct_impl_hash") {
                 pins.insert((Relation::Structure, "structures", pin_str(hash)?));
+            }
+            if let Some(hash) = object.get("constant_hash") {
+                pins.insert((Relation::Constant, "constants", pin_str(hash)?));
             }
             match (
                 object.get("callee_impl_hash"),

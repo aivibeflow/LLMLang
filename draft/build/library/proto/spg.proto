@@ -81,6 +81,62 @@ message ContractRecord {
   repeated Value review_records = 8;
 }
 
+// v14 uses the typed declaration; v13 used LegacyConstantRecord.
+message ConstantRecord {
+  reserved 1, 4;
+  reserved "key";
+  optional string constant_hash = 2;
+  optional string name = 3;
+  ConstantDeclaration canonical_declaration = 5;
+}
+
+message LegacyConstantRecord {
+  reserved 1;
+  reserved "key";
+  optional string constant_hash = 2;
+  optional string name = 3;
+  Value canonical_declaration = 4;
+}
+
+message ConstantDeclaration {
+  oneof kind {
+    ConstantLiteral literal = 1;
+    ConstantEnum enumeration = 2;
+  }
+}
+
+enum ConstantScalar {
+  CONSTANT_SCALAR_UNSPECIFIED = 0;
+  BOOL = 1;
+  I8 = 2;
+  I16 = 3;
+  I32 = 4;
+  I64 = 5;
+  U8 = 6;
+  U16 = 7;
+  U32 = 8;
+  U64 = 9;
+}
+
+message ConstantLiteral {
+  ConstantScalar type = 1;
+  oneof value {
+    bool bool_value = 2;
+    sint64 signed_value = 3;
+    uint64 unsigned_value = 4;
+  }
+}
+
+message ConstantEnum {
+  bool copy_forbidden = 1;
+  repeated ConstantVariant variants = 2;
+}
+
+message ConstantVariant {
+  string name = 1;
+  repeated ConstantScalar payload = 2 [packed = true];
+}
+
 message ContractRuleRecord {
   reserved 1;
   reserved "key";

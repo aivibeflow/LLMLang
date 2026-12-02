@@ -93,11 +93,26 @@ with version key `v` and interface key `i` has storage key `v:i::`.
 ## Repository profile
 
 The draft specifies the storage contract and leaves the physical encoding to a
-profile. This crate uses `llmlang.spg.tables.v11`. Textual SHA-256 digests
-are exactly 64 lowercase hexadecimal digits. Prefixes are invalid.
+repository profile. The profile is independent of the language edition.
+Textual SHA-256 digests are exactly 64 lowercase hexadecimal digits.
+
+| Profile | Physical tables |
+| --- | --- |
+| `llmlang.spg.tables.v11` | Thirteen core tables. |
+| `llmlang.spg.tables.v12` | Core tables and `exports`. |
+| `llmlang.spg.tables.v13` | Read-compatible profile with core tables, `exports`, and generic-value `constants`. |
+| `llmlang.spg.tables.v14` | Core tables, `exports`, and typed `constants`. |
+
+Packages with constants save in v14. Other packages save in v12 with
+exports or v11 without them. Profiles that omit exports or constants load
+the corresponding in-memory tables as empty. Constants use one logical row
+per `constant_hash` with a qualified `name` and a tagged
+`canonical_declaration`. In v14, the Protobuf record encodes this as a
+typed literal or enum. Reading v13 and saving v14 preserves the logical
+rows, record Content Hash values, and snapshot identity.
 
 - `manifest.json` contains `profile`, `language_version`, `language_component_registry_digest`, and a `dependencies` map from package names to exact versions.
-- Each of the thirteen tables has a lowercase `<table>.dump` and
+- Each physical table has a lowercase `<table>.dump` and
   `<table>.index.json`, even when empty. The index is a JSON object mapping
   lowercase SHA-256 hex digests to zero-based offsets at the start of a frame.
   Index keys are sorted and the compact encoding ends in a newline.

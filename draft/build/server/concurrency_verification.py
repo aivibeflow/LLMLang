@@ -1,0 +1,101 @@
+"""Verify the finite straight-line hosted atomic publication profile."""
+
+from dataclasses import asdict
+from hashlib import sha256
+from pathlib import Path
+
+from draft.build.server import memory_model as model, run_timing
+from draft.build.server.scalar_verification.contract import ContractError, holds, parse_contract
+from draft.build.server.scalar_verification.proof_cache import VerifiedRows, digest
+
+
+I64_MODULUS = 1 << 64
+MAX_SOURCE_EVENTS = 6
+
+
+def signed(bits):
+    return bits if bits < I64_MODULUS // 2 else bits - I64_MODULUS
+
+
+def evaluate(expression, observations):
+    if "constant" in expression:
+        return expression["constant"]
+    if "read" in expression:
+        return signed(observations[expression["read"]])
+    left = evaluate(expression["left"], observations)
+    right = evaluate(expression["right"], observations)
+    result = left + right if expression["op"] == "add" else left * right
+    if not -(I64_MODULUS // 2) <= result < I64_MODULUS // 2:
+        raise model.UnsupportedFixture("the worker result arithmetic can overflow I64")
+    return result
+
+
+def event(row):
+    args = (row["name"], row["location"])
+    order = model.Order(row["order"])
+    if row["kind"] == "load":
+        return model.Load(*args, order)
+    return model.Store(*args, row["value"] % I64_MODULUS, order)
+
+
+def outcomes(execution):
+    if sum(map(len, execution["threads"])) > MAX_SOURCE_EVENTS:
+        raise model.UnsupportedFixture("the straight-line source profile admits at most six atomic events")
+    locations = tuple(model.Location(name, name, 0, 8, initial % I64_MODULUS)
+                      for name, initial in execution["locations"].items())
+    threads = tuple(tuple(map(event, rows)) for rows in execution["threads"])
+    witnesses = model.explore(model.Fixture(locations, threads))
+    if not witnesses:
+        raise model.UnsupportedFixture("the extracted execution has no modeled schedule")
+    results = {execution["start_failure_result"]: None}
+    for witness in witnesses:
+        result = evaluate(execution["result"], dict(witness.observations))
+        results.setdefault(result, witness)
+    return results
+
+
+def check(job, executions):
+    row = {**job, "model": model.MODEL_PROFILE}
+    try:
+        execution = job["execution"]
+        identity = digest(execution)
+        if identity not in executions:
+            executions[identity] = outcomes(execution)
+        results = executions[identity]
+        allowed = sorted(results)
+        for rule in job["rules"]:
+            contract = parse_contract({
+                "parameters": {}, "returns": "I64", "requires": [],
+                "ensures": [rule["predicate"]], "errors": {},
+            })
+            for result in allowed:
+                if holds(contract.ensures, {"result": result}):
+                    continue
+                witness = results[result]
+                evidence = {"kind": "thread_start_failure"} if witness is None else {
+                    **asdict(witness), "sb": sorted(witness.sb), "sw": sorted(witness.sw),
+                    "hb": sorted(witness.hb),
+                }
+                return {**row, "status": "REJECTED", "possible_results": allowed,
+                        "rule_hash": rule["rule_hash"], "result": result, "witness": evidence}
+        return {**row, "status": "VERIFIED", "possible_results": allowed}
+    except (ContractError, model.InvalidFixture, model.UnsupportedFixture) as error:
+        return {**row, "status": "UNSUPPORTED", "reason": str(error)}
+
+
+def verify(jobs, cache):
+    toolchain = None
+    if cache is not None:
+        try:
+            toolchain = [model.MODEL_PROFILE, *(
+                sha256(Path(module).read_bytes()).hexdigest() for module in (__file__, model.__file__)
+            )]
+        except OSError:
+            pass
+    proofs = VerifiedRows(cache, toolchain)
+    executions = {}
+    checks = []
+    with run_timing.step("solver", "bounded memory model"):
+        for job in jobs:
+            checks.extend(proofs.run("bounded-concurrency", job, lambda: [check(job, executions)]))
+    return checks, proofs.reused
