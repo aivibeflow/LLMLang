@@ -78,6 +78,8 @@ def hosted_thread_wrappers():
     yield ("task_cancel_new", "() -> TaskCancel", "{ builtin__task_cancel_new() }")
     yield ("task_cancel", "(control: TaskCancelRef) -> Bool", "{ builtin__task_cancel(control) }")
     yield ("task_cancel_requested", "(control: TaskCancelRef) -> Bool", "{ builtin__task_cancel_requested(control) }")
+    yield ("task_current_cancel_requested", "() -> Option<Bool>", "{ builtin__task_current_cancel_requested() }")
+    yield ("task_cancel_checkpoint", "async () -> Bool", "{ builtin__task_cancel_checkpoint() }")
     yield ("task_completion", "(control: TaskCancelRef) -> Option<TaskCompletion>",
            "{ builtin__task_completion(control) }")
     yield ("task_completion_is_ready", "(completion: TaskCompletionRef) -> Bool",
@@ -88,6 +90,10 @@ def hosted_thread_wrappers():
            "{ builtin__task_sleep_for(duration_ms) }")
     yield ("task_completion_wait_for", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
            "{ builtin__task_completion_wait_for(completion, timeout_ms) }")
+    yield ("task_completion_wait_yield_for", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
+           "{ builtin__task_completion_wait_yield_for(completion, timeout_ms) }")
+    yield ("task_completion_block_for", "(completion: TaskCompletionRef, timeout_ms: U32) -> Option<Bool>",
+           "{ builtin__task_completion_block_for(completion, timeout_ms) }")
     yield ("task_run_cancellable_pair_i64",
            "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64)"
            " -> Option<TaskPairOutcomeI64>",
@@ -123,7 +129,7 @@ def libc_wrappers():
 
 
 def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
-            movable_scope=False, fiber_local=False):
+            movable_scope=False, fiber_local=False, local_channel=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     host_threads |= pinned_fiber
     if libc:
@@ -141,14 +147,18 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             raise ValueError("stackless handoff requires hosted threads")
         version += "-handoff.2"
     if movable_scope:
-        version += "-scope.3"
+        version += "-scope.4"
     if fiber_local:
         if not host_threads:
             raise ValueError("fiber-local access requires hosted threads")
-        version += "-fls.1"
+        version += "-fls.2"
+    if local_channel:
+        if not host_threads:
+            raise ValueError("local channels require hosted threads")
+        version += "-local-channel.2"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     if host_threads:
-        version += "-completion-wait.1"
+        version += "-completion-wait.3-cancel-query.1-cancel-checkpoint.1"
     plain = {"local": "plain"}
     operations = [
         {"op": "set_version", "version": version, "expected_version": None},
@@ -183,6 +193,8 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
              "{ builtin__task_submit_movable_child_i64(scope, task) }"),
             ("task_movable_child_completion", "(child: MovableChildI64Ref) -> TaskCompletion",
              "{ builtin__task_movable_child_completion(child) }"),
+            ("task_cancel_movable_child_i64", "(child: MovableChildI64Ref) -> Bool",
+             "{ builtin__task_cancel_movable_child_i64(child) }"),
             ("task_take_movable_result_i64",
              "(child: MovableChildI64Mut) -> Result<Option<Option<I64>>,TaskAlreadyJoined>",
              "{ builtin__task_take_movable_result_i64(child) }"),
@@ -192,9 +204,25 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
              "{ builtin__task_cancel_movable_scope(scope) }"),
         ))
     if fiber_local:
-        declarations.append((
-            "task_local_with_i64", "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
-            "{ builtin__task_local_with_i64(callback) }",
+        for name in ("task_local_with_i64", "task_local_with_secondary_i64"):
+            declarations.append((
+                name, "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
+                f"{{ builtin__{name}(callback) }}",
+            ))
+    if local_channel:
+        declarations.extend((
+            ("task_channel_i64", "() -> TaskChannelI64",
+             "{ builtin__task_channel_i64() }"),
+            ("task_channel_send_i64",
+             "async (sender: TaskChannelSenderI64Mut, value: I64, timeout_ms: U32) -> Result<Unit,TaskChannelSendErrorI64>",
+             "{ builtin__task_channel_send_i64(sender, value, timeout_ms) }"),
+            ("task_channel_receive_i64", "async (receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
+             "{ builtin__task_channel_receive_i64(receiver) }"),
+            ("task_channel_receive_for_i64",
+             "async (receiver: TaskChannelReceiverI64Mut, timeout_ms: U32) -> TaskChannelReceiveOutcomeI64",
+             "{ builtin__task_channel_receive_for_i64(receiver, timeout_ms) }"),
+            ("task_channel_close_i64", "(receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
+             "{ builtin__task_channel_close_i64(receiver) }"),
         ))
     if libc:
         declarations.extend(libc_wrappers())
@@ -227,6 +255,7 @@ def main():
     parser.add_argument("--blocking-offload", action="store_true")
     parser.add_argument("--movable-scope", action="store_true")
     parser.add_argument("--fiber-local", action="store_true")
+    parser.add_argument("--local-channel", action="store_true")
     args = parser.parse_args()
     if args.stackless_handoff and not args.host_threads:
         parser.error("--stackless-handoff requires --host-threads")
@@ -236,6 +265,8 @@ def main():
         parser.error("--movable-scope requires --host-threads")
     if args.fiber_local and not (args.host_threads or args.pinned_fiber):
         parser.error("--fiber-local requires hosted threads")
+    if args.local_channel and not (args.host_threads or args.pinned_fiber):
+        parser.error("--local-channel requires hosted threads")
     with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
@@ -246,7 +277,7 @@ def main():
         print(json.dumps(publish(
             call, host_threads=args.host_threads, pinned_fiber=args.pinned_fiber,
             stackless_handoff=args.stackless_handoff, blocking_offload=args.blocking_offload,
-            movable_scope=args.movable_scope, fiber_local=args.fiber_local,
+            movable_scope=args.movable_scope, fiber_local=args.fiber_local, local_channel=args.local_channel,
         ), indent=2))
 
 

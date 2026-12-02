@@ -13,8 +13,8 @@ I64_MODULUS = 1 << 64
 MAX_SOURCE_EVENTS = 6
 
 
-def signed(bits):
-    return bits if bits < I64_MODULUS // 2 else bits - I64_MODULUS
+def signed(bits, modulus=I64_MODULUS):
+    return bits if bits < modulus // 2 else bits - modulus
 
 
 def comparison_condition(condition, comparisons):
@@ -23,24 +23,30 @@ def comparison_condition(condition, comparisons):
     return comparisons[condition["comparison"]]
 
 
-def evaluate(expression, observations, comparisons):
+def evaluate(expression, observations, comparisons, modulus):
     if "constant" in expression:
         return expression["constant"]
     if "read" in expression:
-        return signed(observations[expression["read"]])
+        return signed(observations[expression["read"]], modulus)
     if "condition" in expression:
         branch = "then" if comparison_condition(expression["condition"], comparisons) else "else"
-        return evaluate(expression[branch], observations, comparisons)
-    left = evaluate(expression["left"], observations, comparisons)
-    right = evaluate(expression["right"], observations, comparisons)
+        return evaluate(expression[branch], observations, comparisons, modulus)
+    left = evaluate(expression["left"], observations, comparisons, modulus)
+    right = evaluate(expression["right"], observations, comparisons, modulus)
     result = left + right if expression["op"] == "add" else left * right
     if not -(I64_MODULUS // 2) <= result < I64_MODULUS // 2:
         raise model.UnsupportedFixture("the worker result arithmetic can overflow I64")
     return result
 
 
-def event(row):
+def event(row, modulus):
     kind = row["kind"]
+    if modulus != I64_MODULUS and kind != "load":
+        if kind not in ("store", "fetch_add") or type(row["value"]) is not int:
+            raise model.UnsupportedFixture("I32 profile admits only named loads, literal stores, and literal fetch-add")
+        if not -(1 << 31) <= row["value"] < 1 << 31:
+            operand = "fetch-add delta" if kind == "fetch_add" else "store literal"
+            raise model.UnsupportedFixture(f"I32 {operand} out of range: {row['name']}")
     if kind == "fence":
         return model.Fence(row["name"], model.Order(row["order"]))
     args = (row["name"], row["location"])
@@ -53,24 +59,58 @@ def event(row):
     if kind == "load":
         return model.Load(*args, order)
     if kind == "fetch_add":
-        return model.FetchAdd(*args, row["value"] % I64_MODULUS, order)
+        return model.FetchAdd(*args, row["value"] % modulus, order)
     if kind == "store":
-        return model.Store(*args, row["value"] % I64_MODULUS, order)
+        value = row["value"]
+        if isinstance(value, dict):
+            operation = "add" if "add" in value else "subtract"
+            if (set(value) != {"read", operation} or type(value[operation]) is not int
+                    or not -(I64_MODULUS // 2) <= value[operation] < I64_MODULUS // 2):
+                raise model.UnsupportedFixture("computed store requires a signed I64 offset")
+            literal = value[operation]
+            # Python integers preserve the exact offset even for subtraction of I64::MIN.
+            offset = literal if operation == "add" else -literal
+            return model.Store(*args, model.Observed(value["read"], offset), order)
+        return model.Store(*args, value % modulus, order)
     raise model.UnsupportedFixture(f"unsupported source event {kind}")
+
+
+def widened_read(expression):
+    return isinstance(expression, dict) and set(expression) == {"read"} and isinstance(expression["read"], str)
 
 
 def outcomes(execution):
     if sum(map(len, execution["threads"])) > MAX_SOURCE_EVENTS:
         raise model.UnsupportedFixture("the straight-line source profile admits at most six atomic events")
-    locations = tuple(model.Location(name, name, 0, 8, initial % I64_MODULUS)
+    cell_bits = execution.get("cell_bits", 64)
+    if type(cell_bits) is not int or cell_bits not in (32, 64):
+        raise model.UnsupportedFixture("unsupported atomic cell width")
+    if cell_bits == 32:
+        result = execution["result"]
+        sum_of_reads = (set(result) == {"op", "left", "right"} and result["op"] == "add"
+                        and widened_read(result["left"]) and widened_read(result["right"]))
+        if not (widened_read(result) or sum_of_reads):
+            raise model.UnsupportedFixture("I32 profile requires a widened read or the sum of two widened reads")
+        for name, value in execution["locations"].items():
+            if type(value) is not int or not -(1 << 31) <= value < 1 << 31:
+                raise model.UnsupportedFixture(f"I32 initial value out of range: {name}")
+    modulus = 1 << cell_bits
+    locations = tuple(model.Location(name, name, 0, cell_bits // 8, initial % modulus)
                       for name, initial in execution["locations"].items())
-    threads = tuple(tuple(map(event, rows)) for rows in execution["threads"])
+    threads = tuple(tuple(event(row, modulus) for row in rows) for rows in execution["threads"])
+    computed = [op.value for thread in threads for op in thread
+                if isinstance(op, model.Store) and isinstance(op.value, model.Observed)]
     witnesses = model.explore(model.Fixture(locations, threads))
     if not witnesses:
         raise model.UnsupportedFixture("the extracted execution has no modeled schedule")
     results = {execution["start_failure_result"]: None}
     for witness in witnesses:
-        result = evaluate(execution["result"], dict(witness.observations), dict(witness.comparisons))
+        observations = dict(witness.observations)
+        for operand in computed:
+            value = signed(observations[operand.read]) + operand.add
+            if not -(I64_MODULUS // 2) <= value < I64_MODULUS // 2:
+                raise model.UnsupportedFixture("the computed store operand can overflow I64")
+        result = evaluate(execution["result"], observations, dict(witness.comparisons), modulus)
         results.setdefault(result, witness)
     return results
 

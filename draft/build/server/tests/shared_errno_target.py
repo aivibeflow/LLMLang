@@ -181,6 +181,7 @@ def check_shared_errno(executable, root, python):
             }
             with step("command", f"run-shared-errno-{label}"):
                 subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
+            check_header_errno_context(root, library, provider, optimize)
             check_movable_fiber_errno(root, provider, archive, workers, optimize, environment)
             check_checked_movable_errno(root, client, checked_fiber, library, provider, target)
 
@@ -236,6 +237,22 @@ def check_checked_movable_errno(root, client, package, library, provider, target
     with step("command", f"run-checked-movable-errno-O{level}"):
         subprocess.run([artifact["artifact"]], check=True, timeout=10,
                        env={**os.environ, "LD_PRELOAD": str(preload)})
+
+
+def check_header_errno_context(root, library, provider, optimize):
+    source = Path(__file__).with_name("fixtures") / "shared_errno_header.c"
+    level = 3 if optimize else 0
+    binary = root / f"shared-errno-header-O{level}"
+    provider_elf = Path(provider["artifact"])
+    with step("compiler", f"cc-shared-errno-header-O{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
+            "-DLLMLANG_USE_LIBC_ERRNO", "-include", "errno.h", "-include", library["header"],
+            source, library["artifact"], provider_elf, f"-Wl,-rpath,{provider_elf.parent}",
+            "-o", binary,
+        ], check=True, timeout=30)
+    with step("command", f"run-shared-errno-header-O{level}"):
+        subprocess.run([binary], check=True, timeout=10)
 
 
 def check_movable_fiber_errno(root, provider, archive, workers, optimize, environment):
