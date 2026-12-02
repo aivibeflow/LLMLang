@@ -78,6 +78,8 @@ def hosted_thread_wrappers():
     yield ("task_cancel_new", "() -> TaskCancel", "{ builtin__task_cancel_new() }")
     yield ("task_cancel", "(control: TaskCancelRef) -> Bool", "{ builtin__task_cancel(control) }")
     yield ("task_cancel_requested", "(control: TaskCancelRef) -> Bool", "{ builtin__task_cancel_requested(control) }")
+    yield ("task_current_cancel_requested", "() -> Option<Bool>", "{ builtin__task_current_cancel_requested() }")
+    yield ("task_cancel_checkpoint", "async () -> Bool", "{ builtin__task_cancel_checkpoint() }")
     yield ("task_completion", "(control: TaskCancelRef) -> Option<TaskCompletion>",
            "{ builtin__task_completion(control) }")
     yield ("task_completion_is_ready", "(completion: TaskCompletionRef) -> Bool",
@@ -88,6 +90,10 @@ def hosted_thread_wrappers():
            "{ builtin__task_sleep_for(duration_ms) }")
     yield ("task_completion_wait_for", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
            "{ builtin__task_completion_wait_for(completion, timeout_ms) }")
+    yield ("task_completion_wait_yield_for", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
+           "{ builtin__task_completion_wait_yield_for(completion, timeout_ms) }")
+    yield ("task_completion_block_for", "(completion: TaskCompletionRef, timeout_ms: U32) -> Option<Bool>",
+           "{ builtin__task_completion_block_for(completion, timeout_ms) }")
     yield ("task_run_cancellable_pair_i64",
            "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64)"
            " -> Option<TaskPairOutcomeI64>",
@@ -137,7 +143,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             raise ValueError("stackless handoff requires hosted threads")
         version += "-handoff.2"
     if movable_scope:
-        version += "-scope.3"
+        version += "-scope.4"
     if fiber_local:
         if not host_threads:
             raise ValueError("fiber-local access requires hosted threads")
@@ -148,7 +154,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         version += "-local-channel.2"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     if host_threads:
-        version += "-completion-wait.1"
+        version += "-completion-wait.3-cancel-query.1-cancel-checkpoint.1"
     plain = {"local": "plain"}
     operations = [
         {"op": "set_version", "version": version, "expected_version": None},
@@ -183,6 +189,8 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
              "{ builtin__task_submit_movable_child_i64(scope, task) }"),
             ("task_movable_child_completion", "(child: MovableChildI64Ref) -> TaskCompletion",
              "{ builtin__task_movable_child_completion(child) }"),
+            ("task_cancel_movable_child_i64", "(child: MovableChildI64Ref) -> Bool",
+             "{ builtin__task_cancel_movable_child_i64(child) }"),
             ("task_take_movable_result_i64",
              "(child: MovableChildI64Mut) -> Result<Option<Option<I64>>,TaskAlreadyJoined>",
              "{ builtin__task_take_movable_result_i64(child) }"),

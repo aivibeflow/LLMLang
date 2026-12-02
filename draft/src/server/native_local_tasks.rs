@@ -342,6 +342,7 @@ mod __llmlang_local_tasks {
 
         fn settle(&self, interval: Interval) {
             let waiters = self.state.lock().unwrap().settle(interval);
+            self.changed.notify_all();
             for waiter in waiters.into_values() {
                 waiter.wake();
             }
@@ -370,6 +371,27 @@ mod __llmlang_local_tasks {
         control.requested.get()
     }
 
+    #[cfg_attr(llmlang_stackful, inline(never))]
+    pub fn task_current_cancel_requested() -> Option<bool> {
+        if FOREIGN.get() {
+            return None;
+        }
+        // The interval guard keeps this task context alive through polling and cleanup.
+        let context = unsafe { ACTIVE_TASK.get()?.as_ref() };
+        let requested = context.queue.state.lock().unwrap().slots[context.task].cancel_requested;
+        Some(requested)
+    }
+
+    pub async fn task_cancel_checkpoint() -> bool {
+        match task_current_cancel_requested() {
+            Some(false) => true,
+            None => false,
+            // A pending interval with a recorded request is settled by the
+            // dispatcher. It drops the frame after any foreign receipt settles.
+            Some(true) => std::future::pending().await,
+        }
+    }
+
     pub fn task_completion(control: &TaskCancel) -> Option<TaskCompletion> {
         control.target.get().cloned()
     }
@@ -377,6 +399,25 @@ mod __llmlang_local_tasks {
     pub fn task_completion_is_ready(completion: &TaskCompletion) -> bool {
         completion.queue.state.lock().unwrap().slots[completion.task].execution
             == Execution::Terminal
+    }
+
+    pub fn task_completion_block_for(completion: &TaskCompletion, timeout_ms: u32) -> Option<bool> {
+        if EXECUTING.get() || FOREIGN.get() || ACTIVE_TASK.get().is_some() {
+            return None;
+        }
+        let deadline = Instant::now() + Duration::from_millis(u64::from(timeout_ms));
+        let queue = &completion.queue;
+        let mut state = queue.state.lock().unwrap();
+        loop {
+            if state.slots[completion.task].execution == Execution::Terminal {
+                return Some(true);
+            }
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Some(false);
+            }
+            state = queue.changed.wait_timeout(state, remaining).unwrap().0;
+        }
     }
 
     struct CompletionWait<'a> {
@@ -501,6 +542,16 @@ mod __llmlang_local_tasks {
             deadline: Some(TaskDeadline::after(timeout_ms)),
         };
         poll_fn(|context| wait.poll(context, Instant::now)).await
+    }
+
+    pub async fn task_completion_wait_yield_for(completion: &TaskCompletion, timeout_ms: u32) -> bool {
+        let observed_ready = task_completion_wait_for(completion, timeout_ms).await;
+        if observed_ready {
+            task_yield().await;
+        }
+        let ready = observed_ready && task_completion_is_ready(completion);
+        task_cancel_checkpoint().await;
+        ready
     }
 
     pub async fn task_sleep_for(duration_ms: u32) {
@@ -716,17 +767,22 @@ mod __llmlang_local_tasks {
         if control.requested.get() {
             return false;
         }
-        if let Some(target) = control.target.get() {
-            let queue = &target.queue;
-            let enqueued = queue.state.lock().unwrap().request_cancel(target.task);
-            let Some(enqueued) = enqueued else {
-                return false;
-            };
-            if enqueued {
-                queue.changed.notify_one();
-            }
+        if control.target.get().is_some_and(|target| !request_admitted_task_cancel(target)) {
+            return false;
         }
         control.requested.set(true);
+        true
+    }
+
+    fn request_admitted_task_cancel(target: &TaskCompletion) -> bool {
+        let queue = &target.queue;
+        let Some(enqueued) = queue.state.lock().unwrap().request_cancel(target.task) else {
+            return false;
+        };
+        if enqueued {
+            // Thread completion waiters share this condition with dispatch.
+            queue.changed.notify_all();
+        }
         true
     }
 
@@ -1758,7 +1814,6 @@ mod __llmlang_local_tasks {
                         value
                     };
                     queue.settle(interval);
-                    queue.changed.notify_all();
                     if let Some(value) = value {
                         complete(interval.task, value);
                     }
@@ -1889,7 +1944,12 @@ mod __llmlang_local_tasks {
 
     impl Drop for MovableScope<'_> {
         fn drop(&mut self) {
-            task_close_movable_admission(self);
+            // On unwind, cancel children before the enclosing thread scope joins them.
+            if std::thread::panicking() {
+                task_cancel_movable_scope(self);
+            } else {
+                task_close_movable_admission(self);
+            }
         }
     }
 
@@ -1947,6 +2007,10 @@ mod __llmlang_local_tasks {
 
     pub fn task_movable_child_completion(child: &MovableChildI64<'_>) -> TaskCompletion {
         child.completion.clone()
+    }
+
+    pub fn task_cancel_movable_child_i64(child: &MovableChildI64<'_>) -> bool {
+        request_admitted_task_cancel(&child.completion)
     }
 
     pub fn task_take_movable_result_i64(
@@ -2063,7 +2127,13 @@ mod __llmlang_local_tasks {
             let result = task_run_movable_scope_i64(|scope| {
                 let mut completed = task_submit_movable_child_i64(scope, async move {
                     unsafe { *current_errno().unwrap() = 37 };
+                    let current = {
+                        let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
+                        TaskCompletion { queue: Arc::clone(&context.queue), task: context.task }
+                    };
+                    assert_eq!(task_completion_block_for(&current, 0), None);
                     assert!(task_switch_worker().await);
+                    assert_eq!(task_completion_block_for(&current, 0), None);
                     let _cleanup = Cleanup { started, finish };
                     41
                 }).unwrap();
@@ -2072,8 +2142,23 @@ mod __llmlang_local_tasks {
                 cleaning.recv_timeout(Duration::from_secs(5)).unwrap();
                 assert!(!task_completion_is_ready(&first_view));
                 assert_eq!(task_take_movable_result_i64(&mut completed), Ok(None));
+                let (timed_out, timeout_observed) = mpsc::channel();
+                let observer_view = first_view.clone();
+                let observer = std::thread::spawn(move || {
+                    let foreign = enter_foreign();
+                    assert_eq!(task_completion_block_for(&observer_view, 0), None);
+                    drop(foreign);
+                    assert_eq!(task_completion_block_for(&observer_view, 0), Some(false));
+                    let earliest = Instant::now() + Duration::from_millis(1);
+                    assert_eq!(task_completion_block_for(&observer_view, 1), Some(false));
+                    assert!(Instant::now() >= earliest);
+                    timed_out.send(()).unwrap();
+                    assert_eq!(task_completion_block_for(&observer_view, 5_000), Some(true));
+                    assert_eq!(task_completion_block_for(&observer_view, 0), Some(true));
+                });
+                timeout_observed.recv_timeout(Duration::from_secs(5)).unwrap();
                 release.send(()).unwrap();
-                wait_ready(&first_view);
+                observer.join().unwrap();
                 assert!(task_completion_is_ready(&second_view));
                 assert_eq!(task_take_movable_result_i64(&mut completed), Ok(Some(Some(41))));
                 assert_eq!(task_take_movable_result_i64(&mut completed), Err(TaskAlreadyJoined));

@@ -159,6 +159,16 @@ impl Primitive {
                 "(control: TaskCancelRef) -> Bool",
                 "observe_the_monotonic_cancellation_request",
             ),
+            "task_current_cancel_requested" => (
+                "task_current_cancel_requested", &[],
+                "() -> Option<Bool>",
+                "observe_the_current_tasks_monotonic_cancellation_request_without_settlement",
+            ),
+            "task_cancel_checkpoint" => (
+                "task_cancel_checkpoint", &[],
+                "async () -> Bool",
+                "suspend_for_cancellation_cleanup_if_the_current_task_has_a_request",
+            ),
             "task_completion" => (
                 "task_completion", &["control"],
                 "(control: TaskCancelRef) -> Option<TaskCompletion>",
@@ -209,6 +219,16 @@ impl Primitive {
                 "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
                 "await_terminal_publication_until_monotonic_deadline_without_taking_result",
             ),
+            "task_completion_wait_yield_for" => (
+                "task_completion_wait_yield_for", &["completion", "timeout_ms"],
+                "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
+                "yield_once_after_observing_terminal_readiness_before_delivering_it",
+            ),
+            "task_completion_block_for" => (
+                "task_completion_block_for", &["completion", "timeout_ms"],
+                "(completion: TaskCompletionRef, timeout_ms: U32) -> Option<Bool>",
+                "block_an_os_thread_until_terminal_publication_or_monotonic_deadline",
+            ),
             "task_run_cancellable_pair_i64" => (
                 "task_run_cancellable_pair_i64", &["first_control", "first", "second_control", "second"],
                 "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64) -> Option<TaskPairOutcomeI64>",
@@ -248,6 +268,11 @@ impl Primitive {
                 "task_movable_child_completion", &["child"],
                 "(child: MovableChildI64Ref) -> TaskCompletion",
                 "observe_movable_child_readiness_without_the_result",
+            ),
+            "task_cancel_movable_child_i64" => (
+                "task_cancel_movable_child_i64", &["child"],
+                "(child: MovableChildI64Ref) -> Bool",
+                "request_cancellation_of_one_admitted_movable_child_without_claiming_result",
             ),
             "task_take_movable_result_i64" => (
                 "task_take_movable_result_i64", &["child"],
@@ -333,6 +358,7 @@ impl Primitive {
         matches!(
             self.name,
             "thread_join_i64"
+                | "task_completion_block_for"
                 | "thread_run_scoped_i64"
                 | "thread_pthread_join"
                 | "task_run_pair_i64"

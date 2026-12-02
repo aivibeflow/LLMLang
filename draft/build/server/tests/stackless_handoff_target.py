@@ -172,6 +172,71 @@ def check_stackless_handoff(executable, root, python):
                 builtin::task_completion_wait(&view).await;
                 handoff::drain_gate(256i32) as I64
             }"""), *bind("observe_receipt"),
+            function("block_on_receipt", "(view: TaskCompletion) -> I64", """{
+                let initial = builtin::task_completion_block_for(&view, 0u32);
+                handoff::drain_gate(512i32);
+                if initial != Some(false) { return -1i64; }
+                if builtin::task_completion_block_for(&view, 5000u32) == Some(true)
+                    && builtin::task_completion_block_for(&view, 0u32) == Some(true) {
+                    43i64
+                } else { -2i64 }
+            }"""), *bind("block_on_receipt"),
+            function("park_for_cancellation", "async () -> I64", """{
+                builtin::task_sleep_for(60_000u32).await;
+                -1i64
+            }"""), *bind("park_for_cancellation"),
+            function("sibling_after_cancel", "async () -> I64", """{
+                handoff::drain_gate(1024i32);
+                while handoff::drain_gate(0i32) & 2048i32 == 0i32 {
+                    builtin::task_yield().await;
+                }
+                builtin::task_yield().await;
+                if builtin::task_current_cancel_requested() != Some(false) { return -1i64; }
+                53i64
+            }"""), *bind("sibling_after_cancel"),
+            function("observe_current_request", "async (exit_early: Bool, entered: I32, release: I32) -> I64", """{
+                if builtin::task_current_cancel_requested() != Some(false) { return -1i64; }
+                if !builtin::task_switch_worker().await { return -2i64; }
+                if builtin::task_current_cancel_requested() != Some(false) { return -3i64; }
+                if !builtin::task_cancel_checkpoint().await { return -5i64; }
+                handoff::drain_gate(entered);
+                while handoff::drain_gate(0i32) & release == 0i32 {}
+                if builtin::task_current_cancel_requested() != Some(true)
+                    || builtin::task_current_cancel_requested() != Some(true) { return -4i64; }
+                if exit_early {
+                    builtin::task_cancel_checkpoint().await;
+                    return -6i64;
+                }
+                83i64
+            }"""), *bind("observe_current_request"),
+            function("request_case", "(exit_early: Bool, entered: I32, release: I32) -> Bool", """{
+                let queried = builtin::task_run_movable_scope_i64(|scope| {
+                    if builtin::task_current_cancel_requested() != None { return -1i64; }
+                    let mut child = match builtin::task_submit_movable_child_i64(
+                        scope, handoff::observe_current_request(exit_early, entered, release)) {
+                        Some(child) => child,
+                        None => return -2i64,
+                    };
+                    let view = builtin::task_movable_child_completion(&child);
+                    while handoff::drain_gate(0i32) & entered == 0i32
+                        && !builtin::task_completion_is_ready(&view) {}
+                    let requested = builtin::task_cancel_movable_child_i64(&child);
+                    handoff::drain_gate(release);
+                    if !requested { return -3i64; }
+                    while !builtin::task_completion_is_ready(&view) {}
+                    let outcome = builtin::task_take_movable_result_i64(&mut child);
+                    match builtin::task_take_movable_result_i64(&mut child) {
+                        Err(_) => {},
+                        _ => return -4i64,
+                    }
+                    match (exit_early, outcome) {
+                        (true, Ok(Some(None))) => 83i64,
+                        (false, Ok(Some(Some(83i64)))) => 83i64,
+                        _ => -5i64,
+                    }
+                });
+                queried == Some(83i64)
+            }"""), *bind("request_case"),
             function("main", "() -> ExitStatus", """{
                 let source = handoff::worker_id();
                 if source <= 0i32 || handoff::tls_exchange(17i32) != 0i32 { return 1; }
@@ -232,6 +297,7 @@ def check_stackless_handoff(executable, root, python):
                     };
                     let view = builtin::task_movable_child_completion(&finished);
                     let other_view = builtin::task_movable_child_completion(&finished);
+                    let thread_view = builtin::task_movable_child_completion(&finished);
                     while handoff::drain_gate(0i32) & 8i32 == 0i32 {}
                     if !builtin::task_submit_movable_i64(scope, handoff::observe_receipt(other_view)) {
                         handoff::drain_gate(16i32);
@@ -243,9 +309,23 @@ def check_stackless_handoff(executable, root, python):
                             && handoff::drain_gate(0i32) & 256i32 == 0i32,
                         _ => false,
                     };
+                    if !pending {
+                        handoff::drain_gate(16i32);
+                        return -2i64;
+                    }
+                    let observer = match builtin::thread_spawn_i64(move || handoff::block_on_receipt(thread_view)) {
+                        Ok(observer) => observer,
+                        Err(_) => {
+                            handoff::drain_gate(16i32);
+                            return -11i64;
+                        }
+                    };
+                    while handoff::drain_gate(0i32) & 512i32 == 0i32 {}
                     handoff::drain_gate(16i32);
-                    if !pending { return -2i64; }
-                    while !builtin::task_completion_is_ready(&view) {}
+                    match builtin::thread_join_i64(observer) {
+                        Ok(43i64) => {},
+                        _ => return -12i64,
+                    }
                     match builtin::task_take_movable_result_i64(&mut finished) {
                         Ok(Some(Some(41i64))) => {},
                         _ => return -4i64,
@@ -275,6 +355,53 @@ def check_stackless_handoff(executable, root, python):
                     }
                 });
                 if claims != Some(7i64) { return 10; }
+                let one_child = builtin::task_run_movable_scope_i64(|scope| {
+                    let mut target = match builtin::task_submit_movable_child_i64(
+                        scope, handoff::park_for_cancellation()) {
+                        Some(child) => child,
+                        None => return -1i64,
+                    };
+                    let target_view = builtin::task_movable_child_completion(&target);
+                    let mut sibling = match builtin::task_submit_movable_child_i64(
+                        scope, handoff::sibling_after_cancel()) {
+                        Some(child) => child,
+                        None => {
+                            builtin::task_cancel_movable_scope(scope);
+                            return -2i64;
+                        },
+                    };
+                    let sibling_view = builtin::task_movable_child_completion(&sibling);
+                    while handoff::drain_gate(0i32) & 1024i32 == 0i32 {}
+                    if !builtin::task_cancel_movable_child_i64(&target)
+                        || builtin::task_cancel_movable_child_i64(&target) {
+                        builtin::task_cancel_movable_scope(scope);
+                        return -3i64;
+                    }
+                    while !builtin::task_completion_is_ready(&target_view) {}
+                    handoff::drain_gate(2048i32);
+                    if builtin::task_cancel_movable_child_i64(&target) { return -4i64; }
+                    match builtin::task_take_movable_result_i64(&mut target) {
+                        Ok(Some(None)) => {},
+                        _ => return -5i64,
+                    }
+                    match builtin::task_take_movable_result_i64(&mut target) {
+                        Err(_) => {},
+                        _ => return -6i64,
+                    }
+                    while !builtin::task_completion_is_ready(&sibling_view) {}
+                    if builtin::task_cancel_movable_child_i64(&sibling) { return -7i64; }
+                    match builtin::task_take_movable_result_i64(&mut sibling) {
+                        Ok(Some(Some(53i64))) => {},
+                        _ => return -8i64,
+                    }
+                    if !builtin::task_submit_movable_i64(scope, handoff::dynamic_child(source, 1i32)) {
+                        return -9i64;
+                    }
+                    8i64
+                });
+                if one_child != Some(8i64) || handoff::completed(0i32) != 4i32 { return 12; }
+                if !handoff::request_case(false, 4096i32, 8192i32)
+                    || !handoff::request_case(true, 16384i32, 32768i32) { return 13; }
                 if handoff::worker_id() != source || handoff::tls_exchange(17i32) != 17i32 { return 4; }
                 if builtin::libc_errno_get() != 73i32 { return 5; }
                 0
@@ -288,6 +415,15 @@ def check_stackless_handoff(executable, root, python):
             ],
         ), succeeds=False)
         assert "movable scope requires a one-argument admission closure" in invalid_closure["message"], invalid_closure
+        blocking_worker = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], edited["revision"], "blocking-completion-worker", [
+                {**function("invalid", "async (view: TaskCompletion) -> I64", """{
+                    builtin::task_completion_block_for(&view, 0u32);
+                    0i64
+                }"""), "provided_contract": edited["identities"]["plain"]},
+            ],
+        ), succeeds=False)
+        assert "can block the OS thread and requires a synchronous body" in blocking_worker["message"], blocking_worker
         local_operations = ("task_local_with_i64", "task_local_with_secondary_i64")
         for label, body, expected in (
             ("fls-arity", "{ builtin::task_local_with_i64(|| 1i64); 0i64 }",
@@ -321,7 +457,11 @@ def check_stackless_handoff(executable, root, python):
             ("task_local_with_i64", False), ("task_local_with_secondary_i64", False),
             ("task_close_movable_admission", False), ("task_cancel_movable_scope", False),
             ("task_submit_movable_child_i64", False), ("task_movable_child_completion", False),
+            ("task_cancel_movable_child_i64", False),
+            ("task_current_cancel_requested", False),
+            ("task_cancel_checkpoint", False),
             ("task_take_movable_result_i64", False),
+            ("task_completion_block_for", True),
         ]:
             row = boundaries[f"builtin__{operation}"]
             assert row["status"] == "ASSUMED", row

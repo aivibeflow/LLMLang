@@ -7,7 +7,8 @@ import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
 from atomic_builtins import EDITION, publish
-from c_import_target import make_archive
+from c_import_target import binding, declaration, file_digest, make_archive
+from libc_packages import export, publish_package
 from run_timing import step
 
 
@@ -69,6 +70,7 @@ def author(client, builtin):
             if builtin::task_completion_is_ready(&completion) { return -4i64; }
             if !builtin::task_cancel(control) || builtin::task_cancel(control)
                 || !builtin::task_cancel_requested(control) { return -2i64; }
+            if builtin::task_current_cancel_requested() != Some(false) { return -7i64; }
             if builtin::task_completion_is_ready(&completion) { return -5i64; }
             builtin::task_completion_wait(&completion).await;
             if !builtin::task_completion_is_ready(&completion) { return -6i64; }
@@ -89,7 +91,7 @@ def author(client, builtin):
                 Some(completion) => completion,
                 None => return -1i64,
             };
-            if builtin::task_completion_wait_for(&completion, 10u32).await { return -2i64; }
+            if builtin::task_completion_wait_yield_for(&completion, 10u32).await { return -2i64; }
             if builtin::task_completion_is_ready(&completion) { return -3i64; }
             builtin::task_sleep_for(0u32).await;
             builtin::task_sleep_for(1u32).await;
@@ -117,6 +119,62 @@ def author(client, builtin):
                 None => false,
             }
         }"""), *bind("deadline_cases"),
+        function("ready_waiter", "async (view: TaskCompletionRef, phase: AtomicRef<I64>, force: Bool) -> I64", """{
+            builtin::atomic_store_i64(phase, 1i64, SeqCst);
+            let ready = if force {
+                builtin::task_completion_wait_yield_for(view, 0u32).await
+            } else {
+                builtin::task_completion_wait_for(view, 0u32).await
+            };
+            if !ready { return -1i64; }
+            builtin::atomic_exchange_i64(phase, 3i64, SeqCst)
+        }"""), *bind("ready_waiter"),
+        function("ready_wait_peer", "async (phase: AtomicRef<I64>) -> I64", """{
+            let entry = builtin::atomic_exchange_i64(phase, 2i64, SeqCst);
+            builtin::task_yield().await;
+            builtin::atomic_store_i64(phase, 4i64, SeqCst);
+            entry
+        }"""), *bind("ready_wait_peer"),
+        function("cancel_ready_waiter", "async (phase: AtomicRef<I64>, waiter: TaskCancelRef) -> I64", """{
+            if builtin::atomic_load_i64(phase, SeqCst) != 1i64 || !builtin::task_cancel(waiter) {
+                return -1i64;
+            }
+            9i64
+        }"""), *bind("cancel_ready_waiter"),
+        function("ready_yield_cases", "() -> Bool", """{
+            let target = builtin::task_cancel_new();
+            let peer = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &target, local_tasks::leaf(1i64), &peer, local_tasks::leaf(2i64)) {
+                Some(pair) if pair.first == Some(5i64) && pair.second == Some(6i64) => (),
+                _ => return false,
+            }
+            let view = match builtin::task_completion(&target) {
+                Some(view) => view,
+                None => return false,
+            };
+            let phase = builtin::atomic_new_i64(0i64);
+            match builtin::task_run_pair_i64(
+                local_tasks::ready_waiter(&view, &phase, false), local_tasks::ready_wait_peer(&phase)) {
+                Some(pair) if pair.first == 1i64 && pair.second == 3i64 => (),
+                _ => return false,
+            }
+            match builtin::task_run_pair_i64(
+                local_tasks::ready_waiter(&view, &phase, true), local_tasks::ready_wait_peer(&phase)) {
+                Some(pair) if pair.first == 2i64 && pair.second == 1i64 => (),
+                _ => return false,
+            }
+            let waiter = builtin::task_cancel_new();
+            let canceller = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &waiter, local_tasks::ready_waiter(&view, &phase, true),
+                &canceller, local_tasks::cancel_ready_waiter(&phase, &waiter)) {
+                Some(pair) => pair.first == None && pair.second == Some(9i64)
+                    && builtin::atomic_load_i64(&phase, SeqCst) == 1i64
+                    && builtin::task_completion_is_ready(&view),
+                None => false,
+            }
+        }"""), *bind("ready_yield_cases"),
         function("wait_cases", "() -> Bool", """{
             let state = builtin::atomic_new_i64(0i64);
             let first = builtin::task_cancel_new();
@@ -318,6 +376,53 @@ def author(client, builtin):
                 _ => false,
             }
         }"""), *bind("channel_woken_receiver_case"),
+        function("observe_own_cancellation", "async (control: TaskCancelRef) -> I64", """{
+            if builtin::task_current_cancel_requested() != Some(false) { return -1i64; }
+            if !builtin::task_cancel(control) || builtin::task_cancel(control) { return -2i64; }
+            if builtin::task_current_cancel_requested() != Some(true)
+                || builtin::task_current_cancel_requested() != Some(true) { return -3i64; }
+            71i64
+        }"""), *bind("observe_own_cancellation"),
+        function("nested_checkpoint", "async (state: AtomicRef<I64>) -> I64", """{
+            if !builtin::task_cancel_checkpoint().await { return -1i64; }
+            builtin::atomic_store_i64(state, 99i64, SeqCst);
+            72i64
+        }"""), *bind("nested_checkpoint"),
+        function("exit_at_checkpoint", "async (control: TaskCancelRef, state: AtomicRef<I64>) -> I64", """{
+            if !builtin::task_cancel_checkpoint().await { return -1i64; }
+            builtin::atomic_store_i64(state, 1i64, SeqCst);
+            if !builtin::task_cancel(control) { return -2i64; }
+            local_tasks::nested_checkpoint(state).await;
+            builtin::atomic_store_i64(state, 100i64, SeqCst);
+            73i64
+        }"""), *bind("exit_at_checkpoint"),
+        function("checkpoint_cases", "() -> Bool", """{
+            let first = builtin::task_cancel_new();
+            let second = builtin::task_cancel_new();
+            let state = builtin::atomic_new_i64(0i64);
+            match builtin::task_run_cancellable_pair_i64(
+                &first, local_tasks::exit_at_checkpoint(&first, &state),
+                &second, local_tasks::wait_for_peer(&state, &first)) {
+                Some(pair) => match (pair.first, pair.second) {
+                    (None, Some(1)) => true,
+                    _ => false,
+                },
+                None => false,
+            }
+        }"""), *bind("checkpoint_cases"),
+        function("query_cases", "() -> Bool", """{
+            if builtin::task_current_cancel_requested() != None { return false; }
+            let first = builtin::task_cancel_new();
+            let second = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &first, local_tasks::observe_own_cancellation(&first), &second, local_tasks::leaf(3i64)) {
+                Some(pair) => match (pair.first, pair.second) {
+                    (Some(71), Some(7)) => builtin::task_current_cancel_requested() == None,
+                    _ => false,
+                },
+                None => false,
+            }
+        }"""), *bind("query_cases"),
         function("main", "() -> ExitStatus", """{
             if !local_tasks::channel_cases() { return 16; }
             if !local_tasks::channel_woken_receiver_case(false)
@@ -325,6 +430,9 @@ def author(client, builtin):
             if !local_tasks::cancel_cases() { return 10; }
             if !local_tasks::wait_cases() { return 14; }
             if !local_tasks::deadline_cases() { return 15; }
+            if !local_tasks::query_cases() { return 19; }
+            if !local_tasks::checkpoint_cases() { return 20; }
+            if !local_tasks::ready_yield_cases() { return 18; }
             let state = builtin::atomic_new_i64(0i64);
             let _unpolled = local_tasks::left(&state, 99i64);
             let cold = local_tasks::left(&state, 37i64);
@@ -340,6 +448,7 @@ def author(client, builtin):
             }
         }"""), *bind("main"),
         function("foreign", "() -> Bool", """{
+            if builtin::task_current_cancel_requested() != None { return false; }
             let state = builtin::atomic_new_i64(0i64);
             match builtin::task_run_pair_i64(local_tasks::left(&state, 37i64), local_tasks::right(&state)) {
                 None => builtin::atomic_load_i64(&state, SeqCst) == 0i64,
@@ -358,6 +467,13 @@ def author(client, builtin):
         }"""), "provided_contract": edited["identities"]["plain"]},
     ]), succeeds=False)
     assert "can block the OS thread and requires a synchronous body" in bad["message"], bad
+    invalid_checkpoint = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], edited["revision"], "await-checkpoint-in-sync-body", [
+            {**function("bad_checkpoint", "() -> Bool", "{ builtin::task_cancel_checkpoint().await }"),
+             "provided_contract": edited["identities"]["plain"]},
+        ],
+    ), succeeds=False)
+    assert "await requires an async function body" in invalid_checkpoint["message"], invalid_checkpoint
     borrowed = client.call("apply_change_set", apply_request(workspace["workspace_id"], edited["revision"],
                            "return-completion-borrow", [
         {**function("bad_borrow", "(view: TaskCompletionRef) -> TaskCompletionRef", "{ view }"),
@@ -377,8 +493,11 @@ def author(client, builtin):
     assert set(tasks) == {
         "builtin__task_run_pair_i64", "builtin__task_yield", "builtin__task_cancel_new",
         "builtin__task_cancel", "builtin__task_cancel_requested", "builtin__task_run_cancellable_pair_i64",
+        "builtin__task_current_cancel_requested",
+        "builtin__task_cancel_checkpoint",
         "builtin__task_completion", "builtin__task_completion_is_ready", "builtin__task_completion_wait",
         "builtin__task_completion_wait_for", "builtin__task_sleep_for",
+        "builtin__task_completion_wait_yield_for",
         "builtin__task_channel_i64", "builtin__task_channel_send_i64",
         "builtin__task_channel_receive_i64", "builtin__task_channel_close_i64",
         "builtin__task_channel_receive_for_i64",
@@ -445,6 +564,114 @@ def check_local_tasks(executable, root, python):
     assert originals == [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
                          for package in paths]
     check_protocol(root)
+    check_scoped_movable_join_source(executable, root)
+    check_movable_scope_unwind(executable, root)
+
+
+def check_scoped_movable_join_source(executable, root):
+    python = root / "unavailable-python"
+    with server(executable, root / "scoped-join-author", python) as client:
+        builtin = publish(client.call, host_threads=True, movable_scope=True)
+        app = publish_package(client.call, "scoped_movable_join", {"builtin": builtin}, [
+            *export("child", "async () -> I64", "{ 41i64 }"),
+            *export("join_for", "async (child: MovableChildI64Mut) -> I64", """{
+                let view = builtin::task_movable_child_completion(child);
+                if !builtin::task_completion_wait_yield_for(&view, 5000u32).await { return -1i64; }
+                match builtin::task_take_movable_result_i64(child) {
+                    Ok(Some(Some(value))) => value,
+                    _ => -2i64,
+                }
+            }"""),
+            *export("main", "() -> ExitStatus", """{
+                let result = builtin::task_run_movable_scope_i64(|scope| {
+                    let mut child = match builtin::task_submit_movable_child_i64(scope, scoped_movable_join::child()) {
+                        Some(child) => child,
+                        None => return -3i64,
+                    };
+                    let joined = builtin::thread_run_scoped_i64(|| {
+                        match builtin::task_run_pair_i64(
+                            scoped_movable_join::join_for(&mut child), scoped_movable_join::child()) {
+                            Some(pair) => pair.first,
+                            None => -4i64,
+                        }
+                    }, || {});
+                    match joined {
+                        Ok(41i64) => match builtin::task_take_movable_result_i64(&mut child) {
+                            Err(_) => 0i64,
+                            _ => -5i64,
+                        },
+                        _ => -6i64,
+                    }
+                });
+                match result { Some(0i64) => 0, _ => 1 }
+            }"""),
+        ])
+    with server(executable, root / "scoped-join-fresh", python) as client:
+        for snapshot in (builtin, app):
+            imported = client.call("import_package", {"path": snapshot["package_path"]})
+            assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
+        for optimize in (False, True):
+            level = 3 if optimize else 0
+            with step("scenario", f"scoped movable async join build O{level}"):
+                artifact = client.call("build_package", {
+                    "snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                })["artifact"]
+            with step("scenario", f"scoped movable async join run O{level}"):
+                subprocess.run([artifact], check=True, timeout=10)
+
+
+def check_movable_scope_unwind(executable, root):
+    python = root / "unavailable-python"
+    with step("compiler", "prepare-movable-scope-unwind-marker"):
+        archive = make_archive(root, "scope_unwind_marker", """
+            #include <stdatomic.h>
+            static atomic_int state;
+            int scope_unwind_marker(int flag) {
+                return atomic_fetch_or_explicit(&state, flag, memory_order_seq_cst);
+            }
+        """)
+    with server(executable, root / "movable-unwind-author", python) as client:
+        builtin = publish(client.call, host_threads=True, movable_scope=True)
+        app = publish_package(client.call, "movable_scope_unwind", {"builtin": builtin}, [
+            declaration("marker_c", "scope_unwind_marker", archive), *binding("marker_c", target=True),
+            *export("marker", "(flag: I32) -> I32", "{ movable_scope_unwind::marker_c(flag) }"),
+            *export("parked", "async () -> I64", """{
+                builtin::task_sleep_for(60_000u32).await;
+                7i64
+            }"""),
+            *export("after_park", "async () -> I64", """{
+                movable_scope_unwind::marker(1i32);
+                0i64
+            }"""),
+            *export("main", "() -> ExitStatus", """{
+                builtin::task_run_movable_scope_i64(|scope| {
+                    if !builtin::task_submit_movable_i64(scope, movable_scope_unwind::parked()) {
+                        return -1i64;
+                    }
+                    if !builtin::task_submit_movable_i64(scope, movable_scope_unwind::after_park()) {
+                        return -2i64;
+                    }
+                    while movable_scope_unwind::marker(0i32) == 0i32 {}
+                    let value = 2_147_483_647i32 + movable_scope_unwind::marker(0i32);
+                    value as I64
+                });
+                1
+            }"""),
+        ])
+    with server(executable, root / "movable-unwind-fresh", python) as client:
+        for snapshot in (builtin, app):
+            imported = client.call("import_package", {"path": snapshot["package_path"]})
+            assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
+        for optimize in (False, True):
+            level = 3 if optimize else 0
+            with step("scenario", f"movable scope unwind build O{level}"):
+                artifact = client.call("build_package", {
+                    "snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                    "native_archives": {file_digest(archive): str(archive)},
+                })["artifact"]
+            with step("command", f"movable scope unwind exits without waiting for timer O{level}"):
+                result = subprocess.run([artifact], capture_output=True, text=True, timeout=10)
+                assert result.returncode == 101 and "attempt to add with overflow" in result.stderr, result
 
 
 def run_foreign_probe(root, output):
@@ -492,6 +719,9 @@ def run_busy_foreign_probe(root, output, optimize):
 def check_protocol(root):
     compiler = os.environ.get("RUSTC", "rustc")
     runtime = Path(__file__).resolve().parents[3] / "src/server/native_local_tasks.rs"
+    scoped_join = Path(__file__).with_name("fixtures") / "scoped_movable_child_join.rs"
+    source = root / "stackless-protocol.rs"
+    source.write_text(f'include!("{runtime}");\ninclude!("{scoped_join}");\n', encoding="utf-8")
     unavailable = ("task_run_movable_fiber_i64", "task_run_cancellable_movable_fiber_pair_i64")
     probe = root / "disabled-stackful-entry.rs"
     probe.write_text(
@@ -504,7 +734,7 @@ def check_protocol(root):
         harness = root / f"task-protocol-{optimize}"
         flags = [compiler, "--edition=2021", "-C", f"opt-level={optimize}"]
         with step("compiler", f"rustc-stackless-protocol-O{optimize}"):
-            subprocess.run([*flags, "--test", runtime, "-o", harness], check=True, timeout=30)
+            subprocess.run([*flags, "--test", source, "-o", harness], check=True, timeout=30)
         with step("command", f"run-stackless-protocol-O{optimize}"):
             subprocess.run([harness, "--test-threads=1"], check=True, timeout=10)
         with step("compiler", f"reject-disabled-movable-entry-O{optimize}"):

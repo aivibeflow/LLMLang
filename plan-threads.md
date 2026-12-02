@@ -149,7 +149,23 @@ results. A bounded monotonic deadline can wake a parked stackless
 waiter. Ready wins over deadline at the decision point, and cancellation
 before poll takes precedence over either outcome. The timed fixture
 checks that a target can settle normally after its observer times out.
+The hosted stackless forced-ready adapter yields once after observing
+readiness and rechecks before delivery. The source fixture distinguishes
+the fast and forced paths and cancels a waiter during the forced yield.
 General joins remain pending.
+
+The hosted movable scope accepts a monotonic cancellation request through
+one scoped child handle. The handoff fixture checks that a parked child
+settles as cancelled, a sibling keeps its normal outcome, and admission
+stays open. The native harness keeps cleanup pending while it verifies
+that the request leaves the exclusive result claim intact.
+The hosted current-task query reads that request inside the active interval.
+The local and movable fixtures observe a request and still return a normal
+result. The hosted C callback fixture checks refusal in a foreign frame.
+The hosted stackless cancellation checkpoint exits through an explicit
+await. The fixtures distinguish an ordinary return after a query from
+cancellation at the checkpoint and observe nested frame cleanup before
+terminal readiness.
 
 ## T11. Implement FLS and the shared `errno` context
 
@@ -240,6 +256,13 @@ Readiness views share terminal state and remain useful after the claim.
 The acceptance program checks pending, completed and cancelled outcomes,
 refuses a second claim, and rejects a handle escaping its scope.
 [Stackless handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
+
+An ordinary hosted thread can observe terminal readiness with
+`task_completion_block_for`. It waits against a monotonic timeout and
+checks readiness first. A worker driving an executor or entering a
+foreign frame is refused. The movable child fixture imports a readiness
+view into an ordinary thread and checks that the original child handle
+can still claim the single result after the thread observes readiness.
 
 The hosted stackless `task_sleep_for` operation starts a monotonic timer
 when first polled. A zero duration completes immediately. A pending
