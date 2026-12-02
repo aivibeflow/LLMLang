@@ -693,8 +693,29 @@ frame outside the queue lock before publishing its terminal outcome.
 The fixture also checks cancellation before body entry, cancellation by
 a sibling after a yield, a parked frame, repeated requests and a normal
 return during cancellation. Scoped join handles, deadline arbitration,
-suspending cleanup, stackful continuations and task-local `errno` remain
-pending.
+and suspending cleanup remain pending.
+
+### Pinned stackful tasks
+
+Publish the Linux x86-64 hosted builtin with `atomic_builtins.py
+--pinned-fiber`. A synchronous LLMLang function can drive a pinned
+fiber and a cold stackless peer with
+`builtin::task_run_fiber_pair_i64(|| package::entry(), peer)`. The first
+argument is a zero-argument closure calling one exact provider with
+signature `() -> I64 effects(suspends)`. Only the declared suspendable
+call chain can invoke `builtin::task_fiber_yield()`. The regular queue
+drives both continuations and installs each task's own errno context.
+The pair returns its results after both tasks settle.
+
+The initial System V backend allocates a fixed stack with lower and upper
+guard pages. It saves callee-preserved registers and floating-point
+control across each yield. A stack is released after switching back to
+the dispatcher. Admission returns `None` if allocation or the target
+capability check fails, including when a hardware shadow stack is
+active. This profile supports cooperative yield and normal returns.
+The [pinned-fiber fixture](tests/pinned_fiber_target.py) checks recursive
+resumption, distinct task errno values, stack alignment, saved
+floating-point controls, frame cleanup and guarded overflow.
 
 Compiler built-ins use the `builtin__` prefix. The server returns
 `ValidationFailed` for a direct reference outside the [`builtin` package](../../packages/builtin/README.md).

@@ -69,6 +69,16 @@ pub(super) struct Primitive {
 impl Primitive {
     fn named(name: &str) -> Option<Self> {
         let (name, parameters, signature, semantics): (_, &[_], _, _) = match name {
+            "task_run_fiber_pair_i64" => (
+                "task_run_fiber_pair_i64", &["first", "second"],
+                "(first: FiberEntryI64, second: ComputationI64) -> Option<TaskPairI64>",
+                "drive_a_pinned_fiber_and_stackless_task_to_settlement",
+            ),
+            "task_fiber_yield" => (
+                "task_fiber_yield", &[],
+                "() -> Bool effects(suspends)",
+                "yield_once_and_resume_on_the_owning_os_thread",
+            ),
             "task_run_pair_i64" => (
                 "task_run_pair_i64", &["first", "second"],
                 "(first: ComputationI64, second: ComputationI64) -> Option<TaskPairI64>",
@@ -146,8 +156,13 @@ impl Primitive {
                 | "thread_run_scoped_i64"
                 | "thread_pthread_join"
                 | "task_run_pair_i64"
+                | "task_run_fiber_pair_i64"
                 | "task_run_cancellable_pair_i64"
         )
+    }
+
+    pub fn is_stackful(self) -> bool {
+        matches!(self.name, "task_run_fiber_pair_i64" | "task_fiber_yield")
     }
 
     pub fn is_local_task(self) -> bool {
@@ -200,7 +215,13 @@ impl Primitive {
         json!({
             "profile": if self.is_local_task() { "llmlang.hosted-local-task/v1" } else { "llmlang.hosted-linux-thread/v1" },
             "operation": self.semantics,
-            "backend": if self.is_local_task() { "locked readiness queue and Rust Future polling" } else { "Rust standard library and host POSIX runtime" },
+            "backend": if self.is_stackful() {
+                "Linux x86-64 System V guarded stack and locked readiness queue"
+            } else if self.is_local_task() {
+                "locked readiness queue and Rust Future polling"
+            } else {
+                "Rust standard library and host POSIX runtime"
+            },
             "blocks_current_thread": self.blocks_current_thread(),
         })
     }
