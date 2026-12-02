@@ -611,8 +611,8 @@ link a common runtime provider. The `runtime_provider` build result
 gives its ELF SONAME and artifact path. Keep the provider beside the
 generated artifact when moving it. Each ordinary OS thread starts with
 a zeroed slot and sees a stable address while the thread and provider
-are live. While a local stackless task
-executes or drops its frame, the provider selects that task's slot.
+are live. When the dispatcher enters a stackless task or a pinned
+fiber, the provider selects that computation's slot.
 LLMLang code and the generated C export see the same slot across a
 synchronous callback through an independently linked library.
 Independent executables set up the initial thread's TLS at Linux
@@ -625,8 +625,10 @@ EOF, successful calls preserving `errno`, and two concurrently live
 host threads with distinct addresses. It also checks a shared artifact
 that contains both calling paths and an independent executable with no
 dynamic libc dependency. The [shared errno fixture](tests/shared_errno_target.py)
-compares the selector across a generated hosted executable and shared
-library in both optimization modes.
+checks the selector before and after suspension in stackless tasks and
+pinned fibers. The hosted executable calls independently compiled C,
+which calls the generated libc and a separate LLMLang callback library
+in both optimization modes.
 
 ### Hosted pthread adapters
 
