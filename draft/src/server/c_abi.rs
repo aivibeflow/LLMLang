@@ -99,6 +99,9 @@ impl<'a> Records<'a> {
                         nested.push(struct_impl_hash);
                         spelling
                     }
+                    MemberType::Constant { .. } => {
+                        return Err(validation("C records do not support enum-typed fields"));
+                    }
                 };
                 members.push((field.name, spelling));
             }

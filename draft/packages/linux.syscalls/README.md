@@ -1,5 +1,8 @@
 # Native Linux syscalls SPG package
 
+The companion constants package supplies typed ABI values for the hosted
+Linux x86-64 file backend. [Linux syscall constants](../linux.syscalls.constants/README.md)
+
 This Linux x86-64 library uses repository profile `llmlang.spg.tables.v11`
 and language version `1.5.7.0.0`. It includes a manifest and a Protobuf/LZ4 dump,
 Content Hash index, and debug ProtoJSON file for each of the thirteen tables.

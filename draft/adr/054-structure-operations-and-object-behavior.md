@@ -83,6 +83,7 @@ The proposed structure declaration payload has these complete logical fields. Li
 | `name` | Required qualified identifier. Each package version and target scope can select one revision for the name. |
 | `fields` | Required ordered list of entries `{name: Identifier, type: TypeDescriptor}`. Own names are unique. The descriptor is canonical for the edition and contains exact nested structure references where needed. |
 | `parents` | Required ordered list `{name: Identifier, struct_impl_hash: Hash}`. Aliases are unique and do not collide with own fields. Parents must resolve, have an acyclic by-value graph and satisfy representation constraints. |
+| `variants` | Optional closed-enum form. Its presence selects the declaration rules in [ADR-066](066-closed-enums.md). |
 | `copy_policy` | Required enum `copyable` or `forbidden`. A `copyable` declaration requires all fields and parent subobjects to be copyable. |
 | `cleanup` | Optional unqualified identifier naming an associated operation. Requires `copy_policy: forbidden`. |
 | `resource` | Optional object `{field: Identifier, profile: ResourceProfile}`. The identifier names an own field. The initial `linux_file_descriptor` profile requires an `I32` field, forbidden copying, and cleanup. |
