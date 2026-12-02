@@ -73,6 +73,8 @@ def pinned_fiber_wrappers():
            "{ builtin__task_run_cancellable_movable_fiber_pair_i64(entry, requester) }")
     yield ("task_request_movable_fiber_cancel", "(request: MovableFiberCancelRequestRef) -> Bool",
            "{ builtin__task_request_movable_fiber_cancel(request) }")
+    yield ("task_request_movable_fiber_cancel_after_return", "(request: MovableFiberCancelRequestRef) -> Bool",
+           "{ builtin__task_request_movable_fiber_cancel_after_return(request) }")
 
 
 def hosted_thread_wrappers():
@@ -135,7 +137,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             raise ValueError("blocking offload requires hosted threads")
         version += "-offload.2"
     if pinned_fiber:
-        version += "-pinned-fiber.6"
+        version += "-pinned-fiber.7"
     if stackless_handoff or movable_scope:
         if not host_threads:
             raise ValueError("stackless handoff requires hosted threads")

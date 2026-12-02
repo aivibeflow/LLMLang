@@ -277,7 +277,7 @@ The [source fixture](draft/build/server/tests/pinned_fiber_target.py)
 declares recursive scalar providers with `effects(suspends, movable)`.
 `task_run_movable_fiber_i64` admits one exact zero-argument entry, and
 `task_fiber_switch_worker` transfers the suspended stack once. The
-non-cancellable driver also supports one explicit return to its original
+driver also supports one explicit return to its original
 worker with `task_fiber_return_worker`. The native gate checks worker
 identities, stable stack and FLS addresses, and cleanup on the original
 worker. A live FLS borrow or foreign frame prevents the return. The
@@ -319,7 +319,11 @@ record one cancellation across competing requesters. Settlement
 before handoff or executor abort releases waiting requesters.
 The source driver lends this request to a synchronous scoped callback
 on a separate OS thread after admission. The scope joins the requester
-and exposes the fiber's cooperative exit after cleanup. The compiler
+and exposes the fiber's cooperative exit after cleanup. The requester
+can wait specifically for return to the original worker. A request
+follows the same task across the return. The native gate checks the
+stale destination wake, single cancellation, FLS during cleanup,
+and readiness only after cleanup. The compiler
 requires an exact movable entry and rejects escaping the request borrow.
 The native fast/forced wait probe makes cancellation ready after one
 handoff and before either wait. The fast path keeps its dispatch

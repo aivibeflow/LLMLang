@@ -133,7 +133,7 @@ def author(client, builtin):
         function("movable_without_transfer", "() -> I64 effects(suspends, movable)",
                  "{ 17i64 }"), *bind("movable_without_transfer"),
         function("movable_ready_wait", "(force_yield: Bool) -> I64 effects(suspends, movable)", """{
-            if !builtin::task_fiber_switch_worker() || builtin::task_fiber_return_worker() { return -1i64; }
+            if !builtin::task_fiber_switch_worker() { return -1i64; }
             if !builtin::task_fiber_wait_cancel() { return -2i64; }
             let ready = 12i64;
             let trace = if force_yield {
@@ -152,6 +152,22 @@ def author(client, builtin):
                  "{ pinned_fiber::movable_ready_wait(false) }"), *bind("movable_ready_fast_entry"),
         function("movable_ready_forced_entry", "() -> I64 effects(suspends, movable)",
                  "{ pinned_fiber::movable_ready_wait(true) }"), *bind("movable_ready_forced_entry"),
+        function("movable_return_cancel_entry", "() -> I64 effects(suspends, movable)", """{
+            if !builtin::task_fiber_switch_worker() || !builtin::task_fiber_return_worker()
+                || !builtin::task_fiber_wait_cancel() { return -10i64; }
+            builtin::task_fiber_cancel_current();
+            -11i64
+        }"""), *bind("movable_return_cancel_entry"),
+        function("movable_handoff_without_return", "() -> I64 effects(suspends, movable)", """{
+            if builtin::task_fiber_switch_worker() { 71i64 } else { -1i64 }
+        }"""), *bind("movable_handoff_without_return"),
+        function("request_movable_cancel_after_return", "(request: MovableFiberCancelRequestRef) -> I64", """{
+            if builtin::task_request_movable_fiber_cancel_after_return(request) {
+                if builtin::task_request_movable_fiber_cancel_after_return(request) { -1i64 } else { 41i64 }
+            } else {
+                43i64
+            }
+        }"""), *bind("request_movable_cancel_after_return"),
         function("request_movable_cancel", "(request: MovableFiberCancelRequestRef) -> I64", """{
             if builtin::task_request_movable_fiber_cancel(request) {
                 if builtin::task_request_movable_fiber_cancel(request) { -1i64 } else { 41i64 }
@@ -196,6 +212,18 @@ def author(client, builtin):
                 |request| pinned_fiber::request_movable_cancel(request)) {
                 Some(pair) if pair.first == Some(1234i64) && pair.second == Some(41i64) => {},
                 _ => return 9,
+            }
+            match builtin::task_run_cancellable_movable_fiber_pair_i64(
+                || pinned_fiber::movable_return_cancel_entry(),
+                |request| pinned_fiber::request_movable_cancel_after_return(request)) {
+                Some(pair) if pair.first == None && pair.second == Some(41i64) => {},
+                _ => return 10,
+            }
+            match builtin::task_run_cancellable_movable_fiber_pair_i64(
+                || pinned_fiber::movable_handoff_without_return(),
+                |request| pinned_fiber::request_movable_cancel_after_return(request)) {
+                Some(pair) if pair.first == Some(71i64) && pair.second == Some(43i64) => {},
+                _ => return 11,
             }
             builtin::libc_errno_set(75i32);
             match builtin::task_run_fiber_pair_i64(|| pinned_fiber::entry(), pinned_fiber::peer()) {
@@ -350,7 +378,8 @@ def author(client, builtin):
         "builtin__task_fiber_cancel_current", "builtin__task_fiber_wait_cancel_forced",
         "builtin__task_fiber_switch_worker", "builtin__task_fiber_return_worker",
         "builtin__task_run_movable_fiber_i64",
-        "builtin__task_request_movable_fiber_cancel", "builtin__task_run_cancellable_movable_fiber_pair_i64",
+        "builtin__task_request_movable_fiber_cancel", "builtin__task_request_movable_fiber_cancel_after_return",
+        "builtin__task_run_cancellable_movable_fiber_pair_i64",
     }
     fiber = {row["primitive"]: row for row in evidence["primitive_boundaries"] if row["primitive"] in primitives}
     assert set(fiber) == primitives, fiber

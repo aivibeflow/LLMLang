@@ -811,8 +811,7 @@ A synchronous function can run a movable entry with
 `builtin::task_run_movable_fiber_i64(|| package::entry())`.
 After switching to the destination with `builtin::task_fiber_switch_worker()`,
 the fiber may call `builtin::task_fiber_return_worker()` once to resume on its
-original worker. This return is available in the non-cancellable driver. The entry
-has signature `() -> I64 effects(suspends, movable)`. Its suspended
+original worker. The entry has signature `() -> I64 effects(suspends, movable)`. Its suspended
 frames admit scalar parameters and results, scalar locals and calls to
 explicitly movable direct providers. A frame can also call a directly
 bound `safe (value: I64) -> I64` provider whose whole body
@@ -839,9 +838,14 @@ For cooperative cancellation after transfer, a synchronous function calls
 The runtime lends a `MovableFiberCancelRequestRef` to the requester on a
 separate scoped OS thread after admission. The requester calls
 `builtin::task_request_movable_fiber_cancel(request)` to wait for handoff
-and record one request. It returns `false` if the fiber settles without a
-handoff or if the request has already been recorded. The movable entry can
-observe the request and return through its suspending frames. The scope
+and record one request. The requester can instead call
+`builtin::task_request_movable_fiber_cancel_after_return(request)` to
+wait for ownership to return to the original worker. If the fiber
+settles before the selected transition, the requester returns `false`.
+Once the first handoff has happened, the original request operation
+can still record cancellation after the fiber returns. Both operations
+return `false` if cancellation has already been requested. The movable
+entry can observe the request and return through its suspending frames. The scope
 joins the requester and publishes both results after fiber cleanup.
 
 `builtin::task_fiber_wait_cancel()` returns immediately for a ready
