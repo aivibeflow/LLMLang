@@ -90,6 +90,13 @@ covers C start and join through the same substrate.
 
 **Acceptance.** Accept a deep ordinary LLMLang chain with a declared stackful effect and a separately submitted stackful operation awaited by a stackless task. Reject effect erasure by function pointer or interface binding, a direct stackful wait in a stackless body, and a suspension or cancellation exit through a live C call chain. An attempted unauthorized reentrant scheduler entry from a synchronous C frame cannot park that frame. Reject `async` and `effects(suspends)` providers selected as the ordinary `main` binding. Preserve both synchronous entry signatures.
 
+The [C callback fixture](draft/build/server/tests/c_callback_target.py)
+passes an exported LLMLang callback to C through the generated shared
+library. Its synchronous call chain runs after a fresh package import at
+both optimization levels. Candidate edits that introduce a suspending
+provider in the chain fail during authoring through both a named binding
+and an exact call pin.
+
 ## T08. Implement the common scheduler and local executor
 
 **Implement.** Use a common task control block and a locked protocol for the first implementation. Use the same protocol for both continuation backends. The control block keeps execution state, cancellation request, current wait identity, pending wake, and one terminal result. Body versus cleanup is a separate phase so cleanup can park without restarting the body. Executor queues own runnable rights. A dispatcher owns one running right. Wait registrations carry task identity and a non-reused wait generation while delayed registrations can still exist. Keep poll, cleanup, destructor, and foreign calls outside scheduler locks. Notify waiters after releasing the object lock. Publish scheduling state and queue ownership as one logical handoff, with a single lock or a documented lock order. [Wait predicates](research/runtime-and-systems/RT-10/RT-10-WAIT-PREDICATES-AND-CANCELLATION-2026-11-25.md)
