@@ -5,10 +5,11 @@ import subprocess
 
 from c_import_target import EDITION, PLAIN, VERSION, binding, declaration, file_digest, make_archive
 from c_pointer_target import function
-from mcp_e2e import apply_request, scope, server
+from mcp_e2e import apply_request, local, scope, server
 
 
 TRANSFORM = "CFunction<I32,I32,I32>"
+FEEDBACK = "(left: I32, right: I32) -> I32"
 
 
 def check_c_callbacks(executable, root, python):
@@ -52,8 +53,19 @@ int32_t run_transform(Transform callback, int32_t left, int32_t right) {
             ]), succeeds=False)
             assert diagnostic in error["message"], error
 
+        # A C pointer operation keeps the helper on the native source path.
+        feedback_body = """{
+            let probe: CConstPtr<U8> = c_null();
+            if c_is_null(probe) { return left * 2i32 + right; }
+            0i32
+        }"""
+        definitions.extend([
+            function("feedback_impl", FEEDBACK, feedback_body),
+            *binding("feedback_impl"),
+            function("suspending_feedback", f"{FEEDBACK} effects(suspends)", feedback_body),
+        ])
         exports = [
-            ("feedback", "(left: I32, right: I32) -> I32", "{ return left * 2i32 + right; }"),
+            ("feedback", FEEDBACK, "{ return callback_abi::feedback_impl(left, right); }"),
             ("pick", f"(enabled: I32) -> {TRANSFORM}", "{ unsafe { callback_abi::find_transform(enabled) } }"),
             ("relay", f"(callback: {TRANSFORM}, left: I32, right: I32) -> I32",
              "{ unsafe { callback_abi::run_transform(callback, left, right) } }"),
@@ -83,6 +95,7 @@ int32_t run_transform(Transform callback, int32_t left, int32_t right) {
         for name, signature, body in exports:
             definitions.extend([function(name, signature, body), *binding(name, exported=True)])
         updated = client.call("apply_change_set", apply_request(workspace_id, 0, "callbacks", definitions))
+        check_suspending_callback_rejected(client, updated)
         verification = client.call("verify_workspace", scope(updated))["report"]["report"]
         assert {row["primitive"] for row in verification["primitive_boundaries"]} == {"c_import", "unsafe_source"}
         snapshot = client.call("commit_workspace", scope(updated))
@@ -96,6 +109,34 @@ int32_t run_transform(Transform callback, int32_t left, int32_t right) {
                 "optimize": optimize, "native_archives": {file_digest(archive): str(archive)},
             })
             run_independent_c(root, output)
+
+
+def check_suspending_callback_rejected(client, updated):
+    ids = updated["identities"]
+    exact_effect = {
+        **function("feedback_exact", FEEDBACK,
+                   f'{{ return call("{ids["suspending_feedback"]}", "{ids["plain"]}", left, right); }}'),
+        "provided_contract": ids["plain"],
+    }
+    for label, operations, diagnostic in (
+        ("named-suspension", [
+            {"op": "bind", "interface": ids["feedback_impl_api"],
+             "implementation": ids["suspending_feedback"],
+             "expected_implementation": ids["feedback_impl"]},
+        ], "stackful suspension requires a declared suspending caller"),
+        ("exact-suspension", [
+            exact_effect,
+            {"op": "bind", "interface": ids["feedback_impl_api"],
+             "implementation": local("feedback_exact"),
+             "expected_implementation": ids["feedback_impl"]},
+        ], "checked scalar calls require a synchronous function"),
+    ):
+        error = client.call("apply_change_set", apply_request(
+            updated["workspace_id"], updated["revision"], label, operations,
+        ), succeeds=False)
+        assert diagnostic in error["message"], (label, error)
+        current = client.call("inspect_workspace", {"workspace_id": updated["workspace_id"]})
+        assert current["revision"] == updated["revision"], current
 
 
 def check_arity_rejected(client):
