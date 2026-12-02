@@ -717,10 +717,28 @@ views observe the same terminal state, while the result remains with the
 pair executor. The view retains queue metadata without retaining the
 computation or its result.
 
+`builtin::task_completion_wait(&completion).await` returns immediately
+when the task has settled, or suspends the waiter until terminal
+publication. The target's queue checks readiness and registers the
+waiter's waker under one lock. A new poll replaces the waker with the
+current dispatch generation. Dropping the wait during cancellation
+withdraws its registration. An await borrows the view, so callers may
+await it again. The executor retains ownership of the result. The
+caller must choose a target that can settle while the waiter is parked.
+
+`builtin::task_completion_wait_for(&completion, timeout_ms).await` uses
+a monotonic deadline starting at the first poll. The timeout is a `U32`
+number of milliseconds. The local queue parks only until the earliest
+registered timer and uses the existing dispatch generation when waking
+an expired waiter. A settled target returns `true` even if the deadline
+is also due. Expiration returns `false` and leaves the target and its
+result with the executor. A cancellation already pending at dispatch
+settles the waiter as cancelled and removes both registrations.
+
 The fixture also checks cancellation before body entry, cancellation by
 a sibling after a yield, a parked frame, repeated requests and a normal
-return during cancellation. Scoped join handles, deadline arbitration,
-and suspending cleanup remain pending.
+return during cancellation. Scoped join handles and suspending cleanup
+remain pending.
 
 ### Pinned stackful tasks
 
@@ -739,10 +757,25 @@ guard pages. It saves callee-preserved registers and floating-point
 control across each yield. A stack is released after switching back to
 the dispatcher. Admission returns `None` if allocation or the target
 capability check fails, including when a hardware shadow stack is
-active. This profile supports cooperative yield and normal returns.
+active.
+
+A synchronous function can also call
+`builtin::task_run_cancellable_fiber_pair_i64(&fiber_control, || package::entry(), &peer_control, peer)`
+with a fresh cancellation control for each task. A pre-cancelled fiber
+releases its captures before running the provider. A started fiber can
+park with `builtin::task_fiber_wait_cancel()`. The wait returns `true`
+when its request is pending and `false` outside a controlled fiber.
+`builtin::task_fiber_cancel_current()` exits through the declared
+suspending call chain when a request is pending and returns `false`
+otherwise. The provider can also return normally after a request.
+Frame destructors see the fiber's own errno on the owning thread. The
+dispatcher releases the task context and guarded stack before publishing
+its outcome in `Option<TaskPairOutcomeI64>`.
+
 The [pinned-fiber fixture](tests/pinned_fiber_target.py) checks recursive
 resumption, distinct task errno values, stack alignment, saved
-floating-point controls, frame cleanup and guarded overflow.
+floating-point controls, guarded overflow and frame cleanup on both
+normal return and explicit cancellation.
 
 Publish the hosted builtins with `--blocking-offload` to enable
 `builtin::task_offload_i64(move || wrapper(arg)).await`. The zero-argument

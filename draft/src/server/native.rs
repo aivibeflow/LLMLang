@@ -94,6 +94,7 @@ enum Call {
         arity: usize,
         raw_abi: bool,
         slice_arguments: BTreeSet<usize>,
+        suspending: bool,
     },
 }
 
@@ -1170,7 +1171,8 @@ impl VisitMut for SourceCalls<'_> {
                 }
             }
             for (index, argument) in call.args.iter_mut().enumerate() {
-                if name == "builtin::task_run_fiber_pair_i64" && index == 0
+                if matches!((name.as_str(), index), ("builtin::task_run_fiber_pair_i64", 0)
+                    | ("builtin::task_run_cancellable_fiber_pair_i64", 1))
                     && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 {
                     self.visit_fiber_entry(argument);
@@ -1514,6 +1516,7 @@ fn resolve_source(
         if fiber_entry {
             check_fiber_entry_signature(&signature)?;
         }
+        let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
         let call = if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
             && namespace == BUILTIN && name.starts_with("atomic_")
@@ -1586,6 +1589,7 @@ fn resolve_source(
                 arity,
                 raw_abi: signature["result"] == "AbiResult",
                 slice_arguments: slice_parameters(&signature),
+                suspending,
             }
         };
         calls.insert(source_name, call);
@@ -1698,6 +1702,8 @@ struct Lower<'a> {
     package: &'a Package,
     receiver: Option<syn::Ident>,
     callable_parameters: BTreeSet<String>,
+    suspending: bool,
+    closure_depth: usize,
     error: Option<ServerError>,
 }
 
@@ -1748,6 +1754,20 @@ impl Lower<'_> {
 }
 
 impl VisitMut for Lower<'_> {
+    fn visit_expr_closure_mut(&mut self, expr: &mut syn::ExprClosure) {
+        self.closure_depth += 1;
+        visit_mut::visit_expr_closure_mut(self, expr);
+        self.closure_depth -= 1;
+    }
+
+    fn visit_expr_return_mut(&mut self, expr: &mut syn::ExprReturn) {
+        visit_mut::visit_expr_return_mut(self, expr);
+        if self.suspending && self.closure_depth == 0 {
+            let value = expr.expr.take().unwrap_or_else(|| Box::new(parse_quote!(())));
+            expr.expr = Some(Box::new(parse_quote!(core::option::Option::Some(#value))));
+        }
+    }
+
     fn visit_expr_path_mut(&mut self, expr: &mut syn::ExprPath) {
         if expr.qself.is_none() && expr.path.is_ident("self") {
             if let Some(receiver) = &self.receiver {
@@ -2026,6 +2046,11 @@ impl VisitMut for Lower<'_> {
                             let slice_arguments = slice_parameters(&signature.typed);
                             let arguments = adapt_sequence_arguments(call.args.iter().skip(2), &slice_arguments);
                             *expr = parse_quote!(#target(#(#arguments),*));
+                            if signature.callable_kind() == llmlang_spg::CallableKind::Suspending
+                                && self.closure_depth == 0
+                            {
+                                *expr = parse_quote!((#expr)?);
+                            }
                         }
                         Err(error) => { self.error.get_or_insert_with(|| validation(error)); }
                     }
@@ -2041,6 +2066,7 @@ impl VisitMut for Lower<'_> {
             arity,
             raw_abi,
             slice_arguments,
+            suspending,
         }) = self.calls.get(&name)
         {
             if call.args.len() != *arity {
@@ -2055,6 +2081,9 @@ impl VisitMut for Lower<'_> {
             } else {
                 parse_quote!(#symbol(#(#args),*))
             };
+            if *suspending && self.closure_depth == 0 {
+                *expr = parse_quote!((#expr)?);
+            }
             return;
         }
         if let Some(Call::Syscall(native)) = self.calls.get(&name).cloned() {
@@ -2226,6 +2255,8 @@ fn lower_body(
     }
     let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
     let mut body = prepared_body(package, row, &bindings[row["impl_hash"].as_str().unwrap()])?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
     let mut lower = Lower {
         calls: &calls,
         used: BTreeSet::new(),
@@ -2233,7 +2264,9 @@ fn lower_body(
         language_version: &package.manifest.language_version,
         package,
         receiver: native_record::receiver_binding(package, row)?.map(|(ident, _)| ident),
-        callable_parameters: callable_parameters(&package.function_signature(row).map_err(validation)?.typed),
+        callable_parameters: callable_parameters(&signature.typed),
+        suspending,
+        closure_depth: 0,
         error: None,
     };
     lower.visit_block_mut(&mut body);
@@ -2260,6 +2293,11 @@ fn lower_body(
             .filter(|call| call.binding.is_none())
             .map(|call| call.callee_impl_hash.clone()),
     );
+    if suspending {
+        // The extra option carries cooperative cancellation independently of
+        // the provider's source return type.
+        body = parse_quote!({ core::option::Option::Some(#body) });
+    }
     Ok((body, resolved))
 }
 
@@ -2758,6 +2796,7 @@ pub(super) fn lower(
         let signature = package.function_signature(row).map_err(validation)?;
         let async_prefix = (signature.callable_kind() == llmlang_spg::CallableKind::Async)
             .then(|| quote!(async));
+        let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
         if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
             records.add_signature(&signature);
@@ -2808,6 +2847,9 @@ pub(super) fn lower(
         if super::scalar_source::supported_signature(package, row) {
             checked_arithmetic = true;
             result = parse_quote!(core::result::Result<#result, LlmlangError>);
+        }
+        if suspending {
+            result = parse_quote!(core::option::Option<#result>);
         }
         if matches!(
             signature["result"].as_str(),
