@@ -2,6 +2,7 @@
 
 import json
 import os
+import subprocess
 from pathlib import Path
 import sys
 
@@ -27,7 +28,7 @@ def local_cache(request):
         return None
 
 
-def scalar_report(request, cache, reply):
+def scalar_report(request, cache, reply, tools_runner):
     instances = {}
     for implementation, contracts in request["contracts"].items():
         typed = instances[implementation] = {}
@@ -48,7 +49,7 @@ def scalar_report(request, cache, reply):
     if request["action"] == "verify":
         reply["scalar_report"] = verify.verify(
             program, definitions, boogie=os.environ.get("BOOGIE", "boogie"),
-            z3=os.environ.get("Z3"), timeout=30, cache=cache,
+            z3=os.environ.get("Z3"), timeout=30, cache=cache, tools_runner=tools_runner,
         )
         reply["contract_ir"] = {
             impl: {pin: value.to_ir() for pin, value in contracts.items()}
@@ -56,7 +57,7 @@ def scalar_report(request, cache, reply):
         }
 
 
-def handle(request):
+def handle(request, tools_runner=None):
     with run_timing.step("backend-detail", "initialize proof cache"):
         cache = local_cache(request)
     floats = request["floating_jobs"]
@@ -72,7 +73,7 @@ def handle(request):
     if floats and action == "validate":
         floating.run(floats, action)
     if request["source"]:
-        scalar_report(request, cache, reply)
+        scalar_report(request, cache, reply, tools_runner)
     if floats and action == "verify":
         reply["floating_checks"] = floating.run(floats, action, cache=cache)
         reply["floating_solver"] = {"name": "Z3", "version": floating.z3.get_version_string()}
@@ -84,12 +85,28 @@ def handle(request):
     return reply
 
 
+def native_tool(action, **arguments):
+    print(json.dumps({"frame": "tool", "action": action, **arguments}, separators=(",", ":")), flush=True)
+    response = json.loads(sys.stdin.readline())
+    if response["status"] == "timeout":
+        raise subprocess.TimeoutExpired(action, 30)
+    if response["status"] == "error":
+        raise OSError(response["message"])
+    return response["returncode"], response["stdout"], response["stderr"]
+
+
 def main():
+    rust_driver = sys.argv[1:] == ["--rust-driver"]
     try:
-        result = handle(json.load(sys.stdin))
+        if rust_driver:
+            result = handle(json.loads(sys.stdin.readline()), tools_runner=native_tool)
+        else:
+            result = handle(json.load(sys.stdin))
     except (TypeError, ValueError, KeyError, RecursionError) as error:
         result = {"ok": False, "code": "ValidationFailed", "message": str(error)}
-    print(json.dumps(result, allow_nan=False, separators=(",", ":")))
+    if rust_driver:
+        result = {"frame": "done", "result": result}
+    print(json.dumps(result, allow_nan=False, separators=(",", ":")), flush=True)
 
 
 if __name__ == "__main__":

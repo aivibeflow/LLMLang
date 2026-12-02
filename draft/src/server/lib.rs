@@ -1,5 +1,6 @@
 //! Local, single-principal LLMLang package authoring service.
 
+mod boogie_process;
 mod c_abi;
 mod atomic;
 mod host_thread;
@@ -1454,7 +1455,7 @@ impl Server {
         let mut reply = if self.native_scalar {
             match scalar_backend::handle(
                 &request,
-                |input| self.call_backend(action, &input),
+                |input| boogie_process::call_worker(&self.python, &self.backend, action, &input),
                 || self.check_state(&request),
             ) {
                 Err(error) if error.code == "ValidationFailed" => json!({
