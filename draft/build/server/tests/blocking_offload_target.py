@@ -5,9 +5,10 @@ from pathlib import Path
 import subprocess
 
 from libc_packages import EDITION, publish
+from associated_operations_target import borrow, publish_as
 from c_import_target import binding, declaration, file_digest, make_archive
 from local_tasks_target import bind, function
-from mcp_e2e import apply_request, scope, server
+from mcp_e2e import apply_request, local, scope, server
 from run_timing import step
 
 
@@ -19,6 +20,7 @@ def check_blocking_offload(executable, root, python):
         packages = publish(client.call, blocking_offload=True)
         builtin = packages["builtin"]
         workspace = client.call("create_package", {"name": "blocking_offload", "language_version": EDITION})
+        frame = "blocking_offload.CancelledFrame"
         edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "blocking-offload", [
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
@@ -27,12 +29,29 @@ def check_blocking_offload(executable, root, python):
             declaration("block_c", "blocking_failure", archive), *binding("block_c", target=True),
             declaration("release_c", "sibling_release", archive), *binding("release_c", target=True),
             declaration("block_libc_c", "blocking_libc_failure", archive), *binding("block_libc_c", target=True),
+            declaration("block_cancel_c", "blocking_cancelled_libc_failure", archive),
+            *binding("block_cancel_c", target=True),
+            declaration("started_c", "cancelled_offload_started", archive), *binding("started_c", target=True),
+            declaration("cleanup_c", "record_cancelled_cleanup", archive), *binding("cleanup_c", target=True),
+            declaration("cleanups_c", "cancelled_cleanups", archive), *binding("cleanups_c", target=True),
+            {"op": "put_structure", "id": "frame", "name": frame, "parents": [],
+             "fields": [{"name": "expected_errno", "type": "I32"}],
+             "copy_policy": "forbidden", "cleanup": "dispose"},
+            {"op": "bind_structure", "name": frame, "structure": local("frame"),
+             "expected_structure": None},
+            function("dispose", f"safe (self: {borrow(f'Structure<{frame}>', 'exclusive')}) -> Unit", """{
+                let ignored = blocking_offload::cleanup_c(builtin::libc_errno_get() - self.expected_errno);
+            }"""), *publish_as("dispose", f"{frame}.dispose"),
             function("block_libc", "(error: I32) -> I64", "{ blocking_offload::block_libc_c(error) as I64 }"),
             *bind("block_libc"),
+            function("block_cancel", "(error: I32) -> I64", "{ blocking_offload::block_cancel_c(error) as I64 }"),
+            *bind("block_cancel"),
             function("block", "(value: I32) -> I64", "{ blocking_offload::block_c(value) as I64 }"),
             *bind("block"),
             function("release", "(value: I32) -> I32", "{ blocking_offload::release_c(value) }"),
             *bind("release"),
+            function("started", "() -> I32", "{ blocking_offload::started_c(34i32) }"), *bind("started"),
+            function("cleanups", "() -> I32", "{ blocking_offload::cleanups_c(0i32) }"), *bind("cleanups"),
             function("left", "async () -> I64", """{
                 builtin::libc_errno_set(71i32);
                 let error = 11i32;
@@ -69,16 +88,59 @@ def check_blocking_offload(executable, root, python):
                 }
                 if status == 1i32 && builtin::libc_errno_get() == 72i32 { 17i64 } else { -3i64 }
             }"""), *bind("right"),
+            function("cancelled", "async () -> I64", """{
+                builtin::libc_errno_set(81i32);
+                let _frame = record::blocking_offload::CancelledFrame { expected_errno: 81i32 };
+                let error = 9i32;
+                let _receipt = builtin::task_offload_libc_i64(move || blocking_offload::block_cancel(error)).await;
+                -6i64
+            }"""), *bind("cancelled"),
+            function("cancel_peer", "async (control: TaskCancelRef) -> I64", """{
+                builtin::libc_errno_set(82i32);
+                let completion = match builtin::task_completion(control) {
+                    Some(completion) => completion,
+                    None => return -1i64,
+                };
+                let mut started = blocking_offload::started();
+                while started == 0i32 {
+                    builtin::task_yield().await;
+                    started = blocking_offload::started();
+                }
+                if started != 1i32 || !builtin::task_cancel(control) { return -2i64; }
+                builtin::task_yield().await;
+                let pending = !builtin::task_completion_is_ready(&completion) && blocking_offload::cleanups() == 0i32;
+                if blocking_offload::release(34i32) != 1i32 || !pending { return -3i64; }
+                builtin::task_completion_wait(&completion).await;
+                if !builtin::task_completion_is_ready(&completion) || blocking_offload::cleanups() != 1i32
+                    || builtin::libc_errno_get() != 82i32 { return -4i64; }
+                19i64
+            }"""), *bind("cancel_peer"),
+            function("cancelled_offload", "() -> Bool", """{
+                blocking_offload::prepare_c(34i32);
+                let first = builtin::task_cancel_new();
+                let second = builtin::task_cancel_new();
+                match builtin::task_run_cancellable_pair_i64(
+                    &first, blocking_offload::cancelled(), &second, blocking_offload::cancel_peer(&first)) {
+                    Some(pair) => match (pair.first, pair.second) {
+                        (None, Some(19)) => blocking_offload::cleanups() == 1i32,
+                        _ => false,
+                    },
+                    None => false,
+                }
+            }"""), *bind("cancelled_offload"),
             function("main", "() -> ExitStatus", """{
                 blocking_offload::prepare_c(34i32);
                 builtin::libc_errno_set(73i32);
                 match builtin::task_run_pair_i64(blocking_offload::left(), blocking_offload::right()) {
-                    Some(pair) => {
-                        if pair.first == 9i64 && pair.second == 17i64 &&
-                            builtin::libc_errno_get() == 73i32 { 0 } else { 4 }
-                    }
-                    None => 5,
+                    Some(pair) if pair.first == 9i64 && pair.second == 17i64
+                        && builtin::libc_errno_get() == 73i32 => {},
+                    Some(_) => return 4,
+                    None => return 5,
                 }
+                if !blocking_offload::cancelled_offload() || builtin::libc_errno_get() != 73i32 {
+                    return 6;
+                }
+                0
             }"""), *bind("main"),
         ]))
         for key, operation, entry, reason in [
@@ -117,6 +179,8 @@ def check_blocking_offload(executable, root, python):
             })
             assert {row["symbol"] for row in output["native_imports"].values()} == {
                 "owner_prepare", "blocking_failure", "sibling_release", "blocking_libc_failure",
+                "blocking_cancelled_libc_failure", "cancelled_offload_started", "record_cancelled_cleanup",
+                "cancelled_cleanups",
             }
             assert output["runtime_provider"] == library["runtime_provider"]
             label = "optimized" if optimize else "debug"

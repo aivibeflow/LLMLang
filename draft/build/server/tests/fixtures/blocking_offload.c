@@ -10,19 +10,22 @@
 static pthread_t owner;
 static atomic_int entered;
 static atomic_int released;
+static atomic_int cancelled_failure;
+static int cleanups;
 
 int owner_prepare(int value)
 {
     owner = pthread_self();
     errno = value;
+    atomic_store_explicit(&entered, 0, memory_order_relaxed);
+    atomic_store_explicit(&released, 0, memory_order_relaxed);
+    atomic_store_explicit(&cancelled_failure, 0, memory_order_relaxed);
+    cleanups = 0;
     return 0;
 }
 
-int blocking_failure(int value)
+static int wait_for_sibling(void)
 {
-    if (pthread_equal(pthread_self(), owner) || errno != 0)
-        return -2;
-
     struct timespec start, now;
     if (clock_gettime(CLOCK_MONOTONIC, &start) != 0)
         return -3;
@@ -33,7 +36,16 @@ int blocking_failure(int value)
         if (clock_gettime(CLOCK_MONOTONIC, &now) != 0 || now.tv_sec - start.tv_sec >= 4)
             return -4;
     }
+    return 0;
+}
 
+int blocking_failure(int value)
+{
+    if (pthread_equal(pthread_self(), owner) || errno != 0)
+        return -2;
+    int status = wait_for_sibling();
+    if (status != 0)
+        return status;
     errno = value;
     return -1;
 }
@@ -70,4 +82,41 @@ int blocking_libc_failure(int expected)
             status = -1;
     }
     return dlclose(library) == 0 ? status : -5;
+}
+
+int blocking_cancelled_libc_failure(int expected)
+{
+    int status = pthread_equal(pthread_self(), owner) ? -2 : wait_for_sibling();
+    if (status == 0)
+        status = blocking_libc_failure(expected);
+    atomic_store_explicit(&cancelled_failure, status, memory_order_release);
+    return status;
+}
+
+int cancelled_offload_started(int expected_owner_errno)
+{
+    if (!pthread_equal(pthread_self(), owner) || errno != expected_owner_errno ||
+        atomic_load_explicit(&cancelled_failure, memory_order_acquire) != 0)
+        return -1;
+    return atomic_load_explicit(&entered, memory_order_acquire);
+}
+
+int record_cancelled_cleanup(int errno_difference)
+{
+    if (!pthread_equal(pthread_self(), owner))
+        abort();
+    if (errno_difference != 0 ||
+        atomic_load_explicit(&cancelled_failure, memory_order_acquire) != -1)
+        return cleanups = -1;
+    if (cleanups >= 0)
+        ++cleanups;
+    return cleanups;
+}
+
+int cancelled_cleanups(int unused)
+{
+    (void)unused;
+    if (!pthread_equal(pthread_self(), owner))
+        abort();
+    return cleanups;
 }

@@ -177,6 +177,12 @@ generated-libc calls validate the worker's zeroed slot on entry. The
 originating task retains its errno until it applies the captured value.
 Both optimization modes exercise the shared object.
 
+The same fixture cancels a stackless task while a C call waits on a
+blocking worker. Completion and owned frame cleanup stay pending until
+the worker observes `EBADF` through the generated libc and returns.
+Cleanup runs once with the cancelled task's saved errno, and the task
+settles without delivering the receipt.
+
 The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 also runs a one-way stackless handoff through the generated libc and the
 separately built observer ELF in both optimization modes. Independent C
