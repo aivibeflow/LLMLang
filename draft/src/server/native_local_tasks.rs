@@ -3370,7 +3370,10 @@ mod __llmlang_local_tasks {
             let result = task_run_pair_i64(
                 async move {
                     assert_eq!(task_channel_receive_i64(&mut receiver).await, Some(41));
-                    assert_eq!(task_channel_receive_i64(&mut receiver).await, None);
+                    assert_eq!(
+                        task_channel_receive_for_i64(&mut receiver, u32::MAX).await,
+                        TaskChannelReceiveOutcomeI64::Closed,
+                    );
                     43
                 },
                 async move {
