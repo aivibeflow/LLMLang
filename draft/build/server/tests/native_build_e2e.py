@@ -15,6 +15,8 @@ import tempfile
 import json
 
 from mcp_e2e import apply_request, local, read_object, scope, server
+from mcp_upgrade_e2e import snapshot_id
+from libc_packages import export, publish_package
 import run_timing
 from atomic_target import check_atomics
 from host_threads_target import check_host_threads
@@ -108,9 +110,29 @@ def check_balance_transfer(artifact):
 
 def check_managed_balance_transfer(executable, root, python):
     example = EXAMPLES / "0010-balance-transfer"
-    publish = runpy.run_path(str(example / "managed.py"))["publish"]
+    fixture = runpy.run_path(str(example / "managed.py"))
     with server(executable, root / "managed-balance-author", python) as author:
-        committed, result_revision = publish(author.call)
+        committed, result_revision = fixture["publish"](author.call)
+    with server(executable, root / "managed-balance-guarded-refusal", python) as author:
+        rejected_scope, ids = fixture["author"](author.call, inject_guarded_failure=True)
+        with run_timing.step("scenario", "managed-balance/guarded-proof-refusal"):
+            rejected = author.call("verify_workspace", rejected_scope)
+            assert rejected["report"]["report"]["status"] == "REJECTED", rejected
+            failures = rejected["failures"]
+            assert len(failures) == 2, failures
+            for failure in failures:
+                row = failure["evidence"]
+                assert failure["kind"] == "managed-publication-rejected" and row["phase"] == "publication", failure
+                assert row["implementation_hash"] == ids["transfer_guarded"], row
+                assert row["contract_hash"] == ids["guarded_domain"], row
+                assert row["struct_impl_hash"] == ids["guarded_ledger"], row
+                amount = row["arguments"]["amount"]
+                assert 1 <= amount <= 100 and row["before"]["journal.entries"] == 0, row
+                assert row["after"] == {"source.balance": 100 - amount, "destination.balance": 50 + amount,
+                                        "journal.entries": 1, "journal.debit": amount, "journal.credit": 0}, row
+            failed_commit = author.call("commit_workspace", rejected_scope, succeeds=False)
+            assert failed_commit["code"] == "VerificationFailed", failed_commit
+            assert failed_commit["verification"]["failures"] == failures, failed_commit
 
     package = Path(committed["package_path"])
     original = read_package(package)
@@ -118,6 +140,7 @@ def check_managed_balance_transfer(executable, root, python):
     probe.write_text('''
 #include <assert.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 int main(void)
 {
@@ -132,29 +155,41 @@ int main(void)
     assert(refused.llmlang_field_source == 100 && refused.llmlang_field_destination == 50);
     assert(refused.llmlang_field_entries == 0);
     assert(refused.llmlang_field_debit == 0 && refused.llmlang_field_credit == 0);
+
+    for (int64_t amount = 1; amount <= 100; ++amount)
+        assert(llmlang_c_managed_transfer_guarded(amount));
+    assert(!llmlang_c_managed_transfer_guarded(INT64_MIN));
+    assert(!llmlang_c_managed_transfer_guarded(0));
+    assert(!llmlang_c_managed_transfer_guarded(101));
+    assert(!llmlang_c_managed_transfer_guarded(INT64_MAX));
 }
 ''', encoding="utf-8")
     with server(executable, root / "managed-balance-builder", python) as builder:
         imported = builder.call("import_package", {"path": str(package)})
         assert imported["snapshot_id"] == committed["snapshot_id"]
         for optimize in (False, True):
-            build = builder.call("build_package", {
-                "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
-                "artifact_kind": "c_shared", "optimize": optimize,
-            })
-            assert build["exports"] == {"managed_balance_transfer.transfer": "llmlang_c_managed_transfer"}
+            level = 3 if optimize else 0
+            with run_timing.step("scenario", f"managed-balance/build O{level}"):
+                build = builder.call("build_package", {
+                    "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+                    "artifact_kind": "c_shared", "optimize": optimize,
+                })
+            assert build["exports"] == {
+                "managed_balance_transfer.transfer": "llmlang_c_managed_transfer",
+                "managed_balance_transfer.transfer_guarded": "llmlang_c_managed_transfer_guarded",
+            }
             compile_args = [
-                "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-O2" if optimize else "-O0",
+                "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
                 "-include", build["header"], f"-DTRANSFER_RESULT=llmlang_record_{result_revision}",
             ]
             cli = root / "managed-transfer"
             journal_check = root / "managed-journal"
             for source, binary in ((example / "managed_cli.c", cli), (probe, journal_check)):
-                with run_timing.step("compiler", f"managed-balance/{source.name}"):
+                with run_timing.step("compiler", f"managed-balance/{source.name} O{level}"):
                     subprocess.run([*compile_args, source, build["artifact"], "-o", binary],
                                    check=True, timeout=30)
             run_timing.scenario(check_balance_transfer, cli)
-            with run_timing.step("scenario", "managed-balance/journal-and-rollback"):
+            with run_timing.step("scenario", f"managed-balance/journal-rollback-and-guarded O{level}"):
                 assert execute(journal_check) == (0, b"")
     assert read_package(package) == original
 
@@ -809,6 +844,202 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
             subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
         else:
             assert "use of moved value" in json.dumps(built), built
+
+
+def stdlib_upgrade_behavior(client, snapshot, cases, phase):
+    results = []
+    for optimize in (False, True):
+        level = "O3" if optimize else "O0"
+        built = client.call("build_package", {
+            "snapshot_id": snapshot, "target": "linux-x86_64", "optimize": optimize,
+        })
+        with run_timing.step("command", f"run-stdlib-upgrade-{phase}-{level}"):
+            observed = []
+            for directory in cases:
+                result = subprocess.run([built["artifact"]], cwd=directory, capture_output=True, timeout=10)
+                observed.append((result.returncode, result.stdout, result.stderr))
+        results.append(observed)
+    return results
+
+
+def seed_legacy_dependency_pins(catalog, package, identifier, dependencies):
+    program = catalog["snapshots"].pop(identifier)
+    assert snapshot_id(program) == identifier
+    manifest = program["manifest"]
+    assert set(manifest["dependencies"]) == set(dependencies)
+    manifest["dependencies"] = dependencies
+    legacy = snapshot_id(program)
+    assert legacy != identifier
+    catalog["snapshots"][legacy] = program
+
+    metadata_path = package / "package.json"
+    metadata = json.loads(metadata_path.read_text())
+    assert metadata["snapshot_id"] == identifier
+    metadata["snapshot_id"] = legacy
+    metadata_path.write_text(json.dumps(metadata))
+    manifest_path = package / "manifest.json"
+    archived_manifest = json.loads(manifest_path.read_text())
+    archived_manifest["dependencies"] = dependencies
+    manifest_path.write_text(json.dumps(archived_manifest))
+    return legacy
+
+
+def check_stdlib_v11_upgrade(executable, directory, python):
+    root = Path(directory) / "stdlib-v11-upgrade"
+    present, missing = root / "present", root / "missing"
+    for case in (present, missing):
+        case.mkdir(parents=True)
+    (present / "payload").write_bytes(b"Q")
+    archives = {
+        "builtin": PACKAGES / "builtin-0.3.4",
+        "linux.syscalls": PACKAGES / "linux.syscalls-v6.12-5",
+        "stdlib": PACKAGES / "stdlib-0.7.0",
+    }
+    original = {name: read_package(archive) for name, archive in archives.items()}
+    manifest = json.loads(original["stdlib"]["manifest.json"])
+    assert manifest["profile"] == "llmlang.spg.tables.v11"
+    state = root / "baseline"
+    with server(executable, state, python) as client:
+        imported = {name: client.call("import_package", {"path": str(archive)})
+                    for name, archive in archives.items()}
+        assert imported["stdlib"]["version"] == "0.7.0"
+        consumer = publish_package(client.call, "stdlib_upgrade_probe", {"stdlib": imported["stdlib"]}, [
+            *export("main", "() -> ExitStatus", """{
+                let options = OpenOptions { access: FileAccess::ReadOnly, creation: FileCreation::OpenExisting,
+                                            truncate: false, append: false };
+                let mut file = match stdlib::io::open(b"payload", options) {
+                    Ok(file) => file,
+                    Err(_) => return 1,
+                };
+                let mut buffer = [0u8; 1];
+                match stdlib::io::read(&mut file, &mut buffer) {
+                    Ok(ReadOutcome::Bytes(1)) if buffer[0] == 81u8 => (),
+                    _ => return 2,
+                }
+                match stdlib::io::read(&mut file, &mut buffer) {
+                    Ok(ReadOutcome::Eof) => (),
+                    _ => return 3,
+                }
+                match stdlib::io::close(file) {
+                    Ok(()) => 0,
+                    Err(_) => 4,
+                }
+            }"""),
+        ])
+        before = stdlib_upgrade_behavior(client, consumer["snapshot_id"], (present, missing), "archived")
+    assert before == [[(0, b"", b""), (1, b"", b"")]] * 2, before
+
+    consumer_path = Path(consumer["package_path"])
+    consumer_bytes = read_package(consumer_path)
+    offline = root / "offline"
+    shutil.copytree(state, offline, ignore=shutil.ignore_patterns("artifacts", "lock"))
+    managed_stdlib = offline / "packages" / "stdlib" / imported["stdlib"]["version"]
+    managed_stdlib.parent.mkdir(exist_ok=True)
+    shutil.copytree(archives["stdlib"], managed_stdlib)
+    managed_consumer = offline / consumer_path.relative_to(state)
+    catalog_file = offline / "state.json"
+    catalog = json.loads(catalog_file.read_text())
+    catalog["workspaces"] = {}
+    legacy_stdlib = seed_legacy_dependency_pins(catalog, managed_stdlib, imported["stdlib"]["snapshot_id"], {
+        name: imported[name]["snapshot_id"] for name in manifest["dependencies"]
+    })
+    legacy_consumer = seed_legacy_dependency_pins(catalog, managed_consumer, consumer["snapshot_id"], {
+        "stdlib": legacy_stdlib,
+    })
+    catalog_file.write_text(json.dumps(catalog))
+    with run_timing.step("command", "migrate-stdlib-v11-copy"):
+        receipt = json.loads(subprocess.check_output([
+            executable, "--state-dir", offline, "--python", python, "--migrate-v11-copy",
+        ], text=True, timeout=90))
+
+    current = json.loads(catalog_file.read_text())["snapshots"]
+    migrated_stdlib = receipt["snapshot_ids"][legacy_stdlib]
+    migrated_consumer = receipt["snapshot_ids"][legacy_consumer]
+    assert migrated_stdlib != legacy_stdlib and migrated_consumer != legacy_consumer, receipt
+    assert receipt["smoke_snapshot_id"] == migrated_consumer, receipt
+    assert current[migrated_stdlib]["manifest"]["dependencies"] == manifest["dependencies"]
+    assert current[migrated_consumer]["manifest"]["dependencies"] == {"stdlib": "0.7.0"}
+
+    with server(executable, root / "fresh", python) as client:
+        for name in ("builtin", "linux.syscalls"):
+            client.call("import_package", {"path": str(archives[name])})
+        stdlib = client.call("import_package", {"path": str(managed_stdlib)})
+        assert stdlib["snapshot_id"] == migrated_stdlib and stdlib["version"] == "0.7.0", stdlib
+        reimported = client.call("import_package", {"path": str(managed_consumer)})
+        assert reimported["snapshot_id"] == migrated_consumer, reimported
+        after = stdlib_upgrade_behavior(client, migrated_consumer, (present, missing), "reimported")
+    assert after == before, (before, after)
+    assert {name: read_package(archive) for name, archive in archives.items()} == original
+    assert read_package(consumer_path) == consumer_bytes
+
+
+def check_retired_simd_consumer(executable, directory):
+    root = Path(directory) / "retired-simd-consumer"
+    archive = PACKAGES / "builtin-0.3.1"
+    original = read_package(archive)
+    provider = "a4c388660d3ba4a200bd974b527a4bbaf4ffefee801bd0a78a3875862d4811cf"
+    required = "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"
+    primitive = "builtin__simd_extrq_u64"
+    python = root / "unavailable-python"
+    state = root / "author"
+    with server(executable, state, python) as client:
+        imported = client.call("import_package", {"path": str(archive)})
+        assert imported["snapshot_id"] == json.loads(original["package.json"])["snapshot_id"], imported
+        assert imported["version"] == "0.3.1" and imported["verification_status"] == "unchecked", imported
+        workspace = client.call("create_package", {"name": "retired_simd_consumer", "language_version": "2.5.8.1.1"})
+        edited = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], 0, "retired-simd", [
+                {"op": "set_version", "version": "1", "expected_version": None},
+                {"op": "pin_dependency", "name": "builtin", "version": imported["version"],
+                 "expected_version": None},
+                {"op": "put_contract", "id": "plain", "rules": [
+                    {"kind": "ensures", "predicate": "result >= 0"},
+                ]},
+                *export("probe", "(word: U64, index: U8, length: U8) -> U64",
+                        "{ builtin::simd_extrq_u64(word, index, length) }"),
+            ],
+        ))
+        caller = edited["identities"]["probe"]
+        request = scope(edited)
+        with run_timing.step("scenario", "retired SIMD consumer required proof"):
+            verification = client.call("verify_workspace", request)
+        result = verification["report"]
+        report = result["report"]
+        assert result["ok"] is False and report["status"] == "UNSUPPORTED", verification
+        boundary, = (row for row in report["primitive_boundaries"] if row["implementation_hash"] == provider)
+        assert boundary["primitive"] == primitive and boundary["status"] == "UNSUPPORTED", boundary
+        assert "primitive_contract_hash" not in boundary and "primitive_contract" not in boundary, boundary
+        edge, = boundary["calls"]
+        assert edge["caller_impl_hash"] == caller and edge["callee_impl_hash"] == provider, edge
+        assert edge["caller_required_contract_hash"] == required, edge
+        assert any(row.get("implementation_hash") == caller
+                   and row.get("contract_hash") == edited["identities"]["plain"]
+                   and row.get("primitive_implementation_hashes") == [provider]
+                   for row in report["unsupported"]), report
+        with run_timing.step("scenario", "retired SIMD consumer publication"):
+            denied = client.call("commit_workspace", request, succeeds=False)
+        assert denied["code"] == "VerificationFailed", denied
+        assert denied["verification"]["failures"] == verification["failures"], denied
+
+    # Exercise build validation for a catalog entry with no publication proof.
+    # Use the exact program generated by MCP authoring in a disposable copy.
+    offline = root / "unchecked"
+    shutil.copytree(state, offline, ignore=shutil.ignore_patterns("lock", "artifacts", "proof-cache"))
+    catalog_file = offline / "state.json"
+    catalog = json.loads(catalog_file.read_text())
+    program = catalog["workspaces"][workspace["workspace_id"]]["program"]
+    snapshot = snapshot_id(program)
+    catalog["snapshots"][snapshot] = program
+    catalog_file.write_text(json.dumps(catalog))
+    with server(executable, offline, python) as client:
+        for optimize in (False, True):
+            with run_timing.step("scenario", f"retired SIMD consumer build O{3 if optimize else 0}"):
+                denied = client.call("build_package", {
+                    "snapshot_id": snapshot, "target": "linux-x86_64", "optimize": optimize,
+                }, succeeds=False)
+            assert denied["code"] == "InvalidArguments" and denied["message"].endswith(f": {primitive}"), denied
+    assert not list((offline / "artifacts").iterdir())
+    assert read_package(archive) == original
 
 
 def check_linux_io_constants(client):
@@ -1624,6 +1855,8 @@ def exercise(executable, directory, qemu=None):
         run_timing.scenario(check_atomics, client, directory, capture, executable)
         run_timing.scenario(check_host_threads, client, directory, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
+    run_timing.scenario(check_retired_simd_consumer, executable, directory)
+    run_timing.scenario(check_stdlib_v11_upgrade, executable, Path(directory), sys.executable)
     run_timing.scenario(check_syscall_file_abi, executable, Path(directory), sys.executable)
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory), sys.executable)
 

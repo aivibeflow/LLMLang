@@ -55,7 +55,17 @@ def event(row):
     if kind == "fetch_add":
         return model.FetchAdd(*args, row["value"] % I64_MODULUS, order)
     if kind == "store":
-        return model.Store(*args, row["value"] % I64_MODULUS, order)
+        value = row["value"]
+        if isinstance(value, dict):
+            operation = "add" if "add" in value else "subtract"
+            if (set(value) != {"read", operation} or type(value[operation]) is not int
+                    or not -(I64_MODULUS // 2) <= value[operation] < I64_MODULUS // 2):
+                raise model.UnsupportedFixture("computed store requires a signed I64 offset")
+            literal = value[operation]
+            # Python integers preserve the exact offset even for subtraction of I64::MIN.
+            offset = literal if operation == "add" else -literal
+            return model.Store(*args, model.Observed(value["read"], offset), order)
+        return model.Store(*args, value % I64_MODULUS, order)
     raise model.UnsupportedFixture(f"unsupported source event {kind}")
 
 
@@ -65,12 +75,19 @@ def outcomes(execution):
     locations = tuple(model.Location(name, name, 0, 8, initial % I64_MODULUS)
                       for name, initial in execution["locations"].items())
     threads = tuple(tuple(map(event, rows)) for rows in execution["threads"])
+    computed = [op.value for thread in threads for op in thread
+                if isinstance(op, model.Store) and isinstance(op.value, model.Observed)]
     witnesses = model.explore(model.Fixture(locations, threads))
     if not witnesses:
         raise model.UnsupportedFixture("the extracted execution has no modeled schedule")
     results = {execution["start_failure_result"]: None}
     for witness in witnesses:
-        result = evaluate(execution["result"], dict(witness.observations), dict(witness.comparisons))
+        observations = dict(witness.observations)
+        for operand in computed:
+            value = signed(observations[operand.read]) + operand.add
+            if not -(I64_MODULUS // 2) <= value < I64_MODULUS // 2:
+                raise model.UnsupportedFixture("the computed store operand can overflow I64")
+        result = evaluate(execution["result"], observations, dict(witness.comparisons))
         results.setdefault(result, witness)
     return results
 

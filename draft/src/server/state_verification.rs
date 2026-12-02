@@ -154,7 +154,7 @@ pub(super) fn composed_construction(
     Ok((!jobs.is_empty()).then_some(jobs))
 }
 
-/// Model one direct nested I64 write, with no calls, aliases or local state.
+/// Model literal writes to nested I64 fields, with a borrow allowed for one write.
 pub(super) fn composed_mutation(
     package: &Package,
     implementation: &str,
@@ -162,7 +162,7 @@ pub(super) fn composed_mutation(
     rules_by_contract: &BTreeMap<&str, Vec<&Value>>,
 ) -> Result<Option<Value>> {
     if checks.iter().any(|check| {
-        check["rule_kind"] != "invariant"
+        !matches!(check["rule_kind"].as_str(), Some("invariant" | "transition"))
             || !matches!(check["check_boundary"].as_str(), Some("write" | "operation_exit"))
     }) {
         return Ok(None);
@@ -182,18 +182,25 @@ pub(super) fn composed_mutation(
     }
     let Some(body) = row["canonical_body"].as_str().and_then(|source| syn::parse_str::<syn::Block>(source).ok())
     else { return Ok(None) };
-    let [Stmt::Expr(Expr::Assign(write), _)] = body.stmts.as_slice() else { return Ok(None) };
-    let Expr::Field(target) = write.left.as_ref() else { return Ok(None) };
-    let Member::Named(name) = &target.member else { return Ok(None) };
-    let Some(component) = receiver_field(&target.base) else { return Ok(None) };
-    let Some(value) = literal("I64", &write.right) else { return Ok(None) };
-    let declaration = native_record::declaration(package, root)?;
-    let Some(MemberType::Structure { struct_impl_hash }) = declaration.fields.iter()
-        .find(|field| field.name == component).map(|field| &field.kind)
-    else { return Ok(None) };
-    let child = native_record::declaration(package, struct_impl_hash)?;
-    let name = name.to_string();
-    if field_kind(&child, &name) != Some("I64") {
+    let (first, second) = match body.stmts.as_slice() {
+        [Stmt::Expr(Expr::Assign(_), _), Stmt::Expr(Expr::Assign(second), _)] => (&body.stmts[..1], Some(second)),
+        statements => (statements, None),
+    };
+    let Some((place, rhs, through_alias)) = composed_assignment(first) else { return Ok(None) };
+    let Some(write_path) = composed_write_path(package, root, place)? else { return Ok(None) };
+    let Some(value) = literal("I64", rhs) else { return Ok(None) };
+    let mut writes = vec![json!({"path": write_path, "value": value})];
+    if let Some(second) = second {
+        let Some(path) = composed_write_path(package, root, &second.left)? else { return Ok(None) };
+        if path[..path.len() - 1] != write_path[..write_path.len() - 1] {
+            return Ok(None);
+        }
+        let Some(value) = literal("I64", &second.right) else { return Ok(None) };
+        writes.push(json!({"path": path, "value": value}));
+    }
+    if (through_alias || second.is_some() || checks.iter().any(|check| check["rule_kind"] == "transition"))
+        && !native_record::declaration(package, root)?.parents.iter().any(|parent| parent.name == write_path[0])
+    {
         return Ok(None);
     }
 
@@ -206,6 +213,9 @@ pub(super) fn composed_mutation(
         }
         if let Some(contract) = declaration.contract_hash.as_deref() {
             let Some(rules) = rules_by_contract.get(contract) else { return Ok(None) };
+            if !write_path.starts_with(&path) && rules.iter().any(|rule| rule["kind"] == "transition") {
+                return Ok(None);
+            }
             scopes.push(json!({
                 "component_path": path, "struct_impl_hash": revision,
                 "contract_hash": contract, "rules": rules,
@@ -216,8 +226,61 @@ pub(super) fn composed_mutation(
     Ok(Some(json!({
         "implementation_hash": implementation, "struct_impl_hash": root,
         "signature": {"roles": []},
-        "composed_mutation": {"scopes": scopes, "write": [component, name], "value": value},
+        "composed_mutation": {"scopes": scopes, "writes": writes},
     })))
+}
+
+fn composed_assignment(statements: &[Stmt]) -> Option<(&Expr, &Expr, bool)> {
+    match statements {
+        [Stmt::Expr(Expr::Assign(write), _)] => Some((&write.left, &write.right, false)),
+        [Stmt::Local(local), Stmt::Expr(Expr::Assign(write), _)] => {
+            let Pat::Ident(binding) = &local.pat else { return None };
+            let initializer = local.init.as_ref()?;
+            let Expr::Reference(reference) = initializer.expr.as_ref() else { return None };
+            if binding.ident == "self" || binding.by_ref.is_some() || binding.mutability.is_some()
+                || binding.subpat.is_some() || initializer.diverge.is_some()
+                || reference.mutability.is_none() || dereference(&write.left)? != binding.ident.to_string()
+            {
+                return None;
+            }
+            // Borrowing the place has no state effect and this shape has no other uses of the loan.
+            Some((&reference.expr, &write.right, true))
+        }
+        _ => None,
+    }
+}
+
+fn composed_write_path(package: &Package, root: &str, expression: &Expr) -> Result<Option<Vec<String>>> {
+    let mut base = expression;
+    let mut path = Vec::new();
+    while let Expr::Field(field) = base {
+        let Member::Named(name) = &field.member else { return Ok(None) };
+        path.push(name.to_string());
+        base = &field.base;
+    }
+    if path.len() < 2
+        || !matches!(base, Expr::Path(receiver) if receiver.qself.is_none() && receiver.path.is_ident("self"))
+    {
+        return Ok(None);
+    }
+    path.reverse();
+    let (field, components) = path.split_last().expect("field path length checked");
+    let mut declaration = native_record::declaration(package, root)?;
+    for component in components {
+        // A multi-step path must name a parent at each exact revision.
+        let pin = if components.len() == 1 {
+            match native_record::member_type(&declaration, component) {
+                Some(MemberType::Structure { struct_impl_hash }) => Some(struct_impl_hash),
+                _ => None,
+            }
+        } else {
+            declaration.parents.iter().find(|parent| parent.name == *component)
+                .map(|parent| parent.struct_impl_hash.clone())
+        };
+        let Some(pin) = pin else { return Ok(None) };
+        declaration = native_record::declaration(package, &pin)?;
+    }
+    Ok((field_kind(&declaration, field) == Some("I64")).then_some(path))
 }
 
 fn push_component_paths(

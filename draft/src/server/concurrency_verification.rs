@@ -238,11 +238,8 @@ fn variant<'a>(arm: &'a syn::Arm, variant: &str) -> Option<&'a Pat> {
 
 fn fetch_add(name: String, call: &ExprCall, cells: &BTreeMap<String, i64>) -> Option<Value> {
     let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
-    if order(ordering)? != "relaxed" {
-        return None;
-    }
     Some(json!({"kind": "fetch_add", "name": name, "location": location(target, cells)?,
-        "value": integer(value)?, "order": "relaxed"}))
+        "value": integer(value)?, "order": order(ordering)?}))
 }
 
 fn compare_exchange(
@@ -313,10 +310,10 @@ fn thread_events(
             let Stmt::Expr(expression, Some(_)) = statement else {
                 return None;
             };
-            let name = format!("{thread}:{index}");
+            let event_name = format!("{thread}:{index}");
             if let Some(call) = builtin(expression, "atomic_fetch_add_i64") {
                 required.insert("builtin__atomic_fetch_add_i64");
-                fetch_add(name, call, cells)?
+                fetch_add(event_name, call, cells)?
             } else if let Some(call) = builtin(expression, "atomic_fence") {
                 let [ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
                 let ordering = order(ordering)?;
@@ -324,8 +321,8 @@ fn thread_events(
                     return None;
                 }
                 required.insert("builtin__atomic_fence");
-                json!({"kind": "fence", "name": name, "order": ordering})
-            } else if let Some(event) = compare_exchange(expression, &name, cells, required) {
+                json!({"kind": "fence", "name": event_name, "order": ordering})
+            } else if let Some(event) = compare_exchange(expression, &event_name, cells, required) {
                 event
             } else {
                 let call = builtin(expression, "atomic_store_i64")?;
@@ -335,8 +332,34 @@ fn thread_events(
                 if !matches!(ordering, "relaxed" | "release" | "seq_cst") {
                     return None;
                 }
-                json!({"kind": "store", "name": name,
-                    "location": location(target, cells)?, "value": integer(value)?, "order": ordering})
+                let operand = if let Some(value) = integer(value) {
+                    json!(value)
+                } else {
+                    let (source, operation, delta) = match value {
+                        Expr::Binary(binary) => {
+                            let left = binary.left.as_ref();
+                            let right = binary.right.as_ref();
+                            match binary.op {
+                                BinOp::Add(_) => match integer(right) {
+                                    Some(delta) => (left, "add", delta),
+                                    None => (right, "add", integer(left)?),
+                                },
+                                BinOp::Sub(_) => (left, "subtract", integer(right)?),
+                                _ => return None,
+                            }
+                        }
+                        value => (value, "add", 0),
+                    };
+                    let ThreadBinding::Read(read) = bindings.get(&name(source)?)? else {
+                        return None;
+                    };
+                    if !events.iter().any(|event: &Value| event["name"] == *read && event["kind"] == "load") {
+                        return None;
+                    }
+                    json!({"read": read, (operation): delta})
+                };
+                json!({"kind": "store", "name": event_name,
+                    "location": location(target, cells)?, "value": operand, "order": ordering})
             }
         };
         events.push(event);
