@@ -61,3 +61,11 @@ int probe_delegated_errno(int destination)
         return -2;
     return probe_shared_errno(0, EBADF) == 0 ? -3 : -1;
 }
+
+int probe_foreign_handoff(int (*attempt)(void))
+{
+    long before = syscall(SYS_gettid);
+    int switched = attempt();
+    long after = syscall(SYS_gettid);
+    return before > 0 && after == before && switched == 0;
+}

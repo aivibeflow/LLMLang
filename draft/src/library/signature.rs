@@ -427,6 +427,16 @@ fn decode_signature(text: &str) -> Result<Value> {
 }
 
 fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
+    fn contains_cancel_request(kind: &Value) -> bool {
+        match kind {
+            Value::String(name) => name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                .any(|part| part == "MovableFiberCancelRequestRef"),
+            Value::Array(values) => values.iter().any(contains_cancel_request),
+            Value::Object(fields) => fields.values().any(contains_cancel_request),
+            _ => false,
+        }
+    }
+
     fn validate_constant_references(kind: &Value, supported: bool) -> Result<()> {
         match kind {
             Value::String(name) if name.contains("Enum<") => {
@@ -550,6 +560,15 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         && typed["result"] == "TaskCompletionRef"
     {
         return Err(invalid("task completion view borrows are parameter types"));
+    }
+    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && (contains_cancel_request(&typed["result"]) || parameters.iter().any(|parameter| {
+            let kind = &parameter["type"];
+            contains_cancel_request(kind)
+                && (kind != "MovableFiberCancelRequestRef" || typed.get("callable_kind").is_some())
+        }))
+    {
+        return Err(invalid("movable fiber cancellation request borrows are synchronous parameter types"));
     }
     if matches!(typed["result"].as_str().and_then(|name| super::atomic_type(&manifest.language_version, name)),
         Some((super::AtomicType::Borrow, _))
