@@ -178,6 +178,7 @@ pub(super) fn resolve<'a>(
         include_str!("native_runtime.rs"),
         include_str!("native_runtime_std.rs"),
         include_str!("native_io.rs"),
+        include_str!("native_io_types.rs"),
         include_str!("native_small_float.rs"),
         include_str!("native_f80.rs"),
         include_str!("native_simd.rs"),

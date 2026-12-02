@@ -269,7 +269,14 @@ macro_rules! table_records {
                                 })
                                 .ok_or_else(|| invalid(concat!($table, ": missing or invalid primary key column ", stringify!($primary))))?
                         ),+];
-                        Ok(parts.join(":"))
+                        let key = parts.join(":");
+                        if table == "structure_bindings" {
+                            let (arch, os) = super::structure::binding_scope(row)?;
+                            if !(arch.is_empty() && os.is_empty()) {
+                                return Ok(format!("{key}:{arch}:{os}"));
+                            }
+                        }
+                        Ok(key)
                     }),*
                     _ => Err(invalid(format!("unknown SPG table {table}"))),
                 }
@@ -433,6 +440,8 @@ table_records! {
         version_hash: (true, "versionHash"),
         name: (true, "name"),
         struct_impl_hash: (true, "structImplHash"),
+        arch: (false, "arch"),
+        os: (false, "os"),
     },
     "verification_obligations" => VerificationObligation(VerificationObligationRecord) [obligation_hash] {
         obligation_hash: (true, "obligationHash"),

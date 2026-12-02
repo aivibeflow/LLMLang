@@ -68,6 +68,64 @@ def check_associated_operations(executable, root, python):
         check_bad_calls(fresh, v1, v2)
         reject_namespace_collision(fresh, v1)
     assert before == [package_bytes(snapshot) for snapshot in (v1, v2)]
+    check_scoped_structures(executable, root, python)
+
+
+def check_scoped_structures(executable, root, python):
+    owner = "scoped_records"
+    name = f"{owner}.Entry"
+    kind = f"Structure<{name}>"
+    linux = {"arch": "x86_64", "os": "linux"}
+    windows = {"arch": "x86_64", "os": "windows"}
+
+    def structure(id, field, target):
+        return [
+            {"op": "put_structure", "id": id, "name": name, "parents": [],
+             "fields": [{"name": field, "type": "I32"}], "copy_policy": "forbidden"},
+            {"op": "bind_structure", "name": name, "structure": local(id),
+             "expected_structure": None, **target},
+        ]
+
+    make_api, make_binding = publish_as("make")
+    main_api, main_binding = publish_as("main")
+    read_api, read_binding = publish_as("linux_read", f"{name}.read")
+    slice_kind = {"slice": "U8"}
+    changes = [
+        version("1"), PLAIN,
+        *structure("entry_linux", "linux_value", linux),
+        *structure("entry_windows", "windows_value", {"os": "windows"}),
+        {**function("make", f"(bytes: {borrow(slice_kind, 'shared')}) -> Result<{kind},I32>",
+                    f"{{ Ok(record::{owner}::Entry {{ linux_value: bytes[0] as I32 }}) }}"), **linux},
+        make_api, {**make_binding, **linux},
+        {**function("linux_read", f"(self: {borrow(kind, 'shared')}) -> I32",
+                    "{ self.linux_value }"), **linux},
+        {**function("windows_read", f"(self: {borrow(kind, 'shared')}) -> I32",
+                    "{ self.windows_value }"), **windows},
+        read_api, {**read_binding, **linux},
+        {**read_binding, "implementation": local("windows_read"), **windows},
+        {**function("main", "() -> ExitStatus", f"""{{
+            match {owner}::make(&[7u8]) {{
+                Ok(entry) => entry.read() - 7i32,
+                Err(code) => code,
+            }}
+        }}"""), **linux},
+        main_api, {**main_binding, **linux},
+    ]
+    with server(executable, root / "scoped-records-author", python) as client:
+        ws = client.call("create_package", {"name": owner, "language_version": EDITION})["workspace_id"]
+        rejected = client.call("apply_change_set", apply_request(ws, 0, "missing default", [
+            version("1"), PLAIN, *structure("entry_linux", "linux_value", linux),
+            function("portable", f"(entry: {kind}) -> I32", "{ entry.linux_value }"),
+        ]), succeeds=False)
+        assert "no selected structure" in rejected["message"], rejected
+        edited = client.call("apply_change_set", apply_request(ws, 0, "scoped", changes))
+        snapshot = client.call("commit_workspace", scope(edited))
+    with server(executable, root / "scoped-records-import", python) as client:
+        restored = client.call("import_package", {"path": snapshot["package_path"]})
+        built = client.call("build_package", {
+            "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64",
+        })
+        subprocess.run([built["artifact"]], check=True, timeout=10)
 
 
 def package_bytes(snapshot):

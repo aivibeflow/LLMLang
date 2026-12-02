@@ -344,7 +344,7 @@ pub(super) fn emit_import(
     let native = format_ident!("foreign_{implementation}");
     let symbol = linked_symbol(import);
     let public = public.then(|| quote!(pub));
-    let safety = llmlang_spg::c_pointer_signature(version, &signature).then(|| quote!(unsafe));
+    let safety = native::requires_unsafe_call(version, &signature, row).then(|| quote!(unsafe));
     Ok(quote! {
         #public #safety fn #wrapper(#(#declarations),*) -> #result {
             extern "C" {

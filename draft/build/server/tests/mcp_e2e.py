@@ -435,7 +435,7 @@ def check_documentation(client):
 
 
 def check_program_contracts(client, state):
-    for name in ("builtin", "linux.syscalls", "stdlib"):
+    for name in ("builtin", "linux.syscalls", "stdlib-0.6.3"):
         imported = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
         if name == "builtin":
             check_primitive_boundaries(client, imported["snapshot_id"])
@@ -1624,6 +1624,9 @@ def exercise(executable, root, python):
 
     from associated_operations_target import check_associated_operations
     run_timing.scenario(check_associated_operations, executable, root, python)
+
+    from structure_cleanup_target import check_structure_cleanup
+    run_timing.scenario(check_structure_cleanup, executable, root, python)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 

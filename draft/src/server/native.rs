@@ -196,6 +196,9 @@ pub(super) fn associated_structure<'a>(version: &str, owner: &str, name: &'a str
         return None;
     }
     let local = name.strip_prefix(owner)?.strip_prefix('.')?;
+    if owner == "stdlib" && local.starts_with("io.") {
+        return None;
+    }
     let (structure, operation) = local.split_once('.')?;
     if identifier(structure) && identifier(operation) {
         name.rsplit_once('.').map(|(structure, _)| structure)
@@ -306,6 +309,7 @@ pub(super) fn call_spelling(path: &syn::Path) -> String {
 struct SourceCalls<'a> {
     names: BTreeSet<String>,
     arities: BTreeMap<String, BTreeSet<usize>>,
+    resource_boundaries: BTreeMap<String, super::native_resource::Operation>,
     callable_parameters: BTreeSet<String>,
     atomic_arguments: BTreeMap<String, Vec<Vec<Option<String>>>>,
     thread_arguments: BTreeMap<String, Vec<Vec<host_thread::ArgumentShape>>>,
@@ -436,9 +440,14 @@ pub(super) fn uses_unsafe_source(source: &str) -> bool {
 }
 
 pub(super) fn requires_unsafe_call(version: &str, typed: &Value, row: &Value) -> bool {
-    version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        && (llmlang_spg::c_pointer_signature(version, typed)
-            || row["canonical_body"].as_str().is_some_and(uses_unsafe_source))
+    match typed["safety"].as_str() {
+        Some("safe") => false,
+        Some("unsafe") => true,
+        _ => version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && (typed["result"] == "AbiResult"
+                || llmlang_spg::c_pointer_signature(version, typed)
+                || row["canonical_body"].as_str().is_some_and(uses_unsafe_source)),
+    }
 }
 
 fn c_pointer_intrinsic(name: &str) -> Option<usize> {
@@ -498,7 +507,8 @@ fn prepared_body(package: &Package, row: &Value, catalog: &Catalog) -> Result<sy
         && uses_method_syntax(source)
     {
         let signature = package.function_signature(row).map_err(validation)?;
-        native_methods::lower(package, catalog, &signature.typed, &mut body)?;
+        let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+        native_methods::lower(package, catalog, scope, &signature.typed, &mut body)?;
     }
     Ok(body)
 }
@@ -979,6 +989,40 @@ impl VisitMut for SourceCalls<'_> {
                 }
                 return;
             }
+            if let Some(operation) = super::native_resource::Operation::from_name(&name) {
+                use super::native_resource::{self, Operation};
+                let Some(package) = self.package else {
+                    self.error.get_or_insert_with(|| validation("resource contracts require the callable-effects edition"));
+                    return;
+                };
+                if let Err(error) = operation.validate(call) {
+                    self.error.get_or_insert(error);
+                    return;
+                }
+                for attribute in &mut call.attrs {
+                    self.visit_attribute_mut(attribute);
+                }
+                match operation {
+                    Operation::Acquire => {
+                        let Expr::Struct(record) = &mut call.args[0] else { unreachable!() };
+                        if let Err(error) = native_resource::acquire_record(package, record) {
+                            self.error.get_or_insert(error);
+                            return;
+                        }
+                        visit_mut::visit_expr_struct_mut(self, record);
+                        self.resource_boundaries.insert("linux::syscalls::openat".into(), operation);
+                        self.visit_expr_mut(&mut call.args[1]);
+                    }
+                    Operation::Get => self.visit_expr_mut(&mut call.args[0]),
+                    Operation::Release => {
+                        self.resource_boundaries.insert("linux::syscalls::close".into(), operation);
+                        for argument in &mut call.args {
+                            self.visit_expr_mut(argument);
+                        }
+                    }
+                }
+                return;
+            }
             if name == "call" {
                 match direct_pin(call) {
                     Ok(pin) => {
@@ -1071,6 +1115,12 @@ fn io_result_type(name: &str) -> Option<(&str, &str)> {
 
 fn io_signature_type(name: &str) -> bool {
     io_value_type(name) || matches!(name, "&Path" | "&mut File") || io_result_type(name).is_some()
+}
+
+fn contains_io_signature_type(kind: &Value) -> bool {
+    kind.as_str().is_some_and(io_signature_type)
+        || kind.get("result").and_then(Value::as_array)
+            .is_some_and(|arguments| arguments.iter().any(contains_io_signature_type))
 }
 
 fn io_constructor(name: &str) -> bool {
@@ -1227,6 +1277,24 @@ pub(super) fn implementation_identity_for_body(
     super::hash(&("llmlang-native-source-impl/v2", material))
 }
 
+pub(super) fn implicit_resource_cleanup(package: &Package, row: &Value) -> Result<bool> {
+    use llmlang_spg::structure::{receiver_type, ReceiverMode};
+
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    let parameters = signature["parameters"].as_array().expect("parsed signature");
+    let [receiver] = parameters.as_slice() else {
+        return Ok(false);
+    };
+    if receiver["name"] != "self" || signature["result"] != "Unit" {
+        return Ok(false);
+    }
+    let Some((hash, ReceiverMode::Exclusive)) = receiver_type(&receiver["type"]) else {
+        return Ok(false);
+    };
+    Ok(native_record::declaration(package, hash)?.resource.is_some()
+        && super::native_resource::require_consuming_cleanup(row).is_ok())
+}
+
 fn resolve_source(
     owner: &str,
     package: &Package,
@@ -1244,6 +1312,9 @@ fn resolve_source(
         let callee = package.tables["functions"]
             .get(&pin.callee_impl_hash)
             .ok_or_else(|| validation("missing direct callee"))?;
+        if implicit_resource_cleanup(package, callee)? {
+            return Err(validation("resource cleanup is called only by destruction"));
+        }
         if super::primitive_contracts::operation(package, callee, target)?.is_some() {
             return Err(validation("source builtins require an interface binding"));
         }
@@ -1278,6 +1349,16 @@ fn resolve_source(
         let callee = package.tables["functions"]
             .get(implementation)
             .ok_or_else(|| invalid("unresolved native implementation"))?;
+        if implicit_resource_cleanup(package, callee)? {
+            return Err(validation("resource cleanup is called only by destruction"));
+        }
+        if let Some(operation) = source.resource_boundaries.get(&source_name) {
+            if !is_syscall_wrapper(namespace, callee) {
+                return Err(validation("resource ownership requires a native syscall provider"));
+            }
+            let (primitive, _) = syscall_target(package, callee, bindings, target)?;
+            super::syscall_contracts::resource_boundary(package, callee, target, &primitive, *operation)?;
+        }
         let signature = package.function_signature(callee).map_err(validation)?;
         if source.safe_names.contains(&source_name)
             && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee)
@@ -1449,6 +1530,7 @@ struct RuntimeRequirements {
     local_tasks: bool,
     libc_errno: bool,
     libc_raw_io: bool,
+    requires_io_types: bool,
     requires_io: bool,
 }
 
@@ -1509,15 +1591,13 @@ impl Lower<'_> {
                     parse_quote!((#arg).as_ptr() as usize)
                 }
             }
-            kind if [
-                "ConstPtr<",
-                "MutPtr<",
-                "NulTerminatedArray<",
-                "ReadBuffer<",
-                "WriteBuffer<",
-            ]
-            .iter()
-            .any(|prefix| kind.starts_with(prefix)) =>
+            kind if kind.starts_with("MutPtr<") || kind.starts_with("WriteBuffer<") => {
+                // Keep the exclusive reborrow writable until the ABI boundary.
+                parse_quote!((#arg) as *mut _ as *mut u8 as usize)
+            }
+            kind if ["ConstPtr<", "NulTerminatedArray<", "ReadBuffer<"]
+                .iter()
+                .any(|prefix| kind.starts_with(prefix)) =>
             {
                 parse_quote!((#arg) as *const _ as *const u8 as usize)
             }
@@ -1614,13 +1694,10 @@ impl VisitMut for Lower<'_> {
     }
 
     fn visit_path_mut(&mut self, path: &mut syn::Path) {
-        if path
-            .segments
-            .first()
-            .is_some_and(|segment| io_value_type(&segment.ident.to_string()))
-        {
-            self.requirements.requires_io = true;
-            self.requirements.requires_std = true;
+        if let Some(first) = path.segments.first().map(|segment| segment.ident.to_string()) {
+            self.requirements.requires_io_types |= io_value_type(&first);
+            self.requirements.requires_io |= first == "File";
+            self.requirements.requires_std |= first == "File";
         }
         if path.segments.first().is_some_and(|segment| {
             matches!(
@@ -1634,6 +1711,47 @@ impl VisitMut for Lower<'_> {
     }
 
     fn visit_expr_mut(&mut self, expr: &mut Expr) {
+        use super::native_resource::{self, Operation};
+        if let Expr::Call(call) = expr {
+            if let Expr::Path(path) = call.func.as_ref() {
+                if let Some(operation) = Operation::from_name(&call_spelling(&path.path)) {
+                    match operation {
+                        Operation::Acquire => {
+                            let Expr::Struct(record) = &mut call.args[0] else {
+                                unreachable!("validated resource acquisition");
+                            };
+                            if let Err(error) = native_resource::acquire_record(self.package, record) {
+                                self.error.get_or_insert(error);
+                                return;
+                            }
+                            for member in &mut record.fields {
+                                self.visit_expr_mut(&mut member.expr);
+                            }
+                            let record = record.clone();
+                            self.visit_expr_mut(&mut call.args[1]);
+                            let raw = &call.args[1];
+                            let ty = &record.path;
+                            let arguments = record.fields.iter().map(|member| &member.expr);
+                            *expr = parse_quote!(#ty::__llmlang_resource_acquire(#(#arguments,)* #raw));
+                        }
+                        Operation::Get => {
+                            self.visit_expr_mut(&mut call.args[0]);
+                            let resource = &call.args[0];
+                            *expr = parse_quote!((#resource).__llmlang_resource_get());
+                        }
+                        Operation::Release => {
+                            for argument in &mut call.args {
+                                self.visit_expr_mut(argument);
+                            }
+                            let resource = &call.args[0];
+                            let close = &call.args[1];
+                            *expr = parse_quote!((#resource).__llmlang_resource_release(#close));
+                        }
+                    }
+                    return;
+                }
+            }
+        }
         visit_mut::visit_expr_mut(self, expr);
 
         if let Expr::Lit(literal) = expr {
@@ -2126,6 +2244,20 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
         }
     }
     if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        if let Some(result) = kind.get("result") {
+            let arguments = result.as_array().filter(|items| items.len() == 2)
+                .ok_or_else(|| validation("Result requires two type arguments"))?;
+            let value = library_type(version, &arguments[0], false)?;
+            let error = library_type(version, &arguments[1], false)?;
+            return Ok(parse_quote!(core::result::Result<#value, #error>));
+        }
+        if kind["type"]["slice"] == "U8" {
+            return match (kind.as_object().map(|fields| fields.len()), parameter, kind["borrow"].as_str()) {
+                (Some(2), true, Some("shared")) => Ok(parse_quote!(&[u8])),
+                (Some(2), true, Some("exclusive")) => Ok(parse_quote!(&mut [u8])),
+                _ => Err(validation("native slice borrows require a shared or exclusive parameter")),
+            };
+        }
         if let Some(record) = native_record::signature_type(kind, parameter)? {
             return Ok(record);
         }
@@ -2246,6 +2378,54 @@ fn syscall_target(
     Ok((implementation.clone(), resolved))
 }
 
+fn cleanup_provider(
+    package: &Package,
+    bindings: &CallBindings,
+    owners: &BTreeMap<String, Option<String>>,
+    hash: &str,
+    target: Target<'_>,
+) -> Result<String> {
+    use llmlang_spg::structure::{receiver_type, ReceiverMode};
+
+    let declaration = native_record::declaration(package, hash)?;
+    let owner = declaration.name.rsplit_once('.').expect("qualified record").0;
+    let operation = declaration.cleanup.as_deref().expect("cleanup record");
+    let name = format!("{}.{operation}", declaration.name);
+    let binding = bindings.values().find_map(|catalog| catalog.get(&name))
+        .filter(|binding| binding.associated)
+        .ok_or_else(|| validation(format!("no selected structure cleanup {name}")))?;
+    let (_, implementation) = binding.select(target, &package.tables["functions"])?;
+    let row = &package.tables["functions"][implementation];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let parameters = signature.typed["parameters"].as_array().expect("parsed signature");
+    let valid_receiver = parameters.len() == 1
+        && parameters[0]["name"] == "self"
+        && receiver_type(&parameters[0]["type"]) == Some((hash, ReceiverMode::Exclusive));
+    if owners.get(implementation).and_then(|owner| owner.as_deref()) != Some(owner)
+        || !valid_receiver
+        || signature.typed["result"] != "Unit"
+        || signature.typed.get("type_parameters").is_some()
+        || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        || row.get("c_import").is_some()
+        || requires_unsafe_call(&package.manifest.language_version, &signature.typed, row)
+    {
+        return Err(validation(format!(
+            "structure cleanup {name} requires an owner-defined safe synchronous (self: &mut exact record) -> Unit implementation"
+        )));
+    }
+    if declaration.resource.is_some() {
+        super::native_resource::require_consuming_cleanup(row)?;
+    }
+    if package.tables["contract_rules"].values().any(|rule| {
+        (rule["contract_hash"] == binding.pin.required_contract_hash.as_str()
+            || rule["contract_hash"] == row["provided_contract_hash"])
+            && rule["kind"] == "requires"
+    }) {
+        return Err(validation(format!("structure cleanup {name} cannot require preconditions")));
+    }
+    Ok(implementation.into())
+}
+
 pub(super) fn lower(
     package_name: &str,
     package: &Package,
@@ -2265,6 +2445,7 @@ pub(super) fn lower(
     let mut main_wrapper = TokenStream::new();
     let mut requirements = RuntimeRequirements::default();
     let mut records = native_record::Reachable::default();
+    let mut cleanups = BTreeMap::new();
     let mut functions = Vec::new();
     let mut reachable = BTreeMap::new();
     let mut pending = BTreeSet::new();
@@ -2276,10 +2457,16 @@ pub(super) fn lower(
     let mut emitted_syscalls = BTreeSet::new();
     for (export, implementation) in exports {
         let row = &package.tables["functions"][implementation];
+        if implicit_resource_cleanup(package, row)? {
+            continue;
+        }
         require_function_target(row, target)?;
         let signature = package.function_signature(row).map_err(validation)?;
-        if export == &main_name && signature.callable_kind() != llmlang_spg::CallableKind::Synchronous {
-            return Err(validation("main requires an ordinary synchronous signature"));
+        if export == &main_name
+            && (signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+                || signature.typed["safety"] == "unsafe")
+        {
+            return Err(validation("main requires an ordinary synchronous signature without an explicit unsafe requirement"));
         }
         let signature = signature.typed;
         if atomic::primitive(package, row, target)?.is_some()
@@ -2351,7 +2538,21 @@ pub(super) fn lower(
             public_sources.insert(implementation.clone());
         }
     }
-    while !reachable.is_empty() || !pending.is_empty() {
+    loop {
+        if reachable.is_empty() && pending.is_empty() {
+            for hash in records.cleanup_records(package)? {
+                if let std::collections::btree_map::Entry::Vacant(entry) = cleanups.entry(hash) {
+                    let implementation = cleanup_provider(package, bindings, owners, entry.key(), target)?;
+                    if !emitted.contains(&implementation) {
+                        pending.insert(implementation.clone());
+                    }
+                    entry.insert(implementation);
+                }
+            }
+            if pending.is_empty() {
+                break;
+            }
+        }
         if let Some((name, call)) = reachable.pop_first() {
             if !emitted_syscalls.insert(name.clone()) {
                 continue;
@@ -2437,15 +2638,14 @@ pub(super) fn lower(
         let receiver = native_record::receiver_binding(package, row)?;
         let variables = generic_variables(&signature)?;
         let generics = (!variables.is_empty()).then(|| quote!(<#(#variables),*>));
-        if parameters
-            .iter()
-            .map(|parameter| &parameter["type"])
-            .chain([&signature["result"]])
-            .any(|kind| kind.as_str().is_some_and(io_signature_type))
-        {
-            requirements.requires_io = true;
-            requirements.requires_std = true;
+        for kind in parameters.iter().map(|parameter| &parameter["type"]).chain([&signature["result"]]) {
+            requirements.requires_io_types |= contains_io_signature_type(kind);
+            requirements.requires_io |= kind.as_str().is_some_and(|kind| {
+                matches!(kind, "File" | "&mut File")
+                    || io_result_type(kind).is_some_and(|(value, _)| value == "File")
+            });
         }
+        requirements.requires_std |= requirements.requires_io;
         let parameters = parameters
             .iter()
             .map(|parameter| {
@@ -2547,11 +2747,14 @@ pub(super) fn lower(
             .to_string(),
         );
     }
+    if requirements.requires_io || requirements.requires_io_types {
+        translation_unit.push_str(include_str!("native_io_types.rs"));
+    }
     if requirements.requires_io {
         translation_unit.push_str(include_str!("native_io.rs"));
     }
     translation_unit.push_str(&source);
-    let (record_source, requires_state_verification) = native_record::emit(package, records, functions)?;
+    let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;
     translation_unit.push_str(&record_source);
     Ok(Output {
         source: translation_unit,

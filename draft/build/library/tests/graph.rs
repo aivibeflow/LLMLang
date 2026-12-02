@@ -23,6 +23,86 @@ fn package() -> Package {
 }
 
 #[test]
+fn legacy_system_signature_keeps_its_edition_in_linked_graphs() {
+    use llmlang_spg::{CALLABLE_EFFECTS_LANGUAGE_VERSION, SIMD_LANGUAGE_VERSION};
+
+    let mut system = package();
+    system.manifest.language_version = SIMD_LANGUAGE_VERSION.into();
+    let signature = json!({"parameters": [], "result": "I32"});
+    let legacy_hash = system.stage_function_signature(&signature).unwrap();
+
+    let mut consumer = package();
+    consumer.manifest.language_version = CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
+    let own_hash = consumer.stage_function_signature(&signature).unwrap();
+    assert_ne!(own_hash, legacy_hash);
+    consumer.manifest.dependencies.insert("builtin".into(), "0.3.1".into());
+
+    let directory = tempfile::tempdir().unwrap();
+    let legacy_path = directory.path().join("legacy");
+    let consumer_path = directory.path().join("consumer");
+    save(&legacy_path, &system, SaveOptions::default()).unwrap();
+    save(&consumer_path, &consumer, SaveOptions::default()).unwrap();
+    let profiles = [CALLABLE_EFFECTS_LANGUAGE_VERSION, SIMD_LANGUAGE_VERSION];
+    let legacy = load_graph(&legacy_path, &profiles, GraphLoadOptions::default()).unwrap();
+    let graph = load_graph(&consumer_path, &profiles, GraphLoadOptions {
+        dependencies: BTreeMap::from([(("builtin", "0.3.1"), &legacy)]),
+        ..GraphLoadOptions::default()
+    }).unwrap();
+    assert!(graph.get("function_signatures", &[&own_hash]).is_some());
+    assert!(graph.get("function_signatures", &[&legacy_hash]).is_some());
+
+    let mut stateful_system = system.clone();
+    insert(&mut stateful_system, "contracts", CONTRACT, json!({
+        "contract_hash": CONTRACT, "contract_kind": "domain", "state_signature": {},
+        "user_request_texts": [], "review_records": [],
+    }));
+    let stateful_path = directory.path().join("stateful-legacy");
+    save(&stateful_path, &stateful_system, SaveOptions::default()).unwrap();
+    let stateful = load_graph(&stateful_path, &profiles, GraphLoadOptions::default()).unwrap();
+    assert!(load_graph(&consumer_path, &profiles, GraphLoadOptions {
+        dependencies: BTreeMap::from([(("builtin", "0.3.1"), &stateful)]),
+        ..GraphLoadOptions::default()
+    }).unwrap_err().to_string().contains("legacy system dependency builtin has a state contract"));
+
+    let mut outer = package();
+    outer.manifest.language_version = CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
+    outer.manifest.dependencies.insert("consumer".into(), "1".into());
+    let outer_path = directory.path().join("outer");
+    save(&outer_path, &outer, SaveOptions::default()).unwrap();
+    let outer_graph = load_graph(&outer_path, &profiles, GraphLoadOptions {
+        dependencies: BTreeMap::from([(("consumer", "1"), &graph)]),
+        ..GraphLoadOptions::default()
+    }).unwrap();
+    assert!(outer_graph.get("function_signatures", &[&legacy_hash]).is_some());
+
+    let mut forged = consumer.clone();
+    contract(&mut forged);
+    insert(&mut forged, "functions", FUNCTION, json!({
+        "impl_hash": FUNCTION,
+        "function_signature_hash": legacy_hash,
+        "canonical_body": "{ 1 }",
+        "provided_contract_hash": CONTRACT,
+        "arch": "",
+        "os": "",
+    }));
+    let forged_path = directory.path().join("forged");
+    save(&forged_path, &forged, SaveOptions::default()).unwrap();
+    assert!(load_graph(&forged_path, &profiles, GraphLoadOptions {
+        dependencies: BTreeMap::from([(("builtin", "0.3.1"), &legacy)]),
+        ..GraphLoadOptions::default()
+    }).unwrap_err().to_string().contains("local function signature uses a dependency language edition"));
+
+    consumer.manifest.dependencies.clear();
+    consumer.manifest.dependencies.insert("other".into(), "0.3.1".into());
+    let other_path = directory.path().join("other");
+    save(&other_path, &consumer, SaveOptions::default()).unwrap();
+    assert!(load_graph(&other_path, &profiles, GraphLoadOptions {
+        dependencies: BTreeMap::from([(("other", "0.3.1"), &legacy)]),
+        ..GraphLoadOptions::default()
+    }).unwrap_err().to_string().contains("dependency language definition differs"));
+}
+
+#[test]
 fn generic_builtin_signature_round_trips() {
     let mut package = package();
     let text = "<T, U>(value: Iterator<T>, other: Iterator<U>) -> Iterator<Pair<T,U>>";
@@ -37,6 +117,35 @@ fn generic_builtin_signature_round_trips() {
     assert!(llmlang_spg::parse_function_signature(
         &package.manifest, "<T, T>(value: T) -> T"
     ).is_err());
+}
+
+#[test]
+fn explicit_callable_safety_changes_signature_identity() {
+    let mut package = package();
+    assert!(llmlang_spg::parse_function_signature(&package.manifest, "unsafe () -> I32").is_err());
+    package.manifest.language_version = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
+    let mut hashes = std::collections::BTreeSet::new();
+    for (text, safety) in [
+        ("() -> I32", Value::Null),
+        ("safe () -> I32", json!("safe")),
+        ("unsafe () -> I32", json!("unsafe")),
+    ] {
+        let parsed = llmlang_spg::parse_function_signature(&package.manifest, text).unwrap();
+        assert_eq!(parsed.typed["safety"], safety);
+        let hash = package.stage_function_signature(&parsed.typed).unwrap();
+        assert_eq!(
+            llmlang_spg::resolve_function_signature(&package.manifest, &hash, text).unwrap(),
+            parsed
+        );
+        assert!(hashes.insert(hash));
+    }
+    for text in [
+        "safe async () -> I32",
+        "safe () -> AbiResult",
+        "safe (p: CConstPtr<I32>) -> I32",
+    ] {
+        assert!(llmlang_spg::parse_function_signature(&package.manifest, text).is_err());
+    }
 }
 
 #[test]
@@ -447,6 +556,8 @@ fn c_record_layout_matches_independent_native_compiler() {
         parents: vec![],
         copy_policy: CopyPolicy::Copyable,
         contract_hash: None,
+        cleanup: None,
+        resource: None,
     };
     let pair = data.stage_structure(
         &declaration("layout.Inner", vec![scalar("value", "I32"), scalar("tag", "U8")]),

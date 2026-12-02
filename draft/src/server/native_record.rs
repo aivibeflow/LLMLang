@@ -232,6 +232,20 @@ pub(super) fn load(package: &Package, hash: &str) -> Result<Declaration> {
 
 pub(super) fn order_literal(package: &Package, hash: &str, record: &mut ExprStruct) -> Result<()> {
     let declaration = declaration(package, hash)?;
+    if declaration.resource.is_some() {
+        return Err(validation("resource record construction requires resource::acquire"));
+    }
+    order_members(&declaration, record, None)
+}
+
+pub(super) fn order_resource_literal(package: &Package, hash: &str, record: &mut ExprStruct) -> Result<()> {
+    let declaration = declaration(package, hash)?;
+    let resource = declaration.resource.as_ref()
+        .ok_or_else(|| validation("resource acquisition requires a resource declaration"))?;
+    order_members(&declaration, record, Some(&resource.field))
+}
+
+fn order_members(declaration: &Declaration, record: &mut ExprStruct, omitted: Option<&str>) -> Result<()> {
     if record.rest.is_some() {
         return Err(validation(
             "record construction requires explicit initialization of every member",
@@ -246,6 +260,9 @@ pub(super) fn order_literal(package: &Package, hash: &str, record: &mut ExprStru
             return Err(validation("duplicate record initializer"));
         }
     }
+    if omitted.is_some_and(|field| fields.contains_key(field)) {
+        return Err(validation("only resource acquisition initializes the owned field"));
+    }
     let mut bindings = Vec::new();
     for name in declaration
         .parents
@@ -253,6 +270,9 @@ pub(super) fn order_literal(package: &Package, hash: &str, record: &mut ExprStru
         .map(|parent| &parent.name)
         .chain(declaration.fields.iter().map(|field| &field.name))
     {
+        if Some(name.as_str()) == omitted {
+            continue;
+        }
         let field = fields
             .remove(name)
             .ok_or_else(|| validation(format!("missing record initializer {name}")))?;
@@ -300,7 +320,28 @@ impl Reachable {
         Ok(())
     }
 
-    fn definitions(self, package: &Package) -> Result<(Definitions, bool)> {
+    pub fn cleanup_records(&self, package: &Package) -> Result<BTreeSet<String>> {
+        let mut pending = self.pins.clone();
+        let mut seen = BTreeSet::new();
+        let mut cleanups = BTreeSet::new();
+        while let Some(hash) = pending.pop_first() {
+            if !seen.insert(hash.clone()) {
+                continue;
+            }
+            let declaration = declaration(package, &hash)?;
+            if declaration.cleanup.is_some() {
+                cleanups.insert(hash);
+            }
+            pending.extend(declaration.dependencies().map(str::to_owned));
+        }
+        Ok(cleanups)
+    }
+
+    fn definitions(
+        self,
+        package: &Package,
+        cleanups: &BTreeMap<String, String>,
+    ) -> Result<(Definitions, bool)> {
         if self.pins.is_empty() {
             return Ok((BTreeMap::new(), false));
         }
@@ -330,24 +371,7 @@ impl Reachable {
             let declaration = declaration(package, &hash)?;
             requires_state_verification |= declaration.contract_hash.is_some();
             work.push((hash.clone(), true));
-            for dependency in declaration
-                .parents
-                .iter()
-                .map(|parent| parent.struct_impl_hash.as_str())
-                .chain(
-                    declaration
-                        .fields
-                        .iter()
-                        .filter_map(|field| match &field.kind {
-                            MemberType::Structure { struct_impl_hash } => {
-                                Some(struct_impl_hash.as_str())
-                            }
-                            MemberType::Scalar(_) => None,
-                        }),
-                )
-            {
-                work.push((dependency.into(), false));
-            }
+            work.extend(declaration.dependencies().map(|dependency| (dependency.into(), false)));
             declarations.insert(hash, declaration);
         }
         let mut owners = BTreeMap::<_, Vec<_>>::new();
@@ -361,12 +385,10 @@ impl Reachable {
             let row = &package.tables["structures"][&hash];
             let type_hash = row["type_hash"].as_str().expect("admitted structure type");
             let mut members = Vec::new();
-            let mut field_names = Vec::new();
             for parent in &declaration.parents {
                 let name = field_ident(&parent.name)?;
                 let ty = symbol(&parent.struct_impl_hash);
-                members.push(quote!(pub #name: #ty));
-                field_names.push(name);
+                members.push((name, parse_quote!(#ty)));
             }
             for field in &declaration.fields {
                 let name = field_ident(&field.name)?;
@@ -381,9 +403,17 @@ impl Reachable {
                         true,
                     )?,
                 };
-                members.push(quote!(pub #name: #ty));
-                field_names.push(name);
+                members.push((name, ty));
             }
+            let field_names = members.iter().map(|(name, _)| name);
+            let member_definitions = members.iter().map(|(name, ty)| {
+                let visibility = match &declaration.resource {
+                    Some(resource) if *name == resource.field => quote!(),
+                    Some(_) => quote!(pub(super)),
+                    None => quote!(pub),
+                };
+                quote!(#visibility #name: #ty)
+            });
             let derive = (declaration.copy_policy == CopyPolicy::Copyable)
                 .then(|| quote!(#[derive(Clone, Copy)]));
             let name = symbol(&hash);
@@ -397,14 +427,74 @@ impl Reachable {
                 .iter()
                 .copied()
                 .map(Literal::u64_unsuffixed);
+            let cleanup = cleanups.get(&hash).map(|implementation| {
+                let function = native::source_symbol(implementation);
+                quote! {
+                    impl core::ops::Drop for #name {
+                        fn drop(&mut self) {
+                            #function(self);
+                        }
+                    }
+                }
+            });
             let definition = quote! {
                 #derive #[repr(C)]
-                pub struct #name { #(#members,)* }
+                pub struct #name { #(#member_definitions,)* }
+                #cleanup
                 const _: () = {
                     assert!(core::mem::size_of::<#name>() == #size);
                     assert!(core::mem::align_of::<#name>() == #alignment);
                     #(assert!(core::mem::offset_of!(#name, #field_names) == #offsets);)*
                 };
+            };
+            let definition = if let Some(resource) = &declaration.resource {
+                let module = format_ident!("llmlang_resource_{hash}");
+                let field = field_ident(&resource.field)?;
+                let mut arguments = Vec::new();
+                let mut initializers = Vec::new();
+                for (index, (name, ty)) in members.iter().enumerate() {
+                    if *name != field {
+                        let argument = format_ident!("value_{index}");
+                        arguments.push(quote!(#argument: #ty));
+                        initializers.push(quote!(#name: #argument));
+                    }
+                }
+                quote! {
+                    mod #module {
+                        use super::*;
+                        #definition
+                        impl #name {
+                            pub(super) fn __llmlang_resource_acquire(
+                                #(#arguments,)*
+                                raw: isize,
+                            ) -> Result<Self, i64> {
+                                if raw < 0 {
+                                    return Err(raw as i64);
+                                }
+                                assert!(raw <= i32::MAX as isize);
+                                Ok(Self { #field: raw as i32, #(#initializers,)* })
+                            }
+
+                            pub fn __llmlang_resource_get(&self) -> i32 {
+                                self.#field
+                            }
+
+                            pub(super) fn __llmlang_resource_release(
+                                &mut self,
+                                release: impl FnOnce(i32) -> isize,
+                            ) -> i64 {
+                                let acquired = core::mem::replace(&mut self.#field, -1);
+                                if acquired == -1 {
+                                    return 0;
+                                }
+                                release(acquired) as i64
+                            }
+                        }
+                    }
+                    pub use #module::#name;
+                }
+            } else {
+                definition
             };
             owners
                 .entry(owner.to_owned())
@@ -426,8 +516,9 @@ pub(super) fn emit(
     package: &Package,
     reachable: Reachable,
     functions: Vec<Function>,
+    cleanups: &BTreeMap<String, String>,
 ) -> Result<(String, bool)> {
-    let (records, requires_state_verification) = reachable.definitions(package)?;
+    let (records, requires_state_verification) = reachable.definitions(package, cleanups)?;
     let mut groups = BTreeMap::<String, Vec<Function>>::new();
     let mut root = TokenStream::new();
     for mut function in functions {

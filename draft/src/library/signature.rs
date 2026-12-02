@@ -28,7 +28,7 @@ fn render_signature(typed: &Value, render_type: fn(&Value) -> Result<String>) ->
     let fields = typed
         .as_object()
         .filter(|fields| fields.keys().all(|key| {
-            matches!(key.as_str(), "parameters" | "result" | "type_parameters" | "callable_kind")
+            matches!(key.as_str(), "parameters" | "result" | "type_parameters" | "callable_kind" | "safety")
         }))
         .ok_or_else(|| invalid("expected ordered parameters and a function result"))?;
     let parameters = fields
@@ -83,8 +83,14 @@ fn render_signature(typed: &Value, render_type: fn(&Value) -> Result<String>) ->
         Some(kind) if kind == "suspending" => ("", " effects(suspends)"),
         _ => return Err(invalid("invalid callable kind")),
     };
+    let safety = match fields.get("safety").map(Value::as_str) {
+        None => "",
+        Some(Some("safe")) => "safe ",
+        Some(Some("unsafe")) => "unsafe ",
+        _ => return Err(invalid("invalid callable safety")),
+    };
     Ok(format!(
-        "{modifier}{prefix}({}) -> {}{effect}",
+        "{safety}{modifier}{prefix}({}) -> {}{effect}",
         entries.join(", "),
         render_type(result)?
     ))
@@ -202,6 +208,20 @@ pub fn parse_function_signature(manifest: &Manifest, text: &str) -> Result<Funct
 
 fn map_structure_names(value: &mut Value, map: &mut impl FnMut(&str) -> Result<Option<Value>>) -> Result<()> {
     match value {
+        Value::String(name) if name.starts_with("Result<") && name.contains("Structure<") => {
+            let arguments = name.strip_prefix("Result<").and_then(|name| name.strip_suffix('>'))
+                .ok_or_else(|| invalid("invalid Result type descriptor"))?;
+            let mut input = arguments;
+            let success = read_type(&mut input)?;
+            let mut input = input.strip_prefix(',')
+                .ok_or_else(|| invalid("Result requires two type arguments"))?;
+            let error = read_type(&mut input)?;
+            if !input.is_empty() {
+                return Err(invalid("Result requires two type arguments"));
+            }
+            *value = json!({"result": [success, error]});
+            map_structure_names(value, map)?;
+        }
         Value::String(name) if name.contains("Structure<") => {
             let name = name.strip_prefix("Structure<").and_then(|name| name.strip_suffix('>'))
                 .filter(|name| name.contains('.') && name.split('.').all(identifier))
@@ -258,6 +278,13 @@ pub fn parse_authored_function_signature(
 }
 
 fn decode_signature(text: &str) -> Result<Value> {
+    let (text, safety) = if let Some(rest) = text.strip_prefix("safe ") {
+        (rest, Some("safe"))
+    } else if let Some(rest) = text.strip_prefix("unsafe ") {
+        (rest, Some("unsafe"))
+    } else {
+        (text, None)
+    };
     let (text, is_async) = text.strip_prefix("async ").map_or((text, false), |rest| (rest, true));
     let (text, suspends) = text.strip_suffix(" effects(suspends)")
         .map_or((text, false), |rest| (rest, true));
@@ -295,6 +322,9 @@ fn decode_signature(text: &str) -> Result<Value> {
         .ok_or_else(|| invalid("missing function result"))?;
     let result = read_type(&mut input)?;
     let mut typed = json!({"parameters": parameters, "result": result});
+    if let Some(safety) = safety {
+        typed["safety"] = json!(safety);
+    }
     if let Some(type_parameters) = type_parameters {
         typed["type_parameters"] = json!(type_parameters);
     }
@@ -316,6 +346,16 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
                 return Err(invalid("canonical signatures require exact structure references"));
             }
             Value::Object(fields) => {
+                if let Some(result) = fields.get("result") {
+                    if fields.len() != 1 || !result.as_array().is_some_and(|items| items.len() == 2) {
+                        return Err(invalid("Result requires two type arguments"));
+                    }
+                }
+                if let Some(slice) = fields.get("slice") {
+                    if fields.len() != 1 || slice != "U8" {
+                        return Err(invalid("unsupported slice element type"));
+                    }
+                }
                 if let Some(pin) = fields.get("struct_impl_hash") {
                     if fields.len() != 1 || !pin.as_str().is_some_and(|pin| {
                         pin.len() == 64 && pin.bytes().all(|byte|
@@ -338,6 +378,19 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         Ok(())
     }
 
+    if typed.get("safety").is_some() {
+        if manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            || typed.get("callable_kind").is_some()
+        {
+            return Err(invalid("explicit callable safety requires a synchronous callable-effects signature"));
+        }
+        if typed["safety"] == "safe"
+            && (typed["result"] == "AbiResult"
+                || super::c_pointer_signature(&manifest.language_version, typed))
+        {
+            return Err(invalid("raw C pointer or kernel ABI signatures cannot be explicitly safe"));
+        }
+    }
     if typed.get("callable_kind").is_some()
         && manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION
     {
@@ -469,6 +522,9 @@ impl FunctionSignature {
 
     /// Convert the common typed signature to the scalar verifier's input shape.
     pub fn into_scalar(mut self) -> Result<Self> {
+        if self.typed.get("safety").is_some() {
+            return Err(invalid("explicit callable safety is outside the scalar fragment"));
+        }
         if self.callable_kind() != CallableKind::Synchronous {
             return Err(invalid("callable effects are outside the scalar fragment"));
         }
@@ -521,8 +577,8 @@ pub fn decode_v9_signature(manifest: &Manifest, hash: &str, text: &str) -> Resul
         return Err(invalid("function signature hash mismatch"));
     }
     let typed = decode_signature(text)?;
-    if typed.get("callable_kind").is_some() {
-        return Err(invalid("callable effects are outside the v9 signature format"));
+    if typed.get("callable_kind").is_some() || typed.get("safety").is_some() {
+        return Err(invalid("callable effects and safety modifiers are outside the v9 signature format"));
     }
     if render_signature(&typed, render_type)? != text {
         return Err(invalid("noncanonical v9 function signature text"));
@@ -541,6 +597,17 @@ pub fn resolve_function_signature(
         return Err(invalid("function signature hash mismatch"));
     }
     Ok(signature)
+}
+
+pub(crate) fn resolve_linked_signature(
+    manifest: &Manifest, legacy: bool, hash: &str, text: &str,
+) -> Result<FunctionSignature> {
+    if legacy {
+        let mut legacy_manifest = manifest.clone();
+        legacy_manifest.language_version = super::SIMD_LANGUAGE_VERSION.into();
+        return resolve_function_signature(&legacy_manifest, hash, text);
+    }
+    resolve_function_signature(manifest, hash, text)
 }
 
 impl Package {
@@ -573,7 +640,7 @@ impl Package {
         let text = row["function_signature_content"]
             .as_str()
             .ok_or_else(|| invalid("missing function signature content"))?;
-        resolve_function_signature(&self.manifest, hash, text)
+        resolve_linked_signature(&self.manifest, self.legacy_signatures.contains(hash), hash, text)
     }
 }
 

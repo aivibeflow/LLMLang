@@ -9,6 +9,7 @@ mod f80_literal;
 mod float_verification;
 mod native;
 mod native_record;
+mod native_resource;
 mod native_methods;
 mod obligations;
 mod primitive_contracts;
@@ -120,10 +121,7 @@ fn serialize_program_tables<S: serde::Serializer>(tables: &Tables, output: S) ->
 
 impl Program {
     fn package(&self) -> Package {
-        Package {
-            manifest: self.manifest.clone(),
-            tables: self.tables.clone(),
-        }
+        Package::with_tables(self.manifest.clone(), self.tables.clone())
     }
 
     fn native_export(&self, hash: &str) -> Option<&Value> {
@@ -475,9 +473,18 @@ impl Server {
             if dependencies.contains_key(id) {
                 continue;
             }
-            if dependency.manifest.language_version != manifest.language_version
-                || dependency.manifest.language_component_registry_digest
-                    != manifest.language_component_registry_digest
+            let same_edition = dependency.manifest.language_version == manifest.language_version
+                && dependency.manifest.language_component_registry_digest
+                    == manifest.language_component_registry_digest;
+            let registered_system_package = matches!(
+                (name.as_str(), pin.as_str(), id.as_str()),
+                ("builtin", "0.3.1", "88afae0820d984e60858742199ebbc02ed427fd5005d69639e66f19b808a234d")
+                    | ("linux.syscalls", "v6.12-2", "ea3ff6587897e4688f9ca4ed397bdcbb8ded83bc959711704b39c7044fc2d363")
+                    | ("builtin", "0.3.4", "ecc764dcc9e266786ef6141c1821dd307a4a5dec5390085e80e4143e4f3449c6")
+                    | ("linux.syscalls", "v6.12-5", "25ae0cdbd6c0f51d68de22230ef98190da311dae7fa3c646368cb7719094304e")
+            );
+            if !same_edition && !(registered_system_package
+                && llmlang_spg::supports_legacy_system_dependency(manifest, &dependency.manifest, name, pin))
             {
                 return Err(ServerError::new(
                     "UnsupportedProfile",
@@ -496,6 +503,13 @@ impl Server {
         let mut package = program.package();
         for dependency in self.dependency_packages(program)?.values() {
             check_builtin_access(dependency)?;
+            if dependency.manifest.language_version != package.manifest.language_version {
+                package.link_legacy_system_signatures(
+                    &dependency.manifest, &dependency.name,
+                    dependency.selection.version.as_deref().expect("selected dependency version"),
+                    &dependency.tables,
+                ).map_err(validation)?;
+            }
             for (table, rows) in &dependency.tables {
                 // Catalog selections are package-local. Dependencies supply pinned objects.
                 if matches!(
@@ -524,6 +538,11 @@ impl Server {
                     }
                 }
             }
+        }
+        if program.tables["functions"].values().any(|row| {
+            row["function_signature_hash"].as_str().is_some_and(|hash| package.is_legacy_signature(hash))
+        }) {
+            return Err(validation("local function signature uses a dependency language edition"));
         }
         Ok(package)
     }
@@ -558,10 +577,11 @@ impl Server {
         if let Some(entry) = &program.selection.entry_point {
             let function = program.tables["functions"].get(entry)
                 .ok_or_else(|| validation("entry point must select a local implementation"))?;
-            if program.package().function_signature(function).map_err(validation)?.callable_kind()
-                != llmlang_spg::CallableKind::Synchronous
+            let signature = program.package().function_signature(function).map_err(validation)?;
+            if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+                || signature.typed["safety"] == "unsafe"
             {
-                return Err(validation("entry point requires an ordinary synchronous signature"));
+                return Err(validation("entry point requires an ordinary synchronous signature without an explicit unsafe requirement"));
             }
         }
         Ok(())
@@ -769,6 +789,9 @@ impl Server {
                 if is_main {
                     return Err(validation("ordinary main cannot be a C export"));
                 }
+                if native::implicit_resource_cleanup(package, function)? {
+                    return Err(validation("resource cleanup cannot be a C export"));
+                }
                 c_abi::check_provider(package, function, export)?;
             }
             let signature = package.function_signature(function).map_err(validation)?;
@@ -776,7 +799,14 @@ impl Server {
                 &program.manifest.language_version, &program.name, name,
             ) {
                 let version = binding["version_hash"].as_str().unwrap();
-                let selected = local.tables["structure_bindings"].get(&format!("{version}:{structure}"))
+                let scope = llmlang_spg::target_scope(binding).map_err(validation)?;
+                let selected = llmlang_spg::structure::select_target(scope, |arch, os| {
+                    let mut key = format!("{version}:{structure}");
+                    if !arch.is_empty() || !os.is_empty() {
+                        key.push_str(&format!(":{arch}:{os}"));
+                    }
+                    Ok(local.tables["structure_bindings"].get(&key))
+                }).map_err(validation)?
                     .and_then(|binding| binding["struct_impl_hash"].as_str())
                     .ok_or_else(|| validation(format!("associated operation {name} requires a selected structure")))?;
                 let parameters = signature.typed["parameters"].as_array().expect("canonical parameters");
@@ -787,7 +817,8 @@ impl Server {
                     return Err(validation(format!("associated operation {name} requires the selected structure revision for self")));
                 }
                 Some((
-                    parameters.iter().map(|parameter| parameter["type"].clone()).collect::<Vec<_>>(),
+                    receiver.1,
+                    parameters.iter().skip(1).map(|parameter| parameter["type"].clone()).collect::<Vec<_>>(),
                     signature.typed["result"].clone(),
                 ))
             } else {
@@ -797,8 +828,11 @@ impl Server {
             let unsafe_call = native::requires_unsafe_call(
                 &package.manifest.language_version, &signature.typed, function,
             );
-            if is_main && kind != llmlang_spg::CallableKind::Synchronous {
-                return Err(validation("main requires an ordinary synchronous signature"));
+            if is_main
+                && (kind != llmlang_spg::CallableKind::Synchronous
+                    || signature.typed["safety"] == "unsafe")
+            {
+                return Err(validation("main requires an ordinary synchronous signature without an explicit unsafe requirement"));
             }
             let shape = (kind, unsafe_call, associated_shape);
             if kinds.insert((binding["version_hash"].as_str().unwrap(), interface_hash), shape.clone())
@@ -1129,6 +1163,24 @@ impl Server {
                     let checks = verification_report::structure_checks(
                         package, hash, &rules_by_contract,
                     )?;
+                    if !obligations.is_empty() || !checks.is_empty() {
+                        let row = &package.tables["functions"][hash];
+                        let signature = package.function_signature(row).map_err(validation)?;
+                        let mut records = native_record::Reachable::default();
+                        records.add_signature(&signature.typed);
+                        if let Some(source) = row["canonical_body"].as_str() {
+                            records.add_source(source)?;
+                        }
+                        for structure in records.cleanup_records(package)? {
+                            state_checks.insert(hash);
+                            unsupported.push(json!({
+                                "kind": "structure_cleanup",
+                                "implementation_hash": hash,
+                                "struct_impl_hash": structure,
+                                "reason": "the verifier cannot model implicit structure cleanup",
+                            }));
+                        }
+                    }
                     if !checks.is_empty() {
                         state_checks.insert(hash);
                         if let Some(body) = state_verification::extract(package, hash, &checks, call_pins.get(hash))? {
@@ -2298,6 +2350,34 @@ mod tests {
         assert!(error
             .message
             .contains("has no binding for (aarch64, linux)"));
+    }
+
+    #[test]
+    fn rejects_unregistered_legacy_system_snapshot_with_matching_name_and_version() {
+        let directory = private_state_directory();
+        let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let mut server = Server::open(directory.path(), "python3", &server_dir.join("scalar.py")).unwrap();
+        let legacy = Package::empty(Manifest {
+            language_version: llmlang_spg::SIMD_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        let claimed = Program {
+            name: "builtin".into(),
+            selection: Selection { version: Some("0.3.1".into()), entry_point: None },
+            manifest: legacy.manifest.clone(),
+            tables: legacy.tables,
+        };
+        server.state.snapshots.insert(snapshot_id(&claimed).unwrap(), claimed);
+
+        let mut consumer = legacy.manifest;
+        consumer.dependencies.insert("builtin".into(), "0.3.1".into());
+        assert_eq!(server.dependencies_for_manifest(&consumer).unwrap().len(), 1);
+        consumer.language_version = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
+        let Err(error) = server.dependencies_for_manifest(&consumer) else {
+            panic!("an unregistered system snapshot was accepted across editions");
+        };
+        assert_eq!(error.code, "UnsupportedProfile");
     }
 
     #[test]

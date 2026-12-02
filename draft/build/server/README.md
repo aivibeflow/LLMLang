@@ -528,7 +528,15 @@ LLMLang value. A write through a mutable pointer can initialize storage.
 
 Raw dereference, pointer offsets, and calls through signatures with C
 pointer operands or results require an explicit `unsafe { ... }` block.
-A function containing an unsafe block also requires an unsafe call.
+In an unqualified signature, an unsafe block in the body also makes the
+function unsafe to call. Edition `2.5.8.1.1` accepts explicit prefixes
+for synchronous canonical signatures. Use `unsafe (x: I32) -> I32`
+when callers must uphold additional premises, or `safe (x: I32) -> I32`
+when the implementation establishes every premise of its local unsafe
+operations. Both signatures require local unsafe blocks at unsafe
+operations. Raw C pointer and kernel ABI signatures retain their unsafe
+boundary. The prefix participates in signature identity. Unqualified
+signatures retain their existing canonical spelling and hash.
 For each access, the author of the unsafe block supplies provenance,
 bounds, alignment, a valid initialized value for reads, lifetime, and
 access permissions. For C exports, document which premises the C caller

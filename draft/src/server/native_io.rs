@@ -1,5 +1,6 @@
 // Hosted Linux x86-64 implementation of the ADR-060 primitive operations.
 mod llmlang_io {
+    use super::{FileAccess, FileCreation, IoError, OpenOptions, Path, ReadOutcome, SeekFrom};
     use std::ffi::{c_char, c_int, c_uint, c_void, CString, OsStr};
     use std::fs;
     use std::io;
@@ -26,69 +27,11 @@ mod llmlang_io {
         }
     }
 
-    pub type Path = [u8];
-
     // Replace this representation with a LLMLang class when the language
     // can express a private, noncopyable owner with consuming cleanup.
     pub struct File {
         handle: fs::File,
         access: FileAccess,
-    }
-
-    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-    pub enum FileAccess {
-        ReadOnly,
-        WriteOnly,
-        ReadWrite,
-    }
-
-    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-    pub enum FileCreation {
-        OpenExisting,
-        OpenOrCreate,
-        CreateNew,
-    }
-
-    pub struct OpenOptions {
-        pub access: FileAccess,
-        pub creation: FileCreation,
-        pub truncate: bool,
-        pub append: bool,
-    }
-
-    #[derive(Debug, Eq, PartialEq)]
-    pub enum ReadOutcome {
-        Bytes(u64),
-        Eof,
-        EmptyRequest,
-    }
-
-    pub enum SeekFrom {
-        Start(u64),
-        Current(i64),
-        End(i64),
-    }
-
-    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-    pub enum IoError {
-        InvalidInput,
-        InvalidAccess,
-        NotFound,
-        AlreadyExists,
-        PermissionDenied,
-        NotRegularFile,
-        Interrupted,
-        UnexpectedEof,
-        WriteZero,
-        StorageFull,
-        Unsupported,
-        Other,
-    }
-
-    #[derive(Debug, Eq, PartialEq)]
-    pub struct TransferError {
-        pub cause: IoError,
-        pub transferred: u64,
     }
 
     fn classify(error: io::Error) -> IoError {
@@ -220,6 +163,4 @@ mod llmlang_io {
     }
 }
 
-pub use llmlang_io::{
-    File, FileAccess, FileCreation, IoError, OpenOptions, Path, ReadOutcome, SeekFrom, TransferError,
-};
+pub use llmlang_io::File;

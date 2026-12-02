@@ -61,7 +61,10 @@ rows! {
     "structure_layouts" => StructureLayout {
         layout_hash: String, type_hash: String, target_abi_profile: Value, layout_descriptor: Value,
     },
-    "structure_bindings" => StructureBinding { version_hash: String, name: String, struct_impl_hash: String },
+    "structure_bindings" => StructureBinding {
+        version_hash: String, name: String, struct_impl_hash: String,
+        arch: Option<String>, os: Option<String>,
+    },
     "verification_obligations" => VerificationObligation {
         obligation_hash: String, kind: String, caller_impl_hash: String,
         callee_impl_hash: Option<String>, struct_impl_hash: Option<String>,
@@ -117,6 +120,7 @@ pub struct Graph {
     incoming: Vec<Vec<Edge>>,
     calls: Vec<Vec<(usize, usize)>>,
     c_structure_layouts: BTreeMap<String, super::RecordLayout>,
+    legacy_signatures: BTreeSet<String>,
 }
 
 impl Graph {
@@ -211,24 +215,46 @@ pub fn load_graph(
     let (manifest, has_exports) = read_manifest(path, supported_versions)?;
     let mut graph = Graph::empty(manifest);
 
-    let dependencies = graph
-        .manifest
-        .dependencies
-        .iter()
-        .map(|(name, version)| {
-            options
-                .dependencies
-                .get(&(name.as_str(), version.as_str()))
-                .copied()
-                .ok_or_else(|| invalid(format!("missing loaded dependency {name} ({version})")))
-        })
-        .collect::<Result<Vec<_>>>()?;
-    if dependencies.iter().any(|dependency| {
-        dependency.manifest.language_version != graph.manifest.language_version
+    let mut dependencies = Vec::new();
+    for (name, version) in &graph.manifest.dependencies {
+        let dependency = options
+            .dependencies
+            .get(&(name.as_str(), version.as_str()))
+            .copied()
+            .ok_or_else(|| invalid(format!("missing loaded dependency {name} ({version})")))?;
+        if super::supports_legacy_system_dependency(&graph.manifest, &dependency.manifest, name, version) {
+            for node in dependency.objects() {
+                let object = node.object();
+                match &object.row {
+                    Row::SignatureRow(row) => {
+                        graph.legacy_signatures.insert(row.function_signature_hash.clone());
+                    }
+                    Row::Structure(_) | Row::StructureType(_) | Row::StructureLayout(_)
+                    | Row::StructureBinding(_) | Row::Export(_) | Row::VerificationRun(_) => {
+                        return Err(invalid(format!(
+                            "legacy system dependency {name} has an unsupported {} row", object.table,
+                        )));
+                    }
+                    Row::Contract(row) if row.contract_kind != "function" => {
+                        return Err(invalid(format!("legacy system dependency {name} has a state contract")));
+                    }
+                    Row::Function(row) if row.c_import.is_some() => {
+                        return Err(invalid(format!("legacy system dependency {name} has a C import")));
+                    }
+                    Row::VerificationObligation(row) if row.kind != "call_compatibility" => {
+                        return Err(invalid(format!("legacy system dependency {name} has an unsupported verification obligation")));
+                    }
+                    _ => {}
+                }
+            }
+        } else if dependency.manifest.language_version != graph.manifest.language_version
             || dependency.manifest.language_component_registry_digest
                 != graph.manifest.language_component_registry_digest
-    }) {
-        return Err(invalid("dependency language definition differs"));
+        {
+            return Err(invalid("dependency language definition differs"));
+        }
+        graph.legacy_signatures.extend(dependency.legacy_signatures.iter().cloned());
+        dependencies.push(dependency);
     }
     for table in TABLES {
         if table == "exports" && !has_exports {
@@ -286,6 +312,17 @@ pub fn load_graph(
                     row: Row::parse(table, frame.row)?,
                 })
             };
+            // Cache reuse must not bypass the local edition check.
+            if let Row::SignatureRow(row) = &object.row {
+                super::resolve_function_signature(
+                    &graph.manifest, &row.function_signature_hash, &row.function_signature_content,
+                )?;
+            }
+            if let Row::Function(row) = &object.row {
+                if graph.legacy_signatures.contains(&row.function_signature_hash) {
+                    return Err(invalid("local function signature uses a dependency language edition"));
+                }
+            }
             if previous_key
                 .as_ref()
                 .is_some_and(|previous| previous.storage_key >= object.storage_key)
@@ -319,6 +356,7 @@ impl Graph {
             incoming: Vec::new(),
             calls: Vec::new(),
             c_structure_layouts: BTreeMap::new(),
+            legacy_signatures: BTreeSet::new(),
         }
     }
 
@@ -334,6 +372,7 @@ impl Graph {
             return Err(invalid("expected the declared SPG tables"));
         }
         let mut graph = Self::empty(package.manifest.clone());
+        graph.legacy_signatures.clone_from(&package.legacy_signatures);
         for table in TABLES {
             let rows = package
                 .tables
@@ -367,7 +406,9 @@ impl Graph {
         if key
             .iter()
             .enumerate()
-            .any(|(index, part)| part.is_empty() && !(object.table == "bindings" && index >= 2))
+            .any(|(index, part)| {
+                part.is_empty() && !(matches!(object.table, "bindings" | "structure_bindings") && index >= 2)
+            })
         {
             return Err(invalid(format!("{}: empty primary key", object.table)));
         }
@@ -471,8 +512,9 @@ impl Graph {
                 }
             }
             let decoded_signature = match &object.row {
-                Row::SignatureRow(row) => Some(super::resolve_function_signature(
+                Row::SignatureRow(row) => Some(super::signature::resolve_linked_signature(
                     &self.manifest,
+                    self.legacy_signatures.contains(&row.function_signature_hash),
                     &row.function_signature_hash,
                     &row.function_signature_content,
                 )?),
@@ -586,7 +628,12 @@ impl Row {
             Self::Structure(r) => vec![&r.struct_impl_hash],
             Self::StructureType(r) => vec![&r.type_hash],
             Self::StructureLayout(r) => vec![&r.layout_hash],
-            Self::StructureBinding(r) => vec![&r.version_hash, &r.name],
+            Self::StructureBinding(r) => {
+                match (&r.arch, &r.os) {
+                    (Some(arch), Some(os)) => vec![&r.version_hash, &r.name, arch, os],
+                    _ => vec![&r.version_hash, &r.name],
+                }
+            }
             Self::VerificationObligation(r) => vec![&r.obligation_hash],
             Self::VerificationRun(r) => vec![&r.run_id],
         }
@@ -646,6 +693,12 @@ impl Row {
             }
             Self::StructureLayout(r) => add(StructureType, "structure_types", &r.type_hash),
             Self::StructureBinding(r) => {
+                if !matches!((&r.arch, &r.os), (None, None))
+                    && !matches!((&r.arch, &r.os), (Some(arch), Some(os)) if
+                        (!arch.is_empty() || !os.is_empty()) && super::valid_binding_target(arch, os))
+                {
+                    return Err(invalid("invalid structure binding target"));
+                }
                 add(Version, "versions", &r.version_hash);
                 add(Structure, "structures", &r.struct_impl_hash);
             }

@@ -114,17 +114,18 @@ Use `stdlib.io.write` to report the byte count from one write and
 with its completed prefix length. Both operations borrow an owned regular
 file.
 
-The `stdlib` package binds all seven `stdlib.io` operations for
-hosted Linux x86-64. The five primitive operations call typed `builtin` interfaces through
-normal SPG bindings. The native backend supplies the opaque owner. SPG
-bodies implement both compound transfers.
-
 ## Implementation and validation
 
-The hosted implementation uses the Linux libc ABI and captures failures at
-the native boundary. The Rust lowering checks moves and borrows for the
-temporary native owner. A LLMLang class will take over when the language
-can express private move-only state and consuming cleanup.
+The hosted Linux x86-64 source implementation in `stdlib` 0.7.0 binds all
+seven operations to LLMLang bodies. It uses `linux.syscalls` for opening,
+metadata, transfer, seeking, and closing. The raw syscall return is decoded
+at the library boundary. A target-bound `stdlib.File` structure owns
+the live descriptor. Its resource declaration controls construction and
+release, and automatic cleanup covers early exits after acquisition.
+Explicit close consumes the owner and attempts the syscall once, including
+when the syscall reports an error. Historical `stdlib` 0.6.0 uses the
+original five typed builtin interfaces and its native owner.
+
 The release gate includes end-to-end coverage for file access and creation
 modes, empty transfers and EOF, short progress and interruption, failure after
 a successful prefix, seek and append behavior, and owner consumption after

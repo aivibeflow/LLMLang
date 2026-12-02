@@ -7,6 +7,40 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 
+/// Read a structure binding's target without changing legacy portable rows.
+pub fn binding_scope(row: &Value) -> Result<(&str, &str)> {
+    match (row.get("arch"), row.get("os")) {
+        (None, None) => Ok(("", "")),
+        (Some(_), Some(_)) => {
+            let scope = super::target_scope(row)?;
+            if scope == ("", "") {
+                return Err(invalid("portable structure bindings omit arch and os"));
+            }
+            Ok(scope)
+        }
+        _ => Err(invalid("targeted structure bindings require both arch and os")),
+    }
+}
+
+/// Prefer the narrowest applicable binding. Orthogonal partial matches conflict.
+pub fn select_target<T>(
+    (arch, os): (&str, &str),
+    mut lookup: impl FnMut(&str, &str) -> Result<Option<T>>,
+) -> Result<Option<T>> {
+    if !arch.is_empty() && !os.is_empty() {
+        if let Some(exact) = lookup(arch, os)? {
+            return Ok(Some(exact));
+        }
+    }
+    let architecture = if arch.is_empty() { None } else { lookup(arch, "")? };
+    let operating_system = if os.is_empty() { None } else { lookup("", os)? };
+    match (architecture, operating_system) {
+        (Some(_), Some(_)) => Err(invalid("ambiguous architecture-only and OS-only structure bindings")),
+        (Some(binding), None) | (None, Some(binding)) => Ok(Some(binding)),
+        (None, None) => lookup("", ""),
+    }
+}
+
 /// Exact record type references are identifiers so native source stays a braced block.
 pub fn source_record_pin(identifier: &str) -> Option<&str> {
     identifier.strip_prefix("Record_").filter(|hash| {
@@ -109,6 +143,19 @@ pub struct Parent {
     pub struct_impl_hash: String,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ResourceProfile {
+    LinuxFileDescriptor,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Resource {
+    pub field: String,
+    pub profile: ResourceProfile,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Declaration {
@@ -118,6 +165,10 @@ pub struct Declaration {
     pub copy_policy: CopyPolicy,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub contract_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cleanup: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resource: Option<Resource>,
 }
 
 pub(crate) fn identifier(name: &str) -> bool {
@@ -146,7 +197,7 @@ struct MemberIdentity {
 }
 
 impl Declaration {
-    pub(crate) fn dependencies(&self) -> impl Iterator<Item = &str> {
+    pub fn dependencies(&self) -> impl Iterator<Item = &str> {
         self.parents
             .iter()
             .map(|parent| parent.struct_impl_hash.as_str())
@@ -215,6 +266,25 @@ impl Declaration {
     ) -> Result<(Value, Value)> {
         if self.name.rsplit_once('.').is_none() || !self.name.split('.').all(identifier) {
             return Err(invalid("structure name must be qualified"));
+        }
+        if let Some(cleanup) = &self.cleanup {
+            if !identifier(cleanup) || self.copy_policy != CopyPolicy::Forbidden {
+                return Err(invalid("structure cleanup requires a local operation name and copy policy forbidden"));
+            }
+        }
+        if let Some(resource) = &self.resource {
+            let resource_type = match resource.profile {
+                ResourceProfile::LinuxFileDescriptor => "I32",
+            };
+            let field = self.fields.iter().find(|field| field.name == resource.field);
+            if self.copy_policy != CopyPolicy::Forbidden
+                || self.cleanup.is_none()
+                || !matches!(field, Some(Field { kind: MemberType::Scalar(kind), .. }) if kind == resource_type)
+            {
+                return Err(invalid(format!(
+                    "resource ownership requires copy policy forbidden, cleanup, and a {resource_type} own field"
+                )));
+            }
         }
         let mut names = BTreeSet::new();
         for name in self
@@ -384,6 +454,15 @@ pub(crate) fn resolve_graph(
                 })?;
             }
             declarations.insert(&row.struct_impl_hash, (row, declaration));
+        }
+    }
+    for node in graph.objects() {
+        if let Row::StructureBinding(binding) = &node.object().row {
+            let (_, declaration) = declarations.get(binding.struct_impl_hash.as_str())
+                .ok_or_else(|| invalid("structure binding requires an exact declaration"))?;
+            if binding.name != declaration.name {
+                return Err(invalid("selected structure name does not match the declaration"));
+            }
         }
     }
 

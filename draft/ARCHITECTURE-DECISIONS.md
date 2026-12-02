@@ -48,6 +48,9 @@
 - [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md) — Accepted on 2026-11-30.
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md) — Accepted on 2026-12-01.
 - [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md) — Accepted on 2026-12-01.
+- [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md) — Proposed.
+- [ADR-064 — Declare callable safety separately from local unsafe operations](adr/064-callable-safety.md) — Proposed.
+- [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Proposed.
 
 ## Acceptance order for memory, concurrency, and object semantics
 
