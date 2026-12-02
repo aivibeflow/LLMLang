@@ -64,5 +64,5 @@ remain deferred.
 ## Fixed-width SIMD
 
 For Linux x86-64, `libm::simd_*` exports splats, exact-block loads and
-stores, wrapping addition, saturating addition, and an `I32×4` shuffle.
+stores, wrapping addition, saturating addition, an `I32×4` shuffle, and bit-field extraction through `libm::simd_extrq_u64`.
 See [SIMD types and usage](../../docs/lang.md#fixed-width-simd).

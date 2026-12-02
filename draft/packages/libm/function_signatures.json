@@ -17,6 +17,7 @@
 {"functionSignatureContent":"(magnitude: F8E4M3FN, sign: F8E4M3FN) -> F8E4M3FN","functionSignatureHash":"7f19e14d1c639c141a70349f015c333f09fe29fab5babd6a5437ccd897cad8fc"},
 {"functionSignatureContent":"(value: I16) -> Vector<I16,8>","functionSignatureHash":"83de57fb376b90763d2fab8c583db367bdd4069dd59f30b4161f36f0e4af46f2"},
 {"functionSignatureContent":"(value: F80) -> F80","functionSignatureHash":"912d7243d681cc65222f926a6e1a13e749c4cc81f592b48531e2c594e7e780ee"},
+{"functionSignatureContent":"(word: U64, index: U8, length: U8) -> U64","functionSignatureHash":"a363e02f8a3075cd6fee17d7c8d6f16a52e8223b06be9f6a9d03ec306ef9d302"},
 {"functionSignatureContent":"(a: Vector<U8,16>, b: Vector<U8,16>) -> Vector<U8,16>","functionSignatureHash":"a37be1169ae75daca4c02d8727c4a6010a9bc4db7be158612b94bb12db7a3c76"},
 {"functionSignatureContent":"(value: F8E4M3FN) -> F8E4M3FN","functionSignatureHash":"a54acb4c69b9ba7787643b0884d39967ae3d7b57111f74528ccd621435a4ca50"},
 {"functionSignatureContent":"(destination: WriteBlock<U8,16>, value: Vector<U8,16>) -> Unit","functionSignatureHash":"a74866d1725b4b1436b0b1eb6fad001491864e81b13d3f8a2278b3a97dae5c09"},
