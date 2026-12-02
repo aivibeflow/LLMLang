@@ -750,6 +750,20 @@ def check_source_stdlib_io(client, directory, capture):
                     "-o", executable], check=True, timeout=40)
     subprocess.run([executable], cwd=work, umask=0o027, preexec_fn=limit_file_size, check=True, timeout=10)
 
+    optimized = client.call("build_package", {
+        "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "optimize": True,
+    })
+    assert optimized["exports"] == built["exports"]
+    optimized_work = work / "optimized"
+    optimized_work.mkdir()
+    os.mkfifo(optimized_work / "fifo")
+    executable = optimized_work / "stdlib_io"
+    subprocess.run([*compile_harness, "--cfg", "llmlang_uninstrumented_syscalls",
+                    "-C", "opt-level=3", "--extern", f"llmlang_native={optimized['artifact']}",
+                    harness, "-o", executable], check=True, timeout=40)
+    subprocess.run([executable], cwd=optimized_work, umask=0o027, preexec_fn=limit_file_size,
+                   check=True, timeout=10)
+
     # Recompile the same generated source with only the raw syscall boundary
     # replaced to exercise deterministic kernel outcomes.
     faults = work / "faults.o"
