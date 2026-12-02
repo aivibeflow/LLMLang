@@ -1378,23 +1378,31 @@ impl Server {
                         if !checked.contains(caller) || !callees.contains(&callee) {
                             continue;
                         }
-                        if let (Some(pins), Some(calls)) = (call_pins.get(caller), modeled_calls.get(caller)) {
-                            let mut requirements = pins.iter().filter(|(hash, _)| *hash == callee).peekable();
-                            if requirements.peek().is_some() && requirements.all(|&(hash, contract)| {
-                                calls.iter().any(|(callee_hash, required)| {
-                                    callee_hash == hash && required == contract
-                                })
-                            }) {
-                                continue;
-                            }
+                        let calls = modeled_calls.get(caller);
+                        let mut requirements = call_pins.get(caller).into_iter().flatten()
+                            .filter_map(|&(hash, contract)| (hash == callee).then_some(contract)).peekable();
+                        let missing: Vec<_> = if requirements.peek().is_none() {
+                            vec![None]
+                        } else {
+                            requirements.filter(|&contract| !calls.is_some_and(|calls| {
+                                calls.iter().any(|(hash, required)| hash == callee && required == contract)
+                            })).map(Some).collect()
+                        };
+                        if missing.is_empty() {
+                            continue;
                         }
                         state_checks.insert(caller);
-                        for check in &checks {
-                            let mut check = check.clone();
-                            check["implementation_hash"] = json!(caller);
-                            check["callee_impl_hash"] = json!(callee);
-                            check["reason"] = json!("the verifier cannot track contracted state across this call");
-                            unsupported.push(check);
+                        for required in missing {
+                            for check in &checks {
+                                let mut check = check.clone();
+                                check["implementation_hash"] = json!(caller);
+                                check["callee_impl_hash"] = json!(callee);
+                                if let Some(contract) = required {
+                                    check["required_contract_hash"] = json!(contract);
+                                }
+                                check["reason"] = json!("the verifier cannot track contracted state across this call");
+                                unsupported.push(check);
+                            }
                         }
                     }
                 }

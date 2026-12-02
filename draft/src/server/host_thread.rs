@@ -19,6 +19,16 @@ pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
     }
     Some(match spelling {
         "FiberLocalError" => parse_quote!(__llmlang_local_tasks::FiberLocalError),
+        "TaskChannelI64" => parse_quote!(__llmlang_local_tasks::TaskChannelI64),
+        "TaskChannelSenderI64" => parse_quote!(__llmlang_local_tasks::TaskChannelSenderI64),
+        "TaskChannelReceiverI64" => parse_quote!(__llmlang_local_tasks::TaskChannelReceiverI64),
+        "TaskChannelSenderI64Mut" => parse_quote!(&mut __llmlang_local_tasks::TaskChannelSenderI64),
+        "TaskChannelReceiverI64Mut" => parse_quote!(&mut __llmlang_local_tasks::TaskChannelReceiverI64),
+        "TaskChannelReceiveOutcomeI64" => parse_quote!(__llmlang_local_tasks::TaskChannelReceiveOutcomeI64),
+        "TaskChannelSendErrorI64" => parse_quote!(__llmlang_local_tasks::TaskChannelSendErrorI64),
+        "Result<Unit,TaskChannelSendErrorI64>" => {
+            parse_quote!(Result<(), __llmlang_local_tasks::TaskChannelSendErrorI64>)
+        }
         "TaskPairI64" => parse_quote!(__llmlang_local_tasks::TaskPairI64),
         "BlockingResultI64" => parse_quote!(__llmlang_local_tasks::BlockingResultI64),
         "Option<BlockingResultI64>" => parse_quote!(Option<__llmlang_local_tasks::BlockingResultI64>),
@@ -164,6 +174,31 @@ impl Primitive {
                 "async (completion: TaskCompletionRef) -> Unit",
                 "await_terminal_publication_without_taking_result",
             ),
+            "task_channel_i64" => (
+                "task_channel_i64", &[],
+                "() -> TaskChannelI64",
+                "create_one_local_channel_slot_with_two_owned_endpoints",
+            ),
+            "task_channel_send_i64" => (
+                "task_channel_send_i64", &["sender", "value", "timeout_ms"],
+                "async (sender: TaskChannelSenderI64Mut, value: I64, timeout_ms: U32) -> Result<Unit,TaskChannelSendErrorI64>",
+                "await_capacity_and_return_undelivered_value_on_timeout_or_closure",
+            ),
+            "task_channel_receive_i64" => (
+                "task_channel_receive_i64", &["receiver"],
+                "async (receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
+                "await_a_buffered_value_or_end_of_stream",
+            ),
+            "task_channel_receive_for_i64" => (
+                "task_channel_receive_for_i64", &["receiver", "timeout_ms"],
+                "async (receiver: TaskChannelReceiverI64Mut, timeout_ms: U32) -> TaskChannelReceiveOutcomeI64",
+                "await_a_buffered_value_closure_or_monotonic_deadline",
+            ),
+            "task_channel_close_i64" => (
+                "task_channel_close_i64", &["receiver"],
+                "(receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
+                "close_the_receiver_and_reclaim_the_buffered_value",
+            ),
             "task_sleep_for" => (
                 "task_sleep_for", &["duration_ms"],
                 "async (duration_ms: U32) -> Unit",
@@ -238,6 +273,11 @@ impl Primitive {
                 "task_local_with_i64", &["callback"],
                 "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
                 "borrow_the_active_task_i64_slot_for_one_synchronous_callback",
+            ),
+            "task_local_with_secondary_i64" => (
+                "task_local_with_secondary_i64", &["callback"],
+                "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
+                "borrow_the_active_task_secondary_i64_slot_for_one_synchronous_callback",
             ),
             "task_offload_i64" => (
                 "task_offload_i64", &["entry"],
@@ -329,7 +369,8 @@ impl Primitive {
             "task_run_movable_scope_i64" if !matches!(arguments, [Some((1, _))]) => {
                 return Err(validation("movable scope requires a one-argument admission closure"));
             }
-            "task_local_with_i64" if !matches!(arguments, [Some((1, _))]) => {
+            "task_local_with_i64" | "task_local_with_secondary_i64"
+                if !matches!(arguments, [Some((1, _))]) => {
                 return Err(validation("task-local access requires a one-argument scoped callback"));
             }
             "task_offload_i64" | "task_offload_libc_i64" if arguments[0] != Some((0, true)) => {

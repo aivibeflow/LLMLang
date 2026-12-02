@@ -40,6 +40,10 @@ The [hosted import profile](draft/build/server/README.md#hosted-c-imports-from-s
 documents the initial static-archive path and aggregate round trips.
 The [hosted export profile](draft/build/server/README.md#hosted-c-export)
 defines the separate SPG export table and its MCP operations.
+The [export rename fixture](draft/build/server/tests/fixtures/libc_export_rename.c)
+links against the generated header and renamed ELF export at `O0` and
+`O3`. It calls the renamed accessor and checks symbol visibility on the
+original, renamed, and erased snapshots with the dynamic loader.
 The [function pointer profile](draft/build/server/README.md#c-function-pointers-and-synchronous-callbacks)
 documents the synchronous callback fixture.
 
@@ -147,6 +151,11 @@ object. Each task retains its address across suspension and observes
 address and value remain visible after both runs. The executable and
 both shared objects declare the same runtime provider in both
 optimization modes.
+
+An independent C executable includes the generated libc header and calls
+the accessor directly before, during, and after the provider selects a
+task slot on the same worker. At `O0` and `O3` it checks the address and
+value selected by both the accessor and the header's `errno` macro.
 
 ## 7. Verify libc behavior after coroutine migration
 

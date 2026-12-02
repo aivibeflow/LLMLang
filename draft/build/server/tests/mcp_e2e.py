@@ -1628,8 +1628,9 @@ def exercise(executable, root, python):
         run_timing.scenario(check_c_exports, client, executable, root, python)
         run_timing.scenario(check_c_aggregate_exports, client, executable, root, python)
 
-    from state_composition_target import check_composed_constructor
+    from state_composition_target import check_composed_constructor, check_parent_path_proof_reuse
     run_timing.scenario(check_composed_constructor, executable, root, python)
+    run_timing.scenario(check_parent_path_proof_reuse, executable, root, python)
 
     from state_observation_target import check_state_observation
     run_timing.scenario(check_state_observation, executable, root, python)
@@ -1682,8 +1683,9 @@ def exercise(executable, root, python):
     from dependent_record_target import check_dependent_records
     run_timing.scenario(check_dependent_records, executable, root, python)
 
-    from structure_cleanup_target import check_structure_cleanup
+    from structure_cleanup_target import check_parent_cleanup, check_structure_cleanup
     run_timing.scenario(check_structure_cleanup, executable, root, python)
+    run_timing.scenario(check_parent_cleanup, executable, root, python)
 
     from constants_target import check_constants
     for edition in ("1.5.7.0.0", "2.5.8.1.1"):

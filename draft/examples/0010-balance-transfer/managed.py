@@ -35,6 +35,13 @@ def declarations():
             "status": "I32", "source": "U64", "destination": "U64",
             "entries": "I64", "debit": "U64", "credit": "U64",
         }),
+        ("guarded_account", "GuardedAccount", {"balance": "I64"}),
+        ("guarded_journal", "GuardedJournal", {"entries": "I64", "debit": "I64", "credit": "I64"}),
+        ("guarded_ledger", "GuardedLedger", {
+            "source": {"struct_impl_hash": local("guarded_account")},
+            "destination": {"struct_impl_hash": local("guarded_account")},
+            "journal": {"struct_impl_hash": local("guarded_journal")},
+        }),
     ]
     for key, name, fields in records:
         name = f"{PACKAGE}.{name}"
@@ -43,7 +50,7 @@ def declarations():
         yield {"op": "bind_structure", "name": name, "structure": local(key), "expected_structure": None}
 
 
-def transfer_contract():
+def transfer_contract(*, guarded=False):
     def rule(kind, predicate):
         return {"kind": kind, "check_boundary": "transaction_commit", "predicate": predicate}
 
@@ -61,13 +68,20 @@ def transfer_contract():
     credit = binary("sub", balance("destination", "after"), balance("destination", "before"))
     before = binary("add", balance("source", "before"), balance("destination", "before"))
     after = binary("add", balance("source", "after"), balance("destination", "after"))
+    prefix = "guarded_" if guarded else ""
+    balance_rules = []
+    if guarded:
+        nonnegative = binary("and", binary("ge", balance("source", "current"), integer(0)),
+                             binary("ge", balance("destination", "current"), integer(0)))
+        balance_rules.append(rule("invariant", nonnegative))
     return {
-        "op": "put_state_contract", "id": "domain", "kind": "domain",
-        "state_signature": {"compatibility": "runtime", "roles": [
-            {"name": role, "shape": {"struct_impl_hash": local(revision)}}
+        "op": "put_state_contract", "id": f"{prefix}domain", "kind": "domain",
+        "state_signature": {"compatibility": "static" if guarded else "runtime", "roles": [
+            {"name": role, "shape": {"struct_impl_hash": local(f"{prefix}{revision}")}}
             for role, revision in (("source", "account"), ("destination", "account"), ("journal", "journal"))
         ]},
         "rules": [
+            *balance_rules,
             rule("invariant", binary("eq", journal("debit"), journal("credit"))),
             rule("invariant", binary("or", journal_is_empty, journal_is_single)),
             rule("transition", binary("eq", journal("entries", "before"), integer(0))),
@@ -123,7 +137,28 @@ def transfer_body(domain, ledger):
     }}'''
 
 
-def publish(call):
+def guarded_transfer_body(domain, ledger, journal_credit):
+    return f'''{{
+        if amount < 1i64 || amount > 100i64 {{ return false; }}
+        match region_admit("{domain}", "{ledger}", record::{PACKAGE}::GuardedLedger {{
+            source: record::{PACKAGE}::GuardedAccount {{ balance: 100i64 }},
+            destination: record::{PACKAGE}::GuardedAccount {{ balance: 50i64 }},
+            journal: record::{PACKAGE}::GuardedJournal {{ entries: 0i64, debit: 0i64, credit: 0i64 }},
+        }}, [("source", "source"), ("destination", "destination"), ("journal", "journal")]) {{
+            Some(mut region) => region_update(&mut region, amount, |draft, request| {{
+                draft.source.balance = draft.source.balance - request;
+                draft.destination.balance = draft.destination.balance + request;
+                draft.journal.entries = 1i64;
+                draft.journal.debit = request;
+                draft.journal.credit = {journal_credit};
+                true
+            }}),
+            None => false,
+        }}
+    }}'''
+
+
+def author(call, *, inject_guarded_failure=False):
     workspace = call("create_package", {"name": PACKAGE, "language_version": EDITION})
     workspace_id = workspace["workspace_id"]
 
@@ -134,9 +169,10 @@ def publish(call):
     types = apply(workspace["revision"], "managed-transfer-declarations", [
         {"op": "set_version", "version": "1.0.0", "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
-        *declarations(), transfer_contract(),
+        *declarations(), transfer_contract(), transfer_contract(guarded=True),
     ])
     ids = types["identities"]
+    guarded_credit = "0i64" if inject_guarded_failure else "request"
     body = apply(types["revision"], "managed-transfer", [
         {"op": "put_function", "id": "transfer", "provided_contract": ids["plain"],
          "signature": f"(source: U64, destination: U64, amount: U64, inject_failure: Bool) -> Structure<{PACKAGE}.TransferResult>",
@@ -146,8 +182,21 @@ def publish(call):
          "expected_implementation": None},
         {"op": "put_export", "interface": local("api"),
          "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer"}},
+        {"op": "put_function", "id": "transfer_guarded", "provided_contract": ids["plain"],
+         "signature": "(amount: I64) -> Bool",
+         "canonical_body": guarded_transfer_body(ids["guarded_domain"], ids["guarded_ledger"], guarded_credit)},
+        {"op": "put_interface", "id": "guarded_api", "name": "transfer_guarded", "public_contract": ids["plain"]},
+        {"op": "bind", "interface": local("guarded_api"), "implementation": local("transfer_guarded"),
+         "expected_implementation": None},
+        {"op": "put_export", "interface": local("guarded_api"),
+         "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer_guarded"}},
     ])
     scope = {"workspace_id": workspace_id, "expected_revision": body["revision"]}
+    return scope, {**ids, **body["identities"]}
+
+
+def publish(call):
+    scope, ids = author(call)
     verification = call("verify_workspace", scope)
     report = verification["report"]
     if not report["ok"]:
@@ -155,4 +204,12 @@ def publish(call):
     checks = report["report"]["state_compatibility_checks"]
     if not any(row["contract_hash"] == ids["domain"] and row["status"] == "DEFERRED" for row in checks):
         raise RuntimeError(f"Managed transfer domain was not deferred to runtime: {checks}")
+    guarded = [row for row in report["report"]["managed_region_checks"]
+               if row["implementation_hash"] == ids["transfer_guarded"]
+               and row["contract_hash"] == ids["guarded_domain"]
+               and row["struct_impl_hash"] == ids["guarded_ledger"]
+               and row["input_range"] == {"parameter": "amount", "minimum": 1, "maximum": 100}]
+    if ({row["phase"] for row in guarded} != {"admission", "arithmetic", "publication"}
+            or any(row["status"] != "VERIFIED" for row in guarded)):
+        raise RuntimeError(f"Guarded transfer lacks the required static evidence: {guarded}")
     return call("commit_workspace", scope), ids["result"]

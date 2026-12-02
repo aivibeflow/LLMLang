@@ -235,6 +235,23 @@ pub(super) fn signature_type(kind: &Value, parameter: bool) -> Result<Option<Typ
     Ok(None)
 }
 
+pub(super) fn member_type(declaration: &Declaration, name: &str) -> Option<MemberType> {
+    if let Some(parent) = declaration
+        .parents
+        .iter()
+        .find(|parent| parent.name == name)
+    {
+        return Some(MemberType::Structure {
+            struct_impl_hash: parent.struct_impl_hash.clone(),
+        });
+    }
+    declaration
+        .fields
+        .iter()
+        .find(|field| field.name == name)
+        .map(|field| field.kind.clone())
+}
+
 pub(super) fn declaration(package: &Package, hash: &str) -> Result<Declaration> {
     let row = package.tables["structures"]
         .get(hash)
