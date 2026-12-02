@@ -1585,6 +1585,9 @@ def exercise(executable, root, python):
     with server(executable, narrowing_state, python) as client:
         run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable, python)
 
+    with server(executable, root / "constructors-state", root / "unavailable-python") as client:
+        run_timing.scenario(check_parameterized_constructors, client)
+
     floating_state = root / "floating-state"
     with server(executable, floating_state, python) as client:
         run_timing.scenario(check_floating_contracts, client, floating_state)
@@ -1595,7 +1598,6 @@ def exercise(executable, root, python):
         run_timing.scenario(check_callable_effects, client, executable, root, python)
         run_timing.scenario(check_structure_declarations, client, executable, root, python)
         run_timing.scenario(check_state_contracts, client, executable, root, python)
-        run_timing.scenario(check_parameterized_constructors, client)
         from state_mutation_target import check_state_mutations
         run_timing.scenario(check_state_mutations, executable, root, python)
         run_timing.scenario(check_native_records, client, executable, root, python)

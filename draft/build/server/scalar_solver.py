@@ -59,13 +59,6 @@ def scalar_report(request, cache, reply):
 def handle(request):
     with run_timing.step("backend-detail", "initialize proof cache"):
         cache = local_cache(request)
-    state_jobs = request["state"]
-    if state_jobs is not None:
-        try:
-            from draft.build.server.scalar_verification import state
-        except ImportError as error:
-            return {"ok": False, "code": "ToolError",
-                    "message": f"state verification requires the z3-solver Python package: {error}"}
     floats = request["floating_jobs"]
     if floats:
         try:
@@ -83,17 +76,6 @@ def handle(request):
     if floats and action == "verify":
         reply["floating_checks"] = floating.run(floats, action, cache=cache)
         reply["floating_solver"] = {"name": "Z3", "version": floating.z3.get_version_string()}
-    if state_jobs is not None:
-        structures = state_jobs["structures"]
-        toolchain = proof_cache.z3_toolchain(state.z3) if cache is not None else None
-        proofs = proof_cache.VerifiedRows(cache, toolchain)
-        jobs = state_jobs["compatibility"]
-        reply["state_compatibility_checks"] = state.run(jobs, structures, proofs) if jobs else []
-        reply["state_construction_checks"] = state.constructions(state_jobs["construction"], structures, proofs)
-        jobs = state_jobs["mutation"]
-        reply["state_mutation_checks"] = state.mutations(jobs, structures, proofs) if jobs else []
-        reply["reused_state_checks"] = proofs.reused
-        reply["state_solver"] = {"name": "Z3", "version": state.z3.get_version_string()}
     return reply
 
 

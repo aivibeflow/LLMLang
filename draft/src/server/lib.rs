@@ -20,8 +20,10 @@ mod simd;
 mod syscall_contracts;
 mod upgrade;
 mod verification_report;
+mod state_solver;
 mod state_verification;
 mod verification_runs;
+mod z3_solver;
 
 use changes::Selection;
 use fs2::FileExt;
@@ -174,6 +176,7 @@ pub struct Server {
     python: String,
     backend: PathBuf,
     native_scalar: bool,
+    state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
     principal_uid: u32,
     state: State,
     _lock: File,
@@ -259,6 +262,7 @@ impl Server {
             python: python.into(),
             backend: backend.canonicalize()?,
             native_scalar,
+            state_solver: std::sync::Mutex::new(None),
             principal_uid: metadata.uid(),
             _lock: lock,
         };
@@ -1347,7 +1351,11 @@ impl Server {
             });
         }
         let mut reply = if self.native_scalar {
-            match scalar_backend::handle(&request, |input| self.call_backend(action, &input)) {
+            match scalar_backend::handle(
+                &request,
+                |input| self.call_backend(action, &input),
+                || self.check_state(&request),
+            ) {
                 Err(error) if error.code == "ValidationFailed" => json!({
                     "ok": false, "code": error.code, "message": error.message,
                 }),
@@ -1386,6 +1394,19 @@ impl Server {
             syscalls.attach(&mut reply, syscall_checks);
         }
         Ok(reply)
+    }
+
+    fn check_state(&self, request: &Value) -> Result<Value> {
+        let mut state = self.state_solver.lock()
+            .map_err(|_| ServerError::new("ToolError", "state solver lock failed"))?;
+        if state.as_ref().is_none_or(z3_solver::Solver::stopped) {
+            *state = Some(run_timing::measure("backend-detail", "initialize Z3 state solver", z3_solver::Solver::spawn)?);
+        }
+        let result = state_solver::evaluate(request, state.as_mut().expect("initialized state solver"));
+        if result.is_err() {
+            *state = None;
+        }
+        result
     }
 
     fn call_backend(&self, action: &str, request: &Value) -> Result<Value> {

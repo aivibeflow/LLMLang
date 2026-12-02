@@ -546,7 +546,11 @@ fn worker_list<'a>(value: &'a Value, name: &str) -> Result<&'a [Value]> {
         .ok_or_else(|| ServerError::new("ToolError", format!("solver worker omitted {name}")))
 }
 
-pub(super) fn handle(request: &Value, solve: impl FnOnce(Value) -> Result<Value>) -> Result<Value> {
+pub(super) fn handle(
+    request: &Value,
+    solve: impl FnOnce(Value) -> Result<Value>,
+    check_state: impl FnOnce() -> Result<Value>,
+) -> Result<Value> {
     let action = string(&request["action"])?;
     if !matches!(action, "validate" | "verify") {
         return Ok(json!({
@@ -582,21 +586,19 @@ pub(super) fn handle(request: &Value, solve: impl FnOnce(Value) -> Result<Value>
         return Ok(json!({"ok": true}));
     }
     let manifest = &package["manifest"];
-    let worker = solve(json!({
-        "action": action,
-        "source": projection.source, "contracts": projection.instances,
-        "identities": projection.identities,
-        "floating_jobs": request["floating_jobs"],
-        "state": has_state.then(|| json!({
-            "structures": tables["structures"],
-            "compatibility": request["state_compatibility_jobs"],
-            "construction": request["state_construction_jobs"],
-            "mutation": request["state_mutation_jobs"],
-        })),
-        "proof_cache": request["proof_cache"],
-        "language_version": manifest["language_version"],
-        "language_component_registry_digest": manifest["language_component_registry_digest"],
-    }))?;
+    let worker = if has_functions || has_float {
+        solve(json!({
+            "action": action,
+            "source": projection.source, "contracts": projection.instances,
+            "identities": projection.identities,
+            "floating_jobs": request["floating_jobs"],
+            "proof_cache": request["proof_cache"],
+            "language_version": manifest["language_version"],
+            "language_component_registry_digest": manifest["language_component_registry_digest"],
+        }))?
+    } else {
+        json!({"ok": true})
+    };
     if worker["ok"] != true || action == "validate" {
         return Ok(worker);
     }
@@ -665,6 +667,7 @@ pub(super) fn handle(request: &Value, solve: impl FnOnce(Value) -> Result<Value>
         Some("VERIFIED" | "NO_OBLIGATIONS")
     );
     if has_state {
+        let state = check_state()?;
         let sections = [
             (
                 "state_construction_checks",
@@ -683,16 +686,16 @@ pub(super) fn handle(request: &Value, solve: impl FnOnce(Value) -> Result<Value>
         let mut unknown = false;
         let mut verified = false;
         for (section, rejection_message) in sections {
-            let checks = worker_list(&worker, section)?;
+            let checks = worker_list(&state, section)?;
             if checks.iter().any(|row| row["status"] == "REJECTED") {
                 rejected.get_or_insert(rejection_message);
             }
             unknown |= checks.iter().any(|row| row["status"] == "UNKNOWN");
             verified |= checks.iter().any(|row| row["status"] == "VERIFIED");
-            report[section] = worker[section].clone();
+            report[section] = state[section].clone();
         }
-        report["state_solver"] = worker["state_solver"].clone();
-        report["reused_state_checks"] = worker["reused_state_checks"].clone();
+        report["state_solver"] = state["state_solver"].clone();
+        report["reused_state_checks"] = state["reused_state_checks"].clone();
         if let Some(reason) = rejected {
             report["status"] = json!("REJECTED");
             message = Some(reason.into());

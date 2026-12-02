@@ -1,0 +1,620 @@
+//! Lower checked state obligations to SMT-LIB and record exact successful receipts.
+
+use super::{
+    z3_solver::{Outcome, Solver},
+    Result, ServerError,
+};
+use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+use std::fs;
+use std::io::Write as _;
+use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::DirBuilderExt;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+
+const BATCH_LIMIT: Duration = Duration::from_secs(30);
+
+fn invalid(message: impl Into<String>) -> ServerError {
+    ServerError::new("ValidationFailed", message)
+}
+
+fn text(value: &Value) -> Result<&str> {
+    value
+        .as_str()
+        .ok_or_else(|| invalid("invalid state obligation string"))
+}
+
+fn list(value: &Value) -> Result<&[Value]> {
+    value
+        .as_array()
+        .map(Vec::as_slice)
+        .ok_or_else(|| invalid("invalid state obligation list"))
+}
+
+fn obj(value: &Value) -> Result<&Map<String, Value>> {
+    value
+        .as_object()
+        .ok_or_else(|| invalid("invalid state obligation object"))
+}
+
+fn constant(value: &Value) -> Result<String> {
+    if let Some(value) = value.as_bool() {
+        return Ok(value.to_string());
+    }
+    if let Some(value) = value.as_i64() {
+        return Ok(if value < 0 {
+            format!("(- {})", value.unsigned_abs())
+        } else {
+            value.to_string()
+        });
+    }
+    value
+        .as_u64()
+        .map(|value| value.to_string())
+        .ok_or_else(|| invalid("state rule has an invalid literal"))
+}
+
+fn variable(script: &mut String, name: String, kind: &str) -> Result<String> {
+    if kind == "Bool" {
+        writeln!(script, "(declare-const {name} Bool)").unwrap();
+    } else {
+        let signed = kind.starts_with('I');
+        let width = match kind {
+            "I8" | "U8" => 8,
+            "I16" | "U16" => 16,
+            "I32" | "U32" => 32,
+            "I64" | "U64" => 64,
+            _ => return Err(invalid(format!("unsupported state scalar type {kind}"))),
+        };
+        let maximum = (1_u128 << (width - u32::from(signed))) - 1;
+        let minimum = if signed {
+            format!("(- {})", maximum + 1)
+        } else {
+            "0".into()
+        };
+        write!(script, "(declare-const {name} Int)\n(assert (>= {name} {minimum}))\n(assert (<= {name} {maximum}))\n").unwrap();
+    }
+    Ok(name)
+}
+
+fn arguments(script: &mut String, parameters: &Value) -> Result<BTreeMap<String, String>> {
+    obj(parameters)?
+        .iter()
+        .enumerate()
+        .map(|(index, (name, kind))| {
+            Ok((
+                name.clone(),
+                variable(script, format!("arg_{index}"), text(kind)?)?,
+            ))
+        })
+        .collect()
+}
+
+fn term(
+    predicate: &Value,
+    read_field: &mut impl FnMut(&Value) -> Result<String>,
+) -> Result<String> {
+    match text(&predicate["op"])? {
+        "bool" | "int" => constant(&predicate["value"]),
+        "field" => read_field(predicate),
+        "not" => Ok(format!(
+            "(not {})",
+            term(&predicate["operand"], read_field)?
+        )),
+        "binary" => {
+            let operator = match text(&predicate["operator"])? {
+                "and" => "and",
+                "or" => "or",
+                "eq" => "=",
+                "ne" => "distinct",
+                "lt" => "<",
+                "le" => "<=",
+                "gt" => ">",
+                "ge" => ">=",
+                "add" => "+",
+                "sub" => "-",
+                _ => return Err(invalid("unsupported state rule operator")),
+            };
+            let left = term(&predicate["left"], read_field)?;
+            let right = term(&predicate["right"], read_field)?;
+            Ok(format!("({operator} {left} {right})"))
+        }
+        _ => Err(invalid("unsupported state rule predicate")),
+    }
+}
+
+fn first_field(operand: &Value) -> Result<&str> {
+    let parts = list(&operand["path"])?;
+    match parts {
+        [field] => text(field),
+        _ => Err(invalid("record operation requires a direct scalar field")),
+    }
+}
+
+fn field_type<'a>(shape: &'a Value, path: &[String], structures: &'a Value) -> Result<&'a str> {
+    if let Some(fields) = shape["fields"].as_array() {
+        let entry = fields
+            .iter()
+            .find(|field| {
+                field["path"].as_array().is_some_and(|segments| {
+                    segments.len() == path.len()
+                        && segments.iter().zip(path).all(|(item, part)| item == part)
+                })
+            })
+            .ok_or_else(|| invalid("state role field is missing from its shape"))?;
+        return text(&entry["type"]);
+    }
+    let mut revision = text(&shape["struct_impl_hash"])?;
+    for (index, member) in path.iter().enumerate() {
+        let declaration = &structures[revision]["canonical_declaration"];
+        if let Some(parent) = list(&declaration["parents"])?
+            .iter()
+            .find(|row| row["name"] == *member)
+        {
+            revision = text(&parent["struct_impl_hash"])?;
+        } else {
+            let field = list(&declaration["fields"])?
+                .iter()
+                .find(|row| row["name"] == *member)
+                .ok_or_else(|| invalid("state role field is missing from its declaration"))?;
+            if index + 1 == path.len() {
+                return text(&field["type"]);
+            }
+            revision = text(&field["type"]["struct_impl_hash"])?;
+        }
+    }
+    Err(invalid("state predicate requires a scalar field"))
+}
+
+fn evaluate_compatibility(
+    job: &Value,
+    structures: &Value,
+    solver: &mut Solver,
+    deadline: Instant,
+) -> Result<Vec<Value>> {
+    let rules = list(&job["rules"])?;
+    let mode = text(&job["signature"]["compatibility"])?;
+    let mut result = json!({
+        "kind": "state_compatibility", "contract_hash": job["contract_hash"], "mode": mode,
+        "rule_hashes": rules.iter().map(|rule| &rule["rule_hash"]).collect::<Vec<_>>(),
+    });
+    match mode {
+        "disabled" => result["status"] = json!("DISABLED"),
+        "runtime" => result["status"] = json!("DEFERRED"),
+        "static" => {
+            let roles = list(&job["signature"]["roles"])?;
+            let mut fields = BTreeMap::new();
+            let mut script = String::new();
+            for (index, rule) in rules.iter().enumerate() {
+                let predicate = term(&rule["predicate"], &mut |operand| {
+                    let role = text(&operand["role"])?;
+                    let path = list(&operand["path"])?
+                        .iter()
+                        .map(|part| Ok(text(part)?.to_owned()))
+                        .collect::<Result<Vec<_>>>()?;
+                    let key = (role.to_owned(), path);
+                    if let Some(name) = fields.get(&key) {
+                        return Ok(String::clone(name));
+                    }
+                    let signature = roles
+                        .iter()
+                        .find(|entry| entry["name"] == role)
+                        .ok_or_else(|| invalid("unknown state role"))?;
+                    let kind = field_type(&signature["shape"], &key.1, structures)?;
+                    let name = variable(&mut script, format!("field_{}", fields.len()), kind)?;
+                    fields.insert(key, name.clone());
+                    Ok(name)
+                })?;
+                writeln!(script, "(assert (! {predicate} :named rule_{index}))").unwrap();
+            }
+            let values = fields.values().map(String::as_str).collect::<Vec<_>>();
+            match solver.check(&script, &values, true, deadline)? {
+                Outcome::Sat(model) => {
+                    let witness = fields
+                        .keys()
+                        .zip(model)
+                        .map(|((role, path), value)| {
+                            let value = match value.as_bool() {
+                                Some(true) => "True".into(),
+                                Some(false) => "False".into(),
+                                None => value.to_string(),
+                            };
+                            json!({"role": role, "path": path, "value": value})
+                        })
+                        .collect::<Vec<_>>();
+                    result["status"] = json!("VERIFIED");
+                    result["witness"] = json!(witness);
+                }
+                Outcome::Unsat(core) => {
+                    let conflict = rules
+                        .iter()
+                        .enumerate()
+                        .filter(|(index, _)| core.contains(&format!("rule_{index}")))
+                        .map(|(_, rule)| &rule["rule_hash"])
+                        .collect::<Vec<_>>();
+                    if conflict.is_empty() {
+                        return Err(invalid("Z3 returned a conflict without state rules"));
+                    }
+                    result["status"] = json!("REJECTED");
+                    result["conflicting_rule_hashes"] = json!(conflict);
+                }
+                Outcome::Unknown(reason) => unknown(&mut result, reason),
+            }
+        }
+        _ => return Err(invalid("unknown state compatibility mode")),
+    }
+    Ok(vec![result])
+}
+
+fn base_result(job: &Value, rule: &Value, kind: &str) -> Value {
+    json!({
+        "kind": kind, "implementation_hash": job["implementation_hash"],
+        "struct_impl_hash": job["struct_impl_hash"], "contract_hash": job["contract_hash"],
+        "rule_hash": rule["rule_hash"], "check_boundary": rule["check_boundary"],
+    })
+}
+
+fn unknown(result: &mut Value, reason: impl Into<String>) {
+    result["status"] = json!("UNKNOWN");
+    result["reason"] = json!(reason.into());
+}
+
+fn value_at(values: &BTreeMap<String, String>, field: &str) -> Result<String> {
+    values
+        .get(field)
+        .cloned()
+        .ok_or_else(|| invalid(format!("unknown state field or parameter {field}")))
+}
+
+fn prove(
+    solver: &mut Solver,
+    script: &str,
+    guarantee: String,
+    models: &[(&str, &BTreeMap<String, String>)],
+    result: &mut Value,
+    deadline: Instant,
+) -> Result<()> {
+    let query = format!("{script}(assert (not {guarantee}))\n");
+    let values = models
+        .iter()
+        .flat_map(|(_, fields)| fields.values().map(String::as_str))
+        .collect::<Vec<_>>();
+    match solver.check(&query, &values, false, deadline)? {
+        Outcome::Unsat(_) => result["status"] = json!("VERIFIED"),
+        Outcome::Sat(model) => {
+            result["status"] = json!("REJECTED");
+            let mut model = model.into_iter();
+            for (label, fields) in models {
+                result[*label] = json!(fields.keys().zip(&mut model).collect::<BTreeMap<_, _>>());
+            }
+        }
+        Outcome::Unknown(reason) => unknown(result, reason),
+    }
+    Ok(())
+}
+
+fn evaluate_construction(
+    job: &Value,
+    solver: &mut Solver,
+    deadline: Instant,
+) -> Result<Vec<Value>> {
+    let construction = &job["construction"];
+    let mut script = String::new();
+    let arguments = arguments(&mut script, &construction["parameters"])?;
+    let fields = &construction["fields"];
+    let field_arguments = obj(&construction["field_arguments"])?;
+    let mut values = obj(fields)?
+        .iter()
+        .map(|(field, value)| Ok((field.clone(), constant(value)?)))
+        .collect::<Result<BTreeMap<_, _>>>()?;
+    for (field, argument) in field_arguments {
+        values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
+    }
+    let mut reports = Vec::new();
+    for rule in list(&job["rules"])?
+        .iter()
+        .filter(|rule| rule["kind"] == "invariant")
+    {
+        let mut result = base_result(job, rule, "structure_construction");
+        let models = if field_arguments.is_empty() {
+            result["state"] = fields.clone();
+            vec![("state", &values)]
+        } else {
+            vec![("state", &values), ("arguments", &arguments)]
+        };
+        let predicate = term(&rule["predicate"], &mut |operand| {
+            value_at(&values, first_field(operand)?)
+        })?;
+        prove(solver, &script, predicate, &models, &mut result, deadline)?;
+        reports.push(result);
+    }
+    Ok(reports)
+}
+
+fn evaluate_mutation(
+    job: &Value,
+    structures: &Value,
+    solver: &mut Solver,
+    deadline: Instant,
+) -> Result<Vec<Value>> {
+    let record = text(&job["struct_impl_hash"])?;
+    let declaration = &structures[record]["canonical_declaration"];
+    let mutation = &job["mutation"];
+    let mut script = String::new();
+    let before = list(&declaration["fields"])?
+        .iter()
+        .enumerate()
+        .map(|(index, field)| {
+            Ok((
+                text(&field["name"])?.to_owned(),
+                variable(
+                    &mut script,
+                    format!("before_{index}"),
+                    text(&field["type"])?,
+                )?,
+            ))
+        })
+        .collect::<Result<BTreeMap<_, _>>>()?;
+    let arguments = arguments(&mut script, &mutation["parameters"])?;
+    let rules = list(&job["rules"])?;
+    for rule in rules.iter().filter(|rule| rule["kind"] == "invariant") {
+        let invariant = term(&rule["predicate"], &mut |operand| {
+            value_at(&before, first_field(operand)?)
+        })?;
+        writeln!(script, "(assert {invariant})").unwrap();
+    }
+    let entry = if job["signature"]["compatibility"] == "static" {
+        solver.check(&script, &[], false, deadline)?
+    } else {
+        Outcome::Sat(Vec::new())
+    };
+    let mut reports = Vec::new();
+    let mut boundary = |boundary: &str,
+                        old: &BTreeMap<String, String>,
+                        new: &BTreeMap<String, String>,
+                        writes: &[Value],
+                        reads: &[Value],
+                        step: Option<usize>|
+     -> Result<()> {
+        for rule in rules
+            .iter()
+            .filter(|rule| rule["check_boundary"] == boundary)
+        {
+            let mut result = base_result(job, rule, "structure_mutation");
+            result["rule_kind"] = rule["kind"].clone();
+            result["write"] = if let [write] = writes {
+                write.clone()
+            } else {
+                Value::Null
+            };
+            result["writes"] = json!(writes);
+            result["reads"] = json!(reads);
+            if let Some(step) = step {
+                result["step"] = json!(step);
+            }
+            match &entry {
+                Outcome::Unknown(reason) => unknown(&mut result, reason.clone()),
+                Outcome::Unsat(_) => {
+                    result["status"] = json!("REJECTED");
+                    result["reason"] = json!("entry invariants admit no state");
+                }
+                Outcome::Sat(_) => {
+                    let guarantee = term(&rule["predicate"], &mut |operand| {
+                        let values = if operand["state"] == "before" {
+                            old
+                        } else {
+                            new
+                        };
+                        value_at(values, first_field(operand)?)
+                    })?;
+                    prove(
+                        solver,
+                        &script,
+                        guarantee,
+                        &[("before", old), ("after", new), ("arguments", &arguments)],
+                        &mut result,
+                        deadline,
+                    )?;
+                }
+            }
+            reports.push(result);
+        }
+        Ok(())
+    };
+    let mut after = before.clone();
+    let mut writes = Vec::new();
+    let mut reads = Vec::new();
+    for (index, assignment) in list(&mutation["steps"])?.iter().enumerate() {
+        let old = after.clone();
+        let write = &assignment["write"];
+        let [field] = list(write)? else {
+            return Err(invalid("state assignment requires one scalar field"));
+        };
+        let value = &assignment["value"];
+        let value = if let Some(literal) = value.get("literal") {
+            constant(literal)?
+        } else if let Some(field) = value.get("field") {
+            value_at(&old, text(field)?)?
+        } else {
+            value_at(&arguments, text(&value["parameter"])?)?
+        };
+        after.insert(text(field)?.into(), value);
+        writes.push(write.clone());
+        let footprint = list(&assignment["reads"])?;
+        reads.extend_from_slice(footprint);
+        boundary(
+            "write",
+            &old,
+            &after,
+            std::slice::from_ref(write),
+            footprint,
+            Some(index + 1),
+        )?;
+    }
+    boundary("operation_exit", &before, &after, &writes, &reads, None)?;
+    Ok(reports)
+}
+
+fn structure_dependencies<'a>(
+    job: &'a Value,
+    structures: &'a Value,
+) -> Result<BTreeMap<&'a str, &'a Value>> {
+    let mut pending = Vec::new();
+    for role in list(&job["signature"]["roles"])? {
+        if let Some(revision) = role["shape"]["struct_impl_hash"].as_str() {
+            pending.push(revision);
+        }
+    }
+    if let Some(revision) = job["struct_impl_hash"].as_str() {
+        pending.push(revision);
+    }
+    let mut declarations = BTreeMap::new();
+    let mut seen = BTreeSet::new();
+    while let Some(revision) = pending.pop() {
+        if !seen.insert(revision) {
+            continue;
+        }
+        let declaration = &structures[revision]["canonical_declaration"];
+        declarations.insert(revision, declaration);
+        for parent in list(&declaration["parents"])? {
+            pending.push(text(&parent["struct_impl_hash"])?);
+        }
+        for field in list(&declaration["fields"])? {
+            if let Some(revision) = field["type"]["struct_impl_hash"].as_str() {
+                pending.push(revision);
+            }
+        }
+    }
+    Ok(declarations)
+}
+
+fn digest(value: Value) -> Result<String> {
+    Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(&value)?)))
+}
+
+struct Cache {
+    directory: PathBuf,
+    scope: String,
+}
+
+fn verified_rows(rows: &[Value]) -> bool {
+    !rows.is_empty() && rows.iter().all(|row| row["status"] == "VERIFIED")
+}
+
+impl Cache {
+    fn open(request: &Value, solver: &Solver) -> Result<Option<Self>> {
+        let (Some(tool), Some(directory)) = (
+            solver.fingerprint.as_ref(),
+            request["proof_cache"]["directory"].as_str(),
+        ) else {
+            return Ok(None);
+        };
+        let mut environment: Vec<_> = std::env::vars_os()
+            .map(|(key, value)| (key.as_bytes().to_vec(), value.as_bytes().to_vec()))
+            .collect();
+        environment.sort_unstable();
+        let manifest = &request["package"]["manifest"];
+        let scope = digest(json!([
+            "llmlang-rust-state-proof/v1",
+            request["proof_cache"]["server_digest"],
+            request["proof_cache"]["target"],
+            manifest["language_version"],
+            manifest["language_component_registry_digest"],
+            std::env::consts::ARCH,
+            std::env::consts::OS,
+            tool,
+            environment,
+        ]))?;
+        Ok(Some(Self {
+            directory: directory.into(),
+            scope,
+        }))
+    }
+
+    fn key(&self, section: &str, job: &Value, structures: &Value) -> Result<String> {
+        digest(json!([
+            self.scope,
+            section,
+            job,
+            structure_dependencies(job, structures)?
+        ]))
+    }
+
+    fn read(&self, key: &str) -> Option<Vec<Value>> {
+        let receipt: Value =
+            serde_json::from_slice(&fs::read(self.directory.join(key)).ok()?).ok()?;
+        let rows = receipt["rows"].as_array()?;
+        let intact = receipt["digest"] == digest(json!([key, rows])).ok()?;
+        (intact && verified_rows(rows)).then(|| rows.clone())
+    }
+
+    fn save(&self, key: &str, rows: &[Value]) {
+        fn write(directory: &Path, key: &str, proof: &Value) -> std::io::Result<()> {
+            let mut builder = fs::DirBuilder::new();
+            builder.mode(0o700).recursive(true).create(directory)?;
+            let mut pending = tempfile::NamedTempFile::new_in(directory)?;
+            serde_json::to_writer(&mut pending, proof)?;
+            pending.flush()?;
+            pending.persist(directory.join(key))?;
+            Ok(())
+        }
+        if verified_rows(rows) {
+            if let Ok(integrity) = digest(json!([key, rows])) {
+                let _ = write(
+                    &self.directory,
+                    key,
+                    &json!({"digest": integrity, "rows": rows}),
+                );
+            }
+        }
+    }
+}
+
+pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
+    let structures = &request["package"]["tables"]["structures"];
+    let cache =
+        super::run_timing::measure("backend-detail", "initialize state proof cache", || {
+            Cache::open(request, solver)
+        })?;
+    let mut reused = 0;
+    let mut report = json!({});
+    for (section, output) in [
+        ("state_compatibility_jobs", "state_compatibility_checks"),
+        ("state_construction_jobs", "state_construction_checks"),
+        ("state_mutation_jobs", "state_mutation_checks"),
+    ] {
+        let deadline = Instant::now() + BATCH_LIMIT;
+        let mut rows = Vec::new();
+        for job in list(&request[section])? {
+            let key = cache
+                .as_ref()
+                .map(|cache| cache.key(section, job, structures))
+                .transpose()?;
+            if let (Some(cache), Some(key)) = (&cache, &key) {
+                if let Some(hit) = cache.read(key) {
+                    reused += hit.len();
+                    rows.extend(hit);
+                    continue;
+                }
+            }
+            let checked = match section {
+                "state_compatibility_jobs" => {
+                    evaluate_compatibility(job, structures, solver, deadline)?
+                }
+                "state_construction_jobs" => evaluate_construction(job, solver, deadline)?,
+                _ => evaluate_mutation(job, structures, solver, deadline)?,
+            };
+            if let (Some(cache), Some(key)) = (&cache, &key) {
+                cache.save(key, &checked);
+            }
+            rows.extend(checked);
+        }
+        report[output] = json!(rows);
+    }
+    report["state_solver"] = json!({"name": "Z3", "version": solver.version});
+    report["reused_state_checks"] = json!(reused);
+    Ok(report)
+}
