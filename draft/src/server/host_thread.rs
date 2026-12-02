@@ -29,11 +29,25 @@ pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
         "Result<Unit,TaskChannelSendErrorI64>" => {
             parse_quote!(Result<(), __llmlang_local_tasks::TaskChannelSendErrorI64>)
         }
+        "TaskChannelCancelToken" => parse_quote!(__llmlang_local_tasks::TaskChannelCancelToken),
+        "TaskChannelSenderCancelToken" => parse_quote!(__llmlang_local_tasks::TaskChannelSenderCancelToken),
+        "TaskChannelReceiverCancelToken" => parse_quote!(__llmlang_local_tasks::TaskChannelReceiverCancelToken),
+        "TaskChannelSenderCancelTokenMut" => parse_quote!(&mut __llmlang_local_tasks::TaskChannelSenderCancelToken),
+        "TaskChannelReceiverCancelTokenMut" => parse_quote!(&mut __llmlang_local_tasks::TaskChannelReceiverCancelToken),
+        "TaskChannelSendErrorCancelToken" => parse_quote!(__llmlang_local_tasks::TaskChannelSendErrorCancelToken),
+        "Result<Unit,TaskChannelSendErrorCancelToken>" => {
+            parse_quote!(Result<(), __llmlang_local_tasks::TaskChannelSendErrorCancelToken>)
+        }
+        "TaskMutexI64" => parse_quote!(__llmlang_local_tasks::TaskMutexI64),
+        "TaskMutexI64Ref" => parse_quote!(&__llmlang_local_tasks::TaskMutexI64),
+        "TaskConditionI64" => parse_quote!(__llmlang_local_tasks::TaskConditionI64),
+        "TaskConditionI64Ref" => parse_quote!(&__llmlang_local_tasks::TaskConditionI64),
         "TaskPairI64" => parse_quote!(__llmlang_local_tasks::TaskPairI64),
         "BlockingResultI64" => parse_quote!(__llmlang_local_tasks::BlockingResultI64),
         "Option<BlockingResultI64>" => parse_quote!(Option<__llmlang_local_tasks::BlockingResultI64>),
         "TaskCancel" => parse_quote!(__llmlang_local_tasks::TaskCancel),
         "TaskCancelRef" => parse_quote!(&__llmlang_local_tasks::TaskCancel),
+        "Option<TaskCancel>" => parse_quote!(Option<__llmlang_local_tasks::TaskCancel>),
         "TaskCompletion" => parse_quote!(__llmlang_local_tasks::TaskCompletion),
         "TaskCompletionRef" => parse_quote!(&__llmlang_local_tasks::TaskCompletion),
         "MovableFiberCancelRequestRef" => parse_quote!(&__llmlang_local_tasks::MovableFiberCancelRequest),
@@ -223,6 +237,61 @@ impl Primitive {
                 "task_channel_close_i64", &["receiver"],
                 "(receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
                 "close_the_receiver_and_reclaim_the_buffered_value",
+            ),
+            "task_channel_cancel_token" => (
+                "task_channel_cancel_token", &[],
+                "() -> TaskChannelCancelToken",
+                "create_one_local_channel_slot_for_owned_task_cancellation_controls",
+            ),
+            "task_channel_send_cancel_token" => (
+                "task_channel_send_cancel_token", &["sender", "value", "timeout_ms"],
+                "async (sender: TaskChannelSenderCancelTokenMut, value: TaskCancel, timeout_ms: U32) -> Result<Unit,TaskChannelSendErrorCancelToken>",
+                "await_capacity_and_return_the_original_owned_control_on_timeout_or_closure",
+            ),
+            "task_channel_receive_cancel_token" => (
+                "task_channel_receive_cancel_token", &["receiver"],
+                "async (receiver: TaskChannelReceiverCancelTokenMut) -> Option<TaskCancel>",
+                "await_an_owned_task_cancellation_control_or_end_of_stream",
+            ),
+            "task_channel_close_cancel_token" => (
+                "task_channel_close_cancel_token", &["receiver"],
+                "(receiver: TaskChannelReceiverCancelTokenMut) -> Option<TaskCancel>",
+                "close_the_receiver_and_reclaim_the_buffered_control",
+            ),
+            "task_mutex_i64" => (
+                "task_mutex_i64", &["value"],
+                "(value: I64) -> TaskMutexI64",
+                "create_a_fresh_local_mutex_with_one_i64_payload",
+            ),
+            "task_mutex_with_i64" => (
+                "task_mutex_with_i64", &["mutex", "callback"],
+                "async (mutex: TaskMutexI64Ref, callback: TaskMutexAccessI64) -> I64",
+                "await_exclusive_access_and_run_one_synchronous_scoped_callback",
+            ),
+            "task_condition_i64" => (
+                "task_condition_i64", &["value"],
+                "(value: I64) -> TaskConditionI64",
+                "create_a_fresh_local_condition_bound_to_one_i64_mutex",
+            ),
+            "task_condition_with_i64" => (
+                "task_condition_with_i64", &["condition", "callback"],
+                "async (condition: TaskConditionI64Ref, callback: TaskConditionAccessI64) -> I64",
+                "await_exclusive_access_to_the_condition_payload_and_run_one_scoped_callback",
+            ),
+            "task_condition_wait_while_i64" => (
+                "task_condition_wait_while_i64", &["condition", "predicate", "consume"],
+                "async (condition: TaskConditionI64Ref, predicate: TaskConditionPredicateI64, consume: TaskConditionAccessI64) -> I64",
+                "park_while_the_read_only_predicate_holds_then_run_one_scoped_callback",
+            ),
+            "task_condition_notify_all_i64" => (
+                "task_condition_notify_all_i64", &["condition"],
+                "(condition: TaskConditionI64Ref) -> Unit",
+                "notify_registered_condition_waiters_to_recheck_their_predicates",
+            ),
+            "task_condition_notify_one_i64" => (
+                "task_condition_notify_one_i64", &["condition"],
+                "(condition: TaskConditionI64Ref) -> Unit",
+                "notify_one_registered_condition_waiter_and_pass_on_an_unclaimed_notification",
             ),
             "task_sleep_for" => (
                 "task_sleep_for", &["duration_ms"],
@@ -414,6 +483,15 @@ impl Primitive {
                 if !matches!(arguments, [Some((1, _))]) => {
                 return Err(validation("task-local access requires a one-argument scoped callback"));
             }
+            "task_mutex_with_i64" if !matches!(arguments, [None, Some((1, _))]) => {
+                return Err(validation("task mutex access requires a one-argument scoped callback"));
+            }
+            "task_condition_with_i64" if !matches!(arguments, [None, Some((1, _))]) => {
+                return Err(validation("task condition access requires a one-argument scoped callback"));
+            }
+            "task_condition_wait_while_i64" if !matches!(arguments, [None, Some((1, _)), Some((1, _))]) => {
+                return Err(validation("task condition wait requires a one-argument predicate and consumer"));
+            }
             "task_offload_i64" | "task_offload_libc_i64" if arguments[0] != Some((0, true)) => {
                 return Err(validation(
                     "task offload requires a zero-argument move closure making one direct call",
@@ -489,15 +567,15 @@ impl Primitive {
     }
 }
 
-pub(super) fn check_task_local_callback(arguments: &mut Punctuated<Expr, Token![,]>) -> Result<()> {
-    let Some(Expr::Closure(callback)) = arguments.first_mut() else {
-        return Err(validation("task-local access requires a one-argument scoped callback"));
+pub(super) fn check_scoped_i64_callback(argument: Option<&mut Expr>, operation: &str) -> Result<()> {
+    let Some(Expr::Closure(callback)) = argument else {
+        return Err(validation(format!("{operation} access requires a one-argument scoped callback")));
     };
     let Some(syn::Pat::Ident(parameter)) = callback.inputs.first().filter(|_| callback.inputs.len() == 1) else {
-        return Err(validation("task-local access requires one scoped parameter name"));
+        return Err(validation(format!("{operation} access requires one scoped parameter name")));
     };
     if parameter.by_ref.is_some() || parameter.mutability.is_some() || parameter.subpat.is_some() {
-        return Err(validation("task-local access requires one scoped parameter name"));
+        return Err(validation(format!("{operation} access requires one scoped parameter name")));
     }
 
     struct ScopedBorrow<'a> {
@@ -528,7 +606,9 @@ pub(super) fn check_task_local_callback(arguments: &mut Punctuated<Expr, Token![
     let mut scoped = ScopedBorrow { parameter: &parameter.ident, valid: true };
     scoped.visit_expr_mut(&mut callback.body);
     if !scoped.valid {
-        return Err(validation("task-local callback must use the scoped parameter only as a dereferenced I64"));
+        return Err(validation(format!(
+            "{operation} callback must use the scoped parameter only as a dereferenced I64"
+        )));
     }
     Ok(())
 }

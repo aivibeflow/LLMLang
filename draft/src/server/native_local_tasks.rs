@@ -1,7 +1,7 @@
 // Hosted local execution of cold stackless computations.
 
 mod __llmlang_local_tasks {
-    use std::cell::{Cell, OnceCell, RefCell, UnsafeCell};
+    use std::cell::{Cell, OnceCell, RefCell, RefMut, UnsafeCell};
     use std::collections::{BTreeMap, VecDeque};
     use std::future::{poll_fn, Future};
     use std::pin::Pin;
@@ -570,97 +570,152 @@ mod __llmlang_local_tasks {
     }
 
     #[derive(Debug, Eq, PartialEq)]
-    pub enum TaskChannelSendErrorI64 {
-        Closed(i64),
-        TimedOut(i64),
+    pub enum TaskChannelSendError<T> {
+        Closed(T),
+        TimedOut(T),
     }
 
     #[derive(Debug, Eq, PartialEq)]
-    pub enum TaskChannelReceiveOutcomeI64 {
-        Value(i64),
+    pub enum TaskChannelReceiveOutcome<T> {
+        Value(T),
         Closed,
         TimedOut,
     }
 
-    pub struct TaskChannelSenderI64 {
-        slot: Rc<RefCell<TaskChannelSlotI64>>,
+    pub struct TaskChannelSender<T> {
+        slot: Rc<RefCell<TaskChannelSlot<T>>>,
     }
 
-    pub struct TaskChannelReceiverI64 {
-        slot: Rc<RefCell<TaskChannelSlotI64>>,
+    pub struct TaskChannelReceiver<T> {
+        slot: Rc<RefCell<TaskChannelSlot<T>>>,
     }
 
-    struct TaskChannelSlotI64 {
-        value: Option<i64>,
+    struct TaskChannelSlot<T> {
+        value: Option<T>,
         sender_open: bool,
         receiver_open: bool,
         sender_waker: Option<Waker>,
         receiver_waker: Option<Waker>,
     }
 
-    pub struct TaskChannelI64 {
-        pub sender: TaskChannelSenderI64,
-        pub receiver: TaskChannelReceiverI64,
+    pub struct TaskChannel<T> {
+        pub sender: TaskChannelSender<T>,
+        pub receiver: TaskChannelReceiver<T>,
     }
 
-    pub fn task_channel_i64() -> TaskChannelI64 {
-        let slot = Rc::new(RefCell::new(TaskChannelSlotI64 {
-            value: None,
-            sender_open: true,
-            receiver_open: true,
-            sender_waker: None,
-            receiver_waker: None,
-        }));
-        TaskChannelI64 {
-            sender: TaskChannelSenderI64 { slot: Rc::clone(&slot) },
-            receiver: TaskChannelReceiverI64 { slot },
+    impl<T> TaskChannel<T> {
+        pub fn new() -> Self {
+            let slot = Rc::new(RefCell::new(TaskChannelSlot {
+                value: None,
+                sender_open: true,
+                receiver_open: true,
+                sender_waker: None,
+                receiver_waker: None,
+            }));
+            Self {
+                sender: TaskChannelSender { slot: Rc::clone(&slot) },
+                receiver: TaskChannelReceiver { slot },
+            }
         }
+    }
+
+    pub type TaskChannelI64 = TaskChannel<i64>;
+    pub type TaskChannelSenderI64 = TaskChannelSender<i64>;
+    pub type TaskChannelReceiverI64 = TaskChannelReceiver<i64>;
+    pub type TaskChannelSendErrorI64 = TaskChannelSendError<i64>;
+    pub type TaskChannelReceiveOutcomeI64 = TaskChannelReceiveOutcome<i64>;
+
+    pub fn task_channel_i64() -> TaskChannelI64 {
+        TaskChannel::new()
     }
 
     pub async fn task_channel_send_i64(
         sender: &mut TaskChannelSenderI64, value: i64, timeout_ms: u32,
     ) -> Result<(), TaskChannelSendErrorI64> {
-        let mut send = TaskChannelSendI64 {
-            sender,
-            value,
-            deadline: TaskDeadline::after(timeout_ms),
-        };
-        poll_fn(|context| send.poll(context, Instant::now())).await
+        sender.send(value, timeout_ms).await
     }
 
     pub async fn task_channel_receive_i64(receiver: &mut TaskChannelReceiverI64) -> Option<i64> {
-        use TaskChannelReceiveOutcomeI64::{Closed, TimedOut, Value};
-        let mut receive = TaskChannelReceiveI64 { receiver, deadline: None };
-        match poll_fn(|context| receive.poll(context, Instant::now)).await {
-            Value(value) => Some(value),
-            Closed => None,
-            TimedOut => unreachable!("an untimed receive cannot expire"),
-        }
+        receiver.receive().await
     }
 
     pub async fn task_channel_receive_for_i64(
         receiver: &mut TaskChannelReceiverI64, timeout_ms: u32,
     ) -> TaskChannelReceiveOutcomeI64 {
-        let mut receive = TaskChannelReceiveI64 {
-            receiver,
-            deadline: Some(TaskDeadline::after(timeout_ms)),
-        };
-        poll_fn(|context| receive.poll(context, Instant::now)).await
+        receiver.receive_for(timeout_ms).await
     }
 
     pub fn task_channel_close_i64(receiver: &mut TaskChannelReceiverI64) -> Option<i64> {
-        let (value, wake) = {
-            let mut slot = receiver.slot.borrow_mut();
-            slot.receiver_open = false;
-            (slot.value.take(), slot.sender_waker.take())
-        };
-        if let Some(waker) = wake {
-            waker.wake();
-        }
-        value
+        receiver.close()
     }
 
-    impl Drop for TaskChannelSenderI64 {
+    pub type TaskChannelCancelToken = TaskChannel<TaskCancel>;
+    pub type TaskChannelSenderCancelToken = TaskChannelSender<TaskCancel>;
+    pub type TaskChannelReceiverCancelToken = TaskChannelReceiver<TaskCancel>;
+    pub type TaskChannelSendErrorCancelToken = TaskChannelSendError<TaskCancel>;
+
+    pub fn task_channel_cancel_token() -> TaskChannelCancelToken {
+        TaskChannel::new()
+    }
+
+    pub async fn task_channel_send_cancel_token(
+        sender: &mut TaskChannelSenderCancelToken, value: TaskCancel, timeout_ms: u32,
+    ) -> Result<(), TaskChannelSendErrorCancelToken> {
+        sender.send(value, timeout_ms).await
+    }
+
+    pub async fn task_channel_receive_cancel_token(receiver: &mut TaskChannelReceiverCancelToken) -> Option<TaskCancel> {
+        receiver.receive().await
+    }
+
+    pub fn task_channel_close_cancel_token(receiver: &mut TaskChannelReceiverCancelToken) -> Option<TaskCancel> {
+        receiver.close()
+    }
+
+    impl<T> TaskChannelSender<T> {
+        pub async fn send(&mut self, value: T, timeout_ms: u32) -> Result<(), TaskChannelSendError<T>> {
+            let mut send = TaskChannelSend {
+                sender: self,
+                deadline: TaskDeadline::after(timeout_ms),
+                value: Some(value),
+            };
+            poll_fn(|context| send.poll(context, Instant::now())).await
+        }
+    }
+
+    impl<T> TaskChannelReceiver<T> {
+        pub async fn receive(&mut self) -> Option<T> {
+            use TaskChannelReceiveOutcome::{Closed, TimedOut, Value};
+            let mut receive = TaskChannelReceive { receiver: self, deadline: None };
+            match poll_fn(|context| receive.poll(context, Instant::now)).await {
+                Value(value) => Some(value),
+                Closed => None,
+                TimedOut => unreachable!("an untimed receive cannot expire"),
+            }
+        }
+
+        pub async fn receive_for(&mut self, timeout_ms: u32) -> TaskChannelReceiveOutcome<T> {
+            let mut receive = TaskChannelReceive {
+                receiver: self,
+                deadline: Some(TaskDeadline::after(timeout_ms)),
+            };
+            poll_fn(|context| receive.poll(context, Instant::now)).await
+        }
+
+        pub fn close(&mut self) -> Option<T> {
+            let (value, wake) = {
+                let mut slot = self.slot.borrow_mut();
+                slot.receiver_open = false;
+                (slot.value.take(), slot.sender_waker.take())
+            };
+            if let Some(waker) = wake {
+                waker.wake();
+            }
+            value
+        }
+    }
+
+    impl<T> Drop for TaskChannelSender<T> {
         fn drop(&mut self) {
             let wake = {
                 let mut slot = self.slot.borrow_mut();
@@ -673,24 +728,26 @@ mod __llmlang_local_tasks {
         }
     }
 
-    struct TaskChannelSendI64<'a> {
-        sender: &'a mut TaskChannelSenderI64,
-        value: i64,
+    struct TaskChannelSend<'a, T> {
+        sender: &'a mut TaskChannelSender<T>,
+        // On cancellation the deadline unregisters before the unsent value is dropped.
         deadline: TaskDeadline,
+        value: Option<T>,
     }
 
-    impl TaskChannelSendI64<'_> {
+    impl<T> TaskChannelSend<'_, T> {
         fn poll(
             &mut self, context: &Context<'_>, now: Instant,
-        ) -> Poll<Result<(), TaskChannelSendErrorI64>> {
+        ) -> Poll<Result<(), TaskChannelSendError<T>>> {
             let waker = context.waker().clone();
             let mut slot = self.sender.slot.borrow_mut();
             if !slot.receiver_open {
-                return Poll::Ready(Err(TaskChannelSendErrorI64::Closed(self.value)));
+                let value = self.value.take().expect("pending task channel send value");
+                return Poll::Ready(Err(TaskChannelSendError::Closed(value)));
             }
             // Readiness takes precedence over an expired deadline.
             if slot.value.is_none() {
-                slot.value = Some(self.value);
+                slot.value = Some(self.value.take().expect("pending task channel send value"));
                 let wake = slot.receiver_waker.take();
                 drop(slot);
                 if let Some(waker) = wake {
@@ -699,7 +756,8 @@ mod __llmlang_local_tasks {
                 return Poll::Ready(Ok(()));
             }
             if self.deadline.expires <= now {
-                return Poll::Ready(Err(TaskChannelSendErrorI64::TimedOut(self.value)));
+                let value = self.value.take().expect("pending task channel send value");
+                return Poll::Ready(Err(TaskChannelSendError::TimedOut(value)));
             }
             let previous = slot.sender_waker.replace(waker);
             drop(slot);
@@ -709,29 +767,29 @@ mod __llmlang_local_tasks {
         }
     }
 
-    impl Drop for TaskChannelSendI64<'_> {
+    impl<T> Drop for TaskChannelSend<'_, T> {
         fn drop(&mut self) {
             let previous = self.sender.slot.borrow_mut().sender_waker.take();
             drop(previous);
         }
     }
 
-    impl Drop for TaskChannelReceiverI64 {
+    impl<T> Drop for TaskChannelReceiver<T> {
         fn drop(&mut self) {
-            task_channel_close_i64(self);
+            drop(self.close());
         }
     }
 
-    struct TaskChannelReceiveI64<'a> {
-        receiver: &'a mut TaskChannelReceiverI64,
+    struct TaskChannelReceive<'a, T> {
+        receiver: &'a mut TaskChannelReceiver<T>,
         deadline: Option<TaskDeadline>,
     }
 
-    impl TaskChannelReceiveI64<'_> {
+    impl<T> TaskChannelReceive<'_, T> {
         fn poll(
             &mut self, context: &Context<'_>, now: impl FnOnce() -> Instant,
-        ) -> Poll<TaskChannelReceiveOutcomeI64> {
-            use TaskChannelReceiveOutcomeI64::{Closed, TimedOut, Value};
+        ) -> Poll<TaskChannelReceiveOutcome<T>> {
+            use TaskChannelReceiveOutcome::{Closed, TimedOut, Value};
             let waker = context.waker().clone();
             let mut slot = self.receiver.slot.borrow_mut();
             if let Some(value) = slot.value.take() {
@@ -758,11 +816,282 @@ mod __llmlang_local_tasks {
         }
     }
 
-    impl Drop for TaskChannelReceiveI64<'_> {
+    impl<T> Drop for TaskChannelReceive<'_, T> {
         fn drop(&mut self) {
             let previous = self.receiver.slot.borrow_mut().receiver_waker.take();
             drop(previous);
         }
+    }
+
+    type TaskMutexWaiter = Rc<Cell<Option<Waker>>>;
+
+    pub struct TaskMutexI64 {
+        value: RefCell<i64>,
+        waiters: RefCell<VecDeque<TaskMutexWaiter>>,
+    }
+
+    impl TaskMutexI64 {
+        pub fn new(value: i64) -> Self {
+            Self { value: RefCell::new(value), waiters: RefCell::new(VecDeque::new()) }
+        }
+
+        pub async fn lock(&self) -> TaskMutexGuardI64<'_> {
+            let mut acquire = TaskMutexAcquireI64 { mutex: self, waiter: None };
+            poll_fn(|context| acquire.poll(context)).await
+        }
+
+        fn wake_next(&self) {
+            let wake = self.waiters.borrow().front().and_then(|waiter| waiter.take());
+            if let Some(waker) = wake {
+                waker.wake();
+            }
+        }
+    }
+
+    pub fn task_mutex_i64(value: i64) -> TaskMutexI64 {
+        TaskMutexI64::new(value)
+    }
+
+    pub async fn task_mutex_with_i64(
+        mutex: &TaskMutexI64, callback: impl FnOnce(&mut i64) -> i64,
+    ) -> i64 {
+        mutex.lock().await.with(callback)
+    }
+
+    pub struct TaskMutexGuardI64<'a> {
+        mutex: &'a TaskMutexI64,
+        value: Option<RefMut<'a, i64>>,
+    }
+
+    impl TaskMutexGuardI64<'_> {
+        pub fn with<R>(&mut self, use_value: impl FnOnce(&mut i64) -> R) -> R {
+            use_value(self.value.as_deref_mut().expect("held task mutex"))
+        }
+    }
+
+    impl Drop for TaskMutexGuardI64<'_> {
+        fn drop(&mut self) {
+            // Release the payload before waking another task.
+            drop(self.value.take());
+            self.mutex.wake_next();
+        }
+    }
+
+    struct TaskMutexAcquireI64<'a> {
+        mutex: &'a TaskMutexI64,
+        waiter: Option<TaskMutexWaiter>,
+    }
+
+    impl<'a> TaskMutexAcquireI64<'a> {
+        fn poll(&mut self, context: &Context<'_>) -> Poll<TaskMutexGuardI64<'a>> {
+            let waker = context.waker().clone();
+            let mut queue = self.mutex.waiters.borrow_mut();
+            let turn = match (queue.front(), self.waiter.as_ref()) {
+                (None, None) => true,
+                (Some(first), Some(waiter)) => Rc::ptr_eq(first, waiter),
+                _ => false,
+            };
+            // A wake grants a new poll; it cannot grant an exclusive borrow.
+            if turn {
+                if let Ok(value) = self.mutex.value.try_borrow_mut() {
+                    let waiter = self.waiter.take();
+                    let removed = if waiter.is_some() { queue.pop_front() } else { None };
+                    let guard = TaskMutexGuardI64 { mutex: self.mutex, value: Some(value) };
+                    drop(queue);
+                    drop(removed);
+                    drop(waiter);
+                    return Poll::Ready(guard);
+                }
+            }
+
+            let previous = if let Some(waiter) = &self.waiter {
+                waiter.replace(Some(waker))
+            } else {
+                let waiter = Rc::new(Cell::new(Some(waker)));
+                queue.push_back(Rc::clone(&waiter));
+                self.waiter = Some(waiter);
+                None
+            };
+            drop(queue);
+            drop(previous);
+            Poll::Pending
+        }
+    }
+
+    impl Drop for TaskMutexAcquireI64<'_> {
+        fn drop(&mut self) {
+            let Some(waiter) = self.waiter.take() else { return };
+            let mut queue = self.mutex.waiters.borrow_mut();
+            let position = queue.iter().position(|entry| Rc::ptr_eq(entry, &waiter))
+                .expect("registered task mutex waiter");
+            let removed = queue.remove(position);
+            drop(queue);
+            let wake_next = position == 0 && self.mutex.value.try_borrow_mut().is_ok();
+            if wake_next {
+                self.mutex.wake_next();
+            }
+            drop(removed);
+            drop(waiter);
+        }
+    }
+
+    pub struct TaskConditionI64 {
+        mutex: TaskMutexI64,
+        waiters: RefCell<VecDeque<Rc<TaskConditionWaiter>>>,
+        next_listener: Cell<u64>,
+    }
+
+    struct TaskConditionWaiter {
+        sequence: u64,
+        notification: Cell<ConditionNotification>,
+        waker: Cell<Option<Waker>>,
+    }
+
+    #[derive(Clone, Copy)]
+    enum ConditionNotification {
+        Waiting,
+        Delivered,
+        One { cutoff: u64 },
+    }
+
+    impl TaskConditionI64 {
+        pub fn new(value: i64) -> Self {
+            Self {
+                mutex: TaskMutexI64::new(value),
+                waiters: RefCell::new(VecDeque::new()),
+                next_listener: Cell::new(0),
+            }
+        }
+
+        pub async fn with(&self, use_value: impl FnOnce(&mut i64) -> i64) -> i64 {
+            task_mutex_with_i64(&self.mutex, use_value).await
+        }
+
+        pub async fn wait_while(
+            &self, mut should_wait: impl FnMut(&i64) -> bool, consume: impl FnOnce(&mut i64) -> i64,
+        ) -> i64 {
+            let mut previous: Option<TaskConditionWait<'_>> = None;
+            loop {
+                let mut notification = {
+                    let mut guard = self.mutex.lock().await;
+                    if !guard.with(|value| should_wait(value)) {
+                        if let Some(wait) = previous.take() {
+                            wait.acknowledge();
+                        }
+                        return guard.with(consume);
+                    }
+                    // Pass an unclaimed notification to the next existing listener.
+                    drop(previous.take());
+                    // Subscribe under the same lock as the predicate check.
+                    self.listen()
+                };
+                (&mut notification).await;
+                previous = Some(notification);
+            }
+        }
+
+        pub fn notify_one(&self) {
+            self.notify_next(self.next_listener.get());
+        }
+
+        fn notify_next(&self, cutoff: u64) {
+            let waiter = {
+                let mut waiters = self.waiters.borrow_mut();
+                if !waiters.front().is_some_and(|waiter| waiter.sequence < cutoff) {
+                    return;
+                }
+                waiters.pop_front().expect("eligible task condition listener")
+            };
+            waiter.notification.set(ConditionNotification::One { cutoff });
+            if let Some(waker) = waiter.waker.take() {
+                waker.wake();
+            }
+        }
+
+        pub fn notify_all(&self) {
+            let waiters = self.waiters.take();
+            // Record the notification before waking any task, including one not yet polled.
+            for waiter in &waiters {
+                waiter.notification.set(ConditionNotification::Delivered);
+            }
+            for waiter in waiters {
+                if let Some(waker) = waiter.waker.take() {
+                    waker.wake();
+                }
+            }
+        }
+
+        fn listen(&self) -> TaskConditionWait<'_> {
+            let sequence = self.next_listener.get();
+            self.next_listener.set(sequence.checked_add(1).expect("task condition listener sequence exhausted"));
+            let waiter = Rc::new(TaskConditionWaiter {
+                sequence,
+                notification: Cell::new(ConditionNotification::Waiting),
+                waker: Cell::new(None),
+            });
+            self.waiters.borrow_mut().push_back(Rc::clone(&waiter));
+            TaskConditionWait { condition: self, waiter }
+        }
+    }
+
+    struct TaskConditionWait<'a> {
+        condition: &'a TaskConditionI64,
+        waiter: Rc<TaskConditionWaiter>,
+    }
+
+    impl TaskConditionWait<'_> {
+        fn acknowledge(self) {
+            self.waiter.notification.set(ConditionNotification::Delivered);
+        }
+    }
+
+    impl Future for TaskConditionWait<'_> {
+        type Output = ();
+
+        fn poll(self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<()> {
+            let waker = context.waker().clone();
+            if !matches!(self.waiter.notification.get(), ConditionNotification::Waiting) {
+                return Poll::Ready(());
+            }
+            drop(self.waiter.waker.replace(Some(waker)));
+            Poll::Pending
+        }
+    }
+
+    impl Drop for TaskConditionWait<'_> {
+        fn drop(&mut self) {
+            match self.waiter.notification.get() {
+                ConditionNotification::Waiting => self.condition.waiters.borrow_mut()
+                    .retain(|waiter| !Rc::ptr_eq(waiter, &self.waiter)),
+                ConditionNotification::One { cutoff } => self.condition.notify_next(cutoff),
+                ConditionNotification::Delivered => (),
+            }
+        }
+    }
+
+    pub fn task_condition_i64(value: i64) -> TaskConditionI64 {
+        TaskConditionI64::new(value)
+    }
+
+    pub async fn task_condition_with_i64(
+        condition: &TaskConditionI64, callback: impl FnOnce(&mut i64) -> i64,
+    ) -> i64 {
+        condition.with(callback).await
+    }
+
+    pub async fn task_condition_wait_while_i64(
+        condition: &TaskConditionI64, predicate: impl FnMut(&i64) -> bool,
+        consume: impl FnOnce(&mut i64) -> i64,
+    ) -> i64 {
+        condition.wait_while(predicate, consume).await
+    }
+
+    pub fn task_condition_notify_all_i64(condition: &TaskConditionI64) {
+        condition.notify_all();
+    }
+
+    pub fn task_condition_notify_one_i64(condition: &TaskConditionI64) {
+        condition.notify_one();
     }
 
     pub fn task_cancel(control: &TaskCancel) -> bool {
@@ -3690,6 +4019,246 @@ mod __llmlang_local_tasks {
         }
 
         #[test]
+        fn task_mutex_rechecks_a_false_wake_and_releases_a_cancelled_owner() {
+            let mutex = task_mutex_i64(7);
+            let owner = task_cancel_new();
+            let peer = task_cancel_new();
+            let acquired = Cell::new(false);
+            let result = task_run_cancellable_pair_i64(
+                &owner,
+                async {
+                    let mut guard = mutex.lock().await;
+                    guard.with(|value| *value = 17);
+                    task_yield().await;
+                    assert_eq!(mutex.waiters.borrow().len(), 1);
+                    mutex.wake_next();
+                    task_yield().await;
+                    assert_eq!(mutex.waiters.borrow().len(), 1);
+                    assert!(!acquired.get());
+                    assert!(mutex.value.try_borrow_mut().is_err());
+                    assert!(task_cancel(&owner));
+                    task_yield().await;
+                    panic!("cancelled owner resumed");
+                },
+                &peer,
+                async {
+                    task_mutex_with_i64(&mutex, |value| {
+                        acquired.set(true);
+                        assert!(task_completion_is_ready(&task_completion(&owner).unwrap()));
+                        assert_eq!(*value, 17);
+                        *value = 29;
+                        31
+                    }).await
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(31) }));
+            assert!(mutex.waiters.borrow().is_empty());
+            assert_eq!(*mutex.value.borrow(), 29);
+        }
+
+        #[test]
+        fn task_mutex_cancelled_front_waiter_wakes_its_successor() {
+            use std::sync::atomic::{AtomicUsize, Ordering};
+
+            struct CountWake(AtomicUsize);
+            impl Wake for CountWake {
+                fn wake(self: Arc<Self>) {
+                    self.0.fetch_add(1, Ordering::Relaxed);
+                }
+            }
+
+            let mutex = TaskMutexI64::new(47);
+            let mut initial = TaskMutexAcquireI64 { mutex: &mutex, waiter: None };
+            let ready = Context::from_waker(Waker::noop());
+            let Poll::Ready(guard) = initial.poll(&ready) else {
+                panic!("an unlocked mutex must be ready");
+            };
+            let first_wakes = Arc::new(CountWake(AtomicUsize::new(0)));
+            let second_wakes = Arc::new(CountWake(AtomicUsize::new(0)));
+            let first_waker = Waker::from(Arc::clone(&first_wakes));
+            let second_waker = Waker::from(Arc::clone(&second_wakes));
+            let first_context = Context::from_waker(&first_waker);
+            let second_context = Context::from_waker(&second_waker);
+            let mut first = TaskMutexAcquireI64 { mutex: &mutex, waiter: None };
+            let mut second = TaskMutexAcquireI64 { mutex: &mutex, waiter: None };
+            assert!(first.poll(&first_context).is_pending());
+            assert!(second.poll(&second_context).is_pending());
+
+            drop(guard);
+            assert_eq!(first_wakes.0.load(Ordering::Relaxed), 1);
+            assert_eq!(second_wakes.0.load(Ordering::Relaxed), 0);
+            let mut newcomer = TaskMutexAcquireI64 { mutex: &mutex, waiter: None };
+            assert!(newcomer.poll(&ready).is_pending());
+            drop(first);
+            assert_eq!(second_wakes.0.load(Ordering::Relaxed), 1);
+            let Poll::Ready(mut guard) = second.poll(&second_context) else {
+                panic!("the successor must acquire the released payload");
+            };
+            guard.with(|value| assert_eq!(*value, 47));
+            drop(newcomer);
+            drop(guard);
+            assert!(mutex.waiters.borrow().is_empty());
+        }
+
+        #[test]
+        fn task_condition_rechecks_the_predicate_after_a_false_notification() {
+            let condition = TaskConditionI64::new(0);
+            let checks = Cell::new(0);
+            let consumed = Cell::new(false);
+            let result = task_run_pair_i64(
+                condition.wait_while(
+                    |value| {
+                        assert!(condition.mutex.value.try_borrow_mut().is_err());
+                        checks.set(checks.get() + 1);
+                        *value == 0
+                    },
+                    |value| {
+                        consumed.set(true);
+                        std::mem::take(value)
+                    },
+                ),
+                async {
+                    assert_eq!(checks.get(), 1);
+                    assert_eq!(condition.waiters.borrow().len(), 1);
+                    condition.notify_all();
+                    task_yield().await;
+                    assert_eq!(checks.get(), 2);
+                    assert!(!consumed.get());
+                    assert_eq!(condition.waiters.borrow().len(), 1);
+                    condition.with(|value| { *value = 47; 0 }).await;
+                    condition.notify_all();
+                    53
+                },
+            );
+            assert_eq!(result, Some(TaskPairI64 { first: 47, second: 53 }));
+            assert_eq!(checks.get(), 3);
+            assert!(consumed.get());
+            assert_eq!(*condition.mutex.value.borrow(), 0);
+            assert!(condition.waiters.borrow().is_empty());
+        }
+
+        #[test]
+        fn task_condition_cancel_after_notify_leaves_the_payload() {
+            let condition = TaskConditionI64::new(0);
+            let waiter = task_cancel_new();
+            let publisher = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &waiter,
+                condition.wait_while(|value| *value == 0, |_| panic!("cancelled waiter consumed work")),
+                &publisher,
+                async {
+                    assert_eq!(condition.waiters.borrow().len(), 1);
+                    let completion = task_completion(&waiter).unwrap();
+                    condition.with(|value| { *value = 61; 0 }).await;
+                    condition.notify_all();
+                    assert!(task_cancel(&waiter));
+                    task_completion_wait(&completion).await;
+                    assert!(condition.waiters.borrow().is_empty());
+                    assert!(condition.mutex.waiters.borrow().is_empty());
+                    condition.wait_while(|value| *value == 0, std::mem::take).await
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(61) }));
+            assert_eq!(*condition.mutex.value.borrow(), 0);
+        }
+
+        #[test]
+        fn task_condition_keeps_early_notifications_and_removes_pending_listeners() {
+            let condition = TaskConditionI64::new(0);
+            let mut context = Context::from_waker(Waker::noop());
+            let mut pending = condition.listen();
+            let mut unpolled = condition.listen();
+            let mut cancelled = condition.listen();
+            assert!(Pin::new(&mut pending).poll(&mut context).is_pending());
+            assert!(Pin::new(&mut cancelled).poll(&mut context).is_pending());
+            drop(cancelled);
+            assert_eq!(condition.waiters.borrow().len(), 2);
+
+            condition.notify_all();
+            assert!(Pin::new(&mut pending).poll(&mut context).is_ready());
+            assert!(Pin::new(&mut unpolled).poll(&mut context).is_ready());
+            assert!(condition.waiters.borrow().is_empty());
+
+            let mut later = condition.listen();
+            assert!(Pin::new(&mut later).poll(&mut context).is_pending());
+            drop(later);
+            assert!(condition.waiters.borrow().is_empty());
+        }
+
+        #[test]
+        fn task_condition_notify_one_skips_an_unsatisfied_waiter_in_fifo_order() {
+            let condition = task_condition_i64(0);
+            let mut context = Context::from_waker(Waker::noop());
+            let mut first = Box::pin(task_condition_wait_while_i64(
+                &condition, |value| *value != 7, |_| panic!("the first predicate was unsatisfied"),
+            ));
+            let mut second = Box::pin(task_condition_wait_while_i64(
+                &condition, |value| *value == 0, std::mem::take,
+            ));
+            assert!(first.as_mut().poll(&mut context).is_pending());
+            assert!(second.as_mut().poll(&mut context).is_pending());
+            let mut publisher = Box::pin(task_condition_with_i64(&condition, |value| { *value = 9; 9 }));
+            assert_eq!(publisher.as_mut().poll(&mut context), Poll::Ready(9));
+
+            task_condition_notify_one_i64(&condition);
+            assert!(second.as_mut().poll(&mut context).is_pending());
+            assert!(first.as_mut().poll(&mut context).is_pending());
+            assert_eq!(second.as_mut().poll(&mut context), Poll::Ready(9));
+            assert_eq!(*condition.mutex.value.borrow(), 0);
+            assert_eq!(condition.waiters.borrow().len(), 1);
+            drop(first);
+            assert!(condition.waiters.borrow().is_empty());
+        }
+
+        #[test]
+        fn task_condition_notify_one_transfers_on_cancel_before_lock_reacquisition() {
+            let condition = task_condition_i64(0);
+            let mut context = Context::from_waker(Waker::noop());
+            let mut first = Box::pin(task_condition_wait_while_i64(
+                &condition, |value| *value == 0, |_| panic!("cancelled listener consumed work"),
+            ));
+            let mut second = Box::pin(task_condition_wait_while_i64(
+                &condition, |value| *value == 0, std::mem::take,
+            ));
+            assert!(first.as_mut().poll(&mut context).is_pending());
+            assert!(second.as_mut().poll(&mut context).is_pending());
+            let mut lock = Box::pin(condition.mutex.lock());
+            let Poll::Ready(mut guard) = lock.as_mut().poll(&mut context) else {
+                panic!("both listeners release the guard while parked");
+            };
+            guard.with(|value| *value = 13);
+            task_condition_notify_one_i64(&condition);
+            assert!(first.as_mut().poll(&mut context).is_pending());
+            assert_eq!(condition.mutex.waiters.borrow().len(), 1);
+            drop(first);
+            assert!(condition.mutex.waiters.borrow().is_empty());
+            assert!(second.as_mut().poll(&mut context).is_pending());
+            assert_eq!(condition.mutex.waiters.borrow().len(), 1);
+            assert_eq!(guard.with(|value| *value), 13);
+            drop(guard);
+            assert_eq!(second.as_mut().poll(&mut context), Poll::Ready(13));
+            assert!(condition.mutex.waiters.borrow().is_empty());
+            assert!(condition.waiters.borrow().is_empty());
+        }
+
+        #[test]
+        fn task_condition_notify_one_never_credits_a_later_listener() {
+            let condition = task_condition_i64(0);
+            let mut context = Context::from_waker(Waker::noop());
+            task_condition_notify_one_i64(&condition);
+            let mut first = condition.listen();
+            assert!(Pin::new(&mut first).poll(&mut context).is_pending());
+            task_condition_notify_one_i64(&condition);
+            let mut later = condition.listen();
+            assert!(Pin::new(&mut first).poll(&mut context).is_ready());
+            drop(first);
+            assert!(Pin::new(&mut later).poll(&mut context).is_pending());
+            task_condition_notify_all_i64(&condition);
+            assert!(Pin::new(&mut later).poll(&mut context).is_ready());
+            assert!(condition.waiters.borrow().is_empty());
+        }
+
+        #[test]
         fn channel_send_and_sender_closure_wake_the_receiver() {
             let TaskChannelI64 { mut sender, mut receiver } = task_channel_i64();
             let result = task_run_pair_i64(
@@ -3708,6 +4277,126 @@ mod __llmlang_local_tasks {
                 },
             );
             assert_eq!(result, Some(TaskPairI64 { first: 43, second: 47 }));
+        }
+
+        #[derive(Debug)]
+        struct OwnedChannelToken<'a> {
+            value: Box<i64>,
+            drops: &'a Cell<usize>,
+        }
+
+        impl<'a> OwnedChannelToken<'a> {
+            fn new(value: i64, drops: &'a Cell<usize>) -> Self {
+                Self { value: Box::new(value), drops }
+            }
+        }
+
+        impl Drop for OwnedChannelToken<'_> {
+            fn drop(&mut self) {
+                self.drops.set(self.drops.get() + 1);
+            }
+        }
+
+        #[test]
+        fn owned_channel_timeout_returns_the_original_allocation() {
+            let buffered_drops = Cell::new(0);
+            let timed_out_drops = Cell::new(0);
+            let token = OwnedChannelToken::new(17, &timed_out_drops);
+            let original = std::ptr::from_ref(token.value.as_ref());
+            let TaskChannel { mut sender, mut receiver } = TaskChannel::new();
+            let sending = task_cancel_new();
+            let receiving = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &sending,
+                async {
+                    sender.send(OwnedChannelToken::new(11, &buffered_drops), 0).await.unwrap();
+                    let Err(TaskChannelSendError::TimedOut(returned)) = sender.send(token, 10).await else {
+                        panic!("a timed-out send must return its unsent token");
+                    };
+                    assert!(std::ptr::eq(returned.value.as_ref(), original));
+                    assert_eq!(timed_out_drops.get(), 0);
+                    drop(returned);
+                    17
+                },
+                &receiving,
+                async {
+                    let completion = task_completion(&sending).unwrap();
+                    task_completion_wait(&completion).await;
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    let retained = receiver.receive().await.unwrap();
+                    assert_eq!(*retained.value, 11);
+                    assert_eq!(buffered_drops.get(), 0);
+                    assert!(receiver.close().is_none());
+                    11
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: Some(17), second: Some(11) }));
+            assert_eq!((buffered_drops.get(), timed_out_drops.get()), (1, 1));
+        }
+
+        #[test]
+        fn owned_channel_close_returns_the_pending_and_buffered_allocations() {
+            let buffered_drops = Cell::new(0);
+            let closed_drops = Cell::new(0);
+            let buffered = OwnedChannelToken::new(23, &buffered_drops);
+            let pending = OwnedChannelToken::new(29, &closed_drops);
+            let buffered_address = std::ptr::from_ref(buffered.value.as_ref());
+            let pending_address = std::ptr::from_ref(pending.value.as_ref());
+            let TaskChannel { mut sender, mut receiver } = TaskChannel::new();
+            let result = task_run_pair_i64(
+                async {
+                    sender.send(buffered, 0).await.unwrap();
+                    let Err(TaskChannelSendError::Closed(returned)) = sender.send(pending, u32::MAX).await else {
+                        panic!("closing the receiver must return the pending token");
+                    };
+                    assert!(std::ptr::eq(returned.value.as_ref(), pending_address));
+                    assert_eq!(closed_drops.get(), 0);
+                    29
+                },
+                async {
+                    assert!(receiver.slot.borrow().sender_waker.is_some());
+                    let reclaimed = receiver.close().unwrap();
+                    assert!(std::ptr::eq(reclaimed.value.as_ref(), buffered_address));
+                    assert_eq!(buffered_drops.get(), 0);
+                    assert!(receiver.close().is_none());
+                    23
+                },
+            );
+            assert_eq!(result, Some(TaskPairI64 { first: 29, second: 23 }));
+            assert_eq!((buffered_drops.get(), closed_drops.get()), (1, 1));
+        }
+
+        #[test]
+        fn owned_channel_cancel_after_wake_drops_only_the_unsent_token() {
+            let buffered_drops = Cell::new(0);
+            let cancelled_drops = Cell::new(0);
+            let TaskChannel { mut sender, mut receiver } = TaskChannel::new();
+            let sending = task_cancel_new();
+            let receiving = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &sending,
+                async {
+                    sender.send(OwnedChannelToken::new(31, &buffered_drops), 0).await.unwrap();
+                    let _ = sender.send(OwnedChannelToken::new(37, &cancelled_drops), u32::MAX).await;
+                    panic!("cancelled send resumed");
+                },
+                &receiving,
+                async {
+                    let completion = task_completion(&sending).unwrap();
+                    assert_eq!(completion.queue.state.lock().unwrap().timers.len(), 1);
+                    let retained = receiver.receive().await.unwrap();
+                    assert_eq!(*retained.value, 31);
+                    assert!(task_cancel(&sending));
+                    task_completion_wait(&completion).await;
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    assert!(receiver.slot.borrow().sender_waker.is_none());
+                    assert_eq!((buffered_drops.get(), cancelled_drops.get()), (0, 1));
+                    assert!(receiver.close().is_none());
+                    31
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(31) }));
+            assert_eq!((buffered_drops.get(), cancelled_drops.get()), (1, 1));
         }
 
         #[test]
@@ -3748,9 +4437,9 @@ mod __llmlang_local_tasks {
             let before = Instant::now();
             let expires = before + Duration::from_secs(1);
             let context = Context::from_waker(Waker::noop());
-            let mut send = TaskChannelSendI64 {
+            let mut send = TaskChannelSend {
                 sender: &mut sender,
-                value: 9,
+                value: Some(9),
                 deadline: TaskDeadline {
                     queue: Arc::clone(&queue),
                     task: interval.task,
@@ -3759,7 +4448,7 @@ mod __llmlang_local_tasks {
                 },
             };
             assert!(send.poll(&context, before).is_pending());
-            let mut receive = TaskChannelReceiveI64 { receiver: &mut receiver, deadline: None };
+            let mut receive = TaskChannelReceive { receiver: &mut receiver, deadline: None };
             assert_eq!(receive.poll(&context, Instant::now), Poll::Ready(TaskChannelReceiveOutcomeI64::Value(7)));
             assert_eq!(send.poll(&context, expires), Poll::Ready(Ok(())));
             drop(send);
@@ -3769,7 +4458,7 @@ mod __llmlang_local_tasks {
 
         #[test]
         fn channel_receive_prefers_a_buffered_value_and_then_closure_to_timeout() {
-            use TaskChannelReceiveOutcomeI64::{Closed, Value};
+            use TaskChannelReceiveOutcome::{Closed, Value};
             let TaskChannelI64 { sender, mut receiver } = task_channel_i64();
             let queue = Queue::new(1);
             let interval = queue.next().unwrap();
@@ -3782,7 +4471,7 @@ mod __llmlang_local_tasks {
                 expires,
                 timer: None,
             };
-            let mut receive = TaskChannelReceiveI64 {
+            let mut receive = TaskChannelReceive {
                 receiver: &mut receiver, deadline: Some(deadline()),
             };
             assert!(receive.poll(&context, || before).is_pending());
@@ -3791,7 +4480,7 @@ mod __llmlang_local_tasks {
             assert_eq!(receive.poll(&context, || expires), Poll::Ready(Value(19)));
             drop(receive);
             assert!(queue.state.lock().unwrap().timers.is_empty());
-            let mut closed = TaskChannelReceiveI64 {
+            let mut closed = TaskChannelReceive {
                 receiver: &mut receiver, deadline: Some(deadline()),
             };
             assert_eq!(closed.poll(&context, || expires), Poll::Ready(Closed));
@@ -3799,7 +4488,7 @@ mod __llmlang_local_tasks {
 
         #[test]
         fn channel_receive_parks_until_the_executor_deadline() {
-            use TaskChannelReceiveOutcomeI64::TimedOut;
+            use TaskChannelReceiveOutcome::TimedOut;
             let TaskChannelI64 { mut sender, mut receiver } = task_channel_i64();
             let first = task_cancel_new();
             let second = task_cancel_new();

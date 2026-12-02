@@ -301,6 +301,46 @@ queue and returns `Value`, `Closed`, or `TimedOut`. A buffered value
 or closure observed at the deadline takes precedence over timeout.
 Once the receive settles or is cancelled, its waiter and timer are
 removed.
+The native slot and send future also accept owned values that cannot be
+copied. A pending send owns its value until delivery, timeout, receiver
+closure, or cancellation. Timeout and closure move the original value
+back to the sender. Cancellation releases the wait registration and
+destroys the undelivered value during task cleanup. A native fixture
+checks allocation identity and exactly one destructor call in each case.
+The checked hosted `--local-cancel-channel` profile also specializes the
+slot to the owned `TaskCancel` type. Its source fixture sends an owned
+control, recovers a bound control with its terminal completion on both
+timeout and closure, and rejects using the control after moving it.
+
+A local native `I64` mutex queues contenders and rechecks the payload's
+exclusive borrow after every wake. The guard exposes the payload through
+a scoped callback. Cancelling an owner releases the borrow before the
+next waiter runs. Dropping the head waiter after a wake passes an
+available borrow to the next contender. The hosted `--local-mutex`
+profile exposes creation and a cooperative access operation. The
+operation waits for the guard, then runs a synchronous callback with the
+scoped borrow. The authored fixture checks successive mutations,
+refuses suspension or escape in the callback, and refuses a portable
+wrapper or a mutex captured by a movable task.
+
+The native local `I64` condition binds waiting and payload access to one
+mutex. It registers under that mutex, releases the guard before parking,
+and checks the predicate again under the mutex after every notification.
+Notification does not consume work. A cancelled waiter leaves the
+payload available to the next task. The native fixture checks irrelevant
+and early notifications, listener removal, and cancellation between a
+notification and the next poll.
+The hosted `--local-condition` profile exposes this operation with a
+synchronous read-only predicate and a separate synchronous consumer.
+The authored fixture observes false notification and cancellation after
+wake, and rejects predicate mutation, callback suspension or escape,
+and movement of a condition between workers.
+The single-notification operation selects listeners in registration
+order. A listener that is cancelled before acquiring the guard, or
+whose predicate still requires waiting, passes the notification to the
+next listener registered before that notification. The notification
+expires when no such listeners remain. New listeners never receive an
+earlier notification. A ready listener consumes once under the guard.
 
 ## T14. Implement movable stackful fibers on the initial target
 
