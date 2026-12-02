@@ -29,6 +29,7 @@ impl Primitive {
                 "fd, buffer, count",
                 "(fd: I32, buffer: CConstPtr<U8>, count: U64) -> I64",
             ),
+            "libc_linux_close" => ("libc_linux_close", Some(3), "fd", "(fd: I32) -> I64"),
             "libc_errno_location" => ("libc_errno_location", None, "", "() -> CMutPtr<I32>"),
             "libc_errno_get" => ("libc_errno_get", None, "", "() -> I32"),
             "libc_errno_set" => ("libc_errno_set", None, "value", "(value: I32) -> Unit"),
@@ -43,12 +44,10 @@ impl Primitive {
     }
 
     pub fn arity(self) -> usize {
-        if self.syscall.is_some() {
-            3
-        } else if self.name == "libc_errno_set" {
-            1
-        } else {
-            0
+        match self.name {
+            "libc_linux_read" | "libc_linux_write" => 3,
+            "libc_linux_close" | "libc_errno_set" => 1,
+            _ => 0,
         }
     }
 
@@ -65,11 +64,20 @@ impl Primitive {
             };
         };
         let number = syn::LitInt::new(&format!("{number}usize"), proc_macro2::Span::call_site());
+        let padding = (args.len()..6).map(|_| 0usize);
         let args = args.iter();
-        parse_quote!(unsafe { raw_syscall(#number, [#((#args) as usize,)* 0, 0, 0]) as i64 })
+        parse_quote!(unsafe { raw_syscall(#number, [#((#args) as usize,)* #(#padding),*]) as i64 })
     }
 
     pub fn evidence(self) -> Value {
+        if self.name == "libc_linux_close" {
+            return json!({
+                "operation": self.name, "syscall_number": 3,
+                "result": "raw Linux returns, including negative errno",
+                "posix_cancellation_point": false,
+                "descriptor_effect": "Linux releases the descriptor even on errors other than EBADF",
+            });
+        }
         if let Some(number) = self.syscall {
             json!({
                 "operation": self.name, "syscall_number": number,
