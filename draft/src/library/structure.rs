@@ -134,6 +134,7 @@ pub fn receiver_type(kind: &Value) -> Option<(&str, ReceiverMode)> {
 pub enum MemberType {
     Scalar(String),
     Structure { struct_impl_hash: String },
+    Constant { constant_hash: String },
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -158,6 +159,31 @@ pub struct Resource {
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct Variant {
+    pub name: String,
+    pub payload: Vec<String>,
+}
+
+/// Layout of the declaration-ordered u32 discriminant and optional payload union.
+pub fn variant_layout(variants: &[Variant]) -> Result<super::RecordLayout> {
+    let mut payload_size = 0;
+    let mut payload_alignment = 1;
+    for variant in variants {
+        let fields = variant.payload.iter().map(|kind| {
+            super::c_scalar_type(kind).map(|(_, size, alignment)| (size, alignment))
+                .ok_or_else(|| invalid("invalid enum layout payload"))
+        }).collect::<Result<Vec<_>>>()?;
+        let payload = super::c_abi::record_layout(fields)?;
+        payload_size = payload_size.max(payload.size);
+        payload_alignment = payload_alignment.max(payload.alignment);
+    }
+    let union = super::c_abi::record_layout([(payload_size, payload_alignment)])?;
+    let entries = [(4, 4), (union.size, union.alignment)];
+    super::c_abi::record_layout(entries.into_iter().take(if payload_size == 0 { 1 } else { 2 }))
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Declaration {
     pub name: String,
     pub fields: Vec<Field>,
@@ -169,6 +195,27 @@ pub struct Declaration {
     pub cleanup: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resource: Option<Resource>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub variants: Option<Vec<Variant>>,
+}
+
+pub(crate) fn validate_variants(variants: &[Variant]) -> Result<()> {
+    if variants.is_empty() || u32::try_from(variants.len()).is_err() {
+        return Err(invalid("enum requires a nonempty variant list that fits U32"));
+    }
+    let mut names = BTreeSet::new();
+    for variant in variants {
+        if !identifier(&variant.name) || !names.insert(&variant.name) {
+            return Err(invalid(format!("invalid or duplicate enum variant {}", variant.name)));
+        }
+        if variant.payload.iter().any(|kind| {
+            kind != "Bool" && (super::scalar_integer_kind(kind).is_none()
+                || super::c_scalar_type(kind).is_none())
+        }) {
+            return Err(invalid("enum payloads require fixed-width integer or Bool types"));
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn identifier(name: &str) -> bool {
@@ -203,11 +250,22 @@ impl Declaration {
             .map(|parent| parent.struct_impl_hash.as_str())
             .chain(self.fields.iter().filter_map(|field| match &field.kind {
                 MemberType::Structure { struct_impl_hash } => Some(struct_impl_hash.as_str()),
-                MemberType::Scalar(_) => None,
+                MemberType::Scalar(_) | MemberType::Constant { .. } => None,
             }))
     }
 
-    fn check_copy_policy(&self, mut resolve: impl FnMut(&str) -> Result<Self>) -> Result<()> {
+    pub fn constants(&self) -> impl Iterator<Item = &str> {
+        self.fields.iter().filter_map(|field| match &field.kind {
+            MemberType::Constant { constant_hash } => Some(constant_hash.as_str()),
+            _ => None,
+        })
+    }
+
+    fn check_copy_policy(
+        &self,
+        mut resolve: impl FnMut(&str) -> Result<Self>,
+        mut resolve_constant: impl FnMut(&str) -> Result<super::constant::Declaration>,
+    ) -> Result<()> {
         if self.copy_policy == CopyPolicy::Copyable {
             let members = self.parents.iter()
                 .map(|parent| (parent.name.as_str(), parent.struct_impl_hash.as_str()))
@@ -215,7 +273,7 @@ impl Declaration {
                     MemberType::Structure { struct_impl_hash } => {
                         Some((field.name.as_str(), struct_impl_hash.as_str()))
                     }
-                    MemberType::Scalar(_) => None,
+                    MemberType::Scalar(_) | MemberType::Constant { .. } => None,
                 }));
             for (name, hash) in members {
                 if resolve(hash)?.copy_policy != CopyPolicy::Copyable {
@@ -224,6 +282,17 @@ impl Declaration {
                         self.name
                     )));
                 }
+            }
+        }
+        for hash in self.constants() {
+            let super::constant::Declaration::Enum { copy_policy, .. } = resolve_constant(hash)? else {
+                return Err(invalid("structure fields require an enum declaration, not a literal constant"));
+            };
+            if self.copy_policy == CopyPolicy::Copyable && copy_policy != CopyPolicy::Copyable {
+                return Err(invalid(format!(
+                    "structure {} declares copyable but enum {hash} has copy policy forbidden",
+                    self.name
+                )));
             }
         }
         Ok(())
@@ -266,6 +335,24 @@ impl Declaration {
     ) -> Result<(Value, Value)> {
         if self.name.rsplit_once('.').is_none() || !self.name.split('.').all(identifier) {
             return Err(invalid("structure name must be qualified"));
+        }
+        if let Some(variants) = &self.variants {
+            if !self.fields.is_empty() || !self.parents.is_empty()
+                || self.cleanup.is_some() || self.resource.is_some() || self.contract_hash.is_some()
+            {
+                return Err(invalid("enum requires variants and cannot declare fields, parents, cleanup, resource, or state contracts"));
+            }
+            validate_variants(variants)?;
+            let payloads: Vec<_> = variants.iter().map(|variant| &variant.payload).collect();
+            let identity_hash = hash("llmlang-structure-shape/v1", &json!(["enum", payloads]))?;
+            let type_hash = hash("llmlang-structure-type/v2", &json!([identity_hash, payloads]))?;
+            let declaration = serde_json::to_value(self)?;
+            let struct_impl_hash = hash("llmlang-structure-declaration/v1", &json!([type_hash, declaration]))?;
+            return Ok((
+                json!({"struct_impl_hash": struct_impl_hash, "type_hash": type_hash, "canonical_declaration": declaration}),
+                json!({"type_hash": type_hash, "identity_hash": identity_hash, "aggregate_kind": "enum",
+                    "ordered_member_types": payloads}),
+            ));
         }
         if let Some(cleanup) = &self.cleanup {
             if !identifier(cleanup) || self.copy_policy != CopyPolicy::Forbidden {
@@ -325,6 +412,10 @@ impl Declaration {
                     return Err(invalid(format!("unsupported structure field type {kind}")))
                 }
                 MemberType::Structure { struct_impl_hash } => structural_member(struct_impl_hash)?,
+                MemberType::Constant { constant_hash } => MemberIdentity {
+                    shape: json!({"constant_hash": constant_hash}),
+                    ty: json!({"constant_hash": constant_hash}),
+                },
             });
         }
         let shape: Vec<_> = members.iter().map(|member| &member.shape).collect();
@@ -376,7 +467,14 @@ impl Package {
             let (_, row) = resolve(hash)?;
             Ok(serde_json::from_value(row["canonical_declaration"].clone())?)
         };
-        declaration.check_copy_policy(resolve_declaration)?;
+        let resolve_constant = |hash: &str| {
+            let row = std::iter::once(&self.tables)
+                .chain(dependencies.iter().copied())
+                .find_map(|tables| tables.get("constants")?.get(hash))
+                .ok_or_else(|| invalid(format!("missing enum constant pin {hash}")))?;
+            Ok(serde_json::from_value(row["canonical_declaration"].clone())?)
+        };
+        declaration.check_copy_policy(resolve_declaration, resolve_constant)?;
         declaration.check_inherited_field_names(resolve_declaration)?;
         let (declaration, ty) = declaration.rows(|hash| {
             let (tables, nested) = resolve(hash)?;
@@ -476,6 +574,11 @@ pub(crate) fn resolve_graph(
         }
         remaining.insert(hash, dependencies.len());
         for dependency in dependencies {
+            if declaration.parents.iter().any(|parent| parent.struct_impl_hash == dependency)
+                && declarations.get(dependency).is_some_and(|(_, item)| item.variants.is_some())
+            {
+                return Err(invalid("an enum cannot be a parent subobject"));
+            }
             if !declarations.contains_key(dependency) {
                 return Err(invalid(format!("missing structure pin {dependency}")));
             }
@@ -484,10 +587,30 @@ pub(crate) fn resolve_graph(
     }
 
     let mut layouts = BTreeMap::<String, super::RecordLayout>::new();
+    let constants = graph.objects().filter_map(|node| match &node.object().row {
+        Row::Constant(row) => Some((
+            row.constant_hash.as_str(),
+            serde_json::from_value::<super::constant::Declaration>(row.canonical_declaration.clone()),
+        )),
+        _ => None,
+    }).map(|(hash, declaration)| Ok((hash, declaration?)))
+        .collect::<Result<BTreeMap<_, _>>>()?;
+    let mut constant_layouts = BTreeMap::new();
     let mut types = BTreeMap::<&str, (&str, &str)>::new();
     while let Some(hash) = ready.pop_first() {
         let (row, declaration) = &declarations[hash];
-        declaration.check_copy_policy(|member| Ok(declarations[member].1.clone()))?;
+        declaration.check_copy_policy(
+            |member| Ok(declarations[member].1.clone()),
+            |hash| constants.get(hash).cloned().ok_or_else(|| invalid(format!("missing enum constant pin {hash}"))),
+        )?;
+        for hash in declaration.constants() {
+            if !constant_layouts.contains_key(hash) {
+                let super::constant::Declaration::Enum { variants, .. } = &constants[hash] else {
+                    unreachable!("validated enum member")
+                };
+                constant_layouts.insert(hash.to_owned(), variant_layout(variants)?);
+            }
+        }
         declaration.check_inherited_field_names(|parent| Ok(declarations[parent].1.clone()))?;
         let ty = graph
             .get("structure_types", &[&row.type_hash])
@@ -511,14 +634,22 @@ pub(crate) fn resolve_graph(
             )));
         }
         types.insert(hash, (&ty.identity_hash, &ty.type_hash));
-        if !layouts.contains_key(&ty.type_hash) {
+        if let Some(variants) = &declaration.variants {
+            if !layouts.contains_key(&ty.type_hash) {
+                layouts.insert(ty.type_hash.clone(), variant_layout(variants)?);
+            }
+        } else if !layouts.contains_key(&ty.type_hash) {
             let fields = ty.ordered_member_types.iter().map(|member| {
                 if let Some(kind) = member.as_str() {
                     let (_, size, alignment) =
                         super::c_scalar_type(kind).expect("validated scalar field");
                     return (size, alignment);
                 }
-                let inner = &layouts[member["type_hash"].as_str().expect("validated nested type")];
+                let inner = if let Some(hash) = member["constant_hash"].as_str() {
+                    &constant_layouts[hash]
+                } else {
+                    &layouts[member["type_hash"].as_str().expect("validated nested type")]
+                };
                 (inner.size, inner.alignment)
             });
             layouts.insert(ty.type_hash.clone(), c_abi::record_layout(fields)?);

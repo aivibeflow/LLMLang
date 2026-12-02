@@ -213,6 +213,9 @@ impl Signature {
                             MemberType::Scalar(kind) => {
                                 return Err(invalid(format!("unsupported state field type {kind}")))
                             }
+                            MemberType::Constant { .. } => {
+                                return Err(invalid("state views do not support enum-typed fields"));
+                            }
                         }
                     }
                 }

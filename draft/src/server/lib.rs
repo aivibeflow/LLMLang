@@ -10,6 +10,7 @@ mod f80_literal;
 mod float_verification;
 mod native;
 mod native_record;
+mod native_constant;
 mod native_resource;
 mod native_methods;
 mod obligations;
@@ -111,13 +112,16 @@ struct Program {
 
 fn program_tables<'de, D: serde::Deserializer<'de>>(input: D) -> std::result::Result<Tables, D::Error> {
     let mut tables = Tables::deserialize(input)?;
+    tables.entry("constants".into()).or_default();
     tables.entry("exports".into()).or_default();
     Ok(tables)
 }
 
 fn serialize_program_tables<S: serde::Serializer>(tables: &Tables, output: S) -> std::result::Result<S::Ok, S::Error> {
-    // Preserve legacy snapshot and journal identities when there are no separate exports.
-    output.collect_map(tables.iter().filter(|(table, rows)| table.as_str() != "exports" || !rows.is_empty()))
+    // Preserve existing snapshot and journal identities for optional empty tables.
+    output.collect_map(tables.iter().filter(|(table, rows)| {
+        !matches!(table.as_str(), "constants" | "exports") || !rows.is_empty()
+    }))
 }
 
 impl Program {
@@ -724,6 +728,15 @@ impl Server {
                 let name = structure["canonical_declaration"]["name"].as_str().unwrap();
                 if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str()) {
                     return Err(validation("structure declaration must belong to the package namespace"));
+                }
+            }
+        }
+        if let Some(constants) = local.tables.get("constants") {
+            llmlang_spg::constant::validate_names(constants.values()).map_err(validation)?;
+            for constant in constants.values() {
+                let name = constant["name"].as_str().expect("validated constant name");
+                if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str()) {
+                    return Err(validation("constant declaration must belong to the package namespace"));
                 }
             }
         }
@@ -1590,7 +1603,11 @@ impl Server {
             .as_deref()
             .ok_or_else(|| invalid("select a package version first"))?;
         safe_name(version)?;
-        if program.tables["bindings"].is_empty() && program.selection.entry_point.is_none() {
+        let constants_only = program.tables["functions"].is_empty()
+            && program.tables.get("constants").is_some_and(|rows| !rows.is_empty());
+        if program.tables["bindings"].is_empty() && program.selection.entry_point.is_none()
+            && !constants_only
+        {
             return Err(validation("package must select an export or entry point"));
         }
         self.check_version(program, &snapshot_id(program)?)?;
@@ -2090,6 +2107,9 @@ fn view(id: &str, workspace: &Workspace) -> Value {
     });
     if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         result["structure_bindings"] = json!(program.tables["structure_bindings"].values().collect::<Vec<_>>());
+    }
+    if let Some(constants) = program.tables.get("constants").filter(|rows| !rows.is_empty()) {
+        result["constants"] = json!(constants.values().collect::<Vec<_>>());
     }
     result
 }
