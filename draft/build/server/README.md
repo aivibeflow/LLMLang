@@ -417,6 +417,37 @@ runtime boundary with a fault-injected POSIX start error. The hosted
 substrate. Independent native thread creation and general typed TLS
 keys remain pending.
 
+### Package constants
+
+A ChangeSet can declare immutable package literals and closed enums.
+Authored enum type signatures are available in edition `2.5.8.1.1`.
+
+```json
+[
+  {"op": "put_constant", "id": "empty", "name": "example.Empty", "type": "I32", "value": "-1"},
+  {"op": "put_enum", "id": "read_result", "name": "example.ReadResult", "copy_policy": "copyable",
+   "variants": [{"name": "Eof", "payload": []}, {"name": "Bytes", "payload": ["U64"]}]}
+]
+```
+
+Names are qualified and unique in the declaring package snapshot.
+Use `put_enum` for new enums and `put_structure` for records.
+The loader continues to accept previously published structure-backed enums.
+Integer literal values use in-range canonical decimal strings. Boolean values use JSON
+booleans. Enum variants are ordered and may have fixed-width integer or
+`Bool` payloads. Use `constant::example::Empty` to reference the literal,
+`Enum<example.ReadResult>` in an authored signature, and
+`constant::example::ReadResult::Bytes(count)` to construct a variant.
+The stored source and signatures pin exact declaration hashes. A record
+field can reference an exact enum using a type descriptor such as
+`{"constant_hash":{"local":"read_result"}}` in the same Change Set.
+The workspace reports declarations in `constants`.
+
+Packages with constants write a typed `constants.dump` and its
+`constants.index.json` in repository profile v14. The loader still reads
+v13 packages with the original generic declaration encoding. The physical
+profile leaves MCP declarations and exact identities unchanged.
+
 ### Hosted C export
 
 In edition `2.5.8.1.1`, declare an interface with `put_interface`,
@@ -438,8 +469,9 @@ The required `declaration` object contains the ABI and symbol strings
 and optionally a C signature. Replacing the export declaration
 preserves the interface identity and the provider binding.
 `remove_export` takes the same interface reference and removes its C
-export. Packages with export rows use repository profile v12.
-Packages without export rows use profile v11 and retain their identities.
+export. Packages without constants use profile v12 with export rows and
+v11 without them. Packages with constants write v14 and include the
+physical export table even when it is empty.
 
 The hosted profile reserves the `llmlang_c_` prefix for
 exported names to keep them distinct from host runtime symbols.

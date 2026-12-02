@@ -1,6 +1,11 @@
 //! Typed workspace changes and their canonical identities.
 use crate::{native, native_record, scalar_source, ServerError};
-use llmlang_spg::{authored_structure_names, content_hash, parse_authored_function_signature, Package};
+use llmlang_spg::{
+    authored_constant_names, authored_structure_names, content_hash,
+    parse_authored_function_signature_with_constants, Package,
+};
+use proc_macro2::{TokenStream, TokenTree};
+use quote::{format_ident, quote};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -30,6 +35,7 @@ enum Reference {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum Table {
+    Constants,
     Contracts,
     Functions,
     Interfaces,
@@ -39,6 +45,7 @@ enum Table {
 impl Table {
     fn table(self) -> &'static str {
         match self {
+            Self::Constants => "constants",
             Self::Contracts => "contracts",
             Self::Functions => "functions",
             Self::Interfaces => "interfaces",
@@ -128,6 +135,19 @@ enum Operation {
     RemoveExport {
         interface: Reference,
     },
+    PutConstant {
+        id: String,
+        name: String,
+        #[serde(rename = "type")]
+        kind: String,
+        value: Value,
+    },
+    PutEnum {
+        id: String,
+        name: String,
+        copy_policy: llmlang_spg::structure::CopyPolicy,
+        variants: Vec<llmlang_spg::structure::Variant>,
+    },
     PutStructure {
         id: String,
         name: String,
@@ -191,6 +211,12 @@ type Exports = BTreeMap<(String, String, String), (String, String)>;
 type StructureKey = (String, String, String);
 type StructureSelections = BTreeMap<StructureKey, String>;
 type StructureCatalog = BTreeMap<StructureKey, Vec<Reference>>;
+type ConstantCatalog = BTreeMap<String, Vec<Reference>>;
+
+struct AuthoringCatalog {
+    structures: StructureCatalog,
+    constants: ConstantCatalog,
+}
 
 fn invalid(message: impl Into<String>) -> ServerError {
     ServerError::new("InvalidArguments", message)
@@ -442,7 +468,7 @@ fn structure_selections(package: &Package) -> Result<StructureSelections> {
 
 fn authoring_catalog(
     package: &Package, operations: &[Operation], dependencies: &[&llmlang_spg::Tables],
-) -> Result<StructureCatalog> {
+) -> Result<AuthoringCatalog> {
     let mut local: BTreeMap<_, _> = structure_selections(package)?.into_iter()
         .map(|(name, hash)| (name, Reference::Hash(hash)))
         .collect();
@@ -471,7 +497,123 @@ fn authoring_catalog(
         }
     }
     catalog.extend(local.into_iter().map(|(name, reference)| (name, vec![reference])));
-    Ok(catalog)
+    let mut constants = ConstantCatalog::new();
+    for tables in std::iter::once(&package.tables).chain(dependencies.iter().copied()) {
+        if let Some(rows) = tables.get("constants") {
+            for (hash, row) in rows {
+                let name = string(row, "name")?;
+                let references = constants.entry(name.into()).or_default();
+                let reference = Reference::Hash(hash.clone());
+                if !references.contains(&reference) {
+                    references.push(reference);
+                }
+            }
+        }
+    }
+    let mut introduced = BTreeSet::new();
+    for operation in operations {
+        if let Operation::PutConstant { id, name, .. } | Operation::PutEnum { id, name, .. } = operation {
+            if !introduced.insert(name) {
+                return Err(conflict(format!("duplicate constant declaration {name}")));
+            }
+            constants.insert(name.clone(), vec![Reference::Local { local: id.clone() }]);
+        }
+    }
+    Ok(AuthoringCatalog { structures: catalog, constants })
+}
+
+fn selected_constant<'a>(catalog: &'a ConstantCatalog, name: &str) -> Result<Option<&'a Reference>> {
+    match catalog.get(name).map(Vec::as_slice) {
+        Some([reference]) => Ok(Some(reference)),
+        Some(_) => Err(conflict(format!("ambiguous constant name {name}"))),
+        None => Ok(None),
+    }
+}
+
+fn required_constant<'a>(catalog: &'a ConstantCatalog, name: &str) -> Result<&'a Reference> {
+    selected_constant(catalog, name)?.ok_or_else(|| missing(format!("no constant named {name}")))
+}
+
+fn has_authored_constant(source: &str) -> Result<bool> {
+    fn scan(tokens: TokenStream) -> bool {
+        let tokens: Vec<_> = tokens.into_iter().collect();
+        tokens.iter().any(|token| matches!(token, TokenTree::Group(group) if scan(group.stream())))
+            || tokens.windows(3).any(|window| matches!(window,
+                [TokenTree::Ident(name), TokenTree::Punct(a), TokenTree::Punct(b)]
+                    if name == "constant" && a.as_char() == ':' && b.as_char() == ':'))
+    }
+    Ok(source.contains("constant") && scan(source.parse().map_err(crate::validation)?))
+}
+
+fn visit_authored_constants<'a>(
+    source: &str,
+    catalog: &'a ConstantCatalog,
+    bind: &mut dyn FnMut(&'a Reference) -> Result<Option<String>>,
+) -> Result<Option<String>> {
+    use syn::visit_mut::{self, VisitMut};
+
+    struct Constants<'a, 'b> {
+        catalog: &'a ConstantCatalog,
+        bind: &'b mut dyn FnMut(&'a Reference) -> Result<Option<String>>,
+        error: Option<ServerError>,
+        changed: bool,
+    }
+
+    impl Constants<'_, '_> {
+        fn resolve(&mut self, path: &mut syn::Path) -> Result<()> {
+            let names: Vec<_> = path.segments.iter().skip(1)
+                .map(|part| part.ident.to_string()).collect();
+            let name = names.join(".");
+            let exact = selected_constant(self.catalog, &name)?;
+            let aggregate = if names.len() >= 3 {
+                selected_constant(self.catalog, &names[..names.len() - 1].join("."))?
+            } else {
+                None
+            };
+            let (reference, variant) = match (exact, aggregate) {
+                (Some(_), Some(_)) => return Err(conflict(format!("ambiguous constant path {name}"))),
+                (Some(reference), None) => (reference, None),
+                (None, Some(reference)) => (reference, Some(path.segments.last().unwrap().ident.clone())),
+                (None, None) => return Err(missing(format!("no constant named {name}"))),
+            };
+            if let Some(hash) = (self.bind)(reference)? {
+                let symbol = format_ident!("Constant_{hash}");
+                *path = match variant {
+                    Some(variant) => syn::parse_quote!(#symbol::#variant),
+                    None => syn::parse_quote!(#symbol),
+                };
+                self.changed = true;
+            }
+            Ok(())
+        }
+    }
+
+    impl VisitMut for Constants<'_, '_> {
+        fn visit_path_mut(&mut self, path: &mut syn::Path) {
+            if path.leading_colon.is_none()
+                && path.segments.first().is_some_and(|part| part.ident == "constant")
+                && path.segments.len() >= 3
+                && path.segments.iter().all(|part| part.arguments.is_empty())
+            {
+                if let Err(error) = self.resolve(path) {
+                    self.error.get_or_insert(error);
+                }
+            } else {
+                visit_mut::visit_path_mut(self, path);
+            }
+        }
+    }
+
+    if !has_authored_constant(source)? {
+        return Ok(None);
+    }
+    let mut body: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+    let mut visit = Constants { catalog, bind, error: None, changed: false };
+    visit.visit_block_mut(&mut body);
+    if let Some(error) = visit.error {
+        return Err(error);
+    }
+    Ok(visit.changed.then(|| quote!(#body).to_string()))
 }
 
 fn selected_structure<'a>(
@@ -562,6 +704,7 @@ fn local_id(operation: &Operation) -> Option<(&str, Table)> {
         Operation::PutFunction { id, .. } => Some((id, Table::Functions)),
         Operation::PutInterface { id, .. } => Some((id, Table::Interfaces)),
         Operation::PutStructure { id, .. } => Some((id, Table::Structures)),
+        Operation::PutConstant { id, .. } | Operation::PutEnum { id, .. } => Some((id, Table::Constants)),
         _ => None,
     }
 }
@@ -587,7 +730,7 @@ fn references_in_ir(node: &Value, name: &str, callback: &mut impl FnMut(&Value))
     }
 }
 
-fn local_references<'a>(operation: &'a Operation, catalog: &'a StructureCatalog) -> Result<Vec<(&'a str, Table)>> {
+fn local_references<'a>(operation: &'a Operation, catalog: &'a AuthoringCatalog) -> Result<Vec<(&'a str, Table)>> {
     fn push<'a>(reference: &'a Reference, table: Table, refs: &mut Vec<(&'a str, Table)>) {
         if let Reference::Local { local } = reference {
             refs.push((local, table));
@@ -606,6 +749,7 @@ fn local_references<'a>(operation: &'a Operation, catalog: &'a StructureCatalog)
                         "callee_impl_hash" => Table::Functions,
                         "required_contract_hash" => Table::Contracts,
                         "struct_impl_hash" => Table::Structures,
+                        "constant_hash" => Table::Constants,
                         _ => {
                             pins(child, refs)?;
                             continue;
@@ -640,12 +784,19 @@ fn local_references<'a>(operation: &'a Operation, catalog: &'a StructureCatalog)
         } => {
             push(provided_contract, Table::Contracts, &mut refs);
             for name in authored_structure_names(signature).map_err(crate::validation)? {
-                push(selected_structure(catalog, &name, (arch, os))?, Table::Structures, &mut refs);
+                push(selected_structure(&catalog.structures, &name, (arch, os))?, Table::Structures, &mut refs);
+            }
+            for name in authored_constant_names(signature).map_err(crate::validation)? {
+                push(required_constant(&catalog.constants, &name)?, Table::Constants, &mut refs);
             }
             if let Some(source) = canonical_body.as_str() {
                 for name in native_record::authored_names(source)? {
-                    push(selected_structure(catalog, &name, (arch, os))?, Table::Structures, &mut refs);
+                    push(selected_structure(&catalog.structures, &name, (arch, os))?, Table::Structures, &mut refs);
                 }
+                visit_authored_constants(source, &catalog.constants, &mut |reference| {
+                    push(reference, Table::Constants, &mut refs);
+                    Ok(None)
+                })?;
             }
             pins(canonical_body, &mut refs)?;
         }
@@ -701,6 +852,7 @@ impl Locals {
                         "callee_impl_hash" => Table::Functions,
                         "required_contract_hash" => Table::Contracts,
                         "struct_impl_hash" => Table::Structures,
+                        "constant_hash" => Table::Constants,
                         _ => {
                             self.rewrite_ir(child)?;
                             continue;
@@ -727,7 +879,7 @@ fn put(
     baseline: &Package,
     operation: &Operation,
     locals: &Locals,
-    catalog: &StructureCatalog,
+    catalog: &AuthoringCatalog,
     dependencies: &[&llmlang_spg::Tables],
 ) -> Result<String> {
     match operation {
@@ -808,12 +960,19 @@ fn put(
             let provided = locals.resolve(provided_contract, Table::Contracts)?;
             let resolved = authored_structure_names(signature).map_err(crate::validation)?
                 .into_iter().map(|name| {
-                    let hash = locals.resolve(selected_structure(catalog, &name, (arch, os))?, Table::Structures)?;
+                    let hash = locals.resolve(selected_structure(&catalog.structures, &name, (arch, os))?, Table::Structures)?;
                     Ok((name, hash))
                 }).collect::<Result<BTreeMap<_, _>>>()?;
-            let parsed = parse_authored_function_signature(&package.manifest, signature, |name| {
-                Ok(resolved[name].clone())
-            }).map_err(|error| invalid(error.to_string()))?;
+            let resolved_constants = authored_constant_names(signature).map_err(crate::validation)?
+                .into_iter().map(|name| {
+                    let hash = locals.resolve(required_constant(&catalog.constants, &name)?, Table::Constants)?;
+                    Ok((name, hash))
+                }).collect::<Result<BTreeMap<_, _>>>()?;
+            let parsed = parse_authored_function_signature_with_constants(
+                &package.manifest, signature,
+                |name| Ok(resolved[name].clone()),
+                |name| Ok(resolved_constants[name].clone()),
+            ).map_err(|error| invalid(error.to_string()))?;
             if let Some(import) = c_import {
                 if !canonical_body.is_null() {
                     return Err(invalid("a C import cannot also have a source body"));
@@ -836,10 +995,17 @@ fn put(
             if structure_edition(package) {
                 if let Some(source) = body.as_str() {
                     if let Some(canonical) = native_record::canonicalize(source, &mut |name| {
-                        locals.resolve(selected_structure(catalog, name, (arch, os))?, Table::Structures)
+                        locals.resolve(selected_structure(&catalog.structures, name, (arch, os))?, Table::Structures)
                     })? {
                         body = json!(canonical);
                     }
+                }
+            }
+            if let Some(source) = body.as_str() {
+                if let Some(canonical) = visit_authored_constants(source, &catalog.constants, &mut |reference| {
+                    locals.resolve(reference, Table::Constants).map(Some)
+                })? {
+                    body = json!(canonical);
                 }
             }
             if let Some(source) = body.as_str() {
@@ -895,6 +1061,12 @@ fn put(
             )?;
             Ok(identity)
         }
+        Operation::PutConstant { name, kind, value, .. } => package.stage_constant(
+            name, &llmlang_spg::constant::Declaration::Literal { kind: kind.clone(), value: value.clone() },
+        ).map_err(crate::validation),
+        Operation::PutEnum { name, copy_policy, variants, .. } => package.stage_constant(
+            name, &llmlang_spg::constant::Declaration::Enum { copy_policy: *copy_policy, variants: variants.clone() },
+        ).map_err(crate::validation),
         Operation::PutStructure {
             name, fields, parents, copy_policy, contract_hash, cleanup, resource, ..
         } => {
@@ -1001,7 +1173,7 @@ fn references_to(
         let pin = match table {
             Table::Contracts => Some("required_contract_hash"),
             Table::Functions => Some("callee_impl_hash"),
-            Table::Interfaces | Table::Structures => None,
+            Table::Interfaces | Table::Structures | Table::Constants => None,
         };
         let mut found_in_ir = false;
         if let Some(pin) = pin {
@@ -1123,7 +1295,20 @@ pub(crate) fn apply<'a>(
     if named_structure_bodies && !structure_edition(&candidate) {
         return Err(invalid("named record construction requires the callable-effects edition"));
     }
-    let dependencies = if named_structure_types || named_structure_bodies || operations.iter().any(|op| matches!(op,
+    let named_constants = operations.iter().try_fold(false, |found, operation| match operation {
+        Operation::PutFunction { signature, canonical_body, .. } => Ok::<_, ServerError>(found
+            || !authored_constant_names(signature).map_err(crate::validation)?.is_empty()
+            || canonical_body.as_str().map(has_authored_constant).transpose()?.unwrap_or(false)),
+        _ => Ok(found),
+    })?;
+    if !llmlang_spg::constant::supports(&candidate.manifest.language_version)
+        && (named_constants || operations.iter().any(|operation| matches!(operation,
+            Operation::PutConstant { .. } | Operation::PutEnum { .. }
+        )))
+    {
+        return Err(invalid("constants require the SIMD or callable-effects edition"));
+    }
+    let dependencies = if named_structure_types || named_structure_bodies || named_constants || operations.iter().any(|op| matches!(op,
         Operation::PutStructure { .. } | Operation::PutStateContract { .. }
     )) {
         dependencies(&candidate.manifest)?
@@ -1261,8 +1446,10 @@ pub(crate) fn apply<'a>(
                 identity,
                 expected_hash,
             } => {
-                if table == Table::Structures {
-                    return Err(invalid("retained structure declarations cannot be removed"));
+                match table {
+                    Table::Structures => return Err(invalid("retained structure declarations cannot be removed")),
+                    Table::Constants => return Err(invalid("retained constant declarations cannot be removed")),
+                    _ => {}
                 }
                 let current = row(&candidate, table, &identity)?;
                 check_expected(
@@ -1323,7 +1510,9 @@ pub(crate) fn apply<'a>(
             | Operation::PutContract { .. }
             | Operation::PutStateContract { .. }
             | Operation::PutInterface { .. }
-            | Operation::PutStructure { .. } => {}
+            | Operation::PutStructure { .. }
+            | Operation::PutConstant { .. }
+            | Operation::PutEnum { .. } => {}
         }
     }
     for ((_, identity), table) in removed {

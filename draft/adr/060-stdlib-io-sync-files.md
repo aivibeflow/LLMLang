@@ -123,7 +123,9 @@ at the library boundary. A target-bound `stdlib.File` structure owns
 the live descriptor. Its resource declaration controls construction and
 release, and automatic cleanup covers early exits after acquisition.
 Explicit close consumes the owner and attempts the syscall once, including
-when the syscall reports an error. Historical `stdlib` 0.6.0 uses the
+when the syscall reports an error. Version 0.9.0 declares its tagged I/O
+value types as package enums in the constants table. Earlier structure-backed enum declarations remain readable under their original profile.
+Historical `stdlib` 0.6.0 uses the
 original five typed builtin interfaces and its native owner.
 
 The release gate includes end-to-end coverage for file access and creation
