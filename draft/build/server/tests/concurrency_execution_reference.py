@@ -228,7 +228,7 @@ def ordered_fetch_add_fixtures():
     publish = {**write, "name": "publish", "location": "flag"}
     result = {"locations": {"flag": 0, "payload": 0}, "start_failure_result": -1,
               "result": result_expression(["ready", "data"])}
-    orders = ("relaxed", "acquire", "release", "acq_rel")
+    orders = ("relaxed", "acquire", "release", "acq_rel", "seq_cst")
     for fetch in orders:
         for store in ("relaxed", "release", "seq_cst"):
             yield {**result, "threads": [
@@ -254,6 +254,26 @@ def ordered_fetch_add_fixtures():
             "threads": [[{**ready, "kind": "fetch_add", "order": fetch, "value": 1},
                          {**ready, "name": "wrapped", "order": "relaxed"}], []],
             "result": {"read": "wrapped"}, "start_failure_result": -1,
+        }
+
+
+def seq_cst_fetch_add_echo_fixtures():
+    store = {"kind": "store", "name": "worker:0", "location": "x", "order": "seq_cst", "value": 1}
+    peer = {"kind": "load", "name": "parent:peer", "location": "x", "order": "seq_cst"}
+    echo = {**peer, "name": "worker:echo", "location": "z", "order": "acquire"}
+    for order in ("seq_cst", "acq_rel"):
+        yield {
+            "locations": {"x": 0, "y": 0, "z": 2}, "start_failure_result": -1,
+            "threads": [
+                [store, {"kind": "fetch_add", "name": "worker:old", "location": "y", "order": order,
+                         "value": 1}, echo],
+                [{**store, "name": "parent:0", "location": "y"}, peer,
+                 {**store, "name": "parent:2", "location": "z", "order": "release",
+                  "value": {"read": "parent:peer", "add": 0}}],
+            ],
+            "result": {"op": "add",
+                       "left": {"op": "multiply", "left": {"constant": 3}, "right": {"read": "worker:old"}},
+                       "right": {"read": "worker:echo"}},
         }
 
 
@@ -315,6 +335,7 @@ def fixtures():
     yield from copy_store_fixtures()
     yield from compare_dependency_fixtures()
     yield from ordered_fetch_add_fixtures()
+    yield from seq_cst_fetch_add_echo_fixtures()
 
 
 def witness_row(witness):

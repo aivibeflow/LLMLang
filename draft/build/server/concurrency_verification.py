@@ -53,8 +53,6 @@ def event(row):
     if kind == "load":
         return model.Load(*args, order)
     if kind == "fetch_add":
-        if order not in (model.Order.RELAXED, model.Order.ACQUIRE, model.Order.RELEASE, model.Order.ACQ_REL):
-            raise model.UnsupportedFixture(f"invalid access order for {row['name']}")
         return model.FetchAdd(*args, row["value"] % I64_MODULUS, order)
     if kind == "store":
         value = row["value"]

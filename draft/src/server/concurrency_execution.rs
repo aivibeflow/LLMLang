@@ -362,15 +362,7 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                         Access::Store { .. },
                         Some(order @ (Order::Relaxed | Order::Release | Order::SeqCst)),
                     )
-                    | (
-                        Access::FetchAdd { .. },
-                        Some(
-                            order @ (Order::Relaxed
-                            | Order::Acquire
-                            | Order::Release
-                            | Order::AcqRel),
-                        ),
-                    )
+                    | (Access::FetchAdd { .. }, Some(order))
                     | (Access::Fence, Some(order @ (Order::Release | Order::Acquire))) => {
                         (access, order)
                     }
@@ -949,6 +941,47 @@ mod tests {
     }
 
     #[test]
+    fn seq_cst_fetch_add_orders_both_components_as_one_event() {
+        let mut fixture = json!({
+            "locations": {"x": 0, "y": 0},
+            "threads": [
+                [
+                    {"kind": "store", "name": "write-x", "location": "x", "order": "seq_cst", "value": 1},
+                    {"kind": "fetch_add", "name": "add-y", "location": "y", "order": "seq_cst", "value": 1},
+                ],
+                [
+                    {"kind": "store", "name": "write-y", "location": "y", "order": "seq_cst", "value": 1},
+                    {"kind": "load", "name": "read-x", "location": "x", "order": "seq_cst"},
+                ],
+            ],
+            "result": {"read": "add-y"},
+            "start_failure_result": -1,
+        });
+        let result = outcomes(&execution(fixture.clone())).unwrap();
+        let zero = result[&0].as_ref().unwrap();
+        assert_eq!(
+            json!(zero.rf),
+            json!([["add-y", "init:y"], ["read-x", "write-x"]])
+        );
+        assert_eq!(
+            json!(zero.sc),
+            json!(["write-x", "add-y", "write-y", "read-x"])
+        );
+
+        fixture["threads"][0][1]["order"] = json!("acq_rel");
+        let control = outcomes(&execution(fixture)).unwrap();
+        let both_initial = control[&0].as_ref().unwrap();
+        assert_eq!(
+            json!(both_initial.rf),
+            json!([["add-y", "init:y"], ["read-x", "init:x"]])
+        );
+        assert_eq!(
+            json!(both_initial.sc),
+            json!(["write-y", "read-x", "write-x"])
+        );
+    }
+
+    #[test]
     fn fetch_add_returns_the_old_value_and_wraps_the_write() {
         let results = outcomes(&execution(json!({
             "locations": {"x": i64::MAX},
@@ -1284,7 +1317,7 @@ mod tests {
             Ok::<_, serde_json::Error>(count)
         })
         .unwrap();
-        assert_eq!(count, 38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 44);
+        assert_eq!(count, 38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 59 + 2);
         println!("Compared {count} executions and exact first witnesses");
     }
 }

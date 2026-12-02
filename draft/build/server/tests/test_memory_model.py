@@ -78,7 +78,9 @@ def sc_interleavings(fixture):
     """Execute all interleavings directly using the most recent write per location."""
     memory = {loc.name: (f"init:{loc.name}", loc.initial) for loc in fixture.locations}
     orders = {name: (origin,) for name, (origin, _) in memory.items()}
-    readers = [op.name for thread in fixture.threads for op in thread if isinstance(op, Load)]
+    modulus = {loc.name: 1 << (8 * loc.width) for loc in fixture.locations}
+    readers = [op.name for thread in fixture.threads for op in thread
+               if isinstance(op, (Load, FetchAdd))]
 
     def execute(positions, memory, mo, rf, observed):
         finished = True
@@ -90,13 +92,17 @@ def sc_interleavings(fixture):
             event = thread[index]
             next_positions = positions.copy()
             next_positions[thread_id] += 1
-            if isinstance(event, Load):
-                origin, value = memory[event.location]
-                yield from execute(next_positions, memory, mo, {**rf, event.name: origin},
-                                   {**observed, event.name: value})
-            else:
-                yield from execute(next_positions, {**memory, event.location: (event.name, event.value)},
-                                   {**mo, event.location: (*mo[event.location], event.name)}, rf, observed)
+            next_memory, next_mo, next_rf, next_observed = memory, mo, rf, observed
+            location = event.location
+            origin, old = memory[location]
+            if isinstance(event, (Load, FetchAdd)):
+                next_rf = {**rf, event.name: origin}
+                next_observed = {**observed, event.name: old}
+            if isinstance(event, (Store, FetchAdd)):
+                written = (old + event.value) % modulus[location] if isinstance(event, FetchAdd) else event.value
+                next_memory = {**memory, location: (event.name, written)}
+                next_mo = {**mo, location: (*mo[location], event.name)}
+            yield from execute(next_positions, next_memory, next_mo, next_rf, next_observed)
         if finished:
             yield (tuple(sorted(mo.items())), tuple((name, rf[name]) for name in readers),
                    tuple((name, observed[name]) for name in readers))
@@ -192,10 +198,10 @@ class MemoryModelTest(unittest.TestCase):
 
     def test_sc_witnesses_match_exhaustive_interleavings(self):
         locations = (atomic("x"), atomic("y"))
-        instructions = tuple(product((Load, Store), ("x", "y")))
+        instructions = tuple(product((Load, Store, FetchAdd), ("x", "y")))
         for layout in product(instructions, repeat=4):
-            ops = tuple(kind(f"e{index}", loc, index + 1, SC)
-                        if kind is Store else kind(f"e{index}", loc, SC)
+            ops = tuple(kind(f"e{index}", loc, SC)
+                        if kind is Load else kind(f"e{index}", loc, index + 1, SC)
                         for index, (kind, loc) in enumerate(layout))
             fixture = Fixture(locations, (ops[:2], ops[2:]))
             actual = {(w.mo, w.rf, w.observations) for w in explore(fixture)}

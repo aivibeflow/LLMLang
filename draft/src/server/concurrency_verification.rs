@@ -238,12 +238,8 @@ fn variant<'a>(arm: &'a syn::Arm, variant: &str) -> Option<&'a Pat> {
 
 fn fetch_add(name: String, call: &ExprCall, cells: &BTreeMap<String, i64>) -> Option<Value> {
     let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
-    let ordering = order(ordering)?;
-    if !matches!(ordering, "relaxed" | "acquire" | "release" | "acq_rel") {
-        return None;
-    }
     Some(json!({"kind": "fetch_add", "name": name, "location": location(target, cells)?,
-        "value": integer(value)?, "order": ordering}))
+        "value": integer(value)?, "order": order(ordering)?}))
 }
 
 fn compare_exchange(

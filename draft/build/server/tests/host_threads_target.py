@@ -271,6 +271,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     wrapping_committed = client.call("commit_workspace", scope(wrapping))
 
     ordered_fetch_add_snapshots = check_ordered_fetch_add(client, author, source)
+    sc_fetch_add_snapshots = check_seq_cst_fetch_add(client, author)
     fence_snapshots = check_atomic_fences(client, author, source)
     comparison_snapshots = check_atomic_comparisons(client, author)
     sc_comparison_snapshots = check_seq_cst_comparison_failures(client, author)
@@ -287,6 +288,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             (relay_committed, "concurrent_relay.probe", [-1, 0, 1, 3, 5]),
             (wrapping_committed, "concurrent_wrapping_rmw.probe", [-(1 << 63), -1, (1 << 63) - 1]),
             *ordered_fetch_add_snapshots,
+            *sc_fetch_add_snapshots,
             *fence_snapshots,
             *comparison_snapshots,
             *sc_comparison_snapshots,
@@ -340,15 +342,70 @@ def check_ordered_fetch_add(client, author, source):
 
     nonliteral = source.replace(
         load_flag, load_flag + "\n            builtin::atomic_fetch_add_i64(&flag, ready, AcqRel);")
-    for label, body in (
-        ("concurrent_ordered_fetch_add_seq_cst", writes_publication.replace("RMW_ORDER", "SeqCst")),
-        ("concurrent_ordered_fetch_add_nonliteral", nonliteral),
-    ):
-        refused = client.call("commit_workspace", scope(author(label, body, "result >= -1")), succeeds=False)
-        assert refused["code"] == "VerificationFailed", refused
-        report = refused["verification"]["report"]["report"]
-        assert report["unsupported"] and not report.get("concurrency_checks"), report
+    refused = client.call("commit_workspace", scope(author("concurrent_ordered_fetch_add_nonliteral",
+                                                          nonliteral, "result >= -1")), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    report = refused["verification"]["report"]["report"]
+    assert report["unsupported"] and not report.get("concurrency_checks"), report
+    return snapshots
 
+
+def check_seq_cst_fetch_add(client, author):
+    source = """{
+        let x = builtin::atomic_new_i64(0i64);
+        let y = builtin::atomic_new_i64(0i64);
+        let z = builtin::atomic_new_i64(2i64);
+        match builtin::thread_run_scoped_i64(|| {
+            builtin::atomic_store_i64(&x, 1i64, SeqCst);
+            let old = builtin::atomic_fetch_add_i64(&y, 1i64, RMW_ORDER);
+            let echo = builtin::atomic_load_i64(&z, Acquire);
+            3i64 * old + echo
+        }, || {
+            builtin::atomic_store_i64(&y, 1i64, SeqCst);
+            let peer = builtin::atomic_load_i64(&x, SeqCst);
+            builtin::atomic_store_i64(&z, peer, Release);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+    snapshots = []
+    for order, label, results, excluded, peer_source, total_order in (
+        ("SeqCst", "concurrent_seq_cst_fetch_add", [-1, 1, 2, 3, 4, 5], 1, "worker:0",
+         ["worker:0", "worker:old", "parent:0", "parent:peer"]),
+        ("AcqRel", "concurrent_acq_rel_fetch_add_control", [-1, 0, 1, 2, 3, 4, 5], 0, "init:x",
+         ["parent:0", "parent:peer", "worker:0"]),
+    ):
+        body = source.replace("RMW_ORDER", order)
+        workspace = author(label, body, " or ".join(f"result == {value}" for value in results))
+        verification = client.call("verify_workspace", scope(workspace))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        assert all(row["possible_results"] == results for row in checks), checks
+        for row in checks:
+            fetch = row["execution"]["threads"][0][1]
+            assert fetch == {"kind": "fetch_add", "name": "worker:old", "location": "y", "value": 1,
+                             "order": "seq_cst" if order == "SeqCst" else "acq_rel"}, fetch
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
+        rejected = client.call("commit_workspace", scope(author(f"{label}_witness", body, f"result != {excluded}")),
+                               succeeds=False)
+        failures = rejected["verification"]["failures"]
+        assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), rejected
+        witness = failures[0]["evidence"]["witness"]
+        assert dict(witness["rf"]) == {
+            "worker:old": "init:y", "worker:echo": "parent:2", "parent:peer": peer_source,
+        }, witness
+        assert dict(witness["mo"])["y"] == ["init:y", "worker:old", "parent:0"], witness
+        assert witness["sc"] == total_order, witness
+        assert ["parent:2", "worker:echo"] in witness["sw"], witness
+
+    nonliteral = source.replace("1i64, RMW_ORDER", "1i64 + 0i64, SeqCst")
+    refused = client.call("commit_workspace", scope(author("concurrent_seq_cst_fetch_add_nonliteral",
+                                                          nonliteral, "result >= -1")), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    report = refused["verification"]["report"]["report"]
+    assert report["unsupported"] and not report.get("concurrency_checks"), report
     return snapshots
 
 

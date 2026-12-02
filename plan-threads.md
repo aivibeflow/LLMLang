@@ -301,11 +301,14 @@ for thread-start failure separately. The source subset uses stores of
 literals or earlier named loads with optional checked I64 literal
 arithmetic. Addition accepts the literal on either side. Subtraction
 takes the load value on the left. The profile also supports literal
-fetch-add in Relaxed, Acquire, Release, and AcqRel order, release and
-acquire fences, and checked scalar result arithmetic. It admits at
-most six atomic events. The fixture checks the acquire and release
-halves of AcqRel fetch-add in separate publication cases. It checks
-that a relaxed fetch-add relays a release to an acquire and that a
+fetch-add in Relaxed, Acquire, Release, AcqRel, and SeqCst order,
+release and acquire fences, and checked scalar result arithmetic. It
+admits at most six atomic events. The fixture checks the acquire and
+release halves of AcqRel fetch-add in separate publication cases. In a
+store-buffering fixture, the SeqCst fetch-add prevents both threads from
+observing the initial values. The AcqRel control permits this outcome.
+The fixture also checks that a relaxed fetch-add relays a release to an
+acquire and that a
 same-value relaxed store between the release and the fetch-add breaks the
 sequence. It also checks wrapping arithmetic and the old value returned
 by fetch-add. A release fence before a relaxed flag store synchronizes

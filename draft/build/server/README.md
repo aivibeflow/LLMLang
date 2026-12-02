@@ -1030,11 +1030,12 @@ named loads, literal stores, fetch-add with a literal delta, strong and
 weak compare exchange with literal operands, standalone release and
 acquire fences, the child's checked result arithmetic, and the declared
 start-failure value. The fetch-add orders in this profile are Relaxed,
-Acquire, Release, and AcqRel. A fetch-add wraps at 64 bits and its named
-result observes the immediately preceding write in modification order.
-A successful comparison adds one RMW to modification order. Its write
-depends on the read that establishes the comparison's success. A mismatched or spuriously failing comparison uses
-its failure ordering, and its witness records the read without a write.
+Acquire, Release, AcqRel, and SeqCst. A fetch-add wraps at 64 bits. Its
+named result observes the immediately preceding write in modification
+order. A successful comparison adds one RMW to modification order. Its
+write depends on the read that establishes the comparison's success. A
+mismatched or spuriously failing comparison uses its failure ordering,
+and its witness records the read without a write.
 A named comparison result exposes `.observed` in the worker's result
 arithmetic and `.success` as a condition selecting a result expression.
 Both fields can be bound to immutable locals. The model evaluates both
