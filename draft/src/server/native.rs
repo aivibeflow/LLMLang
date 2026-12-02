@@ -1417,6 +1417,7 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         }
     } else {
         let mut body = prepared_body(package, row, catalog)?;
+        super::native_region::check_read_provider(package, &signature.typed, &body)?;
         if calls.package.is_some() && source.contains("region_admit") {
             super::native_region::check_local_fields(&mut body)?;
         }
@@ -2678,6 +2679,9 @@ pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Re
 }
 
 pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
+    if let Some(region) = super::native_region::signature_type(kind)? {
+        return Ok(region);
+    }
     if let Some(hash) = kind.get("constant_hash").and_then(Value::as_str) {
         if !llmlang_spg::constant::supports(version) {
             return Err(validation("enum constants are unavailable in this language edition"));

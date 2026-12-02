@@ -239,10 +239,13 @@ fn project(
             )?;
         }
     }
-    let unsupported_state = rows(report, "unsupported").filter(|check| check["kind"] == "state_contract");
+    let unsupported_state = rows(report, "unsupported").filter(|check| {
+        matches!(check["kind"].as_str(), Some("state_contract" | "managed_region_update"))
+    });
     let state_checks = unsupported_state
         .chain(rows(report, "state_construction_checks"))
-        .chain(rows(report, "state_mutation_checks"));
+        .chain(rows(report, "state_mutation_checks"))
+        .chain(rows(report, "managed_region_checks"));
     for check in state_checks {
         let Some(implementation) = check["implementation_hash"].as_str() else {
             continue;
@@ -254,6 +257,13 @@ fn project(
                 "callee_impl_hash": check["callee_impl_hash"],
                 "step": check["step"], "writes": check["writes"], "reads": check["reads"],
             });
+            if check["kind"] == "managed_region_update" {
+                context["phase"] = check["phase"].clone();
+                context["role_mapping"] = check["role_mapping"].clone();
+                if let Some(range) = check.get("input_range") {
+                    context["input_range"] = range.clone();
+                }
+            }
             if let Some(required) = check.get("required_contract_hash") {
                 context["required_contract_hash"] = required.clone();
             }
