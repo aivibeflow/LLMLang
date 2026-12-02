@@ -1612,6 +1612,35 @@ fn check_offload_target(signature: &llmlang_spg::FunctionSignature) -> Result<()
     Err(validation("task offload requires a concrete synchronous provider returning I64 and taking only scalar arguments"))
 }
 
+fn is_direct_safe_i64_identity(callee: &Value, signature: &llmlang_spg::FunctionSignature) -> bool {
+    let typed = &signature.typed;
+    if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        || typed.get("type_parameters").is_some()
+        || typed["safety"] != "safe"
+        || typed["result"] != "I64"
+        || callee.get("c_import").is_some()
+    {
+        return false;
+    }
+    let Some([parameter]) = typed["parameters"].as_array().map(Vec::as_slice) else {
+        return false;
+    };
+    let Some(name) = parameter["name"].as_str() else { return false };
+    if parameter["type"] != "I64" {
+        return false;
+    }
+    let Some(body) = callee["canonical_body"].as_str()
+        .and_then(|source| syn::parse_str::<syn::Block>(source).ok()) else {
+        return false;
+    };
+    let [syn::Stmt::Expr(Expr::Return(returned), Some(_))] = body.stmts.as_slice() else {
+        return false;
+    };
+    returned.attrs.is_empty()
+        && matches!(returned.expr.as_deref(), Some(Expr::Path(path))
+            if path.attrs.is_empty() && path.qself.is_none() && path.path.is_ident(name))
+}
+
 pub(super) fn interface_call<'a>(name: &str, catalog: &'a Catalog) -> Result<&'a InterfaceBinding> {
     let mut matches = catalog.values().filter(|binding| {
         let (namespace, symbol) = binding.pin.name.rsplit_once('.').unwrap();
@@ -1781,7 +1810,9 @@ fn resolve_source(
                     | "task_fiber_wait_cancel_forced" | "task_fiber_cancel_current")
                 && host_thread::primitive(package, callee, target)?
                     .is_some_and(|primitive| primitive.name == name);
-            if !transfer_safe_operation {
+            let scalar_identity = movable && !movable_entry && namespace != BUILTIN
+                && is_direct_safe_i64_identity(callee, &signature);
+            if !transfer_safe_operation && !scalar_identity {
                 return Err(validation("movable fiber requires an explicitly movable direct provider"));
             }
         }

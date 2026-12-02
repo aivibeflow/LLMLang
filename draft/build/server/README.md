@@ -811,7 +811,9 @@ A synchronous function can run a movable entry with
 `builtin::task_run_movable_fiber_i64(|| package::entry())`. The entry
 has signature `() -> I64 effects(suspends, movable)`. Its suspended
 frames admit scalar parameters and results, scalar locals and calls to
-explicitly movable direct providers. Before a call that may park the fiber, an unlabeled
+explicitly movable direct providers. A frame can also call a directly
+bound `safe (value: I64) -> I64` provider whose whole body
+returns its parameter as `{ return value; }`. Before a call that may park the fiber, an unlabeled
 nested block of the form `{ let borrowed = &value; *borrowed }` may read
 an existing scalar through a shared reference. A mutable reference in
 `{ let borrowed = &mut value; *borrowed = replacement; *borrowed }`

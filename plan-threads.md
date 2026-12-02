@@ -285,6 +285,10 @@ The mutable form also permits one write from a scalar literal or local
 before copying the new value out of the block.
 The exact hosted cancellation exit may precede the block because its
 continuing path does not park. Other calls end the allowed prefix.
+The resolver also admits a directly bound synchronous I64 identity
+helper with an explicit safe signature within a movable frame. The source fixture calls it
+after handoff and rejects an ordinary arithmetic helper outside the
+recognized body shape.
 The [C archive fixture](draft/build/server/tests/c_import_target.py)
 rejects a movable C import signature and a call to a bound C import
 from a movable frame. The same archive links for synchronous callers.

@@ -75,6 +75,9 @@ def author(client, builtin):
             builtin::task_yield().await;
             if builtin::task_completion_is_ready(&completion) { 29i64 } else { -3i64 }
         }"""), *bind("cancel_peer"),
+        function("i64_identity", "safe (value: I64) -> I64", "{ return value; }"), *bind("i64_identity"),
+        function("i64_arithmetic", "safe (value: I64) -> I64",
+                 "{ return value + 1; }"), *bind("i64_arithmetic"),
         function("move_at_depth", "(depth: I64, input: I64) -> I64 effects(suspends, movable)", """{
             if depth == 0i64 {
                 builtin::task_fiber_cancel_current();
@@ -97,7 +100,8 @@ def author(client, builtin):
                     && builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_switch_worker() && !builtin::task_fiber_wait_cancel()
                     && !builtin::task_fiber_cancel_current() {
-                    if positive { value } else { -value }
+                    let copied = pinned_fiber::i64_identity(value);
+                    if positive { copied } else { -copied }
                 } else {
                     -100i64
                 }
@@ -250,6 +254,12 @@ def author(client, builtin):
          "{ 0i64 }", "movable fiber cancellation request borrows are synchronous parameter types"),
         ("movable-calls-pinned", "() -> I64 effects(suspends, movable)",
          "{ pinned_fiber::entry() }", "movable fiber requires an explicitly movable direct provider"),
+        ("movable-calls-unproven-ordinary-helper", "(value: I64) -> I64 effects(suspends, movable)",
+         "{ pinned_fiber::i64_arithmetic(value) }", "movable fiber requires an explicitly movable direct provider"),
+        ("ordinary-helper-as-movable-entry", "() -> I64", """{
+            builtin::task_run_movable_fiber_i64(|| pinned_fiber::i64_identity(1i64));
+            0i64
+        }""", "fiber entry requires a zero-argument closure calling a declared suspending provider"),
         ("movable-calls-unadmitted-host-primitive", "() -> I64 effects(suspends, movable)",
          "{ builtin::libc_errno_get(); 0i64 }",
          "movable fiber requires an explicitly movable direct provider"),
