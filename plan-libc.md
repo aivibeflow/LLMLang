@@ -58,6 +58,11 @@ and LLMLang `I64`. The [C fixture](draft/build/server/tests/fixtures/libc_seek.c
 checks 64-bit and negative relative offsets, the resulting read position,
 and `EINVAL`, `EBADF`, and `ESPIPE` at `O0` and `O3`.
 
+The [fixed-arity openat fixture](draft/build/server/tests/fixtures/libc_openat.c)
+checks directory-relative creation and reopen, mode after umask,
+`O_CLOEXEC`, and the selected error slot for `EEXIST`, `ENOENT`, and
+`EBADF`. The generated Linux x86-64 library and host C run at `O0` and `O3`.
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.

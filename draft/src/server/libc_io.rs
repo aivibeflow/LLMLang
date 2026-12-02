@@ -36,6 +36,12 @@ impl Primitive {
                 "fd, offset, whence",
                 "(fd: I32, offset: I64, whence: I32) -> I64",
             ),
+            "libc_linux_openat" => (
+                "libc_linux_openat",
+                Some(257),
+                "dirfd, path, flags, mode",
+                "(dirfd: I32, path: CConstPtr<U8>, flags: I32, mode: U16) -> I64",
+            ),
             "libc_errno_location" => ("libc_errno_location", None, "", "() -> CMutPtr<I32>"),
             "libc_errno_get" => ("libc_errno_get", None, "", "() -> I32"),
             "libc_errno_set" => ("libc_errno_set", None, "value", "(value: I32) -> Unit"),
@@ -51,6 +57,7 @@ impl Primitive {
 
     pub fn arity(self) -> usize {
         match self.name {
+            "libc_linux_openat" => 4,
             "libc_linux_read" | "libc_linux_write" | "libc_linux_lseek" => 3,
             "libc_linux_close" | "libc_errno_set" => 1,
             _ => 0,
@@ -90,6 +97,15 @@ impl Primitive {
                 "result": "raw Linux returns, including negative errno",
                 "posix_cancellation_point": false,
                 "descriptor_effect": "adjusts the open file description offset on success",
+            });
+        }
+        if self.name == "libc_linux_openat" {
+            return json!({
+                "operation": self.name, "syscall_number": 257,
+                "result": "raw Linux returns, including negative errno",
+                "posix_cancellation_point": false,
+                "descriptor_effect": "returns a new descriptor on success",
+                "premises": "path refers to a readable NUL-terminated byte string for the call",
             });
         }
         if let Some(number) = self.syscall {

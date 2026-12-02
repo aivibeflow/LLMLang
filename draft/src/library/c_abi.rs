@@ -174,9 +174,11 @@ pub enum CTypeAlias {
     #[serde(rename = "ssize_t")]
     SignedSize,
     OffT,
+    ModeT,
     IntPtr,
     VoidPtr,
     ConstVoidPtr,
+    ConstCharPtr,
 }
 
 impl CTypeAlias {
@@ -187,9 +189,11 @@ impl CTypeAlias {
             Self::Size => ("size_t", "U64"),
             Self::SignedSize => ("ssize_t", "I64"),
             Self::OffT => ("off_t", "I64"),
+            Self::ModeT => ("mode_t", "U32"),
             Self::IntPtr => ("int *", "CMutPtr<I32>"),
             Self::VoidPtr => ("void *", "CMutPtr<U8>"),
             Self::ConstVoidPtr => ("const void *", "CConstPtr<U8>"),
+            Self::ConstCharPtr => ("const char *", "CConstPtr<U8>"),
         }
     }
 }

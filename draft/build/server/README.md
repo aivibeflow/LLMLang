@@ -495,6 +495,8 @@ in the header. The `int_ptr`, `void_ptr`, and `const_void_ptr` aliases
 map `int *`, `void *`, and `const void *` to `CMutPtr<I32>`,
 `CMutPtr<U8>`, and `CConstPtr<U8>` respectively. The `off_t` alias
 requires `I64` and checks the signed 64-bit C type in the header.
+The `mode_t` alias checks the unsigned 32-bit type and requires `U32`.
+The `const_char_ptr` alias spells a `CConstPtr<U8>` as `const char *`.
 
 A checked language failure or panic aborts the process at this boundary.
 
@@ -624,8 +626,8 @@ This publishes the exact kernel and errno primitives, the
 `linux.syscalls` interfaces, and the `libc` package. The primitive
 declarations are scoped to Linux x86-64.
 
-Pin the published `libc` snapshot to call `libc::read`, `libc::write`,
-`libc::close`, `libc::lseek`, or `libc::errno_location` from an unsafe
+Pin the published `libc` snapshot to call `libc::openat`, `libc::read`,
+`libc::write`, `libc::close`, `libc::lseek`, or `libc::errno_location` from an unsafe
 block. `linux.syscalls` returns the raw kernel value. The libc bodies
 convert an encoded error to positive `errno` and return `-1`. Success,
 including a short transfer or EOF, preserves `errno`.
@@ -634,6 +636,15 @@ The Linux `lseek` adapter takes a signed offset and the native `SEEK_*`
 origin. It returns the resulting offset and preserves `errno` on
 success. The C header exposes `llmlang_c_lseek(int, off_t, int)`
 with an `off_t` return.
+
+The C export `llmlang_c_openat(int, const char *, int, mode_t)` and
+`libc::openat` require an explicit mode argument. The path must point
+to readable NUL-terminated bytes for the call. The direct Linux syscall
+uses the native directory descriptor and flags and consumes the low
+16 bits of the mode. File creation uses the caller's umask. Success
+returns a descriptor and preserves `errno`. Failure returns `-1` and
+sets the selected `errno` slot. This synchronous boundary has no POSIX
+cancellation point.
 
 The Linux `close` adapter issues one syscall. Linux releases a valid
 descriptor even if the operation reports `EINTR` or a late I/O error.
@@ -649,8 +660,9 @@ slot. All three accessors select the same storage. A raw pointer from
 `errno_location` is valid only in its originating live context.
 
 Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
-generated header provides `llmlang_c_read`, `llmlang_c_write`, `llmlang_c_close`, and
-`llmlang_c_lseek`. It also provides `llmlang_c_errno_location` and the
+generated header provides `llmlang_c_openat`, `llmlang_c_read`,
+`llmlang_c_write`, `llmlang_c_close`, and `llmlang_c_lseek`.
+It also provides `llmlang_c_errno_location` and the
 `LLMLANG_ERRNO` lvalue.
 Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header
 and after including system headers to use `errno` for the same slot.
