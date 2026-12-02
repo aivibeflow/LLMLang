@@ -302,6 +302,42 @@ negation preserve payload bits. `libm` rounds square roots directly in
 the destination format and documents the behavior of its other
 operations. [Math library](../packages/libm/README.md)
 
+### Register assembly insertions
+
+On Linux x86-64, SIMD editions support `cpu_supports(feature) -> Bool`.
+Use a case-sensitive string literal: `"sse2"`, `"sse3"`, `"ssse3"`,
+`"sse4.1"`, `"sse4.2"`, `"sse4a"`, or `"f16c"`. The result reflects the
+current process at runtime. SSE2 is a target baseline, and optional
+extensions use cached CPUID results. F16C also requires XMM and YMM
+state enabled by the operating system.
+
+The form `asm_xmm_u64(template, dst, src) -> U64` puts its operands
+in the low halves of XMM registers and returns the low half of the
+destination. The literal template must be `"pxor {dst}, {src}"` or
+`"extrq {dst}, {src}"`. It executes the instruction directly. Callers
+must establish SSE4a availability and encode a valid control before
+executing `EXTRQ`. `libm::simd_extrq_u64` handles both conditions.
+
+For packed addition, use `asm_xmm_v128(template, dst, src)`. The
+template selects the vector type of both inputs and the returned vector.
+The admitted instructions are `paddb` and `paddusb` for `Vector<U8,16>`,
+`paddw` and `paddsw` for `Vector<I16,8>`, and `paddd` for `Vector<I32,4>`.
+Use a literal such as `"paddusb {dst}, {src}"` with that operand order.
+The vector form also accepts `"pshufb {dst}, {src}"` for
+`Vector<U8,16>` and `"pmulld {dst}, {src}"` for `Vector<I32,4>`.
+Use `asm_reg_u32("crc32 {dst:e}, {src:e}", accumulator, word)` for the
+32-bit CRC-32C update. Callers must establish SSSE3, SSE4.1, or SSE4.2
+support, respectively. All three forms execute directly.
+
+For `Vector<I32,4>` carrying two binary64 bit patterns, the vector form
+also accepts `"unpcklpd {dst}, {src}"`, `"unpckhpd {dst}, {src}"`,
+`"addpd {dst}, {src}"`, and `"haddpd {dst}, {src}"`. The two addition
+templates operate with gradual underflow, masked exceptions, and
+nearest-even rounding. Each addition restores the caller's MXCSR.
+Callers must establish SSE3 before executing `HADDPD`.
+
+See [register assembly semantics](../adr/049-simd-through-builtin.md#sse-intrinsic-coverage).
+
 ### Fixed-width SIMD
 
 LLMLang `1.5.7.0.0` supports `Vector<U8,16>`, `Vector<I16,8>`, and
@@ -310,7 +346,10 @@ LLMLang `1.5.7.0.0` supports `Vector<U8,16>`, `Vector<I16,8>`, and
 borrows of `[T; N]`. Use `libm::simd_load_u8x16(&input)` to load an
 exact block, `libm::simd_add_sat_u8x16(a, b)` to add it with unsigned
 saturation, and `libm::simd_store_u8x16(&mut output, result)` to write
-exactly one block. Calls through `builtin::simd_*` use the same semantics.
+exactly one block. The library implements these transfers by copying typed arrays.
+`vector_from_array(array)` and `vector_to_array(vector)` preserve all
+lane values and their order. The allowed array types are `[U8; 16]`,
+`[I16; 8]`, and `[I32; 4]`.
 The Linux x86-64 backend handles optional CPU features within the
 artifact. [SIMD semantics](../adr/049-simd-through-builtin.md)
 

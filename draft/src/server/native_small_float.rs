@@ -71,76 +71,78 @@ mod llmlang_small_float {
             }
         }
 
-        // Positive encodings are ordered by value up to the largest finite encoding.
-        fn lower_bound(self, too_small: impl Fn(f64) -> bool) -> u16 {
-            let mut low = 0;
-            let mut high = self.max_finite();
-            while low < high {
-                let middle = low + (high - low) / 2;
-                if too_small(self.decode(middle)) {
-                    low = middle + 1;
-                } else {
-                    high = middle;
-                }
-            }
-            low
-        }
-
-        // The value is at or below the upper endpoint. Compare its midpoint to
-        // the exact value (or to the exact square for a square root).
-        fn choose(self, upper: u16, value: f64, midpoint_value: impl Fn(f64) -> f64) -> u16 {
-            if upper == 0 {
-                return 0;
-            }
-            let lower = upper - 1;
-            let midpoint = (self.decode(lower) + self.decode(upper)) * 0.5;
-            let threshold = midpoint_value(midpoint);
-            if value < threshold || (value == threshold && lower & 1 == 0) {
-                lower
-            } else {
-                upper
-            }
-        }
-
         fn encode(self, value: f64) -> u16 {
-            if value.is_nan() {
-                return self.canonical_nan();
+            const FRACTION_BITS: u32 = 52;
+            const FRACTION_MASK: u64 = (1 << FRACTION_BITS) - 1;
+            let bits = value.to_bits();
+            let sign = ((bits >> 63) as u16) * self.sign_bit();
+            let exponent = ((bits >> FRACTION_BITS) & 0x7ff) as i32;
+            let fraction = bits & FRACTION_MASK;
+            let limit = self.max_finite() + 1;
+            let overflow = if self.finite_only { limit } else { sign | limit };
+            if exponent == 0x7ff {
+                return if fraction == 0 { overflow } else { self.canonical_nan() };
             }
-            let sign = if value.is_sign_negative() {
-                self.sign_bit()
+            // Binary64 subnormals are below half of the smallest target subnormal.
+            if exponent == 0 {
+                return sign;
+            }
+
+            let biased = exponent - 1023 + self.exponent_bias();
+            let shift = FRACTION_BITS - self.fraction_bits + (1 - biased).max(0) as u32;
+            if shift > FRACTION_BITS + 1 {
+                return sign;
+            }
+
+            let significand = (1 << FRACTION_BITS) | fraction;
+            let retained = significand >> shift;
+            let midpoint = 1u64 << (shift - 1);
+            let discarded = significand & ((1u64 << shift) - 1);
+            let rounded = retained
+                + u64::from(discarded > midpoint || (discarded == midpoint && retained & 1 != 0));
+            // Adding the implicit bit encodes the low exponent bit and lets a
+            // significand carry promote a subnormal or advance a normal exponent.
+            let encoded = (((biased - 1).max(0) as u64) << self.fraction_bits) + rounded;
+            if encoded >= u64::from(limit) {
+                overflow
             } else {
-                0
-            };
-            let magnitude = value.abs();
-            let maximum = self.max_finite();
-            let largest = self.decode(maximum);
-            if magnitude > largest {
-                let midpoint = largest + (largest - self.decode(maximum - 1)) * 0.5;
-                if magnitude < midpoint || (magnitude == midpoint && maximum & 1 == 0) {
-                    return sign | maximum;
-                }
-                return if self.finite_only {
-                    self.canonical_nan()
-                } else {
-                    sign | (maximum + 1)
-                };
+                sign | encoded as u16
             }
-            let upper = self.lower_bound(|candidate| candidate < magnitude);
-            sign | self.choose(upper, magnitude, |midpoint| midpoint)
         }
 
         fn sqrt(self, bits: u16) -> u16 {
-            let value = self.decode(bits);
-            if value.is_nan() || value < 0.0 {
-                return self.canonical_nan();
-            }
-            if value == 0.0 || !value.is_finite() {
+            let magnitude = bits & (self.sign_bit() - 1);
+            if magnitude == 0 {
                 return bits;
             }
-            // The endpoints and their midpoints have at most 12 significant bits.
-            // Their squares are exact in binary64, including for small subnormals.
-            let upper = self.lower_bound(|candidate| candidate * candidate < value);
-            self.choose(upper, value, |midpoint| midpoint * midpoint)
+            if bits != magnitude || magnitude > self.max_finite() {
+                let infinity = self.exponent_mask() << self.fraction_bits;
+                return if !self.finite_only && bits == infinity {
+                    bits
+                } else {
+                    self.canonical_nan()
+                };
+            }
+
+            let exponent = i32::from(magnitude >> self.fraction_bits);
+            let fraction = u32::from(magnitude & self.fraction_mask());
+            let (significand, exponent) = if exponent == 0 {
+                let shift = self.fraction_bits - fraction.ilog2();
+                (fraction << shift, 1 - self.exponent_bias() - shift as i32)
+            } else {
+                ((1 << self.fraction_bits) | fraction, exponent - self.exponent_bias())
+            };
+
+            // All finite positive square roots in the three formats are normal.
+            // Account for an odd exponent before taking the integer root at
+            // destination significand scale. The radicand fits in 22 bits.
+            let radicand = significand << (self.fraction_bits + (exponent & 1) as u32);
+            let root = radicand.isqrt();
+            // The midpoint squared is root² + root + 1/4. An integer
+            // radicand lies above it exactly when the remainder exceeds root.
+            let rounded = root + u32::from(radicand - root * root > root);
+            let biased = (exponent >> 1) + self.exponent_bias();
+            ((((biased - 1) as u32) << self.fraction_bits) + rounded) as u16
         }
     }
 

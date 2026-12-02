@@ -76,8 +76,8 @@ wrapper's provided contract, `primitive`, `target`, `primitive_runtime_digest`,
 The runtime digest is SHA-256 over the compact JSON tuple of
 `llmlang-primitive-runtime/v3` followed by the UTF-8 source strings for
 `native.rs`, `native_runtime.rs`, `native_runtime_std.rs`,
-`native_io.rs`, `native_small_float.rs`, `native_f80.rs`, `native_simd.rs`, and
-`simd.rs`, in that order.
+`native_io.rs`, `native_small_float.rs`, `native_f80.rs`, and `native_simd.rs`,
+in that order.
 The primitive contract digest covers the compact JSON tuple of registry
 schema, target, wrapper hash, runtime digest, language version, language
 registry digest, and the registry entry, in that order. Digest fields use
@@ -95,6 +95,18 @@ its proof route's model is unsupported. For registered boundaries with
 no missing required checks, the aggregate is `ASSUMPTIONS_RECORDED`
 when there were no formal proof checks, or `PARTIALLY_VERIFIED` when
 those checks passed.
+
+A guarded floating provider may use a complete-provider model keyed by
+its implementation hash. A `floating_providers` registry entry contains
+its `provided_contract_hash`, the sorted set of native `primitives`,
+the sorted set of resolved `callees` by implementation hash, and one
+floating `outcome`. All four identities and the registry target must
+match. The report adds a `guarded_floating_provider` assumption and
+retains the individual assembly and CPU-feature boundaries. The model
+digest uses `llmlang-guarded-floating-provider/v1` followed by the target,
+implementation hash, runtime digest, language version, language registry
+digest and complete entry. Assembly and feature queries alone supply no
+floating proof model.
 Explicitly requested passing process cases produce
 `TESTED_WITH_ASSUMPTIONS` or `PARTIALLY_VERIFIED_AND_TESTED` respectively.
 The existing statuses apply when there are no open native primitive
