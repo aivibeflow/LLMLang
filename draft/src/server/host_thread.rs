@@ -106,6 +106,11 @@ impl Primitive {
                 "(task: ComputationI64) -> Option<I64>",
                 "drive_one_transferable_computation_with_an_explicit_worker_handoff",
             ),
+            "task_run_movable_pair_i64" => (
+                "task_run_movable_pair_i64", &["first", "second"],
+                "(first: ComputationI64, second: ComputationI64) -> Option<TaskPairI64>",
+                "admit_two_transferable_computations_and_drain_both_workers",
+            ),
             "task_switch_worker" => (
                 "task_switch_worker", &[],
                 "async () -> Bool",
@@ -165,6 +170,7 @@ impl Primitive {
                 | "task_run_pair_i64"
                 | "task_run_cancellable_pair_i64"
                 | "task_run_movable_i64"
+                | "task_run_movable_pair_i64"
         )
     }
 

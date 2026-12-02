@@ -724,9 +724,12 @@ in a local task or a second switch on the destination returns `false`.
 The generated Rust requires the complete computation to satisfy `Send`.
 After parking the computation, the source transfers the pinned frame and
 its task-local errno slot together. The destination installs the slot
-before polling. This scoped driver supports one handoff between two OS
-threads and keeps the existing local pair's cancellation and blocking
-offload controls on their owning thread.
+before polling. `builtin::task_run_movable_pair_i64(first, second)` admits
+two such computations at once. Each starts on the source thread and can
+switch once to the same destination. Admission closes at batch entry.
+The driver waits for both tasks to settle, joins the destination worker,
+and returns a `TaskPairI64` in input order. The existing local pair keeps
+its cancellation and blocking offload controls on its owning thread.
 [Stackless handoff fixture](tests/stackless_handoff_target.py)
 
 Compiler built-ins use the `builtin__` prefix. The server returns

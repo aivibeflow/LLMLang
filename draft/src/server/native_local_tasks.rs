@@ -58,6 +58,7 @@ mod __llmlang_local_tasks {
         execution: Execution,
         cancel_requested: bool,
         blocking: Option<BlockingCall>,
+        worker: Worker,
     }
 
     struct BlockingCall {
@@ -83,6 +84,7 @@ mod __llmlang_local_tasks {
         runnable: VecDeque<usize>,
         outstanding: usize,
         next_invocation: u64,
+        dispatch_aborted: bool,
     }
 
     impl State {
@@ -94,16 +96,23 @@ mod __llmlang_local_tasks {
                         execution: Execution::Runnable,
                         cancel_requested: false,
                         blocking: None,
+                        worker: Worker::Source,
                     })
                     .collect(),
                 runnable: (0..count).collect(),
                 outstanding: count,
                 next_invocation: 0,
+                dispatch_aborted: false,
             }
         }
 
         fn dispatch(&mut self) -> Option<Interval> {
-            let task = self.runnable.pop_front()?;
+            self.dispatch_on(Worker::Source)
+        }
+
+        fn dispatch_on(&mut self, worker: Worker) -> Option<Interval> {
+            let index = self.runnable.iter().position(|&task| self.slots[task].worker == worker)?;
+            let task = self.runnable.remove(index).expect("runnable index");
             let slot = &mut self.slots[task];
             assert_eq!(slot.execution, Execution::Runnable);
             slot.generation = slot
@@ -255,9 +264,20 @@ mod __llmlang_local_tasks {
         }
 
         fn next(&self) -> Option<Interval> {
+            self.next_on(Worker::Source)
+        }
+
+        fn next_on(&self, worker: Worker) -> Option<Interval> {
             let mut state = self.state.lock().unwrap();
             loop {
-                if let Some(interval) = state.dispatch() {
+                if state.dispatch_aborted {
+                    return None;
+                }
+                let ready = match worker {
+                    Worker::Source => state.dispatch(),
+                    Worker::Destination => state.dispatch_on(worker),
+                };
+                if let Some(interval) = ready {
                     return Some(interval);
                 }
                 if state.outstanding == 0 {
@@ -323,7 +343,7 @@ mod __llmlang_local_tasks {
             if let Some(queue) = self.queue.upgrade() {
                 let enqueued = queue.state.lock().unwrap().wake(self.interval);
                 if enqueued {
-                    queue.changed.notify_one();
+                    queue.changed.notify_all();
                 }
             }
         }
@@ -368,6 +388,12 @@ mod __llmlang_local_tasks {
         Local,
         Source,
         Transfer,
+        Destination,
+    }
+
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Worker {
+        Source,
         Destination,
     }
 
@@ -630,29 +656,50 @@ mod __llmlang_local_tasks {
         .await;
     }
 
-    struct MovableTask<F> {
-        computation: Pin<Box<F>>,
+    struct MovableTask<'a> {
+        computation: Pin<Box<dyn Future<Output = i64> + Send + 'a>>,
         errno: Box<UnsafeCell<i32>>,
     }
 
-    enum MovableExit<F> {
-        Returned(i64),
-        Transfer(MovableTask<F>),
+    impl<'a> MovableTask<'a> {
+        fn new(computation: impl Future<Output = i64> + Send + 'a) -> Self {
+            Self {
+                computation: Box::pin(computation),
+                errno: Box::new(UnsafeCell::new(0)),
+            }
+        }
     }
 
-    fn drive_movable<F: Future<Output = i64>>(
+    struct AbortMovableDispatch<'a>(&'a Queue);
+
+    impl Drop for AbortMovableDispatch<'_> {
+        fn drop(&mut self) {
+            if std::thread::panicking() {
+                self.0.state.lock().unwrap().dispatch_aborted = true;
+                self.0.changed.notify_all();
+            }
+        }
+    }
+
+    fn drive_movable<const N: usize>(
         queue: &Arc<Queue>,
-        task: MovableTask<F>,
-        placement: Placement,
-    ) -> MovableExit<F> {
-        let MovableTask { mut computation, errno } = task;
-        let context = TaskContext {
-            errno: TaskErrno::Movable(errno),
-            placement: Cell::new(placement),
-            ..TaskContext::default()
+        tasks: &Mutex<[Option<MovableTask<'_>>; N]>,
+        worker: Worker,
+    ) -> [Option<i64>; N] {
+        let _abort_on_panic = AbortMovableDispatch(queue);
+        let mut results = [None; N];
+        let placement = match worker {
+            Worker::Source => Placement::Source,
+            Worker::Destination => Placement::Destination,
         };
-        loop {
-            let interval = queue.next().expect("movable scope still owns its task");
+        while let Some(interval) = queue.next_on(worker) {
+            let MovableTask { mut computation, errno } = tasks.lock().unwrap()[interval.task]
+                .take().expect("runnable task owns a frame");
+            let context = TaskContext {
+                errno: TaskErrno::Movable(errno),
+                placement: Cell::new(placement),
+                ..TaskContext::default()
+            };
             let waker = Waker::from(Arc::new(Registration {
                 queue: Arc::downgrade(queue),
                 interval,
@@ -664,56 +711,63 @@ mod __llmlang_local_tasks {
                     drop(computation);
                     drop(active);
                     queue.state.lock().unwrap().settle(interval);
-                    return MovableExit::Returned(value);
+                    queue.changed.notify_all();
+                    results[interval.task] = Some(value);
                 }
                 Poll::Pending => {
                     drop(active);
-                    queue.state.lock().unwrap().finish_pending(interval);
-                    if context.placement.get() == Placement::Transfer {
-                        let TaskErrno::Movable(errno) = context.errno else {
-                            unreachable!("movable task owns its errno slot");
-                        };
-                        return MovableExit::Transfer(MovableTask { computation, errno });
+                    let TaskErrno::Movable(errno) = context.errno else {
+                        unreachable!("movable task owns its errno slot");
+                    };
+                    // Publish the parked frame before releasing its dispatch right.
+                    tasks.lock().unwrap()[interval.task] = Some(MovableTask { computation, errno });
+                    let transfer = context.placement.get() == Placement::Transfer;
+                    {
+                        let mut state = queue.state.lock().unwrap();
+                        if transfer {
+                            state.running_slot(interval).worker = Worker::Destination;
+                        }
+                        state.finish_pending(interval);
+                    }
+                    if transfer {
+                        queue.changed.notify_all();
                     }
                 }
             }
         }
+        results
     }
 
-    pub fn task_run_movable_i64<F: Future<Output = i64> + Send>(computation: F) -> Option<i64> {
+    fn run_movable<const N: usize>(tasks: [MovableTask<'_>; N]) -> Option<[i64; N]> {
         let _execution = ExecutionGuard::enter()?;
-        let task = MovableTask {
-            computation: Box::pin(computation),
-            errno: Box::new(UnsafeCell::new(0)),
-        };
-        let queue = Queue::new(1);
+        let queue = Queue::new(N);
+        let tasks = Mutex::new(tasks.map(Some));
         std::thread::scope(|scope| {
-            let (send, receive) = mpsc::sync_channel(1);
-            let worker_queue = Arc::clone(&queue);
             let worker = std::thread::Builder::new()
-                .spawn_scoped(scope, move || {
+                .spawn_scoped(scope, || {
                     let _execution = ExecutionGuard::enter().expect("fresh destination worker");
-                    let task = receive.recv().ok()?;
-                    match drive_movable(&worker_queue, task, Placement::Destination) {
-                        MovableExit::Returned(value) => Some(value),
-                        MovableExit::Transfer(_) => unreachable!("one-way movable scope"),
-                    }
+                    drive_movable(&queue, &tasks, Worker::Destination)
                 })
                 .ok()?;
-            let source = match drive_movable(&queue, task, Placement::Source) {
-                MovableExit::Returned(value) => Some(value),
-                MovableExit::Transfer(task) => {
-                    // Publish the only owners after releasing the source's poll interval.
-                    send.send(task).ok()?;
-                    None
-                }
-            };
-            drop(send);
+            let source = drive_movable(&queue, &tasks, Worker::Source);
             let destination = worker
                 .join()
                 .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
-            source.or(destination)
+            Some(std::array::from_fn(|task| source[task].or(destination[task])
+                .expect("graceful drain settles every admitted task")))
         })
+    }
+
+    pub fn task_run_movable_i64<F: Future<Output = i64> + Send>(computation: F) -> Option<i64> {
+        run_movable([MovableTask::new(computation)]).map(|[value]| value)
+    }
+
+    pub fn task_run_movable_pair_i64<'a>(
+        first: impl Future<Output = i64> + Send + 'a,
+        second: impl Future<Output = i64> + Send + 'a,
+    ) -> Option<TaskPairI64> {
+        let [first, second] = run_movable([MovableTask::new(first), MovableTask::new(second)])?;
+        Some(TaskPairI64 { first, second })
     }
 
     pub async fn task_switch_worker() -> bool {
@@ -744,6 +798,24 @@ mod __llmlang_local_tasks {
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        #[test]
+        fn movable_scope_releases_both_dispatchers_when_a_poll_panics() {
+            for transfer in [false, true] {
+                let panic = std::panic::catch_unwind(|| {
+                    task_run_movable_pair_i64(async {
+                        if transfer {
+                            assert!(task_switch_worker().await);
+                        }
+                        panic!("movable task failed");
+                    }, std::future::pending());
+                });
+                assert_eq!(
+                    panic.unwrap_err().downcast_ref::<&str>(),
+                    Some(&"movable task failed"),
+                );
+            }
+        }
 
         #[test]
         fn movable_task_hands_off_one_running_right_and_the_same_errno_slot() {
