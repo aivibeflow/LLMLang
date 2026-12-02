@@ -4,7 +4,7 @@ use super::{scalar_backend::valid_identifier, Result, ServerError};
 use num_bigint::BigUint;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::collections::BTreeMap;
+use std::{borrow::Cow, collections::BTreeMap};
 
 const MAX_NESTING: usize = 512;
 
@@ -122,6 +122,73 @@ impl Term {
 
 fn invalid(message: impl Into<String>) -> ServerError {
     ServerError::new("ValidationFailed", message)
+}
+
+// Preserve the layout accepted by the predicate expression grammar. Comments
+// and physical line continuations do not contribute to the contract IR.
+pub(super) fn expression_layout(source: &str) -> Result<Cow<'_, str>> {
+    let bad_layout = || invalid("invalid contract expression layout");
+    if source.as_bytes().contains(&b'\x0b') {
+        return Err(bad_layout());
+    }
+    if !source.contains(['#', '\\', '\n', '\r', '\x0c']) {
+        if source.starts_with([' ', '\t']) {
+            return Err(bad_layout());
+        }
+        return Ok(Cow::Borrowed(source));
+    }
+
+    let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
+    let mut bytes = normalized.bytes().peekable();
+    let mut result = Vec::with_capacity(normalized.len());
+    let mut parentheses = 0_usize;
+    let mut has_tokens = false;
+    let mut finished = false;
+    let mut at_start = true;
+    let mut indented = false;
+    let mut continued = false;
+    while let Some(byte) = bytes.next() {
+        match byte {
+            b'#' => while bytes.next_if(|next| *next != b'\n').is_some() {},
+            b'\\' if bytes.next_if_eq(&b'\n').is_some() => {
+                at_start = true;
+                indented = false;
+                continued = true;
+                result.push(b' ');
+            }
+            b'\n' => {
+                if parentheses == 0 && has_tokens {
+                    finished = true;
+                }
+                at_start = true;
+                indented = false;
+                continued = false;
+                result.push(b' ');
+            }
+            b' ' | b'\t' | b'\x0c' => {
+                if at_start {
+                    indented = byte != b'\x0c';
+                }
+                result.push(byte);
+            }
+            _ => {
+                if finished || (at_start && parentheses == 0 && indented && !continued) {
+                    return Err(bad_layout());
+                }
+                if byte == b'(' {
+                    parentheses += 1;
+                } else if byte == b')' {
+                    parentheses = parentheses.saturating_sub(1);
+                }
+                has_tokens = true;
+                at_start = false;
+                result.push(byte);
+            }
+        }
+    }
+    Ok(Cow::Owned(
+        String::from_utf8(result).expect("contract layout preserves UTF-8"),
+    ))
 }
 
 fn token_prefix(source: &str) -> Option<(&str, &str)> {
@@ -330,7 +397,8 @@ fn clauses(data: &Value, symbols: &BTreeMap<String, Sort>, context: &str) -> Res
             let source = clause
                 .as_str()
                 .ok_or_else(|| invalid(format!("{context} expressions must be strings")))?;
-            let mut parser = Parser::new(source, symbols);
+            let layout = expression_layout(source)?;
+            let mut parser = Parser::new(&layout, symbols);
             let expression = parser.expression(0, 0).map_err(|error| {
                 invalid(format!(
                     "invalid scalar contract expression {source:?}: {}",
@@ -417,4 +485,38 @@ pub(super) fn compile(data: &Value) -> Result<Contract> {
         "errors": errors.iter().map(|(name, guards)| (name, ir_clauses(guards))).collect::<BTreeMap<_, _>>(),
     });
     Ok(Contract { hash, ir })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn contract_layout_preserves_canonical_identity() {
+        let contract = |expression| {
+            json!({
+                "parameters": [["value", "I64"]],
+                "returns": "I64",
+                "ensures": [expression],
+                "requires": [],
+                "errors": {},
+            })
+        };
+        let plain = compile(&contract("result == value")).unwrap();
+        for expression in [
+            "result == value # checksum",
+            "(result\n == value)",
+            concat!("result == ", "\\", "\n value"),
+            "  # explanation\nresult == value",
+        ] {
+            assert_eq!(compile(&contract(expression)).unwrap().hash, plain.hash);
+        }
+        for expression in [
+            "  result == value",
+            "result\n == value",
+            "result == value\nTrue",
+        ] {
+            assert!(compile(&contract(expression)).is_err());
+        }
+    }
 }
