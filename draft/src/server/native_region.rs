@@ -4,14 +4,14 @@ use super::{native_record, validation, Package, Result};
 use llmlang_spg::structure::{CopyPolicy, Declaration, MemberType};
 use proc_macro2::TokenStream;
 use quote::quote;
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::ext::IdentExt;
 use syn::visit_mut::{self, VisitMut};
-use syn::{parse_quote, BinOp, Block, Expr, ExprCall, ExprClosure, Ident, Lit, Member, Pat, Stmt, UnOp};
+use syn::{parse_quote, BinOp, Block, Expr, ExprCall, ExprClosure, Ident, Lit, Member, Pat, Stmt, Type, UnOp};
 
 pub(super) fn intrinsic(name: &str) -> bool {
-    matches!(name, "region_admit" | "region_read" | "region_update")
+    matches!(name, "region_admit" | "region_read" | "region_update" | "region_update_shared")
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -209,14 +209,13 @@ fn check_candidate(package: &Package, root: &str) -> Result<()> {
 
 type Roles = BTreeMap<String, (Ident, String)>;
 
-fn roles(signature: &Value, declaration: &Declaration, mapping: &Expr) -> Result<Roles> {
+fn literal_mapping(mapping: &Expr) -> Result<BTreeMap<String, String>> {
     let Expr::Array(pairs) = mapping else {
         return Err(validation(
             "region admission requires a literal role mapping",
         ));
     };
     let mut members = BTreeMap::new();
-    let mut used = BTreeSet::new();
     for pair in &pairs.elems {
         let Expr::Tuple(pair) = pair else {
             return Err(validation("region roles map to one top-level member"));
@@ -226,13 +225,20 @@ fn roles(signature: &Value, declaration: &Declaration, mapping: &Expr) -> Result
         }
         let role = text(&pair.elems[0])?;
         let member = text(&pair.elems[1])?;
-        if !used.insert(member.clone()) || members.insert(role, member).is_some() {
+        if members.insert(role, member).is_some() {
             return Err(validation(
                 "duplicate managed role or overlapping region members",
             ));
         }
     }
 
+    Ok(members)
+}
+
+fn roles(signature: &Value, declaration: &Declaration, mut members: BTreeMap<String, String>) -> Result<Roles> {
+    if members.values().collect::<BTreeSet<_>>().len() != members.len() {
+        return Err(validation("duplicate managed role or overlapping region members"));
+    }
     let declared = signature["roles"]
         .as_array()
         .ok_or_else(|| validation("missing managed region roles"))?;
@@ -348,6 +354,95 @@ fn predicate(
     })
 }
 
+fn domain_signature<'a>(package: &'a Package, domain: &str) -> Result<&'a Value> {
+    let signature = package.tables["contracts"]
+        .get(domain)
+        .filter(|contract| contract["contract_kind"] == "domain")
+        .map(|contract| &contract["state_signature"])
+        .ok_or_else(|| validation("managed region requires an exact domain contract"))?;
+    if !matches!(signature["compatibility"].as_str(), Some("runtime" | "static")) {
+        return Err(validation("managed admission requires runtime or static domain compatibility"));
+    }
+    Ok(signature)
+}
+
+fn region_brand(domain: &str, mapping: &Value) -> Result<(u128, u128)> {
+    let identity = super::hash(&("llmlang-managed-role-mapping/v1", domain, mapping))?;
+    let (hi, lo) = identity.split_at(32);
+    let convert = |part| u128::from_str_radix(part, 16)
+        .map_err(|_| validation("invalid managed region identity"));
+    Ok((convert(hi)?, convert(lo)?))
+}
+
+pub(super) fn signature_type(kind: &Value) -> Result<Option<Type>> {
+    let Some(handle) = llmlang_spg::managed_read_type(kind).map_err(validation)? else {
+        return Ok(None);
+    };
+    let (hi, lo) = region_brand(handle.domain, &json!(handle.mapping))?;
+    let record = native_record::symbol(handle.record);
+    Ok(Some(parse_quote!(&crate::__llmlang_region::Region<#record, #hi, #lo>)))
+}
+
+pub(super) fn check_read_provider(package: &Package, signature: &Value, body: &Block) -> Result<()> {
+    let [parameter] = signature["parameters"].as_array().expect("decoded parameters").as_slice() else {
+        return Ok(());
+    };
+    let Some(handle) = llmlang_spg::managed_read_type(&parameter["type"]).map_err(validation)? else {
+        return Ok(());
+    };
+    let domain = domain_signature(package, handle.domain)?;
+    if domain["compatibility"] != "runtime" {
+        return Err(validation("shared managed reads require runtime domain compatibility"));
+    }
+    check_candidate(package, handle.record)?;
+    let declaration = native_record::declaration(package, handle.record)?;
+    let members = handle.mapping.iter().map(|(role, member)| {
+        (role.clone(), member.as_str().expect("decoded role mapping").to_owned())
+    }).collect();
+    let mapped = roles(domain, &declaration, members)?;
+
+    let invalid = || validation("a managed projection body must directly read one mapped scalar from its shared region parameter");
+    let [statement] = body.stmts.as_slice() else { return Err(invalid()) };
+    let source = match statement {
+        Stmt::Expr(Expr::Return(result), _) => result.expr.as_deref().ok_or_else(invalid)?,
+        Stmt::Expr(expression, None) => expression,
+        _ => return Err(invalid()),
+    };
+    let Expr::Call(call) = source else { return Err(invalid()) };
+    let parameter = native_record::field_ident(parameter["name"].as_str().expect("decoded parameter"))?;
+    if !matches!(call.func.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.is_ident("region_read"))
+        || call.args.len() != 2 || !local(&call.args[0], &parameter)
+    {
+        return Err(invalid());
+    }
+    let Expr::Closure(view) = &call.args[1] else { return Err(invalid()) };
+    let arguments = callback_arguments(view, 1).ok_or_else(invalid)?;
+    let mut field = view.body.as_ref();
+    let mut path = Vec::new();
+    while let Expr::Field(projection) = field {
+        let Member::Named(name) = &projection.member else { return Err(invalid()) };
+        path.push(name.unraw().to_string());
+        field = &projection.base;
+    }
+    if !local(field, arguments[0]) {
+        return Err(invalid());
+    }
+    let named = path.pop().ok_or_else(invalid)?;
+    let (_, mut record) = mapped.values().find(|(member, _)| member.unraw() == named)
+        .cloned().ok_or_else(invalid)?;
+    while let Some(member) = path.pop() {
+        let declaration = native_record::declaration(package, &record)?;
+        match member_type(&declaration, &member) {
+            Some(MemberType::Structure { struct_impl_hash }) => record = struct_impl_hash,
+            Some(MemberType::Scalar(kind)) if path.is_empty() && signature["result"] == kind => {
+                return Ok(());
+            }
+            _ => return Err(invalid()),
+        }
+    }
+    Err(invalid())
+}
+
 fn admit(
     package: &Package,
     domain: &Expr,
@@ -357,16 +452,7 @@ fn admit(
 ) -> Result<Expr> {
     let domain = text(domain)?;
     let root = text(record)?;
-    let signature = package.tables["contracts"]
-        .get(&domain)
-        .filter(|contract| contract["contract_kind"] == "domain")
-        .map(|contract| &contract["state_signature"])
-        .ok_or_else(|| validation("managed region requires an exact domain contract"))?;
-    if signature["compatibility"] != "runtime" {
-        return Err(validation(
-            "local managed admission requires runtime domain compatibility",
-        ));
-    }
+    let signature = domain_signature(package, &domain)?;
     if !matches!(value, Expr::Struct(literal) if native_record::exact_path(&literal.path).as_deref() == Some(root.as_str()))
     {
         return Err(validation(
@@ -375,6 +461,8 @@ fn admit(
     }
     check_candidate(package, &root)?;
     let declaration = native_record::declaration(package, &root)?;
+    let mapping = literal_mapping(mapping)?;
+    let (hi, lo) = region_brand(&domain, &json!(mapping))?;
     let roles = roles(signature, &declaration, mapping)?;
     let mut invariants = Vec::new();
     let mut transitions = Vec::new();
@@ -400,7 +488,7 @@ fn admit(
     let publication = invariants.iter().chain(&transitions);
     let root = native_record::symbol(&root);
     Ok(parse_quote! {
-        crate::__llmlang_region::admit(
+        crate::__llmlang_region::admit::<_, #hi, #lo>(
             #value,
             |candidate: &#root| true #(&& (#invariants))*,
             |before: &#root, candidate: &#root| true #(&& (#publication))*,
@@ -454,7 +542,13 @@ fn read(region: &Expr, view: &Expr) -> Result<Expr> {
         return Err(invalid());
     };
     let arguments = callback_arguments(closure, 1).ok_or_else(invalid)?;
-    if !projection(&closure.body, arguments[0]) {
+    let receiver = arguments[0];
+    let projected = match closure.body.as_ref() {
+        Expr::Tuple(fields) => !fields.elems.is_empty()
+            && fields.elems.iter().all(|field| projection(field, receiver)),
+        field => projection(field, receiver),
+    };
+    if !projected {
         return Err(invalid());
     }
     Ok(parse_quote!(crate::__llmlang_region::read(#region, #view)))
@@ -539,13 +633,13 @@ fn update_input(expression: &Expr) -> bool {
     }
 }
 
-fn update(region: &Expr, input: &Expr, edit: &Expr) -> Result<Expr> {
-    let invalid = || {
-        validation(
-        "managed update requires an exclusive local region and an inline edit with candidate field assignments and a Boolean decision",
-    )
-    };
-    if !matches!(region, Expr::Reference(reference) if reference.mutability.is_some()
+fn update(region: &Expr, input: &Expr, edit: &Expr, shared: bool) -> Result<Expr> {
+    let invalid = || validation(if shared {
+        "shared managed update requires a shared region borrow and an inline edit with candidate field assignments and a Boolean decision"
+    } else {
+        "managed update requires an exclusive local region and an inline edit with candidate field assignments and a Boolean decision"
+    });
+    if !matches!(region, Expr::Reference(reference) if reference.mutability.is_none() == shared
         && matches!(reference.expr.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.get_ident().is_some()))
         || !update_input(input)
     {
@@ -591,7 +685,241 @@ pub(super) fn lower(package: &Package, name: &str, call: &ExprCall) -> Result<Ex
             admit(package, domain, record, value, mapping)
         }
         ("region_read", [region, view]) => read(region, view),
-        ("region_update", [region, input, edit]) => update(region, input, edit),
+        ("region_update" | "region_update_shared", [region, input, edit]) => {
+            update(region, input, edit, name == "region_update_shared")
+        }
         _ => Err(validation(format!("wrong argument count for {name}"))),
     }
+}
+
+/// Identify a static admission independently of whether its body can be proved.
+pub(super) fn static_admission(package: &Package, row: &Value) -> Result<Option<(String, String)>> {
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        return Ok(None);
+    }
+    let Some(source) = row["canonical_body"].as_str().filter(|body| body.contains("region_admit")) else {
+        return Ok(None);
+    };
+    Ok(llmlang_spg::structure::managed_region_pins(source).map_err(validation)?
+        .into_iter().find(|(domain, _)| {
+            package.tables["contracts"].get(domain).is_some_and(|contract| {
+                contract["state_signature"]["compatibility"] == "static"
+            })
+        }))
+}
+
+fn i64_literal(expression: &Expr) -> Option<i64> {
+    let (negative, expression) = match expression {
+        Expr::Unary(unary) if matches!(unary.op, UnOp::Neg(_)) => (true, unary.expr.as_ref()),
+        expression => (false, expression),
+    };
+    let Expr::Lit(literal) = expression else { return None };
+    let Lit::Int(value) = &literal.lit else { return None };
+    if value.suffix() != "i64" {
+        return None;
+    }
+    let magnitude = i128::from(value.base10_parse::<u64>().ok()?);
+    i64::try_from(if negative { -magnitude } else { magnitude }).ok()
+}
+
+fn literal_snapshot(
+    package: &Package,
+    expression: &Expr,
+    revision: &str,
+    prefix: &str,
+    values: &mut BTreeMap<String, i64>,
+) -> Option<()> {
+    let Expr::Struct(record) = expression else { return None };
+    if record.qself.is_some() || record.rest.is_some()
+        || native_record::exact_path(&record.path).as_deref() != Some(revision)
+    {
+        return None;
+    }
+    let declaration = native_record::declaration(package, revision).ok()?;
+    if record.fields.len() != declaration.parents.len() + declaration.fields.len() {
+        return None;
+    }
+    for field in &record.fields {
+        let Member::Named(name) = &field.member else { return None };
+        let name = name.unraw().to_string();
+        let path = format!("{prefix}{name}");
+        match member_type(&declaration, &name)? {
+            MemberType::Structure { struct_impl_hash } => {
+                literal_snapshot(package, &field.expr, &struct_impl_hash, &format!("{path}."), values)?;
+            }
+            MemberType::Scalar(kind) if kind == "I64" => {
+                if values.insert(path, i64_literal(&field.expr)?).is_some() {
+                    return None;
+                }
+            }
+            _ => return None,
+        }
+    }
+    Some(())
+}
+
+fn tail(block: &Block) -> Option<&Expr> {
+    let [Stmt::Expr(expression, None)] = block.stmts.as_slice() else { return None };
+    Some(expression)
+}
+
+fn direct_call<'a>(expression: &'a Expr, name: &str) -> Option<&'a ExprCall> {
+    let Expr::Call(call) = expression else { return None };
+    matches!(call.func.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.is_ident(name))
+        .then_some(call)
+}
+
+fn scalar_path(expression: &Expr, receiver: &Ident) -> Option<String> {
+    let Expr::Field(field) = expression else { return None };
+    let Member::Named(name) = &field.member else { return None };
+    let member = name.unraw().to_string();
+    if local(&field.base, receiver) {
+        Some(member)
+    } else {
+        Some(format!("{}.{member}", scalar_path(&field.base, receiver)?))
+    }
+}
+
+fn i64_range_guard(guard: &syn::ExprIf, input: &Ident) -> Option<(i64, i64)> {
+    let [Stmt::Expr(Expr::Return(refusal), _)] = guard.then_branch.stmts.as_slice() else {
+        return None;
+    };
+    if guard.else_branch.is_some() || !matches!(refusal.expr.as_deref(),
+        Some(Expr::Lit(literal)) if matches!(&literal.lit, Lit::Bool(value) if !value.value()))
+    {
+        return None;
+    }
+    let Expr::Binary(range) = guard.cond.as_ref() else { return None };
+    let (Expr::Binary(lower), Expr::Binary(upper)) = (range.left.as_ref(), range.right.as_ref()) else {
+        return None;
+    };
+    if !matches!(range.op, BinOp::Or(_))
+        || !matches!(lower.op, BinOp::Lt(_)) || !matches!(upper.op, BinOp::Gt(_))
+        || !local(&lower.left, input) || !local(&upper.left, input)
+    {
+        return None;
+    }
+    let low = i64_literal(&lower.right)?;
+    let high = i64_literal(&upper.right)?;
+    (low <= high).then_some((low, high))
+}
+
+/// Extract one publication from an exact record literal and optional input guard.
+pub(super) fn static_update_job(
+    package: &Package,
+    implementation: &str,
+    row: &Value,
+    domain: &str,
+    revision: &str,
+    rules: &[&Value],
+) -> Option<Value> {
+    let signature = package.function_signature(row).ok()?.typed;
+    if signature["result"] != "Bool" || signature.get("callable_kind").is_some()
+        || signature["safety"] == "unsafe" || rules.is_empty()
+    {
+        return None;
+    }
+    let body: Block = syn::parse_str(row["canonical_body"].as_str()?).ok()?;
+    let parameters = signature["parameters"].as_array()?;
+    let (branch, input) = match (parameters.as_slice(), body.stmts.as_slice()) {
+        ([], [Stmt::Expr(Expr::Match(branch), None)]) => (branch, None),
+        ([parameter], [Stmt::Expr(Expr::If(guard), _), Stmt::Expr(Expr::Match(branch), None)])
+            if parameter["type"] == "I64" =>
+        {
+            let name = native_record::field_ident(parameter["name"].as_str()?).ok()?;
+            let (low, high) = i64_range_guard(guard, &name)?;
+            (branch, Some((name, low, high)))
+        }
+        _ => return None,
+    };
+    let [success, failure] = branch.arms.as_slice() else { return None };
+    let Pat::TupleStruct(some) = &success.pat else { return None };
+    let Pat::Ident(receiver) = some.elems.first()? else { return None };
+    let missing = match &failure.pat {
+        Pat::Ident(name) => name.ident == "None" && name.subpat.is_none(),
+        Pat::Path(path) => path.qself.is_none() && path.path.is_ident("None"),
+        _ => false,
+    };
+    if !some.path.is_ident("Some") || some.elems.len() != 1
+        || receiver.mutability.is_none() || receiver.by_ref.is_some() || receiver.subpat.is_some()
+        || !missing || success.guard.is_some() || failure.guard.is_some()
+        || !matches!(failure.body.as_ref(), Expr::Lit(literal) if matches!(&literal.lit, Lit::Bool(value) if !value.value()))
+    {
+        return None;
+    }
+    let admit = direct_call(&branch.expr, "region_admit")?;
+    if admit.args.len() != 4 || text(&admit.args[0]).ok()? != domain || text(&admit.args[1]).ok()? != revision {
+        return None;
+    }
+    let mapping = literal_mapping(&admit.args[3]).ok()?;
+    let mut before = BTreeMap::new();
+    literal_snapshot(package, &admit.args[2], revision, "", &mut before)?;
+
+    let operation = match success.body.as_ref() {
+        Expr::Block(block) => tail(&block.block)?,
+        expression => expression,
+    };
+    let update = direct_call(operation, "region_update")?;
+    if update.args.len() != 3 {
+        return None;
+    }
+    if !input.as_ref().map_or_else(
+        || i64_literal(&update.args[1]).is_some(),
+        |(name, _, _)| local(&update.args[1], name),
+    ) {
+        return None;
+    }
+    let Expr::Reference(handle) = &update.args[0] else { return None };
+    if handle.mutability.is_none() || !local(&handle.expr, &receiver.ident) {
+        return None;
+    }
+    let Expr::Closure(edit) = &update.args[2] else { return None };
+    let arguments = callback_arguments(edit, 2)?;
+    let Expr::Block(edit) = edit.body.as_ref() else { return None };
+    let (Stmt::Expr(Expr::Lit(result), None), writes) = edit.block.stmts.split_last()? else { return None };
+    if writes.is_empty() || !matches!(&result.lit, Lit::Bool(value) if value.value()) {
+        return None;
+    }
+    let mut after: BTreeMap<_, _> = before.iter()
+        .map(|(field, value)| (field.clone(), json!(value))).collect();
+    let mut arithmetic = Vec::new();
+    for (index, statement) in writes.iter().enumerate() {
+        let Stmt::Expr(Expr::Assign(write), Some(_)) = statement else { return None };
+        let path = scalar_path(&write.left, arguments[0])?;
+        let current = after.get_mut(&path)?;
+        *current = match (&input, write.right.as_ref()) {
+            (Some((name, _, _)), value) if local(value, arguments[1]) => {
+                json!({"parameter": name.unraw().to_string()})
+            }
+            (Some((name, _, _)), Expr::Binary(binary))
+                if scalar_path(&binary.left, arguments[0]).as_deref() == Some(path.as_str())
+                    && local(&binary.right, arguments[1]) =>
+            {
+                let operator = match binary.op {
+                    BinOp::Add(_) => "add",
+                    BinOp::Sub(_) => "sub",
+                    _ => return None,
+                };
+                let value = json!({
+                    "operator": operator, "base": current.as_i64()?, "parameter": name.unraw().to_string(),
+                });
+                arithmetic.push(json!({"step": index + 1, "field": path, "value": value}));
+                value
+            }
+            _ => json!(i64_literal(&write.right)?),
+        };
+    }
+    let mut job = json!({
+        "implementation_hash": implementation, "struct_impl_hash": revision,
+        "contract_hash": domain, "role_mapping": mapping,
+        "signature": domain_signature(package, domain).ok()?, "rules": rules,
+        "before": before, "after": after,
+    });
+    if let Some((name, low, high)) = input {
+        job["input_range"] = json!({"parameter": name.unraw().to_string(), "minimum": low, "maximum": high});
+    }
+    if !arithmetic.is_empty() {
+        job["arithmetic"] = json!(arithmetic);
+    }
+    Some(job)
 }

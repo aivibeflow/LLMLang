@@ -490,6 +490,7 @@ pub(super) fn handle(
         "state_compatibility_jobs",
         "state_construction_jobs",
         "state_mutation_jobs",
+        "managed_region_jobs",
     ] {
         has_state |= !list(&request[name])?.is_empty();
     }
@@ -593,6 +594,10 @@ pub(super) fn handle(
             (
                 "state_mutation_checks",
                 "record mutation does not satisfy its state contract",
+            ),
+            (
+                "managed_region_checks",
+                "managed publication violates its domain contract",
             ),
             (
                 "state_composition_checks",

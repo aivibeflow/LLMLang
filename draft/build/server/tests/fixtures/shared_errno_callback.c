@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <sys/syscall.h>
 #include <unistd.h>
 
 uint64_t probe_shared_errno(int expected, int expected_error)
@@ -51,4 +52,12 @@ uint64_t probe_shared_errno(int expected, int expected_error)
     }
     uint64_t address = equal ? (uintptr_t)slot : 0;
     return dlclose(library) == 0 ? address : 0;
+}
+
+int probe_delegated_errno(int destination)
+{
+    long worker = syscall(SYS_gettid);
+    if (worker <= 0 || worker == destination)
+        return -2;
+    return probe_shared_errno(0, EBADF) == 0 ? -3 : -1;
 }

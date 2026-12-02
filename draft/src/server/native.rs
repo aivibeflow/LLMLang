@@ -323,8 +323,11 @@ struct SourceCalls<'a> {
     offload_direct: BTreeSet<ResolvedCall>,
     closure_depth: usize,
     fiber_entry: bool,
+    movable_fiber_entry: bool,
     fiber_entry_names: BTreeSet<String>,
     fiber_entry_direct: BTreeSet<ResolvedCall>,
+    movable_fiber_entries: BTreeSet<String>,
+    movable_fiber_direct_entries: BTreeSet<ResolvedCall>,
     ordinary_names: BTreeSet<String>,
     ordinary_direct: BTreeSet<ResolvedCall>,
     unsafe_depth: usize,
@@ -762,7 +765,7 @@ pub(super) fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
 }
 
 impl SourceCalls<'_> {
-    fn visit_fiber_entry(&mut self, argument: &mut Expr) {
+    fn visit_fiber_entry(&mut self, argument: &mut Expr, movable: bool) {
         if let Expr::Closure(closure) = argument {
             if closure.inputs.is_empty() && closure.asyncness.is_none()
                 && closure.constness.is_none() && closure.lifetimes.is_none()
@@ -776,6 +779,7 @@ impl SourceCalls<'_> {
                             || (name.contains("::") && call.args.is_empty())
                         {
                             self.fiber_entry = true;
+                            self.movable_fiber_entry = movable;
                             self.visit_expr_call_mut(call);
                             return;
                         }
@@ -1081,6 +1085,7 @@ impl VisitMut for SourceCalls<'_> {
 
     fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
         let fiber_entry = std::mem::take(&mut self.fiber_entry);
+        let movable_fiber_entry = std::mem::take(&mut self.movable_fiber_entry);
         if let Expr::Path(path) = call.func.as_ref() {
             let name = call_spelling(&path.path);
             if let Some(direction) = name.strip_prefix("builtin::").and_then(f80_integer_direction)
@@ -1179,6 +1184,9 @@ impl VisitMut for SourceCalls<'_> {
                         }
                         if fiber_entry {
                             self.fiber_entry_direct.insert(pin.clone());
+                            if movable_fiber_entry {
+                                self.movable_fiber_direct_entries.insert(pin.clone());
+                            }
                         } else {
                             self.ordinary_direct.insert(pin.clone());
                         }
@@ -1247,6 +1255,9 @@ impl VisitMut for SourceCalls<'_> {
                 }
                 if fiber_entry {
                     self.fiber_entry_names.insert(name.clone());
+                    if movable_fiber_entry {
+                        self.movable_fiber_entries.insert(name.clone());
+                    }
                 } else {
                     self.ordinary_names.insert(name.clone());
                 }
@@ -1297,10 +1308,11 @@ impl VisitMut for SourceCalls<'_> {
             }
             for (index, argument) in call.args.iter_mut().enumerate() {
                 if matches!((name.as_str(), index), ("builtin::task_run_fiber_pair_i64", 0)
+                    | ("builtin::task_run_movable_fiber_i64", 0)
                     | ("builtin::task_run_cancellable_fiber_pair_i64", 1))
                     && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 {
-                    self.visit_fiber_entry(argument);
+                    self.visit_fiber_entry(argument, name == "builtin::task_run_movable_fiber_i64");
                 } else {
                     self.visit_expr_mut(argument);
                 }
@@ -1396,6 +1408,61 @@ pub(super) fn validate_io_primitive(package: &Package, row: &Value, operation: &
     Ok(())
 }
 
+fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
+    fn scalar(kind: &Value) -> bool {
+        matches!(kind.as_str(), Some("Bool" | "Unit"))
+            || kind.as_str().and_then(llmlang_spg::scalar_integer_kind).is_some()
+    }
+
+    let parameters = signature["parameters"].as_array().expect("decoded parameters");
+    if signature.get("type_parameters").is_some() || signature["safety"] == "unsafe"
+        || !scalar(&signature["result"]) || parameters.iter().any(|param| !scalar(&param["type"]))
+    {
+        return Err(validation("movable fiber frames require scalar parameters and results"));
+    }
+
+    struct Scalars(bool);
+
+    impl VisitMut for Scalars {
+        fn visit_expr_mut(&mut self, expr: &mut Expr) {
+            match expr {
+                Expr::Call(call) => {
+                    let Expr::Path(path) = call.func.as_ref() else { self.0 = false; return };
+                    let exact = path.path.is_ident("call");
+                    if path.qself.is_some() || !exact && path.path.segments.len() == 1 {
+                        self.0 = false;
+                        return;
+                    }
+                    for argument in call.args.iter_mut().skip(if exact { 2 } else { 0 }) {
+                        self.visit_expr_mut(argument);
+                    }
+                    return;
+                }
+                Expr::Lit(literal) if matches!(literal.lit, syn::Lit::Int(_) | syn::Lit::Bool(_)) => {}
+                Expr::Path(path) if path.qself.is_none() && path.path.get_ident().is_some() => {}
+                Expr::Tuple(tuple) if tuple.elems.is_empty() => {}
+                Expr::Unary(unary) if matches!(unary.op, syn::UnOp::Neg(_) | syn::UnOp::Not(_)) => {}
+                Expr::Binary(_) | Expr::Block(_) | Expr::Group(_) | Expr::If(_) | Expr::Paren(_)
+                | Expr::Return(_) => {}
+                _ => { self.0 = false; return; }
+            }
+            visit_mut::visit_expr_mut(self, expr);
+        }
+
+        fn visit_pat_mut(&mut self, pattern: &mut syn::Pat) {
+            self.0 &= matches!(pattern, syn::Pat::Wild(_)) || matches!(pattern, syn::Pat::Ident(binding)
+                if binding.by_ref.is_none() && binding.subpat.is_none());
+        }
+    }
+
+    let mut scalars = Scalars(true);
+    scalars.visit_block_mut(body);
+    if !scalars.0 {
+        return Err(validation("movable fiber frames require scalar locals and direct calls"));
+    }
+    Ok(())
+}
+
 fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Catalog) -> Result<SourceCalls<'a>> {
     let source = row["canonical_body"]
         .as_str()
@@ -1417,8 +1484,15 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         }
     } else {
         let mut body = prepared_body(package, row, catalog)?;
+        super::native_region::check_read_provider(package, &signature.typed, &body)?;
         if calls.package.is_some() && source.contains("region_admit") {
             super::native_region::check_local_fields(&mut body)?;
+        }
+        if signature.is_movable_fiber()
+            && !host_thread::primitive(package, row, LINUX_X86_64)?
+                .is_some_and(|primitive| primitive.name == "task_fiber_switch_worker")
+        {
+            check_movable_body(&signature.typed, &mut body)?;
         }
         calls.visit_block_mut(&mut body);
     }
@@ -1563,6 +1637,7 @@ fn resolve_source(
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let mut calls = BTreeMap::new();
     let source = source_calls(owner, package, row, catalog)?;
+    let movable = package.function_signature(row).map_err(validation)?.is_movable_fiber();
     let mut resolved = source.direct;
     for pin in &resolved {
         let callee = package.tables["functions"]
@@ -1578,6 +1653,9 @@ fn resolve_source(
         let signature = package.function_signature(callee).map_err(validation)?;
         if source.offload_direct.contains(pin) {
             check_offload_target(&signature)?;
+        }
+        if (movable || source.movable_fiber_direct_entries.contains(pin)) && !signature.is_movable_fiber() {
+            return Err(validation("movable fiber requires an explicitly movable direct provider"));
         }
         if source.safe_direct.contains(pin)
             && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee) {
@@ -1627,6 +1705,18 @@ fn resolve_source(
         let signature = package.function_signature(callee).map_err(validation)?;
         if source.offload_names.contains(&source_name) {
             check_offload_target(&signature)?;
+        }
+        let movable_entry = source.movable_fiber_entries.contains(&source_name);
+        if (movable || movable_entry) && !signature.is_movable_fiber() {
+            // These exact runtime calls use the active task's cancellation state
+            // on either worker. An authored entry still needs the movable effect.
+            let cancellation_operation = movable && !movable_entry && namespace == BUILTIN
+                && matches!(name, "task_fiber_wait_cancel" | "task_fiber_cancel_current")
+                && host_thread::primitive(package, callee, target)?
+                    .is_some_and(|primitive| primitive.name == name);
+            if !cancellation_operation {
+                return Err(validation("movable fiber requires an explicitly movable direct provider"));
+            }
         }
         if source.safe_names.contains(&source_name)
             && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee)
@@ -2678,6 +2768,9 @@ pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Re
 }
 
 pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
+    if let Some(region) = super::native_region::signature_type(kind)? {
+        return Ok(region);
+    }
     if let Some(hash) = kind.get("constant_hash").and_then(Value::as_str) {
         if !llmlang_spg::constant::supports(version) {
             return Err(validation("enum constants are unavailable in this language edition"));

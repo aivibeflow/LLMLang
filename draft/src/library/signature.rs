@@ -20,6 +20,48 @@ pub enum CallableKind {
 }
 
 /// Render canonical signature text for a resolved signature.
+/// Exact capability used by the first read-only managed-region signature profile.
+pub struct ManagedReadType<'a> {
+    pub domain: &'a str,
+    pub record: &'a str,
+    pub mapping: &'a serde_json::Map<String, Value>,
+}
+
+pub fn managed_read_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
+    let Some(region) = kind.get("managed_region") else { return Ok(None) };
+    let invalid_type = || invalid("managed read type requires a shared mode and exact domain, record and role_mapping");
+    let exact = |value: &Value| value.as_str().is_some_and(|pin| super::check_hash(pin).is_ok());
+    if kind.as_object().is_none_or(|fields| fields.len() != 1)
+        || region.as_object().is_none_or(|fields| fields.len() != 4)
+        || region["mode"] != "shared"
+        || !exact(&region["domain_contract_hash"])
+        || region["record"].as_object().is_none_or(|fields| fields.len() != 1)
+        || !exact(&region["record"]["struct_impl_hash"])
+    {
+        return Err(invalid_type());
+    }
+    let mapping = region["role_mapping"].as_object().filter(|mapping| {
+        !mapping.is_empty() && mapping.iter().all(|(role, member)| {
+            super::structure::identifier(role)
+                && member.as_str().is_some_and(super::structure::identifier)
+        })
+    }).ok_or_else(invalid_type)?;
+    Ok(Some(ManagedReadType {
+        domain: region["domain_contract_hash"].as_str().unwrap(),
+        record: region["record"]["struct_impl_hash"].as_str().unwrap(),
+        mapping,
+    }))
+}
+
+fn contains_managed_region(kind: &Value) -> bool {
+    match kind {
+        Value::Object(fields) => fields.contains_key("managed_region")
+            || fields.values().any(contains_managed_region),
+        Value::Array(values) => values.iter().any(contains_managed_region),
+        _ => false,
+    }
+}
+
 pub fn function_signature_text(typed: &Value) -> Result<String> {
     render_signature(typed, type_text)
 }
@@ -81,6 +123,7 @@ fn render_signature(typed: &Value, render_type: fn(&Value) -> Result<String>) ->
         None => ("", ""),
         Some(kind) if kind == "async" => ("async ", ""),
         Some(kind) if kind == "suspending" => ("", " effects(suspends)"),
+        Some(kind) if kind == "movable_suspending" => ("", " effects(suspends, movable)"),
         _ => return Err(invalid("invalid callable kind")),
     };
     let safety = match fields.get("safety").map(Value::as_str) {
@@ -327,9 +370,12 @@ fn decode_signature(text: &str) -> Result<Value> {
         (text, None)
     };
     let (text, is_async) = text.strip_prefix("async ").map_or((text, false), |rest| (rest, true));
-    let (text, suspends) = text.strip_suffix(" effects(suspends)")
-        .map_or((text, false), |rest| (rest, true));
-    if is_async && suspends {
+    let (text, suspension) = if let Some(rest) = text.strip_suffix(" effects(suspends, movable)") {
+        (rest, Some("movable_suspending"))
+    } else {
+        text.strip_suffix(" effects(suspends)").map_or((text, None), |rest| (rest, Some("suspending")))
+    };
+    if is_async && suspension.is_some() {
         return Err(invalid("an async signature cannot declare the stackful suspension effect"));
     }
     let (type_parameters, body) = if let Some(generic) = text.strip_prefix('<') {
@@ -371,8 +417,8 @@ fn decode_signature(text: &str) -> Result<Value> {
     }
     if is_async {
         typed["callable_kind"] = json!("async");
-    } else if suspends {
-        typed["callable_kind"] = json!("suspending");
+    } else if let Some(suspension) = suspension {
+        typed["callable_kind"] = json!(suspension);
     }
     if !input.is_empty() {
         return Err(invalid("noncanonical function signature text"));
@@ -466,6 +512,20 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
     let parameters = typed["parameters"]
         .as_array()
         .expect("canonical parameters");
+    if contains_managed_region(typed) {
+        let [parameter] = parameters.as_slice() else {
+            return Err(invalid("a managed projection requires one shared region parameter"));
+        };
+        if manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            || typed.get("callable_kind").is_some()
+            || typed.get("type_parameters").is_some()
+            || typed["safety"] == "unsafe"
+            || !matches!(typed["result"].as_str(), Some("I64" | "U64" | "Bool"))
+            || managed_read_type(&parameter["type"])?.is_none()
+        {
+            return Err(invalid("a managed region read requires a synchronous projection of one shared region to a scalar"));
+        }
+    }
     if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         for (index, parameter) in parameters.iter().enumerate() {
             if parameter["name"] == "self"
@@ -580,9 +640,13 @@ impl FunctionSignature {
     pub fn callable_kind(&self) -> CallableKind {
         match self.typed["callable_kind"].as_str() {
             Some("async") => CallableKind::Async,
-            Some("suspending") => CallableKind::Suspending,
+            Some("suspending" | "movable_suspending") => CallableKind::Suspending,
             _ => CallableKind::Synchronous,
         }
+    }
+
+    pub fn is_movable_fiber(&self) -> bool {
+        self.typed["callable_kind"] == "movable_suspending"
     }
 
     /// Convert the common typed signature to the scalar verifier's input shape.

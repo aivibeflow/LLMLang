@@ -1646,6 +1646,16 @@ def exercise(executable, root, python):
     from region_admission_target import check_region_admission
     run_timing.scenario(check_region_admission, executable, root, python)
 
+    from region_package_read_target import check_region_package_reads
+    run_timing.scenario(check_region_package_reads, executable, root, python)
+
+    from region_static_proof_target import (
+        check_region_checked_transfer, check_region_static_proof, check_region_symbolic_proof,
+    )
+    run_timing.scenario(check_region_static_proof, executable, root, python)
+    run_timing.scenario(check_region_symbolic_proof, executable, root, python)
+    run_timing.scenario(check_region_checked_transfer, executable, root, python)
+
     from libc_io_target import check_libc_io
     run_timing.scenario(check_libc_io, executable, root, python)
 

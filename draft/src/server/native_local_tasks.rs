@@ -90,29 +90,39 @@ mod __llmlang_local_tasks {
         next_completion_wait: u64,
         timers: BTreeMap<(Instant, u64), Interval>,
         next_timer: u64,
+        admission_open: bool,
     }
 
     impl State {
         fn new(count: usize) -> Self {
-            Self {
-                slots: (0..count)
-                    .map(|_| Slot {
-                        generation: 0,
-                        execution: Execution::Runnable,
-                        cancel_requested: false,
-                        blocking: None,
-                        worker: Worker::Source,
-                        completion_waiters: BTreeMap::new(),
-                    })
-                    .collect(),
-                runnable: (0..count).collect(),
-                outstanding: count,
+            let mut state = Self {
+                slots: Vec::with_capacity(count),
+                runnable: VecDeque::with_capacity(count),
+                outstanding: 0,
                 next_invocation: 0,
                 dispatch_aborted: false,
                 next_completion_wait: 0,
                 timers: BTreeMap::new(),
                 next_timer: 0,
+                admission_open: false,
+            };
+            for _ in 0..count {
+                state.admit();
             }
+            state
+        }
+
+        fn admit(&mut self) {
+            self.runnable.push_back(self.slots.len());
+            self.slots.push(Slot {
+                generation: 0,
+                execution: Execution::Runnable,
+                cancel_requested: false,
+                blocking: None,
+                worker: Worker::Source,
+                completion_waiters: BTreeMap::new(),
+            });
+            self.outstanding += 1;
         }
 
         fn dispatch(&mut self) -> Option<Interval> {
@@ -168,6 +178,14 @@ mod __llmlang_local_tasks {
                 return Some(true);
             }
             Some(false)
+        }
+
+        fn cancel_admitted_tasks(&mut self) -> bool {
+            let mut changed = std::mem::take(&mut self.admission_open);
+            for task in 0..self.slots.len() {
+                changed |= self.request_cancel(task).is_some();
+            }
+            changed
         }
 
         fn running_slot(&mut self, interval: Interval) -> &mut Slot {
@@ -278,8 +296,12 @@ mod __llmlang_local_tasks {
 
     impl Queue {
         fn new(count: usize) -> Arc<Self> {
+            Self::with_state(State::new(count))
+        }
+
+        fn with_state(state: State) -> Arc<Self> {
             Arc::new(Self {
-                state: Mutex::new(State::new(count)),
+                state: Mutex::new(state),
                 changed: Condvar::new(),
             })
         }
@@ -304,7 +326,7 @@ mod __llmlang_local_tasks {
                 if let Some(interval) = ready {
                     return Some(interval);
                 }
-                if state.outstanding == 0 {
+                if state.outstanding == 0 && !state.admission_open {
                     return None;
                 }
                 state = if let Some((&(deadline, _), _)) = state.timers.first_key_value() {
@@ -603,6 +625,9 @@ mod __llmlang_local_tasks {
         }
     }
 
+    // Keep the TLS lookup on the current worker. Inlining can let LLVM reuse
+    // the source worker's TLS address after a stackful handoff.
+    #[inline(never)]
     pub fn current_errno() -> Option<*mut i32> {
         ACTIVE_TASK.get().map(|context| {
             // The interval guard retains the task context on this OS thread
@@ -743,7 +768,8 @@ mod __llmlang_local_tasks {
                 unsafe { slot.write(previous) };
                 if let Some(queue) = worker_queue.upgrade() {
                     if queue.state.lock().unwrap().finish_blocking(task, invocation, receipt) {
-                        queue.changed.notify_one();
+                        // A movable queue can have waiters for different placements.
+                        queue.changed.notify_all();
                     }
                 }
             });
@@ -978,6 +1004,8 @@ mod __llmlang_local_tasks {
             }
         }
 
+        // Fiber entry points resolve TLS independently in each execution interval.
+        #[inline(never)]
         pub fn task_fiber_yield() -> bool {
             let switch = ACTIVE_FIBER.get();
             if switch.is_null() || FOREIGN.get() {
@@ -1000,6 +1028,7 @@ mod __llmlang_local_tasks {
             Some(requested)
         }
 
+        #[inline(never)]
         pub fn task_fiber_wait_cancel() -> bool {
             loop {
                 match active_cancel_request() {
@@ -1010,8 +1039,121 @@ mod __llmlang_local_tasks {
             }
         }
 
+        #[inline(never)]
         pub fn task_fiber_cancel_current() -> bool {
             active_cancel_request() == Some(true)
+        }
+
+        #[inline(never)]
+        pub fn task_fiber_switch_worker() -> bool {
+            let switch = ACTIVE_FIBER.get();
+            if switch.is_null() || FOREIGN.get() {
+                return false;
+            }
+            let requested = ACTIVE_TASK.get().is_some_and(|context| {
+                let placement = &unsafe { context.as_ref() }.placement;
+                if placement.get() != Placement::Source {
+                    return false;
+                }
+                placement.set(Placement::Transfer);
+                true
+            });
+            if !requested {
+                return false;
+            }
+            unsafe {
+                (*switch).waker.as_ref().expect("active fiber waker").wake_by_ref();
+                park(switch);
+            }
+            true
+        }
+
+        struct MovableFiber(Fiber<'static>);
+
+        // The compiler checks the entry and every resumed provider. Only the
+        // suspended continuation is moved, with its stack and context at fixed addresses.
+        unsafe impl Send for MovableFiber {}
+
+        impl Future for MovableFiber {
+            type Output = Option<i64>;
+
+            fn poll(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<Self::Output> {
+                Pin::new(&mut self.0).poll(context)
+            }
+        }
+
+        /// A single-use cancellation control for a movable fiber.
+        #[derive(Default)]
+        pub struct MovableFiberCancel {
+            target: std::sync::OnceLock<TaskCompletion>,
+        }
+
+        impl MovableFiberCancel {
+            /// Returns an observer once the executor admits the fiber.
+            pub fn completion(&self) -> Option<TaskCompletion> {
+                self.target.get().cloned()
+            }
+
+            /// Records at most one request once scheduler ownership moves to the destination.
+            pub fn request_after_handoff(&self) -> bool {
+                let Some(target) = self.target.get() else { return false };
+                let enqueued = {
+                    let mut state = target.queue.state.lock().unwrap();
+                    if state.slots[target.task].worker != Worker::Destination {
+                        return false;
+                    }
+                    state.request_cancel(target.task)
+                };
+                if enqueued == Some(true) {
+                    target.queue.changed.notify_all();
+                }
+                enqueued.is_some()
+            }
+        }
+
+        /// The entry must have a checked movable call chain with one-way transfer.
+        pub unsafe fn task_run_movable_fiber_i64(
+            entry: impl FnOnce() -> Option<i64> + Send + 'static,
+        ) -> Option<i64> {
+            run_movable(
+                || Some([MovableTask::new(MovableFiber(Fiber::new(entry).ok()?))]),
+                Some(|| Stack::check_target().is_ok()),
+                false,
+                None,
+            ).map(|[value]| value.expect("checked movable fiber has no cancellation exit"))
+        }
+
+        /// The checked entry can return `None` after acknowledging a request on the destination.
+        ///
+        /// # Safety
+        ///
+        /// As with the non-cancellable entry, suspended frames and values must be valid
+        /// on the new OS thread. The entry must exit through ordinary frame returns.
+        pub unsafe fn task_run_cancellable_movable_fiber_i64(
+            control: &MovableFiberCancel,
+            entry: impl FnOnce() -> Option<i64> + Send + 'static,
+        ) -> Option<Option<i64>> {
+            run_movable(
+                || Some([MovableTask::new(MovableFiber(Fiber::new(entry).ok()?))]),
+                Some(|| Stack::check_target().is_ok()),
+                false,
+                Some(&control.target),
+            ).map(|[value]| value)
+        }
+
+        #[cfg(test)]
+        #[test]
+        fn incompatible_destination_refuses_the_fiber_before_entry() {
+            let result = run_movable(
+                || {
+                    let fiber = Fiber::new(|| panic!("refused fiber reached its body")).ok()?;
+                    Some([MovableTask::new(MovableFiber(fiber))])
+                },
+                Some(|| false),
+                false,
+                None,
+            );
+            assert_eq!(result, None);
         }
 
         pub fn task_run_fiber_pair_i64<'a>(
@@ -1043,7 +1185,9 @@ mod __llmlang_local_tasks {
 
     #[cfg(llmlang_stackful)]
     pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel, task_fiber_yield,
-        task_run_cancellable_fiber_pair_i64, task_run_fiber_pair_i64};
+        task_fiber_switch_worker, task_run_cancellable_fiber_pair_i64,
+        task_run_cancellable_movable_fiber_i64, task_run_fiber_pair_i64, task_run_movable_fiber_i64,
+        MovableFiberCancel};
 
     pub async fn task_yield() {
         let mut first = true;
@@ -1058,16 +1202,20 @@ mod __llmlang_local_tasks {
         .await;
     }
 
-    struct MovableTask<'a> {
-        computation: Pin<Box<dyn Future<Output = i64> + Send + 'a>>,
+    struct MovableTask<'a, T> {
+        computation: Pin<Box<dyn Future<Output = T> + Send + 'a>>,
         errno: Box<UnsafeCell<i32>>,
+        deferred_exit: Poll<Option<T>>,
+        receipt: Option<mpsc::SyncSender<Option<T>>>,
     }
 
-    impl<'a> MovableTask<'a> {
-        fn new(computation: impl Future<Output = i64> + Send + 'a) -> Self {
+    impl<'a, T> MovableTask<'a, T> {
+        fn new(computation: impl Future<Output = T> + Send + 'a) -> Self {
             Self {
                 computation: Box::pin(computation),
                 errno: Box::new(UnsafeCell::new(0)),
+                deferred_exit: Poll::Pending,
+                receipt: None,
             }
         }
     }
@@ -1083,79 +1231,155 @@ mod __llmlang_local_tasks {
         }
     }
 
-    fn drive_movable<const N: usize>(
+    fn drive_movable<T: Copy>(
         queue: &Arc<Queue>,
-        tasks: &Mutex<[Option<MovableTask<'_>>; N]>,
+        tasks: &Mutex<Vec<Option<MovableTask<'_, T>>>>,
         worker: Worker,
-    ) -> [Option<i64>; N] {
+        blocking_pool: Option<Rc<OnceCell<BlockingPool>>>,
+        cancellable_fiber: bool,
+        mut complete: impl FnMut(usize, T),
+    ) {
         let _abort_on_panic = AbortMovableDispatch(queue);
-        let mut results = [None; N];
         let placement = match worker {
             Worker::Source => Placement::Source,
             Worker::Destination => Placement::Destination,
         };
         while let Some(interval) = queue.next_on(worker) {
-            let MovableTask { mut computation, errno } = tasks.lock().unwrap()[interval.task]
+            let MovableTask { mut computation, errno, deferred_exit, receipt } = tasks.lock().unwrap()[interval.task]
                 .take().expect("runnable task owns a frame");
             let context = TaskContext {
                 errno: TaskErrno::Movable(errno),
                 placement: Cell::new(placement),
-                blocking: None,
+                blocking: blocking_pool.as_ref().map(|pool| BlockingContext {
+                    queue: Arc::downgrade(queue),
+                    task: interval.task,
+                    pool: Rc::clone(pool),
+                }),
                 queue: Arc::clone(queue),
                 task: interval.task,
                 #[cfg(llmlang_stackful)]
-                cancellation: None,
+                cancellation: cancellable_fiber.then(|| TaskCompletion {
+                    queue: Arc::clone(queue), task: interval.task,
+                }),
             };
             let waker = Waker::from(Arc::new(Registration {
                 queue: Arc::downgrade(queue),
                 interval,
             }));
             let active = context.enter();
-            match computation.as_mut().poll(&mut Context::from_waker(&waker)) {
-                Poll::Ready(value) => {
-                    queue.state.lock().unwrap().begin_cleanup(interval);
+            let outcome = match deferred_exit {
+                Poll::Ready(_) => deferred_exit,
+                // A suspended fiber observes cancellation on its own stack and returns through its frames.
+                Poll::Pending if interval.cancel_requested && !cancellable_fiber => Poll::Ready(None),
+                Poll::Pending => computation.as_mut().poll(&mut Context::from_waker(&waker)).map(Some),
+            };
+            let mut state = queue.state.lock().unwrap();
+            if let Poll::Ready(value) = outcome {
+                if !state.running_slot(interval).blocking_pending() {
+                    assert!(state.cleanup_when_settled(interval));
+                    drop(state);
                     drop(computation);
                     drop(active);
+                    drop(context);
+                    // The claim is ready before observers can see the terminal state.
+                    let value = if let Some(receipt) = receipt {
+                        assert!(!matches!(receipt.try_send(value), Err(mpsc::TrySendError::Full(_))));
+                        None
+                    } else {
+                        value
+                    };
                     queue.settle(interval);
                     queue.changed.notify_all();
-                    results[interval.task] = Some(value);
-                }
-                Poll::Pending => {
-                    drop(active);
-                    let TaskErrno::Movable(errno) = context.errno else {
-                        unreachable!("movable task owns its errno slot");
-                    };
-                    // Publish the parked frame before releasing its dispatch right.
-                    tasks.lock().unwrap()[interval.task] = Some(MovableTask { computation, errno });
-                    let transfer = context.placement.get() == Placement::Transfer;
-                    {
-                        let mut state = queue.state.lock().unwrap();
-                        if transfer {
-                            state.running_slot(interval).worker = Worker::Destination;
-                        }
-                        state.finish_pending(interval);
+                    if let Some(value) = value {
+                        complete(interval.task, value);
                     }
+                    continue;
+                }
+            }
+
+            drop(active);
+            let TaskErrno::Movable(errno) = context.errno else {
+                unreachable!("movable task owns its errno slot");
+            };
+            // Publish the frame before releasing its dispatch right, retaining a decided exit
+            // when a discarded receipt future leaves the foreign call running.
+            tasks.lock().unwrap()[interval.task] = Some(MovableTask {
+                computation,
+                errno,
+                deferred_exit: outcome,
+                receipt,
+            });
+            match outcome {
+                Poll::Ready(_) => assert!(!state.cleanup_when_settled(interval)),
+                Poll::Pending => {
+                    let slot = state.running_slot(interval);
+                    let transfer = context.placement.get() == Placement::Transfer && !slot.cancel_requested;
+                    if transfer {
+                        slot.worker = Worker::Destination;
+                    }
+                    state.finish_pending(interval);
+                    drop(state);
                     if transfer {
                         queue.changed.notify_all();
                     }
                 }
             }
         }
-        results
     }
 
-    fn run_movable<const N: usize>(tasks: [MovableTask<'_>; N]) -> Option<[i64; N]> {
+    fn run_movable<'a, T: Copy + Send, const N: usize>(
+        prepare: impl FnOnce() -> Option<[MovableTask<'a, T>; N]>,
+        check_destination: Option<fn() -> bool>,
+        allow_destination_offload: bool,
+        cancel_target: Option<&std::sync::OnceLock<TaskCompletion>>,
+    ) -> Option<[T; N]> {
         let _execution = ExecutionGuard::enter()?;
+        if cancel_target.is_some_and(|target| N != 1 || target.get().is_some()) {
+            return None;
+        }
+        let tasks = prepare()?;
         let queue = Queue::new(N);
-        let tasks = Mutex::new(tasks.map(Some));
+        let tasks = Mutex::new(tasks.into_iter().map(Some).collect());
         std::thread::scope(|scope| {
+            let cancellable_fiber = cancel_target.is_some();
+            let (destination_admission, source_admission) = match check_destination {
+                Some(check) => {
+                    let (send, receive) = std::sync::mpsc::sync_channel(0);
+                    (Some((check, send)), Some(receive))
+                }
+                None => (None, None),
+            };
+            let (queue, tasks) = (&queue, &tasks);
             let worker = std::thread::Builder::new()
-                .spawn_scoped(scope, || {
+                .spawn_scoped(scope, move || {
                     let _execution = ExecutionGuard::enter().expect("fresh destination worker");
-                    drive_movable(&queue, &tasks, Worker::Destination)
+                    if let Some((check, send)) = destination_admission {
+                        let admitted = check();
+                        if send.send(admitted).is_err() || !admitted {
+                            return [None; N];
+                        }
+                    }
+                    let mut results = [None; N];
+                    let blocking_pool = allow_destination_offload.then(|| Rc::new(OnceCell::new()));
+                    drive_movable(queue, tasks, Worker::Destination, blocking_pool, cancellable_fiber,
+                        |task, value| results[task] = Some(value));
+                    results
                 })
                 .ok()?;
-            let source = drive_movable(&queue, &tasks, Worker::Source);
+            if source_admission.is_some_and(|receive| !receive.recv().unwrap_or(false)) {
+                return None;
+            }
+            if let Some(target) = cancel_target {
+                if target.set(TaskCompletion { queue: Arc::clone(queue), task: 0 }).is_err() {
+                    // A concurrent admission used the control first. The destination
+                    // has no runnable right and must leave without running a frame.
+                    queue.state.lock().unwrap().dispatch_aborted = true;
+                    queue.changed.notify_all();
+                    return None;
+                }
+            }
+            let mut source = [None; N];
+            drive_movable(queue, tasks, Worker::Source, None, false, |task, value| source[task] = Some(value));
             let destination = worker
                 .join()
                 .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
@@ -1165,15 +1389,141 @@ mod __llmlang_local_tasks {
     }
 
     pub fn task_run_movable_i64<F: Future<Output = i64> + Send>(computation: F) -> Option<i64> {
-        run_movable([MovableTask::new(computation)]).map(|[value]| value)
+        run_movable(|| Some([MovableTask::new(computation)]), None, false, None).map(|[value]| value)
     }
 
     pub fn task_run_movable_pair_i64<'a>(
         first: impl Future<Output = i64> + Send + 'a,
         second: impl Future<Output = i64> + Send + 'a,
     ) -> Option<TaskPairI64> {
-        let [first, second] = run_movable([MovableTask::new(first), MovableTask::new(second)])?;
+        let [first, second] = run_movable(
+            || Some([MovableTask::new(first), MovableTask::new(second)]),
+            None,
+            true,
+            None,
+        )?;
         Some(TaskPairI64 { first, second })
+    }
+
+    pub struct MovableScope<'a> {
+        queue: &'a Arc<Queue>,
+        tasks: &'a Mutex<Vec<Option<MovableTask<'static, i64>>>>,
+    }
+
+    impl Drop for MovableScope<'_> {
+        fn drop(&mut self) {
+            task_close_movable_admission(self);
+        }
+    }
+
+    pub fn task_submit_movable_i64(
+        scope: &MovableScope<'_>,
+        computation: impl Future<Output = i64> + Send + 'static,
+    ) -> bool {
+        submit_movable(scope, computation, None).is_some()
+    }
+
+    fn submit_movable(
+        scope: &MovableScope<'_>,
+        computation: impl Future<Output = i64> + Send + 'static,
+        receipt: Option<mpsc::SyncSender<Option<i64>>>,
+    ) -> Option<usize> {
+        let task = {
+            let mut state = scope.queue.state.lock().unwrap();
+            if !state.admission_open || state.dispatch_aborted {
+                return None;
+            }
+            // Publish the frame before making the task runnable under the state lock.
+            let task = state.slots.len();
+            scope.tasks.lock().unwrap().push(Some(MovableTask {
+                receipt,
+                ..MovableTask::new(computation)
+            }));
+            state.admit();
+            task
+        };
+        scope.queue.changed.notify_all();
+        Some(task)
+    }
+
+    pub struct MovableChildI64<'scope> {
+        completion: TaskCompletion,
+        receipt: mpsc::Receiver<Option<i64>>,
+        _scope: std::marker::PhantomData<&'scope ()>,
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    pub struct TaskAlreadyJoined;
+
+    pub fn task_submit_movable_child_i64<'scope>(
+        scope: &'scope MovableScope<'_>,
+        computation: impl Future<Output = i64> + Send + 'static,
+    ) -> Option<MovableChildI64<'scope>> {
+        let (send, receipt) = mpsc::sync_channel(1);
+        let task = submit_movable(scope, computation, Some(send))?;
+        Some(MovableChildI64 {
+            completion: TaskCompletion { queue: Arc::clone(scope.queue), task },
+            receipt,
+            _scope: std::marker::PhantomData,
+        })
+    }
+
+    pub fn task_movable_child_completion(child: &MovableChildI64<'_>) -> TaskCompletion {
+        child.completion.clone()
+    }
+
+    pub fn task_take_movable_result_i64(
+        child: &mut MovableChildI64<'_>,
+    ) -> Result<Option<Option<i64>>, TaskAlreadyJoined> {
+        if !task_completion_is_ready(&child.completion) {
+            return Ok(None);
+        }
+        match child.receipt.try_recv() {
+            Ok(value) => Ok(Some(value)),
+            Err(mpsc::TryRecvError::Disconnected) => Err(TaskAlreadyJoined),
+            Err(mpsc::TryRecvError::Empty) => unreachable!("terminal child published its receipt"),
+        }
+    }
+
+    pub fn task_close_movable_admission(scope: &MovableScope<'_>) -> bool {
+        let was_open = std::mem::take(&mut scope.queue.state.lock().unwrap().admission_open);
+        if was_open {
+            scope.queue.changed.notify_all();
+        }
+        was_open
+    }
+
+    pub fn task_cancel_movable_scope(scope: &MovableScope<'_>) -> bool {
+        let changed = scope.queue.state.lock().unwrap().cancel_admitted_tasks();
+        if changed {
+            scope.queue.changed.notify_all();
+        }
+        changed
+    }
+
+    pub fn task_run_movable_scope_i64(body: impl FnOnce(&MovableScope<'_>) -> i64) -> Option<i64> {
+        let _execution = ExecutionGuard::enter()?;
+        let queue = Queue::with_state(State { admission_open: true, ..State::new(0) });
+        let tasks = Mutex::new(Vec::new());
+        std::thread::scope(|scope| {
+            let admission = MovableScope { queue: &queue, tasks: &tasks };
+            let spawn = |worker| {
+                let admission_queue = &queue;
+                let admitted_tasks = &tasks;
+                std::thread::Builder::new().spawn_scoped(scope, move || {
+                    let _execution = ExecutionGuard::enter().expect("fresh task worker");
+                    drive_movable(admission_queue, admitted_tasks, worker, None, false, |_, _| {});
+                })
+            };
+            let source = spawn(Worker::Source).ok()?;
+            let destination = spawn(Worker::Destination).ok()?;
+            let result = body(&admission);
+            task_close_movable_admission(&admission);
+            for worker in [source, destination] {
+                worker.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+            }
+            Some(result)
+        })
     }
 
     pub async fn task_switch_worker() -> bool {
@@ -1204,6 +1554,276 @@ mod __llmlang_local_tasks {
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        #[test]
+        fn movable_child_publishes_one_result_after_cleanup_and_a_cancelled_receipt() {
+            struct Cleanup {
+                started: mpsc::Sender<()>,
+                finish: mpsc::Receiver<()>,
+            }
+
+            impl Drop for Cleanup {
+                fn drop(&mut self) {
+                    let slot = current_errno().expect("cleanup uses the active task");
+                    assert_eq!(unsafe { *slot }, 37);
+                    self.started.send(()).unwrap();
+                    self.finish.recv_timeout(Duration::from_secs(5)).unwrap();
+                }
+            }
+
+            fn wait_ready(view: &TaskCompletion) {
+                let deadline = Instant::now() + Duration::from_secs(5);
+                while !task_completion_is_ready(view) {
+                    assert!(Instant::now() < deadline);
+                    std::thread::yield_now();
+                }
+            }
+
+            let (started, cleaning) = mpsc::channel();
+            let (release, finish) = mpsc::channel();
+            let (entered, waiting) = mpsc::channel();
+            let result = task_run_movable_scope_i64(|scope| {
+                let mut completed = task_submit_movable_child_i64(scope, async move {
+                    unsafe { *current_errno().unwrap() = 37 };
+                    assert!(task_switch_worker().await);
+                    let _cleanup = Cleanup { started, finish };
+                    41
+                }).unwrap();
+                let first_view = task_movable_child_completion(&completed);
+                let second_view = task_movable_child_completion(&completed);
+                cleaning.recv_timeout(Duration::from_secs(5)).unwrap();
+                assert!(!task_completion_is_ready(&first_view));
+                assert_eq!(task_take_movable_result_i64(&mut completed), Ok(None));
+                release.send(()).unwrap();
+                wait_ready(&first_view);
+                assert!(task_completion_is_ready(&second_view));
+                assert_eq!(task_take_movable_result_i64(&mut completed), Ok(Some(Some(41))));
+                assert_eq!(task_take_movable_result_i64(&mut completed), Err(TaskAlreadyJoined));
+                assert!(task_completion_is_ready(&first_view));
+
+                let mut cancelled = task_submit_movable_child_i64(scope, async move {
+                    assert!(task_switch_worker().await);
+                    entered.send(()).unwrap();
+                    std::future::pending::<i64>().await
+                }).unwrap();
+                let cancelled_view = task_movable_child_completion(&cancelled);
+                waiting.recv_timeout(Duration::from_secs(5)).unwrap();
+                assert_eq!(task_take_movable_result_i64(&mut cancelled), Ok(None));
+                assert!(task_cancel_movable_scope(scope));
+                wait_ready(&cancelled_view);
+                assert_eq!(task_take_movable_result_i64(&mut cancelled), Ok(Some(None)));
+                assert_eq!(task_take_movable_result_i64(&mut cancelled), Err(TaskAlreadyJoined));
+                assert!(task_submit_movable_child_i64(scope, async { 57 }).is_none());
+                7
+            });
+            assert_eq!(result, Some(7));
+        }
+
+        #[test]
+        fn movable_scope_cancellation_waits_for_a_running_poll_and_cleans_a_parked_child() {
+            use std::sync::atomic::{AtomicUsize, Ordering};
+            use std::thread;
+
+            struct Frame {
+                drops: Arc<AtomicUsize>,
+                owner: thread::ThreadId,
+                address: usize,
+                errno: i32,
+            }
+
+            impl Frame {
+                fn new(drops: Arc<AtomicUsize>, errno: i32) -> Self {
+                    let slot = current_errno().expect("active task");
+                    unsafe { *slot = errno };
+                    Self { drops, owner: thread::current().id(), address: slot.addr(), errno }
+                }
+            }
+
+            impl Drop for Frame {
+                fn drop(&mut self) {
+                    let slot = current_errno().expect("cleanup uses the active task");
+                    assert_eq!(thread::current().id(), self.owner);
+                    assert_eq!(slot.addr(), self.address);
+                    assert_eq!(unsafe { *slot }, self.errno);
+                    self.drops.fetch_add(1, Ordering::Relaxed);
+                }
+            }
+
+            let parked_drops = Arc::new(AtomicUsize::new(0));
+            let running_drops = Arc::new(AtomicUsize::new(0));
+            let (started, running) = mpsc::channel();
+            let (release, proceed) = mpsc::channel();
+            let timeout = Duration::from_secs(5);
+            let result = task_run_movable_scope_i64(|scope| {
+                let parked_drops = Arc::clone(&parked_drops);
+                assert!(task_submit_movable_i64(scope, async move {
+                    let mut frame = Frame::new(parked_drops, 47);
+                    assert!(task_switch_worker().await);
+                    assert_ne!(thread::current().id(), frame.owner);
+                    frame.owner = thread::current().id();
+                    std::future::pending::<i64>().await
+                }));
+                let deadline = Instant::now() + timeout;
+                loop {
+                    let state = scope.queue.state.lock().unwrap();
+                    if state.slots[0].execution == Execution::Waiting {
+                        assert!(state.slots[0].worker == Worker::Destination);
+                        break;
+                    }
+                    drop(state);
+                    assert!(Instant::now() < deadline);
+                    thread::yield_now();
+                }
+                let running_probe = Arc::clone(&running_drops);
+                assert!(task_submit_movable_i64(scope, async move {
+                    let _frame = Frame::new(running_probe, 51);
+                    started.send(()).unwrap();
+                    proceed.recv_timeout(timeout).unwrap();
+                    task_switch_worker().await;
+                    panic!("cancellation before handoff skips the next poll");
+                }));
+                running.recv_timeout(timeout).unwrap();
+                assert!(task_submit_movable_i64(scope, async {
+                    panic!("cancellation before dispatch skips the cold body");
+                }));
+                assert_eq!(running_drops.load(Ordering::Relaxed), 0);
+                assert!(task_close_movable_admission(scope));
+                assert!(task_cancel_movable_scope(scope));
+                assert!(!task_cancel_movable_scope(scope));
+                assert!(!task_close_movable_admission(scope));
+                assert!(!task_submit_movable_i64(scope, async { panic!("closed scope") }));
+                assert_eq!(running_drops.load(Ordering::Relaxed), 0);
+                release.send(()).unwrap();
+                13
+            });
+            assert_eq!(result, Some(13));
+            assert_eq!(parked_drops.load(Ordering::Relaxed), 1);
+            assert_eq!(running_drops.load(Ordering::Relaxed), 1);
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn movable_fiber_switches_once_with_task_errno_and_recursive_frames() {
+            struct Frame<'a>(u8, &'a Mutex<Vec<(u8, std::thread::ThreadId)>>);
+            impl Drop for Frame<'_> {
+                fn drop(&mut self) {
+                    assert_eq!(unsafe { *current_errno().expect("active cleanup errno") }, 37);
+                    self.1.lock().unwrap().push((self.0, std::thread::current().id()));
+                }
+            }
+            #[inline(never)]
+            fn descend(depth: u8, drops: &Mutex<Vec<(u8, std::thread::ThreadId)>>) -> i64 {
+                let _frame = Frame(depth, drops);
+                if depth != 0 {
+                    return descend(depth - 1, drops) + i64::from(depth);
+                }
+                let source = std::thread::current().id();
+                let errno = current_errno().unwrap();
+                unsafe { *errno = 37 };
+                assert!(task_fiber_switch_worker());
+                assert_ne!(std::thread::current().id(), source);
+                assert_eq!(current_errno(), Some(errno));
+                assert_eq!(unsafe { *errno }, 37);
+                assert!(!task_fiber_switch_worker());
+                7
+            }
+
+            let source = std::thread::current().id();
+            let drops = Arc::new(Mutex::new(Vec::new()));
+            let captured = Arc::clone(&drops);
+            let result = unsafe { task_run_movable_fiber_i64(move || Some(descend(3, &captured))) };
+            assert_eq!(result, Some(13));
+            let drops = drops.lock().unwrap();
+            let destination = drops[0].1;
+            assert_ne!(destination, source);
+            assert_eq!(&*drops, &[(0, destination), (1, destination), (2, destination), (3, destination)]);
+            assert_eq!(current_errno(), None);
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn cancelled_movable_fiber_releases_its_frames_before_the_ready_view() {
+            type Drops = Mutex<Vec<(u8, std::thread::ThreadId)>>;
+
+            struct Frame<'a> {
+                depth: u8,
+                errno: *mut i32,
+                view: &'a TaskCompletion,
+                drops: &'a Drops,
+            }
+
+            impl Drop for Frame<'_> {
+                fn drop(&mut self) {
+                    assert!(!task_completion_is_ready(self.view));
+                    assert_eq!(current_errno(), Some(self.errno));
+                    assert_eq!(unsafe { *self.errno }, 41);
+                    self.drops.lock().unwrap().push((self.depth, std::thread::current().id()));
+                }
+            }
+
+            #[inline(never)]
+            fn descend(
+                depth: u8, errno: *mut i32, view: &TaskCompletion, drops: &Drops,
+                arrived: &mpsc::SyncSender<std::thread::ThreadId>,
+            ) -> Option<i64> {
+                let _frame = Frame { depth, errno, view, drops };
+                if depth != 0 {
+                    return Some(descend(depth - 1, errno, view, drops, arrived)? + i64::from(depth));
+                }
+                let source = std::thread::current().id();
+                assert!(task_fiber_switch_worker());
+                let destination = std::thread::current().id();
+                assert_ne!(destination, source);
+                assert_eq!(current_errno(), Some(errno));
+                arrived.send(destination).unwrap();
+                assert!(task_fiber_wait_cancel());
+                assert!(task_fiber_cancel_current());
+                None
+            }
+
+            let control = Arc::new(MovableFiberCancel::default());
+            let drops = Arc::new(Drops::default());
+            let (arrived, destination) = mpsc::sync_channel(0);
+            let (result, destination) = std::thread::scope(|scope| {
+                let requester_control = Arc::clone(&control);
+                let requester = scope.spawn(move || {
+                    let destination = destination.recv().unwrap();
+                    let view = requester_control.completion().unwrap();
+                    let deadline = Instant::now() + Duration::from_secs(5);
+                    loop {
+                        if view.queue.state.lock().unwrap().slots[view.task].execution == Execution::Waiting {
+                            break;
+                        }
+                        assert!(Instant::now() < deadline, "destination did not park");
+                        std::thread::yield_now();
+                    }
+                    assert!(!task_completion_is_ready(&view));
+                    assert!(requester_control.request_after_handoff());
+                    assert!(!requester_control.request_after_handoff());
+                    destination
+                });
+                assert!(control.completion().is_none());
+                assert!(!control.request_after_handoff());
+                let entry_control = Arc::clone(&control);
+                let entry_drops = Arc::clone(&drops);
+                let entry = move || {
+                    let view = entry_control.completion().unwrap();
+                    assert!(!entry_control.request_after_handoff());
+                    assert!(!task_fiber_wait_cancel());
+                    let errno = current_errno().unwrap();
+                    unsafe { *errno = 41 };
+                    descend(3, errno, &view, &entry_drops, &arrived)
+                };
+                let result = unsafe { task_run_cancellable_movable_fiber_i64(&control, entry) };
+                (result, requester.join().unwrap())
+            });
+            assert_eq!(result, Some(None));
+            assert_eq!(&*drops.lock().unwrap(), &[(0, destination), (1, destination), (2, destination), (3, destination)]);
+            assert!(task_completion_is_ready(&control.completion().unwrap()));
+            assert!(!control.request_after_handoff());
+            assert_eq!(current_errno(), None);
+        }
+
 
         #[cfg(llmlang_stackful)]
         #[test]
@@ -1331,6 +1951,59 @@ mod __llmlang_local_tasks {
         }
 
         #[test]
+        fn movable_scope_drains_admitted_work_and_drops_refused_work_in_producer() {
+            use std::sync::atomic::{AtomicUsize, Ordering};
+            use std::thread;
+
+            struct Frame {
+                drops: Arc<AtomicUsize>,
+                errno: Option<i32>,
+            }
+
+            impl Drop for Frame {
+                fn drop(&mut self) {
+                    assert_eq!(current_errno().map(|slot| unsafe { *slot }), self.errno);
+                    self.drops.fetch_add(1, Ordering::Relaxed);
+                }
+            }
+
+            let producer = thread::current().id();
+            let dropped = Arc::new(AtomicUsize::new(0));
+            let result = task_run_movable_scope_i64(|scope| {
+                let accepted = Frame { drops: Arc::clone(&dropped), errno: Some(19) };
+                assert!(task_submit_movable_i64(scope, async move {
+                    assert_ne!(thread::current().id(), producer);
+                    let frame = accepted;
+                    let source = thread::current().id();
+                    unsafe { *current_errno().unwrap() = 19 };
+                    assert!(task_switch_worker().await);
+                    assert_ne!(thread::current().id(), source);
+                    task_yield().await;
+                    drop(frame);
+                    5
+                }));
+                let deadline = Instant::now() + Duration::from_secs(5);
+                while scope.queue.state.lock().unwrap().outstanding != 0 {
+                    assert!(Instant::now() < deadline);
+                    thread::yield_now();
+                }
+                assert_eq!(dropped.load(Ordering::Relaxed), 1);
+                assert!(task_submit_movable_i64(scope, async { 9 }));
+                assert!(task_close_movable_admission(scope));
+                assert!(!task_close_movable_admission(scope));
+                let refused = Frame { drops: Arc::clone(&dropped), errno: None };
+                assert!(!task_submit_movable_i64(scope, async move {
+                    drop(refused);
+                    panic!("closed admission never polls a refused future");
+                }));
+                7
+            });
+            assert_eq!(result, Some(7));
+            assert_eq!(dropped.load(Ordering::Relaxed), 2);
+            assert_eq!(task_run_movable_scope_i64(|_| 11), Some(11));
+        }
+
+        #[test]
         fn movable_scope_releases_both_dispatchers_when_a_poll_panics() {
             for transfer in [false, true] {
                 let panic = std::panic::catch_unwind(|| {
@@ -1415,6 +2088,105 @@ mod __llmlang_local_tasks {
                 task_run_pair_i64(async { i64::from(task_switch_worker().await) }, async { 3 }),
                 Some(TaskPairI64 { first: 0, second: 3 }),
             );
+        }
+
+        #[test]
+        fn offload_admission_is_limited_to_the_fixed_pair_destination() {
+            async fn check_refused() -> i64 {
+                assert!(task_switch_worker().await);
+                assert!(task_offload_i64(|| 1i64).await.is_none());
+                17
+            }
+
+            assert_eq!(task_run_movable_i64(check_refused()), Some(17));
+            let (done, completion) = mpsc::channel();
+            assert_eq!(task_run_movable_scope_i64(|scope| {
+                assert!(task_submit_movable_i64(scope, async move {
+                    let result = check_refused().await;
+                    done.send(result).unwrap();
+                    result
+                }));
+                23
+            }), Some(23));
+            assert_eq!(completion.try_recv().unwrap(), 17);
+        }
+
+        #[test]
+        fn movable_ready_frame_retains_a_discarded_offload_receipt_through_cancel() {
+            use std::sync::atomic::{AtomicBool, Ordering};
+            use std::time::Duration;
+
+            struct Frame {
+                settled: Arc<AtomicBool>,
+                dropped: Arc<AtomicBool>,
+            }
+
+            impl Drop for Frame {
+                fn drop(&mut self) {
+                    assert!(self.settled.load(Ordering::Acquire));
+                    assert!(current_errno().is_some());
+                    self.dropped.store(true, Ordering::Release);
+                }
+            }
+
+            let settled = Arc::new(AtomicBool::new(false));
+            let dropped = Arc::new(AtomicBool::new(false));
+            let (release, gate) = mpsc::channel();
+            let (returning, returned) = mpsc::channel();
+            let frame = Frame { settled: Arc::clone(&settled), dropped: Arc::clone(&dropped) };
+            let peer_dropped = Arc::clone(&dropped);
+            let mut work = Box::pin(async move {
+                assert!(task_switch_worker().await);
+                let mut offload = Box::pin(task_offload_i64(move || {
+                    gate.recv_timeout(Duration::from_secs(5)).unwrap();
+                    settled.store(true, Ordering::Release);
+                    -1
+                }));
+                poll_fn(|context| {
+                    assert!(offload.as_mut().poll(context).is_pending());
+                    Poll::Ready(())
+                })
+                .await;
+                drop(offload);
+                let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
+                returning.send((Arc::clone(&context.queue), context.task)).unwrap();
+                17
+            });
+            let result = task_run_movable_pair_i64(poll_fn(move |context| {
+                let _frame = &frame;
+                work.as_mut().poll(context)
+            }), async move {
+                let deadline = Instant::now() + Duration::from_secs(5);
+                let (queue, task) = loop {
+                    if let Ok(placement) = returned.try_recv() {
+                        break placement;
+                    }
+                    assert!(Instant::now() < deadline);
+                    task_yield().await;
+                };
+                loop {
+                    let waiting_for_receipt = {
+                        let mut state = queue.state.lock().unwrap();
+                        let slot = &state.slots[task];
+                        let pending = slot.execution == Execution::Waiting && slot.blocking_pending();
+                        if pending {
+                            // Model a cancellation request behind the already decided exit.
+                            assert_eq!(state.request_cancel(task), Some(false));
+                        }
+                        pending
+                    };
+                    if waiting_for_receipt {
+                        break;
+                    }
+                    assert!(Instant::now() < deadline);
+                    task_yield().await;
+                }
+                assert!(!peer_dropped.load(Ordering::Acquire));
+                release.send(()).unwrap();
+                23
+            });
+            assert_eq!(result, Some(TaskPairI64 { first: 17, second: 23 }));
+            assert!(dropped.load(Ordering::Acquire));
         }
 
         #[test]

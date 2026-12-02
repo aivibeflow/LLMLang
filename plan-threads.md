@@ -212,6 +212,18 @@ reach the destination while its sibling is still on the source, then
 observes both tasks on the same destination with independent errno.
 The driver closes admission at entry and drains both tasks before
 returning their results.
+The hosted dynamic scope admits new owned computations while its two
+workers run. The acceptance program waits for the first child before
+submitting a second, closes admission while it is still suspended,
+rejects another submission, and verifies both accepted children complete
+before the scope returns. Cancel-and-join closes admission with a
+monotonic request to all admitted children and joins workers after
+terminal cleanup. A native test checks a transferred parked child and
+an active poll, including stable task errno during cleanup.
+An optional scoped child handle gives one claim to the scalar outcome.
+Readiness views share terminal state and remain useful after the claim.
+The acceptance program checks pending, completed and cancelled outcomes,
+refuses a second claim, and rejects a handle escaping its scope.
 [Stackless handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 
 ## T14. Implement movable stackful fibers on the initial target
@@ -226,9 +238,25 @@ that thread's shadow-stack status. The optimized and unoptimized builds
 observe the same frame address, the receiving thread's TLS value and
 ordered frame destruction on that thread. An injected active shadow
 stack refuses the handoff and leaves the suspended context available
-for resumption on its original thread. This covers the context switch
-under controlled placement. The source-level transfer profile and
-dispatcher integration remain pending.
+for resumption on its original thread.
+
+The [source fixture](draft/build/server/tests/pinned_fiber_target.py)
+declares recursive scalar providers with `effects(suspends, movable)`.
+`task_run_movable_fiber_i64` admits one exact zero-argument entry, and
+`task_fiber_switch_worker` transfers the suspended stack once. The
+compiler requires movable direct providers throughout the suspended
+call chain and rejects references and indirect calls in these frames.
+The native test checks worker identities, the address and value of
+task-local errno, and ordered frame destruction on the new worker.
+The native cancellation gate accepts a request once the shared scheduler
+assigns the suspended stack to the destination. Its readiness view
+stays pending through explicit cancellation and ordered destruction on
+that worker. The same task-local errno remains active during cleanup.
+Checked movable source frames can call the exact hosted cancellation
+wait and early-return operations. The non-cancellable driver leaves
+both operations inactive on either worker.
+General live-state inference, transfers across executor queues and a
+source driver with a cancellation requester after transfer remain pending.
 
 ## T15. Integrate concurrency evidence and define the release gate
 
