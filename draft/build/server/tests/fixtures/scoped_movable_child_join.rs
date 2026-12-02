@@ -251,3 +251,38 @@ fn scoped_child_cancel_keeps_the_receipt_pending_during_cleanup() {
     });
     assert_eq!(result, Some(73));
 }
+
+#[test]
+fn current_own_request_is_masked_in_a_foreign_frame() {
+    use __llmlang_local_tasks::*;
+
+    assert_eq!(task_current_cancel_requested(), None);
+    let target = task_cancel_new();
+    let sibling = task_cancel_new();
+    let result = task_run_cancellable_pair_i64(
+        &target,
+        async {
+            assert_eq!(task_current_cancel_requested(), Some(false));
+            assert!(task_cancel(&target));
+            assert_eq!(task_current_cancel_requested(), Some(true));
+            let foreign = enter_foreign();
+            assert_eq!(task_current_cancel_requested(), None);
+            drop(foreign);
+            assert_eq!(task_current_cancel_requested(), Some(true));
+            71
+        },
+        &sibling,
+        async {
+            assert_eq!(task_current_cancel_requested(), Some(false));
+            7
+        },
+    );
+    assert_eq!(
+        result,
+        Some(TaskPairOutcomeI64 {
+            first: Some(71),
+            second: Some(7)
+        })
+    );
+    assert_eq!(task_current_cancel_requested(), None);
+}
