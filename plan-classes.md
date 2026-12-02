@@ -113,6 +113,13 @@ Nested calls, escaping views, and suspension in the edit are rejected.
 Static update verification, cross-function handles, and concurrent access
 remain pending.
 
+The local edit profile supports checked scalar addition, subtraction and
+signed negation, and a pure `if condition { return false; }` guard. Overflow
+or a triggered guard refuses the update before publication. The MCP fixture
+covers insufficient funds, a credit overflow after earlier staged writes,
+negation overflow, and short-circuit Boolean expressions. It compares all
+published fields after refusal.
+
 ## C08. Implement ordered parent subobjects
 
 **Implement.** Use the ordered parent aliases and exact declaration pins in C01. Derive recursive member paths and layout for LLMLang targets. Reject inheritance and by-value layout cycles. Preserve each parent subobject and its contract under its complete path. Resolve an inherited unqualified name only when one path matches, and check ownership and contract obligations along the whole path. Explicit parent borrows retain applicable enclosing obligations. Initialize parents explicitly in declaration order, then own fields, and observe the reverse order during destruction. No implicit upcast, inherited method selection, virtual base, or C++ class ABI is introduced.
