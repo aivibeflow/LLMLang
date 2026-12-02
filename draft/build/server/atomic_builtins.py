@@ -50,6 +50,12 @@ PTHREAD_CREATE = ("(handle: CMutPtr<U64>, attributes: CConstPtr<Void>, "
 PTHREAD_JOIN = "(handle: U64, result: CMutPtr<CMutPtr<Void>>) -> I32"
 
 
+def pinned_fiber_wrappers():
+    yield ("task_run_fiber_pair_i64", "(first: FiberEntryI64, second: ComputationI64) -> Option<TaskPairI64>",
+           "{ builtin__task_run_fiber_pair_i64(first, second) }")
+    yield ("task_fiber_yield", "() -> Bool effects(suspends)", "{ builtin__task_fiber_yield() }")
+
+
 def hosted_thread_wrappers():
     yield ("task_run_pair_i64", "(first: ComputationI64, second: ComputationI64) -> Option<TaskPairI64>",
            "{ builtin__task_run_pair_i64(first, second) }")
@@ -90,12 +96,15 @@ def libc_wrappers():
     yield ("libc_errno_set", "(value: I32) -> Unit", "{ builtin__libc_errno_set(value) }")
 
 
-def publish(call, *, host_threads=False, libc=False):
+def publish(call, *, host_threads=False, libc=False, pinned_fiber=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
+    host_threads |= pinned_fiber
     if libc:
         version = "2.5.8.1.1-libc-threads.5" if host_threads else "2.5.8.1.1-libc.2"
     else:
         version = "2.5.8.1.1-host-threads.4" if host_threads else VERSION
+    if pinned_fiber:
+        version += "-pinned-fiber.1"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     plain = {"local": "plain"}
     operations = [
@@ -105,6 +114,8 @@ def publish(call, *, host_threads=False, libc=False):
     declarations = list(wrappers())
     if host_threads:
         declarations.extend(hosted_thread_wrappers())
+    if pinned_fiber:
+        declarations.extend(pinned_fiber_wrappers())
     if libc:
         declarations.extend(libc_wrappers())
     for name, signature, body in declarations:
@@ -131,6 +142,7 @@ def main():
     parser.add_argument("--state-dir", type=Path, required=True)
     parser.add_argument("--python", default="python3")
     parser.add_argument("--host-threads", action="store_true")
+    parser.add_argument("--pinned-fiber", action="store_true")
     args = parser.parse_args()
     with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
         def call(name, arguments):
@@ -139,7 +151,9 @@ def main():
                 raise RuntimeError(reply["content"][0]["text"])
             return reply["structuredContent"]
 
-        print(json.dumps(publish(call, host_threads=args.host_threads), indent=2))
+        print(json.dumps(publish(
+            call, host_threads=args.host_threads, pinned_fiber=args.pinned_fiber,
+        ), indent=2))
 
 
 if __name__ == "__main__":

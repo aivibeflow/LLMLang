@@ -154,6 +154,16 @@ remain pending.
 
 **Acceptance.** A recursive function parks at depth, resumes with per-frame values intact, and visits destructors in order on return and cancellation. Check stack alignment and context saving with a native probe. Exercise stack overflow protection in an isolated fixture and detect unsupported backend configurations. Stackless and stackful tasks await each other in separate acyclic tests on one executor. A pinned fiber can change queues on its owner, and requesting another thread produces a placement error. Run the real shared-libc and FLS fixture with both task kinds.
 
+The [pinned-fiber fixture](draft/build/server/tests/pinned_fiber_target.py)
+authors a suspending recursive provider and drives it alongside a
+stackless peer on the existing local queue. A yield resumes the recursive
+frames on their original OS thread. Both tasks retain their own errno
+values, and the worker's value is restored after the pair settles. The
+native probe checks stack alignment, saved floating-point controls,
+destruction on return, and guard pages at both optimization levels.
+Completion waits, explicit fiber cancellation, and queue switching
+remain open.
+
 ## T13. Add worker pools and movable stackless tasks
 
 **Implement.** Build a pool over T06 and the T08 scheduler, with synchronized queue handoff, admission closure, graceful drain and cancel-and-join shutdown. Define placement and switch failure without moving the current context on failure. Allow only eligible live state to move. Build a separate blocking pool adapter that captures the C result and its applicable errno on the worker before publishing the result. Capture and carry the initiating task and scope plus the invocation identity with the submitted work and completion. Keep that attribution separate from the blocking worker's own TLS and active task. Apply the caller-facing error contract in the originating task. Implement the core LLMLang library primitives used by acceptance programs, including mutex and condition with predicate rechecking, bounded channels, semaphore, monotonic timers, and serialized executor. Define cancel and close behavior for pending operations and expose ownership of any undelivered message.

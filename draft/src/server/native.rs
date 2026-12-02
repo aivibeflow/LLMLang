@@ -319,6 +319,11 @@ struct SourceCalls<'a> {
     closure_names: BTreeSet<String>,
     closure_direct: BTreeSet<ResolvedCall>,
     closure_depth: usize,
+    fiber_entry: bool,
+    fiber_entry_names: BTreeSet<String>,
+    fiber_entry_direct: BTreeSet<ResolvedCall>,
+    ordinary_names: BTreeSet<String>,
+    ordinary_direct: BTreeSet<ResolvedCall>,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -661,6 +666,34 @@ pub(super) fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
     })
 }
 
+impl SourceCalls<'_> {
+    fn visit_fiber_entry(&mut self, argument: &mut Expr) {
+        if let Expr::Closure(closure) = argument {
+            if closure.inputs.is_empty() && closure.asyncness.is_none()
+                && closure.constness.is_none() && closure.lifetimes.is_none()
+                && closure.movability.is_none() && closure.attrs.is_empty()
+                && matches!(closure.output, syn::ReturnType::Default)
+            {
+                if let Expr::Call(call) = closure.body.as_mut() {
+                    if let Expr::Path(path) = call.func.as_ref() {
+                        let name = call_spelling(&path.path);
+                        if (name == "call" && call.args.len() == 2)
+                            || (name.contains("::") && call.args.is_empty())
+                        {
+                            self.fiber_entry = true;
+                            self.visit_expr_call_mut(call);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        self.error.get_or_insert_with(|| validation(
+            "fiber entry requires a zero-argument closure calling a declared suspending provider",
+        ));
+    }
+}
+
 impl VisitMut for SourceCalls<'_> {
     fn visit_expr_unsafe_mut(&mut self, expr: &mut syn::ExprUnsafe) {
         if self.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -948,6 +981,7 @@ impl VisitMut for SourceCalls<'_> {
     }
 
     fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
+        let fiber_entry = std::mem::take(&mut self.fiber_entry);
         if let Expr::Path(path) = call.func.as_ref() {
             let name = call_spelling(&path.path);
             if let Some(direction) = name.strip_prefix("builtin::").and_then(f80_integer_direction)
@@ -1032,6 +1066,11 @@ impl VisitMut for SourceCalls<'_> {
                         if self.unsafe_depth == 0 {
                             self.safe_direct.insert(pin.clone());
                         }
+                        if fiber_entry {
+                            self.fiber_entry_direct.insert(pin.clone());
+                        } else {
+                            self.ordinary_direct.insert(pin.clone());
+                        }
                         self.direct.insert(pin);
                     }
                     Err(error) => {
@@ -1077,7 +1116,12 @@ impl VisitMut for SourceCalls<'_> {
                 if self.unsafe_depth == 0 {
                     self.safe_names.insert(name.clone());
                 }
-                self.names.insert(name);
+                if fiber_entry {
+                    self.fiber_entry_names.insert(name.clone());
+                } else {
+                    self.ordinary_names.insert(name.clone());
+                }
+                self.names.insert(name.clone());
             }
             // The callee path itself is checked by the binding resolver.
             for attr in &mut call.attrs {
@@ -1086,8 +1130,14 @@ impl VisitMut for SourceCalls<'_> {
             if let Expr::Path(path) = call.func.as_mut() {
                 visit_mut::visit_expr_path_mut(self, path);
             }
-            for argument in &mut call.args {
-                self.visit_expr_mut(argument);
+            for (index, argument) in call.args.iter_mut().enumerate() {
+                if name == "builtin::task_run_fiber_pair_i64" && index == 0
+                    && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                {
+                    self.visit_fiber_entry(argument);
+                } else {
+                    self.visit_expr_mut(argument);
+                }
             }
             return;
         }
@@ -1210,14 +1260,28 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
 
 fn check_callable_use(
     caller: llmlang_spg::CallableKind, callee: llmlang_spg::CallableKind,
-    awaited: bool, in_closure: bool,
+    awaited: bool, in_closure: bool, fiber_entry: bool, ordinary: bool,
 ) -> Result<()> {
     use llmlang_spg::CallableKind::{Async, Suspending};
     if awaited && callee != Async {
         return Err(validation("await requires an async computation"));
     }
-    if callee == Suspending && (caller != Suspending || in_closure) {
+    if fiber_entry && callee != Suspending {
+        return Err(validation("fiber entry requires a declared suspending provider"));
+    }
+    if callee == Suspending && (!fiber_entry || ordinary) && (caller != Suspending || in_closure) {
         return Err(validation("stackful suspension requires a declared suspending caller"));
+    }
+    Ok(())
+}
+
+fn check_fiber_entry_signature(signature: &llmlang_spg::FunctionSignature) -> Result<()> {
+    let typed = &signature.typed;
+    if typed["result"] != "I64"
+        || !typed["parameters"].as_array().is_some_and(Vec::is_empty)
+        || typed.get("type_parameters").is_some()
+    {
+        return Err(validation("fiber entry requires a provider with signature () -> I64 effects(suspends)"));
     }
     Ok(())
 }
@@ -1324,12 +1388,18 @@ fn resolve_source(
             && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee) {
             return Err(validation("calls to unsafe functions require an unsafe block"));
         }
+        let fiber_entry = source.fiber_entry_direct.contains(pin);
         check_callable_use(
             source.callable_kind,
             signature.callable_kind(),
             source.awaited_direct.contains(pin),
             source.closure_direct.contains(pin),
+            fiber_entry,
+            source.ordinary_direct.contains(pin),
         )?;
+        if fiber_entry {
+            check_fiber_entry_signature(&signature)?;
+        }
         let required = package.tables["contracts"]
             .get(&pin.required_contract_hash)
             .ok_or_else(|| validation("missing required direct call contract"))?;
@@ -1372,11 +1442,17 @@ fn resolve_source(
                 "{source_name} requires a synchronous C import caller"
             )));
         }
+        let fiber_entry = source.fiber_entry_names.contains(&source_name);
         check_callable_use(
             source.callable_kind, signature.callable_kind(),
             source.awaited_names.contains(&source_name),
             source.closure_names.contains(&source_name),
+            fiber_entry,
+            source.ordinary_names.contains(&source_name),
         )?;
+        if fiber_entry {
+            check_fiber_entry_signature(&signature)?;
+        }
         let signature = signature.typed;
         let call = if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
             && namespace == BUILTIN && name.starts_with("atomic_")
@@ -1528,6 +1604,7 @@ struct RuntimeRequirements {
     host_threads: bool,
     host_pthreads: bool,
     local_tasks: bool,
+    stackful: bool,
     libc_errno: bool,
     libc_raw_io: bool,
     requires_io_types: bool,
@@ -1852,6 +1929,7 @@ impl VisitMut for Lower<'_> {
             self.requirements.host_threads |= !operation.is_local_task();
             self.requirements.host_pthreads |= operation.is_pthread();
             self.requirements.local_tasks |= operation.is_local_task();
+            self.requirements.stackful |= operation.is_stackful();
             *expr = operation.lower(&call.args);
             return;
         }
@@ -2049,6 +2127,7 @@ pub(super) struct Output {
     pub calls: CallsByCaller,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     pub local_tasks: bool,
+    pub stackful: bool,
     pub requires_state_verification: bool,
 }
 
@@ -2709,6 +2788,11 @@ pub(super) fn lower(
         if requirements.local_tasks {
             translation_unit.push_str(include_str!("native_local_tasks.rs"));
         }
+        if requirements.stackful {
+            translation_unit.push_str("\nmod native_fiber_stack {\n");
+            translation_unit.push_str(include_str!("native_fiber_stack.rs"));
+            translation_unit.push_str("}\n");
+        }
     }
     if llmlang_spg::float_kind(&package.manifest.language_version, "F16").is_some() {
         translation_unit.push_str(include_str!("native_small_float.rs"));
@@ -2764,6 +2848,7 @@ pub(super) fn lower(
         calls: resolved_calls,
         imports,
         local_tasks: requirements.local_tasks,
+        stackful: requirements.stackful,
         requires_state_verification,
     })
 }
@@ -2801,6 +2886,9 @@ pub(super) fn compile(
     }
     if output.executable {
         compiler.args(["-C", "debuginfo=2"]);
+    }
+    if output.stackful {
+        compiler.args(["--cfg", "llmlang_stackful"]);
     }
     if c_shared {
         compiler.args(["-C", "panic=abort", "-C", "relocation-model=pic"]);
