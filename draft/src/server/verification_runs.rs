@@ -411,7 +411,7 @@ pub(super) fn record(
     Ok(())
 }
 
-fn file_digest(path: &Path) -> Result<String> {
+pub(super) fn file_digest(path: &Path) -> Result<String> {
     let mut digest = Sha256::new();
     std::io::copy(&mut File::open(path)?, &mut digest)?;
     Ok(format!("{:x}", digest.finalize()))
@@ -456,7 +456,13 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
     let mut result = json!({"server": server_digest()?, "sources": sources,
         "scalar_tools": report["tools"], "floating_solver": report["floating_solver"]});
     if let Some(solver) = report.get("state_solver") {
-        result["sources"]["state.py"] = json!(file_digest(&support.join("state.py"))?);
+        if server.native_scalar {
+            let state = server.state_solver.lock()
+                .map_err(|_| super::ServerError::new("ToolError", "state solver lock failed"))?;
+            result["state_toolchain"] = json!(state.as_ref().and_then(|solver| solver.fingerprint.as_ref()));
+        } else {
+            result["sources"]["state.py"] = json!(file_digest(&support.join("state.py"))?);
+        }
         result["state_solver"] = solver.clone();
     }
     Ok(result)

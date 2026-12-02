@@ -1,7 +1,7 @@
 # 0002 — Echo
 
 [Task 0002](../../../examples/0002-echo.md) is implemented by the entry
-in [functions.json](functions.json). Import `builtin`, `linux.syscalls`,
+in [functions.json](functions.json). Import `builtin`, `linux.syscalls`, `stdlib`,
 and this package in that order before building for Linux x86-64.
 [Import and build](../../docs/bootstrap.md#build-and-run-native-examples)
 

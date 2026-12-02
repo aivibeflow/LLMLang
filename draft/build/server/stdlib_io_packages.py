@@ -10,7 +10,7 @@ from mcp_client import connect
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
 VERSION = "0.7.0"
-DEPENDENCIES = {"builtin": "0.3.1", "linux.syscalls": "v6.12-2"}
+DEPENDENCIES = {"builtin": "0.3.4", "linux.syscalls": "v6.12-5"}
 
 TARGET = {"arch": "x86_64", "os": "linux"}
 FILE = "Structure<stdlib.File>"
@@ -210,6 +210,23 @@ def operations():
              "public_contract": plain},
             {"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
              "expected_implementation": None, **TARGET},
+        ])
+    # Preserve the portable helpers from stdlib 0.6.3.
+    for name, signature, body in (
+        ("is_ascii_digit", "(value: U8) -> Bool", "{ value >= 48u8 && value <= 57u8 }"),
+        ("is_empty", "<T>(value: Sequence<T>) -> Bool", "{ builtin::len(value) == 0 }"),
+        ("ok", "<T, E>(value: Result<T,E>) -> Option<T>",
+         "{ match value { Ok(item) => Some(item), Err(_) => None } }"),
+        ("and_then", "<T, U>(value: Option<T>, other: Callable<T,Option<U>>) -> Option<U>",
+         "{ match value { Some(item) => other(item), None => None } }"),
+    ):
+        interface = f"{name}_interface"
+        declarations.extend([
+            {"op": "put_function", "id": name, "signature": signature,
+             "canonical_body": body, "provided_contract": plain},
+            {"op": "put_interface", "id": interface, "name": f"stdlib.{name}", "public_contract": plain},
+            {"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
+             "expected_implementation": None},
         ])
     return declarations
 

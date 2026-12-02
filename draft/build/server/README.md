@@ -33,10 +33,38 @@ the token share the server OS user's authority and workspace access. Package
 and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
-The server creates its state directory if it is missing. It accepts
-`--python` and `--backend` overrides for the trusted scalar toolchain.
-Its default backend is [scalar.py](scalar.py), which uses the
-[scalar verifier](scalar_verification/verify.py).
+The server creates its state directory if it is missing.
+`--python` selects the interpreter used by the verifier. By default Rust
+prepares scalar source and contract inputs and assembles verification reports.
+State compatibility, construction and mutation proofs use a Rust-supervised
+Z3 SMT-LIB session. The server locates Z3 through the `Z3` environment variable
+or the `z3` executable on `PATH`. The [solver worker](scalar_solver.py) handles
+scalar function and floating-point verification. Use `--solver-worker` to locate the worker in a
+deployed checkout. Use `--backend` for an external backend that implements
+the original package JSON interface.
+
+### Integration run timings
+
+The MCP and native build integration suites write a new JSONL journal under
+`draft/build/server/target/timings/` on each invocation. Set
+`LLMLANG_TIMING_DIR` to choose another directory. CI uploads the journals
+from both verification workflows even when a test step fails.
+
+Each completed step includes its monotonic start, elapsed nanoseconds and
+outcome. Records identify scenarios, MCP operations, verifier process
+invocations by action, solver calls, and compiler and linker calls made by
+the server. The scenario and harness time includes any external commands
+run by test fixtures. Boogie and its Z3 child are measured together.
+The final summary includes call counts and inclusive step time, plus a
+separate wall-time breakdown that assigns a nested interval to its most
+specific measured category. An interrupted run still has the records
+flushed before interruption. For other local commands, use the same
+journal format through the command runner:
+
+```sh
+python3 -B draft/build/server/run_timing.py server-tests -- \
+  cargo test --locked --manifest-path draft/build/server/Cargo.toml
+```
 
 ### Run the daemon with systemd
 
@@ -47,8 +75,8 @@ uses other names.
 
 Copy the template to a working file named `llmlang-server.service`. Set the
 absolute paths in `ExecStart` to the built server binary, Python interpreter,
-and `draft/build/server/scalar.py` in the deployed checkout. The service user
-must be able to traverse and read the checkout and run the toolchain.
+and `draft/build/server/scalar_solver.py` in the deployed checkout. The
+service user must be able to read the checkout and run the toolchain.
 Adjust `--listen` if needed. The template uses loopback port 8765. systemd
 creates the persistent, owner-private state directory at `%S/llmlang`,
 normally `/var/lib/llmlang`. If you change the directory name, update both
@@ -672,6 +700,15 @@ A poll that returns normally still supplies its value, including when a
 request arrived while the poll or cleanup ran. The executor drops the
 frame outside the queue lock before publishing its terminal outcome.
 
+`builtin::task_completion(&control)` returns `Some(TaskCompletion)` after
+the control is admitted, including after the executor has settled the task.
+A fresh control has no completion view. Query the view by borrowing it with
+`builtin::task_completion_is_ready(&completion)`. An accepted cancellation
+request leaves the view pending until the frame has been destroyed. Multiple
+views observe the same terminal state, while the result remains with the
+pair executor. The view retains queue metadata without retaining the
+computation or its result.
+
 The fixture also checks cancellation before body entry, cancellation by
 a sibling after a yield, a parked frame, repeated requests and a normal
 return during cancellation. Scoped join handles, deadline arbitration,
@@ -769,7 +806,10 @@ Race witnesses keep their event relations and report the conflicting pair.
 Defined ordinary reads assemble the latest visible writes byte by byte.
 
 The fixture bound is 12 events and 12 locations with at most 20,000
-candidate executions. The supported inputs are fixed execution paths,
+candidate executions. The search applies sequenced-before write coherence
+while enumerating modification orders. For a given object it explores all
+orders that preserve the sequence of writes in each thread. The supported
+inputs are fixed execution paths,
 including explicit guard conditions. The model reports unsupported
 fixtures for ordered phase transitions between atomic and ordinary views
 of the same storage and for uninitialized ordinary reads. Allocation

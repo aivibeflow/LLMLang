@@ -86,12 +86,12 @@ To build one package, connect your MCP client to the running daemon. Pass
 absolute package paths on the server filesystem.
 [Client configuration and handshake](server.md#build-and-connect)
 
-1. Call `import_package` with a `path` containing the absolute path to
-   `draft/packages/builtin` (version `0.3.1`).
-2. Read the example's `manifest.json`. Import each listed dependency in the same
-   session. The package directories are `draft/packages/linux.syscalls`
-   (version `v6.12-2`), `draft/packages/stdlib` (version `0.7.0`), and
-   `draft/packages/stdlib-0.6.0` for consumers pinned to version `0.6.0`.
+1. Read the example's `manifest.json`. Use the exact listed package
+   versions from the [package inventory](../packages/README.md).
+2. Call `import_package` with each dependency's absolute directory path
+   in dependency order. For example, stdlib 0.7.0 requires builtin 0.3.4
+   and linux.syscalls v6.12-5. The existing pinned examples use
+   `draft/packages/stdlib-0.6.3`.
 3. Import the example directory and use its returned `snapshot_id` as the
    `snapshot_id` argument to `build_package`. Set `target` to
    `linux-x86_64`.

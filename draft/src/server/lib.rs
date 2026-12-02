@@ -14,13 +14,17 @@ mod native_methods;
 mod obligations;
 mod primitive_contracts;
 mod process_contract;
+mod run_timing;
+mod scalar_backend;
 mod scalar_source;
 mod simd;
 mod syscall_contracts;
 mod upgrade;
 mod verification_report;
+mod state_solver;
 mod state_verification;
 mod verification_runs;
+mod z3_solver;
 
 use changes::Selection;
 use fs2::FileExt;
@@ -169,39 +173,66 @@ pub struct Server {
     root: PathBuf,
     python: String,
     backend: PathBuf,
+    native_scalar: bool,
+    state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
     principal_uid: u32,
     state: State,
     _lock: File,
 }
 
+fn solver_worker(worker: Option<&Path>) -> &Path {
+    worker.unwrap_or_else(|| Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/scalar_solver.py")))
+}
+
 impl Server {
     /// Convert a private, disposable copy after the old server has released it.
-    pub fn migrate_copy(
+    pub fn migrate_copy(state_dir: &Path, python: &str, backend: &Path, format: u8) -> Result<Value> {
+        Self::migrate_with_backend(state_dir, python, backend, false, format)
+    }
+
+    pub fn migrate_default(
+        state_dir: &Path, python: &str, worker: Option<&Path>, format: u8,
+    ) -> Result<Value> {
+        Self::migrate_with_backend(state_dir, python, solver_worker(worker), true, format)
+    }
+
+    fn migrate_with_backend(
         state_dir: &Path,
         python: &str,
         backend: &Path,
+        native_scalar: bool,
         format: u8,
     ) -> Result<Value> {
         if !state_dir.is_dir()
             || state_dir.join("pending.json").try_exists()?
             || state_dir.join("pending-package").try_exists()?
         {
-            return Err(conflict(
-                "state must be an offline copy with no pending commit",
-            ));
+            return Err(conflict("state must be an offline copy with no pending commit"));
         }
-        let mut server = Self::open_state(state_dir, python, backend)?;
+        let mut server = Self::open_state(state_dir, python, backend, native_scalar)?;
         upgrade::migrate(&mut server, format)
     }
 
     pub fn open(state_dir: &Path, python: &str, backend: &Path) -> Result<Self> {
-        let mut server = Self::open_state(state_dir, python, backend)?;
+        Self::open_with_backend(state_dir, python, backend, false)
+    }
+
+    pub fn open_default(state_dir: &Path, python: &str, worker: Option<&Path>) -> Result<Self> {
+        Self::open_with_backend(state_dir, python, solver_worker(worker), true)
+    }
+
+    fn open_with_backend(
+        state_dir: &Path, python: &str, backend: &Path, native_scalar: bool,
+    ) -> Result<Self> {
+        let mut server = Self::open_state(state_dir, python, backend, native_scalar)?;
         check_current_state(&server.state)?;
         server.recover()?;
         Ok(server)
     }
 
-    fn open_state(state_dir: &Path, python: &str, backend: &Path) -> Result<Self> {
+    fn open_state(
+        state_dir: &Path, python: &str, backend: &Path, native_scalar: bool,
+    ) -> Result<Self> {
         fs::DirBuilder::new()
             .recursive(true)
             .mode(0o700)
@@ -228,6 +259,8 @@ impl Server {
             root,
             python: python.into(),
             backend: backend.canonicalize()?,
+            native_scalar,
+            state_solver: std::sync::Mutex::new(None),
             principal_uid: metadata.uid(),
             _lock: lock,
         };
@@ -447,6 +480,8 @@ impl Server {
                 (name.as_str(), pin.as_str(), id.as_str()),
                 ("builtin", "0.3.1", "88afae0820d984e60858742199ebbc02ed427fd5005d69639e66f19b808a234d")
                     | ("linux.syscalls", "v6.12-2", "ea3ff6587897e4688f9ca4ed397bdcbb8ded83bc959711704b39c7044fc2d363")
+                    | ("builtin", "0.3.4", "ecc764dcc9e266786ef6141c1821dd307a4a5dec5390085e80e4143e4f3449c6")
+                    | ("linux.syscalls", "v6.12-5", "25ae0cdbd6c0f51d68de22230ef98190da311dae7fa3c646368cb7719094304e")
             );
             if !same_edition && !(registered_system_package
                 && llmlang_spg::supports_legacy_system_dependency(manifest, &dependency.manifest, name, pin))
@@ -1152,8 +1187,8 @@ impl Server {
                                 "rules": rules_by_contract[contract],
                             });
                             match body {
-                                state_verification::Body::Construction(fields) => {
-                                    job["fields"] = fields;
+                                state_verification::Body::Construction(construction) => {
+                                    job["construction"] = construction;
                                     state_construction_jobs.push(job);
                                 }
                                 state_verification::Body::Mutation(mutation) => {
@@ -1367,24 +1402,20 @@ impl Server {
                 "target": "linux-x86_64",
             });
         }
-        let input = serde_json::to_vec(&request)?;
-        let mut child = Command::new(&self.python)
-            .arg(&self.backend)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()?;
-        let write = child.stdin.take().unwrap().write_all(&input);
-        let output = child.wait_with_output()?;
-        write?;
-        if !output.status.success() {
-            return Err(ServerError::new(
-                "ToolError",
-                String::from_utf8_lossy(&output.stderr).trim(),
-            ));
-        }
-        let mut reply: Value = serde_json::from_slice(&output.stdout)
-            .map_err(|error| ServerError::new("ToolError", error.to_string()))?;
+        let mut reply = if self.native_scalar {
+            match scalar_backend::handle(
+                &request,
+                |input| self.call_backend(action, &input),
+                || self.check_state(&request),
+            ) {
+                Err(error) if error.code == "ValidationFailed" => json!({
+                    "ok": false, "code": error.code, "message": error.message,
+                }),
+                result => result?,
+            }
+        } else {
+            self.call_backend(action, &request)?
+        };
         if reply["ok"] != true && !(action == "verify" && reply["report"].is_object()) {
             let code = match reply["code"].as_str() {
                 Some("UnsupportedProfile") => "UnsupportedProfile",
@@ -1415,6 +1446,43 @@ impl Server {
             syscalls.attach(&mut reply, syscall_checks);
         }
         Ok(reply)
+    }
+
+    fn check_state(&self, request: &Value) -> Result<Value> {
+        let mut state = self.state_solver.lock()
+            .map_err(|_| ServerError::new("ToolError", "state solver lock failed"))?;
+        if state.as_ref().is_none_or(z3_solver::Solver::stopped) {
+            *state = Some(run_timing::measure("backend-detail", "initialize Z3 state solver", z3_solver::Solver::spawn)?);
+        }
+        let result = state_solver::evaluate(request, state.as_mut().expect("initialized state solver"));
+        if result.is_err() {
+            *state = None;
+        }
+        result
+    }
+
+    fn call_backend(&self, action: &str, request: &Value) -> Result<Value> {
+        let input = serde_json::to_vec(request)?;
+        let output = run_timing::measure("backend", action, || {
+            let mut child = Command::new(&self.python)
+                .arg(&self.backend)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()?;
+            let write = child.stdin.take().unwrap().write_all(&input);
+            let output = child.wait_with_output()?;
+            write?;
+            if !output.status.success() {
+                return Err(ServerError::new(
+                    "ToolError",
+                    String::from_utf8_lossy(&output.stderr).trim(),
+                ));
+            }
+            Ok::<_, ServerError>(output)
+        })?;
+        serde_json::from_slice(&output.stdout)
+            .map_err(|error| ServerError::new("ToolError", error.to_string()))
     }
 
     fn verify_revision(&self, args: &RevisionInput) -> Result<Value> {
@@ -1847,8 +1915,15 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             .and_then(|id| program.tables["function_signatures"].get(id))
             .and_then(|signature| signature["function_signature_content"].as_str())
             .is_some_and(|signature| signature.starts_with('<'));
-        if generic && (program.name != BUILTIN || !body.as_str().is_some_and(native::uses_source_primitive)) {
-            return Err(validation("generic functions are currently limited to source primitive wrappers in builtin"));
+        if generic {
+            if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
+                return Err(validation("generic functions are currently limited to builtin and stdlib"));
+            }
+            if !body.as_str().is_some_and(native::uses_source_primitive) {
+                let package = program.package();
+                let signature = package.function_signature(row).map_err(validation)?;
+                native::validate_generic_signature(&program.manifest.language_version, &signature.typed)?;
+            }
         }
         if program.name == BUILTIN {
             continue;
@@ -2351,7 +2426,7 @@ mod tests {
         assert!(
             (error.message.starts_with("builtin__")
                 && error.message.ends_with("(found in package stdlib)"))
-                || error.message == "generic functions are currently limited to source primitive wrappers in builtin"
+                || error.message == "generic functions are currently limited to builtin and stdlib"
         );
         assert!(!server.state.snapshots.contains_key(&id));
 

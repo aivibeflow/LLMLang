@@ -47,9 +47,9 @@ no snapshot-ID lookup, range matching, or latest-version fallback.
 ### System packages across the two supported editions
 
 A package in edition `2.5.8.1.1` may depend on the registered
-`builtin` version `0.3.1` and `linux.syscalls` version `v6.12-2` from
-edition `1.5.7.0.0` with the same language component registry. The server
-checks the shipped snapshot identities for both entries. The reference
+`builtin` versions `0.3.1` and `0.3.4`, and `linux.syscalls` versions
+`v6.12-2` and `v6.12-5` from edition `1.5.7.0.0` with the same language
+component registry. The server checks the shipped snapshot identities. The reference
 still uses the exact package name and version. The linked graph validates
 each legacy signature under its original language edition and preserves its
 hash. The compatibility profile carries function contracts and ordinary call

@@ -233,9 +233,13 @@ Ordinary functions use a resolved interface or an exact `call(...)` pin.
 Native primitives use the typed interfaces of the `builtin` package.
 The backend validates this source fragment before emitting Rust.
 Qualified runtime values, host types, attributes, macros, nested
-items, and indirect calls are outside the fragment.
+items, and unrestricted indirect calls are outside the fragment. A unary
+`Callable<T,U>` parameter of a generic function in `builtin` or `stdlib` can be called
+by its parameter name. Generic `Sequence<T>` parameters borrow the input as
+a slice. The native source fragment evaluates `&&` and `||` with
+short-circuit semantics.
 
-Source operations use the `builtin::` namespace and resolve through an
+Compiler source operations use the `builtin::` namespace and resolve through an
 interface binding. Pass the value that the operation acts on as its
 first argument. Sequence and iterator operations are generic. For
 example, the canonical signature of `builtin.len` is
@@ -245,20 +249,20 @@ the operation requires it. A mutating operation such as
 
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
-| Array, slice, or vector | `len` and `is_empty` measure the element count. `iter` and `iter_mut` visit elements in order by shared or mutable reference. `to_vec` copies the elements into an owned vector. |
+| Array, slice, or vector | `len` measures the element count. `iter` and `iter_mut` visit elements in order by shared or mutable reference. `to_vec` copies the elements into an owned vector. |
 | Byte slice | `split` yields slices between bytes matching a predicate. Leading, trailing, and adjacent delimiters yield empty slices. |
 | Iterator | `zip` pairs elements until either iterator ends. `filter` yields matching elements. `next` advances by one element or returns `None`. `position` advances through the first match and returns its relative index, or `None`. |
 | Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
-| Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `unsigned_abs` returns the magnitude of an `I64` as `U64`. `to_string` formats a `U64` in decimal. `is_ascii_digit` tests a `U8` for bytes `0` through `9`. |
-| Option or result | `and_then` invokes the function on the contents of `Some` or yields `None`. `ok` maps `Ok(value)` to `Some(value)` and errors to `None`. |
-| Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. Small formats have `to_f32_*`, `to_f64_*`, `from_f32_*`, and `from_f64_*` with a suffix naming the small format. |
+| Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `unsigned_abs` returns the magnitude of an `I64` as `U64`. `to_string` formats a `U64` in decimal. |
+| Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. Small formats have `to_f64_*` and `from_f64_*`. Their `to_f32_*` and `from_f32_*` operations are in `libm`. |
 
 The sum-type constructors are `Some(value)`, `Ok(value)`, and
-`Err(error)`. Use `libm` for absolute value, integral rounding, sign copying,
-and square roots. The `libm::is_finite_*` and `libm::is_nan_*` functions classify
-`F32` and `F64`.
+`Err(error)`. Use `stdlib::and_then` and `stdlib::ok` for option and
+result conversions, and `stdlib::is_empty` and `stdlib::is_ascii_digit`
+for sequence and byte tests. Use `libm` for absolute value, float
+classification, integral rounding, sign copying, and square roots.
 
 ### Small floating-point formats
 
@@ -281,8 +285,8 @@ encodings are finite.
 For exact bit reinterpretation, including NaN and signed-zero encodings,
 use functions such as `builtin::from_bits_f16(bits)` and
 `builtin::to_bits_f16(value)`. Narrowing rounds to nearest, ties to even.
-For example, write `let half: F16 = builtin::from_f32_f16(0.5);`.
-Widening through `builtin::to_f32_f16(half)` or
+For example, write `let half: F16 = libm::from_f32_f16(0.5);`.
+Widening through `libm::to_f32_f16(half)` or
 `builtin::to_f64_f16(half)` preserves finite values exactly.
 
 The types support same-type `+`, `-`, `*`, and `/`, unary negation and

@@ -1,11 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.5.6` is an SPG library for LLMLang `1.5.7.0.0`.
-Import [`builtin` version `0.3.1`](../builtin/README.md) first.
+`libm` version `0.5.9` is an SPG library for LLMLang `1.5.7.0.0`.
+Import [`builtin` version `0.3.4`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.5.6`. In an MCP Change Set, pass the imported package
+release `0.5.9`. In an MCP Change Set, pass the imported package
 version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -61,8 +61,15 @@ C naming is supported for the operations listed above. The C ABI, dynamic
 rounding modes, floating-point exception flags and C `errno` behavior
 remain deferred.
 
+## F32 conversions for small formats
+
+`from_f32_f16`, `from_f32_e4m3fn`, and `from_f32_e5m2` first widen
+the input to F64, then round it to the destination format. Widening a
+finite F32 to F64 is exact. The matching `to_f32_*` functions decode
+through F64 and preserve every finite value of the small format.
+
 ## Fixed-width SIMD
 
 For Linux x86-64, `libm::simd_*` exports splats, exact-block loads and
-stores, wrapping addition, saturating addition, and an `I32×4` shuffle.
+stores, wrapping addition, saturating addition, an `I32×4` shuffle, and bit-field extraction through `libm::simd_extrq_u64`.
 See [SIMD types and usage](../../docs/lang.md#fixed-width-simd).

@@ -1,9 +1,18 @@
 # Standard library
 
 Version `0.7.0` implements synchronous regular-file I/O for hosted Linux
-x86-64 in LLMLang edition `2.5.8.1.1`. Import [builtin 0.3.1](../builtin/README.md)
-and [linux.syscalls v6.12-2](../linux.syscalls/README.md) before importing this
+x86-64 in LLMLang edition `2.5.8.1.1`. Import [builtin 0.3.4](../builtin/README.md)
+and [linux.syscalls v6.12-5](../linux.syscalls/README.md) before importing this
 package.
+
+## Source helpers
+
+- `stdlib::is_ascii_digit` tests whether a byte is in the ASCII digit range.
+- `stdlib::is_empty` borrows an array, slice, or vector and checks its length.
+- `stdlib::ok` consumes a result and returns its success value as an option.
+- `stdlib::and_then` invokes its callback once on `Some` and skips it on `None`.
+
+## Synchronous file I/O
 
 Call `stdlib::io::open`, `read`, `write`, `seek`, `close`,
 `read_exact`, and `write_all` through the `stdlib::io` namespace. The
@@ -21,5 +30,5 @@ interfaces and translate their raw results.
 The [source publisher](../../build/server/stdlib_io_packages.py) authors
 the package through MCP. Publication metadata records the actual verification
 run, so two publications can have different snapshot identifiers. The
-[historical 0.6.0 snapshot](../stdlib-0.6.0/README.md) remains available for
-clients pinned to that version.
+Historical snapshots remain available for clients pinned to
+[0.6.3](../stdlib-0.6.3/README.md) or [0.6.0](../stdlib-0.6.0/README.md).

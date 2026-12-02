@@ -74,7 +74,7 @@ flowchart LR
 | --- | --- | --- |
 | ADR-052 | First in this sequence | Ownership, transfer, publication, and atomic ordering. |
 | ADR-053 | ADR-052 accepted | Scheduler and task lifetimes, cancellation, TLS/FLS, and compatibility with the existing process-case boundary. |
-| ADR-054 | ADR-052 accepted for the object model. ADR-053 accepted before enabling object operations that suspend. | Structure identity, receiver access, invariant observation, managed publication, and dispatch. |
+| ADR-054 | ADR-052 accepted for the object model. ADR-053 accepted before enabling object operations that suspend. | Structure identity, receiver access, invariant observation, and managed publication. |
 
 This order applies to ADR acceptance and separately to integration. The C
 ABI and basic libc slice can be implemented ahead of coroutine-dependent

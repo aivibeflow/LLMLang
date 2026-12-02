@@ -180,16 +180,8 @@ mod llmlang_small_float {
                     Self(Self::FORMAT.encode(value) as $storage)
                 }
 
-                pub fn from_f32(value: f32) -> Self {
-                    Self::from_f64(f64::from(value))
-                }
-
                 pub fn to_f64(self) -> f64 {
                     Self::FORMAT.decode(u16::from(self.0))
-                }
-
-                pub fn to_f32(self) -> f32 {
-                    self.to_f64() as f32
                 }
 
                 pub fn abs(self) -> Self {

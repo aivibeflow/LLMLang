@@ -39,7 +39,7 @@ def check_resource_ownership(client, stdlib_version):
         operations = [
             version(label), PLAIN,
             {"op": "pin_dependency", "name": "stdlib", "version": stdlib_version, "expected_version": None},
-            {"op": "pin_dependency", "name": "linux.syscalls", "version": "v6.12-2", "expected_version": None},
+            {"op": "pin_dependency", "name": "linux.syscalls", "version": "v6.12-5", "expected_version": None},
             {**function("main", "() -> ExitStatus", "{" + fragment + "0}"), "arch": "x86_64", "os": "linux"},
             *publish_as("main"),
         ]

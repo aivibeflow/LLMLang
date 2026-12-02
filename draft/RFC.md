@@ -333,7 +333,16 @@ control is an unsigned byte. Output lane `i` selects input lane
 | `simd_pshufb_u8x16` | SSSE3 | Zero lanes whose selector has bit 7 set. Otherwise index the source by the low four bits. |
 | `simd_mul_wrap_i32x4` | SSE4.1 | Multiply corresponding lanes modulo 2³². |
 | `simd_crc32c_u32` | SSE4.2 | Update an accumulator from the least significant byte first using reflected polynomial `0x82f63b78` without complements. |
-| `simd_extrq_u64` | AMD SSE4a | Use the low six bits of index and length. Treat zero length as 64 and clamp to the remaining width. Return the field in the low bits. |
+| `simd_try_extrq_u64` | AMD SSE4a | Return `Some(field)` if SSE4a is available, index is below 64, and width is in `1..=64-index`. Otherwise return `None`. |
+
+The `libm::simd_extrq_u64` LLMLang function takes a `U64` word, a
+`U8` index, and a `U8` length and returns the field in the low bits
+of a `U64`. It uses the low six bits of the index and length, treats
+zero length as 64, and clamps the width to the remaining bits. It calls
+`builtin::simd_try_extrq_u64` and uses a shift and mask on `None`. The
+hardware primitive validates its inputs and checks the cached SSE4a
+feature before entering the isolated assembly function. Its contract is
+reported as a scoped native assumption.
 
 The draft Linux x86-64 baseline guarantees SSE2 and XMM preservation.
 Optional features are detected individually and cached with thread-safe
@@ -482,8 +491,8 @@ bindings used to resolve calls. A published pair identifies one immutable
 selection. The same rules apply through transitive dependencies. The
 consumer and each dependency must use the same language component registry
 digest. Language editions must match except that edition `2.5.8.1.1` can link
-the registered `builtin` version `0.3.1` and `linux.syscalls` version
-`v6.12-2` from edition `1.5.7.0.0`. The server validates the shipped
+registered `builtin` versions `0.3.1` and `0.3.4`, and `linux.syscalls`
+versions `v6.12-2` and `v6.12-5` from edition `1.5.7.0.0`. The server validates the shipped
 snapshot identities and resolves linked signatures under their original
 edition. The compatibility profile carries function contracts and ordinary call
 obligations. Structure and state declarations, foreign declarations, and stored
@@ -580,7 +589,7 @@ The canonical signature represents an owned record as `{"struct_impl_hash":"<Has
 
 Each structure declaration requires a `copy_policy`. The value `copyable` guarantees implicit copying by value and requires every field and parent subobject to be copyable along exact declaration pins. The Toolchain rejects a declaration that violates this requirement during authoring and package admission. The value `forbidden` selects ownership transfer on by-value use and is valid regardless of the members' copyability.
 
-Code that can name an exact structure revision may project its fields and parent aliases, construct it from a literal, and destructure it. The same ownership and contract obligations apply across package boundaries.
+Code that can name an exact structure revision may project its fields and parent aliases, construct it from a literal, and destructure it. The same ownership and contract obligations apply across package boundaries. A resource profile can require its checked operations for the field that carries resource authority.
 
 Each `FUNCTIONS` row references one `FUNCTION_SIGNATURES` row through `function_signature_hash`. The signature row stores `function_signature_content` as canonical text encoding ordered parameter names and types, the result type, and exact type references. Its primary key is a digest computed under the applicable signature encoding. Its SHA-256 input concatenates the ASCII domain `llmlang-function-signature/v2`, the owning language version, the registry digest and the canonical UTF-8 signature text, with one zero byte between adjacent parts. In this input only, the registry digest consists of the ASCII literal `sha256:` followed by the 64 lowercase hexadecimal digits from the manifest. This preserves the existing digest calculation. The signature text carries the parameter and result syntax, and the manifest supplies the grammar and type rules. Several functions can share one signature row. Reusing a hash requires a byte-for-byte match. Publish each function and its signature reference atomically.
 
@@ -730,6 +739,8 @@ erDiagram
     STRUCTURE_BINDINGS {
         hash version_hash PK,FK
         text name PK
+        text arch PK "target scope only"
+        text os PK "target scope only"
         hash struct_impl_hash FK
     }
     VERSIONS ||--o{ STRUCTURE_BINDINGS : selects
@@ -879,12 +890,14 @@ proof generation and the Rust emitter.
 
 The native source boundary admits a closed set of expressions, types
 and constructors. Operations over sequences, iterators, bytes, text,
-fixed-width integers, options, results and floating-point
-representations resolve through the bound interfaces in `builtin`.
+fixed-width integers and floating-point representations resolve
+through bound interfaces in `builtin`. Ordinary library helpers resolve
+through bound interfaces in `stdlib` and `libm`.
 Ordinary functions can also use exact implementation pins. Raw
 compiler primitives use `builtin__*` only inside `builtin`.
 ChangeSet validation and import reject method calls, host types and
-values, macros, nested items, and indirect calls.
+values, macros, nested items, and unrestricted indirect calls. Generic
+bodies in `builtin` and `stdlib` can invoke unary `Callable<T,U>` parameters by name.
 
 Generic builtin signatures quantify distinct, ordered type variables in
 an angle-bracket prefix, for example `<T>(value: Sequence<T>) -> Usize`.
@@ -892,17 +905,25 @@ The prefix separates binder names with commas and spaces. Nested type
 arguments use commas without spaces. Preserve the complete canonical
 text in the signature hash and include the ordered binders in the typed
 signature used for implementation identity. Generic implementations in
-the MVP are source primitive wrappers owned by `builtin`.
+the MVP belong to `builtin` or `stdlib`. Both packages can use
+ordinary LLMLang bodies. Primitive wrappers belong to `builtin`. Ordinary signatures support type variables,
+`Option<T>`, `Result<T,E>`, and native concrete types. A parameter
+can additionally be `Sequence<T>`, a shared slice of an array, slice
+or vector, or `Callable<T,U>`, a synchronous unary callable consumed
+when invoked.
 
 A source operation call selects an exact interface revision and binding
 for the target. Resolve the implementation and required contract before
-specialization. Match the wrapper, provided contract and operation
-against the target registry and check arity. Direct implementation pins
+specialization. Match primitive wrappers, provided contracts and
+operations against the target registry. For ordinary bodies, use the
+typed signature. Check arity for both forms. Direct implementation pins
 to registered source operations are rejected. Record the exact callee
 and required contract in a call-compatibility obligation whose
 verification context identifies the selected binding and target.
 Inlining retains that obligation. The Rust backend checks concrete
-types and borrowing and instantiates generic operations in the caller.
+types, borrowing, and moves. It instantiates primitives at the call
+site and specializes ordinary generic bodies at concrete uses. Ordinary
+generic Rust exports do not provide C ABI entry points.
 The SPG records binding provenance. Backend-inferred builtin type
 arguments are local to code generation.
 
@@ -1505,18 +1526,22 @@ settlement. Resource policies and enforcement remain open.
 Structure authoring and object behavior remain open. The proposed
 extension adds version-selected structure authoring and state contracts
 through MCP, explicit receiver modes and method call syntax, checked
-initialization, structural drop, and cross-package field access. General proof support for implicit cleanup effects remains open. It defines observation and transaction boundaries for field
-updates, including aliases, callbacks and suspension. Composition and
-explicit parent subobjects preserve applicable state obligations. A
-separate dynamic protocol handle carries an exact receiver and verified
-provider selection. These operations, runtime semantics, and protocol
-records are proposed pending review and implementation evidence.
+initialization, structural drop, and cross-package field access. A
+class-like structure defines admissible states and permitted transitions
+through its state contract. Function contracts define the expected
+behavior of ordinary functions and methods. Verification checks function
+behavior and the applicable state obligations for the instances each call
+affects. Observation and transaction boundaries cover updates through
+aliases and callbacks and across suspension. Composition and explicit
+parent subobjects preserve applicable state obligations. These semantics
+remain proposed pending review and implementation evidence. General proof
+support for implicit cleanup effects remains open.
 
-The native build for edition `2.5.8.1.1` supports an optional `cleanup` in the canonical structure declaration payload and in MCP `put_structure`. The payload contains the qualified `name`, ordered `fields` entries with `name` and `type`, ordered `parents` entries with `name` and exact `struct_impl_hash`, required `copy_policy`, optional `contract_hash`, and optional `cleanup`. The cleanup value is an unqualified operation identifier and requires `copy_policy: forbidden`. Its presence affects `StructImplHash` and leaves the structural type and layout unchanged. The declaring package's version and target binding select the associated function. Lowering requires a locally defined, safe, synchronous, concrete source provider with one exclusive `self` for the exact revision and result `Unit`. Neither the public nor the provided function contract may impose a precondition. A missing or incompatible selected provider prevents lowering a reachable record.
+The native build for edition `2.5.8.1.1` supports an optional `cleanup` in the canonical structure declaration payload and in MCP `put_structure`. The payload contains the qualified `name`, ordered `fields` entries with `name` and `type`, ordered `parents` entries with `name` and exact `struct_impl_hash`, required `copy_policy`, and optional `contract_hash`, `cleanup`, and `resource`. The cleanup value is an unqualified operation identifier and requires `copy_policy: forbidden`. Its presence affects `StructImplHash` and leaves the structural type and layout unchanged. The declaring package's version and target binding select the associated function. Lowering requires a locally defined, safe, synchronous, concrete source provider with one exclusive `self` for the exact revision and result `Unit`. Neither the public nor the provided function contract may impose a precondition. A missing or incompatible selected provider prevents lowering a reachable record.
 
 Destroying a fully initialized owner calls this operation before structural field cleanup. Moving the value transfers the cleanup obligation. Automatic cleanup has no ordinary failure result. An explicit consuming release can report a result and leave its resource in an inert state so the automatic operation skips release. Native lowering uses Rust drop scopes and field destruction in layout declaration order. Abort carries no cleanup guarantee. Required behavioral or state proof checking reports unsupported when the relevant scope contains automatic structure cleanup.
 
-The same native edition implements a bounded resource ownership contract. An optional `resource` declaration payload field is an object containing exactly `field: Identifier` and `profile: ResourceProfile`. It extends the existing structure identity and leaves the structural type and target layout unchanged. The implemented profile is `linux_file_descriptor`. It requires an own `I32` field, forbidden copying, and cleanup. The compiler checks that direct `resource::acquire` and `resource::release` forms select the recorded Linux x86-64 `openat` or `close` implementation and raw syscall primitive. Acquisition evaluates other member initializers before the call and creates one owner only on success. Release requires exclusive access, moves the descriptor to the close attempt, and clears the owner's state before any returned outcome. Generated private storage prevents forging or replacing the owned field by ordinary source access. Only the declaring package can acquire or release through these forms. `resource::get` returns the number through a borrow and preserves ownership. The resource profile requires its implicit cleanup provider to release unconditionally and excludes that provider from ordinary calls and exports. General formal reasoning about resource contracts and effects remains open.
+The same native edition implements a bounded resource ownership contract. An optional `resource` declaration payload field is an object containing exactly `field: Identifier` and `profile: ResourceProfile`. It extends the existing structure identity and leaves the structural type and target layout unchanged. The implemented profile is `linux_file_descriptor`. It requires an own `I32` field, forbidden copying, and cleanup. The compiler checks that direct `resource::acquire` and `resource::release` forms select the recorded Linux x86-64 `openat` or `close` implementation and raw syscall primitive. Acquisition evaluates other member initializers before the call and creates one owner only on success. Release requires exclusive access, moves the descriptor to the close attempt, and clears the owner's state before any returned outcome. The resource profile reserves initialization and replacement of the owned field for its checked operations. Only the declaring package can acquire or release through these forms. `resource::get` returns the number through a borrow and preserves ownership. The resource profile requires its implicit cleanup provider to release unconditionally and excludes that provider from ordinary calls and exports. General formal reasoning about resource contracts and effects remains open.
 
 The draft callable-effects edition distinguishes local unsafe operations from call-site safety. Ordinary synchronous canonical signatures may begin with `safe` or `unsafe`. An explicit unsafe call requires a lexical unsafe block and puts the operation's additional safety premises on the caller. An explicit safe wrapper can establish those premises internally in local unsafe blocks. Raw C pointer and `AbiResult` signatures cannot declare explicit safety. Unqualified signatures retain their edition-specific inference. The prefix is stored in the existing signature text and participates in the signature hash. Target bindings of one interface preserve effective call safety. General safety proof support for unsafe operations remains open.
 

@@ -23,11 +23,9 @@ ADR-054 is Proposed. This plan assigns implementation work and does not change t
 | C06 | Composition and observation checks | C04, C05, shared effect checks |
 | C07 | Managed regions and atomic publication | C06, synchronization boundary |
 | C08 | Multiple inheritance and explicit parent projections | C03, C05, C06 |
-| C09 | Protocol records, authoring, and conformance | C01, C02, C04, C05 |
-| C10 | Dynamic handle lowering, dispatch, and reachability | C09, shared ownership checks |
-| C11 | Examples, ABI checks, CI, and release evidence | C01–C10 |
+| C11 | Examples, ABI checks, CI, and release evidence | C01–C08 |
 
-C08 and C09–C10 can proceed alongside C07 after their prerequisites pass. The shared ownership work is T02–T03 in [the threads plan](plan-threads.md). Use the effect checks from T07 for the suspension gate and the synchronization semantics from T05–T06 for the concurrent publication gate. Synchronous record and contract fixtures can run before coroutine support. Derive record layout with the shared rules from [the C ABI plan](plan-libc.md#1-define-data-representation-at-the-c-boundary). A C ABI acceptance test is due when that build path is available.
+C08 can proceed alongside C07 after their prerequisites pass. The shared ownership work is T02–T03 in [the threads plan](plan-threads.md). Use the effect checks from T07 for the suspension gate and the synchronization semantics from T05–T06 for the concurrent publication gate. Synchronous record and contract fixtures can run before coroutine support. Derive record layout with the shared rules from [the C ABI plan](plan-libc.md#1-define-data-representation-at-the-c-boundary). A C ABI acceptance test is due when that build path is available.
 
 ## C01. Canonicalize and resolve structure declarations
 
@@ -99,25 +97,23 @@ composed contracts remains pending.
 
 **Implement.** Use the ordered parent aliases and exact declaration pins in C01. Derive recursive member paths and layout for LLMLang targets. Reject inheritance and by-value layout cycles. Preserve each parent subobject and its contract under its complete path. Resolve an inherited unqualified name only when one path matches, and check ownership and contract obligations along the whole path. Explicit parent borrows retain applicable enclosing obligations. Initialize parents explicitly in declaration order, then own fields, and observe the reverse order during destruction. No implicit upcast, inherited method selection, virtual base, or C++ class ABI is introduced.
 
-**Acceptance.** Build a two-parent record with duplicate field names and a diamond. Qualified access reaches distinct base slots and the unqualified ambiguous form fails. Mutate one base path and prove any affected child invariant. Reject an implicit parent conversion, a projection that violates ownership rules, a redefined inherited field, incompatible parent rule, and a cycle. Instrument parent and child initialization and cleanup including failure partway through construction. [Inheritance and composition candidate](research/packages-and-ecosystem/RT-12/STRUCTURE-INHERITANCE-COMPOSITION-AND-TEMPLATE-SPECIALIZATION.md)
+**Acceptance.** Build a two-parent record with duplicate field names and a diamond. Qualified access reaches distinct base subobjects and the unqualified ambiguous form fails. Mutate one base path and prove any affected child invariant. Reject an implicit parent conversion, a projection that violates ownership rules, a redefined inherited field, incompatible parent rule, and a cycle. Instrument parent and child initialization and cleanup including failure partway through construction. [Inheritance and composition candidate](research/packages-and-ecosystem/RT-12/STRUCTURE-INHERITANCE-COMPOSITION-AND-TEMPLATE-SPECIALIZATION.md)
 
-## C09. Persist protocols and check exact implementations
-
-**Implement.** Extend the versioned package format with only the ADR's `PROTOCOLS` and `PROTOCOL_IMPLEMENTATIONS` rows. Update [Protobuf](draft/build/library/proto/spg.proto), the table registry, graph loading, typed record keys, index and dump validation. Add `put_protocol` and `put_protocol_implementation` to ChangeSets. Validate the total provider map in slot order, the restricted `Self` receiver placeholder, and exact type and contract references. Substitute the known receiver revision for verification. Check callable compatibility, provided/public contract refinement, state obligations and platform-independence of providers. A portable provider may call an existing target binding. Use exact explicitly selected conformance; resolve no implicit implementation by method shape or link order.
-
-**Acceptance.** Round-trip a protocol and its implementation with deterministic hashes and complete typed dependencies. Independently reject missing or duplicate slots, unresolved methods, a wrong receiver, a platform-scoped direct provider, unsupported `Self` placement, a stronger precondition and a weaker guarantee. A new provider changes the implementation hash and the matching evidence. Earlier formats continue to load with the supported reader. An older reader reports its format boundary for the new wire format.
-
-## C10. Lower dynamic handles and dispatch
-
-**Implement.** Construct a handle only from an exact admitted implementation and a receiver that matches its declaration. Carry lifetime and ownership through shared, exclusive and owning views. Lower selected slots to the exact code and instance using the target's native representation. Keep native addresses out of semantic hashes. A consuming slot consumes the owning handle. Derive candidate call obligations for each reachable exact provider and include the protocol, slot, implementation identity and required contract in their context. Retain the reachable metadata and callees when producing artifacts. Restrict any C-facing view to the separately checked opaque ABI boundary.
-
-**Acceptance.** Run two providers for a common protocol through the same call site. Validate per-instance state, alternate selection, rejection of an exclusive slot through a shared handle, and rejection of reuse after consumption. Exercise the same provider with independent receivers and with explicitly shared referenced state. Check that compiled artifacts retain both possible callees and omit an unreachable provider. Rebind the chosen provider through a new explicit implementation identity and confirm fresh evidence and runtime behavior.
+The MCP structure fixture rejects an own field that redefines a direct or
+transitively inherited field. A diamond can keep both paths to the same
+ancestor. The SPG loader applies the same name rule to imported packages.
+The native record fixture records the initialization of two parent
+subobjects followed by the child's own fields after a fresh import.
+Early returns from the second parent or first own field leave only the
+preceding initialization events. Writing through one qualified parent
+path preserves the other parent's field, even when both share one
+declaration pin. The fixture runs at both optimization levels.
 
 ## C11. Integrate production examples and release checks
 
-**Implement.** Port [0010-balance-transfer](draft/examples/0010-balance-transfer) after C07, preserving its user-visible behavior. Use real `Account` values and contracts in that package. Keep a fixture for the managed journal and publication failure. Add focused SPG fixtures for C08 and C10. Run authoring, verification, commit, dump and fresh import, native build, and execution through the production pipeline. Attach the structure ABI comparison and independently compiled C client to the supported native interop configuration. Run both debug and optimized builds where the behavior depends on lowering, memory layout or observation. Record target, language edition, toolchain, relevant exact inputs and proof coverage.
+**Implement.** Port [0010-balance-transfer](draft/examples/0010-balance-transfer) after C07, preserving its user-visible behavior. Use real `Account` values and contracts in that package. Keep a fixture for the managed journal and publication failure. Add focused SPG fixtures for C08. Run authoring, verification, commit, dump and fresh import, native build, and execution through the production pipeline. Attach the structure ABI comparison and independently compiled C client to the supported native interop configuration. Run both debug and optimized builds where the behavior depends on lowering, memory layout or observation. Record target, language edition, toolchain, relevant exact inputs and proof coverage.
 
-**Acceptance.** All earlier task gates pass under CI on the initial configuration. The scalar and existing native package suites stay green. Imports reject forged structure and protocol references, build leaves package contents intact, and artifacts omit unreachable provider code. Demonstrate one verified passing structure contract, one rejected violation with resolved state evidence, and one identified unsupported required proof that prevents commit. Report simulated and actual C ABI coverage separately. General template constraints, foreign class layout and persistent object graphs retain the scope stated in ADR-054.
+**Acceptance.** All earlier task gates pass under CI on the initial configuration. The scalar and existing native package suites stay green. Imports reject forged structure and function references, build leaves package contents intact, and artifacts omit unreachable provider code. Demonstrate one verified passing structure contract, one rejected violation with resolved state evidence, and one identified unsupported required proof that prevents commit. Report simulated and actual C ABI coverage separately. General template constraints, foreign class layout and persistent object graphs retain the scope stated in ADR-054.
 
 Use the existing suites as entry points. Build the server before running the Python integration clients.
 
@@ -129,4 +125,4 @@ python3 -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/l
 python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server
 ```
 
-The artifact for this plan is complete when an independently authored package follows the normal server path with structures, explicit receivers, observed invariant boundaries, ordered parent subobjects, and conforming dynamic calls. A partial milestone records which of those behaviors actually passed.
+The artifact for this plan is complete when an independently authored package follows the normal server path with structures, explicit receivers, observed invariant boundaries, and ordered parent subobjects. A partial milestone records which of those behaviors actually passed.

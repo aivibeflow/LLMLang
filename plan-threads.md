@@ -127,6 +127,12 @@ The [hosted local executor profile](draft/build/server/README.md#local-executor-
 covers the initial cancellation controls and settlement after frame
 destruction.
 
+The stackless pair executor exposes readiness-only completion views.
+The [target fixture](draft/build/server/tests/local_tasks_target.py)
+observes pending readiness after a cancellation request and ready status
+after cleanup. The runtime test checks the view during the frame destructor
+and verifies that multiple observers leave the executor's result intact.
+
 ## T11. Implement FLS and the shared `errno` context
 
 **Implement.** Add stable per-task storage and `FiberLocal<T>.with` with the same scoped access discipline as TLS. Install current task in OS TLS before each execution interval, including cleanup, and restore the previous context on departure. Scope nesting and nested await retain task identity. Explicit spawn gets independent FLS. Reject slot reentry and escape, and destroy initialized slots in reverse order without permitting reinitialization during teardown. Reserve an eagerly initialized C `int` errno slot in both task and thread contexts. Use one selector for LLMLang and `__errno_location()`. The accessor makes no scheduler transition and requires no lazy heap allocation.
@@ -165,6 +171,13 @@ remain pending.
 **Implement.** Feed typed accesses, affected regions, synchronization events and callable effects into the concurrency verification path. Attach model edition, target and runtime primitive identity to evidence. Use the T04 reference for the supported finite proof fragment and validate lowered observations against its source outcome sets. Make supported proof limits explicit, including host callbacks, unbounded schedules, liveness, and target-specific assumptions. Missing required proofs produce the existing unsupported-proof diagnostic and block commit. Reused evidence depends on the relevant implementations, model, target and primitive contracts. [Formal verification boundaries](draft/adr/018-formal-verification-backends.md) · [Primitive contracts](draft/adr/040-native-primitive-contracts.md)
 
 **Acceptance.** Add the ADR acceptance programs as SPG examples and run authoring, verify, commit, fresh import, and native build in CI. Cover positive publication and ownership examples, rejected race-prone safe programs, a failing concurrent contract with a witness, and an unsupported required proof. Run C ABI fixtures independently in optimized and unoptimized builds, including two kinds of TLS threads, both coroutine kinds, both migration paths, libc errno address preservation, and the POSIX cancellation control. The release report separates implemented and tested behavior, proof coverage, trusted assumptions, and unavailable capabilities. The full plan closes after the movable stackful Linux x86-64 gate passes along with the earlier tasks.
+
+The [POSIX cancellation control](draft/build/server/tests/fixtures/posix_cancel_io.c)
+joins a host thread with a queued deferred cancellation. It verifies
+that cleanup runs once and checks whether the byte reached the pipe or
+caller before cancellation. It compares host libc with LLMLang's
+direct-syscall wrappers in both optimization modes. This exercises the
+boundary between thread cancellation and the I/O effect.
 
 **Process-case regression.** Use an ordinary synchronous `main` that
 explicitly drives structured tasks. For a normal case expect exact

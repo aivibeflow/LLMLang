@@ -21,6 +21,9 @@ pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
         "TaskPairI64" => parse_quote!(__llmlang_local_tasks::TaskPairI64),
         "TaskCancel" => parse_quote!(__llmlang_local_tasks::TaskCancel),
         "TaskCancelRef" => parse_quote!(&__llmlang_local_tasks::TaskCancel),
+        "TaskCompletion" => parse_quote!(__llmlang_local_tasks::TaskCompletion),
+        "TaskCompletionRef" => parse_quote!(&__llmlang_local_tasks::TaskCompletion),
+        "Option<TaskCompletion>" => parse_quote!(Option<__llmlang_local_tasks::TaskCompletion>),
         "TaskPairOutcomeI64" => parse_quote!(__llmlang_local_tasks::TaskPairOutcomeI64),
         "Option<TaskPairOutcomeI64>" => {
             parse_quote!(Option<__llmlang_local_tasks::TaskPairOutcomeI64>)
@@ -88,6 +91,16 @@ impl Primitive {
                 "task_cancel_requested", &["control"],
                 "(control: TaskCancelRef) -> Bool",
                 "observe_the_monotonic_cancellation_request",
+            ),
+            "task_completion" => (
+                "task_completion", &["control"],
+                "(control: TaskCancelRef) -> Option<TaskCompletion>",
+                "obtain_readiness_view_of_admitted_task",
+            ),
+            "task_completion_is_ready" => (
+                "task_completion_is_ready", &["completion"],
+                "(completion: TaskCompletionRef) -> Bool",
+                "observe_terminal_publication_after_cleanup",
             ),
             "task_run_cancellable_pair_i64" => (
                 "task_run_cancellable_pair_i64", &["first_control", "first", "second_control", "second"],

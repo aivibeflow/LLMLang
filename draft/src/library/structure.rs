@@ -229,6 +229,37 @@ impl Declaration {
         Ok(())
     }
 
+    fn check_inherited_field_names(
+        &self,
+        mut resolve: impl FnMut(&str) -> Result<Self>,
+    ) -> Result<()> {
+        if self.fields.is_empty() {
+            return Ok(());
+        }
+        let own: BTreeSet<_> = self.fields.iter().map(|field| field.name.as_str()).collect();
+        let mut pending: Vec<_> = self.parents
+            .iter()
+            .rev()
+            .map(|parent| parent.struct_impl_hash.clone())
+            .collect();
+        let mut seen = BTreeSet::new();
+        while let Some(hash) = pending.pop() {
+            if !seen.insert(hash.clone()) {
+                continue;
+            }
+            let parent = resolve(&hash)?;
+            if let Some(field) = parent.fields.iter().find(|field| own.contains(field.name.as_str()))
+            {
+                return Err(invalid(format!(
+                    "structure {} redefines inherited field {}",
+                    self.name, field.name
+                )));
+            }
+            pending.extend(parent.parents.into_iter().rev().map(|parent| parent.struct_impl_hash));
+        }
+        Ok(())
+    }
+
     pub(crate) fn rows(
         &self,
         mut resolve: impl FnMut(&str) -> Result<(String, String)>,
@@ -346,6 +377,7 @@ impl Package {
             Ok(serde_json::from_value(row["canonical_declaration"].clone())?)
         };
         declaration.check_copy_policy(resolve_declaration)?;
+        declaration.check_inherited_field_names(resolve_declaration)?;
         let (declaration, ty) = declaration.rows(|hash| {
             let (tables, nested) = resolve(hash)?;
             let nested_type = nested["type_hash"]
@@ -456,6 +488,7 @@ pub(crate) fn resolve_graph(
     while let Some(hash) = ready.pop_first() {
         let (row, declaration) = &declarations[hash];
         declaration.check_copy_policy(|member| Ok(declarations[member].1.clone()))?;
+        declaration.check_inherited_field_names(|parent| Ok(declarations[parent].1.clone()))?;
         let ty = graph
             .get("structure_types", &[&row.type_hash])
             .ok_or_else(|| invalid(format!("missing structure type {}", row.type_hash)))?;

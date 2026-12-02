@@ -57,6 +57,14 @@ The [Linux libc I/O profile](draft/build/server/README.md#linux-libc-io-and-errn
 documents the prefixed hosted C API, the LLMLang interfaces and the
 initial-thread independent startup path.
 
+The [hosted C fixture](draft/build/server/tests/libc_io_target.py)
+checks that writing to a pipe with no readers delivers `SIGPIPE` and
+returns `-1` with `EPIPE`. It runs the generated shared-library export
+and host libc as separate calls, checking that each failure sets only its
+own errno slot. The C client runs at `-O0` and `-O2` against unoptimized
+and optimized shared-library builds, respectively.
+[RT-10 nonblocking pipe I/O](research/runtime-and-systems/RT-10/RT-10-POSIX-NONBLOCKING-PIPE-IO.md)
+
 ## 4. Integrate POSIX thread adapters
 
 **Depends on step 3 and [T06](plan-threads.md#t06-implement-os-threads-and-native-tls).** Implement the initial C ABI adapters for `pthread_create` and `pthread_join` over the same native substrate used by LLMLang threads. The threads plan owns the memory model, thread and TLS lifecycle, and publication at entry and join. The libc work owns the POSIX return and error conventions and the matching C header.
@@ -110,5 +118,26 @@ ordinary threads. The cross-artifact task context gate remains pending.
 ## Follow-up compatibility work
 
 After the end-to-end slice, extend the API and its test matrix to variadic calls, allocation, signals, standard I/O, and POSIX thread cancellation. Define cancellation races and partial I/O outcomes explicitly. A raw Linux syscall and a libc cancellation point can leave different observable effects. [RT-10 libc syscall cancellation](research/runtime-and-systems/RT-10/RT-10-LIBC-SYSCALL-CANCELLATION-2026-11-25.md)
+
+The [signal interruption fixture](draft/build/server/tests/fixtures/posix_interrupt_io.c)
+observes a blocked read before signaling the child. It checks `EINTR`
+without buffer changes when restart is disabled and checks the byte
+returned after a kernel restart when restart is enabled. A separate
+blocking write transfers a prefix before the signal. The fixture checks
+the short return count, the preserved error slots, and the pipe contents.
+Both paths run against the generated shared library and host libc.
+[RT-10 read interruption](research/runtime-and-systems/RT-10/RT-10-POSIX-READ-INTERRUPTION.md)
+
+The [POSIX cancellation control](draft/build/server/tests/fixtures/posix_cancel_io.c)
+compares the hosted libc with the generated LLMLang `libc.so` on a
+ready pipe. A queued deferred cancellation reaches the host read or
+write before the transfer. With the LLMLang calls the transfer settles
+before the explicit host cancellation checkpoint. Both cancelled cases
+join as `PTHREAD_CANCELED` and clean up once. The test checks the actual
+pipe contents and LLMLang errno at both optimization levels. The
+primitive evidence identifies the LLMLang operations as direct
+syscalls without POSIX cancellation points. Implementing POSIX
+cancellation points and handling requests racing blocking I/O remain
+separate work.
 
 Treat binary compatibility with a pinned glibc release as a separate milestone. Audit symbol versions, startup objects, dynamic loading, public data layouts, and assumptions behind cached `__errno_location()` results. The success criterion for any claimed compatibility subset is an isolated run of C binaries built against that glibc release, with explicit coverage of the claimed symbols and behaviors, including the supported interactions with coroutine execution.

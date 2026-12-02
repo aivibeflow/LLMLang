@@ -8,6 +8,18 @@ from mcp_e2e import server
 from libc_packages import ERRNO, PTHREAD_CREATE, PTHREAD_JOIN, export, publish_package
 
 
+def run_posix_cancellation_control(root, output, optimize):
+    source = Path(__file__).with_name("fixtures") / "posix_cancel_io.c"
+    binary = root / "posix_cancel_io"
+    library = Path(output["artifact"])
+    subprocess.run([
+        "cc", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror",
+        "-O2" if optimize else "-O0", "-pthread", "-include", output["header"],
+        source, library, "-o", binary,
+    ], check=True, timeout=30)
+    subprocess.run([binary], check=True, timeout=10)
+
+
 def check_pthreads(executable, root, python, packages):
     with server(executable, root / "libc-pthread", python) as client:
         for snapshot in packages.values():

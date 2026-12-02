@@ -175,14 +175,15 @@ mod __llmlang_local_tasks {
         }
     }
 
-    struct CancelTarget {
-        queue: Weak<Queue>,
+    #[derive(Clone)]
+    pub struct TaskCompletion {
+        queue: Arc<Queue>,
         task: usize,
     }
 
     pub struct TaskCancel {
         requested: Cell<bool>,
-        target: OnceCell<CancelTarget>,
+        target: OnceCell<TaskCompletion>,
     }
 
     pub fn task_cancel_new() -> TaskCancel {
@@ -196,14 +197,21 @@ mod __llmlang_local_tasks {
         control.requested.get()
     }
 
+    pub fn task_completion(control: &TaskCancel) -> Option<TaskCompletion> {
+        control.target.get().cloned()
+    }
+
+    pub fn task_completion_is_ready(completion: &TaskCompletion) -> bool {
+        completion.queue.state.lock().unwrap().slots[completion.task].execution
+            == Execution::Terminal
+    }
+
     pub fn task_cancel(control: &TaskCancel) -> bool {
         if control.requested.get() {
             return false;
         }
         if let Some(target) = control.target.get() {
-            let Some(queue) = target.queue.upgrade() else {
-                return false;
-            };
+            let queue = &target.queue;
             let enqueued = queue.state.lock().unwrap().request_cancel(target.task);
             let Some(enqueued) = enqueued else {
                 return false;
@@ -337,8 +345,8 @@ mod __llmlang_local_tasks {
         for (task, control) in [first_control, second_control].into_iter().enumerate() {
             assert!(control
                 .target
-                .set(CancelTarget {
-                    queue: Arc::downgrade(&queue),
+                .set(TaskCompletion {
+                    queue: Arc::clone(&queue),
                     task
                 })
                 .is_ok());
@@ -626,6 +634,7 @@ mod __llmlang_local_tasks {
         #[test]
         fn parked_frame_settles_after_cancellation_and_drop() {
             struct Parked<'a> {
+                control: &'a TaskCancel,
                 entered: &'a Cell<bool>,
                 dropped: &'a Cell<bool>,
             }
@@ -638,24 +647,35 @@ mod __llmlang_local_tasks {
             }
             impl Drop for Parked<'_> {
                 fn drop(&mut self) {
+                    let completion = task_completion(self.control).unwrap();
+                    assert!(!task_completion_is_ready(&completion));
                     assert!(!self.dropped.replace(true));
                 }
             }
 
             let first = task_cancel_new();
             let second = task_cancel_new();
+            assert!(task_completion(&first).is_none());
+            assert!(task_completion(&second).is_none());
             let (entered, dropped) = (Cell::new(false), Cell::new(false));
             let parked = Parked {
+                control: &first,
                 entered: &entered,
                 dropped: &dropped,
             };
             let result = task_run_cancellable_pair_i64(&first, parked, &second, async {
                 assert!(entered.get());
+                let completion = task_completion(&first).unwrap();
+                let observer = completion.clone();
+                assert!(!task_completion_is_ready(&completion));
                 assert!(task_cancel(&first));
                 assert!(!task_cancel(&first));
+                assert!(!task_completion_is_ready(&observer));
                 assert!(!dropped.get());
                 task_yield().await;
                 assert!(dropped.get());
+                assert!(task_completion_is_ready(&completion));
+                assert!(task_completion_is_ready(&observer));
                 11
             });
             assert_eq!(
@@ -665,6 +685,8 @@ mod __llmlang_local_tasks {
                     second: Some(11)
                 })
             );
+            assert!(task_completion_is_ready(&task_completion(&first).unwrap()));
+            assert!(task_completion_is_ready(&task_completion(&second).unwrap()));
         }
 
         #[test]

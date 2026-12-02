@@ -1,6 +1,6 @@
 # Standard library 0.6.0
 
-Import `builtin` version `0.3.1` before this package.
+Import [builtin 0.3.1](../builtin-0.3.1/README.md) before this package.
 
 ## Synchronous file I/O
 

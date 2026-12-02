@@ -19,22 +19,27 @@ CLIENT = Path(__file__).resolve().parents[1] / "mcp_client.py"
 DRAFT = CLIENT.parents[2]
 sys.path.insert(0, str(CLIENT.parent))
 from mcp_client import RpcError, connect
+import run_timing
 
 
 class TestSession:
     def __init__(self, client):
         self.client = client
-        self.request = client.request
+
+    def request(self, method, **params):
+        with run_timing.step("mcp", method):
+            return self.client.request(method, **params)
 
     def call(self, name, arguments, *, succeeds=True):
-        result = self.client.call_tool(name, arguments)
-        assert result.get("isError", False) == (not succeeds), (name, result)
-        if succeeds:
-            assert "structuredContent" in result, result
-            return result["structuredContent"]
-        if "structuredContent" in result:
-            return result["structuredContent"]
-        return json.loads(result["content"][0]["text"])
+        with run_timing.step("mcp", name):
+            result = self.client.call_tool(name, arguments)
+            assert result.get("isError", False) == (not succeeds), (name, result)
+            if succeeds:
+                assert "structuredContent" in result, result
+                return result["structuredContent"]
+            if "structuredContent" in result:
+                return result["structuredContent"]
+            return json.loads(result["content"][0]["text"])
 
 
 @contextmanager
@@ -430,7 +435,7 @@ def check_documentation(client):
 
 
 def check_program_contracts(client, state):
-    for name in ("builtin", "linux.syscalls", "stdlib"):
+    for name in ("builtin", "linux.syscalls", "stdlib-0.6.3"):
         imported = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
         if name == "builtin":
             check_primitive_boundaries(client, imported["snapshot_id"])
@@ -547,7 +552,8 @@ def check_primitive_boundaries(client, snapshot):
     registry = json.loads((DRAFT / "src/server/primitive_contracts.json").read_text())["contracts"]
     wrappers = json.loads((DRAFT / "packages/builtin/functions.json").read_text())
     assert {row["implementation_hash"]: row["primitive"] for row in boundaries} == {
-        row["implHash"]: registry[row["implHash"]]["primitive"] for row in wrappers
+        row["implHash"]: registry[row["implHash"]]["primitive"]
+        for row in wrappers if "builtin__" in row["canonicalBody"]
     }
     for row in boundaries:
         assert row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"], row
@@ -555,7 +561,7 @@ def check_primitive_boundaries(client, snapshot):
         assert re.fullmatch(r"sha256:[0-9a-f]{64}", row["primitive_contract_hash"]), row
     trap = next(row for row in boundaries if row["primitive"] == "builtin__trap")
     operations = [
-        {"op": "set_version", "version": "0.3.2", "expected_version": workspace["version"]},
+        {"op": "set_version", "version": "test-primitive-boundaries", "expected_version": workspace["version"]},
         contract("answer_contract", 42),
         implementation("answer", constant(42), local("answer_contract")),
         {"op": "put_function", "id": "modified_trap", "signature": "() -> Never",
@@ -580,7 +586,7 @@ def check_primitive_boundaries(client, snapshot):
 
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
     claim = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "native-proof", [
-        {"op": "set_version", "version": "0.3.2", "expected_version": workspace["version"]},
+        {"op": "set_version", "version": "test-primitive-boundaries", "expected_version": workspace["version"]},
         {"op": "put_contract", "id": "claim", "rules": [{"kind": "ensures", "predicate": True}]},
         {"op": "put_interface", "id": "trap_claim", "name": "builtin.trap_claim",
          "public_contract": local("claim")},
@@ -896,7 +902,7 @@ def check_floating_contracts(client, state):
     ]:
         declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ builtin::from_f64_{suffix}(x) }}",
                 "is_finite(result)", f"is_finite(x) and abs(x) {operator} {bound}")
-        declare(f"widen_{suffix}", f"(x: {kind}) -> F32", f"{{ builtin::to_f32_{suffix}(x) }}",
+        declare(f"widen_{suffix}", f"(x: {kind}) -> F32", f"{{ libm::to_f32_{suffix}(x) }}",
                 "exact(x, result)", "is_finite(x)")
 
     declare("exact_e4m3fn", "(x: F64) -> F8E4M3FN", "{ builtin::from_f64_e4m3fn(x) }",
@@ -946,7 +952,7 @@ def check_floating_contracts(client, state):
     operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
     declare("lost_value", "(x: F64) -> F8E4M3FN", "{ builtin::from_f64_e4m3fn(x) }",
             "exact(x, result)", "x == 464")
-    declare("overflow", "(x: F32) -> F16", "{ builtin::from_f32_f16(x) }",
+    declare("overflow", "(x: F32) -> F16", "{ libm::from_f32_f16(x) }",
             "is_finite(result)", "x == 65520")
     declare("overflow_e5m2", "(x: F64) -> F8E5M2", "{ builtin::from_f64_e5m2(x) }",
             "is_finite(result)", "x == 61440")
@@ -982,7 +988,7 @@ def check_floating_contracts(client, state):
         assert failure["contract"]["contract_hash"] == edited["identities"][f"{name}_contract"], failure
         assert failure["evidence"]["counterexample"]["result"] == {"type": result_type, "bits": result_bits}
     narrowing, = failures[edited["identities"]["overflow"]]["evidence"]["intermediates"]
-    assert narrowing["operation"] == "from_f32_f16" and narrowing["bits"] == "0x7c00", narrowing
+    assert narrowing["operation"] == "from_f64_f16" and narrowing["bits"] == "0x7c00", narrowing
     assert narrowing["classification"] == "infinite" and narrowing["implementation_hash"], narrowing
     refinement = failures[edited["identities"]["narrow_provider"]]
     assert refinement["kind"] == "provider-precondition", refinement
@@ -1279,6 +1285,7 @@ def check_floating_calls(client):
         ("wrong-method-arity", "{ input.to_bits(0) }", "unsupported LLMLang method"),
         ("old-constructor", "{ F32::from_bits(0u32) }", "has no interface"),
         ("wrong-builtin-arity", "{ builtin::to_bits_f32(input, 0) }", "wrong builtin argument count"),
+        ("wrong-library-arity", "{ libm::abs_f32(input, 0) }", "wrong native argument count"),
         ("host-function", "{ std::convert::identity(input) }", "has no interface"),
         ("host-macro", "{ vec![input][0] }", "macros are unsupported"),
         ("host-type", "{ let other: std::primitive::f32 = input; other }", "type is outside"),
@@ -1375,7 +1382,7 @@ def check_floating_calls(client):
 
     workspace = client.call("open_workspace", {"snapshot_id": primitives["snapshot_id"]})
     changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "modified-sqrt", [
-        {"op": "set_version", "version": "0.3.2", "expected_version": workspace["version"]},
+        {"op": "set_version", "version": "test-primitive-boundaries", "expected_version": workspace["version"]},
         {"op": "put_function", "id": "modified", "signature": "(value: F64) -> F64",
          "canonical_body": "{ builtin__sqrt_f64(-value) }", "provided_contract": builtin["contract_hash"]},
     ]))
@@ -1454,11 +1461,11 @@ def check_function_targets(client):
 def exercise(executable, root, python):
     state = root / "author"
     with server(executable, state, python) as client:
-        check_documentation(client)
-        check_program_contracts(client, state)
-        check_scalar_source(client)
-        check_contract_reuse(client)
-        check_source_arithmetic(client)
+        run_timing.scenario(check_documentation, client)
+        run_timing.scenario(check_program_contracts, client, state)
+        run_timing.scenario(check_scalar_source, client)
+        run_timing.scenario(check_contract_reuse, client)
+        run_timing.scenario(check_source_arithmetic, client)
         templates = client.request("resources/templates/list")["resourceTemplates"]
         workspace_template = next(template["uriTemplate"] for template in templates
                                   if template["name"] == "workspace")
@@ -1471,12 +1478,12 @@ def exercise(executable, root, python):
         for tool in tools.values():
             assert tool["inputSchema"]["type"] == "object", tool
             assert tool["outputSchema"]["type"] == "object", tool
-        check_scalar_builtin_access(client)
+        run_timing.scenario(check_scalar_builtin_access, client)
         workspace = create(client, "demo")
         args = apply_request(workspace["workspace_id"], workspace["revision"], "first", first_operations())
         applied = client.call("apply_change_set", args)
         assert applied["revision"] == workspace["revision"] + 1, applied
-        check_rejected_edits(client, workspace, applied, args)
+        run_timing.scenario(check_rejected_edits, client, workspace, applied, args)
         identities = applied["identities"]
         stored = json.loads((state / "state.json").read_bytes())
         assert stored["workspaces"][workspace["workspace_id"]]["program"]["tables"]["functions"], stored
@@ -1561,7 +1568,7 @@ def exercise(executable, root, python):
         assert reopened["revision"] == removed["revision"]
         bad_report = client.call("verify_workspace", scope(bad, bad_version["revision"]))["report"]["report"]
         assert bad_report["status"] == "REJECTED" and bad_report["reused_obligations"] > 0, bad_report
-        check_committed_library(client, executable, root, python)
+        run_timing.scenario(check_committed_library, client, executable, root, python)
 
     # A fresh CLI session discovers the same schemas and reads the saved workspace.
     command = [sys.executable, "-B", CLIENT]
@@ -1576,43 +1583,47 @@ def exercise(executable, root, python):
 
     narrowing_state = root / "narrowing-state"
     with server(executable, narrowing_state, python) as client:
-        check_integer_narrowing(client, root, narrowing_state, executable, python)
+        run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable, python)
+
+    with server(executable, root / "constructors-state", root / "unavailable-python") as client:
+        run_timing.scenario(check_parameterized_constructors, client)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state, python) as client:
-        check_floating_contracts(client, floating_state)
-        check_floating_calls(client)
-        check_f80(client, root)
-        check_f80_integer(client, executable, root, floating_state, python)
-        check_function_targets(client)
-        check_callable_effects(client, executable, root, python)
-        check_structure_declarations(client, executable, root, python)
-        check_state_contracts(client, executable, root, python)
+        run_timing.scenario(check_floating_contracts, client, floating_state)
+        run_timing.scenario(check_floating_calls, client)
+        run_timing.scenario(check_f80, client, root)
+        run_timing.scenario(check_f80_integer, client, executable, root, floating_state, python)
+        run_timing.scenario(check_function_targets, client)
+        run_timing.scenario(check_callable_effects, client, executable, root, python)
+        run_timing.scenario(check_structure_declarations, client, executable, root, python)
+        run_timing.scenario(check_state_contracts, client, executable, root, python)
         from state_mutation_target import check_state_mutations
-        check_state_mutations(executable, root, python)
-        check_native_records(client, executable, root, python)
-        check_c_exports(client, executable, root, python)
-        check_c_aggregate_exports(client, executable, root, python)
+        run_timing.scenario(check_state_mutations, executable, root, python)
+        run_timing.scenario(check_native_records, client, executable, root, python)
+        run_timing.scenario(check_c_exports, client, executable, root, python)
+        run_timing.scenario(check_c_aggregate_exports, client, executable, root, python)
 
     from c_import_target import check_c_imports
-    check_c_imports(executable, root, python)
+    run_timing.scenario(check_c_imports, executable, root, python)
 
     from c_pointer_target import check_c_pointers
-    check_c_pointers(executable, root, python)
+    run_timing.scenario(check_c_pointers, executable, root, python)
 
     from c_callback_target import check_c_callbacks
-    check_c_callbacks(executable, root, python)
+    run_timing.scenario(check_c_callbacks, executable, root, python)
 
     from libc_io_target import check_libc_io
-    check_libc_io(executable, root, python)
+    run_timing.scenario(check_libc_io, executable, root, python)
 
     from local_tasks_target import check_local_tasks
-    check_local_tasks(executable, root, python)
+    run_timing.scenario(check_local_tasks, executable, root, python)
 
     from associated_operations_target import check_associated_operations
-    check_associated_operations(executable, root, python)
+    run_timing.scenario(check_associated_operations, executable, root, python)
+
     from structure_cleanup_target import check_structure_cleanup
-    check_structure_cleanup(executable, root, python)
+    run_timing.scenario(check_structure_cleanup, executable, root, python)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 
@@ -1771,6 +1782,16 @@ def check_structure_declarations(client, executable, root, python):
         structure("pair", "records.Pair", [member("first", "I32"), member("second", "U8")]),
         structure("axes", "records.Axes", [member("x", "I32"), member("y", "U8")]),
         structure("reordered", "records.Reordered", [member("y", "U8"), member("x", "I32")]),
+        structure("left", "records.Left", [member("left_tag", "I32")], parents=[
+            {"name": "pair", "struct_impl_hash": local("pair")},
+        ]),
+        structure("right", "records.Right", [member("right_tag", "I32")], parents=[
+            {"name": "pair", "struct_impl_hash": local("pair")},
+        ]),
+        structure("diamond", "records.Diamond", [member("tag", "I32")], parents=[
+            {"name": "left", "struct_impl_hash": local("left")},
+            {"name": "right", "struct_impl_hash": local("right")},
+        ]),
         structure("owned", "records.Owned", [member("value", "I64")], copy_policy="forbidden"),
         structure("owned_wrapper", "records.OwnedWrapper", [
             member("owned", {"struct_impl_hash": local("owned")}),
@@ -1815,6 +1836,12 @@ def check_structure_declarations(client, executable, root, python):
         ("copyable-with-forbidden-parent", [structure("bad", "records.Bad", [], parents=[
             {"name": "parent", "struct_impl_hash": ids["owned_wrapper"]},
         ])], "member parent has copy policy forbidden"),
+        ("redefined-parent-field", [structure("bad", "records.Bad", [member("first", "I32")], parents=[
+            {"name": "base", "struct_impl_hash": ids["pair"]},
+        ])], "redefines inherited field first"),
+        ("redefined-transitive-field", [structure("bad", "records.Bad", [member("second", "I32")], parents=[
+            {"name": "diamond", "struct_impl_hash": ids["diamond"]},
+        ])], "redefines inherited field second"),
         ("empty-c-record", [structure("bad", "records.Bad", [])], "requires a nonempty record"),
         ("missing", [structure("bad", "records.Bad", [member("x", {"struct_impl_hash": "0"*64})])],
          "missing structure pin"),
@@ -2132,6 +2159,51 @@ def check_state_contracts(client, executable, root, python):
                 assert failure["evidence"]["callee_impl_hash"] == candidate["identities"]["construct"], failure
 
 
+def check_parameterized_constructors(client):
+    for kind, expected in (("I64", "REJECTED"), ("U64", "VERIFIED")):
+        package = f"account_{kind.lower()}"
+        record = f"{package}.Account"
+        workspace = client.call("create_package", {"name": package, "language_version": "2.5.8.1.1"})
+        candidate = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], "account-constructor", [
+                {"op": "set_version", "version": "1", "expected_version": None},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_state_contract", "id": "nonnegative", "kind": "structure",
+                 "state_signature": {"roles": [{"name": "self",
+                     "shape": {"fields": [{"path": ["balance"], "type": kind}]}}]},
+                 "rules": [{"kind": "invariant", "check_boundary": "operation_exit",
+                            "predicate": {"op": "binary", "operator": "ge",
+                                          "left": {"op": "field", "role": "self",
+                                                   "state": "current", "path": ["balance"]},
+                                          "right": {"op": "int", "value": 0}}}]},
+                {"op": "put_structure", "id": "account", "name": record, "parents": [],
+                 "fields": [{"name": "balance", "type": kind}], "copy_policy": "copyable",
+                 "contract_hash": local("nonnegative")},
+                {"op": "bind_structure", "name": record, "structure": local("account"),
+                 "expected_structure": None},
+                {"op": "put_function", "id": "make", "signature": f"(amount: {kind}) -> Structure<{record}>",
+                 "canonical_body": f"{{ record::{package}::Account {{ balance: amount }} }}",
+                 "provided_contract": local("plain")},
+                {"op": "put_interface", "id": "make_api", "name": "make", "public_contract": local("plain")},
+                {"op": "bind", "interface": local("make_api"), "implementation": local("make"),
+                 "expected_implementation": None},
+            ]))
+        for _ in range(2):
+            verification = client.call("verify_workspace", scope(candidate))
+            evidence, = verification["report"]["report"]["state_construction_checks"]
+            assert evidence["status"] == expected, evidence
+            if expected == "REJECTED":
+                amount = evidence["arguments"]["amount"]
+                assert amount < 0 and evidence["state"] == {"balance": amount}, evidence
+        if expected == "REJECTED":
+            refused = client.call("commit_workspace", scope(candidate), succeeds=False)
+            assert refused["code"] == "VerificationFailed", refused
+            failure, = refused["verification"]["failures"]
+            assert failure["kind"] == "state-invariant-on-construction", failure
+        else:
+            assert client.call("commit_workspace", scope(candidate))["snapshot_id"]
+
+
 def check_native_records(client, executable, root, python):
     edition = "2.5.8.1.1"
     owner = "record_values"
@@ -2144,9 +2216,10 @@ def check_native_records(client, executable, root, python):
     def borrow(spelling, access):
         return descriptor({"borrow": access, "type": spelling})
 
-    def declaration(id, name, policy, members):
+    def declaration(id, name, policy, members, parents=()):
         return {"op": "put_structure", "id": id, "name": f"{owner}.{name}",
-                "fields": [{"name": member, "type": kind} for member, kind in members], "parents": [],
+                "fields": [{"name": member, "type": kind} for member, kind in members],
+                "parents": [{"name": alias, "struct_impl_hash": local(parent)} for alias, parent in parents],
                 "copy_policy": policy}
 
     def function(id, signature, body, provided=local("plain")):
@@ -2174,6 +2247,8 @@ def check_native_records(client, executable, root, python):
          "expected_structure": None},
         {"op": "bind_structure", "name": f"{owner}.Linear", "structure": local("linear"),
          "expected_structure": None},
+        {"op": "bind_structure", "name": f"{owner}.Derived", "structure": local("derived"),
+         "expected_structure": None},
         plain,
         function("make", f"() -> {pair}", """{
             let mut probe = 0i64;
@@ -2188,9 +2263,36 @@ def check_native_records(client, executable, root, python):
                  "{ value.first = 3; }"),
         function("copy_both", f"(value: {pair}) -> I64",
                  "{ let copied = value; value.first * 10 + copied.second }"),
-        *export("make"), *export("inspect"), *export("write"), *export("copy_both"),
+        function("initialize_parents", f"(trace: {borrow(linear, 'exclusive')}, stop: I64) -> I64", """{
+            let mut value = record::record_values::Derived {
+                z_parent: record::record_values::Pair {
+                    first: { trace.first = trace.first * 10i64 + 1i64; 3i64 },
+                    second: 0i64,
+                },
+                a_parent: record::record_values::Pair {
+                    first: {
+                        if stop == 2i64 { return -2i64; }
+                        trace.first = trace.first * 10i64 + 2i64;
+                        5i64
+                    },
+                    second: 0i64,
+                },
+                z_own: {
+                    if stop == 3i64 { return -3i64; }
+                    trace.first = trace.first * 10i64 + 3i64;
+                    7i64
+                },
+                a_own: { trace.first = trace.first * 10i64 + 4i64; 9i64 },
+            };
+            value.z_parent.first = value.z_parent.first + 1i64;
+            value.z_parent.first * 1000i64 + value.a_parent.first * 100i64
+                + value.z_own * 10i64 + value.a_own
+        }"""),
+        *export("make"), *export("inspect"), *export("write"), *export("copy_both"), *export("initialize_parents"),
         declaration("pair", "Pair", "copyable", [("first", "I64"), ("second", "I64")]),
         declaration("linear", "Linear", "forbidden", [("first", "I64")]),
+        declaration("derived", "Derived", "copyable", [("z_own", "I64"), ("a_own", "I64")],
+                    parents=[("z_parent", "pair"), ("a_parent", "pair")]),
     ]))
     ids = applied["identities"]
     uri = f"llmlang://workspace/{workspace_id}/object"
@@ -2211,10 +2313,12 @@ def check_native_records(client, executable, root, python):
     with server(executable, root / "native-records-import", python) as fresh:
         imported = fresh.call("import_package", {"path": committed["package_path"]})
         assert imported["snapshot_id"] == committed["snapshot_id"]
-        built = build(fresh, imported["snapshot_id"], optimize=True)
-        symbols = {name.split(".")[-1]: symbol for name, symbol in built["exports"].items()}
         source = root / "record-harness.rs"
-        source.write_text(f"""
+        harness = root / "record-harness"
+        for optimize in (False, True):
+            built = build(fresh, imported["snapshot_id"], optimize=optimize)
+            symbols = {name.split(".")[-1]: symbol for name, symbol in built["exports"].items()}
+            source.write_text(f"""
 fn main() {{
     let mut value = llmlang_native::{symbols['make']}();
     assert_eq!(llmlang_native::{symbols['inspect']}(&value), 12);
@@ -2223,13 +2327,17 @@ fn main() {{
     assert_eq!(llmlang_native::{symbols['inspect']}(&value), 32);
     assert_eq!(std::mem::size_of_val(&value), 16);
     assert_eq!(std::mem::align_of_val(&value), 8);
+    for (stop, result, events) in [(0, 4579, 1234), (2, -2, 1), (3, -3, 12)] {{
+        let mut trace = llmlang_native::Record_{ids['linear']} {{ first: 0 }};
+        assert_eq!(llmlang_native::{symbols['initialize_parents']}(&mut trace, stop), result);
+        assert_eq!(trace.first, events);
+    }}
 }}
 """)
-        harness = root / "record-harness"
-        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
-                        f"llmlang_native={built['artifact']}", "-o", harness, source],
-                       check=True, timeout=30)
-        subprocess.run([harness], check=True, timeout=10)
+            subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
+                            f"llmlang_native={built['artifact']}", "-o", harness, source],
+                           check=True, timeout=30)
+            subprocess.run([harness], check=True, timeout=10)
 
         consumer = fresh.call("create_package", {"name": "record_client", "language_version": edition})
         edits = fresh.call("apply_change_set", apply_request(consumer["workspace_id"], 0, "client", [
@@ -2500,7 +2608,7 @@ def main():
     parser.add_argument("executable", type=Path)
     parser.add_argument("--python", default="python3")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
+    with run_timing.run("mcp-e2e"), tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
         exercise(args.executable.resolve(), Path(directory), args.python)
 
 

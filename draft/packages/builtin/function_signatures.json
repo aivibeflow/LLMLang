@@ -96,6 +96,7 @@
 {"functionSignatureContent":"(value: U16) -> F80","functionSignatureHash":"c4d9abdac58e02cc02950d1155193a76cce7682c3c7efeec9016462d716a1c70"},
 {"functionSignatureContent":"(value: F80) -> F32","functionSignatureHash":"c62680481564866cded0b720610feeb52ac27b0de1eff44fa46dec851224b641"},
 {"functionSignatureContent":"(value: F80) -> Option<I32>","functionSignatureHash":"ca0bef924fd390ced2aa67f0e81102f49d6d637c5ecf2a6064c7f7dcef729995"},
+{"functionSignatureContent":"(word: U64, index: U8, width: U8) -> Option<U64>","functionSignatureHash":"cbdcbe643b6f94bd2f7362ba255857ec6a6b39d51dbf94e08d0a4ca62ec191ee"},
 {"functionSignatureContent":"(value: F64) -> F80","functionSignatureHash":"cc0bff114df93346b53f2392ce320e24a19e109d6c0d4962ea88f504278e15f5"},
 {"functionSignatureContent":"<T, E>(value: Result<T,E>) -> Option<T>","functionSignatureHash":"cdf7d2288468964c3c755b1caa822103046bca9b7c289b806e4117ad42ef5038"},
 {"functionSignatureContent":"(value: ByteSlice, other: Predicate<Borrow<U8>>) -> Iterator<ByteSlice>","functionSignatureHash":"ce0a90aa85073cd2e4ae3c4a3ff035a9a6f9ca6cb460f07ebd3553b2557ce7a1"},

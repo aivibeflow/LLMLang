@@ -7,6 +7,7 @@ import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
 from libc_packages import EDITION, ERRNO, READ, export, publish, publish_package
+from pthread_target import check_pthreads, run_posix_cancellation_control
 
 
 def check_libc_io(executable, root, python):
@@ -26,7 +27,9 @@ def check_libc_io(executable, root, python):
                 "snapshot_id": packages["libc"]["snapshot_id"], "target": "linux-x86_64",
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
-            run_hosted(root, hosted)
+            run_hosted(root, hosted, optimize)
+            run_interrupted_io(root, hosted, optimize)
+            run_posix_cancellation_control(root, hosted, optimize)
             output = fresh.call("build_package", {
                 "snapshot_id": independent["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
             })
@@ -54,8 +57,18 @@ def check_libc_io(executable, root, python):
             assert ("llmlang_c_current_errno" not in dynamic_symbols) == removed_symbol, dynamic_symbols
             header = Path(output["header"]).read_text()
             assert ("llmlang_c_current_errno(" not in header) == removed_symbol, header
-    from pthread_target import check_pthreads
     check_pthreads(executable, root, python, packages)
+
+
+def run_interrupted_io(root, output, optimize):
+    source = Path(__file__).with_name("fixtures") / "posix_interrupt_io.c"
+    binary = root / "posix_interrupt_io"
+    subprocess.run([
+        "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
+        "-O2" if optimize else "-O0", "-include", output["header"],
+        source, output["artifact"], "-o", binary,
+    ], check=True, timeout=30)
+    subprocess.run([binary], check=True, timeout=15)
 
 
 def check_export_table(client, libc):
@@ -214,8 +227,11 @@ def author_independent(client, packages):
          "expected_implementation": None},
     ]))
     report = client.call("verify_workspace", scope(edited))["report"]["report"]
-    assumed = {row["primitive"] for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
-    assert {"builtin__libc_linux_read", "builtin__libc_linux_write", "builtin__libc_errno_location"} <= assumed
+    assumed = {row["primitive"]: row["primitive_contract"]
+               for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
+    for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write"):
+        assert assumed[primitive]["posix_cancellation_point"] is False, assumed
+    assert "builtin__libc_errno_location" in assumed, assumed
     return client.call("commit_workspace", scope(edited))
 
 
@@ -228,7 +244,7 @@ def run_independent(output):
     assert (result.returncode, result.stdout, result.stderr) == (0, b"abc", b""), result
 
 
-def run_hosted(root, output):
+def run_hosted(root, output, optimize):
     header = Path(output["header"])
     library = Path(output["artifact"])
     assert set(output["exports"].values()) == {
@@ -245,6 +261,7 @@ def run_hosted(root, output):
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -256,6 +273,45 @@ static int *host_errno_address(void) {{ return &errno; }}
 
 static pthread_barrier_t rendezvous;
 static uintptr_t peer_address;
+static volatile sig_atomic_t delivered_signal;
+
+static void record_signal(int signal) {{
+    delivered_signal = signal;
+}}
+
+static void check_broken_pipe(void) {{
+    int pipefd[2];
+    assert(pipe(pipefd) == 0);
+    assert(close(pipefd[0]) == 0);
+
+    struct sigaction action = {{.sa_handler = record_signal}};
+    struct sigaction previous;
+    sigset_t old_mask;
+    sigset_t signals;
+    assert(sigemptyset(&action.sa_mask) == 0);
+    assert(sigaction(SIGPIPE, &action, &previous) == 0);
+    assert(sigemptyset(&signals) == 0);
+    assert(sigaddset(&signals, SIGPIPE) == 0);
+    assert(pthread_sigmask(SIG_UNBLOCK, &signals, &old_mask) == 0);
+
+    errno = EINVAL;
+    *host_errno_address() = EDOM;
+    delivered_signal = 0;
+    assert(llmlang_c_write(pipefd[1], "x", 1) == -1);
+    assert(delivered_signal == SIGPIPE);
+    assert(errno == EPIPE && *host_errno_address() == EDOM);
+
+    errno = EINVAL;
+    *host_errno_address() = EDOM;
+    delivered_signal = 0;
+    assert(write(pipefd[1], "x", 1) == -1);
+    assert(delivered_signal == SIGPIPE);
+    assert(errno == EINVAL && *host_errno_address() == EPIPE);
+
+    assert(close(pipefd[1]) == 0);
+    assert(pthread_sigmask(SIG_SETMASK, &old_mask, NULL) == 0);
+    assert(sigaction(SIGPIPE, &previous, NULL) == 0);
+}}
 
 static void *peer(void *unused) {{
     (void)unused;
@@ -325,10 +381,12 @@ int main(int argc, char **argv) {{
     pthread_barrier_wait(&rendezvous);
     assert(pthread_join(thread, NULL) == 0);
     assert(pthread_barrier_destroy(&rendezvous) == 0);
+    check_broken_pipe();
 }}
 """)
     probe = root / "libc_consumer"
     subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-pthread",
+                    "-O2" if optimize else "-O0",
                     "-I", header.parent, source, library, "-ldl", "-o", probe],
                    check=True, timeout=30)
     subprocess.run([probe, library], check=True, timeout=10)

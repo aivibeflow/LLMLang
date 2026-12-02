@@ -95,7 +95,10 @@ pub fn supports_legacy_system_dependency(
     consumer.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
         && dependency.language_version == SIMD_LANGUAGE_VERSION
         && consumer.language_component_registry_digest == dependency.language_component_registry_digest
-        && matches!((name, version), ("builtin", "0.3.1") | ("linux.syscalls", "v6.12-2"))
+        && matches!(
+            (name, version),
+            ("builtin", "0.3.1" | "0.3.4") | ("linux.syscalls", "v6.12-2" | "v6.12-5")
+        )
 }
 
 const COMPONENTS: &[&str] = &[
