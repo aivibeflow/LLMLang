@@ -435,8 +435,11 @@ def check_documentation(client):
 
 
 def check_program_contracts(client, state):
-    for name in ("builtin", "linux.syscalls", "stdlib-0.6.3"):
-        imported = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
+    for name in ("builtin", "linux.syscalls", "stdlib-0.6.4"):
+        package = DRAFT / "packages" / name
+        imported = client.call("import_package", {"path": str(package)})
+        expected = json.loads((package / "package.json").read_text())
+        assert imported["snapshot_id"] == expected["snapshot_id"], imported
         if name == "builtin":
             check_primitive_boundaries(client, imported["snapshot_id"])
     workspaces = {}
