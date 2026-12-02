@@ -335,12 +335,25 @@ def check_composed_constructor(executable, root, python):
                     missing_call, = [failure["evidence"] for failure in verified["failures"]
                                      if failure["evidence"].get("callee_impl_hash") == set_one]
                     assert missing_call["implementation_hash"] == ids["update"], missing_call
+                    assert missing_call.get("required_contract_hash") == required, missing_call
                     assert missing_call["struct_impl_hash"] == part and missing_call["contract_hash"] == part_rules, missing_call
                     assert missing_call["rule_hash"] == leaf["rule_hash"], missing_call
                     assert missing_call["reason"] == "the verifier cannot track contracted state across this call", missing_call
                     assert any(failure["evidence"]["struct_impl_hash"] == ids["outer"]
                                and failure["evidence"]["contract_hash"] == ids["outer_rules"]
                                for failure in verified["failures"]), verified
+                    receipts = []
+                    for run_id in verified["run_ids"]:
+                        uri = f"llmlang://workspace/{workspace['workspace_id']}/object/verification_runs/{run_id}"
+                        run = read_object(client, uri)["row"]
+                        evidence_file = root / "composed-constructor-author" / run["evidence_ref"]
+                        outcome = json.loads(evidence_file.read_text())["outcomes"][run["obligation_hash"]]
+                        if outcome["check"] == missing_call:
+                            receipts.append(outcome)
+                    receipt, = receipts
+                    assert receipt["status"] == "UNSUPPORTED", receipt
+                    assert receipt["context"]["callee_impl_hash"] == set_one, receipt
+                    assert receipt["context"]["required_contract_hash"] == required, receipt
                 if deep:
                     assert not report["state_mutation_checks"], report
                     assert all(failure["evidence"]["implementation_hash"] == ids["update"]
