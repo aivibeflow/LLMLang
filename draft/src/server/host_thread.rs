@@ -99,6 +99,11 @@ impl Primitive {
                 "() -> Bool effects(suspends)",
                 "park_the_active_controlled_fiber_until_a_cancellation_request",
             ),
+            "task_fiber_wait_cancel_forced" => (
+                "task_fiber_wait_cancel_forced", &[],
+                "() -> Bool effects(suspends)",
+                "wait_for_fiber_cancellation_and_yield_once_if_already_ready",
+            ),
             "task_fiber_cancel_current" => (
                 "task_fiber_cancel_current", &[],
                 "() -> Bool effects(suspends)",

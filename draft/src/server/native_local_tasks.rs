@@ -1100,17 +1100,31 @@ mod __llmlang_local_tasks {
         }
 
         #[inline(never)]
-        pub fn task_fiber_wait_cancel() -> bool {
+        fn wait_cancel(mut force_ready_yield: bool) -> bool {
             if ACTIVE_TASK.get().is_some_and(|context| task_has_local_borrow(unsafe { context.as_ref() })) {
                 return false;
             }
             loop {
                 match active_cancel_request() {
+                    Some(true) if force_ready_yield => {
+                        if !task_fiber_yield() {
+                            return false;
+                        }
+                    }
                     Some(true) => return true,
                     Some(false) => unsafe { park(ACTIVE_FIBER.get()) },
                     None => return false,
                 }
+                force_ready_yield = false;
             }
+        }
+
+        pub fn task_fiber_wait_cancel() -> bool {
+            wait_cancel(false)
+        }
+
+        pub fn task_fiber_wait_cancel_forced() -> bool {
+            wait_cancel(true)
         }
 
         #[inline(never)]
@@ -1422,7 +1436,8 @@ mod __llmlang_local_tasks {
     }
 
     #[cfg(llmlang_stackful)]
-    pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel, task_fiber_yield,
+    pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel,
+        task_fiber_wait_cancel_forced, task_fiber_yield,
         task_fiber_switch_worker, task_run_cancellable_fiber_pair_i64,
         task_request_movable_fiber_cancel, task_run_cancellable_movable_fiber_i64,
         task_run_cancellable_movable_fiber_pair_i64, task_run_fiber_pair_i64, task_run_movable_fiber_i64,
@@ -2164,11 +2179,12 @@ mod __llmlang_local_tasks {
                 assert_eq!(current_errno(), Some(errno));
                 assert_eq!(fiber_local_with_i64(|slot| {
                     assert!(!task_fiber_wait_cancel());
+                    assert!(!task_fiber_wait_cancel_forced());
                     assert!(!task_fiber_yield());
                     *slot
                 }), Ok(73));
                 arrived.send(destination).unwrap();
-                assert!(task_fiber_wait_cancel());
+                assert!(task_fiber_wait_cancel_forced());
                 assert!(task_fiber_cancel_current());
                 None
             }
@@ -2287,6 +2303,7 @@ mod __llmlang_local_tasks {
                 trace: &'a Trace,
                 view: &'a TaskCompletion,
                 errno: *mut i32,
+                local: (usize, i64),
             }
 
             impl Drop for Frame<'_> {
@@ -2294,6 +2311,10 @@ mod __llmlang_local_tasks {
                     assert!(!task_completion_is_ready(self.view));
                     assert_eq!(current_errno(), Some(self.errno));
                     assert_eq!(unsafe { *self.errno }, 31);
+                    assert_eq!(
+                        fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
+                        Ok(self.local),
+                    );
                     self.trace.lock().unwrap().push(("cleanup", worker_id()));
                 }
             }
@@ -2321,7 +2342,11 @@ mod __llmlang_local_tasks {
                         let view = fiber_control.completion().unwrap();
                         let errno = current_errno().unwrap();
                         unsafe { *errno = 31 };
-                        let _frame = Frame { trace: &fiber_trace, view: &view, errno };
+                        let local = fiber_local_with_i64(|slot| {
+                            *slot = 73;
+                            (std::ptr::from_mut(slot).addr(), *slot)
+                        }).unwrap();
+                        let _frame = Frame { trace: &fiber_trace, view: &view, errno, local };
                         fiber_trace.lock().unwrap().push(("source", worker_id()));
                         assert!(task_fiber_switch_worker());
                         let destination = worker_id();
@@ -2330,14 +2355,23 @@ mod __llmlang_local_tasks {
                         // Test coordination puts the same ready predicate in both paths.
                         request_ready.recv().unwrap();
                         let before = generation(&view);
+                        let foreign = enter_foreign();
+                        assert!(!task_fiber_wait_cancel_forced());
+                        drop(foreign);
+                        assert_eq!(generation(&view), before);
                         fiber_trace.lock().unwrap().push(("ready", worker_id()));
                         if force_yield {
-                            assert!(task_fiber_yield());
+                            assert!(task_fiber_wait_cancel_forced());
                             fiber_trace.lock().unwrap().push(("resumed", worker_id()));
+                        } else {
+                            assert!(task_fiber_wait_cancel());
                         }
-                        assert!(task_fiber_wait_cancel());
                         assert_eq!(generation(&view), before + u64::from(force_yield));
                         assert_eq!(current_errno(), Some(errno));
+                        assert_eq!(
+                            fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
+                            Ok(local),
+                        );
                         assert!(!task_fiber_switch_worker());
                         assert!(task_fiber_cancel_current());
                         fiber_trace.lock().unwrap().push(("observed", worker_id()));

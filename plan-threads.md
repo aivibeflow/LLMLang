@@ -312,11 +312,13 @@ handoff and before either wait. The fast path keeps its dispatch
 generation. The forced path yields once before rechecking readiness.
 Both preserve destination ownership, task errno and cleanup order.
 The source fixture uses its first cancellation wait to establish
-readiness after handoff. It compares a direct repeat with an explicit
-yield followed by the same repeat. The scalar traces record handoff,
-readiness, optional yield and the repeated observation in that order.
-A general forced-ready wait adapter, cross-executor transfers and
-live-state inference remain pending.
+readiness after handoff. It compares the existing fast wait with
+`task_fiber_wait_cancel_forced`, which yields once when the first
+observation is already ready. A pending cancellation wait parks
+directly. The native probe checks the dispatch generation and the same
+FLS address and value before resumption and during cleanup.
+General readiness adapters, cross-executor transfers and live-state
+inference remain pending.
 
 ## T15. Integrate concurrency evidence and define the release gate
 

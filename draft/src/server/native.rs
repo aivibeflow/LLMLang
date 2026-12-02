@@ -1718,7 +1718,8 @@ fn resolve_source(
             // These exact runtime calls use the current stack, wait registration,
             // or cancellation state on either worker.
             let transfer_safe_operation = movable && !movable_entry && namespace == BUILTIN
-                && matches!(name, "task_fiber_yield" | "task_fiber_wait_cancel" | "task_fiber_cancel_current")
+                && matches!(name, "task_fiber_yield" | "task_fiber_wait_cancel"
+                    | "task_fiber_wait_cancel_forced" | "task_fiber_cancel_current")
                 && host_thread::primitive(package, callee, target)?
                     .is_some_and(|primitive| primitive.name == name);
             if !transfer_safe_operation {

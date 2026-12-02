@@ -830,6 +830,13 @@ handoff or if the request has already been recorded. The movable entry can
 observe the request and return through its suspending frames. The scope
 joins the requester and publishes both results after fiber cleanup.
 
+`builtin::task_fiber_wait_cancel()` returns immediately for a ready
+cancellation request. `builtin::task_fiber_wait_cancel_forced()` yields
+once on the current owner if the first observation is ready, then
+rechecks the request. A pending request parks through the same wait as
+the fast form. Both refuse a call without an active cancellation
+context, through a foreign frame, or during a live task-local borrow.
+
 The [pinned-fiber fixture](tests/pinned_fiber_target.py) checks recursive
 resumption, distinct task errno values, stack alignment, saved
 floating-point controls, guarded overflow and frame cleanup on both

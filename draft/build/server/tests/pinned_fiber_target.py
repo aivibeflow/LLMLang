@@ -80,7 +80,8 @@ def author(client, builtin):
                 let value = input * 3i64 - 2i64;
                 let positive = value > 0i64;
                 if builtin::task_fiber_yield() && builtin::task_fiber_yield()
-                    && !builtin::task_fiber_wait_cancel() && builtin::task_fiber_switch_worker()
+                    && !builtin::task_fiber_wait_cancel() && !builtin::task_fiber_wait_cancel_forced()
+                    && builtin::task_fiber_switch_worker()
                     && builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_switch_worker() && !builtin::task_fiber_wait_cancel()
                     && !builtin::task_fiber_cancel_current() {
@@ -115,12 +116,13 @@ def author(client, builtin):
             if !builtin::task_fiber_wait_cancel() { return -2i64; }
             let ready = 12i64;
             let trace = if force_yield {
-                if !builtin::task_fiber_yield() { return -3i64; }
+                if !builtin::task_fiber_wait_cancel_forced() { return -3i64; }
                 ready * 10i64 + 3i64
             } else {
+                if !builtin::task_fiber_wait_cancel() { return -4i64; }
                 ready
             };
-            if !builtin::task_fiber_wait_cancel() || builtin::task_fiber_switch_worker() {
+            if builtin::task_fiber_switch_worker() {
                 return -4i64;
             }
             trace * 10i64 + 4i64
@@ -269,7 +271,7 @@ def author(client, builtin):
     primitives = {
         "builtin__task_fiber_yield", "builtin__task_run_fiber_pair_i64",
         "builtin__task_run_cancellable_fiber_pair_i64", "builtin__task_fiber_wait_cancel",
-        "builtin__task_fiber_cancel_current",
+        "builtin__task_fiber_cancel_current", "builtin__task_fiber_wait_cancel_forced",
         "builtin__task_fiber_switch_worker", "builtin__task_run_movable_fiber_i64",
         "builtin__task_request_movable_fiber_cancel", "builtin__task_run_cancellable_movable_fiber_pair_i64",
     }
