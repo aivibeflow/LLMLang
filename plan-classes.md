@@ -147,6 +147,12 @@ keeps its implementation and required contract pins, checks invariants at the
 observation, and reports the invalid midpoint even when both endpoint rules
 pass. Other call shapes remain outside this proof fragment.
 
+The composed fixture verifies a direct literal write through a named parent
+at O0 and O3. Calling the parent's independently verified operation through
+that projected receiver still requires call-boundary modeling. An exact
+call pin is retained in the graph and verification refuses publication with
+the missing proof for the parent contract.
+
 The [exact exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
 replays one direct whole-receiver reborrow into a synchronous assignment-only
 leaf for the same flat record revision. It checks valid entry, the leaf's

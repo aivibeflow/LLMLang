@@ -132,6 +132,8 @@ def check_composed_constructor(executable, root, python):
                 {"op": "bind_structure", "name": "constructor_part.Apex", "structure": local("apex"),
                  "expected_structure": None},
                 function("marker", "() -> I64", "{ return 0; }"), *publish_as("marker"),
+                function("set_one", f"(self: {borrow('Structure<constructor_part.Part>', 'exclusive')}) -> Unit",
+                         "{ self.amount = 1i64; }"), *publish_as("set_one"),
             ],
         ))
         imported = client.call("commit_workspace", scope(edited))
@@ -139,6 +141,9 @@ def check_composed_constructor(executable, root, python):
         part_rules = edited["identities"]["part_rules"]
         branch = edited["identities"]["branch"]
         apex = edited["identities"]["apex"]
+        set_one = edited["identities"]["set_one"]
+        required = edited["identities"]["plain"]
+        parent_call = f'call("{set_one}", "{required}", &mut self.left)'
         published = []
 
         for variant, left, right, update, status, expected_path in (
@@ -152,6 +157,7 @@ def check_composed_constructor(executable, root, python):
             ("update_computed", "0i64", "0i64", "self.left.amount = 1i64 + 1i64", "UNSUPPORTED", None),
             ("update_transition", "0i64", "0i64", "self.left.amount = 1i64", "UNSUPPORTED", None),
             ("parent_updated", "0i64", "0i64", "self.left.amount = 1i64", "VERIFIED", None),
+            ("parent_exact_call", "0i64", "0i64", parent_call, "UNSUPPORTED", None),
             ("parent_component", "0i64", "0i64", "self.left.amount = -1i64", "REJECTED", ["left"]),
             ("parent_enclosing", "0i64", "0i64", "self.right.amount = 1i64", "REJECTED", []),
             ("diamond_updated", "0i64", "0i64", "self.left.base.amount = 1i64", "VERIFIED", None),
@@ -313,6 +319,28 @@ def check_composed_constructor(executable, root, python):
             if status == "UNSUPPORTED":
                 assert verified["failures"] and all(failure["kind"] == "unsupported-state-contract"
                            for failure in verified["failures"]), verified
+                if variant == "parent_exact_call":
+                    uri = f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{ids['update']}"
+                    caller = read_object(client, uri)
+                    body = caller["row"]["canonical_body"]
+                    assert "&mutself.left" in "".join(body.split()), caller
+                    assert any(edge["relation"] == "Callee" and edge["uri"].endswith(f"/functions/{set_one}")
+                               for edge in caller["outgoing"]), caller
+                    assert any(edge["relation"] == "RequiredContract" and edge["uri"].endswith(f"/contracts/{required}")
+                               for edge in caller["outgoing"]), caller
+                    leaf, = report["state_mutation_checks"]
+                    assert leaf["implementation_hash"] == set_one and leaf["status"] == "VERIFIED", leaf
+                    assert leaf["struct_impl_hash"] == part and leaf["contract_hash"] == part_rules, leaf
+                    assert leaf["writes"] == [["amount"]], leaf
+                    missing_call, = [failure["evidence"] for failure in verified["failures"]
+                                     if failure["evidence"].get("callee_impl_hash") == set_one]
+                    assert missing_call["implementation_hash"] == ids["update"], missing_call
+                    assert missing_call["struct_impl_hash"] == part and missing_call["contract_hash"] == part_rules, missing_call
+                    assert missing_call["rule_hash"] == leaf["rule_hash"], missing_call
+                    assert missing_call["reason"] == "the verifier cannot track contracted state across this call", missing_call
+                    assert any(failure["evidence"]["struct_impl_hash"] == ids["outer"]
+                               and failure["evidence"]["contract_hash"] == ids["outer_rules"]
+                               for failure in verified["failures"]), verified
                 if deep:
                     assert not report["state_mutation_checks"], report
                     assert all(failure["evidence"]["implementation_hash"] == ids["update"]
