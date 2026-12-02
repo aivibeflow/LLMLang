@@ -2593,7 +2593,12 @@ impl StateWalker<'_> {
                         .trim_end_matches(|c: char| c.is_ascii_alphanumeric() && !c.is_ascii_digit()
                             || c == '_');
                     let suffix = spelling.trim_start_matches(|c: char| c.is_ascii_digit() || c == '_');
+                    // The canonical body spelling emits lowercase Rust literal
+                    // suffixes (the scalar fragment's own canonical form), so
+                    // the walker maps them through the same kind table as the
+                    // uppercase signature spellings.
                     let kind = scalar_integer_kind(if suffix.is_empty() { "I64" } else { suffix })
+                        .or_else(|| scalar_integer_kind(&suffix.to_ascii_uppercase()))
                         .ok_or_else(|| uns(format!("unsupported integer suffix {suffix:?}")))?;
                     let magnitude: i128 = value
                         .base10_parse()

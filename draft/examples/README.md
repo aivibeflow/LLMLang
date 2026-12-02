@@ -33,8 +33,11 @@ from standard input and reports its result or diagnostic. It uses the same
 import order as the syscall variant.
 
 [0010-balance-transfer](0010-balance-transfer/README.md) reconciles two
-candidate balances with a journal entry before publishing the transfer.
-Import `draft/packages/builtin` before this package.
+candidate balances with a journal entry before publishing the transfer. It
+is the structure-edition example (`1.5.8.0.0`, SPG v11) with real `Account`
+values; import `draft/packages/builtin-classes` (the structure-edition
+`builtin` 0.4.0 subset) before this package. The scalar example packages
+stay on edition `1.5.7.0.0` and import `draft/packages/builtin`.
 
 See the [library package catalog](../packages/README.md) for package versions and dependencies.
 

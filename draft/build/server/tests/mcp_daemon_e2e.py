@@ -432,6 +432,118 @@ def check_client_cli_transports(executable, root, python):
         daemon.stop()
 
 
+def release_structure_declarations():
+    """The declaration batch of the release session: a package version, a
+    contracted structure whose invariant holds at the operation exit, and
+    the name selection."""
+    return [
+        {"op": "set_version", "version": "1.0.0", "expected_version": None},
+        {"op": "put_state_contract", "id": "vault_contract", "kind": "structure",
+         "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+             {"name": "balance", "type": "I64"}]}}],
+              "compatibility": "static"},
+         "rules": [{"kind": "invariant",
+                    "predicate": "self.balance >= 0 && self.balance <= 1000000000",
+                    "check_boundary": "operation_exit"}]},
+        {"op": "put_structure", "id": "vault",
+         "declaration": {"name": "release.Vault",
+                         "fields": [{"name": "balance", "type": "I64"}],
+                         "parents": [], "field_access": "owner",
+                         "copy_policy": "structural"},
+         "contract_hash": {"local": "vault_contract"},
+         "representation_requirements": {}},
+        {"op": "bind_structure", "name": "release.Vault",
+         "structure": {"local": "vault"}, "expected_structure": None},
+    ]
+
+
+def release_structure_operations():
+    """The class-surface batch of the release session: an explicit-receiver
+    reader and a guarded mutator whose invariant holds at the operation
+    exit. The declaration batch precedes this one so the authored receiver
+    names resolve against the selected catalog."""
+    return [
+        {"op": "put_contract", "id": "open_contract",
+         "rules": [{"kind": "requires", "predicate": "amount >= 0 && amount <= 1000000000"}]},
+        {"op": "put_function", "id": "open",
+         "signature": "(amount: I64) -> release.Vault",
+         "canonical_body": "{ release::Vault { balance: amount } }",
+         "provided_contract": {"local": "open_contract"}},
+        {"op": "put_interface", "id": "open_api", "name": "release.Vault.open",
+         "public_contract": {"local": "open_contract"}},
+        {"op": "bind", "interface": {"local": "open_api"},
+         "implementation": {"local": "open"}, "expected_implementation": None},
+        {"op": "put_contract", "id": "read_contract", "rules": []},
+        {"op": "put_function", "id": "read",
+         "signature": "(self: &release.Vault) -> I64",
+         "canonical_body": "{ self.balance }",
+         "provided_contract": {"local": "read_contract"}},
+        {"op": "put_interface", "id": "read_api", "name": "release.Vault.read",
+         "public_contract": {"local": "read_contract"}},
+        {"op": "bind", "interface": {"local": "read_api"},
+         "implementation": {"local": "read"}, "expected_implementation": None},
+        {"op": "put_contract", "id": "credit_contract",
+         "rules": [{"kind": "requires", "predicate": "amount >= 0 && amount <= 1000"}]},
+        {"op": "put_function", "id": "credit",
+         "signature": "(self: &mut release.Vault, amount: I64) -> I64",
+         "canonical_body": "{ if self.balance <= 999999000 { self.balance = self.balance + amount; } self.balance }",
+         "provided_contract": {"local": "credit_contract"}},
+        {"op": "put_interface", "id": "credit_api", "name": "release.Vault.credit",
+         "public_contract": {"local": "credit_contract"}},
+        {"op": "bind", "interface": {"local": "credit_api"},
+         "implementation": {"local": "credit"}, "expected_implementation": None},
+    ]
+
+
+def check_release_session(executable, root, python):
+    """C11 release evidence under the daemon: one long-lived server keeps
+    the in-memory structure workspace across two independent client
+    sessions (authoring session, then verification and commit session),
+    and the committed package carries the verified proof cache."""
+    state = private_directory(root, "release-session")
+    socket_path = root / "release-session.sock"
+    daemon = Daemon(executable, state, socket_path, python)
+    daemon.start()
+    try:
+        with daemon.session() as client:
+            session = TestSession(client)
+            workspace = session.call("create_package",
+                                     {"name": "release", "language_version": "1.5.8.0.0"})
+            workspace_id = workspace["workspace_id"]
+            declared = session.call("apply_change_set", apply_request(
+                workspace_id, workspace["revision"], "declarations",
+                release_structure_declarations()))
+            applied = session.call("apply_change_set", apply_request(
+                workspace_id, declared["revision"], "operations",
+                release_structure_operations()))
+        # The authoring client left; the daemon keeps the workspace and its
+        # staged structure rows in memory.
+        assert daemon.alive(), "the daemon exited when its client disconnected"
+
+        with daemon.session() as client:
+            session = TestSession(client)
+            view = session.call("inspect_workspace", {"workspace_id": workspace_id})
+            assert view["revision"] == applied["revision"], view
+            assert view["structures"] == {"release.Vault": declared["identities"]["vault"]}, view
+            verified = session.call("verify_workspace", {
+                "workspace_id": workspace_id, "expected_revision": applied["revision"]})
+            assert verified["report"]["ok"], verified
+            entries = {row["impl_hash"]: row["evidence"]
+                       for row in verified["report"]["report"]["state_checks"]["functions"]}
+            assert entries.get(applied["identities"]["credit"]) == "fresh", entries
+            assert entries.get(applied["identities"]["read"]) is None, entries
+            committed = session.call("commit_workspace", {
+                "workspace_id": workspace_id, "expected_revision": applied["revision"]})
+            package = Path(committed["package_path"])
+            runs = json.loads((package / "verification_runs.json").read_text())
+            assert runs, "the committed package must carry its proof cache"
+            structures = json.loads((package / "structures.json").read_text())
+            assert len(structures) == 1, structures
+        print("daemon release session (structures across two client sessions) passed")
+    finally:
+        daemon.stop()
+
+
 def exercise(executable, root, python):
     check_full_cycle_and_shared_state(executable, root, python)
     check_parallel_sessions(executable, root, python)
@@ -439,6 +551,7 @@ def exercise(executable, root, python):
     check_sigterm_shutdown(executable, root, python)
     check_dead_socket_removal(executable, root, python)
     check_client_cli_transports(executable, root, python)
+    check_release_session(executable, root, python)
     print("MCP daemon socket transport checks passed")
 
 

@@ -1344,6 +1344,148 @@ def check_inherited_records(executable, directory):
         assert observed == expected, observed
 
 
+def check_c_abi_client(executable, directory):
+    """C11: the structure ABI story against the supported native interop
+    configuration (linux-x86_64). The committed package carries C-layout
+    records; the server derives their size, alignment, and field offsets;
+    an independently compiled C client - a separate gcc invocation sharing
+    no generated code - re-derives the same layout from its own struct
+    definitions and consumes the exchanged field values. The simulated
+    coverage stays the C03 layout-table comparison; byte-level interchange
+    is outside this slice because the structure edition exposes no raw-byte
+    view of records (a documented gap)."""
+    root = Path(directory, "abi-client")
+    structure_declarations = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_structure", "id": "padded",
+         "declaration": {"name": "cabi.Padded",
+                         "fields": [{"name": "tag", "type": "U8"},
+                                    {"name": "whole", "type": "I64"},
+                                    {"name": "half", "type": "I16"},
+                                    {"name": "flag", "type": "Bool"}],
+                         "parents": [], "field_access": "open",
+                         "copy_policy": "structural"},
+         "representation_requirements": {"representation": "c"}},
+        {"op": "put_structure", "id": "nested",
+         "declaration": {"name": "cabi.Nested",
+                         "fields": [{"name": "flag", "type": "Bool"},
+                                    {"name": "inside", "type": {"local": "padded"}}],
+                         "parents": [], "field_access": "open",
+                         "copy_policy": "structural"},
+         "representation_requirements": {"representation": "c"}},
+        {"op": "bind_structure", "name": "cabi.Padded", "structure": local("padded"),
+         "expected_structure": None},
+        {"op": "bind_structure", "name": "cabi.Nested", "structure": local("nested"),
+         "expected_structure": None},
+    ]
+    program = [
+        {"op": "put_contract", "id": "main_contract", "rules": []},
+        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+         "canonical_body": """{
+    let padded = cabi::Padded { tag: 42, whole: 1, half: 300, flag: true };
+    let nested = cabi::Nested { flag: true, inside: padded };
+    let mut report = builtin::to_owned("");
+    builtin::push_str(report, &builtin::to_string(padded.tag as U64));
+    builtin::push(report, ' ');
+    builtin::push_str(report, &builtin::to_string(padded.whole as U64));
+    builtin::push(report, ' ');
+    builtin::push_str(report, &builtin::to_string(padded.half as U64));
+    builtin::push(report, ' ');
+    builtin::push_str(report, &builtin::to_string(nested.inside.tag as U64));
+    builtin::push(report, ' ');
+    builtin::push_str(report, &builtin::to_string(nested.inside.whole as U64));
+    builtin::push(report, '\\n');
+    let _ = builtin::write(1, &report);
+    0
+}""",
+         "provided_contract": local("main_contract")},
+        {"op": "put_interface", "id": "main_api", "name": "abi-client.main",
+         "public_contract": local("main_contract")},
+        {"op": "bind", "interface": local("main_api"),
+         "implementation": local("main"), "expected_implementation": None},
+        {"op": "set_entry_point", "implementation": local("main"),
+         "expected_implementation": None},
+    ]
+    with server(executable, root, "python3") as client:
+        classes = client.call("import_package", {"path": str(PACKAGES / "builtin-classes")})
+        workspace = client.call("create_package", {"name": "abi-client",
+                                                   "language_version": "1.5.8.0.0"})
+        wid = workspace["workspace_id"]
+        client.call("apply_change_set", apply_request(wid, 0, "declarations", [
+            {"op": "pin_dependency", "name": "builtin",
+             "snapshot_id": classes["snapshot_id"], "expected_snapshot_id": None},
+            *structure_declarations,
+        ]))
+        applied = client.call("apply_change_set", apply_request(wid, 1, "program", program))
+        report = client.call("verify_workspace", scope(workspace, applied["revision"]))["report"]
+        assert report["ok"], report
+        committed = client.call("commit_workspace", scope(workspace, applied["revision"]))
+        built = client.call("build_package", {"snapshot_id": committed["snapshot_id"],
+                                              "target": "linux-x86_64"})
+        padded = built["structures"]["cabi.Padded"]
+        nested = built["structures"]["cabi.Nested"]
+        assert padded["size"] == 24 and padded["alignment"] == 8, padded
+        assert [field["offset"] for field in padded["fields"]] == [0, 8, 16, 18], padded
+        assert nested["fields"][1] == {"name": "inside", "offset": 8}, nested
+
+        # The field values the LLMLang artifact publishes.
+        assert execute(built["artifact"]) == (0, b"42 1 300 42 1\n")
+
+        # The independent C client: its own struct definitions, its own
+        # compilation, its own layout derivation.
+        source = Path(directory, "abi-client.c")
+        source.write_text(
+            "#include <stddef.h>\n"
+            "#include <stdint.h>\n"
+            "#include <stdio.h>\n"
+            "#include <stdlib.h>\n"
+            "#include <string.h>\n"
+            "struct Padded { uint8_t tag; int64_t whole; int16_t half; _Bool flag; };\n"
+            "struct Nested { _Bool flag; struct Padded inside; };\n"
+            "static size_t want(char *text) { return strtoul(text, 0, 10); }\n"
+            "int main(int argc, char **argv) {\n"
+            "    if (argc != 8) return 2;\n"
+            "    struct Padded p;\n"
+            "    memset(&p, 0, sizeof p);\n"
+            "    p.tag = 42; p.whole = 1; p.half = 300; p.flag = 1;\n"
+            "    struct Nested n;\n"
+            "    memset(&n, 0, sizeof n);\n"
+            "    n.flag = 1; n.inside = p;\n"
+            "    int failures = 0;\n"
+            "    failures += sizeof(struct Padded) != want(argv[1]);\n"
+            "    failures += _Alignof(struct Padded) != want(argv[2]);\n"
+            "    failures += offsetof(struct Padded, tag) != want(argv[3]);\n"
+            "    failures += offsetof(struct Padded, whole) != want(argv[4]);\n"
+            "    failures += offsetof(struct Padded, half) != want(argv[5]);\n"
+            "    failures += sizeof(struct Nested) != want(argv[6]);\n"
+            "    failures += offsetof(struct Nested, inside) != want(argv[7]);\n"
+            "    failures += p.tag != 42;\n"
+            "    failures += p.whole != 1;\n"
+            "    failures += p.half != 300;\n"
+            "    failures += n.inside.whole != 1;\n"
+            "    if (failures) {\n"
+            '        fprintf(stderr, "abi mismatches: %d\\n", failures);\n'
+            "        return 1;\n"
+            "    }\n"
+            '    printf("c-client tag=%zu whole=%zu half=%zu inside=%zu\\n",\n'
+            "            offsetof(struct Padded, tag), offsetof(struct Padded, whole),\n"
+            "            offsetof(struct Padded, half), offsetof(struct Nested, inside));\n"
+            "    return 0;\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        client_binary = Path(directory, "abi-client-c")
+        subprocess.run(["gcc", str(source), "-o", client_binary], check=True, timeout=30)
+        observed = subprocess.check_output(
+            [str(client_binary), str(padded["size"]), str(padded["alignment"]),
+             str(padded["fields"][0]["offset"]), str(padded["fields"][1]["offset"]),
+             str(padded["fields"][2]["offset"]), str(nested["size"]),
+             str(nested["fields"][1]["offset"])],
+            text=True, timeout=10,
+        )
+        assert observed == "c-client tag=0 whole=8 half=16 inside=8\n", observed
+
+
 def check_structure_operations(executable, directory):
     """C04 acceptance: committed, built, and executed receiver operations.
     The dot and qualified forms produce the same result, the receiver
@@ -1532,6 +1674,7 @@ def exercise(executable, directory):
 
     with server(executable, Path(directory, "state"), "python3") as client:
         builtin = PACKAGES / "builtin"
+        classes_builtin = PACKAGES / "builtin-classes"
         dependency = PACKAGES / "linux.syscalls"
         stdlib = PACKAGES / "stdlib"
         hello = EXAMPLES / "0001-hello-world"
@@ -1545,12 +1688,21 @@ def exercise(executable, directory):
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         check_libm(client, directory)
+        # The ported 0010 package pins the structure-edition builtin subset;
+        # register it (and its wrapper exports) before the loop reaches the
+        # structure package.
+        client.call("import_package", {"path": str(classes_builtin)})
+        classes_exports = selected_exports(read_package(classes_builtin))
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
             before = read_package(package)
             manifest = json.loads(before["manifest.json"])
-            assert manifest["profile"] == "llmlang.spg.tables.v10"
-            assert manifest["language_version"] == "1.5.7.0.0"
+            if package == balance_transfer:
+                assert manifest["profile"] == "llmlang.spg.tables.v11"
+                assert manifest["language_version"] == "1.5.8.0.0"
+            else:
+                assert manifest["profile"] == "llmlang.spg.tables.v10"
+                assert manifest["language_version"] == "1.5.7.0.0"
             assert all("profile" not in row and "typedSignature" not in row
                        for row in json.loads(before["contracts.json"]))
             assert re.fullmatch(r"sha256:[0-9a-f]{64}", manifest["language_component_registry_digest"])
@@ -1631,6 +1783,52 @@ def exercise(executable, directory):
                 stdlib_write = selected_exports(before)["stdlib.write_bytes"]
                 continue
 
+            if package == balance_transfer:
+                # The structure-edition port: real Account structures under a
+                # verified state contract, the scalar model contour, and the
+                # ordinary user-visible behavior of the task. The committed
+                # package carries the v11 tables and its proof cache.
+                structures = json.loads((package / "structures.json").read_bytes())
+                assert len(structures) == 1, structures
+                runs = json.loads((package / "verification_runs.json").read_bytes())
+                assert runs, "the committed proof cache must travel with the package"
+                functions = {row["implHash"]: row for row in json.loads(before["functions.json"])}
+                obligations = json.loads((package / "verification_obligations.json").read_bytes())
+                assert {row["kind"] for row in obligations} == {
+                    "call_compatibility", "body_conformance", "state_contract",
+                }, sorted({row["kind"] for row in obligations})
+                assert all(row["callerImplHash"] in functions for row in obligations
+                           if row["kind"] != "state_contract"), obligations
+                state_rows = [row for row in obligations if row["kind"] == "state_contract"]
+                assert len(state_rows) == 1, obligations
+                main = next(row for row in functions.values()
+                            if "builtin::len(args)" in (row["canonicalBody"] or ""))
+                main_binding, = (row for row in json.loads(before["bindings.json"])
+                                 if row["implHash"] == main["implHash"])
+                assert (main_binding["arch"], main_binding["os"]) == ("", "")
+                assert selected_exports(before)["balance_transfer.main"] == main["implHash"]
+                assert main["canonicalBody"].startswith("{")
+                callee_pins = {row["calleeImplHash"] for row in obligations
+                               if row["kind"] == "call_compatibility"}
+                local_calls = callee_pins & functions.keys()
+                # The Account operations (balance, evaluate, check_transfer,
+                # publish) plus the model helper `apply` (called by `step`)
+                # are the local callees; everything else is the
+                # structure-edition builtin subset.
+                assert len(local_calls) == 5 and main["implHash"] not in local_calls, local_calls
+                classes_calls = {name for name, impl in classes_exports.items()
+                                 if impl in callee_pins}
+                assert len(classes_calls) + len(local_calls) == len(callee_pins), \
+                    (classes_calls, local_calls)
+                assert {"builtin.write", "builtin.len", "builtin.is_empty",
+                        "builtin.is_ascii_digit", "builtin.to_owned",
+                        "builtin.to_string", "builtin.push",
+                        "builtin.push_str"} <= classes_calls, classes_calls
+                assert "#![no_std]" not in generated_source, package
+                check_executable(artifact, Path(build["debug_artifact"]), freestanding=False)
+                check_balance_transfer(artifact)
+                continue
+
             functions = {row["implHash"]: row for row in json.loads(before["functions.json"])}
             main_binding, = json.loads(before["bindings.json"])
             main = functions[main_binding["implHash"]]
@@ -1648,10 +1846,7 @@ def exercise(executable, directory):
             assert all(row["kind"] == "call_compatibility"
                        and row["callerImplHash"] in functions for row in obligations)
             main_obligations = [row for row in obligations if row["callerImplHash"] == main["implHash"]]
-            if package == balance_transfer:
-                assert len(obligations) == len(main_obligations) + 1
-            else:
-                assert obligations == main_obligations
+            assert obligations == main_obligations
             main_object = read_object(
                 client, f"llmlang://snapshot/{imported['snapshot_id']}/object/functions/{main['implHash']}",
             )
@@ -1704,10 +1899,6 @@ def exercise(executable, directory):
             elif package == calculator:
                 assert linux_calls == {"read", "write"} and len(local_calls) == 4
                 check_calculator(artifact)
-            elif package == balance_transfer:
-                assert builtin_calls == {"builtin.write"} and not linux_calls
-                assert len(local_calls) == 3 and main["implHash"] not in local_calls
-                check_balance_transfer(artifact)
             elif package.name == "0004-syscall-echo":
                 read_impl = linux_exports["linux.syscalls.read"]
                 wrapper = next(link for link in main_object["outgoing"]
@@ -1752,6 +1943,7 @@ def exercise(executable, directory):
         check_inherited_records(executable, directory)
         check_dynamic_handles(client, directory)
         check_structure_operations(executable, directory)
+        check_c_abi_client(executable, directory)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
 
 

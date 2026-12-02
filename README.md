@@ -4,7 +4,7 @@ LLMLang is a research project designing a programming language and development t
 
 LLMLang — исследовательский проект языка программирования для ИИ-агентов и больших языковых моделей. Модель предлагает изменения в типизированном графе программы, человек утверждает требования и решения, а инструменты независимо проверяют результат.
 
-**Project status:** The MCP server verifies scalar workspaces and builds native Linux x86-64 examples, including Calculator. The general language and runtime remain under design. [Server quickstart](draft/docs/bootstrap.md) · [Native Calculator](draft/examples/0003-calculator/README.md) · [Linux syscall package](draft/packages/linux.syscalls/README.md) · [LLMLang architecture RFC](draft/RFC.md) · [Candidate specification](draft/README.md) · [Example implementations](draft/examples/README.md) · [Feature registry](FEATURE-REGISTRY.md)
+**Project status:** The MCP server verifies scalar and structure workspaces (ADR-054 classes: structures, state contracts, protocols, dynamic dispatch) and builds native Linux x86-64 examples, including the structure-edition balance transfer. The general language and runtime remain under design. [Server quickstart](draft/docs/bootstrap.md) · [Native Calculator](draft/examples/0003-calculator/README.md) · [Balance transfer, structure edition](draft/examples/0010-balance-transfer/README.md) · [Linux syscall package](draft/packages/linux.syscalls/README.md) · [LLMLang architecture RFC](draft/RFC.md) · [Candidate specification](draft/README.md) · [Example implementations](draft/examples/README.md) · [Feature registry](FEATURE-REGISTRY.md)
 
 ## How the language is designed
 

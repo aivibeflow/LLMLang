@@ -1,13 +1,83 @@
-# TODO — plan-classes stage: inheritance (C08), protocols (C09), dynamic dispatch (C10)
+# TODO — plan-classes program complete (C01–C11)
 
-This stage combines the C08, C09, and C10 slices of plan-classes.md on top
-of C01–C07: inheritance composed from ordered parent subobjects with exact
-pins (C08), versioned protocol records with exact explicitly selected
-protocol implementations and conformance-gated publication (C09), and
-dynamic handles with dispatch, candidate obligations, and reachability
-(C10). The stage notes of all three slices are kept below in full; C11
-must address the deferred items — none of them is silently missing from
-the implemented surface.
+The plan-classes program is complete through C11: C08 (ordered parent
+subobjects), C09 (protocols), C10 (dynamic dispatch), and the C11 release
+stage (production examples, ABI checks, CI, and release evidence). The
+stage notes below are kept in full; every deferred item they list is
+either addressed by C11 (see the next section) or carried as an explicit
+limitation of the implemented surface.
+
+## Stage C11 — production examples, ABI checks, CI, and release evidence
+
+Delivered in this stage:
+
+- **The ported [0010-balance-transfer]
+  (draft/examples/0010-balance-transfer/README.md)**: the task reimplemented
+  on the structure edition (`1.5.8.0.0`, SPG v11) with real
+  `balance_transfer.Account` values under a verified state contract,
+  explicit-receiver operations, and a verified publishing mutator. The
+  user-visible behavior of the task (every scenario, byte-exact output, and
+  exit status) is preserved and replayed by the process cases and the native
+  gate. The package name must be an identifier for the
+  associated-operation convention, so the directory
+  (`0010-balance-transfer`) and the package name (`balance_transfer`)
+  differ intentionally.
+- **The structure-edition builtin subset
+  ([builtin-classes](draft/packages/builtin-classes/README.md))**:
+  `builtin` version `0.4.0` at edition `1.5.8.0.0` carrying the fourteen
+  source primitive wrappers structure programs need; dependencies must
+  share the consumer's edition, so structure executables pin this package
+  while scalar executables keep `builtin` 0.3.0. The registry
+  (`primitive_contracts.json`) carries the wrappers' entries under the
+  edition-scoped identities with the same reviewable assumptions.
+- **Release evidence** (`draft/docs/plan-classes-release-evidence.md` and
+  the `check_release_evidence` block of the MCP gate): the full pipeline
+  over a consolidated package (structures, explicit receivers, observed
+  invariant boundaries, ordered parent subobjects, conforming dynamic
+  calls), the three demonstrations (verified passing structure contract;
+  rejected violation with resolved state evidence at the observation
+  boundary; unsupported required proof blocking commit), fresh versus
+  cached proof coverage across the scalar, state, and floating contours
+  with per-provider dispatch evidence, forged-reference import rejections,
+  package-contents-intact builds, and reachability that omits unreachable
+  providers.
+- **The structure ABI story** (`check_c_abi_client` in the native gate): a
+  C-layout package built through the server and consumed by an
+  independently compiled gcc client that re-derives the layout from its own
+  struct definitions; byte-level interchange remains a documented gap (no
+  raw-byte view of records on the structure edition).
+- **CI** (`llmlang-structure-classes.yml`): all six gates (library and
+  server test suites, server build, and the three end-to-end suites
+  including the daemon) on the pinned configuration; the scalar workflow
+  shares the verifier pins. The pins moved with this stage: Boogie 3.5.8
+  (3.5.5 rejects the ported package's U64 input-domain probe) and the
+  Z3 4.8.12 CLI from Ubuntu (`z3-solver` 5.4.1.0 for the floating prover);
+  newer Z3 CLIs return spurious write-boundary transition models under
+  Boogie 3.5.8.
+- **Minimal toolchain fixes this stage required**:
+  the state walker now maps the canonical lowercase Rust integer literal
+  suffixes (`state_obligations.rs`; the canonical body spelling emits
+  `u64`-suffixed literals the walker previously rejected), and the import
+  recomputes protocol and protocol-implementation identities
+  (`import_rejects_a_forged_protocol_identity`), closing the forged
+  protocol reference path required by the acceptance cases.
+
+### Known limitations carried out of the program
+
+- **No optimized package builds.** `build_package` takes only a snapshot
+  and a target; a debug/release knob is toolchain work outside the plan.
+- **No byte-level C interchange.** The C client covers layout and values;
+  memory interchange needs the ADR-054 opaque-handle adapter design.
+- **The managed all-or-nothing variant of 0010** stays demonstrated by the
+  C07 managed fixture: the task's full unsigned 64-bit range is beyond the
+  managed slice's bounded verification arithmetic.
+- **The proof cache is toolchain-bound.** A committed package's cached runs
+  are eligible only under the digest of the importing toolchain (paths and
+  versions), so cross-environment imports re-verify fresh; the data travels
+  with the package either way.
+- **Dispatch callers and providers never cache their state bodies** (C10
+  note, still true): always due by design.
+
 
 ## Stage C08 — ordered parent subobjects (inheritance)
 

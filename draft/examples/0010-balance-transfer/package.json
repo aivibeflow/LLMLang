@@ -1,1 +1,1 @@
-{"name":"0010-balance-transfer","selection":{"version":"0.2.1","entry_point":null},"snapshot_id":"8fa4d400813769da23f0f7ecedd2b5257151b2ab0649338346281ce7eb5ff40b"}
+{"name":"balance_transfer","selection":{"version":"0.3.0","entry_point":"bdf376b69366cdadefd2cea961f5768aed4960cd5d4ace365cc0597dcec0bd59","structures":{"balance_transfer.Account":"sha256:7ff77d6450aad2299f757a563dda2093933226378b32a328a5861c1aeda93247"}},"snapshot_id":"c641901e842aa655c7cd8c74212725dd1f616c3569116ca6c58b27a34d160bd0"}

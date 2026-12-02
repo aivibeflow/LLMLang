@@ -164,8 +164,14 @@ removes the directory when compilation ends. Executables and libraries go
 under `<state-dir>/artifacts/`. Package directories are read-only during
 import and build.
 
-The checked-in packages use repository profile `llmlang.spg.tables.v10`.
-The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates an existing
+The checked-in scalar packages use repository profile `llmlang.spg.tables.v10`
+(language edition `1.5.7.0.0`). The structure edition packages —
+[`draft/packages/builtin-classes`](../../packages/builtin-classes/README.md)
+(the `builtin` 0.4.0 subset) and the ported
+[0010-balance-transfer](../../examples/0010-balance-transfer/README.md) — use
+`llmlang.spg.tables.v11` on edition `1.5.8.0.0`. A package pins dependencies
+of its own edition: import `builtin-classes` before the structure-edition
+example. The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates an existing
 v6, v7, v8, or v9 state directory and returns the new snapshot IDs. For standalone server
 use, start with a fresh state directory and reimport dependencies before
 their consumers.

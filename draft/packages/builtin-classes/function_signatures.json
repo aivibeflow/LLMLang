@@ -1,0 +1,15 @@
+[
+{"functionSignatureContent":"(value: MutText, other: Utf8) -> Unit","functionSignatureHash":"sha256:067cf275090eca080108b8f07c60057f57a3cb17bca8a08c4b98285323c8ac5c"},
+{"functionSignatureContent":"<T>(value: Sequence<T>) -> Bool","functionSignatureHash":"sha256:13d6bcea561b86383a1951d9d69c41f03cd3f404715956e31daf0f083e7e9682"},
+{"functionSignatureContent":"<T, U>(value: Option<T>, other: Callable<T,Option<U>>) -> Option<U>","functionSignatureHash":"sha256:20c363e515c69d95a667ff94e435f283beb3f9b4f48f294c261bb0c6d7706ab8"},
+{"functionSignatureContent":"(value: Utf8) -> Text","functionSignatureHash":"sha256:23fb94726f91e625abcadaff51019caf766bcef8ecd384a578b3d6daa7440c20"},
+{"functionSignatureContent":"<T, U>(value: Iterator<T>, other: Iterator<U>) -> Iterator<Pair<T,U>>","functionSignatureHash":"sha256:4808b12771ed033ae3fb6c8eb26ccab81e8c9f8fec92a1d2eb40fb9ac5c8165f"},
+{"functionSignatureContent":"(value: U8) -> Bool","functionSignatureHash":"sha256:56b0cae1113dc30ebf76d661aee579c41db6402a21f61c86aabc5eac711f89a9"},
+{"functionSignatureContent":"<T>(value: FixedInteger<T>, other: T) -> Option<T>","functionSignatureHash":"sha256:624b316ec42fb0389ae49e848b076395275ecb52e846b15d82c0c5a06bed92d9"},
+{"functionSignatureContent":"<T>(value: Sequence<T>) -> Iterator<Borrow<T>>","functionSignatureHash":"sha256:74087421f602208466da95029683589f76501c49df50f2076659022ce0756655"},
+{"functionSignatureContent":"(value: U64) -> Text","functionSignatureHash":"sha256:82080a5b617a32d77c3753e4e22c66aa69f943f5cc3e6ede63c3379951063c93"},
+{"functionSignatureContent":"(fd: I32, utf8: Utf8) -> IoResult","functionSignatureHash":"sha256:96dc2d4d85ea3ce9fd3873d671890415f330a65f2143d296bcb4ba68f4b7bf79"},
+{"functionSignatureContent":"<T>(value: Pushable<T>, other: T) -> Unit","functionSignatureHash":"sha256:bb4388002e78f81aef1508bf8b4b4bee9a3f724c158d1b13d49aaea7c93dbc76"},
+{"functionSignatureContent":"<T>(value: MutSequence<T>) -> Iterator<MutBorrow<T>>","functionSignatureHash":"sha256:f5b92a37b772296ebe26308983e4ec3d1b1636a80a902451e4199dc3b4028301"},
+{"functionSignatureContent":"<T>(value: Sequence<T>) -> Usize","functionSignatureHash":"sha256:f92bdd08fd322f3be4b5156522c2b8d9759484ab2c13faa433edd54c3056fbcb"}
+]

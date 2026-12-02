@@ -1,0 +1,71 @@
+name: LLMLang structure classes
+
+on:
+  pull_request:
+    paths:
+      - "draft/examples/**"
+      - "draft/packages/**"
+      - "draft/build/library/**"
+      - "draft/build/server/**"
+      - "draft/src/library/**"
+      - "draft/src/server/**"
+      - ".github/workflows/llmlang-structure-classes.yml"
+  push:
+    branches: [main]
+    paths:
+      - "draft/examples/**"
+      - "draft/packages/**"
+      - "draft/build/library/**"
+      - "draft/build/server/**"
+      - "draft/src/library/**"
+      - "draft/src/server/**"
+      - ".github/workflows/llmlang-structure-classes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  structure-classes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install Boogie and Z3
+        run: |
+          sudo apt-get update
+          # The state contour pairs Boogie 3.5.8 with the Z3 4.8.12 CLI; the
+          # floating-point prover uses the z3-solver Python package.
+          sudo apt-get install -y z3
+          dotnet tool install Boogie --version 3.5.8 --tool-path "$RUNNER_TEMP/boogie"
+          python -m pip install z3-solver==5.4.1.0
+          command -v z3
+          echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
+      - name: Install Rust
+        run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Test the draft SPG library
+        run: cargo +1.85.1 test --locked --manifest-path draft/build/library/Cargo.toml
+      - name: Test the draft server
+        run: cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml
+      - name: Build the draft server
+        run: cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml
+      - name: Run the MCP end-to-end suite
+        run: |
+          export RUSTUP_TOOLCHAIN=1.85.1
+          python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server
+      - name: Run the native package suite
+        run: |
+          export RUSTUP_TOOLCHAIN=1.85.1
+          python -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server
+      - name: Run the daemon suite
+        run: |
+          export RUSTUP_TOOLCHAIN=1.85.1
+          python -B draft/build/server/tests/mcp_daemon_e2e.py draft/build/server/target/debug/llmlang-server

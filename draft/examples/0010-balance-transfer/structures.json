@@ -1,1 +1,3 @@
-[]
+[
+{"canonicalDeclaration":{"objectValue":{"fields":[{"key":"contract_hash","value":{"stringValue":"sha256:a659904d77f294129df060144a565735ece13744b40316a52b69a1e3d6b17e65"}},{"key":"copy_policy","value":{"stringValue":"structural"}},{"key":"field_access","value":{"stringValue":"owner"}},{"key":"fields","value":{"listValue":{"values":[{"objectValue":{"fields":[{"key":"name","value":{"stringValue":"balance"}},{"key":"type","value":{"stringValue":"U64"}}]}}]}}},{"key":"name","value":{"stringValue":"balance_transfer.Account"}},{"key":"parents","value":{"listValue":{}}}]}},"contractHash":"sha256:a659904d77f294129df060144a565735ece13744b40316a52b69a1e3d6b17e65","structImplHash":"sha256:7ff77d6450aad2299f757a563dda2093933226378b32a328a5861c1aeda93247","typeHash":"sha256:e210f9a67afa33771cb51b668ee0c70a0af8b2bb8ff97ba0deeeb26046f08173"}
+]

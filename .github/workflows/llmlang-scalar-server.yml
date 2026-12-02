@@ -30,8 +30,12 @@ jobs:
           dotnet-version: "8.0.x"
       - name: Install Boogie and Z3
         run: |
-          dotnet tool install Boogie --version 3.5.5 --tool-path "$RUNNER_TEMP/boogie"
-          python -m pip install z3-solver==4.13.3.0
+          sudo apt-get update
+          # The state contour pairs Boogie 3.5.8 with the Z3 4.8.12 CLI; the
+          # floating-point prover uses the z3-solver Python package.
+          sudo apt-get install -y z3
+          dotnet tool install Boogie --version 3.5.8 --tool-path "$RUNNER_TEMP/boogie"
+          python -m pip install z3-solver==5.4.1.0
           command -v z3
           echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
       - name: Test the scalar verifier

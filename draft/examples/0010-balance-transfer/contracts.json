@@ -1,8 +1,9 @@
 [
-{"contractHash":"06da8952766d26d3b00490d2d297757c690690c9ca2c73e90c84a762fd5a78c1","contractKind":"function"},
-{"contractHash":"3bba5f7792cefbd6180a197917164f36319e9319cb163173bbf087fa60d5f771","contractKind":"function"},
-{"contractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4","contractKind":"function"},
-{"contractHash":"8dea6f5a3ef2050ea2fba3311f50c52405fca85fa777555f0b8e306269379473","contractKind":"function"},
-{"contractHash":"a06f566a635cfea44b4d03ac3c29f18c6a871c2a277090611b06e58b768b663a","contractKind":"function"},
-{"contractHash":"cba801586f75369c037110b73c6c7d621869880d4e20eb61784384bf25ddb55e","contractKind":"function","userRequestTexts":["R-0010-01. Validate the three arguments and reject invalid input before considering a transfer.","R-0010-02. A successful transfer debits and credits exactly the requested amount and adds one journal entry with that debit and credit.","R-0010-03. Before commit, reconcile each candidate balance with its initial value and the corresponding journal delta. Balances remain nonnegative and the mathematical sum of both balances is conserved.","R-0010-04. A refusal leaves both original balances and the journal unchanged. Evaluate insufficient funds before destination overflow.","R-0010-05. Report the final state and exit status using the specified interface. Handle report write failure."]}
+{"contractHash":"0030fcdb2d570a1636320bb361bb709dbd6fca87fa4bd4cab73a873fe313719b","contractKind":"function"},
+{"contractHash":"368eebba919abf0b6633e8469049ab6b7cb61b07922c1d78d86d600e287628f3","contractKind":"function"},
+{"contractHash":"926c3b08d9659721edae854c3c76b705d22b7d59928cb1bbf0ff2bd6a78436d4","contractKind":"function"},
+{"contractHash":"b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264","contractKind":"function"},
+{"contractHash":"b8a0c3e516e68c6f06fa00598243838c57e55bd91a5e08c66014c898e8a40d35","contractKind":"function"},
+{"contractHash":"f883fd83b750d96271948277a0719e233a8a052c8b1334cc44e9b2dba46c04b7","contractKind":"function"},
+{"contractHash":"sha256:a659904d77f294129df060144a565735ece13744b40316a52b69a1e3d6b17e65","contractKind":"structure","stateSignature":{"objectValue":{"fields":[{"key":"compatibility","value":{"stringValue":"static"}},{"key":"roles","value":{"listValue":{"values":[{"objectValue":{"fields":[{"key":"name","value":{"stringValue":"self"}},{"key":"shape","value":{"objectValue":{"fields":[{"key":"fields","value":{"listValue":{"values":[{"objectValue":{"fields":[{"key":"name","value":{"stringValue":"balance"}},{"key":"type","value":{"stringValue":"U64"}}]}}]}}}]}}}]}}]}}}]}}}
 ]

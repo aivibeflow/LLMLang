@@ -2964,6 +2964,190 @@
         }
       ],
       "effects": []
+    },
+    "bcdb0b314eec076e8e1fd181d36a3184768f4542b2bf0849f1d6823c3e1ac4a7": {
+      "primitive": "builtin__write_utf8",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "utf8_write_result",
+          "descriptor": "fd",
+          "bytes": "utf8",
+          "retry_errno": 4,
+          "no_progress_errno": 5,
+          "partial_write_on_error": true
+        }
+      ],
+      "effects": [
+        "write_descriptor"
+      ]
+    },
+    "fbba7e0e3edb189c4aeb00d85c7e57d7ed702f64ad4a0998a6eec0eac0dbe601": {
+      "primitive": "builtin__to_string",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "to_string"
+        }
+      ],
+      "effects": [
+        "allocate"
+      ]
+    },
+    "972fedcfa0edcc83289ad9cd241f539f8f3a49f4bfaca203fd6cc50e522f4ed7": {
+      "primitive": "builtin__to_owned",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "to_owned"
+        }
+      ],
+      "effects": [
+        "allocate"
+      ]
+    },
+    "1eb4b4b361dc438b1b35783770ac2bbf6a5f38a1c3b7ec722ae7425018b75fe6": {
+      "primitive": "builtin__push",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "push"
+        }
+      ],
+      "effects": [
+        "allocate",
+        "mutate_receiver"
+      ]
+    },
+    "93e7b5cae874c79bdc54ebe296241ac46e9eac9165196e9203fb4e3d5002de86": {
+      "primitive": "builtin__push_str",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "push_str"
+        }
+      ],
+      "effects": [
+        "allocate",
+        "mutate_receiver"
+      ]
+    },
+    "c3da65c20697edb7c7c6133ecd23f3662f8e4b4dfe77a5b4b12bf8540e66ca18": {
+      "primitive": "builtin__len",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "len"
+        }
+      ],
+      "effects": []
+    },
+    "1740f2277fbaf9f76a242b70090f3446a043d223d1ab4e4a728d8e2a7792eaf8": {
+      "primitive": "builtin__zip",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "zip"
+        }
+      ],
+      "effects": []
+    },
+    "ffd6cfbd050596476c1701e9fef1da471883ad0bf449fd6caa7e40dabe12b69f": {
+      "primitive": "builtin__iter_mut",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "iter_mut"
+        }
+      ],
+      "effects": []
+    },
+    "b81ab6694b52ebf38778af3b816b117ec97897fbed3da8859303e51c514d2c90": {
+      "primitive": "builtin__iter",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "iter"
+        }
+      ],
+      "effects": []
+    },
+    "066d259693e816794c8ea2ea0d6cc0208ba7d679efe7123a5202847fa7f4af91": {
+      "primitive": "builtin__is_empty",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "is_empty"
+        }
+      ],
+      "effects": []
+    },
+    "bd64a8b8ae7b8eeb9fa3e745a02a61e5261bfb093c0fab469de638996362541f": {
+      "primitive": "builtin__is_ascii_digit",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "is_ascii_digit"
+        }
+      ],
+      "effects": []
+    },
+    "3063c305fd37cb3d1bc2201e2e6d18db12cb13cb157ec5b47cdb7bd3c043be89": {
+      "primitive": "builtin__and_then",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "and_then"
+        }
+      ],
+      "effects": []
+    },
+    "6a37d17f10ec455708baa519902ae1551eed3109074a333131e20853577c7b33": {
+      "primitive": "builtin__checked_mul",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "checked_mul"
+        }
+      ],
+      "effects": []
+    },
+    "22876f154d416e7de32bca513760be121e41177d0180c1b67f6b29755ff0bdd3": {
+      "primitive": "builtin__checked_add",
+      "provided_contract_hash": "b71e900116c4aa01e3de39f44d51319de30efd27fa417f9cc3b244af271ad264",
+      "requires": [],
+      "outcomes": [
+        {
+          "kind": "source_operation",
+          "operation": "checked_add"
+        }
+      ],
+      "effects": []
     }
   }
 }

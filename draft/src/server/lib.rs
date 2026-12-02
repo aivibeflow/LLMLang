@@ -1901,6 +1901,47 @@ impl Server {
         if metadata.snapshot_id != id {
             return Err(validation("package snapshot identity mismatch"));
         }
+        // The protocol and implementation identities recompute from the
+        // canonical rows, exactly like the structure identities: a forged
+        // protocol reference cannot enter through a dump.
+        if llmlang_spg::supports_structures(&program.manifest.language_version) {
+            for (key, row) in &program.tables["protocols"] {
+                let slots: Vec<llmlang_spg::ProtocolSlot> =
+                    serde_json::from_value(row["slots"].clone())
+                        .map_err(|error| invalid(format!("invalid protocol slots: {error}")))?;
+                let name = row["name"].as_str().ok_or_else(|| invalid("protocol row lacks a name"))?;
+                let identity = llmlang_spg::protocol_identity(&program.manifest, name, &slots)
+                    .map_err(validation)?;
+                if &identity != key {
+                    return Err(validation("protocol snapshot identity mismatch"));
+                }
+            }
+            for (key, row) in &program.tables["protocol_implementations"] {
+                #[derive(Deserialize)]
+                struct ProviderPin {
+                    slot: String,
+                    impl_hash: String,
+                }
+                let pins: Vec<ProviderPin> = serde_json::from_value(row["providers"].clone())
+                    .map_err(|error| invalid(format!("invalid protocol providers: {error}")))?;
+                let providers = pins
+                    .into_iter()
+                    .map(|pin| (pin.slot, pin.impl_hash))
+                    .collect::<Vec<_>>();
+                let identity = llmlang_spg::protocol_implementation_identity(
+                    &program.manifest,
+                    row["protocol_hash"].as_str().ok_or_else(|| invalid("protocol implementation row lacks a protocol pin"))?,
+                    row["struct_impl_hash"].as_str().ok_or_else(|| invalid("protocol implementation row lacks a receiver pin"))?,
+                    &providers,
+                )
+                .map_err(validation)?;
+                if &identity != key {
+                    return Err(validation(
+                        "protocol implementation snapshot identity mismatch",
+                    ));
+                }
+            }
+        }
         self.check_version(&program, &id)?;
         self.validate(&program)?;
         let mut next = self.state.clone();
@@ -2652,5 +2693,145 @@ mod tests {
         // on drop, so the next server can take over after a clean shutdown.
         drop(first);
         Server::open(directory.path(), "python3", &backend).unwrap();
+    }
+
+    #[test]
+    fn import_rejects_a_forged_protocol_identity() {
+        let directory = private_state_directory();
+        let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let mut server =
+            Server::open(directory.path(), "python3", &server_dir.join("scalar.py")).unwrap();
+        // Author a real protocol row through the Change Set surface (the
+        // C09 writer batch), then forge its stored identity in the dump.
+        let mut declarations = json!({
+            "workspace_id": "w", "expected_revision": 0, "idempotency_key": "decl",
+            "operations": [
+                {"op": "set_version", "version": "1.0.0", "expected_version": null},
+                {"op": "put_state_contract", "id": "account_contract", "kind": "structure",
+                 "state_signature": {"roles": [{"name": "self", "shape": {"fields": [
+                     {"name": "balance", "type": "I64"}]}}], "compatibility": "static"},
+                 "rules": [{"kind": "invariant",
+                            "predicate": "self.balance >= 0 && self.balance <= 1000000000",
+                            "check_boundary": "operation_exit"}]},
+                {"op": "put_structure", "id": "account",
+                 "declaration": {"name": "deposits.Account",
+                                 "fields": [{"name": "balance", "type": "I64"}],
+                                 "parents": [], "field_access": "owner",
+                                 "copy_policy": "structural"},
+                 "contract_hash": {"local": "account_contract"},
+                 "representation_requirements": {}},
+                {"op": "bind_structure", "name": "deposits.Account",
+                 "structure": {"local": "account"}, "expected_structure": null},
+            ]
+        });
+        let workspace = server
+            .call("create_package",
+                  json!({"name": "deposits", "language_version": "1.5.8.0.0"}))
+            .unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        declarations["workspace_id"] = json!(workspace_id);
+        let applied_declarations = server.call("apply_change_set", declarations).unwrap();
+        let account = applied_declarations["identities"]["account"].clone();
+        let writers = json!({
+            "workspace_id": workspace_id, "expected_revision": 1, "idempotency_key": "writers",
+            "operations": [
+                {"op": "put_contract", "id": "slot_contract", "rules": [
+                    {"kind": "requires", "predicate": "amount >= 0"},
+                    {"kind": "requires", "predicate": "amount <= 1000"},
+                    {"kind": "ensures", "predicate": "result >= 0"}]},
+                {"op": "put_contract", "id": "provider_contract", "rules": [
+                    {"kind": "requires", "predicate": "amount >= 0"},
+                    {"kind": "requires", "predicate": "amount <= 1000"},
+                    {"kind": "ensures", "predicate": "result >= 0"},
+                    {"kind": "ensures", "predicate": "result <= 1000000000"}]},
+                {"op": "put_function", "id": "provider",
+                 "signature": "(self: &mut deposits.Account, amount: I64) -> I64",
+                 "canonical_body":
+                     "{ if self.balance <= 999999000 { self.balance = self.balance + amount; } self.balance }",
+                 "provided_contract": {"local": "provider_contract"}},
+                {"op": "put_protocol", "id": "protocol", "name": "deposits.Depositable",
+                 "slots": [{"name": "credit",
+                            "signature": "(self: {\"self\":\"exclusive\"}, amount: I64) -> I64",
+                            "public_contract": {"local": "slot_contract"}}]},
+                {"op": "put_protocol_implementation", "id": "impl",
+                 "protocol": {"local": "protocol"}, "structure": account,
+                 "providers": {"credit": {"local": "provider"}}},
+            ]
+        });
+        let applied = server.call("apply_change_set", writers).unwrap();
+        let protocol = applied["identities"]["protocol"].as_str().unwrap().to_owned();
+        let exports = json!({
+            "workspace_id": workspace_id, "expected_revision": 2,
+            "idempotency_key": "exports",
+            "operations": [
+                {"op": "put_contract", "id": "answer_contract", "rules": [
+                    {"kind": "ensures", "predicate": "result == 42"}]},
+                {"op": "put_function", "id": "answer", "signature": "() -> I64",
+                 "canonical_body": [["return", ["i64", 42]]],
+                 "provided_contract": {"local": "answer_contract"}},
+                {"op": "put_interface", "id": "public", "name": "deposits.answer",
+                 "public_contract": {"local": "answer_contract"}},
+                {"op": "bind", "interface": {"local": "public"},
+                 "implementation": {"local": "answer"}, "expected_implementation": null},
+            ]
+        });
+        server.call("apply_change_set", exports).unwrap();
+        let committed = server
+            .call("commit_workspace",
+                  json!({"workspace_id": workspace_id, "expected_revision": 3}))
+            .unwrap();
+        let mut package = llmlang_spg::load(
+            Path::new(&committed["package_path"].as_str().unwrap()),
+            VERSIONS,
+            LoadOptions::default(),
+        )
+        .unwrap();
+        let row = package.tables["protocols"].values().next().unwrap().clone();
+        assert_eq!(row["protocol_hash"], json!(protocol));
+        // Forge the stored identity: the recomputed identity must disagree.
+        let forged_key = format!("sha256:{}", "f".repeat(64));
+        package.tables.insert(
+            "protocols".into(),
+            llmlang_spg::Rows::from([(
+                forged_key.clone(),
+                json!({
+                    "protocol_hash": forged_key,
+                    "name": row["name"],
+                    "slots": row["slots"].clone(),
+                }),
+            )]),
+        );
+        let program = Program {
+            name: "deposits".into(),
+            selection: Selection {
+                version: Some("1.0.0".into()),
+                entry_point: None,
+                structures: BTreeMap::new(),
+            },
+            manifest: package.manifest.clone(),
+            tables: package.tables.clone(),
+        };
+        let id = snapshot_id(&program).unwrap();
+        let path = directory.path().join("forged-protocol");
+        llmlang_spg::save(&path, &package, SaveOptions::default()).unwrap();
+        write_atomic(
+            &path.join("package.json"),
+            &PackageMetadata {
+                name: program.name.clone(),
+                selection: program.selection.clone(),
+                snapshot_id: id,
+            },
+        )
+        .unwrap();
+        let error = server
+            .call("import_package", json!({"path": path}))
+            .unwrap_err();
+        assert_eq!(error.code, "ValidationFailed");
+        assert!(
+            error.message.contains("protocol snapshot identity mismatch")
+                || error.message.contains("does not match its protocol identity"),
+            "{}",
+            error.message
+        );
     }
 }

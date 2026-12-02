@@ -1,10 +1,10 @@
 # LLMLang Server over MCP
 
-The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages over MCP. It supports language versions `0.1.0.0.0`, `0.2.1.0.0` with native `F64`, `0.3.2.0.0` with native `F32` and `F64`, `0.4.3.0.0` with software `F16` and FP8, `0.4.4.0.0` with the FP8 type names `F8E4M3FN` and `F8E5M2`, `0.5.5.0.0` with x87 `F80`, `1.5.6.0.0` with canonical unsigned names `U8`, `U16`, `U32`, and `U64`, and `1.5.7.0.0` with fixed-width SIMD. A client launches a local subprocess over stdio or connects to a Unix socket. The server validates structured changes against the semantic graph, verifies a specific workspace revision, and registers immutable snapshots on native package import. The build target is `linux-x86_64`. [Server README](../build/server/README.md) · [MVP requirements](../adr/031-llmlang-server-mcp-package-authoring.md)
+The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages over MCP. It supports language versions `0.1.0.0.0`, `0.2.1.0.0` with native `F64`, `0.3.2.0.0` with native `F32` and `F64`, `0.4.3.0.0` with software `F16` and FP8, `0.4.4.0.0` with the FP8 type names `F8E4M3FN` and `F8E5M2`, `0.5.5.0.0` with x87 `F80`, `1.5.6.0.0` with canonical unsigned names `U8`, `U16`, `U32`, and `U64`, `1.5.7.0.0` with fixed-width SIMD, and `1.5.8.0.0` with structures, state contracts, protocols, and dynamic dispatch ([syntax](lang.md#structure-declarations), [release evidence](plan-classes-release-evidence.md)). A client launches a local subprocess over stdio or connects to a Unix socket. The server validates structured changes against the semantic graph, verifies a specific workspace revision, and registers immutable snapshots on native package import. The build target is `linux-x86_64`. [Server README](../build/server/README.md) · [MVP requirements](../adr/031-llmlang-server-mcp-package-authoring.md)
 
 ## Build and connect
 
-Use Linux x86-64, Rust 1.85.1 or newer with Cargo and a native linker, Python 3.10 or newer, Boogie with its .NET runtime, and Z3. The scalar CI setup uses Python 3.12, Boogie 3.5.5 on .NET 8, and Z3 4.13.3. The Boogie and Z3 executables are required for scalar verification. The native package backend compiles with `rustc`. [Scalar CI setup](../../.github/workflows/llmlang-scalar-server.yml)
+Use Linux x86-64, Rust 1.85.1 or newer with Cargo and a native linker, Python 3.10 or newer, Boogie with its .NET runtime, and Z3. The scalar CI setup uses Python 3.12, Boogie 3.5.8 on .NET 8, and Z3 4.13.3. The Boogie and Z3 executables are required for scalar verification. The native package backend compiles with `rustc`. [Scalar CI setup](../../.github/workflows/llmlang-scalar-server.yml)
 
 Build the server from the repository root.
 
@@ -428,6 +428,21 @@ before publication.
 4. Run the returned `artifact` and pass input on stdin. For example, `printf '%s\n' 'hello' | /path/to/artifact` prints the input unchanged. Building the dependency snapshot itself produces a Rust `rlib`.
 
 The native build resolves `<package>.main` through the selected version's bindings. The supported entry signatures are `main() -> ExitStatus` and `main(args: LaunchArgs) -> ExitStatus`. `LaunchArgs` excludes the program name and preserves each Unix argument's bytes. Import and build return `verification_status: "unchecked"`. Call `verify_workspace` to obtain a proof report. [Native examples](../examples/README.md#linux-syscall-program-packages) · [Native MCP test](../build/server/tests/native_build_e2e.py)
+
+Structure-edition programs (`1.5.8.0.0`) pin the structure-edition builtin
+subset: import
+[`draft/packages/builtin-classes`](../packages/builtin-classes/README.md)
+(`builtin` version `0.4.0`) before the example. The ported
+[0010-balance-transfer](../examples/0010-balance-transfer/README.md) package
+builds and runs through the same pipeline and keeps the task's command-line
+interface:
+
+```console
+$ /path/to/artifact 100 50 30
+committed 70 80 1
+$ /path/to/artifact 20 50 30
+insufficient funds 20 50 0
+```
 
 ### Recover from a conflict or interrupted request
 
