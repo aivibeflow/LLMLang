@@ -55,13 +55,18 @@ def author_reader(client):
     ]))
     ids = declarations["identities"]
     assert ids["domain"] != ids["different_domain"] and ids["record"] != ids["similar"], ids
-    argument = json.dumps({"managed_region": {
-        "domain_contract_hash": ids["domain"],
-        "record": {"struct_impl_hash": ids["record"]},
-        "mode": "shared", "role_mapping": ROLES,
-    }}, sort_keys=True, separators=(",", ":"))
-    signature = f"(handle: {argument}) -> I64"
-    pair_signature = f"(handle: {argument}) -> Structure<{OWNER}.Balances>"
+    def argument(mode):
+        return json.dumps({"managed_region": {
+            "domain_contract_hash": ids["domain"],
+            "record": {"struct_impl_hash": ids["record"]},
+            "mode": mode, "role_mapping": ROLES,
+        }}, sort_keys=True, separators=(",", ":"))
+
+    shared = argument("shared")
+    owned = argument("owned")
+    signature = f"(handle: {shared}) -> I64"
+    pair_signature = f"(handle: {shared}) -> Structure<{OWNER}.Balances>"
+    owned_signature = f"(handle: {owned}) -> I64"
 
     def snapshot_body(destination):
         return f"""{{ region_read(handle, |view| record::{OWNER}::Balances {{
@@ -72,6 +77,17 @@ def author_reader(client):
         function("unmapped", pair_signature, snapshot_body("spare"), ids["plain"]),
     ]), succeeds=False)
     assert "must directly read mapped scalars" in denied["message"], denied
+    with run_timing.step("scenario", "reject managed handle result"):
+        denied = client.call("apply_change_set", apply_request(workspace_id, declarations["revision"], "owned-result", [
+            function("return_owned", f"(handle: {owned}) -> {owned}", "{ handle }", ids["plain"]),
+        ]), succeeds=False)
+    assert "owned handle must return a scalar" in denied["message"], denied
+    with run_timing.step("scenario", "reject managed owned unmapped read"):
+        denied = client.call("apply_change_set", apply_request(workspace_id, declarations["revision"], "owned-unmapped", [
+            function("unmapped_owned", owned_signature, "{ region_read(&handle, |view| view.spare.balance) }",
+                     ids["plain"]),
+        ]), succeeds=False)
+    assert "must directly read one mapped scalar" in denied["message"], denied
     edited = client.call("apply_change_set", apply_request(
         workspace_id, declarations["revision"], "managed-reader", [
             function("read_source", signature, "{ region_read(handle, |view| view.left.balance) }", ids["plain"]),
@@ -80,6 +96,9 @@ def author_reader(client):
             *publish_as("read_unneeded", contract=ids["plain"]),
             function("read_pair", pair_signature, snapshot_body("right"), ids["plain"]),
             *publish_as("read_pair", contract=ids["plain"]),
+            function("read_owned", owned_signature, "{ region_read(&handle, |view| view.left.balance) }",
+                     ids["plain"]),
+            *publish_as("read_owned", contract=ids["plain"]),
         ],
     ))
     ids = {**ids, **edited["identities"]}
@@ -87,13 +106,15 @@ def author_reader(client):
     ids["signature"] = reader["row"]["function_signature_hash"]
     pair = read_object(client, f"llmlang://workspace/{workspace_id}/object/functions/{ids['read_pair']}")
     ids["pair_signature"] = pair["row"]["function_signature_hash"]
+    owned_read = read_object(client, f"llmlang://workspace/{workspace_id}/object/functions/{ids['read_owned']}")
+    ids["owned_signature"] = owned_read["row"]["function_signature_hash"]
     return client.call("commit_workspace", scope(edited)), ids
 
 
 def author_consumer(client, provider, ids, variant):
     workspace = client.call("create_package", {"name": f"managed_reader_{variant}", "language_version": EDITION})
     workspace_id = workspace["workspace_id"]
-    mapping = {"source": "right", "destination": "left"} if variant in ("swapped", "snapshot_swapped") else ROLES
+    mapping = {"source": "right", "destination": "left"} if variant in ("swapped", "snapshot_swapped", "owned_swapped") else ROLES
     tuples = ", ".join(f'("{role}", "{member}")' for role, member in mapping.items())
     domain = ids["different_domain" if variant == "different_domain" else "domain"]
     record = ids["similar" if variant == "different_record" else "record"]
@@ -103,6 +124,12 @@ def author_consumer(client, provider, ids, variant):
         read = f"""{{ let snapshot = {OWNER}::read_pair(&region);
             if snapshot.source == 9i64 && snapshot.destination == 4i64 {{ 0 }} else {{ 1 }}
         }}"""
+    elif variant.startswith("owned"):
+        call = f"{OWNER}::read_owned(region)"
+        if variant == "owned_reused":
+            read = f"{{ let first = {call}; let second = {call}; if first == second {{ 0 }} else {{ 1 }} }}"
+        else:
+            read = f"if {call} == 9i64 {{ 0 }} else {{ 1 }}"
     body = f'''{{
         match region_admit("{domain}", "{record}", record::{OWNER}::{record_name} {{
             left: record::{OWNER}::Account {{ balance: 9i64 }},
@@ -126,10 +153,12 @@ def check_region_package_reads(executable, root, python):
         provider, ids = author_reader(client)
         accepted, entry = author_consumer(client, provider, ids, "exact")
         snapshot, pair_entry = author_consumer(client, provider, ids, "snapshot")
+        owned, owned_entry = author_consumer(client, provider, ids, "owned")
         wrong = [author_consumer(client, provider, ids, variant)[0]
-                 for variant in ("swapped", "different_domain", "different_record", "snapshot_swapped")]
+                 for variant in ("swapped", "different_domain", "different_record", "snapshot_swapped", "owned_swapped")]
+        reused, _ = author_consumer(client, provider, ids, "owned_reused")
 
-    snapshots = [provider, accepted, snapshot, *wrong]
+    snapshots = [provider, accepted, snapshot, owned, *wrong, reused]
     original = [package_bytes(package) for package in snapshots]
     manifest = json.loads((Path(accepted["package_path"]) / "manifest.json").read_text())
     assert manifest["dependencies"] == {OWNER: provider["version"]}, manifest
@@ -170,7 +199,17 @@ def check_region_package_reads(executable, root, python):
             for relation, pin in (("ManagedDomain", "domain"), ("Structure", "record"), ("Structure", "snapshot")):
                 assert any(edge["relation"] == relation and edge["uri"].endswith(ids[pin])
                            for edge in sig["outgoing"]), sig
-            for package, selected, unused in ((accepted, "read_source", "read_pair"), (snapshot, "read_pair", "read_source")):
+            owned_uri = f"llmlang://snapshot/{owned['snapshot_id']}/object"
+            node = read_object(client, f"{owned_uri}/functions/{owned_entry}")
+            assert [edge["uri"].rsplit("/", 1)[-1] for edge in node["outgoing"]
+                    if edge["relation"] == "Callee"] == [ids["read_owned"]], node
+            sig = read_object(client, f"{owned_uri}/function_signatures/{ids['owned_signature']}")
+            owned_type = json.loads(sig["row"]["function_signature_content"].removeprefix("(handle: ").removesuffix(") -> I64"))
+            assert owned_type == {"managed_region": {**handle["managed_region"], "mode": "owned"}}, sig
+            for relation, pin in (("ManagedDomain", "domain"), ("Structure", "record")):
+                assert any(edge["relation"] == relation and edge["uri"].endswith(ids[pin])
+                           for edge in sig["outgoing"]), sig
+            for package, selected in ((accepted, "read_source"), (snapshot, "read_pair"), (owned, "read_owned")):
                 for level in (0, 3):
                     capture.unlink(missing_ok=True)
                     with run_timing.step("scenario", f"{selected} build O{level}"):
@@ -179,14 +218,21 @@ def check_region_package_reads(executable, root, python):
                         })
                     source = capture.read_text()
                     assert f"llmlang_source_{ids[selected]}" in source
-                    assert f"llmlang_source_{ids[unused]}" not in source
-                    assert f"llmlang_source_{ids['read_unneeded']}" not in source
+                    for name in ("read_source", "read_pair", "read_owned", "read_unneeded"):
+                        if name != selected:
+                            assert f"llmlang_source_{ids[name]}" not in source
                     with run_timing.step("scenario", f"{selected} execution O{level}"):
                         subprocess.run([built["artifact"]], check=True, timeout=10)
             for package in wrong:
-                failure = client.call("build_package", {
-                    "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
-                }, succeeds=False)
+                with run_timing.step("scenario", "reject mismatched managed region brand"):
+                    failure = client.call("build_package", {
+                        "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
+                    }, succeeds=False)
                 assert failure["code"] == "BuildFailed", failure
                 assert "mismatched types" in failure["message"] and "Region<" in failure["message"], failure
+            with run_timing.step("scenario", "reject reuse of moved managed handle"):
+                failure = client.call("build_package", {
+                    "snapshot_id": reused["snapshot_id"], "target": "linux-x86_64",
+                }, succeeds=False)
+            assert failure["code"] == "BuildFailed" and "use of moved value" in failure["message"], failure
     assert [package_bytes(package) for package in snapshots] == original

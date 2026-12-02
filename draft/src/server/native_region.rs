@@ -380,7 +380,8 @@ pub(super) fn signature_type(kind: &Value) -> Result<Option<Type>> {
     };
     let (hi, lo) = region_brand(handle.domain, &json!(handle.mapping))?;
     let record = native_record::symbol(handle.record);
-    Ok(Some(parse_quote!(&crate::__llmlang_region::Region<#record, #hi, #lo>)))
+    let region: Type = parse_quote!(crate::__llmlang_region::Region<#record, #hi, #lo>);
+    Ok(Some(if handle.owned { region } else { parse_quote!(&#region) }))
 }
 
 pub(super) fn check_read_provider(package: &Package, signature: &Value, body: &Block) -> Result<()> {
@@ -392,7 +393,7 @@ pub(super) fn check_read_provider(package: &Package, signature: &Value, body: &B
     };
     let domain = domain_signature(package, handle.domain)?;
     if domain["compatibility"] != "runtime" {
-        return Err(validation("shared managed reads require runtime domain compatibility"));
+        return Err(validation("managed reads require runtime domain compatibility"));
     }
     check_candidate(package, handle.record)?;
     let declaration = native_record::declaration(package, handle.record)?;
@@ -402,7 +403,7 @@ pub(super) fn check_read_provider(package: &Package, signature: &Value, body: &B
     let mapped = roles(domain, &declaration, members)?;
 
     let invalid = || validation(if signature["result"].is_string() {
-        "a managed projection body must directly read one mapped scalar from its shared region parameter"
+        "a managed projection body must directly read one mapped scalar from its region parameter"
     } else {
         "a managed projection body must directly read mapped scalars from its shared region parameter"
     });
@@ -415,8 +416,18 @@ pub(super) fn check_read_provider(package: &Package, signature: &Value, body: &B
     let Expr::Call(call) = source else { return Err(invalid()) };
     let parameter = native_record::field_ident(parameter["name"].as_str().expect("decoded parameter"))?;
     if !matches!(call.func.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.is_ident("region_read"))
-        || call.args.len() != 2 || !local(&call.args[0], &parameter)
+        || call.args.len() != 2
     {
+        return Err(invalid());
+    }
+    let region = &call.args[0];
+    let direct = if handle.owned {
+        matches!(region, Expr::Reference(reference)
+            if reference.mutability.is_none() && local(&reference.expr, &parameter))
+    } else {
+        local(region, &parameter)
+    };
+    if !direct {
         return Err(invalid());
     }
     let Expr::Closure(view) = &call.args[1] else { return Err(invalid()) };

@@ -25,15 +25,16 @@ pub struct ManagedReadType<'a> {
     pub domain: &'a str,
     pub record: &'a str,
     pub mapping: &'a serde_json::Map<String, Value>,
+    pub owned: bool,
 }
 
 pub fn managed_read_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
     let Some(region) = kind.get("managed_region") else { return Ok(None) };
-    let invalid_type = || invalid("managed read type requires a shared mode and exact domain, record and role_mapping");
+    let invalid_type = || invalid("managed read type requires a shared or owned mode and exact domain, record and role_mapping");
     let exact = |value: &Value| value.as_str().is_some_and(|pin| super::check_hash(pin).is_ok());
     if kind.as_object().is_none_or(|fields| fields.len() != 1)
         || region.as_object().is_none_or(|fields| fields.len() != 4)
-        || region["mode"] != "shared"
+        || !matches!(region["mode"].as_str(), Some("shared" | "owned"))
         || !exact(&region["domain_contract_hash"])
         || region["record"].as_object().is_none_or(|fields| fields.len() != 1)
         || !exact(&region["record"]["struct_impl_hash"])
@@ -50,6 +51,7 @@ pub fn managed_read_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
         domain: region["domain_contract_hash"].as_str().unwrap(),
         record: region["record"]["struct_impl_hash"].as_str().unwrap(),
         mapping,
+        owned: region["mode"] == "owned",
     }))
 }
 
@@ -524,17 +526,27 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         .expect("canonical parameters");
     if contains_managed_region(typed) {
         let [parameter] = parameters.as_slice() else {
-            return Err(invalid("a managed projection requires one shared region parameter"));
+            return Err(invalid("a managed projection requires one exact region parameter"));
+        };
+        let invalid_projection = || invalid(
+            "a managed region read requires a synchronous projection of one region to a scalar or record",
+        );
+        let Some(handle) = managed_read_type(&parameter["type"])? else {
+            return Err(invalid_projection());
         };
         if manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION
             || typed.get("callable_kind").is_some()
             || typed.get("type_parameters").is_some()
             || typed["safety"] == "unsafe"
-            || (!matches!(typed["result"].as_str(), Some("I64" | "U64" | "Bool"))
-                && typed["result"].get("struct_impl_hash").is_none())
-            || managed_read_type(&parameter["type"])?.is_none()
         {
-            return Err(invalid("a managed region read requires a synchronous projection of one shared region to a scalar or record"));
+            return Err(invalid_projection());
+        }
+        let scalar = matches!(typed["result"].as_str(), Some("I64" | "U64" | "Bool"));
+        if handle.owned && !scalar {
+            return Err(invalid("a managed region read with an owned handle must return a scalar"));
+        }
+        if !scalar && typed["result"].get("struct_impl_hash").is_none() {
+            return Err(invalid_projection());
         }
     }
     if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {

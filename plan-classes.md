@@ -215,7 +215,13 @@ Both optimization modes execute the selected reader without emitting the
 unused provider. A typed reader can return mapped scalars as a copyable
 record from one published version. The package fixture checks both result
 fields, the exact result pin, and refusal for an unmapped read or swapped
-roles. Owned region handles and handle results remain pending.
+roles. A synchronous scalar reader can instead take the exact branded
+handle by value and share it only during its bounded scalar read. The
+caller transfers ownership of the admitted region to the selected reader.
+The fixture checks the same exact signature and graph pins after fresh
+import, both optimization modes, a brand with swapped roles, and rejection
+of use after move. This signature profile returns only a mapped scalar.
+Owned handle results remain pending.
 
 The hosted runtime also accepts `region_update_shared(&region, input, edit)`
 with the same bounded checked edit. Scoped workers can read one published
