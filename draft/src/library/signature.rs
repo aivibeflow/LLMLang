@@ -541,12 +541,22 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         {
             return Err(invalid_projection());
         }
-        let scalar = matches!(typed["result"].as_str(), Some("I64" | "U64" | "Bool"));
-        if handle.owned && !scalar {
-            return Err(invalid("a managed region read with an owned handle must return a scalar"));
-        }
-        if !scalar && typed["result"].get("struct_impl_hash").is_none() {
-            return Err(invalid_projection());
+        let result = &typed["result"];
+        if managed_read_type(result)?.is_some() {
+            if !handle.owned {
+                return Err(invalid_projection());
+            }
+            if result != &parameter["type"] {
+                return Err(invalid("a managed result requires an identical owned region parameter"));
+            }
+        } else {
+            let scalar = matches!(result.as_str(), Some("I64" | "U64" | "Bool"));
+            if handle.owned && !scalar {
+                return Err(invalid("a managed region read with an owned handle must return a scalar"));
+            }
+            if !scalar && result.get("struct_impl_hash").is_none() {
+                return Err(invalid_projection());
+            }
         }
     }
     if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {

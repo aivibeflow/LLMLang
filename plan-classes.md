@@ -220,8 +220,12 @@ handle by value and share it only during its bounded scalar read. The
 caller transfers ownership of the admitted region to the selected reader.
 The fixture checks the same exact signature and graph pins after fresh
 import, both optimization modes, a brand with swapped roles, and rejection
-of use after move. This signature profile returns only a mapped scalar.
-Owned handle results remain pending.
+of use after move. A separate exact forwarding profile returns the owned
+parameter unchanged and by value. The result pins the same record, domain
+and complete role mapping. A fixture builds the forwarding library alone,
+then uses its returned handle from a separate package at O0 and O3. It
+rejects a changed result mapping, reuse of the original binding, and C
+export of the forwarding signature.
 
 The hosted runtime also accepts `region_update_shared(&region, input, edit)`
 with the same bounded checked edit. Scoped workers can read one published

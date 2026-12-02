@@ -1491,7 +1491,7 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         }
     } else {
         let mut body = prepared_body(package, row, catalog)?;
-        super::native_region::check_read_provider(package, &signature.typed, &body)?;
+        super::native_region::check_provider(package, &signature.typed, &body)?;
         if calls.package.is_some() && source.contains("region_admit") {
             super::native_region::check_local_fields(&mut body)?;
         }
@@ -3214,13 +3214,14 @@ pub(super) fn lower(
         let variables = generic_variables(&signature)?;
         let generics = (!variables.is_empty()).then(|| quote!(<#(#variables),*>));
         for kind in parameters.iter().map(|parameter| &parameter["type"]).chain([&signature["result"]]) {
+            requirements.managed_regions |= kind.get("managed_region").is_some();
             requirements.requires_io_types |= contains_io_signature_type(kind);
             requirements.requires_io |= kind.as_str().is_some_and(|kind| {
                 matches!(kind, "File" | "&mut File")
                     || io_result_type(kind).is_some_and(|(value, _)| value == "File")
             });
         }
-        requirements.requires_std |= requirements.requires_io;
+        requirements.requires_std |= requirements.requires_io || requirements.managed_regions;
         let parameters = parameters
             .iter()
             .map(|parameter| {

@@ -384,7 +384,7 @@ pub(super) fn signature_type(kind: &Value) -> Result<Option<Type>> {
     Ok(Some(if handle.owned { region } else { parse_quote!(&#region) }))
 }
 
-pub(super) fn check_read_provider(package: &Package, signature: &Value, body: &Block) -> Result<()> {
+pub(super) fn check_provider(package: &Package, signature: &Value, body: &Block) -> Result<()> {
     let [parameter] = signature["parameters"].as_array().expect("decoded parameters").as_slice() else {
         return Ok(());
     };
@@ -402,7 +402,10 @@ pub(super) fn check_read_provider(package: &Package, signature: &Value, body: &B
     }).collect();
     let mapped = roles(domain, &declaration, members)?;
 
-    let invalid = || validation(if signature["result"].is_string() {
+    let forwards = signature["result"].get("managed_region").is_some();
+    let invalid = || validation(if forwards {
+        "a managed result body must directly return its owned region parameter"
+    } else if signature["result"].is_string() {
         "a managed projection body must directly read one mapped scalar from its region parameter"
     } else {
         "a managed projection body must directly read mapped scalars from its shared region parameter"
@@ -413,8 +416,11 @@ pub(super) fn check_read_provider(package: &Package, signature: &Value, body: &B
         Stmt::Expr(expression, None) => expression,
         _ => return Err(invalid()),
     };
-    let Expr::Call(call) = source else { return Err(invalid()) };
     let parameter = native_record::field_ident(parameter["name"].as_str().expect("decoded parameter"))?;
+    if forwards {
+        return if local(source, &parameter) { Ok(()) } else { Err(invalid()) };
+    }
+    let Expr::Call(call) = source else { return Err(invalid()) };
     if !matches!(call.func.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.is_ident("region_read"))
         || call.args.len() != 2
     {

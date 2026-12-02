@@ -13,7 +13,17 @@ import run_timing
 
 
 OWNER = "package_region_reader"
+FORWARDER = "package_region_forwarder"
 ROLES = {"source": "left", "destination": "right"}
+SWAPPED = {"source": "right", "destination": "left"}
+
+
+def managed_argument(ids, mode, mapping=ROLES):
+    return json.dumps({"managed_region": {
+        "domain_contract_hash": ids["domain"],
+        "record": {"struct_impl_hash": ids["record"]},
+        "mode": mode, "role_mapping": mapping,
+    }}, sort_keys=True, separators=(",", ":"))
 
 
 def author_reader(client):
@@ -55,15 +65,8 @@ def author_reader(client):
     ]))
     ids = declarations["identities"]
     assert ids["domain"] != ids["different_domain"] and ids["record"] != ids["similar"], ids
-    def argument(mode):
-        return json.dumps({"managed_region": {
-            "domain_contract_hash": ids["domain"],
-            "record": {"struct_impl_hash": ids["record"]},
-            "mode": mode, "role_mapping": ROLES,
-        }}, sort_keys=True, separators=(",", ":"))
-
-    shared = argument("shared")
-    owned = argument("owned")
+    shared = managed_argument(ids, "shared")
+    owned = managed_argument(ids, "owned")
     signature = f"(handle: {shared}) -> I64"
     pair_signature = f"(handle: {shared}) -> Structure<{OWNER}.Balances>"
     owned_signature = f"(handle: {owned}) -> I64"
@@ -77,10 +80,10 @@ def author_reader(client):
         function("unmapped", pair_signature, snapshot_body("spare"), ids["plain"]),
     ]), succeeds=False)
     assert "must directly read mapped scalars" in denied["message"], denied
-    with run_timing.step("scenario", "reject managed handle result"):
-        denied = client.call("apply_change_set", apply_request(workspace_id, declarations["revision"], "owned-result", [
-            function("return_owned", f"(handle: {owned}) -> {owned}", "{ handle }", ids["plain"]),
-        ]), succeeds=False)
+    denied = client.call("apply_change_set", apply_request(workspace_id, declarations["revision"], "owned-record", [
+        function("owned_snapshot", f"(handle: {owned}) -> Structure<{OWNER}.Balances>",
+                 "{ handle }", ids["plain"]),
+    ]), succeeds=False)
     assert "owned handle must return a scalar" in denied["message"], denied
     with run_timing.step("scenario", "reject managed owned unmapped read"):
         denied = client.call("apply_change_set", apply_request(workspace_id, declarations["revision"], "owned-unmapped", [
@@ -111,10 +114,44 @@ def author_reader(client):
     return client.call("commit_workspace", scope(edited)), ids
 
 
-def author_consumer(client, provider, ids, variant):
+def author_forwarder(client, provider, ids):
+    workspace = client.call("create_package", {"name": FORWARDER, "language_version": EDITION})
+    workspace_id = workspace["workspace_id"]
+    exact = managed_argument(ids, "owned")
+    swapped = managed_argument(ids, "owned", SWAPPED)
+    signature = f"(handle: {exact}) -> {exact}"
+    changes = [
+        version("1"), PLAIN,
+        {"op": "pin_dependency", "name": OWNER, "version": provider["version"], "expected_version": None},
+    ]
+    export = {"op": "put_export", "interface": local("forward_api"),
+              "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_owned_region_forward"}}
+    publish = publish_as("forward")
+    forward = function("forward", signature, "{ return handle; }")
+    for label, operations, message in (
+        ("changed-mapping", [function("forward", f"(handle: {exact}) -> {swapped}", "{ handle }")],
+         "identical owned region parameter"),
+        ("changed-body", [function("forward", signature, "{ let temporary = handle; temporary }")],
+         "must directly return its owned region parameter"),
+        ("C-export", [forward, *publish, export], "no supported C export representation"),
+    ):
+        with run_timing.step("scenario", f"reject forwarding {label}"):
+            denied = client.call("apply_change_set", apply_request(
+                workspace_id, 0, label, [*changes, *operations],
+            ), succeeds=False)
+        assert message in denied["message"], denied
+    edited = client.call("apply_change_set", apply_request(
+        workspace_id, 0, "forward", [*changes, forward, *publish],
+    ))
+    forwarder = edited["identities"]["forward"]
+    node = read_object(client, f"llmlang://workspace/{workspace_id}/object/functions/{forwarder}")
+    return client.call("commit_workspace", scope(edited)), forwarder, node["row"]["function_signature_hash"]
+
+
+def author_consumer(client, provider, ids, variant, forwarder=None):
     workspace = client.call("create_package", {"name": f"managed_reader_{variant}", "language_version": EDITION})
     workspace_id = workspace["workspace_id"]
-    mapping = {"source": "right", "destination": "left"} if variant in ("swapped", "snapshot_swapped", "owned_swapped") else ROLES
+    mapping = SWAPPED if variant.endswith("swapped") else ROLES
     tuples = ", ".join(f'("{role}", "{member}")' for role, member in mapping.items())
     domain = ids["different_domain" if variant == "different_domain" else "domain"]
     record = ids["similar" if variant == "different_record" else "record"]
@@ -130,6 +167,23 @@ def author_consumer(client, provider, ids, variant):
             read = f"{{ let first = {call}; let second = {call}; if first == second {{ 0 }} else {{ 1 }} }}"
         else:
             read = f"if {call} == 9i64 {{ 0 }} else {{ 1 }}"
+    elif variant == "forwarded":
+        read = f"""{{ let mut returned = {FORWARDER}::forward(region);
+            if region_update(&mut returned, 0i64, |draft, request| {{
+                draft.left.balance = 8i64; true
+            }}) {{ return 3; }}
+            if !region_update(&mut returned, 0i64, |draft, request| {{
+                draft.left.balance = 8i64;
+                draft.right.balance = 5i64;
+                true
+            }}) {{ return 4; }}
+            if {OWNER}::read_owned(returned) == 8i64 {{ 0 }} else {{ 1 }}
+        }}"""
+    elif variant.startswith("forwarded"):
+        original = "region" if variant == "forwarded_reused" else "returned"
+        action = ("let _hidden = returned.published; 0" if variant == "forwarded_raw"
+                  else f"if {OWNER}::read_owned({original}) == 9i64 {{ 0 }} else {{ 1 }}")
+        read = f"{{ let returned = {FORWARDER}::forward(region); {action} }}"
     body = f'''{{
         match region_admit("{domain}", "{record}", record::{OWNER}::{record_name} {{
             left: record::{OWNER}::Account {{ balance: 9i64 }},
@@ -140,10 +194,13 @@ def author_consumer(client, provider, ids, variant):
             None => 2,
         }}
     }}'''
+    dependencies = [{"op": "pin_dependency", "name": OWNER, "version": provider["version"],
+                     "expected_version": None}]
+    if forwarder is not None:
+        dependencies.append({"op": "pin_dependency", "name": FORWARDER, "version": forwarder["version"],
+                             "expected_version": None})
     edited = client.call("apply_change_set", apply_request(workspace_id, 0, "managed-consumer", [
-        version("1"), PLAIN,
-        {"op": "pin_dependency", "name": OWNER, "version": provider["version"], "expected_version": None},
-        function("main", "() -> ExitStatus", body), *publish_as("main"),
+        version("1"), PLAIN, *dependencies, function("main", "() -> ExitStatus", body), *publish_as("main"),
     ]))
     return client.call("commit_workspace", scope(edited)), edited["identities"]["main"]
 
@@ -157,8 +214,14 @@ def check_region_package_reads(executable, root, python):
         wrong = [author_consumer(client, provider, ids, variant)[0]
                  for variant in ("swapped", "different_domain", "different_record", "snapshot_swapped", "owned_swapped")]
         reused, _ = author_consumer(client, provider, ids, "owned_reused")
+        forwarder, forward_hash, forward_sig = author_forwarder(client, provider, ids)
+        forwarded, forwarded_entry = author_consumer(client, provider, ids, "forwarded", forwarder)
+        forwarded_wrong, _ = author_consumer(client, provider, ids, "forwarded_swapped", forwarder)
+        forwarded_reused, _ = author_consumer(client, provider, ids, "forwarded_reused", forwarder)
+        forwarded_raw, _ = author_consumer(client, provider, ids, "forwarded_raw", forwarder)
 
-    snapshots = [provider, accepted, snapshot, owned, *wrong, reused]
+    snapshots = [provider, accepted, snapshot, owned, *wrong, reused,
+                 forwarder, forwarded, forwarded_wrong, forwarded_reused, forwarded_raw]
     original = [package_bytes(package) for package in snapshots]
     manifest = json.loads((Path(accepted["package_path"]) / "manifest.json").read_text())
     assert manifest["dependencies"] == {OWNER: provider["version"]}, manifest
@@ -223,16 +286,45 @@ def check_region_package_reads(executable, root, python):
                             assert f"llmlang_source_{ids[name]}" not in source
                     with run_timing.step("scenario", f"{selected} execution O{level}"):
                         subprocess.run([built["artifact"]], check=True, timeout=10)
-            for package in wrong:
+            forwarded_uri = f"llmlang://snapshot/{forwarded['snapshot_id']}/object"
+            node = read_object(client, f"{forwarded_uri}/functions/{forwarded_entry}")
+            assert {edge["uri"].rsplit("/", 1)[-1] for edge in node["outgoing"]
+                    if edge["relation"] == "Callee"} == {ids["read_owned"], forward_hash}, node
+            sig = read_object(client, f"{forwarded_uri}/function_signatures/{forward_sig}")
+            exact = managed_argument(ids, "owned")
+            assert sig["row"]["function_signature_content"] == f"(handle: {exact}) -> {exact}", sig
+            for relation, pin in (("ManagedDomain", "domain"), ("Structure", "record")):
+                assert any(edge["relation"] == relation and edge["uri"].endswith(ids[pin])
+                           for edge in sig["outgoing"]), sig
+            for level in (0, 3):
+                with run_timing.step("scenario", f"owned forwarder library build O{level}"):
+                    library = client.call("build_package", {
+                        "snapshot_id": forwarder["snapshot_id"], "target": "linux-x86_64", "optimize": level == 3,
+                    })
+                assert list(library["exports"]) == [f"{FORWARDER}.forward"], library
+                with run_timing.step("scenario", f"owned forwarding consumer build O{level}"):
+                    built = client.call("build_package", {
+                        "snapshot_id": forwarded["snapshot_id"], "target": "linux-x86_64", "optimize": level == 3,
+                    })
+                assert f"llmlang_source_{forward_hash}" in capture.read_text()
+                with run_timing.step("scenario", f"owned forwarding consumer execution O{level}"):
+                    subprocess.run([built["artifact"]], check=True, timeout=10)
+            for package in (*wrong, forwarded_wrong):
                 with run_timing.step("scenario", "reject mismatched managed region brand"):
                     failure = client.call("build_package", {
                         "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
                     }, succeeds=False)
                 assert failure["code"] == "BuildFailed", failure
                 assert "mismatched types" in failure["message"] and "Region<" in failure["message"], failure
-            with run_timing.step("scenario", "reject reuse of moved managed handle"):
+            for package in (reused, forwarded_reused):
+                with run_timing.step("scenario", "reject reuse of moved managed handle"):
+                    failure = client.call("build_package", {
+                        "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
+                    }, succeeds=False)
+                assert failure["code"] == "BuildFailed" and "use of moved value" in failure["message"], failure
+            with run_timing.step("scenario", "reject raw field of returned handle"):
                 failure = client.call("build_package", {
-                    "snapshot_id": reused["snapshot_id"], "target": "linux-x86_64",
+                    "snapshot_id": forwarded_raw["snapshot_id"], "target": "linux-x86_64",
                 }, succeeds=False)
-            assert failure["code"] == "BuildFailed" and "use of moved value" in failure["message"], failure
+            assert failure["code"] == "BuildFailed" and "is private" in failure["message"], failure
     assert [package_bytes(package) for package in snapshots] == original
