@@ -1,6 +1,6 @@
 //! Runtime admission, scoped reads and transactional edits of local managed records.
 
-use super::{native_record, validation, Package, Result};
+use super::{native_record, native_record::member_type, validation, Package, Result};
 use llmlang_spg::structure::{CopyPolicy, Declaration, MemberType};
 use proc_macro2::TokenStream;
 use quote::quote;
@@ -154,23 +154,6 @@ fn text(expression: &Expr) -> Result<String> {
     Err(validation(
         "region admission requires literal pins and role mappings",
     ))
-}
-
-fn member_type(declaration: &Declaration, name: &str) -> Option<MemberType> {
-    if let Some(parent) = declaration
-        .parents
-        .iter()
-        .find(|parent| parent.name == name)
-    {
-        return Some(MemberType::Structure {
-            struct_impl_hash: parent.struct_impl_hash.clone(),
-        });
-    }
-    declaration
-        .fields
-        .iter()
-        .find(|field| field.name == name)
-        .map(|field| field.kind.clone())
 }
 
 fn check_candidate(package: &Package, root: &str) -> Result<()> {

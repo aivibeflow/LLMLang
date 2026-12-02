@@ -90,3 +90,19 @@ The [native suite](../../build/server/tests/native_build_e2e.py) uses the
 same CLI cases for both entry points and tests the full journal and
 rollback through an independently compiled C client. It builds and runs
 the managed variant with optimization both disabled and enabled.
+
+The same package also exports `llmlang_c_managed_transfer_guarded` with
+C signature `bool llmlang_c_managed_transfer_guarded(int64_t amount)`.
+It starts each call with signed balances of 100 and 50 and an empty journal.
+Amounts from 1 through 100 enter the transaction. The function returns
+`true` on commit and `false` when the guard or transaction refuses it.
+The server proves admission, both checked balance operations and publication
+for the whole accepted interval before commit. Admission and publication
+also check the contracts at runtime.
+
+The native suite imports the exact committed snapshot into a fresh server.
+A C client built against the generated header calls the guarded export for
+every allowed amount and rejects zero, 101 and both signed extremes at O0
+and O3. A separately authored candidate with a staged zero journal credit
+fails verification and commit. The proof reports the input and staged ledger
+that violate the journal rules.
