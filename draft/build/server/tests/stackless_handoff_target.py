@@ -42,6 +42,39 @@ def check_stackless_handoff(executable, root, python):
                 }
                 91i64
             }"""), *bind("move_once"),
+            function("first_in_batch", "async (source: I32, worker: AtomicRef<I64>) -> I64", """{
+                if handoff::worker_id() != source || builtin::libc_errno_get() != 0i32 { return -1i64; }
+                builtin::libc_errno_set(61i32);
+                if !builtin::task_switch_worker().await { return -2i64; }
+                let destination = handoff::worker_id();
+                if destination == source || handoff::tls_exchange(41i32) != 0i32 { return -3i64; }
+                builtin::atomic_store_i64(worker, destination as I64, SeqCst);
+                while builtin::atomic_load_i64(worker, SeqCst) != -1i64 {
+                    builtin::task_yield().await;
+                }
+                if builtin::libc_errno_get() != 61i32 || handoff::tls_exchange(42i32) != 42i32 {
+                    return -4i64;
+                }
+                61i64
+            }"""), *bind("first_in_batch"),
+            function("second_in_batch", "async (source: I32, worker: AtomicRef<I64>) -> I64", """{
+                if handoff::worker_id() != source || builtin::libc_errno_get() != 0i32 { return -5i64; }
+                builtin::libc_errno_set(62i32);
+                let mut destination = builtin::atomic_load_i64(worker, SeqCst);
+                while destination == 0i64 {
+                    builtin::task_yield().await;
+                    destination = builtin::atomic_load_i64(worker, SeqCst);
+                }
+                if handoff::worker_id() != source || handoff::tls_exchange(17i32) != 17i32
+                    || !builtin::task_switch_worker().await {
+                    builtin::atomic_store_i64(worker, -1i64, SeqCst);
+                    return -6i64;
+                }
+                let independent = handoff::worker_id() as I64 == destination
+                    && handoff::tls_exchange(42i32) == 41i32 && builtin::libc_errno_get() == 62i32;
+                builtin::atomic_store_i64(worker, -1i64, SeqCst);
+                if independent { 62i64 } else { -7i64 }
+            }"""), *bind("second_in_batch"),
             function("main", "() -> ExitStatus", """{
                 let source = handoff::worker_id();
                 if source <= 0i32 || handoff::tls_exchange(17i32) != 0i32 { return 1; }
@@ -51,6 +84,12 @@ def check_stackless_handoff(executable, root, python):
                     Some(_) => return 2,
                     None => return 3,
                 }
+                let worker = builtin::atomic_new_i64(0i64);
+                match builtin::task_run_movable_pair_i64(
+                    handoff::first_in_batch(source, &worker), handoff::second_in_batch(source, &worker)) {
+                    Some(pair) => { if pair.first != 61i64 || pair.second != 62i64 { return 6; } }
+                    None => return 7,
+                }
                 if handoff::worker_id() != source || handoff::tls_exchange(17i32) != 17i32 { return 4; }
                 if builtin::libc_errno_get() != 73i32 { return 5; }
                 0
@@ -58,7 +97,9 @@ def check_stackless_handoff(executable, root, python):
         ]))
         report = client.call("verify_workspace", scope(edited))["report"]["report"]
         boundaries = {row["primitive"]: row for row in report["primitive_boundaries"]}
-        for operation, blocks in [("task_run_movable_i64", True), ("task_switch_worker", False)]:
+        for operation, blocks in [
+            ("task_run_movable_i64", True), ("task_run_movable_pair_i64", True), ("task_switch_worker", False),
+        ]:
             row = boundaries[f"builtin__{operation}"]
             assert row["status"] == "ASSUMED", row
             assert row["primitive_contract"]["blocks_current_thread"] is blocks, row

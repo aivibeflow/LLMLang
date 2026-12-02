@@ -181,7 +181,12 @@ second OS worker after an explicit suspension. The native backend checks
 that the computation is transferable. The fixture compares worker IDs,
 the task's errno value, and each worker's independent TLS. The runtime
 test compares the task's errno address and exercises duplicate and stale
-wakeups during the transfer.
+wakeups during the transfer. The fixed two-task batch shares the same
+source and destination workers. Its acceptance program has one task
+reach the destination while its sibling is still on the source, then
+observes both tasks on the same destination with independent errno.
+The driver closes admission at entry and drains both tasks before
+returning their results.
 [Stackless handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 
 ## T14. Implement movable stackful fibers on the initial target

@@ -768,6 +768,24 @@ settles. The [blocking offload fixture](tests/blocking_offload_target.py)
 demonstrates an explicit C failure while a sibling runs on the initiating
 thread.
 
+Publish with `--host-threads --stackless-handoff` to enable
+`builtin::task_run_movable_i64(task)` and
+`builtin::task_switch_worker().await`. The synchronous driver takes a cold
+`I64` computation and returns its result after the destination worker has
+joined. Admission failure returns `None`. One explicit switch returns
+`true` after the computation resumes on the destination worker. A switch
+in a local task or a second switch on the destination returns `false`.
+The generated Rust requires the complete computation to satisfy `Send`.
+After parking the computation, the source transfers the pinned frame and
+its task-local errno slot together. The destination installs the slot
+before polling. `builtin::task_run_movable_pair_i64(first, second)` admits
+two such computations at once. Each starts on the source thread and can
+switch once to the same destination. Admission closes at batch entry.
+The driver waits for both tasks to settle, joins the destination worker,
+and returns a `TaskPairI64` in input order. The existing local pair keeps
+its cancellation and blocking offload controls on its owning thread.
+[Stackless handoff fixture](tests/stackless_handoff_target.py)
+
 Compiler built-ins use the `builtin__` prefix. The server returns
 `ValidationFailed` for a direct reference outside the [`builtin` package](../../packages/builtin/README.md).
 It checks every function body in the package and its dependencies, including

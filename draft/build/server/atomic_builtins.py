@@ -112,7 +112,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
     if stackless_handoff:
         if not host_threads:
             raise ValueError("stackless handoff requires hosted threads")
-        version += "-handoff.1"
+        version += "-handoff.2"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     plain = {"local": "plain"}
     operations = [
@@ -128,6 +128,8 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         declarations.extend((
             ("task_run_movable_i64", "(task: ComputationI64) -> Option<I64>",
              "{ builtin__task_run_movable_i64(task) }"),
+            ("task_run_movable_pair_i64", "(first: ComputationI64, second: ComputationI64) -> Option<TaskPairI64>",
+             "{ builtin__task_run_movable_pair_i64(first, second) }"),
             ("task_switch_worker", "async () -> Bool", "{ builtin__task_switch_worker() }"),
         ))
     if blocking_offload:
