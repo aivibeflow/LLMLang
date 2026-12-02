@@ -962,7 +962,7 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
-            let is_offload = name == "builtin::task_offload_i64";
+            let is_offload = matches!(name.as_str(), "builtin::task_offload_i64" | "builtin::task_offload_libc_i64");
             if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && matches!(name.as_str(), "bind_method" | "call_bound")
             {
@@ -1795,6 +1795,7 @@ impl VisitMut for Lower<'_> {
             self.requirements.host_threads |= !operation.is_local_task();
             self.requirements.host_pthreads |= operation.is_pthread();
             self.requirements.local_tasks |= operation.is_local_task();
+            self.requirements.libc_errno |= operation.uses_libc_errno();
             *expr = operation.lower(&call.args);
             return;
         }

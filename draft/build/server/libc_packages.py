@@ -52,8 +52,8 @@ def publish_package(call, name, dependencies, declarations):
     })
 
 
-def publish(call):
-    builtin = publish_builtins(call, host_threads=True, libc=True)
+def publish(call, *, blocking_offload=False):
+    builtin = publish_builtins(call, host_threads=True, libc=True, blocking_offload=blocking_offload)
     syscalls = publish_package(call, "linux.syscalls", {"builtin": builtin}, [
         *export("read", READ, "{ unsafe { builtin::libc_linux_read(fd, buffer, count) } }"),
         *export("write", WRITE, "{ unsafe { builtin::libc_linux_write(fd, buffer, count) } }"),

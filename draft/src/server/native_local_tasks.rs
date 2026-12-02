@@ -472,6 +472,13 @@ mod __llmlang_local_tasks {
     pub async fn task_offload_i64<R: BlockingValue>(
         entry: impl FnOnce() -> R + Send + 'static,
     ) -> Option<BlockingResultI64> {
+        task_offload_with_errno_i64(entry, || unsafe { __errno_location() }).await
+    }
+
+    pub async fn task_offload_with_errno_i64<R: BlockingValue>(
+        entry: impl FnOnce() -> R + Send + 'static,
+        errno_location: fn() -> *mut i32,
+    ) -> Option<BlockingResultI64> {
         if FOREIGN.get() {
             return None;
         }
@@ -493,7 +500,7 @@ mod __llmlang_local_tasks {
             let worker_queue = Arc::downgrade(&queue);
             let job = Box::new(move || {
                 let _foreign = enter_foreign();
-                let slot = unsafe { __errno_location() };
+                let slot = errno_location();
                 let previous = unsafe { slot.replace(0) };
                 let receipt = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     let result = entry();
