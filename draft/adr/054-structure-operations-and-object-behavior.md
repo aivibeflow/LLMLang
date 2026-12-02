@@ -64,7 +64,28 @@ The initial managed-region API has three operations. Admission takes ownership o
 
 The hosted runtime profile supports shared borrows of a locally admitted region in scoped workers. The invocation `region_update_shared(&region, input, edit)` reserves one writer for the region and evaluates the existing non-suspending edit and contracts against a private copy. A second writer is refused while the reservation is active. The invocation `region_update(&mut region, input, edit)` retains the exclusive local borrow. Both forms publish the complete candidate at the same synchronization boundary after all checks pass. The reader copies a published version at that boundary, then evaluates the read callback on the copy. A callback can project several fields as a tuple from that one version. A reader can finish during staging and see the previous version. The scope of the projection or edit excludes external effects and visible references to tentative state.
 
-The first cross-function region boundary is a synchronous scalar projection with one shared parameter. Its canonical signature type is a `managed_region` object containing `mode` equal to `shared`, an exact `domain_contract_hash`, a `record` object with the exact `struct_impl_hash`, and the complete `role_mapping` from role identifiers to distinct top-level member identifiers. These entries are part of the existing signature identity. The runtime view carries the same domain and mapping identity from admission. A caller supplies `&region` from admission with the exact same domain, record and mapping. The projection body directly returns `region_read(handle, |view| view.member.field)` for a mapped scalar field of type `I64`, `U64`, or `Bool`. The authoring gate rejects incomplete mappings, unmapped field access, mutation and an escaping borrow. Native compilation rejects a handle admitted with a mismatched domain or mapping. This form gives the callee a bounded read of the current published version.
+A synchronous managed projection takes one exact region parameter. Its canonical signature type is a `managed_region` object containing `mode` equal to `shared` or `owned`, an exact `domain_contract_hash`, a `record` object with the exact `struct_impl_hash`, and the complete `role_mapping` from role identifiers to distinct top-level member identifiers. These entries are part of the existing signature identity. The runtime view carries the same domain and mapping identity from admission. The caller supplies a handle admitted with the exact same domain, record and mapping. The authoring gate rejects incomplete mappings, unmapped field access, mutation and an escaping borrow. Native compilation rejects a handle with mismatched pins.
+
+For `shared`, the caller supplies `&region` and the projection directly returns `region_read(handle, |view| view.member.field)` for a mapped `I64`, `U64`, or `Bool`. One callback can also copy mapped scalar fields into a complete exact record with copyable scalar fields, no parent subobjects, no cleanup and no attached contract. It returns the record by value after reading one published version. For `owned`, the caller moves `region` and the projection directly returns one mapped scalar from `region_read(&handle, |view| view.member.field)`. The callee borrows the handle only for that read and drops it on return. A later use of the moved handle fails native compilation.
+
+A safe synchronous function with one `owned` managed-region parameter and
+a runtime domain contract can return that exact handle by value. The result has the identical
+`managed_region` type, including the record revision, domain contract and
+complete role mapping. The entire body directly returns the parameter,
+either as the sole tail expression or through a single `return`.
+The caller can operate on the returned owner. The move consumes the original
+binding and preserves the published value and the admission identity.
+This profile is a LLMLang source boundary. Its managed handle signature has
+no C ABI representation.
+
+A safe synchronous factory with no parameters can return an optional owned
+region for a runtime domain contract. Its result has an `option` object
+whose sole value is the exact owned `managed_region` type. The entire body
+is one direct `region_admit` expression with the same domain, record
+revision and complete role mapping. It admits a complete record literal
+whose scalar leaves are explicit `I64` literals. Admission returns
+`Some(handle)` only when the initial invariants hold. Otherwise it returns
+`None`. This signature has no C ABI representation.
 
 The first static publication profile is a closed synchronous Boolean function that matches one direct admission of an exact record literal. All scalar leaves are explicit `I64` literals. The successful arm exclusively updates that region with a sequence of literal field assignments and accepts the candidate. The absent arm returns false. The verifier derives the exact mapped initial and candidate values from the same source executed by the runtime. Z3 proves the admission invariants and all domain rules due at publication. Each proof records the implementation, domain, record, mapping, rule and phase. A failed rule reports the concrete before and after values. Unsupported static update shapes block commit, and native compilation of a selected implementation requires all its static proofs. The runtime keeps the admission and publication checks and synchronization in this profile.
 

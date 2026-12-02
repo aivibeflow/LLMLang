@@ -565,6 +565,10 @@ impl Graph {
                         references.pins.insert((Relation::Structure, "structures", handle.record));
                     }
                 }
+                if let Some(handle) = super::signature::managed_option_type(&signature.typed["result"])? {
+                    references.pins.insert((Relation::ManagedDomain, "contracts", handle.domain));
+                    references.pins.insert((Relation::Structure, "structures", handle.record));
+                }
                 ir_pins(
                     &signature.typed,
                     &mut references.pins,

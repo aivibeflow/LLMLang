@@ -248,7 +248,25 @@ imports an independently authored reader and its consumer in a fresh server.
 It checks the exact graph call, signature pins and role mapping. It rejects
 a different domain, a structurally equivalent record, and swapped roles.
 Both optimization modes execute the selected reader without emitting the
-unused provider. Owned handles and region results remain pending.
+unused provider. A typed reader can return mapped scalars as a copyable
+record from one published version. The package fixture checks both result
+fields, the exact result pin, and refusal for an unmapped read or swapped
+roles. A synchronous scalar reader can instead take the exact branded
+handle by value and share it only during its bounded scalar read. The
+caller transfers ownership of the admitted region to the selected reader.
+The fixture checks the same exact signature and graph pins after fresh
+import, both optimization modes, a brand with swapped roles, and rejection
+of use after move. A separate exact forwarding profile returns the owned
+parameter unchanged and by value. The result pins the same record, domain
+and complete role mapping. A fixture builds the forwarding library alone,
+then uses its returned handle from a separate package at O0 and O3. It
+rejects a changed result mapping, reuse of the original binding, and C
+export of the forwarding signature. A parameterless factory can directly
+admit a complete literal record and return the optional owned handle
+across a package boundary. The result preserves the exact record revision,
+runtime domain and complete role mapping. The package fixture executes
+both successful admission and invariant refusal after fresh import at O0
+and O3. It rejects mismatched pins, computed candidates and C export.
 
 The hosted runtime also accepts `region_update_shared(&region, input, edit)`
 with the same bounded checked edit. Scoped workers can read one published
