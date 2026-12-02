@@ -20,7 +20,7 @@ def check_blocking_offload(executable, root, python):
         packages = publish(client.call, blocking_offload=True)
         builtin = packages["builtin"]
         workspace = client.call("create_package", {"name": "blocking_offload", "language_version": EDITION})
-        frame = "blocking_offload.CancelledFrame"
+        frame = "blocking_offload.OffloadFrame"
         cleanup = declaration("cleanup_c", "record_cancelled_cleanup", archive)
         cleanup["signature"] = "(handle: I32, errno_difference: I32) -> I32"
         cleanup["c_import"]["signature"]["parameters"] = ["int", "int"]
@@ -57,6 +57,8 @@ def check_blocking_offload(executable, root, python):
             *bind("block_cancel"),
             function("block_read", "(handle: I32) -> I64", "{ blocking_offload::block_read_c(handle) as I64 }"),
             *bind("block_read"),
+            function("prepare_read", "(count: I32) -> I32", "{ blocking_offload::prepare_read_c(count) }"),
+            *bind("prepare_read"),
             function("block", "(value: I32) -> I64", "{ blocking_offload::block_c(value) as I64 }"),
             *bind("block"),
             function("release", "(value: I32) -> I32", "{ blocking_offload::release_c(value) }"),
@@ -108,7 +110,7 @@ def check_blocking_offload(executable, root, python):
             }"""), *bind("right"),
             function("cancelled", "async (read_handle: I32) -> I64", """{
                 builtin::libc_errno_set(81i32);
-                let _frame = record::blocking_offload::CancelledFrame {
+                let _frame = record::blocking_offload::OffloadFrame {
                     expected_errno: 81i32, read_handle: read_handle
                 };
                 if read_handle == 0i32 {
@@ -137,18 +139,34 @@ def check_blocking_offload(executable, root, python):
                 builtin::task_completion_wait(&completion).await;
                 if !builtin::task_completion_is_ready(&completion) || blocking_offload::cleanups() != 1i32
                     || builtin::libc_errno_get() != 82i32 { return -4i64; }
+                if read_handle != 0i32 {
+                    let handle = blocking_offload::prepare_read(2i32);
+                    if handle <= read_handle { return -5i64; }
+                    let _frame = record::blocking_offload::OffloadFrame {
+                        expected_errno: 82i32, read_handle: handle
+                    };
+                    if blocking_offload::release_cancelled(handle) != 1i32 { return -6i64; }
+                    match builtin::task_offload_libc_i64(move || blocking_offload::block_read(handle)).await {
+                        Some(receipt) if receipt.value == 2i64 && receipt.errno == 91i32
+                            && builtin::libc_errno_get() == 82i32 => {},
+                        _ => return -7i64,
+                    }
+                }
                 19i64
             }"""), *bind("cancel_peer"),
             function("cancelled_offload", "(read_pipe: Bool) -> Bool", """{
                 blocking_offload::prepare_c(34i32);
-                let handle = if read_pipe { blocking_offload::prepare_read_c(0i32) } else { 0i32 };
+                let handle = if read_pipe { blocking_offload::prepare_read(1i32) } else { 0i32 };
                 if read_pipe && handle <= 0i32 { return false; }
                 let first = builtin::task_cancel_new();
                 let second = builtin::task_cancel_new();
                 match builtin::task_run_cancellable_pair_i64(
                     &first, blocking_offload::cancelled(handle), &second, blocking_offload::cancel_peer(&first, handle)) {
                     Some(pair) => match (pair.first, pair.second) {
-                        (None, Some(19)) => blocking_offload::cleanups() == 1i32,
+                        (None, Some(19)) => {
+                            let expected = if read_pipe { 2i32 } else { 1i32 };
+                            blocking_offload::cleanups() == expected
+                        },
                         _ => false,
                     },
                     None => false,

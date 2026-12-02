@@ -197,6 +197,11 @@ the task still owns the handle. The worker verifies the byte and its
 unchanged errno. Terminal cleanup releases the matching C allocation
 and pipe once in the originating task.
 
+The peer then reuses the C resource slot with a fresh scalar handle in
+the same scheduler run. The second pipe read returns two bytes and its
+own errno receipt. The peer keeps its original errno, and each
+allocation is released once after its matching call settles.
+
 The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 also runs a one-way stackless handoff through the generated libc and the
 separately built observer ELF in both optimization modes. Independent C
