@@ -42,14 +42,75 @@ def check_state_mutations(executable, root, python):
         published, ids = author(client)
         check_rejections(client, published, ids)
         check_write_order(client)
+        alias_published = check_alias_writes(client, published, ids)
     with server(executable, root / "state-updates-builder", python) as client:
-        imported = client.call("import_package", {"path": published["package_path"]})
-        assert imported["snapshot_id"] == published["snapshot_id"], imported
-        for optimize in (False, True):
-            artifact = client.call("build_package", {
-                "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
-            })
-            run_provider(root, artifact)
+        for snapshot in (published, alias_published):
+            imported = client.call("import_package", {"path": snapshot["package_path"]})
+            assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
+            for optimize in (False, True):
+                artifact = client.call("build_package", {
+                    "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                })
+                run_provider(root, artifact)
+
+
+def check_alias_writes(client, published, ids):
+    signature = f"(self: {EXCLUSIVE}) -> Unit"
+
+    def candidate(label, clear_body, keep_body=None):
+        workspace = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
+        operations = [{"op": "set_version", "version": label, "expected_version": "1"}]
+        for name, body in (("clear", clear_body), ("keep", keep_body)):
+            if body is None:
+                continue
+            operations.extend((
+                function(f"alias_{name}", signature, body, ids["plain"]),
+                {"op": "bind", "interface": ids[f"{name}_api"],
+                 "implementation": local(f"alias_{name}"), "expected_implementation": ids[name]},
+            ))
+        return client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], label, operations,
+        ))
+
+    accepted = candidate(
+        "aliases",
+        "{ let balance = &mut self.balance; *balance = 0i64; }",
+        "{ let balance = &self.balance; self.balance = *balance; }",
+    )
+    initial = client.call("verify_workspace", scope(accepted))["report"]["report"]
+    repeated = client.call("verify_workspace", scope(accepted))["report"]["report"]
+    assert initial["status"] == repeated["status"] == "VERIFIED"
+    assert repeated["reused_state_checks"] > initial["reused_state_checks"], repeated
+    for name in ("clear", "keep"):
+        checks = [row for row in repeated["state_mutation_checks"]
+                  if row["implementation_hash"] == accepted["identities"][f"alias_{name}"]]
+        assert len(checks) == 2, checks
+        assert all(row["writes"] == [["balance"]] for row in checks), checks
+        assert all(row["reads"] == ([["balance"]] if name == "keep" else []) for row in checks), checks
+    committed = client.call("commit_workspace", scope(accepted))
+
+    bad = candidate("negative-alias", "{ let balance = &mut self.balance; *balance = -1i64; }")
+    refused = client.call("commit_workspace", scope(bad), succeeds=False)
+    proof = refused["verification"]["report"]["report"]
+    failure = next(row for row in proof["state_mutation_checks"] if row["status"] == "REJECTED")
+    assert failure["implementation_hash"] == bad["identities"]["alias_clear"], failure
+    assert failure["write"] == ["balance"] and failure["after"]["balance"] == -1, failure
+
+    for label, body in (
+        ("indirect-alias", "{ let first = &mut self.balance; let second = &mut *first; *second = 0i64; }"),
+        ("overlapping-alias", """{
+            let first = &mut self.balance;
+            let second = &mut self.balance;
+            *second = 0i64;
+            *first = 0i64;
+        }"""),
+        ("shared-write", "{ let balance = &self.balance; *balance = 0i64; }"),
+    ):
+        unsupported = candidate(label, body)
+        refused = client.call("commit_workspace", scope(unsupported), succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        assert refused["verification"]["report"]["report"]["status"] == "UNSUPPORTED", refused
+    return committed
 
 
 def check_write_order(client):

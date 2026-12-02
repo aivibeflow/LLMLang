@@ -83,6 +83,13 @@ composed contracts remains pending.
 
 ## C06. Propagate composition and observation obligations
 
+For straight-line mutations of a flat record, the [transition fixture](draft/build/server/tests/state_mutation_target.py)
+checks that dereferences of direct shared and exclusive field borrows carry
+the field's exact read and write paths. It exercises cached successful
+proofs, a counterexample for an invalid aliased write, and refusal of
+overlapping aliases, writes through shared aliases, and indirect reborrows. Valid
+providers execute after fresh import at both optimization levels.
+
 **Implement.** Derive affected paths for embedded values, checked aliases, nested calls, and ownership projections. Include enclosing obligations that depend on a component. Place checks at a write, operation exit, or an earlier actual observation when applicable. Track exposure by callback, reference escape, shared publication, or suspension. A proven disjoint effect can run during private staging. Treat a missing foreign effect declaration conservatively. Use the shared callable-effect mechanism for suspension. Ordinary field access and method calls must use the same affected-state analysis.
 
 **Acceptance.** Use bounds initially `[0,0]` and finally `[1,1]`. A callback after the lower-first write would observe `[1,0]`; reject it even when the return state or rollback is valid. An upper-first update permits that observation, and a provably disjoint callback can run during private staging. Reject an enclosing invariant violation caused by a direct component field write. Verify nested field footprints, an alias crossing publication, a safe suspension with no reachable invalid state where supported, and an invalid escape across await. [Callback observation fixture](research/language-design/RT-04/RT-04-CALLBACK-CONTRACT-INVARIANT-2026-11-25.md)

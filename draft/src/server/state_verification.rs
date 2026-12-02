@@ -71,7 +71,8 @@ pub(super) fn extract(
                 && receiver["name"] == "self"
                 && receiver_type(&receiver["type"]) == Some((hash, ReceiverMode::Exclusive)) =>
         {
-            Ok(mutation(statements, &declaration, parameters).map(Body::Mutation))
+            Ok(mutation_with_field_aliases(statements, &declaration, parameters)
+                .map(Body::Mutation))
         }
         _ => Ok(None),
     }
@@ -110,6 +111,150 @@ fn construction(
         }
     }
     Some(json!({"fields": fields, "field_arguments": arguments, "parameters": parameters}))
+}
+
+struct FieldAlias<'a> {
+    place: &'a Expr,
+    field: String,
+    writable: bool,
+    last_use: Option<usize>,
+}
+
+impl FieldAlias<'_> {
+    fn overlaps(&self, field: &str, step: usize, write: bool) -> bool {
+        self.field == field
+            && (self.writable || write)
+            && self.last_use.is_some_and(|last_use| last_use >= step)
+    }
+}
+
+fn mutation_with_field_aliases(
+    statements: &[Stmt],
+    declaration: &Declaration,
+    parameters: &[Value],
+) -> Option<Value> {
+    let has_aliases = statements.iter().any(|statement| matches!(
+        statement, Stmt::Local(local)
+            if local.init.as_ref().is_some_and(|init| matches!(init.expr.as_ref(), Expr::Reference(_)))
+    ));
+    if !has_aliases {
+        return mutation(statements, declaration, parameters);
+    }
+
+    // A direct borrow of a scalar field has no state effect. Resolve each
+    // dereference to its exact receiver field before deriving the footprint.
+    let mut last_uses = BTreeMap::new();
+    for (index, statement) in statements.iter().enumerate() {
+        if let Stmt::Expr(Expr::Assign(write), _) = statement {
+            for name in [&write.left, &write.right]
+                .into_iter()
+                .filter_map(|expr| dereference(expr))
+            {
+                last_uses.insert(name, index);
+            }
+        }
+    }
+    let mut aliases = BTreeMap::<String, FieldAlias<'_>>::new();
+    let mut expanded = Vec::new();
+    for (index, statement) in statements.iter().enumerate() {
+        match statement {
+            Stmt::Local(local) => {
+                let syn::Pat::Ident(binding) = &local.pat else {
+                    return None;
+                };
+                let initializer = local.init.as_ref()?;
+                let Expr::Reference(reference) = initializer.expr.as_ref() else {
+                    return None;
+                };
+                let name = binding.ident.to_string();
+                if name == "self"
+                    || binding.by_ref.is_some()
+                    || binding.mutability.is_some()
+                    || binding.subpat.is_some()
+                    || initializer.diverge.is_some()
+                    || parameters.iter().any(|parameter| parameter["name"] == name)
+                {
+                    return None;
+                }
+                let field = receiver_field(&reference.expr)?;
+                field_kind(declaration, &field)?;
+                let writable = reference.mutability.is_some();
+                if aliases
+                    .values()
+                    .any(|alias| alias.overlaps(&field, index, writable))
+                {
+                    return None;
+                }
+                let alias = FieldAlias {
+                    place: &reference.expr,
+                    field,
+                    writable,
+                    last_use: last_uses.get(&name).copied(),
+                };
+                if aliases.insert(name, alias).is_some() {
+                    return None;
+                }
+            }
+            Stmt::Expr(Expr::Assign(write), semi) => {
+                let mut assignment = write.clone();
+                *assignment.left = alias_place(&write.left, &aliases, index, true)?.clone();
+                *assignment.right = alias_place(&write.right, &aliases, index, false)?.clone();
+                expanded.push(Stmt::Expr(Expr::Assign(assignment), *semi));
+            }
+            _ => return None,
+        }
+    }
+    if expanded.is_empty() {
+        return None;
+    }
+    mutation(&expanded, declaration, parameters)
+}
+
+fn alias_place<'a>(
+    expression: &'a Expr,
+    aliases: &BTreeMap<String, FieldAlias<'a>>,
+    index: usize,
+    write: bool,
+) -> Option<&'a Expr> {
+    let expression = operand(expression);
+    if let Some(name) = dereference(expression) {
+        let alias = aliases.get(&name)?;
+        return (!write || alias.writable).then_some(alias.place);
+    }
+    if let Some(field) = receiver_field(expression) {
+        // A direct assignment writes only after the right-hand side has read
+        // its operands. A borrow whose final use was that read has ended.
+        let access = index + usize::from(write);
+        if aliases
+            .values()
+            .any(|alias| alias.overlaps(&field, access, write))
+        {
+            return None;
+        }
+    }
+    Some(expression)
+}
+
+fn dereference(expression: &Expr) -> Option<String> {
+    let Expr::Unary(unary) = operand(expression) else {
+        return None;
+    };
+    if !matches!(unary.op, UnOp::Deref(_)) {
+        return None;
+    }
+    let Expr::Path(path) = operand(&unary.expr) else {
+        return None;
+    };
+    let name = path.path.get_ident().filter(|_| path.qself.is_none())?;
+    Some(name.to_string())
+}
+
+fn operand(expression: &Expr) -> &Expr {
+    match expression {
+        Expr::Paren(wrapped) => operand(&wrapped.expr),
+        Expr::Group(wrapped) => operand(&wrapped.expr),
+        _ => expression,
+    }
 }
 
 fn scalar_parameters(parameters: &[Value]) -> Option<BTreeMap<&str, &str>> {
