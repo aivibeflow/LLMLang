@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from associated_operations_target import EDITION, PLAIN, function, publish_as, version
+from associated_operations_target import EDITION, PLAIN, borrow, function, publish_as, version
 from mcp_e2e import apply_request, local, scope, server
 import run_timing
 
@@ -300,3 +300,120 @@ def check_composed_constructor(executable, root, python):
                                    check=True, timeout=30)
                 with run_timing.step("scenario", f"composed {package} execution O{level}"):
                     subprocess.run([fixture], check=True, timeout=10)
+
+def check_composed_parent_observer(executable, root, python):
+    provider = "parent_observer_part"
+    consumer = "parent_observer_owner"
+    parent = f"{provider}.Part"
+    owner = f"{consumer}.Owner"
+    with server(executable, root / "parent-observer-author", python) as client:
+        dependency = client.call("create_package", {"name": provider, "language_version": EDITION})
+        edited = client.call("apply_change_set", apply_request(dependency["workspace_id"], 0, "part", [
+            version("1"), PLAIN, invariant("part_rules", ["amount"], "ge"),
+            {"op": "put_structure", "id": "part", "name": parent, "copy_policy": "copyable",
+             "parents": [], "fields": [{"name": "amount", "type": "I64"}], "contract_hash": local("part_rules")},
+            {"op": "bind_structure", "name": parent, "structure": local("part"), "expected_structure": None},
+            function("read", f"(self: {borrow(f'Structure<{parent}>', 'shared')}) -> I64", "{ self.amount }"),
+            *publish_as("read"),
+        ]))
+        with run_timing.step("scenario", "parent observer commit provider"):
+            dependency = client.call("commit_workspace", scope(edited))
+        part, part_rules, callee, required = (
+            edited["identities"][key] for key in ("part", "part_rules", "read", "plain")
+        )
+
+        workspace = client.call("create_package", {"name": consumer, "language_version": EDITION})
+        state = f"Structure<{owner}>"
+        receiver = f"(self: {borrow(state, 'shared')}) -> I64"
+        exact_call = f'call("{callee}", "{required}", '
+        candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "observe", [
+            version("1"), PLAIN, invariant("owner_rules", ["right", "amount"], "ge"),
+            {"op": "pin_dependency", "name": provider, "version": dependency["version"], "expected_version": None},
+            {"op": "put_structure", "id": "owner", "name": owner, "copy_policy": "copyable",
+             "parents": [{"name": alias, "struct_impl_hash": part} for alias in ("left", "right")], "fields": [],
+             "contract_hash": local("owner_rules")},
+            {"op": "bind_structure", "name": owner, "structure": local("owner"), "expected_structure": None},
+            function("make", f"() -> {state}", f"""{{ record::{consumer}::Owner {{
+                left: record::{provider}::Part {{ amount: 1i64 }},
+                right: record::{provider}::Part {{ amount: 2i64 }},
+            }} }}"""), *publish_as("make"),
+            function("inspect", receiver, "{ " + exact_call + "&self.left) }"), *publish_as("inspect"),
+        ]))
+        ids = candidate["identities"]
+        with run_timing.step("scenario", "parent observer verify cold"):
+            verified = client.call("verify_workspace", scope(candidate))
+        report = verified["report"]["report"]
+        assert verified["report"]["ok"] and not verified["failures"], verified
+        checks = [row for row in report["state_mutation_checks"] if row["implementation_hash"] == ids["inspect"]]
+        expected = {((), ids["owner"], ids["owner_rules"]), (("left",), part, part_rules),
+                    (("right",), part, part_rules)}
+        assert len(checks) == 3 and {
+            (tuple(row["component_path"]), row["struct_impl_hash"], row["contract_hash"]) for row in checks
+        } == expected, checks
+        assert all(
+            row["status"] == "VERIFIED" and row["check_boundary"] == "observation"
+            and row["declared_boundary"] == "operation_exit" and row["step"] == 1
+            and row["root_struct_impl_hash"] == ids["owner"] and row["callee_impl_hash"] == callee
+            and row["required_contract_hash"] == required and row["reads"] == [["left", "amount"]]
+            and row["writes"] == [] for row in checks
+        ), checks
+        with run_timing.step("scenario", "parent observer verify warm"):
+            warm = client.call("verify_workspace", scope(candidate))["report"]["report"]
+        assert warm["state_mutation_checks"] == report["state_mutation_checks"], warm
+        assert warm["reused_state_checks"] > report["reused_state_checks"], warm
+        with run_timing.step("scenario", "parent observer commit consumer"):
+            published = client.call("commit_workspace", scope(candidate))
+        runs = [json.loads(path.read_text())
+                for path in (Path(published["package_path"]) / "verification").glob("*.json")]
+        contexts = [row["context"] for run in runs for row in run["outcomes"].values()
+                    if row["context"].get("callee_impl_hash") == callee and "component_path" in row["context"]]
+        assert {tuple(row["component_path"]) for row in contexts} == {path for path, _, _ in expected}, contexts
+        assert all(row["check_boundary"] == "observation" and row["required_contract_hash"] == required
+                   and row["reads"] == [["left", "amount"]] for row in contexts), contexts
+
+        workspace = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
+        unsupported = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], "alias", [
+                version("2", "1"), PLAIN,
+                function("indirect", receiver, "{ let part = &self.left; " + exact_call + "part) }"),
+            ],
+        ))
+        with run_timing.step("scenario", "parent observer reject alias"):
+            refused = client.call("commit_workspace", scope(unsupported), succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        indirect = unsupported["identities"]["indirect"]
+        report = refused["verification"]["report"]["report"]
+        assert report["status"] == "UNSUPPORTED", report
+        assert all(row["implementation_hash"] != indirect for row in report["state_mutation_checks"]), report
+        assert any(
+            row["kind"] == "unsupported-state-contract" and row["evidence"]["implementation_hash"] == indirect
+            and row["evidence"]["struct_impl_hash"] == ids["owner"]
+            for row in refused["verification"]["failures"]
+        ), refused
+
+    with server(executable, root / "parent-observer-import", python) as client:
+        with run_timing.step("scenario", "parent observer fresh import"):
+            for snapshot in (dependency, published):
+                restored = client.call("import_package", {"path": snapshot["package_path"]})
+                assert restored["snapshot_id"] == snapshot["snapshot_id"], restored
+        source = root / "check-parent-observer.rs"
+        fixture = root / "check-parent-observer"
+        for optimize in (False, True):
+            level = 3 if optimize else 0
+            with run_timing.step("scenario", f"parent observer build O{level}"):
+                native = client.call("build_package", {
+                    "snapshot_id": published["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                })
+            create, inspect = (native["exports"][f"{consumer}.{name}"] for name in ("make", "inspect"))
+            source.write_text(f"""fn main() {{
+                let value = llmlang_native::{create}();
+                assert_eq!(llmlang_native::{inspect}(&value), 1);
+                assert_eq!((value.left.amount, value.right.amount), (1, 2));
+            }}
+""")
+            with run_timing.step("compiler", f"parent observer probe rustc O{level}"):
+                subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",
+                                "--extern", f"llmlang_native={native['artifact']}", source, "-o", fixture],
+                               check=True, timeout=30)
+            with run_timing.step("scenario", f"parent observer execution O{level}"):
+                subprocess.run([fixture], check=True, timeout=10)

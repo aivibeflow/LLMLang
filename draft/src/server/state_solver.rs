@@ -615,12 +615,19 @@ fn evaluate_composed_mutation(
     deadline: Instant,
 ) -> Result<Vec<Value>> {
     let mutation = &job["composed_mutation"];
-    let write = list(&mutation["write"])?.iter().map(text).collect::<Result<Vec<_>>>()?.join(".");
-    let value = constant(&mutation["value"])?;
+    let observation = mutation.get("observe");
+    let assignment = if observation.is_some() {
+        None
+    } else {
+        let path = list(&mutation["write"])?.iter().map(text).collect::<Result<Vec<_>>>()?.join(".");
+        Some((path, constant(&mutation["value"])?))
+    };
     let shape = json!({"struct_impl_hash": job["struct_impl_hash"]});
     let mut script = String::new();
     let mut before = BTreeMap::new();
-    before.insert(write.clone(), variable(&mut script, "before_0".into(), "I64")?);
+    if let Some((path, _)) = &assignment {
+        before.insert(path.clone(), variable(&mut script, "before_0".into(), "I64")?);
+    }
     let mut guarantees = Vec::new();
     for scope in list(&mutation["scopes"])? {
         let prefix = list(&scope["component_path"])?.iter().map(text).collect::<Result<Vec<_>>>()?;
@@ -630,8 +637,10 @@ fn evaluate_composed_mutation(
                 path.push(text(part)?.to_owned());
             }
             let key = path.join(".");
-            if !entry && key == write {
-                return Ok(value.clone());
+            if !entry {
+                if let Some((_, value)) = assignment.as_ref().filter(|(write, _)| *write == key) {
+                    return Ok(value.clone());
+                }
             }
             if let Some(name) = before.get(&key) {
                 return Ok(name.clone());
@@ -652,7 +661,9 @@ fn evaluate_composed_mutation(
         }
     }
     let mut after = before.clone();
-    after.insert(write, value);
+    if let Some((path, value)) = assignment {
+        after.insert(path, value);
+    }
     let entry = solver.check(&script, &[], false, deadline)?;
     let mut reports = Vec::new();
     for (scope, rule, guarantee) in guarantees {
@@ -662,11 +673,22 @@ fn evaluate_composed_mutation(
         result["component_path"] = scope["component_path"].clone();
         result["root_struct_impl_hash"] = job["struct_impl_hash"].clone();
         result["rule_kind"] = rule["kind"].clone();
-        result["write"] = mutation["write"].clone();
-        result["writes"] = json!([mutation["write"]]);
-        result["reads"] = json!([]);
-        if rule["check_boundary"] == "write" {
+        if let Some(observation) = observation {
+            result["declared_boundary"] = rule["check_boundary"].clone();
+            result["check_boundary"] = json!("observation");
+            result["write"] = Value::Null;
+            result["writes"] = json!([]);
+            for key in ["reads", "callee_impl_hash", "required_contract_hash"] {
+                result[key] = observation[key].clone();
+            }
             result["step"] = json!(1);
+        } else {
+            result["write"] = mutation["write"].clone();
+            result["writes"] = json!([mutation["write"]]);
+            result["reads"] = json!([]);
+            if rule["check_boundary"] == "write" {
+                result["step"] = json!(1);
+            }
         }
         match &entry {
             Outcome::Unknown(reason) => unknown(&mut result, reason.clone()),

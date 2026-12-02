@@ -197,6 +197,97 @@ pub(super) fn composed_mutation(
         return Ok(None);
     }
 
+    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract)? else { return Ok(None) };
+    Ok(Some(json!({
+        "implementation_hash": implementation, "struct_impl_hash": root,
+        "signature": {"roles": []},
+        "composed_mutation": {"scopes": scopes, "write": [component, name], "value": value},
+    })))
+}
+
+/// Model one scalar observation through an explicit shared parent projection.
+pub(super) fn composed_observation(
+    package: &Package,
+    implementation: &str,
+    checks: &[Value],
+    rules_by_contract: &BTreeMap<&str, Vec<&Value>>,
+    pins: Option<&CallPins<'_>>,
+) -> Result<Option<Value>> {
+    let Some(pins) = pins else { return Ok(None) };
+    if checks.iter().any(|check| {
+        check["rule_kind"] != "invariant"
+            || !matches!(check["check_boundary"].as_str(), Some("write" | "operation_exit"))
+    }) {
+        return Ok(None);
+    }
+    let row = &package.tables["functions"][implementation];
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    if signature["result"] != "I64"
+        || signature.get("callable_kind").is_some()
+        || signature.get("type_parameters").is_some()
+        || native::requires_unsafe_call(&package.manifest.language_version, &signature, row)
+    {
+        return Ok(None);
+    }
+    let Some([receiver]) = signature["parameters"].as_array().map(Vec::as_slice) else { return Ok(None) };
+    let Some((root, ReceiverMode::Shared)) = receiver_type(&receiver["type"]) else { return Ok(None) };
+    if receiver["name"] != "self" {
+        return Ok(None);
+    }
+    let Some(body) = row["canonical_body"].as_str().and_then(|source| syn::parse_str::<syn::Block>(source).ok())
+    else { return Ok(None) };
+    let [Stmt::Expr(Expr::Call(call), None)] = body.stmts.as_slice() else { return Ok(None) };
+    let Expr::Path(function) = call.func.as_ref() else { return Ok(None) };
+    if function.qself.is_some() || !function.path.is_ident("call") || call.args.len() != 3 {
+        return Ok(None);
+    }
+    let Expr::Reference(argument) = &call.args[2] else { return Ok(None) };
+    if argument.mutability.is_some() {
+        return Ok(None);
+    }
+    let Some(alias) = receiver_field(&argument.expr) else { return Ok(None) };
+    let declaration = native_record::declaration(package, root)?;
+    let Some(parent) = declaration.parents.iter().find(|parent| parent.name == alias) else { return Ok(None) };
+    let Ok(pin) = native::direct_pin(call) else { return Ok(None) };
+    if !pins.contains(&(pin.callee_impl_hash.as_str(), pin.required_contract_hash.as_str())) {
+        return Ok(None);
+    }
+    let Some(callee) = package.tables["functions"].get(&pin.callee_impl_hash) else { return Ok(None) };
+    let callee_signature = package.function_signature(callee).map_err(validation)?.typed;
+    let parent_declaration = native_record::declaration(package, &parent.struct_impl_hash)?;
+    if callee_signature["result"] != "I64"
+        || !parent_declaration.parents.is_empty()
+        || parent_declaration.fields.iter().any(|field| {
+            !matches!(&field.kind, MemberType::Scalar(kind) if supported_scalar(kind))
+        })
+    {
+        return Ok(None);
+    }
+    let Some(field) = shared_projection(
+        package, callee, &callee_signature, &parent.struct_impl_hash, &parent_declaration,
+    ) else { return Ok(None) };
+    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract)? else { return Ok(None) };
+    if scopes.iter().any(|scope| {
+        let contract = scope["contract_hash"].as_str().expect("exact state contract pin");
+        package.tables["contracts"][contract]["state_signature"]["compatibility"] != "static"
+    }) {
+        return Ok(None);
+    }
+    Ok(Some(json!({
+        "implementation_hash": implementation, "struct_impl_hash": root,
+        "signature": {"roles": []},
+        "composed_mutation": {"scopes": scopes, "observe": {
+            "reads": [[alias, field]], "callee_impl_hash": pin.callee_impl_hash,
+            "required_contract_hash": pin.required_contract_hash,
+        }},
+    })))
+}
+
+fn composed_invariant_scopes(
+    package: &Package,
+    root: &str,
+    rules_by_contract: &BTreeMap<&str, Vec<&Value>>,
+) -> Result<Option<Vec<Value>>> {
     let mut scopes = Vec::new();
     let mut pending = vec![(Vec::<String>::new(), root.to_owned())];
     while let Some((path, revision)) = pending.pop() {
@@ -213,11 +304,7 @@ pub(super) fn composed_mutation(
         }
         push_component_paths(&mut pending, path, declaration);
     }
-    Ok(Some(json!({
-        "implementation_hash": implementation, "struct_impl_hash": root,
-        "signature": {"roles": []},
-        "composed_mutation": {"scopes": scopes, "write": [component, name], "value": value},
-    })))
+    Ok(Some(scopes))
 }
 
 fn push_component_paths(

@@ -1628,8 +1628,9 @@ def exercise(executable, root, python):
         run_timing.scenario(check_c_exports, client, executable, root, python)
         run_timing.scenario(check_c_aggregate_exports, client, executable, root, python)
 
-    from state_composition_target import check_composed_constructor
+    from state_composition_target import check_composed_constructor, check_composed_parent_observer
     run_timing.scenario(check_composed_constructor, executable, root, python)
+    run_timing.scenario(check_composed_parent_observer, executable, root, python)
 
     from state_observation_target import check_state_observation
     run_timing.scenario(check_state_observation, executable, root, python)

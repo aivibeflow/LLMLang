@@ -1328,6 +1328,17 @@ impl Server {
                                 modeled.push((hash, checks));
                                 continue;
                             }
+                            if let Some(job) = state_verification::composed_observation(
+                                package, hash, &checks, &rules_by_contract, call_pins.get(hash),
+                            )? {
+                                let observation = &job["composed_mutation"]["observe"];
+                                let callee = observation["callee_impl_hash"].as_str().expect("exact callee pin");
+                                let required = observation["required_contract_hash"].as_str().expect("exact contract pin");
+                                modeled_calls.entry(hash).or_default().insert((callee.into(), required.into()));
+                                state_mutation_jobs.push(job);
+                                modeled.push((hash, checks));
+                                continue;
+                            }
                             if let Some(job) = state_verification::composed_mutation(
                                 package, hash, &checks, &rules_by_contract,
                             )? {
