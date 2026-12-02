@@ -678,7 +678,7 @@ fn evaluate_composed_mutation(
             result["check_boundary"] = json!("observation");
             result["write"] = Value::Null;
             result["writes"] = json!([]);
-            for key in ["reads", "callee_impl_hash", "required_contract_hash"] {
+            for key in ["reads", "parent_projection", "callee_impl_hash", "required_contract_hash"] {
                 result[key] = observation[key].clone();
             }
             result["step"] = json!(1);

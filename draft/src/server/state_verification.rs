@@ -245,16 +245,24 @@ pub(super) fn composed_observation(
     if argument.mutability.is_some() {
         return Ok(None);
     }
-    let Some(alias) = receiver_field(&argument.expr) else { return Ok(None) };
-    let declaration = native_record::declaration(package, root)?;
-    let Some(parent) = declaration.parents.iter().find(|parent| parent.name == alias) else { return Ok(None) };
+    let Some(mut read_path) = observation_parent_path(&argument.expr) else { return Ok(None) };
+    let mut revision = root.to_owned();
+    let mut parent_declaration = native_record::declaration(package, root)?;
+    let mut projection = Vec::new();
+    for alias in &read_path {
+        let Some(parent) = parent_declaration.parents.into_iter().find(|parent| &parent.name == alias) else {
+            return Ok(None);
+        };
+        revision = parent.struct_impl_hash;
+        parent_declaration = native_record::declaration(package, &revision)?;
+        projection.push(json!({"name": alias, "struct_impl_hash": revision}));
+    }
     let Ok(pin) = native::direct_pin(call) else { return Ok(None) };
     if !pins.contains(&(pin.callee_impl_hash.as_str(), pin.required_contract_hash.as_str())) {
         return Ok(None);
     }
     let Some(callee) = package.tables["functions"].get(&pin.callee_impl_hash) else { return Ok(None) };
     let callee_signature = package.function_signature(callee).map_err(validation)?.typed;
-    let parent_declaration = native_record::declaration(package, &parent.struct_impl_hash)?;
     if callee_signature["result"] != "I64"
         || !parent_declaration.parents.is_empty()
         || parent_declaration.fields.iter().any(|field| {
@@ -264,8 +272,9 @@ pub(super) fn composed_observation(
         return Ok(None);
     }
     let Some(field) = shared_projection(
-        package, callee, &callee_signature, &parent.struct_impl_hash, &parent_declaration,
+        package, callee, &callee_signature, &revision, &parent_declaration,
     ) else { return Ok(None) };
+    read_path.push(field);
     let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract)? else { return Ok(None) };
     if scopes.iter().any(|scope| {
         let contract = scope["contract_hash"].as_str().expect("exact state contract pin");
@@ -277,10 +286,24 @@ pub(super) fn composed_observation(
         "implementation_hash": implementation, "struct_impl_hash": root,
         "signature": {"roles": []},
         "composed_mutation": {"scopes": scopes, "observe": {
-            "reads": [[alias, field]], "callee_impl_hash": pin.callee_impl_hash,
-            "required_contract_hash": pin.required_contract_hash,
+            "reads": [read_path], "parent_projection": projection,
+            "callee_impl_hash": pin.callee_impl_hash, "required_contract_hash": pin.required_contract_hash,
         }},
     })))
+}
+
+/// Recognize a direct parent or two explicit parent segments rooted at `self`.
+fn observation_parent_path(expression: &Expr) -> Option<Vec<String>> {
+    if let Some(alias) = receiver_field(expression) {
+        return Some(vec![alias]);
+    }
+    let Expr::Field(field) = expression else {
+        return None;
+    };
+    let Member::Named(name) = &field.member else {
+        return None;
+    };
+    Some(vec![receiver_field(&field.base)?, name.to_string()])
 }
 
 fn composed_invariant_scopes(

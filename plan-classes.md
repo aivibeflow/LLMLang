@@ -103,14 +103,16 @@ overlapping aliases, writes through shared aliases, and indirect reborrows. Vali
 providers execute after fresh import at both optimization levels.
 
 A synchronous scalar observation can also call an exact pinned flat reader
-through a shared borrow of one explicitly named direct parent. The
-[composition fixture](draft/build/server/tests/state_composition_target.py)
-checks the enclosing and both parent invariants at that observation, with
-distinct paths for parents that share a declaration pin. The report and
+through a shared borrow of one direct parent or a chain of two named parent
+projections. The [composition fixture](draft/build/server/tests/state_composition_target.py)
+checks invariants for the complete receiver and its subobjects at that
+observation, with distinct paths for subobjects sharing a declaration pin. The report and
 receipts retain the selected read path and the exact implementation and
-required contract. The fixture checks proof reuse, refuses an observation
-through a local alias, and executes the reader at O0 and O3 after a fresh
-import.
+required contract, plus the exact declaration of each projection segment.
+This proof profile has one call, static invariants, an unchanged copyable
+receiver, a flat I64 reader, and no escaping references. The fixture checks
+proof reuse, refuses an observation through a local alias or embedded field,
+and executes both supported paths at O0 and O3 after a fresh import.
 
 **Implement.** Derive affected paths for embedded values, checked aliases, nested calls, and ownership projections. Include enclosing obligations that depend on a component. Place checks at a write, operation exit, or an earlier actual observation when applicable. Track exposure by callback, reference escape, shared publication, or suspension. A proven disjoint effect can run during private staging. Treat a missing foreign effect declaration conservatively. Use the shared callable-effect mechanism for suspension. Ordinary field access and method calls must use the same affected-state analysis.
 
