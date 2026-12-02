@@ -526,6 +526,7 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
                 || matches!(token, TokenTree::Literal(value) if value.to_string().ends_with("f80"))
                 || native_interfaces && matches!(token, TokenTree::Ident(name)
                     if name == "c_invoke" || name == "CFunction" || c_pointer_intrinsic(&name.to_string()).is_some()
+                        || super::native_region::intrinsic(&name.to_string())
                         || llmlang_spg::c_pointer_constructor(&name.to_string()))
         }) || nodes.windows(4).any(|path| {
             matches!(path, [TokenTree::Ident(owner), TokenTree::Punct(first),
@@ -1003,6 +1004,17 @@ impl VisitMut for SourceCalls<'_> {
             {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
+            }
+            if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && super::native_region::intrinsic(&name)
+            {
+                if let Err(error) = super::native_region::lower(
+                    self.package.expect("package native source"), &name, call,
+                ) {
+                    self.error.get_or_insert(error);
+                }
+                visit_mut::visit_expr_call_mut(self, call);
+                return;
             }
             if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && matches!(name.as_str(), "bind_method" | "call_bound")
@@ -1605,6 +1617,7 @@ struct RuntimeRequirements {
     host_pthreads: bool,
     local_tasks: bool,
     stackful: bool,
+    managed_regions: bool,
     libc_errno: bool,
     libc_raw_io: bool,
     requires_io_types: bool,
@@ -1876,6 +1889,17 @@ impl VisitMut for Lower<'_> {
         };
         let name = call_spelling(&callee.path);
         if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            if super::native_region::intrinsic(&name) {
+                match super::native_region::lower(self.package, &name, call) {
+                    Ok(lowered) => {
+                        self.requirements.requires_std = true;
+                        self.requirements.managed_regions = true;
+                        *expr = lowered;
+                    }
+                    Err(error) => { self.error.get_or_insert(error); }
+                }
+                return;
+            }
             match (name.as_str(), call.args.first()) {
                 ("bind_method", Some(receiver)) => {
                     let Expr::Closure(closure) = &call.args[1] else {
@@ -2793,6 +2817,9 @@ pub(super) fn lower(
             translation_unit.push_str(include_str!("native_fiber_stack.rs"));
             translation_unit.push_str("}\n");
         }
+    }
+    if requirements.managed_regions {
+        translation_unit.push_str(include_str!("native_region_runtime.rs"));
     }
     if llmlang_spg::float_kind(&package.manifest.language_version, "F16").is_some() {
         translation_unit.push_str(include_str!("native_small_float.rs"));

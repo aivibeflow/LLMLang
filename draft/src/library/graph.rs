@@ -96,6 +96,7 @@ pub enum Relation {
     Signature,
     RequiredContract,
     OwningContract,
+    ManagedDomain,
     Structure,
     StructureType,
     Caller,
@@ -493,6 +494,7 @@ impl Graph {
             };
             let mut outgoing = Vec::new();
             let body_records;
+            let region_pins;
             let mut references = object.row.references()?;
             if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 if let Row::Function(function) = &object.row {
@@ -500,6 +502,11 @@ impl Graph {
                         body_records = super::structure::body_record_pins(source)?;
                         for hash in &body_records {
                             references.pins.insert((Relation::Structure, "structures", hash));
+                        }
+                        region_pins = super::structure::managed_region_pins(source)?;
+                        for (domain, record) in &region_pins {
+                            references.pins.insert((Relation::ManagedDomain, "contracts", domain));
+                            references.pins.insert((Relation::Structure, "structures", record));
                         }
                     }
                 }

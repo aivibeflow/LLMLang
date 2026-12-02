@@ -1621,6 +1621,9 @@ def exercise(executable, root, python):
     from c_callback_target import check_c_callbacks
     run_timing.scenario(check_c_callbacks, executable, root, python)
 
+    from region_admission_target import check_region_admission
+    run_timing.scenario(check_region_admission, executable, root, python)
+
     from libc_io_target import check_libc_io
     run_timing.scenario(check_libc_io, executable, root, python)
 
