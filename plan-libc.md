@@ -67,9 +67,21 @@ The [hosted C fixture](draft/build/server/tests/libc_io_target.py)
 checks that writing to a pipe with no readers delivers `SIGPIPE` and
 returns `-1` with `EPIPE`. It runs the generated shared-library export
 and host libc as separate calls, checking that each failure sets only its
-own errno slot. The C client runs at `-O0` and `-O2` against unoptimized
-and optimized shared-library builds, respectively.
+own errno slot. On a nonblocking Linux pipe, both providers return zero
+for zero-length reads and writes and preserve both errno values. A
+positive read reports `EAGAIN` on an empty pipe with its writer open. A
+zero-length read preserves a queued byte for the subsequent positive
+read. Closing the writer after draining the pipe makes the positive
+read return EOF. The generated library and C client run at `O0` and
+`O3`.
 [RT-10 nonblocking pipe I/O](research/runtime-and-systems/RT-10/RT-10-POSIX-NONBLOCKING-PIPE-IO.md)
+
+The [signal fixture](draft/build/server/tests/fixtures/posix_interrupt_io.c)
+observes a blocked write on a full pipe before delivering a signal with
+restart disabled. The generated library and host C write both return
+`-1` with `EINTR` in their respective errno slots. The other slot and
+every previously queued byte retain their values. The C client and
+generated adapter run this control at `O0` and `O3`.
 
 ## 4. Integrate POSIX thread adapters
 
@@ -83,7 +95,12 @@ and optimized shared-library builds, respectively.
 
 The [hosted pthread profile](draft/build/server/README.md#hosted-pthread-adapters)
 documents the default-attribute adapters, their shared substrate and
-the C conformance fixture.
+the C conformance fixture. A live worker verifies that self-join returns
+`EDEADLK` before the joining thread claims the token. Its thread-local
+destructor then observes `ESRCH` for the claimed token while the main
+join waits for cleanup. Both errors preserve the result output and
+LLMLang `errno`. The generated adapter and C client run at `O0` and
+`O3`.
 
 ## 5. Integrate the single-thread coroutine runtime
 
@@ -94,6 +111,15 @@ the C conformance fixture.
 - A deterministic fixture interleaves two tasks at explicit suspension points and checks the order of visible effects and the preservation of task-local values.
 - Cancellation tests distinguish a request, task termination, and completed cleanup. The terminal result becomes observable only after required cleanup, and each owned resource is released once.
 - The compiler rejects suspension through a synchronous C entry point. A synchronous C callback completes on the originating thread and sees the expected context. [RT-10 async scheduling](research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-58-ASYNC-FUNCTION-TYPES-AND-SCHEDULING.md) · [RT-10 terminal settlement](research/runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md)
+
+The [local executor fixture](draft/build/server/tests/local_tasks_target.py)
+also calls independent C while a task is polling. C attempts a nested
+launch through the busy native scheduler and the generated C export.
+Both refuse the launch while preserving the address and value of the
+task's errno. The original task resumes after yielding to its peer
+and releases its owned guard once before the scheduler returns. The
+generated shared library, C bridge and native driver run at `O0` and
+`O3`.
 
 ## 6. Verify shared errno through FLS and the C ABI
 
