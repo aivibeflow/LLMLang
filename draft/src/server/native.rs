@@ -1108,7 +1108,10 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
-            if name == "builtin::task_local_with_i64" {
+            if matches!(
+                name.as_str(),
+                "builtin::task_local_with_i64" | "builtin::task_local_with_secondary_i64"
+            ) {
                 if let Err(error) = host_thread::check_task_local_callback(&mut call.args) {
                     self.error.get_or_insert(error);
                 }

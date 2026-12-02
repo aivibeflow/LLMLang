@@ -173,8 +173,9 @@ addresses and values across handoff, nested access to different keys,
 rejected reentry of the same key, and refusal to switch with either key
 borrowed. Each child starts with its own slots. The executor clears the
 slots before publishing terminal readiness. The opt-in
-`task_local_with_i64` builtin lends the primary slot to a synchronous source
-callback with restricted access to the dereferenced scalar. The
+`task_local_with_i64` and `task_local_with_secondary_i64` builtins lend the
+two fixed slots to synchronous source callbacks with restricted access
+to the dereferenced scalars. The
 [handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 checks task isolation, refused reentry and preserved FLS through migration.
 It rejects reference escape, suspension and forged wrappers. General

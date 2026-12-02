@@ -141,7 +141,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
     if fiber_local:
         if not host_threads:
             raise ValueError("fiber-local access requires hosted threads")
-        version += "-fls.1"
+        version += "-fls.2"
     if local_channel:
         if not host_threads:
             raise ValueError("local channels require hosted threads")
@@ -192,10 +192,11 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
              "{ builtin__task_cancel_movable_scope(scope) }"),
         ))
     if fiber_local:
-        declarations.append((
-            "task_local_with_i64", "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
-            "{ builtin__task_local_with_i64(callback) }",
-        ))
+        for name in ("task_local_with_i64", "task_local_with_secondary_i64"):
+            declarations.append((
+                name, "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
+                f"{{ builtin__{name}(callback) }}",
+            ))
     if local_channel:
         declarations.extend((
             ("task_channel_i64", "() -> TaskChannelI64",

@@ -268,6 +268,11 @@ impl Primitive {
                 "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
                 "borrow_the_active_task_i64_slot_for_one_synchronous_callback",
             ),
+            "task_local_with_secondary_i64" => (
+                "task_local_with_secondary_i64", &["callback"],
+                "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
+                "borrow_the_active_task_secondary_i64_slot_for_one_synchronous_callback",
+            ),
             "task_offload_i64" => (
                 "task_offload_i64", &["entry"],
                 "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
@@ -358,7 +363,8 @@ impl Primitive {
             "task_run_movable_scope_i64" if !matches!(arguments, [Some((1, _))]) => {
                 return Err(validation("movable scope requires a one-argument admission closure"));
             }
-            "task_local_with_i64" if !matches!(arguments, [Some((1, _))]) => {
+            "task_local_with_i64" | "task_local_with_secondary_i64"
+                if !matches!(arguments, [Some((1, _))]) => {
                 return Err(validation("task-local access requires a one-argument scoped callback"));
             }
             "task_offload_i64" | "task_offload_libc_i64" if arguments[0] != Some((0, true)) => {

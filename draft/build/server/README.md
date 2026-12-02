@@ -835,8 +835,8 @@ resumption, distinct task errno values, stack alignment, saved
 floating-point controls, guarded overflow and frame cleanup on both
 normal return and explicit cancellation.
 
-Publish with `--host-threads --fiber-local` to enable a single task-local
-`I64` value, initialized to zero on first access. The callback reads or
+Publish with `--host-threads --fiber-local` to enable two fixed task-local
+`I64` values, each initialized to zero on first access. The callback reads or
 assigns through its one scoped parameter and returns an `I64`.
 
 ```text
@@ -846,11 +846,14 @@ builtin::task_local_with_i64(|slot| {
 })
 ```
 
-The operation returns `Result<I64, FiberLocalError>`. Outside a task or
-during reentry, the callback is skipped and the call returns an error.
+Use `builtin::task_local_with_secondary_i64` with the same callback shape
+to access the second slot. Both operations return `Result<I64, FiberLocalError>`.
+Outside a task or during reentry into the same slot, the callback is skipped
+and the call returns an error. A synchronous helper can access the other slot
+while the first callback is active.
 The callback must finish synchronously. Access through the scoped
 parameter is limited to reading and assigning the dereferenced scalar.
-The value belongs to the task and is retained after worker handoff.
+Both values belong to the task and are retained after worker handoff.
 
 Publish the hosted builtins with `--blocking-offload` to enable
 `builtin::task_offload_i64(move || wrapper(arg)).await`. The zero-argument

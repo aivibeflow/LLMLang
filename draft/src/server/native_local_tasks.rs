@@ -813,6 +813,12 @@ mod __llmlang_local_tasks {
         fiber_local_with_i64(callback)
     }
 
+    pub fn task_local_with_secondary_i64(
+        callback: impl FnOnce(&mut i64) -> i64,
+    ) -> Result<i64, FiberLocalError> {
+        fiber_local_with_key_i64(FiberLocalI64Key::Secondary, callback)
+    }
+
     fn task_has_local_borrow(context: &TaskContext) -> bool {
         context.local_i64.slots.iter().any(|slot| slot.try_borrow().is_err())
     }
