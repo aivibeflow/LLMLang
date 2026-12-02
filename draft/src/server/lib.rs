@@ -1055,6 +1055,7 @@ impl Server {
             .find(|row| row["version"].as_str() == program.selection.version.as_deref())
             .and_then(|row| row["version_hash"].as_str());
         let mut edges = BTreeMap::<&str, Vec<&str>>::new();
+        let mut call_pins = BTreeMap::<&str, state_verification::CallPins<'_>>::new();
         for row in package.tables["verification_obligations"].values() {
             if row["kind"] == "call_compatibility" {
                 if let (Some(caller), Some(callee)) = (
@@ -1062,6 +1063,9 @@ impl Server {
                     row["callee_impl_hash"].as_str(),
                 ) {
                     edges.entry(caller).or_default().push(callee);
+                    if let Some(required) = row["caller_required_contract_hash"].as_str() {
+                        call_pins.entry(caller).or_default().insert((callee, required));
+                    }
                 }
             }
         }
@@ -1153,6 +1157,8 @@ impl Server {
                         }
                     }
                 }
+                let mut modeled = Vec::new();
+                let mut observed = BTreeMap::<&str, BTreeSet<(String, String)>>::new();
                 for &hash in &checked {
                     let checks = verification_report::structure_checks(
                         package, hash, &rules_by_contract,
@@ -1177,7 +1183,7 @@ impl Server {
                     }
                     if !checks.is_empty() {
                         state_checks.insert(hash);
-                        if let Some(body) = state_verification::extract(package, hash, &checks)? {
+                        if let Some(body) = state_verification::extract(package, hash, &checks, call_pins.get(hash))? {
                             let structure = &checks[0]["struct_impl_hash"];
                             let contract = checks[0]["contract_hash"].as_str().expect("state contract pin");
                             let mut job = json!({
@@ -1192,26 +1198,48 @@ impl Server {
                                     state_construction_jobs.push(job);
                                 }
                                 state_verification::Body::Mutation(mutation) => {
+                                    for step in mutation["steps"].as_array().into_iter().flatten() {
+                                        if let (Some(callee), Some(required)) = (
+                                            step["observe"]["callee_impl_hash"].as_str(),
+                                            step["observe"]["required_contract_hash"].as_str(),
+                                        ) {
+                                            observed.entry(hash).or_default().insert((callee.into(), required.into()));
+                                        }
+                                    }
                                     job["mutation"] = mutation;
                                     state_mutation_jobs.push(job);
                                 }
                             }
-                            // Keep callers gated until the checker can propagate
-                            // state and writes across call boundaries.
-                            for (&caller, callees) in &edges {
-                                if checked.contains(caller) && callees.contains(&hash) {
-                                    state_checks.insert(caller);
-                                    for check in &checks {
-                                        let mut check = check.clone();
-                                        check["implementation_hash"] = json!(caller);
-                                        check["callee_impl_hash"] = json!(hash);
-                                        check["reason"] = json!("the verifier cannot track contracted state across this call");
-                                        unsupported.push(check);
-                                    }
-                                }
-                            }
+                            modeled.push((hash, checks));
                         } else {
                             unsupported.extend(checks);
+                        }
+                    }
+                }
+                // Gate every incoming contracted-state call except the exact shared
+                // projections already proved at their call sites.
+                for (callee, checks) in modeled {
+                    for (&caller, callees) in &edges {
+                        if !checked.contains(caller) || !callees.contains(&callee) {
+                            continue;
+                        }
+                        if let (Some(pins), Some(observations)) = (call_pins.get(caller), observed.get(caller)) {
+                            let mut requirements = pins.iter().filter(|(hash, _)| *hash == callee).peekable();
+                            if requirements.peek().is_some() && requirements.all(|&(hash, contract)| {
+                                observations.iter().any(|(observed_hash, required)| {
+                                    observed_hash == hash && required == contract
+                                })
+                            }) {
+                                continue;
+                            }
+                        }
+                        state_checks.insert(caller);
+                        for check in &checks {
+                            let mut check = check.clone();
+                            check["implementation_hash"] = json!(caller);
+                            check["callee_impl_hash"] = json!(callee);
+                            check["reason"] = json!("the verifier cannot track contracted state across this call");
+                            unsupported.push(check);
                         }
                     }
                 }

@@ -1,10 +1,12 @@
 //! Extract the closed constructor and mutation fragments for state verification.
 
-use super::{native_record, validation, Package, Result};
+use super::{native, native_record, validation, Package, Result};
 use llmlang_spg::structure::{receiver_type, Declaration, MemberType, ReceiverMode};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::{Expr, Lit, Member, Stmt, UnOp};
+
+pub(super) type CallPins<'a> = BTreeSet<(&'a str, &'a str)>;
 
 pub(super) enum Body {
     Construction(Value),
@@ -15,6 +17,7 @@ pub(super) fn extract(
     package: &Package,
     implementation: &str,
     checks: &[Value],
+    pins: Option<&CallPins<'_>>,
 ) -> Result<Option<Body>> {
     let Some(first) = checks.first() else {
         return Ok(None);
@@ -71,7 +74,19 @@ pub(super) fn extract(
                 && receiver["name"] == "self"
                 && receiver_type(&receiver["type"]) == Some((hash, ReceiverMode::Exclusive)) =>
         {
-            Ok(mutation(statements, &declaration, parameters).map(Body::Mutation))
+            let observer = |call: &syn::ExprCall| {
+                observation(package, call, hash, &declaration, pins?)
+            };
+            Ok(mutation(statements, &declaration, parameters, observer).map(Body::Mutation))
+        }
+        (_, [_]) if checks.iter().any(|check| check["rule_kind"] == "invariant") => {
+            let Some(field) = shared_projection(package, row, &signature, hash, &declaration) else {
+                return Ok(None);
+            };
+            Ok(Some(Body::Mutation(json!({
+                "parameters": {},
+                "steps": [{"observe": {"reads": [[field]]}}]
+            }))))
         }
         _ => Ok(None),
     }
@@ -127,18 +142,95 @@ fn scalar_parameters(parameters: &[Value]) -> Option<BTreeMap<&str, &str>> {
         .collect()
 }
 
-fn mutation(statements: &[Stmt], declaration: &Declaration, parameters: &[Value]) -> Option<Value> {
+fn mutation(
+    statements: &[Stmt],
+    declaration: &Declaration,
+    parameters: &[Value],
+    observation: impl Fn(&syn::ExprCall) -> Option<Value>,
+) -> Option<Value> {
     let parameters = scalar_parameters(parameters)?;
     let steps = statements
         .iter()
         .map(|statement| {
-            let Stmt::Expr(Expr::Assign(write), _) = statement else {
-                return None;
-            };
-            assignment(write, declaration, &parameters)
+            match statement {
+                Stmt::Expr(Expr::Assign(write), _) => assignment(write, declaration, &parameters),
+                Stmt::Expr(Expr::Call(call), Some(_)) => observation(call),
+                _ => None,
+            }
         })
         .collect::<Option<Vec<_>>>()?;
-    Some(json!({"steps": steps, "parameters": parameters}))
+    steps.iter().any(|step| step.get("write").is_some())
+        .then(|| json!({"steps": steps, "parameters": parameters}))
+}
+
+fn shared_projection(
+    package: &Package,
+    row: &Value,
+    signature: &Value,
+    hash: &str,
+    declaration: &Declaration,
+) -> Option<String> {
+    let [receiver] = signature["parameters"].as_array()?.as_slice() else {
+        return None;
+    };
+    if receiver["name"] != "self"
+        || receiver_type(&receiver["type"]) != Some((hash, ReceiverMode::Shared))
+        || signature.get("callable_kind").is_some()
+        || signature.get("type_parameters").is_some()
+        || native::requires_unsafe_call(&package.manifest.language_version, signature, row)
+    {
+        return None;
+    }
+    let body: syn::Block = syn::parse_str(row["canonical_body"].as_str()?).ok()?;
+    let [statement] = body.stmts.as_slice() else {
+        return None;
+    };
+    let expression = match statement {
+        Stmt::Expr(Expr::Return(result), _) => result.expr.as_deref()?,
+        Stmt::Expr(expression, None) => expression,
+        _ => return None,
+    };
+    let field = receiver_field(expression)?;
+    (signature["result"] == field_kind(declaration, &field)?).then_some(field)
+}
+
+fn observation(
+    package: &Package,
+    call: &syn::ExprCall,
+    hash: &str,
+    declaration: &Declaration,
+    pins: &CallPins<'_>,
+) -> Option<Value> {
+    let Expr::Path(function) = call.func.as_ref() else {
+        return None;
+    };
+    if function.qself.is_some() || !function.path.is_ident("call") || call.args.len() != 3 {
+        return None;
+    }
+    let Expr::Reference(argument) = &call.args[2] else {
+        return None;
+    };
+    let Expr::Unary(reborrow) = argument.expr.as_ref() else {
+        return None;
+    };
+    if argument.mutability.is_some()
+        || !matches!(reborrow.op, UnOp::Deref(_))
+        || !matches!(reborrow.expr.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.is_ident("self"))
+    {
+        return None;
+    }
+    let pin = native::direct_pin(call).ok()?;
+    if !pins.contains(&(pin.callee_impl_hash.as_str(), pin.required_contract_hash.as_str())) {
+        return None;
+    }
+    let row = package.tables["functions"].get(&pin.callee_impl_hash)?;
+    let signature = package.function_signature(row).ok()?.typed;
+    let field = shared_projection(package, row, &signature, hash, declaration)?;
+    Some(json!({"observe": {
+        "reads": [[field]],
+        "callee_impl_hash": pin.callee_impl_hash,
+        "required_contract_hash": pin.required_contract_hash,
+    }}))
 }
 
 fn assignment(

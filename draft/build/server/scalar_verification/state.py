@@ -244,7 +244,7 @@ def verify_mutation(job, structure, deadline):
             if rule["check_boundary"] == boundary:
                 yield verify_rule(rule, old, new, writes, reads, step)
 
-    def verify_rule(rule, old, new, writes, reads, step):
+    def verify_rule(rule, old, new, writes, reads, step, observation=None):
         result = {
             "kind": "structure_mutation",
             "implementation_hash": job["implementation_hash"],
@@ -259,6 +259,12 @@ def verify_mutation(job, structure, deadline):
         }
         if step is not None:
             result["step"] = step
+        if observation is not None:
+            result["declared_boundary"] = result["check_boundary"]
+            result["check_boundary"] = "observation"
+            for pin in ("callee_impl_hash", "required_contract_hash"):
+                if pin in observation:
+                    result[pin] = observation[pin]
         if entry == z3.unknown:
             return {**result, "status": "UNKNOWN", "reason": entry_reason}
         if entry == z3.unsat:
@@ -284,6 +290,13 @@ def verify_mutation(job, structure, deadline):
     writes = []
     reads = []
     for step, assignment in enumerate(mutation["steps"], start=1):
+        if "observe" in assignment:
+            observation = assignment["observe"]
+            reads.extend(observation["reads"])
+            for rule in job["rules"]:
+                if rule["kind"] == "invariant":
+                    yield verify_rule(rule, after, after, [], observation["reads"], step, observation)
+            continue
         old = after.copy()
         field, = assignment["write"]
         value = assignment["value"]
@@ -296,7 +309,8 @@ def verify_mutation(job, structure, deadline):
         writes.append(assignment["write"])
         reads.extend(assignment["reads"])
         yield from verify_boundary("write", old, after, [assignment["write"]], assignment["reads"], step)
-    yield from verify_boundary("operation_exit", before, after, writes, reads)
+    if writes:
+        yield from verify_boundary("operation_exit", before, after, writes, reads)
 
 
 def mutations(jobs, structures, proofs=None):

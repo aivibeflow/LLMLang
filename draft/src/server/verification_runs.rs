@@ -242,13 +242,19 @@ fn project(
             continue;
         };
         if program.tables["functions"].contains_key(implementation) {
+            let mut context = json!({
+                "contract_hash": check["contract_hash"], "rule_hash": check["rule_hash"],
+                "check_boundary": check["check_boundary"], "check_kind": check["kind"],
+                "callee_impl_hash": check["callee_impl_hash"],
+                "step": check["step"], "writes": check["writes"], "reads": check["reads"],
+            });
+            if let Some(required) = check.get("required_contract_hash") {
+                context["required_contract_hash"] = required.clone();
+            }
             add(
                 json!({"kind": "structure_contract_check", "caller_impl_hash": implementation,
                        "struct_impl_hash": check["struct_impl_hash"]}),
-                json!({"contract_hash": check["contract_hash"], "rule_hash": check["rule_hash"],
-                       "check_boundary": check["check_boundary"], "check_kind": check["kind"],
-                       "callee_impl_hash": check["callee_impl_hash"],
-                       "step": check["step"], "writes": check["writes"], "reads": check["reads"]}),
+                context,
                 Check { status: check["status"].as_str().unwrap_or("UNSUPPORTED"), evidence: check },
             )?;
         }
