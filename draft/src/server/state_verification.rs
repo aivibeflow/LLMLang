@@ -192,7 +192,6 @@ pub(super) fn composed_mutation(
     }
 
     let mut scopes = Vec::new();
-    let mut transition_seen = false;
     let mut pending = vec![(Vec::<String>::new(), root.to_owned())];
     while let Some((path, revision)) = pending.pop() {
         let declaration = native_record::declaration(package, &revision)?;
@@ -201,11 +200,8 @@ pub(super) fn composed_mutation(
         }
         if let Some(contract) = declaration.contract_hash.as_deref() {
             let Some(rules) = rules_by_contract.get(contract) else { return Ok(None) };
-            for _ in rules.iter().filter(|rule| rule["kind"] == "transition") {
-                if transition_seen || !write_path.starts_with(&path) {
-                    return Ok(None);
-                }
-                transition_seen = true;
+            if !write_path.starts_with(&path) && rules.iter().any(|rule| rule["kind"] == "transition") {
+                return Ok(None);
             }
             scopes.push(json!({
                 "component_path": path, "struct_impl_hash": revision,

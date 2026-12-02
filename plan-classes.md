@@ -96,6 +96,11 @@ qualified parent path. It proves an operation-exit rule, reports a rejected
 write rule with the preceding and updated states, and checks the enclosing
 and component invariants independently.
 
+The same write can carry two transition rules at separate boundaries. The
+fixture checks independent outcomes and separate receipts. Writing zero
+preserves the sibling field and its operation-exit transition, but violates
+the monotonic write rule and blocks publication.
+
 The MCP state-contract fixture also checks per-contract static compatibility with Z3,
 including an exact role, a satisfying witness, conflicting rule hashes,
 and the recorded deferred and disabled modes.

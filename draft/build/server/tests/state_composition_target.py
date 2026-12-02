@@ -164,13 +164,16 @@ def check_composed_constructor(executable, root, python):
             ("deep_skipped", "0i64", "0i64", "self.left.base.amount = 1i64", "UNSUPPORTED", None),
             ("deep_transition_ok", "0i64", "0i64", "self.left.branch.base.amount = 1i64", "VERIFIED", None),
             ("deep_transition_violation", "0i64", "0i64", "self.left.branch.base.amount = 0i64", "REJECTED", []),
-            ("deep_transition_multiple", "0i64", "0i64", "self.left.branch.base.amount = 1i64", "UNSUPPORTED", None),
+            ("deep_transition_pair", "0i64", "0i64", "self.left.branch.base.amount = 1i64", "VERIFIED", None),
+            ("deep_transition_pair_violation", "0i64", "0i64", "self.left.branch.base.amount = 0i64", "REJECTED", []),
         ):
             name = f"composed_constructor_{variant}"
             workspace = client.call("create_package", {"name": name, "language_version": EDITION})
             deep = variant.startswith("deep_")
             transition_case = variant == "update_transition" or variant.startswith("deep_transition_")
-            transition_boundary = "write" if variant == "deep_transition_violation" else "operation_exit"
+            transition_pair = variant.startswith("deep_transition_pair")
+            transition_count = int(transition_case) + int(transition_pair)
+            transition_boundary = "write" if transition_pair or variant == "deep_transition_violation" else "operation_exit"
             diamond = deep or variant.startswith("diamond_")
             inherited = diamond or variant.startswith("parent_")
             component_pin = apex if deep else branch if diamond else part
@@ -217,8 +220,13 @@ def check_composed_constructor(executable, root, python):
                                       "right": {**left_amount, "state": "after"}},
                     }
                     outer_rules["rules"].append(transition)
-                    if variant == "deep_transition_multiple":
-                        outer_rules["rules"].append({**transition, "check_boundary": "write"})
+                    if transition_pair:
+                        outer_rules["rules"].append({
+                            "kind": "transition", "check_boundary": "operation_exit",
+                            "predicate": {"op": "binary", "operator": "eq",
+                                          "left": {**right_amount, "state": "before"},
+                                          "right": {**right_amount, "state": "after"}},
+                        })
                 receiver = json.dumps({"borrow": "exclusive", "type": f"Structure<{name}.Outer>"},
                                       separators=(",", ":"))
                 operations = [function("update", f"(self: {receiver}) -> Unit", f"{{ {update}; }}"),
@@ -261,8 +269,8 @@ def check_composed_constructor(executable, root, python):
                 mutation_checks = report["state_mutation_checks"]
                 assert reused["state_mutation_checks"] == mutation_checks, reused
                 if update is not None:
-                    assert reused["reused_state_checks"] >= 6 + transition_case, reused
-                    assert len(mutation_checks) == 3 + transition_case and all(
+                    assert reused["reused_state_checks"] >= 6 + transition_count, reused
+                    assert len(mutation_checks) == 3 + transition_count and all(
                         row["status"] == "VERIFIED" and row["root_struct_impl_hash"] == ids["outer"]
                         and row["implementation_hash"] == ids["update"]
                         and row["writes"] == [left_path] and row["reads"] == []
@@ -272,8 +280,12 @@ def check_composed_constructor(executable, root, python):
                     boundaries = {((), "write", 1), (left_component, "operation_exit", None),
                                   (right_component, "operation_exit", None)}
                     if transition_case:
-                        proved_transition, = [row for row in mutation_checks if row["rule_kind"] == "transition"]
-                        assert proved_transition["component_path"] == [] and proved_transition["check_boundary"] == "operation_exit"
+                        proved_transitions = [row for row in mutation_checks if row["rule_kind"] == "transition"]
+                        assert len(proved_transitions) == transition_count, proved_transitions
+                        assert all(row["component_path"] == [] and row["contract_hash"] == ids["outer_rules"]
+                                   for row in proved_transitions), proved_transitions
+                        expected_boundaries = {"operation_exit", "write"} if transition_pair else {"operation_exit"}
+                        assert {row["check_boundary"] for row in proved_transitions} == expected_boundaries, proved_transitions
                         boundaries.add(((), "operation_exit", None))
                     assert {(tuple(row["component_path"]), row["check_boundary"], row.get("step"))
                             for row in mutation_checks} == boundaries, mutation_checks
@@ -292,6 +304,11 @@ def check_composed_constructor(executable, root, python):
                     assert {tuple(row["context"]["component_path"]) for row in mutation_receipts} == {
                         (), left_component, right_component,
                     }, mutation_receipts
+                    if transition_pair:
+                        transitions = [row for row in mutation_receipts if row["check"].get("rule_kind") == "transition"]
+                        assert {(row["context"]["rule_hash"], row["context"]["check_boundary"])
+                                for row in transitions} == {(row["rule_hash"], row["check_boundary"])
+                                                            for row in proved_transitions}, transitions
                 continue
             if status == "UNSUPPORTED":
                 assert verified["failures"] and all(failure["kind"] == "unsupported-state-contract"
@@ -329,6 +346,10 @@ def check_composed_constructor(executable, root, python):
                         assert evidence["before"][other] == evidence["after"][other] == 0, evidence
                         assert all(row["status"] == "VERIFIED" for row in report["state_mutation_checks"]
                                    if row["rule_kind"] == "invariant"), report
+                        if transition_pair:
+                            outcomes = {(row["check_boundary"], row["status"]) for row in report["state_mutation_checks"]
+                                        if row["rule_kind"] == "transition"}
+                            assert outcomes == {("operation_exit", "VERIFIED"), ("write", "REJECTED")}, report
                     else:
                         assert evidence["writes"] == [right_path], evidence
                         field = ".".join(right_path)
