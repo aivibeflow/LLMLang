@@ -144,14 +144,6 @@ pub(super) fn operation(
     if model.primitive.strip_prefix("builtin__") != Some(operation) {
         return Ok(None);
     }
-    if let Some(simd) = super::simd::operation(operation) {
-        simd.validate(package, row)?;
-        let source = row["canonical_body"].as_str().unwrap_or_default();
-        let primitives = native::primitive_references(source)?;
-        if primitives.len() != 1 || !primitives.contains(&model.primitive) {
-            return Err(super::validation("SIMD wrapper does not match its registered primitive"));
-        }
-    }
     native::validate_io_primitive(package, row, operation)?;
     Ok(native::source_operation(operation))
 }
@@ -181,7 +173,6 @@ pub(super) fn resolve<'a>(
         include_str!("native_small_float.rs"),
         include_str!("native_f80.rs"),
         include_str!("native_simd.rs"),
-        include_str!("simd.rs"),
         include_str!("atomic.rs"),
         include_str!("native_atomic_runtime.rs"),
         include_str!("host_thread.rs"),
@@ -202,6 +193,12 @@ pub(super) fn resolve<'a>(
             BTreeSet::from(["c_import".into()])
         } else if let Some(source) = function["canonical_body"].as_str() {
             let mut names = native::primitive_references(source)?;
+            if native::uses_register_asm(source) {
+                names.insert("register_asm".into());
+            }
+            if native::uses_cpu_supports(source) {
+                names.insert("cpu_supports".into());
+            }
             if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && native::uses_unsafe_source(source)
             {
@@ -262,9 +259,6 @@ pub(super) fn resolve<'a>(
                 "calls": calls,
             });
             if let Some(entry) = model {
-                if let Some(simd) = primitive.strip_prefix("builtin__").and_then(super::simd::operation) {
-                    simd.validate(package, function)?;
-                }
                 let floating = single_primitive
                     && entry.effects.is_empty()
                     && entry.requires.is_empty()
@@ -302,6 +296,14 @@ pub(super) fn resolve<'a>(
                     Some(("llmlang-c-import-boundary/v1", json!({
                         "declaration": function["c_import"],
                         "correspondence": "requires provider prototype and behavioral assumptions",
+                    })))
+                } else if primitive == "register_asm" {
+                    Some(("llmlang-register-asm-boundary/v1", json!({
+                        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template",
+                    })))
+                } else if primitive == "cpu_supports" {
+                    Some(("llmlang-cpu-supports-boundary/v1", json!({
+                        "correspondence": "requires an accurate report of the current process's CPU capabilities",
                     })))
                 } else if primitive == "unsafe_source" {
                     Some(("llmlang-unsafe-source-boundary/v1", json!({

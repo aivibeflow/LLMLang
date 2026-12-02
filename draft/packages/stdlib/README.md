@@ -1,6 +1,6 @@
 # Standard library
 
-Import `builtin` version `0.3.4` before this package.
+Import `builtin` version `0.3.5` before this package.
 
 ## Source helpers
 
@@ -11,7 +11,7 @@ Import `builtin` version `0.3.4` before this package.
 
 ## Synchronous file I/O
 
-Version `0.6.3` exports the [synchronous file interface](../../RFC.md#synchronous-file-io)
+Version `0.6.4` exports the [synchronous file interface](../../RFC.md#synchronous-file-io)
 for hosted Linux x86-64. Call the operations as `stdlib::io::open`,
 `stdlib::io::read`, `stdlib::io::write`, `stdlib::io::seek`,
 `stdlib::io::close`, `stdlib::io::read_exact`, and `stdlib::io::write_all`.

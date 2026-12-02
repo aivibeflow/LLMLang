@@ -1,102 +1,28 @@
     pub(super) fn verify() {
-        for x in 0..=u8::MAX {
-            for y in 0..=u8::MAX {
-                let a = Vector(core::array::from_fn(|i| x.wrapping_add(i as u8)));
-                let b = Vector(core::array::from_fn(|i| y.wrapping_sub(3 * i as u8)));
-                let sum: [u16; 16] = core::array::from_fn(|i| u16::from(a.0[i]) + u16::from(b.0[i]));
-                assert_eq!(simd_add_wrap_u8x16(a, b).0, sum.map(|value| value as u8));
-                assert_eq!(simd_add_sat_u8x16(a, b).0, sum.map(|value| value.min(255) as u8));
-            }
-        }
-        for x in [i16::MIN, -32767, -1, 0, 1, 32766, i16::MAX] {
-            for y in [i16::MIN, -32767, -1, 0, 1, 32766, i16::MAX] {
-                let sum = i32::from(x) + i32::from(y);
-                let a = simd_splat_i16x8(x);
-                let b = simd_splat_i16x8(y);
-                assert_eq!(simd_add_wrap_i16x8(a, b).0, [sum as i16; 8]);
-                assert_eq!(simd_add_sat_i16x8(a, b).0, [sum.clamp(-32768, 32767) as i16; 8]);
-            }
-        }
-
-        let a = Vector([i32::MIN, i32::MAX, 0x33333333, -1]);
-        let b = Vector([1, -1, 3, 42]);
-        assert_eq!(simd_add_wrap_i32x4(a, b).0, core::array::from_fn(|i| {
-            (i64::from(a.0[i]) + i64::from(b.0[i])) as i32
-        }));
-        for control in 0..=u8::MAX {
-            let lane = |i| usize::from((control / 4u8.pow(i as u32)) % 4);
-            assert_eq!(simd_shuffle_i32x4(a, control).0, core::array::from_fn(|i| a.0[lane(i)]));
-            assert_eq!(simd_shufps_bits_i32x4(a, b, control).0, [
-                a.0[lane(0)], a.0[lane(1)], b.0[lane(2)], b.0[lane(3)],
-            ]);
-        }
-        assert_eq!(simd_shuffle_i32x4_const::<0x1b>(a).0, [a.0[3], a.0[2], a.0[1], a.0[0]]);
-        assert_eq!(simd_shufps_bits_i32x4_const::<0x1b>(a, b).0, [a.0[3], a.0[2], b.0[1], b.0[0]]);
-
         let actual = features();
         if let Ok(expected) = std::env::var("LLMLANG_TEST_SSE_FEATURES") {
             assert_eq!(actual & !READY, expected.parse::<u8>().unwrap());
-        }
-        for selected in [0, actual] {
-            let product = core::array::from_fn(|i| (i64::from(a.0[i]) * i64::from(b.0[i])) as i32);
-            assert_eq!(pmulld(a, b, selected).0, product);
-            assert_eq!(crc32c(0, 0x12345678, selected), 0xfa745634);
-            assert_eq!(!crc32c(!0, u32::from_le_bytes(*b"1234"), selected), 0xf63af4ee);
-            let source = Vector(core::array::from_fn(|i| i as u8 + 10));
-            for mask in 0..=u8::MAX {
-                let control = Vector(core::array::from_fn(|i| mask.wrapping_add(i as u8 * 7)));
-                let expected = control.0.map(|byte| if byte >= 128 { 0 } else { 10 + byte % 16 });
-                assert_eq!(pshufb(source, control, selected).0, expected);
-            }
-            for index in 0..64 {
-                for width in 1..=64 - index {
-                    let word = 0xf654_32ff_1200_ffea_u64;
-                    let expected = ((u128::from(word) >> index) % (1u128 << width)) as u64;
-                    assert_eq!(
-                        try_extrq(word, index, width, selected),
-                        (selected & SSE4A != 0).then_some(expected),
-                    );
-                }
-            }
-            let transport = |words: [u64; 2]| Vector(core::array::from_fn(|i| {
-                (words[i / 2] >> ((i % 2) * 32)) as i32
-            }));
-            for (x, y, expected) in [
-                ([1.0f64.to_bits(), 2.0f64.to_bits()], [3.0f64.to_bits(), 4.0f64.to_bits()],
-                 [3.0f64.to_bits(), 7.0f64.to_bits()]),
-                ([(-0.0f64).to_bits(); 2], [1, 1], [(-0.0f64).to_bits(), 2]),
-                ([f64::INFINITY.to_bits(), f64::NEG_INFINITY.to_bits()], [0xfff0_0000_0000_0001, 0],
-                 [0x7ff8_0000_0000_0000; 2]),
-            ] {
-                assert_eq!(haddpd(transport(x), transport(y), selected), transport(expected));
-            }
-            let mut original = 0u32;
-            let mut observed = 0u32;
-            // Host context with FTZ/DAZ, downward rounding and a sticky flag.
-            let host = 0xbfc1u32;
-            unsafe {
-                core::arch::asm!("stmxcsr [{}]", in(reg) &mut original);
-                core::arch::asm!("ldmxcsr [{}]", in(reg) &host);
-            }
-            let sum = haddpd(transport([1, 1]), transport([1, 1]), selected);
-            unsafe {
-                core::arch::asm!("stmxcsr [{}]", in(reg) &mut observed);
-                core::arch::asm!("ldmxcsr [{}]", in(reg) &original);
-            }
-            assert_eq!(observed, host);
-            assert_eq!(sum, transport([2, 2]));
         }
         verify_blocks();
         println!("SIMD results verified with optional CPU flags {:#04x}", actual & !READY);
     }
 
+    #[inline]
+    fn reference_paddusb(a: Vector<u8, 16>, b: Vector<u8, 16>) -> Vector<u8, 16> {
+        Vector(unsafe {
+            core::mem::transmute(_mm_adds_epu8(
+                core::mem::transmute(a.0), core::mem::transmute(b.0),
+            ))
+        })
+    }
+
     fn simd_buffer(source: &[u8], output: &mut [u8]) {
         assert_eq!(source.len(), output.len());
         let full = source.len() / 16 * 16;
-        let increment = simd_splat_u8x16(10);
+        let increment = Vector::from_array([10u8; 16]);
         for (input, destination) in source[..full].chunks_exact(16).zip(output[..full].chunks_exact_mut(16)) {
-            let input = simd_load_u8x16(input.try_into().unwrap());
-            simd_store_u8x16(destination.try_into().unwrap(), simd_add_sat_u8x16(input, increment));
+            let input = Vector::from_array(*<&[u8; 16]>::try_from(input).unwrap());
+            destination.copy_from_slice(&reference_paddusb(input, increment).to_array());
         }
         for (input, destination) in source[full..].iter().zip(&mut output[full..]) {
             *destination = input.saturating_add(10);
@@ -117,15 +43,15 @@
         for offset in 0..8 {
             let source = [i16::MIN; 16];
             let mut destination = [10i16; 16];
-            simd_store_i16x8((&mut destination[offset..offset+8]).try_into().unwrap(),
-                             simd_load_i16x8(source[offset..offset+8].try_into().unwrap()));
+            let block = Vector::from_array(*<&[i16; 8]>::try_from(&source[offset..offset+8]).unwrap());
+            destination[offset..offset+8].copy_from_slice(&block.to_array());
             assert!(destination[offset..offset+8].iter().all(|&lane| lane == i16::MIN));
         }
         for offset in 0..4 {
             let source = [i32::MAX; 8];
             let mut destination = [0i32; 8];
-            simd_store_i32x4((&mut destination[offset..offset+4]).try_into().unwrap(),
-                             simd_load_i32x4(source[offset..offset+4].try_into().unwrap()));
+            let block = Vector::from_array(*<&[i32; 4]>::try_from(&source[offset..offset+4]).unwrap());
+            destination[offset..offset+4].copy_from_slice(&block.to_array());
             assert!(destination[offset..offset+4].iter().all(|&lane| lane == i32::MAX));
         }
         guard_pages();
@@ -147,9 +73,9 @@
             assert_eq!(mprotect(writable.cast(), size, 3), 0);
             for start in [writable, writable.add(size - 16)] {
                 let block = &mut *start.cast::<[u8; 16]>();
-                simd_store_u8x16(block, simd_splat_u8x16(250));
-                let input = simd_load_u8x16(block);
-                simd_store_u8x16(block, simd_add_sat_u8x16(input, simd_splat_u8x16(10)));
+                *block = [250; 16];
+                let input = Vector::from_array(*block);
+                *block = reference_paddusb(input, Vector::from_array([10u8; 16])).to_array();
                 assert_eq!(*block, [255; 16]);
             }
             assert_eq!(munmap(page.cast(), size * 3), 0);

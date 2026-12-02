@@ -241,9 +241,9 @@ underflow. Signed zeros compare equal. A NaN compares unequal to every
 value, and ordered comparisons with a NaN are false. Unary negation
 flips the sign bit and preserves the remaining bits.
 
-For `F16`, `F8E4M3FN`, and `F8E5M2`, the corresponding `builtin::from_f32_*` interface and
+For `F16`, `F8E4M3FN`, and `F8E5M2`, the corresponding `libm::from_f32_*` interface and
 `builtin::from_f64_*` round directly to the destination format.
-`builtin::to_f32_*` and `builtin::to_f64_*` widen finite values exactly and
+`libm::to_f32_*` and `builtin::to_f64_*` widen finite values exactly and
 preserve signed zero and infinities. A widened NaN remains a NaN.
 
 For `F80`, `builtin::from_<format>_f80` widens and
@@ -282,7 +282,8 @@ widening and the proof-only conversion.
 Arithmetic in `F32` and `F64` uses IEEE overflow rules and leaves the
 sign and payload of arithmetic NaNs unspecified. The Linux x86-64 draft
 backend uses native binary32 and binary64, a 16-bit storage word for
-`F16`, and eight-bit words for FP8 with software operations. It uses a
+`F16`, and eight-bit words for FP8 with software operations. Optional
+F16C paths implement binary32 conversions and binary16 square root. It uses a
 ten-byte Rust wrapper and x87 instructions for `F80`. Each x87 operation
 saves the caller's x87 state and uses 64-bit significand precision,
 nearest-even rounding, and masked exceptions. It stores an extended
@@ -301,6 +302,40 @@ nonzero arguments and NaNs. Format suffixes are `_f64`, `_f32`, `_f16`,
 LLMLang interfaces. The `F80` aliases are `fabsl`, `copysignl`, `truncl`,
 `floorl`, `ceill`, `roundevenl`, and `sqrtl`.
 
+### Standards conformance and omitted guarantees
+
+The current profile specifies result values and encodings for the
+operations defined here. It does not claim full IEEE 754 conformance,
+full OFP8 API coverage, or C floating-point-environment compatibility.
+
+| Area | Current guarantee and boundary |
+| --- | --- |
+| Rounding directions | Arithmetic and numeric conversion use nearest-even as specified above. Integral rounding functions select their named direction. LLMLang exposes no dynamic rounding-mode control and provides no guarantee for a caller-supplied non-default environment. The native F32 and F64 paths assume the default rounding direction and gradual underflow. In particular, native SSE operations can be affected by MXCSR rounding, flush-to-zero, or denormals-are-zero settings installed outside LLMLang. |
+| Exception status and traps | LLMLang exposes no sticky flags, flag read or clear API, exception masks, or trap policy. In particular, invalid operation, division by zero, overflow, underflow, and inexact have no specified observable status, including for signaling NaN inputs. There is no guarantee about detecting tininess before or after rounding. An incidental processor flag on a native path is outside the contract. |
+| NaN representation | Bit reinterpretation and sign-bit operations have their stated bit-preservation rules. Integral rounding passes non-finite bits through. Arithmetic and conversion use the stated canonical NaNs for small destinations. Widening NaN guarantees classification, and general F32 and F64 arithmetic does not specify a NaN sign or payload. There is no general signaling-NaN flag or payload propagation guarantee. |
+| Extended precision | F80 uses canonical x87 extended encodings and its own explicit conversion rules. Noncanonical x87 encodings, a public wire representation, and compatibility with a foreign `long double` ABI are outside its contract. See [ADR-047](adr/047-x87-extended-floating-point.md). |
+| FP8 | OFP8 supplies the E4M3 and E5M2 encodings and conversion rules. LLMLang exposes the non-saturating profile and defines FP8 arithmetic, square root, and F64 conversions separately. No equivalence is promised to a saturating implementation or to another FP8 encoding. |
+| Operation coverage and interoperability | The specified operation set does not include IEEE decimal formats, a complete IEEE operation suite such as `totalOrder` or explicit fused multiply-add, or correctly rounded transcendental functions. C-style aliases provide LLMLang bindings. They do not specify a C ABI, `errno`, interoperability with `fenv.h`, or equivalent constant evaluation, promotions, and intermediate precision in other languages. |
+
+The distinction is observable on Linux x86-64. The F16C conversion and
+square-root blocks use a local nearest-even environment where needed and
+restore MXCSR. For example, `sqrt_f16(-1)` constructs a quiet NaN without
+signaling invalid, and `sqrt_f16(2)` returns a rounded F16 without publishing
+an inexact flag. The integer fallback likewise supplies the result without
+publishing those flags. The x87 F80 arithmetic and math paths restore the
+caller's x87 state. The F32 and F64 square roots lower to scalar SSE
+instructions, whose hardware status effects are outside the LLMLang
+contract. Packed binary64 horizontal addition has its own fixed local
+environment and MXCSR restoration rule. See [ADR-049](adr/049-simd-through-builtin.md).
+
+Bitwise agreement with another implementation requires matching the
+format, rounding points and directions, underflow and overflow policy,
+and relevant NaN and signed-zero rules. The native execution tests
+exercise the supported target and cases. They do not certify another
+platform, the full standard environments, or another language runtime.
+Proof claims remain limited to the supported fragment in
+[ADR-044](adr/044-floating-point-contract-verification.md).
+
 ### Fixed-width vector operations
 
 Language version `1.5.7.0.0` admits `Vector<U8,16>`,
@@ -315,9 +350,8 @@ the fixed-size array reference type. A slice kernel handles only full
 blocks with those interfaces and processes the remainder lane by lane.
 
 `libm` exports the portable vector API, including the block transfers
-used in numeric kernels. Any package with a `builtin` dependency can
-call its typed interfaces under the ordinary binding rules. Only
-`builtin` implementations can reference raw `builtin__simd_*` primitives.
+used in numeric kernels. Packages call the typed `libm` interfaces
+under the ordinary binding rules.
 The first portable catalog supplies splats, loads, stores and wrapping
 addition for each shape, signed saturating addition for `I16×8`,
 unsigned saturating addition for `U8×16`, and an `I32×4` shuffle.
@@ -326,23 +360,89 @@ Saturation clamps to the lane's signed or unsigned range. Shuffle
 control is an unsigned byte. Output lane `i` selects input lane
 `(control >> (2*i)) & 3`.
 
-| Additional builtin form | Required native feature | Contract |
+| Additional library form | Required native feature | Contract |
 | --- | --- | --- |
-| `simd_shufps_bits_i32x4` | SSE | Select low two lanes from the first operand and high two from the second using the packed two-bit selectors. Preserve all bits. |
-| `simd_haddpd_bits_i32x4` | SSE3 | Transport two binary64 values per input as low word then high word. Return the two per-input sums in the same layout. Round to nearest-even, keep subnormals and use positive canonical quiet NaN. Preserve the caller's floating-point environment. |
-| `simd_pshufb_u8x16` | SSSE3 | Zero lanes whose selector has bit 7 set. Otherwise index the source by the low four bits. |
-| `simd_mul_wrap_i32x4` | SSE4.1 | Multiply corresponding lanes modulo 2³². |
-| `simd_crc32c_u32` | SSE4.2 | Update an accumulator from the least significant byte first using reflected polynomial `0x82f63b78` without complements. |
-| `simd_try_extrq_u64` | AMD SSE4a | Return `Some(field)` if SSE4a is available, index is below 64, and width is in `1..=64-index`. Otherwise return `None`. |
+| `libm::simd_shufps_bits_i32x4` | SSE | Select low two lanes from the first operand and high two from the second using the packed two-bit selectors. Preserve all bits. |
+| `libm::simd_haddpd_bits_i32x4` | SSE3 | Transport two binary64 values per input as low word then high word. Return the two per-input sums in the same layout. Round to nearest-even, keep subnormals and use positive canonical quiet NaN. Preserve the caller's floating-point environment. |
+| `libm::simd_pshufb_u8x16` | SSSE3 | Zero lanes whose selector has bit 7 set. Otherwise index the source by the low four bits. |
+| `libm::simd_mul_wrap_i32x4` | SSE4.1 | Multiply corresponding lanes modulo 2³². |
+| `libm::simd_crc32c_u32` | SSE4.2 | Update an accumulator from the least significant byte first using reflected polynomial `0x82f63b78` without complements. |
 
 The `libm::simd_extrq_u64` LLMLang function takes a `U64` word, a
 `U8` index, and a `U8` length and returns the field in the low bits
 of a `U64`. It uses the low six bits of the index and length, treats
-zero length as 64, and clamps the width to the remaining bits. It calls
-`builtin::simd_try_extrq_u64` and uses a shift and mask on `None`. The
-hardware primitive validates its inputs and checks the cached SSE4a
-feature before entering the isolated assembly function. Its contract is
-reported as a scoped native assumption.
+zero length as 64, and clamps the width to the remaining bits.
+It branches on `cpu_supports("sse4a")` and uses a shift and mask on the
+fallback path.
+
+On Linux x86-64, a SIMD edition supports `cpu_supports(feature) -> Bool`.
+The argument is one of the case-sensitive string literals `"sse2"`,
+`"sse3"`, `"ssse3"`, `"sse4.1"`, `"sse4.2"`, `"sse4a"`, or `"f16c"`.
+SSE2 is guaranteed by the target. For other features the result is
+read from the process-wide, thread-safe CPUID cache. In particular,
+SSE4a is bit 6 of ECX in extended leaf `0x80000001` and is
+unavailable if that leaf is absent. Other feature names and nonliteral
+arguments are rejected.
+
+The F16C query requires CPUID support for F16C, AVX, XSAVE and OSXSAVE,
+and checks XCR0 for XMM and YMM state. Callers establish support before
+using `asm_xmm_f16c(template, value)`. The admitted templates are
+`"vcvtph2ps"` (F16 to F32), `"vcvtps2ph"` (F32 to F16), and
+`"vcvtph2ps; sqrtss; vcvtps2ph"` (F16 to F16). The library removes NaNs
+before invoking a template and handles negative square-root inputs by
+bits. The widening template takes non-NaN, non-subnormal inputs for
+portable behavior with denormal-input modes. Narrowing and square root
+use nearest-even rounding with gradual
+underflow and masked exceptions, restoring MXCSR on return.
+
+The Linux x86-64 form `asm_xmm_u64(template, dst, src) -> U64` places
+both operands in the low halves of XMM registers. The upper halves are
+zero, `dst` is read and written, and `src` is read. The literal
+Intel-syntax templates are `"pxor {dst}, {src}"` and
+`"extrq {dst}, {src}"`. They preserve flags and require no memory
+operands or stack access. The expression executes the instruction
+directly and returns the low half of `dst`. `PXOR` uses baseline SSE2.
+Before executing `EXTRQ`, the caller must establish SSE4a support and
+construct a valid control. The low six bits encode the width, with zero
+denoting 64, and bits 8 through 13 encode the index. The caller must
+clear the other bits and ensure the index plus the width is at most 64.
+Verification records the feature query and assembly as scoped native
+assumptions.
+
+For packed arithmetic, `asm_xmm_v128(template, dst, src)` follows the
+same register and effect rules and returns the full destination vector.
+Both inputs and the result have the vector type selected by the literal
+template. The forms `"paddb {dst}, {src}"` and
+`"paddusb {dst}, {src}"` use `Vector<U8,16>`.
+The forms `"paddw {dst}, {src}"` and `"paddsw {dst}, {src}"` use
+`Vector<I16,8>`. The form `"paddd {dst}, {src}"` uses `Vector<I32,4>`.
+All five forms run on baseline SSE2. `libm` implements its wrapping and
+saturating additions through these insertions.
+
+The vector form also accepts `"pshufb {dst}, {src}"` for `Vector<U8,16>`
+and `"pmulld {dst}, {src}"` for `Vector<I32,4>`. The form
+`asm_reg_u32("crc32 {dst:e}, {src:e}", dst, src) -> U32` uses two 32-bit
+general-purpose registers and returns the updated destination.
+The inserts execute directly. The `libm` callers guard them with
+`cpu_supports("ssse3")`, `cpu_supports("sse4.1")`, and
+`cpu_supports("sse4.2")`, respectively. The fallback paths use LLMLang
+byte selection, per-lane multiplication reduced modulo 2³², and
+bitwise Castagnoli reduction.
+
+Splats and block transfers use `vector_from_array` and `vector_to_array`
+on the three supported concrete array shapes. The conversions preserve
+lane order and values. A load copies its shared array and a store
+assigns an entire array through its exclusive borrow. The shuffle
+bodies select lanes using the control byte, and the backend can emit
+a packed shuffle when the control is constant.
+
+For vectors carrying two binary64 values as `Vector<I32,4>`, the
+register form admits `unpcklpd`, `unpckhpd`, `addpd`, and `haddpd`
+with the same operand spelling. The addition forms save and restore
+MXCSR around the instruction and use nearest-even rounding with
+gradual underflow and masked exceptions. The library guards
+`HADDPD` with `cpu_supports("sse3")` and uses unpack plus `ADDPD`
+on baseline SSE2. Both result lanes are canonicalized in LLMLang.
 
 The draft Linux x86-64 baseline guarantees SSE2 and XMM preservation.
 Optional features are detected individually and cached with thread-safe
@@ -956,8 +1056,8 @@ digest binds the model to the wrapper, runtime sources, target and language
 definition. The runtime digest hashes the compact JSON tuple of
 `llmlang-primitive-runtime/v3` followed by the UTF-8 source texts of
 `native.rs`, `native_runtime.rs`, `native_runtime_std.rs`,
-`native_io.rs`, `native_small_float.rs`, `native_f80.rs`, `native_simd.rs`, and
-`simd.rs`, in that order.
+`native_io.rs`, `native_small_float.rs`, `native_f80.rs`, and `native_simd.rs`,
+in that order.
 An unmatched primitive reports `UNSUPPORTED` and blocks
 publication. Scalar failure has checked language semantics.
 
@@ -1573,7 +1673,7 @@ integration targets mediated logical read bytes.
 - [ADR-046 — Define parametric user functions (proposed)](adr/046-generic-user-functions.md)
 - [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md)
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
-- [ADR-049 — Expose portable SIMD through builtin primitives](adr/049-simd-through-builtin.md)
+- [ADR-049 — Expose portable SIMD through libm](adr/049-simd-through-builtin.md)
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
 - [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
 - [ADR-052 — Define ownership and the shared-memory model (proposed)](adr/052-ownership-and-memory-model.md)

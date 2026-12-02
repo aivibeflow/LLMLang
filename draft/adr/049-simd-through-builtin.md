@@ -1,4 +1,4 @@
-# ADR-049 — Expose portable SIMD through builtin primitives
+# ADR-049 — Expose portable SIMD through libm
 
 - **Status** — Accepted
 - **Accepted** — 2026-11-30
@@ -11,7 +11,7 @@
 
 Kernels for pixels, audio samples, and fixed-width integer buffers often apply the same operation to independent elements. SSE2 can perform several of those operations in one XMM instruction. Packed addition with unsigned saturation, for example, clamps each of sixteen byte sums independently. A scalar loop can express the same arithmetic, but selection of the packed instruction depends on whether the backend recognizes the pattern.
 
-The accepted builtin visibility rule reserves direct references and calls to compiler primitives for bodies owned by the `builtin` package. The toolchain already checks implementation ownership during ChangeSet validation and package import, including dependency and unbound bodies. SIMD primitives use this existing rule. LLMLang also resolves calls against a package version, exact implementation, and contract before lowering. This lets verification reports identify the implementation and assumptions after inlining. [ADR-034](034-built-in-function-prefix.md)
+The accepted builtin visibility rule reserves direct references and calls to compiler primitives for bodies owned by the `builtin` package. The toolchain already checks implementation ownership during ChangeSet validation and package import, including dependency and unbound bodies. The original SIMD primitives used this rule. LLMLang also resolves calls against a package version, exact implementation, and contract before lowering. This lets verification reports identify the implementation and assumptions after inlining. [ADR-034](034-built-in-function-prefix.md)
 
 ## Decision
 
@@ -21,24 +21,22 @@ The accepted builtin visibility rule reserves direct references and calls to com
 | --- | --- |
 | Language component | Defines and type-checks fixed-width vector values. Existing call syntax is sufficient for operations on them. |
 | `libm` package | Exposes the portable fixed-width vector operations, including the block loads and stores used to compose numeric kernels. |
-| `builtin` package | Owns all raw `builtin__simd_*` references and exposes typed wrappers through ordinary package interfaces. |
 | Toolchain | Checks ownership, resolves exact bindings and contracts, lowers operations for the build profile, and records verification evidence. |
 
-Use `libm::simd_add_sat_u8x16` and `builtin::simd_add_sat_u8x16` as the qualified names for byte saturation. Any package with a `builtin` dependency can call its typed interfaces under the ordinary binding rules. The raw name `builtin__simd_add_sat_u8x16` denotes a compiler-recognized operation subject to the existing builtin visibility and registered source-operation rules, including when validation reaches an implementation through an exact pin.
+Use `libm::simd_add_sat_u8x16` for byte saturation. Its LLMLang body emits `PADDUSB` through the register assembly form.
 
 ```mermaid
 flowchart LR
     U["User package"] -->|ordinary interface call| S["libm SIMD function"]
-    S -->|ordinary interface call| B["Typed builtin wrapper"]
-    U -->|ordinary interface call| B
-    B -->|raw builtin__simd operation| C["Toolchain registry and lowering"]
-    C --> D["Intrinsic dispatch in one binary"]
-    D -->|CPU and OS state permit| X["Native intrinsic implementation"]
-    D -->|native path unavailable| R["Emulation using available instructions"]
-    C --> E["SPG obligations and primitive evidence"]
+    S -->|array and lane operations| L["LLMLang operations"]
+    S -->|optional features| D["Explicit CPU dispatch"]
+    D -->|available| X["Register assembly"]
+    D -->|unavailable| R["Baseline implementation"]
+    S --> E["SPG obligations and native assumptions"]
 ```
 
-Both call routes reach the typed wrapper. The same executable contains the implementations needed to run on different CPU generations. The toolchain records the binding and contract even when it inlines the selected intrinsic path.
+The same executable selects optional instructions at runtime. Block
+borrows and array copies specify the exact memory extent in source.
 
 ### Vector values and versioning
 
@@ -84,7 +82,7 @@ following signature and body illustrate the normal bound call from
 
 ```text
 {
-    builtin::simd_add_sat_u8x16(a, b)
+    asm_xmm_v128("paddusb {dst}, {src}", a, b)
 }
 ```
 
@@ -92,17 +90,16 @@ Arithmetic and shuffle operations are pure. If two byte blocks contain 250 and 1
 
 ### Call resolution, contracts, and evidence
 
-1. Resolve the ordinary interface under the caller's dependency version and build target. Record the exact selected implementation, required contract, and binding in the caller-scoped compatibility obligation. The `libm` wrapper also records its own obligation to the builtin wrapper.
-2. Check the typed `builtin` wrapper's exact `ImplHash`, provided contract, raw primitive name, concrete signature, and target against the toolchain registry. Validate vector shapes and memory operands before lowering. Report missing entries and mismatched declarations as unsupported.
-3. Use the existing `source_operation` outcome with a registered operation identifier. Its model defines lane results, admissible operands, and effects. Pure operations have empty effect lists. Model the read footprint of a load and the write footprint of a store as one block, including the existing receiver mutation effect for stores. Lowering must preserve both footprints.
-4. Retain call edges and contract digests through specialization and inlining. Scope artifact reuse to the implementations and runtime sources consumed by lowering, the language and compiler definitions, the requested target, and its effective feature set. Evidence that depends on these inputs shares that scope.
-5. Report native primitive conformance as a scoped `ASSUMED` boundary. A proof route can model pure concrete operations as finite sequences of fixed-width values. Loads and stores require a route that also models the relevant memory and borrow effects. A missing required proof remains unsupported and blocks publication under the existing policy. Differential tests and instruction inspection supply test evidence for the assumed boundary.
+1. Resolve the ordinary `libm` interface under the caller's dependency version and build target. Record the selected implementation, required contract, and binding in the caller-scoped compatibility obligation.
+2. Check the concrete vector shape and memory operand type. Loads read one block through a shared borrow. Stores write one block through an exclusive borrow.
+3. Retain call edges and contract digests through inlining. Scope artifact reuse to the implementations and runtime sources used by lowering, the language and compiler definitions, and the target.
+4. Record CPU queries and register assembly as scoped `ASSUMED` boundaries. General vector and borrow proofs remain open. A missing required proof remains unsupported and blocks publication under the existing policy.
 
 ### Target features and lowering
 
 The first build baseline targets `x86_64`, where SSE2 is part of the architecture baseline. Lowering is eligible when the execution profile supports use and preservation of XMM state. The same instruction selection applies across supported OS targets that meet these conditions. An OS target supplies its ABI and build environment. The current Rust emitter targets `x86_64-unknown-linux-gnu`, so the initial implementation and execution checks use that target.
 
-The Rust emitter can lower registered primitives through `core::arch::x86_64`. The compiler-generated code is responsible for meeting intrinsic preconditions on target features, memory, and alignment. An emulation path can use earlier SIMD instructions, general-purpose scalar instructions, or a combination of both. It must satisfy the same contract as the native path.
+The Rust emitter lowers admitted assembly templates and fixed-width array conversions. The LLMLang bodies implement optional CPU dispatch. Typed block borrows supply the extent and scalar alignment for memory operations. An emulation path can use earlier SIMD instructions, general-purpose scalar instructions, or a combination of both. It must satisfy the same contract as the native path.
 
 | Operation | Representative SSE2 lowering |
 | --- | --- |
@@ -112,18 +109,16 @@ The Rust emitter can lower registered primitives through `core::arch::x86_64`. T
 | Four-lane shuffle with a runtime control | An equivalent instruction sequence or scalar expansion |
 | Full-block load or store with scalar alignment | An unaligned 128-bit access such as `MOVDQU` where applicable |
 
-When Rust emission uses an intrinsic with a constant operand, expose a
-known selector to that intrinsic as a literal or const argument. Use the
-dynamic lowering for other selectors. This preserves the public call
-signature for both cases.
+Inlining a shuffle with a known control exposes the lane indices to
+the native optimizer. Dynamic controls use lane selection.
 
 The portable contract permits equivalent sequences, fused memory operands, and constant folding. Assess optimized code through the ordinary library interface so that extra calls or spills are visible in the acceptance fixtures.
 
-Package bindings and the selected function retain their `arch` and `os` fields. A SIMD provider valid across supported OS targets can use an architecture-only binding such as `arch = "x86_64", os = ""`. The toolchain still checks the primitive registry against the concrete build target. CPU features belong to the build profile. Cross-compilation derives them from the requested profile and requires the generated artifact to run within its declared baseline.
+Package bindings and the selected function retain their `arch` and `os` fields. A SIMD provider valid across supported OS targets can use an architecture-only binding such as `arch = "x86_64", os = ""`. The toolchain resolves each binding against the concrete build target. CPU features belong to the build profile. Cross-compilation derives them from the requested profile and requires the generated artifact to run within its declared baseline.
 
 ### SSE intrinsic coverage
 
-Provide registered intrinsics in `builtin` for every SSE extension in the following inventory. SSE4a is an independent AMD extension with its own feature check. Each example identifies one instruction form whose operands and observable behavior the intrinsic catalog must specify.
+Provide representative forms in `libm` for every SSE extension in the following inventory. SSE4a is an independent AMD extension with its own feature check. Each example identifies one instruction form whose operands and observable behavior the intrinsic catalog must specify.
 
 | Extension | Example intrinsic behavior | Native instruction |
 | --- | --- | --- |
@@ -137,39 +132,104 @@ Provide registered intrinsics in `builtin` for every SSE extension in the follow
 
 `libm 0.5.6` exposes the 15 portable forms above.
 `builtin 0.3.1` exposes the same forms and six additional instruction forms.
-The typed inventory and exact registry entries are part of
-the toolchain. Each row below adds a pure `source_operation` contract.
+The current `libm` package also exposes the instruction forms below.
 
-| Builtin interface | Signature shape | Contract and emulation |
+| Library interface | Signature shape | Contract and emulation |
 | --- | --- | --- |
-| `simd_shufps_bits_i32x4` | `(I32×4, I32×4, U8) -> I32×4` | Select low two result lanes from the first input and high two from the second. Use the two-bit selector at each result position. Preserve all bits. Constant control uses SSE `SHUFPS` or an equivalent packed instruction. Dynamic control uses lane selection. |
-| `simd_haddpd_bits_i32x4` | `(I32×4, I32×4) -> I32×4` | Each input carries two binary64 values as low word then high word. Add the two values of each input. Return the first sum followed by the second. Use nearest-even rounding, gradual underflow, and positive canonical quiet NaN `0x7ff8000000000000`. Preserve the caller's floating-point environment. SSE3 `HADDPD` and SSE2 unpack plus packed addition implement the same rule. |
-| `simd_pshufb_u8x16` | `(U8×16, U8×16) -> U8×16` | Zero each output with high control bit set. Otherwise select using the low four bits. Dispatch to SSSE3 `PSHUFB` or scalar selection. |
-| `simd_mul_wrap_i32x4` | `(I32×4, I32×4) -> I32×4` | Multiply corresponding lanes modulo 2³². Dispatch to SSE4.1 `PMULLD` or scalar wrapping multiplication. |
-| `simd_crc32c_u32` | `(U32, U32) -> U32` | Update the accumulator with the word from its least significant byte. Use reflected Castagnoli polynomial `0x82f63b78` without initial or final complement. Dispatch to SSE4.2 `CRC32` or bitwise reduction. |
-| `simd_try_extrq_u64` | `(U64, U8, U8) -> Option<U64>` | Return `Some(field)` if SSE4a is available, index is below 64, and width is in `1..=64-index`. Otherwise return `None`. |
+| `libm::simd_shufps_bits_i32x4` | `(I32×4, I32×4, U8) -> I32×4` | Select low two result lanes from the first input and high two from the second. Use the two-bit selector at each result position. Preserve all bits. Constant control uses SSE `SHUFPS` or an equivalent packed instruction. Dynamic control uses lane selection. |
+| `libm::simd_haddpd_bits_i32x4` | `(I32×4, I32×4) -> I32×4` | Each input carries two binary64 values as low word then high word. Add the two values of each input. Return the first sum followed by the second. Use nearest-even rounding, gradual underflow, and positive canonical quiet NaN `0x7ff8000000000000`. Preserve the caller's floating-point environment. SSE3 `HADDPD` and SSE2 unpack plus packed addition implement the same rule. |
+| `libm::simd_pshufb_u8x16` | `(U8×16, U8×16) -> U8×16` | Zero each output with high control bit set. Otherwise select using the low four bits. Dispatch to SSSE3 `PSHUFB` or scalar selection. |
+| `libm::simd_mul_wrap_i32x4` | `(I32×4, I32×4) -> I32×4` | Multiply corresponding lanes modulo 2³². Dispatch to SSE4.1 `PMULLD` or scalar wrapping multiplication. |
+| `libm::simd_crc32c_u32` | `(U32, U32) -> U32` | Update the accumulator with the word from its least significant byte. Use reflected Castagnoli polynomial `0x82f63b78` without initial or final complement. Dispatch to SSE4.2 `CRC32` or bitwise reduction. |
 
 The `libm::simd_extrq_u64` LLMLang function takes a `U64` word, a
 `U8` index, and a `U8` length and returns the field in the low bits
 of a `U64`. It uses the low six bits of the index and length, treats
-zero length as 64, and clamps the width to the remaining bits. It calls
-`builtin::simd_try_extrq_u64` and uses a shift and mask on `None`. The
-hardware primitive validates its inputs and checks the cached SSE4a
-feature before entering the isolated assembly function. Its contract is
-reported as a scoped native assumption.
+zero length as 64, and clamps the width to the remaining bits.
+It branches on `cpu_supports("sse4a")` and uses a shift and mask on the
+fallback path.
+
+On Linux x86-64, a SIMD edition supports `cpu_supports(feature) -> Bool`.
+The argument is one of the case-sensitive string literals `"sse2"`,
+`"sse3"`, `"ssse3"`, `"sse4.1"`, `"sse4.2"`, `"sse4a"`, or `"f16c"`.
+SSE2 is guaranteed by the target. For other features the result is
+read from the process-wide, thread-safe CPUID cache. In particular,
+SSE4a is bit 6 of ECX in extended leaf `0x80000001` and is
+unavailable if that leaf is absent. Other feature names and nonliteral
+arguments are rejected.
+
+The F16C query requires CPUID support for F16C, AVX, XSAVE and OSXSAVE,
+and checks XCR0 for XMM and YMM state. Callers establish support before
+using `asm_xmm_f16c(template, value)`. The admitted templates are
+`"vcvtph2ps"` (F16 to F32), `"vcvtps2ph"` (F32 to F16), and
+`"vcvtph2ps; sqrtss; vcvtps2ph"` (F16 to F16). The library removes NaNs
+before invoking a template and handles negative square-root inputs by
+bits. The widening template takes non-NaN, non-subnormal inputs for
+portable behavior with denormal-input modes. Narrowing and square root
+use nearest-even rounding with gradual
+underflow and masked exceptions, restoring MXCSR on return.
+
+The Linux x86-64 form `asm_xmm_u64(template, dst, src) -> U64` places
+both operands in the low halves of XMM registers. The upper halves are
+zero, `dst` is read and written, and `src` is read. The literal
+Intel-syntax templates are `"pxor {dst}, {src}"` and
+`"extrq {dst}, {src}"`. They preserve flags and require no memory
+operands or stack access. The expression executes the instruction
+directly and returns the low half of `dst`. `PXOR` uses baseline SSE2.
+Before executing `EXTRQ`, the caller must establish SSE4a support and
+construct a valid control. The low six bits encode the width, with zero
+denoting 64, and bits 8 through 13 encode the index. The caller must
+clear the other bits and ensure the index plus the width is at most 64.
+Verification records the feature query and assembly as scoped native
+assumptions.
+
+For packed arithmetic, `asm_xmm_v128(template, dst, src)` follows the
+same register and effect rules and returns the full destination vector.
+Both inputs and the result have the vector type selected by the literal
+template. The forms `"paddb {dst}, {src}"` and
+`"paddusb {dst}, {src}"` use `Vector<U8,16>`.
+The forms `"paddw {dst}, {src}"` and `"paddsw {dst}, {src}"` use
+`Vector<I16,8>`. The form `"paddd {dst}, {src}"` uses `Vector<I32,4>`.
+All five forms run on baseline SSE2. `libm` implements its wrapping and
+saturating additions through these insertions.
+
+The vector form also accepts `"pshufb {dst}, {src}"` for `Vector<U8,16>`
+and `"pmulld {dst}, {src}"` for `Vector<I32,4>`. The form
+`asm_reg_u32("crc32 {dst:e}, {src:e}", dst, src) -> U32` uses two 32-bit
+general-purpose registers and returns the updated destination.
+The inserts execute directly. The `libm` callers guard them with
+`cpu_supports("ssse3")`, `cpu_supports("sse4.1")`, and
+`cpu_supports("sse4.2")`, respectively. The fallback paths use LLMLang
+byte selection, per-lane multiplication reduced modulo 2³², and
+bitwise Castagnoli reduction.
+
+Splats and block transfers use `vector_from_array` and `vector_to_array`
+on the three supported concrete array shapes. The conversions preserve
+lane order and values. A load copies its shared array and a store
+assigns an entire array through its exclusive borrow. The shuffle
+bodies select lanes using the control byte, and the backend can emit
+a packed shuffle when the control is constant.
+
+For vectors carrying two binary64 values as `Vector<I32,4>`, the
+register form admits `unpcklpd`, `unpckhpd`, `addpd`, and `haddpd`
+with the same operand spelling. The addition forms save and restore
+MXCSR around the instruction and use nearest-even rounding with
+gradual underflow and masked exceptions. The library guards
+`HADDPD` with `cpu_supports("sse3")` and uses unpack plus `ADDPD`
+on baseline SSE2. Both result lanes are canonicalized in LLMLang.
 
 Additional forms require individual contracts and equivalent emulation.
 The remaining inventory includes floating-point masks and arithmetic,
 packing and conversions, and special memory or ordering operations.
 The compiler pins the current Linux x86-64 baseline to SSE2 and uses the
 OS ABI's XMM support. It caches individually detected optional CPUID
-features with an atomic initialization. The SSE4a instruction is
-isolated in a non-inlined assembler function on stable Rust.
-[Typed inventory](../src/server/simd.rs) · [Primitive registry](../src/server/primitive_contracts.json)
+features with atomic initialization. The SSE4a instruction appears in the
+explicitly guarded branch of the LLMLang body.
+[Library inventory](../packages/libm/interfaces.json)
 
 ### One binary for multiple CPU generations
 
-Build one executable for a declared minimum feature set. Include both the native and emulated implementations of each reachable intrinsic whose native instruction requires an optional feature. The intrinsic owns the choice. Users call the same typed interface and receive the same contract regardless of which implementation runs. An absent optional CPU feature selects emulation. On a profile that guarantees the native feature, the compiler may fold the check and omit the redundant path.
+Build one executable for a declared minimum feature set. Include both the native and emulated implementations of each reachable intrinsic whose native instruction requires an optional feature. The LLMLang body owns the choice. Users call the same typed interface and receive the same contract regardless of which implementation runs. An absent optional CPU feature selects emulation. On a profile that guarantees the native feature, the compiler may fold the check and omit the redundant path.
 
 1. Generate startup code, the feature check, and baseline emulation using the declared minimum feature set. Isolate native implementations with function-level target features. A build-machine setting such as `target-cpu=native` is unsuitable for an artifact intended to run on the declared baseline.
 2. Detect the exact required feature and any execution-state prerequisites before entering the native implementation. Check feature bits individually rather than using an inferred SSE version or CPU vendor. Cache detected features once per execution context where those guarantees remain valid. Use thread-safe initialization when caching results shared by threads.
@@ -200,7 +260,7 @@ over. Existing packages retain the shape set of their language version.
 Provide `splat`, `add_wrap`, `load`, and `store` for every new shape
 and `add_sat` for the `U8` and `I16` shapes. Use the existing concrete
 name scheme, such as `libm::simd_add_sat_u8x64` calling
-`builtin::simd_add_sat_u8x64`. Loads and stores still access exactly
+`libm::simd_add_sat_u8x64`. Loads and stores still access exactly
 `N` consecutive initialized scalars in lane order. Scalar alignment
 suffices for both widths. A 256-bit full-block move can use VEX
 `VMOVUPS` as a bit-preserving transfer under AVX. A 512-bit move can use
@@ -218,7 +278,7 @@ Every mask value is valid. A zero mask selects no lanes. Native lowering
 must preserve that meaning when choosing an EVEX mask register, since
 the unmasked encoding executes all lanes.
 
-| Builtin interface | Signature shape | Native register form and feature | Contract and emulation |
+| Library interface | Signature shape | Native register form and feature | Contract and emulation |
 | --- | --- | --- | --- |
 | `simd_vxorps_bits_i32x8` | `(I32×8, I32×8) -> I32×8` | VEX.256 `VXORPS`, AVX | XOR corresponding 32-bit words. Treat every input as bits, including floating-point NaN encodings. Emulate with two 128-bit XORs or scalar XOR. |
 | `simd_permute_i32x8` | `(I32×8, I32×8) -> I32×8` | VEX.256 `VPERMD`, AVX2 | The second vector supplies indices. Output lane `i` selects lane `indices[i] & 7` of the first vector. Selection spans all eight lanes. Emulate by indexing the full input. |
@@ -342,14 +402,13 @@ The decision uses a versioned vector type component and a backend path that can 
 8. Run the same artifact with optional extensions available and masked off using CPU models or physical targets that support the chosen baseline. Assert which implementation ran and compare results and observable effects against an independent reference. For SSE4a, use a feature configuration independent of SSE4.1 and SSE4.2. Audit baseline paths and feature guards in optimized artifacts, including when link-time optimization is enabled.
 9. Measure aligned and unaligned buffers, short buffers, and tails against the scalar path. Record processor, compiler version, feature set, optimization flags, buffer sizes, and measurement spread. Treat results as evidence for those fixtures and profiles.
 
-The local runtime fixture executes the same test binary on the host and
-with QEMU CPU flags masked, including a configuration exposing SSE4a
-while masking SSE4.1 and SSE4.2. It exercises the scalar and native
-routes at O0 and O3, audits optional instructions under fat LTO, and
-checks block boundaries and guard pages. The MCP test disassembles
-optimized kernels generated from ordinary package calls and exercises
-the required-proof rejection path. The draft proof backend records
-SIMD primitive assumptions. General SIMD and borrow proofs remain open.
+The native MCP test executes generated package code on the host and in
+QEMU with optional features enabled and masked. It checks all shuffle
+controls, exact block transfers against guard pages, and restoration of
+MXCSR after horizontal addition. It disassembles optimized kernels and
+exercises the required-proof rejection path. The standalone runtime
+fixture checks CPU detection and retains the reference buffer benchmark.
+
 [Runtime fixture](../build/server/tests/simd_native.py) · [MCP interface test](../build/server/tests/native_build_e2e.py)
 
 A local buffer measurement used an Intel Xeon Platinum 8573C with

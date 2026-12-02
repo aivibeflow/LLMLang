@@ -1,7 +1,7 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.3.4` for LLMLang `1.5.7.0.0`.
-It defines 113 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.3.5` for LLMLang `1.5.7.0.0`.
+It defines 92 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, and checked integers.
 It is the package allowed to reference compiler primitives whose names start with
@@ -47,11 +47,8 @@ check that returns an option. Suffixes are `i8`, `i16`, `i32`, `i64`,
 `u8`, `u16`, `u32`, and `u64`.
 
 
-The 21 SIMD interfaces cover the three concrete vector shapes and
-representative SSE instruction forms. Their effects and dispatch are
-specified in the [SIMD decision](../../adr/049-simd-through-builtin.md).
-`libm::simd_extrq_u64` calls `builtin::simd_try_extrq_u64`
-for the SSE4a implementation.
+Fixed-width SIMD operations are provided by the
+[math library](../libm/README.md#fixed-width-simd).
 
 The hosted Linux x86-64 bindings `builtin.file_open`, `builtin.file_read`,
 `builtin.file_write`, `builtin.file_seek`, and `builtin.file_close` wrap
