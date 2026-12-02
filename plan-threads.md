@@ -256,6 +256,9 @@ declares recursive scalar providers with `effects(suspends, movable)`.
 `task_fiber_switch_worker` transfers the suspended stack once. The
 compiler requires movable direct providers throughout the suspended
 call chain and rejects references and indirect calls in these frames.
+The [C archive fixture](draft/build/server/tests/c_import_target.py)
+rejects a movable C import signature and a call to a bound C import
+from a movable frame. The same archive links for synchronous callers.
 The native test checks worker identities, the address and value of
 task-local errno, and ordered frame destruction on the new worker.
 The source fixture yields repeatedly on both sides of the handoff.

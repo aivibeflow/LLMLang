@@ -70,6 +70,8 @@ int transform(int value) { return llmlang_c_feedback(value) + 1; }
         pointer["c_import"].pop("signature")
         for label, change, diagnostic in (
             ("async", {**imported, "signature": "async " + imported["signature"]}, "ordinary concrete synchronous"),
+            ("movable", {**imported, "signature": imported["signature"] + " effects(suspends, movable)"},
+             "ordinary concrete synchronous"),
             ("alias", {**imported, "signature": "(value: U64) -> I32"}, "C type int requires LLMLang I32"),
             ("scope", {**imported, "arch": ""}, "exact function target"),
             ("body", {**imported, "canonical_body": "{ 1i32 }"}, "cannot also have a source body"),
@@ -88,6 +90,15 @@ int transform(int value) { return llmlang_c_feedback(value) + 1; }
             VERSION, PLAIN, *definitions,
         ]))
         dependency = client.call("commit_workspace", scope(authored))
+        movable = client.call("create_package", {"name": "c_movable_consumer", "language_version": EDITION})
+        rejected = client.call("apply_change_set", apply_request(movable["workspace_id"], 0, "movable-foreign", [
+            VERSION, PLAIN,
+            {"op": "pin_dependency", "name": "c_provider", "version": dependency["version"], "expected_version": None},
+            {"op": "put_function", "id": "movable_foreign",
+             "signature": "(value: I32) -> I32 effects(suspends, movable)",
+             "canonical_body": "{ c_provider::transform(value) }", "provided_contract": local("plain")},
+        ]), succeeds=False)
+        assert "movable fiber requires an explicitly movable direct provider" in rejected["message"], rejected
         consumer = author_consumer(client, dependency, "transform", also="alternate")
         missing_symbol = author_consumer(client, dependency, "missing")
         wrong_target = author_consumer(client, dependency, "other_target")
