@@ -1,22 +1,25 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.3.1` for LLMLang `1.5.7.0.0`.
-It defines 124 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.3.4` for LLMLang `1.5.7.0.0`.
+It defines 121 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
-for sequences, iterators, bytes, text, checked integers, options, and results.
+for sequences, iterators, bytes, text, and checked integers.
 It is the package allowed to reference compiler primitives whose names start with
 `builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)
 
 The full interface list is in [`interfaces.json`](interfaces.json). Generic
 signatures declare type variables and their bounds. Floating-point interfaces
-include square root, bit reinterpretation, conversion, and sign and rounding
-operations for `F80`. Use [`libm`](../libm/README.md) for absolute value through
-`F64` and classification of `F32` and `F64`.
+include square root, bit reinterpretation, conversion, classification, and
+absolute value.
 
 Function bodies appear as `canonicalBody` in [`functions.json`](functions.json).
 Their signatures are in [`function_signatures.json`](function_signatures.json).
-The server links each wrapper to an exact [machine-readable primitive contract](../../src/server/primitive_contracts.json)
-and reports its conformance as a scoped assumption.
+The server links primitive wrappers to exact [machine-readable primitive contracts](../../src/server/primitive_contracts.json)
+and reports their conformance as scoped assumptions.
+
+See [libm](../libm/README.md) for floating-point classification and
+absolute value, and [stdlib](../stdlib/README.md) for the ASCII, sequence,
+option, and result helpers.
 
 | Interface | Compiler primitive | Behavior |
 | --- | --- | --- |
@@ -44,9 +47,11 @@ check that returns an option. Suffixes are `i8`, `i16`, `i32`, `i64`,
 `u8`, `u16`, `u32`, and `u64`.
 
 
-The 21 SIMD interfaces cover the three concrete vector shapes and
+The 22 SIMD interfaces cover the three concrete vector shapes and
 representative SSE instruction forms. Their effects and dispatch are
 specified in the [SIMD decision](../../adr/049-simd-through-builtin.md).
+`simd_extrq_u64` normalizes the bit range and handles the fallback in LLMLang.
+It calls `simd_try_extrq_u64` for the SSE4a implementation.
 
 The hosted Linux x86-64 bindings `builtin.file_open`, `builtin.file_read`,
 `builtin.file_write`, `builtin.file_seek`, and `builtin.file_close` wrap

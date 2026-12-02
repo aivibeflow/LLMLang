@@ -72,5 +72,5 @@ operations! {
     simd_pshufb_u8x16("Vector<U8,16>", "Vector<U8,16>") -> "Vector<U8,16>";
     simd_mul_wrap_i32x4("Vector<I32,4>", "Vector<I32,4>") -> "Vector<I32,4>";
     simd_crc32c_u32("U32", "U32") -> "U32";
-    simd_extrq_u64("U64", "U8", "U8") -> "U64";
+    simd_try_extrq_u64("U64", "U8", "U8") -> "Option<U64>";
 }

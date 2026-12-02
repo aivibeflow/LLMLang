@@ -119,6 +119,21 @@ def check_executable(artifact, debug, freestanding):
         assert re.search(r"\b_start$", symbols, re.M) and "lang_start_internal" not in symbols
 
 
+STDLIB_SOURCE_EXPORTS = {"stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.ok", "stdlib.and_then"}
+
+
+def check_library_cases(artifact, body, directory, name):
+    harness = Path(directory, f"{name}.rs")
+    harness.write_text("fn main() {\n" + body + "}\n")
+    program = Path(directory, name)
+    subprocess.run(
+        [os.environ["LLMLANG_REAL_RUSTC"], "--edition=2021", "--crate-name", name.replace("-", "_"),
+         "--extern", f"llmlang_native={artifact}", "-o", program, harness],
+        check=True, timeout=30,
+    )
+    assert execute(program) == (0, b"")
+
+
 def check_builtin(artifact, exports, directory):
     assert {
         "builtin.write", "builtin.syscall", "builtin.errno_message", "builtin.cstring_from_bytes",
@@ -172,6 +187,27 @@ def check_builtin(artifact, exports, directory):
     )
     assert execute(program, output) == (0, b"")
     assert output.read_bytes() == "Привет!\n".encode()
+
+
+def check_stdlib_source(artifact, exports, directory):
+    assert STDLIB_SOURCE_EXPORTS <= exports.keys()
+    collection_cases = f"""
+    use llmlang_native::{exports['stdlib.is_ascii_digit']} as is_ascii_digit;
+    use llmlang_native::{exports['stdlib.is_empty']} as is_empty;
+    use llmlang_native::{exports['stdlib.ok']} as ok;
+    use llmlang_native::{exports['stdlib.and_then']} as and_then;
+    for value in 0..=u8::MAX {{
+        assert_eq!(is_ascii_digit(value), value.is_ascii_digit());
+    }}
+    assert!(is_empty(&[] as &[u8]));
+    assert!(!is_empty(&[0]));
+    assert_eq!(ok(Ok::<_, String>(1)), Some(1));
+    assert_eq!(ok(Err::<u8, _>(String::from("error"))), None);
+    let item = String::from("owned");
+    assert_eq!(and_then(Some(()), move |()| Some(item)), Some(String::from("owned")));
+    assert_eq!(and_then(None::<u8>, |_| -> Option<u8> {{ panic!("unexpected callback") }}), None);
+"""
+    check_library_cases(artifact, collection_cases, directory, "stdlib-source")
 
 
 def check_libm(client, directory):
@@ -553,8 +589,9 @@ fn main() {{
 def check_stdlib_io(client, directory, built):
     snapshot = built["snapshot_id"]
     exports = built["exports"]
-    assert set(exports) == {"stdlib.io." + name for name in
-                            ("open", "read", "write", "seek", "close", "read_exact", "write_all")}
+    assert set(exports) == STDLIB_SOURCE_EXPORTS | {
+        "stdlib.io." + name for name in ("open", "read", "write", "seek", "close", "read_exact", "write_all")
+    }
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
     dependency_check = client.call("create_package", {"name": "io-dependency-check", "language_version": "1.5.7.0.0"})
     legacy = {"op": "pin_dependency", "name": "stdlib",
@@ -594,7 +631,7 @@ def check_stdlib_io(client, directory, built):
     os.mkfifo(work / "fifo")
     harness = work / "stdlib_io.rs"
     imports = [f"use llmlang_native::{symbol} as {name.rsplit('.', 1)[1]};"
-               for name, symbol in exports.items()]
+               for name, symbol in exports.items() if name.startswith("stdlib.io.")]
     harness.write_text("\n".join(imports) + "\n" + (fixtures / "stdlib_io.rs").read_text())
     faults = work / "faults.o"
     subprocess.run(["cc", "-c", "-Wall", "-Wextra", "-Werror",
@@ -676,6 +713,10 @@ def check_simd(client, directory, capture):
     builtin::simd_store_i32x4(out, reversed)
 }"""),
         ("crc", "(word: U32) -> U32", "{ builtin::simd_crc32c_u32(0u32, word) }"),
+        ("extract", "(word: U64, index: U8, length: U8) -> U64",
+         "{ builtin::simd_extrq_u64(word, index, length) }"),
+        ("try_extract", "(word: U64, index: U8, width: U8) -> Option<U64>",
+         "{ builtin::simd_try_extrq_u64(word, index, width) }"),
     ]
     for name, signature, body in cases:
         operations.extend([
@@ -705,6 +746,9 @@ def check_simd(client, directory, capture):
     assert "mutate_receiver" in store["primitive_contract"]["effects"], store
     load = next(row for row in report["primitive_boundaries"] if row["primitive"] == "builtin__simd_load_u8x16")
     assert "read_block" in load["primitive_contract"]["effects"], load
+    primitives = {row["primitive"]: row for row in report["primitive_boundaries"]}
+    assert "builtin__simd_extrq_u64" not in primitives
+    assert primitives["builtin__simd_try_extrq_u64"]["status"] == "ASSUMED"
     committed = client.call("commit_workspace", scope(applied))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
     rustc = os.environ["LLMLANG_REAL_RUSTC"]
@@ -725,6 +769,11 @@ pub fn simd_check_sat(a: &[u8; 16], b: &[u8; 16], out: &mut [u8; 16]) {
 pub fn simd_check_reverse(input: &[i32; 4], out: &mut [i32; 4]) {
     reverse(input, out);
 }
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_extrq(word: u64, index: u8, length: u8) -> u64 {
+    extract(word, index, length)
+}
 fn main() {
     let mut bytes = [0u8; 16];
     simd_check_sat(std::hint::black_box(&[250; 16]), &[10; 16], &mut bytes);
@@ -733,6 +782,24 @@ fn main() {
     simd_check_reverse(std::hint::black_box(&[3, 1, 4, 2]), &mut ints);
     assert_eq!(ints, [2, 4, 1, 3]);
     assert_eq!(crc(0x12345678), 0xfa745634);
+    let word = std::hint::black_box(0xf654_32ff_1200_ffea_u64);
+    let sse4a = std::is_x86_feature_detected!("sse4a");
+    for index in 0..=u8::MAX {
+        for length in 0..=u8::MAX {
+            let start = index % 64;
+            let width = match length % 64 {
+                0 => 64 - start,
+                count => count.min(64 - start),
+            };
+            let expected = ((u128::from(word) >> start) % (1u128 << width)) as u64;
+            assert_eq!(simd_check_extrq(word, index, length), expected, "{index}, {length}");
+            let hardware = try_extract(word, start, width);
+            assert_eq!(hardware, sse4a.then_some(expected));
+        }
+    }
+    for (index, width) in [(0, 0), (64, 1), (63, 2), (0, 65), (255, 255)] {
+        assert_eq!(try_extract(word, index, width), None);
+    }
 }
 """)
     for label, artifact, level in [("draft", built["artifact"], "0"), ("optimized", optimized, "3")]:
@@ -750,6 +817,11 @@ fn main() {
                 assert re.search(r"\b(?:movdqu|movups|movupd)\b", kernel), kernel
                 assert not re.search(r"\bcallq?\b", kernel), kernel
 
+            kernel, = (body for symbol, body in zip(sections[1::2], sections[2::2])
+                       if symbol == "simd_check_extrq")
+            assert "llmlang_source_" not in kernel, kernel
+            assert re.search(r"\bextrq\s+%xmm", asm), asm
+
     workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
     after_lowering = client.call("verify_workspace", scope(workspace))["report"]["report"]
     assert after_lowering["primitive_boundaries"] == report["primitive_boundaries"]
@@ -764,7 +836,7 @@ fn main() {
 
     workspace = client.call("create_package", {"name": "builtin", "language_version": "1.5.7.0.0"})
     applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "unregistered-simd", [
-        {"op": "set_version", "version": "0.3.2", "expected_version": None},
+        {"op": "set_version", "version": "test-unregistered-simd", "expected_version": None},
         {"op": "put_contract", "id": "other_contract", "rules": [{"kind": "requires", "predicate": True}]},
         {"op": "put_function", "id": "wrapper", "signature": "(value: U8) -> Vector<U8,16>",
          "arch": "x86_64", "os": "linux", "canonical_body": "{ builtin__simd_splat_u8x16(value) }",
@@ -857,7 +929,7 @@ def exercise(executable, directory):
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
-                assert len(declared) == 124 and len(source_exports) == 57
+                assert len(declared) == 121 and len(source_exports) == 53
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 scoped = {impl for name, impl in source_exports.items() if name.startswith("builtin.simd_")}
@@ -865,13 +937,15 @@ def exercise(executable, directory):
                 hosted_io = {source_exports[f"builtin.file_{operation}"]
                              for operation in ("open", "read", "write", "seek", "close")}
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
-                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl} | scoped | hosted_io
-                assert all("builtin__" in row["canonicalBody"]
-                           for row in json.loads(before["functions.json"]))
+                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl, builtin_exports["builtin.simd_extrq_u64"]} | scoped | hosted_io
+                functions = {row["implHash"]: row["canonicalBody"]
+                             for row in json.loads(before["functions.json"])}
+                ordinary = {name for name, impl in declared.items() if "builtin__" not in functions[impl]}
+                assert ordinary == {"builtin.simd_extrq_u64"}
                 continue
 
             reachable_builtin = {name for name, symbol in builtin_symbols.items()
-                                 if re.search(rf"\bfn {symbol}\s*\(", generated_source)}
+                                 if re.search(rf"\bfn {symbol}\s*(?:<[^>]+>\s*)?\(", generated_source)}
             if package == dependency:
                 syscall_snapshot = imported["snapshot_id"]
                 assert {(row["arch"], row["os"]) for row in json.loads(before["bindings.json"])} == {("x86_64", "linux")}
@@ -904,6 +978,8 @@ def exercise(executable, directory):
                 assert not generated and not reachable_builtin
                 assert "stdlib.write_bytes" not in selected_exports(before)
                 check_stdlib_io(client, directory, build)
+                check_stdlib_source(artifact, build["exports"], directory)
+                stdlib_exports = selected_exports(before)
                 continue
 
             functions = {row["implHash"]: row for row in json.loads(before["functions.json"])}
@@ -945,8 +1021,10 @@ def exercise(executable, directory):
                 f"builtin.{name}" for name in re.findall(r"\bbuiltin::(\w+)\(", body)
                 if f"builtin.{name}" not in builtin_exports
             }, (package, source_calls)
+            stdlib_calls = {name for name, impl in stdlib_exports.items() if impl in callee_pins}
+            assert stdlib_calls == {f"stdlib.{name}" for name in re.findall(r"\bstdlib::(\w+)\(", body)}
             local_calls = callee_pins & functions.keys()
-            assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(local_calls)
+            assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(stdlib_calls) + len(local_calls)
                     == len(callee_pins)), (package, obligations)
             reachable_linux = linux_calls
             assert generated == reachable_linux, (package, generated, reachable_linux)
@@ -973,14 +1051,16 @@ def exercise(executable, directory):
                     os.close(write_end)
             elif package == echo_args:
                 assert linux_calls == {"write"}
-                assert source_calls == {"builtin.join", "builtin.push", "builtin.is_empty", "builtin.len"}
+                assert source_calls == {"builtin.join", "builtin.push", "builtin.len"}
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
             elif package == calculator:
                 assert linux_calls == {"read", "write"} and len(local_calls) == 4
                 check_calculator(artifact)
             elif package == balance_transfer:
-                assert builtin_calls == {"builtin.write"} and not linux_calls
+                assert builtin_calls == {"builtin.write"}
+                assert stdlib_calls == {"stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.and_then"}
+                assert not linux_calls
                 assert len(local_calls) == 3 and main["implHash"] not in local_calls
                 check_balance_transfer(artifact)
             elif package.name == "0004-syscall-echo":

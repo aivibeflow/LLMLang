@@ -29,12 +29,13 @@ greeting through `linux.syscalls.write`. Import `draft/packages/builtin` first, 
 before the syscall variant.
 
 [0003-calculator](0003-calculator/README.md) reads one integer expression
-from standard input and reports its result or diagnostic. It uses the same
-import order as the syscall variant.
+from standard input and reports its result or diagnostic. Import
+`draft/packages/builtin`, `draft/packages/linux.syscalls`, and
+`draft/packages/stdlib` before importing the calculator.
 
 [0010-balance-transfer](0010-balance-transfer/README.md) reconciles two
 candidate balances with a journal entry before publishing the transfer.
-Import `draft/packages/builtin` before this package.
+Import `draft/packages/builtin` and `draft/packages/stdlib` before this package.
 
 See the [library package catalog](../packages/README.md) for package versions and dependencies.
 

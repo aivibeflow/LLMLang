@@ -148,6 +148,13 @@ the toolchain. Each row below adds a pure `source_operation` contract.
 | `simd_mul_wrap_i32x4` | `(I32×4, I32×4) -> I32×4` | Multiply corresponding lanes modulo 2³². Dispatch to SSE4.1 `PMULLD` or scalar wrapping multiplication. |
 | `simd_crc32c_u32` | `(U32, U32) -> U32` | Update the accumulator with the word from its least significant byte. Use reflected Castagnoli polynomial `0x82f63b78` without initial or final complement. Dispatch to SSE4.2 `CRC32` or bitwise reduction. |
 | `simd_extrq_u64` | `(U64, U8, U8) -> U64` | Use the low six bits of index and length. Length zero denotes 64 bits. Clamp the resulting width to the bits available from the index to bit 63. Extract and shift down into the low bits. Dispatch to SSE4a `EXTRQ` or scalar shift and mask. |
+| `simd_try_extrq_u64` | `(U64, U8, U8) -> Option<U64>` | Return `Some(field)` if SSE4a is available, index is below 64, and width is in `1..=64-index`. Otherwise return `None`. |
+
+The `simd_extrq_u64` LLMLang body normalizes the index and length, tries
+the hardware primitive, and uses a shift and mask on `None`. The
+hardware primitive validates its inputs and checks the cached SSE4a
+feature before entering the isolated assembly function. Its contract is
+reported as a scoped native assumption.
 
 Additional forms require individual contracts and equivalent emulation.
 The remaining inventory includes floating-point masks and arithmetic,
