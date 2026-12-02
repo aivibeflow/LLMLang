@@ -21,6 +21,13 @@ OPERATORS = {
 }
 
 
+def members(declaration):
+    for parent in declaration.get("parents", ()):
+        yield parent["name"], {"struct_impl_hash": parent["struct_impl_hash"]}
+    for field in declaration["fields"]:
+        yield field["name"], field["type"]
+
+
 def dependency_declarations(roots, structures):
     declarations = {}
     pending = list(roots)
@@ -30,11 +37,7 @@ def dependency_declarations(roots, structures):
             continue
         declaration = structures[revision]["canonical_declaration"]
         declarations[revision] = declaration
-        pending.extend(parent["struct_impl_hash"] for parent in declaration.get("parents", ()))
-        pending.extend(
-            field["type"]["struct_impl_hash"]
-            for field in declaration["fields"] if isinstance(field["type"], dict)
-        )
+        pending.extend(kind["struct_impl_hash"] for _, kind in members(declaration) if isinstance(kind, dict) and "struct_impl_hash" in kind)
     return declarations
 
 
@@ -54,11 +57,7 @@ def field_type(shape, path, structures):
         return next(field["type"] for field in shape["fields"] if field["path"] == path)
     for member in path:
         declaration = structures[shape["struct_impl_hash"]]["canonical_declaration"]
-        parent = next((entry for entry in declaration["parents"] if entry["name"] == member), None)
-        if parent is not None:
-            shape = {"struct_impl_hash": parent["struct_impl_hash"]}
-        else:
-            shape = next(field["type"] for field in declaration["fields"] if field["name"] == member)
+        shape = next(kind for name, kind in members(declaration) if name == member)
     return shape
 
 
@@ -157,6 +156,81 @@ def run(jobs, structures, proofs=None):
     )]
 
 
+def composition_check(root, declarations, contracts, structures, deadline):
+    result = {"struct_impl_hash": root}
+    expired = [dict(result, status="UNKNOWN", reason="verification time limit")]
+    pending = [((), root)]
+    scopes = []
+    while pending:
+        if time.monotonic() >= deadline:
+            return expired
+        path, revision = pending.pop()
+        if revision in contracts:
+            scopes.append((path, revision, contracts[revision]))
+        pending.extend(
+            ((*path, name), kind["struct_impl_hash"])
+            for name, kind in reversed(list(members(declarations[revision]))) if isinstance(kind, dict) and "struct_impl_hash" in kind
+        )
+    if len(scopes) < 2:
+        return []
+
+    solver = z3.Solver()
+    invariants = Invariants([{"name": "self", "shape": {"struct_impl_hash": root}}],
+                            structures, solver)
+    provenance = []
+    for path, revision, contract in scopes:
+        if time.monotonic() >= deadline:
+            return expired
+        for rule in contract["rules"]:
+            predicate = term(
+                rule["predicate"], lambda field: invariants.field("self", (*path, *field["path"]))
+            )
+            solver.assert_and_track(predicate, f"rule_{len(provenance)}")
+            provenance.append({
+                "component_path": list(path), "struct_impl_hash": revision,
+                "contract_hash": contract["contract_hash"], "rule_hash": rule["rule_hash"],
+            })
+
+    result["rules"] = provenance
+    outcome, reason = bounded_check(solver, deadline)
+    if outcome == z3.unsat:
+        core = {str(label) for label in solver.unsat_core()}
+        result.update(status="REJECTED", conflicts=[
+            rule for index, rule in enumerate(provenance) if f"rule_{index}" in core
+        ])
+    elif outcome == z3.unknown:
+        result.update(status="UNKNOWN", reason=reason)
+    else:
+        witness = {}
+        values = {path: value for (_, path), value in invariants.fields.items()}
+        for (*prefix, name), value in model_values(solver.model(), values).items():
+            record = witness
+            for member in prefix:
+                record = record.setdefault(member, {})
+            record[name] = value
+        result.update(status="VERIFIED", witness=witness)
+    return [result]
+
+
+def compositions(composition, structures, proofs=None):
+    deadline = time.monotonic() + 30
+    results = []
+    for root in composition["roots"]:
+        declarations = dependency_declarations([root], structures)
+        contracts = {pin: composition["contracts"][pin]
+                     for pin in declarations if pin in composition["contracts"]}
+        if not contracts:
+            continue
+
+        def check():
+            return composition_check(root, declarations, contracts, structures, deadline)
+        if proofs is None:
+            results.extend(check())
+        else:
+            results.extend(proofs.run("state-composition", [root, declarations, contracts], check))
+    return results
+
+
 def construction_checks(job, deadline):
     construction = job["construction"]
     fields = construction["fields"]
@@ -239,12 +313,12 @@ def verify_mutation(job, structure, deadline):
     if job["signature"]["compatibility"] == "static":
         entry, entry_reason = bounded_check(solver, deadline)
 
-    def verify_boundary(boundary, old, new, writes, reads, step=None):
+    def verify_boundary(boundary, old, new, writes, reads, step=None, context=None):
         for rule in job["rules"]:
             if rule["check_boundary"] == boundary:
-                yield verify_rule(rule, old, new, writes, reads, step)
+                yield verify_rule(rule, old, new, writes, reads, step, context)
 
-    def verify_rule(rule, old, new, writes, reads, step, observation=None):
+    def verify_rule(rule, old, new, writes, reads, step, context=None):
         result = {
             "kind": "structure_mutation",
             "implementation_hash": job["implementation_hash"],
@@ -259,12 +333,8 @@ def verify_mutation(job, structure, deadline):
         }
         if step is not None:
             result["step"] = step
-        if observation is not None:
-            result["declared_boundary"] = result["check_boundary"]
-            result["check_boundary"] = "observation"
-            for pin in ("callee_impl_hash", "required_contract_hash"):
-                if pin in observation:
-                    result[pin] = observation[pin]
+        if context is not None:
+            result.update(context)
         if entry == z3.unknown:
             return {**result, "status": "UNKNOWN", "reason": entry_reason}
         if entry == z3.unsat:
@@ -286,28 +356,74 @@ def verify_mutation(job, structure, deadline):
         solver.pop()
         return result
 
+    def verify_observation(current, reads, step, context):
+        for rule in job["rules"]:
+            if rule["kind"] == "invariant":
+                details = {**context, "check_boundary": "observation",
+                           "declared_boundary": rule["check_boundary"]}
+                yield verify_rule(rule, current, current, [], reads, step, details)
+
+    def call_pins(call):
+        return {pin: call[pin] for pin in ("callee_impl_hash", "required_contract_hash") if pin in call}
+
+    def write_field(current, assignment):
+        old = current.copy()
+        field, = assignment["write"]
+        value = assignment["value"]
+        if "literal" in value:
+            current[field] = constant(value["literal"])
+        elif "field" in value:
+            current[field] = old[value["field"]]
+        else:
+            current[field] = arguments[value["parameter"]]
+        return old
+
     after = before.copy()
+    locals_ = {}
     writes = []
     reads = []
     for step, assignment in enumerate(mutation["steps"], start=1):
         if "observe" in assignment:
             observation = assignment["observe"]
             reads.extend(observation["reads"])
-            for rule in job["rules"]:
-                if rule["kind"] == "invariant":
-                    yield verify_rule(rule, after, after, [], observation["reads"], step, observation)
+            yield from verify_observation(after, observation["reads"], step, call_pins(observation))
+            continue
+        if "exclusive_call" in assignment:
+            call = assignment["exclusive_call"]
+            pins = call_pins(call)
+            call_entry = after.copy()
+            yield from verify_observation(call_entry, [], step, pins)
+            call_writes = []
+            call_reads = []
+            for callee_step, nested in enumerate(call["steps"], start=1):
+                old = write_field(after, nested)
+                call_writes.append(nested["write"])
+                call_reads.extend(nested["reads"])
+                yield from verify_boundary(
+                    "write", old, after, [nested["write"]], nested["reads"], step,
+                    {**pins, "callee_step": callee_step},
+                )
+            yield from verify_boundary("operation_exit", call_entry, after, call_writes, call_reads, step, pins)
+            writes.extend(call_writes)
+            reads.extend(call_reads)
+            continue
+        value = assignment["value"]
+        if "literal" in value:
+            assigned = constant(value["literal"])
+        elif "field" in value:
+            assigned = after[value["field"]]
+        elif "local" in value:
+            assigned = locals_[value["local"]]
+        else:
+            assigned = arguments[value["parameter"]]
+        reads.extend(assignment["reads"])
+        if "bind_local" in assignment:
+            locals_[assignment["bind_local"]] = assigned
             continue
         old = after.copy()
         field, = assignment["write"]
-        value = assignment["value"]
-        if "literal" in value:
-            after[field] = constant(value["literal"])
-        elif "field" in value:
-            after[field] = old[value["field"]]
-        else:
-            after[field] = arguments[value["parameter"]]
+        after[field] = assigned
         writes.append(assignment["write"])
-        reads.extend(assignment["reads"])
         yield from verify_boundary("write", old, after, [assignment["write"]], assignment["reads"], step)
     if writes:
         yield from verify_boundary("operation_exit", before, after, writes, reads)

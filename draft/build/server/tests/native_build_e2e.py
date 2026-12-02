@@ -106,6 +106,59 @@ def check_balance_transfer(artifact):
         assert execute(artifact, "100", "50", "30", stdout=full) == (2, None)
 
 
+def check_managed_balance_transfer(executable, root, python):
+    example = EXAMPLES / "0010-balance-transfer"
+    publish = runpy.run_path(str(example / "managed.py"))["publish"]
+    with server(executable, root / "managed-balance-author", python) as author:
+        committed, result_revision = publish(author.call)
+
+    package = Path(committed["package_path"])
+    original = read_package(package)
+    probe = root / "managed-journal.c"
+    probe.write_text('''
+#include <assert.h>
+#include <stdbool.h>
+
+int main(void)
+{
+    struct TRANSFER_RESULT committed = llmlang_c_managed_transfer(100, 50, 30, false);
+    assert(committed.llmlang_field_status == 0);
+    assert(committed.llmlang_field_source == 70 && committed.llmlang_field_destination == 80);
+    assert(committed.llmlang_field_entries == 1);
+    assert(committed.llmlang_field_debit == 30 && committed.llmlang_field_credit == 30);
+
+    struct TRANSFER_RESULT refused = llmlang_c_managed_transfer(100, 50, 30, true);
+    assert(refused.llmlang_field_status == 4);
+    assert(refused.llmlang_field_source == 100 && refused.llmlang_field_destination == 50);
+    assert(refused.llmlang_field_entries == 0);
+    assert(refused.llmlang_field_debit == 0 && refused.llmlang_field_credit == 0);
+}
+''', encoding="utf-8")
+    with server(executable, root / "managed-balance-builder", python) as builder:
+        imported = builder.call("import_package", {"path": str(package)})
+        assert imported["snapshot_id"] == committed["snapshot_id"]
+        for optimize in (False, True):
+            build = builder.call("build_package", {
+                "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+                "artifact_kind": "c_shared", "optimize": optimize,
+            })
+            assert build["exports"] == {"managed_balance_transfer.transfer": "llmlang_c_managed_transfer"}
+            compile_args = [
+                "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-O2" if optimize else "-O0",
+                "-include", build["header"], f"-DTRANSFER_RESULT=llmlang_record_{result_revision}",
+            ]
+            cli = root / "managed-transfer"
+            journal_check = root / "managed-journal"
+            for source, binary in ((example / "managed_cli.c", cli), (probe, journal_check)):
+                with run_timing.step("compiler", f"managed-balance/{source.name}"):
+                    subprocess.run([*compile_args, source, build["artifact"], "-o", binary],
+                                   check=True, timeout=30)
+            run_timing.scenario(check_balance_transfer, cli)
+            with run_timing.step("scenario", "managed-balance/journal-and-rollback"):
+                assert execute(journal_check) == (0, b"")
+    assert read_package(package) == original
+
+
 def check_executable(artifact, debug, freestanding):
     assert debug.is_file() and debug.parent == artifact.parent
     sections = subprocess.check_output(["readelf", "-SW", artifact], text=True)
@@ -214,13 +267,13 @@ def check_stdlib_source(artifact, exports, directory):
     check_library_cases(artifact, collection_cases, directory, "stdlib-source")
 
 
-def check_libm(client, directory):
+def check_libm(client, directory, qemu=None):
     package = PACKAGES / "libm"
     original = read_package(package)
     primitives = client.call("import_package", {"path": str(PACKAGES / "builtin")})
     imported = client.call("import_package", {"path": str(package)})
     built = client.call("build_package", {
-        "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+        "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64", "optimize": True,
     })
     operations = {"abs", "ceil", "copysign", "floor", "round_ties_even", "sqrt", "trunc"}
     names = operations | {
@@ -244,6 +297,8 @@ def check_libm(client, directory):
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
             for operation in ("splat", "load", "store", "add_wrap")}
     simd.update(("simd_add_sat_u8x16", "simd_add_sat_i16x8", "simd_shuffle_i32x4", "simd_extrq_u64"))
+    simd.update(("simd_crc32c_u32", "simd_mul_wrap_i32x4", "simd_pshufb_u8x16",
+                 "simd_shufps_bits_i32x4", "simd_haddpd_bits_i32x4"))
     assert set(exports) == {f"libm.{name}" for name in names | aliases.keys() | simd}, exports
     implementations = selected_exports(original)
     for alias, operation in aliases.items():
@@ -283,6 +338,28 @@ def check_libm(client, directory):
     }
     check_f32();
     check_small_floats();
+    if let Some(expected) = std::env::args().nth(1) {
+        assert_eq!(std::is_x86_feature_detected!("f16c"), expected == "f16c");
+    }
+    if std::is_x86_feature_detected!("f16c") {
+        let mut original = 0u32;
+        let mut observed = 0u32;
+        let host = 0xbfc1u32;
+        unsafe {
+            core::arch::asm!("stmxcsr [{}]", in(reg) &mut original);
+            core::arch::asm!("ldmxcsr [{}]", in(reg) &host);
+        }
+        let narrowed = from_f32_f16(std::hint::black_box(1.00048828125f32));
+        let widened = to_f32_f16(std::hint::black_box(llmlang_native::F16::from_bits(1)));
+        let rooted = sqrt_f16(std::hint::black_box(llmlang_native::F16::from_bits(0x4000)));
+        unsafe {
+            core::arch::asm!("stmxcsr [{}]", in(reg) &mut observed);
+            core::arch::asm!("ldmxcsr [{}]", in(reg) &original);
+        }
+        assert_eq!(observed, host);
+        assert_eq!((narrowed.to_bits(), widened.to_bits(), rooted.to_bits()),
+                   (0x3c00, 0x33800000, 0x3da8));
+    }
     let negative_nan = f64::from_bits(0xfff8_0000_0000_1234);
     assert_eq!(abs(negative_nan).to_bits(), 0x7ff8_0000_0000_1234);
     assert_eq!(copysign(negative_nan, 0.0).to_bits(), 0x7ff8_0000_0000_1234);
@@ -359,6 +436,17 @@ fn check_f32() {
         check=True, timeout=30,
     )
     assert execute(tester) == (0, b"")
+    if qemu:
+        for cpu, expected in (
+            ("qemu64,-f16c", "baseline"),
+            ("max,-avx,-f16c", "baseline"),
+            ("max", "f16c"),
+        ):
+            subprocess.run([qemu, "-cpu", cpu, tester, expected], check=True, timeout=60)
+    assembly = subprocess.check_output(["objdump", "-d", tester], text=True)
+    for mnemonic in ("vcvtph2ps", "vcvtps2ph", "sqrtss"):
+        assert re.search(rf"\b{mnemonic}\b", assembly), mnemonic
+
 
     workspace = client.call("create_package", {"name": "mathcheck", "language_version": "1.5.7.0.0"})
     edits = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "use-libm", [
@@ -693,7 +781,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version == "0.9.0":
+    if stdlib_version in {"0.9.0", "0.9.1"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -741,7 +829,7 @@ def check_linux_io_constants(client):
     return companion["version"], linux_rows
 
 
-def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdlib-0.7.0"):
+def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdlib"):
     package_enums = (package / "constants.json").is_file()
     companion_version, linux_rows = check_linux_io_constants(client) if package_enums else (None, ())
     snapshot = client.call("import_package", {"path": str(package)})
@@ -847,7 +935,8 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
                    check=True, timeout=10)
     check_stdlib_io_consumers(client, work, snapshot["version"], "2.5.8.1.1")
     from resource_ownership_target import check_resource_ownership
-    check_resource_ownership(client, snapshot["version"])
+    syscalls_version = json.loads((package / "manifest.json").read_text())["dependencies"]["linux.syscalls"]
+    check_resource_ownership(client, snapshot["version"], syscalls_version, package_enums)
     if package_enums:
         check_enum_rejections(client, snapshot["version"])
 
@@ -883,7 +972,7 @@ def check_enum_rejections(client, stdlib_version):
         assert diagnostic in result["message"], result
 
 
-def check_simd(client, directory, capture):
+def check_simd(client, directory, capture, qemu=None):
     workspace = client.call("create_package", {"name": "simdcheck", "language_version": "1.5.7.0.0"})
     operations = [{"op": "set_version", "version": "1", "expected_version": None},
                   {"op": "put_contract", "id": "plain", "rules": []}]
@@ -894,20 +983,59 @@ def check_simd(client, directory, capture):
     cases = [
         ("sat", "(a: ReadBlock<U8,16>, b: ReadBlock<U8,16>, out: WriteBlock<U8,16>) -> Unit", """{
     let x: Vector<U8,16> = libm::simd_load_u8x16(a);
-    let y: Vector<U8,16> = builtin::simd_load_u8x16(b);
+    let y: Vector<U8,16> = libm::simd_load_u8x16(b);
     libm::simd_store_u8x16(out, libm::simd_add_sat_u8x16(x, y))
 }"""),
         ("reverse", "(source: ReadBlock<I32,4>, out: WriteBlock<I32,4>) -> Unit", """{
-    let value = builtin::simd_load_i32x4(source);
-    let reversed = builtin::simd_shuffle_i32x4(value, 0x1bu8);
-    builtin::simd_store_i32x4(out, reversed)
+    let value = libm::simd_load_i32x4(source);
+    let reversed = libm::simd_shuffle_i32x4(value, 0x1bu8);
+    libm::simd_store_i32x4(out, reversed)
 }"""),
-        ("crc", "(word: U32) -> U32", "{ builtin::simd_crc32c_u32(0u32, word) }"),
+        ("shuffle_words", "(source: ReadBlock<I32,4>, control: U8, out: WriteBlock<I32,4>) -> Unit", """
+{
+    let value = libm::simd_load_i32x4(source);
+    libm::simd_store_i32x4(out, libm::simd_shuffle_i32x4(value, control))
+}"""),
+        ("shuffle_pair", "(a: ReadBlock<I32,4>, b: ReadBlock<I32,4>, control: U8, out: WriteBlock<I32,4>) -> Unit", """
+{
+    let left = libm::simd_load_i32x4(a);
+    let right = libm::simd_load_i32x4(b);
+    libm::simd_store_i32x4(out, libm::simd_shufps_bits_i32x4(left, right, control))
+}"""),
+        ("has_sse3", "() -> Bool", '{ cpu_supports("sse3") }'),
+        ("crc", "(acc: U32, word: U32) -> U32", "{ libm::simd_crc32c_u32(acc, word) }"),
         ("extract", "(word: U64, index: U8, length: U8) -> U64",
          "{ libm::simd_extrq_u64(word, index, length) }"),
-        ("try_extract", "(word: U64, index: U8, width: U8) -> Option<U64>",
-         "{ builtin::simd_try_extrq_u64(word, index, width) }"),
+        ("has_ssse3", "() -> Bool", '{ cpu_supports("ssse3") }'),
+        ("has_sse41", "() -> Bool", '{ cpu_supports("sse4.1") }'),
+        ("has_sse42", "() -> Bool", '{ cpu_supports("sse4.2") }'),
+        ("has_sse4a", "() -> Bool", '{ cpu_supports("sse4a") }'),
+        ("has_sse2", "() -> Bool", '{ cpu_supports("sse2") }'),
+        ("extract_raw", "(word: U64, control: U64) -> U64",
+         '{ asm_xmm_u64("extrq {dst}, {src}", word, control) }'),
+        ("xor", "(a: U64, b: U64) -> U64",
+         '{ asm_xmm_u64("pxor {dst}, {src}", a, b) }'),
     ]
+    for kind, lanes, suffix in (("U8", 16, "u8x16"), ("I16", 8, "i16x8"), ("I32", 4, "i32x4")):
+        signature = f"(value: {kind}, out: WriteBlock<{kind},{lanes}>) -> Unit"
+        body = f"{{ libm::simd_store_{suffix}(out, libm::simd_splat_{suffix}(value)) }}"
+        cases.append((f"splat_{suffix}", signature, body))
+    for name, operation, kind, lanes, suffix in (
+        ("wrap8", "add_wrap", "U8", 16, "u8x16"),
+        ("wrap16", "add_wrap", "I16", 8, "i16x8"),
+        ("wrap32", "add_wrap", "I32", 4, "i32x4"),
+        ("sat16", "add_sat", "I16", 8, "i16x8"),
+        ("multiply", "mul_wrap", "I32", 4, "i32x4"),
+        ("shuffle_bytes", "pshufb", "U8", 16, "u8x16"),
+        ("horizontal_add", "haddpd_bits", "I32", 4, "i32x4"),
+    ):
+        signature = f"(a: ReadBlock<{kind},{lanes}>, b: ReadBlock<{kind},{lanes}>, out: WriteBlock<{kind},{lanes}>) -> Unit"
+        body = f"""{{
+    let x = libm::simd_load_{suffix}(a);
+    let y = libm::simd_load_{suffix}(b);
+    libm::simd_store_{suffix}(out, libm::simd_{operation}_{suffix}(x, y))
+}}"""
+        cases.append((name, signature, body))
     for name, signature, body in cases:
         operations.extend([
             {"op": "put_function", "id": name, "signature": signature, "canonical_body": body,
@@ -922,6 +1050,12 @@ def check_simd(client, directory, capture):
     for case, signature, source in [
         ("raw", "(value: U8) -> Vector<U8,16>", "{ builtin__simd_splat_u8x16(value) }"),
         ("unsupported", "(value: Vector<I16,16>) -> Unit", "{ () }"),
+        ("asm-memory", "() -> U64", '{ asm_xmm_u64("movq {dst}, [{src}]", 0u64, 0u64) }'),
+        ("asm-vector-memory", "(value: Vector<U8,16>) -> Vector<U8,16>",
+         '{ asm_xmm_v128("paddb {dst}, [{src}]", value, value) }'),
+        ("cpu-unknown", "() -> Bool", '{ cpu_supports("sse4aa") }'),
+        ("cpu-dynamic", "() -> Bool", '{ let name = "sse4a"; cpu_supports(name) }'),
+        ("asm-template", "() -> U64", '{ let template = "pxor {dst}, {src}"; asm_xmm_u64(template, 0u64, 0u64) }'),
     ]:
         rejected = client.call("apply_change_set", apply_request(workspace["workspace_id"], 1, case, [
             {"op": "put_function", "id": case, "signature": signature, "canonical_body": source,
@@ -930,15 +1064,10 @@ def check_simd(client, directory, capture):
         expected = "ValidationFailed" if case == "raw" else "InvalidArguments"
         assert rejected["code"] == expected, rejected
     report = client.call("verify_workspace", scope(applied))["report"]["report"]
-    boundary = next(row for row in report["primitive_boundaries"] if row["primitive"] == "builtin__simd_add_sat_u8x16")
-    assert boundary["status"] == "ASSUMED" and boundary["calls"], boundary
-    store = next(row for row in report["primitive_boundaries"] if row["primitive"] == "builtin__simd_store_u8x16")
-    assert "mutate_receiver" in store["primitive_contract"]["effects"], store
-    load = next(row for row in report["primitive_boundaries"] if row["primitive"] == "builtin__simd_load_u8x16")
-    assert "read_block" in load["primitive_contract"]["effects"], load
     primitives = {row["primitive"]: row for row in report["primitive_boundaries"]}
-    assert "builtin__simd_extrq_u64" not in primitives
-    assert primitives["builtin__simd_try_extrq_u64"]["status"] == "ASSUMED"
+    assert not any(name.startswith("builtin__simd_") for name in primitives)
+    assert primitives["register_asm"]["status"] == "ASSUMED"
+    assert primitives["cpu_supports"]["status"] == "ASSUMED"
     committed = client.call("commit_workspace", scope(applied))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
     rustc = os.environ["LLMLANG_REAL_RUSTC"]
@@ -956,6 +1085,26 @@ pub fn simd_check_sat(a: &[u8; 16], b: &[u8; 16], out: &mut [u8; 16]) {
 }
 #[no_mangle]
 #[inline(never)]
+pub fn simd_check_wrap8(a: &[u8; 16], b: &[u8; 16], out: &mut [u8; 16]) {
+    wrap8(a, b, out);
+}
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_wrap16(a: &[i16; 8], b: &[i16; 8], out: &mut [i16; 8]) {
+    wrap16(a, b, out);
+}
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_wrap32(a: &[i32; 4], b: &[i32; 4], out: &mut [i32; 4]) {
+    wrap32(a, b, out);
+}
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_sat16(a: &[i16; 8], b: &[i16; 8], out: &mut [i16; 8]) {
+    sat16(a, b, out);
+}
+#[no_mangle]
+#[inline(never)]
 pub fn simd_check_reverse(input: &[i32; 4], out: &mut [i32; 4]) {
     reverse(input, out);
 }
@@ -964,16 +1113,162 @@ pub fn simd_check_reverse(input: &[i32; 4], out: &mut [i32; 4]) {
 pub fn simd_check_extrq(word: u64, index: u8, length: u8) -> u64 {
     extract(word, index, length)
 }
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_extrq_raw(word: u64, control: u64) -> u64 {
+    extract_raw(word, control)
+}
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_crc(acc: u32, word: u32) -> u32 {
+    crc(acc, word)
+}
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_multiply(a: &[i32; 4], b: &[i32; 4], out: &mut [i32; 4]) {
+    multiply(a, b, out);
+}
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_shuffle_bytes(a: &[u8; 16], b: &[u8; 16], out: &mut [u8; 16]) {
+    shuffle_bytes(a, b, out);
+}
+#[no_mangle]
+#[inline(never)]
+pub fn simd_check_horizontal_add(a: &[i32; 4], b: &[i32; 4], out: &mut [i32; 4]) {
+    horizontal_add(a, b, out);
+}
+fn guard_pages() {
+    use core::ffi::c_void;
+    extern "C" {
+        fn getpagesize() -> i32;
+        fn mmap(addr: *mut c_void, len: usize, prot: i32, flags: i32, fd: i32, offset: isize) -> *mut c_void;
+        fn mprotect(addr: *mut c_void, len: usize, prot: i32) -> i32;
+        fn munmap(addr: *mut c_void, len: usize) -> i32;
+    }
+    unsafe {
+        let size = getpagesize() as usize;
+        let page = mmap(core::ptr::null_mut(), size * 3, 0, 0x22, -1, 0).cast::<u8>();
+        assert_ne!(page as usize, usize::MAX);
+        let writable = page.add(size);
+        assert_eq!(mprotect(writable.cast(), size, 3), 0);
+        for start in [writable, writable.add(size - 16)] {
+            let block = &mut *start.cast::<[u8; 16]>();
+            splat_u8x16(250, block);
+            let mut out = [0; 16];
+            simd_check_sat(block, &[10; 16], &mut out);
+            assert_eq!(out, [255; 16]);
+            simd_check_sat(&[240; 16], &[3; 16], block);
+            assert_eq!(*block, [243; 16]);
+
+            let block = &mut *start.cast::<[i16; 8]>();
+            splat_i16x8(i16::MAX, block);
+            let mut out = [0; 8];
+            simd_check_wrap16(block, &[1; 8], &mut out);
+            simd_check_sat16(&out, &[-1; 8], block);
+            assert_eq!(*block, [i16::MIN; 8]);
+
+            let block = &mut *start.cast::<[i32; 4]>();
+            splat_i32x4(i32::MAX, block);
+            let mut out = [0; 4];
+            simd_check_wrap32(block, &[1; 4], &mut out);
+            simd_check_reverse(&out, block);
+            assert_eq!(*block, [i32::MIN; 4]);
+        }
+        assert_eq!(munmap(page.cast(), size * 3), 0);
+    }
+}
 fn main() {
     let mut bytes = [0u8; 16];
     simd_check_sat(std::hint::black_box(&[250; 16]), &[10; 16], &mut bytes);
     assert_eq!(bytes, [255; 16]);
+    for x in 0..=u8::MAX {
+        for y in 0..=u8::MAX {
+            let a = std::array::from_fn(|i| x.wrapping_add(i as u8));
+            let b = std::array::from_fn(|i| y.wrapping_sub(3 * i as u8));
+            simd_check_sat(&a, &b, &mut bytes);
+            assert_eq!(bytes, std::array::from_fn(|i| a[i].saturating_add(b[i])));
+            simd_check_wrap8(&a, &b, &mut bytes);
+            assert_eq!(bytes, std::array::from_fn(|i| a[i].wrapping_add(b[i])));
+        }
+    }
+    for x in [i16::MIN, -32767, -1, 0, 1, 32766, i16::MAX] {
+        for y in [i16::MIN, -32767, -1, 0, 1, 32766, i16::MAX] {
+            let a = [x, y, x, y, x, y, x, y];
+            let b = [y, x, y, x, y, x, y, x];
+            let mut out = [0; 8];
+            simd_check_wrap16(&a, &b, &mut out);
+            assert_eq!(out, std::array::from_fn(|i| a[i].wrapping_add(b[i])));
+            simd_check_sat16(&a, &b, &mut out);
+            assert_eq!(out, std::array::from_fn(|i| a[i].saturating_add(b[i])));
+        }
+    }
+    let a = [i32::MIN, i32::MAX, 0x33333333, -1];
+    let b = [-1, 1, 3, 42];
+    let mut out = [0; 4];
+    simd_check_wrap32(&a, &b, &mut out);
+    assert_eq!(out, std::array::from_fn(|i| a[i].wrapping_add(b[i])));
     let mut ints = [0i32; 4];
     simd_check_reverse(std::hint::black_box(&[3, 1, 4, 2]), &mut ints);
     assert_eq!(ints, [2, 4, 1, 3]);
-    assert_eq!(crc(0x12345678), 0xfa745634);
+    assert_eq!(simd_check_crc(0, 0x12345678), 0xfa745634);
+    assert_eq!(!simd_check_crc(!0, u32::from_le_bytes(*b"1234")), 0xf63af4ee);
+    let a = std::hint::black_box([i32::MIN, i32::MAX, 0x33333333, -1]);
+    let b = [-1, i32::MAX, 7, 42];
+    simd_check_multiply(&a, &b, &mut ints);
+    assert_eq!(ints, std::array::from_fn(|i| a[i].wrapping_mul(b[i])));
+    let source = std::hint::black_box(std::array::from_fn(|i| i as u8 + 10));
+    for mask in 0..=u8::MAX {
+        let control = std::array::from_fn(|i| mask.wrapping_add(i as u8 * 7));
+        simd_check_shuffle_bytes(&source, &control, &mut bytes);
+        assert_eq!(bytes, control.map(|byte| if byte >= 128 { 0 } else { source[(byte & 15) as usize] }));
+    }
+    guard_pages();
+    let x = [i32::MIN, 29, i32::MAX, -7];
+    let y = [20, 13, -32, i32::MIN];
+    for control in 0..=u8::MAX {
+        let lane = |i| ((control >> (2 * i)) & 3u8) as usize;
+        shuffle_words(&x, control, &mut ints);
+        assert_eq!(ints, std::array::from_fn(|i| x[lane(i)]));
+        shuffle_pair(&x, &y, control, &mut ints);
+        assert_eq!(ints, [x[lane(0)], x[lane(1)], y[lane(2)], y[lane(3)]]);
+    }
+    let transport = |words: [u64; 2]| -> [i32; 4] {
+        std::array::from_fn(|i| (words[i / 2] >> ((i % 2) * 32)) as i32)
+    };
+    for (x, y, expected) in [
+        ([1.0f64.to_bits(), 2.0f64.to_bits()], [3.0f64.to_bits(), 4.0f64.to_bits()],
+         [3.0f64.to_bits(), 7.0f64.to_bits()]),
+        ([(-0.0f64).to_bits(); 2], [1, 1], [(-0.0f64).to_bits(), 2]),
+        ([f64::INFINITY.to_bits(), f64::NEG_INFINITY.to_bits()], [0xfff0_0000_0000_0001, 0],
+         [0x7ff8_0000_0000_0000; 2]),
+    ] {
+        simd_check_horizontal_add(&transport(x), &transport(y), &mut ints);
+        assert_eq!(ints, transport(expected));
+    }
+    let mut original = 0u32;
+    let mut observed = 0u32;
+    let host = 0xbfc1u32;
+    unsafe {
+        core::arch::asm!("stmxcsr [{}]", in(reg) &mut original);
+        core::arch::asm!("ldmxcsr [{}]", in(reg) &host);
+    }
+    simd_check_horizontal_add(&transport([1, 1]), &transport([1, 1]), &mut ints);
+    unsafe {
+        core::arch::asm!("stmxcsr [{}]", in(reg) &mut observed);
+        core::arch::asm!("ldmxcsr [{}]", in(reg) &original);
+    }
+    assert_eq!(observed, host);
+    assert_eq!(ints, transport([2, 2]));
     let word = std::hint::black_box(0xf654_32ff_1200_ffea_u64);
-    let sse4a = std::is_x86_feature_detected!("sse4a");
+    let sse4a = has_sse4a();
+    assert_eq!(sse4a, std::is_x86_feature_detected!("sse4a"));
+    assert!(has_sse2());
+    if let Some(expected) = std::env::args().nth(1) {
+        let enabled = expected == "enabled";
+        assert_eq!(sse4a, expected != "baseline");
+        assert_eq!([has_sse3(), has_ssse3(), has_sse41(), has_sse42()], [enabled; 4]);
+    }
     for index in 0..=u8::MAX {
         for length in 0..=u8::MAX {
             let start = index % 64;
@@ -983,13 +1278,13 @@ fn main() {
             };
             let expected = ((u128::from(word) >> start) % (1u128 << width)) as u64;
             assert_eq!(simd_check_extrq(word, index, length), expected, "{index}, {length}");
-            let hardware = try_extract(word, start, width);
-            assert_eq!(hardware, sse4a.then_some(expected));
+            let control = (u64::from(start) << 8) | u64::from(width & 63);
+            if sse4a {
+                assert_eq!(simd_check_extrq_raw(word, control), expected);
+            }
         }
     }
-    for (index, width) in [(0, 0), (64, 1), (63, 2), (0, 65), (255, 255)] {
-        assert_eq!(try_extract(word, index, width), None);
-    }
+    assert_eq!(xor(word, 0x1234), word ^ 0x1234);
 }
 """)
     for label, artifact, level in [("draft", built["artifact"], "0"), ("optimized", optimized, "3")]:
@@ -997,20 +1292,49 @@ fn main() {
         subprocess.run([rustc, "--edition=2021", "--extern", f"llmlang_native={artifact}",
                         "-C", f"opt-level={level}", harness, "-o", program], check=True, timeout=30)
         assert execute(program) == (0, b"")
+        if qemu:
+            for cpu, expected in (
+                ("qemu64,-pni,-ssse3,-sse4.1,-sse4.2,-sse4a", "baseline"),
+                ("qemu64,-pni,-ssse3,-sse4.1,-sse4.2,+sse4a", "sse4a"),
+                ("qemu64,+pni,+ssse3,+sse4.1,+sse4.2,+sse4a", "enabled"),
+            ):
+                subprocess.run([qemu, "-cpu", cpu, program, expected], check=True, timeout=30)
         if level == "3":
             asm = subprocess.check_output(["objdump", "-d", program], text=True)
             sections = re.split(r"(?m)^\s*[0-9a-f]+ <([^>]+)>:\s*$", asm)
-            for name, mnemonic in [("sat", "paddusb"), ("reverse", "pshufd|shufps")]:
+            for name, mnemonic in [
+                ("sat", "paddusb"),
+                ("wrap8", "paddb"),
+                ("wrap16", "paddw"),
+                ("wrap32", "paddd"),
+                ("sat16", "paddsw"),
+                ("reverse", "pshufd|shufps"),
+            ]:
                 kernel, = (body for symbol, body in zip(sections[1::2], sections[2::2])
                            if symbol == f"simd_check_{name}")
-                assert re.search(rf"\b(?:{mnemonic})\b", kernel), kernel
+                assert re.search(rf"\b(?:{mnemonic})\b", kernel), (name, kernel)
                 assert re.search(r"\b(?:movdqu|movups|movupd)\b", kernel), kernel
                 assert not re.search(r"\bcallq?\b", kernel), kernel
 
             kernel, = (body for symbol, body in zip(sections[1::2], sections[2::2])
                        if symbol == "simd_check_extrq")
             assert "llmlang_source_" not in kernel, kernel
-            assert re.search(r"\bextrq\s+%xmm", asm), asm
+            assert re.search(r"\bextrq\s+%xmm", kernel), kernel
+            raw, = (body for symbol, body in zip(sections[1::2], sections[2::2])
+                    if symbol == "simd_check_extrq_raw")
+            assert re.search(r"\bextrq\s+%xmm", raw), raw
+            assert not re.search(r"\b(?:j[a-z]+|callq?|cpuid)\b", raw), raw
+
+            for name, mnemonic in [("crc", "crc32"), ("multiply", "pmulld"), ("shuffle_bytes", "pshufb")]:
+                kernel, = (body for symbol, body in zip(sections[1::2], sections[2::2])
+                           if symbol == f"simd_check_{name}")
+                assert re.search(rf"\b{mnemonic}\b", kernel), (name, kernel)
+
+            kernel, = (body for symbol, body in zip(sections[1::2], sections[2::2])
+                       if symbol == "simd_check_horizontal_add")
+            for mnemonic in ("haddpd", "addpd", "stmxcsr", "ldmxcsr"):
+                assert re.search(rf"\b{mnemonic}\b", kernel), kernel
+
 
     workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
     after_lowering = client.call("verify_workspace", scope(workspace))["report"]["report"]
@@ -1019,7 +1343,7 @@ fn main() {
         {"op": "set_version", "version": "2", "expected_version": "1"},
         {"op": "put_contract", "id": "prove", "rules": [{"kind": "ensures", "predicate": True}]},
         {"op": "put_function", "id": "unproved", "signature": "(value: U8) -> Vector<U8,16>",
-         "canonical_body": "{ builtin::simd_splat_u8x16(value) }", "provided_contract": local("prove")},
+         "canonical_body": "{ libm::simd_splat_u8x16(value) }", "provided_contract": local("prove")},
     ]))
     rejected = client.call("commit_workspace", scope(applied), succeeds=False)
     assert rejected["verification"]["report"]["report"]["status"] == "UNSUPPORTED", rejected
@@ -1043,7 +1367,7 @@ fn main() {
                and row["function"]["impl_hash"] == applied["identities"]["wrapper"] for row in failures), rejected
 
 
-def exercise(executable, directory):
+def exercise(executable, directory, qemu=None):
     compiler = Path(directory, "rustc")
     capture = Path(directory, "captured.rs")
     compile_tmp = Path(directory, "compiler-tmp")
@@ -1068,7 +1392,7 @@ def exercise(executable, directory):
     with server(executable, Path(directory, "state"), "python3") as client:
         builtin = PACKAGES / "builtin"
         dependency = PACKAGES / "linux.syscalls"
-        stdlib = PACKAGES / "stdlib-0.6.3"
+        stdlib = PACKAGES / "stdlib-0.6.4"
         hello = EXAMPLES / "0001-hello-world"
         echo_args = EXAMPLES / "0002-echo"
         calculator = EXAMPLES / "0003-calculator"
@@ -1083,7 +1407,7 @@ def exercise(executable, directory):
         assert len(programs) == 5
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
-        run_timing.scenario(check_libm, client, directory)
+        run_timing.scenario(check_libm, client, directory, qemu)
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
             before = read_package(package)
@@ -1123,15 +1447,14 @@ def exercise(executable, directory):
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
-                assert len(declared) == 113 and len(source_exports) == 53
+                assert len(declared) == 92 and len(source_exports) == 32
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
-                scoped = {impl for name, impl in source_exports.items() if name.startswith("builtin.simd_")}
-                assert len(scoped) == 21
+                assert not any(name.startswith("builtin.simd_") for name in declared)
                 hosted_io = {source_exports[f"builtin.file_{operation}"]
                              for operation in ("open", "read", "write", "seek", "close")}
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
-                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl} | scoped | hosted_io
+                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl} | hosted_io
                 functions = {row["implHash"]: row["canonicalBody"]
                              for row in json.loads(before["functions.json"])}
                 ordinary = {name for name, impl in declared.items() if "builtin__" not in functions[impl]}
@@ -1296,19 +1619,20 @@ def exercise(executable, directory):
                 assert execute(artifact) == (0, b"LLMLang TCP echo\x00\xff\n")
             else:
                 assert execute(artifact) == (0, b"")
-        run_timing.scenario(check_source_stdlib_io, client, directory, capture)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
-        run_timing.scenario(check_simd, client, directory, capture)
+        run_timing.scenario(check_simd, client, directory, capture, qemu)
         run_timing.scenario(check_atomics, client, directory, capture, executable)
         run_timing.scenario(check_host_threads, client, directory, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
     run_timing.scenario(check_syscall_file_abi, executable, Path(directory), sys.executable)
+    run_timing.scenario(check_managed_balance_transfer, executable, Path(directory), sys.executable)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
+    parser.add_argument("--qemu", help="Run the SIMD artifact with SSE4a enabled and disabled")
     args = parser.parse_args()
     with run_timing.run("native-build-e2e"), tempfile.TemporaryDirectory() as directory:
-        exercise(args.server.resolve(), directory)
+        exercise(args.server.resolve(), directory, args.qemu)
     print("Native package build, reachability, execution, and read-only package checks passed")

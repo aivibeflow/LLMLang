@@ -296,6 +296,127 @@ fn prove(
     Ok(())
 }
 
+fn composition_jobs(request: &Value, structures: &Value) -> Result<Value> {
+    let composition = &request["state_composition"];
+    let mut jobs = Vec::new();
+    if !composition.is_null() {
+        for root in list(&composition["roots"])? {
+            let mut job = json!({"struct_impl_hash": root, "signature": {"roles": []}});
+            let declarations = structure_dependencies(&job, structures)?;
+            let contracts: Map<String, Value> = declarations.keys()
+                .filter_map(|&revision| composition["contracts"].get(revision)
+                    .map(|contract| (revision.to_owned(), contract.clone())))
+                .collect();
+            if !contracts.is_empty() {
+                job["contracts"] = Value::Object(contracts);
+                jobs.push(job);
+            }
+        }
+    }
+    Ok(Value::Array(jobs))
+}
+
+fn evaluate_composition(
+    job: &Value,
+    structures: &Value,
+    solver: &mut Solver,
+    deadline: Instant,
+) -> Result<Vec<Value>> {
+    let root = text(&job["struct_impl_hash"])?;
+    let mut result = json!({"struct_impl_hash": root});
+    let mut scopes = Vec::new();
+    let mut pending = vec![(Vec::<String>::new(), root)];
+    while let Some((path, revision)) = pending.pop() {
+        if Instant::now() >= deadline {
+            result["status"] = json!("UNKNOWN");
+            result["reason"] = json!("verification time limit");
+            return Ok(vec![result]);
+        }
+        if let Some(contract) = job["contracts"].get(revision) {
+            scopes.push((path.clone(), revision, contract));
+        }
+        let declaration = &structures[revision]["canonical_declaration"];
+        let children = list(&declaration["parents"])?.iter()
+            .map(|parent| (&parent["name"], &parent["struct_impl_hash"]))
+            .chain(list(&declaration["fields"])?.iter()
+                .filter_map(|field| field["type"].get("struct_impl_hash")
+                    .map(|pin| (&field["name"], pin))));
+        for (name, pin) in children.rev() {
+            let mut child_path = path.clone();
+            child_path.push(text(name)?.to_owned());
+            pending.push((child_path, text(pin)?));
+        }
+    }
+    if scopes.len() < 2 {
+        return Ok(Vec::new());
+    }
+
+    let shape = json!({"struct_impl_hash": root});
+    let mut fields = BTreeMap::<Vec<String>, String>::new();
+    let mut script = String::new();
+    let mut provenance = Vec::new();
+    for (prefix, revision, contract) in scopes {
+        for rule in list(&contract["rules"])? {
+            if Instant::now() >= deadline {
+                result["status"] = json!("UNKNOWN");
+                result["reason"] = json!("verification time limit");
+                return Ok(vec![result]);
+            }
+            let predicate = term(&rule["predicate"], &mut |operand| {
+                let mut path = prefix.clone();
+                for part in list(&operand["path"])? {
+                    path.push(text(part)?.to_owned());
+                }
+                if let Some(name) = fields.get(&path) {
+                    return Ok(name.clone());
+                }
+                let kind = field_type(&shape, &path, structures)?;
+                let name = variable(&mut script, format!("field_{}", fields.len()), kind)?;
+                fields.insert(path, name.clone());
+                Ok(name)
+            })?;
+            let index = provenance.len();
+            writeln!(script, "(assert (! {predicate} :named rule_{index}))").unwrap();
+            provenance.push(json!({
+                "component_path": prefix, "struct_impl_hash": revision,
+                "contract_hash": contract["contract_hash"], "rule_hash": rule["rule_hash"],
+            }));
+        }
+    }
+    let names = fields.values().map(String::as_str).collect::<Vec<_>>();
+    match solver.check(&script, &names, true, deadline)? {
+        Outcome::Sat(model) => {
+            let mut witness = json!({});
+            for (path, value) in fields.keys().zip(model) {
+                let mut slot = &mut witness;
+                for member in path {
+                    slot = &mut slot[member];
+                }
+                *slot = value;
+            }
+            result["status"] = json!("VERIFIED");
+            result["witness"] = witness;
+        }
+        Outcome::Unsat(core) => {
+            let conflicts = provenance.iter().enumerate()
+                .filter(|(index, _)| core.contains(&format!("rule_{index}")))
+                .map(|(_, rule)| rule)
+                .collect::<Vec<_>>();
+            if conflicts.is_empty() {
+                return Err(invalid("Z3 returned a conflict without composed state rules"));
+            }
+            result["status"] = json!("REJECTED");
+            result["conflicts"] = json!(conflicts);
+        }
+        Outcome::Unknown(reason) => {
+            result["status"] = json!("UNKNOWN");
+            result["reason"] = json!(reason);
+        }
+    }
+    result["rules"] = json!(provenance);
+    Ok(vec![result])
+}
+
 fn evaluate_construction(
     job: &Value,
     solver: &mut Solver,
@@ -332,6 +453,36 @@ fn evaluate_construction(
         reports.push(result);
     }
     Ok(reports)
+}
+
+fn assignment_value(
+    value: &Value,
+    state: &BTreeMap<String, String>,
+    locals: &BTreeMap<String, String>,
+    arguments: &BTreeMap<String, String>,
+) -> Result<String> {
+    if let Some(literal) = value.get("literal") {
+        constant(literal)
+    } else if let Some(field) = value.get("field") {
+        value_at(state, text(field)?)
+    } else if let Some(local) = value.get("local") {
+        value_at(locals, text(local)?)
+    } else {
+        value_at(arguments, text(&value["parameter"])?)
+    }
+}
+
+fn assign_field(
+    state: &mut BTreeMap<String, String>,
+    write: &Value,
+    assigned: String,
+) -> Result<BTreeMap<String, String>> {
+    let [field] = list(write)? else {
+        return Err(invalid("state assignment requires one scalar field"));
+    };
+    let old = state.clone();
+    state.insert(text(field)?.into(), assigned);
+    Ok(old)
 }
 
 fn evaluate_mutation(
@@ -378,10 +529,10 @@ fn evaluate_mutation(
                         writes: &[Value],
                         reads: &[Value],
                         step: Option<usize>,
-                        observation: Option<&Value>|
+                        call: Option<(&Value, Option<usize>)>|
      -> Result<()> {
         for rule in rules.iter().filter(|rule| {
-            if observation.is_some() {
+            if boundary == "observation" {
                 rule["kind"] == "invariant"
             } else {
                 rule["check_boundary"] == boundary
@@ -399,13 +550,18 @@ fn evaluate_mutation(
             if let Some(step) = step {
                 result["step"] = json!(step);
             }
-            if let Some(observation) = observation {
+            if boundary == "observation" {
                 result["declared_boundary"] = rule["check_boundary"].clone();
                 result["check_boundary"] = json!("observation");
+            }
+            if let Some((call, ordinal)) = call {
                 for pin in ["callee_impl_hash", "required_contract_hash"] {
-                    if let Some(value) = observation.get(pin) {
+                    if let Some(value) = call.get(pin) {
                         result[pin] = value.clone();
                     }
+                }
+                if let Some(ordinal) = ordinal {
+                    result["callee_step"] = json!(ordinal);
                 }
             }
             match &entry {
@@ -442,6 +598,7 @@ fn evaluate_mutation(
     let mut writes = Vec::new();
     let mut reads = Vec::new();
     for (index, assignment) in list(&mutation["steps"])?.iter().enumerate() {
+        let step = Some(index + 1);
         if let Some(observation) = assignment.get("observe") {
             let footprint = list(&observation["reads"])?;
             reads.extend_from_slice(footprint);
@@ -451,22 +608,50 @@ fn evaluate_mutation(
                 &after,
                 &[],
                 footprint,
-                Some(index + 1),
-                Some(observation),
+                step,
+                Some((observation, None)),
             )?;
             continue;
         }
+        if let Some(call) = assignment.get("exclusive_call") {
+            let call_entry = after.clone();
+            let call_boundary = Some((call, None));
+            boundary("observation", &call_entry, &call_entry, &[], &[], step, call_boundary)?;
+            let leaf_scope = BTreeMap::new();
+            let mut call_writes = Vec::new();
+            let mut call_reads = Vec::new();
+            for (ordinal, nested) in list(&call["steps"])?.iter().enumerate() {
+                let assigned = assignment_value(&nested["value"], &after, &leaf_scope, &leaf_scope)?;
+                let write = &nested["write"];
+                let footprint = list(&nested["reads"])?;
+                let old = assign_field(&mut after, write, assigned)?;
+                call_writes.push(write.clone());
+                call_reads.extend_from_slice(footprint);
+                boundary(
+                    "write",
+                    &old,
+                    &after,
+                    std::slice::from_ref(write),
+                    footprint,
+                    step,
+                    Some((call, Some(ordinal + 1))),
+                )?;
+            }
+            boundary(
+                "operation_exit",
+                &call_entry,
+                &after,
+                &call_writes,
+                &call_reads,
+                step,
+                call_boundary,
+            )?;
+            writes.extend(call_writes);
+            reads.extend(call_reads);
+            continue;
+        }
 
-        let value = &assignment["value"];
-        let assigned = if let Some(literal) = value.get("literal") {
-            constant(literal)?
-        } else if let Some(field) = value.get("field") {
-            value_at(&after, text(field)?)?
-        } else if let Some(local) = value.get("local") {
-            value_at(&locals, text(local)?)?
-        } else {
-            value_at(&arguments, text(&value["parameter"])?)?
-        };
+        let assigned = assignment_value(&assignment["value"], &after, &locals, &arguments)?;
         let footprint = list(&assignment["reads"])?;
         reads.extend_from_slice(footprint);
         if let Some(local) = assignment.get("bind_local") {
@@ -474,11 +659,7 @@ fn evaluate_mutation(
             continue;
         }
         let write = &assignment["write"];
-        let [field] = list(write)? else {
-            return Err(invalid("state assignment requires one scalar field"));
-        };
-        let old = after.clone();
-        after.insert(text(field)?.into(), assigned);
+        let old = assign_field(&mut after, write, assigned)?;
         writes.push(write.clone());
         boundary(
             "write",
@@ -486,7 +667,7 @@ fn evaluate_mutation(
             &after,
             std::slice::from_ref(write),
             footprint,
-            Some(index + 1),
+            step,
             None,
         )?;
     }
@@ -627,14 +808,16 @@ pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
         })?;
     let mut reused = 0;
     let mut report = json!({});
-    for (section, output) in [
-        ("state_compatibility_jobs", "state_compatibility_checks"),
-        ("state_construction_jobs", "state_construction_checks"),
-        ("state_mutation_jobs", "state_mutation_checks"),
+    let composition = composition_jobs(request, structures)?;
+    for (section, output, jobs) in [
+        ("state_compatibility_jobs", "state_compatibility_checks", &request["state_compatibility_jobs"]),
+        ("state_construction_jobs", "state_construction_checks", &request["state_construction_jobs"]),
+        ("state_mutation_jobs", "state_mutation_checks", &request["state_mutation_jobs"]),
+        ("state_composition", "state_composition_checks", &composition),
     ] {
         let deadline = Instant::now() + BATCH_LIMIT;
         let mut rows = Vec::new();
-        for job in list(&request[section])? {
+        for job in list(jobs)? {
             let key = cache
                 .as_ref()
                 .map(|cache| cache.key(section, job, structures))
@@ -651,6 +834,7 @@ pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
                     evaluate_compatibility(job, structures, solver, deadline)?
                 }
                 "state_construction_jobs" => evaluate_construction(job, solver, deadline)?,
+                "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
                 _ => evaluate_mutation(job, structures, solver, deadline)?,
             };
             if let (Some(cache), Some(key)) = (&cache, &key) {

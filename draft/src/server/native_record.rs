@@ -154,7 +154,7 @@ pub(super) fn symbol(hash: &str) -> Ident {
     format_ident!("Record_{hash}")
 }
 
-fn field_ident(name: &str) -> Result<Ident> {
+pub(super) fn field_ident(name: &str) -> Result<Ident> {
     syn::parse_str(name)
         .map_err(|_| validation(format!("unsupported native record member name {name}")))
 }

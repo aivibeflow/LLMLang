@@ -47,6 +47,12 @@ Parse authored names against the selected catalog. Canonicalize them to exact st
 
 **Acceptance.** Construct and read a record through a function admitted by the server. Test declaration-ordered initializers with observable effects, duplicate and missing initializers, reads of uninitialized fields, use after move, shared receiver mutation, and a field projection by an external package. Check construction and projection in a dependent package. A failed initializer destroys each earlier initialized field once in reverse order. Copyable records are usable after a copy. A record with an owning resource or prohibited Copy moves once and destroys each component once. Compare size, alignment, offsets and stride of supported C-layout records with a separately built C fixture.
 
+The [dependent record fixture](draft/build/server/tests/dependent_record_target.py)
+constructs an exact imported record with two same-type parent subobjects.
+It observes each parent and the own field separately, checks that their
+values survive a move, and rejects projection from the moved-from record.
+It imports both packages into a fresh server before both native builds.
+
 ## C04. Implement receiver operations and bound methods
 
 **Implement.** Resolve associated operations through `<package>.<local-structure-name>.<operation>` in the owning package's selected operation catalog. A value's exact declaration determines the lookup. Check that the first parameter is the matching `self` in shared, exclusive, or owning mode, and lower the dot form to the same typed call as the explicit operation. Evaluate the receiver once, then arguments in order. Keep the resolved `ImplHash` and required contract in the standard call obligations. Build both forms using the ordinary target bindings. Implement explicit bound method values using the exact operation and a captured receiver with the ordinary ownership and lifetime rules. Constructors remain ordinary factories with no receiver.
@@ -56,7 +62,10 @@ Parse authored names against the selected catalog. Canonicalize them to exact st
 The [qualified operation profile](draft/build/server/README.md#qualified-structure-operations)
 documents qualified calls, dot calls and local bound values for safe
 synchronous operations. The linked fixture checks exact revisions,
-ownership, and equivalent call obligations after fresh import.
+ownership, and equivalent call obligations after fresh import. Both dot
+and qualified calls evaluate an effectful receiver once, then evaluate
+two effectful arguments in source order. The native fixture checks
+their result and the final mutation trace at both optimization levels.
 
 ## C05. Generate and discharge state obligations
 
@@ -67,25 +76,44 @@ ownership, and equivalent call obligations after fresh import.
 The [MCP regression](draft/build/server/tests/mcp_e2e.py) checks an
 invariant proof for a flat constructor with literal fields, rejection
 with the actual violating initial state, and native compilation only
-after verification. It checks unsupported proof reports for a local
-value, an embedded contracted record, and a call that receives
+after verification. It checks unsupported proof reports for a constructor
+using a local value, an embedded contracted record, and a call that receives
 contracted state. The [transition fixture](draft/build/server/tests/state_mutation_target.py)
 checks invariant preservation and before/after transition rules for
 sequential direct writes through an exclusive receiver. It compares read and
 write paths, observes the proven provider after fresh import, and
 checks rejection after rebinding its interface. A lower-first update
 fails a write rule at the intermediate state and passes an operation-exit
-rule at the final state. Interprocedural footprints remain pending.
+rule at the final state. Straight-line mutations can copy scalar fields,
+parameters and locals into initialized scalar bindings. Mutable scalar
+locals support reassignment. The fixture checks that a saved field value
+survives a later field write and that only actual field reads and writes
+appear in the state footprint. Interprocedural footprints remain pending.
 The MCP state-contract fixture also checks per-contract static compatibility with Z3,
 including an exact role, a satisfying witness, conflicting rule hashes,
-and the recorded deferred and disabled modes. Compatibility across
-composed contracts remains pending.
+and the recorded deferred and disabled modes.
 
 ## C06. Propagate composition and observation obligations
+
+For straight-line mutations of a flat record, the [transition fixture](draft/build/server/tests/state_mutation_target.py)
+checks that dereferences of direct shared and exclusive field borrows carry
+the field's exact read and write paths. It exercises cached successful
+proofs, a counterexample for an invalid aliased write, and refusal of
+overlapping aliases, writes through shared aliases, and indirect reborrows. Valid
+providers execute after fresh import at both optimization levels.
 
 **Implement.** Derive affected paths for embedded values, checked aliases, nested calls, and ownership projections. Include enclosing obligations that depend on a component. Place checks at a write, operation exit, or an earlier actual observation when applicable. Track exposure by callback, reference escape, shared publication, or suspension. A proven disjoint effect can run during private staging. Treat a missing foreign effect declaration conservatively. Use the shared callable-effect mechanism for suspension. Ordinary field access and method calls must use the same affected-state analysis.
 
 **Acceptance.** Use bounds initially `[0,0]` and finally `[1,1]`. A callback after the lower-first write would observe `[1,0]`; reject it even when the return state or rollback is valid. An upper-first update permits that observation, and a provably disjoint callback can run during private staging. Reject an enclosing invariant violation caused by a direct component field write. Verify nested field footprints, an alias crossing publication, a safe suspension with no reachable invalid state where supported, and an invalid escape across await. [Callback observation fixture](research/language-design/RT-04/RT-04-CALLBACK-CONTRACT-INVARIANT-2026-11-25.md)
+
+The [composition fixture](draft/build/server/tests/state_composition_target.py)
+checks static compatibility across exact parent and embedded paths. An
+outer invariant and a component invariant can be satisfiable on their
+own while contradicting each other when applied to the same field.
+Verification reports the exact contract, rule, declaration, and path for
+each conflicting invariant. Publication refuses a contradiction even
+when the exported function never touches the structure. Explicit runtime
+compatibility remains deferred.
 
 The [exact observer fixture](draft/build/server/tests/state_observation_target.py)
 checks a whole-receiver shared reborrow at an exact synchronous call in a flat
@@ -94,11 +122,49 @@ keeps its implementation and required contract pins, checks invariants at the
 observation, and reports the invalid midpoint even when both endpoint rules
 pass. Other call shapes remain outside this proof fragment.
 
+The [exact exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
+replays one direct whole-receiver reborrow into a synchronous assignment-only
+leaf for the same flat record revision. It checks valid entry, the leaf's
+write and exit boundaries, and the caller's own exit. The leaf's transition
+uses the state at the call site for `before`. Evidence retains the exact
+callee and required contract, the caller step, and the leaf write ordinal.
+The fixture rejects a failing leaf transition even when the caller restores
+a valid endpoint. Calls through a second mutator remain outside this fragment.
+
 ## C07. Implement managed regions and all-or-nothing updates
 
 **Implement.** Expose admission, a scoped read view, and a non-suspending exclusive candidate update. Admission takes ownership, validates role mappings, establishes the initial domain rules and returns a handle. For the first publication mechanism, protect the region through a single shared-memory synchronization boundary. In an update, take an independent candidate of admitted stageable state, apply writes, finish all due checks, then publish as one version. A reader acquires one version for the lifetime of its bounded view. Failure destroys the candidate and preserves the prior version. Reject mutable backing shared between candidate and published values, overlapping or nested transactions, a view escaping its callback, suspension with a tentative reference, and raw/native access without an admitted contract. Keep irreversible external effects after publication.
 
 **Acceptance.** With balances 9 and 4, move 3 and append one matching journal record. Readers see either the complete old state or balances 6 and 7 with the new record. Inject journal failure after both candidate writes and observe old balances and old journal together. Use barriers to force reads during an update and after publication. Test insufficient funds, credit overflow, an invalid role mapping, and nested entry. The sum check uses arithmetic that cannot overflow its verification representation. [Managed-state research](research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md)
+
+The [local managed-region fixture](draft/build/server/tests/region_admission_target.py)
+checks a runtime-compatible domain with exact child revisions. Admission
+requires a copyable, contract-free candidate and maps its domain roles to
+distinct members. An invalid initial invariant returns no handle. A local
+read takes a shared handle and evaluates a scoped field projection. The
+fixture checks graph pins, bad mappings, refusal of an escaping view,
+fresh import, and native execution at both optimization levels. Authoring
+rejects raw field reads or writes on handles bound by `match`, `if let`,
+or `let … else` from local admission, including through a local alias.
+
+`region_update(&mut region, input, |candidate, request| { …; true })`
+uses exclusive local access, an `I64` request, and an inline sequence of
+field assignments followed by a Boolean decision. The edit can read the
+candidate and request. The runtime checks invariants on the resulting
+copy and transitions against the previous version before replacing the
+published value. The fixture checks a transfer from balances 9 and 4 to
+6 and 7 with a journal change. Invariant failure, transition failure,
+and an explicit refusal each preserve the published balances and journal.
+Nested calls, escaping views, and suspension in the edit are rejected.
+Static update verification, cross-function handles, and concurrent access
+remain pending.
+
+The local edit profile supports checked scalar addition, subtraction and
+signed negation, and a pure `if condition { return false; }` guard. Overflow
+or a triggered guard refuses the update before publication. The MCP fixture
+covers insufficient funds, a credit overflow after earlier staged writes,
+negation overflow, and short-circuit Boolean expressions. It compares all
+published fields after refusal.
 
 ## C08. Implement ordered parent subobjects
 
@@ -121,6 +187,14 @@ declaration pin. The fixture runs at both optimization levels.
 **Implement.** Port [0010-balance-transfer](draft/examples/0010-balance-transfer) after C07, preserving its user-visible behavior. Use real `Account` values and contracts in that package. Keep a fixture for the managed journal and publication failure. Add focused SPG fixtures for C08. Run authoring, verification, commit, dump and fresh import, native build, and execution through the production pipeline. Attach the structure ABI comparison and independently compiled C client to the supported native interop configuration. Run both debug and optimized builds where the behavior depends on lowering, memory layout or observation. Record target, language edition, toolchain, relevant exact inputs and proof coverage.
 
 **Acceptance.** All earlier task gates pass under CI on the initial configuration. The scalar and existing native package suites stay green. Imports reject forged structure and function references, build leaves package contents intact, and artifacts omit unreachable provider code. Demonstrate one verified passing structure contract, one rejected violation with resolved state evidence, and one identified unsupported required proof that prevents commit. Report simulated and actual C ABI coverage separately. General template constraints, foreign class layout and persistent object graphs retain the scope stated in ADR-054.
+
+The [managed balance-transfer variant](draft/examples/0010-balance-transfer/README.md#managed-transaction-variant)
+uses MCP authoring, verification and commit, followed by fresh import
+and native C ABI execution with and without optimization. The case
+table covers the existing CLI behavior. A C probe checks publication of
+the balances and journal and rollback when the staged credit fails journal reconciliation.
+The domain checks use runtime compatibility, and the C driver handles
+argument parsing and output.
 
 Use the existing suites as entry points. Build the server before running the Python integration clients.
 

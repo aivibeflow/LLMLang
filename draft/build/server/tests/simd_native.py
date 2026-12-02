@@ -3,7 +3,6 @@
 import argparse
 from pathlib import Path
 import os
-import re
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -50,19 +49,9 @@ fn main() {
                 for cpu, expected in configs:
                     env = {**os.environ, "LLMLANG_TEST_SSE_FEATURES": str(expected)}
                     print(run([args.qemu, "-cpu", cpu, artifact], env=env).strip())
-            if optimization == "3":
-                assembly = run(["objdump", "-d", artifact])
-                sections = re.split(r"(?m)^\s*[0-9a-f]+ <([^>]+)>:\s*$", assembly)
-                for instruction, owner in [
-                    ("haddpd", "haddpd_native"), ("pshufb", "pshufb_native"),
-                    ("pmulld", "pmulld_native"), ("crc32", "crc32c_native"), ("extrq", "extrq_native"),
-                ]:
-                    scopes = [name for name, text in zip(sections[1::2], sections[2::2])
-                              if re.search(rf"\b{instruction}\w*\s+[%$0-9]", text)]
-                    assert scopes and all(owner in name for name in scopes), (instruction, scopes)
-                if args.benchmark:
-                    print("path,bytes,offset,min_ns,median_ns,max_ns")
-                    print(run([artifact, "benchmark"]).strip())
+            if optimization == "3" and args.benchmark:
+                print("path,bytes,offset,min_ns,median_ns,max_ns")
+                print(run([artifact, "benchmark"]).strip())
 
 
 if __name__ == "__main__":

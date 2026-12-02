@@ -163,6 +163,18 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
             "evidence": evidence,
         }));
     }
+    for evidence in report["state_composition_checks"].as_array().into_iter().flatten() {
+        let kind = match evidence["status"].as_str() {
+            Some("REJECTED") => "incompatible-structure-invariants",
+            Some("UNKNOWN") => "unknown-structure-invariant-compatibility",
+            _ => continue,
+        };
+        failures.push(json!({
+            "kind": kind,
+            "structure": row(package, "structures", field(evidence, "struct_impl_hash")?)?,
+            "evidence": evidence,
+        }));
+    }
     let state_checks = ["state_construction_checks", "state_mutation_checks"].into_iter()
         .flat_map(|section| report[section].as_array().into_iter().flatten());
     for evidence in state_checks {

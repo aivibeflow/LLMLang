@@ -435,8 +435,11 @@ def check_documentation(client):
 
 
 def check_program_contracts(client, state):
-    for name in ("builtin", "linux.syscalls", "stdlib-0.6.3"):
-        imported = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
+    for name in ("builtin", "linux.syscalls", "stdlib-0.6.4"):
+        package = DRAFT / "packages" / name
+        imported = client.call("import_package", {"path": str(package)})
+        expected = json.loads((package / "package.json").read_text())
+        assert imported["snapshot_id"] == expected["snapshot_id"], imported
         if name == "builtin":
             check_primitive_boundaries(client, imported["snapshot_id"])
     workspaces = {}
@@ -988,7 +991,7 @@ def check_floating_contracts(client, state):
         assert failure["contract"]["contract_hash"] == edited["identities"][f"{name}_contract"], failure
         assert failure["evidence"]["counterexample"]["result"] == {"type": result_type, "bits": result_bits}
     narrowing, = failures[edited["identities"]["overflow"]]["evidence"]["intermediates"]
-    assert narrowing["operation"] == "from_f64_f16" and narrowing["bits"] == "0x7c00", narrowing
+    assert narrowing["operation"] == "from_f32_f16" and narrowing["bits"] == "0x7c00", narrowing
     assert narrowing["classification"] == "infinite" and narrowing["implementation_hash"], narrowing
     refinement = failures[edited["identities"]["narrow_provider"]]
     assert refinement["kind"] == "provider-precondition", refinement
@@ -1013,9 +1016,19 @@ def check_floating_contracts(client, state):
     operations = [{"op": "set_version", "version": "3", "expected_version": None}]
     declare("unknown_math", "(x: F32) -> F32", "{ let mut value = x; value = x; value }",
             "is_finite(result)", "x == 4")
+    declare("unreviewed_register", "(x: F16) -> F32",
+            '{ if cpu_supports("f16c") { asm_xmm_f16c("vcvtph2ps", x) } else { 0.0f32 } }',
+            "exact(x, result)", "is_finite(x)")
+    for operation in operations:
+        if (operation.get("id") == "unreviewed_register"
+                or operation.get("implementation") == local("unreviewed_register")):
+            operation.update(arch="x86_64", os="linux")
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "unsupported-float-body", operations))
     report = client.call("verify_workspace", scope(edited))["report"]
     assert not report["ok"] and report["report"]["status"] == "UNSUPPORTED", report
+    primitives = {row["primitive"] for row in report["report"]["primitive_boundaries"]
+                  if row["implementation_hash"] == edited["identities"]["unreviewed_register"]}
+    assert primitives == {"cpu_supports", "register_asm"}, primitives
 
 
 def check_f80(client, root):
@@ -1337,17 +1350,22 @@ def check_floating_calls(client):
     report = verified["report"]["report"]
     assert report["status"] == "PARTIALLY_VERIFIED", report
     assumptions = {row["primitive_contract_hash"]: row for row in report["primitive_boundaries"]}
-    assert {row["primitive"] for row in assumptions.values()} == {
+    roots = [row for row in assumptions.values() if row["primitive"].startswith("builtin__sqrt_")]
+    assert {row["primitive"] for row in roots} == {
         f"builtin__sqrt_{suffix}" for suffix in ("f64", "f32", "f16", "e4m3fn", "e5m2")
     }, assumptions
     assert all(row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"] == [
         {"kind": "floating_square_root", "parameter": "value"}
-    ] for row in assumptions.values()), assumptions
+    ] for row in roots), assumptions
     checks = report["floating_checks"]
     proof = next(row for row in checks if row["kind"] == "body_conformance"
                  and row["implementation_hash"] == applied["identities"]["half_root"])
     assumption, = proof["primitive_assumptions"]
-    assert assumptions[assumption]["primitive"] == "builtin__sqrt_f16", proof
+    guarded = assumptions[assumption]
+    assert guarded["primitive"] == "guarded_floating_provider" and guarded["status"] == "ASSUMED", proof
+    assert guarded["primitive_contract"]["outcome"] == {
+        "kind": "floating_square_root", "parameter": "value",
+    }, guarded
     assert any(row["kind"] == "callee_precondition" and row["callee_impl_hash"] == callee
                and row["status"] == "VERIFIED" for row in checks), checks
     committed = client.call("commit_workspace", scope(applied))
@@ -1599,6 +1617,8 @@ def exercise(executable, root, python):
         run_timing.scenario(check_callable_effects, client, executable, root, python)
         run_timing.scenario(check_structure_declarations, client, executable, root, python)
         run_timing.scenario(check_state_contracts, client, executable, root, python)
+        from state_composition_target import check_state_composition
+        run_timing.scenario(check_state_composition, client)
         from state_mutation_target import check_state_mutations
         run_timing.scenario(check_state_mutations, executable, root, python)
         run_timing.scenario(check_native_records, client, executable, root, python)
@@ -1608,6 +1628,9 @@ def exercise(executable, root, python):
     from state_observation_target import check_state_observation
     run_timing.scenario(check_state_observation, executable, root, python)
 
+    from state_exclusive_call_target import check_state_exclusive_call
+    run_timing.scenario(check_state_exclusive_call, executable, root, python)
+
     from c_import_target import check_c_imports
     run_timing.scenario(check_c_imports, executable, root, python)
 
@@ -1616,6 +1639,9 @@ def exercise(executable, root, python):
 
     from c_callback_target import check_c_callbacks
     run_timing.scenario(check_c_callbacks, executable, root, python)
+
+    from region_admission_target import check_region_admission
+    run_timing.scenario(check_region_admission, executable, root, python)
 
     from libc_io_target import check_libc_io
     run_timing.scenario(check_libc_io, executable, root, python)
@@ -1637,6 +1663,8 @@ def exercise(executable, root, python):
 
     from associated_operations_target import check_associated_operations
     run_timing.scenario(check_associated_operations, executable, root, python)
+    from dependent_record_target import check_dependent_records
+    run_timing.scenario(check_dependent_records, executable, root, python)
 
     from structure_cleanup_target import check_structure_cleanup
     run_timing.scenario(check_structure_cleanup, executable, root, python)

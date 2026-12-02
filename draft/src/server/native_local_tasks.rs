@@ -625,6 +625,9 @@ mod __llmlang_local_tasks {
         }
     }
 
+    // Keep the TLS lookup on the current worker. Inlining can let LLVM reuse
+    // the source worker's TLS address after a stackful handoff.
+    #[inline(never)]
     pub fn current_errno() -> Option<*mut i32> {
         ACTIVE_TASK.get().map(|context| {
             // The interval guard retains the task context on this OS thread
@@ -1001,6 +1004,8 @@ mod __llmlang_local_tasks {
             }
         }
 
+        // Fiber entry points resolve TLS independently in each execution interval.
+        #[inline(never)]
         pub fn task_fiber_yield() -> bool {
             let switch = ACTIVE_FIBER.get();
             if switch.is_null() || FOREIGN.get() {
@@ -1023,6 +1028,7 @@ mod __llmlang_local_tasks {
             Some(requested)
         }
 
+        #[inline(never)]
         pub fn task_fiber_wait_cancel() -> bool {
             loop {
                 match active_cancel_request() {
@@ -1033,10 +1039,12 @@ mod __llmlang_local_tasks {
             }
         }
 
+        #[inline(never)]
         pub fn task_fiber_cancel_current() -> bool {
             active_cancel_request() == Some(true)
         }
 
+        #[inline(never)]
         pub fn task_fiber_switch_worker() -> bool {
             let switch = ACTIVE_FIBER.get();
             if switch.is_null() || FOREIGN.get() {

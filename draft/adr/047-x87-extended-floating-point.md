@@ -144,6 +144,11 @@ compares finite values at full `F80` precision when either operand is
 `F80`. The `bits(x)` predicate requires an existing unsigned word type
 and therefore has no `F80` overload.
 
+The saved x87 state includes the caller's sticky flags and exception masks.
+New arithmetic flags from the local x87 computation are not published to
+the caller. The shared [floating-point conformance boundary](043-versioned-binary-floating-point-formats.md#standards-conformance-and-omitted-guarantees)
+also applies to these operations.
+
 ## Validation
 
 The MCP integration test authors, verifies, publishes and builds `F80`

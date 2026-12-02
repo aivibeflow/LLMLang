@@ -1,0 +1,158 @@
+"""Publish the managed balance transfer through the normal MCP tools."""
+
+PACKAGE = "managed_balance_transfer"
+EDITION = "2.5.8.1.1"
+
+
+def local(name):
+    return {"local": name}
+
+
+def field(role, name, state="current"):
+    return {"op": "field", "role": role, "state": state, "path": [name]}
+
+
+def integer(value):
+    return {"op": "int", "value": value}
+
+
+def binary(operator, left, right):
+    return {"op": "binary", "operator": operator, "left": left, "right": right}
+
+
+def declarations():
+    records = [
+        ("account", "Account", {"balance": "U64"}),
+        ("journal", "Journal", {"entries": "I64", "debit": "U64", "credit": "U64"}),
+        ("ledger", "Ledger", {
+            "source": {"struct_impl_hash": local("account")},
+            "destination": {"struct_impl_hash": local("account")},
+            "journal": {"struct_impl_hash": local("journal")},
+            "amount": "U64",
+            "journal_credit": "U64",
+        }),
+        ("result", "TransferResult", {
+            "status": "I32", "source": "U64", "destination": "U64",
+            "entries": "I64", "debit": "U64", "credit": "U64",
+        }),
+    ]
+    for key, name, fields in records:
+        name = f"{PACKAGE}.{name}"
+        yield {"op": "put_structure", "id": key, "name": name, "parents": [], "copy_policy": "copyable",
+               "fields": [{"name": field_name, "type": field_type} for field_name, field_type in fields.items()]}
+        yield {"op": "bind_structure", "name": name, "structure": local(key), "expected_structure": None}
+
+
+def transfer_contract():
+    def rule(kind, predicate):
+        return {"kind": kind, "check_boundary": "transaction_commit", "predicate": predicate}
+
+    def journal(name, state="current"):
+        return field("journal", name, state)
+
+    def balance(role, state):
+        return field(role, "balance", state)
+
+    journal_is_empty = binary("and", binary("eq", journal("entries"), integer(0)),
+                              binary("eq", journal("debit"), integer(0)))
+    journal_is_single = binary("and", binary("eq", journal("entries"), integer(1)),
+                               binary("gt", journal("debit"), integer(0)))
+    debit = binary("sub", balance("source", "before"), balance("source", "after"))
+    credit = binary("sub", balance("destination", "after"), balance("destination", "before"))
+    before = binary("add", balance("source", "before"), balance("destination", "before"))
+    after = binary("add", balance("source", "after"), balance("destination", "after"))
+    return {
+        "op": "put_state_contract", "id": "domain", "kind": "domain",
+        "state_signature": {"compatibility": "runtime", "roles": [
+            {"name": role, "shape": {"struct_impl_hash": local(revision)}}
+            for role, revision in (("source", "account"), ("destination", "account"), ("journal", "journal"))
+        ]},
+        "rules": [
+            rule("invariant", binary("eq", journal("debit"), journal("credit"))),
+            rule("invariant", binary("or", journal_is_empty, journal_is_single)),
+            rule("transition", binary("eq", journal("entries", "before"), integer(0))),
+            rule("transition", binary("eq", journal("entries", "after"), integer(1))),
+            rule("transition", binary("eq", debit, journal("debit", "after"))),
+            rule("transition", binary("eq", credit, journal("credit", "after"))),
+            rule("transition", binary("eq", before, after)),
+        ],
+    }
+
+
+def transfer_body(domain, ledger):
+    return f'''{{
+        let initial_status = if amount == 0u64 {{ 2i32 }}
+            else if amount > source {{ 1i32 }}
+            else if destination > 18446744073709551615u64 - amount {{ 3i32 }}
+            else {{ 0i32 }};
+        if initial_status != 0i32 {{
+            return record::{PACKAGE}::TransferResult {{
+                status: initial_status, source: source, destination: destination,
+                entries: 0i64, debit: 0u64, credit: 0u64,
+            }};
+        }}
+        match region_admit("{domain}", "{ledger}", record::{PACKAGE}::Ledger {{
+            source: record::{PACKAGE}::Account {{ balance: source }},
+            destination: record::{PACKAGE}::Account {{ balance: destination }},
+            journal: record::{PACKAGE}::Journal {{ entries: 0i64, debit: 0u64, credit: 0u64 }},
+            amount: amount,
+            journal_credit: if inject_failure {{ 0u64 }} else {{ amount }},
+        }}, [("source", "source"), ("destination", "destination"), ("journal", "journal")]) {{
+            Some(mut region) => {{
+                let committed = region_update(&mut region, 1i64, |draft, appended_entries| {{
+                    draft.source.balance = draft.source.balance - draft.amount;
+                    draft.destination.balance = draft.destination.balance + draft.amount;
+                    draft.journal.entries = appended_entries;
+                    draft.journal.debit = draft.amount;
+                    draft.journal.credit = draft.journal_credit;
+                    true
+                }});
+                record::{PACKAGE}::TransferResult {{
+                    status: if committed {{ 0i32 }} else {{ 4i32 }},
+                    source: region_read(&region, |view| view.source.balance),
+                    destination: region_read(&region, |view| view.destination.balance),
+                    entries: region_read(&region, |view| view.journal.entries),
+                    debit: region_read(&region, |view| view.journal.debit),
+                    credit: region_read(&region, |view| view.journal.credit),
+                }}
+            }},
+            None => record::{PACKAGE}::TransferResult {{
+                status: 4i32, source: source, destination: destination, entries: 0i64, debit: 0u64, credit: 0u64,
+            }},
+        }}
+    }}'''
+
+
+def publish(call):
+    workspace = call("create_package", {"name": PACKAGE, "language_version": EDITION})
+    workspace_id = workspace["workspace_id"]
+
+    def apply(revision, key, operations):
+        return call("apply_change_set", {"workspace_id": workspace_id, "expected_revision": revision,
+                                         "idempotency_key": key, "operations": operations})
+
+    types = apply(workspace["revision"], "managed-transfer-declarations", [
+        {"op": "set_version", "version": "1.0.0", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        *declarations(), transfer_contract(),
+    ])
+    ids = types["identities"]
+    body = apply(types["revision"], "managed-transfer", [
+        {"op": "put_function", "id": "transfer", "provided_contract": ids["plain"],
+         "signature": f"(source: U64, destination: U64, amount: U64, inject_failure: Bool) -> Structure<{PACKAGE}.TransferResult>",
+         "canonical_body": transfer_body(ids["domain"], ids["ledger"])},
+        {"op": "put_interface", "id": "api", "name": "transfer", "public_contract": ids["plain"]},
+        {"op": "bind", "interface": local("api"), "implementation": local("transfer"),
+         "expected_implementation": None},
+        {"op": "put_export", "interface": local("api"),
+         "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer"}},
+    ])
+    scope = {"workspace_id": workspace_id, "expected_revision": body["revision"]}
+    verification = call("verify_workspace", scope)
+    report = verification["report"]
+    if not report["ok"]:
+        raise RuntimeError(f"Managed transfer verification failed: {report}")
+    checks = report["report"]["state_compatibility_checks"]
+    if not any(row["contract_hash"] == ids["domain"] and row["status"] == "DEFERRED" for row in checks):
+        raise RuntimeError(f"Managed transfer domain was not deferred to runtime: {checks}")
+    return call("commit_workspace", scope), ids["result"]

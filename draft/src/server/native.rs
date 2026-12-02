@@ -380,16 +380,6 @@ fn io_source_operation(name: &str) -> Option<SourceOperation> {
 
 pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     use Receiver::{Mutable, MutableSlice, Shared, Slice, Value};
-    if let Some(operation) = super::simd::operation(name) {
-        return Some(SourceOperation {
-            target: format!("llmlang_simd::{}", operation.name),
-            receiver: Value,
-            arity: operation.arity(),
-            needs_std: false,
-            needs_io: false,
-            floating: false,
-        });
-    }
     if let Some(operation) = io_source_operation(name) {
         return Some(operation);
     }
@@ -525,6 +515,101 @@ fn prepared_body(package: &Package, row: &Value, catalog: &Catalog) -> Result<sy
     Ok(body)
 }
 
+const REGISTER_ASM_F16C: &str = "asm_xmm_f16c";
+const REGISTER_ASM_U32: &str = "asm_reg_u32";
+const REGISTER_ASM_U64: &str = "asm_xmm_u64";
+const REGISTER_ASM_V128: &str = "asm_xmm_v128";
+
+fn register_asm_name(name: &str) -> bool {
+    matches!(name, REGISTER_ASM_F16C | REGISTER_ASM_U32 | REGISTER_ASM_U64 | REGISTER_ASM_V128)
+}
+
+fn register_asm_vector_type(template: &str) -> Option<Type> {
+    Some(match template {
+        "paddb {dst}, {src}" | "paddusb {dst}, {src}" | "pshufb {dst}, {src}" => parse_quote!(Vector<u8, 16>),
+        "paddw {dst}, {src}" | "paddsw {dst}, {src}" => parse_quote!(Vector<i16, 8>),
+        "paddd {dst}, {src}" | "pmulld {dst}, {src}"
+        | "unpcklpd {dst}, {src}" | "unpckhpd {dst}, {src}"
+        | "haddpd {dst}, {src}" | "addpd {dst}, {src}" => parse_quote!(Vector<i32, 4>),
+        _ => return None,
+    })
+}
+
+fn uses_named_call(source: &str, spelling: fn(&str) -> bool) -> bool {
+    fn scan(tokens: TokenStream, spelling: fn(&str) -> bool) -> bool {
+        let tokens: Vec<_> = tokens.into_iter().collect();
+        tokens.iter().any(|token| matches!(token, TokenTree::Group(group) if scan(group.stream(), spelling)))
+            || tokens.windows(2).any(|pair| matches!(pair, [TokenTree::Ident(name), TokenTree::Group(args)]
+                if spelling(&name.to_string()) && args.delimiter() == proc_macro2::Delimiter::Parenthesis))
+    }
+    source.parse().is_ok_and(|tokens| scan(tokens, spelling))
+}
+
+pub(super) fn uses_register_asm(source: &str) -> bool {
+    (source.contains("asm_xmm_") || source.contains(REGISTER_ASM_U32)) && uses_named_call(source, register_asm_name)
+}
+
+pub(super) fn uses_cpu_supports(source: &str) -> bool {
+    source.contains("cpu_supports") && uses_named_call(source, |name| name == "cpu_supports")
+}
+
+fn vector_conversion(name: &str) -> Option<syn::Ident> {
+    let method = match name {
+        "vector_from_array" => "from_array",
+        "vector_to_array" => "to_array",
+        _ => return None,
+    };
+    Some(format_ident!("{method}"))
+}
+
+fn uses_vector_conversion(source: &str) -> bool {
+    source.contains("vector_") && uses_named_call(source, |name| vector_conversion(name).is_some())
+}
+
+fn cpu_feature(call: &syn::ExprCall, version: &str) -> Result<Option<syn::Ident>> {
+    if !llmlang_spg::supports_simd(version) || call.args.len() != 1 {
+        return Err(invalid("cpu_supports requires a SIMD edition and one feature name"));
+    }
+    let Some(Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(feature), .. })) = call.args.first() else {
+        return Err(invalid("cpu_supports requires a literal feature name"));
+    };
+    let flag = match feature.value().as_str() {
+        "sse2" => return Ok(None),
+        "sse3" => "SSE3",
+        "ssse3" => "SSSE3",
+        "sse4.1" => "SSE41",
+        "sse4.2" => "SSE42",
+        "sse4a" => "SSE4A",
+        "f16c" => "F16C",
+        _ => return Err(invalid(format!("unknown CPU feature {:?}", feature.value()))),
+    };
+    Ok(Some(syn::Ident::new(flag, feature.span())))
+}
+
+fn register_asm_template(call: &syn::ExprCall, name: &str, version: &str) -> Result<syn::LitStr> {
+    let arity = if name == REGISTER_ASM_F16C { 2 } else { 3 };
+    if !llmlang_spg::supports_simd(version) || call.args.len() != arity {
+        return Err(invalid(format!("{name} requires a SIMD edition, a template and {} operand(s)", arity - 1)));
+    }
+    let Some(Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(template), .. })) = call.args.first() else {
+        return Err(invalid(format!("{name} requires a literal template")));
+    };
+    let template_text = template.value();
+    let supported = if name == REGISTER_ASM_V128 {
+        register_asm_vector_type(&template_text).is_some()
+    } else if name == REGISTER_ASM_F16C {
+        matches!(template_text.as_str(), "vcvtph2ps" | "vcvtps2ph" | "vcvtph2ps; sqrtss; vcvtps2ph")
+    } else if name == REGISTER_ASM_U32 {
+        template_text == "crc32 {dst:e}, {src:e}"
+    } else {
+        matches!(template_text.as_str(), "extrq {dst}, {src}" | "pxor {dst}, {src}")
+    };
+    if !supported {
+        return Err(invalid(format!("unsupported {name} template")));
+    }
+    Ok(template.clone())
+}
+
 pub(super) fn uses_native_operation(source: &str, language_version: &str) -> bool {
     fn scan(tokens: TokenStream, native_interfaces: bool) -> bool {
         let nodes: Vec<_> = tokens.into_iter().collect();
@@ -533,6 +618,7 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
                 || matches!(token, TokenTree::Literal(value) if value.to_string().ends_with("f80"))
                 || native_interfaces && matches!(token, TokenTree::Ident(name)
                     if name == "c_invoke" || name == "CFunction" || c_pointer_intrinsic(&name.to_string()).is_some()
+                        || super::native_region::intrinsic(&name.to_string())
                         || llmlang_spg::c_pointer_constructor(&name.to_string()))
         }) || nodes.windows(4).any(|path| {
             matches!(path, [TokenTree::Ident(owner), TokenTree::Punct(first),
@@ -540,15 +626,18 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
                 if first.as_char() == ':' && second.as_char() == ':'
                     && ((owner == BUILTIN && (f80_integer_direction(&name.to_string()).is_some()
                             || name.to_string().starts_with("atomic_")))
-                        || (owner == "libm" && name == "simd_extrq_u64")
-                        || ((owner == BUILTIN || owner == "stdlib")
-                            && super::simd::operation(&name.to_string()).is_some())))
+                        || (owner == "libm" && name.to_string().starts_with("simd_"))))
         }) || native_interfaces && nodes.windows(5).any(|path| {
             matches!(path, [TokenTree::Ident(_), TokenTree::Punct(first),
                 TokenTree::Punct(second), TokenTree::Ident(_), TokenTree::Group(arguments)]
                 if first.as_char() == ':' && second.as_char() == ':'
                     && arguments.delimiter() == proc_macro2::Delimiter::Parenthesis)
         })
+    }
+    if llmlang_spg::supports_simd(language_version)
+        && (uses_register_asm(source) || uses_cpu_supports(source) || uses_vector_conversion(source))
+    {
+        return true;
     }
     let native_interfaces = language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
     llmlang_spg::constant::supports(language_version)
@@ -1021,6 +1110,17 @@ impl VisitMut for SourceCalls<'_> {
             }
             let is_offload = matches!(name.as_str(), "builtin::task_offload_i64" | "builtin::task_offload_libc_i64");
             if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && super::native_region::intrinsic(&name)
+            {
+                if let Err(error) = super::native_region::lower(
+                    self.package.expect("package native source"), &name, call,
+                ) {
+                    self.error.get_or_insert(error);
+                }
+                visit_mut::visit_expr_call_mut(self, call);
+                return;
+            }
+            if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && matches!(name.as_str(), "bind_method" | "call_bound")
             {
                 for attr in &mut call.attrs {
@@ -1095,6 +1195,18 @@ impl VisitMut for SourceCalls<'_> {
                     Err(error) => {
                         self.error.get_or_insert(error);
                     }
+                }
+            } else if vector_conversion(&name).is_some() {
+                if !llmlang_spg::supports_simd(self.language_version) || call.args.len() != 1 {
+                    self.error.get_or_insert_with(|| invalid(format!("{name} requires a SIMD edition and one operand")));
+                }
+            } else if name == "cpu_supports" {
+                if let Err(error) = cpu_feature(call, self.language_version) {
+                    self.error.get_or_insert(error);
+                }
+            } else if register_asm_name(&name) {
+                if let Err(error) = register_asm_template(call, &name, self.language_version) {
+                    self.error.get_or_insert(error);
                 }
             } else if name == "c_invoke" && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 if call.args.is_empty() {
@@ -1372,6 +1484,9 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         }
     } else {
         let mut body = prepared_body(package, row, catalog)?;
+        if calls.package.is_some() && source.contains("region_admit") {
+            super::native_region::check_local_fields(&mut body)?;
+        }
         if signature.is_movable_fiber()
             && !host_thread::primitive(package, row, LINUX_X86_64)?
                 .is_some_and(|primitive| primitive.name == "task_fiber_switch_worker")
@@ -1510,6 +1625,12 @@ fn resolve_source(
     bindings: &CallBindings,
     target: Target<'_>,
 ) -> Result<(BTreeMap<String, Call>, BTreeSet<ResolvedCall>)> {
+    if target != LINUX_X86_64 && row["canonical_body"].as_str().is_some_and(uses_register_asm) {
+        return Err(ServerError::new("MissingImplementation", "register assembly requires Linux x86-64"));
+    }
+    if target != LINUX_X86_64 && row["canonical_body"].as_str().is_some_and(uses_cpu_supports) {
+        return Err(ServerError::new("MissingImplementation", "cpu_supports requires Linux x86-64"));
+    }
     let catalog = bindings
         .get(row["impl_hash"].as_str().unwrap())
         .ok_or_else(|| validation("missing native interface catalog"))?;
@@ -1773,6 +1894,7 @@ struct RuntimeRequirements {
     host_pthreads: bool,
     local_tasks: bool,
     stackful: bool,
+    managed_regions: bool,
     libc_errno: bool,
     libc_raw_io: bool,
     requires_io_types: bool,
@@ -2059,7 +2181,108 @@ impl VisitMut for Lower<'_> {
             return;
         };
         let name = call_spelling(&callee.path);
+        if let Some(method) = vector_conversion(&name) {
+            let value = &call.args[0];
+            *expr = parse_quote!(Vector::#method(#value));
+            return;
+        }
+        if name == "cpu_supports" {
+            match cpu_feature(call, self.language_version) {
+                Ok(Some(flag)) => *expr = parse_quote!(llmlang_simd::cpu_supports(llmlang_simd::#flag)),
+                Ok(None) => *expr = parse_quote!(true),
+                Err(error) => { self.error.get_or_insert(error); }
+            }
+            return;
+        }
+        if register_asm_name(&name) {
+            let template = match register_asm_template(call, &name, self.language_version) {
+                Ok(template) => template,
+                Err(error) => {
+                    self.error.get_or_insert(error);
+                    return;
+                }
+            };
+            let left = &call.args[1];
+            if name == REGISTER_ASM_F16C {
+                *expr = lower_f16c(&template.value(), left);
+                return;
+            }
+            let right = &call.args[2];
+            if name == REGISTER_ASM_U32 {
+                *expr = parse_quote!({
+                    let (mut dst, src): (u32, u32) = (#left, #right);
+                    unsafe {
+                        core::arch::asm!(
+                            #template,
+                            dst = inout(reg) dst,
+                            src = in(reg) src,
+                            options(pure, nomem, nostack, preserves_flags),
+                        );
+                    }
+                    dst
+                });
+                return;
+            }
+            let instruction = if matches!(template.value().as_str(), "haddpd {dst}, {src}" | "addpd {dst}, {src}") {
+                quote!(
+                    let mut saved = 0u32;
+                    let control = 0x1f80u32;
+                    core::arch::asm!(
+                        "stmxcsr [{saved}]",
+                        "ldmxcsr [{control}]",
+                        #template,
+                        "ldmxcsr [{saved}]",
+                        dst = inout(xmm_reg) dst,
+                        src = in(xmm_reg) src,
+                        saved = in(reg) &mut saved,
+                        control = in(reg) &control,
+                        options(nostack, preserves_flags),
+                    );
+                )
+            } else {
+                quote!(core::arch::asm!(
+                    #template,
+                    dst = inout(xmm_reg) dst,
+                    src = in(xmm_reg) src,
+                    options(nomem, nostack, preserves_flags),
+                );)
+            };
+            if let Some(vector) = register_asm_vector_type(&template.value()) {
+                *expr = parse_quote!({
+                    let (left, right): (#vector, #vector) = (#left, #right);
+                    unsafe {
+                        let mut dst: core::arch::x86_64::__m128i = core::mem::transmute(left);
+                        let src: core::arch::x86_64::__m128i = core::mem::transmute(right);
+                        #instruction
+                        core::mem::transmute::<core::arch::x86_64::__m128i, #vector>(dst)
+                    }
+                });
+            } else {
+                *expr = parse_quote!({
+                    let (left, right): (u64, u64) = (#left, #right);
+                    unsafe {
+                        let mut dst: core::arch::x86_64::__m128i = core::mem::transmute([left, 0u64]);
+                        let src: core::arch::x86_64::__m128i = core::mem::transmute([right, 0u64]);
+                        #instruction
+                        let words: [u64; 2] = core::mem::transmute(dst);
+                        words[0]
+                    }
+                });
+            }
+            return;
+        }
         if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            if super::native_region::intrinsic(&name) {
+                match super::native_region::lower(self.package, &name, call) {
+                    Ok(lowered) => {
+                        self.requirements.requires_std = true;
+                        self.requirements.managed_regions = true;
+                        *expr = lowered;
+                    }
+                    Err(error) => { self.error.get_or_insert(error); }
+                }
+                return;
+            }
             match (name.as_str(), call.args.first()) {
                 ("bind_method", Some(receiver)) => {
                     let Expr::Closure(closure) = &call.args[1] else {
@@ -2286,22 +2509,62 @@ impl VisitMut for Lower<'_> {
     }
 }
 
+// The LLMLang callers handle NaNs by bits before entering these templates.
+fn lower_f16c(template: &str, operand: &Expr) -> Expr {
+    if template == "vcvtph2ps" {
+        return parse_quote!({
+            let operand: F16 = #operand;
+            let bits = u32::from(operand.to_bits());
+            let result: f32;
+            unsafe {
+                core::arch::asm!(
+                    "vmovd {result}, {bits:e}",
+                    "vcvtph2ps {result}, {result}",
+                    result = out(xmm_reg) result,
+                    bits = in(reg) bits,
+                    options(nomem, nostack, preserves_flags),
+                );
+            }
+            result
+        });
+    }
+    let (setup, operation) = if template == "vcvtps2ph" {
+        (quote!(let input: f32 = #operand;), quote!("vcvtps2ph {input}, {input}, 0",))
+    } else {
+        (
+            quote!(let input = f32::from_bits(u32::from(F16::to_bits(#operand)));),
+            quote!(
+                "vcvtph2ps {input}, {input}",
+                "sqrtss {input}, {input}",
+                "vcvtps2ph {input}, {input}, 0",
+            ),
+        )
+    };
+    parse_quote!({
+        #setup
+        let mut saved = 0u32;
+        let control = 0x1f80u32;
+        let result: u32;
+        unsafe {
+            core::arch::asm!(
+                "stmxcsr [{saved}]",
+                "ldmxcsr [{control}]",
+                #operation
+                "vmovd {result:e}, {input}",
+                "ldmxcsr [{saved}]",
+                input = inout(xmm_reg) input => _,
+                result = out(reg) result,
+                saved = in(reg) &mut saved,
+                control = in(reg) &control,
+                options(nostack, preserves_flags),
+            );
+        }
+        F16::from_bits(result as u16)
+    })
+}
+
 impl SourceOperation {
     fn lower(&self, args: &syn::punctuated::Punctuated<Expr, syn::Token![,]>) -> Expr {
-        if let ("llmlang_simd::simd_shuffle_i32x4" | "llmlang_simd::simd_shufps_bits_i32x4",
-                Some(Expr::Lit(control))) = (self.target.as_str(), args.last())
-        {
-            if let syn::Lit::Int(value) = &control.lit {
-                if matches!(value.suffix(), "" | "u8") {
-                    if let Ok(control) = value.base10_parse::<u8>() {
-                        let control = i32::from(control);
-                        let native: Expr = syn::parse_str(&format!("{}_const", self.target)).unwrap();
-                        let operands = args.iter().take(args.len() - 1);
-                        return parse_quote!(#native::<#control>(#(#operands),*));
-                    }
-                }
-            }
-        }
         let target: Expr = syn::parse_str(&self.target).expect("valid compiler operation");
         let mut args = args.iter();
         let receiver = args.next().expect("primitive arity was checked");
@@ -2339,14 +2602,6 @@ fn lower_body(
     requirements: &mut RuntimeRequirements,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
-    if row["canonical_body"].as_str().is_some_and(|source| {
-        primitive_references(source).is_ok_and(|names| names.iter().any(|name| {
-            name.strip_prefix("builtin__").and_then(super::simd::operation).is_some()
-        }))
-    }) && super::primitive_contracts::operation(package, row, target)?.is_none()
-    {
-        return Err(validation("SIMD lowering requires an exact registered primitive wrapper"));
-    }
     if super::scalar_source::supported_signature(package, row) {
         let body = super::scalar_source::body(package, row)?;
         let mut resolved = BTreeSet::new();
@@ -2986,10 +3241,12 @@ pub(super) fn lower(
         let safety = (unsafe_call || signature["result"] == "AbiResult").then(|| quote!(unsafe));
         let unsafe_lint = unsafe_call.then(|| quote!(#[deny(unsafe_op_in_unsafe_fn)]));
         let symbol = source_symbol(&implementation);
-        let inline = resolved.iter().any(|call| call.binding.as_ref().is_some_and(|binding| {
-            binding.interface.name.starts_with("builtin.simd_")
-                || binding.interface.name == "libm.simd_extrq_u64"
-        })).then(|| quote!(#[inline]));
+        let inline = (row["canonical_body"].as_str().is_some_and(|source| {
+            uses_register_asm(source) || uses_vector_conversion(source)
+        })
+            || resolved.iter().any(|call| call.binding.as_ref().is_some_and(|binding| {
+            binding.interface.name.starts_with("libm.simd_")
+        }))).then(|| quote!(#[inline]));
         functions.push(native_record::Function {
             owner: owners.get(&implementation).cloned().flatten(),
             name: symbol.clone(),
@@ -3023,6 +3280,9 @@ pub(super) fn lower(
             translation_unit.push_str(include_str!("native_fiber_stack.rs"));
             translation_unit.push_str("}\n");
         }
+    }
+    if requirements.managed_regions {
+        translation_unit.push_str(include_str!("native_region_runtime.rs"));
     }
     if llmlang_spg::float_kind(&package.manifest.language_version, "F16").is_some() {
         translation_unit.push_str(include_str!("native_small_float.rs"));

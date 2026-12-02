@@ -1,0 +1,52 @@
+# Standard library
+
+The LLMLang standard library is cross-platform. Its public interfaces
+define the same operations, types, and behavioral contracts for every
+platform. A target-specific backend implements those contracts for its
+platform.
+
+## Source helpers
+
+- `stdlib::is_ascii_digit` tests whether a byte is in the ASCII digit range.
+- `stdlib::is_empty` borrows an array, slice, or vector and checks its length.
+- `stdlib::ok` consumes a result and returns its success value as an option.
+- `stdlib::and_then` invokes its callback once on `Some` and skips it on `None`.
+
+## Synchronous file I/O
+
+Call `stdlib::io::open`, `read`, `write`, `seek`, `close`,
+`read_exact`, and `write_all` through the `stdlib::io` namespace. The
+[public contract](../../RFC.md#synchronous-file-io) covers access modes,
+progress, EOF, seek, and portable errors.
+The compound operations report the completed prefix when a transfer fails.
+
+`stdlib.File` is a target-selected move-only record. A successful kernel
+open yields the resource needed to construct it. Moving it transfers
+ownership. Explicit `close` consumes it on either outcome. Destruction
+invokes the package's cleanup through the same single-attempt release
+protocol.
+
+The public types `FileAccess`, `FileCreation`, `IoError`, `ReadOutcome`,
+and `SeekFrom` are enum declarations in `constants`. Construct or match
+variants with paths such as `constant::stdlib::ReadOutcome::Bytes(count)`.
+Construct options with `record::stdlib::OpenOptions { ... }`.
+`TransferError` carries a package `IoError` and the transferred count.
+
+### Available backend
+
+Version `0.9.0` includes the synchronous regular-file backend for hosted
+Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
+Import the Linux backend dependencies before importing this package. The
+backend calls Linux syscall interfaces, uses ABI constants from the Linux
+constants package, and translates raw results to the portable types.
+[builtin 0.3.4](../builtin/README.md) ·
+[linux.syscalls v6.12-5](../linux.syscalls/README.md) ·
+[linux.syscalls.constants 1.0.0](../linux.syscalls.constants/README.md)
+
+The [source publisher](../../build/server/stdlib_io_packages.py) authors
+the package through MCP. Publication metadata records the actual verification
+run, so two publications can have different snapshot identifiers. The
+[historical 0.6.3 snapshot](../stdlib-0.6.3/README.md),
+[historical 0.7.0 snapshot](../stdlib-0.7.0/README.md) and
+[historical 0.6.0 snapshot](../stdlib-0.6.0/README.md) remain available for
+clients pinned to those versions.
