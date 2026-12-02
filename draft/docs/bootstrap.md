@@ -89,9 +89,9 @@ absolute package paths on the server filesystem.
 1. Read the example's `manifest.json`. Use the exact listed package
    versions from the [package inventory](../packages/README.md).
 2. Call `import_package` with each dependency's absolute directory path
-   in dependency order. Stdlib 0.9.0 in `draft/packages/stdlib` requires
-   builtin 0.3.4, linux.syscalls v6.12-5, and linux.syscalls.constants 1.0.0.
-   Use `draft/packages/stdlib-0.7.0` or `draft/packages/stdlib-0.6.3` for
+   in dependency order. Stdlib 0.9.1 in `draft/packages/stdlib` requires
+   builtin 0.3.5, linux.syscalls v6.12-6, and linux.syscalls.constants 1.0.0.
+   Use `draft/packages/stdlib-0.6.4` for
    packages pinned to those versions.
 3. Import the example directory and use its returned `snapshot_id` as the
    `snapshot_id` argument to `build_package`. Set `target` to

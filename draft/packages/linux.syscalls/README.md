@@ -6,7 +6,7 @@ Linux x86-64 file backend. [Linux syscall constants](../linux.syscalls.constants
 This Linux x86-64 library uses repository profile `llmlang.spg.tables.v11`
 and language version `1.5.7.0.0`. It includes a manifest and a Protobuf/LZ4 dump,
 Content Hash index, and debug ProtoJSON file for each of the thirteen tables.
-Package metadata selects version `v6.12-5` for the pinned Linux kernel tag `v6.12`. Every
+Package metadata selects version `v6.12-6` for the pinned Linux kernel tag `v6.12`. Every
 binding references that version and specifies `arch: "x86_64", os: "linux"`.
 Each implementation carries the same target in `functions`.
 
@@ -14,7 +14,7 @@ The function table contains the 358 native declarations from the pinned
 [archived Linux syscall source](https://github.com/aivibeflow/LLMLang/blob/744aaf3f98e357a5375b55a67a538d7295d3608c/packages/linux.syscalls/provider/src/native.llmlang).
 Each `canonicalBody` stores the LLMLang body block with a call to
 `builtin::syscall`. The manifest selects [builtin](../builtin/README.md)
-version `0.3.4`. Each declaration pins the `builtin.syscall` interface and
+version `0.3.5`. Each declaration pins the `builtin.syscall` interface and
 contract. The unbound signal restorer also calls `builtin.trap`. During lowering, the server
 converts typed operands to ABI words and fills unused slots with zeros.
 Parameter and result types

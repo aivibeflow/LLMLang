@@ -27,7 +27,6 @@ mod scalar_backend;
 mod scalar_frontend;
 mod scalar_replay;
 mod scalar_source;
-mod simd;
 mod syscall_contracts;
 mod upgrade;
 mod verification_report;
@@ -495,6 +494,8 @@ impl Server {
                     | ("linux.syscalls", "v6.12-2", "ea3ff6587897e4688f9ca4ed397bdcbb8ded83bc959711704b39c7044fc2d363")
                     | ("builtin", "0.3.4", "ecc764dcc9e266786ef6141c1821dd307a4a5dec5390085e80e4143e4f3449c6")
                     | ("linux.syscalls", "v6.12-5", "25ae0cdbd6c0f51d68de22230ef98190da311dae7fa3c646368cb7719094304e")
+                    | ("builtin", "0.3.5", "09113840a7cbe79e84c6dc9b8f5cca2739f75073adbafe1155e7d9d8da368078")
+                    | ("linux.syscalls", "v6.12-6", "710de09750836598064226976fb3b3bdc50248c5651629eb7fdca986ba37779e")
             );
             if !same_edition && !(registered_system_package
                 && llmlang_spg::supports_legacy_system_dependency(manifest, &dependency.manifest, name, pin))

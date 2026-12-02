@@ -1,11 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.5.9` is an SPG library for LLMLang `1.5.7.0.0`.
-Import [`builtin` version `0.3.4`](../builtin/README.md) first.
+`libm` version `0.5.10` is an SPG library for LLMLang `1.5.7.0.0`.
+Import [`builtin` version `0.3.5`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.5.9`. In an MCP Change Set, pass the imported package
+release `0.5.10`. In an MCP Change Set, pass the imported package
 version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -63,13 +63,27 @@ remain deferred.
 
 ## F32 conversions for small formats
 
-`from_f32_f16`, `from_f32_e4m3fn`, and `from_f32_e5m2` first widen
-the input to F64, then round it to the destination format. Widening a
-finite F32 to F64 is exact. The matching `to_f32_*` functions decode
-through F64 and preserve every finite value of the small format.
+On Linux x86-64, `from_f32_f16`, `to_f32_f16`, and `sqrt_f16`
+use F16C when the CPU and operating system enable it. The square root
+uses binary32 arithmetic between the two conversions. The LLMLang
+bodies preserve the library's NaN encodings and signed zeros. Narrowing
+and square root run with nearest-even rounding and restore MXCSR.
+Widening handles binary16 zero and subnormal encodings in software so
+the result is independent of the host denormal-input mode.
+
+The F16 conversion fallback and the FP8 conversions use F64 as an exact
+intermediate for finite F32 and small-format inputs. The F16 square-root
+fallback uses the software binary16 implementation. Software square roots for both
+FP8 formats and F16 round an integer root directly to the target
+format. Software narrowing from F64 rounds the source significand
+once at the destination spacing.
 
 ## Fixed-width SIMD
 
 For Linux x86-64, `libm::simd_*` exports splats, exact-block loads and
 stores, wrapping addition, saturating addition, an `I32×4` shuffle, and bit-field extraction through `libm::simd_extrq_u64`.
+Byte shuffle, packed wrapping multiplication, and CRC-32C use explicit
+CPU feature checks and LLMLang fallbacks. `simd_shufps_bits_i32x4`
+selects lanes across two vectors, and `simd_haddpd_bits_i32x4` adds
+the two packed binary64 inputs horizontally while preserving MXCSR.
 See [SIMD types and usage](../../docs/lang.md#fixed-width-simd).

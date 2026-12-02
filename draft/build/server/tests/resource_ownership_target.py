@@ -6,7 +6,7 @@ from associated_operations_target import PLAIN, function, publish_as, version
 from mcp_e2e import apply_request, scope
 
 
-def check_resource_ownership(client, stdlib_version):
+def check_resource_ownership(client, stdlib_version, syscalls_version, package_enums):
     open_file = """
         let options = OpenOptions { access: FileAccess::ReadOnly,
             creation: FileCreation::OpenExisting, truncate: false, append: false };
@@ -14,7 +14,6 @@ def check_resource_ownership(client, stdlib_version):
             Ok(file) => file, Err(_) => return 1,
         };
     """
-    package_enums = stdlib_version == "0.9.0"
     if package_enums:
         open_file = (open_file.replace("OpenOptions {", "record::stdlib::OpenOptions {")
                      .replace("FileAccess::", "constant::stdlib::FileAccess::")
@@ -47,7 +46,7 @@ def check_resource_ownership(client, stdlib_version):
         operations = [
             version(label), PLAIN,
             {"op": "pin_dependency", "name": "stdlib", "version": stdlib_version, "expected_version": None},
-            {"op": "pin_dependency", "name": "linux.syscalls", "version": "v6.12-5", "expected_version": None},
+            {"op": "pin_dependency", "name": "linux.syscalls", "version": syscalls_version, "expected_version": None},
             {**function("main", "() -> ExitStatus", "{" + fragment + "0}"), "arch": "x86_64", "os": "linux"},
             *publish_as("main"),
         ]

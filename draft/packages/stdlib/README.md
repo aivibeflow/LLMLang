@@ -34,19 +34,19 @@ Construct options with `record::stdlib::OpenOptions { ... }`.
 
 ### Available backend
 
-Version `0.9.0` includes the synchronous regular-file backend for hosted
+Version `0.9.1` includes the synchronous regular-file backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the Linux
 constants package, and translates raw results to the portable types.
-[builtin 0.3.4](../builtin/README.md) ·
-[linux.syscalls v6.12-5](../linux.syscalls/README.md) ·
+[builtin 0.3.5](../builtin/README.md) ·
+[linux.syscalls v6.12-6](../linux.syscalls/README.md) ·
 [linux.syscalls.constants 1.0.0](../linux.syscalls.constants/README.md)
 
 The [source publisher](../../build/server/stdlib_io_packages.py) authors
 the package through MCP. Publication metadata records the actual verification
 run, so two publications can have different snapshot identifiers. The
-[historical 0.6.3 snapshot](../stdlib-0.6.3/README.md),
+[historical 0.9.0 snapshot](../stdlib-0.9.0/README.md),
 [historical 0.7.0 snapshot](../stdlib-0.7.0/README.md) and
-[historical 0.6.0 snapshot](../stdlib-0.6.0/README.md) remain available for
-clients pinned to those versions.
+[legacy-edition 0.6.4 snapshot](../stdlib-0.6.4/README.md) are listed in
+the [package inventory](../README.md).

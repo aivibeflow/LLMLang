@@ -11,6 +11,8 @@ struct Registry {
     schema: String,
     target: Target,
     contracts: BTreeMap<String, PrimitiveContract>,
+    #[serde(default)]
+    floating_providers: BTreeMap<String, FloatingProviderContract>,
 }
 
 #[derive(Deserialize)]
@@ -28,6 +30,15 @@ struct PrimitiveContract {
     requires: Vec<Premise>,
     outcomes: Vec<Outcome>,
     effects: Vec<Effect>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct FloatingProviderContract {
+    provided_contract_hash: String,
+    primitives: BTreeSet<String>,
+    callees: BTreeSet<String>,
+    outcome: Outcome,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -144,14 +155,6 @@ pub(super) fn operation(
     if model.primitive.strip_prefix("builtin__") != Some(operation) {
         return Ok(None);
     }
-    if let Some(simd) = super::simd::operation(operation) {
-        simd.validate(package, row)?;
-        let source = row["canonical_body"].as_str().unwrap_or_default();
-        let primitives = native::primitive_references(source)?;
-        if primitives.len() != 1 || !primitives.contains(&model.primitive) {
-            return Err(super::validation("SIMD wrapper does not match its registered primitive"));
-        }
-    }
     native::validate_io_primitive(package, row, operation)?;
     Ok(native::source_operation(operation))
 }
@@ -182,7 +185,6 @@ pub(super) fn resolve<'a>(
         include_str!("native_small_float.rs"),
         include_str!("native_f80.rs"),
         include_str!("native_simd.rs"),
-        include_str!("simd.rs"),
         include_str!("atomic.rs"),
         include_str!("native_atomic_runtime.rs"),
         include_str!("host_thread.rs"),
@@ -203,6 +205,12 @@ pub(super) fn resolve<'a>(
             BTreeSet::from(["c_import".into()])
         } else if let Some(source) = function["canonical_body"].as_str() {
             let mut names = native::primitive_references(source)?;
+            if native::uses_register_asm(source) {
+                names.insert("register_asm".into());
+            }
+            if native::uses_cpu_supports(source) {
+                names.insert("cpu_supports".into());
+            }
             if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && native::uses_unsafe_source(source)
             {
@@ -244,9 +252,36 @@ pub(super) fn resolve<'a>(
                         .is_some_and(|caller| reachable.contains(caller))
             })
             .collect();
+        let provided = &function["provided_contract_hash"];
+        // The individual assembly and feature-query boundaries remain opaque.
+        // A floating model is admitted for a complete audited provider with
+        // the exact selected fallback implementations on this target.
+        if let Some(provider) = registry.floating_providers.get(implementation).filter(|provider| {
+            (registry.target.arch.as_str(), registry.target.os.as_str()) == (arch, os)
+                && provided.as_str() == Some(provider.provided_contract_hash.as_str())
+                && primitives == provider.primitives
+                && edges.get(implementation).into_iter().flatten().copied().collect::<BTreeSet<_>>()
+                    == provider.callees.iter().map(String::as_str).collect()
+        }) {
+            let identity = hash(&(
+                "llmlang-guarded-floating-provider/v1", &target, implementation, &runtime,
+                &package.manifest.language_version, &package.manifest.language_component_registry_digest,
+                provider,
+            ))?;
+            let identity = format!("sha256:{identity}");
+            result.floating_models.insert(implementation, json!({
+                "outcome": provider.outcome, "contract_hash": identity,
+            }));
+            result.rows.push(json!({
+                "kind": "primitive_conformance", "implementation_hash": implementation,
+                "contract_hash": provided, "primitive": "guarded_floating_provider",
+                "target": target, "primitive_runtime_digest": runtime, "calls": calls,
+                "primitive_contract_hash": identity, "primitive_contract": provider,
+                "status": "ASSUMED",
+            }));
+        }
         let single_primitive = primitives.len() == 1;
         for primitive in primitives {
-            let provided = &function["provided_contract_hash"];
             let model = registry.contracts.get(implementation).filter(|entry| {
                 (registry.target.arch.as_str(), registry.target.os.as_str()) == (arch, os)
                     && entry.primitive == primitive
@@ -263,9 +298,6 @@ pub(super) fn resolve<'a>(
                 "calls": calls,
             });
             if let Some(entry) = model {
-                if let Some(simd) = primitive.strip_prefix("builtin__").and_then(super::simd::operation) {
-                    simd.validate(package, function)?;
-                }
                 let floating = single_primitive
                     && entry.effects.is_empty()
                     && entry.requires.is_empty()
@@ -303,6 +335,14 @@ pub(super) fn resolve<'a>(
                     Some(("llmlang-c-import-boundary/v1", json!({
                         "declaration": function["c_import"],
                         "correspondence": "requires provider prototype and behavioral assumptions",
+                    })))
+                } else if primitive == "register_asm" {
+                    Some(("llmlang-register-asm-boundary/v1", json!({
+                        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template",
+                    })))
+                } else if primitive == "cpu_supports" {
+                    Some(("llmlang-cpu-supports-boundary/v1", json!({
+                        "correspondence": "requires an accurate report of the current process's CPU capabilities",
                     })))
                 } else if primitive == "unsafe_source" {
                     Some(("llmlang-unsafe-source-boundary/v1", json!({

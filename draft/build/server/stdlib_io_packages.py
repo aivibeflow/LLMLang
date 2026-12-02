@@ -9,12 +9,12 @@ from mcp_client import connect
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.0"
+VERSION = "0.9.1"
 CONSTANTS_PACKAGE = "linux.syscalls.constants"
 CONSTANTS_VERSION = "1.0.0"
 DEPENDENCIES = {
-    "builtin": "0.3.4",
-    "linux.syscalls": "v6.12-5",
+    "builtin": "0.3.5",
+    "linux.syscalls": "v6.12-6",
     CONSTANTS_PACKAGE: CONSTANTS_VERSION,
 }
 
