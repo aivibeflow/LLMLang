@@ -6,6 +6,7 @@ import subprocess
 from associated_operations_target import PLAIN, borrow, function, publish_as, version
 from c_import_target import binding, declaration, file_digest, make_archive
 from mcp_e2e import apply_request, local, scope, server
+import run_timing
 
 
 def check_structure_cleanup(executable, root, python):
@@ -125,3 +126,100 @@ int release_attempts(int unused) { (void)unused; return attempts; }
         })
         library = ctypes.CDLL(shared["artifact"])
         assert library.llmlang_c_exercise() == 0
+
+
+def check_parent_cleanup(executable, root, python):
+    # Initialization records 1 through 4, member cleanup records 5 through 7,
+    # and cleanup of the complete owner records 8.
+    with run_timing.step("compiler", "parent-cleanup/trace archive"):
+        archive = make_archive(root, "parent_cleanup_trace", """
+static int trace;
+
+int remember(int event)
+{
+    trace = trace * 10 + event;
+    return event;
+}
+
+int take_trace(int unused)
+{
+    int events = trace;
+    (void)unused;
+    trace = 0;
+    return events;
+}
+""")
+    package = "ordered_parent_cleanup"
+    part = f"{package}.Part"
+    owner = f"{package}.Owner"
+    part_type = {"struct_impl_hash": local("part")}
+    with server(executable, root / "parent-cleanup-author", python) as client:
+        workspace = client.call("create_package", {"name": package, "language_version": "2.5.8.1.1"})
+        edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "cleanup", [
+            version("1"), PLAIN,
+            {"op": "put_structure", "id": "part", "name": part, "parents": [],
+             "fields": [{"name": "marker", "type": "I32"}], "copy_policy": "forbidden", "cleanup": "dispose"},
+            {"op": "put_structure", "id": "owner", "name": owner, "copy_policy": "forbidden", "cleanup": "dispose",
+             "parents": [{"name": name, "struct_impl_hash": local("part")} for name in ("z_parent", "a_parent")],
+             "fields": [{"name": "first_own", "type": part_type}, {"name": "tail", "type": "I32"}]},
+            {"op": "bind_structure", "name": part, "structure": local("part"), "expected_structure": None},
+            {"op": "bind_structure", "name": owner, "structure": local("owner"), "expected_structure": None},
+            declaration("remember", "remember", archive), *binding("remember", target=True),
+            declaration("take_trace", "take_trace", archive), *binding("take_trace", target=True),
+            function("part_dispose", f"safe (self: {borrow(f'Structure<{part}>', 'exclusive')}) -> Unit",
+                     "{ let ignored = ordered_parent_cleanup::remember(self.marker + 4i32); }"),
+            *publish_as("part_dispose", f"{part}.dispose"),
+            function("owner_dispose", f"safe (self: {borrow(f'Structure<{owner}>', 'exclusive')}) -> Unit",
+                     "{ let ignored = ordered_parent_cleanup::remember(self.tail + 4i32); }"),
+            *publish_as("owner_dispose", f"{owner}.dispose"),
+            function("construct", "(stop: I32) -> I32", """{
+                let value = record::ordered_parent_cleanup::Owner {
+                    z_parent: record::ordered_parent_cleanup::Part { marker: {
+                        if stop == 1i32 { return 1i32; }
+                        ordered_parent_cleanup::remember(1i32)
+                    } },
+                    a_parent: record::ordered_parent_cleanup::Part { marker: {
+                        if stop == 2i32 { return 2i32; }
+                        ordered_parent_cleanup::remember(2i32)
+                    } },
+                    first_own: record::ordered_parent_cleanup::Part { marker: {
+                        if stop == 3i32 { return 3i32; }
+                        ordered_parent_cleanup::remember(3i32)
+                    } },
+                    tail: {
+                        if stop == 4i32 { return 4i32; }
+                        ordered_parent_cleanup::remember(4i32)
+                    },
+                };
+                if value.tail == 4i32 { 0i32 } else { -1i32 }
+            }"""),
+            *publish_as("construct"),
+            function("main", "() -> ExitStatus", """{
+                if ordered_parent_cleanup::construct(1i32) != 1i32
+                    || ordered_parent_cleanup::take_trace(0i32) != 0i32 { return 1i32; }
+                if ordered_parent_cleanup::construct(2i32) != 2i32
+                    || ordered_parent_cleanup::take_trace(0i32) != 15i32 { return 2i32; }
+                if ordered_parent_cleanup::construct(3i32) != 3i32
+                    || ordered_parent_cleanup::take_trace(0i32) != 1265i32 { return 3i32; }
+                if ordered_parent_cleanup::construct(4i32) != 4i32
+                    || ordered_parent_cleanup::take_trace(0i32) != 123765i32 { return 4i32; }
+                if ordered_parent_cleanup::construct(0i32) != 0i32
+                    || ordered_parent_cleanup::take_trace(0i32) / 1000i32 != 12348i32 { return 5i32; }
+                0i32
+            }"""),
+            *publish_as("main"),
+        ]))
+        snapshot = client.call("commit_workspace", scope(edited))
+
+    with server(executable, root / "parent-cleanup-import", python) as fresh:
+        restored = fresh.call("import_package", {"path": snapshot["package_path"]})
+        assert restored["snapshot_id"] == snapshot["snapshot_id"], restored
+        for optimize in (False, True):
+            level = 3 if optimize else 0
+            with run_timing.step("scenario", f"parent-cleanup/build O{level}"):
+                built = fresh.call("build_package", {
+                    "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                    "native_archives": {file_digest(archive): str(archive)},
+                })
+            with run_timing.step("scenario", f"parent-cleanup/execution O{level}"):
+                subprocess.run([built["artifact"]], check=True, timeout=10)

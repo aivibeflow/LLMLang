@@ -6,6 +6,7 @@ use __llmlang_local_tasks::{
 extern "C" {
     fn __llmlang_context_v1_errno_location() -> *mut i32;
     fn probe_shared_errno(expected: i32, expected_error: i32) -> u64;
+    fn probe_migrated_io(expected: i32, worker_errno: i32) -> u64;
     fn probe_foreign_handoff(attempt: extern "C" fn() -> i32) -> i32;
     fn handoff_worker_id(unused: i32) -> i32;
     fn handoff_tls_exchange(value: i32) -> i32;
@@ -24,6 +25,11 @@ fn worker_tls_exchange(value: i32) -> i32 {
 fn observe(expected: i32, expected_error: i32) -> u64 {
     let _foreign = enter_foreign();
     unsafe { probe_shared_errno(expected, expected_error) }
+}
+
+fn observe_migrated_io(expected: i32, worker_errno: i32) -> u64 {
+    let _foreign = enter_foreign();
+    unsafe { probe_migrated_io(expected, worker_errno) }
 }
 
 // Each observation resolves the Rust context on its current OS thread.
@@ -82,7 +88,7 @@ fn main() {
             assert_eq!(worker_id(), destination);
             assert_eq!(worker_tls_exchange(44), 44);
 
-            assert_eq!(observe(61, 9), task_slot);
+            assert_eq!(observe_migrated_io(61, 93), task_slot);
             assert_eq!(task_errno(), (task_slot, 9));
             assert!(!task_fiber_switch_worker());
             Some(9)
