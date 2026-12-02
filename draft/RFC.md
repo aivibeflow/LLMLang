@@ -333,11 +333,13 @@ control is an unsigned byte. Output lane `i` selects input lane
 | `simd_pshufb_u8x16` | SSSE3 | Zero lanes whose selector has bit 7 set. Otherwise index the source by the low four bits. |
 | `simd_mul_wrap_i32x4` | SSE4.1 | Multiply corresponding lanes modulo 2³². |
 | `simd_crc32c_u32` | SSE4.2 | Update an accumulator from the least significant byte first using reflected polynomial `0x82f63b78` without complements. |
-| `simd_extrq_u64` | AMD SSE4a | Use the low six bits of index and length. Treat zero length as 64 and clamp to the remaining width. Return the field in the low bits. |
 | `simd_try_extrq_u64` | AMD SSE4a | Return `Some(field)` if SSE4a is available, index is below 64, and width is in `1..=64-index`. Otherwise return `None`. |
 
-The `simd_extrq_u64` LLMLang body normalizes the index and length, tries
-the hardware primitive, and uses a shift and mask on `None`. The
+The `libm::simd_extrq_u64` LLMLang function takes a `U64` word, a
+`U8` index, and a `U8` length and returns the field in the low bits
+of a `U64`. It uses the low six bits of the index and length, treats
+zero length as 64, and clamps the width to the remaining bits. It calls
+`builtin::simd_try_extrq_u64` and uses a shift and mask on `None`. The
 hardware primitive validates its inputs and checks the cached SSE4a
 feature before entering the isolated assembly function. Its contract is
 reported as a scoped native assumption.

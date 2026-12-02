@@ -237,19 +237,20 @@ def check_libm(client, directory):
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
             for operation in ("splat", "load", "store", "add_wrap")}
-    simd.update(("simd_add_sat_u8x16", "simd_add_sat_i16x8", "simd_shuffle_i32x4"))
+    simd.update(("simd_add_sat_u8x16", "simd_add_sat_i16x8", "simd_shuffle_i32x4", "simd_extrq_u64"))
     assert set(exports) == {f"libm.{name}" for name in names | aliases.keys() | simd}, exports
     implementations = selected_exports(original)
     for alias, operation in aliases.items():
         assert implementations[f"libm.{alias}"] == implementations[f"libm.{operation}"]
         assert exports[f"libm.{alias}"] == exports[f"libm.{operation}"]
     primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
-    moved = classification | {f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2")}
+    moved = classification | {f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80")}
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
     small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")
     imports = "\n".join(f"use llmlang_native::{exports[f'libm.{name}']} as {name};"
                         for name in sorted(names) if not name.endswith("_f80"))
+    imports += f"\nuse llmlang_native::{exports['libm.abs_f80']} as abs_f80;"
     classification_checks = ""
     for kind in ("f32", "f64"):
         classification_checks += f"""
@@ -261,6 +262,19 @@ def check_libm(client, directory):
     }}
 """
     harness.write_text(imports + "\nfn main() {\n" + classification_checks + """
+    for (sign_exponent, significand) in [
+        (0x8000_u16, 0_u64), (0x8000, 1), (0xbfff, 0x8000_0000_0000_0000),
+        (0xffff, 0x8000_0000_0000_0000), (0xffff, 0x8000_0000_0000_1234),
+        (0xffff, 0xc000_0000_0000_1234), (0x7fff, 0xc000_0000_0000_1234)
+    ] {
+        let mut bytes = [0; 10];
+        bytes[..8].copy_from_slice(&significand.to_le_bytes());
+        bytes[8..].copy_from_slice(&sign_exponent.to_le_bytes());
+        let value: llmlang_native::F80 = unsafe { std::mem::transmute(bytes) };
+        let actual: [u8; 10] = unsafe { std::mem::transmute(abs_f80(value)) };
+        bytes[9] &= 0x7f;
+        assert_eq!(actual, bytes);
+    }
     check_f32();
     check_small_floats();
     let negative_nan = f64::from_bits(0xfff8_0000_0000_1234);
@@ -714,7 +728,7 @@ def check_simd(client, directory, capture):
 }"""),
         ("crc", "(word: U32) -> U32", "{ builtin::simd_crc32c_u32(0u32, word) }"),
         ("extract", "(word: U64, index: U8, length: U8) -> U64",
-         "{ builtin::simd_extrq_u64(word, index, length) }"),
+         "{ libm::simd_extrq_u64(word, index, length) }"),
         ("try_extract", "(word: U64, index: U8, width: U8) -> Option<U64>",
          "{ builtin::simd_try_extrq_u64(word, index, width) }"),
     ]
@@ -929,7 +943,7 @@ def exercise(executable, directory):
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
-                assert len(declared) == 121 and len(source_exports) == 53
+                assert len(declared) == 119 and len(source_exports) == 53
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 scoped = {impl for name, impl in source_exports.items() if name.startswith("builtin.simd_")}
@@ -937,11 +951,11 @@ def exercise(executable, directory):
                 hosted_io = {source_exports[f"builtin.file_{operation}"]
                              for operation in ("open", "read", "write", "seek", "close")}
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
-                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl, builtin_exports["builtin.simd_extrq_u64"]} | scoped | hosted_io
+                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl} | scoped | hosted_io
                 functions = {row["implHash"]: row["canonicalBody"]
                              for row in json.loads(before["functions.json"])}
                 ordinary = {name for name, impl in declared.items() if "builtin__" not in functions[impl]}
-                assert ordinary == {"builtin.simd_extrq_u64"}
+                assert not ordinary
                 continue
 
             reachable_builtin = {name for name, symbol in builtin_symbols.items()

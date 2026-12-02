@@ -517,8 +517,8 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
                 TokenTree::Punct(second), TokenTree::Ident(name)]
                 if first.as_char() == ':' && second.as_char() == ':'
                     && ((owner == BUILTIN && (f80_integer_direction(&name.to_string()).is_some()
-                            || name.to_string().starts_with("atomic_")
-                            || name == "simd_extrq_u64"))
+                            || name.to_string().starts_with("atomic_")))
+                        || (owner == "libm" && name == "simd_extrq_u64")
                         || ((owner == BUILTIN || owner == "stdlib")
                             && super::simd::operation(&name.to_string()).is_some())))
         }) || native_interfaces && nodes.windows(5).any(|path| {
@@ -584,7 +584,7 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
         }
         let arity = match method {
             "copysign" => 2,
-            "abs" | "trunc" | "floor" | "ceil" | "round_ties_even"
+            "trunc" | "floor" | "ceil" | "round_ties_even"
             | "from_f32" | "from_f64" | "from_f16" | "from_e4m3fn" | "from_e5m2"
             | "to_f32" | "to_f64" | "to_f16" | "to_e4m3fn" | "to_e5m2" => 1,
             _ => return None,
@@ -2479,6 +2479,7 @@ pub(super) fn lower(
         let symbol = source_symbol(&implementation);
         let inline = resolved.iter().any(|call| call.binding.as_ref().is_some_and(|binding| {
             binding.interface.name.starts_with("builtin.simd_")
+                || binding.interface.name == "libm.simd_extrq_u64"
         })).then(|| quote!(#[inline]));
         functions.push(native_record::Function {
             owner: owners.get(&implementation).cloned().flatten(),
