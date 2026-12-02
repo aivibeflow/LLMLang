@@ -79,6 +79,10 @@ It resizes the named file without moving an already open descriptor's
 offset. After unlink, pathname lookup reports `ENOENT` while that
 descriptor still reads the resized file. LLMLang separately checks the
 raw and converted forms of the missing-path outcome.
+The fixture also replaces the pathname after opening the original file.
+`truncate` resizes the replacement, while `ftruncate` through a duplicate
+descriptor resizes the original. The shared offset and the two
+independent offsets keep their values across both calls.
 
 **Success criteria**
 
