@@ -96,7 +96,7 @@ def libc_wrappers():
     yield ("libc_errno_set", "(value: I32) -> Unit", "{ builtin__libc_errno_set(value) }")
 
 
-def publish(call, *, host_threads=False, libc=False, pinned_fiber=False):
+def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     host_threads |= pinned_fiber
     if libc:
@@ -105,6 +105,10 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False):
         version = "2.5.8.1.1-host-threads.4" if host_threads else VERSION
     if pinned_fiber:
         version += "-pinned-fiber.1"
+    if stackless_handoff:
+        if not host_threads:
+            raise ValueError("stackless handoff requires hosted threads")
+        version += "-handoff.1"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     plain = {"local": "plain"}
     operations = [
@@ -116,6 +120,12 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False):
         declarations.extend(hosted_thread_wrappers())
     if pinned_fiber:
         declarations.extend(pinned_fiber_wrappers())
+    if stackless_handoff:
+        declarations.extend((
+            ("task_run_movable_i64", "(task: ComputationI64) -> Option<I64>",
+             "{ builtin__task_run_movable_i64(task) }"),
+            ("task_switch_worker", "async () -> Bool", "{ builtin__task_switch_worker() }"),
+        ))
     if libc:
         declarations.extend(libc_wrappers())
     for name, signature, body in declarations:
@@ -143,7 +153,10 @@ def main():
     parser.add_argument("--python", default="python3")
     parser.add_argument("--host-threads", action="store_true")
     parser.add_argument("--pinned-fiber", action="store_true")
+    parser.add_argument("--stackless-handoff", action="store_true")
     args = parser.parse_args()
+    if args.stackless_handoff and not args.host_threads:
+        parser.error("--stackless-handoff requires --host-threads")
     with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
@@ -153,6 +166,7 @@ def main():
 
         print(json.dumps(publish(
             call, host_threads=args.host_threads, pinned_fiber=args.pinned_fiber,
+            stackless_handoff=args.stackless_handoff,
         ), indent=2))
 
 
