@@ -235,6 +235,14 @@ agrees on the address and value. The probe also selects the destination
 worker's actual libc TLS slot in the same synchronous C frame and
 verifies that its preloaded value survives both reads.
 
+A checked movable fiber uses the exact Linux builtin scalar errno
+get and set before and after the handoff. Its executable and generated
+libc share a runtime provider. Independent C code seeds and checks the
+destination's TLS before and after dispatch. The source checks its
+original TLS value after the driver joins the destination. The compiler
+checks the exact registration and rejects raw errno pointers and C
+imports in these movable frames.
+
 ## Follow-up compatibility work
 
 After the end-to-end slice, extend the API and its test matrix to variadic calls, allocation, signals, standard I/O, and POSIX thread cancellation. Define cancellation races and partial I/O outcomes explicitly. A raw Linux syscall and a libc cancellation point can leave different observable effects. [RT-10 libc syscall cancellation](research/runtime-and-systems/RT-10/RT-10-LIBC-SYSCALL-CANCELLATION-2026-11-25.md)

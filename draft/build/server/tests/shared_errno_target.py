@@ -6,7 +6,7 @@ import subprocess
 
 from c_import_target import binding, declaration, file_digest, make_archive
 from libc_packages import export, publish, publish_package
-from mcp_e2e import server
+from mcp_e2e import apply_request, scope, server
 from run_timing import step
 
 
@@ -26,6 +26,7 @@ def check_shared_errno(executable, root, python):
 
     with server(executable, root / "shared-errno-author", python) as client:
         packages = publish(client.call, pinned_fiber=True, stackless_handoff=True, blocking_offload=True)
+        checked_fiber = author_checked_movable_errno(client, packages["builtin"], workers)
         observer = publish_package(client.call, "errno_observer", {"libc": packages["libc"]}, [
             *export("observe", "(slot: CMutPtr<I32>, expected: I32) -> Bool", """{
                 unsafe {
@@ -144,7 +145,7 @@ def check_shared_errno(executable, root, python):
         ])
 
     with server(executable, root / "shared-errno-fresh", python) as client:
-        for package in (*packages.values(), observer, consumer):
+        for package in (*packages.values(), observer, consumer, checked_fiber):
             restored = client.call("import_package", {"path": package["package_path"]})
             assert restored["snapshot_id"] == package["snapshot_id"], restored
         for optimize in (False, True):
@@ -181,6 +182,60 @@ def check_shared_errno(executable, root, python):
             with step("command", f"run-shared-errno-{label}"):
                 subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
             check_movable_fiber_errno(root, provider, archive, workers, optimize, environment)
+            check_checked_movable_errno(root, client, checked_fiber, library, provider, target)
+
+
+def author_checked_movable_errno(client, builtin, workers):
+    workspace = client.call("create_package", {"name": "checked_movable_errno", "language_version": "2.5.8.1.1"})
+    plain = {"op": "put_contract", "id": "plain", "rules": []}
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "movable-errno", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        plain,
+        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+        *export("entry", "() -> I64 effects(suspends, movable)", """{
+            if builtin::libc_errno_get() != 0i32 { return -1i64; }
+            builtin::libc_errno_set(61i32);
+            if !builtin::task_fiber_switch_worker() { return -2i64; }
+            if builtin::libc_errno_get() != 61i32 { return -3i64; }
+            builtin::libc_errno_set(93i32);
+            if !builtin::task_fiber_yield() { return -4i64; }
+            if builtin::libc_errno_get() == 93i32 { 19i64 } else { -5i64 }
+        }"""),
+        *export("main", "() -> ExitStatus", """{
+            builtin::libc_errno_set(87i32);
+            if builtin::task_run_movable_fiber_i64(|| checked_movable_errno::entry()) != Some(19i64) {
+                return 1;
+            }
+            if builtin::libc_errno_get() == 87i32 { 0 } else { 2 }
+        }"""),
+    ]))
+    for label, extra, source in (
+        ("errno-pointer", [], "{ builtin::libc_errno_location(); 0i64 }"),
+        ("ordinary-c", [declaration("worker_c", "handoff_worker_id", workers), *binding("worker_c", target=True)],
+         "{ checked_movable_errno::worker_c(0i32); 0i64 }"),
+    ):
+        rejected = client.call("apply_change_set", apply_request(workspace["workspace_id"], edited["revision"], label, [
+            plain, *extra, *export("invalid", "() -> I64 effects(suspends, movable)", source),
+        ]), succeeds=False)
+        assert "movable fiber requires an explicitly movable direct provider" in rejected["message"], rejected
+    return client.call("commit_workspace", scope(edited))
+
+
+def check_checked_movable_errno(root, client, package, library, provider, target):
+    artifact = client.call("build_package", {**target, "snapshot_id": package["snapshot_id"]})
+    assert artifact["runtime_provider"] == provider, artifact
+    level = 3 if target["optimize"] else 0
+    source = Path(__file__).with_name("fixtures") / "movable_errno_destination.c"
+    preload = root / f"libdestination-errno-O{level}.so"
+    with step("compiler", f"cc-movable-errno-destination-O{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror", f"-O{level}",
+            "-include", library["header"], "-shared", "-fPIC", source, library["artifact"],
+            "-pthread", "-ldl", "-o", preload,
+        ], check=True, timeout=30)
+    with step("command", f"run-checked-movable-errno-O{level}"):
+        subprocess.run([artifact["artifact"]], check=True, timeout=10,
+                       env={**os.environ, "LD_PRELOAD": str(preload)})
 
 
 def check_movable_fiber_errno(root, provider, archive, workers, optimize, environment):
