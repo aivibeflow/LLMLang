@@ -405,15 +405,12 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                         }
                     }
                     Access::FetchAdd { value } => {
-                        if op.order != Some(Order::Relaxed) {
-                            return Err("U32 fetch-add requires Relaxed ordering".into());
-                        }
                         if u32::try_from(*value).is_err() {
                             return Err(format!("U32 fetch-add delta out of range: {}", op.name));
                         }
                     }
                     _ => {
-                        return Err("U32 profile admits only named loads, literal stores, and Relaxed literal fetch-add".into());
+                        return Err("U32 profile admits only named loads, literal stores, and literal fetch-add".into());
                     }
                 }
             } else if narrow_cells {
@@ -1608,7 +1605,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             count,
-            38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 59 + 2 + 9 + 10 + 9 + 6 + 9 + 15 + 2
+            38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 59 + 2 + 9 + 10 + 9 + 6 + 7 + 9 + 15 + 4
         );
         println!("Compared {count} executions and exact first witnesses");
     }

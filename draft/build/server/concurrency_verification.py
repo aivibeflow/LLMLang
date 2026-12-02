@@ -44,9 +44,9 @@ def event(row, modulus, unsigned):
     kind = row["kind"]
     if unsigned and kind != "load":
         if kind not in ("store", "fetch_add") or type(row["value"]) is not int:
-            raise model.UnsupportedFixture("U32 profile admits only named loads, literal stores, and Relaxed literal fetch-add")
-        if kind == "fetch_add" and row["order"] != "relaxed":
-            raise model.UnsupportedFixture("U32 fetch-add requires Relaxed ordering")
+            raise model.UnsupportedFixture("U32 profile admits only named loads, literal stores, and literal fetch-add")
+        if kind == "fetch_add" and row.get("order") not in tuple(model.Order):
+            raise model.UnsupportedFixture(f"invalid access order for {row['name']}")
         if not 0 <= row["value"] < modulus:
             operand = "fetch-add delta" if kind == "fetch_add" else "store literal"
             raise model.UnsupportedFixture(f"U32 {operand} out of range: {row['name']}")

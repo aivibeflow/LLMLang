@@ -286,6 +286,10 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     u32_snapshots = check_u32_load_store(client, author)
     u32_fetch_add_snapshots = check_u32_relaxed_fetch_add(client, author)
     u32_sum_snapshots = check_u32_widened_read_sum(client, author)
+    u32_acquire_snapshots = check_u32_acquire_fetch_add(client, author)
+    u32_release_snapshots = check_u32_release_fetch_add(client, author)
+    u32_acqrel_snapshots = check_u32_acqrel_fetch_add(client, author)
+    u32_seq_cst_snapshots = check_u32_seq_cst_fetch_add(client, author)
     if python is None:
         python = directory / "unavailable-python"
     with server(executable, directory / "atomic-publication-import", python) as fresh:
@@ -310,6 +314,10 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             *u32_snapshots,
             *u32_fetch_add_snapshots,
             *u32_sum_snapshots,
+            *u32_acquire_snapshots,
+            *u32_release_snapshots,
+            *u32_acqrel_snapshots,
+            *u32_seq_cst_snapshots,
         ):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
@@ -995,8 +1003,6 @@ def check_u32_relaxed_fetch_add(client, author):
     mixed = source.replace("other = builtin::atomic_new_u32(0u32)", "other = builtin::atomic_new_i32(0i32)")
     mixed = mixed.replace("atomic_store_u32(&other, 2u32", "atomic_store_i32(&other, 2i32")
     outside = [("dynamic", dynamic), ("mixed", mixed)]
-    for order in ("Acquire", "Release", "AcqRel", "SeqCst"):
-        outside.append((order.lower(), source.replace(operation, operation.replace("Relaxed", order))))
     for suffix, body in outside:
         refused = client.call("commit_workspace", scope(author(f"{label}_{suffix}", body, "result >= -1")),
                               succeeds=False)
@@ -1143,6 +1149,132 @@ def check_u32_widened_read_sum(client, author):
     return snapshots
 
 
+def check_u32_acquire_fetch_add(client, author):
+    return check_u32_ordered_fetch_add(client, author, "Acquire")
+
+
+def check_u32_release_fetch_add(client, author):
+    return check_u32_ordered_fetch_add(client, author, "Release")
+
+
+def check_u32_acqrel_fetch_add(client, author):
+    return check_u32_ordered_fetch_add(client, author, "AcqRel")
+
+
+def check_u32_ordered_fetch_add(client, author, ordering):
+    source = """{
+        let payload = builtin::atomic_new_u32(0u32);
+        let flag = builtin::atomic_new_u32(0u32);
+        match builtin::thread_run_scoped_i64(|| {
+            let ready = builtin::atomic_load_u32(&flag, Acquire);
+            let data = builtin::atomic_load_u32(&payload, Relaxed);
+            (ready as I64) + (data as I64)
+        }, || {
+            builtin::atomic_store_u32(&payload, 1u32, Relaxed);
+            builtin::atomic_store_u32(&flag, 4294967295u32, Release);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+    operation = f"atomic_fetch_add_u32(&flag, 1u32, {ordering})"
+    reader = source.replace("atomic_load_u32(&flag, Acquire)", operation)
+    publisher = source.replace("builtin::atomic_store_u32(&flag, 4294967295u32, Release);",
+                               f"let published = builtin::atomic_fetch_add_u32(&flag, 4294967295u32, {ordering});")
+    cases = [
+        ("reader", reader, ordering, ordering in ("Acquire", "AcqRel")),
+        ("publisher", publisher, ordering, ordering in ("Release", "AcqRel")),
+    ]
+    if ordering == "Acquire":
+        relaxed_reader = reader.replace(operation, operation.replace(ordering, "Relaxed"))
+        cases.insert(1, ("relaxed_reader", relaxed_reader, "Relaxed", False))
+    maximum = (1 << 32) - 1
+    prefix = f"concurrent_u32_{ordering.lower()}_fetch_add"
+    snapshots = []
+    for case, body, fetch_order, synchronized in cases:
+        outcomes = [-1, 0, 1, maximum + 1] if synchronized else [-1, 0, 1, maximum, maximum + 1]
+        rejected_result = maximum + 1 if synchronized else maximum
+        label = f"{prefix}_{case}"
+        workspace = author(label, body, " or ".join(f"result == {value}" for value in outcomes))
+        verification = client.call("verify_workspace", scope(workspace))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        publishing = case == "publisher"
+        fetch = {
+            "kind": "fetch_add", "name": "parent:published" if publishing else "worker:ready", "location": "flag",
+            "value": maximum if publishing else 1, "order": "acq_rel" if fetch_order == "AcqRel" else fetch_order.lower(),
+        }
+        thread, event = (1, 1) if publishing else (0, 0)
+        for row in checks:
+            execution = row["execution"]
+            assert execution["cell_bits"] == 32 and execution["cell_unsigned"] is True, row
+            assert row["possible_results"] == outcomes, row
+            assert execution["threads"][thread][event] == fetch, row
+        repeat = client.call("verify_workspace", scope(workspace))["report"]["report"]
+        assert repeat["reused_concurrency_checks"] == len(checks) and repeat["concurrency_checks"] == checks, repeat
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", outcomes))
+        rejected = client.call("commit_workspace", scope(author(f"{label}_witness", body,
+                                                                f"result != {rejected_result}")), succeeds=False)
+        failures = rejected["verification"]["failures"]
+        assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), rejected
+        witness = failures[0]["evidence"]["witness"]
+        producer = "parent:published" if publishing else "parent:1"
+        payload_source = "parent:0" if synchronized else "init:payload"
+        rf = [["worker:ready", producer], ["worker:data", payload_source]]
+        observed = [["worker:ready", maximum], ["worker:data", int(synchronized)]]
+        order = ["init:flag", producer]
+        if publishing:
+            rf.append(["parent:published", "init:flag"])
+            observed.append(["parent:published", 0])
+        else:
+            order.append("worker:ready")
+        assert witness["rf"] == rf and witness["observations"] == observed, witness
+        assert dict(witness["mo"])["flag"] == order, witness
+        assert witness["sw"] == ([[producer, "worker:ready"]] if synchronized else []), witness
+        assert (["parent:0", "worker:data"] in witness["hb"]) == synchronized, witness
+
+    wrap = """{
+        let value = builtin::atomic_new_u32(4294967295u32);
+        let other = builtin::atomic_new_u32(0u32);
+        match builtin::thread_run_scoped_i64(|| {
+            let old = builtin::atomic_fetch_add_u32(&value, 1u32, ORDER);
+            let wrapped = builtin::atomic_load_u32(&value, Relaxed);
+            wrapped as I64
+        }, || {
+            builtin::atomic_store_u32(&other, 2u32, Relaxed);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }""".replace("ORDER", ordering)
+    label = f"{prefix}_wrap"
+    snapshot = client.call("commit_workspace", scope(author(label, wrap, "result == -1 or result == 0")))
+    snapshots.append((snapshot, f"{label}.probe", [-1, 0]))
+    rejected = client.call("commit_workspace", scope(author(f"{label}_witness", wrap, "result != 0")), succeeds=False)
+    failures = rejected["verification"]["failures"]
+    assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), rejected
+    witness = failures[0]["evidence"]["witness"]
+    assert witness["observations"] == [["worker:old", maximum], ["worker:wrapped", 0]], witness
+    assert witness["rf"] == [["worker:old", "init:value"], ["worker:wrapped", "worker:old"]], witness
+    assert not witness["sw"], witness
+
+    dynamic = reader.replace("let ready = builtin::" + operation, (
+        "let delta = builtin::atomic_load_u32(&payload, Relaxed); "
+        f"let ready = builtin::atomic_fetch_add_u32(&flag, delta, {ordering})"
+    ))
+    mixed = wrap.replace("other = builtin::atomic_new_u32(0u32)", "other = builtin::atomic_new_i64(0i64)")
+    mixed = mixed.replace("atomic_store_u32(&other, 2u32", "atomic_store_i64(&other, 2i64")
+    for suffix, body in (("dynamic", dynamic), ("mixed", mixed)):
+        refused = client.call("commit_workspace", scope(author(f"{prefix}_{suffix}",
+                                                                body, "result >= -1")), succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        report = refused["verification"]["report"]["report"]
+        assert report["unsupported"] and not report.get("concurrency_checks"), report
+
+    return snapshots
+
+
 def check_i32_widened_read_sum(client, author):
     source = """{
         let payload = builtin::atomic_new_i32(0i32);
@@ -1272,26 +1404,37 @@ def check_i32_ordered_fetch_add(client, author, source):
 
 
 def check_i32_seq_cst_fetch_add(client, author):
+    return check_narrow_seq_cst_fetch_add(client, author, unsigned=False)
+
+
+def check_u32_seq_cst_fetch_add(client, author):
+    return check_narrow_seq_cst_fetch_add(client, author, unsigned=True)
+
+
+def check_narrow_seq_cst_fetch_add(client, author, *, unsigned):
+    word = "u32" if unsigned else "i32"
+    sentinel = (1 << 32) - 1 if unsigned else 4
+    prefix = f"concurrent_{word}_seq_cst_fetch_add"
     source = """{
-        let x = builtin::atomic_new_i32(0i32);
-        let y = builtin::atomic_new_i32(0i32);
+        let x = builtin::atomic_new_WORD(0WORD);
+        let y = builtin::atomic_new_WORD(0WORD);
         match builtin::thread_run_scoped_i64(|| {
-            let marker = builtin::atomic_load_i32(&x, SeqCst);
-            let old = builtin::atomic_fetch_add_i32(&y, 1i32, RMW_ORDER);
+            let marker = builtin::atomic_load_WORD(&x, SeqCst);
+            let old = builtin::atomic_fetch_add_WORD(&y, 1WORD, RMW_ORDER);
             (marker as I64) + (old as I64)
         }, || {
-            builtin::atomic_store_i32(&y, 1i32, SeqCst);
-            builtin::atomic_store_i32(&x, 2i32, SeqCst);
-            builtin::atomic_store_i32(&x, 4i32, Relaxed);
+            builtin::atomic_store_WORD(&y, 1WORD, SeqCst);
+            builtin::atomic_store_WORD(&x, 2WORD, SeqCst);
+            builtin::atomic_store_WORD(&x, SENTINELWORD, Relaxed);
         }) {
             Ok(value) => value,
             Err(_) => -1i64,
         }
-    }"""
+    }""".replace("SENTINEL", str(sentinel)).replace("WORD", word)
     snapshots = []
     for order, label, results, excluded in (
-        ("SeqCst", "concurrent_i32_seq_cst_fetch_add", [-1, 0, 1, 3, 5], 5),
-        ("AcqRel", "concurrent_i32_seq_cst_fetch_add_control", [-1, 0, 1, 3, 4, 5], 4),
+        ("SeqCst", prefix, [-1, 0, 1, 3, sentinel + 1], sentinel + 1),
+        ("AcqRel", f"{prefix}_control", [-1, 0, 1, 3, sentinel, sentinel + 1], sentinel),
     ):
         body = source.replace("RMW_ORDER", order)
         workspace = author(label, body, " or ".join(f"result == {value}" for value in results))
@@ -1299,7 +1442,12 @@ def check_i32_seq_cst_fetch_add(client, author):
         assert verification["ok"], verification
         checks = verification["report"]["concurrency_checks"]
         assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
-        assert all(row["possible_results"] == results and row["execution"]["cell_bits"] == 32 for row in checks), checks
+        for row in checks:
+            execution = row["execution"]
+            assert execution["cell_bits"] == 32 and execution.get("cell_unsigned", False) is unsigned, row
+            assert row["possible_results"] == results, row
+        repeat = client.call("verify_workspace", scope(workspace))["report"]["report"]
+        assert repeat["reused_concurrency_checks"] == len(checks) and repeat["concurrency_checks"] == checks, repeat
         snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
         rejected = client.call("commit_workspace", scope(author(f"{label}_witness", body, f"result != {excluded}")),
                                succeeds=False)
@@ -1308,6 +1456,9 @@ def check_i32_seq_cst_fetch_add(client, author):
         witness = failures[0]["evidence"]["witness"]
         sc = ["parent:0", "parent:1", "worker:marker"]
         assert dict(witness["mo"])["x"] == ["init:x", "parent:1", "parent:2"], witness
+        assert witness["observations"] == [
+            ["worker:marker", sentinel], ["worker:old", int(order == "SeqCst")],
+        ], witness
         if order == "SeqCst":
             assert witness["rf"] == [["worker:marker", "parent:2"], ["worker:old", "parent:0"]], witness
             assert dict(witness["mo"])["y"] == ["init:y", "parent:0", "worker:old"], witness
@@ -1318,41 +1469,43 @@ def check_i32_seq_cst_fetch_add(client, author):
             assert dict(witness["mo"])["y"] == ["init:y", "worker:old", "parent:0"], witness
             assert witness["sc"] == sc and not witness["sw"], witness
 
+    initial = (1 << 32) - 1 if unsigned else (1 << 31) - 1
+    wrapped = 0 if unsigned else -(1 << 31)
     wrap = """{
-        let value = builtin::atomic_new_i32(2147483647i32);
-        let other = builtin::atomic_new_i32(0i32);
+        let value = builtin::atomic_new_WORD(INITIALWORD);
+        let other = builtin::atomic_new_WORD(0WORD);
         match builtin::thread_run_scoped_i64(|| {
-            let old = builtin::atomic_fetch_add_i32(&value, 1i32, SeqCst);
-            let wrapped = builtin::atomic_load_i32(&value, Relaxed);
+            let old = builtin::atomic_fetch_add_WORD(&value, 1WORD, SeqCst);
+            let wrapped = builtin::atomic_load_WORD(&value, Relaxed);
             wrapped as I64
         }, || {
-            builtin::atomic_store_i32(&other, 2i32, Relaxed);
+            builtin::atomic_store_WORD(&other, 2WORD, Relaxed);
         }) {
             Ok(value) => value,
             Err(_) => -1i64,
         }
-    }"""
-    minimum = -(1 << 31)
-    label = "concurrent_i32_seq_cst_fetch_add_wrap"
-    workspace = author(label, wrap, f"result == -1 or result == {minimum}")
+    }""".replace("INITIAL", str(initial)).replace("WORD", word)
+    label = f"{prefix}_wrap"
+    workspace = author(label, wrap, f"result == -1 or result == {wrapped}")
     snapshot = client.call("commit_workspace", scope(workspace))
-    snapshots.append((snapshot, f"{label}.probe", [minimum, -1]))
-    rejected = client.call("commit_workspace", scope(author(f"{label}_witness", wrap, f"result != {minimum}")),
+    snapshots.append((snapshot, f"{label}.probe", sorted((-1, wrapped))))
+    rejected = client.call("commit_workspace", scope(author(f"{label}_witness", wrap, f"result != {wrapped}")),
                            succeeds=False)
     failures = rejected["verification"]["failures"]
     assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), rejected
     witness = failures[0]["evidence"]["witness"]
-    assert witness["observations"] == [["worker:old", (1 << 31) - 1], ["worker:wrapped", 1 << 31]], witness
+    assert witness["observations"] == [["worker:old", initial], ["worker:wrapped", wrapped % (1 << 32)]], witness
     assert witness["rf"] == [["worker:old", "init:value"], ["worker:wrapped", "worker:old"]], witness
     assert witness["sc"] == ["worker:old"], witness
 
     seq_cst = source.replace("RMW_ORDER", "SeqCst")
-    nonliteral = seq_cst.replace("atomic_fetch_add_i32(&y, 1i32,", "atomic_fetch_add_i32(&y, marker,")
+    nonliteral = seq_cst.replace(f"atomic_fetch_add_{word}(&y, 1{word},", f"atomic_fetch_add_{word}(&y, marker,")
     mixed = seq_cst.replace("match builtin::thread_run_scoped_i64", (
         "let other = builtin::atomic_new_i64(0i64); match builtin::thread_run_scoped_i64"))
-    mixed = mixed.replace("4i32, Relaxed);", "4i32, Relaxed); builtin::atomic_store_i64(&other, 2i64, Relaxed);")
+    marker_store = f"{sentinel}{word}, Relaxed);"
+    mixed = mixed.replace(marker_store, marker_store + " builtin::atomic_store_i64(&other, 2i64, Relaxed);")
     for label, body in (("nonliteral", nonliteral), ("mixed", mixed)):
-        refused = client.call("commit_workspace", scope(author(f"concurrent_i32_seq_cst_fetch_add_{label}",
+        refused = client.call("commit_workspace", scope(author(f"{prefix}_{label}",
                                                               body, "result >= -1")), succeeds=False)
         assert refused["code"] == "VerificationFailed", refused
         report = refused["verification"]["report"]["report"]

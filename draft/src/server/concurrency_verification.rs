@@ -426,9 +426,7 @@ fn thread_narrow(
                 let [target, delta, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
                 let ordering = order(ordering)?;
                 let delta = integer_with_suffix(delta, suffix)?;
-                if !cell.accepts(delta)
-                    || (matches!(cell, NarrowCell::U32) && ordering != "relaxed")
-                {
+                if !cell.accepts(delta) {
                     return None;
                 }
                 required.insert(fetch_add_primitive);
