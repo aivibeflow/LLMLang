@@ -12,7 +12,7 @@ fn scoped_movable_child_retains_result_after_cancelled_and_timed_out_join() {
         timeout_ms: u32,
     ) -> Result<Option<Option<i64>>, TaskAlreadyJoined> {
         let readiness = task_movable_child_completion(child);
-        if !task_completion_wait_for(&readiness, timeout_ms).await {
+        if !task_completion_wait_yield_for(&readiness, timeout_ms).await {
             return Ok(None);
         }
         task_take_movable_result_i64(child)
