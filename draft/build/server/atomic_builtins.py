@@ -119,7 +119,8 @@ def libc_wrappers():
 
 
 def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
-            movable_scope=False, fiber_local=False, local_channel=False):
+            movable_scope=False, fiber_local=False, local_channel=False, local_mutex=False, local_condition=False,
+            local_cancel_channel=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     host_threads |= pinned_fiber
     if libc:
@@ -146,6 +147,18 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         if not host_threads:
             raise ValueError("local channels require hosted threads")
         version += "-local-channel.2"
+    if local_cancel_channel:
+        if not host_threads:
+            raise ValueError("local cancellation control channels require hosted threads")
+        version += "-local-cancel-channel.1"
+    if local_mutex:
+        if not host_threads:
+            raise ValueError("local mutexes require hosted threads")
+        version += "-local-mutex.1"
+    if local_condition:
+        if not host_threads:
+            raise ValueError("local conditions require hosted threads")
+        version += "-local-condition.2"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     if host_threads:
         version += "-completion-wait.1"
@@ -212,6 +225,41 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             ("task_channel_close_i64", "(receiver: TaskChannelReceiverI64Mut) -> Option<I64>",
              "{ builtin__task_channel_close_i64(receiver) }"),
         ))
+    if local_mutex:
+        declarations.extend((
+            ("task_mutex_i64", "(value: I64) -> TaskMutexI64",
+             "{ builtin__task_mutex_i64(value) }"),
+            ("task_mutex_with_i64",
+             "async (mutex: TaskMutexI64Ref, callback: TaskMutexAccessI64) -> I64",
+             "{ builtin__task_mutex_with_i64(mutex, callback) }"),
+        ))
+    if local_cancel_channel:
+        declarations.extend((
+            ("task_channel_cancel_token", "() -> TaskChannelCancelToken",
+             "{ builtin__task_channel_cancel_token() }"),
+            ("task_channel_send_cancel_token",
+             "async (sender: TaskChannelSenderCancelTokenMut, value: TaskCancel, timeout_ms: U32) -> Result<Unit,TaskChannelSendErrorCancelToken>",
+             "{ builtin__task_channel_send_cancel_token(sender, value, timeout_ms) }"),
+            ("task_channel_receive_cancel_token", "async (receiver: TaskChannelReceiverCancelTokenMut) -> Option<TaskCancel>",
+             "{ builtin__task_channel_receive_cancel_token(receiver) }"),
+            ("task_channel_close_cancel_token", "(receiver: TaskChannelReceiverCancelTokenMut) -> Option<TaskCancel>",
+             "{ builtin__task_channel_close_cancel_token(receiver) }"),
+        ))
+    if local_condition:
+        declarations.extend((
+            ("task_condition_i64", "(value: I64) -> TaskConditionI64",
+             "{ builtin__task_condition_i64(value) }"),
+            ("task_condition_with_i64",
+             "async (condition: TaskConditionI64Ref, callback: TaskConditionAccessI64) -> I64",
+             "{ builtin__task_condition_with_i64(condition, callback) }"),
+            ("task_condition_wait_while_i64",
+             "async (condition: TaskConditionI64Ref, predicate: TaskConditionPredicateI64, consume: TaskConditionAccessI64) -> I64",
+             "{ builtin__task_condition_wait_while_i64(condition, predicate, consume) }"),
+            ("task_condition_notify_all_i64", "(condition: TaskConditionI64Ref) -> Unit",
+             "{ builtin__task_condition_notify_all_i64(condition) }"),
+            ("task_condition_notify_one_i64", "(condition: TaskConditionI64Ref) -> Unit",
+             "{ builtin__task_condition_notify_one_i64(condition) }"),
+        ))
     if libc:
         declarations.extend(libc_wrappers())
     for name, signature, body in declarations:
@@ -244,6 +292,9 @@ def main():
     parser.add_argument("--movable-scope", action="store_true")
     parser.add_argument("--fiber-local", action="store_true")
     parser.add_argument("--local-channel", action="store_true")
+    parser.add_argument("--local-cancel-channel", action="store_true")
+    parser.add_argument("--local-mutex", action="store_true")
+    parser.add_argument("--local-condition", action="store_true")
     args = parser.parse_args()
     if args.stackless_handoff and not args.host_threads:
         parser.error("--stackless-handoff requires --host-threads")
@@ -255,6 +306,12 @@ def main():
         parser.error("--fiber-local requires hosted threads")
     if args.local_channel and not (args.host_threads or args.pinned_fiber):
         parser.error("--local-channel requires hosted threads")
+    if args.local_cancel_channel and not (args.host_threads or args.pinned_fiber):
+        parser.error("--local-cancel-channel requires hosted threads")
+    if args.local_mutex and not (args.host_threads or args.pinned_fiber):
+        parser.error("--local-mutex requires hosted threads")
+    if args.local_condition and not (args.host_threads or args.pinned_fiber):
+        parser.error("--local-condition requires hosted threads")
     with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
@@ -266,6 +323,8 @@ def main():
             call, host_threads=args.host_threads, pinned_fiber=args.pinned_fiber,
             stackless_handoff=args.stackless_handoff, blocking_offload=args.blocking_offload,
             movable_scope=args.movable_scope, fiber_local=args.fiber_local, local_channel=args.local_channel,
+            local_mutex=args.local_mutex, local_condition=args.local_condition,
+            local_cancel_channel=args.local_cancel_channel,
         ), indent=2))
 
 
