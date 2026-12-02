@@ -314,6 +314,8 @@ struct SourceCalls<'a> {
     awaited_direct: BTreeSet<ResolvedCall>,
     closure_names: BTreeSet<String>,
     closure_direct: BTreeSet<ResolvedCall>,
+    offload_names: BTreeSet<String>,
+    offload_direct: BTreeSet<ResolvedCall>,
     closure_depth: usize,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
@@ -960,6 +962,7 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
+            let is_offload = name == "builtin::task_offload_i64";
             if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && matches!(name.as_str(), "bind_method" | "call_bound")
             {
@@ -1041,6 +1044,42 @@ impl VisitMut for SourceCalls<'_> {
             }
             if let Expr::Path(path) = call.func.as_mut() {
                 visit_mut::visit_expr_path_mut(self, path);
+            }
+            if is_offload {
+                let entry = call.args.first().and_then(|argument| {
+                    let Expr::Closure(closure) = argument else { return None };
+                    if closure.capture.is_none() || closure.asyncness.is_some() || !closure.inputs.is_empty() {
+                        return None;
+                    }
+                    let Expr::Call(entry) = closure.body.as_ref() else { return None };
+                    let Expr::Path(path) = entry.func.as_ref() else { return None };
+                    if !entry.args.iter().all(|arg| match arg {
+                        Expr::Lit(_) => true,
+                        Expr::Path(path) => path.qself.is_none() && path.path.get_ident().is_some(),
+                        _ => false,
+                    }) {
+                        return None;
+                    }
+                    Some((entry, call_spelling(&path.path)))
+                });
+                match entry {
+                    Some((entry, name)) if name == "call" => match direct_pin(entry) {
+                        Ok(pin) => { self.offload_direct.insert(pin); }
+                        Err(error) => { self.error.get_or_insert(error); }
+                    },
+                    Some((_, name))
+                        if !name.starts_with("builtin::")
+                            && !name.starts_with("builtin__")
+                            && !self.callable_parameters.contains(&name) =>
+                    {
+                        self.offload_names.insert(name);
+                    }
+                    _ => {
+                        self.error.get_or_insert_with(|| validation(
+                            "task offload requires a zero-argument move closure making one direct call",
+                        ));
+                    }
+                }
             }
             for argument in &mut call.args {
                 self.visit_expr_mut(argument);
@@ -1172,6 +1211,22 @@ fn check_callable_use(
     Ok(())
 }
 
+fn check_offload_target(signature: &llmlang_spg::FunctionSignature) -> Result<()> {
+    let scalar_parameters = signature.typed["parameters"].as_array().is_some_and(|parameters| {
+        parameters.iter().all(|parameter| parameter["type"].as_str().is_some_and(|kind| {
+            matches!(kind, "Bool" | "Usize") || llmlang_spg::scalar_integer_kind(kind).is_some()
+        }))
+    });
+    if signature.callable_kind() == llmlang_spg::CallableKind::Synchronous
+        && signature.typed.get("type_parameters").is_none()
+        && signature.typed["result"] == "I64"
+        && scalar_parameters
+    {
+        return Ok(());
+    }
+    Err(validation("task offload requires a concrete synchronous provider returning I64 and taking only scalar arguments"))
+}
+
 pub(super) fn interface_call<'a>(name: &str, catalog: &'a Catalog) -> Result<&'a InterfaceBinding> {
     let mut matches = catalog.values().filter(|binding| {
         let (namespace, symbol) = binding.pin.name.rsplit_once('.').unwrap();
@@ -1249,6 +1304,9 @@ fn resolve_source(
         }
         check_direct_target(callee)?;
         let signature = package.function_signature(callee).map_err(validation)?;
+        if source.offload_direct.contains(pin) {
+            check_offload_target(&signature)?;
+        }
         if source.safe_direct.contains(pin)
             && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee) {
             return Err(validation("calls to unsafe functions require an unsafe block"));
@@ -1279,6 +1337,9 @@ fn resolve_source(
             .get(implementation)
             .ok_or_else(|| invalid("unresolved native implementation"))?;
         let signature = package.function_signature(callee).map_err(validation)?;
+        if source.offload_names.contains(&source_name) {
+            check_offload_target(&signature)?;
+        }
         if source.safe_names.contains(&source_name)
             && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee)
         {
