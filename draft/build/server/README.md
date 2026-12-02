@@ -40,8 +40,9 @@ State compatibility, construction and mutation proofs use a Rust-supervised
 Z3 SMT-LIB session. The server locates Z3 through the `Z3` environment variable
 or the `z3` executable on `PATH`. The [solver worker](scalar_solver.py) lowers
 scalar obligations and interprets Boogie reports. Rust starts Boogie,
-constrains its runtime and collects its output. The worker still handles
-floating-point verification. Use `--solver-worker` to locate the worker in a
+constrains its runtime and collects its output. The worker builds floating-point
+SMT formulas and interprets typed models returned by the Rust-supervised
+Z3 session. Use `--solver-worker` to locate the worker in a
 deployed checkout. Use `--backend` for an external backend that implements
 the original package JSON interface.
 

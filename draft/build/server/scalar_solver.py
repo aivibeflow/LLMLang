@@ -75,8 +75,12 @@ def handle(request, tools_runner=None):
     if request["source"]:
         scalar_report(request, cache, reply, tools_runner)
     if floats and action == "verify":
-        reply["floating_checks"] = floating.run(floats, action, cache=cache)
-        reply["floating_solver"] = {"name": "Z3", "version": floating.z3.get_version_string()}
+        profile = tools_runner("smt-profile") if tools_runner is not None else None
+        reply["floating_checks"] = floating.run(
+            floats, action, cache=cache, tools_runner=tools_runner, solver_profile=profile,
+        )
+        version = profile["version"] if profile is not None else floating.z3.get_version_string()
+        reply["floating_solver"] = {"name": "Z3", "version": version}
     return reply
 
 
@@ -87,7 +91,9 @@ def native_tool(action, **arguments):
         raise subprocess.TimeoutExpired(action, 30)
     if response["status"] == "error":
         raise OSError(response["message"])
-    return response["returncode"], response["stdout"], response["stderr"]
+    if action in ("version", "prove"):
+        return response["returncode"], response["stdout"], response["stderr"]
+    return response
 
 
 def main():
