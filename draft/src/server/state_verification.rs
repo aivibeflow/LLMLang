@@ -149,18 +149,92 @@ pub(super) fn composed_construction(
                 }));
             }
         }
-        let children = declaration.parents.into_iter().map(|parent| (parent.name, parent.struct_impl_hash))
-            .chain(declaration.fields.into_iter().filter_map(|field| match field.kind {
-                MemberType::Structure { struct_impl_hash } => Some((field.name, struct_impl_hash)),
-                _ => None,
-            }));
-        for (alias, child) in children {
-            let mut child_path = path.clone();
-            child_path.push(alias);
-            pending.push((child_path, child));
-        }
+        push_component_paths(&mut pending, path, declaration);
     }
     Ok((!jobs.is_empty()).then_some(jobs))
+}
+
+/// Model one direct nested I64 write, with no calls, aliases or local state.
+pub(super) fn composed_mutation(
+    package: &Package,
+    implementation: &str,
+    checks: &[Value],
+    rules_by_contract: &BTreeMap<&str, Vec<&Value>>,
+) -> Result<Option<Value>> {
+    if checks.iter().any(|check| {
+        check["rule_kind"] != "invariant"
+            || !matches!(check["check_boundary"].as_str(), Some("write" | "operation_exit"))
+    }) {
+        return Ok(None);
+    }
+    let row = &package.tables["functions"][implementation];
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    if signature["result"] != "Unit"
+        || signature.get("callable_kind").is_some()
+        || signature.get("type_parameters").is_some()
+    {
+        return Ok(None);
+    }
+    let Some([receiver]) = signature["parameters"].as_array().map(Vec::as_slice) else { return Ok(None) };
+    let Some((root, ReceiverMode::Exclusive)) = receiver_type(&receiver["type"]) else { return Ok(None) };
+    if receiver["name"] != "self" {
+        return Ok(None);
+    }
+    let Some(body) = row["canonical_body"].as_str().and_then(|source| syn::parse_str::<syn::Block>(source).ok())
+    else { return Ok(None) };
+    let [Stmt::Expr(Expr::Assign(write), _)] = body.stmts.as_slice() else { return Ok(None) };
+    let Expr::Field(target) = write.left.as_ref() else { return Ok(None) };
+    let Member::Named(name) = &target.member else { return Ok(None) };
+    let Some(component) = receiver_field(&target.base) else { return Ok(None) };
+    let Some(value) = literal("I64", &write.right) else { return Ok(None) };
+    let declaration = native_record::declaration(package, root)?;
+    let Some(MemberType::Structure { struct_impl_hash }) = declaration.fields.iter()
+        .find(|field| field.name == component).map(|field| &field.kind)
+    else { return Ok(None) };
+    let child = native_record::declaration(package, struct_impl_hash)?;
+    let name = name.to_string();
+    if field_kind(&child, &name) != Some("I64") {
+        return Ok(None);
+    }
+
+    let mut scopes = Vec::new();
+    let mut pending = vec![(Vec::<String>::new(), root.to_owned())];
+    while let Some((path, revision)) = pending.pop() {
+        let declaration = native_record::declaration(package, &revision)?;
+        if declaration.copy_policy != CopyPolicy::Copyable || declaration.cleanup.is_some() {
+            return Ok(None);
+        }
+        if let Some(contract) = declaration.contract_hash.as_deref() {
+            let Some(rules) = rules_by_contract.get(contract) else { return Ok(None) };
+            scopes.push(json!({
+                "component_path": path, "struct_impl_hash": revision,
+                "contract_hash": contract, "rules": rules,
+            }));
+        }
+        push_component_paths(&mut pending, path, declaration);
+    }
+    Ok(Some(json!({
+        "implementation_hash": implementation, "struct_impl_hash": root,
+        "signature": {"roles": []},
+        "composed_mutation": {"scopes": scopes, "write": [component, name], "value": value},
+    })))
+}
+
+fn push_component_paths(
+    pending: &mut Vec<(Vec<String>, String)>,
+    path: Vec<String>,
+    declaration: Declaration,
+) {
+    let children = declaration.parents.into_iter().map(|parent| (parent.name, parent.struct_impl_hash))
+        .chain(declaration.fields.into_iter().filter_map(|field| match field.kind {
+            MemberType::Structure { struct_impl_hash } => Some((field.name, struct_impl_hash)),
+            _ => None,
+        }));
+    for (alias, child) in children {
+        let mut child_path = path.clone();
+        child_path.push(alias);
+        pending.push((child_path, child));
+    }
 }
 
 fn construction(

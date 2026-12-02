@@ -122,6 +122,12 @@ complete paths. Rejection names either the root or the failing component
 and its actual values. The package retains separate receipts for both
 occurrences and executes after fresh import at O0 and O3.
 
+The same fixture checks one exclusive literal assignment to a directly
+embedded `I64` field. The enclosing invariant depends on a separate
+component invariant at entry. The fixture checks refusal for a violated
+component or enclosing invariant, and executes the successful update after
+fresh import at O0 and O3.
+
 The [exact observer fixture](draft/build/server/tests/state_observation_target.py)
 checks a whole-receiver shared reborrow at an exact synchronous call in a flat
 exclusive update. The callee projects a scalar field directly. The verifier

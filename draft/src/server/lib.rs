@@ -1279,6 +1279,13 @@ impl Server {
                                 modeled.push((hash, checks));
                                 continue;
                             }
+                            if let Some(job) = state_verification::composed_mutation(
+                                package, hash, &checks, &rules_by_contract,
+                            )? {
+                                state_mutation_jobs.push(job);
+                                modeled.push((hash, checks));
+                                continue;
+                            }
                         }
                         if let Some(body) = state_verification::extract(package, hash, &checks, call_pins.get(hash))? {
                             let structure = &checks[0]["struct_impl_hash"];
