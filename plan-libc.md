@@ -83,7 +83,12 @@ and optimized shared-library builds, respectively.
 
 The [hosted pthread profile](draft/build/server/README.md#hosted-pthread-adapters)
 documents the default-attribute adapters, their shared substrate and
-the C conformance fixture.
+the C conformance fixture. A live worker verifies that self-join returns
+`EDEADLK` before the joining thread claims the token. Its thread-local
+destructor then observes `ESRCH` for the claimed token while the main
+join waits for cleanup. Both errors preserve the result output and
+LLMLang `errno`. The generated adapter and C client run at `O0` and
+`O3`.
 
 ## 5. Integrate the single-thread coroutine runtime
 
