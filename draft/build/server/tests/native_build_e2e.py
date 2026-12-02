@@ -15,6 +15,8 @@ import tempfile
 import json
 
 from mcp_e2e import apply_request, local, read_object, scope, server
+from mcp_upgrade_e2e import snapshot_id
+from libc_packages import export, publish_package
 import run_timing
 from atomic_target import check_atomics
 from host_threads_target import check_host_threads
@@ -809,6 +811,133 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
             subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
         else:
             assert "use of moved value" in json.dumps(built), built
+
+
+def stdlib_upgrade_behavior(client, snapshot, cases, phase):
+    results = []
+    for optimize in (False, True):
+        level = "O3" if optimize else "O0"
+        built = client.call("build_package", {
+            "snapshot_id": snapshot, "target": "linux-x86_64", "optimize": optimize,
+        })
+        with run_timing.step("command", f"run-stdlib-upgrade-{phase}-{level}"):
+            observed = []
+            for directory in cases:
+                result = subprocess.run([built["artifact"]], cwd=directory, capture_output=True, timeout=10)
+                observed.append((result.returncode, result.stdout, result.stderr))
+        results.append(observed)
+    return results
+
+
+def seed_legacy_dependency_pins(catalog, package, identifier, dependencies):
+    program = catalog["snapshots"].pop(identifier)
+    assert snapshot_id(program) == identifier
+    manifest = program["manifest"]
+    assert set(manifest["dependencies"]) == set(dependencies)
+    manifest["dependencies"] = dependencies
+    legacy = snapshot_id(program)
+    assert legacy != identifier
+    catalog["snapshots"][legacy] = program
+
+    metadata_path = package / "package.json"
+    metadata = json.loads(metadata_path.read_text())
+    assert metadata["snapshot_id"] == identifier
+    metadata["snapshot_id"] = legacy
+    metadata_path.write_text(json.dumps(metadata))
+    manifest_path = package / "manifest.json"
+    archived_manifest = json.loads(manifest_path.read_text())
+    archived_manifest["dependencies"] = dependencies
+    manifest_path.write_text(json.dumps(archived_manifest))
+    return legacy
+
+
+def check_stdlib_v11_upgrade(executable, directory, python):
+    root = Path(directory) / "stdlib-v11-upgrade"
+    present, missing = root / "present", root / "missing"
+    for case in (present, missing):
+        case.mkdir(parents=True)
+    (present / "payload").write_bytes(b"Q")
+    archives = {
+        "builtin": PACKAGES / "builtin-0.3.4",
+        "linux.syscalls": PACKAGES / "linux.syscalls-v6.12-5",
+        "stdlib": PACKAGES / "stdlib-0.7.0",
+    }
+    original = {name: read_package(archive) for name, archive in archives.items()}
+    manifest = json.loads(original["stdlib"]["manifest.json"])
+    assert manifest["profile"] == "llmlang.spg.tables.v11"
+    state = root / "baseline"
+    with server(executable, state, python) as client:
+        imported = {name: client.call("import_package", {"path": str(archive)})
+                    for name, archive in archives.items()}
+        assert imported["stdlib"]["version"] == "0.7.0"
+        consumer = publish_package(client.call, "stdlib_upgrade_probe", {"stdlib": imported["stdlib"]}, [
+            *export("main", "() -> ExitStatus", """{
+                let options = OpenOptions { access: FileAccess::ReadOnly, creation: FileCreation::OpenExisting,
+                                            truncate: false, append: false };
+                let mut file = match stdlib::io::open(b"payload", options) {
+                    Ok(file) => file,
+                    Err(_) => return 1,
+                };
+                let mut buffer = [0u8; 1];
+                match stdlib::io::read(&mut file, &mut buffer) {
+                    Ok(ReadOutcome::Bytes(1)) if buffer[0] == 81u8 => (),
+                    _ => return 2,
+                }
+                match stdlib::io::read(&mut file, &mut buffer) {
+                    Ok(ReadOutcome::Eof) => (),
+                    _ => return 3,
+                }
+                match stdlib::io::close(file) {
+                    Ok(()) => 0,
+                    Err(_) => 4,
+                }
+            }"""),
+        ])
+        before = stdlib_upgrade_behavior(client, consumer["snapshot_id"], (present, missing), "archived")
+    assert before == [[(0, b"", b""), (1, b"", b"")]] * 2, before
+
+    consumer_path = Path(consumer["package_path"])
+    consumer_bytes = read_package(consumer_path)
+    offline = root / "offline"
+    shutil.copytree(state, offline, ignore=shutil.ignore_patterns("artifacts", "lock"))
+    managed_stdlib = offline / "packages" / "stdlib" / imported["stdlib"]["version"]
+    managed_stdlib.parent.mkdir(exist_ok=True)
+    shutil.copytree(archives["stdlib"], managed_stdlib)
+    managed_consumer = offline / consumer_path.relative_to(state)
+    catalog_file = offline / "state.json"
+    catalog = json.loads(catalog_file.read_text())
+    catalog["workspaces"] = {}
+    legacy_stdlib = seed_legacy_dependency_pins(catalog, managed_stdlib, imported["stdlib"]["snapshot_id"], {
+        name: imported[name]["snapshot_id"] for name in manifest["dependencies"]
+    })
+    legacy_consumer = seed_legacy_dependency_pins(catalog, managed_consumer, consumer["snapshot_id"], {
+        "stdlib": legacy_stdlib,
+    })
+    catalog_file.write_text(json.dumps(catalog))
+    with run_timing.step("command", "migrate-stdlib-v11-copy"):
+        receipt = json.loads(subprocess.check_output([
+            executable, "--state-dir", offline, "--python", python, "--migrate-v11-copy",
+        ], text=True, timeout=90))
+
+    current = json.loads(catalog_file.read_text())["snapshots"]
+    migrated_stdlib = receipt["snapshot_ids"][legacy_stdlib]
+    migrated_consumer = receipt["snapshot_ids"][legacy_consumer]
+    assert migrated_stdlib != legacy_stdlib and migrated_consumer != legacy_consumer, receipt
+    assert receipt["smoke_snapshot_id"] == migrated_consumer, receipt
+    assert current[migrated_stdlib]["manifest"]["dependencies"] == manifest["dependencies"]
+    assert current[migrated_consumer]["manifest"]["dependencies"] == {"stdlib": "0.7.0"}
+
+    with server(executable, root / "fresh", python) as client:
+        for name in ("builtin", "linux.syscalls"):
+            client.call("import_package", {"path": str(archives[name])})
+        stdlib = client.call("import_package", {"path": str(managed_stdlib)})
+        assert stdlib["snapshot_id"] == migrated_stdlib and stdlib["version"] == "0.7.0", stdlib
+        reimported = client.call("import_package", {"path": str(managed_consumer)})
+        assert reimported["snapshot_id"] == migrated_consumer, reimported
+        after = stdlib_upgrade_behavior(client, migrated_consumer, (present, missing), "reimported")
+    assert after == before, (before, after)
+    assert {name: read_package(archive) for name, archive in archives.items()} == original
+    assert read_package(consumer_path) == consumer_bytes
 
 
 def check_linux_io_constants(client):
@@ -1624,6 +1753,7 @@ def exercise(executable, directory, qemu=None):
         run_timing.scenario(check_atomics, client, directory, capture, executable)
         run_timing.scenario(check_host_threads, client, directory, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
+    run_timing.scenario(check_stdlib_v11_upgrade, executable, Path(directory), sys.executable)
     run_timing.scenario(check_syscall_file_abi, executable, Path(directory), sys.executable)
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory), sys.executable)
 

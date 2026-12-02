@@ -71,6 +71,13 @@ own errno slot. The C client runs at `-O0` and `-O2` against unoptimized
 and optimized shared-library builds, respectively.
 [RT-10 nonblocking pipe I/O](research/runtime-and-systems/RT-10/RT-10-POSIX-NONBLOCKING-PIPE-IO.md)
 
+The [native package gate](draft/build/server/tests/native_build_e2e.py)
+uses the archived `stdlib` 0.7.0 package to read a known byte, observe
+EOF and close the file. It converts legacy snapshot pins in an offline
+v11 catalog copy, imports the regenerated packages into a fresh state,
+and compares the success and missing-file outcomes at `O0` and `O3`.
+It verifies the original archive bytes after re-import.
+
 ## 4. Integrate POSIX thread adapters
 
 **Depends on step 3 and [T06](plan-threads.md#t06-implement-os-threads-and-native-tls).** Implement the initial C ABI adapters for `pthread_create` and `pthread_join` over the same native substrate used by LLMLang threads. The threads plan owns the memory model, thread and TLS lifecycle, and publication at entry and join. The libc work owns the POSIX return and error conventions and the matching C header.
