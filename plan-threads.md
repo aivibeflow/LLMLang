@@ -261,7 +261,11 @@ rejects a movable C import signature and a call to a bound C import
 from a movable frame. The same archive links for synchronous callers.
 The native test checks worker identities, the address and value of
 task-local errno, and ordered frame destruction on the new worker.
-The source fixture yields repeatedly on both sides of the handoff.
+The source fixture consumes signed integer and Boolean values after
+repeated yields on both sides of the handoff. A pinned entry can use
+a live stack reference after yielding twice. The movable checker
+rejects the same body, a reference dereferenced after handoff, and
+an indirect callable used after handoff.
 The native probes verify that each yield keeps the current owner, that
 a stale source wake cannot requeue a parked destination fiber, and
 that competing wakes for its current wait resume it once.
