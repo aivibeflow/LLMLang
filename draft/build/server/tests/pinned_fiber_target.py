@@ -293,8 +293,8 @@ def author(client, builtin):
             builtin::task_run_movable_fiber_i64(|| pinned_fiber::i64_identity(1i64));
             0i64
         }""", "fiber entry requires a zero-argument closure calling a declared suspending provider"),
-        ("movable-calls-unadmitted-host-primitive", "() -> I64 effects(suspends, movable)",
-         "{ builtin::libc_errno_get(); 0i64 }",
+        ("movable-calls-errno-pointer", "() -> I64 effects(suspends, movable)",
+         "{ builtin::libc_errno_location(); 0i64 }",
          "movable fiber requires an explicitly movable direct provider"),
         ("indirect-movable-call", "() -> I64 effects(suspends, movable)", """{
             let entry = pinned_fiber::movable_entry;
