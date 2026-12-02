@@ -30,5 +30,6 @@ interfaces and translate their raw results.
 The [source publisher](../../build/server/stdlib_io_packages.py) authors
 the package through MCP. Publication metadata records the actual verification
 run, so two publications can have different snapshot identifiers. The
-Historical snapshots remain available for clients pinned to
-[0.6.3](../stdlib-0.6.3/README.md) or [0.6.0](../stdlib-0.6.0/README.md).
+Existing clients pinned to [0.6.3](../stdlib-0.6.3/README.md) can import that exact snapshot.
+The [0.6.0 archive](../stdlib-0.6.0/README.md) preserves the migration baseline.
+The native suite runs the file I/O contract fixture against 0.6.3 and 0.7.0.

@@ -1,6 +1,10 @@
 # Standard library 0.6.0
 
-Import [builtin 0.3.1](../builtin-0.3.1/README.md) before this package.
+This archive preserves the file I/O behavior and package identity before the
+source migration. Reproduce the baseline with the server at commit
+`0586e40a53a102c7f3d2eab0205a773360167238` and import
+[builtin 0.3.1](../builtin-0.3.1/README.md) before this package. For current
+packages use [stdlib 0.7.0](../stdlib/README.md) with its declared dependencies.
 
 ## Synchronous file I/O
 
