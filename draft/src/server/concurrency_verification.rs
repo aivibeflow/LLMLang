@@ -204,6 +204,14 @@ fn thread_events(
             if let Some(call) = builtin(expression, "atomic_fetch_add_i64") {
                 required.insert("builtin__atomic_fetch_add_i64");
                 fetch_add(name, call, cells)?
+            } else if let Some(call) = builtin(expression, "atomic_fence") {
+                let [ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+                let ordering = order(ordering)?;
+                if !matches!(ordering, "release" | "acquire") {
+                    return None;
+                }
+                required.insert("builtin__atomic_fence");
+                json!({"kind": "fence", "name": name, "order": ordering})
             } else {
                 let call = builtin(expression, "atomic_store_i64")?;
                 let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;

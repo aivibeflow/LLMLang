@@ -31,8 +31,10 @@ def evaluate(expression, observations):
 
 
 def event(row):
-    args = (row["name"], row["location"])
     order = model.Order(row["order"])
+    if row["kind"] == "fence":
+        return model.Fence(row["name"], order)
+    args = (row["name"], row["location"])
     if row["kind"] == "load":
         return model.Load(*args, order)
     if row["kind"] == "fetch_add":

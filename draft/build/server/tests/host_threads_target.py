@@ -276,6 +276,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     report = refused["verification"]["report"]["report"]
     assert report["unsupported"] and not report.get("concurrency_checks"), report
 
+    fence_snapshots = check_atomic_fences(client, author, source)
     with server(executable, directory / "atomic-publication-import", "python3") as fresh:
         loaded = fresh.call("import_package", {"path": primitives["package_path"]})
         assert loaded["snapshot_id"] == primitives["snapshot_id"], loaded
@@ -283,10 +284,75 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             (committed, "concurrent_publish.probe", [-1, 0, 1, 3]),
             (relay_committed, "concurrent_relay.probe", [-1, 0, 1, 3, 5]),
             (wrapping_committed, "concurrent_wrapping_rmw.probe", [-(1 << 63), -1, (1 << 63) - 1]),
+            *fence_snapshots,
         ):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
             check_native_atomic_outcomes(fresh, directory, compiler, fault_library, snapshot, export, outcomes)
+
+
+def check_atomic_fences(client, author, source):
+    release_store = "builtin::atomic_store_i64(&flag, 1i64, Release);"
+    relaxed_store = release_store.replace("Release", "Relaxed")
+    acquire_load = "let ready = builtin::atomic_load_i64(&flag, Acquire);"
+    relaxed_load = acquire_load.replace("Acquire", "Relaxed")
+    release_fence = "builtin::atomic_fence(Release);"
+    acquire_fence = "builtin::atomic_fence(Acquire);"
+    outcomes = [-1, 0, 1, 3]
+    snapshots = []
+    for label, body, fence in (
+        ("concurrent_release_fence", source.replace(
+            release_store, f"{release_fence}\n{relaxed_store}", 1,
+        ), {"kind": "fence", "name": "parent:1", "order": "release"}),
+        ("concurrent_acquire_fence", source.replace(
+            acquire_load, f"{relaxed_load}\n{acquire_fence}", 1,
+        ), {"kind": "fence", "name": "worker:1", "order": "acquire"}),
+    ):
+        workspace = author(label, body)
+        verification = client.call("verify_workspace", scope(workspace))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        for row in checks:
+            assert row["status"] == "VERIFIED" and row["possible_results"] == outcomes, row
+            actual, = [event for thread in row["execution"]["threads"]
+                       for event in thread if event["kind"] == "fence"]
+            assert actual == fence, row
+            pin, = [item for item in row["primitive_assumptions"]
+                    if item["primitive"] == "builtin__atomic_fence"]
+            assert pin["implementation_hash"] and pin["contract_hash"] and pin["runtime_digest"], pin
+        repeated = client.call("verify_workspace", scope(workspace))["report"]["report"]
+        assert repeated["reused_concurrency_checks"] == len(checks), repeated
+        assert repeated["concurrency_checks"] == checks, repeated
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", outcomes))
+
+    for label, body, absent_edge in (
+        ("concurrent_release_fence_late", source.replace(
+            release_store, f"{relaxed_store}\n{release_fence}", 1,
+        ), ["parent:2", "worker:ready"]),
+        ("concurrent_acquire_fence_early", source.replace(
+            acquire_load, f"{acquire_fence}\n{relaxed_load}", 1,
+        ), ["parent:1", "worker:0"]),
+    ):
+        workspace = author(label, body)
+        refused = client.call("commit_workspace", scope(workspace), succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        failures = refused["verification"]["failures"]
+        assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
+        counterexample = failures[0]["evidence"]
+        assert counterexample["result"] == 2, counterexample
+        witness = counterexample["witness"]
+        assert dict(witness["rf"]) == {"worker:ready": "parent:1", "worker:data": "init:payload"}, witness
+        assert absent_edge not in witness["sw"], witness
+
+    workspace = author("concurrent_fence_outside_profile", source.replace(
+        release_store, f"builtin::atomic_fence(AcqRel);\n{relaxed_store}", 1,
+    ))
+    refused = client.call("commit_workspace", scope(workspace), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    report = refused["verification"]["report"]["report"]
+    assert report["unsupported"] and not report.get("concurrency_checks"), report
+    return snapshots
 
 
 def check_native_atomic_outcomes(client, directory, compiler, fault_library, snapshot, export, outcomes):
