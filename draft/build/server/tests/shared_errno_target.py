@@ -7,17 +7,27 @@ import subprocess
 from c_import_target import binding, declaration, file_digest, make_archive
 from libc_packages import export, publish, publish_package
 from mcp_e2e import server
+from run_timing import step
 
 
 def check_shared_errno(executable, root, python):
     source = Path(__file__).with_name("fixtures") / "shared_errno_callback.c"
-    archive = make_archive(root, "shared_errno_callback", source.read_text(), "-O2")
+    with step("command", "compile-shared-errno-c"):
+        archive = make_archive(root, "shared_errno_callback", source.read_text(), "-O2")
     probe = declaration("probe", "probe_shared_errno", archive)
     probe["signature"] = "(expected: I32, expected_error: I32) -> U64"
     probe["c_import"].pop("signature")
 
     with server(executable, root / "shared-errno-author", python) as client:
-        packages = publish(client.call)
+        packages = publish(client.call, pinned_fiber=True)
+        observer = publish_package(client.call, "errno_observer", {"libc": packages["libc"]}, [
+            *export("observe", "(slot: CMutPtr<I32>, expected: I32) -> Bool", """{
+                unsafe {
+                    let actual = libc::errno_location();
+                    actual == slot && *actual == expected && libc::errno_get() == expected
+                }
+            }""", c_symbol="llmlang_c_observe_errno"),
+        ])
         consumer = publish_package(client.call, "shared_errno", {
             "builtin": packages["builtin"], "libc": packages["libc"],
         }, [
@@ -32,7 +42,20 @@ def check_shared_errno(executable, root, python):
                 if libc::errno_get() != expected + 24i32 { return -2i64; }
                 if shared_errno::observe(expected + 24i32, expected) != address { return -3i64; }
                 if libc::errno_get() != expected { return -4i64; }
-                expected as I64
+                address as I64
+            }"""),
+            *export("fiber", "() -> I64 effects(suspends)", """{
+                let address = shared_errno::observe(0i32, 0i32);
+                if address == 0u64 { return -1i64; }
+                libc::errno_set(33i32);
+                if !builtin::task_fiber_yield() { return -2i64; }
+                if libc::errno_get() != 33i32 { return -3i64; }
+                if shared_errno::observe(33i32, 9i32) != address { return -4i64; }
+                if libc::errno_get() != 9i32 { return -5i64; }
+                address as I64
+            }"""),
+            *export("separate", "(first: I64, second: I64, worker: I64) -> Bool", """{
+                first > 0i64 && second > 0i64 && first != second && first != worker && second != worker
             }"""),
             *export("main", "() -> ExitStatus", """{
                 let slot = unsafe { libc::errno_location() };
@@ -40,17 +63,23 @@ def check_shared_errno(executable, root, python):
                 if shared_errno::observe(87i32, 0i32) != slot as U64 { return 1; }
                 let results = builtin::task_run_pair_i64(shared_errno::child(9i32), shared_errno::child(11i32));
                 match results {
-                    Some(pair) => { if pair.first != 9i64 || pair.second != 11i64 { return 2; } },
-                    None => return 3,
+                    Some(pair) if shared_errno::separate(pair.first, pair.second, slot as I64) => {},
+                    _ => return 2,
                 }
-                if unsafe { libc::errno_location() } != slot { return 4; }
-                if shared_errno::observe(87i32, 0i32) != slot as U64 { return 5; }
+                if shared_errno::observe(87i32, 0i32) != slot as U64 { return 3; }
+                let mixed = builtin::task_run_fiber_pair_i64(|| shared_errno::fiber(), shared_errno::child(11i32));
+                match mixed {
+                    Some(pair) if shared_errno::separate(pair.first, pair.second, slot as I64) => {},
+                    _ => return 4,
+                }
+                if unsafe { libc::errno_location() } != slot { return 5; }
+                if shared_errno::observe(87i32, 0i32) != slot as U64 { return 6; }
                 0
             }"""),
         ])
 
     with server(executable, root / "shared-errno-fresh", python) as client:
-        for package in (*packages.values(), consumer):
+        for package in (*packages.values(), observer, consumer):
             restored = client.call("import_package", {"path": package["package_path"]})
             assert restored["snapshot_id"] == package["snapshot_id"], restored
         for optimize in (False, True):
@@ -58,15 +87,26 @@ def check_shared_errno(executable, root, python):
             library = client.call("build_package", {
                 **target, "snapshot_id": packages["libc"]["snapshot_id"], "artifact_kind": "c_shared",
             })
+            callback = client.call("build_package", {
+                **target, "snapshot_id": observer["snapshot_id"], "artifact_kind": "c_shared",
+            })
             program = client.call("build_package", {
                 **target, "snapshot_id": consumer["snapshot_id"],
                 "native_archives": {file_digest(archive): str(archive)},
             })
             provider = program["runtime_provider"]
-            assert provider == library["runtime_provider"], (program, library)
+            assert provider == library["runtime_provider"] == callback["runtime_provider"], (
+                program, library, callback,
+            )
             assert Path(provider["artifact"]).is_file(), provider
-            for output in (library, program):
-                dynamic = subprocess.check_output(["readelf", "-d", output["artifact"]], text=True)
-                assert f"Shared library: [{provider['soname']}]" in dynamic, dynamic
-            subprocess.run([program["artifact"]], check=True, timeout=10,
-                           env={**os.environ, "LLMLANG_TEST_LIBC_PATH": library["artifact"]})
+            label = "optimized" if optimize else "debug"
+            with step("command", f"inspect-shared-errno-{label}"):
+                for output in (library, callback, program):
+                    dynamic = subprocess.check_output(["readelf", "-d", output["artifact"]], text=True, timeout=5)
+                    assert f"Shared library: [{provider['soname']}]" in dynamic, dynamic
+            with step("command", f"run-shared-errno-{label}"):
+                subprocess.run([program["artifact"]], check=True, timeout=10, env={
+                    **os.environ,
+                    "LLMLANG_TEST_LIBC_PATH": library["artifact"],
+                    "LLMLANG_TEST_ERRNO_OBSERVER_PATH": callback["artifact"],
+                })

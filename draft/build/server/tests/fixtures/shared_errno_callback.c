@@ -2,6 +2,7 @@
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -33,6 +34,19 @@ uint64_t probe_shared_errno(int expected, int expected_error)
         if (would_block) {
             close(fds[0]);
             close(fds[1]);
+        }
+    }
+    if (equal) {
+        const char *observer_path = getenv("LLMLANG_TEST_ERRNO_OBSERVER_PATH");
+        void *observer = observer_path == NULL ? NULL : dlopen(observer_path, RTLD_NOW | RTLD_LOCAL);
+        if (observer == NULL) {
+            equal = 0;
+        } else {
+            bool (*observe)(int *, int) = dlsym(observer, "llmlang_c_observe_errno");
+            int value = expected_error == 0 ? expected : expected_error;
+            equal = observe != NULL && observe(slot, value);
+            if (dlclose(observer) != 0)
+                equal = 0;
         }
     }
     uint64_t address = equal ? (uintptr_t)slot : 0;

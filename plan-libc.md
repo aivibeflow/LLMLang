@@ -100,12 +100,14 @@ the C conformance fixture.
 - The tests exercise the real shared-library boundary under optimization. The executable and shared object must agree on the active context and storage address. An ordinary C thread outside the scheduler continues to use its TLS slot.
 
 The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
-checks that a generated hosted executable and C shared library link the
-same runtime provider. A synchronous C callback checks addresses and
-values across yields in two stackless tasks, and failed reads through
-the shared library set their separate slots to `EBADF` and `EAGAIN`.
-The worker retains its own slot outside task execution. Both optimization
-modes exercise the real ELF boundary.
+checks two stackless tasks and a pinned fiber interleaved with a
+stackless task. Independently compiled C calls the generated libc and
+passes the selected address to a LLMLang callback in a separate shared
+object. Each task retains its address across suspension and observes
+`EBADF` or `EAGAIN` from the generated libc. The worker's original TLS
+address and value remain visible after both runs. The executable and
+both shared objects declare the same runtime provider in both
+optimization modes.
 
 ## 7. Verify libc behavior after coroutine migration
 
