@@ -40,6 +40,10 @@ The [hosted import profile](draft/build/server/README.md#hosted-c-imports-from-s
 documents the initial static-archive path and aggregate round trips.
 The [hosted export profile](draft/build/server/README.md#hosted-c-export)
 defines the separate SPG export table and its MCP operations.
+The [export rename fixture](draft/build/server/tests/fixtures/libc_export_rename.c)
+links against the generated header and renamed ELF export at `O0` and
+`O3`. It calls the renamed accessor and checks symbol visibility on the
+original, renamed, and erased snapshots with the dynamic loader.
 The [function pointer profile](draft/build/server/README.md#c-function-pointers-and-synchronous-callbacks)
 documents the synchronous callback fixture.
 
