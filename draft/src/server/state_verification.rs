@@ -154,7 +154,7 @@ pub(super) fn composed_construction(
     Ok((!jobs.is_empty()).then_some(jobs))
 }
 
-/// Model one nested I64 literal write, directly or through one local parent-field borrow.
+/// Model literal writes to one nested I64 place, with a borrow allowed for one write.
 pub(super) fn composed_mutation(
     package: &Package,
     implementation: &str,
@@ -182,10 +182,22 @@ pub(super) fn composed_mutation(
     }
     let Some(body) = row["canonical_body"].as_str().and_then(|source| syn::parse_str::<syn::Block>(source).ok())
     else { return Ok(None) };
-    let Some((place, rhs, through_alias)) = composed_assignment(&body.stmts) else { return Ok(None) };
+    let (first, second) = match body.stmts.as_slice() {
+        [Stmt::Expr(Expr::Assign(_), _), Stmt::Expr(Expr::Assign(second), _)] => (&body.stmts[..1], Some(second)),
+        statements => (statements, None),
+    };
+    let Some((place, rhs, through_alias)) = composed_assignment(first) else { return Ok(None) };
     let Some(write_path) = composed_write_path(package, root, place)? else { return Ok(None) };
     let Some(value) = literal("I64", rhs) else { return Ok(None) };
-    if (through_alias || checks.iter().any(|check| check["rule_kind"] == "transition"))
+    let mut values = vec![value];
+    if let Some(second) = second {
+        if composed_write_path(package, root, &second.left)?.as_ref() != Some(&write_path) {
+            return Ok(None);
+        }
+        let Some(value) = literal("I64", &second.right) else { return Ok(None) };
+        values.push(value);
+    }
+    if (through_alias || second.is_some() || checks.iter().any(|check| check["rule_kind"] == "transition"))
         && !native_record::declaration(package, root)?.parents.iter().any(|parent| parent.name == write_path[0])
     {
         return Ok(None);
@@ -213,7 +225,7 @@ pub(super) fn composed_mutation(
     Ok(Some(json!({
         "implementation_hash": implementation, "struct_impl_hash": root,
         "signature": {"roles": []},
-        "composed_mutation": {"scopes": scopes, "write": write_path, "value": value},
+        "composed_mutation": {"scopes": scopes, "write": write_path, "values": values},
     })))
 }
 

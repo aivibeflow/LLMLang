@@ -616,7 +616,7 @@ fn evaluate_composed_mutation(
 ) -> Result<Vec<Value>> {
     let mutation = &job["composed_mutation"];
     let write = list(&mutation["write"])?.iter().map(text).collect::<Result<Vec<_>>>()?.join(".");
-    let value = constant(&mutation["value"])?;
+    let values = list(&mutation["values"])?.iter().map(constant).collect::<Result<Vec<_>>>()?;
     let shape = json!({"struct_impl_hash": job["struct_impl_hash"]});
     let mut script = String::new();
     let mut before = BTreeMap::new();
@@ -624,14 +624,14 @@ fn evaluate_composed_mutation(
     let mut guarantees = Vec::new();
     for scope in list(&mutation["scopes"])? {
         let prefix = list(&scope["component_path"])?.iter().map(text).collect::<Result<Vec<_>>>()?;
-        let mut resolve = |operand: &Value, entry: bool| {
+        let mut resolve = |operand: &Value, state: usize| {
             let mut path = prefix.iter().map(|name| (*name).to_owned()).collect::<Vec<_>>();
             for part in list(&operand["path"])? {
                 path.push(text(part)?.to_owned());
             }
             let key = path.join(".");
-            if !entry && key == write {
-                return Ok(value.clone());
+            if state > 0 && key == write {
+                return Ok(values[state - 1].clone());
             }
             if let Some(name) = before.get(&key) {
                 return Ok(name.clone());
@@ -644,33 +644,48 @@ fn evaluate_composed_mutation(
         let mut invariants = Vec::new();
         for rule in list(&scope["rules"])? {
             if rule["kind"] == "invariant" {
-                invariants.push(term(&rule["predicate"], &mut |operand| resolve(operand, true))?);
+                invariants.push(term(&rule["predicate"], &mut |operand| resolve(operand, 0))?);
             }
-            let guarantee = term(&rule["predicate"], &mut |operand| {
-                resolve(operand, operand["state"] == "before")
-            })?;
-            guarantees.push((scope, rule, guarantee));
+            let mut add_goal = |before, after, step| -> Result<()> {
+                let guarantee = term(&rule["predicate"], &mut |operand| {
+                    resolve(operand, if operand["state"] == "before" { before } else { after })
+                })?;
+                guarantees.push((scope, rule, guarantee, before, after, step));
+                Ok(())
+            };
+            if rule["check_boundary"] == "write" {
+                for step in 1..=values.len() {
+                    add_goal(step - 1, step, Some(step))?;
+                }
+            } else {
+                add_goal(0, values.len(), None)?;
+            }
         }
         for invariant in invariants {
             writeln!(script, "(assert {invariant})").unwrap();
         }
     }
-    let mut after = before.clone();
-    after.insert(write, value);
+    let mut states = vec![before];
+    for value in &values {
+        let mut state = states[0].clone();
+        state.insert(write.clone(), value.clone());
+        states.push(state);
+    }
     let entry = solver.check(&script, &[], false, deadline)?;
     let mut reports = Vec::new();
-    for (scope, rule, guarantee) in guarantees {
+    for (scope, rule, guarantee, before, after, step) in guarantees {
         let mut result = base_result(job, rule, "structure_mutation");
         result["struct_impl_hash"] = scope["struct_impl_hash"].clone();
         result["contract_hash"] = scope["contract_hash"].clone();
         result["component_path"] = scope["component_path"].clone();
         result["root_struct_impl_hash"] = job["struct_impl_hash"].clone();
         result["rule_kind"] = rule["kind"].clone();
-        result["write"] = mutation["write"].clone();
-        result["writes"] = json!([mutation["write"]]);
+        let count = if step.is_some() { 1 } else { values.len() };
+        result["writes"] = json!(vec![&mutation["write"]; count]);
+        result["write"] = if count == 1 { mutation["write"].clone() } else { Value::Null };
         result["reads"] = json!([]);
-        if rule["check_boundary"] == "write" {
-            result["step"] = json!(1);
+        if let Some(step) = step {
+            result["step"] = json!(step);
         }
         match &entry {
             Outcome::Unknown(reason) => unknown(&mut result, reason.clone()),
@@ -679,7 +694,7 @@ fn evaluate_composed_mutation(
                 result["reason"] = json!("entry invariants admit no state");
             }
             Outcome::Sat(_) => prove(solver, &script, guarantee,
-                &[("before", &before), ("after", &after)], &mut result, deadline)?,
+                &[("before", &states[before]), ("after", &states[after])], &mut result, deadline)?,
         }
         reports.push(result);
     }

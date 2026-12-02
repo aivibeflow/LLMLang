@@ -180,12 +180,22 @@ def check_composed_constructor(executable, root, python):
              "let slot = &mut self.left.branch.base.amount; let other = &mut *slot; *other = 1i64",
              "UNSUPPORTED", None),
             ("alias_embedded", "0i64", "0i64", "let slot = &mut self.left.amount; *slot = 1i64", "UNSUPPORTED", None),
+            ("deep_transition_sequence_ok", "0i64", "0i64",
+             "self.left.branch.base.amount = 1i64; self.left.branch.base.amount = 2i64", "VERIFIED", None),
+            ("deep_transition_sequence_write", "0i64", "0i64",
+             "self.left.branch.base.amount = 0i64; self.left.branch.base.amount = 2i64", "REJECTED", []),
+            ("deep_transition_sequence_exit", "0i64", "0i64",
+             "self.left.branch.base.amount = 1i64; self.left.branch.base.amount = 2i64", "REJECTED", []),
+            ("deep_sequence_mixed", "0i64", "0i64",
+             "self.left.branch.base.amount = 1i64; self.right.branch.base.amount = 0i64", "UNSUPPORTED", None),
         ):
             name = f"composed_constructor_{variant}"
             workspace = client.call("create_package", {"name": name, "language_version": EDITION})
             deep = variant.startswith("deep_")
             transition_case = variant == "update_transition" or variant.startswith("deep_transition_")
-            transition_pair = variant.startswith("deep_transition_pair")
+            sequence = variant.startswith("deep_transition_sequence_")
+            write_steps = 2 if sequence else 1
+            transition_pair = sequence or variant.startswith("deep_transition_pair")
             transition_count = int(transition_case) + int(transition_pair)
             transition_boundary = "write" if transition_pair or variant == "deep_transition_violation" else "operation_exit"
             diamond = deep or variant.startswith("diamond_")
@@ -223,7 +233,7 @@ def check_composed_constructor(executable, root, python):
                 rule["predicate"] = {"op": "binary", "operator": "and", "left": rule["predicate"], "right": {
                     "op": "binary", "operator": "le", "left": left_amount, "right": {
                         "op": "binary", "operator": "add", "left": right_amount,
-                        "right": {"op": "int", "value": 1},
+                        "right": {"op": "int", "value": 2 if sequence else 1},
                     },
                 }}
                 if transition_case:
@@ -233,8 +243,22 @@ def check_composed_constructor(executable, root, python):
                                       "left": {**left_amount, "state": "before"},
                                       "right": {**left_amount, "state": "after"}},
                     }
+                    if sequence:
+                        # Each write can increase the old amount by at most one.
+                        transition["predicate"]["left"] = {**left_amount, "state": "after"}
+                        transition["predicate"]["right"] = {
+                            "op": "binary", "operator": "add", "left": {**left_amount, "state": "before"},
+                            "right": {"op": "int", "value": 1},
+                        }
                     outer_rules["rules"].append(transition)
-                    if transition_pair:
+                    if sequence:
+                        final_predicate = transition["predicate"] if variant.endswith("_exit") else {
+                            "op": "binary", "operator": "le", "left": {**left_amount, "state": "before"},
+                            "right": {**left_amount, "state": "after"},
+                        }
+                        outer_rules["rules"].append({"kind": "transition", "check_boundary": "operation_exit",
+                                                       "predicate": final_predicate})
+                    elif transition_pair:
                         outer_rules["rules"].append({
                             "kind": "transition", "check_boundary": "operation_exit",
                             "predicate": {"op": "binary", "operator": "eq",
@@ -283,19 +307,22 @@ def check_composed_constructor(executable, root, python):
                 mutation_checks = report["state_mutation_checks"]
                 assert reused["state_mutation_checks"] == mutation_checks, reused
                 if update is not None:
-                    assert reused["reused_state_checks"] >= 6 + transition_count, reused
-                    assert len(mutation_checks) == 3 + transition_count and all(
+                    expected_checks = 7 if sequence else 3 + transition_count
+                    assert reused["reused_state_checks"] >= 3 + expected_checks, reused
+                    assert len(mutation_checks) == expected_checks and all(
                         row["status"] == "VERIFIED" and row["root_struct_impl_hash"] == ids["outer"]
                         and row["implementation_hash"] == ids["update"]
-                        and row["writes"] == [left_path] and row["reads"] == []
+                        and row["writes"] == [left_path] * (1 if row["check_boundary"] == "write" else write_steps)
+                        and row["reads"] == []
                         for row in mutation_checks), mutation_checks
                     assert {(tuple(row["component_path"]), row["struct_impl_hash"], row["contract_hash"])
                             for row in mutation_checks} == observed, mutation_checks
-                    boundaries = {((), "write", 1), (left_component, "operation_exit", None),
+                    boundaries = {(left_component, "operation_exit", None),
                                   (right_component, "operation_exit", None)}
+                    boundaries.update(((), "write", step) for step in range(1, write_steps + 1))
                     if transition_case:
                         proved_transitions = [row for row in mutation_checks if row["rule_kind"] == "transition"]
-                        assert len(proved_transitions) == transition_count, proved_transitions
+                        assert len(proved_transitions) == transition_count + int(sequence), proved_transitions
                         assert all(row["component_path"] == [] and row["contract_hash"] == ids["outer_rules"]
                                    for row in proved_transitions), proved_transitions
                         expected_boundaries = {"operation_exit", "write"} if transition_pair else {"operation_exit"}
@@ -304,7 +331,7 @@ def check_composed_constructor(executable, root, python):
                     assert {(tuple(row["component_path"]), row["check_boundary"], row.get("step"))
                             for row in mutation_checks} == boundaries, mutation_checks
                 snapshot = client.call("commit_workspace", scope(authored))
-                published.append((snapshot, name, int(left.removesuffix("i64")), update is not None, suffix))
+                published.append((snapshot, name, int(left.removesuffix("i64")), update is not None, suffix, write_steps))
                 runs = [json.loads(path.read_text())
                         for path in (Path(snapshot["package_path"]) / "verification").glob("*.json")]
                 receipts = [row for run in runs for row in run["outcomes"].values()
@@ -320,8 +347,8 @@ def check_composed_constructor(executable, root, python):
                     }, mutation_receipts
                     if transition_pair:
                         transitions = [row for row in mutation_receipts if row["check"].get("rule_kind") == "transition"]
-                        assert {(row["context"]["rule_hash"], row["context"]["check_boundary"])
-                                for row in transitions} == {(row["rule_hash"], row["check_boundary"])
+                        assert {(row["context"]["rule_hash"], row["context"]["check_boundary"], row["context"].get("step"))
+                                for row in transitions} == {(row["rule_hash"], row["check_boundary"], row.get("step"))
                                                             for row in proved_transitions}, transitions
                 continue
             if status == "UNSUPPORTED":
@@ -386,6 +413,16 @@ def check_composed_constructor(executable, root, python):
                     assert evidence["struct_impl_hash"] == ids["outer"], evidence
                     if update is None:
                         assert evidence["state"] == {"left.amount": 2, "right.amount": 1}, evidence
+                    elif sequence:
+                        field, other = ".".join(left_path), ".".join(right_path)
+                        exit_fails = variant.endswith("_exit")
+                        boundary = "operation_exit" if exit_fails else "write"
+                        assert evidence["rule_kind"] == "transition" and evidence["check_boundary"] == boundary, evidence
+                        assert evidence.get("step") == (None if exit_fails else 2), evidence
+                        assert evidence["writes"] == [left_path] * (2 if exit_fails else 1), evidence
+                        assert evidence["before"][field] == 0 and evidence["after"][field] == 2, evidence
+                        assert evidence["before"][other] == evidence["after"][other] == 0, evidence
+                        assert sum(row["status"] == "REJECTED" for row in report["state_mutation_checks"]) == 1, report
                     elif transition_case:
                         assert evidence["contract_hash"] == ids["outer_rules"], evidence
                         assert evidence["rule_kind"] == "transition" and evidence["check_boundary"] == "write", evidence
@@ -417,7 +454,7 @@ def check_composed_constructor(executable, root, python):
         fixture = root / "check-composed-constructor"
         for optimize in (False, True):
             level = 3 if optimize else 0
-            for snapshot, package, initial, updates, suffix in published:
+            for snapshot, package, initial, updates, suffix, after_left in published:
                 with run_timing.step("scenario", f"composed {package} build O{level}"):
                     native = client.call("build_package", {
                         "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
@@ -428,7 +465,7 @@ def check_composed_constructor(executable, root, python):
                 access = ".".join(["", *suffix, "amount"])
                 balances = f"(value.left{access}, value.right{access})"
                 if updater:
-                    action = f"llmlang_native::{updater}(&mut value); assert_eq!({balances}, (1, 0));"
+                    action = f"llmlang_native::{updater}(&mut value); assert_eq!({balances}, ({after_left}, 0));"
                 else:
                     action = ""
                 binding = "mut value" if updater else "value"

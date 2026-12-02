@@ -101,6 +101,11 @@ fixture checks independent outcomes and separate receipts. Writing zero
 preserves the sibling field and its operation-exit transition, but violates
 the monotonic write rule and blocks publication.
 
+The composed fixture also checks two direct literal writes to the same
+qualified parent field. Separate write goals use the adjacent states and
+an operation-exit goal uses the initial and final states. Rejection reports
+either the failing write ordinal or the whole operation boundary.
+
 The MCP state-contract fixture also checks per-contract static compatibility with Z3,
 including an exact role, a satisfying witness, conflicting rule hashes,
 and the recorded deferred and disabled modes.
