@@ -944,6 +944,12 @@ impl Server {
             .keys()
             .map(String::as_str)
             .collect::<BTreeSet<_>>();
+        let mut managed_requirements = BTreeSet::new();
+        for &hash in &emitted {
+            if native_region::static_admission(package, &package.tables["functions"][hash])?.is_some() {
+                managed_requirements.insert(hash);
+            }
+        }
         let requires_proof = || -> Result<bool> {
             for (hash, calls) in &output.calls {
                 let body = scalar_source::body(package, &package.tables["functions"][hash])?;
@@ -960,18 +966,25 @@ impl Server {
             }
             Ok(false)
         };
-        if output.requires_state_verification || requires_proof()? {
+        if output.requires_state_verification || !managed_requirements.is_empty() || requires_proof()? {
             let report = self.backend("verify", program, package, Some(&emitted))?;
             let missing_state_evidence = output.requires_state_verification
                 && ["state_construction_checks", "state_mutation_checks"].iter().all(|section| {
                     !report["report"][*section].as_array().is_some_and(|checks| !checks.is_empty())
                 });
-            if missing_state_evidence || report["ok"] != true || !matches!(
+            let missing_managed_evidence = managed_requirements.iter().any(|implementation| {
+                !report["report"]["managed_region_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+                    check["implementation_hash"] == *implementation && check["status"] == "VERIFIED"
+                }))
+            });
+            if missing_state_evidence || missing_managed_evidence || report["ok"] != true || !matches!(
                 report["report"]["status"].as_str(),
                 Some("VERIFIED" | "PARTIALLY_VERIFIED")
             ) {
                 let failures = verification_report::failures(package, &report["report"])?;
-                let message = if output.requires_state_verification {
+                let message = if !managed_requirements.is_empty() {
+                    "managed publication requires a proof before compilation"
+                } else if output.requires_state_verification {
                     "record state requires a proof before compilation"
                 } else {
                     "numeric narrowing requires a proof before compilation"
@@ -1118,6 +1131,7 @@ impl Server {
         let mut state_composition = Value::Null;
         let mut state_construction_jobs = Vec::new();
         let mut state_mutation_jobs = Vec::new();
+        let mut managed_region_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
@@ -1210,6 +1224,25 @@ impl Server {
                         if !contracts.is_empty() {
                             state_composition = json!({"roots": composed, "contracts": contracts});
                         }
+                    }
+                }
+                for &hash in &checked {
+                    let row = &package.tables["functions"][hash];
+                    let Some((domain, revision)) = native_region::static_admission(package, row)? else {
+                        continue;
+                    };
+                    state_checks.insert(hash);
+                    let rules = rules_by_contract.get(domain.as_str()).map_or(&[][..], Vec::as_slice);
+                    if let Some(job) = self.native_scalar.then(|| {
+                        native_region::static_update_job(package, hash, row, &domain, &revision, rules)
+                    }).flatten() {
+                        managed_region_jobs.push(job);
+                    } else {
+                        unsupported.push(json!({
+                            "kind": "managed_region_update", "implementation_hash": hash,
+                            "struct_impl_hash": revision, "contract_hash": domain,
+                            "reason": "static managed publication requires the exact literal update profile and native state solver",
+                        }));
                     }
                 }
                 let mut modeled = Vec::new();
@@ -1402,6 +1435,7 @@ impl Server {
                 && state_composition.is_null()
                 && state_construction_jobs.is_empty()
                 && state_mutation_jobs.is_empty()
+                && managed_region_jobs.is_empty()
                 && concurrency_jobs.is_empty()
             {
                 let mut reply = if unsupported.is_empty() {
@@ -1486,6 +1520,7 @@ impl Server {
             "state_composition": state_composition,
             "state_construction_jobs": state_construction_jobs,
             "state_mutation_jobs": state_mutation_jobs,
+            "managed_region_jobs": managed_region_jobs,
             "concurrency_jobs": concurrency_jobs,
         });
         if action == "verify" {
@@ -1531,6 +1566,15 @@ impl Server {
                 })
             {
                 return Err(ServerError::new("ToolError", "backend omitted required concurrency proofs"));
+            }
+            if reply["ok"] == true && managed_region_jobs.iter().any(|job| {
+                !reply["report"]["managed_region_checks"].as_array().is_some_and(|checks| {
+                    checks.iter().filter(|check| check["implementation_hash"] == job["implementation_hash"]
+                        && check["status"] == "VERIFIED").count()
+                    == managed_boundary_count(job)
+                })
+            }) {
+                return Err(ServerError::new("ToolError", "backend omitted required managed publication proofs"));
             }
             reply["report"]["no_behavioral_obligations"] = json!(no_behavioral_obligations);
             if !unsupported.is_empty() {
@@ -2250,6 +2294,13 @@ fn safe_name(value: &str) -> Result<()> {
         ));
     }
     Ok(())
+}
+
+fn managed_boundary_count(job: &Value) -> usize {
+    job["rules"].as_array().expect("extracted managed rules").iter()
+        .map(|rule| 1 + usize::from(rule["kind"] == "invariant"))
+        .sum::<usize>()
+        + job["arithmetic"].as_array().map_or(0, Vec::len)
 }
 
 fn hash(value: &impl Serialize) -> Result<String> {

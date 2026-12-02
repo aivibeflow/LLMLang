@@ -175,7 +175,7 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
             "evidence": evidence,
         }));
     }
-    let state_checks = ["state_construction_checks", "state_mutation_checks"].into_iter()
+    let state_checks = ["state_construction_checks", "state_mutation_checks", "managed_region_checks"].into_iter()
         .flat_map(|section| report[section].as_array().into_iter().flatten());
     for evidence in state_checks {
         let kind = match (evidence["kind"].as_str(), evidence["status"].as_str()) {
@@ -185,6 +185,10 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
                 if evidence["check_boundary"] == "observation" => "state-invariant-on-observation",
             (Some("structure_mutation"), Some("REJECTED")) => "state-contract-on-mutation",
             (Some("structure_mutation"), Some("UNKNOWN")) => "unknown-state-on-mutation",
+            (Some("managed_region_update"), Some("REJECTED"))
+                if evidence["phase"] == "arithmetic" => "managed-arithmetic-out-of-range",
+            (Some("managed_region_update"), Some("REJECTED")) => "managed-publication-rejected",
+            (Some("managed_region_update"), Some("UNKNOWN")) => "unknown-managed-publication",
             _ => continue,
         };
         let hash = field(evidence, "implementation_hash")?;
@@ -277,12 +281,16 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
         let kind = match evidence["kind"].as_str() {
             Some("primitive_conformance") => "primitive-conformance",
             Some("syscall_conformance") => "syscall-conformance",
-            Some("state_contract") if evidence["struct_impl_hash"].is_string() => {
+            Some("state_contract" | "managed_region_update") if evidence["struct_impl_hash"].is_string() => {
                 let structure = field(evidence, "struct_impl_hash")?;
                 let hash = field(evidence, "implementation_hash")?;
                 let contract_hash = field(evidence, "contract_hash")?;
                 failures.push(json!({
-                    "kind": "unsupported-state-contract",
+                    "kind": if evidence["kind"] == "managed_region_update" {
+                        "unsupported-managed-publication"
+                    } else {
+                        "unsupported-state-contract"
+                    },
                     "function": function(package, report, evidence)?,
                     "structure": row(package, "structures", structure)?,
                     "contract": contract(package, report, hash, contract_hash)?,

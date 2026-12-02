@@ -50,7 +50,7 @@ pub(crate) fn exact_digest(hash: &str) -> bool {
     hash.len() == 64 && hash.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
-pub(crate) fn managed_region_pins(source: &str) -> Result<BTreeSet<(String, String)>> {
+pub fn managed_region_pins(source: &str) -> Result<BTreeSet<(String, String)>> {
     fn scan(tokens: TokenStream, pins: &mut BTreeSet<(String, String)>) -> Result<()> {
         let tokens: Vec<_> = tokens.into_iter().collect();
         for (index, token) in tokens.iter().enumerate() {

@@ -20,6 +20,48 @@ pub enum CallableKind {
 }
 
 /// Render canonical signature text for a resolved signature.
+/// Exact capability used by the first read-only managed-region signature profile.
+pub struct ManagedReadType<'a> {
+    pub domain: &'a str,
+    pub record: &'a str,
+    pub mapping: &'a serde_json::Map<String, Value>,
+}
+
+pub fn managed_read_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
+    let Some(region) = kind.get("managed_region") else { return Ok(None) };
+    let invalid_type = || invalid("managed read type requires a shared mode and exact domain, record and role_mapping");
+    let exact = |value: &Value| value.as_str().is_some_and(|pin| super::check_hash(pin).is_ok());
+    if kind.as_object().is_none_or(|fields| fields.len() != 1)
+        || region.as_object().is_none_or(|fields| fields.len() != 4)
+        || region["mode"] != "shared"
+        || !exact(&region["domain_contract_hash"])
+        || region["record"].as_object().is_none_or(|fields| fields.len() != 1)
+        || !exact(&region["record"]["struct_impl_hash"])
+    {
+        return Err(invalid_type());
+    }
+    let mapping = region["role_mapping"].as_object().filter(|mapping| {
+        !mapping.is_empty() && mapping.iter().all(|(role, member)| {
+            super::structure::identifier(role)
+                && member.as_str().is_some_and(super::structure::identifier)
+        })
+    }).ok_or_else(invalid_type)?;
+    Ok(Some(ManagedReadType {
+        domain: region["domain_contract_hash"].as_str().unwrap(),
+        record: region["record"]["struct_impl_hash"].as_str().unwrap(),
+        mapping,
+    }))
+}
+
+fn contains_managed_region(kind: &Value) -> bool {
+    match kind {
+        Value::Object(fields) => fields.contains_key("managed_region")
+            || fields.values().any(contains_managed_region),
+        Value::Array(values) => values.iter().any(contains_managed_region),
+        _ => false,
+    }
+}
+
 pub fn function_signature_text(typed: &Value) -> Result<String> {
     render_signature(typed, type_text)
 }
@@ -470,6 +512,20 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
     let parameters = typed["parameters"]
         .as_array()
         .expect("canonical parameters");
+    if contains_managed_region(typed) {
+        let [parameter] = parameters.as_slice() else {
+            return Err(invalid("a managed projection requires one shared region parameter"));
+        };
+        if manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            || typed.get("callable_kind").is_some()
+            || typed.get("type_parameters").is_some()
+            || typed["safety"] == "unsafe"
+            || !matches!(typed["result"].as_str(), Some("I64" | "U64" | "Bool"))
+            || managed_read_type(&parameter["type"])?.is_none()
+        {
+            return Err(invalid("a managed region read requires a synchronous projection of one shared region to a scalar"));
+        }
+    }
     if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         for (index, parameter) in parameters.iter().enumerate() {
             if parameter["name"] == "self"

@@ -1,16 +1,22 @@
 """Exercise local managed region admission, reads and updates through MCP."""
 
+import json
+import os
 from pathlib import Path
 import subprocess
 
-from mcp_e2e import apply_request, local, read_object, scope, server
+from atomic_builtins import publish
+from mcp_e2e import DRAFT, apply_request, local, read_object, scope, server
+import run_timing
 
 
 def check_region_admission(executable, root, python):
     root = Path(root)
     with server(executable, root / "region-admission-author", python) as client:
-        published = author(client)
+        primitives = publish(client.call, host_threads=True)
+        published = author(client, primitives["version"])
     with server(executable, root / "region-admission-builder", python) as client:
+        client.call("import_package", {"path": primitives["package_path"]})
         imported = client.call("import_package", {"path": published["package_path"]})
         assert imported["snapshot_id"] == published["snapshot_id"], imported
         for optimize in (False, True):
@@ -18,9 +24,26 @@ def check_region_admission(executable, root, python):
                 "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
             })
             subprocess.run([output["artifact"]], check=True, timeout=10)
+            runtime = DRAFT / "src/server/native_region_runtime.rs"
+            fixture = root / "synchronized-region-runtime"
+            with run_timing.step("compiler", "managed-region barrier fixture"):
+                subprocess.run([os.environ.get("LLMLANG_REAL_RUSTC", os.environ.get("RUSTC", "rustc")),
+                                "--test", "--edition=2021", "-C", f"opt-level={3 if optimize else 0}",
+                                runtime, "-o", fixture], check=True, timeout=30)
+            with run_timing.step("scenario", "managed-region mid-edit barrier"):
+                subprocess.run([fixture], check=True, timeout=10)
+
+    with server(executable, root / "typed-region-mismatched", python) as client:
+        primitives = publish(client.call, host_threads=True)
+        mismatched = author(client, primitives["version"], mismatched_mapping=True)
+        rejected = client.call("build_package", {
+            "snapshot_id": mismatched["snapshot_id"], "target": "linux-x86_64",
+        }, succeeds=False)
+        assert rejected["code"] == "BuildFailed", rejected
+        assert "mismatched types" in rejected["message"] and "Region<" in rejected["message"], rejected
 
 
-def author(client):
+def author(client, builtin_version, *, mismatched_mapping=False):
     workspace = client.call("create_package", {"name": "region_admission", "language_version": "2.5.8.1.1"})
 
     def record(id, name, fields):
@@ -38,6 +61,7 @@ def author(client):
 
     declarations = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "region-types", [
         {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "builtin", "version": builtin_version, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         record("account", "Account", [{"name": "balance", "type": "I64"}]),
         record("journal", "Journal", [{"name": "entries", "type": "I64"}]),
@@ -71,6 +95,35 @@ def author(client):
     def function(source):
         return {"op": "put_function", "id": "entry", "signature": "() -> ExitStatus",
                 "canonical_body": source, "provided_contract": ids["plain"]}
+
+    def typed_read(source, role_mapping=None, result="I64"):
+        if role_mapping is None:
+            role_mapping = {"source": "left", "destination": "right"}
+        argument = json.dumps({"managed_region": {
+            "domain_contract_hash": ids["domain"],
+            "record": {"struct_impl_hash": ids["ledger"]},
+            "mode": "shared", "role_mapping": role_mapping,
+        }}, sort_keys=True, separators=(",", ":"))
+        result = argument if result is None else result
+        return {**function(source), "id": "read_source", "signature": f"(handle: {argument}) -> {result}"}
+
+    bounded_read = "{ region_read(handle, |view| view.left.balance) }"
+    for label, rejected_read, error in (
+        ("typed-unmapped-role", typed_read(bounded_read, {"source": "left"}),
+         "unmapped managed role destination"),
+        ("typed-unmapped-field", typed_read("{ region_read(handle, |view| view.journal.entries) }"),
+         "must directly read one mapped scalar"),
+        ("typed-escape", typed_read("{ region_read(handle, |view| &view.left.balance) }"),
+         "must directly read one mapped scalar"),
+        ("typed-write", typed_read("{ region_update_shared(&handle, 0i64, |draft, request| { true }); 0i64 }"),
+         "must directly read one mapped scalar"),
+        ("typed-scalar", typed_read(bounded_read, result="Bool"), "must directly read one mapped scalar"),
+        ("typed-return", typed_read("{ handle }", result=None), "requires a synchronous projection"),
+    ):
+        rejected = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], declarations["revision"], label, [rejected_read],
+        ), succeeds=False)
+        assert error in rejected["message"], rejected
 
     def rejected_update(call):
         return f'''{{
@@ -116,6 +169,13 @@ def author(client):
             let hidden = r#alias.published;
             0
         }}''', "managed region handles are opaque"),
+        ("exclusive-shared-update", rejected_update(
+            "region_update_shared(&mut region, 0i64, |draft, amount| { draft.left.balance = amount; true })"),
+         "shared managed update requires a shared region borrow"),
+        ("captured-shared-write", rejected_update(
+            "region_update_shared(&region, 0i64, |draft, amount| { "
+            "builtin::atomic_new_i64(amount); draft.left.balance = amount; true })"),
+         "shared managed update requires a shared region borrow"),
         ("shared-update", rejected_update(
             "region_update(&region, 0i64, |draft, amount| { draft.left.balance = amount; true })"),
          "managed update requires an exclusive local region"),
@@ -148,11 +208,17 @@ def author(client):
         ), succeeds=False)
         assert error in rejected["message"], rejected
 
+    order = '[("source", "right"), ("destination", "left")]' if mismatched_mapping else mapping
     program = client.call("apply_change_set", apply_request(
         workspace["workspace_id"], declarations["revision"], "admit-and-read", [
+            typed_read(bounded_read),
+            {"op": "put_interface", "id": "reader", "name": "read_source", "public_contract": ids["plain"]},
+            {"op": "bind", "interface": local("reader"), "implementation": local("read_source"),
+             "expected_implementation": None},
             function(f'''{{
-                match {expression()} {{
+                match {expression(roles=order)} {{
                     Some(mut region) => {{
+                        if region_admission::read_source(&region) != 9i64 {{ return 24; }}
                         {{
                             let region = record::region_admission::Account {{ balance: 12i64 }};
                             if region.balance != 12i64 {{ return 21; }}
@@ -217,6 +283,38 @@ def author(client):
                                 && !(false && draft.right.balance + request > 0i64)
                         }}) {{ return 19; }}
                         {published_snapshot(20)}
+
+                        let phase = builtin::atomic_new_i64(0i64);
+                        let worker = builtin::thread_run_scoped_i64(|| {{
+                            let before = region_read(&region, |view| (
+                                view.left.balance, view.right.balance, view.journal.entries,
+                            ));
+                            builtin::atomic_store_i64(&phase, 1i64, Release);
+                            loop {{
+                                let next = builtin::atomic_load_i64(&phase, Acquire);
+                                if next > 1i64 {{ break; }}
+                            }}
+                            let after = region_read(&region, |view| (
+                                view.left.balance, view.right.balance, view.journal.entries,
+                            ));
+                            if before == (6i64, 7i64, 1i64) && after == (5i64, 8i64, 2i64)
+                                && region_admission::read_source(&region) == 5i64 {{ 0i64 }}
+                            else {{ 1i64 }}
+                        }}, || {{
+                            loop {{
+                                if builtin::atomic_load_i64(&phase, Acquire) == 1i64 {{ break; }}
+                            }}
+                            let committed = region_update_shared(&region, 1i64, |draft, request| {{
+                                draft.left.balance = draft.left.balance - request;
+                                draft.right.balance = draft.right.balance + request;
+                                draft.journal.entries = 2i64;
+                                true
+                            }});
+                            builtin::atomic_store_i64(&phase, if committed {{ 2i64 }} else {{ 3i64 }}, Release);
+                        }});
+                        match worker {{
+                            Ok(0) => (), _ => return 23,
+                        }}
                     }},
                     None => return 3,
                 }}
@@ -233,4 +331,10 @@ def author(client):
     edges = read_object(client, uri)["outgoing"]
     assert any(edge["relation"] == "ManagedDomain" and edge["uri"].endswith(ids["domain"]) for edge in edges), edges
     assert any(edge["relation"] == "Structure" and edge["uri"].endswith(ids["ledger"]) for edge in edges), edges
+    reader = read_object(client, f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{program['identities']['read_source']}")
+    signature = read_object(client, f"llmlang://workspace/{workspace['workspace_id']}/object/function_signatures/{reader['row']['function_signature_hash']}")
+    assert any(edge["relation"] == "ManagedDomain" and edge["uri"].endswith(ids["domain"])
+               for edge in signature["outgoing"]), signature
+    assert any(edge["relation"] == "Structure" and edge["uri"].endswith(ids["ledger"])
+               for edge in signature["outgoing"]), signature
     return client.call("commit_workspace", scope(program))
