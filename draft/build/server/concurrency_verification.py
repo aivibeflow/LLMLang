@@ -17,13 +17,22 @@ def signed(bits):
     return bits if bits < I64_MODULUS // 2 else bits - I64_MODULUS
 
 
-def evaluate(expression, observations):
+def comparison_condition(condition, comparisons):
+    if "not" in condition:
+        return not comparison_condition(condition["not"], comparisons)
+    return comparisons[condition["comparison"]]
+
+
+def evaluate(expression, observations, comparisons):
     if "constant" in expression:
         return expression["constant"]
     if "read" in expression:
         return signed(observations[expression["read"]])
-    left = evaluate(expression["left"], observations)
-    right = evaluate(expression["right"], observations)
+    if "condition" in expression:
+        branch = "then" if comparison_condition(expression["condition"], comparisons) else "else"
+        return evaluate(expression[branch], observations, comparisons)
+    left = evaluate(expression["left"], observations, comparisons)
+    right = evaluate(expression["right"], observations, comparisons)
     result = left + right if expression["op"] == "add" else left * right
     if not -(I64_MODULUS // 2) <= result < I64_MODULUS // 2:
         raise model.UnsupportedFixture("the worker result arithmetic can overflow I64")
@@ -61,7 +70,7 @@ def outcomes(execution):
         raise model.UnsupportedFixture("the extracted execution has no modeled schedule")
     results = {execution["start_failure_result"]: None}
     for witness in witnesses:
-        result = evaluate(execution["result"], dict(witness.observations))
+        result = evaluate(execution["result"], dict(witness.observations), dict(witness.comparisons))
         results.setdefault(result, witness)
     return results
 

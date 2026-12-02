@@ -95,23 +95,101 @@ fn location(expression: &Expr, cells: &BTreeMap<String, i64>) -> Option<String> 
     (reference.mutability.is_none() && cells.contains_key(&key)).then_some(key)
 }
 
-fn result_expr(expression: &Expr, reads: &BTreeSet<String>) -> Option<Value> {
+#[derive(Clone)]
+enum ThreadBinding {
+    Read(String),
+    Comparison(String),
+    Success(String),
+}
+
+fn comparison_projection(
+    expression: &Expr,
+    bindings: &BTreeMap<String, ThreadBinding>,
+) -> Option<ThreadBinding> {
+    if let Expr::Paren(wrapped) = expression {
+        return comparison_projection(&wrapped.expr, bindings);
+    }
+    let Expr::Field(field) = expression else {
+        return None;
+    };
+    let ThreadBinding::Comparison(event) = bindings.get(&name(&field.base)?)? else {
+        return None;
+    };
+    let syn::Member::Named(member) = &field.member else {
+        return None;
+    };
+    match member.unraw().to_string().as_str() {
+        "observed" => Some(ThreadBinding::Read(event.clone())),
+        "success" => Some(ThreadBinding::Success(event.clone())),
+        _ => None,
+    }
+}
+
+fn comparison_condition(
+    expression: &Expr,
+    bindings: &BTreeMap<String, ThreadBinding>,
+) -> Option<Value> {
+    let value = match expression {
+        Expr::Paren(wrapped) => return comparison_condition(&wrapped.expr, bindings),
+        Expr::Unary(unary) if matches!(unary.op, UnOp::Not(_)) => {
+            return Some(json!({"not": comparison_condition(&unary.expr, bindings)?}));
+        }
+        Expr::Path(_) => bindings.get(&name(expression)?)?.clone(),
+        Expr::Field(_) => comparison_projection(expression, bindings)?,
+        _ => return None,
+    };
+    let ThreadBinding::Success(event) = value else {
+        return None;
+    };
+    Some(json!({"comparison": event}))
+}
+
+fn result_expr(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
     if let Some(value) = integer(expression) {
         return Some(json!({"constant": value}));
     }
     match expression {
-        Expr::Path(_) => {
-            Some(json!({"read": format!("worker:{}", reads.get(&name(expression)?)?)}))
+        Expr::Path(_) | Expr::Field(_) => {
+            let value = if matches!(expression, Expr::Path(_)) {
+                bindings.get(&name(expression)?)?.clone()
+            } else {
+                comparison_projection(expression, bindings)?
+            };
+            let ThreadBinding::Read(event) = value else {
+                return None;
+            };
+            Some(json!({"read": event}))
         }
-        Expr::Paren(wrapped) => result_expr(&wrapped.expr, reads),
+        Expr::Paren(wrapped) => result_expr(&wrapped.expr, bindings),
+        Expr::If(branch) => {
+            // Both result arms describe values in an already extracted execution.
+            let [Stmt::Expr(then_value, None)] = branch.then_branch.stmts.as_slice() else {
+                return None;
+            };
+            let (_, alternate) = branch.else_branch.as_ref()?;
+            let Expr::Block(alternate) = alternate.as_ref() else {
+                return None;
+            };
+            let [Stmt::Expr(else_value, None)] = alternate.block.stmts.as_slice() else {
+                return None;
+            };
+            if alternate.label.is_some() {
+                return None;
+            }
+            Some(json!({
+                "condition": comparison_condition(&branch.cond, bindings)?,
+                "then": result_expr(then_value, bindings)?,
+                "else": result_expr(else_value, bindings)?,
+            }))
+        }
         Expr::Binary(binary) => {
             let op = match binary.op {
                 BinOp::Add(_) => "add",
                 BinOp::Mul(_) => "multiply",
                 _ => return None,
             };
-            Some(json!({"op": op, "left": result_expr(&binary.left, reads)?,
-                "right": result_expr(&binary.right, reads)?}))
+            Some(json!({"op": op, "left": result_expr(&binary.left, bindings)?,
+                "right": result_expr(&binary.right, bindings)?}))
         }
         _ => None,
     }
@@ -167,10 +245,36 @@ fn fetch_add(name: String, call: &ExprCall, cells: &BTreeMap<String, i64>) -> Op
         "value": integer(value)?, "order": "relaxed"}))
 }
 
+fn compare_exchange(
+    expression: &Expr,
+    name: &str,
+    cells: &BTreeMap<String, i64>,
+    required: &mut BTreeSet<&'static str>,
+) -> Option<Value> {
+    let (primitive, call, weak) = [
+        ("builtin__atomic_compare_exchange_i64", false),
+        ("builtin__atomic_compare_exchange_weak_i64", true),
+    ]
+    .into_iter()
+    .find_map(|(primitive, weak)| {
+        builtin(expression, primitive.strip_prefix("builtin__")?)
+            .map(|call| (primitive, call, weak))
+    })?;
+    let [target, expected, desired, success, failure] =
+        call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+    let event = json!({
+        "kind": "compare_exchange", "name": name, "location": location(target, cells)?,
+        "expected": integer(expected)?, "desired": integer(desired)?,
+        "success": order(success)?, "failure": order(failure)?, "weak": weak,
+    });
+    required.insert(primitive);
+    Some(event)
+}
+
 fn thread_events(
     statements: &[Stmt],
     cells: &BTreeMap<String, i64>,
-    reads: &mut BTreeSet<String>,
+    bindings: &mut BTreeMap<String, ThreadBinding>,
     worker: bool,
     required: &mut BTreeSet<&'static str>,
 ) -> Option<Vec<Value>> {
@@ -178,12 +282,20 @@ fn thread_events(
     let mut events = Vec::new();
     for (index, statement) in statements.iter().enumerate() {
         let event = if let Some((binding, initializer)) = local(statement) {
-            if cells.contains_key(&binding) || !reads.insert(binding.clone()) {
+            if cells.contains_key(&binding) || bindings.contains_key(&binding) {
                 return None;
             }
+            if let Some(projection) = comparison_projection(initializer, bindings) {
+                bindings.insert(binding, projection);
+                continue;
+            }
             let name = format!("{thread}:{binding}");
-            if let Some(call) = builtin(initializer, "atomic_fetch_add_i64") {
+            if let Some(event) = compare_exchange(initializer, &name, cells, required) {
+                bindings.insert(binding, ThreadBinding::Comparison(name));
+                event
+            } else if let Some(call) = builtin(initializer, "atomic_fetch_add_i64") {
                 required.insert("builtin__atomic_fetch_add_i64");
+                bindings.insert(binding, ThreadBinding::Read(name.clone()));
                 fetch_add(name, call, cells)?
             } else {
                 let call = builtin(initializer, "atomic_load_i64")?;
@@ -193,6 +305,7 @@ fn thread_events(
                 if !matches!(ordering, "relaxed" | "acquire" | "seq_cst") {
                     return None;
                 }
+                bindings.insert(binding, ThreadBinding::Read(name.clone()));
                 json!({"kind": "load", "name": name,
                     "location": location(target, cells)?, "order": ordering})
             }
@@ -212,23 +325,8 @@ fn thread_events(
                 }
                 required.insert("builtin__atomic_fence");
                 json!({"kind": "fence", "name": name, "order": ordering})
-            } else if let Some((primitive, call, weak)) = [
-                ("builtin__atomic_compare_exchange_i64", false),
-                ("builtin__atomic_compare_exchange_weak_i64", true),
-            ]
-            .into_iter()
-            .find_map(|(primitive, weak)| {
-                builtin(expression, primitive.strip_prefix("builtin__")?)
-                    .map(|call| (primitive, call, weak))
-            }) {
-                let [target, expected, desired, success, failure] =
-                    call.args.iter().collect::<Vec<_>>().try_into().ok()?;
-                required.insert(primitive);
-                json!({
-                    "kind": "compare_exchange", "name": name, "location": location(target, cells)?,
-                    "expected": integer(expected)?, "desired": integer(desired)?,
-                    "success": order(success)?, "failure": order(failure)?, "weak": weak,
-                })
+            } else if let Some(event) = compare_exchange(expression, &name, cells, required) {
+                event
             } else {
                 let call = builtin(expression, "atomic_store_i64")?;
                 let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
@@ -276,12 +374,12 @@ fn execution(body: Block) -> Option<(Value, BTreeSet<&'static str>)> {
     };
     let mut required =
         BTreeSet::from(["builtin__atomic_new_i64", "builtin__thread_run_scoped_i64"]);
-    let mut bindings = BTreeSet::new();
+    let mut bindings = BTreeMap::new();
     let worker = thread_events(child, &cells, &mut bindings, true, &mut required)?;
     let parent = thread_events(
         &closure(parent)?.stmts,
         &cells,
-        &mut BTreeSet::new(),
+        &mut BTreeMap::new(),
         false,
         &mut required,
     )?;

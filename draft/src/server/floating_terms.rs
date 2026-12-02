@@ -1,0 +1,1023 @@
+//! Typed SMT-LIB terms for the bit-exact floating-point proof fragment.
+
+use super::{f80_literal, Result, ServerError};
+use serde_json::{json, Value as Json};
+use std::collections::BTreeMap;
+use std::fmt::Write;
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Sort {
+    Bool,
+    Word(u32),
+    Float(u32, u32),
+}
+
+impl std::fmt::Display for Sort {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Bool => out.write_str("Bool"),
+            Self::Word(width) => write!(out, "(_ BitVec {width})"),
+            Self::Float(exponent, significand) => {
+                write!(out, "(_ FloatingPoint {exponent} {significand})")
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Kind(pub &'static str);
+
+impl Kind {
+    pub fn parse(kind: &str) -> Result<Self> {
+        let kind = match kind {
+            "Bool" => "Bool",
+            "I8" => "I8",
+            "I16" => "I16",
+            "I32" => "I32",
+            "I64" => "I64",
+            "U8" => "U8",
+            "U16" => "U16",
+            "U32" => "U32",
+            "U64" => "U64",
+            "F16" => "F16",
+            "F32" => "F32",
+            "F64" => "F64",
+            "F80" => "F80",
+            "E4M3FN" | "F8E4M3FN" => "F8E4M3FN",
+            "E5M2" | "F8E5M2" => "F8E5M2",
+            _ => {
+                return Err(invalid(format!(
+                    "unsupported floating fragment type {kind:?}"
+                )))
+            }
+        };
+        Ok(Self(kind))
+    }
+
+    pub fn width(self) -> Result<u32> {
+        if let Some((exponent, significand)) = self.ieee() {
+            Ok(exponent + significand)
+        } else if self.0 == "F8E4M3FN" {
+            Ok(8)
+        } else if self.word() {
+            Ok(self.0[1..].parse().expect("word width"))
+        } else {
+            Err(invalid("expected a bit-vector operand"))
+        }
+    }
+
+    pub fn word(self) -> bool {
+        self.0.starts_with(['I', 'U'])
+    }
+
+    pub fn signed(self) -> bool {
+        self.0.starts_with('I')
+    }
+
+    pub fn float(self) -> bool {
+        self.0.starts_with('F')
+    }
+
+    pub fn ieee(self) -> Option<(u32, u32)> {
+        Some(match self.0 {
+            "F16" => (5, 11),
+            "F32" => (8, 24),
+            "F64" => (11, 53),
+            "F80" => (15, 64),
+            "F8E5M2" => (5, 3),
+            _ => return None,
+        })
+    }
+
+    pub fn canonical_nan(self) -> Option<u128> {
+        Some(match self.0 {
+            "F16" => 0x7e00,
+            "F80" => (0x7fff << 63) | (1 << 62),
+            "F8E4M3FN" => 0x7f,
+            "F8E5M2" => 0x7e,
+            _ => return None,
+        })
+    }
+}
+
+pub(super) fn invalid(message: impl Into<String>) -> ServerError {
+    ServerError::new("ValidationFailed", message)
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Term {
+    pub kind: Kind,
+    pub bits: Symbol,
+    pub observable: bool,
+}
+
+impl Term {
+    pub fn new(kind: Kind, bits: Symbol) -> Self {
+        Self {
+            kind,
+            bits,
+            observable: true,
+        }
+    }
+}
+
+#[derive(Clone)]
+pub(super) struct Literal {
+    pub spelling: String,
+    pub integer: bool,
+    pub source: bool,
+}
+
+impl Literal {
+    pub fn decimal(raw: &str, source: bool) -> Result<Self> {
+        let spelling = raw.replace('_', "");
+        let exponent = spelling
+            .split_once(['e', 'E'])
+            .map_or(Ok(0_i32), |(_, exponent)| exponent.parse());
+        if spelling.len() > 128 || !exponent.is_ok_and(|value| (-5000..=5000).contains(&value)) {
+            return Err(invalid(
+                "floating-point literal exceeds the supported range",
+            ));
+        }
+        Ok(Self {
+            spelling,
+            integer: false,
+            source,
+        })
+    }
+}
+
+#[derive(Clone)]
+pub(super) enum Expr {
+    Term(Term),
+    Literal(Literal),
+}
+
+impl Expr {
+    pub fn term(self) -> Result<Term> {
+        match self {
+            Self::Term(term) => Ok(term),
+            Self::Literal(_) => Err(invalid("numeric literal requires a matching typed operand")),
+        }
+    }
+
+    pub fn condition(self) -> Result<Symbol> {
+        let term = self.term()?;
+        if term.kind != Kind("Bool") {
+            return Err(invalid("expected a Bool predicate"));
+        }
+        Ok(term.bits)
+    }
+}
+
+impl From<Term> for Expr {
+    fn from(term: Term) -> Self {
+        Self::Term(term)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct Symbol {
+    id: usize,
+    sort: Sort,
+}
+
+impl std::fmt::Debug for Sort {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, out)
+    }
+}
+
+impl std::fmt::Display for Symbol {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(out, "v{}", self.id)
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Formula {
+    declarations: String,
+    terms: BTreeMap<(Sort, String), Symbol>,
+    next: usize,
+}
+
+type Environment = BTreeMap<String, Term>;
+
+impl Formula {
+    fn fresh(&mut self, sort: Sort) -> Symbol {
+        let symbol = Symbol {
+            id: self.next,
+            sort,
+        };
+        self.next += 1;
+        writeln!(self.declarations, "(declare-const {symbol} {sort})").unwrap();
+        symbol
+    }
+
+    fn define(&mut self, sort: Sort, expression: String) -> Symbol {
+        if let Some(symbol) = self.terms.get(&(sort, expression.clone())) {
+            return *symbol;
+        }
+        let symbol = Symbol {
+            id: self.next,
+            sort,
+        };
+        self.next += 1;
+        writeln!(
+            self.declarations,
+            "(define-fun {symbol} () {sort} {expression})"
+        )
+        .unwrap();
+        self.terms.insert((sort, expression), symbol);
+        symbol
+    }
+
+    pub fn assertions(&self, terms: impl IntoIterator<Item = Symbol>) -> String {
+        let mut result = self.declarations.clone();
+        for term in terms {
+            writeln!(result, "(assert {term})").unwrap();
+        }
+        result
+    }
+
+    pub fn input(&mut self, kind: Kind) -> Result<Term> {
+        let sort = if kind == Kind("Bool") {
+            Sort::Bool
+        } else {
+            Sort::Word(kind.width()?)
+        };
+        Ok(Term::new(kind, self.fresh(sort)))
+    }
+
+    pub fn boolean(&mut self, boolean: bool) -> Symbol {
+        self.define(Sort::Bool, boolean.to_string())
+    }
+
+    fn bv(&mut self, width: u32, bits: u128) -> Symbol {
+        self.define(Sort::Word(width), format!("(_ bv{bits} {width})"))
+    }
+
+    pub fn word(&mut self, kind: Kind, value: &str) -> Result<Term> {
+        let width = kind.width()?;
+        if !kind.word() {
+            return Err(invalid("expected a fixed-width word"));
+        }
+        let limit = 1_i128 << (width - u32::from(kind.signed()));
+        let min = if kind.signed() { -limit } else { 0 };
+        let number = value
+            .parse::<i128>()
+            .ok()
+            .filter(|n| (min..limit).contains(n))
+            .ok_or_else(|| invalid(format!("literal {value} is outside {}", kind.0)))?;
+        Ok(Term::new(
+            kind,
+            self.bv(width, number.rem_euclid(1_i128 << width) as u128),
+        ))
+    }
+
+    pub fn typed(&mut self, expr: Expr, kind: Kind) -> Result<Term> {
+        if let Expr::Term(value) = expr {
+            return if value.kind == kind {
+                Ok(value)
+            } else {
+                Err(invalid(format!(
+                    "expected {}, got {}",
+                    kind.0, value.kind.0
+                )))
+            };
+        }
+        let Expr::Literal(literal) = expr else {
+            unreachable!()
+        };
+        if kind.word() && literal.integer {
+            return self.word(kind, &literal.spelling);
+        }
+        if !matches!(kind.0, "F32" | "F64" | "F80") {
+            return Err(invalid(
+                "numeric literals need a matching fixed-width word, F32, F64, or F80 operand",
+            ));
+        }
+        let spelling = &literal.spelling;
+        let exponent = spelling
+            .split_once(['e', 'E'])
+            .map_or(Ok(0_i32), |(_, exponent)| exponent.parse());
+        let limit = if kind == Kind("F80") { 5000 } else { 400 };
+        if spelling.len() > 128 || !exponent.is_ok_and(|value| (-limit..=limit).contains(&value)) {
+            return Err(invalid(
+                "floating-point literal exceeds the supported range",
+            ));
+        }
+        let invalid_literal = || invalid(format!("invalid floating-point literal {spelling:?}"));
+        if kind == Kind("F80") && literal.integer && !literal.source && spelling.len() > 128 {
+            let number = spelling.strip_prefix('-').unwrap_or(spelling);
+            if number.is_empty() || !number.bytes().all(|byte| byte.is_ascii_digit()) {
+                return Err(invalid_literal());
+            }
+            let real = if spelling.starts_with('-') {
+                format!("(- {number}.0)")
+            } else {
+                format!("{number}.0")
+            };
+            let number = self.define(Sort::Float(15, 64), format!("((_ to_fp 15 64) RNE {real})"));
+            let bits = self.apply(Sort::Word(79), "fp.to_ieee_bv", &[number]);
+            return Ok(Term::new(kind, bits));
+        }
+        let (bits, infinite) = match kind.0 {
+            "F32" => {
+                let value = spelling.parse::<f32>().map_err(|_| invalid_literal())?;
+                (u128::from(value.to_bits()), value.is_infinite())
+            }
+            "F64" => {
+                let value = spelling.parse::<f64>().map_err(|_| invalid_literal())?;
+                (u128::from(value.to_bits()), value.is_infinite())
+            }
+            "F80" => {
+                let negative = spelling.starts_with('-');
+                let magnitude = spelling.strip_prefix('-').unwrap_or(spelling);
+                match f80_literal::encode(magnitude) {
+                    Ok((exponent, significand)) => {
+                        let head = u128::from(exponent) | (u128::from(negative) << 15);
+                        (
+                            (head << 63) | u128::from(significand & 0x7fff_ffff_ffff_ffff),
+                            false,
+                        )
+                    }
+                    Err("F80 literal overflows") => {
+                        ((0x7fff_u128 | (u128::from(negative) << 15)) << 63, true)
+                    }
+                    Err(_) => return Err(invalid_literal()),
+                }
+            }
+            _ => unreachable!(),
+        };
+        if infinite && literal.source {
+            return Err(invalid(format!(
+                "literal {spelling:?} is outside {}",
+                kind.0
+            )));
+        }
+        Ok(Term::new(kind, self.bv(kind.width()?, bits)))
+    }
+
+    pub fn apply(&mut self, output: Sort, operator: &str, values: &[Symbol]) -> Symbol {
+        let mut expression = format!("({operator}");
+        for value in values {
+            write!(expression, " {value}").unwrap();
+        }
+        expression.push(')');
+        self.define(output, expression)
+    }
+
+    pub fn and(&mut self, values: &[Symbol]) -> Symbol {
+        match values {
+            [] => self.boolean(true),
+            [only] => *only,
+            _ => self.apply(Sort::Bool, "and", values),
+        }
+    }
+
+    pub fn not(&mut self, value: Symbol) -> Symbol {
+        self.apply(Sort::Bool, "not", &[value])
+    }
+
+    fn or(&mut self, values: &[Symbol]) -> Symbol {
+        self.apply(Sort::Bool, "or", values)
+    }
+
+    fn ite(&mut self, condition: Symbol, yes: Symbol, no: Symbol) -> Symbol {
+        self.apply(yes.sort, "ite", &[condition, yes, no])
+    }
+
+    fn equal(&mut self, a: Symbol, b: Symbol) -> Symbol {
+        self.apply(Sort::Bool, "=", &[a, b])
+    }
+
+    fn extract(&mut self, value: Symbol, high: u32, low: u32) -> Symbol {
+        self.apply(
+            Sort::Word(high - low + 1),
+            &format!("(_ extract {high} {low})"),
+            &[value],
+        )
+    }
+
+    fn magnitude(&mut self, value: Term) -> Result<Symbol> {
+        let width = value.kind.width()?;
+        let mask = self.bv(width, (1 << (width - 1)) - 1);
+        Ok(self.apply(value.bits.sort, "bvand", &[value.bits, mask]))
+    }
+
+    fn sign(&mut self, value: Term) -> Result<Symbol> {
+        let index = value.kind.width()? - 1;
+        Ok(self.extract(value.bits, index, index))
+    }
+
+    fn rounded(&mut self, sort: Sort, operator: &str, mode: &str, args: &[Symbol]) -> Symbol {
+        let mut expression = format!("({operator} {mode}");
+        for arg in args {
+            write!(expression, " {arg}").unwrap();
+        }
+        expression.push(')');
+        self.define(sort, expression)
+    }
+
+    fn cast(&mut self, value: Symbol, exponent: u32, significand: u32) -> Symbol {
+        let sort = Sort::Float(exponent, significand);
+        if value.sort == sort {
+            value
+        } else {
+            self.rounded(
+                sort,
+                &format!("(_ to_fp {exponent} {significand})"),
+                "RNE",
+                &[value],
+            )
+        }
+    }
+
+    fn exact_fp_integer(&mut self, value: i128, sort: Sort) -> Symbol {
+        let Sort::Float(exponent, significand) = sort else {
+            unreachable!()
+        };
+        let number = if value < 0 {
+            format!("(- {}.0)", -value)
+        } else {
+            format!("{value}.0")
+        };
+        self.define(
+            sort,
+            format!("((_ to_fp {exponent} {significand}) RNE {number})"),
+        )
+    }
+
+    fn as_float(&mut self, value: Term) -> Result<Symbol> {
+        if let Some((exponent, significand)) = value.kind.ieee() {
+            return Ok(self.apply(
+                Sort::Float(exponent, significand),
+                &format!("(_ to_fp {exponent} {significand})"),
+                &[value.bits],
+            ));
+        }
+        if value.kind != Kind("F8E4M3FN") {
+            return Err(invalid("expected a floating-point operand"));
+        }
+        let magnitude = self.magnitude(value)?;
+        let ieee = self.apply(Sort::Float(4, 4), "(_ to_fp 4 4)", &[magnitude]);
+        let mut decoded = self.cast(ieee, 11, 53);
+        for encoding in 0x78..0x7f {
+            let code = self.bv(8, encoding);
+            let match_code = self.equal(magnitude, code);
+            let precise = self.exact_fp_integer(256 + 32 * (encoding as i128 - 0x78), decoded.sort);
+            decoded = self.ite(match_code, precise, decoded);
+        }
+        let sign = self.sign(value)?;
+        let set = self.bv(1, 1);
+        let negative = self.equal(sign, set);
+        let negated = self.apply(decoded.sort, "fp.neg", &[decoded]);
+        Ok(self.ite(negative, negated, decoded))
+    }
+
+    pub fn is_nan(&mut self, value: Term) -> Result<Symbol> {
+        if value.kind == Kind("F8E4M3FN") {
+            let magnitude = self.magnitude(value)?;
+            let nan = self.bv(8, 0x7f);
+            Ok(self.equal(magnitude, nan))
+        } else {
+            let value = self.as_float(value)?;
+            Ok(self.apply(Sort::Bool, "fp.isNaN", &[value]))
+        }
+    }
+
+    pub fn is_finite(&mut self, value: Term) -> Result<Symbol> {
+        if value.kind == Kind("F8E4M3FN") {
+            let nan = self.is_nan(value)?;
+            Ok(self.not(nan))
+        } else {
+            let number = self.as_float(value)?;
+            let nan = self.apply(Sort::Bool, "fp.isNaN", &[number]);
+            let infinity = self.apply(Sort::Bool, "fp.isInfinite", &[number]);
+            let nonfinite = self.or(&[nan, infinity]);
+            Ok(self.not(nonfinite))
+        }
+    }
+
+    fn e4m3_encode(&mut self, number: Symbol) -> Symbol {
+        let magnitude = self.apply(number.sort, "fp.abs", &[number]);
+        let mut encoding = self.bv(8, 0x78);
+        for upper in 0x79..0x7f {
+            let midpoint = self.exact_fp_integer(240 + 32 * (upper as i128 - 0x78), magnitude.sort);
+            let larger = self.apply(Sort::Bool, "fp.gt", &[magnitude, midpoint]);
+            let pass = if upper % 2 == 0 {
+                let equal = self.apply(Sort::Bool, "fp.eq", &[magnitude, midpoint]);
+                self.or(&[larger, equal])
+            } else {
+                larger
+            };
+            let code = self.bv(8, upper);
+            encoding = self.ite(pass, code, encoding);
+        }
+        let ieee = self.cast(magnitude, 4, 4);
+        let ieee = self.apply(Sort::Word(8), "fp.to_ieee_bv", &[ieee]);
+        let bound = self.exact_fp_integer(248, number.sort);
+        let standard = self.apply(Sort::Bool, "fp.lt", &[magnitude, bound]);
+        let payload = self.ite(standard, ieee, encoding);
+        let negative = self.apply(Sort::Bool, "fp.isNegative", &[number]);
+        let negative_bits = self.bv(8, 0x80);
+        let positive_bits = self.bv(8, 0);
+        let sign = self.ite(negative, negative_bits, positive_bits);
+        let encoded = self.apply(Sort::Word(8), "bvor", &[sign, payload]);
+        let high = self.exact_fp_integer(464, number.sort);
+        let overflow = self.apply(Sort::Bool, "fp.gt", &[magnitude, high]);
+        let nan = self.apply(Sort::Bool, "fp.isNaN", &[number]);
+        let invalid = self.or(&[nan, overflow]);
+        let nan_bits = self.bv(8, 0x7f);
+        self.ite(invalid, nan_bits, encoded)
+    }
+
+    fn encode(&mut self, kind: Kind, number: Symbol, nan: Option<Symbol>) -> Result<Term> {
+        if kind == Kind("F8E4M3FN") {
+            return Ok(Term::new(kind, self.e4m3_encode(number)));
+        }
+        let (exponent, significand) = kind
+            .ieee()
+            .ok_or_else(|| invalid("expected floating result type"))?;
+        let number = self.cast(number, exponent, significand);
+        let raw = self.apply(
+            Sort::Word(exponent + significand),
+            "fp.to_ieee_bv",
+            &[number],
+        );
+        let is_nan = self.apply(Sort::Bool, "fp.isNaN", &[number]);
+        let observable = kind.canonical_nan().is_some() || nan.is_some();
+        let fallback = if kind == Kind("F32") {
+            0x7fc00000
+        } else {
+            0x7ff8000000000000
+        };
+        let payload = nan.unwrap_or_else(|| {
+            self.bv(
+                exponent + significand,
+                kind.canonical_nan().unwrap_or(fallback),
+            )
+        });
+        Ok(Term {
+            kind,
+            bits: self.ite(is_nan, payload, raw),
+            observable,
+        })
+    }
+
+    pub fn nan_bits(&mut self, kind: Kind, constraints: &mut Vec<Symbol>) -> Result<Symbol> {
+        let bits = self.fresh(Sort::Word(kind.width()?));
+        constraints.push(self.is_nan(Term::new(kind, bits))?);
+        Ok(bits)
+    }
+
+    pub fn operands(&mut self, left: Expr, right: Expr) -> Result<(Term, Term)> {
+        match (left, right) {
+            (Expr::Term(left), Expr::Term(right)) if left.kind == right.kind => Ok((left, right)),
+            (left @ Expr::Literal(_), Expr::Term(right)) => {
+                Ok((self.typed(left, right.kind)?, right))
+            }
+            (Expr::Term(left), right @ Expr::Literal(_)) => {
+                Ok((left, self.typed(right, left.kind)?))
+            }
+            _ => Err(invalid("operands must have the same type")),
+        }
+    }
+
+    pub fn binary(
+        &mut self,
+        operator: &str,
+        left: Expr,
+        right: Expr,
+        constraints: Option<&mut Vec<Symbol>>,
+    ) -> Result<Term> {
+        let (left, right) = self.operands(left, right)?;
+        let kind = left.kind;
+        if matches!(operator, "+" | "-" | "*" | "/") {
+            let a = self.as_float(left)?;
+            let b = self.as_float(right)?;
+            let operation = match operator {
+                "+" => "fp.add",
+                "-" => "fp.sub",
+                "*" => "fp.mul",
+                "/" => "fp.div",
+                _ => unreachable!(),
+            };
+            let result = self.rounded(a.sort, operation, "RNE", &[a, b]);
+            let nan = if kind.canonical_nan().is_none() {
+                constraints
+                    .map(|constraints| self.nan_bits(kind, constraints))
+                    .transpose()?
+            } else {
+                None
+            };
+            return self.encode(kind, result, nan);
+        }
+        if matches!(operator, "&" | "|" | "^") && kind.word() {
+            let operation = match operator {
+                "&" => "bvand",
+                "|" => "bvor",
+                "^" => "bvxor",
+                _ => unreachable!(),
+            };
+            return Ok(Term::new(
+                kind,
+                self.apply(left.bits.sort, operation, &[left.bits, right.bits]),
+            ));
+        }
+        let (a, b, operation) = if kind.float() {
+            let operation = match operator {
+                "==" | "!=" => "fp.eq",
+                "<" => "fp.lt",
+                "<=" => "fp.leq",
+                ">" => "fp.gt",
+                ">=" => "fp.geq",
+                _ => {
+                    return Err(invalid(format!(
+                        "operator {operator:?} is unavailable on {}",
+                        kind.0
+                    )))
+                }
+            };
+            (
+                self.as_float(left)?,
+                self.as_float(right)?,
+                operation.to_string(),
+            )
+        } else {
+            let operation = match operator {
+                "==" | "!=" => "=".into(),
+                "and" | "or" if kind == Kind("Bool") => operator.into(),
+                "<" | "<=" | ">" | ">=" if kind.word() => {
+                    let prefix = if kind.signed() { "bvs" } else { "bvu" };
+                    let suffix = match operator {
+                        "<" => "lt",
+                        "<=" => "le",
+                        ">" => "gt",
+                        ">=" => "ge",
+                        _ => unreachable!(),
+                    };
+                    format!("{prefix}{suffix}")
+                }
+                _ => {
+                    return Err(invalid(format!(
+                        "operator {operator:?} is unavailable on {}",
+                        kind.0
+                    )))
+                }
+            };
+            (left.bits, right.bits, operation)
+        };
+        let mut compared = self.apply(Sort::Bool, &operation, &[a, b]);
+        if operator == "!=" {
+            compared = self.not(compared);
+        }
+        Ok(Term::new(Kind("Bool"), compared))
+    }
+
+    pub fn negate(&mut self, value: Expr) -> Result<Expr> {
+        match value {
+            Expr::Literal(mut literal) => {
+                literal.spelling = if let Some(magnitude) = literal.spelling.strip_prefix('-') {
+                    magnitude.into()
+                } else {
+                    format!("-{}", literal.spelling)
+                };
+                Ok(Expr::Literal(literal))
+            }
+            Expr::Term(term) if term.kind.float() => {
+                let width = term.kind.width()?;
+                let sign = self.bv(width, 1 << (width - 1));
+                Ok(Term {
+                    bits: self.apply(term.bits.sort, "bvxor", &[term.bits, sign]),
+                    ..term
+                }
+                .into())
+            }
+            _ => Err(invalid("negation requires a floating-point operand")),
+        }
+    }
+
+    pub fn complement(&mut self, term: Term) -> Result<Term> {
+        let bits = if term.kind == Kind("Bool") {
+            self.not(term.bits)
+        } else if term.kind.word() {
+            self.apply(term.bits.sort, "bvnot", &[term.bits])
+        } else {
+            return Err(invalid("negation requires a Bool or unsigned-word operand"));
+        };
+        Ok(Term::new(term.kind, bits))
+    }
+
+    pub fn merge(&mut self, condition: Symbol, yes: Expr, no: Expr) -> Result<Term> {
+        let (yes, no) = self.operands(yes, no)?;
+        Ok(Term::new(yes.kind, self.ite(condition, yes.bits, no.bits)))
+    }
+
+    fn bits(&self, term: Term) -> Result<Term> {
+        if !term.kind.float() {
+            return Err(invalid("bits expects a floating-point operand"));
+        }
+        if term.kind == Kind("F80") {
+            return Err(invalid(
+                "bits is unavailable for F80 because there is no U80 type",
+            ));
+        }
+        if !term.observable {
+            return Err(invalid("bits cannot observe NaN payloads of computed F32/F64 expressions inside a predicate"));
+        }
+        Ok(Term::new(
+            Kind::parse(&format!("U{}", term.kind.width()?))?,
+            term.bits,
+        ))
+    }
+
+    fn absolute(&mut self, term: Term) -> Result<Term> {
+        if !term.kind.float() {
+            return Err(invalid("abs expects a floating-point operand"));
+        }
+        Ok(Term {
+            bits: self.magnitude(term)?,
+            ..term
+        })
+    }
+
+    fn exact(&mut self, left: Term, right: Term) -> Result<Symbol> {
+        let (exponent, significand) = if [left.kind.0, right.kind.0].contains(&"F80") {
+            (15, 64)
+        } else {
+            (11, 53)
+        };
+        let a = self.as_float(left)?;
+        let b = self.as_float(right)?;
+        let a = self.cast(a, exponent, significand);
+        let b = self.cast(b, exponent, significand);
+        let left_finite = self.is_finite(left)?;
+        let right_finite = self.is_finite(right)?;
+        let same = self.apply(Sort::Bool, "fp.eq", &[a, b]);
+        let left_sign = self.sign(left)?;
+        let right_sign = self.sign(right)?;
+        let same_sign = self.equal(left_sign, right_sign);
+        Ok(self.and(&[left_finite, right_finite, same, same_sign]))
+    }
+
+    fn fits(&mut self, value: Term, kind: Kind) -> Result<Symbol> {
+        if value.kind != Kind("F80") || !kind.word() {
+            return Err(invalid(
+                "integer conversion predicate expects an F80 operand",
+            ));
+        }
+        let number = self.as_float(value)?;
+        let limit = 1_i128 << (kind.width()? - u32::from(kind.signed()));
+        let lo = self.exact_fp_integer(if kind.signed() { -limit } else { 0 }, number.sort);
+        let hi = self.exact_fp_integer(limit, number.sort);
+        let above = self.apply(Sort::Bool, "fp.geq", &[number, lo]);
+        let below = self.apply(Sort::Bool, "fp.lt", &[number, hi]);
+        let truncated = self.rounded(number.sort, "fp.roundToIntegral", "RTZ", &[number]);
+        let integral = self.apply(Sort::Bool, "fp.eq", &[number, truncated]);
+        Ok(self.and(&[above, below, integral]))
+    }
+
+    fn e4m3_sqrt(&mut self, value: Term) -> Result<Term> {
+        fn units(bits: u64) -> u64 {
+            let (exponent, fraction) = (bits / 8, bits % 8);
+            if exponent == 0 {
+                fraction
+            } else {
+                (8 + fraction) << (exponent - 1)
+            }
+        }
+        fn lookup(
+            builder: &mut Formula,
+            magnitude: Symbol,
+            start: usize,
+            values: &[usize],
+        ) -> Symbol {
+            if let [value] = values {
+                return builder.bv(8, *value as u128);
+            }
+            let middle = values.len() / 2;
+            let threshold = builder.bv(7, (start + middle) as u128);
+            let below = builder.apply(Sort::Bool, "bvult", &[magnitude, threshold]);
+            let left = lookup(builder, magnitude, start, &values[..middle]);
+            let right = lookup(builder, magnitude, start + middle, &values[middle..]);
+            builder.ite(below, left, right)
+        }
+        let midpoints: Vec<_> = (1..127)
+            .map(|encoding| (units(encoding - 1) + units(encoding)).pow(2))
+            .collect();
+        let mut rounded: Vec<_> = (0..127)
+            .map(|encoding| {
+                let scaled = units(encoding) * 4 * 512;
+                let lower = midpoints.partition_point(|midpoint| *midpoint < scaled);
+                lower + usize::from(lower % 2 == 1 && midpoints.get(lower) == Some(&scaled))
+            })
+            .collect();
+        rounded.push(0x7f);
+        let magnitude = self.extract(value.bits, 6, 0);
+        let rounded = lookup(self, magnitude, 0, &rounded);
+        let zero = self.bv(7, 0);
+        let exactly_zero = self.equal(magnitude, zero);
+        let sign = self.sign(value)?;
+        let one = self.bv(1, 1);
+        let negative = self.equal(sign, one);
+        let nan = self.bv(8, 0x7f);
+        let nonzero = self.ite(negative, nan, rounded);
+        Ok(Term::new(
+            value.kind,
+            self.ite(exactly_zero, value.bits, nonzero),
+        ))
+    }
+
+    fn sqrt(&mut self, value: Term, constraints: Option<&mut Vec<Symbol>>) -> Result<Term> {
+        if value.kind == Kind("F8E4M3FN") {
+            return self.e4m3_sqrt(value);
+        }
+        let number = self.as_float(value)?;
+        let result = self.rounded(number.sort, "fp.sqrt", "RNE", &[number]);
+        let nan = if value.kind.canonical_nan().is_none() {
+            constraints
+                .map(|constraints| self.nan_bits(value.kind, constraints))
+                .transpose()?
+        } else {
+            None
+        };
+        self.encode(value.kind, result, nan)
+    }
+
+    pub fn predicate(&mut self, name: &str, values: &[Term]) -> Result<Term> {
+        let result = match (name, values) {
+            ("bits", [value]) => return self.bits(*value),
+            ("abs", [value]) => return self.absolute(*value),
+            ("sqrt", [value]) => return self.sqrt(*value, None),
+            ("is_finite", [value]) => self.is_finite(*value)?,
+            ("is_nan", [value]) => self.is_nan(*value)?,
+            ("exact", [left, right]) => self.exact(*left, *right)?,
+            (name, [value]) if name.starts_with("fits_") => {
+                self.fits(*value, Kind::parse(&name[5..].to_ascii_uppercase())?)?
+            }
+            _ => {
+                return Err(invalid(format!(
+                    "unsupported floating-point predicate {name:?}"
+                )))
+            }
+        };
+        Ok(Term::new(Kind("Bool"), result))
+    }
+
+    pub fn source_cast(
+        &mut self,
+        kind: Kind,
+        value: Term,
+        constraints: &mut Vec<Symbol>,
+    ) -> Result<Term> {
+        if kind == value.kind {
+            Ok(value)
+        } else {
+            let number = self.as_float(value)?;
+            let nan = self.nan_bits(kind, constraints)?;
+            self.encode(kind, number, Some(nan))
+        }
+    }
+
+    pub fn primitive(
+        &mut self,
+        operation: &str,
+        parameter: Option<&str>,
+        kind: Kind,
+        locals: &Environment,
+        constraints: &mut Vec<Symbol>,
+    ) -> Result<Term> {
+        let local = |name| {
+            locals
+                .get(name)
+                .copied()
+                .ok_or_else(|| invalid("unresolved floating-point primitive operand"))
+        };
+        if operation == "sqrt" {
+            return self.sqrt(
+                local(parameter.ok_or_else(|| invalid("missing square-root operand"))?)?,
+                Some(constraints),
+            );
+        }
+        let (method, _) = operation
+            .rsplit_once('_')
+            .ok_or_else(|| invalid("unmodeled builtin operation"))?;
+        if method == "copysign" && kind == Kind("F80") {
+            let magnitude = local("magnitude")?;
+            let sign = self.sign(local("sign")?)?;
+            let width = kind.width()?;
+            let magnitude = self.extract(magnitude.bits, width - 2, 0);
+            return Ok(Term::new(
+                kind,
+                self.apply(Sort::Word(width), "concat", &[sign, magnitude]),
+            ));
+        }
+        let operand = local("value")?;
+        if method.starts_with("from_") && operation.ends_with("_f80") && operand.kind.word() {
+            let conversion = if operand.kind.signed() {
+                "(_ to_fp 15 64)"
+            } else {
+                "(_ to_fp_unsigned 15 64)"
+            };
+            let number = self.rounded(Sort::Float(15, 64), conversion, "RNE", &[operand.bits]);
+            return self.encode(kind, number, None);
+        }
+        if method.starts_with("to_") && operation.ends_with("_f80") && kind.word() {
+            let width = kind.width()?;
+            let conversion = if kind.signed() {
+                "fp.to_sbv"
+            } else {
+                "fp.to_ubv"
+            };
+            let number = self.as_float(operand)?;
+            let bits = self.rounded(
+                Sort::Word(width),
+                &format!("(_ {conversion} {width})"),
+                "RTZ",
+                &[number],
+            );
+            return Ok(Term::new(kind, bits));
+        }
+        if let (Kind("F80"), Some(mode)) = (
+            kind,
+            match method {
+                "trunc" => Some("RTZ"),
+                "floor" => Some("RTN"),
+                "ceil" => Some("RTP"),
+                "round_ties_even" => Some("RNE"),
+                _ => None,
+            },
+        ) {
+            let number = self.as_float(operand)?;
+            let rounded = self.rounded(number.sort, "fp.roundToIntegral", mode, &[number]);
+            let result = self.encode(kind, rounded, None)?;
+            let finite = self.is_finite(operand)?;
+            return Ok(Term::new(kind, self.ite(finite, result.bits, operand.bits)));
+        }
+        match method {
+            "from_bits" => return Ok(Term::new(kind, operand.bits)),
+            "to_bits" => return self.bits(operand),
+            "is_finite" | "is_nan" => return self.predicate(method, &[operand]),
+            "abs" if operand.kind.canonical_nan().is_some() => return self.absolute(operand),
+            "abs" => {
+                let number = self.as_float(operand)?;
+                let result = self.apply(number.sort, "fp.abs", &[number]);
+                let nan = self.nan_bits(operand.kind, constraints)?;
+                return self.encode(operand.kind, result, Some(nan));
+            }
+            _ => {}
+        }
+        let nan = if operation.ends_with("_f80")
+            && (method.starts_with("from_") || method.starts_with("to_"))
+        {
+            match kind.0 {
+                "F32" => Some(self.bv(32, 0x7fc00000)),
+                "F64" => Some(self.bv(64, 0x7ff8000000000000)),
+                _ => None,
+            }
+        } else if matches!(method, "from_f32" | "from_f64" | "to_f32" | "to_f64") {
+            if matches!(kind.0, "F16" | "F8E4M3FN" | "F8E5M2") {
+                None
+            } else {
+                Some(self.nan_bits(kind, constraints)?)
+            }
+        } else {
+            return Err(invalid(format!("unmodeled builtin operation {operation}")));
+        };
+        let number = self.as_float(operand)?;
+        self.encode(kind, number, nan)
+    }
+}
+
+pub(super) fn describe(value: Term, model: &BTreeMap<Symbol, Json>) -> Result<Json> {
+    let bad_model = || invalid("Z3 returned an invalid floating-point model");
+    let actual = model.get(&value.bits).ok_or_else(bad_model)?;
+    if value.kind == Kind("Bool") {
+        return Ok(json!({"type": value.kind.0, "value": actual.as_bool().ok_or_else(bad_model)?}));
+    }
+    let bits = actual.as_str().ok_or_else(bad_model)?;
+    let encoding = if let Some(bits) = bits.strip_prefix("#x") {
+        u128::from_str_radix(bits, 16)
+    } else if let Some(bits) = bits.strip_prefix("#b") {
+        u128::from_str_radix(bits, 2)
+    } else {
+        return Err(bad_model());
+    }
+    .map_err(|_| bad_model())?;
+    let width = value.kind.width()?;
+    let (encoding, width) = if value.kind == Kind("F80") {
+        let head = encoding >> 63;
+        let normal = u128::from(head & 0x7fff != 0);
+        (
+            (head << 64) | (normal << 63) | (encoding & 0x7fff_ffff_ffff_ffff),
+            80,
+        )
+    } else {
+        (encoding, width)
+    };
+    Ok(
+        json!({"type": value.kind.0, "bits": format!("0x{encoding:0digits$x}", digits=(width/4) as usize)}),
+    )
+}

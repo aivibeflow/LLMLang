@@ -1389,7 +1389,7 @@ def exercise(executable, directory, qemu=None):
     os.environ["RUSTC"] = str(compiler)
     os.environ["TMPDIR"] = str(compile_tmp)
 
-    with server(executable, Path(directory, "state"), "python3") as client:
+    with server(executable, Path(directory, "state"), Path(directory, "unavailable-python")) as client:
         builtin = PACKAGES / "builtin"
         dependency = PACKAGES / "linux.syscalls"
         stdlib = PACKAGES / "stdlib-0.6.4"

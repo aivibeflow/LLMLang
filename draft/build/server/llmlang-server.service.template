@@ -10,8 +10,8 @@ StateDirectory=llmlang
 StateDirectoryMode=0700
 UMask=0077
 EnvironmentFile=/etc/llmlang-server.env
-# Replace the executable, Python, and solver-worker paths with paths on this host.
-ExecStart="/opt/llmlang/bin/llmlang-server" --daemon --listen 127.0.0.1:8765 --state-dir "%S/llmlang" --python "/usr/bin/python3" --solver-worker "/opt/llmlang/src/draft/build/server/scalar_solver.py"
+# Replace the executable path with the installed server path.
+ExecStart="/opt/llmlang/bin/llmlang-server" --daemon --listen 127.0.0.1:8765 --state-dir "%S/llmlang"
 Restart=on-failure
 RestartSec=3s
 KillMode=mixed
