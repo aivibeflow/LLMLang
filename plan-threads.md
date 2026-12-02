@@ -166,6 +166,13 @@ remain pending.
 
 **Acceptance.** Add the ADR acceptance programs as SPG examples and run authoring, verify, commit, fresh import, and native build in CI. Cover positive publication and ownership examples, rejected race-prone safe programs, a failing concurrent contract with a witness, and an unsupported required proof. Run C ABI fixtures independently in optimized and unoptimized builds, including two kinds of TLS threads, both coroutine kinds, both migration paths, libc errno address preservation, and the POSIX cancellation control. The release report separates implemented and tested behavior, proof coverage, trusted assumptions, and unavailable capabilities. The full plan closes after the movable stackful Linux x86-64 gate passes along with the earlier tasks.
 
+The [POSIX cancellation control](draft/build/server/tests/fixtures/posix_cancel_io.c)
+joins a host thread with a queued deferred cancellation. It verifies
+that cleanup runs once and checks whether the byte reached the pipe or
+caller before cancellation. It compares host libc with LLMLang's
+direct-syscall wrappers in both optimization modes. This exercises the
+boundary between thread cancellation and the I/O effect.
+
 **Process-case regression.** Use an ordinary synchronous `main` that
 explicitly drives structured tasks. For a normal case expect exact
 stdout `ok\n`, empty stderr and exit code 0. For a cancellation case,

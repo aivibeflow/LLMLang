@@ -1508,12 +1508,15 @@ settlement. Resource policies and enforcement remain open.
 Structure authoring and object behavior remain open. The proposed
 extension adds version-selected structure authoring and state contracts
 through MCP, explicit receiver modes and method call syntax, checked
-initialization, structural drop, and cross-package field access. It defines observation and transaction boundaries for field
-updates, including aliases, callbacks and suspension. Composition and
-explicit parent subobjects preserve applicable state obligations. A
-separate dynamic protocol handle carries an exact receiver and verified
-provider selection. These operations, runtime semantics, and protocol
-records are proposed pending review and implementation evidence.
+initialization, structural drop, and cross-package field access. A
+class-like structure defines admissible states and permitted transitions
+through its state contract. Function contracts define the expected
+behavior of ordinary functions and methods. Verification checks function
+behavior and the applicable state obligations for the instances each call
+affects. Observation and transaction boundaries cover updates through
+aliases and callbacks and across suspension. Composition and explicit
+parent subobjects preserve applicable state obligations. These semantics
+remain proposed pending review and implementation evidence.
 
 Resource accounting remains open. The proposed runtime attributes
 typed metrics to an initiating task or an explicit native scope.

@@ -74,6 +74,7 @@ impl Primitive {
             json!({
                 "operation": self.name, "syscall_number": number,
                 "result": "raw Linux returns, including negative errno",
+                "posix_cancellation_point": false,
                 "buffer_access": if number == 0 { "write" } else { "read" },
                 "premises": "a valid buffer range and permissions for its actual access",
             })
