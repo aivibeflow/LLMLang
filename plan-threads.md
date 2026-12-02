@@ -236,6 +236,13 @@ The acceptance program checks pending, completed and cancelled outcomes,
 refuses a second claim, and rejects a handle escaping its scope.
 [Stackless handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 
+The hosted stackless `task_sleep_for` operation starts a monotonic timer
+when first polled. A zero duration completes immediately. A pending
+sleep parks the computation and removes its timer registration when
+the computation is cancelled. The local executor fixture exercises
+zero and positive durations after a fresh package import.
+[Local tasks fixture](draft/build/server/tests/local_tasks_target.py)
+
 ## T14. Implement movable stackful fibers on the initial target
 
 **Implement.** Establish a transfer-safe variant of the structured stackful effect. At each potentially suspending call site and park, compute the values and drop obligations live across suspension. Require transferable live state in the current frame and a compatible checked summary for the callee. Propagate this condition through recursive components and callable types so every suspended LLMLang frame is covered. An unknown indirect target cannot supply the summary. Reject unaudited suspending providers, live C frames and OS-thread-affine values. Keep the stack allocation fixed and transfer the continuation only after the old worker releases the execution right. Restore task-local context before resuming. Model TLS as a property of the receiving thread, leaving the target thread pointer under the OS TLS ABI. Validate platform details such as context and unwind metadata, stack protection and applicable hardening. Treat unavailable transfer support as a target capability error.

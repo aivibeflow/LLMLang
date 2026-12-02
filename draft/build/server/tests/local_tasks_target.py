@@ -88,6 +88,8 @@ def author(client, builtin):
             };
             if builtin::task_completion_wait_for(&completion, 10u32).await { return -2i64; }
             if builtin::task_completion_is_ready(&completion) { return -3i64; }
+            builtin::task_sleep_for(0u32).await;
+            builtin::task_sleep_for(1u32).await;
             21i64
         }"""), *bind("deadline_waiter"),
         function("deadline_peer", "async (peer: TaskCancelRef) -> I64", """{
@@ -210,7 +212,7 @@ def author(client, builtin):
         "builtin__task_run_pair_i64", "builtin__task_yield", "builtin__task_cancel_new",
         "builtin__task_cancel", "builtin__task_cancel_requested", "builtin__task_run_cancellable_pair_i64",
         "builtin__task_completion", "builtin__task_completion_is_ready", "builtin__task_completion_wait",
-        "builtin__task_completion_wait_for",
+        "builtin__task_completion_wait_for", "builtin__task_sleep_for",
     }, tasks
     assert all(row["status"] == "ASSUMED" and row["calls"] for row in tasks.values())
     return client.call("commit_workspace", scope(edited))

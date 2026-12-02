@@ -382,17 +382,29 @@ mod __llmlang_local_tasks {
     struct CompletionWait<'a> {
         completion: &'a TaskCompletion,
         registration: Option<u64>,
-        deadline: Option<CompletionDeadline>,
+        deadline: Option<TaskDeadline>,
     }
 
-    struct CompletionDeadline {
+    struct TaskDeadline {
         queue: Arc<Queue>,
         task: usize,
         expires: Instant,
         timer: Option<u64>,
     }
 
-    impl CompletionDeadline {
+    impl TaskDeadline {
+        fn after(milliseconds: u32) -> Self {
+            let context = ACTIVE_TASK.get().expect("timer requires an active executor");
+            // The interval guard keeps the context alive during this poll.
+            let context = unsafe { context.as_ref() };
+            Self {
+                queue: Arc::clone(&context.queue),
+                task: context.task,
+                expires: Instant::now() + Duration::from_millis(u64::from(milliseconds)),
+                timer: None,
+            }
+        }
+
         fn arm(&mut self) {
             let mut state = self.queue.state.lock().unwrap();
             let slot = &state.slots[self.task];
@@ -413,7 +425,7 @@ mod __llmlang_local_tasks {
         }
     }
 
-    impl Drop for CompletionDeadline {
+    impl Drop for TaskDeadline {
         fn drop(&mut self) {
             if let Some(timer) = self.timer {
                 self.queue
@@ -483,22 +495,25 @@ mod __llmlang_local_tasks {
     }
 
     pub async fn task_completion_wait_for(completion: &TaskCompletion, timeout_ms: u32) -> bool {
-        let context = ACTIVE_TASK
-            .get()
-            .expect("timed wait requires the local executor");
-        // The active interval guard keeps the context alive during this poll.
-        let context = unsafe { context.as_ref() };
         let mut wait = CompletionWait {
             completion,
             registration: None,
-            deadline: Some(CompletionDeadline {
-                queue: Arc::clone(&context.queue),
-                task: context.task,
-                expires: Instant::now() + Duration::from_millis(u64::from(timeout_ms)),
-                timer: None,
-            }),
+            deadline: Some(TaskDeadline::after(timeout_ms)),
         };
         poll_fn(|context| wait.poll(context, Instant::now)).await
+    }
+
+    pub async fn task_sleep_for(duration_ms: u32) {
+        let mut deadline = TaskDeadline::after(duration_ms);
+        poll_fn(|_| {
+            if Instant::now() >= deadline.expires {
+                Poll::Ready(())
+            } else {
+                deadline.arm();
+                Poll::Pending
+            }
+        })
+        .await;
     }
 
     pub fn task_cancel(control: &TaskCancel) -> bool {
@@ -2754,7 +2769,7 @@ mod __llmlang_local_tasks {
             let mut wait = CompletionWait {
                 completion: &view,
                 registration: None,
-                deadline: Some(CompletionDeadline {
+                deadline: Some(TaskDeadline {
                     queue: Arc::clone(&queue),
                     task: waiter.task,
                     expires,
@@ -2841,6 +2856,30 @@ mod __llmlang_local_tasks {
                     second: Some(99)
                 })
             );
+        }
+
+        #[test]
+        fn cancelling_a_sleep_clears_its_deadline() {
+            let sleeper = task_cancel_new();
+            let peer = task_cancel_new();
+            let result = task_run_cancellable_pair_i64(
+                &sleeper,
+                async {
+                    task_sleep_for(0).await;
+                    task_sleep_for(u32::MAX).await;
+                    panic!("cancelled sleeper resumed");
+                },
+                &peer,
+                async {
+                    let completion = task_completion(&sleeper).unwrap();
+                    assert_eq!(completion.queue.state.lock().unwrap().timers.len(), 1);
+                    assert!(task_cancel(&sleeper));
+                    task_completion_wait(&completion).await;
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    41
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(41) }));
         }
 
         #[test]

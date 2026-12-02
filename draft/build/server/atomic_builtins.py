@@ -84,6 +84,8 @@ def hosted_thread_wrappers():
            "{ builtin__task_completion_is_ready(completion) }")
     yield ("task_completion_wait", "async (completion: TaskCompletionRef) -> Unit",
            "{ builtin__task_completion_wait(completion) }")
+    yield ("task_sleep_for", "async (duration_ms: U32) -> Unit",
+           "{ builtin__task_sleep_for(duration_ms) }")
     yield ("task_completion_wait_for", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool",
            "{ builtin__task_completion_wait_for(completion, timeout_ms) }")
     yield ("task_run_cancellable_pair_i64",
