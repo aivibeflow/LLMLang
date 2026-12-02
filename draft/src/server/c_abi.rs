@@ -603,6 +603,18 @@ pub(super) fn wrap(
              _Static_assert(sizeof(ssize_t) == 8 && _Alignof(ssize_t) == 8 && (ssize_t)-1 < 0, \"LLMLang C ssize_t ABI mismatch\");\n\n"
         );
     }
+    if declarations
+        .values()
+        .filter_map(|export| export.signature.as_ref())
+        .any(|signature| {
+            signature.parameters.iter().chain(std::iter::once(&signature.result))
+                .any(|alias| matches!(alias, Some(CTypeAlias::OffT)))
+        })
+    {
+        header.push_str(
+            "_Static_assert(sizeof(off_t) == 8 && _Alignof(off_t) == 8 && (off_t)-1 < 0, \"LLMLang C off_t ABI mismatch\");\n\n"
+        );
+    }
     records.write_header(&mut header)?;
     header.push_str(&prototypes);
     if declarations

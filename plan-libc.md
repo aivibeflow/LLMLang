@@ -53,6 +53,11 @@ EOF and checks that a second close returns `EBADF`. The independent
 executable also checks that the raw syscall preserves the errno slot
 when returning a negative kernel error.
 
+The hosted Linux x86-64 adapter also exposes `lseek` with C `off_t`
+and LLMLang `I64`. The [C fixture](draft/build/server/tests/fixtures/libc_seek.c)
+checks 64-bit and negative relative offsets, the resulting read position,
+and `EINVAL`, `EBADF`, and `ESPIPE` at `O0` and `O3`.
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.

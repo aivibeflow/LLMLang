@@ -113,6 +113,8 @@ def libc_wrappers():
     yield ("libc_linux_write", "(fd: I32, buffer: CConstPtr<U8>, count: U64) -> I64",
            "{ builtin__libc_linux_write(fd, buffer, count) }")
     yield ("libc_linux_close", "(fd: I32) -> I64", "{ builtin__libc_linux_close(fd) }")
+    yield ("libc_linux_lseek", "(fd: I32, offset: I64, whence: I32) -> I64",
+           "{ builtin__libc_linux_lseek(fd, offset, whence) }")
     yield ("libc_errno_location", "() -> CMutPtr<I32>", "{ builtin__libc_errno_location() }")
     yield ("libc_errno_get", "() -> I32", "{ builtin__libc_errno_get() }")
     yield ("libc_errno_set", "(value: I32) -> Unit", "{ builtin__libc_errno_set(value) }")
@@ -123,7 +125,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     host_threads |= pinned_fiber
     if libc:
-        version = "2.5.8.1.1-libc-threads.6" if host_threads else "2.5.8.1.1-libc.3"
+        version = "2.5.8.1.1-libc-threads.7" if host_threads else "2.5.8.1.1-libc.4"
     else:
         version = "2.5.8.1.1-host-threads.5" if host_threads else VERSION
     if blocking_offload:

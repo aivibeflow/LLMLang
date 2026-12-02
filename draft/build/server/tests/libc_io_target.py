@@ -29,6 +29,7 @@ def check_libc_io(executable, root, python):
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
             run_hosted(root, hosted, optimize)
+            run_seek(root, hosted, optimize)
             run_interrupted_io(root, hosted, optimize)
             run_posix_cancellation_control(root, hosted, optimize)
             run_atomic_pipe_write(root, hosted, optimize)
@@ -60,6 +61,19 @@ def check_libc_io(executable, root, python):
             header = Path(output["header"]).read_text()
             assert ("llmlang_c_current_errno(" not in header) == removed_symbol, header
     check_pthreads(executable, root, python, packages)
+
+
+def run_seek(root, output, optimize):
+    source = Path(__file__).with_name("fixtures") / "libc_seek.c"
+    level = "O3" if optimize else "O0"
+    binary = root / f"libc_seek_{level}"
+    with step("compiler", f"cc-libc-seek-{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror",
+            f"-{level}", "-include", output["header"], source, output["artifact"], "-o", binary,
+        ], check=True, timeout=30)
+    with step("command", f"run-libc-seek-{level}"):
+        subprocess.run([binary], cwd=root, check=True, timeout=10)
 
 
 def run_interrupted_io(root, output, optimize):
@@ -231,6 +245,9 @@ def author_independent(client, packages):
             if libc::close(1i32) != 0i32 || *slot != 45i32 { return 19; }
             if linux::syscalls::close(1i32) != -9i64 || *slot != 45i32 { return 20; }
             if libc::close(1i32) != -1i32 || *slot != 9i32 { return 21; }
+            *slot = 34i32;
+            if linux::syscalls::lseek(-1i32, 0i64, 1i32) != -9i64 || *slot != 34i32 { return 22; }
+            if libc::lseek(-1i32, 0i64, 1i32) != -1i64 || *slot != 9i32 { return 23; }
         }
         0
     }"""
@@ -248,8 +265,10 @@ def author_independent(client, packages):
     report = client.call("verify_workspace", scope(edited))["report"]["report"]
     assumed = {row["primitive"]: row["primitive_contract"]
                for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
-    for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write", "builtin__libc_linux_close"):
+    for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write",
+                      "builtin__libc_linux_close", "builtin__libc_linux_lseek"):
         assert assumed[primitive]["posix_cancellation_point"] is False, assumed
+    assert assumed["builtin__libc_linux_lseek"]["syscall_number"] == 8, assumed
     assert "builtin__libc_errno_location" in assumed, assumed
     return client.call("commit_workspace", scope(edited))
 
@@ -268,7 +287,7 @@ def run_hosted(root, output, optimize):
     library = Path(output["artifact"])
     assert set(output["exports"].values()) == {
         "llmlang_c_read", "llmlang_c_write", "llmlang_c_close", "llmlang_c_errno_location",
-        "llmlang_c_pthread_create", "llmlang_c_pthread_join",
+        "llmlang_c_lseek", "llmlang_c_pthread_create", "llmlang_c_pthread_join",
     }
     symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
     assert re.search(r"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+__llmlang_context_v1_errno_location\b",
