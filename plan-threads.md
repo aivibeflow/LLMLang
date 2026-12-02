@@ -242,6 +242,10 @@ sleep parks the computation and removes its timer registration when
 the computation is cancelled. The local executor fixture exercises
 zero and positive durations after a fresh package import.
 [Local tasks fixture](draft/build/server/tests/local_tasks_target.py)
+The handoff fixture sleeps on each worker while retaining task-local
+values. The native cancellation test waits for a registered timer on
+the destination before cancelling. It checks timer removal, one cleanup
+with the same task-local addresses, and a cancelled result after cleanup.
 
 ## T14. Implement movable stackful fibers on the initial target
 

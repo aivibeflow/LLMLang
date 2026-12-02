@@ -1972,13 +1972,18 @@ mod __llmlang_local_tasks {
                 owner: thread::ThreadId,
                 address: usize,
                 errno: i32,
+                local: (usize, i64),
             }
 
             impl Frame {
                 fn new(drops: Arc<AtomicUsize>, errno: i32) -> Self {
                     let slot = current_errno().expect("active task");
                     unsafe { *slot = errno };
-                    Self { drops, owner: thread::current().id(), address: slot.addr(), errno }
+                    let local = fiber_local_with_i64(|value| {
+                        *value = i64::from(errno);
+                        (std::ptr::from_mut(value).addr(), *value)
+                    }).unwrap();
+                    Self { drops, owner: thread::current().id(), address: slot.addr(), errno, local }
                 }
             }
 
@@ -1988,6 +1993,10 @@ mod __llmlang_local_tasks {
                     assert_eq!(thread::current().id(), self.owner);
                     assert_eq!(slot.addr(), self.address);
                     assert_eq!(unsafe { *slot }, self.errno);
+                    assert_eq!(
+                        fiber_local_with_i64(|value| (std::ptr::from_mut(value).addr(), *value)),
+                        Ok(self.local),
+                    );
                     self.drops.fetch_add(1, Ordering::Relaxed);
                 }
             }
@@ -1998,19 +2007,26 @@ mod __llmlang_local_tasks {
             let (release, proceed) = mpsc::channel();
             let timeout = Duration::from_secs(5);
             let result = task_run_movable_scope_i64(|scope| {
-                let parked_drops = Arc::clone(&parked_drops);
-                assert!(task_submit_movable_i64(scope, async move {
-                    let mut frame = Frame::new(parked_drops, 47);
+                let parked_probe = Arc::clone(&parked_drops);
+                let mut parked = task_submit_movable_child_i64(scope, async move {
+                    let mut frame = Frame::new(parked_probe, 47);
                     assert!(task_switch_worker().await);
                     assert_ne!(thread::current().id(), frame.owner);
                     frame.owner = thread::current().id();
-                    std::future::pending::<i64>().await
-                }));
+                    task_sleep_for(u32::MAX).await;
+                    panic!("cancelled destination sleep resumed");
+                }).unwrap();
+                let parked_view = task_movable_child_completion(&parked);
                 let deadline = Instant::now() + timeout;
                 loop {
                     let state = scope.queue.state.lock().unwrap();
-                    if state.slots[0].execution == Execution::Waiting {
-                        assert!(state.slots[0].worker == Worker::Destination);
+                    let slot = &state.slots[parked_view.task];
+                    if slot.execution == Execution::Waiting {
+                        assert!(slot.worker == Worker::Destination);
+                        assert_eq!(state.timers.len(), 1);
+                        let timer = state.timers.values().next().unwrap();
+                        assert_eq!(timer.task, parked_view.task);
+                        assert_eq!(timer.generation, slot.generation);
                         break;
                     }
                     drop(state);
@@ -2037,6 +2053,14 @@ mod __llmlang_local_tasks {
                 assert!(!task_submit_movable_i64(scope, async { panic!("closed scope") }));
                 assert_eq!(running_drops.load(Ordering::Relaxed), 0);
                 release.send(()).unwrap();
+                let deadline = Instant::now() + timeout;
+                while !task_completion_is_ready(&parked_view) {
+                    assert!(Instant::now() < deadline);
+                    thread::yield_now();
+                }
+                assert!(scope.queue.state.lock().unwrap().timers.is_empty());
+                assert_eq!(parked_drops.load(Ordering::Relaxed), 1);
+                assert_eq!(task_take_movable_result_i64(&mut parked), Ok(Some(None)));
                 13
             });
             assert_eq!(result, Some(13));
