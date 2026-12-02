@@ -26,6 +26,14 @@ pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
         "TaskCompletion" => parse_quote!(__llmlang_local_tasks::TaskCompletion),
         "TaskCompletionRef" => parse_quote!(&__llmlang_local_tasks::TaskCompletion),
         "Option<TaskCompletion>" => parse_quote!(Option<__llmlang_local_tasks::TaskCompletion>),
+        "MovableScopeRef" => parse_quote!(&__llmlang_local_tasks::MovableScope<'_>),
+        "MovableChildI64" => parse_quote!(__llmlang_local_tasks::MovableChildI64<'_>),
+        "Option<MovableChildI64>" => parse_quote!(Option<__llmlang_local_tasks::MovableChildI64<'_>>),
+        "MovableChildI64Ref" => parse_quote!(&__llmlang_local_tasks::MovableChildI64<'_>),
+        "MovableChildI64Mut" => parse_quote!(&mut __llmlang_local_tasks::MovableChildI64<'_>),
+        "Result<Option<Option<I64>>,TaskAlreadyJoined>" => {
+            parse_quote!(Result<Option<Option<i64>>, __llmlang_local_tasks::TaskAlreadyJoined>)
+        }
         "TaskPairOutcomeI64" => parse_quote!(__llmlang_local_tasks::TaskPairOutcomeI64),
         "Option<TaskPairOutcomeI64>" => {
             parse_quote!(Option<__llmlang_local_tasks::TaskPairOutcomeI64>)
@@ -99,6 +107,16 @@ impl Primitive {
                 "() -> Bool effects(suspends)",
                 "yield_once_and_resume_on_the_owning_os_thread",
             ),
+            "task_fiber_switch_worker" => (
+                "task_fiber_switch_worker", &[],
+                "() -> Bool effects(suspends, movable)",
+                "handoff_the_current_movable_fiber_to_one_checked_destination_worker",
+            ),
+            "task_run_movable_fiber_i64" => (
+                "task_run_movable_fiber_i64", &["entry"],
+                "(entry: FiberEntryI64) -> Option<I64>",
+                "drive_one_checked_movable_fiber",
+            ),
             "task_run_pair_i64" => (
                 "task_run_pair_i64", &["first", "second"],
                 "(first: ComputationI64, second: ComputationI64) -> Option<TaskPairI64>",
@@ -158,6 +176,41 @@ impl Primitive {
                 "task_run_movable_pair_i64", &["first", "second"],
                 "(first: ComputationI64, second: ComputationI64) -> Option<TaskPairI64>",
                 "admit_two_transferable_computations_and_drain_both_workers",
+            ),
+            "task_run_movable_scope_i64" => (
+                "task_run_movable_scope_i64", &["body"],
+                "(body: MovableScopeEntryI64) -> Option<I64>",
+                "run_scoped_admission_then_drain_and_join_both_workers",
+            ),
+            "task_submit_movable_i64" => (
+                "task_submit_movable_i64", &["scope", "task"],
+                "(scope: MovableScopeRef, task: ComputationI64) -> Bool",
+                "accept_owned_computation_while_scope_admission_is_open",
+            ),
+            "task_submit_movable_child_i64" => (
+                "task_submit_movable_child_i64", &["scope", "task"],
+                "(scope: MovableScopeRef, task: ComputationI64) -> Option<MovableChildI64>",
+                "admit_a_movable_child_and_return_one_scoped_result_handle",
+            ),
+            "task_movable_child_completion" => (
+                "task_movable_child_completion", &["child"],
+                "(child: MovableChildI64Ref) -> TaskCompletion",
+                "observe_movable_child_readiness_without_the_result",
+            ),
+            "task_take_movable_result_i64" => (
+                "task_take_movable_result_i64", &["child"],
+                "(child: MovableChildI64Mut) -> Result<Option<Option<I64>>,TaskAlreadyJoined>",
+                "take_the_terminal_movable_child_result_once",
+            ),
+            "task_close_movable_admission" => (
+                "task_close_movable_admission", &["scope"],
+                "(scope: MovableScopeRef) -> Bool",
+                "close_admission_without_discarding_accepted_work",
+            ),
+            "task_cancel_movable_scope" => (
+                "task_cancel_movable_scope", &["scope"],
+                "(scope: MovableScopeRef) -> Bool",
+                "close_movable_admission_and_request_child_cancellation",
             ),
             "task_switch_worker" => (
                 "task_switch_worker", &[],
@@ -223,15 +276,17 @@ impl Primitive {
                 | "task_run_pair_i64"
                 | "task_run_fiber_pair_i64"
                 | "task_run_cancellable_fiber_pair_i64"
+                | "task_run_movable_fiber_i64"
                 | "task_run_cancellable_pair_i64"
                 | "task_run_movable_i64"
                 | "task_run_movable_pair_i64"
+                | "task_run_movable_scope_i64"
         )
     }
 
     pub fn is_stackful(self) -> bool {
         self.name.starts_with("task_fiber_") || matches!(self.name,
-            "task_run_fiber_pair_i64" | "task_run_cancellable_fiber_pair_i64")
+            "task_run_fiber_pair_i64" | "task_run_cancellable_fiber_pair_i64" | "task_run_movable_fiber_i64")
     }
 
     pub fn is_local_task(self) -> bool {
@@ -246,6 +301,9 @@ impl Primitive {
             )));
         }
         match self.name {
+            "task_run_movable_scope_i64" if !matches!(arguments, [Some((1, _))]) => {
+                return Err(validation("movable scope requires a one-argument admission closure"));
+            }
             "task_offload_i64" | "task_offload_libc_i64" if arguments[0] != Some((0, true)) => {
                 return Err(validation(
                     "task offload requires a zero-argument move closure making one direct call",
@@ -291,6 +349,8 @@ impl Primitive {
             parse_quote!(__llmlang_local_tasks::task_offload_with_errno_i64(
                 #(#args),*, crate::__llmlang_errno_location
             ))
+        } else if self.name == "task_run_movable_fiber_i64" {
+            parse_quote!(unsafe { __llmlang_local_tasks::#operation(#(#args),*) })
         } else if self.is_local_task() {
             parse_quote!(__llmlang_local_tasks::#operation(#(#args),*))
         } else if self.is_pthread() {

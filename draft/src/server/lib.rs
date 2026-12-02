@@ -855,7 +855,7 @@ impl Server {
             {
                 return Err(validation("main requires an ordinary synchronous signature without an explicit unsafe requirement"));
             }
-            let shape = (kind, unsafe_call, associated_shape);
+            let shape = (kind, signature.is_movable_fiber(), unsafe_call, associated_shape);
             if kinds.insert((binding["version_hash"].as_str().unwrap(), interface_hash), shape.clone())
                 .is_some_and(|previous| previous != shape)
             {
