@@ -149,6 +149,11 @@ impl Primitive {
                 "(control: TaskCancelRef) -> Bool",
                 "observe_the_monotonic_cancellation_request",
             ),
+            "task_current_cancel_requested" => (
+                "task_current_cancel_requested", &[],
+                "() -> Option<Bool>",
+                "observe_the_current_tasks_monotonic_cancellation_request_without_settlement",
+            ),
             "task_completion" => (
                 "task_completion", &["control"],
                 "(control: TaskCancelRef) -> Option<TaskCompletion>",

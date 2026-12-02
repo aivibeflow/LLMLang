@@ -371,6 +371,17 @@ mod __llmlang_local_tasks {
         control.requested.get()
     }
 
+    #[cfg_attr(llmlang_stackful, inline(never))]
+    pub fn task_current_cancel_requested() -> Option<bool> {
+        if FOREIGN.get() {
+            return None;
+        }
+        // The interval guard keeps this task context alive through polling and cleanup.
+        let context = unsafe { ACTIVE_TASK.get()?.as_ref() };
+        let requested = context.queue.state.lock().unwrap().slots[context.task].cancel_requested;
+        Some(requested)
+    }
+
     pub fn task_completion(control: &TaskCancel) -> Option<TaskCompletion> {
         control.target.get().cloned()
     }

@@ -70,6 +70,7 @@ def author(client, builtin):
             if builtin::task_completion_is_ready(&completion) { return -4i64; }
             if !builtin::task_cancel(control) || builtin::task_cancel(control)
                 || !builtin::task_cancel_requested(control) { return -2i64; }
+            if builtin::task_current_cancel_requested() != Some(false) { return -7i64; }
             if builtin::task_completion_is_ready(&completion) { return -5i64; }
             builtin::task_completion_wait(&completion).await;
             if !builtin::task_completion_is_ready(&completion) { return -6i64; }
@@ -170,10 +171,31 @@ def author(client, builtin):
                 None => false,
             }
         }"""), *bind("cancel_cases"),
+        function("observe_own_cancellation", "async (control: TaskCancelRef) -> I64", """{
+            if builtin::task_current_cancel_requested() != Some(false) { return -1i64; }
+            if !builtin::task_cancel(control) || builtin::task_cancel(control) { return -2i64; }
+            if builtin::task_current_cancel_requested() != Some(true)
+                || builtin::task_current_cancel_requested() != Some(true) { return -3i64; }
+            71i64
+        }"""), *bind("observe_own_cancellation"),
+        function("query_cases", "() -> Bool", """{
+            if builtin::task_current_cancel_requested() != None { return false; }
+            let first = builtin::task_cancel_new();
+            let second = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &first, local_tasks::observe_own_cancellation(&first), &second, local_tasks::leaf(3i64)) {
+                Some(pair) => match (pair.first, pair.second) {
+                    (Some(71), Some(7)) => builtin::task_current_cancel_requested() == None,
+                    _ => false,
+                },
+                None => false,
+            }
+        }"""), *bind("query_cases"),
         function("main", "() -> ExitStatus", """{
             if !local_tasks::cancel_cases() { return 10; }
             if !local_tasks::wait_cases() { return 14; }
             if !local_tasks::deadline_cases() { return 15; }
+            if !local_tasks::query_cases() { return 16; }
             let state = builtin::atomic_new_i64(0i64);
             let _unpolled = local_tasks::left(&state, 99i64);
             let cold = local_tasks::left(&state, 37i64);
@@ -189,6 +211,7 @@ def author(client, builtin):
             }
         }"""), *bind("main"),
         function("foreign", "() -> Bool", """{
+            if builtin::task_current_cancel_requested() != None { return false; }
             let state = builtin::atomic_new_i64(0i64);
             match builtin::task_run_pair_i64(local_tasks::left(&state, 37i64), local_tasks::right(&state)) {
                 None => builtin::atomic_load_i64(&state, SeqCst) == 0i64,
@@ -218,6 +241,7 @@ def author(client, builtin):
     assert set(tasks) == {
         "builtin__task_run_pair_i64", "builtin__task_yield", "builtin__task_cancel_new",
         "builtin__task_cancel", "builtin__task_cancel_requested", "builtin__task_run_cancellable_pair_i64",
+        "builtin__task_current_cancel_requested",
         "builtin__task_completion", "builtin__task_completion_is_ready", "builtin__task_completion_wait",
         "builtin__task_completion_wait_for", "builtin__task_sleep_for",
     }, tasks

@@ -156,6 +156,9 @@ one scoped child handle. The handoff fixture checks that a parked child
 settles as cancelled, a sibling keeps its normal outcome, and admission
 stays open. The native harness keeps cleanup pending while it verifies
 that the request leaves the exclusive result claim intact.
+The hosted current-task query reads that request inside the active interval.
+The local and movable fixtures observe a request and still return a normal
+result. The hosted C callback fixture checks refusal in a foreign frame.
 
 ## T11. Implement FLS and the shared `errno` context
 

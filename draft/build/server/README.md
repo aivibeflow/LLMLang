@@ -930,6 +930,12 @@ request or a terminal child returns `false`. A parked child wakes for
 cleanup; a running poll may still return normally. The scoped handle keeps
 its exclusive result claim, and the scope remains open to new submissions.
 
+`builtin::task_current_cancel_requested()` reads the active task's request
+as `Some(false)` or `Some(true)`. The request stays set once recorded.
+Calling outside a task or from a foreign frame returns `None`. The query
+neither parks nor exits the task. An active poll can observe the request and
+still finish with its ordinary return value.
+
 A same-executor asynchronous join needs a scope body that the dispatcher
 can suspend and resume as the parent task. The current callback is
 synchronous. The current submission path accepts `Send + 'static` frames,

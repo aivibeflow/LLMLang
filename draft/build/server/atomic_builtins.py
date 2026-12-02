@@ -78,6 +78,7 @@ def hosted_thread_wrappers():
     yield ("task_cancel_new", "() -> TaskCancel", "{ builtin__task_cancel_new() }")
     yield ("task_cancel", "(control: TaskCancelRef) -> Bool", "{ builtin__task_cancel(control) }")
     yield ("task_cancel_requested", "(control: TaskCancelRef) -> Bool", "{ builtin__task_cancel_requested(control) }")
+    yield ("task_current_cancel_requested", "() -> Option<Bool>", "{ builtin__task_current_cancel_requested() }")
     yield ("task_completion", "(control: TaskCancelRef) -> Option<TaskCompletion>",
            "{ builtin__task_completion(control) }")
     yield ("task_completion_is_ready", "(completion: TaskCompletionRef) -> Bool",
@@ -146,7 +147,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         version += "-fls.1"
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     if host_threads:
-        version += "-completion-wait.2"
+        version += "-completion-wait.2-cancel-query.1"
     plain = {"local": "plain"}
     operations = [
         {"op": "set_version", "version": version, "expected_version": None},
