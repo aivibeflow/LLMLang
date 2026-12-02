@@ -172,6 +172,14 @@ def check_composed_constructor(executable, root, python):
             ("deep_transition_violation", "0i64", "0i64", "self.left.branch.base.amount = 0i64", "REJECTED", []),
             ("deep_transition_pair", "0i64", "0i64", "self.left.branch.base.amount = 1i64", "VERIFIED", None),
             ("deep_transition_pair_violation", "0i64", "0i64", "self.left.branch.base.amount = 0i64", "REJECTED", []),
+            ("deep_transition_alias", "0i64", "0i64", "let slot = &mut self.left.branch.base.amount; *slot = 1i64",
+             "VERIFIED", None),
+            ("deep_alias_component", "0i64", "0i64", "let slot = &mut self.left.branch.base.amount; *slot = -1i64",
+             "REJECTED", ["left", "branch", "base"]),
+            ("deep_alias_reborrow", "0i64", "0i64",
+             "let slot = &mut self.left.branch.base.amount; let other = &mut *slot; *other = 1i64",
+             "UNSUPPORTED", None),
+            ("alias_embedded", "0i64", "0i64", "let slot = &mut self.left.amount; *slot = 1i64", "UNSUPPORTED", None),
         ):
             name = f"composed_constructor_{variant}"
             workspace = client.call("create_package", {"name": name, "language_version": EDITION})

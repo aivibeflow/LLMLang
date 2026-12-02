@@ -154,7 +154,7 @@ pub(super) fn composed_construction(
     Ok((!jobs.is_empty()).then_some(jobs))
 }
 
-/// Model one direct nested I64 write, with no calls, aliases or local state.
+/// Model one nested I64 literal write, directly or through one local parent-field borrow.
 pub(super) fn composed_mutation(
     package: &Package,
     implementation: &str,
@@ -182,10 +182,10 @@ pub(super) fn composed_mutation(
     }
     let Some(body) = row["canonical_body"].as_str().and_then(|source| syn::parse_str::<syn::Block>(source).ok())
     else { return Ok(None) };
-    let [Stmt::Expr(Expr::Assign(write), _)] = body.stmts.as_slice() else { return Ok(None) };
-    let Some(write_path) = composed_write_path(package, root, &write.left)? else { return Ok(None) };
-    let Some(value) = literal("I64", &write.right) else { return Ok(None) };
-    if checks.iter().any(|check| check["rule_kind"] == "transition")
+    let Some((place, rhs, through_alias)) = composed_assignment(&body.stmts) else { return Ok(None) };
+    let Some(write_path) = composed_write_path(package, root, place)? else { return Ok(None) };
+    let Some(value) = literal("I64", rhs) else { return Ok(None) };
+    if (through_alias || checks.iter().any(|check| check["rule_kind"] == "transition"))
         && !native_record::declaration(package, root)?.parents.iter().any(|parent| parent.name == write_path[0])
     {
         return Ok(None);
@@ -215,6 +215,26 @@ pub(super) fn composed_mutation(
         "signature": {"roles": []},
         "composed_mutation": {"scopes": scopes, "write": write_path, "value": value},
     })))
+}
+
+fn composed_assignment(statements: &[Stmt]) -> Option<(&Expr, &Expr, bool)> {
+    match statements {
+        [Stmt::Expr(Expr::Assign(write), _)] => Some((&write.left, &write.right, false)),
+        [Stmt::Local(local), Stmt::Expr(Expr::Assign(write), _)] => {
+            let Pat::Ident(binding) = &local.pat else { return None };
+            let initializer = local.init.as_ref()?;
+            let Expr::Reference(reference) = initializer.expr.as_ref() else { return None };
+            if binding.ident == "self" || binding.by_ref.is_some() || binding.mutability.is_some()
+                || binding.subpat.is_some() || initializer.diverge.is_some()
+                || reference.mutability.is_none() || dereference(&write.left)? != binding.ident.to_string()
+            {
+                return None;
+            }
+            // Borrowing the place has no state effect and this shape has no other uses of the loan.
+            Some((&reference.expr, &write.right, true))
+        }
+        _ => None,
+    }
 }
 
 fn composed_write_path(package: &Package, root: &str, expression: &Expr) -> Result<Option<Vec<String>>> {
