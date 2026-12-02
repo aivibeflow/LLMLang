@@ -201,6 +201,19 @@ class MemoryModelTest(unittest.TestCase):
             actual = {(w.mo, w.rf, w.observations) for w in explore(fixture)}
             self.assertEqual(actual, sc_interleavings(fixture), fixture)
 
+    def test_read_source_search_respects_thread_order_before_the_candidate_bound(self):
+        x = (atomic("x"),)
+        writes = tuple(Store(f"write{index}", "x", 1, R) for index in range(3))
+        groups = [tuple(Load(f"read{group}_{index}", "x", R) for index in range(2))
+                  for group in range(4)]
+        thread = (*groups[0], writes[0], *groups[1], writes[1], *groups[2], writes[2], *groups[3])
+        fixture = Fixture(x, (thread,))
+        witness, = explore(fixture)
+        expected = tuple((read.name, source) for readers, source in
+                         zip(groups, ("init:x", *(write.name for write in writes)), strict=True)
+                         for read in readers)
+        self.assertEqual(witness.rf, expected)
+
     def test_four_coherence_constraints_and_equal_values(self):
         x = (atomic("x"),)
         first = Store("first", "x", 1, R)

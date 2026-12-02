@@ -630,7 +630,22 @@ def describe_value(model, value):
     return {"type": value.kind, "bits": f"0x{encoding:0{width // 4}x}"}
 
 
-def run_job(job, action, deadline):
+class ObservedModel:
+    def __init__(self, expressions, values):
+        self.values = {}
+        for expression, value in zip(expressions, values, strict=True):
+            if isinstance(value, bool):
+                value = z3.BoolVal(value)
+            else:
+                base = 16 if value.startswith("#x") else 2
+                value = z3.BitVecVal(int(value[2:], base), expression.size())
+            self.values[expression.sexpr()] = value
+
+    def eval(self, expression, *, model_completion):
+        return self.values[expression.sexpr()]
+
+
+def run_job(job, action, deadline, tools_runner=None, solver_profile=None):
     row = {field: job[field] for field in (
         "implementation_hash", "contract_hash", "provided_contract_hash", "kind",
     )}
@@ -671,13 +686,36 @@ def run_job(job, action, deadline):
     except (TimeoutError, RecursionError) as error:
         return dict(row, status="UNKNOWN", diagnostic=str(error))
 
-    def query(*terms):
+    def query(*terms, observe=()):
         remaining = int((deadline - time.monotonic()) * 1000)
         if remaining <= 0:
             return z3.unknown, "floating-point verification deadline exceeded"
         solver = z3.Solver()
         solver.set(timeout=min(remaining, 5000))
         solver.add(*body.constraints, *terms)
+        if tools_runner is not None:
+            expressions = []
+            symbols = []
+            by_expression = {}
+            for expression in observe:
+                key = expression.sexpr()
+                if key not in by_expression:
+                    alias = z3.Const(f"llmlang_model_{len(expressions)}", expression.sort())
+                    by_expression[key] = alias
+                    expressions.append(expression)
+                    symbols.append(alias.sexpr())
+                    solver.add(alias == expression)
+            result = tools_runner(
+                "smt", assertions=solver.sexpr(), symbols=symbols,
+                timeout_ms=min(remaining, 5000), profile=solver_profile,
+            )
+            if result["status"] == "sat":
+                return z3.sat, ObservedModel(expressions, result["values"])
+            if result["status"] == "unsat":
+                return z3.unsat, None
+            if result["status"] == "unknown":
+                return z3.unknown, result["reason"]
+            raise ValueError("the Rust solver returned an invalid SMT verdict")
         with run_timing.step("solver", "Z3"):
             status = solver.check()
         if status == z3.unknown:
@@ -696,7 +734,12 @@ def run_job(job, action, deadline):
                         diagnostic=f"the {domain} contract has no admissible inputs")
 
     def prove(assumptions, guarantee, failure, values, rule=None, call=None):
-        status, detail = query(assumptions, z3.Not(guarantee))
+        observed = [value.bits for value in values.values()]
+        for _, path, value in body.observations:
+            observed.extend((path, value.bits, is_nan(value), is_finite(value)))
+        if call is not None:
+            observed.extend(value.bits for value in call[1].values())
+        status, detail = query(assumptions, z3.Not(guarantee), observe=observed)
         if status == z3.unknown:
             return dict(row, status="UNKNOWN", diagnostic=detail)
         if status == z3.sat:
@@ -752,8 +795,11 @@ def run_job(job, action, deadline):
     return dict(row, status="VERIFIED")
 
 
-def run(jobs, action, cache=None):
+def run(jobs, action, cache=None, tools_runner=None, solver_profile=None):
     toolchain = z3_toolchain(z3) if cache is not None and action == "verify" else None
+    if tools_runner is not None and toolchain is not None:
+        native = solver_profile["fingerprint"]
+        toolchain = [toolchain, native] if native is not None else None
     deadline = time.monotonic() + 30
     checks = []
     for job in jobs:
@@ -763,7 +809,7 @@ def run(jobs, action, cache=None):
             checks.append(dict(previous, reused=True))
             continue
         try:
-            result = run_job(job, action, deadline)
+            result = run_job(job, action, deadline, tools_runner, solver_profile)
         except (ValueError, z3.Z3Exception) as error:
             raise ValueError(
                 f"floating contract {job['contract_hash']} on {job['implementation_hash']}: {error}"

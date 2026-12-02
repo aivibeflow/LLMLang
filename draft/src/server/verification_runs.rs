@@ -468,11 +468,7 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
     let mut result = json!({"server": server_digest()?, "sources": sources,
         "scalar_tools": report["tools"], "floating_solver": report["floating_solver"]});
     if let Some(solver) = report.get("state_solver") {
-        if server.native_scalar {
-            let state = server.state_solver.lock()
-                .map_err(|_| super::ServerError::new("ToolError", "state solver lock failed"))?;
-            result["state_toolchain"] = json!(state.as_ref().and_then(|solver| solver.fingerprint.as_ref()));
-        } else {
+        if !server.native_scalar {
             result["sources"]["state.py"] = json!(file_digest(&support.join("state.py"))?);
         }
         result["state_solver"] = solver.clone();
@@ -481,6 +477,11 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
         for name in ["concurrency_verification.py", "memory_model.py"] {
             result["sources"][name] = json!(file_digest(&server.backend.with_file_name(name))?);
         }
+    }
+    if server.native_scalar && (report.get("state_solver").is_some() || report.get("floating_solver").is_some()) {
+        let state = server.state_solver.lock()
+            .map_err(|_| super::ServerError::new("ToolError", "Z3 solver lock failed"))?;
+        result["z3_toolchain"] = json!(state.as_ref().and_then(|solver| solver.fingerprint.as_ref()));
     }
     Ok(result)
 }

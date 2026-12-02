@@ -33,15 +33,17 @@ the token share the server OS user's authority and workspace access. Package
 and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
-The server creates its state directory if it is missing.
-`--python` selects the interpreter used by the verifier. By default Rust
-prepares scalar source and contract inputs and assembles verification reports.
-State compatibility, construction and mutation proofs use a Rust-supervised
-Z3 SMT-LIB session. The server locates Z3 through the `Z3` environment variable
-or the `z3` executable on `PATH`. The [solver worker](scalar_solver.py) handles
-scalar function and floating-point verification. Use `--solver-worker` to locate the worker in a
-deployed checkout. Use `--backend` for an external backend that implements
-the original package JSON interface.
+The server creates its state directory if it is missing. The default Rust
+backend checks integer and Boolean contracts with Boogie and Z3, replays
+counterexamples, and stores receipts for successful procedures. State
+compatibility, construction and mutation proofs use a Rust-supervised Z3
+SMT-LIB session. The server locates the tools through `BOOGIE`, `Z3`, or
+`PATH`. The [Python worker](scalar_solver.py) prepares floating-point formulas
+and interprets models returned by the Rust-supervised Z3 session. The worker
+also checks the bounded hosted concurrency profile. Use `--solver-worker`
+to locate the worker and `--python` to choose its interpreter.
+Use `--backend` for an external backend implementing the original package JSON
+interface.
 
 ### Integration run timings
 
@@ -626,10 +628,15 @@ This publishes the exact kernel and errno primitives, the
 declarations are scoped to Linux x86-64.
 
 Pin the published `libc` snapshot to call `libc::read`, `libc::write`,
-or `libc::errno_location` from an unsafe block. `linux.syscalls`
+`libc::close`, or `libc::errno_location` from an unsafe block. `linux.syscalls`
 returns the raw kernel value. The libc bodies convert a negative result
 to positive `errno` and return `-1`. Success, including a short
 transfer or EOF, preserves `errno`.
+
+The Linux `close` adapter issues one syscall. Linux releases a valid
+descriptor even if the operation reports `EINTR` or a late I/O error.
+The adapter exposes that error without retrying the descriptor number.
+[Linux close semantics](https://man7.org/linux/man-pages/man2/close.2.html)
 
 Use `libc::errno_get()` and `libc::errno_set(value)` to read and write
 the current slot without exposing a pointer. In an artifact that runs
@@ -640,7 +647,7 @@ slot. All three accessors select the same storage. A raw pointer from
 `errno_location` is valid only in its originating live context.
 
 Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
-generated header provides `llmlang_c_read`, `llmlang_c_write`, and
+generated header provides `llmlang_c_read`, `llmlang_c_write`, `llmlang_c_close`, and
 `llmlang_c_errno_location`, together with the `LLMLANG_ERRNO` lvalue.
 Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header
 and after including system headers to use `errno` for the same slot.
@@ -950,8 +957,17 @@ lifetime changes remain pending.
 The server extracts one straight-line `thread_run_scoped_i64` call over
 separately declared local `I64` atomic cells for an ordinary result
 guarantee, with at most six atomic events in the two threads. It checks
-named loads and literal stores, the child's checked result arithmetic,
-and the declared start-failure value.
+named loads, literal stores, relaxed fetch-add with a literal delta,
+strong and weak compare exchange with literal operands and a discarded
+return value, standalone release and acquire fences, the child's checked
+result arithmetic, and the declared start-failure value. Fetch-add wraps
+at 64 bits and a named result observes the immediately preceding write
+in modification order. A successful comparison adds one RMW to
+modification order. A mismatched or spuriously failing comparison uses
+its failure ordering, and its witness records the read without a write.
+The model derives fence synchronization through the publication
+read-from link and retains each fence's position in the thread. The source
+verifier supports the Release and Acquire fence orders.
 This proof depends on the exact selected Linux x86-64 primitive bindings.
 A rejected guarantee reports the model's exact read-from witness. Other
 source shapes require a supported model to pass the verification gate.

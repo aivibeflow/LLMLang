@@ -290,6 +290,21 @@ def _synchronization(events, sb, mo, rf, rank, supplied):
     return sync
 
 
+def _read_sources(reader, event, order, rank, sb):
+    if event.rmw:
+        return (order[rank[reader] - 1],)
+    # Sequenced-before implies happens-before. In modification order, a
+    # load's source is at or after every write sequenced before the load,
+    # and strictly before every write sequenced after the load.
+    lower, upper = 0, len(order)
+    for position, writer in enumerate(order):
+        if (writer, reader) in sb:
+            lower = position
+        elif (reader, writer) in sb:
+            upper = min(upper, position)
+    return order[lower:upper]
+
+
 def _coherent(events, hb, rank, rf):
     for first, second in hb:
         a, b = events[first], events[second]
@@ -503,7 +518,7 @@ def explore(fixture: Fixture) -> tuple[Witness, ...]:
             for name in reads:
                 event = events[name]
                 order = mo[event.location.name]
-                choices.append((order[rank[name] - 1],) if event.rmw else order)
+                choices.append(_read_sources(name, event, order, rank, sb))
             for sources in product(*choices):
                 candidates += 1
                 if candidates > MAX_CANDIDATES:
