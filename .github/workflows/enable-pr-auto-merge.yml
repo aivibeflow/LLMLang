@@ -4,9 +4,6 @@ on:
   pull_request_target:
     types:
       - opened
-      - reopened
-      - synchronize
-      - ready_for_review
 
 permissions:
   contents: write
@@ -18,8 +15,7 @@ concurrency:
 
 jobs:
   enable-auto-merge:
-    # GitHub does not merge draft PRs. The ready_for_review event will
-    # run this job as soon as a draft is marked ready.
+    # Skip pull requests opened as drafts.
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
