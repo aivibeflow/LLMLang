@@ -77,7 +77,11 @@ def author(client, builtin):
         }"""), *bind("cancel_peer"),
         function("move_at_depth", "(depth: I64, input: I64) -> I64 effects(suspends, movable)", """{
             if depth == 0i64 {
-                let value = input * 3i64 - 2i64;
+                let calculated = input * 3i64 - 2i64;
+                let value = {
+                    let borrowed = &calculated;
+                    *borrowed
+                };
                 let positive = value > 0i64;
                 if builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_wait_cancel() && !builtin::task_fiber_wait_cancel_forced()
@@ -255,6 +259,30 @@ def author(client, builtin):
                 && builtin::task_fiber_yield() { *borrowed } else { -100i64 }
         }""",
          "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-block-escape", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let escaped = {
+                let borrowed = &input;
+                borrowed
+            };
+            builtin::task_fiber_switch_worker();
+            *escaped
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-block-live-call", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let value = {
+                let borrowed = &input;
+                builtin::task_fiber_yield();
+                *borrowed
+            };
+            value
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-block-after-yield", "(input: I64) -> I64 effects(suspends, movable)", """{
+            builtin::task_fiber_yield();
+            let value = {
+                let borrowed = &input;
+                *borrowed
+            };
+            value
+        }""", "movable fiber frames require scalar locals and direct calls"),
     ):
         bad = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], edited["revision"], label, [

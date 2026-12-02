@@ -1428,16 +1428,47 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         return Err(validation("movable fiber frames require scalar parameters and results"));
     }
 
-    struct Scalars(bool);
+    fn scoped_scalar_read(block: &syn::ExprBlock) -> bool {
+        let [syn::Stmt::Local(local), syn::Stmt::Expr(Expr::Unary(read), None)] =
+            block.block.stmts.as_slice() else {
+            return false;
+        };
+        let (syn::Pat::Ident(binding), Some(init), syn::UnOp::Deref(_)) =
+            (&local.pat, &local.init, &read.op) else {
+            return false;
+        };
+        let (Expr::Reference(borrow), Expr::Path(use_ref)) =
+            (init.expr.as_ref(), read.expr.as_ref()) else {
+            return false;
+        };
+        matches!(borrow.expr.as_ref(), Expr::Path(origin)
+            if origin.attrs.is_empty() && origin.qself.is_none() && origin.path.get_ident().is_some())
+            && block.attrs.is_empty() && block.label.is_none()
+            && local.attrs.is_empty() && init.diverge.is_none()
+            && binding.attrs.is_empty() && binding.by_ref.is_none()
+            && binding.mutability.is_none() && binding.subpat.is_none()
+            && borrow.attrs.is_empty() && borrow.mutability.is_none()
+            && read.attrs.is_empty() && use_ref.attrs.is_empty() && use_ref.qself.is_none()
+            && use_ref.path.is_ident(&binding.ident)
+    }
+
+    struct Scalars {
+        valid: bool,
+        seen_call: bool,
+    }
 
     impl VisitMut for Scalars {
         fn visit_expr_mut(&mut self, expr: &mut Expr) {
             match expr {
+                // The only reference admitted here is created and consumed within
+                // two call-free statements. The rest of the frame remains scalar.
+                Expr::Block(block) if !self.seen_call && scoped_scalar_read(block) => return,
                 Expr::Call(call) => {
-                    let Expr::Path(path) = call.func.as_ref() else { self.0 = false; return };
+                    self.seen_call = true;
+                    let Expr::Path(path) = call.func.as_ref() else { self.valid = false; return };
                     let exact = path.path.is_ident("call");
                     if path.qself.is_some() || !exact && path.path.segments.len() == 1 {
-                        self.0 = false;
+                        self.valid = false;
                         return;
                     }
                     for argument in call.args.iter_mut().skip(if exact { 2 } else { 0 }) {
@@ -1451,20 +1482,20 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                 Expr::Unary(unary) if matches!(unary.op, syn::UnOp::Neg(_) | syn::UnOp::Not(_)) => {}
                 Expr::Binary(_) | Expr::Block(_) | Expr::Group(_) | Expr::If(_) | Expr::Paren(_)
                 | Expr::Return(_) => {}
-                _ => { self.0 = false; return; }
+                _ => { self.valid = false; return; }
             }
             visit_mut::visit_expr_mut(self, expr);
         }
 
         fn visit_pat_mut(&mut self, pattern: &mut syn::Pat) {
-            self.0 &= matches!(pattern, syn::Pat::Wild(_)) || matches!(pattern, syn::Pat::Ident(binding)
+            self.valid &= matches!(pattern, syn::Pat::Wild(_)) || matches!(pattern, syn::Pat::Ident(binding)
                 if binding.by_ref.is_none() && binding.subpat.is_none());
         }
     }
 
-    let mut scalars = Scalars(true);
+    let mut scalars = Scalars { valid: true, seen_call: false };
     scalars.visit_block_mut(body);
-    if !scalars.0 {
+    if !scalars.valid {
         return Err(validation("movable fiber frames require scalar locals and direct calls"));
     }
     Ok(())
