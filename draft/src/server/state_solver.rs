@@ -425,26 +425,33 @@ fn evaluate_mutation(
         Ok(())
     };
     let mut after = before.clone();
+    let mut locals = BTreeMap::new();
     let mut writes = Vec::new();
     let mut reads = Vec::new();
     for (index, assignment) in list(&mutation["steps"])?.iter().enumerate() {
-        let old = after.clone();
+        let value = &assignment["value"];
+        let assigned = if let Some(literal) = value.get("literal") {
+            constant(literal)?
+        } else if let Some(field) = value.get("field") {
+            value_at(&after, text(field)?)?
+        } else if let Some(local) = value.get("local") {
+            value_at(&locals, text(local)?)?
+        } else {
+            value_at(&arguments, text(&value["parameter"])?)?
+        };
+        let footprint = list(&assignment["reads"])?;
+        reads.extend_from_slice(footprint);
+        if let Some(local) = assignment.get("bind_local") {
+            locals.insert(text(local)?.to_owned(), assigned);
+            continue;
+        }
         let write = &assignment["write"];
         let [field] = list(write)? else {
             return Err(invalid("state assignment requires one scalar field"));
         };
-        let value = &assignment["value"];
-        let value = if let Some(literal) = value.get("literal") {
-            constant(literal)?
-        } else if let Some(field) = value.get("field") {
-            value_at(&old, text(field)?)?
-        } else {
-            value_at(&arguments, text(&value["parameter"])?)?
-        };
-        after.insert(text(field)?.into(), value);
+        let old = after.clone();
+        after.insert(text(field)?.into(), assigned);
         writes.push(write.clone());
-        let footprint = list(&assignment["reads"])?;
-        reads.extend_from_slice(footprint);
         boundary(
             "write",
             &old,
