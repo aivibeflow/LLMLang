@@ -55,6 +55,16 @@ pub fn managed_read_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
     }))
 }
 
+/// The optional owned result of a closed managed-region admission.
+pub fn managed_option_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
+    let Some(value) = kind.get("option") else { return Ok(None) };
+    let Some(handle) = managed_read_type(value)? else { return Ok(None) };
+    if kind.as_object().is_none_or(|fields| fields.len() != 1) || !handle.owned {
+        return Err(invalid("a managed optional result requires one owned region type"));
+    }
+    Ok(Some(handle))
+}
+
 fn contains_managed_region(kind: &Value) -> bool {
     match kind {
         Value::Object(fields) => fields.contains_key("managed_region")
@@ -525,15 +535,11 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         .as_array()
         .expect("canonical parameters");
     if contains_managed_region(typed) {
-        let [parameter] = parameters.as_slice() else {
-            return Err(invalid("a managed projection requires one exact region parameter"));
-        };
         let invalid_projection = || invalid(
             "a managed region read requires a synchronous projection of one region to a scalar or record",
         );
-        let Some(handle) = managed_read_type(&parameter["type"])? else {
-            return Err(invalid_projection());
-        };
+        let result = &typed["result"];
+        let factory = managed_option_type(result)?.is_some();
         if manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION
             || typed.get("callable_kind").is_some()
             || typed.get("type_parameters").is_some()
@@ -541,21 +547,32 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         {
             return Err(invalid_projection());
         }
-        let result = &typed["result"];
-        if managed_read_type(result)?.is_some() {
-            if !handle.owned {
-                return Err(invalid_projection());
-            }
-            if result != &parameter["type"] {
-                return Err(invalid("a managed result requires an identical owned region parameter"));
+        if factory {
+            if !parameters.is_empty() {
+                return Err(invalid("a managed region factory takes no parameters"));
             }
         } else {
-            let scalar = matches!(result.as_str(), Some("I64" | "U64" | "Bool"));
-            if handle.owned && !scalar {
-                return Err(invalid("a managed region read with an owned handle must return a scalar"));
-            }
-            if !scalar && result.get("struct_impl_hash").is_none() {
+            let [parameter] = parameters.as_slice() else {
+                return Err(invalid("a managed projection requires one exact region parameter"));
+            };
+            let Some(handle) = managed_read_type(&parameter["type"])? else {
                 return Err(invalid_projection());
+            };
+            if managed_read_type(result)?.is_some() {
+                if !handle.owned {
+                    return Err(invalid_projection());
+                }
+                if result != &parameter["type"] {
+                    return Err(invalid("a managed result requires an identical owned region parameter"));
+                }
+            } else {
+                let scalar = matches!(result.as_str(), Some("I64" | "U64" | "Bool"));
+                if handle.owned && !scalar {
+                    return Err(invalid("a managed region read with an owned handle must return a scalar"));
+                }
+                if !scalar && result.get("struct_impl_hash").is_none() {
+                    return Err(invalid_projection());
+                }
             }
         }
     }

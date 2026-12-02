@@ -328,3 +328,114 @@ def check_region_package_reads(executable, root, python):
                 }, succeeds=False)
             assert failure["code"] == "BuildFailed" and "is private" in failure["message"], failure
     assert [package_bytes(package) for package in snapshots] == original
+
+
+def check_region_factory(executable, root, python):
+    factory_name = "package_region_factory"
+
+    with server(executable, root / "managed-factory-author", python) as client:
+        records, ids = author_reader(client)
+        workspace = client.call("create_package", {"name": factory_name, "language_version": EDITION})
+        own = json.loads(managed_argument(ids, "owned"))
+        option = json.dumps({"option": own}, sort_keys=True, separators=(",", ":"))
+        signature = f"() -> {option}"
+
+        def admission(right="4i64", domain="domain", revision="record", record="Ledger", mapping=ROLES):
+            pairs = ", ".join(f'("{role}", "{member}")' for role, member in mapping.items())
+            return f'''{{ region_admit("{ids[domain]}", "{ids[revision]}", record::{OWNER}::{record} {{
+                left: record::{OWNER}::Account {{ balance: 9i64 }},
+                right: record::{OWNER}::Account {{ balance: {right} }},
+                spare: record::{OWNER}::Account {{ balance: 77i64 }},
+            }}, [{pairs}]) }}'''
+
+        changes = [
+            version("1"), PLAIN,
+            {"op": "pin_dependency", "name": OWNER, "version": records["version"], "expected_version": None},
+        ]
+        make = function("make", signature, admission())
+        publish_make = publish_as("make")
+        c_export = {"op": "put_export", "interface": local("make_api"),
+                    "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_region_factory"}}
+        for label, operations, message in (
+            ("role-mapping", [function("make", signature, admission(mapping=SWAPPED))], "exact domain, record"),
+            ("domain", [function("make", signature, admission(domain="different_domain"))], "exact domain, record"),
+            ("record", [function("make", signature, admission(revision="similar", record="SimilarLedger"))],
+             "exact domain, record"),
+            ("computed-candidate", [function("make", signature, admission(right="2i64 + 2i64"))],
+             "directly admit a complete I64 literal"),
+            ("parameter", [function("make", f"(input: I64) -> {option}", admission())],
+             "factory takes no parameters"),
+            ("C-export", [make, *publish_make, c_export], "no supported C export representation"),
+        ):
+            with run_timing.step("scenario", f"reject factory {label}"):
+                denied = client.call("apply_change_set", apply_request(
+                    workspace["workspace_id"], 0, label, [*changes, *operations],
+                ), succeeds=False)
+            assert message in denied["message"], denied
+
+        edited = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], 0, "factory", [
+                *changes, make, *publish_make,
+                function("refuse", signature, admission(right="3i64")), *publish_as("refuse"),
+            ],
+        ))
+        factory_ids = edited["identities"]
+        node = read_object(client, f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{factory_ids['make']}")
+        signature_hash = node["row"]["function_signature_hash"]
+        factory = client.call("commit_workspace", scope(edited))
+
+        def consumer(raw):
+            name = "managed_factory_raw" if raw else "managed_factory_use"
+            workspace = client.call("create_package", {"name": name, "language_version": EDITION})
+            use = ("{ let _hidden = region.published; 0 }" if raw else
+                   f"if {OWNER}::read_owned(region) == 9i64 {{ 0 }} else {{ 1 }}")
+            body = f"""{{ if let Some(_) = {factory_name}::refuse() {{ return 2; }}
+                match {factory_name}::make() {{ Some(region) => {use}, None => 3 }}
+            }}"""
+            edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "consumer", [
+                version("1"), PLAIN,
+                {"op": "pin_dependency", "name": OWNER, "version": records["version"], "expected_version": None},
+                {"op": "pin_dependency", "name": factory_name, "version": factory["version"], "expected_version": None},
+                function("main", "() -> ExitStatus", body), *publish_as("main"),
+            ]))
+            return client.call("commit_workspace", scope(edited)), edited["identities"]["main"]
+
+        accepted, entry = consumer(False)
+        hidden, _ = consumer(True)
+
+    snapshots = [records, factory, accepted, hidden]
+    original = [package_bytes(package) for package in snapshots]
+    with server(executable, root / "managed-factory-import", python) as client:
+        with run_timing.step("scenario", "managed factory fresh import"):
+            for package in snapshots:
+                imported = client.call("import_package", {"path": package["package_path"]})
+                assert imported["snapshot_id"] == package["snapshot_id"], imported
+        uri = f"llmlang://snapshot/{accepted['snapshot_id']}/object"
+        signature_row = read_object(client, f"{uri}/function_signatures/{signature_hash}")
+        assert signature_row["row"]["function_signature_content"] == signature, signature_row
+        for relation, pin in (("ManagedDomain", "domain"), ("Structure", "record")):
+            assert any(edge["relation"] == relation and edge["uri"].endswith(ids[pin])
+                       for edge in signature_row["outgoing"]), signature_row
+        node = read_object(client, f"{uri}/functions/{entry}")
+        assert {edge["uri"].rsplit("/", 1)[-1] for edge in node["outgoing"] if edge["relation"] == "Callee"} == {
+            factory_ids["make"], factory_ids["refuse"], ids["read_owned"],
+        }, node
+
+        for level in (0, 3):
+            with run_timing.step("scenario", f"managed factory library build O{level}"):
+                library = client.call("build_package", {
+                    "snapshot_id": factory["snapshot_id"], "target": "linux-x86_64", "optimize": level == 3,
+                })
+            assert set(library["exports"]) == {f"{factory_name}.make", f"{factory_name}.refuse"}, library
+            with run_timing.step("scenario", f"managed factory consumer build O{level}"):
+                built = client.call("build_package", {
+                    "snapshot_id": accepted["snapshot_id"], "target": "linux-x86_64", "optimize": level == 3,
+                })
+            with run_timing.step("scenario", f"managed factory some and none execution O{level}"):
+                subprocess.run([built["artifact"]], check=True, timeout=10)
+        with run_timing.step("scenario", "reject raw field of factory handle"):
+            failure = client.call("build_package", {
+                "snapshot_id": hidden["snapshot_id"], "target": "linux-x86_64",
+            }, succeeds=False)
+        assert failure["code"] == "BuildFailed" and "is private" in failure["message"], failure
+    assert [package_bytes(package) for package in snapshots] == original

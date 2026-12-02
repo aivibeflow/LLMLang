@@ -78,6 +78,15 @@ binding and preserves the published value and the admission identity.
 This profile is a LLMLang source boundary. Its managed handle signature has
 no C ABI representation.
 
+A safe synchronous factory with no parameters can return an optional owned
+region for a runtime domain contract. Its result has an `option` object
+whose sole value is the exact owned `managed_region` type. The entire body
+is one direct `region_admit` expression with the same domain, record
+revision and complete role mapping. It admits a complete record literal
+whose scalar leaves are explicit `I64` literals. Admission returns
+`Some(handle)` only when the initial invariants hold. Otherwise it returns
+`None`. This signature has no C ABI representation.
+
 The first static publication profile is a closed synchronous Boolean function that matches one direct admission of an exact record literal. All scalar leaves are explicit `I64` literals. The successful arm exclusively updates that region with a sequence of literal field assignments and accepts the candidate. The absent arm returns false. The verifier derives the exact mapped initial and candidate values from the same source executed by the runtime. Z3 proves the admission invariants and all domain rules due at publication. Each proof records the implementation, domain, record, mapping, rule and phase. A failed rule reports the concrete before and after values. Unsupported static update shapes block commit, and native compilation of a selected implementation requires all its static proofs. The runtime keeps the admission and publication checks and synchronization in this profile.
 
 The guarded variant accepts exactly one `I64` function parameter and a leading `if input < low || input > high { return false; }`, with explicit `I64` literals and `low <= high`. The update receives that same parameter and can assign its callback request directly to scalar fields. Admission still uses the exact record literal. The verifier quantifies over the inclusive range of the runtime guard and records the parameter and bounds with each rule. A counterexample includes the input and the resulting candidate values. In addition to literal and direct request assignments, the guarded variant accepts `draft.member.field = draft.member.field + request` and the corresponding subtraction when the field starts with a literal or a direct assignment of the request. The profile admits two successive arithmetic assignments to one field. The second uses the value produced by the first. Z3 proves the result stays within `I64` for each step, under the guard and the range obligations of earlier steps. This obligation is retained if a later assignment replaces the field or reverses the arithmetic. An arithmetic failure records the input, evaluated operands, field and step. Publication rules are evaluated on candidates whose arithmetic is proved representable. The runtime keeps its checked arithmetic and publication checks.

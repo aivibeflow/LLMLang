@@ -225,7 +225,12 @@ parameter unchanged and by value. The result pins the same record, domain
 and complete role mapping. A fixture builds the forwarding library alone,
 then uses its returned handle from a separate package at O0 and O3. It
 rejects a changed result mapping, reuse of the original binding, and C
-export of the forwarding signature.
+export of the forwarding signature. A parameterless factory can directly
+admit a complete literal record and return the optional owned handle
+across a package boundary. The result preserves the exact record revision,
+runtime domain and complete role mapping. The package fixture executes
+both successful admission and invariant refusal after fresh import at O0
+and O3. It rejects mismatched pins, computed candidates and C export.
 
 The hosted runtime also accepts `region_update_shared(&region, input, edit)`
 with the same bounded checked edit. Scoped workers can read one published

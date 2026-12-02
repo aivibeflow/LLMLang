@@ -375,16 +375,29 @@ fn region_brand(domain: &str, mapping: &Value) -> Result<(u128, u128)> {
 }
 
 pub(super) fn signature_type(kind: &Value) -> Result<Option<Type>> {
-    let Some(handle) = llmlang_spg::managed_read_type(kind).map_err(validation)? else {
+    let (handle, optional) = if let Some(handle) = llmlang_spg::managed_option_type(kind).map_err(validation)? {
+        (handle, true)
+    } else if let Some(handle) = llmlang_spg::managed_read_type(kind).map_err(validation)? {
+        (handle, false)
+    } else {
         return Ok(None);
     };
     let (hi, lo) = region_brand(handle.domain, &json!(handle.mapping))?;
     let record = native_record::symbol(handle.record);
     let region: Type = parse_quote!(crate::__llmlang_region::Region<#record, #hi, #lo>);
-    Ok(Some(if handle.owned { region } else { parse_quote!(&#region) }))
+    Ok(Some(if optional {
+        parse_quote!(::core::option::Option<#region>)
+    } else if handle.owned {
+        region
+    } else {
+        parse_quote!(&#region)
+    }))
 }
 
 pub(super) fn check_provider(package: &Package, signature: &Value, body: &Block) -> Result<()> {
+    if let Some(handle) = llmlang_spg::managed_option_type(&signature["result"]).map_err(validation)? {
+        return check_factory(package, &handle, body);
+    }
     let [parameter] = signature["parameters"].as_array().expect("decoded parameters").as_slice() else {
         return Ok(());
     };
@@ -454,6 +467,25 @@ pub(super) fn check_provider(package: &Package, signature: &Value, body: &Block)
         return Ok(());
     }
     Err(invalid())
+}
+
+fn check_factory(package: &Package, handle: &llmlang_spg::ManagedReadType<'_>, body: &Block) -> Result<()> {
+    let invalid = || validation(
+        "a managed factory must directly admit a complete I64 literal of its exact domain, record and role mapping",
+    );
+    let call = tail(body).and_then(|body| direct_call(body, "region_admit")).ok_or_else(invalid)?;
+    let args = call.args.iter().collect::<Vec<_>>();
+    let [domain, record, candidate, mapping] = args.as_slice() else { return Err(invalid()) };
+    if text(domain)? != handle.domain || text(record)? != handle.record
+        || json!(literal_mapping(mapping)?) != json!(handle.mapping)
+        || literal_snapshot(package, candidate, handle.record, "", &mut BTreeMap::new()).is_none()
+    {
+        return Err(invalid());
+    }
+    if domain_signature(package, handle.domain)?["compatibility"] != "runtime" {
+        return Err(validation("managed factories require runtime domain compatibility"));
+    }
+    Ok(())
 }
 
 fn mapped_scalar(package: &Package, field: &Expr, receiver: &Ident, mapped: &Roles, expected: &str) -> Result<bool> {
