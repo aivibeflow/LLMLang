@@ -3,7 +3,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from enum import StrEnum
-from itertools import combinations, permutations, product
+from itertools import combinations, product
 
 
 MAX_EVENTS = 12
@@ -240,14 +240,26 @@ def _topological(nodes, edges):
     return tuple(result)
 
 
-def _orders(writes, names, index=0):
+def _write_orders(remaining, predecessors):
+    if not remaining:
+        yield ()
+        return
+    pending = set(remaining)
+    for index, name in enumerate(remaining):
+        if predecessors[name] & pending:
+            continue
+        for suffix in _write_orders(remaining[:index] + remaining[index + 1:], predecessors):
+            yield (name, *suffix)
+
+
+def _orders(writes, names, predecessors, index=0):
     if index == len(names):
         yield {}
         return
     name = names[index]
     init, *rest = writes[name]
-    for suffix in permutations(rest):
-        for later in _orders(writes, names, index + 1):
+    for suffix in _write_orders(rest, predecessors):
+        for later in _orders(writes, names, predecessors, index + 1):
             yield {name: (init, *suffix), **later}
 
 
@@ -466,6 +478,11 @@ def explore(fixture: Fixture) -> tuple[Witness, ...]:
     atomics = sorted(name for name, loc in locations.items() if loc.atomic)
     init = {f"init:{name}": _Event(locations[name], value=locations[name].initial) for name in atomics}
     initialization = set(product(init, names))
+    # Sequenced writes to the same object already constrain modification
+    # order. Avoid spending the candidate bound on impossible permutations.
+    predecessors = defaultdict(set)
+    for before, after in sb:
+        predecessors[after].add(before)
     witnesses = []
     candidates = 0
     for outcomes in product((False, True), repeat=len(comparisons)):
@@ -480,7 +497,7 @@ def explore(fixture: Fixture) -> tuple[Witness, ...]:
                     writes[event.location.name].append(name)
                 if event.reads:
                     reads.append(name)
-        for mo in _orders(writes, atomics):
+        for mo in _orders(writes, atomics, predecessors):
             rank = {name: index for order in mo.values() for index, name in enumerate(order)}
             choices = []
             for name in reads:

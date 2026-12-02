@@ -784,7 +784,10 @@ Race witnesses keep their event relations and report the conflicting pair.
 Defined ordinary reads assemble the latest visible writes byte by byte.
 
 The fixture bound is 12 events and 12 locations with at most 20,000
-candidate executions. The supported inputs are fixed execution paths,
+candidate executions. The search applies sequenced-before write coherence
+while enumerating modification orders. For a given object it explores all
+orders that preserve the sequence of writes in each thread. The supported
+inputs are fixed execution paths,
 including explicit guard conditions. The model reports unsupported
 fixtures for ordered phase transitions between atomic and ordinary views
 of the same storage and for uninitialized ordinary reads. Allocation
