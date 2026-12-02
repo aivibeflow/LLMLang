@@ -353,7 +353,6 @@ fn clauses(data: &Value, symbols: &BTreeMap<String, Sort>, context: &str) -> Res
 pub(super) struct Contract {
     pub hash: String,
     pub ir: Value,
-    pub canonical: Value,
 }
 
 pub(super) fn compile(data: &Value) -> Result<Contract> {
@@ -417,9 +416,5 @@ pub(super) fn compile(data: &Value) -> Result<Contract> {
         "requires": ir_clauses(&requires), "ensures": ir_clauses(&ensures),
         "errors": errors.iter().map(|(name, guards)| (name, ir_clauses(guards))).collect::<BTreeMap<_, _>>(),
     });
-    Ok(Contract {
-        hash,
-        ir,
-        canonical,
-    })
+    Ok(Contract { hash, ir })
 }
