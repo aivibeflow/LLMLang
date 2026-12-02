@@ -19,7 +19,6 @@ mod process_contract;
 mod run_timing;
 mod scalar_backend;
 mod scalar_source;
-mod simd;
 mod syscall_contracts;
 mod upgrade;
 mod verification_report;

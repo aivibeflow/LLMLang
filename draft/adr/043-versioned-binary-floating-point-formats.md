@@ -87,10 +87,10 @@ The floating-point environment exposed here uses a fixed rounding
 mode. Dynamic rounding, floating-point exception flags and traps
 remain open.
 
-For a destination `F16`, `F8E4M3FN` or `F8E5M2`, use the corresponding `builtin::from_f32_*` interface
+For a destination `F16`, `F8E4M3FN` or `F8E5M2`, use the corresponding `libm::from_f32_*` interface
 or `builtin::from_f64_*` to round directly to that format. Every finite
 value in those three destination formats widens exactly through
-`builtin::to_f32_*` and `builtin::to_f64_*`. Widening also retains signed zero
+`libm::to_f32_*` and `builtin::to_f64_*`. Widening also retains signed zero
 and infinities where present. Widening NaN guarantees a NaN result.
 
 | Destination | Overflow boundary for a finite input rounded to nearest | Infinite source or result |
@@ -141,10 +141,45 @@ C ABI compatibility and C `errno` are outside the package's scope.
 
 The Linux x86-64 draft backend uses native binary32 and binary64. It
 represents `F16` as a 16-bit word and the FP8 types as eight-bit words,
-with software arithmetic and conversions. A backend must preserve the
+with software arithmetic and conversions and optional F16C paths for
+binary32 conversions and binary16 square root. A backend must preserve the
 specified observations to use a different implementation.
 [Floating-point contract verification](044-floating-point-contract-verification.md)
 uses these semantics for the supported body and predicate fragment.
+
+### Standards conformance and omitted guarantees
+
+The current profile specifies result values and encodings for the
+operations defined here. It does not claim full IEEE 754 conformance,
+full OFP8 API coverage, or C floating-point-environment compatibility.
+
+| Area | Current guarantee and boundary |
+| --- | --- |
+| Rounding directions | Arithmetic and numeric conversion use nearest-even as specified above. Integral rounding functions select their named direction. LLMLang exposes no dynamic rounding-mode control and provides no guarantee for a caller-supplied non-default environment. The native F32 and F64 paths assume the default rounding direction and gradual underflow. In particular, native SSE operations can be affected by MXCSR rounding, flush-to-zero, or denormals-are-zero settings installed outside LLMLang. |
+| Exception status and traps | LLMLang exposes no sticky flags, flag read or clear API, exception masks, or trap policy. In particular, invalid operation, division by zero, overflow, underflow, and inexact have no specified observable status, including for signaling NaN inputs. There is no guarantee about detecting tininess before or after rounding. An incidental processor flag on a native path is outside the contract. |
+| NaN representation | Bit reinterpretation and sign-bit operations have their stated bit-preservation rules. Integral rounding passes non-finite bits through. Arithmetic and conversion use the stated canonical NaNs for small destinations. Widening NaN guarantees classification, and general F32 and F64 arithmetic does not specify a NaN sign or payload. There is no general signaling-NaN flag or payload propagation guarantee. |
+| Extended precision | F80 uses canonical x87 extended encodings and its own explicit conversion rules. Noncanonical x87 encodings, a public wire representation, and compatibility with a foreign `long double` ABI are outside its contract. See [ADR-047](047-x87-extended-floating-point.md). |
+| FP8 | OFP8 supplies the E4M3 and E5M2 encodings and conversion rules. LLMLang exposes the non-saturating profile and defines FP8 arithmetic, square root, and F64 conversions separately. No equivalence is promised to a saturating implementation or to another FP8 encoding. |
+| Operation coverage and interoperability | The specified operation set does not include IEEE decimal formats, a complete IEEE operation suite such as `totalOrder` or explicit fused multiply-add, or correctly rounded transcendental functions. C-style aliases provide LLMLang bindings. They do not specify a C ABI, `errno`, interoperability with `fenv.h`, or equivalent constant evaluation, promotions, and intermediate precision in other languages. |
+
+The distinction is observable on Linux x86-64. The F16C conversion and
+square-root blocks use a local nearest-even environment where needed and
+restore MXCSR. For example, `sqrt_f16(-1)` constructs a quiet NaN without
+signaling invalid, and `sqrt_f16(2)` returns a rounded F16 without publishing
+an inexact flag. The integer fallback likewise supplies the result without
+publishing those flags. The x87 F80 arithmetic and math paths restore the
+caller's x87 state. The F32 and F64 square roots lower to scalar SSE
+instructions, whose hardware status effects are outside the LLMLang
+contract. Packed binary64 horizontal addition has its own fixed local
+environment and MXCSR restoration rule. See [ADR-049](049-simd-through-builtin.md).
+
+Bitwise agreement with another implementation requires matching the
+format, rounding points and directions, underflow and overflow policy,
+and relevant NaN and signed-zero rules. The native execution tests
+exercise the supported target and cases. They do not certify another
+platform, the full standard environments, or another language runtime.
+Proof claims remain limited to the supported fragment in
+[ADR-044](044-floating-point-contract-verification.md).
 
 ## Validation
 

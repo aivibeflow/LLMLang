@@ -76,8 +76,8 @@ wrapper's provided contract, `primitive`, `target`, `primitive_runtime_digest`,
 The runtime digest is SHA-256 over the compact JSON tuple of
 `llmlang-primitive-runtime/v3` followed by the UTF-8 source strings for
 `native.rs`, `native_runtime.rs`, `native_runtime_std.rs`,
-`native_io.rs`, `native_small_float.rs`, `native_f80.rs`, `native_simd.rs`, and
-`simd.rs`, in that order.
+`native_io.rs`, `native_small_float.rs`, `native_f80.rs`, and `native_simd.rs`,
+in that order.
 The primitive contract digest covers the compact JSON tuple of registry
 schema, target, wrapper hash, runtime digest, language version, language
 registry digest, and the registry entry, in that order. Digest fields use
