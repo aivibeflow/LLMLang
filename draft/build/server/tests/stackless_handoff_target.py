@@ -164,6 +164,18 @@ def check_stackless_handoff(executable, root, python):
                     43i64
                 } else { -2i64 }
             }"""), *bind("block_on_receipt"),
+            function("park_for_cancellation", "async () -> I64", """{
+                builtin::task_sleep_for(60_000u32).await;
+                -1i64
+            }"""), *bind("park_for_cancellation"),
+            function("sibling_after_cancel", "async () -> I64", """{
+                handoff::drain_gate(1024i32);
+                while handoff::drain_gate(0i32) & 2048i32 == 0i32 {
+                    builtin::task_yield().await;
+                }
+                builtin::task_yield().await;
+                53i64
+            }"""), *bind("sibling_after_cancel"),
             function("main", "() -> ExitStatus", """{
                 let source = handoff::worker_id();
                 if source <= 0i32 || handoff::tls_exchange(17i32) != 0i32 { return 1; }
@@ -281,6 +293,51 @@ def check_stackless_handoff(executable, root, python):
                     }
                 });
                 if claims != Some(7i64) { return 10; }
+                let one_child = builtin::task_run_movable_scope_i64(|scope| {
+                    let mut target = match builtin::task_submit_movable_child_i64(
+                        scope, handoff::park_for_cancellation()) {
+                        Some(child) => child,
+                        None => return -1i64,
+                    };
+                    let target_view = builtin::task_movable_child_completion(&target);
+                    let mut sibling = match builtin::task_submit_movable_child_i64(
+                        scope, handoff::sibling_after_cancel()) {
+                        Some(child) => child,
+                        None => {
+                            builtin::task_cancel_movable_scope(scope);
+                            return -2i64;
+                        },
+                    };
+                    let sibling_view = builtin::task_movable_child_completion(&sibling);
+                    while handoff::drain_gate(0i32) & 1024i32 == 0i32 {}
+                    if !builtin::task_cancel_movable_child_i64(&target)
+                        || builtin::task_cancel_movable_child_i64(&target) {
+                        builtin::task_cancel_movable_scope(scope);
+                        return -3i64;
+                    }
+                    while !builtin::task_completion_is_ready(&target_view) {}
+                    handoff::drain_gate(2048i32);
+                    if builtin::task_cancel_movable_child_i64(&target) { return -4i64; }
+                    match builtin::task_take_movable_result_i64(&mut target) {
+                        Ok(Some(None)) => {},
+                        _ => return -5i64,
+                    }
+                    match builtin::task_take_movable_result_i64(&mut target) {
+                        Err(_) => {},
+                        _ => return -6i64,
+                    }
+                    while !builtin::task_completion_is_ready(&sibling_view) {}
+                    if builtin::task_cancel_movable_child_i64(&sibling) { return -7i64; }
+                    match builtin::task_take_movable_result_i64(&mut sibling) {
+                        Ok(Some(Some(53i64))) => {},
+                        _ => return -8i64,
+                    }
+                    if !builtin::task_submit_movable_i64(scope, handoff::dynamic_child(source, 1i32)) {
+                        return -9i64;
+                    }
+                    8i64
+                });
+                if one_child != Some(8i64) || handoff::completed(0i32) != 4i32 { return 12; }
                 if handoff::worker_id() != source || handoff::tls_exchange(17i32) != 17i32 { return 4; }
                 if builtin::libc_errno_get() != 73i32 { return 5; }
                 0
@@ -334,6 +391,7 @@ def check_stackless_handoff(executable, root, python):
             ("task_local_with_i64", False),
             ("task_close_movable_admission", False), ("task_cancel_movable_scope", False),
             ("task_submit_movable_child_i64", False), ("task_movable_child_completion", False),
+            ("task_cancel_movable_child_i64", False),
             ("task_take_movable_result_i64", False),
             ("task_completion_block_for", True),
         ]:

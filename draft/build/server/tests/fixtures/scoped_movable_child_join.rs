@@ -179,3 +179,75 @@ fn failing_movable_scope_cancels_parked_child_before_resuming_parent_panic() {
         "failing scope did not cancel its parked child"
     );
 }
+
+#[test]
+fn scoped_child_cancel_keeps_the_receipt_pending_during_cleanup() {
+    use __llmlang_local_tasks::*;
+    use std::{
+        sync::mpsc,
+        time::{Duration, Instant},
+    };
+
+    struct Cleanup {
+        started: mpsc::Sender<()>,
+        finish: mpsc::Receiver<()>,
+    }
+
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            self.started.send(()).unwrap();
+            self.finish.recv_timeout(Duration::from_secs(5)).unwrap();
+        }
+    }
+
+    fn wait_ready(view: &TaskCompletion) {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !task_completion_is_ready(view) {
+            assert!(Instant::now() < deadline);
+            std::thread::yield_now();
+        }
+    }
+
+    let result = task_run_movable_scope_i64(|scope| {
+        let (cleanup_started, cleanup_entered) = mpsc::channel();
+        let (finish_cleanup, cleanup_permission) = mpsc::channel();
+        let mut target = task_submit_movable_child_i64(scope, async move {
+            let _cleanup = Cleanup {
+                started: cleanup_started,
+                finish: cleanup_permission,
+            };
+            std::future::pending::<i64>().await
+        })
+        .unwrap();
+        let view = task_movable_child_completion(&target);
+        let (after_park, parked) = mpsc::channel();
+        // Both children start on the same worker. The second runs after the first parks.
+        assert!(task_submit_movable_i64(scope, async move {
+            after_park.send(()).unwrap();
+            0
+        }));
+        parked.recv_timeout(Duration::from_secs(5)).unwrap();
+
+        assert!(task_cancel_movable_child_i64(&target));
+        cleanup_entered
+            .recv_timeout(Duration::from_secs(5))
+            .unwrap();
+        assert!(!task_cancel_movable_child_i64(&target));
+        assert!(!task_completion_is_ready(&view));
+        assert_eq!(task_take_movable_result_i64(&mut target), Ok(None));
+
+        finish_cleanup.send(()).unwrap();
+        wait_ready(&view);
+        assert_eq!(task_take_movable_result_i64(&mut target), Ok(Some(None)));
+        assert_eq!(
+            task_take_movable_result_i64(&mut target),
+            Err(TaskAlreadyJoined)
+        );
+        assert_eq!(
+            cleanup_entered.try_recv(),
+            Err(mpsc::TryRecvError::Disconnected)
+        );
+        73
+    });
+    assert_eq!(result, Some(73));
+}

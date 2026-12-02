@@ -924,6 +924,12 @@ cancellation, and `Err(TaskAlreadyJoined)` after the outcome is claimed.
 Readiness remains observable after a claim. Scope exit discards unclaimed
 outcomes.
 
+`builtin::task_cancel_movable_child_i64(&child)` requests cancellation of
+that child and returns `true` when it first records the request. A duplicate
+request or a terminal child returns `false`. A parked child wakes for
+cleanup; a running poll may still return normally. The scoped handle keeps
+its exclusive result claim, and the scope remains open to new submissions.
+
 A same-executor asynchronous join needs a scope body that the dispatcher
 can suspend and resume as the parent task. The current callback is
 synchronous. The current submission path accepts `Send + 'static` frames,

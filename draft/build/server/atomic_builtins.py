@@ -139,7 +139,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             raise ValueError("stackless handoff requires hosted threads")
         version += "-handoff.2"
     if movable_scope:
-        version += "-scope.3"
+        version += "-scope.4"
     if fiber_local:
         if not host_threads:
             raise ValueError("fiber-local access requires hosted threads")
@@ -181,6 +181,8 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
              "{ builtin__task_submit_movable_child_i64(scope, task) }"),
             ("task_movable_child_completion", "(child: MovableChildI64Ref) -> TaskCompletion",
              "{ builtin__task_movable_child_completion(child) }"),
+            ("task_cancel_movable_child_i64", "(child: MovableChildI64Ref) -> Bool",
+             "{ builtin__task_cancel_movable_child_i64(child) }"),
             ("task_take_movable_result_i64",
              "(child: MovableChildI64Mut) -> Result<Option<Option<I64>>,TaskAlreadyJoined>",
              "{ builtin__task_take_movable_result_i64(child) }"),

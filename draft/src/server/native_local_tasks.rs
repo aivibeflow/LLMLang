@@ -540,18 +540,22 @@ mod __llmlang_local_tasks {
         if control.requested.get() {
             return false;
         }
-        if let Some(target) = control.target.get() {
-            let queue = &target.queue;
-            let enqueued = queue.state.lock().unwrap().request_cancel(target.task);
-            let Some(enqueued) = enqueued else {
-                return false;
-            };
-            if enqueued {
-                // Thread completion waiters share this condition with dispatch.
-                queue.changed.notify_all();
-            }
+        if control.target.get().is_some_and(|target| !request_admitted_task_cancel(target)) {
+            return false;
         }
         control.requested.set(true);
+        true
+    }
+
+    fn request_admitted_task_cancel(target: &TaskCompletion) -> bool {
+        let queue = &target.queue;
+        let Some(enqueued) = queue.state.lock().unwrap().request_cancel(target.task) else {
+            return false;
+        };
+        if enqueued {
+            // Thread completion waiters share this condition with dispatch.
+            queue.changed.notify_all();
+        }
         true
     }
 
@@ -1746,6 +1750,10 @@ mod __llmlang_local_tasks {
 
     pub fn task_movable_child_completion(child: &MovableChildI64<'_>) -> TaskCompletion {
         child.completion.clone()
+    }
+
+    pub fn task_cancel_movable_child_i64(child: &MovableChildI64<'_>) -> bool {
+        request_admitted_task_cancel(&child.completion)
     }
 
     pub fn task_take_movable_result_i64(

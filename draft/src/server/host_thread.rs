@@ -219,6 +219,11 @@ impl Primitive {
                 "(child: MovableChildI64Ref) -> TaskCompletion",
                 "observe_movable_child_readiness_without_the_result",
             ),
+            "task_cancel_movable_child_i64" => (
+                "task_cancel_movable_child_i64", &["child"],
+                "(child: MovableChildI64Ref) -> Bool",
+                "request_cancellation_of_one_admitted_movable_child_without_claiming_result",
+            ),
             "task_take_movable_result_i64" => (
                 "task_take_movable_result_i64", &["child"],
                 "(child: MovableChildI64Mut) -> Result<Option<Option<I64>>,TaskAlreadyJoined>",

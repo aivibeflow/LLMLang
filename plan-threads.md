@@ -151,6 +151,12 @@ before poll takes precedence over either outcome. The timed fixture
 checks that a target can settle normally after its observer times out.
 General joins remain pending.
 
+The hosted movable scope accepts a monotonic cancellation request through
+one scoped child handle. The handoff fixture checks that a parked child
+settles as cancelled, a sibling keeps its normal outcome, and admission
+stays open. The native harness keeps cleanup pending while it verifies
+that the request leaves the exclusive result claim intact.
+
 ## T11. Implement FLS and the shared `errno` context
 
 **Implement.** Add stable per-task storage and `FiberLocal<T>.with` with the same scoped access discipline as TLS. Install current task in OS TLS before each execution interval, including cleanup, and restore the previous context on departure. Scope nesting and nested await retain task identity. Explicit spawn gets independent FLS. Reject slot reentry and escape, and destroy initialized slots in reverse order without permitting reinitialization during teardown. Reserve an eagerly initialized C `int` errno slot in both task and thread contexts. Use one selector for LLMLang and `__errno_location()`. The accessor makes no scheduler transition and requires no lazy heap allocation.
