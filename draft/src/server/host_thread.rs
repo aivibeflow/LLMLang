@@ -3,7 +3,7 @@
 use super::{changes, native, validation, Package, Result, Value};
 use quote::format_ident;
 use serde_json::json;
-use syn::{parse_quote, punctuated::Punctuated, Expr, Token, Type};
+use syn::{parse_quote, punctuated::Punctuated, visit_mut::{self, VisitMut}, Expr, Token, Type};
 
 pub(super) fn raw_name(name: &str) -> bool {
     name.strip_prefix("builtin__").is_some_and(interface_name)
@@ -18,6 +18,7 @@ pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
         return None;
     }
     Some(match spelling {
+        "FiberLocalError" => parse_quote!(__llmlang_local_tasks::FiberLocalError),
         "TaskPairI64" => parse_quote!(__llmlang_local_tasks::TaskPairI64),
         "BlockingResultI64" => parse_quote!(__llmlang_local_tasks::BlockingResultI64),
         "Option<BlockingResultI64>" => parse_quote!(Option<__llmlang_local_tasks::BlockingResultI64>),
@@ -25,6 +26,7 @@ pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
         "TaskCancelRef" => parse_quote!(&__llmlang_local_tasks::TaskCancel),
         "TaskCompletion" => parse_quote!(__llmlang_local_tasks::TaskCompletion),
         "TaskCompletionRef" => parse_quote!(&__llmlang_local_tasks::TaskCompletion),
+        "MovableFiberCancelRequestRef" => parse_quote!(&__llmlang_local_tasks::MovableFiberCancelRequest),
         "Option<TaskCompletion>" => parse_quote!(Option<__llmlang_local_tasks::TaskCompletion>),
         "MovableScopeRef" => parse_quote!(&__llmlang_local_tasks::MovableScope<'_>),
         "MovableChildI64" => parse_quote!(__llmlang_local_tasks::MovableChildI64<'_>),
@@ -116,6 +118,16 @@ impl Primitive {
                 "task_run_movable_fiber_i64", &["entry"],
                 "(entry: FiberEntryI64) -> Option<I64>",
                 "drive_one_checked_movable_fiber",
+            ),
+            "task_run_cancellable_movable_fiber_pair_i64" => (
+                "task_run_cancellable_movable_fiber_pair_i64", &["entry", "requester"],
+                "(entry: FiberEntryI64, requester: MovableFiberCancelRequesterI64) -> Option<TaskPairOutcomeI64>",
+                "drive_one_checked_movable_fiber_and_join_its_scoped_cancellation_requester",
+            ),
+            "task_request_movable_fiber_cancel" => (
+                "task_request_movable_fiber_cancel", &["request"],
+                "(request: MovableFiberCancelRequestRef) -> Bool",
+                "wait_for_handoff_and_request_cancellation_of_one_admitted_fiber",
             ),
             "task_run_pair_i64" => (
                 "task_run_pair_i64", &["first", "second"],
@@ -217,6 +229,11 @@ impl Primitive {
                 "async () -> Bool",
                 "park_and_resume_on_the_destination_worker_in_a_movable_scope",
             ),
+            "task_local_with_i64" => (
+                "task_local_with_i64", &["callback"],
+                "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
+                "borrow_the_active_task_i64_slot_for_one_synchronous_callback",
+            ),
             "task_offload_i64" => (
                 "task_offload_i64", &["entry"],
                 "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
@@ -277,6 +294,8 @@ impl Primitive {
                 | "task_run_fiber_pair_i64"
                 | "task_run_cancellable_fiber_pair_i64"
                 | "task_run_movable_fiber_i64"
+                | "task_run_cancellable_movable_fiber_pair_i64"
+                | "task_request_movable_fiber_cancel"
                 | "task_run_cancellable_pair_i64"
                 | "task_run_movable_i64"
                 | "task_run_movable_pair_i64"
@@ -286,7 +305,8 @@ impl Primitive {
 
     pub fn is_stackful(self) -> bool {
         self.name.starts_with("task_fiber_") || matches!(self.name,
-            "task_run_fiber_pair_i64" | "task_run_cancellable_fiber_pair_i64" | "task_run_movable_fiber_i64")
+            "task_run_fiber_pair_i64" | "task_run_cancellable_fiber_pair_i64" | "task_run_movable_fiber_i64"
+            | "task_run_cancellable_movable_fiber_pair_i64" | "task_request_movable_fiber_cancel")
     }
 
     pub fn is_local_task(self) -> bool {
@@ -304,6 +324,9 @@ impl Primitive {
             "task_run_movable_scope_i64" if !matches!(arguments, [Some((1, _))]) => {
                 return Err(validation("movable scope requires a one-argument admission closure"));
             }
+            "task_local_with_i64" if !matches!(arguments, [Some((1, _))]) => {
+                return Err(validation("task-local access requires a one-argument scoped callback"));
+            }
             "task_offload_i64" | "task_offload_libc_i64" if arguments[0] != Some((0, true)) => {
                 return Err(validation(
                     "task offload requires a zero-argument move closure making one direct call",
@@ -318,6 +341,9 @@ impl Primitive {
                 return Err(validation(
                     "scoped thread requires zero-argument entry and parent closures",
                 ));
+            }
+            "task_run_cancellable_movable_fiber_pair_i64" if !matches!(arguments, [Some((0, _)), Some((1, _))]) => {
+                return Err(validation("movable fiber cancellation requires a one-argument scoped requester closure"));
             }
             "thread_local_with_i64" if !matches!(arguments, [Some((0, _)), Some((1, _))]) => {
                 return Err(validation("thread-local access requires an initializer and a one-argument scoped callback"));
@@ -349,7 +375,7 @@ impl Primitive {
             parse_quote!(__llmlang_local_tasks::task_offload_with_errno_i64(
                 #(#args),*, crate::__llmlang_errno_location
             ))
-        } else if self.name == "task_run_movable_fiber_i64" {
+        } else if matches!(self.name, "task_run_movable_fiber_i64" | "task_run_cancellable_movable_fiber_pair_i64") {
             parse_quote!(unsafe { __llmlang_local_tasks::#operation(#(#args),*) })
         } else if self.is_local_task() {
             parse_quote!(__llmlang_local_tasks::#operation(#(#args),*))
@@ -374,6 +400,50 @@ impl Primitive {
             "blocks_current_thread": self.blocks_current_thread(),
         })
     }
+}
+
+pub(super) fn check_task_local_callback(arguments: &mut Punctuated<Expr, Token![,]>) -> Result<()> {
+    let Some(Expr::Closure(callback)) = arguments.first_mut() else {
+        return Err(validation("task-local access requires a one-argument scoped callback"));
+    };
+    let Some(syn::Pat::Ident(parameter)) = callback.inputs.first().filter(|_| callback.inputs.len() == 1) else {
+        return Err(validation("task-local access requires one scoped parameter name"));
+    };
+    if parameter.by_ref.is_some() || parameter.mutability.is_some() || parameter.subpat.is_some() {
+        return Err(validation("task-local access requires one scoped parameter name"));
+    }
+
+    struct ScopedBorrow<'a> {
+        parameter: &'a syn::Ident,
+        valid: bool,
+    }
+
+    impl VisitMut for ScopedBorrow<'_> {
+        fn visit_expr_mut(&mut self, expr: &mut Expr) {
+            match expr {
+                Expr::Unary(value) if matches!(value.op, syn::UnOp::Deref(_))
+                    && matches!(value.expr.as_ref(), Expr::Path(path)
+                        if path.qself.is_none() && path.path.is_ident(self.parameter)) => return,
+                Expr::Path(path) if path.path.is_ident(self.parameter) => self.valid = false,
+                Expr::Reference(_) | Expr::RawAddr(_) | Expr::Closure(_) => self.valid = false,
+                _ => visit_mut::visit_expr_mut(self, expr),
+            }
+        }
+
+        fn visit_pat_ident_mut(&mut self, pattern: &mut syn::PatIdent) {
+            if pattern.by_ref.is_some() || &pattern.ident == self.parameter {
+                self.valid = false;
+            }
+            visit_mut::visit_pat_ident_mut(self, pattern);
+        }
+    }
+
+    let mut scoped = ScopedBorrow { parameter: &parameter.ident, valid: true };
+    scoped.visit_expr_mut(&mut callback.body);
+    if !scoped.valid {
+        return Err(validation("task-local callback must use the scoped parameter only as a dereferenced I64"));
+    }
+    Ok(())
 }
 
 pub(super) fn argument_shapes(arguments: &Punctuated<Expr, Token![,]>) -> Vec<ArgumentShape> {

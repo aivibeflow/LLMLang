@@ -165,9 +165,40 @@ def check_shared_errno(executable, root, python):
                 for output in (library, callback, program):
                     dynamic = subprocess.check_output(["readelf", "-d", output["artifact"]], text=True, timeout=5)
                     assert f"Shared library: [{provider['soname']}]" in dynamic, dynamic
+            environment = {
+                **os.environ,
+                "LLMLANG_TEST_LIBC_PATH": library["artifact"],
+                "LLMLANG_TEST_ERRNO_OBSERVER_PATH": callback["artifact"],
+            }
             with step("command", f"run-shared-errno-{label}"):
-                subprocess.run([program["artifact"]], check=True, timeout=10, env={
-                    **os.environ,
-                    "LLMLANG_TEST_LIBC_PATH": library["artifact"],
-                    "LLMLANG_TEST_ERRNO_OBSERVER_PATH": callback["artifact"],
-                })
+                subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
+            check_movable_fiber_errno(root, provider, archive, workers, optimize, environment)
+
+
+def check_movable_fiber_errno(root, provider, archive, workers, optimize, environment):
+    runtime = Path(__file__).resolve().parents[3] / "src/server"
+    fixture = Path(__file__).with_name("fixtures") / "movable_shared_errno.rs"
+    harness = root / "movable-shared-errno.rs"
+    harness.write_text(
+        '#![allow(dead_code, unused_imports)]\n'
+        f'#[path = "{runtime / "native_fiber_stack.rs"}"]\nmod native_fiber_stack;\n'
+        f'include!("{runtime / "native_local_tasks.rs"}");\n'
+        f'include!("{fixture}");\n',
+        encoding="utf-8",
+    )
+    level = 3 if optimize else 0
+    binary = root / f"movable-shared-errno-O{level}"
+    provider_elf = Path(provider["artifact"])
+    compiler = os.environ.get("RUSTC", "rustc")
+    with step("compiler", f"rustc-movable-fiber-errno-O{level}"):
+        subprocess.run([
+            compiler, "--edition=2021", "--cfg", "llmlang_stackful",
+            "--cfg", "llmlang_shared_context", "-C", f"opt-level={level}",
+            "-C", f"link-arg={archive}", "-C", f"link-arg={workers}",
+            "-C", f"link-arg={provider_elf}", "-C", f"link-arg=-Wl,-rpath,{provider_elf.parent}",
+            harness, "-o", binary,
+        ], check=True, timeout=60)
+    with step("command", f"run-movable-fiber-errno-O{level}"):
+        dynamic = subprocess.check_output(["readelf", "-d", binary], text=True, timeout=5)
+        assert f"Shared library: [{provider['soname']}]" in dynamic, dynamic
+        subprocess.run([binary], check=True, timeout=10, env=environment)

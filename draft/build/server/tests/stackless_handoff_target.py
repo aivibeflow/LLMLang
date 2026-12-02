@@ -15,7 +15,7 @@ def check_stackless_handoff(executable, root, python):
     with step("command", "compile-stackless-handoff-c"):
         archive = make_archive(root, "stackless_handoff", source.read_text(), "-O2")
     with server(executable, root / "handoff-author", python) as client:
-        builtin = publish(client.call, host_threads=True, libc=True, movable_scope=True)
+        builtin = publish(client.call, host_threads=True, libc=True, movable_scope=True, fiber_local=True)
         workspace = client.call("create_package", {"name": "handoff", "language_version": EDITION})
         edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "handoff", [
             {"op": "set_version", "version": "1", "expected_version": None},
@@ -30,15 +30,27 @@ def check_stackless_handoff(executable, root, python):
             *bind("tls_exchange"),
             function("completed", "(count: I32) -> I32", "{ handoff::completed_c(count) }"), *bind("completed"),
             function("drain_gate", "(flags: I32) -> I32", "{ handoff::drain_gate_c(flags) }"), *bind("drain_gate"),
+            function("reenter_task_local", "() -> I64", """{
+                match builtin::task_local_with_i64(|slot| *slot) {
+                    Err(_) => 1i64,
+                    Ok(_) => 0i64,
+                }
+            }"""), *bind("reenter_task_local"),
             function("move_once", "async (source: I32) -> I64", """{
                 if handoff::worker_id() != source || builtin::libc_errno_get() != 0i32 { return -1i64; }
                 if handoff::tls_exchange(17i32) != 17i32 { return -2i64; }
+                if builtin::task_local_with_i64(|slot| {
+                    let before = *slot;
+                    *slot = 191i64;
+                    if before == 0i64 && handoff::reenter_task_local() == 1i64 { *slot } else { -1i64 }
+                }) != Ok(191i64) { return -9i64; }
                 builtin::libc_errno_set(91i32);
                 if !builtin::task_switch_worker().await { return -3i64; }
                 let destination = handoff::worker_id();
                 if destination == source || destination <= 0i32 { return -4i64; }
                 if handoff::tls_exchange(44i32) != 0i32 { return -5i64; }
                 if builtin::libc_errno_get() != 91i32 { return -6i64; }
+                if builtin::task_local_with_i64(|slot| *slot) != Ok(191i64) { return -10i64; }
                 if builtin::task_switch_worker().await { return -7i64; }
                 builtin::task_yield().await;
                 if handoff::worker_id() != destination || handoff::tls_exchange(44i32) != 44i32 {
@@ -48,6 +60,9 @@ def check_stackless_handoff(executable, root, python):
             }"""), *bind("move_once"),
             function("first_in_batch", "async (source: I32, worker: AtomicRef<I64>) -> I64", """{
                 if handoff::worker_id() != source || builtin::libc_errno_get() != 0i32 { return -1i64; }
+                if builtin::task_local_with_i64(|slot| { *slot = 161i64; *slot }) != Ok(161i64) {
+                    return -9i64;
+                }
                 builtin::libc_errno_set(61i32);
                 if !builtin::task_switch_worker().await { return -2i64; }
                 let destination = handoff::worker_id();
@@ -56,13 +71,19 @@ def check_stackless_handoff(executable, root, python):
                 while builtin::atomic_load_i64(worker, SeqCst) != -1i64 {
                     builtin::task_yield().await;
                 }
-                if builtin::libc_errno_get() != 61i32 || handoff::tls_exchange(42i32) != 42i32 {
+                if builtin::task_local_with_i64(|slot| *slot) != Ok(161i64)
+                    || builtin::libc_errno_get() != 61i32 || handoff::tls_exchange(42i32) != 42i32 {
                     return -4i64;
                 }
                 61i64
             }"""), *bind("first_in_batch"),
             function("second_in_batch", "async (source: I32, worker: AtomicRef<I64>) -> I64", """{
                 if handoff::worker_id() != source || builtin::libc_errno_get() != 0i32 { return -5i64; }
+                if builtin::task_local_with_i64(|slot| {
+                    let initial = *slot;
+                    *slot = 162i64;
+                    initial
+                }) != Ok(0i64) { return -10i64; }
                 builtin::libc_errno_set(62i32);
                 let mut destination = builtin::atomic_load_i64(worker, SeqCst);
                 while destination == 0i64 {
@@ -75,7 +96,8 @@ def check_stackless_handoff(executable, root, python):
                     return -6i64;
                 }
                 let independent = handoff::worker_id() as I64 == destination
-                    && handoff::tls_exchange(42i32) == 41i32 && builtin::libc_errno_get() == 62i32;
+                    && handoff::tls_exchange(42i32) == 41i32 && builtin::libc_errno_get() == 62i32
+                    && builtin::task_local_with_i64(|slot| *slot) == Ok(162i64);
                 builtin::atomic_store_i64(worker, -1i64, SeqCst);
                 if independent { 62i64 } else { -7i64 }
             }"""), *bind("second_in_batch"),
@@ -125,6 +147,10 @@ def check_stackless_handoff(executable, root, python):
             function("main", "() -> ExitStatus", """{
                 let source = handoff::worker_id();
                 if source <= 0i32 || handoff::tls_exchange(17i32) != 0i32 { return 1; }
+                match builtin::task_local_with_i64(|slot| *slot) {
+                    Err(_) => {},
+                    Ok(_) => return 10,
+                }
                 builtin::libc_errno_set(73i32);
                 match builtin::task_run_movable_i64(handoff::move_once(source)) {
                     Some(91i64) => {},
@@ -233,11 +259,35 @@ def check_stackless_handoff(executable, root, python):
             ],
         ), succeeds=False)
         assert "movable scope requires a one-argument admission closure" in invalid_closure["message"], invalid_closure
+        for label, body, expected in (
+            ("fls-arity", "{ builtin::task_local_with_i64(|| 1i64); 0i64 }",
+             "task-local access requires one scoped parameter name"),
+            ("fls-alias", "{ builtin::task_local_with_i64(|slot| { let alias = slot; *alias }); 0i64 }",
+             "must use the scoped parameter only as a dereferenced I64"),
+            ("fls-reborrow", "{ builtin::task_local_with_i64(|slot| { let alias = &mut *slot; *alias }); 0i64 }",
+             "must use the scoped parameter only as a dereferenced I64"),
+            ("fls-ref-pattern", "{ builtin::task_local_with_i64(|slot| { let ref alias = *slot; *alias }); 0i64 }",
+             "must use the scoped parameter only as a dereferenced I64"),
+            ("fls-closure-capture", "{ builtin::task_local_with_i64(|slot| { let read = || *slot; 0i64 }); 0i64 }",
+             "must use the scoped parameter only as a dereferenced I64"),
+            ("fls-await", "{ builtin::task_local_with_i64(|slot| { builtin::task_yield().await; *slot }); 0i64 }",
+             "await requires an async function body"),
+            ("fls-raw", "{ builtin__task_local_with_i64(|slot| *slot); 0i64 }",
+             "may only be used in package builtin"),
+        ):
+            rejected = client.call("apply_change_set", apply_request(
+                workspace["workspace_id"], edited["revision"], label, [
+                    {**function("invalid", "async () -> I64", body),
+                     "provided_contract": edited["identities"]["plain"]},
+                ],
+            ), succeeds=False)
+            assert expected in rejected["message"], rejected
         report = client.call("verify_workspace", scope(edited))["report"]["report"]
         boundaries = {row["primitive"]: row for row in report["primitive_boundaries"]}
         for operation, blocks in [
             ("task_run_movable_i64", True), ("task_run_movable_pair_i64", True), ("task_switch_worker", False),
             ("task_run_movable_scope_i64", True), ("task_submit_movable_i64", False),
+            ("task_local_with_i64", False),
             ("task_close_movable_admission", False), ("task_cancel_movable_scope", False),
             ("task_submit_movable_child_i64", False), ("task_movable_child_completion", False),
             ("task_take_movable_result_i64", False),
@@ -245,6 +295,17 @@ def check_stackless_handoff(executable, root, python):
             row = boundaries[f"builtin__{operation}"]
             assert row["status"] == "ASSUMED", row
             assert row["primitive_contract"]["blocks_current_thread"] is blocks, row
+        builtin_workspace = client.call("open_workspace", {"snapshot_id": builtin["snapshot_id"]})
+        local_boundary = boundaries["builtin__task_local_with_i64"]
+        forged = client.call("apply_change_set", apply_request(
+            builtin_workspace["workspace_id"], builtin_workspace["revision"], "forged-task-local-wrapper", [
+                {"op": "put_function", "id": "forged",
+                 "signature": "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
+                 "canonical_body": "{ (builtin__task_local_with_i64(callback)) }",
+                 "provided_contract": local_boundary["contract_hash"], "arch": "x86_64", "os": "linux"},
+            ],
+        ), succeeds=False)
+        assert "requires its exact registered Linux x86-64 declaration" in forged["message"], forged
         application = client.call("commit_workspace", scope(edited))
         refused = client.call("create_package", {"name": "handoff_refusal", "language_version": EDITION})
         nontransferable = client.call("apply_change_set", apply_request(
