@@ -262,6 +262,10 @@ of both waiting endpoints. The checked hosted wrappers in the
 `--local-channel` profile let the authored local pair split the owned
 endpoints, send with a timeout, receive, and close. A task returning an
 endpoint borrow or transferring an endpoint between workers is refused.
+The authored fixture observes the receiver consume a delivery while
+the sender is still alive. It also cancels a recipient after delivery
+wakes it and before its next poll. Closing the borrowed receiver then
+returns the buffered value once.
 
 ## T14. Implement movable stackful fibers on the initial target
 

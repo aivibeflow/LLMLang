@@ -220,8 +220,66 @@ def author(client, builtin):
                 None => false,
             }
         }"""), *bind("channel_cases"),
+        function("channel_waiting_receiver",
+                 "async (receiver: TaskChannelReceiverI64Mut, phase: AtomicRef<I64>) -> I64", """{
+            if builtin::atomic_exchange_i64(phase, 1i64, SeqCst) != 0i64 { return -1i64; }
+            if builtin::task_channel_receive_i64(receiver).await != Some(53i64) { return -2i64; }
+            builtin::atomic_store_i64(phase, 2i64, SeqCst);
+            53i64
+        }"""), *bind("channel_waiting_receiver"),
+        function("channel_deliver_to_waiter",
+                 "async (endpoint: TaskChannelSenderI64, peer: TaskCancelRef, phase: AtomicRef<I64>, cancel: Bool) -> I64", """{
+            let mut sender = endpoint;
+            if builtin::atomic_load_i64(phase, SeqCst) != 1i64 { return -3i64; }
+            let completion = match builtin::task_completion(peer) {
+                Some(completion) => completion,
+                None => return -4i64,
+            };
+            if builtin::task_channel_send_i64(&mut sender, 53i64, 0u32).await != Ok(()) {
+                return -5i64;
+            }
+            if builtin::task_completion_is_ready(&completion) { return -6i64; }
+            if cancel {
+                if !builtin::task_cancel(peer) { return -7i64; }
+                builtin::task_completion_wait(&completion).await;
+                if builtin::atomic_load_i64(phase, SeqCst) != 1i64 { return -8i64; }
+                return match builtin::task_channel_send_i64(&mut sender, 59i64, 0u32).await {
+                    Err(TaskChannelSendErrorI64::TimedOut(returned)) => returned,
+                    _ => -9i64,
+                };
+            }
+            builtin::task_yield().await;
+            if builtin::atomic_load_i64(phase, SeqCst) == 2i64
+                && builtin::task_completion_is_ready(&completion) {
+                61i64
+            } else {
+                -10i64
+            }
+        }"""), *bind("channel_deliver_to_waiter"),
+        function("channel_woken_receiver_case", "(cancel: Bool) -> Bool", """{
+            let channel = builtin::task_channel_i64();
+            let mut receiver = channel.receiver;
+            let receiving = builtin::task_cancel_new();
+            let sending = builtin::task_cancel_new();
+            let phase = builtin::atomic_new_i64(0i64);
+            let result = builtin::task_run_cancellable_pair_i64(
+                &receiving, local_tasks::channel_waiting_receiver(&mut receiver, &phase),
+                &sending, local_tasks::channel_deliver_to_waiter(channel.sender, &receiving, &phase, cancel));
+            match result {
+                Some(pair) if cancel && pair.first == None && pair.second == Some(59i64) => {
+                    builtin::task_channel_close_i64(&mut receiver) == Some(53i64)
+                        && builtin::task_channel_close_i64(&mut receiver) == None
+                }
+                Some(pair) if !cancel && pair.first == Some(53i64) && pair.second == Some(61i64) => {
+                    builtin::task_channel_close_i64(&mut receiver) == None
+                }
+                _ => false,
+            }
+        }"""), *bind("channel_woken_receiver_case"),
         function("main", "() -> ExitStatus", """{
             if !local_tasks::channel_cases() { return 16; }
+            if !local_tasks::channel_woken_receiver_case(false)
+                || !local_tasks::channel_woken_receiver_case(true) { return 17; }
             if !local_tasks::cancel_cases() { return 10; }
             if !local_tasks::wait_cases() { return 14; }
             if !local_tasks::deadline_cases() { return 15; }
