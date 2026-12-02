@@ -173,7 +173,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
     if local_cancel_channel:
         if not host_threads:
             raise ValueError("local cancellation control channels require hosted threads")
-        version += "-local-cancel-channel.1"
+        version += "-local-cancel-channel.2"
     if local_mutex:
         if not host_threads:
             raise ValueError("local mutexes require hosted threads")
@@ -265,6 +265,9 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             ("task_channel_send_cancel_token",
              "async (sender: TaskChannelSenderCancelTokenMut, value: TaskCancel, timeout_ms: U32) -> Result<Unit,TaskChannelSendErrorCancelToken>",
              "{ builtin__task_channel_send_cancel_token(sender, value, timeout_ms) }"),
+            ("task_channel_try_send_cancel_token",
+             "(sender: TaskChannelSenderCancelTokenMut, value: TaskCancel) -> Result<Unit,TaskChannelTrySendErrorCancelToken>",
+             "{ builtin__task_channel_try_send_cancel_token(sender, value) }"),
             ("task_channel_receive_cancel_token", "async (receiver: TaskChannelReceiverCancelTokenMut) -> Option<TaskCancel>",
              "{ builtin__task_channel_receive_cancel_token(receiver) }"),
             ("task_channel_close_cancel_token", "(receiver: TaskChannelReceiverCancelTokenMut) -> Option<TaskCancel>",

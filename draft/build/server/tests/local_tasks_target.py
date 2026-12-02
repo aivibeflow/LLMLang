@@ -426,7 +426,7 @@ def author(client, builtin):
         function("cancel_channel_sender",
                  "async (endpoint: TaskChannelSenderCancelToken, original: TaskCancel, close: Bool) -> I64", """{
             let mut sender = endpoint;
-            match builtin::task_channel_send_cancel_token(&mut sender, builtin::task_cancel_new(), 0u32).await {
+            match builtin::task_channel_try_send_cancel_token(&mut sender, builtin::task_cancel_new()) {
                 Ok(()) => (),
                 Err(_) => return -1i64,
             }
@@ -484,6 +484,30 @@ def author(client, builtin):
                 None => false,
             }
         }"""), *bind("cancel_channel_case"),
+        function("cancel_channel_try_case", "() -> Bool", """{
+            let channel = builtin::task_channel_cancel_token();
+            let mut sender = channel.sender;
+            let mut receiver = channel.receiver;
+            match builtin::task_channel_try_send_cancel_token(&mut sender, builtin::task_cancel_new()) {
+                Ok(()) => (),
+                Err(_) => return false,
+            }
+            let owned = builtin::task_cancel_new();
+            if !builtin::task_cancel(&owned) { return false; }
+            let full = match builtin::task_channel_try_send_cancel_token(&mut sender, owned) {
+                Err(TaskChannelTrySendErrorCancelToken::Full(value))
+                    if builtin::task_cancel_requested(&value) => value,
+                _ => return false,
+            };
+            match builtin::task_channel_close_cancel_token(&mut receiver) {
+                Some(buffered) if !builtin::task_cancel_requested(&buffered) => (),
+                _ => return false,
+            }
+            match builtin::task_channel_try_send_cancel_token(&mut sender, full) {
+                Err(TaskChannelTrySendErrorCancelToken::Closed(value)) => builtin::task_cancel_requested(&value),
+                _ => false,
+            }
+        }"""), *bind("cancel_channel_try_case"),
         function("mutex_update", "async (mutex: TaskMutexI64Ref, expected: I64) -> I64", """{
             builtin::task_mutex_with_i64(mutex, |value| {
                 if *value != expected { return -1i64; }
@@ -550,6 +574,7 @@ def author(client, builtin):
         function("main", "() -> ExitStatus", """{
             if !local_tasks::channel_cases() { return 16; }
             if !local_tasks::cancel_channel_case(false) || !local_tasks::cancel_channel_case(true) { return 23; }
+            if !local_tasks::cancel_channel_try_case() { return 24; }
             if !local_tasks::mutex_cases() { return 21; }
             if !local_tasks::condition_case(false) || !local_tasks::condition_case(true) { return 22; }
             if !local_tasks::channel_woken_receiver_case(false)
@@ -674,6 +699,7 @@ def author(client, builtin):
         "builtin__task_channel_receive_i64", "builtin__task_channel_close_i64",
         "builtin__task_channel_receive_for_i64",
         "builtin__task_channel_cancel_token", "builtin__task_channel_send_cancel_token",
+        "builtin__task_channel_try_send_cancel_token",
         "builtin__task_channel_receive_cancel_token", "builtin__task_channel_close_cancel_token",
         "builtin__task_mutex_i64", "builtin__task_mutex_with_i64",
         "builtin__task_condition_i64", "builtin__task_condition_with_i64",
@@ -695,6 +721,9 @@ def author(client, builtin):
         ("task_channel_send_cancel_token",
          "async (sender: TaskChannelSenderCancelTokenMut, value: TaskCancel, timeout_ms: U32) -> Result<Unit,TaskChannelSendErrorCancelToken>",
          "sender, value, timeout_ms"),
+        ("task_channel_try_send_cancel_token",
+         "(sender: TaskChannelSenderCancelTokenMut, value: TaskCancel) -> Result<Unit,TaskChannelTrySendErrorCancelToken>",
+         "sender, value"),
     ):
         primitive = f"builtin__{operation}"
         portable = client.call("apply_change_set", apply_request(
@@ -788,7 +817,7 @@ def reject_moved_channel_control(client, builtin):
         function("reuse", "async (endpoint: TaskChannelSenderCancelToken) -> I64", """{
             let mut sender = endpoint;
             let control = builtin::task_cancel_new();
-            let _ = builtin::task_channel_send_cancel_token(&mut sender, control, 0u32).await;
+            let _ = builtin::task_channel_try_send_cancel_token(&mut sender, control);
             if builtin::task_cancel_requested(&control) { 1i64 } else { 0i64 }
         }"""), *bind("reuse"),
         function("leaf", "async () -> I64", "{ 0i64 }"), *bind("leaf"),

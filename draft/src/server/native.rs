@@ -2199,6 +2199,7 @@ impl VisitMut for Lower<'_> {
             && matches!(call_spelling(path).as_str(),
                 "TaskChannelSendErrorI64::Closed" | "TaskChannelSendErrorI64::TimedOut"
                     | "TaskChannelSendErrorCancelToken::Closed" | "TaskChannelSendErrorCancelToken::TimedOut"
+                    | "TaskChannelTrySendErrorCancelToken::Full" | "TaskChannelTrySendErrorCancelToken::Closed"
                     | "TaskChannelReceiveOutcomeI64::Value" | "TaskChannelReceiveOutcomeI64::Closed"
                     | "TaskChannelReceiveOutcomeI64::TimedOut")
         {

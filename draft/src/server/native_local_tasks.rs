@@ -576,6 +576,12 @@ mod __llmlang_local_tasks {
     }
 
     #[derive(Debug, Eq, PartialEq)]
+    pub enum TaskChannelTrySendError<T> {
+        Full(T),
+        Closed(T),
+    }
+
+    #[derive(Debug, Eq, PartialEq)]
     pub enum TaskChannelReceiveOutcome<T> {
         Value(T),
         Closed,
@@ -653,6 +659,7 @@ mod __llmlang_local_tasks {
     pub type TaskChannelSenderCancelToken = TaskChannelSender<TaskCancel>;
     pub type TaskChannelReceiverCancelToken = TaskChannelReceiver<TaskCancel>;
     pub type TaskChannelSendErrorCancelToken = TaskChannelSendError<TaskCancel>;
+    pub type TaskChannelTrySendErrorCancelToken = TaskChannelTrySendError<TaskCancel>;
 
     pub fn task_channel_cancel_token() -> TaskChannelCancelToken {
         TaskChannel::new()
@@ -664,6 +671,12 @@ mod __llmlang_local_tasks {
         sender.send(value, timeout_ms).await
     }
 
+    pub fn task_channel_try_send_cancel_token(
+        sender: &mut TaskChannelSenderCancelToken, value: TaskCancel,
+    ) -> Result<(), TaskChannelTrySendErrorCancelToken> {
+        sender.try_send(value)
+    }
+
     pub async fn task_channel_receive_cancel_token(receiver: &mut TaskChannelReceiverCancelToken) -> Option<TaskCancel> {
         receiver.receive().await
     }
@@ -673,6 +686,24 @@ mod __llmlang_local_tasks {
     }
 
     impl<T> TaskChannelSender<T> {
+        pub fn try_send(&mut self, value: T) -> Result<(), TaskChannelTrySendError<T>> {
+            let wake = {
+                let mut slot = self.slot.borrow_mut();
+                if !slot.receiver_open {
+                    return Err(TaskChannelTrySendError::Closed(value));
+                }
+                if slot.value.is_some() {
+                    return Err(TaskChannelTrySendError::Full(value));
+                }
+                slot.value = Some(value);
+                slot.receiver_waker.take()
+            };
+            if let Some(waker) = wake {
+                waker.wake();
+            }
+            Ok(())
+        }
+
         pub async fn send(&mut self, value: T, timeout_ms: u32) -> Result<(), TaskChannelSendError<T>> {
             let mut send = TaskChannelSend {
                 sender: self,
@@ -740,27 +771,19 @@ mod __llmlang_local_tasks {
             &mut self, context: &Context<'_>, now: Instant,
         ) -> Poll<Result<(), TaskChannelSendError<T>>> {
             let waker = context.waker().clone();
-            let mut slot = self.sender.slot.borrow_mut();
-            if !slot.receiver_open {
-                let value = self.value.take().expect("pending task channel send value");
-                return Poll::Ready(Err(TaskChannelSendError::Closed(value)));
-            }
             // Readiness takes precedence over an expired deadline.
-            if slot.value.is_none() {
-                slot.value = Some(self.value.take().expect("pending task channel send value"));
-                let wake = slot.receiver_waker.take();
-                drop(slot);
-                if let Some(waker) = wake {
-                    waker.wake();
+            let value = self.value.take().expect("pending task channel send value");
+            match self.sender.try_send(value) {
+                Ok(()) => return Poll::Ready(Ok(())),
+                Err(TaskChannelTrySendError::Closed(value)) => {
+                    return Poll::Ready(Err(TaskChannelSendError::Closed(value)));
                 }
-                return Poll::Ready(Ok(()));
+                Err(TaskChannelTrySendError::Full(value)) if self.deadline.expires <= now => {
+                    return Poll::Ready(Err(TaskChannelSendError::TimedOut(value)));
+                }
+                Err(TaskChannelTrySendError::Full(value)) => self.value = Some(value),
             }
-            if self.deadline.expires <= now {
-                let value = self.value.take().expect("pending task channel send value");
-                return Poll::Ready(Err(TaskChannelSendError::TimedOut(value)));
-            }
-            let previous = slot.sender_waker.replace(waker);
-            drop(slot);
+            let previous = self.sender.slot.borrow_mut().sender_waker.replace(waker);
             drop(previous);
             self.deadline.arm();
             Poll::Pending
@@ -4295,6 +4318,55 @@ mod __llmlang_local_tasks {
             fn drop(&mut self) {
                 self.drops.set(self.drops.get() + 1);
             }
+        }
+
+        #[test]
+        fn owned_channel_try_send_returns_the_value_and_wakes_only_on_delivery() {
+            use std::sync::atomic::{AtomicUsize, Ordering};
+
+            struct CountWake(AtomicUsize);
+
+            impl Wake for CountWake {
+                fn wake(self: Arc<Self>) {
+                    self.0.fetch_add(1, Ordering::Relaxed);
+                }
+            }
+
+            let buffered_drops = Cell::new(0);
+            let unsent_drops = Cell::new(0);
+            let value = OwnedChannelToken::new(7, &buffered_drops);
+            let unsent = OwnedChannelToken::new(13, &unsent_drops);
+            let value_address = std::ptr::from_ref(value.value.as_ref());
+            let unsent_address = std::ptr::from_ref(unsent.value.as_ref());
+            let TaskChannel { mut sender, mut receiver } = TaskChannel::new();
+            let wakes = Arc::new(CountWake(AtomicUsize::new(0)));
+            let waker = Waker::from(Arc::clone(&wakes));
+            let mut context = Context::from_waker(&waker);
+            let mut waiting = Box::pin(receiver.receive());
+            assert!(waiting.as_mut().poll(&mut context).is_pending());
+
+            sender.try_send(value).unwrap();
+            assert_eq!(wakes.0.load(Ordering::Relaxed), 1);
+            let Err(TaskChannelTrySendError::Full(returned)) = sender.try_send(unsent) else {
+                panic!("a full channel must return the unsent token");
+            };
+            assert!(std::ptr::eq(returned.value.as_ref(), unsent_address));
+            assert_eq!(wakes.0.load(Ordering::Relaxed), 1);
+
+            let Poll::Ready(Some(delivered)) = waiting.as_mut().poll(&mut context) else {
+                panic!("the receiver must read the delivered token");
+            };
+            assert!(std::ptr::eq(delivered.value.as_ref(), value_address));
+            drop(waiting);
+            assert!(receiver.close().is_none());
+            let Err(TaskChannelTrySendError::Closed(returned)) = sender.try_send(returned) else {
+                panic!("a closed channel must return the unsent token");
+            };
+            assert!(std::ptr::eq(returned.value.as_ref(), unsent_address));
+            assert_eq!(wakes.0.load(Ordering::Relaxed), 1);
+            assert_eq!((buffered_drops.get(), unsent_drops.get()), (0, 0));
+            drop((delivered, returned));
+            assert_eq!((buffered_drops.get(), unsent_drops.get()), (1, 1));
         }
 
         #[test]
