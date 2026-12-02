@@ -395,6 +395,124 @@ mod __llmlang_local_tasks {
         TaskPairOutcomeI64 { first, second }
     }
 
+    #[cfg(llmlang_stackful)]
+    mod pinned_fiber {
+        use super::*;
+        use crate::native_fiber_stack::{__llmlang_fiber_switch, Context as FiberContext, Stack};
+        use std::{ffi::c_void, io};
+
+        #[derive(Default)]
+        struct Switch {
+            scheduler: FiberContext,
+            fiber: FiberContext,
+            waker: Option<Waker>,
+            result: Option<i64>,
+        }
+
+        struct Frame<'a> {
+            switch: Switch,
+            entry: Option<Box<dyn FnOnce() -> i64 + 'a>>,
+        }
+
+        struct Fiber<'a> {
+            frame: Box<UnsafeCell<Frame<'a>>>,
+            _stack: Stack,
+        }
+
+        thread_local! {
+            static ACTIVE_FIBER: Cell<*mut Switch> = const { Cell::new(std::ptr::null_mut()) };
+        }
+
+        impl<'a> Fiber<'a> {
+            fn new(entry: impl FnOnce() -> i64 + 'a) -> io::Result<Self> {
+                let stack = Stack::allocate()?;
+                let frame = Box::new(UnsafeCell::new(Frame {
+                    switch: Switch::default(),
+                    entry: Some(Box::new(entry)),
+                }));
+                // Both the heap frame and stack mapping outlive every resume.
+                unsafe {
+                    (*frame.get()).switch.fiber =
+                        FiberContext::start(&stack, enter, frame.get().cast());
+                }
+                Ok(Self { frame, _stack: stack })
+            }
+        }
+
+        impl Future for Fiber<'_> {
+            type Output = i64;
+
+            fn poll(self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<i64> {
+                let switch = unsafe { &raw mut (*self.frame.get()).switch };
+                assert!(unsafe { (*switch).result.is_none() });
+                unsafe { (*switch).waker = Some(context.waker().clone()) };
+                assert!(ACTIVE_FIBER.replace(switch).is_null());
+                unsafe {
+                    __llmlang_fiber_switch(
+                        &raw mut (*switch).scheduler, &raw const (*switch).fiber,
+                    );
+                }
+                ACTIVE_FIBER.set(std::ptr::null_mut());
+                unsafe { (*switch).waker = None };
+                unsafe { (*switch).result }.map_or(Poll::Pending, Poll::Ready)
+            }
+        }
+
+        impl Drop for Fiber<'_> {
+            fn drop(&mut self) {
+                let frame = self.frame.get_mut();
+                // Unmapping a suspended stack would skip its live Rust values.
+                if frame.entry.is_none() && frame.switch.result.is_none() {
+                    std::process::abort();
+                }
+            }
+        }
+
+        extern "C" fn enter(argument: *mut c_void) -> ! {
+            let frame = argument.cast::<Frame<'_>>();
+            let entry = unsafe { (*frame).entry.take() }.expect("cold fiber entry");
+            let result = entry();
+            unsafe {
+                (*frame).switch.result = Some(result);
+                park(&raw mut (*frame).switch);
+            }
+            std::process::abort()
+        }
+
+        unsafe fn park(switch: *mut Switch) {
+            unsafe {
+                __llmlang_fiber_switch(
+                    &raw mut (*switch).fiber, &raw const (*switch).scheduler,
+                );
+            }
+        }
+
+        pub fn task_fiber_yield() -> bool {
+            let switch = ACTIVE_FIBER.get();
+            if switch.is_null() || FOREIGN.get() {
+                return false;
+            }
+            unsafe {
+                (*switch).waker.as_ref().expect("active fiber waker").wake_by_ref();
+                park(switch);
+            }
+            true
+        }
+
+        pub fn task_run_fiber_pair_i64<'a>(
+            first: impl FnOnce() -> i64 + 'a,
+            second: impl Future<Output = i64> + 'a,
+        ) -> Option<TaskPairI64> {
+            let _execution = ExecutionGuard::enter()?;
+            let fiber = Fiber::new(first).ok()?;
+            let outcomes = drive_pair(Queue::new(2), [Box::pin(fiber), Box::pin(second)]);
+            Some(TaskPairI64 { first: outcomes.first?, second: outcomes.second? })
+        }
+    }
+
+    #[cfg(llmlang_stackful)]
+    pub use pinned_fiber::{task_fiber_yield, task_run_fiber_pair_i64};
+
     pub async fn task_yield() {
         let mut first = true;
         poll_fn(|context| {
@@ -411,6 +529,25 @@ mod __llmlang_local_tasks {
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn pinned_fiber_yields_to_the_stackless_peer() {
+            let phase = Cell::new(0);
+            let result = task_run_fiber_pair_i64(|| {
+                assert_eq!(phase.replace(1), 0);
+                assert!(task_fiber_yield());
+                assert_eq!(phase.replace(3), 2);
+                17
+            }, async {
+                assert_eq!(phase.replace(2), 1);
+                task_yield().await;
+                assert_eq!(phase.get(), 3);
+                23
+            });
+            assert_eq!(result, Some(TaskPairI64 { first: 17, second: 23 }));
+            assert!(!task_fiber_yield());
+        }
 
         #[test]
         fn early_late_duplicate_and_stale_wakes() {
