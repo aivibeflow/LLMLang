@@ -1,11 +1,20 @@
 //! Finite executable observations attached to an ordinary entry point.
 
-use super::{native, validation, Package, Program, Result, Server, Value};
+use super::{native, run_timing, validation, Backend, Package, Program, Result, Server, Value};
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::Write;
+use std::ffi::OsString;
+use std::fmt::Write as _;
+use std::fs::File;
+use std::io::{Read, Seek, Write};
+use std::os::unix::{
+    ffi::OsStringExt,
+    process::{CommandExt, ExitStatusExt},
+};
+use std::path::Path;
 use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
 pub(super) const KIND: &str = "process_case";
 
@@ -113,7 +122,11 @@ pub(super) fn cases(program: &Program, package: &Package) -> Result<Vec<Value>> 
         return Ok(Vec::new());
     }
 
-    let selected = main.and_then(|main| main.select(native::LINUX_X86_64, &package.tables["functions"]).ok().map(|(_, id)| id));
+    let selected = main.and_then(|main| {
+        main.select(native::LINUX_X86_64, &package.tables["functions"])
+            .ok()
+            .map(|(_, id)| id)
+    });
     let mut selected_contracts = BTreeSet::new();
     // A process observation can only be checked at the selected entry point.
     for binding in program.tables["bindings"].values() {
@@ -222,8 +235,23 @@ pub(super) fn execute(
         return Err(validation("process cases require an executable"));
     }
     native::compile(&output, &artifact, false, false, &BTreeMap::new())?;
+    let external = match &server.backend {
+        Backend::Native { worker: None } => {
+            return Ok(Value::Array(
+                cases
+                    .iter()
+                    .map(|case| {
+                        run_timing::measure("process", "observe executable outcome", || {
+                            check(&artifact, case)
+                        })
+                    })
+                    .collect::<Result<Vec<_>>>()?,
+            ));
+        }
+        Backend::Native { worker: Some(path) } | Backend::External(path) => path,
+    };
     let mut child = Command::new(&server.python)
-        .arg(server.backend.with_file_name("process_contract.py"))
+        .arg(external.with_file_name("process_contract.py"))
         .arg(artifact)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -243,4 +271,136 @@ pub(super) fn execute(
         ));
     }
     Ok(serde_json::from_slice(&result.stdout)?)
+}
+
+fn decode_bytes(hex: &str) -> Result<Vec<u8>> {
+    if !hex.is_ascii() || hex.len() % 2 != 0 {
+        return Err(validation("invalid process case bytes"));
+    }
+    (0..hex.len())
+        .step_by(2)
+        .map(|index| u8::from_str_radix(&hex[index..index + 2], 16).map_err(validation))
+        .collect()
+}
+
+fn encode_file(mut file: File) -> Result<String> {
+    file.rewind()?;
+    let mut raw = Vec::new();
+    file.take(1024 * 1024).read_to_end(&mut raw)?;
+    let mut encoded = String::with_capacity(raw.len() * 2);
+    for byte in raw {
+        write!(encoded, "{byte:02x}").expect("string write");
+    }
+    Ok(encoded)
+}
+
+fn observe(artifact: &Path, case: &Case) -> Result<Value> {
+    use rustix::process::{kill_process_group, setrlimit, setsid, Pid, Resource, Rlimit, Signal};
+    const OUTPUT_LIMIT: u64 = 1024 * 1024;
+    let directory = tempfile::Builder::new()
+        .prefix("llmlang-process-case-")
+        .tempdir()?;
+    let capture = tempfile::tempfile()?;
+    let errors = tempfile::tempfile()?;
+    let mut stdin = tempfile::tempfile()?;
+    stdin.write_all(&decode_bytes(&case.stdin)?)?;
+    stdin.rewind()?;
+    let stdout = match case.stdout_sink {
+        Sink::Capture => capture.try_clone()?,
+        Sink::Full => File::options().write(true).open("/dev/full")?,
+        Sink::BrokenPipe => {
+            let (read, write) = rustix::pipe::pipe_with(rustix::pipe::PipeFlags::CLOEXEC)
+                .map_err(std::io::Error::from)?;
+            drop(read);
+            File::from(write)
+        }
+    };
+    let arguments = case
+        .args
+        .iter()
+        .map(|argument| Ok(OsString::from_vec(decode_bytes(argument)?)))
+        .collect::<Result<Vec<_>>>()?;
+    let mut command = Command::new(artifact);
+    command
+        .args(arguments)
+        .env_clear()
+        .current_dir(directory.path())
+        .stdin(stdin)
+        .stdout(stdout)
+        .stderr(errors.try_clone()?);
+    // The pre-exec closure only makes async-signal-safe system calls.
+    unsafe {
+        command.pre_exec(|| {
+            setsid()?;
+            setrlimit(
+                Resource::Fsize,
+                Rlimit {
+                    current: Some(OUTPUT_LIMIT),
+                    maximum: Some(OUTPUT_LIMIT),
+                },
+            )?;
+            Ok(())
+        });
+    }
+    let mut child = command.spawn()?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break Ok(Some(status)),
+            Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(5)),
+            Ok(None) => break Ok(None),
+            Err(error) => break Err(error),
+        }
+    };
+    if let Some(pid) = i32::try_from(child.id()).ok().and_then(Pid::from_raw) {
+        let _ = kill_process_group(pid, Signal::Kill);
+    }
+    let _ = child.wait();
+    let Some(status) = status? else {
+        return Ok(json!({"status":"TIMEOUT"}));
+    };
+    let code = status
+        .code()
+        .or_else(|| status.signal().map(|signal| -signal))
+        .ok_or_else(|| validation("process case returned no exit code"))?;
+    let output = if matches!(case.stdout_sink, Sink::Capture) {
+        Some(encode_file(capture)?)
+    } else {
+        None
+    };
+    Ok(json!({"exit":code, "stdout":output, "stderr":encode_file(errors)?}))
+}
+
+fn check(artifact: &Path, obligation: &Value) -> Result<Value> {
+    let case: Case = serde_json::from_value(obligation["case"].clone()).map_err(validation)?;
+    let observation = observe(artifact, &case)?;
+    let status = if observation["status"] == "TIMEOUT" {
+        "TIMEOUT"
+    } else {
+        let code = observation["exit"].as_i64().expect("observed process exit");
+        let exit_ok = match case.exit {
+            Exit::Code(expected) => code == i64::from(expected),
+            Exit::Nonzero(_) => {
+                code > 0
+                    || (matches!(case.stdout_sink, Sink::BrokenPipe)
+                        && code == -(rustix::process::Signal::Pipe as i64))
+            }
+        };
+        let streams_ok = [("stdout", case.stdout), ("stderr", case.stderr)]
+            .into_iter()
+            .all(|(stream, expected)| {
+                expected
+                    .as_ref()
+                    .is_none_or(|expected| observation[stream] == *expected)
+            });
+        if exit_ok && streams_ok {
+            "PASSED"
+        } else {
+            "FAILED"
+        }
+    };
+    let mut result = obligation.clone();
+    result["status"] = json!(status);
+    result["observed"] = observation;
+    Ok(result)
 }

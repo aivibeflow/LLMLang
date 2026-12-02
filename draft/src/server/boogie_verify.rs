@@ -1,19 +1,18 @@
 //! Check prepared scalar obligations and keep receipts for discharged procedures.
 
 use super::{
-    boogie_lower, boogie_process, boogie_report, run_timing, verification_runs::file_digest,
+    boogie_lower, boogie_process, boogie_report,
+    proof_receipts::{digest, ProofReceipts},
+    run_timing,
+    verification_runs::file_digest,
     z3_solver::configured_path,
 };
 use regex::Regex;
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
-use std::io::{self, Write};
-use std::os::unix::{
-    ffi::OsStrExt,
-    fs::{DirBuilderExt, MetadataExt},
-};
+use std::io;
+use std::os::unix::{ffi::OsStrExt, fs::MetadataExt};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -27,70 +26,27 @@ static TOOL_FAILURE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)prover (?:error|warning)|fatal error|internal error").unwrap()
 });
 
-fn digest(value: Value) -> Option<String> {
-    Some(format!(
-        "{:x}",
-        Sha256::digest(serde_json::to_vec(&value).ok()?)
-    ))
-}
-
-struct Cache {
-    directory: PathBuf,
-    scope: String,
-}
-
-impl Cache {
-    fn open(request: &Value, toolchain: &Value) -> Option<Self> {
-        let settings = &request["proof_cache"];
-        let directory = PathBuf::from(settings["directory"].as_str()?);
-        let mut environment: Vec<_> = std::env::vars_os()
-            .map(|(key, value)| (key.as_bytes().to_vec(), value.as_bytes().to_vec()))
-            .collect();
-        environment.sort_unstable();
-        let manifest = &request["package"]["manifest"];
-        let scope = digest(json!([
-            "llmlang-rust-boogie-proof/v1",
-            settings["server_digest"],
-            settings["target"],
-            manifest["language_version"],
-            manifest["language_component_registry_digest"],
-            std::env::consts::ARCH,
-            std::env::consts::OS,
-            toolchain,
-            TIMEOUT_SECONDS,
-            environment,
-        ]))?;
-        Some(Self { directory, scope })
-    }
-
-    fn key(&self, inputs: &Value) -> Option<String> {
-        digest(json!([self.scope, inputs]))
-    }
-
-    fn read(&self, key: &str) -> Option<Value> {
-        let receipt: Value =
-            serde_json::from_slice(&fs::read(self.directory.join(key)).ok()?).ok()?;
-        let proof = receipt["proof"].as_object()?;
-        (receipt["digest"] == digest(json!([key, proof]))?).then(|| receipt["proof"].clone())
-    }
-
-    fn save(&self, key: &str, proof: &Value) {
-        let write = || -> io::Result<()> {
-            let Some(integrity) = digest(json!([key, proof])) else {
-                return Ok(());
-            };
-            fs::DirBuilder::new()
-                .mode(0o700)
-                .recursive(true)
-                .create(&self.directory)?;
-            let mut pending = tempfile::NamedTempFile::new_in(&self.directory)?;
-            serde_json::to_writer(&mut pending, &json!({"proof":proof, "digest":integrity}))?;
-            pending.flush()?;
-            pending.persist(self.directory.join(key))?;
-            Ok(())
-        };
-        let _ = write();
-    }
+fn proof_cache(request: &Value, toolchain: &Value) -> Option<ProofReceipts> {
+    let settings = &request["proof_cache"];
+    let directory = PathBuf::from(settings["directory"].as_str()?);
+    let mut environment: Vec<_> = std::env::vars_os()
+        .map(|(key, value)| (key.as_bytes().to_vec(), value.as_bytes().to_vec()))
+        .collect();
+    environment.sort_unstable();
+    let manifest = &request["package"]["manifest"];
+    let scope = digest(json!([
+        "llmlang-rust-boogie-proof/v1",
+        settings["server_digest"],
+        settings["target"],
+        manifest["language_version"],
+        manifest["language_component_registry_digest"],
+        std::env::consts::ARCH,
+        std::env::consts::OS,
+        toolchain,
+        TIMEOUT_SECONDS,
+        environment,
+    ]))?;
+    Some(ProofReceipts::new(directory, scope))
 }
 
 fn stable_digest(path: &Path) -> super::Result<String> {
@@ -320,7 +276,7 @@ pub(super) fn verify(request: &Value, program: &Value, contracts: &Value) -> sup
     };
     let cache = fingerprint
         .as_ref()
-        .and_then(|toolchain| Cache::open(request, toolchain));
+        .and_then(|toolchain| proof_cache(request, toolchain));
     let mut keys = BTreeMap::new();
     let mut reused = BTreeSet::new();
     let mut reused_verified = 0;

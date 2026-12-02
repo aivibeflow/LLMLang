@@ -10,9 +10,15 @@ mod atomic;
 mod host_thread;
 mod libc_io;
 mod changes;
+mod concurrency_checks;
+mod concurrency_execution;
 mod concurrency_verification;
 mod f80_literal;
 mod float_verification;
+mod floating_body;
+mod floating_native;
+mod floating_predicate;
+mod floating_terms;
 mod native;
 mod native_record;
 mod native_region;
@@ -21,6 +27,7 @@ mod native_resource;
 mod native_methods;
 mod obligations;
 mod primitive_contracts;
+mod proof_receipts;
 mod process_contract;
 mod run_timing;
 mod scalar_backend;
@@ -184,8 +191,7 @@ struct PendingCommit {
 pub struct Server {
     root: PathBuf,
     python: String,
-    backend: PathBuf,
-    native_scalar: bool,
+    backend: Backend<PathBuf>,
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
     principal_uid: u32,
     state: State,
@@ -201,27 +207,38 @@ impl Drop for StateDirectoryLock {
     }
 }
 
-fn solver_worker(worker: Option<&Path>) -> &Path {
-    worker.unwrap_or_else(|| Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/scalar_solver.py")))
+enum Backend<P> {
+    Native { worker: Option<P> },
+    External(P),
+}
+
+impl Backend<&Path> {
+    fn canonicalize(self) -> Result<Backend<PathBuf>> {
+        Ok(match self {
+            Self::Native { worker } => Backend::Native {
+                worker: worker.map(Path::canonicalize).transpose()?,
+            },
+            Self::External(path) => Backend::External(path.canonicalize()?),
+        })
+    }
 }
 
 impl Server {
     /// Convert a private, disposable copy after the old server has released it.
     pub fn migrate_copy(state_dir: &Path, python: &str, backend: &Path, format: u8) -> Result<Value> {
-        Self::migrate_with_backend(state_dir, python, backend, false, format)
+        Self::migrate_with_backend(state_dir, python, Backend::External(backend), format)
     }
 
     pub fn migrate_default(
         state_dir: &Path, python: &str, worker: Option<&Path>, format: u8,
     ) -> Result<Value> {
-        Self::migrate_with_backend(state_dir, python, solver_worker(worker), true, format)
+        Self::migrate_with_backend(state_dir, python, Backend::Native { worker }, format)
     }
 
     fn migrate_with_backend(
         state_dir: &Path,
         python: &str,
-        backend: &Path,
-        native_scalar: bool,
+        backend: Backend<&Path>,
         format: u8,
     ) -> Result<Value> {
         if !state_dir.is_dir()
@@ -230,29 +247,29 @@ impl Server {
         {
             return Err(conflict("state must be an offline copy with no pending commit"));
         }
-        let mut server = Self::open_state(state_dir, python, backend, native_scalar)?;
+        let mut server = Self::open_state(state_dir, python, backend)?;
         upgrade::migrate(&mut server, format)
     }
 
     pub fn open(state_dir: &Path, python: &str, backend: &Path) -> Result<Self> {
-        Self::open_with_backend(state_dir, python, backend, false)
+        Self::open_with_backend(state_dir, python, Backend::External(backend))
     }
 
     pub fn open_default(state_dir: &Path, python: &str, worker: Option<&Path>) -> Result<Self> {
-        Self::open_with_backend(state_dir, python, solver_worker(worker), true)
+        Self::open_with_backend(state_dir, python, Backend::Native { worker })
     }
 
     fn open_with_backend(
-        state_dir: &Path, python: &str, backend: &Path, native_scalar: bool,
+        state_dir: &Path, python: &str, backend: Backend<&Path>,
     ) -> Result<Self> {
-        let mut server = Self::open_state(state_dir, python, backend, native_scalar)?;
+        let mut server = Self::open_state(state_dir, python, backend)?;
         check_current_state(&server.state)?;
         server.recover()?;
         Ok(server)
     }
 
     fn open_state(
-        state_dir: &Path, python: &str, backend: &Path, native_scalar: bool,
+        state_dir: &Path, python: &str, backend: Backend<&Path>,
     ) -> Result<Self> {
         fs::DirBuilder::new()
             .recursive(true)
@@ -281,7 +298,6 @@ impl Server {
             root,
             python: python.into(),
             backend: backend.canonicalize()?,
-            native_scalar,
             state_solver: std::sync::Mutex::new(None),
             principal_uid: metadata.uid(),
             _lock: lock,
@@ -1243,7 +1259,7 @@ impl Server {
                     };
                     state_checks.insert(hash);
                     let rules = rules_by_contract.get(domain.as_str()).map_or(&[][..], Vec::as_slice);
-                    if let Some(job) = self.native_scalar.then(|| {
+                    if let Some(job) = matches!(&self.backend, Backend::Native { .. }).then(|| {
                         native_region::static_update_job(package, hash, row, &domain, &revision, rules)
                     }).flatten() {
                         managed_region_jobs.push(job);
@@ -1281,6 +1297,22 @@ impl Server {
                     }
                     if !checks.is_empty() {
                         state_checks.insert(hash);
+                        if matches!(&self.backend, Backend::Native { .. }) {
+                            if let Some(jobs) = state_verification::composed_construction(
+                                package, hash, &checks, &rules_by_contract,
+                            )? {
+                                state_construction_jobs.extend(jobs);
+                                modeled.push((hash, checks));
+                                continue;
+                            }
+                            if let Some(job) = state_verification::composed_mutation(
+                                package, hash, &checks, &rules_by_contract,
+                            )? {
+                                state_mutation_jobs.push(job);
+                                modeled.push((hash, checks));
+                                continue;
+                            }
+                        }
                         if let Some(body) = state_verification::extract(package, hash, &checks, call_pins.get(hash))? {
                             let structure = &checks[0]["struct_impl_hash"];
                             let contract = checks[0]["contract_hash"].as_str().expect("state contract pin");
@@ -1540,19 +1572,26 @@ impl Server {
                 "target": "linux-x86_64",
             });
         }
-        let mut reply = if self.native_scalar {
-            match scalar_backend::handle(
-                &request,
-                |input| boogie_process::call_worker(&self.python, &self.backend, action, &input, |frame| self.solve_smt(frame)),
-                || self.check_state(&request),
-            ) {
-                Err(error) if error.code == "ValidationFailed" => json!({
-                    "ok": false, "code": error.code, "message": error.message,
-                }),
-                result => result?,
+        let mut reply = match &self.backend {
+            Backend::Native { worker } => {
+                match scalar_backend::handle(
+                    &request,
+                    |input| match worker {
+                        Some(path) => boogie_process::call_worker(
+                            &self.python, path, action, &input, |frame| self.solve_smt(frame),
+                        ),
+                        None if action == "validate" => floating_native::run(&request, None),
+                        None => self.with_z3_solver(|solver| floating_native::run(&request, Some(solver))),
+                    },
+                    || self.check_state(&request),
+                ) {
+                    Err(error) if error.code == "ValidationFailed" => json!({
+                        "ok": false, "code": error.code, "message": error.message,
+                    }),
+                    result => result?,
+                }
             }
-        } else {
-            self.call_backend(action, &request)?
+            Backend::External(path) => self.call_backend(path, action, &request)?,
         };
         if reply["ok"] != true && !(action == "verify" && reply["report"].is_object()) {
             let code = match reply["code"].as_str() {
@@ -1655,11 +1694,11 @@ impl Server {
         result
     }
 
-    fn call_backend(&self, action: &str, request: &Value) -> Result<Value> {
+    fn call_backend(&self, path: &Path, action: &str, request: &Value) -> Result<Value> {
         let input = serde_json::to_vec(request)?;
         let output = run_timing::measure("backend", action, || {
             let mut child = Command::new(&self.python)
-                .arg(&self.backend)
+                .arg(path)
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped())

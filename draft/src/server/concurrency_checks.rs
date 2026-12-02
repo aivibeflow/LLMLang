@@ -1,0 +1,117 @@
+//! Check concurrency contracts over the extracted bounded execution.
+
+use super::{
+    boogie_lower, concurrency_execution,
+    concurrency_execution::{Execution, Witness, MODEL_PROFILE},
+    contract_frontend,
+    proof_receipts::{digest, ProofReceipts},
+    run_timing, Result, ServerError,
+};
+use serde_json::{json, Map, Value};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+type Outcomes = std::result::Result<BTreeMap<i64, Option<Witness>>, String>;
+
+fn proof_cache(request: &Value) -> Option<ProofReceipts> {
+    let settings = &request["proof_cache"];
+    let directory = PathBuf::from(settings["directory"].as_str()?);
+    let manifest = &request["package"]["manifest"];
+    let scope = digest(json!([
+        "llmlang-rust-concurrency-proof/v1",
+        settings["server_digest"],
+        settings["target"],
+        manifest["language_version"],
+        manifest["language_component_registry_digest"],
+        std::env::consts::ARCH,
+        std::env::consts::OS,
+        MODEL_PROFILE,
+    ]))?;
+    Some(ProofReceipts::new(directory, scope))
+}
+
+fn outcomes(raw: &Value) -> Outcomes {
+    let execution: Execution =
+        serde_json::from_value(raw.clone()).map_err(|error| error.to_string())?;
+    concurrency_execution::outcomes(&execution)
+}
+
+fn check(job: &Value, executions: &mut BTreeMap<String, Outcomes>) -> Value {
+    let mut row = job.clone();
+    row["model"] = json!(MODEL_PROFILE);
+    let mut evaluate = || -> std::result::Result<(), String> {
+        let execution = &job["execution"];
+        let key = digest(execution.clone()).ok_or("cannot identify the extracted execution")?;
+        let results = executions
+            .entry(key)
+            .or_insert_with(|| outcomes(execution))
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let allowed = results.keys().copied().collect::<Vec<_>>();
+        let rules = job["rules"]
+            .as_array()
+            .ok_or("invalid concurrency contract rules")?;
+        for rule in rules {
+            let contract = contract_frontend::compile(&json!({
+                "parameters":[], "returns":"I64", "requires":[], "ensures":[rule["predicate"]], "errors":{},
+            })).map_err(|error| error.message)?;
+            for (&result, witness) in results {
+                let inputs = Map::from_iter([("result".into(), json!(result))]);
+                if boogie_lower::holds(&contract.ir["ensures"], &inputs)
+                    .map_err(|error| error.message)?
+                {
+                    continue;
+                }
+                row["status"] = json!("REJECTED");
+                row["possible_results"] = json!(allowed);
+                row["rule_hash"] = rule["rule_hash"].clone();
+                row["result"] = json!(result);
+                row["witness"] = match witness {
+                    Some(witness) => json!(witness),
+                    None => json!({"kind":"thread_start_failure"}),
+                };
+                return Ok(());
+            }
+        }
+        row["status"] = json!("VERIFIED");
+        row["possible_results"] = json!(allowed);
+        Ok(())
+    };
+    if let Err(reason) = evaluate() {
+        row["status"] = json!("UNSUPPORTED");
+        row["reason"] = json!(reason);
+    }
+    row
+}
+
+pub(super) fn run(request: &Value) -> Result<(Vec<Value>, usize)> {
+    let jobs = request["concurrency_jobs"]
+        .as_array()
+        .ok_or_else(|| ServerError::new("ValidationFailed", "invalid concurrency proof jobs"))?;
+    let cache = proof_cache(request);
+    let mut executions = BTreeMap::new();
+    let mut checks = Vec::with_capacity(jobs.len());
+    let mut reused = 0;
+    run_timing::measure("solver", "bounded memory model", || {
+        for job in jobs {
+            let key = cache.as_ref().and_then(|cache| cache.key(job));
+            if let (Some(cache), Some(key)) = (&cache, &key) {
+                if let Some(proof) = cache.read(key).filter(|proof| {
+                    proof["status"] == "VERIFIED" && proof["model"] == MODEL_PROFILE
+                }) {
+                    checks.push(proof);
+                    reused += 1;
+                    continue;
+                }
+            }
+            let checked = check(job, &mut executions);
+            if checked["status"] == "VERIFIED" {
+                if let (Some(cache), Some(key)) = (&cache, &key) {
+                    cache.save(key, &checked);
+                }
+            }
+            checks.push(checked);
+        }
+        Ok((checks, reused))
+    })
+}

@@ -357,7 +357,7 @@ fn binary_operator(token: &str) -> Option<(u8, &'static str)> {
     })
 }
 
-fn parse_int(raw: &str) -> Result<String> {
+pub(super) fn parse_int(raw: &str) -> Result<String> {
     let (radix, digits) =
         if let Some(digits) = raw.strip_prefix("0x").or_else(|| raw.strip_prefix("0X")) {
             (16, digits.strip_prefix('_').unwrap_or(digits))

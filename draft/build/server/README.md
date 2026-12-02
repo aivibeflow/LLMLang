@@ -10,8 +10,7 @@ The Rust sources are in [draft/src/server](../../src/server).
 
 ## Build and run the daemon
 
-Use Rust 1.85.1 or newer, Python 3.10 or newer, Boogie with its .NET runtime,
-and Z3. Native Linux x86-64 executable builds also use GNU `objcopy`. Run the following from the
+Use Rust 1.85.1 or newer, Boogie with its .NET runtime, and Z3. Native Linux x86-64 executable builds also use GNU `objcopy`. Run the following from the
 repository root.
 
 ```sh
@@ -19,7 +18,7 @@ cargo build --locked --manifest-path draft/build/server/Cargo.toml
 
 export BOOGIE=/path/to/boogie
 export Z3=/path/to/z3
-export LLMLANG_MCP_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export LLMLANG_MCP_TOKEN="$(openssl rand -hex 32)"
 
 draft/build/server/target/debug/llmlang-server --daemon --state-dir /path/to/private-state
 ```
@@ -34,16 +33,14 @@ and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
 The server creates its state directory if it is missing. The default Rust
-backend checks integer and Boolean contracts with Boogie and Z3, replays
-counterexamples, and stores receipts for successful procedures. State
-compatibility, construction and mutation proofs use a Rust-supervised Z3
-SMT-LIB session. The server locates the tools through `BOOGIE`, `Z3`, or
-`PATH`. The [Python worker](scalar_solver.py) prepares floating-point formulas
-and interprets models returned by the Rust-supervised Z3 session. The worker
-also checks the bounded hosted concurrency profile. Use `--solver-worker`
-to locate the worker and `--python` to choose its interpreter.
-Use `--backend` for an external backend implementing the original package JSON
-interface.
+backend verifies scalar contracts with Boogie and Z3. It builds and checks
+floating-point and state obligations through a supervised Z3 SMT-LIB session.
+The server selects Boogie and Z3 from `BOOGIE` and `Z3` or from `PATH`.
+Process cases directly supervise the compiled executable. Python is used by
+the bundled MCP client and compatibility tools. Use `--backend` to select
+an external verifier that implements the original package JSON interface,
+and `--python` to choose its interpreter. The optional `--solver-worker`
+retains the Python floating-point worker for compatibility.
 
 ### Integration run timings
 
@@ -76,9 +73,8 @@ The template uses `llmlang` for both. Adjust `User` and `Group` if the host
 uses other names.
 
 Copy the template to a working file named `llmlang-server.service`. Set the
-absolute paths in `ExecStart` to the built server binary, Python interpreter,
-and `draft/build/server/scalar_solver.py` in the deployed checkout. The
-service user must be able to read the checkout and run the toolchain.
+absolute path in `ExecStart` to the built server binary. The service user
+must be able to read the packages and run the toolchain.
 Adjust `--listen` if needed. The template uses loopback port 8765. systemd
 creates the persistent, owner-private state directory at `%S/llmlang`,
 normally `/var/lib/llmlang`. If you change the directory name, update both
@@ -1031,19 +1027,36 @@ The server extracts one straight-line `thread_run_scoped_i64` call over
 separately declared local `I64` atomic cells for an ordinary result
 guarantee, with at most six atomic events in the two threads. It checks
 named loads, literal stores, relaxed fetch-add with a literal delta,
-strong and weak compare exchange with literal operands and a discarded
-return value, standalone release and acquire fences, the child's checked
-result arithmetic, and the declared start-failure value. Fetch-add wraps
+strong and weak compare exchange with literal operands, standalone
+release and acquire fences, the child's checked result arithmetic, and
+the declared start-failure value. Fetch-add wraps
 at 64 bits and a named result observes the immediately preceding write
 in modification order. A successful comparison adds one RMW to
 modification order. A mismatched or spuriously failing comparison uses
 its failure ordering, and its witness records the read without a write.
+A named comparison result exposes `.observed` in the worker's result
+arithmetic and `.success` as a condition selecting a result expression.
+Both fields can be bound to immutable locals. The model evaluates both
+fields from the same atomic event. Result arms contain only expressions
+in the supported arithmetic and observation fragment.
 The model derives fence synchronization through the publication
 read-from link and retains each fence's position in the thread. The source
 verifier supports the Release and Acquire fence orders.
 This proof depends on the exact selected Linux x86-64 primitive bindings.
 A rejected guarantee reports the model's exact read-from witness. Other
 source shapes require a supported model to pass the verification gate.
+
+The native server evaluates this profile in Rust and stores local receipts
+for successful checks. The integration fixture disables the server's Python
+interpreter and checks reuse of successful proofs and replay of rejected
+comparisons. The differential test compares sorted I64 outcomes, exact
+first witnesses, and refusals for overflow and fixture bounds against the
+Python reference over 38,518 fixtures.
+
+```sh
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib \
+  concurrency_execution::tests::agrees_with_the_production_python_model -- --ignored --nocapture
+```
 
 The [witness ledger](tests/fixtures/adr_052_witnesses.jsonl) records the
 complete outcomes and read-source and modification-order witnesses for
@@ -1074,6 +1087,7 @@ python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/targe
 The transport test checks the HTTP daemon, the stdio bridge, and the
 compatibility subprocess without Boogie or Z3.
 The verifier test uses Boogie and Z3 and checks publication, import, and compilation.
+It passes an unavailable interpreter path to the server by default.
 The native test imports packages, builds artifacts, and executes the binaries.
 For edition `2.5.8.1.1`, the MCP test covers exact and interface-bound async calls,
 versioned structure signatures and dependency pins, state contract authoring
@@ -1093,7 +1107,7 @@ and the `draft` directory from the previous source checkout. Pass
 `--old-format 6`, `--old-format 7`, or `--old-format 9` for the respective
 fixtures. The default is v8. For the retired unsigned spelling scenario,
 use the executable and fixtures from `dbc3c978` with `--old-format 9 --ui-era`.
-Install `z3-solver` in the Python interpreter used by the server for that run.
+Install `z3-solver` for the previous server when its verifier uses Python.
 
 ```sh
 python3 -B draft/build/server/tests/mcp_upgrade_e2e.py \

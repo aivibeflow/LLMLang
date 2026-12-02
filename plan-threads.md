@@ -311,8 +311,12 @@ the other side of the flag operation and identifies the stale payload's
 read-from sources. The fixture checks strong compare exchange with signed
 literal operands, a mismatch, and a weak spurious failure. The witness
 for either failure identifies the read and shows that the comparison
-contributes no write. The verifier supports unused comparison results in
-this subset. Conditional executions and oversized models fail closed.
+contributes no write. The worker can use a comparison's observed value
+and success flag together in its result. The fixture checks that a
+failed strong comparison reads the competing store and that a weak
+comparison can fail while observing the expected value. Atomic effects
+in the worker's result expression, statement-level conditional
+executions, and oversized models fail closed.
 Persisted evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the

@@ -1607,6 +1607,9 @@ def exercise(executable, root, python):
     with server(executable, root / "constructors-state", unavailable_python) as client:
         run_timing.scenario(check_parameterized_constructors, client)
 
+    from solver_recovery_target import check_floating_solver_recovery
+    run_timing.scenario(check_floating_solver_recovery, executable, root)
+
     floating_state = root / "floating-state"
     with server(executable, floating_state, python) as client:
         run_timing.scenario(check_floating_contracts, client, floating_state)
@@ -1624,6 +1627,9 @@ def exercise(executable, root, python):
         run_timing.scenario(check_native_records, client, executable, root, python)
         run_timing.scenario(check_c_exports, client, executable, root, python)
         run_timing.scenario(check_c_aggregate_exports, client, executable, root, python)
+
+    from state_composition_target import check_composed_constructor
+    run_timing.scenario(check_composed_constructor, executable, root, python)
 
     from state_observation_target import check_state_observation
     run_timing.scenario(check_state_observation, executable, root, python)
@@ -2664,10 +2670,12 @@ int main(int argc, char **argv) {{
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path)
-    parser.add_argument("--python", default="python3")
+    parser.add_argument("--python", help="select an interpreter when testing a compatibility server")
     args = parser.parse_args()
     with run_timing.run("mcp-e2e"), tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
-        exercise(args.executable.resolve(), Path(directory), args.python)
+        root = Path(directory)
+        python = args.python if args.python is not None else root / "unavailable-python"
+        exercise(args.executable.resolve(), root, python)
 
 
 if __name__ == "__main__":

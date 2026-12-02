@@ -1,0 +1,445 @@
+//! Expand checked floating source and exact call contracts into SMT obligations.
+
+use super::{
+    floating_predicate,
+    floating_terms::{invalid, Expr, Formula, Kind, Literal, Symbol, Term},
+    Result, ServerError,
+};
+use serde_json::{json, Value as Json};
+use std::collections::{BTreeMap, BTreeSet};
+use std::time::Instant;
+
+pub(super) type Environment = BTreeMap<String, Term>;
+
+fn text(node: &Json) -> Result<&str> {
+    node.as_str()
+        .ok_or_else(|| invalid("invalid floating source operand"))
+}
+
+pub(super) fn list(node: &Json) -> Result<&[Json]> {
+    node.as_array()
+        .map(Vec::as_slice)
+        .ok_or_else(|| invalid("invalid floating source list"))
+}
+
+pub(super) fn clauses<'a>(
+    formula: &mut Formula,
+    rules: &'a Json,
+    kind: &str,
+    environment: &Environment,
+) -> Result<Vec<(&'a Json, Symbol)>> {
+    list(rules)?
+        .iter()
+        .filter(|rule| rule["kind"] == kind)
+        .map(|rule| {
+            Ok((
+                rule,
+                floating_predicate::compile(formula, &rule["predicate"], environment)?,
+            ))
+        })
+        .collect()
+}
+
+#[derive(Clone)]
+pub(super) struct Observation {
+    pub site: Json,
+    pub path: Symbol,
+    pub value: Term,
+}
+
+pub(super) struct Precondition<'a> {
+    pub path: Symbol,
+    pub guarantee: Symbol,
+    pub rule: &'a Json,
+    pub arguments: Environment,
+    pub site: Json,
+}
+
+pub(super) struct Body<'a> {
+    functions: &'a Json,
+    contracts: &'a Json,
+    deadline: Instant,
+    active: Vec<String>,
+    pub constraints: Vec<Symbol>,
+    pub primitive_assumptions: BTreeSet<String>,
+    pub preconditions: Vec<Precondition<'a>>,
+    pub observations: Vec<Observation>,
+}
+
+impl<'a> Body<'a> {
+    pub fn new(job: &'a Json, deadline: Instant) -> Self {
+        Self {
+            functions: &job["functions"],
+            contracts: &job["contracts"],
+            deadline,
+            active: Vec::new(),
+            constraints: Vec::new(),
+            primitive_assumptions: BTreeSet::new(),
+            preconditions: Vec::new(),
+            observations: Vec::new(),
+        }
+    }
+
+    fn bounded(&self, depth: usize) -> Result<()> {
+        if depth > 192 || self.active.len() > 64 || Instant::now() >= self.deadline {
+            return Err(ServerError::new(
+                "FloatingDeadline",
+                "floating-point call expansion exceeded the verification deadline",
+            ));
+        }
+        Ok(())
+    }
+
+    fn invoke(
+        &mut self,
+        formula: &mut Formula,
+        implementation: &str,
+        required: &str,
+        arguments: Vec<Expr>,
+        path: Symbol,
+        site: &Json,
+        depth: usize,
+    ) -> Result<Term> {
+        self.bounded(depth)?;
+        let function = &self.functions[implementation];
+        if function.is_null() || self.active.iter().any(|active| active == implementation) {
+            return Err(invalid(format!(
+                "unsupported or recursive floating-point call to {implementation}"
+            )));
+        }
+        let parameters = list(&function["signature"]["parameters"])?;
+        if parameters.len() != arguments.len() {
+            return Err(invalid(
+                "floating-point call argument count does not match its signature",
+            ));
+        }
+        let mut inputs = Environment::new();
+        for (parameter, value) in parameters.iter().zip(arguments) {
+            let name = text(&parameter["name"])?;
+            let kind = Kind::parse(text(&parameter["type"])?)?;
+            inputs.insert(name.to_owned(), formula.typed(value, kind)?);
+        }
+        let mut site = site.clone();
+        site["caller_impl_hash"] = json!(self.active.last());
+        site["callee_impl_hash"] = json!(implementation);
+        site["required_contract_hash"] = json!(required);
+        let provided = text(&function["provided_contract"])?;
+        let contracts = if provided == required {
+            vec![required]
+        } else {
+            vec![required, provided]
+        };
+        for contract in contracts {
+            let rules = &self.contracts[contract];
+            if rules.is_null() {
+                return Err(invalid(format!(
+                    "unresolved floating-point call contract {contract}"
+                )));
+            }
+            if list(rules)?
+                .iter()
+                .any(|rule| !matches!(rule["kind"].as_str(), Some("requires" | "ensures")))
+            {
+                return Err(invalid(
+                    "floating-point calls support requires and ensures rules",
+                ));
+            }
+            for (rule, guarantee) in clauses(formula, rules, "requires", &inputs)? {
+                self.preconditions.push(Precondition {
+                    path,
+                    guarantee,
+                    rule,
+                    arguments: inputs.clone(),
+                    site: site.clone(),
+                });
+            }
+        }
+        self.evaluate_at(formula, implementation, &inputs, path, depth + 1)
+    }
+
+    fn expression(
+        &mut self,
+        formula: &mut Formula,
+        node: &Json,
+        locals: &Environment,
+        path: Symbol,
+        depth: usize,
+    ) -> Result<Expr> {
+        self.bounded(depth)?;
+        match list(node)? {
+            [tag, name] if tag == "name" => {
+                let name = text(name)?;
+                Ok(locals
+                    .get(name)
+                    .copied()
+                    .ok_or_else(|| invalid(format!("unresolved floating local {name:?}")))?
+                    .into())
+            }
+            [tag, value] if tag == "bool" => {
+                let value = value
+                    .as_bool()
+                    .ok_or_else(|| invalid("expected a Bool literal"))?;
+                Ok(Term::new(Kind("Bool"), formula.boolean(value)).into())
+            }
+            [tag, kind, value] if tag == "integer" => {
+                let spelling = text(value)?;
+                if let Some(kind) = kind.as_str().filter(|kind| !kind.is_empty()) {
+                    Ok(formula.word(Kind::parse(kind)?, spelling)?.into())
+                } else {
+                    Ok(Expr::Literal(Literal {
+                        spelling: spelling.into(),
+                        integer: true,
+                        source: true,
+                    }))
+                }
+            }
+            [tag, kind, value] if tag == "float" => {
+                let literal = Expr::Literal(Literal::decimal(text(value)?, true)?);
+                if let Some(kind) = kind.as_str().filter(|kind| !kind.is_empty()) {
+                    Ok(formula.typed(literal, Kind::parse(kind)?)?.into())
+                } else {
+                    Ok(literal)
+                }
+            }
+            [tag, kind, child] if tag == "float_cast" => {
+                let kind = Kind::parse(text(kind)?)?;
+                let child = self
+                    .expression(formula, child, locals, path, depth + 1)?
+                    .term()?;
+                if !matches!(kind.0, "F32" | "F64") || !matches!(child.kind.0, "F32" | "F64") {
+                    return Err(invalid("floating casts require an F32 or F64 operand"));
+                }
+                Ok(formula
+                    .source_cast(kind, child, &mut self.constraints)?
+                    .into())
+            }
+            [tag, site, child] if tag == "observe" => {
+                let value = self
+                    .expression(formula, child, locals, path, depth + 1)?
+                    .term()?;
+                let mut site = site.clone();
+                if self.active.len() > 1 {
+                    site["implementation_hash"] = json!(self.active.last());
+                }
+                self.observations.push(Observation { site, path, value });
+                Ok(value.into())
+            }
+            [tag, model, site] if tag == "primitive" => {
+                let outcome = &model["outcome"];
+                let implementation = self
+                    .active
+                    .last()
+                    .ok_or_else(|| invalid("missing floating implementation"))?;
+                let kind = Kind::parse(text(
+                    &self.functions[implementation]["signature"]["result"],
+                )?)?;
+                let operation = if outcome["kind"] == "floating_square_root" {
+                    "sqrt"
+                } else {
+                    text(&outcome["operation"])?
+                };
+                let value = formula.primitive(
+                    operation,
+                    outcome["parameter"].as_str(),
+                    kind,
+                    locals,
+                    &mut self.constraints,
+                )?;
+                self.primitive_assumptions
+                    .insert(text(&model["contract_hash"])?.to_owned());
+                if operation == "sqrt"
+                    || operation.starts_with("from_f32_")
+                    || operation.starts_with("from_f64_")
+                    || (operation.ends_with("_f80")
+                        && value.kind.float()
+                        && (operation.starts_with("from_") || operation.starts_with("to_")))
+                {
+                    let mut site = site.clone();
+                    site["operation"] = json!(operation);
+                    site["implementation_hash"] = json!(implementation);
+                    self.observations.push(Observation { site, path, value });
+                }
+                Ok(value.into())
+            }
+            [tag, block] if tag == "block" => self.block(formula, block, locals, path, depth + 1),
+            [tag, test, yes, no] if tag == "if" => {
+                let test = self
+                    .expression(formula, test, locals, path, depth + 1)?
+                    .condition()?;
+                let yes_path = formula.and(&[path, test]);
+                let false_test = formula.not(test);
+                let no_path = formula.and(&[path, false_test]);
+                let yes = self.expression(formula, yes, locals, yes_path, depth + 1)?;
+                let no = self.expression(formula, no, locals, no_path, depth + 1)?;
+                Ok(formula.merge(test, yes, no)?.into())
+            }
+            [tag, operator, left, right] if tag == "binary" => {
+                let operator = text(operator)?;
+                let left = self.expression(formula, left, locals, path, depth + 1)?;
+                let right_path = if matches!(operator, "and" | "or") {
+                    let condition = left.clone().condition()?;
+                    let condition = if operator == "and" {
+                        condition
+                    } else {
+                        formula.not(condition)
+                    };
+                    formula.and(&[path, condition])
+                } else {
+                    path
+                };
+                let right = self.expression(formula, right, locals, right_path, depth + 1)?;
+                Ok(formula
+                    .binary(operator, left, right, Some(&mut self.constraints))?
+                    .into())
+            }
+            [tag, operand] if tag == "negate" => {
+                if let [tag, kind, value] = list(operand)? {
+                    if tag == "integer" {
+                        if let Some(kind) = kind.as_str().filter(|kind| kind.starts_with('I')) {
+                            return Ok(formula
+                                .word(Kind::parse(kind)?, &format!("-{}", text(value)?))?
+                                .into());
+                        }
+                    }
+                }
+                let value = self.expression(formula, operand, locals, path, depth + 1)?;
+                formula.negate(value)
+            }
+            [tag, operand] if tag == "not" => {
+                let value = self
+                    .expression(formula, operand, locals, path, depth + 1)?
+                    .term()?;
+                Ok(formula.complement(value)?.into())
+            }
+            [tag, implementation, contract, arguments, site] if tag == "direct_call" => {
+                let args = list(arguments)?
+                    .iter()
+                    .map(|argument| self.expression(formula, argument, locals, path, depth + 1))
+                    .collect::<Result<Vec<_>>>()?;
+                Ok(self
+                    .invoke(
+                        formula,
+                        text(implementation)?,
+                        text(contract)?,
+                        args,
+                        path,
+                        site,
+                        depth + 1,
+                    )?
+                    .into())
+            }
+            [tag, name, arguments, site] if tag == "call" => {
+                let caller = self
+                    .active
+                    .last()
+                    .ok_or_else(|| invalid("missing floating caller"))?;
+                let pin = &self.functions[caller]["named_calls"][text(name)?];
+                let [implementation, contract] = list(pin)? else {
+                    return Err(invalid("unresolved floating named call"));
+                };
+                let (implementation, contract) =
+                    (text(implementation)?.to_owned(), text(contract)?.to_owned());
+                let args = list(arguments)?
+                    .iter()
+                    .map(|argument| self.expression(formula, argument, locals, path, depth + 1))
+                    .collect::<Result<Vec<_>>>()?;
+                Ok(self
+                    .invoke(
+                        formula,
+                        &implementation,
+                        &contract,
+                        args,
+                        path,
+                        site,
+                        depth + 1,
+                    )?
+                    .into())
+            }
+            _ => Err(invalid(
+                "the source uses an expression outside the floating-point proof fragment",
+            )),
+        }
+    }
+
+    fn block(
+        &mut self,
+        formula: &mut Formula,
+        body: &Json,
+        inputs: &Environment,
+        mut path: Symbol,
+        depth: usize,
+    ) -> Result<Expr> {
+        self.bounded(depth)?;
+        let [statements, result] = list(body)? else {
+            return Err(invalid("invalid floating-point block"));
+        };
+        let mut locals = inputs.clone();
+        let mut returns = Vec::new();
+        for statement in list(statements)? {
+            match list(statement)? {
+                [tag, name, annotation, initializer] if tag == "let" => {
+                    let value = self.expression(formula, initializer, &locals, path, depth + 1)?;
+                    let value = if let Some(annotation) = annotation.as_str() {
+                        formula.typed(value, Kind::parse(annotation)?)?
+                    } else {
+                        value.term().map_err(|_| {
+                            invalid(format!(
+                                "binding {name} needs a floating-point type annotation"
+                            ))
+                        })?
+                    };
+                    locals.insert(text(name)?.to_owned(), value);
+                }
+                [tag, test, block] if tag == "guard" => {
+                    let taken = self
+                        .expression(formula, test, &locals, path, depth + 1)?
+                        .condition()?;
+                    let yes = formula.and(&[path, taken]);
+                    returns.push((taken, self.block(formula, block, &locals, yes, depth + 1)?));
+                    let no = formula.not(taken);
+                    path = formula.and(&[path, no]);
+                }
+                [tag, expression] if tag == "discard" => {
+                    self.expression(formula, expression, &locals, path, depth + 1)?;
+                }
+                _ => return Err(invalid("unsupported floating-point statement")),
+            }
+        }
+        let mut result = self.expression(formula, result, &locals, path, depth + 1)?;
+        for (taken, value) in returns.into_iter().rev() {
+            result = formula.merge(taken, value, result)?.into();
+        }
+        Ok(result)
+    }
+
+    fn evaluate_at(
+        &mut self,
+        formula: &mut Formula,
+        implementation: &str,
+        inputs: &Environment,
+        path: Symbol,
+        depth: usize,
+    ) -> Result<Term> {
+        let function = &self.functions[implementation];
+        if function["body"].is_null() {
+            return Err(invalid(
+                "the source is outside the floating-point proof fragment",
+            ));
+        }
+        let kind = Kind::parse(text(&function["signature"]["result"])?)?;
+        self.active.push(implementation.into());
+        let value = self.block(formula, &function["body"], inputs, path, depth + 1);
+        self.active.pop();
+        formula.typed(value?, kind)
+    }
+
+    pub fn evaluate(
+        &mut self,
+        formula: &mut Formula,
+        implementation: &str,
+        inputs: &Environment,
+        path: Symbol,
+    ) -> Result<Term> {
+        self.evaluate_at(formula, implementation, inputs, path, 0)
+    }
+}
