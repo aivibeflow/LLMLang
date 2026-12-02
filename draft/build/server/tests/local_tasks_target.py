@@ -299,6 +299,9 @@ def run_busy_foreign_probe(root, output, optimize):
 def check_protocol(root):
     compiler = os.environ.get("RUSTC", "rustc")
     runtime = Path(__file__).resolve().parents[3] / "src/server/native_local_tasks.rs"
+    scoped_join = Path(__file__).with_name("fixtures") / "scoped_movable_child_join.rs"
+    source = root / "stackless-protocol.rs"
+    source.write_text(f'include!("{runtime}");\ninclude!("{scoped_join}");\n', encoding="utf-8")
     unavailable = ("task_run_movable_fiber_i64", "task_run_cancellable_movable_fiber_pair_i64")
     probe = root / "disabled-stackful-entry.rs"
     probe.write_text(
@@ -311,7 +314,7 @@ def check_protocol(root):
         harness = root / f"task-protocol-{optimize}"
         flags = [compiler, "--edition=2021", "-C", f"opt-level={optimize}"]
         with step("compiler", f"rustc-stackless-protocol-O{optimize}"):
-            subprocess.run([*flags, "--test", runtime, "-o", harness], check=True, timeout=30)
+            subprocess.run([*flags, "--test", source, "-o", harness], check=True, timeout=30)
         with step("command", f"run-stackless-protocol-O{optimize}"):
             subprocess.run([harness, "--test-threads=1"], check=True, timeout=10)
         with step("compiler", f"reject-disabled-movable-entry-O{optimize}"):
