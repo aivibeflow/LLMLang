@@ -121,6 +121,118 @@ def check_host_threads(client, directory, executable):
                        env={**os.environ, "LD_PRELOAD": str(fault_library)})
         check_runtime_lifecycle(compiler, directory, fault_library)
         check_borrow_rejections(fresh, primitives["version"])
+    check_atomic_publication(client, directory, executable, primitives, compiler, fault_library)
+
+
+def check_atomic_publication(client, directory, executable, primitives, compiler, fault_library):
+    source = """{
+        let payload = builtin::atomic_new_i64(0i64);
+        let flag = builtin::atomic_new_i64(0i64);
+        match builtin::thread_run_scoped_i64(|| {
+            let ready = builtin::atomic_load_i64(&flag, Acquire);
+            let data = builtin::atomic_load_i64(&payload, Relaxed);
+            2i64 * ready + data
+        }, || {
+            builtin::atomic_store_i64(&payload, 1i64, Relaxed);
+            builtin::atomic_store_i64(&flag, 1i64, Release);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+
+    def author(label, body, predicate="result == -1 or (result >= 0 and result != 2)"):
+        workspace = client.call("create_package", {"name": label, "language_version": EDITION})
+        return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, label, [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "pin_dependency", "name": "builtin", "version": primitives["version"], "expected_version": None},
+            {"op": "put_contract", "id": "guarantee", "rules": [{"kind": "ensures", "predicate": predicate}]},
+            {"op": "put_function", "id": "probe", "signature": "() -> I64",
+             "canonical_body": body, "provided_contract": local("guarantee")},
+            {"op": "put_interface", "id": "probe_api", "name": "probe", "public_contract": local("guarantee")},
+            {"op": "bind", "interface": local("probe_api"), "implementation": local("probe"),
+             "expected_implementation": None},
+        ]))
+
+    positive = author("concurrent_publish", source)
+    verified = client.call("verify_workspace", scope(positive))["report"]
+    assert verified["ok"], verified
+    checks = verified["report"]["concurrency_checks"]
+    assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+    for row in checks:
+        assert row["status"] == "VERIFIED" and row["possible_results"] == [-1, 0, 1, 3], row
+        assert row["model"] == "llmlang.adr-052.bounded.v1", row
+        assert row["target"] == {"arch": "x86_64", "os": "linux"}, row
+        assert len(row["primitive_assumptions"]) == 4, row
+        assert all(item["contract_hash"] and item["runtime_digest"] for item in row["primitive_assumptions"]), row
+    repeated = client.call("verify_workspace", scope(positive))["report"]["report"]
+    assert repeated["reused_concurrency_checks"] == len(checks), repeated
+    assert repeated["concurrency_checks"] == checks, repeated
+    committed = client.call("commit_workspace", scope(positive))
+    runs = [json.loads(path.read_text())
+            for path in (Path(committed["package_path"]) / "verification").glob("*.json")]
+    proof = [item for run in runs for item in run["outcomes"].values()
+             if item["check"].get("model") == "llmlang.adr-052.bounded.v1"]
+    assert {item["check"]["kind"] for item in proof} == {"body_conformance", "public_refinement"}, proof
+    for item in proof:
+        assert item["status"] == "PROVED_UNDER_ASSUMPTION", item
+        assert all(item["context"][key] == item["check"][key]
+                   for key in ("model", "target", "language_version", "primitive_assumptions")), item
+
+    relaxed = author("concurrent_relaxed", source.replace("Acquire", "Relaxed").replace("Release", "Relaxed"))
+    rejected = client.call("commit_workspace", scope(relaxed), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    failures = rejected["verification"]["failures"]
+    assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
+    counterexample = failures[0]["evidence"]
+    assert counterexample["result"] == 2 and counterexample["possible_results"] == [-1, 0, 1, 2, 3], counterexample
+    assert dict(counterexample["witness"]["observations"]) == {"worker:ready": 1, "worker:data": 0}, counterexample
+    assert dict(counterexample["witness"]["rf"]) == {"worker:ready": "parent:1", "worker:data": "init:payload"}, counterexample
+    failing_start = author("concurrent_start_failure", source, "result >= 0")
+    rejected = client.call("commit_workspace", scope(failing_start), succeeds=False)
+    assert all(row["evidence"]["witness"] == {"kind": "thread_start_failure"}
+               for row in rejected["verification"]["failures"]), rejected
+    oversized = author("concurrent_limit", source.replace(
+        "builtin::atomic_store_i64(&payload, 1i64, Relaxed);",
+        "builtin::atomic_store_i64(&payload, 1i64, Relaxed);\n" * 4,
+    ))
+    rejected = client.call("commit_workspace", scope(oversized), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    assert {row["kind"] for row in rejected["verification"]["failures"]} == {"unsupported-concurrency-proof"}, rejected
+    conditional = author("concurrent_conditional", source.replace(
+        "builtin::atomic_store_i64(&payload, 1i64, Relaxed);",
+        "if true { builtin::atomic_store_i64(&payload, 1i64, Relaxed); }",
+    ))
+    unsupported = client.call("verify_workspace", scope(conditional))["report"]
+    assert not unsupported["ok"] and unsupported["report"]["unsupported"], unsupported
+    assert not unsupported["report"].get("concurrency_checks"), unsupported
+
+    with server(executable, directory / "atomic-publication-import", "python3") as fresh:
+        for snapshot in (primitives, committed):
+            loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
+            assert loaded["snapshot_id"] == snapshot["snapshot_id"]
+        for optimized in (False, True):
+            output = fresh.call("build_package", {
+                "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64", "optimize": optimized,
+            })
+            probe = output["exports"]["concurrent_publish.probe"]
+            source = directory / "atomic-publication-driver.rs"
+            source.write_text(f"""fn main() {{
+    if std::env::args_os().nth(1).is_some() {{
+        assert_eq!(llmlang_native::{probe}(), -1);
+    }} else {{
+        for _ in 0..64 {{
+            assert!([-1, 0, 1, 3].contains(&llmlang_native::{probe}()));
+        }}
+    }}
+}}
+""")
+            binary = directory / "atomic-publication-driver"
+            subprocess.run([compiler, "--edition=2021", "--extern", f"llmlang_native={output['artifact']}",
+                            source, "-o", binary], check=True, timeout=30)
+            subprocess.run([binary], check=True, timeout=10)
+            subprocess.run([binary, "expect-failure"], check=True, timeout=10,
+                           env={**os.environ, "LD_PRELOAD": str(fault_library)})
 
 
 def build_start_fault(directory):

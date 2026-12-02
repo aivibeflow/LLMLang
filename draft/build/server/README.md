@@ -813,8 +813,16 @@ inputs are fixed execution paths,
 including explicit guard conditions. The model reports unsupported
 fixtures for ordered phase transitions between atomic and ordinary views
 of the same storage and for uninitialized ordinary reads. Allocation
-lifetime changes and automatic extraction of events from LLMLang programs
-are pending. The server's verification gate does not use this model yet.
+lifetime changes remain pending.
+
+The server extracts one straight-line `thread_run_scoped_i64` call over
+separately declared local `I64` atomic cells for an ordinary result
+guarantee, with at most six atomic events in the two threads. It checks
+named loads and literal stores, the child's checked result arithmetic,
+and the declared start-failure value.
+This proof depends on the exact selected Linux x86-64 primitive bindings.
+A rejected guarantee reports the model's exact read-from witness. Other
+source shapes require a supported model to pass the verification gate.
 
 The [witness ledger](tests/fixtures/adr_052_witnesses.jsonl) records the
 complete outcomes and read-source and modification-order witnesses for

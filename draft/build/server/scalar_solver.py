@@ -76,6 +76,11 @@ def handle(request):
     if floats and action == "verify":
         reply["floating_checks"] = floating.run(floats, action, cache=cache)
         reply["floating_solver"] = {"name": "Z3", "version": floating.z3.get_version_string()}
+    if action == "verify" and request.get("concurrency_jobs"):
+        from draft.build.server import concurrency_verification
+        reply["concurrency_checks"], reply["reused_concurrency_checks"] = concurrency_verification.verify(
+            request["concurrency_jobs"], cache,
+        )
     return reply
 
 
