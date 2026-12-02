@@ -6,6 +6,7 @@ import re
 import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
+from run_timing import step
 from libc_packages import EDITION, ERRNO, READ, export, publish, publish_package
 from pthread_target import check_pthreads, run_posix_cancellation_control
 
@@ -63,13 +64,16 @@ def check_libc_io(executable, root, python):
 
 def run_interrupted_io(root, output, optimize):
     source = Path(__file__).with_name("fixtures") / "posix_interrupt_io.c"
-    binary = root / "posix_interrupt_io"
-    subprocess.run([
-        "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
-        "-O2" if optimize else "-O0", "-include", output["header"],
-        source, output["artifact"], "-o", binary,
-    ], check=True, timeout=30)
-    subprocess.run([binary], check=True, timeout=15)
+    level = "O3" if optimize else "O0"
+    binary = root / f"posix_interrupt_io_{level}"
+    with step("command", f"compile-posix-interrupt-io-{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
+            f"-{level}", "-include", output["header"],
+            source, output["artifact"], "-o", binary,
+        ], check=True, timeout=30)
+    with step("command", f"run-posix-interrupt-io-{level}"):
+        subprocess.run([binary], check=True, timeout=15)
 
 
 def run_atomic_pipe_write(root, output, optimize):

@@ -71,6 +71,13 @@ own errno slot. The C client runs at `-O0` and `-O2` against unoptimized
 and optimized shared-library builds, respectively.
 [RT-10 nonblocking pipe I/O](research/runtime-and-systems/RT-10/RT-10-POSIX-NONBLOCKING-PIPE-IO.md)
 
+The [signal fixture](draft/build/server/tests/fixtures/posix_interrupt_io.c)
+observes a blocked write on a full pipe before delivering a signal with
+restart disabled. The generated library and host C write both return
+`-1` with `EINTR` in their respective errno slots. The other slot and
+every previously queued byte retain their values. The C client and
+generated adapter run this control at `O0` and `O3`.
+
 ## 4. Integrate POSIX thread adapters
 
 **Depends on step 3 and [T06](plan-threads.md#t06-implement-os-threads-and-native-tls).** Implement the initial C ABI adapters for `pthread_create` and `pthread_join` over the same native substrate used by LLMLang threads. The threads plan owns the memory model, thread and TLS lifecycle, and publication at entry and join. The libc work owns the POSIX return and error conventions and the matching C header.

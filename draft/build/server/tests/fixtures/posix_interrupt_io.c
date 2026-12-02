@@ -40,7 +40,7 @@ static void install_handler(bool restart)
     assert(sigprocmask(SIG_UNBLOCK, &signals, NULL) == 0);
 }
 
-static void wait_for_read(pid_t child, int fd)
+static void wait_for_syscall(pid_t child, long expected, int fd)
 {
     char path[64];
     assert(snprintf(path, sizeof path, "/proc/%ld/syscall", (long)child) < (int)sizeof path);
@@ -53,11 +53,11 @@ static void wait_for_read(pid_t child, int fd)
         int fields = fscanf(file, "%ld %lx", &operation, &argument);
         assert(!ferror(file));
         assert(fclose(file) == 0);
-        if (fields == 2 && operation == SYS_read && argument == (unsigned long)fd)
+        if (fields == 2 && operation == expected && argument == (unsigned long)fd)
             return;
         nanosleep(&interval, NULL);
     }
-    assert(!"child did not reach the blocking read");
+    assert(!"child did not reach the blocking syscall");
 }
 
 static void join_child(pid_t child)
@@ -93,14 +93,14 @@ static void check_read(bool restart, bool llmlang)
         _exit(0);
     }
     assert(close(data[0]) == 0 && close(notice[1]) == 0);
-    wait_for_read(child, data[0]);
+    wait_for_syscall(child, SYS_read, data[0]);
     assert(kill(child, SIGUSR1) == 0);
     struct pollfd ready = {.fd = notice[0], .events = POLLIN};
     assert(poll(&ready, 1, 2000) == 1 && (ready.revents & POLLIN));
     char signal_byte;
     assert(read(notice[0], &signal_byte, 1) == 1 && signal_byte == 'S');
     if (restart) {
-        wait_for_read(child, data[0]);
+        wait_for_syscall(child, SYS_read, data[0]);
         assert(write(data[1], "R", 1) == 1);
     }
     join_child(child);
@@ -118,6 +118,58 @@ static void wait_for_full_pipe(int fd, int capacity)
         nanosleep(&interval, NULL);
     }
     assert(!"child did not fill the pipe");
+}
+
+static void check_pipe_payload(int fd, int capacity, char expected)
+{
+    char buffer[4096];
+    int total = 0;
+    ssize_t count;
+    while ((count = read(fd, buffer, sizeof buffer)) > 0) {
+        for (ssize_t i = 0; i < count; ++i)
+            assert(buffer[i] == expected);
+        total += (int)count;
+    }
+    assert(count == 0 && total == capacity);
+}
+
+static void check_interrupted_write_before_transfer(bool llmlang)
+{
+    int data[2];
+    assert(pipe(data) == 0);
+    const int capacity = fcntl(data[1], F_GETPIPE_SZ);
+    assert(capacity > 0);
+    char filler[4096];
+    memset(filler, 'P', sizeof filler);
+    for (size_t left = (size_t)capacity; left > 0;) {
+        const size_t count = left < sizeof filler ? left : sizeof filler;
+        assert(write(data[1], filler, count) == (ssize_t)count);
+        left -= count;
+    }
+
+    pid_t child = fork();
+    assert(child >= 0);
+    if (child == 0) {
+        assert(close(data[0]) == 0);
+        install_handler(false);
+        LLMLANG_ERRNO = 41;
+        errno = 73;
+        const char byte = 'X';
+        const ssize_t count = llmlang ? llmlang_c_write(data[1], &byte, 1)
+                                     : write(data[1], &byte, 1);
+        const int host_error = errno;
+        const int adapter_error = LLMLANG_ERRNO;
+        assert(signal_seen && count == -1);
+        assert(host_error == (llmlang ? 73 : EINTR));
+        assert(adapter_error == (llmlang ? EINTR : 41));
+        _exit(0);
+    }
+    assert(close(data[1]) == 0);
+    wait_for_syscall(child, SYS_write, data[1]);
+    assert(kill(child, SIGUSR1) == 0);
+    join_child(child);
+    check_pipe_payload(data[0], capacity, 'P');
+    assert(close(data[0]) == 0);
 }
 
 static void check_partial_write(bool llmlang)
@@ -148,15 +200,7 @@ static void check_partial_write(bool llmlang)
     wait_for_full_pipe(data[0], capacity);
     assert(kill(child, SIGUSR1) == 0);
     join_child(child);
-    char buffer[4096];
-    int total = 0;
-    ssize_t count;
-    while ((count = read(data[0], buffer, sizeof buffer)) > 0) {
-        for (ssize_t i = 0; i < count; ++i)
-            assert(buffer[i] == 'W');
-        total += (int)count;
-    }
-    assert(count == 0 && total == capacity);
+    check_pipe_payload(data[0], capacity, 'W');
     assert(close(data[0]) == 0);
 }
 
@@ -164,8 +208,10 @@ int main(void)
 {
     check_read(false, false);
     check_read(true, false);
+    check_interrupted_write_before_transfer(false);
     check_partial_write(false);
     check_read(false, true);
     check_read(true, true);
+    check_interrupted_write_before_transfer(true);
     check_partial_write(true);
 }
