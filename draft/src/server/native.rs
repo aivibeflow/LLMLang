@@ -1110,11 +1110,15 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
-            if matches!(
-                name.as_str(),
-                "builtin::task_local_with_i64" | "builtin::task_local_with_secondary_i64"
-            ) {
-                if let Err(error) = host_thread::check_task_local_callback(&mut call.args) {
+            let scoped_callbacks: &[(usize, &str)] = match name.as_str() {
+                "builtin::task_local_with_i64" | "builtin::task_local_with_secondary_i64" => &[(0, "task-local")],
+                "builtin::task_mutex_with_i64" => &[(1, "task mutex")],
+                "builtin::task_condition_with_i64" => &[(1, "task condition")],
+                "builtin::task_condition_wait_while_i64" => &[(1, "task condition predicate"), (2, "task condition consumer")],
+                _ => &[],
+            };
+            for &(index, operation) in scoped_callbacks {
+                if let Err(error) = host_thread::check_scoped_i64_callback(call.args.iter_mut().nth(index), operation) {
                     self.error.get_or_insert(error);
                 }
             }
@@ -2096,6 +2100,7 @@ impl VisitMut for Lower<'_> {
             && path.segments.iter().all(|segment| segment.arguments.is_empty())
             && matches!(call_spelling(path).as_str(),
                 "TaskChannelSendErrorI64::Closed" | "TaskChannelSendErrorI64::TimedOut"
+                    | "TaskChannelSendErrorCancelToken::Closed" | "TaskChannelSendErrorCancelToken::TimedOut"
                     | "TaskChannelReceiveOutcomeI64::Value" | "TaskChannelReceiveOutcomeI64::Closed"
                     | "TaskChannelReceiveOutcomeI64::TimedOut")
         {
