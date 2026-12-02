@@ -243,6 +243,18 @@ caller before cancellation. It compares host libc with LLMLang's
 direct-syscall wrappers in both optimization modes. This exercises the
 boundary between thread cancellation and the I/O effect.
 
+The [hosted atomic publication fixture](draft/build/server/tests/host_threads_target.py)
+checks result contracts for a straight-line scoped child and its calling
+thread over local `I64` atomics. It proves release/acquire publication,
+rejects relaxed publication with an exact read-from witness, and accounts
+for thread-start failure separately. The source subset uses literal stores,
+named loads, and checked scalar result arithmetic, with at most six atomic
+events. Conditional executions and oversized models fail closed. Persisted
+evidence pins the model profile, target, language edition, and exact
+primitive providers. The native harness
+runs freshly imported exports at both optimization levels and checks the
+observations against the allowed model results.
+
 **Process-case regression.** Use an ordinary synchronous `main` that
 explicitly drives structured tasks. For a normal case expect exact
 stdout `ok\n`, empty stderr and exit code 0. For a cancellation case,

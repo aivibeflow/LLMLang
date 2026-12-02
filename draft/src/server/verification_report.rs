@@ -197,6 +197,21 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
             )?);
         }
     }
+    for evidence in report["concurrency_checks"].as_array().into_iter().flatten() {
+        let kind = match evidence["status"].as_str() {
+            Some("REJECTED") => "concurrent-result-domain",
+            Some("UNSUPPORTED") => "unsupported-concurrency-proof",
+            _ => continue,
+        };
+        let role = match field(evidence, "kind")? {
+            "public_refinement" => "public",
+            "call_refinement" => "required",
+            _ => "provided",
+        };
+        failures.push(resolved_failure(
+            package, report, evidence, kind, role, field(evidence, "contract_hash")?, evidence,
+        )?);
+    }
     for evidence in report["floating_checks"].as_array().into_iter().flatten() {
         if evidence["status"] == "REJECTED" {
             let failed = field(evidence, "failed")?;

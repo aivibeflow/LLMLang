@@ -577,7 +577,8 @@ pub(super) fn handle(
         has_state |= !list(&request[name])?.is_empty();
     }
     has_state &= action == "verify";
-    if action == "verify" && !has_functions && !has_float && !has_state {
+    let has_concurrency = action == "verify" && !list(&request["concurrency_jobs"])?.is_empty();
+    if action == "verify" && !has_functions && !has_float && !has_state && !has_concurrency {
         return Ok(json!({
             "ok": false, "code": "ValidationFailed", "message": "package contains no functions",
         }));
@@ -586,12 +587,13 @@ pub(super) fn handle(
         return Ok(json!({"ok": true}));
     }
     let manifest = &package["manifest"];
-    let worker = if has_functions || has_float {
+    let worker = if has_functions || has_float || has_concurrency {
         solve(json!({
             "action": action,
             "source": projection.source, "contracts": projection.instances,
             "identities": projection.identities,
             "floating_jobs": request["floating_jobs"],
+            "concurrency_jobs": request["concurrency_jobs"],
             "proof_cache": request["proof_cache"],
             "language_version": manifest["language_version"],
             "language_component_registry_digest": manifest["language_component_registry_digest"],
@@ -707,6 +709,22 @@ pub(super) fn handle(
         } else if verified && report["status"] == "NO_OBLIGATIONS" {
             report["status"] = json!("VERIFIED");
         }
+    }
+    if has_concurrency {
+        let checks = worker_list(&worker, "concurrency_checks")?;
+        if checks.iter().any(|row| row["status"] == "REJECTED") {
+            report["status"] = json!("REJECTED");
+            message = Some("a concurrent execution violates the function contract".into());
+            ok = false;
+        } else if ok && checks.iter().any(|row| row["status"] != "VERIFIED") {
+            report["status"] = json!("UNSUPPORTED");
+            message = Some("required concurrency verification is unsupported".into());
+            ok = false;
+        } else if report["status"] == "NO_OBLIGATIONS" {
+            report["status"] = json!("VERIFIED");
+        }
+        report["concurrency_checks"] = worker["concurrency_checks"].clone();
+        report["reused_concurrency_checks"] = worker["reused_concurrency_checks"].clone();
     }
     if ok {
         Ok(json!({"ok": true, "report": report}))
