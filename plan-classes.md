@@ -143,7 +143,9 @@ requires a copyable, contract-free candidate and maps its domain roles to
 distinct members. An invalid initial invariant returns no handle. A local
 read takes a shared handle and evaluates a scoped field projection. The
 fixture checks graph pins, bad mappings, refusal of an escaping view,
-fresh import, and native execution at both optimization levels.
+fresh import, and native execution at both optimization levels. Authoring
+rejects raw field reads or writes on handles bound by `match`, `if let`,
+or `let … else` from local admission, including through a local alias.
 
 `region_update(&mut region, input, |candidate, request| { …; true })`
 uses exclusive local access, an `I64` request, and an inline sequence of

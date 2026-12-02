@@ -101,6 +101,21 @@ def author(client):
                 None => 1,
             }}
         }}''', "managed read requires an inline callback with a field projection"),
+        ("raw-handle-field", rejected_update("let hidden = region.published"),
+         "managed region handles are opaque"),
+        ("raw-handle-write", f'''{{
+            if let Some(mut region) = {expression()} {{
+                region.published.left.balance = 12i64;
+            }}
+            0
+        }}''', "managed region handles are opaque"),
+        ("raw-handle-alias", f'''{{
+            let admission = {expression()};
+            let Some(region) = admission else {{ return 1; }};
+            let alias = &region;
+            let hidden = r#alias.published;
+            0
+        }}''', "managed region handles are opaque"),
         ("shared-update", rejected_update(
             "region_update(&region, 0i64, |draft, amount| { draft.left.balance = amount; true })"),
          "managed update requires an exclusive local region"),
@@ -138,6 +153,10 @@ def author(client):
             function(f'''{{
                 match {expression()} {{
                     Some(mut region) => {{
+                        {{
+                            let region = record::region_admission::Account {{ balance: 12i64 }};
+                            if region.balance != 12i64 {{ return 21; }}
+                        }}
                         if region_read(&region, |view| view.left.balance) != 9i64 {{ return 1; }}
                         if region_read(&region, |view| view.right.balance) != 4i64 {{ return 2; }}
                         let amount = 3i64;

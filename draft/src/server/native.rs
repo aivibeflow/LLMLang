@@ -1262,6 +1262,9 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         }
     } else {
         let mut body = prepared_body(package, row, catalog)?;
+        if calls.package.is_some() && source.contains("region_admit") {
+            super::native_region::check_local_fields(&mut body)?;
+        }
         calls.visit_block_mut(&mut body);
     }
     if let Some(error) = calls.error.take() {
