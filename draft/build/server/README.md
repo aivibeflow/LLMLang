@@ -1042,9 +1042,10 @@ fields from the same atomic event. Result arms contain only expressions
 in the supported arithmetic and observation fragment.
 A store can also use the value of an earlier named atomic load from the
 same thread, with an optional addition or subtraction of a signed I64
-literal. The model follows the load's read-from source, excludes cyclic
-value dependencies, and rejects the proof if the store arithmetic can
-overflow in a modeled execution.
+literal. An addition accepts the literal on either side. A subtraction
+uses the load value as its left operand. The model follows the load's
+read-from source, excludes cyclic value dependencies, and rejects the
+proof if the store arithmetic can overflow in a modeled execution.
 Other store operand arithmetic and conditional atomic effects lie outside
 this profile.
 The model derives fence synchronization through the publication

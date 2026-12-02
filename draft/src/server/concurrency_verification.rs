@@ -340,12 +340,16 @@ fn thread_events(
                 } else {
                     let (source, operation, delta) = match value {
                         Expr::Binary(binary) => {
-                            let operation = match binary.op {
-                                BinOp::Add(_) => "add",
-                                BinOp::Sub(_) => "subtract",
+                            let left = binary.left.as_ref();
+                            let right = binary.right.as_ref();
+                            match binary.op {
+                                BinOp::Add(_) => match integer(right) {
+                                    Some(delta) => (left, "add", delta),
+                                    None => (right, "add", integer(left)?),
+                                },
+                                BinOp::Sub(_) => (left, "subtract", integer(right)?),
                                 _ => return None,
-                            };
-                            (binary.left.as_ref(), operation, integer(&binary.right)?)
+                            }
                         }
                         value => (value, "add", 0),
                     };

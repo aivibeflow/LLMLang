@@ -560,6 +560,7 @@ def check_atomic_copies(client, author):
     }"""
     cycle = source.replace("atomic_store_i64(&x, 9i64", "atomic_store_i64(&x, seen")
     with_offset = source.replace("atomic_store_i64(&y, old, ", "atomic_store_i64(&y, old + 1i64, ")
+    commuted_offset = with_offset.replace("old + 1i64", "1i64 + old")
     with_subtract = source.replace("atomic_store_i64(&y, old, ", "atomic_store_i64(&y, old - 1i64, ")
     minimum = (
         with_subtract.replace("old - 1i64", "old - (-9223372036854775808i64)")
@@ -567,10 +568,12 @@ def check_atomic_copies(client, author):
         .replace("atomic_store_i64(&x, 9i64", "atomic_store_i64(&x, -9223372036854775807i64")
     )
     snapshots = []
+    executions = {}
     for label, body, results, operation in (
         ("concurrent_copy_store", source, [-1, 7, 9], {"add": 0}),
         ("concurrent_copy_cycle", cycle, [-1, 4, 7], {"add": 0}),
         ("concurrent_copy_offset", with_offset, [-1, 8, 10], {"add": 1}),
+        ("concurrent_copy_commuted_offset", commuted_offset, [-1, 8, 10], {"add": 1}),
         ("concurrent_copy_subtract", with_subtract, [-1, 6, 8], {"subtract": 1}),
         ("concurrent_copy_subtract_min", minimum, [-1, 0, 1], {"subtract": -(1 << 63)}),
     ):
@@ -582,13 +585,18 @@ def check_atomic_copies(client, author):
         for row in checks:
             assert row["possible_results"] == results, row
             assert row["execution"]["threads"][0][1]["value"] == {"read": "worker:old", **operation}, row
+        executions[label] = [row["execution"] for row in checks]
         repeated = client.call("verify_workspace", scope(workspace))["report"]["report"]
         assert repeated["reused_concurrency_checks"] == len(checks), repeated
         assert repeated["concurrency_checks"] == checks, repeated
         snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
 
+    assert executions["concurrent_copy_offset"] == executions["concurrent_copy_commuted_offset"], executions
+
+    witnesses = {}
     for label, body, excluded in (
         ("concurrent_copy_witness", with_offset, 10),
+        ("concurrent_copy_commuted_witness", commuted_offset, 10),
         ("concurrent_copy_subtract_witness", minimum, 1),
     ):
         rejected = client.call("commit_workspace", scope(author(label, body, f"result != {excluded}")),
@@ -596,11 +604,15 @@ def check_atomic_copies(client, author):
         failures = rejected["verification"]["failures"]
         assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
         witness = failures[0]["evidence"]["witness"]
+        witnesses[label] = witness
         sources = dict(witness["rf"])
         assert sources["worker:old"] == "parent:1" and sources["worker:copied"] == "worker:1", witness
 
+    assert witnesses["concurrent_copy_witness"] == witnesses["concurrent_copy_commuted_witness"], witnesses
+
     for label, body in (
         ("concurrent_copy_overflow", with_offset.replace("9i64", "9223372036854775807i64")),
+        ("concurrent_copy_commuted_overflow", commuted_offset.replace("9i64", "9223372036854775807i64")),
         ("concurrent_copy_subtract_overflow", minimum.replace("-9223372036854775807i64", "0i64")),
     ):
         rejected = client.call("commit_workspace", scope(author(label, body, "result >= -1")), succeeds=False)
@@ -612,6 +624,7 @@ def check_atomic_copies(client, author):
     for label, body in (
         ("concurrent_copy_multiply", with_offset.replace("old + 1i64", "old * 1i64")),
         ("concurrent_copy_subtract_read", with_subtract.replace("old - 1i64", "old - old")),
+        ("concurrent_copy_reverse_subtract", with_subtract.replace("old - 1i64", "1i64 - old")),
     ):
         rejected = client.call("commit_workspace", scope(author(label, body, "result >= -1")), succeeds=False)
         assert rejected["code"] == "VerificationFailed", rejected

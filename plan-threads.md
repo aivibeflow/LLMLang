@@ -299,9 +299,10 @@ thread over local `I64` atomics. It proves release/acquire publication,
 rejects relaxed publication with an exact read-from witness, and accounts
 for thread-start failure separately. The source subset uses stores of
 literals or earlier named loads with optional checked I64 literal
-addition or subtraction. It also supports relaxed fetch-add with a
-literal delta, release and acquire fences, and checked scalar result
-arithmetic. The profile admits at most six atomic events. The fixture checks
+arithmetic. Addition accepts the literal on either side. Subtraction
+takes the load value on the left. The profile also supports relaxed
+fetch-add with a literal delta, release and acquire fences, and checked
+scalar result arithmetic. It admits at most six atomic events. The fixture checks
 that a relaxed fetch-add relays a release to an acquire and that a
 same-value relaxed store between the release and the fetch-add breaks the
 sequence. It also checks wrapping arithmetic and the old value returned
