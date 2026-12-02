@@ -170,6 +170,12 @@ remain open.
 
 **Acceptance.** Force a stackless task to suspend on worker A and continue on worker B. Observe both worker IDs, the unchanged task and scope identity, the same task FLS address and value, and unchanged worker TLS values. Verify that a delegated operation finishing on the blocking worker still reports the original task, scope, and invocation. Test refusal of a live thread-affine capture, one dispatch right under concurrent wakes, admission racing with shutdown, all admitted work settling, and own-worker shutdown rejection. An explicit blocking C failure carries the captured error while another task continues on the cooperative pool. A timed-out channel send preserves the documented ownership state, semaphore cancellation leaks no permit, and a spurious condition wake does not consume work. A serialized executor permits B to run while A sleeps and prevents overlapping execution intervals.
 
+The initial hosted slice delegates an explicit blocking C call from a local
+stackless pair. The worker captures the C result and host libc errno for
+the originating task and invocation. The fixture checks that a sibling
+runs while the call is blocked and that cancellation waits for worker
+settlement. [Blocking offload fixture](draft/build/server/tests/blocking_offload_target.py)
+
 The hosted stackless handoff slice transfers a cold scalar computation to a
 second OS worker after an explicit suspension. The native backend checks
 that the computation is transferable. The fixture compares worker IDs,

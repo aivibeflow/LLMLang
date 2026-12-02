@@ -750,6 +750,24 @@ before polling. This scoped driver supports one handoff between two OS
 threads and keeps local cancellation controls on their owning thread.
 [Stackless handoff fixture](tests/stackless_handoff_target.py)
 
+
+Publish the hosted builtins with `--blocking-offload` to enable
+`builtin::task_offload_i64(move || wrapper(arg)).await`. The zero-argument
+`move` closure calls one synchronous `I64` function with scalar captures.
+The synchronous LLMLang wrapper can call a scalar C import. A bounded pool
+owned by the local pair runs the closure while the calling task is
+suspended. Pool admission failure or use outside a running local task
+returns `None`.
+
+On Linux x86-64, a successful offload returns `Some(BlockingResultI64)`
+containing `value` and the worker's captured host libc `errno`. The
+worker starts the call with errno zero and restores its previous value
+afterward. The caller can apply the received error in its own task
+context. Cancellation defers frame cleanup until any admitted call
+settles. The [blocking offload fixture](tests/blocking_offload_target.py)
+demonstrates an explicit C failure while a sibling runs on the initiating
+thread.
+
 Compiler built-ins use the `builtin__` prefix. The server returns
 `ValidationFailed` for a direct reference outside the [`builtin` package](../../packages/builtin/README.md).
 It checks every function body in the package and its dependencies, including

@@ -6,7 +6,8 @@ mod __llmlang_local_tasks {
     use std::future::{poll_fn, Future};
     use std::pin::Pin;
     use std::ptr::NonNull;
-    use std::sync::{Arc, Condvar, Mutex, Weak};
+    use std::rc::Rc;
+    use std::sync::{mpsc, Arc, Condvar, Mutex, Weak};
     use std::task::{Context, Poll, Wake, Waker};
 
     #[derive(Debug, Eq, PartialEq)]
@@ -19,6 +20,28 @@ mod __llmlang_local_tasks {
     pub struct TaskPairOutcomeI64 {
         pub first: Option<i64>,
         pub second: Option<i64>,
+    }
+
+    #[derive(Debug, Eq, PartialEq)]
+    pub struct BlockingResultI64 {
+        pub value: i64,
+        pub errno: i32,
+    }
+
+    pub trait BlockingValue {
+        fn into_value(self) -> Option<i64>;
+    }
+
+    impl BlockingValue for i64 {
+        fn into_value(self) -> Option<i64> {
+            Some(self)
+        }
+    }
+
+    impl<E> BlockingValue for Result<i64, E> {
+        fn into_value(self) -> Option<i64> {
+            self.ok()
+        }
     }
 
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -34,6 +57,18 @@ mod __llmlang_local_tasks {
         generation: u64,
         execution: Execution,
         cancel_requested: bool,
+        blocking: Option<BlockingCall>,
+    }
+
+    struct BlockingCall {
+        invocation: u64,
+        receipt: Option<Option<BlockingResultI64>>,
+    }
+
+    impl Slot {
+        fn blocking_pending(&self) -> bool {
+            self.blocking.as_ref().is_some_and(|call| call.receipt.is_none())
+        }
     }
 
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -47,6 +82,7 @@ mod __llmlang_local_tasks {
         slots: Vec<Slot>,
         runnable: VecDeque<usize>,
         outstanding: usize,
+        next_invocation: u64,
     }
 
     impl State {
@@ -57,10 +93,12 @@ mod __llmlang_local_tasks {
                         generation: 0,
                         execution: Execution::Runnable,
                         cancel_requested: false,
+                        blocking: None,
                     })
                     .collect(),
                 runnable: (0..count).collect(),
                 outstanding: count,
+                next_invocation: 0,
             }
         }
 
@@ -106,7 +144,7 @@ mod __llmlang_local_tasks {
                 return None;
             }
             slot.cancel_requested = true;
-            if slot.execution == Execution::Waiting {
+            if slot.execution == Execution::Waiting && !slot.blocking_pending() {
                 slot.execution = Execution::Runnable;
                 self.runnable.push_back(task);
                 return Some(true);
@@ -123,7 +161,7 @@ mod __llmlang_local_tasks {
 
         fn finish_pending(&mut self, interval: Interval) {
             let slot = self.running_slot(interval);
-            let requeue = slot.cancel_requested
+            let requeue = (slot.cancel_requested && !slot.blocking_pending())
                 || slot.execution == (Execution::Running { pending_wake: true });
             slot.execution = if requeue {
                 Execution::Runnable
@@ -137,6 +175,61 @@ mod __llmlang_local_tasks {
 
         fn begin_cleanup(&mut self, interval: Interval) {
             self.running_slot(interval).execution = Execution::Cleaning;
+        }
+
+        fn cleanup_when_settled(&mut self, interval: Interval) -> bool {
+            let slot = self.running_slot(interval);
+            if slot.blocking_pending() {
+                slot.execution = Execution::Waiting;
+                return false;
+            }
+            slot.blocking = None;
+            self.begin_cleanup(interval);
+            true
+        }
+
+        fn start_blocking(&mut self, task: usize) -> Option<u64> {
+            let slot = &mut self.slots[task];
+            if slot.blocking.is_some() || slot.cancel_requested
+                || !matches!(slot.execution, Execution::Running { .. })
+            {
+                return None;
+            }
+            let invocation = self.next_invocation.checked_add(1)?;
+            self.next_invocation = invocation;
+            slot.blocking = Some(BlockingCall { invocation, receipt: None });
+            Some(invocation)
+        }
+
+        fn finish_blocking(
+            &mut self,
+            task: usize,
+            invocation: u64,
+            receipt: Option<BlockingResultI64>,
+        ) -> bool {
+            let slot = &mut self.slots[task];
+            let Some(call) = slot.blocking.as_mut()
+                .filter(|call| call.invocation == invocation && call.receipt.is_none())
+            else {
+                return false;
+            };
+            call.receipt = Some(receipt);
+            let interval = Interval {
+                task, generation: slot.generation, cancel_requested: slot.cancel_requested,
+            };
+            self.wake(interval)
+        }
+
+        fn blocking_receipt(&mut self, task: usize, invocation: u64) -> Poll<Option<BlockingResultI64>> {
+            let blocking = &mut self.slots[task].blocking;
+            let call = blocking.as_mut()
+                .filter(|call| call.invocation == invocation)
+                .expect("current blocking invocation");
+            let Some(receipt) = call.receipt.take() else {
+                return Poll::Pending;
+            };
+            *blocking = None;
+            Poll::Ready(receipt)
         }
 
         fn settle(&mut self, interval: Interval) {
@@ -253,6 +346,7 @@ mod __llmlang_local_tasks {
     #[derive(Default)]
     struct TaskContext {
         errno: TaskErrno,
+        blocking: Option<BlockingContext>,
         placement: Cell<Placement>,
     }
 
@@ -344,6 +438,98 @@ mod __llmlang_local_tasks {
 
     type Computation<'a> = Pin<Box<dyn Future<Output = i64> + 'a>>;
 
+    const BLOCKING_WORKERS: usize = 2;
+    type BlockingJob = Box<dyn FnOnce() + Send>;
+
+    struct BlockingPool {
+        sender: Option<mpsc::SyncSender<BlockingJob>>,
+        workers: Vec<std::thread::JoinHandle<()>>,
+    }
+
+    impl BlockingPool {
+        fn new() -> Option<Self> {
+            let (sender, receiver) = mpsc::sync_channel::<BlockingJob>(BLOCKING_WORKERS);
+            let receiver = Arc::new(Mutex::new(receiver));
+            let mut pool = Self { sender: Some(sender), workers: Vec::new() };
+            for _ in 0..BLOCKING_WORKERS {
+                let receiver = Arc::clone(&receiver);
+                pool.workers.push(std::thread::Builder::new().spawn(move || {
+                    loop {
+                        let job = receiver.lock().unwrap().recv();
+                        let Ok(job) = job else { break };
+                        job();
+                    }
+                }).ok()?);
+            }
+            Some(pool)
+        }
+    }
+
+    impl Drop for BlockingPool {
+        fn drop(&mut self) {
+            drop(self.sender.take());
+            for worker in self.workers.drain(..) {
+                let _ = worker.join();
+            }
+        }
+    }
+
+    struct BlockingContext {
+        queue: Weak<Queue>,
+        task: usize,
+        pool: Rc<OnceCell<BlockingPool>>,
+    }
+
+    extern "C" {
+        fn __errno_location() -> *mut i32;
+    }
+
+    pub async fn task_offload_i64<R: BlockingValue>(
+        entry: impl FnOnce() -> R + Send + 'static,
+    ) -> Option<BlockingResultI64> {
+        if FOREIGN.get() {
+            return None;
+        }
+        // The current interval owns the context until this poll returns.
+        // Keep only owned handles across suspension.
+        let (queue, task, invocation) = {
+            let context = unsafe { ACTIVE_TASK.get()?.as_ref() };
+            let blocking = context.blocking.as_ref()?;
+            let queue = blocking.queue.upgrade()?;
+            let pool = match blocking.pool.get() {
+                Some(pool) => pool,
+                None => {
+                    assert!(blocking.pool.set(BlockingPool::new()?).is_ok());
+                    blocking.pool.get().unwrap()
+                }
+            };
+            let task = blocking.task;
+            let invocation = queue.state.lock().unwrap().start_blocking(task)?;
+            let worker_queue = Arc::downgrade(&queue);
+            let job = Box::new(move || {
+                let _foreign = enter_foreign();
+                let slot = unsafe { __errno_location() };
+                let previous = unsafe { slot.replace(0) };
+                let receipt = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let result = entry();
+                    let errno = unsafe { *slot };
+                    result.into_value().map(|value| BlockingResultI64 { value, errno })
+                })).ok().flatten();
+                unsafe { slot.write(previous) };
+                if let Some(queue) = worker_queue.upgrade() {
+                    if queue.state.lock().unwrap().finish_blocking(task, invocation, receipt) {
+                        queue.changed.notify_one();
+                    }
+                }
+            });
+            if pool.sender.as_ref().unwrap().try_send(job).is_err() {
+                queue.state.lock().unwrap().finish_blocking(task, invocation, None);
+            }
+            (queue, task, invocation)
+        };
+        poll_fn(|_| queue.state.lock().unwrap().blocking_receipt(task, invocation)).await
+    }
+
     pub fn task_run_pair_i64<'a>(
         first: impl Future<Output = i64> + 'a,
         second: impl Future<Output = i64> + 'a,
@@ -389,12 +575,23 @@ mod __llmlang_local_tasks {
 
     fn drive_pair(queue: Arc<Queue>, [first, second]: [Computation<'_>; 2]) -> TaskPairOutcomeI64 {
         let mut tasks = [Some(first), Some(second)];
-        let contexts: Box<[TaskContext; 2]> = Box::default();
+        let blocking_pool = Rc::new(OnceCell::new());
+        let contexts: Box<[TaskContext; 2]> = Box::new(std::array::from_fn(|task| TaskContext {
+            blocking: Some(BlockingContext {
+                queue: Arc::downgrade(&queue),
+                task,
+                pool: Rc::clone(&blocking_pool),
+            }),
+            ..TaskContext::default()
+        }));
         let mut results = [None; 2];
+        let mut pending_exit = [None; 2];
         while let Some(interval) = queue.next() {
             let task = &mut tasks[interval.task];
             let active = contexts[interval.task].enter();
-            let outcome = if interval.cancel_requested {
+            let outcome = if let Some(value) = pending_exit[interval.task].take() {
+                Poll::Ready(value)
+            } else if interval.cancel_requested {
                 Poll::Ready(None)
             } else {
                 let waker = Waker::from(Arc::new(Registration {
@@ -409,7 +606,10 @@ mod __llmlang_local_tasks {
             };
             match outcome {
                 Poll::Ready(value) => {
-                    queue.state.lock().unwrap().begin_cleanup(interval);
+                    if !queue.state.lock().unwrap().cleanup_when_settled(interval) {
+                        pending_exit[interval.task] = Some(value);
+                        continue;
+                    }
                     drop(task.take());
                     drop(active);
                     results[interval.task] = value;
@@ -757,6 +957,68 @@ mod __llmlang_local_tasks {
                 task_run_pair_i64(async { i64::from(task_switch_worker().await) }, async { 3 }),
                 Some(TaskPairI64 { first: 0, second: 3 }),
             );
+        }
+
+        #[test]
+        fn cancelled_offload_waits_for_worker_settlement() {
+            use std::sync::atomic::{AtomicBool, Ordering};
+            use std::time::{Duration, Instant};
+
+            struct Frame<'a> {
+                settled: Arc<AtomicBool>,
+                dropped: &'a Cell<bool>,
+            }
+            impl Drop for Frame<'_> {
+                fn drop(&mut self) {
+                    assert!(self.settled.load(Ordering::Acquire));
+                    self.dropped.set(true);
+                }
+            }
+
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let entered = Arc::new(AtomicBool::new(false));
+            let settled = Arc::new(AtomicBool::new(false));
+            let (release, gate) = mpsc::channel();
+            let dropped = Cell::new(false);
+            let frame = Frame { settled: Arc::clone(&settled), dropped: &dropped };
+            let worker_entered = Arc::clone(&entered);
+            let outcomes = task_run_cancellable_pair_i64(&first, async move {
+                let _frame = frame;
+                let _ = task_offload_i64(move || {
+                    worker_entered.store(true, Ordering::Release);
+                    gate.recv_timeout(Duration::from_secs(5)).unwrap();
+                    settled.store(true, Ordering::Release);
+                    -1
+                }).await;
+                panic!("cancelled task should only settle");
+            }, &second, async {
+                let deadline = Instant::now() + Duration::from_secs(5);
+                while !entered.load(Ordering::Acquire) {
+                    assert!(Instant::now() < deadline);
+                    task_yield().await;
+                }
+                assert!(task_cancel(&first));
+                task_yield().await;
+                assert!(!dropped.get());
+                release.send(()).unwrap();
+                17
+            });
+            assert_eq!(outcomes, Some(TaskPairOutcomeI64 { first: None, second: Some(17) }));
+            assert!(dropped.get());
+        }
+
+        #[test]
+        fn stale_receipt_does_not_finish_a_later_offload() {
+            let mut state = State::new(1);
+            let interval = state.dispatch().unwrap();
+            let earlier = state.start_blocking(interval.task).unwrap();
+            state.finish_blocking(interval.task, earlier, None);
+            assert_eq!(state.blocking_receipt(interval.task, earlier), Poll::Ready(None));
+            let current = state.start_blocking(interval.task).unwrap();
+            assert_ne!(earlier, current);
+            assert!(!state.finish_blocking(interval.task, earlier, None));
+            assert_eq!(state.blocking_receipt(interval.task, current), Poll::Pending);
         }
 
         #[test]

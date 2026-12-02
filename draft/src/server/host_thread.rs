@@ -19,6 +19,8 @@ pub(super) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
     }
     Some(match spelling {
         "TaskPairI64" => parse_quote!(__llmlang_local_tasks::TaskPairI64),
+        "BlockingResultI64" => parse_quote!(__llmlang_local_tasks::BlockingResultI64),
+        "Option<BlockingResultI64>" => parse_quote!(Option<__llmlang_local_tasks::BlockingResultI64>),
         "TaskCancel" => parse_quote!(__llmlang_local_tasks::TaskCancel),
         "TaskCancelRef" => parse_quote!(&__llmlang_local_tasks::TaskCancel),
         "TaskCompletion" => parse_quote!(__llmlang_local_tasks::TaskCompletion),
@@ -132,6 +134,11 @@ impl Primitive {
                 "async () -> Bool",
                 "park_and_resume_on_the_destination_worker_in_a_movable_scope",
             ),
+            "task_offload_i64" => (
+                "task_offload_i64", &["entry"],
+                "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
+                "run_owned_call_on_blocking_worker_and_return_host_errno_receipt",
+            ),
             "thread_spawn_i64" => (
                 "thread_spawn_i64", &["entry"],
                 "(entry: ThreadEntryI64) -> Result<Thread<I64>,ThreadSpawnError>",
@@ -201,6 +208,11 @@ impl Primitive {
             )));
         }
         match self.name {
+            "task_offload_i64" if arguments[0] != Some((0, true)) => {
+                return Err(validation(
+                    "task offload requires a zero-argument move closure making one direct call",
+                ));
+            }
             "thread_spawn_i64" if arguments[0] != Some((0, true)) => {
                 return Err(validation(
                     "thread spawn requires a zero-argument move closure",
