@@ -334,6 +334,7 @@ struct SourceCalls<'a> {
     error: Option<ServerError>,
     language_version: &'a str,
     package: Option<&'a Package>,
+    constant_package: Option<&'a Package>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -547,7 +548,9 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
         })
     }
     let native_interfaces = language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
-    native_interfaces && (uses_unsafe_source(source) || uses_method_syntax(source))
+    llmlang_spg::constant::supports(language_version)
+        && llmlang_spg::constant::body_constant_pins(source).is_ok_and(|pins| !pins.is_empty())
+        || native_interfaces && (uses_unsafe_source(source) || uses_method_syntax(source))
         || source.parse::<TokenStream>().is_ok_and(|tokens| scan(tokens, native_interfaces))
         || llmlang_spg::supports_simd(language_version) && uses_short_circuit(source)
 }
@@ -876,6 +879,7 @@ impl VisitMut for SourceCalls<'_> {
                     match &part.arguments {
                         syn::PathArguments::None => {
                             (self.package.is_some() && llmlang_spg::structure::source_record_pin(&name).is_some())
+                                || (self.constant_package.is_some() && llmlang_spg::constant::source_constant_pin(&name).is_some())
                                 || llmlang_spg::float_kind(self.language_version, &name).is_some()
                                 || llmlang_spg::scalar_integer_kind(&name).is_some()
                                 || io_value_type(&name)
@@ -971,7 +975,10 @@ impl VisitMut for SourceCalls<'_> {
             || path.path.leading_colon.is_some()
             || path.path.segments.len() > 1)
             && !error_variant
-            && !(path.qself.is_none() && io_variant(&path.path))
+            && !(path.qself.is_none() && (io_variant(&path.path)
+                || self.package.and_then(|package| native_record::variant_arity(package, &path.path)) == Some(0)))
+            && !(path.qself.is_none() && self.constant_package
+                .and_then(|package| super::native_constant::variant_arity(package, &path.path)) == Some(0))
         {
             self.error.get_or_insert_with(|| {
                 invalid(format!(
@@ -1094,6 +1101,12 @@ impl VisitMut for SourceCalls<'_> {
                     self.error.get_or_insert_with(|| invalid(format!("invalid C pointer intrinsic {name}")));
                 } else if name == "c_offset" && self.unsafe_depth == 0 {
                     self.error.get_or_insert_with(|| validation("C pointer offset requires an unsafe block"));
+                }
+            } else if let Some(arity) = self.package.and_then(|package| native_record::variant_arity(package, &path.path))
+                .or_else(|| self.constant_package.and_then(|package| super::native_constant::variant_arity(package, &path.path)))
+            {
+                if arity == 0 || call.args.len() != arity {
+                    self.error.get_or_insert_with(|| invalid(format!("wrong enum constructor arity for {name}")));
                 }
             } else if matches!(name.as_str(), "Some" | "Ok" | "Err")
                 || io_constructor(&name)
@@ -1280,6 +1293,7 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
         callable_parameters: callable_parameters(&signature.typed),
         language_version: &package.manifest.language_version,
         package: (package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION).then_some(package),
+        constant_package: llmlang_spg::constant::supports(&package.manifest.language_version).then_some(package),
         callable_kind: signature.callable_kind(),
         ..SourceCalls::default()
     };
@@ -2148,6 +2162,9 @@ impl VisitMut for Lower<'_> {
             "Some" | "Ok" | "Err" if call.args.len() == 1 => {}
             _ if (io_constructor(&name) || self.callable_parameters.contains(&name))
                 && call.args.len() == 1 => {}
+            _ if native_record::variant_arity(self.package, &callee.path) == Some(call.args.len()) => {}
+            _ if llmlang_spg::constant::supports(self.language_version)
+                && super::native_constant::variant_arity(self.package, &callee.path) == Some(call.args.len()) => {}
             "builtin__size_of" if call.args.is_empty() => {
                 let generics = &callee.path.segments.last().unwrap().arguments;
                 call.func = Box::new(parse_quote!(core::mem::size_of #generics));
@@ -2406,6 +2423,21 @@ pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Re
 }
 
 pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Result<Type> {
+    if let Some(hash) = kind.get("constant_hash").and_then(Value::as_str) {
+        if !llmlang_spg::constant::supports(version) {
+            return Err(validation("enum constants are unavailable in this language edition"));
+        }
+        let name = super::native_constant::symbol(hash);
+        return Ok(parse_quote!(#name));
+    }
+    if kind["type"]["constant_hash"].is_string() {
+        let value = library_type(version, &kind["type"], false)?;
+        return match (kind.as_object().map(|fields| fields.len()), parameter, kind["borrow"].as_str()) {
+            (Some(2), true, Some("shared")) => Ok(parse_quote!(&#value)),
+            (Some(2), true, Some("exclusive")) => Ok(parse_quote!(&mut #value)),
+            _ => Err(validation("enum borrows require a shared or exclusive parameter")),
+        };
+    }
     if let Some(name) = kind.as_str() {
         if let Some(pointer) = c_pointer_rust_type(version, name) {
             return Ok(pointer);
@@ -2672,9 +2704,11 @@ pub(super) fn lower(
                 &mut requirements,
             )?;
             resolved_calls.insert(implementation.clone(), resolved);
+            let source = row["canonical_body"].as_str().expect("native main source");
             if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-                records.add_source(row["canonical_body"].as_str().expect("native main source"))?;
+                records.add_source(source)?;
             }
+            records.add_constant_source(source)?;
             let params = signature["parameters"]
                 .as_array()
                 .ok_or_else(|| invalid("missing main signature"))?;
@@ -2798,10 +2832,12 @@ pub(super) fn lower(
             .then(|| quote!(async));
         let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
+        let source = row["canonical_body"].as_str().expect("native function source");
+        records.add_signature(&signature);
         if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-            records.add_signature(&signature);
-            records.add_source(row["canonical_body"].as_str().expect("native function source"))?;
+            records.add_source(source)?;
         }
+        records.add_constant_source(source)?;
         let parameters = signature["parameters"]
             .as_array()
             .ok_or_else(|| invalid("missing native library parameters"))?;

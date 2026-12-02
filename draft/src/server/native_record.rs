@@ -1,6 +1,6 @@
 //! Lower exact record revisions within their declaring package's Rust module.
 
-use super::{native, validation, Package, Result, ServerError};
+use super::{native, native_constant, validation, Package, Result, ServerError};
 use llmlang_spg::structure::{CopyPolicy, Declaration, MemberType};
 use proc_macro2::{Literal, TokenStream};
 use quote::{format_ident, quote};
@@ -62,7 +62,30 @@ fn authoring_paths(
         }
     }
 
+    impl Paths<'_> {
+        fn resolve_variant(&mut self, path: &mut Path) {
+            if path.segments.len() < 4 || path.segments.first().is_none_or(|part| part.ident != "record") {
+                return;
+            }
+            let mut prefix = path.clone();
+            let variant = prefix.segments.pop().expect("variant segment").into_value();
+            prefix.segments.pop_punct();
+            if !variant.arguments.is_empty() {
+                return;
+            }
+            self.resolve(&mut prefix);
+            if prefix.get_ident().is_some() {
+                prefix.segments.push(variant);
+                *path = prefix;
+            }
+        }
+    }
+
     impl VisitMut for Paths<'_> {
+        fn visit_path_mut(&mut self, path: &mut Path) {
+            self.resolve_variant(path);
+        }
+
         fn visit_expr_struct_mut(&mut self, record: &mut ExprStruct) {
             if record.qself.is_none() {
                 self.resolve(&mut record.path);
@@ -219,8 +242,25 @@ pub(super) fn declaration(package: &Package, hash: &str) -> Result<Declaration> 
     serde_json::from_value(row["canonical_declaration"].clone()).map_err(validation)
 }
 
+pub(super) fn variant_arity(package: &Package, path: &Path) -> Option<usize> {
+    if path.leading_colon.is_some() || path.segments.len() != 2
+        || path.segments.iter().any(|part| !part.arguments.is_empty())
+    {
+        return None;
+    }
+    let type_name = path.segments.first()?.ident.to_string();
+    let hash = llmlang_spg::structure::source_record_pin(&type_name)?;
+    let variant_name = &path.segments.last()?.ident;
+    declaration(package, hash).ok()?.variants?.into_iter()
+        .find(|variant| variant_name == &variant.name)
+        .map(|variant| variant.payload.len())
+}
+
 pub(super) fn load(package: &Package, hash: &str) -> Result<Declaration> {
     let declaration = declaration(package, hash)?;
+    if declaration.variants.is_some() {
+        return Err(validation("enum types are unsupported in the C ABI"));
+    }
     if declaration.contract_hash.is_some() {
         return Err(validation(format!(
             "record {} requires state verification before native use",
@@ -289,6 +329,7 @@ fn order_members(declaration: &Declaration, record: &mut ExprStruct, omitted: Op
 #[derive(Default)]
 pub(super) struct Reachable {
     pins: BTreeSet<String>,
+    constants: BTreeSet<String>,
 }
 
 type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
@@ -299,24 +340,32 @@ impl Reachable {
     }
 
     pub fn add_signature(&mut self, signature: &Value) {
-        fn add(kind: &Value, pins: &mut BTreeSet<String>) {
+        fn add(kind: &Value, reachable: &mut Reachable) {
             match kind {
-                Value::Array(values) => values.iter().for_each(|value| add(value, pins)),
+                Value::Array(values) => values.iter().for_each(|value| add(value, reachable)),
                 Value::Object(fields) => {
                     if let Some(hash) = fields.get("struct_impl_hash").and_then(Value::as_str) {
-                        pins.insert(hash.into());
+                        reachable.pins.insert(hash.into());
                     }
-                    fields.values().for_each(|value| add(value, pins));
+                    if let Some(hash) = fields.get("constant_hash").and_then(Value::as_str) {
+                        reachable.constants.insert(hash.into());
+                    }
+                    fields.values().for_each(|value| add(value, reachable));
                 }
                 _ => {}
             }
         }
-        add(signature, &mut self.pins);
+        add(signature, self);
     }
 
     pub fn add_source(&mut self, source: &str) -> Result<()> {
         self.pins
             .extend(llmlang_spg::structure::body_record_pins(source).map_err(validation)?);
+        Ok(())
+    }
+
+    pub fn add_constant_source(&mut self, source: &str) -> Result<()> {
+        self.constants.extend(llmlang_spg::constant::body_constant_pins(source).map_err(validation)?);
         Ok(())
     }
 
@@ -338,12 +387,12 @@ impl Reachable {
     }
 
     fn definitions(
-        self,
+        mut self,
         package: &Package,
         cleanups: &BTreeMap<String, String>,
-    ) -> Result<(Definitions, bool)> {
+    ) -> Result<(Definitions, BTreeSet<String>, bool)> {
         if self.pins.is_empty() {
-            return Ok((BTreeMap::new(), false));
+            return Ok((BTreeMap::new(), self.constants, false));
         }
         let mut combined = package.clone();
         combined.manifest.dependencies.clear();
@@ -369,6 +418,7 @@ impl Reachable {
                 continue;
             }
             let declaration = declaration(package, &hash)?;
+            self.constants.extend(declaration.constants().map(str::to_owned));
             requires_state_verification |= declaration.contract_hash.is_some();
             work.push((hash.clone(), true));
             work.extend(declaration.dependencies().map(|dependency| (dependency.into(), false)));
@@ -384,6 +434,14 @@ impl Reachable {
                 .0;
             let row = &package.tables["structures"][&hash];
             let type_hash = row["type_hash"].as_str().expect("admitted structure type");
+            if let Some(variants) = &declaration.variants {
+                let name = symbol(&hash);
+                let definition = native_constant::enum_definition(
+                    &name, variants, declaration.copy_policy, &package.manifest.language_version,
+                )?;
+                owners.entry(owner.to_owned()).or_default().push((name, definition));
+                continue;
+            }
             let mut members = Vec::new();
             for parent in &declaration.parents {
                 let name = field_ident(&parent.name)?;
@@ -395,6 +453,10 @@ impl Reachable {
                 let ty = match &field.kind {
                     MemberType::Structure { struct_impl_hash } => {
                         let ident = symbol(struct_impl_hash);
+                        parse_quote!(#ident)
+                    }
+                    MemberType::Constant { constant_hash } => {
+                        let ident = native_constant::symbol(constant_hash);
                         parse_quote!(#ident)
                     }
                     MemberType::Scalar(kind) => native::library_type(
@@ -501,7 +563,7 @@ impl Reachable {
                 .or_default()
                 .push((name, definition));
         }
-        Ok((owners, requires_state_verification))
+        Ok((owners, self.constants, requires_state_verification))
     }
 }
 
@@ -518,9 +580,12 @@ pub(super) fn emit(
     functions: Vec<Function>,
     cleanups: &BTreeMap<String, String>,
 ) -> Result<(String, bool)> {
-    let (records, requires_state_verification) = reachable.definitions(package, cleanups)?;
+    let (records, constants, requires_state_verification) = reachable.definitions(package, cleanups)?;
     let mut groups = BTreeMap::<String, Vec<Function>>::new();
     let mut root = TokenStream::new();
+    for hash in constants {
+        root.extend(native_constant::emit(package, &hash)?);
+    }
     for mut function in functions {
         if let Some(owner) = function
             .owner

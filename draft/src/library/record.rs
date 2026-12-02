@@ -249,6 +249,141 @@ impl Column for WireValue {
     }
 }
 
+fn scalar_name(value: i32) -> Result<&'static str> {
+    wire::ConstantScalar::try_from(value)
+        .ok()
+        .filter(|kind| *kind as i32 != 0)
+        .map(|kind| kind.as_str_name())
+        .ok_or_else(|| invalid("invalid constant scalar type"))
+}
+
+fn scalar_number(name: &str) -> Result<i32> {
+    wire::ConstantScalar::from_str_name(name)
+        .map(|kind| kind as i32)
+        .filter(|number| *number != 0)
+        .ok_or_else(|| invalid("invalid constant scalar type"))
+}
+
+fn native_scalar_token(kind: &str) -> &str {
+    if kind == "Bool" { "BOOL" } else { kind }
+}
+
+fn semantic_scalar_token(kind: &str) -> &str {
+    if kind == "BOOL" { "Bool" } else { kind }
+}
+
+impl Column for wire::ConstantDeclaration {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        use super::{constant::{self, Declaration}, structure::CopyPolicy};
+        use wire::{constant_declaration::Kind, constant_literal::Value as Scalar};
+
+        let value = value.ok_or_else(|| invalid("missing constant declaration"))?;
+        let declaration: Declaration = serde_json::from_value(value.clone())?;
+        let kind = match declaration {
+            Declaration::Literal { kind, value } => {
+                constant::validate_literal(&kind, &value)?;
+                let scalar = match kind.as_bytes().first() {
+                    Some(b'B') => Scalar::BoolValue(value.as_bool().expect("validated Boolean")),
+                    Some(b'I') => Scalar::SignedValue(
+                        value.as_str().expect("validated signed integer")
+                            .parse().expect("validated signed integer"),
+                    ),
+                    Some(b'U') => Scalar::UnsignedValue(
+                        value.as_str().expect("validated unsigned integer")
+                            .parse().expect("validated unsigned integer"),
+                    ),
+                    _ => return Err(invalid("invalid literal constant type")),
+                };
+                Kind::Literal(wire::ConstantLiteral {
+                    r#type: scalar_number(native_scalar_token(&kind))?,
+                    value: Some(scalar),
+                })
+            }
+            Declaration::Enum { variants, copy_policy } => {
+                super::structure::validate_variants(&variants)?;
+                let variants = variants.into_iter().map(|variant| {
+                    let payload = variant.payload.iter()
+                        .map(|kind| scalar_number(native_scalar_token(kind)))
+                        .collect::<Result<_>>()?;
+                    Ok(wire::ConstantVariant { name: variant.name, payload })
+                }).collect::<Result<_>>()?;
+                Kind::Enumeration(wire::ConstantEnum {
+                    copy_forbidden: copy_policy == CopyPolicy::Forbidden,
+                    variants,
+                })
+            }
+        };
+        Ok(Self { kind: Some(kind) })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        use super::{constant::{self, Declaration, Variant}, structure::CopyPolicy};
+        use wire::{constant_declaration::Kind, constant_literal::Value as Scalar};
+
+        let declaration = match self.kind.as_ref().ok_or_else(|| invalid("missing constant declaration kind"))? {
+            Kind::Literal(literal) => {
+                let kind = semantic_scalar_token(scalar_name(literal.r#type)?);
+                let value = match &literal.value {
+                    Some(Scalar::BoolValue(value)) if kind == "Bool" => json!(value),
+                    Some(Scalar::SignedValue(value)) if kind.starts_with('I') => json!(value.to_string()),
+                    Some(Scalar::UnsignedValue(value)) if kind.starts_with('U') => json!(value.to_string()),
+                    _ => return Err(invalid("literal value does not match its constant scalar type")),
+                };
+                constant::validate_literal(kind, &value)?;
+                Declaration::Literal { kind: kind.into(), value }
+            }
+            Kind::Enumeration(enumeration) => {
+                let variants = enumeration.variants.iter().map(|variant| {
+                    let payload = variant.payload.iter()
+                        .map(|kind| scalar_name(*kind).map(semantic_scalar_token).map(str::to_owned))
+                        .collect::<Result<_>>()?;
+                    Ok(Variant { name: variant.name.clone(), payload })
+                }).collect::<Result<Vec<_>>>()?;
+                let copy_policy = if enumeration.copy_forbidden { CopyPolicy::Forbidden } else { CopyPolicy::Copyable };
+                super::structure::validate_variants(&variants)?;
+                Declaration::Enum { copy_policy, variants }
+            }
+        };
+        Ok(Some(serde_json::to_value(declaration)?))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        use wire::{constant_declaration::Kind, constant_literal::Value as Scalar};
+
+        let result = match self.kind.as_ref().expect("validated constant declaration") {
+            Kind::Literal(literal) => {
+                let (name, value) = match literal.value.as_ref().expect("validated scalar literal") {
+                    Scalar::BoolValue(value) => ("boolValue", json!(value)),
+                    Scalar::SignedValue(value) => ("signedValue", json!(value.to_string())),
+                    Scalar::UnsignedValue(value) => ("unsignedValue", json!(value.to_string())),
+                };
+                json!({"literal": {
+                    "type": scalar_name(literal.r#type).expect("validated scalar type"),
+                    (name): value,
+                }})
+            }
+            Kind::Enumeration(enumeration) => {
+                let variants: Vec<_> = enumeration.variants.iter().map(|variant| {
+                    let mut value = json!({"name": variant.name});
+                    if !variant.payload.is_empty() {
+                        let payload: Vec<_> = variant.payload.iter()
+                            .map(|kind| scalar_name(*kind).expect("validated variant payload"))
+                            .collect();
+                        value["payload"] = json!(payload);
+                    }
+                    value
+                }).collect();
+                let mut value = json!({"variants": variants});
+                if enumeration.copy_forbidden {
+                    value["copyForbidden"] = json!(true);
+                }
+                json!({"enumeration": value})
+            }
+        };
+        Some(result)
+    }
+}
+
 macro_rules! table_records {
     ($($table:literal => $variant:ident($name:ident) [$($primary:ident),+] {
         $($field:ident: ($required:literal, $json_name:literal)),* $(,)?
@@ -403,6 +538,16 @@ table_records! {
         user_request_texts: (true, "userRequestTexts"),
         review_records: (true, "reviewRecords"),
     },
+    "constants" => Constant(ConstantRecord) [constant_hash] {
+        constant_hash: (true, "constantHash"),
+        name: (true, "name"),
+        canonical_declaration: (true, "canonicalDeclaration"),
+    },
+    "legacy_constants" => LegacyConstant(LegacyConstantRecord) [constant_hash] {
+        constant_hash: (true, "constantHash"),
+        name: (true, "name"),
+        canonical_declaration: (true, "canonicalDeclaration"),
+    },
     "contract_rules" => ContractRule(ContractRuleRecord) [contract_hash, rule_hash] {
         contract_hash: (true, "contractHash"),
         rule_hash: (true, "ruleHash"),
@@ -461,4 +606,65 @@ table_records! {
         evidence_ref: (true, "evidenceRef"),
         checked_at: (true, "checkedAt"),
     },
+}
+
+impl TableRecord {
+    pub(crate) fn new_legacy_constant(key: &str, row: &Value) -> Result<Self> {
+        Self::new("legacy_constants", key, row)
+    }
+
+    pub(crate) fn parse_legacy_constant(raw: &[u8]) -> Result<(Self, String, Value)> {
+        Self::parse("legacy_constants", raw)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{constant::{self, Declaration, Variant}, structure::CopyPolicy};
+
+    #[test]
+    fn typed_constant_rows_round_trip_across_wire_profiles() {
+        let literals = [
+            Declaration::Literal { kind: "Bool".into(), value: json!(false) },
+            Declaration::Literal { kind: "I64".into(), value: json!(i64::MIN.to_string()) },
+            Declaration::Literal { kind: "U64".into(), value: json!(u64::MAX.to_string()) },
+            Declaration::Enum {
+                copy_policy: CopyPolicy::Forbidden,
+                variants: vec![
+                    Variant { name: "None".into(), payload: Vec::new() },
+                    Variant { name: "State".into(), payload: vec!["Bool".into(), "I16".into(), "U64".into()] },
+                ],
+            },
+        ];
+        for (index, declaration) in literals.into_iter().enumerate() {
+            let row = constant::row(&format!("wire.Constant{index}"), &declaration).unwrap();
+            let key = row["constant_hash"].as_str().unwrap();
+            let old = TableRecord::new_legacy_constant(key, &row).unwrap().encode_to_vec();
+            let new = TableRecord::new("constants", key, &row).unwrap().encode_to_vec();
+
+            assert!(new.len() < old.len());
+            assert_eq!(TableRecord::parse_legacy_constant(&old).unwrap().2, row);
+            assert_eq!(TableRecord::parse("constants", &new).unwrap().2, row);
+            assert!(TableRecord::parse_legacy_constant(&new).is_err());
+            assert!(TableRecord::parse("constants", &old).is_err());
+        }
+    }
+
+    #[test]
+    fn typed_constant_codec_rejects_mismatched_values() {
+        use wire::{constant_declaration::Kind, constant_literal::Value as Scalar};
+
+        let row = constant::row("wire.Byte", &Declaration::Literal {
+            kind: "U8".into(), value: json!("0"),
+        }).unwrap();
+        let key = row["constant_hash"].as_str().unwrap();
+        let record = TableRecord::new("constants", key, &row).unwrap();
+        let TableRecord::Constant(mut record) = record else { unreachable!() };
+        let Some(Kind::Literal(literal)) = record.canonical_declaration.as_mut().unwrap().kind.as_mut() else {
+            unreachable!()
+        };
+        literal.value = Some(Scalar::SignedValue(0));
+        assert!(TableRecord::parse("constants", &record.encode_to_vec()).is_err());
+    }
 }

@@ -243,7 +243,7 @@ impl Lower<'_> {
                         let field = record.fields.into_iter().find(|field| field.name == name)?;
                         match field.kind {
                             MemberType::Structure { struct_impl_hash } => Some(struct_impl_hash),
-                            MemberType::Scalar(_) => None,
+                            MemberType::Scalar(_) | MemberType::Constant { .. } => None,
                         }
                     })?;
                 Some(Receiver {

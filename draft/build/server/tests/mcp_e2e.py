@@ -1640,6 +1640,10 @@ def exercise(executable, root, python):
     from structure_cleanup_target import check_structure_cleanup
     run_timing.scenario(check_structure_cleanup, executable, root, python)
 
+    from constants_target import check_constants
+    for edition in ("1.5.7.0.0", "2.5.8.1.1"):
+        run_timing.scenario(check_constants, executable, root, python, edition)
+
     print("MCP editing, verification, publication, and compilation checks passed")
 
 def check_callable_effects(client, executable, root, python):

@@ -521,11 +521,30 @@ fn operation_schema() -> Value {
             ], &["signature"], false)),
         ], &[]),
         operation("remove_export", &[("interface", object_ref())], &[]),
+        operation("put_constant", &[
+            ("id", string()), ("name", string()),
+            ("type", json!({"enum": ["Bool", "I8", "I16", "I32", "I64", "U8", "U16", "U32", "U64"]})),
+            ("value", json!({"oneOf": [
+                {"type": "boolean"},
+                {"type": "string", "pattern": "^(0|-?[1-9][0-9]*)$"}
+            ]})),
+        ], &[]),
+        operation("put_enum", &[
+            ("id", string()), ("name", string()),
+            ("copy_policy", json!({"enum": ["copyable", "forbidden"]})),
+            ("variants", json!({"type": "array", "minItems": 1, "items": record(&[
+                ("name", string()), ("payload", json!({"type": "array", "items": string()})),
+            ], &[], false)})),
+        ], &[]),
         operation("put_structure", &[
             ("id", string()), ("name", string()),
             ("fields", json!({"type": "array", "items": record(&[
                 ("name", string()),
-                ("type", json!({"oneOf": [string(), record(&[("struct_impl_hash", object_ref())], &[], false)]})),
+                ("type", json!({"oneOf": [
+                    string(),
+                    record(&[("struct_impl_hash", object_ref())], &[], false),
+                    record(&[("constant_hash", object_ref())], &[], false),
+                ]})),
             ], &[], false)})),
             ("parents", json!({"type": "array", "items": record(&[
                 ("name", string()), ("struct_impl_hash", object_ref()),
