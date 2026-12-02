@@ -315,7 +315,10 @@ the other side of the flag operation and identifies the stale payload's
 read-from sources. The fixture checks strong compare exchange with signed
 literal operands, a mismatch, and a weak spurious failure. The witness
 for either failure identifies the read and shows that the comparison
-contributes no write. The worker can use a comparison's observed value
+contributes no write. In store buffering, failed SeqCst comparisons
+participate in the total order and prevent both reads from observing the
+initial values. The same test with Acquire failure ordering admits that
+outcome. The worker can use a comparison's observed value
 and success flag together in its result. The fixture checks that a
 failed strong comparison reads the competing store and that a weak
 comparison can fail while observing the expected value. The copy fixtures

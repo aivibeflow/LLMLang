@@ -999,6 +999,51 @@ mod tests {
     }
 
     #[test]
+    fn seq_cst_comparison_failures_participate_in_the_global_order() {
+        let mut fixture = json!({
+            "locations": {"x": 0, "y": 0},
+            "threads": [
+                [
+                    {"kind": "store", "name": "write-x", "location": "x", "order": "seq_cst", "value": 1},
+                    {"kind": "compare_exchange", "name": "read-y", "location": "y",
+                     "expected": 7, "desired": 2, "success": "seq_cst", "failure": "seq_cst", "weak": false},
+                ],
+                [
+                    {"kind": "store", "name": "write-y", "location": "y", "order": "seq_cst", "value": 1},
+                    {"kind": "compare_exchange", "name": "read-x", "location": "x",
+                     "expected": 7, "desired": 2, "success": "seq_cst", "failure": "seq_cst", "weak": false},
+                ],
+            ],
+            "result": {"read": "read-y"},
+            "start_failure_result": -1,
+        });
+        let result = outcomes(&execution(fixture.clone())).unwrap();
+        let zero = result[&0].as_ref().unwrap();
+        assert_eq!(
+            json!(zero.comparisons),
+            json!([["read-y", false], ["read-x", false]])
+        );
+        assert_eq!(
+            json!(zero.rf),
+            json!([["read-y", "init:y"], ["read-x", "write-x"]])
+        );
+        assert_eq!(
+            json!(zero.sc),
+            json!(["write-x", "read-y", "write-y", "read-x"])
+        );
+
+        fixture["threads"][0][1]["failure"] = json!("acquire");
+        fixture["threads"][1][1]["failure"] = json!("acquire");
+        let control = outcomes(&execution(fixture)).unwrap();
+        let both_initial = control[&0].as_ref().unwrap();
+        assert_eq!(
+            json!(both_initial.rf),
+            json!([["read-y", "init:y"], ["read-x", "init:x"]])
+        );
+        assert_eq!(json!(both_initial.sc), json!(["write-x", "write-y"]));
+    }
+
+    #[test]
     fn failure_acquire_orders_payload_after_observing_the_release() {
         let mut fixture = publication("relaxed");
         fixture["threads"][0].as_array_mut().unwrap().insert(
@@ -1239,7 +1284,7 @@ mod tests {
             Ok::<_, serde_json::Error>(count)
         })
         .unwrap();
-        assert_eq!(count, 38_416 + 16 + 78 + 8 + 177 + 8 + 44);
+        assert_eq!(count, 38_416 + 16 + 78 + 6 + 8 + 177 + 8 + 44);
         println!("Compared {count} executions and exact first witnesses");
     }
 }

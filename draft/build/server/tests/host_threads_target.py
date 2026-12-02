@@ -141,7 +141,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
         }
     }"""
 
-    def author(label, body, predicate="result == -1 or (result >= 0 and result != 2)"):
+    def author(label, body, predicate="result == -1 or (result >= 0 and result != 2)", *, succeeds=True):
         workspace = client.call("create_package", {"name": label, "language_version": EDITION})
         return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, label, [
             {"op": "set_version", "version": "1", "expected_version": None},
@@ -152,7 +152,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             {"op": "put_interface", "id": "probe_api", "name": "probe", "public_contract": local("guarantee")},
             {"op": "bind", "interface": local("probe_api"), "implementation": local("probe"),
              "expected_implementation": None},
-        ]))
+        ]), succeeds=succeeds)
 
     positive = author("concurrent_publish", source)
     verified = client.call("verify_workspace", scope(positive))["report"]
@@ -273,6 +273,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     ordered_fetch_add_snapshots = check_ordered_fetch_add(client, author, source)
     fence_snapshots = check_atomic_fences(client, author, source)
     comparison_snapshots = check_atomic_comparisons(client, author)
+    sc_comparison_snapshots = check_seq_cst_comparison_failures(client, author)
     projection_snapshots = check_atomic_compare_projections(client, author)
     dependency_snapshots = check_atomic_compare_dependencies(client, author)
     copy_snapshots = check_atomic_copies(client, author)
@@ -288,6 +289,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             *ordered_fetch_add_snapshots,
             *fence_snapshots,
             *comparison_snapshots,
+            *sc_comparison_snapshots,
             *projection_snapshots,
             *dependency_snapshots,
             *copy_snapshots,
@@ -474,6 +476,77 @@ def check_atomic_comparisons(client, author):
         assert repeated["reused_concurrency_checks"] == len(checks), repeated
         assert repeated["concurrency_checks"] == checks, repeated
         snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
+    return snapshots
+
+
+def check_seq_cst_comparison_failures(client, author):
+    source = """{
+        let x = builtin::atomic_new_i64(0i64);
+        let y = builtin::atomic_new_i64(0i64);
+        match builtin::thread_run_scoped_i64(|| {
+            builtin::atomic_store_i64(&x, 1i64, SeqCst);
+            let attempt = builtin::CAS(&y, EXPECTEDi64, 2i64, SUCCESS, FAILURE);
+            if attempt.success { 2i64 } else { attempt.observed }
+        }, || {
+            builtin::atomic_store_i64(&y, 1i64, SeqCst);
+            builtin::atomic_compare_exchange_i64(&x, 7i64, 2i64, SeqCst, FAILURE);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+
+    def body(weak, expected, failure="SeqCst", success="SeqCst"):
+        primitive = "atomic_compare_exchange_weak_i64" if weak else "atomic_compare_exchange_i64"
+        return (source.replace("CAS", primitive).replace("EXPECTED", str(expected))
+                .replace("SUCCESS", success).replace("FAILURE", failure))
+
+    snapshots = []
+    for label, weak, expected, order, results in (
+        ("concurrent_seq_cst_cas_mismatch", False, 7, "SeqCst", [-1, 0, 1]),
+        ("concurrent_acquire_cas_mismatch", False, 7, "Acquire", [-1, 0, 1]),
+        ("concurrent_seq_cst_cas_matching_strong", False, 0, "SeqCst", [-1, 1, 2]),
+        ("concurrent_seq_cst_cas_spurious", True, 0, "SeqCst", [-1, 0, 1, 2]),
+    ):
+        candidate = body(weak, expected, order)
+        workspace = author(label, candidate, " or ".join(f"result == {value}" for value in results))
+        verification = client.call("verify_workspace", scope(workspace))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        for row in checks:
+            assert row["possible_results"] == results, row
+            attempts = [thread[1] for thread in row["execution"]["threads"]]
+            assert all(event["success"] == "seq_cst" and
+                       event["failure"] == ("seq_cst" if order == "SeqCst" else "acquire")
+                       for event in attempts), attempts
+            assert attempts[0]["weak"] == weak and attempts[0]["expected"] == expected, attempts
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
+        if 0 in results:
+            rejection = client.call("commit_workspace", scope(author(f"{label}_witness", candidate, "result != 0")),
+                                    succeeds=False)
+            failures = rejection["verification"]["failures"]
+            assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), rejection
+            witness = failures[0]["evidence"]["witness"]
+            assert dict(witness["comparisons"]) == {"worker:attempt": False, "parent:1": False}, witness
+            assert dict(witness["mo"]) == {"x": ["init:x", "worker:0"], "y": ["init:y", "parent:0"]}, witness
+            if order == "SeqCst":
+                expected_source = "worker:0"
+                expected_sc = ["worker:0", "worker:attempt", "parent:0", "parent:1"]
+            else:
+                expected_source = "init:x"
+                expected_sc = ["parent:0", "worker:0"]
+            assert dict(witness["rf"]) == {"worker:attempt": "init:y", "parent:1": expected_source}, witness
+            assert witness["sc"] == expected_sc, witness
+
+    for label, primitive, weak in (
+        ("concurrent_invalid_strong_cas", "atomic_compare_exchange_i64", False),
+        ("concurrent_invalid_weak_cas", "atomic_compare_exchange_weak_i64", True),
+    ):
+        invalid = body(weak, 7, success="AcqRel")
+        rejection = author(label, invalid, "result >= -1", succeeds=False)
+        assert rejection["code"] == "ValidationFailed", rejection
+        assert rejection["message"] == f"{primitive}: invalid atomic memory order or comparison order pair", rejection
     return snapshots
 
 

@@ -98,6 +98,30 @@ def compare_exchange_fixtures():
     yield {**fixture([repeated, observe, passenger]), "result": {"read": "observe"}}
 
 
+def compare_sc_failure_fixtures():
+    store = {"kind": "store", "name": "worker:0", "location": "x", "order": "seq_cst", "value": 1}
+    for expected, weak, failure, success in (
+        (7, False, "seq_cst", "seq_cst"),
+        (7, False, "acquire", "seq_cst"),
+        (0, False, "seq_cst", "seq_cst"),
+        (0, True, "seq_cst", "seq_cst"),
+        (7, False, "seq_cst", "acq_rel"),
+        (7, True, "seq_cst", "acq_rel"),
+    ):
+        compare = {"kind": "compare_exchange", "name": "worker:attempt", "location": "y",
+                   "expected": expected, "desired": 2, "success": success, "failure": failure, "weak": weak}
+        yield {
+            "locations": {"x": 0, "y": 0}, "start_failure_result": -1,
+            "threads": [[store, compare], [
+                {**store, "name": "parent:0", "location": "y"},
+                {**compare, "name": "parent:1", "location": "x", "expected": 7,
+                 "success": "seq_cst", "weak": False},
+            ]],
+            "result": {"condition": {"comparison": "worker:attempt"}, "then": {"constant": 2},
+                       "else": {"read": "worker:attempt"}},
+        }
+
+
 def compare_projection_fixtures():
     comparison = {
         "kind": "compare_exchange", "name": "attempt", "location": "x",
@@ -286,6 +310,7 @@ def fixtures():
     }
     yield from fence_publication_fixtures()
     yield from compare_exchange_fixtures()
+    yield from compare_sc_failure_fixtures()
     yield from compare_projection_fixtures()
     yield from copy_store_fixtures()
     yield from compare_dependency_fixtures()
