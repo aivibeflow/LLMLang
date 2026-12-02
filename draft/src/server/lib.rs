@@ -58,6 +58,10 @@ use std::process::{Command, Stdio};
 
 const VERSIONS: &[&str] = llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS;
 const BUILTIN: &str = "builtin";
+const ARCHIVED_BUILTIN_0_3_4: &str =
+    "ecc764dcc9e266786ef6141c1821dd307a4a5dec5390085e80e4143e4f3449c6";
+const ARCHIVED_CRC32C_IMPL: &str =
+    "2ad23b5cda3d5ad22af5069609ddde9af9e603583ef52f4f30492aad6086dde0";
 type Result<T> = std::result::Result<T, ServerError>;
 
 #[derive(Debug)]
@@ -139,6 +143,12 @@ fn serialize_program_tables<S: serde::Serializer>(tables: &Tables, output: S) ->
 }
 
 impl Program {
+    fn is_archived_builtin_0_3_4(&self) -> Result<bool> {
+        Ok(self.name == BUILTIN
+            && self.selection.version.as_deref() == Some("0.3.4")
+            && snapshot_id(self)? == ARCHIVED_BUILTIN_0_3_4)
+    }
+
     fn package(&self) -> Package {
         Package::with_tables(self.manifest.clone(), self.tables.clone())
     }
@@ -518,7 +528,7 @@ impl Server {
                 (name.as_str(), pin.as_str(), id.as_str()),
                 ("builtin", "0.3.1", "88afae0820d984e60858742199ebbc02ed427fd5005d69639e66f19b808a234d")
                     | ("linux.syscalls", "v6.12-2", "ea3ff6587897e4688f9ca4ed397bdcbb8ded83bc959711704b39c7044fc2d363")
-                    | ("builtin", "0.3.4", "ecc764dcc9e266786ef6141c1821dd307a4a5dec5390085e80e4143e4f3449c6")
+                    | ("builtin", "0.3.4", ARCHIVED_BUILTIN_0_3_4)
                     | ("linux.syscalls", "v6.12-5", "25ae0cdbd6c0f51d68de22230ef98190da311dae7fa3c646368cb7719094304e")
                     | ("builtin", "0.3.5", "09113840a7cbe79e84c6dc9b8f5cca2739f75073adbafe1155e7d9d8da368078")
                     | ("linux.syscalls", "v6.12-6", "710de09750836598064226976fb3b3bdc50248c5651629eb7fdca986ba37779e")
@@ -940,6 +950,12 @@ impl Server {
             if let Some(error) = missing {
                 return Err(error);
             }
+        }
+        if program.is_archived_builtin_0_3_4()? {
+            return Err(ServerError::new(
+                "MissingImplementation",
+                "builtin 0.3.4 exports retired SIMD providers",
+            ));
         }
         let mut owners = BTreeMap::new();
         if !package.tables["structures"].is_empty() {
@@ -2152,8 +2168,22 @@ impl Server {
     }
 }
 
+fn is_archived_crc32c(row: &Value) -> bool {
+    row["impl_hash"] == ARCHIVED_CRC32C_IMPL
+        && row["canonical_body"] == "{ builtin__simd_crc32c_u32(accumulator, word) }"
+        && row["function_signature_hash"]
+            == "3006b7e26567660547cb943ab368faa15c0491ba7446ed97847e7b87bfeff81c"
+        && row["provided_contract_hash"]
+            == "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4"
+        && row["arch"] == "x86_64"
+        && row["os"] == "linux"
+}
+
 fn check_builtin_access(program: &Program) -> Result<()> {
     for row in program.tables["functions"].values() {
+        if is_archived_crc32c(row) && !program.is_archived_builtin_0_3_4()? {
+            return Err(validation("retired SIMD provider requires the exact builtin 0.3.4 archive"));
+        }
         let body = &row["canonical_body"];
         let generic = row["function_signature_hash"].as_str()
             .and_then(|id| program.tables["function_signatures"].get(id))
@@ -2576,6 +2606,50 @@ mod tests {
         assert!(error
             .message
             .contains("has no binding for (aarch64, linux)"));
+    }
+
+    #[test]
+    fn archived_builtin_preserves_retired_simd_without_a_proof_or_build() {
+        let directory = private_state_directory();
+        let python = directory.path().join("unavailable-python");
+        let mut server = Server::open_default(directory.path(), python.to_str().unwrap(), None).unwrap();
+        let archive = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin-0.3.4");
+        let imported = server.call("import_package", json!({"path": archive})).unwrap();
+        assert_eq!(imported["snapshot_id"], ARCHIVED_BUILTIN_0_3_4);
+        assert_eq!(imported["verification_status"], "unchecked");
+
+        let error = server.call("build_package", json!({
+            "snapshot_id": ARCHIVED_BUILTIN_0_3_4,
+            "target": "linux-x86_64",
+        })).unwrap_err();
+        assert_eq!(error.code, "MissingImplementation");
+        assert!(fs::read_dir(server.root.join("artifacts")).unwrap().next().is_none());
+
+        let program = &server.state.snapshots[ARCHIVED_BUILTIN_0_3_4];
+        let package = server.validate(program).unwrap();
+        let proof = server.backend("verify", program, &package, Some(&BTreeSet::from([ARCHIVED_CRC32C_IMPL]))).unwrap();
+        let boundary = &proof["report"]["primitive_boundaries"][0];
+        assert_eq!(boundary["implementation_hash"], ARCHIVED_CRC32C_IMPL);
+        assert_eq!(boundary["status"], "UNSUPPORTED");
+        assert!(boundary.get("primitive_contract_hash").is_none());
+        assert_eq!(proof["ok"], false);
+
+        let mut lookalike = program.clone();
+        let mut extra = package.tables["functions"][ARCHIVED_CRC32C_IMPL].clone();
+        extra["canonical_body"] = json!("{ return accumulator; }");
+        let signature = package.function_signature(&extra).unwrap();
+        let id = changes::function_identity(
+            &signature.typed,
+            &extra["canonical_body"],
+            extra["provided_contract_hash"].as_str().unwrap(),
+            native::LINUX_X86_64,
+        ).unwrap();
+        extra["impl_hash"] = json!(id);
+        lookalike.tables.get_mut("functions").unwrap().insert(id, extra);
+        let Err(error) = server.validate(&lookalike) else {
+            panic!("a different package must not admit the retired wrapper");
+        };
+        assert_eq!(error.message, "retired SIMD provider requires the exact builtin 0.3.4 archive");
     }
 
     #[test]
