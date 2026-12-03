@@ -14,7 +14,6 @@ Linux source implementation. The compiler enforces its descriptor capability
 when constructing, moving, borrowing, and releasing an owner. The [resource
 contract decision](draft/adr/063-structure-cleanup.md) records the first
 profile and verification boundary. Version 0.9.1 stores its public enums and
-immutable literals through the package constants table. The archived 0.7.0
-package retained the compatibility representation and remains recoverable
-from Git history. Formal proof of arbitrary resource
-transitions and implicit cleanup remains open.
+immutable literals through the package constants table. The archived
+compatibility representation remains recoverable from Git history. Formal
+proof of arbitrary resource transitions and implicit cleanup remains open.
