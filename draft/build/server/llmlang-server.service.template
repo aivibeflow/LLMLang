@@ -1,20 +1,32 @@
+# systemd user service for the LLMLang MCP daemon.
+# Install as ~/.config/systemd/user/llmlang-mcp.service and follow the
+# validated procedure in draft/docs/bootstrap.md ("Build, install, and run
+# the server as a daemon").
+#
+# System-wide deployment: uncomment the User, Group, StateDirectory, and
+# StateDirectoryMode lines, switch WantedBy to multi-user.target, place the
+# executable under a system path (for example /opt/llmlang/bin), and use a
+# system state directory such as %S/llmlang. The service user must be able
+# to read the packages and run the verifier toolchain.
+
 [Unit]
 Description=LLMLang MCP daemon
 After=network.target
 
 [Service]
 Type=exec
-User=llmlang
-Group=llmlang
-StateDirectory=llmlang
-StateDirectoryMode=0700
+#User=llmlang
+#Group=llmlang
+#StateDirectory=llmlang
+#StateDirectoryMode=0700
 UMask=0077
-EnvironmentFile=/etc/llmlang-server.env
-# Replace the executable path with the installed server path.
-ExecStart="/opt/llmlang/bin/llmlang-server" --daemon --listen 127.0.0.1:8765 --state-dir "%S/llmlang"
+# The environment file must define LLMLANG_MCP_TOKEN (the daemon refuses to
+# start without it) and must not be readable by other users.
+EnvironmentFile=%h/tmp/llmlang-server.env
+ExecStart=%h/.local/bin/llmlang-server --daemon --listen 127.0.0.1:8765 --state-dir %h/tmp/llmlang-server
 Restart=on-failure
 RestartSec=3s
 KillMode=mixed
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=default.target
