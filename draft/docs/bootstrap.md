@@ -273,8 +273,9 @@ absolute package paths on the server filesystem.
    in dependency order. Stdlib 0.9.1 in `draft/packages/stdlib` requires
    builtin 0.3.5, linux.syscalls v6.12-6, and linux.syscalls.constants 1.0.0 —
    the Linux packages are stdlib's own backend dependencies, and caller
-   code uses `stdlib::io`, never the raw syscalls. Use
-   `draft/packages/stdlib-0.6.4` for packages pinned to those versions.
+   code uses `stdlib::io`, never the raw syscalls. The stdlib-backed
+   examples (echo, calculator, balance transfer) are authored in edition
+   2.5.8.1.1 and pin exactly these packages.
 3. Import the example directory and use its returned `snapshot_id` as the
    `snapshot_id` argument to `build_package`. Set `target` to
    `linux-x86_64`.
