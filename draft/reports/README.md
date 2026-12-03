@@ -240,13 +240,3 @@ Pinned links to the artifacts and evidence.
 - **Diagrams only from the log.** Prefer Mermaid diagrams for flows that
   were actually observed, with every node and edge traceable to a logged
   event; label protocol illustrations as illustrative.
-
-## Recorded experiments
-
-- [`2026-12-03T11-26-00Z`](2026-12-03T11-26-00Z/report.md) — contract
-  experiment: authoring, verification, native build, and execution of a
-  small LLMLang program with `requires`/`ensures`/`error_guard` contracts.
-  The experiment package is
-  `draft/examples/0011-contract-experiment` on branch `issue-contract-experiment`
-  @ `327cc79836723420e8c7099154cf1c32eeee075d` (not merged to the main branch at
-  the time of writing; it may not be merged).
