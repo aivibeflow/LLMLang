@@ -403,6 +403,9 @@ def check_documentation(client):
         "server.md": "docs/server.md",
         "lang.md": "docs/lang.md",
         "examples.md": "examples/README.md",
+        "native-package-authoring.md": "docs/native-package-authoring.md",
+        "example-publishing.md": "docs/example-publishing.md",
+        "toolchain-environment.md": "docs/toolchain-environment.md",
         "rfc.md": "RFC.md",
     }
     listed = client.request("resources/list")["resources"]
