@@ -1,7 +1,6 @@
 # Agent Test Task 001 — Safe Average and Checked Division
 
 **Type:** authoring + verification + native build + measurement experiment.
-**Reference run:** validated end to end on 2026-12-03; see `draft/reports/2026-12-03T11-26-00Z/report.md` for a completed instance of this task.
 
 ## Objective
 
@@ -9,7 +8,7 @@ Write a small LLMLang program whose applied purpose is **integer arithmetic that
 
 ## Program requirements
 
-- **Default program:** `average(a, b: I64) -> I64` proven overflow-free over the full `I64` domain, plus `div_checked(n, d: I64) -> I64` with `ensures result == quotient(n, d)` and error guards for `d == 0` (`DivisionByZero`) and `n == I64::MIN and d == -1` (`ArithmeticOverflow`); `main()` exercises them, including both division error outcomes. A precondition discharged by a dedicated scalar caller component (the pattern of the reference run) is part of the exercise.
+- **Default program:** `average(a, b: I64) -> I64` proven overflow-free over the full `I64` domain, plus `div_checked(n, d: I64) -> I64` with `ensures result == quotient(n, d)` and error guards for `d == 0` (`DivisionByZero`) and `n == I64::MIN and d == -1` (`ArithmeticOverflow`); `main()` exercises them, including both division error outcomes. A precondition discharged by a dedicated scalar caller component is part of the exercise.
 - **Acceptable variants:** `clamp(value, lo, hi)` with error guards or median of three, if they preserve the acceptance criteria — record the substitution in the final report.
 - The scalar verifier profile does not support loops or recursion — model the program on what the calculator example actually verifies (arithmetic contracts plus error guards).
 - Minimum deliverable: a function with a formal contract, successful verification of its contract obligations, a native build, and an execution run. If feasible, add process cases or several runs of the binary with different inputs; if they bloat the task, minimize — the core is contract + verification + build + run.
