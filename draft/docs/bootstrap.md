@@ -26,7 +26,138 @@ requests, tool arguments, and resource reads. Use the
 | --- | --- |
 | Build and run a checked-in native example | Follow [Build and run native examples](#build-and-run-native-examples). |
 | Edit and verify a scalar workspace over MCP | Follow [Edit and verify a scalar workspace](#edit-and-verify-a-scalar-workspace). |
+| Install the server and run it as a daemon | Follow [Build, install, and run the server as a daemon](#build-install-and-run-the-server-as-a-daemon). |
 | Inspect an existing package | Import its dependencies and the package, then use [MCP resource reads](server.md#tools-and-resources) to inspect the returned snapshot's objects and links. |
+
+## Build, install, and run the server as a daemon
+
+This procedure builds the server, installs it under `~/.local/bin`, and runs
+it as a systemd user service on the default loopback port 8765. It was
+validated end to end on Linux with a systemd user manager. The
+[server guide](server.md#build-and-connect) remains the reference for every
+flag; [toolchain environment](toolchain-environment.md) explains the
+verifier executables and the client session model.
+
+### Prerequisites
+
+- A Rust toolchain with Cargo, and `rustc` on `PATH` or in `RUSTC` for
+  native builds.
+- For scalar verification, Boogie with its .NET runtime (`DOTNET_ROOT`) and
+  Z3. [Verifier executables](toolchain-environment.md#verifier-executables)
+  lists the resolution order and the pinned versions.
+- Python 3.10 or newer for the bundled client, and a user service manager
+  (`systemctl --user`).
+
+### Build
+
+From the repository root:
+
+```sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml
+```
+
+The executable is `draft/build/server/target/debug/llmlang-server`. Pass
+`--release` for a build you plan to run every day; the executable then lands
+in `draft/build/server/target/release/llmlang-server`.
+
+### Install
+
+```sh
+mkdir -p ~/.local/bin
+install -m 755 draft/build/server/target/debug/llmlang-server ~/.local/bin/llmlang-server
+```
+
+Keep `~/.local/bin` on `PATH` so the service and the examples below resolve
+the binary by name. The checkout remains the source for rebuilds and the
+home of the bundled Python client.
+
+### Token
+
+A daemon refuses to start without `LLMLANG_MCP_TOKEN` in its environment,
+and the value must be nonempty visible ASCII. The server keeps only a digest
+and removes the variable from its own environment, so build and verifier
+subprocesses never see the token. Generate one and keep it in a private
+file for the service; never commit it:
+
+```sh
+umask 077
+printf 'LLMLANG_MCP_TOKEN=%s\n' "$(openssl rand -hex 32)" > ~/tmp/llmlang-server.env
+```
+
+The umask keeps the file owner-only (mode `0600`).
+
+### State directory
+
+The server creates its state directory with owner-only permissions. An
+existing directory must already be private to its owner (mode `0700`);
+startup otherwise fails with
+`AccessDenied: state directory must be private to its owner`. The directory
+also holds an exclusive lock, so a second server cannot share it. This
+procedure uses `~/tmp/llmlang-server`.
+
+### Run as a systemd user service
+
+Create `~/.config/systemd/user/llmlang-mcp.service`:
+
+```ini
+[Unit]
+Description=LLMLang MCP daemon
+After=network.target
+
+[Service]
+Type=exec
+EnvironmentFile=%h/tmp/llmlang-server.env
+ExecStart=%h/.local/bin/llmlang-server --daemon --listen 127.0.0.1:8765 --state-dir %h/tmp/llmlang-server
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+
+[Install]
+WantedBy=default.target
+```
+
+The `User` and `Group` keys of the system template do not apply to user
+services, and `WantedBy=default.target` starts the unit with the user
+manager. Enable and start it:
+
+```sh
+systemctl --user daemon-reload
+systemctl --user enable --now llmlang-mcp.service
+```
+
+A user service stops when the user's last session ends. Run
+`loginctl enable-linger` once so the daemon keeps running without an active
+session. Manage it with `systemctl --user status llmlang-mcp.service`,
+`systemctl --user restart llmlang-mcp.service`, and
+`journalctl --user -u llmlang-mcp.service`. The daemon treats SIGTERM and
+SIGINT as graceful shutdowns, so a plain `systemctl --user stop` drains
+cleanly.
+
+### Check the daemon
+
+With the token loaded, list the tools over HTTP:
+
+```sh
+set -a; . ~/tmp/llmlang-server.env; set +a
+python3 draft/build/server/mcp_client.py tools/list --url http://127.0.0.1:8765/mcp
+```
+
+The daemon advertises eight tools: `create_package`, `import_package`,
+`open_workspace`, `inspect_workspace`, `apply_change_set`,
+`verify_workspace`, `commit_workspace`, and `build_package`. (The
+`upgrade_server` tool belongs to the optional
+[upgrade supervisor](server.md#upgrade-through-mcp), not to this daemon.)
+Each client invocation opens its own MCP session; for related requests in
+one session, use `connect_http`.
+[Sessions](toolchain-environment.md#mcp-sessions-with-the-bundled-client)
+
+### System service
+
+For a system-wide daemon with a dedicated account, adapt
+[the service template](../build/server/README.md#run-the-daemon-with-systemd).
+It targets a system service: a dedicated `llmlang` user and group,
+`StateDirectory` under `/var/lib`, `EnvironmentFile=/etc/llmlang-server.env`,
+an executable under `/opt/llmlang/bin`, and `WantedBy=multi-user.target`.
 
 ## Run the Python MCP client
 
