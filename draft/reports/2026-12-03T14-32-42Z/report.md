@@ -184,6 +184,20 @@ Per-error cause/fix/verbatim diagnostics:
 - Document `remove_object.expected_hash` as the row `content_hash` and echo
   the required value in the Conflict message (it currently does — keep
   that), plus accept the implementation identity as `expected_hash` alias.
+- Building on the `remove_object` ergonomics above, make replace-by-id
+  report its impact instead of acting silently or automatically: replacing
+  an implementation by id should neither auto-remove the superseded
+  objects nor auto-re-pin its callers, but return the complete list of
+  re-pin sites — every calling implementation and every binding that
+  references the replaced identity, each with the contract demanded at
+  that site — so the agent performs explicit, observable re-pinning and
+  explicit removal of replaced objects, with visible obligations at each
+  call site. This run paid both halves of the cost: a silent stale
+  `average` produced the second REJECTED round (verify-rev5), and the
+  hand-assembled equivalent cost two rejected applies (`InvalidArguments`
+  on the `remove_object` shape, `Conflict` on `expected_hash`), 14.3 s of
+  workspace-object reads for `content_hash` values, and a manual `main`
+  re-pin with re-binding.
 - Consider a namespace or owner prefix for parallel experiments sharing one
   state directory, so `(name, version)` collisions surface at
   `set_version` time instead of at commit time.
