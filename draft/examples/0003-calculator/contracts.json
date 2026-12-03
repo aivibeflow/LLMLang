@@ -1,8 +1,8 @@
 [
-{"contractHash":"2718c3b3ece94fcb715abc039b57fe074ded04e56261b91924fa60763789b082","contractKind":"function"},
-{"contractHash":"2c5ffdbee0034ed66a67c9df9f8f3e8581d6f2990a33de73f879e6f939e5792a","contractKind":"function"},
-{"contractHash":"523018ee1ecc7951f810f89e279ac86228f8bf56ccb93054604eb39e168862c5","contractKind":"function","userRequestTexts":["R-0003-01: The program reads one expression from standard input and accepts exactly three tokens in the specified grammar.","R-0003-02: The program parses both operands as signed 64-bit decimal integers and rejects values outside the permitted range.","R-0003-03: The program accepts exactly the four operators `+`, `-`, `*`, and `/`.","R-0003-04: Addition, subtraction, and multiplication return the mathematical result when it is within the signed 64-bit range.","R-0003-05: Division truncates toward zero.","R-0003-06: Division by zero produces the specified error outcome.","R-0003-07: Any arithmetic result outside the signed 64-bit range produces the specified overflow outcome.","R-0003-08: On success, stdout contains exactly the canonical decimal result followed by one LF, stderr is empty, and exit status is 0.","R-0003-09: On failure, stdout is empty, stderr contains exactly the diagnostic corresponding to the failure followed by one LF, and exit status is nonzero.","R-0003-10: Whitespace between tokens is accepted as specified; missing or extra tokens are rejected."]},
-{"contractHash":"52fbbeaf5b4f03df458c95ba6028556685d6a4c30dfc14228eca421ec8c30598","contractKind":"function"},
-{"contractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4","contractKind":"function"},
-{"contractHash":"f434db5b3b3a2543a8b6e9f2f66971e89c815ee8b3abf1805af6c9a020ab8176","contractKind":"function"}
+{"contractHash":"1bf68eca58a3500bc8086bc2789c7eab25ad102ab971e85fe28cac226a69bbbd","contractKind":"function"},
+{"contractHash":"4b007f41615113f1b9ccbeb2f62f320c5e9cd4a367b9b6b4b85c52fcc1eba8a4","contractKind":"function"},
+{"contractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509","contractKind":"function"},
+{"contractHash":"72ae7df35a9442f5d743e49ed26a0f5c451eac876849af2a09fdc87ae2e12aaf","contractKind":"function"},
+{"contractHash":"85beade45e38109ac496e801097ef106eb46ee4c677451c621f940591e03c9b0","contractKind":"function"},
+{"contractHash":"f2b49de8090664cc1b7474f5faca4d8c07e5857f40e306612ab3662f254be48c","contractKind":"function"}
 ]
