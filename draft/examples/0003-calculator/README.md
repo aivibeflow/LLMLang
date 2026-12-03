@@ -2,13 +2,15 @@
 
 The LLMLang body for [Task 0003](../../../examples/0003-calculator.md) is
 stored as `canonicalBody` in [functions.json](functions.json). The package
-exports a parameterless `main() -> ExitStatus`.
+is authored in LLMLang `2.5.8.1.1` and exports a parameterless
+`main() -> ExitStatus`.
 
 ## Build and run
 
 Start the [MCP server](../../docs/bootstrap.md#build-and-run-native-examples)
 on Linux x86-64. Use `import_package` to import `draft/packages/builtin`,
-`draft/packages/linux.syscalls`, `draft/packages/stdlib-0.6.4`, and
+`draft/packages/linux.syscalls`, `draft/packages/linux.syscalls.constants`,
+`draft/packages/stdlib`, and
 `draft/examples/0003-calculator` in that order. Call `build_package` with the calculator's returned
 `snapshot_id` and target `linux-x86_64`. Run the returned artifact.
 

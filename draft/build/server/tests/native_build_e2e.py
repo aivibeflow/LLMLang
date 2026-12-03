@@ -729,67 +729,6 @@ fn main() {{
     assert output_file.read_bytes() == b"abc"
 
 
-def check_stdlib_io(client, directory, built):
-    snapshot = built["snapshot_id"]
-    exports = built["exports"]
-    assert set(exports) == STDLIB_SOURCE_EXPORTS | {
-        "stdlib.io." + name for name in ("open", "read", "write", "seek", "close", "read_exact", "write_all")
-    }
-    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
-    dependency_check = client.call("create_package", {"name": "io-dependency-check", "language_version": "1.5.7.0.0"})
-    legacy = {"op": "pin_dependency", "name": "stdlib",
-              "snapshot_id": snapshot, "expected_snapshot_id": None}
-    by_id = {"op": "pin_dependency", "name": "stdlib",
-             "version": snapshot, "expected_version": None}
-    for key, operation, code in [("legacy", legacy, "InvalidArguments"),
-                                 ("by-id", by_id, "MissingDependency")]:
-        result = client.call("apply_change_set", apply_request(
-            dependency_check["workspace_id"], 0, key, [operation]), succeeds=False)
-        assert result["code"] == code, result
-    stdlib_version = workspace["version"]
-    report = client.call("verify_workspace", scope(workspace))["report"]["report"]
-    hosted = [row for row in report["primitive_boundaries"] if row["primitive"].startswith("builtin__file_")]
-    assert {row["primitive"] for row in hosted} == {
-        "builtin__file_" + operation for operation in ("open", "read", "write", "seek", "close")
-    }
-    assert all(row["status"] == "ASSUMED" and row["calls"] for row in hosted)
-
-    workspace = client.call("create_package", {"name": "stdlib", "language_version": "1.5.7.0.0"})
-    for body, message in [
-        ("{ builtin__file_read(file, dst) }", "may only be used in package builtin"),
-        ("{ host_io::read(file, dst) }", "has no interface"),
-    ]:
-        applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, body, [
-            {"op": "put_contract", "id": "plain", "rules": []},
-            {"op": "put_function", "id": "read",
-             "signature": '(file: "&mut File", dst: "&mut [U8]") -> Result<ReadOutcome,IoError>',
-             "canonical_body": body, "provided_contract": local("plain"),
-             "arch": "x86_64", "os": "linux"},
-        ]), succeeds=False)
-        assert message in applied["message"], applied
-
-    fixtures = Path(__file__).with_name("fixtures")
-    work = Path(directory, "stdlib-io")
-    work.mkdir()
-    os.mkfifo(work / "fifo")
-    harness = work / "stdlib_io.rs"
-    imports = [f"use llmlang_native::{symbol} as {name.rsplit('.', 1)[1]};"
-               for name, symbol in exports.items() if name.startswith("stdlib.io.")]
-    harness.write_text("\n".join(imports) + "\n" + (fixtures / "stdlib_io.rs").read_text())
-    faults = work / "faults.o"
-    subprocess.run(["cc", "-c", "-Wall", "-Wextra", "-Werror",
-                    fixtures / "stdlib_io_faults.c", "-o", faults], check=True, timeout=30)
-    rustc = os.environ["LLMLANG_REAL_RUSTC"]
-    link = [rustc, "--edition=2021", "--extern", f"llmlang_native={built['artifact']}"]
-    executable = work / "stdlib_io"
-    subprocess.run([*link, harness, "-C", f"link-arg={faults}",
-                    "-C", "link-arg=-Wl,--wrap=read,--wrap=write,--wrap=close",
-                    "-o", executable], check=True, timeout=40)
-    subprocess.run([executable], cwd=work, umask=0o027, check=True, timeout=10)
-
-    check_stdlib_io_consumers(client, work, stdlib_version, "1.5.7.0.0")
-
-
 def check_stdlib_io_consumers(client, work, stdlib_version, edition):
     (work / os.fsdecode(b"data-\xff")).write_bytes(b"x")
 
@@ -1431,10 +1370,10 @@ def exercise(executable, directory, qemu=None, suite="all"):
 
     builtin = PACKAGES / "builtin"
     dependency = PACKAGES / "linux.syscalls"
-    stdlib = PACKAGES / "stdlib-0.6.4"
+    stdlib = PACKAGES / "stdlib"
     original_dependencies = {
         path: read_package(path)
-        for path in (builtin, dependency, LINUX_CONSTANTS, stdlib, PACKAGES / "stdlib")
+        for path in (builtin, dependency, LINUX_CONSTANTS, stdlib)
     }
     state = Path(directory, "state")
     unavailable_python = Path(directory, "unavailable-python")
@@ -1455,17 +1394,24 @@ def exercise(executable, directory, qemu=None, suite="all"):
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         run_timing.scenario(check_libm, client, directory, qemu)
+        # Stdlib 0.9.1 resolves its Linux backend through the constants
+        # package, so register it before stdlib in the import sequence below.
+        client.call("import_package", {"path": str(LINUX_CONSTANTS)})
+        new_edition = {stdlib, echo_args, calculator, balance_transfer}
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
             before = read_package(package)
             manifest = json.loads(before["manifest.json"])
-            assert manifest["profile"] == "llmlang.spg.tables.v11"
-            assert manifest["language_version"] == "1.5.7.0.0"
+            expected_profile = "llmlang.spg.tables.v14" if package == stdlib \
+                else "llmlang.spg.tables.v11"
+            assert manifest["profile"] == expected_profile, package
+            assert manifest["language_version"] == ("2.5.8.1.1" if package in new_edition
+                                                    else "1.5.7.0.0"), package
             assert all("profile" not in row and "typedSignature" not in row
                        for row in json.loads(before["contracts.json"]))
             assert re.fullmatch(r"[0-9a-f]{64}", manifest["language_component_registry_digest"])
             assert before["functions.dump"].startswith(b"LLSPG\x0b\r\n")
-            assert all(row["functionSignatureContent"].startswith(("(", "<"))
+            assert all(row["functionSignatureContent"].startswith(("(", "<", "safe (", "unsafe ("))
                        for row in json.loads(before["function_signatures.json"]))
             imported = client.call("import_package", {"path": str(package)})
             assert imported["verification_status"] == "unchecked"
@@ -1539,9 +1485,12 @@ def exercise(executable, directory, qemu=None, suite="all"):
 
             if package == stdlib:
                 assert artifact.suffix == ".rlib"
-                assert not generated and not reachable_builtin
+                # Stdlib 0.9.1 carries real LLMLang sources: its rlib compiles
+                # the io wrappers and reaches builtin helpers, unlike the
+                # retired 0.6.4 passthrough archive. The deep generated-source,
+                # fault-injection, and consumer checks run in
+                # check_source_stdlib_io below.
                 assert "stdlib.write_bytes" not in selected_exports(before)
-                run_timing.scenario(check_stdlib_io, client, directory, build)
                 run_timing.scenario(check_stdlib_source, artifact, build["exports"], directory)
                 stdlib_exports = selected_exports(before)
                 continue

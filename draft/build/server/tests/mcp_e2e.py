@@ -438,7 +438,7 @@ def check_documentation(client):
 
 
 def check_program_contracts(client, state):
-    for name in ("builtin", "linux.syscalls", "stdlib-0.6.4"):
+    for name in ("builtin", "linux.syscalls", "linux.syscalls.constants", "stdlib"):
         package = DRAFT / "packages" / name
         imported = client.call("import_package", {"path": str(package)})
         expected = json.loads((package / "package.json").read_text())
