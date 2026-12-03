@@ -201,7 +201,22 @@ Execution trace:
 - `shutil.which`-style resolution happens per proof; surfacing the resolved
   tool paths in `tools` was helpful (Boogie/Z3 versions and digests in the
   round-2 report) — keeping that in failure reports too would shorten
-  audits.
+   audits.
+
+## Auxiliary scripts
+
+The MCP channel needed no persistent scripts: all the glue was one-shot inline shell/python fragments (heredocs) between tool calls, none of which touched the toolchain beyond ordinary MCP calls and plain git/bash.
+
+| Script | Purpose | Why needed | Where it lives |
+| --- | --- | --- | --- |
+| Sandwich timer + `timing_log.jsonl` appender (~12 inline fragments) | A `date` sandwich before/after each MCP call, JSON-line assembly, and append | The protocol requires measured wall-clock time for every verify/build/run; an MCP call cannot be timed from within a single step, so the timer lives on the client only | Inline one-shot; the intervals and rows are verbatim in `timing_log.jsonl` and the event table of [log.md](log.md) |
+| Expected-stdout hex encoder + run comparator | Python assembly of the expected 295-byte stdout and its hex encoding for process case `PT-0011-01`; bash `xxd -p` capture-and-compare for the two binary runs | The `process_case` format accepts stdout only as hex bytes and no helper tool exists for it; artifact execution is deliberately client-side (`build_package` returns the path) | Inline; the payload is stored hex-encoded in the package's `contract_rules.json` and `verification/` |
+| Event/phase table generator | Python conversion of the 26 `timing_log.jsonl` rows into the verbatim Markdown table, plus recomputation of the UTC intervals and phase sums for `log.md` and `STATS.md` | The convention requires verbatim transfer, and manual transcription of 26 × 9 cells is error-prone (one row was lost to an append scripting error and honestly reconstructed) | Inline; the generated tables are committed artifacts in `log.md` and `STATS.md` |
+| Infrastructure audit | `/proc/<pid>/environ` (with the token masked), `pgrep`, `systemctl --user cat`, a check of the daemon's writable PATH directories, and a `sudo -n` probe | The "Boogie and Z3 executables are required" diagnostic does not say which paths were consulted, and the root cause (the daemon's missing toolchain environment) required operator-level evidence | Inline bash commands; the checks and findings are verbatim in the log (events 14–16) |
+
+Reproducibility: every MCP call, build, import, and run is reproducible from the verbatim `command` column of the event table in [log.md](log.md) plus the stored expected payload in `contract_rules.json`; the inline fragments were not preserved as files, and the table formats and sums are computed deterministically from the committed `timing_log.jsonl`.
+
+Toolchain candidates: a duration/server-timestamp echo in the `structuredContent` of every tool result (would remove the sandwich), a plain-text or hex-helper option for the `process_case` payload (would remove the encoder), and health/fail-fast diagnostics — already proposed in the Improvements section of this report.md (would remove the audit).
 
 ## References
 

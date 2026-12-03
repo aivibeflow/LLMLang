@@ -188,6 +188,21 @@ Per-error cause/fix/verbatim diagnostics:
   state directory, so `(name, version)` collisions surface at
   `set_version` time instead of at commit time.
 
+## Auxiliary scripts
+
+All authoring glue lived in session scratch (`~/tmp/safe-average/`, outside the repository). **None of it is committed.** Every toolchain operation itself is a single MCP call; the scripts exist only because the authoring protocol forces client-side composition: a braced-source body cannot reference `{"local":…}` objects in its `call("impl_hash", "contract_hash", …)` pins (64-lowercase-hex literals only), `apply_change_set` takes the final operations JSON as-is, and each batch's `identities` map is returned exactly once with no server-side name-to-hash table to query later. Scalar-only call chains could collapse into one batch via the structured-statement shorthand, but the native `main` body is braced source, so cross-batch hash substitution was unavoidable.
+
+| Script | Purpose | Why needed | Where it lives |
+| --- | --- | --- | --- |
+| `author.py` | Holds the function bodies and contract rules as `@TOKEN@` templates; emits `batch_a.json` (10 ops: version, dependency pin, 6 contracts, `average`, `average_small`, `div_checked`) and renders `batch_b.json` / `batch_c.json` by substituting the 64-hex implementation and contract identities returned by the previous `apply_change_set` into the `average_half` and `main` call pins | The MCP tool accepts only fully resolved operations; no server-side templating or symbolic pins exist for braced source, so caller bodies must be re-rendered client-side from each batch's `identities` result | `~/tmp/safe-average/author.py` (session scratch, not committed) |
+| `fix_batches.py` | Fix-round batch builder: `batch_d.json` (replacement of `average` after the E1 truncation defect) and `batch_e.json` (re-pinning `main` at the new `average` identity, re-binding `0011-safe-average.main` with the old implementation as `expected_implementation`) | Replacing one function changes its content-addressed identity; every referring body and the binding must be rebuilt with the new hash — the same cross-batch substitution problem during the verify/fix loop | `~/tmp/safe-average/fix_batches.py` (session scratch, not committed) |
+| `identities_a.json`, `identities_b.json`, `identities_d.json` | Captured `identities` maps from the accepted `apply_change_set` results, feeding the batch builders | The maps are returned once in the apply result; nothing else in the toolchain exposes a queryable local-id-to-hash view (workspace object resources address rows by implementation hash, which is itself the unknown being carried) | `~/tmp/safe-average/` (session scratch, not committed) |
+| Inline Python appenders (timing_log.jsonl rows; log.md event-table assembly with epoch-to-UTC conversion) | Honest-measurement bookkeeping: append one JSONL row per date-sandwich event; generate the report's event table from the log | Measurement of my own work is the experiment protocol, not a toolchain capability — the tools report outcomes, not client-side wall durations | Not files: inline heredocs in the session shell (output committed as `timing_log.jsonl` and `log.md`) |
+
+Candidate toolchain features surfaced by this glue: symbolic or same-batch `{"local":…}` references allowed inside braced-source `call(...)` pins (would collapse all batches into one and retire `author.py`/`fix_batches.py` almost entirely), and a server-reported `duration_ms` on each tool result (would thin the sandwich appenders, keeping client-side wall time as an honest cross-check); the `remove_object` `expected_hash` ergonomics friction is already covered in the report's Improvements section.
+
+Reproducibility: the scripts are not needed to reproduce the artifact — verification, publication, build, and run are single MCP calls against the checked-in package, and the complete program is recoverable from the committed dumps (`functions.json` `canonicalBody`, `contracts.json`, `contract_rules.json`, `bindings.json`), while the exact per-batch operations and identity substitutions are recorded step-by-step in `log.md`; only the throwaway batch-composition scripts would have to be re-derived, and only for a from-scratch re-authoring of the package.
+
 ## References
 
 - Example package `draft/examples/0011-safe-average/` — branch
