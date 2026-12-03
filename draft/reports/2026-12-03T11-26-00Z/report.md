@@ -233,6 +233,19 @@ Fact-backed changes for accuracy or speed, tied to the log:
    start times inconsistent with the runs they diagnose (see
    [log.md, Recording notes](log.md#recording-notes)).
 
+## Auxiliary scripts
+
+The experiment used two small Python harnesses, both committed inside the example directory (house style for this repository: authoring/run harnesses live next to the package they publish, cf. `draft/examples/0010-balance-transfer/managed.py`). Both talk to a running `llmlang-server` daemon over MCP Streamable HTTP via the bundled `connect_http` client and print one JSON record per step with elapsed seconds — the raw material for the timing and error statistics above.
+
+| Script | Purpose | Why needed | Where it lives |
+| --- | --- | --- | --- |
+| `publish.py` | Authors the package end to end: `create_package` → `import_package(builtin)` → three `apply_change_set` batches (contracts + arithmetic helpers; the `mean_of_split` scalar caller; entry contract, `main`, interface, binding) → `verify_workspace` → `verify_workspace` with process cases → `commit_workspace`. Runs verification and commit in a non-failing mode so rejected attempts are captured as data. | The toolchain has no CLI that chains MCP calls within one session or interpolates the returned 64-hex identities between requests; contract-backed `call(...)` pins in source bodies need callee/contract hashes that exist only after the first batch applies, so the hash plumbing between batches has to be scripted. Per-step timing and non-aborting verification runs were protocol requirements, not conveniences. | `draft/examples/0011-contract-experiment/publish.py` |
+| `build_and_run.py` | Imports a committed or checked-in package directory (`import_package`), builds the native binary (`build_package`, target `linux-x86_64`), and executes the artifact in three run modes — plain stdout capture, stdout to `/dev/full`, stdout to a closed pipe — asserting exit status and output for each. | Runtime evidence for the three observation modes had to be collected as machine-readable results for the report; the only existing equivalent (`draft/build/server/tests/native_build_e2e.py`) is a 1890-line e2e fixture bound to its own throwaway server and test state, not reusable against a live daemon. | `draft/examples/0011-contract-experiment/build_and_run.py` |
+
+The only other glue is environment, not scripted logic: the server build (`cargo build --locked --manifest-path draft/build/server/Cargo.toml`) and the daemon launch with `BOOGIE`, `Z3`, `RUSTC`, and `DOTNET_ROOT` in its environment; both are documented as shell commands in the example README rather than wrapped in a script.
+
+Both scripts are committed at revision `327cc79836723420e8c7099154cf1c32eeee075d` (branch `issue-contract-experiment`, not yet merged to `main`); a clean-server rerun of the whole experiment — author, verify, commit, build, and all three run modes — is one command per script, exactly as recorded in the example README and `timing_log.jsonl`.
+
 ## References
 
 - Experiment package (durable artifacts):

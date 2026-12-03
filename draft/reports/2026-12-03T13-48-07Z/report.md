@@ -185,6 +185,23 @@ Total attempts: 4 formal verifier invocations (all `ok`), 1 rejected
   do not resolve across batches is exactly what caught this executor — no
   change needed, only confirmation.
 
+## Auxiliary scripts
+
+The executor wrote its own glue for this run. None of it is part of the repository: every file lived in `~/tmp/opencode/safe-average/` outside the worktree and was deliberately not committed (the deliverables are the package, its timing data, and this report). The table is the record of what ran; each entry is re-creatable verbatim from its description.
+
+| Script | Purpose | Why needed | Where it lives |
+| --- | --- | --- | --- |
+| `author.py` | MCP authoring driver with one subcommand per stage (`create`, `deps`, `batch1`–`batch3`, `verify`, `commit`, `build`) over a `connect_http` session; holds the function bodies and composes each batch's `call(...)` pins by substituting the 64-hex implementation/contract hashes taken from the previous batch's `identities` map | The pins must be complete 64-digit hashes that exist only in the `apply_change_set` result of the earlier batch, and the bundled CLI opens one session per invocation with no way to carry results across calls; the timing protocol also required every verifier/commit invocation to be a separately measured process, hence the subcommand-per-stage design | `~/tmp/opencode/safe-average/author.py` (not committed) |
+| `smoke.py` | Import smoke-test driver: `import` the checked-in directory and assert the snapshot id equals the commit output, then `open`, `verify` (process cases), and `build`, passing `snapshot_id`/`workspace_id`/`revision` between separately timed invocations | Same one-shot-session limitation as `author.py`; the round-trip assertions (snapshot equality, report status) are client-side checks the CLI cannot express | `~/tmp/opencode/safe-average/smoke.py` (not committed) |
+| `timed_run.sh` | Client-side timing wrapper: captures `date +%s.%N` around each command, records its exit code and verbatim shell-quoted command line, and appends one measured row to `timing_log.jsonl` | The statistics protocol demands a measured JSONL row for every verifier, build, and binary-run invocation; the server times only its own integration suites (`run_timing.py`), and MCP tool results carry no durations, so client-side wall-clock measurement is unavoidable for artifact runs and shell steps | `~/tmp/opencode/safe-average/timed_run.sh` (not committed) |
+| `append_event.py` | Atomic appender for `timing_log.jsonl`: computes `duration_s` from the measured `start`/`end`, derives `outcome` from the exit code, and writes one JSON object per event | No repository tool writes this experiment-specific log format | `~/tmp/opencode/safe-average/append_event.py` (not committed) |
+| `state.json`, `smoke_state.json` | Cross-invocation state files passing `workspace_id`, `revision`, identities, `snapshot_id`, and the artifact path between the staged `author.py`/`smoke.py` processes | Workspaces persist by ID but the one-shot CLI exposes no way to pass values between invocations except stdout scraping; the files are the minimal reliable channel | `~/tmp/opencode/safe-average/` (not committed) |
+| Event-table generator (inline Python plus `log_header.md`/`log_tail.md` heredocs) | Renders the 31 JSONL rows verbatim into the Markdown event table of `log.md` and assembles the file around them | The report convention requires transferring every recorded row with its measured values; manual transcription would risk corrupting the measured data | `~/tmp/opencode/safe-average/` (generator and fragments; not committed) |
+
+Reproducibility: because the scripts themselves are not committed, the authoritative record is this table plus the `command` column of the event table in `log.md` — each entry re-creates the exact invocation, and all measured data it produced is committed in `draft/examples/0011-safe-average/timing_log.jsonl`.
+
+Candidate toolchain features that would shrink this glue: the request-local identity lookup is already recorded under Improvements above; the remaining candidates — a CLI pipeline mode (several `tools/call` in one session), server-measured durations in MCP tool results, and `--token-file`/daemon-readiness signaling — would remove the orchestration state files, most of the timing wrapper, and the token/loading shell glue, respectively.
+
 ## References
 
 - Package: `draft/examples/0011-safe-average/` (branch `issue-safe-average`)
