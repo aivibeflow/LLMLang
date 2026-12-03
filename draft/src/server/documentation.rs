@@ -42,6 +42,24 @@ const DOCUMENTS: &[Document] = &[
         text: include_str!("../../examples/README.md"),
     },
     Document {
+        path: "native-package-authoring.md",
+        title: "LLMLang native package authoring",
+        description: "Walkthrough and authoring rules for a native package with scalar contracts over MCP.",
+        text: include_str!("../../docs/native-package-authoring.md"),
+    },
+    Document {
+        path: "example-publishing.md",
+        title: "LLMLang example publishing",
+        description: "Check-in checklist for an example package directory.",
+        text: include_str!("../../docs/example-publishing.md"),
+    },
+    Document {
+        path: "toolchain-environment.md",
+        title: "LLMLang toolchain environment",
+        description: "Verifier executables, runtimes, and MCP session behavior for server setup.",
+        text: include_str!("../../docs/toolchain-environment.md"),
+    },
+    Document {
         path: "rfc.md",
         title: "LLMLang architecture RFC",
         description: "Architecture, program graphs, bindings, storage, and verification.",

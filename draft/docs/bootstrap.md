@@ -8,6 +8,9 @@ Use `resources/read` with one of these URIs to read the next document.
 - [Server guide](llmlang://doc/server.md) covers MCP requests, tools, and package workflows.
 - [Language reference](llmlang://doc/lang.md) covers LLMLang syntax and scalar authoring.
 - [Examples](llmlang://doc/examples.md) lists packages you can build and run.
+- [Native package authoring](llmlang://doc/native-package-authoring.md) walks through a native package with scalar contracts over MCP.
+- [Example publishing](llmlang://doc/example-publishing.md) is the check-in checklist for an example package directory.
+- [Toolchain environment](llmlang://doc/toolchain-environment.md) covers verifier executables, runtimes, and MCP session behavior.
 - [Architecture RFC](llmlang://doc/rfc.md) describes the program graph and package format.
 
 ## Repository guides
