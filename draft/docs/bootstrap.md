@@ -293,10 +293,11 @@ absolute package paths on the server filesystem.
 
 The server builds from the SPG package tables. Native import and build return
 `verification_status: "unchecked"`. Report that status separately from any
-observed execution results. For a package of your own, write standard
-output through `builtin.write` and use `stdlib::io` for files;
+observed execution results. For a package of your own, open the standard
+streams as files with `stdlib::io::open` on `/dev/stdout`, `/dev/stderr`,
+and `/dev/stdin` and use `stdlib::io` for regular files;
 `linux.syscalls` is the advanced escape hatch for raw ABI work.
-[Typical file I/O](native-package-authoring.md#typical-file-io-stdlibio-and-builtinwrite)
+[Typical file I/O](native-package-authoring.md#typical-file-io-stdlibio)
 · [Example catalog](../examples/README.md) · [Native build example](server.md#build-an-existing-native-program)
 
 ## Edit and verify a scalar workspace

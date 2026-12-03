@@ -3,7 +3,7 @@
 The [scalar workflow](server.md#verify-a-scalar-workspace) edits a workspace
 whose every function fits the scalar proof profile. A native package combines
 that profile with functions outside it: an executable `main` that writes
-standard output through `builtin.write` and reads files through `stdlib::io`,
+standard output and reads files through `stdlib::io`,
 plus scalar helper functions that carry formal contracts. This guide walks
 through one such package with the standard MCP tools, and documents the
 authoring rules that the walkthroughs above do not state. The recorded
@@ -102,17 +102,21 @@ advances. A rejected batch leaves the revision and graph unchanged.
 [Recovery](server.md#recover-from-a-conflict-or-interrupted-request) covers
 lost responses and conflicts.
 
-## Typical file I/O: stdlib::io and builtin.write
+## Typical file I/O: stdlib::io
 
-Standard output and regular files have dedicated interfaces — do not
+Standard streams and regular files share one dedicated interface — do not
 reach for `linux.syscalls` for either.
 
-- **Standard output and standard error.** Call `builtin.write`: it writes
-  the entire UTF-8 string to the supplied file descriptor, retries
-  interrupted writes, and completes short writes, returning `Ok(())` or
-  `Err(errno)` with a positive Linux errno. It adds no newline. The
-  checked-in [Hello World](../examples/0001-hello-world/README.md) writes
-  to descriptor 1 with it. `builtin.write` works in every edition.
+- **Standard input, standard output, and standard error.** Open the stream
+  as a file: call `stdlib::io::open` with the byte path `b"/dev/stdout"`,
+  `b"/dev/stderr"`, or `b"/dev/stdin"` and an `OpenOptions` record —
+  `access: FileAccess::WriteOnly` for the output streams,
+  `access: FileAccess::ReadOnly` for the input stream, and
+  `creation: FileCreation::OpenExisting`, `truncate: false`, `append: false`
+  in every case. Write with `write_all` or read with `read_exact`, then
+  dispose the stream with `stdlib::io::close`. The dispose closes the
+  descriptor and consumes the `File` owner on either outcome, so every
+  write and read must happen before it.
 - **Regular files.** Pin `stdlib` and call `stdlib::io::open`, `read`,
   `write`, `seek`, `close`, `read_exact`, and `write_all` through the
   `stdlib::io` namespace. `open` takes a borrowed byte path and an
@@ -124,6 +128,93 @@ reach for `linux.syscalls` for either.
   with paths such as `constant::stdlib::ReadOutcome::Bytes(count)`.
   [The standard library](../packages/stdlib-0.6.4/README.md#synchronous-file-io)
   and [ADR-060](../adr/060-stdlib-io-sync-files.md) define the interface.
+
+The following `main` writes a line to each output stream and echoes four
+bytes from the input stream. The body is recorded verbatim from a verified
+live exercise — it passed `verify_workspace` (status
+`ASSUMPTIONS_RECORDED`), committed, built for `linux-x86_64`, and ran with
+standard output and standard error redirected to separate files. With
+standard input attached to a regular file the process exited `0`, the
+output files contained the two lines, and the echoed bytes landed in the
+standard-output file. With standard input piped from another process the
+run stopped at arm 7 — the piped-stream open is rejected, as the boundary
+below records.
+
+```text
+{
+    let out_options = OpenOptions { access: FileAccess::WriteOnly, creation: FileCreation::OpenExisting, truncate: false, append: false };
+    let mut out = match stdlib::io::open(b"/dev/stdout", out_options) {
+        Ok(file) => file,
+        Err(_) => return 1,
+    };
+    match stdlib::io::write_all(&mut out, &b"iostream ok\n"[..]) {
+        Ok(_) => (),
+        Err(_) => return 2,
+    }
+    match stdlib::io::close(out) {
+        Ok(()) => (),
+        Err(_) => return 3,
+    }
+    let err_options = OpenOptions { access: FileAccess::WriteOnly, creation: FileCreation::OpenExisting, truncate: false, append: false };
+    let mut err = match stdlib::io::open(b"/dev/stderr", err_options) {
+        Ok(file) => file,
+        Err(_) => return 4,
+    };
+    match stdlib::io::write_all(&mut err, &b"stderr ok\n"[..]) {
+        Ok(_) => (),
+        Err(_) => return 5,
+    }
+    match stdlib::io::close(err) {
+        Ok(()) => (),
+        Err(_) => return 6,
+    }
+    let in_options = OpenOptions { access: FileAccess::ReadOnly, creation: FileCreation::OpenExisting, truncate: false, append: false };
+    let mut input = match stdlib::io::open(b"/dev/stdin", in_options) {
+        Ok(file) => file,
+        Err(_) => return 7,
+    };
+    let mut buf = [0u8; 4];
+    match stdlib::io::read_exact(&mut input, &mut buf) {
+        Ok(()) => (),
+        Err(_) => return 8,
+    }
+    match stdlib::io::close(input) {
+        Ok(()) => (),
+        Err(_) => return 9,
+    }
+    let echo_options = OpenOptions { access: FileAccess::WriteOnly, creation: FileCreation::OpenExisting, truncate: false, append: false };
+    let mut echo = match stdlib::io::open(b"/dev/stdout", echo_options) {
+        Ok(file) => file,
+        Err(_) => return 10,
+    };
+    match stdlib::io::write_all(&mut echo, &buf[..]) {
+        Ok(_) => (),
+        Err(_) => return 11,
+    }
+    match stdlib::io::close(echo) {
+        Ok(()) => (),
+        Err(_) => return 12,
+    }
+    0
+}
+```
+
+The same live exercise fixed the boundary of the standard-stream open:
+
+- The stream entry must resolve to a regular file — the redirected-output
+  file case above. When the standard stream is a pipe or a terminal,
+  `stdlib::io::open` fails with `IoError::NotRegularFile` (*observed*: a
+  probe build with per-variant `Err(IoError::...)` arms exited with the
+  `NotRegularFile` arm for a piped standard input and for a
+  pty-attached standard output, and exited `0` with all three streams
+  attached to regular files).
+- A reopened `b"/dev/stdout"` starts at offset zero like any fresh open:
+  in the live run the echoed bytes overwrote the beginning of the output
+  file rather than appending after the first write.
+
+The older checked-in examples (0001) write standard output through the
+legacy `builtin.write` interface; new packages use the `stdlib::io` path
+above.
 
 Which stdlib version to pin follows the package edition:
 
