@@ -336,6 +336,20 @@ Pinned links to the artifacts and evidence.
   recorded data or the repository. Mark measured values as measured and
   estimates as approximate, and say who estimated. Never invent or polish a
   measurement; a clean first-try run is a valid result.
+- **Phase attribution is canonical.** Attribute phases the same way in
+  every run, or cross-run phase comparisons mislead: `author` covers the
+  create call, the dependency imports, and the accepted apply batches;
+  `verify` covers every `verify_workspace` call and the apply rounds it
+  rejected; un-timed edits between failures are recorded as time-to-fix in
+  `log.md` and stay out of the phase sums; `build` covers
+  `commit_workspace`, the import-and-reverify smoke round for the
+  check-in copy, and `build_package`; `run` covers only executions of the
+  built artifact; `report` covers writing the documents and the squash.
+- **Append timing rows immediately.** Append each timing-log row right
+  after its measured sandwich completes. Late appends break the verbatim
+  chain to the recorded data; a run that appends late must restore the
+  rows verbatim in content and disclose the reconstruction in
+  [Recording notes](#logmd).
 - **Commit(s) under test are mandatory.** State the exact commit(s) the
   verification and build rounds ran on: the base commit that fixes the
   toolchain state, the per-round precommit or squashed commits, and the
