@@ -201,7 +201,7 @@ Execution trace:
 - `shutil.which`-style resolution happens per proof; surfacing the resolved
   tool paths in `tools` was helpful (Boogie/Z3 versions and digests in the
   round-2 report) — keeping that in failure reports too would shorten
-   audits.
+  audits.
 
 ## Auxiliary scripts
 
