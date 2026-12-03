@@ -106,19 +106,22 @@ After=network.target
 
 [Service]
 Type=exec
+UMask=0077
 EnvironmentFile=%h/tmp/llmlang-server.env
 ExecStart=%h/.local/bin/llmlang-server --daemon --listen 127.0.0.1:8765 --state-dir %h/tmp/llmlang-server
 Restart=on-failure
 RestartSec=3s
-UMask=0077
+KillMode=mixed
 
 [Install]
 WantedBy=default.target
 ```
 
-The `User` and `Group` keys of the system template do not apply to user
-services, and `WantedBy=default.target` starts the unit with the user
-manager. Enable and start it:
+The [service template](../build/server/llmlang-server.service.template)
+comments out the `User`, `Group`, `StateDirectory`, and
+`StateDirectoryMode` keys because they configure a system-wide deployment,
+and `WantedBy=default.target` starts the unit with the user manager.
+Enable and start it:
 
 ```sh
 systemctl --user daemon-reload
@@ -153,11 +156,13 @@ one session, use `connect_http`.
 
 ### System service
 
-For a system-wide daemon with a dedicated account, adapt
-[the service template](../build/server/README.md#run-the-daemon-with-systemd).
-It targets a system service: a dedicated `llmlang` user and group,
-`StateDirectory` under `/var/lib`, `EnvironmentFile=/etc/llmlang-server.env`,
-an executable under `/opt/llmlang/bin`, and `WantedBy=multi-user.target`.
+For a system-wide daemon with a dedicated account, uncomment the `User`,
+`Group`, `StateDirectory`, and `StateDirectoryMode` lines in
+[the service template](../build/server/llmlang-server.service.template),
+switch `WantedBy` to `multi-user.target`, and move the executable and
+state paths to system locations. The comment in the template spells out
+the full set, and [the server README](../build/server/README.md#run-the-daemon-with-systemd)
+walks through the deployment.
 
 ## Run the Python MCP client
 
