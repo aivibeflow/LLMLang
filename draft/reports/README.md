@@ -80,6 +80,99 @@ flowchart LR
     P --> C["final commit"]
 ```
 
+## Auxiliary scripts
+
+Executing agents in the recorded runs needed client-side glue beyond the
+MCP tools: authoring drivers, timing wrappers, harnesses, and diagnostics
+scripts. This section holds the convention for such scripts — the typical
+kinds, why they arise, the candidate toolchain features they point at, and
+where each script must live — so future experiments do not reinvent the
+wrappers and reviewers know what to expect. The per-run script reports
+themselves live in each experiment's `report.md` under `Auxiliary scripts`,
+not here. Scripts are experiment equipment; nothing here changes the
+toolchain contract or adopts any design decision.
+
+### Typical inventory
+
+| Script kind | Purpose | Needed because |
+| --- | --- | --- |
+| Authoring driver | Drives the create, apply, verify, and commit chains and composes caller bodies between batches, substituting the 64-digit call pins returned in `identities`. | A braced source body accepts only literal hashes in `call(...)`, and the result of one `apply_change_set` is the only place its local-to-canonical identity map appears. |
+| Identity capture file | Persists workspace IDs and the captured `identities` map across client invocations. | There is no persistent local-name-to-hash lookup; the map is returned exactly once, in the apply result. |
+| Timing sandwich and JSONL appender | Wraps each client invocation, records start, duration, exit code, and command into one JSONL line. | An MCP call cannot measure itself, and shell or binary commands the agent runs exist only at the client; `log.md` requires this data verbatim. |
+| Event-table renderer | Renders the JSONL timing data into the `log.md` and `STATS.md` tables. | The tables must be transferred verbatim from the recorded data; hand transcription has already cost one recorded run a lost row that had to be reconstructed. |
+| Binary-run harness | Hex-encodes the expected stdout of a process case, runs the artifact, and compares exit status and streams. | Process cases record streams as hex bytes, and the artifact must be checked the same way outside the server's supervised runs. |
+| Smoke re-import script | Imports the published package in fresh server processes, compares the snapshot ID, then opens a workspace, verifies, and builds. | One-shot CLI invocations open their own MCP sessions and cannot carry state between steps. |
+| Infrastructure audit | Inspects `/proc/<pid>/environ`, `pgrep`, `systemctl cat`, `PATH`, and `sudo -n` when the verifier fails. | The refusal diagnostic names the missing executables but not where the server looked for them. |
+
+One-line examples from the recorded task 001 runs — illustrations, not the
+per-run record, which lives in each experiment's `report.md`:
+`publish.py` and `author.py`/`fix_batches.py` as authoring drivers,
+`state.json` and identity capture files, `timed_run.sh` with
+`append_event.py` and inline heredocs for timing, `smoke.py` for the smoke
+re-import.
+
+### Inherent versus eliminable
+
+Two kinds of glue are inherent under every channel:
+
+- **Client-side timing.** The server supervises its own process cases, but
+  any measurement of a client-invoked shell command or artifact run exists
+  only at the client.
+- **Client-side pin composition.** Exact call pins exist only after the
+  callee's batch is applied and is returned in `identities`; until braced
+  source accepts local pins, the caller bodies are composed between batches.
+
+The remaining glue is a candidate for toolchain or protocol work. Each
+item below was observed in one of the recorded task 001 runs, whose
+`report.md` improvements sections carry the per-run accounting. Every item
+is a research observation, not an accepted decision; the design work
+belongs to the existing directions
+[RT-19 — Toolchain Server and semantic development API](../../research/toolchain-and-collaboration/RT-19/RT-19-TOOLCHAIN-SERVER-AND-SEMANTIC-DEVELOPMENT-API.md)
+and
+[RT-20 — LLM patch planning, caller migration, hash propagation, and verified commit](../../research/toolchain-and-collaboration/RT-20/RT-20-LLM-PATCH-PLANNING-AND-HASH-PROPAGATION.md):
+
+- Identity lookup by request-local ID after an apply, or a persistent
+  local-name-to-hash mapping.
+- A pipeline or session mode for the CLI client, carrying several
+  `tools/call` requests over one MCP session.
+- A per-call `duration_ms` in each tool result's `structuredContent`; the
+  server's `LLMLANG_TIMING_DIR` journal already measures the server-side
+  work.
+- Symbolic or local pins in braced source, so one package ships in one
+  batch and the authoring driver and batch fix-ups disappear almost
+  entirely.
+- `remove_object` accepting the expected implementation hash, an error that
+  echoes the expected hash, or `content_hash` in `inspect_workspace`.
+- A process-case payload in text, or a helper for hex encoding the expected
+  stdout.
+- A health resource, `llmlang://server/health`, exposing the resolved
+  Boogie, Z3, and DOTNET paths and versions, or a fail-fast daemon start
+  check with a precise diagnostic — the current refusal does not say what
+  was searched.
+- The JSONL-to-table renderer kept as a repository script by convention,
+  not as an MCP feature.
+
+### Rules for future runs
+
+- **Commit durable harness scripts.** Scripts the reproducibility of the
+  evidence rests on — the authoring driver, the smoke re-import, the
+  binary-run harness — belong in the experiment's artifact directory next
+  to the package, as `publish.py` and `build_and_run.py` live in the
+  contract-experiment package pinned at `issue-contract-experiment` @
+  `327cc79836723420e8c7099154cf1c32eeee075d`, and `managed.py` lives in
+  `draft/examples/0010-balance-transfer/`. Pin the branch and commit when
+  the directory is not merged.
+- **Describe one-off glue in `log.md`.** Inline heredocs and throwaway
+  helpers are acceptable; record what each one did and, where reasonable,
+  the verbatim command.
+- **Do not leave methodology evidence outside the repository.** A script
+  that survives only in an agent session or chat log is not evidence; every
+  script a run used is either committed or documented per the rules above.
+- **Treat the timing harness as protocol equipment.** The measured core of
+  `log.md` comes from the timing wrapper and the JSONL appender; their
+  durations measure client-invoked commands, not server work, and are part
+  of the experiment protocol rather than the toolchain.
+
 ## File templates
 
 ### `task.md`
@@ -161,7 +254,10 @@ full hashes and times. Mark hashes that survive only in the local reflog.
 
 Anything that limits precision of the above: retrospective rows, rounded
 durations, anchor rows that are estimates rather than measurements, gaps
-between logged events.
+between logged events. Name the scripts that recorded the events
+themselves — the timing wrapper, the JSONL appender, any event-table
+renderer — because the event table is only as faithful as the tooling
+that produced it.
 ````
 
 ### `report.md`
@@ -195,6 +291,18 @@ the per-command breakdown where it matters.
 
 ## Error statistics
 Counts by class E1–E5, each with cause, fix, and verbatim diagnostics.
+
+## Auxiliary scripts
+| Script | Purpose | Why needed | Where it lives |
+| --- | --- | --- | --- |
+
+This section is mandatory and is filled in by the experiment's author: it
+is the per-run script record behind the auxiliary scripts convention in
+the reports README. One row per script or glue the experiment wrote: what
+it does, why the stock tools were not enough, and whether it is committed
+in the experiment's artifact directory or one-off inline (with the
+verbatim command in `log.md`). An empty section is allowed only when the
+experiment wrote no scripts at all, and must say so explicitly.
 
 ## Assessment
 What the experiment says about the toolchain, e.g. whether contracts caught
@@ -233,6 +341,14 @@ Pinned links to the artifacts and evidence.
   toolchain state, the per-round precommit or squashed commits, and the
   final commit. Verification evidence is meaningless without the revision
   it covers.
+- **Auxiliary scripts are reported.** Document every script or glue the
+  experiment wrote in the experiment's report: its name and kind, what it
+  does, why the stock tools were not enough, and where it lives —
+  committed in the experiment's artifact directory, or one-off inline with
+  the verbatim command in `log.md`. The `Auxiliary scripts` section of
+  `report.md` is where that record lives; the
+  [auxiliary scripts inventory](#auxiliary-scripts) defines the kinds and
+  the format.
 - **Pinned references.** Link artifacts by stable relative paths when they
   exist on the same branch; pin to a commit (and branch) when the artifact
   may not be merged — for example
