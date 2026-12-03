@@ -99,6 +99,58 @@ advances. A rejected batch leaves the revision and graph unchanged.
 [Recovery](server.md#recover-from-a-conflict-or-interrupted-request) covers
 lost responses and conflicts.
 
+## Replacing an implementation (replace-by-id)
+
+`put_function` with an existing request-local ID does not edit the old
+object. The implementation identity is a content hash of the signature,
+body, provided contract, and target, so a changed body resolves to a new
+identity and the batch inserts a second `functions` row. The superseded
+row stays in the graph with its provided contract, and verification checks
+every function row in the workspace — a stale implementation with a defect
+keeps failing verification until it is removed. This is fail-closed by
+design: replacement is explicit, never silent (*observed*: a recorded run's
+second verification round was rejected by the stale pre-fix object).
+
+The working replacement cycle:
+
+1. `put_function` the replacement implementation; the apply result's
+   `identities` map returns its new implementation and contract hashes.
+2. Re-render every referring body with the new hashes — the same
+   client-side composition as the
+   [batch pattern](#batches-identities-and-exact-call-pins) — and
+   `put_function` them in a following batch.
+3. Re-bind each affected interface: `bind` with the new implementation and
+   the superseded implementation as `expected_implementation`.
+4. Remove each superseded object with `remove_object`, which takes exactly
+   `table`, `identity`, and `expected_hash`. There is no `id` field: a
+   request that carries one is rejected with
+   ``unknown field `id`, expected one of `table`, `identity`, `expected_hash``.
+   `expected_hash` is the row's `content_hash`, not the implementation
+   identity; read it from the workspace object resource
+   `llmlang://workspace/{workspace_id}/object/{table}/{id}` first. A stale
+   value is refused with a Conflict that discloses the expected and found
+   hashes.
+5. Verify again; the report must no longer name the removed identities.
+
+A grammar trap in rewritten bodies: `and` and `or` belong to the contract
+predicate grammar, not to scalar source. A body condition such as
+`a < b and c < d` is rejected with
+`scalar body line N, column M: expected curly braces`; express the
+conjunction as nested `if` blocks — `&&` and `||` exist only in native
+source. [Scalar syntax](lang.md#scalar-mcp-authoring) lists the body
+operators; [contract rules](lang.md#contract-rules) own the predicate
+grammar.
+
+Replacing by identity today costs a full re-pin cycle per call site. A
+candidate improvement is a replace-by-id operation that reports its impact
+instead of acting silently or automatically: the complete list of re-pin
+sites — every calling implementation and binding that references the
+replaced identity, each with the contract demanded at that site — so the
+agent performs explicit, observable re-pinning and removal. This is a
+research proposal recorded by a run, not an accepted decision; the run's
+account is in the
+[2026-12-03T14-32-42Z report](../reports/2026-12-03T14-32-42Z/report.md).
+
 ## The caller carries the precondition obligation
 
 Each `call(...)` pin becomes a call compatibility obligation that records

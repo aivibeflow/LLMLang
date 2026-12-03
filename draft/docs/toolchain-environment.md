@@ -90,6 +90,31 @@ holding the token share the server OS user's authority. Package and
 artifact paths are resolved on the server filesystem, so MCP clients pass
 absolute paths.
 
+## Shared state directories
+
+Never remove published packages or artifacts from a state directory while
+its daemon is running. The server holds its catalog in memory and persists
+it to `state.json`, so deleting directories underneath a live daemon
+deregisters nothing: the `(name, version)` identity still counts as
+registered, a pending publication is restored from its journal, and a
+re-commit keeps conflicting (*observed* across the transition between two
+recorded runs of task 001 — the surviving catalog entries are visible in
+the [2026-12-03T14-32-42Z report](../reports/2026-12-03T14-32-42Z/report.md)).
+
+The clean procedure is stop, clean, start — move the directory aside
+rather than deleting it in place:
+
+```sh
+systemctl --user stop llmlang-mcp.service
+mv ~/tmp/llmlang-server ~/tmp/llmlang-server.bak-$(date +%s)
+systemctl --user start llmlang-mcp.service
+```
+
+Starting and stopping the service is covered by the
+[daemon procedure](bootstrap.md#build-install-and-run-the-server-as-a-daemon);
+that section also documents the state directory's owner-private mode and
+its exclusive lock.
+
 ## MCP sessions with the bundled client
 
 Every `mcp_client.py` invocation with `--url` opens its own MCP session:

@@ -43,6 +43,29 @@ shows the minimal layout: `package.json` with `entry_point: null`,
 `manifest.json`, the thirteen table dumps with `.gitattributes`, and
 `README.md`.
 
+## Version identity in a shared catalog
+
+Publication is keyed by `(package name, version)`. A version that already
+identifies another snapshot refuses the commit with
+`Conflict: package version already identifies another snapshot`; when the
+directory exists, the refusal is
+`Conflict: package destination already exists` instead (*observed* in the
+recorded run [2026-12-03T14-32-42Z](../reports/2026-12-03T14-32-42Z/report.md),
+whose shared daemon already held a same-named package at version `1.0.0`).
+There is no version-listing tool. The only proactive signal is
+`import_package`: its result carries a `versions` array with the versions
+of the same package name already registered in that server's state, and
+the conflict otherwise surfaces at `commit_workspace`.
+
+Before publishing into a shared daemon, pick a version that is unique for
+the run — the recorded run moved to the calendar version `2026.12.3` — or
+publish against a clean state directory: stop the service, move the state
+directory aside, and start the service again
+([the daemon procedure](bootstrap.md#build-install-and-run-the-server-as-a-daemon)
+covers starting and stopping). Never delete directories from a state
+directory under a live daemon; see
+[shared state directories](toolchain-environment.md#shared-state-directories).
+
 ## Evidence lifecycle
 
 Every `verify_workspace` call and every `commit_workspace` attempt that
