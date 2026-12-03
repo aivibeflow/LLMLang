@@ -268,9 +268,10 @@ absolute package paths on the server filesystem.
    versions from the [package inventory](../packages/README.md).
 2. Call `import_package` with each dependency's absolute directory path
    in dependency order. Stdlib 0.9.1 in `draft/packages/stdlib` requires
-   builtin 0.3.5, linux.syscalls v6.12-6, and linux.syscalls.constants 1.0.0.
-   Use `draft/packages/stdlib-0.6.4` for
-   packages pinned to those versions.
+   builtin 0.3.5, linux.syscalls v6.12-6, and linux.syscalls.constants 1.0.0 —
+   the Linux packages are stdlib's own backend dependencies, and caller
+   code uses `stdlib::io`, never the raw syscalls. Use
+   `draft/packages/stdlib-0.6.4` for packages pinned to those versions.
 3. Import the example directory and use its returned `snapshot_id` as the
    `snapshot_id` argument to `build_package`. Set `target` to
    `linux-x86_64`.
@@ -289,7 +290,11 @@ absolute package paths on the server filesystem.
 
 The server builds from the SPG package tables. Native import and build return
 `verification_status: "unchecked"`. Report that status separately from any
-observed execution results. [Example catalog](../examples/README.md) · [Native build example](server.md#build-an-existing-native-program)
+observed execution results. For a package of your own, write standard
+output through `builtin.write` and use `stdlib::io` for files;
+`linux.syscalls` is the advanced escape hatch for raw ABI work.
+[Typical file I/O](native-package-authoring.md#typical-file-io-stdlibio-and-builtinwrite)
+· [Example catalog](../examples/README.md) · [Native build example](server.md#build-an-existing-native-program)
 
 ## Edit and verify a scalar workspace
 

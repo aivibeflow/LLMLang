@@ -2,11 +2,12 @@
 
 The [scalar workflow](server.md#verify-a-scalar-workspace) edits a workspace
 whose every function fits the scalar proof profile. A native package combines
-that profile with functions outside it: an executable `main` that calls
-builtins and syscalls, plus scalar helper functions that carry formal
-contracts. This guide walks through one such package with the standard MCP
-tools, and documents the authoring rules that the walkthroughs above do not
-state. The recorded end-to-end exercise is the contract experiment package
+that profile with functions outside it: an executable `main` that writes
+standard output through `builtin.write` and reads files through `stdlib::io`,
+plus scalar helper functions that carry formal contracts. This guide walks
+through one such package with the standard MCP tools, and documents the
+authoring rules that the walkthroughs above do not state. The recorded
+end-to-end exercise is the contract experiment package
 [pinned to `issue-contract-experiment` at commit `327cc798`](https://github.com/aivibeflow/LLMLang/blob/327cc79836723420e8c7099154cf1c32eeee075d/draft/examples/0011-contract-experiment/README.md);
 facts marked *observed* come from that experiment. The in-repository
 [Calculator](../examples/0003-calculator/README.md) is a checked-in package
@@ -24,7 +25,9 @@ verifier executables and daemon startup.
    takes the same `workspace_id` and `expected_revision`.
 2. Call `import_package` with the absolute path of each dependency on the
    server filesystem, dependencies first. `draft/packages/builtin` needs no
-   imports of its own. The result carries the selected `version`; use that
+   imports of its own. For file I/O, import `draft/packages/stdlib-0.6.4`
+   as well — this edition's standard library exposes `stdlib::io` and needs
+   only `builtin`. The result carries the selected `version`; use that
    exact string in the pin.
 3. Submit the first `apply_change_set` batch:
    `set_version` for the package version, `pin_dependency` for each
@@ -77,7 +80,7 @@ sequenceDiagram
     participant S as Server workspace
     C->>S: create_package language_version "1.5.7.0.0"
     S-->>C: workspace_id, revision 0
-    C->>S: import_package draft/packages/builtin (absolute path)
+    C->>S: import_package builtin (plus stdlib for file I/O), absolute paths
     S-->>C: snapshot_id, version
     C->>S: apply_change_set rev 0: set_version, pin_dependency, contracts, scalar helpers
     S-->>C: revision 1, identities (helper and contract hashes)
@@ -98,6 +101,57 @@ Every batch validates the complete candidate graph before the revision
 advances. A rejected batch leaves the revision and graph unchanged.
 [Recovery](server.md#recover-from-a-conflict-or-interrupted-request) covers
 lost responses and conflicts.
+
+## Typical file I/O: stdlib::io and builtin.write
+
+Standard output and regular files have dedicated interfaces — do not
+reach for `linux.syscalls` for either.
+
+- **Standard output and standard error.** Call `builtin.write`: it writes
+  the entire UTF-8 string to the supplied file descriptor, retries
+  interrupted writes, and completes short writes, returning `Ok(())` or
+  `Err(errno)` with a positive Linux errno. It adds no newline. The
+  checked-in [Hello World](../examples/0001-hello-world/README.md) writes
+  to descriptor 1 with it. `builtin.write` works in every edition.
+- **Regular files.** Pin `stdlib` and call `stdlib::io::open`, `read`,
+  `write`, `seek`, `close`, `read_exact`, and `write_all` through the
+  `stdlib::io` namespace. `open` takes a borrowed byte path and an
+  `OpenOptions` record with `access`, `creation`, `truncate`, and `append`;
+  `read` returns `ReadOutcome` (`Bytes`, `Eof`, or `EmptyRequest`); a
+  failed compound operation returns `TransferError` with the portable
+  `IoError` in `cause` and the completed byte count in `transferred`;
+  `close` consumes the `File` owner on either outcome. Match enum variants
+  with paths such as `constant::stdlib::ReadOutcome::Bytes(count)`.
+  [The standard library](../packages/stdlib-0.6.4/README.md#synchronous-file-io)
+  and [ADR-060](../adr/060-stdlib-io-sync-files.md) define the interface.
+
+Which stdlib version to pin follows the package edition:
+
+- A `1.5.7.0.0` package (this walkthrough) pins `stdlib` `0.6.4`, whose
+  only dependency is `builtin 0.3.5` — its `stdlib::io` implementation
+  resolves through the `builtin.file_*` interfaces, so no Linux syscall
+  package is imported at all. The checked-in
+  [Balance Transfer](../examples/0010-balance-transfer/README.md) carries
+  exactly this pin pair; the
+  [Calculator](../examples/0003-calculator/README.md) additionally pins
+  `linux.syscalls` because its own `main` reads standard input through raw
+  syscalls.
+- A `2.5.8.1.1` package pins `stdlib` `0.9.1`, whose Linux backend is
+  implemented over `linux.syscalls` and its constants package. Those two
+  are stdlib's own dependencies — import `builtin`, then
+  `linux.syscalls`, then `linux.syscalls.constants`, then `stdlib`, and
+  pin all four in the manifest; caller code still uses `stdlib::io` and
+  never the raw syscalls.
+
+`linux.syscalls` is the advanced escape hatch, not the teaching path.
+Reach for it when a program needs a syscall the standard interfaces do not
+wrap, manual interruption (`EINTR`) handling, or signal-adjacent ABI work:
+it exposes raw descriptors, negative-errno returns, and per-call retry
+responsibility. The native runtime prelude (unqualified type aliases and
+`EINTR`/flag constants) and the checked-in
+[syscall programs](../examples/README.md#linux-syscall-program-packages)
+belong to that advanced path. [Native examples](../examples/README.md#native-package-example)
+catalog both styles.
 
 ## Replacing an implementation (replace-by-id)
 
