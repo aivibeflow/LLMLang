@@ -32,7 +32,9 @@ Scalar verification shells out to Boogie and Z3. The server resolves each
 tool from its environment variable first and from `PATH` second: `BOOGIE`
 or `boogie`, `Z3` or `z3`. Boogie receives the resolved Z3 path as its
 prover, so both variables affect the same proofs. Set them in the daemon's
-environment when the executables are outside `PATH`.
+environment when the executables are outside `PATH`; under systemd, carry
+them in a second `EnvironmentFile` as shown in the
+[daemon procedure](bootstrap.md#build-install-and-run-the-server-as-a-daemon).
 
 Boogie installed as a .NET tool (for example
 `dotnet tool install Boogie --version 3.5.5`, which lands the shim at

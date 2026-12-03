@@ -44,7 +44,9 @@ verifier executables and the client session model.
   native builds.
 - For scalar verification, Boogie with its .NET runtime (`DOTNET_ROOT`) and
   Z3. [Verifier executables](toolchain-environment.md#verifier-executables)
-  lists the resolution order and the pinned versions.
+  lists the resolution order and the pinned versions; the service receives
+  them through the tools environment file described under
+  [verifier toolchain environment](#verifier-toolchain-environment).
 - Python 3.10 or newer for the bundled client, and a user service manager
   (`systemctl --user`).
 
@@ -95,6 +97,40 @@ startup otherwise fails with
 also holds an exclusive lock, so a second server cannot share it. This
 procedure uses `~/tmp/llmlang-server`.
 
+### Verifier toolchain environment
+
+The daemon resolves the verifier tools from its own environment on every
+call: scalar verification refuses to run without Boogie and Z3, Boogie
+receives the resolved Z3 path as its prover, the in-process SMT session
+spawns the same Z3, and native builds pick the compiler from `RUSTC` or
+from `PATH`. A token-only daemon therefore cannot run scalar verification
+or the SMT-backed checks. Export the tool paths in a second environment
+file next to the token file, using absolute paths — systemd does not
+expand `$HOME` inside environment files:
+
+```sh
+umask 077
+cat > ~/tmp/llmlang-server-tools.env <<'EOF'
+DOTNET_ROOT=/home/you/.dotnet
+BOOGIE=/home/you/.dotnet/tools/boogie
+Z3=/usr/bin/z3
+RUSTC=/home/you/.cargo/bin/rustc
+EOF
+```
+
+A daemon that lacks these variables fails at verification time, before any
+contract is checked: `verify_workspace` returns `VerificationFailed` with
+message `scalar verification returned ERROR` and diagnostic
+`Boogie and Z3 executables are required`, and `build_package` cannot find
+`rustc`. A live MCP run on 2026-12-03 caught exactly this failure after a
+daemon started with the token-only unit. The fix is to add the tools
+environment file to the unit, reload, and restart:
+
+```sh
+systemctl --user daemon-reload
+systemctl --user restart llmlang-mcp.service
+```
+
 ### Run as a systemd user service
 
 Create `~/.config/systemd/user/llmlang-mcp.service`:
@@ -107,7 +143,10 @@ After=network.target
 [Service]
 Type=exec
 UMask=0077
+# The first file carries the token; the second carries the verifier and
+# compiler tool paths.
 EnvironmentFile=%h/tmp/llmlang-server.env
+EnvironmentFile=%h/tmp/llmlang-server-tools.env
 ExecStart=%h/.local/bin/llmlang-server --daemon --listen 127.0.0.1:8765 --state-dir %h/tmp/llmlang-server
 Restart=on-failure
 RestartSec=3s
