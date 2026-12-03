@@ -14,8 +14,9 @@ Where this directory sits relative to the neighboring material:
 - [`research/`](../../research/README.md) — research directions, studies,
   prototypes, and their evidence; exploratory material that does not change
   the candidate specification unless a decision is explicitly accepted.
-- `draft/examples/` — checked-in example packages:
-  program sources, contracts, verification evidence, and run instructions.
+- [`draft/examples/`](../../examples/README.md) — checked-in example
+  packages: program sources, contracts, verification evidence, and run
+  instructions.
 - `draft/reports/` (this directory) — reports about agents *running tasks*
   with the toolchain: the given task, the log, and the outcome.
 
