@@ -1,7 +1,0 @@
-[
-{"canonicalDeclaration":{"enumeration":{"variants":[{"name":"ReadOnly"},{"name":"WriteOnly"},{"name":"ReadWrite"}]}},"constantHash":"04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b","name":"stdlib.FileAccess"},
-{"canonicalDeclaration":{"enumeration":{"variants":[{"name":"InvalidInput"},{"name":"InvalidAccess"},{"name":"NotFound"},{"name":"AlreadyExists"},{"name":"PermissionDenied"},{"name":"NotRegularFile"},{"name":"Interrupted"},{"name":"UnexpectedEof"},{"name":"WriteZero"},{"name":"StorageFull"},{"name":"Unsupported"},{"name":"Other"}]}},"constantHash":"1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7","name":"stdlib.IoError"},
-{"canonicalDeclaration":{"enumeration":{"variants":[{"name":"Start","payload":["U64"]},{"name":"Current","payload":["I64"]},{"name":"End","payload":["I64"]}]}},"constantHash":"588c24721a1c1577df8dd71a2d227cbb0db45b07af1ed09f2e10cbd8f5f7c64a","name":"stdlib.SeekFrom"},
-{"canonicalDeclaration":{"enumeration":{"variants":[{"name":"OpenExisting"},{"name":"OpenOrCreate"},{"name":"CreateNew"}]}},"constantHash":"62b29fe74322e8e1c75efe95e0a318ce30f47e23fdf1b5c3fd91433506903f5b","name":"stdlib.FileCreation"},
-{"canonicalDeclaration":{"enumeration":{"variants":[{"name":"Bytes","payload":["U64"]},{"name":"Eof"},{"name":"EmptyRequest"}]}},"constantHash":"6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47","name":"stdlib.ReadOutcome"}
-]
