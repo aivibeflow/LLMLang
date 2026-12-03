@@ -15,7 +15,10 @@ Use `resources/read` with one of these URIs to read the next document.
 Use the [MCP server guide](server.md) for client configuration, JSON-RPC
 requests, tool arguments, and resource reads. Use the
 [repository instructions](../../AGENTS.md) for checkout changes and the
-[architecture RFC](../RFC.md) for design questions.
+[architecture RFC](../RFC.md) for design questions. See also
+[native package authoring](native-package-authoring.md) ·
+[example publishing](example-publishing.md) ·
+[toolchain environment](toolchain-environment.md).
 
 ## Choose the workflow
 

@@ -326,6 +326,12 @@ SPG validation. A function without any behavioral obligations appears under
 and proof dependencies can still bring such a function into scope. A
 revision with `NO_OBLIGATIONS` can be committed after structural validation.
 
+The native counterpart of this workflow, including batch ordering around
+exact call pins and caller-side precondition obligations, is covered in
+[authoring a native package over MCP](native-package-authoring.md); the
+[toolchain environment notes](toolchain-environment.md) cover verifier,
+runtime, and session setup.
+
 #### Read native primitive assumptions
 
 Read `report.report.primitive_boundaries` when verifying a native package
