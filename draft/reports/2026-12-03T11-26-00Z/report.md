@@ -224,7 +224,8 @@ Fact-backed changes for accuracy or speed, tied to the log:
 4. **Pre-warmed daemon and cargo build cache.** The cold server build alone
    took 117.9 s of the ≈ 322 s setup phase (log row 4); a warm daemon plus
    cached target would remove most of it.
-5. **Procedural omission.** `draft/examples/README.md`
+5. **Procedural omission.**
+   [draft/examples/README.md](../../examples/README.md)
    was not updated with the 0011 entry (the catalog still ends at 0010) —
    the example-catalog step of the task protocol was missed.
 6. **Timing-log hygiene for future experiments.** Record fix rows when they
