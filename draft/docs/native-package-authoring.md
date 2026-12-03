@@ -203,14 +203,22 @@ The same live exercise fixed the boundary of the standard-stream open:
 
 - The stream entry must resolve to a regular file — the redirected-output
   file case above. When the standard stream is a pipe or a terminal,
-  `stdlib::io::open` fails with `IoError::NotRegularFile` (*observed*: a
-  probe build with per-variant `Err(IoError::...)` arms exited with the
-  `NotRegularFile` arm for a piped standard input and for a
-  pty-attached standard output, and exited `0` with all three streams
-  attached to regular files).
+  `stdlib::io::open` on `stdlib` `0.6.4` fails with
+  `IoError::NotRegularFile` (*observed*: a probe build with per-variant
+  `Err(IoError::...)` arms exited with the `NotRegularFile` arm for a
+  piped standard input and for a pty-attached standard output, and exited
+  `0` with all three streams attached to regular files).
 - A reopened `b"/dev/stdout"` starts at offset zero like any fresh open:
   in the live run the echoed bytes overwrote the beginning of the output
   file rather than appending after the first write.
+- The `NotRegularFile` boundary is a property of the `stdlib` `0.6.4`
+  backend: its `stdlib::io::open` resolves through the `builtin.file_*`
+  server interfaces, which accept regular files only. The `2.5.8.1.1`
+  stdlib (`0.9.1`) resolves `stdlib::io` through raw `linux::syscalls`
+  (`openat`, `read`, `write`, `lseek`, `close`, `fstat`, `stat` — verified
+  from the package dumps), whose `openat` performs no regular-file check;
+  behavior of that backend against pipes and ttys has not been verified
+  either way.
 
 The older checked-in examples (0001) write standard output through the
 legacy `builtin.write` interface; new packages use the `stdlib::io` path
