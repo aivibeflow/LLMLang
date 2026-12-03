@@ -1,6 +1,6 @@
 # LLMLang Server over MCP
 
-The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages over MCP Streamable HTTP. It supports language versions `0.1.0.0.0`, `0.2.1.0.0` with native `F64`, `0.3.2.0.0` with native `F32` and `F64`, `0.4.3.0.0` with software `F16` and FP8, `0.4.4.0.0` with the FP8 type names `F8E4M3FN` and `F8E5M2`, `0.5.5.0.0` with x87 `F80`, `1.5.6.0.0` with canonical unsigned names `U8`, `U16`, `U32`, and `U64`, and `1.5.7.0.0` with fixed-width SIMD. The server validates structured changes against the semantic graph, verifies a specific workspace revision, and registers immutable snapshots on native package import. The build target is `linux-x86_64`. [Server README](../build/server/README.md) · [MVP requirements](../adr/031-llmlang-server-mcp-package-authoring.md)
+The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages over MCP Streamable HTTP. It supports language versions `0.1.0.0.0`, `0.2.1.0.0` with native `F64`, `0.3.2.0.0` with native `F32` and `F64`, `0.4.3.0.0` with software `F16` and FP8, `0.4.4.0.0` with the FP8 type names `F8E4M3FN` and `F8E5M2`, `0.5.5.0.0` with x87 `F80`, `1.5.6.0.0` with canonical unsigned names `U8`, `U16`, `U32`, and `U64`, `1.5.7.0.0` with fixed-width SIMD, and `2.5.8.1.1` with callable effects (`async` and `effects(suspends)`). The server validates structured changes against the semantic graph, verifies a specific workspace revision, and registers immutable snapshots on native package import. The build target is `linux-x86_64`. [Server README](../build/server/README.md) · [MVP requirements](../adr/031-llmlang-server-mcp-package-authoring.md)
 
 ## Build and connect
 
@@ -26,10 +26,11 @@ private to its owner, typically mode `0700`. One process holds an exclusive
 lock on each state directory. Clients with the token share the authority of
 the server OS user. Package and artifact paths are local to the daemon.
 
-The default backend is `draft/build/server/scalar.py` at the checkout path
-recorded during the build. Pass `--backend /absolute/path/to/scalar.py`
-after moving a checkout and use `--python /absolute/path/to/python3` to
-choose the interpreter. Set `RUSTC` or provide `rustc` on `PATH` for builds.
+The server verifies with its built-in backend by default. Pass
+`--backend /absolute/path/to/scalar.py` to run an external verifier instead:
+the server executes that script with the interpreter selected by `--python`
+(default `python3`) and expects the original package JSON interface. Set
+`RUSTC` or provide `rustc` on `PATH` for builds.
 Set `BOOGIE` and `Z3` in the daemon's environment if the executables are
 outside `PATH`. [Server CLI](../src/server/main.rs) · [Scalar backend](../build/server/scalar.py)
 
