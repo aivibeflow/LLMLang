@@ -20,9 +20,12 @@ Type=exec
 #StateDirectory=llmlang
 #StateDirectoryMode=0700
 UMask=0077
-# The environment file must define LLMLANG_MCP_TOKEN (the daemon refuses to
-# start without it) and must not be readable by other users.
+# The first environment file must define LLMLANG_MCP_TOKEN (the daemon
+# refuses to start without it) and must not be readable by other users.
+# The second must export the verifier and compiler tool paths (BOOGIE, Z3,
+# DOTNET_ROOT, RUSTC); see draft/docs/bootstrap.md.
 EnvironmentFile=%h/tmp/llmlang-server.env
+EnvironmentFile=%h/tmp/llmlang-server-tools.env
 ExecStart=%h/.local/bin/llmlang-server --daemon --listen 127.0.0.1:8765 --state-dir %h/tmp/llmlang-server
 Restart=on-failure
 RestartSec=3s
