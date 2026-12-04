@@ -1,0 +1,130 @@
+HANG at 1796367775.456 pid=3135951 info={'state_dir': '/tmp/tmp02e8d2m_/state', 'ppid': 3135948, 'state': 't', 'cpu': 9994, 'threads': 1, 'args': ['/home/iu.diachenko/wt/LLMLang/issue-fix-concurrency-hang/draft/build/server/target/debug/llmlang-server', '--state-dir', '/tmp/tmp02e8d2m_/state', '--python', '/tmp/tmp02e8d2m_/unavailable-python']}
+strace log /home/iu.diachenko/tmp/conc-hang-2/strace-a2-3135948.log size=93667 at hang detection
+under-strace 6s rates: {'syscw/s': 6778.448099372059, 'wchar/s': 58214.427855067406, 'syscr/s': 0.16630555458603152, 'utime/s': 5.654388855925072, 'stime/s': 25.444749851662824}; io={'rchar': 158289380, 'wchar': 17755068, 'syscr': 19304, 'syscw': 2114125, 'read_bytes': 0, 'write_bytes': 17932288, 'cancelled_write_bytes': 0}
+[1796367776.467] syscw=2079504 wchar=17433999 syscr=19303
+--- fds pid=3135951 (under-strace) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+fd 4 pos=2087765 -> /tmp/tmp02e8d2m_/state/.tmpqCPWDe
+[1796367777.468] syscw=2085856 wchar=17500118 syscr=19304
+--- fds pid=3135951 (under-strace) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+fd 4 pos=54279 -> /tmp/tmp02e8d2m_/state/.tmpJuwVPU
+[1796367778.469] syscw=2093348 wchar=17569251 syscr=19304
+--- fds pid=3135951 (under-strace) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+fd 4 pos=123412 -> /tmp/tmp02e8d2m_/state/.tmpJuwVPU
+[1796367779.471] syscw=2100336 wchar=17629273 syscr=19304
+--- fds pid=3135951 (under-strace) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+fd 4 pos=183434 -> /tmp/tmp02e8d2m_/state/.tmpJuwVPU
+[1796367780.473] syscw=2107159 wchar=17690622 syscr=19304
+--- fds pid=3135951 (under-strace) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+fd 4 pos=244852 -> /tmp/tmp02e8d2m_/state/.tmpJuwVPU
+[1796367781.474] syscw=2114088 wchar=17754734 syscr=19304
+--- fds pid=3135951 (under-strace) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+fd 4 pos=308911 -> /tmp/tmp02e8d2m_/state/.tmpJuwVPU
+detached tracer 3135948 (SIGKILL)
+native 10s rates: {'syscw/s': 125254.89177114378, 'wchar/s': 923116.7491017038, 'syscr/s': 0.29962561243509866, 'utime/s': 31.76031491812046, 'stime/s': 13.583027763724473}; io={'rchar': 158294791, 'wchar': 31119204, 'syscr': 19314, 'syscw': 3943626, 'read_bytes': 0, 'write_bytes': 31371264, 'cancelled_write_bytes': 0}
+[1796367784.480] syscw=3016598 wchar=24297414 syscr=19312
+--- fds pid=3135951 (native) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+fd 4 pos=516095 -> /tmp/tmp02e8d2m_/state/.tmpTDtjFT
+[1796367785.481] syscw=3287163 wchar=26268272 syscr=19313
+--- fds pid=3135951 (native) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+[1796367786.482] syscw=3394307 wchar=27187345 syscr=19314
+--- fds pid=3135951 (native) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+fd 4 pos=910687 -> /tmp/tmp02e8d2m_/state/.tmpRN928G
+[1796367787.486] syscw=3785838 wchar=29961857 syscr=19314
+--- fds pid=3135951 (native) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+fd 4 pos=1263692 -> /tmp/tmp02e8d2m_/state/.tmpECrI7w
+[1796367788.487] syscw=3943626 wchar=31119204 syscr=19314
+--- fds pid=3135951 (native) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+[1796367789.488] syscw=3943626 wchar=31119204 syscr=19314
+--- fds pid=3135951 (native) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+[1796367790.488] syscw=3943626 wchar=31119204 syscr=19314
+--- fds pid=3135951 (native) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+[1796367791.489] syscw=3943626 wchar=31119204 syscr=19314
+--- fds pid=3135951 (native) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+[1796367792.490] syscw=3943626 wchar=31119204 syscr=19314
+--- fds pid=3135951 (native) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+[1796367793.491] syscw=3943626 wchar=31119204 syscr=19314
+--- fds pid=3135951 (native) ---
+fd 0 pos=0 -> pipe:[20836764]
+fd 1 pos=0 -> pipe:[20836765]
+fd 2 pos=0 -> pipe:[20847920]
+fd 3 pos=0 -> /tmp/tmp02e8d2m_/state/lock
+state-dir: artifacts 6; lock 0; packages 61; state.json 2420567; verification 160
+journal tail:
+{"category":"mcp","step":"apply_change_set","start_ns":1801787028375452,"elapsed_ns":862154544,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801787890714331,"elapsed_ns":24973586,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801787915942464,"elapsed_ns":47019511,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801787963399738,"elapsed_ns":35572003,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801787999194202,"elapsed_ns":9600108,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801788009101710,"elapsed_ns":25446103,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":277693,"start_ns":1801788128027670,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801788034696223,"elapsed_ns":978395961,"status":"passed"}
+{"category":"mcp","step":"open_workspace","start_ns":1801789013377967,"elapsed_ns":1167809615,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801790181362191,"elapsed_ns":609076713,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":285340,"start_ns":1801790880592922,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801790790591183,"elapsed_ns":2071208325,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":423993,"start_ns":1801794188021129,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"import_package","start_ns":1801792922113917,"elapsed_ns":3818426946,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":578807,"start_ns":1801796873457782,"status":"passed","step":"scalar projection"}
+harness still alive after 280s (no client timeout?)
+sent SIGSEGV for core dump
+no core file appeared
