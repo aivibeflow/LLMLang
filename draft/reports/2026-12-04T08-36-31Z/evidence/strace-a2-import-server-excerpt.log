@@ -1,0 +1,45 @@
+# Trimmed strace excerpt: the import-server instance of hung run a2 (threads-import), showing that the
+# only fork/clone spawns of the suite belong to import servers (rustc children), never to the main server.
+# Source (volatile, not committed; paths in report.md Regeneration): strace-a2-3139185.log (3,803 lines, 696,914 bytes; full log kept in tmp only).
+
+## A. Process start: exactly one execve - the server's own (lines 1-3)
+3139188 1796367788.096277 execve("/home/iu.diachenko/wt/LLMLang/issue-fix-concurrency-hang/draft/build/server/target/debug/llmlang-server", ["/home/iu.diachenko/wt/LLMLang/issue-fix-concurrency-hang/draft/build/server/target/debug/llmlang"..., "--state-dir", "/tmp/tmp02e8d2m_/threads-import", "--python", "python3"], 0x7ffe89a1b608 /* 52 vars */) = 0
+3139188 1796367788.098775 openat(AT_FDCWD</home/iu.diachenko/wt/LLMLang/issue-fix-concurrency-hang>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+3139188 1796367788.099077 close(3</etc/ld.so.cache>) = 0
+
+## B. The 21 clone/fork/dup2 events of this process tree (rustc children getting their stdio; grep of the full log)
+212:3139190 1796367797.210387 dup2(4</dev/null<char 1:3>>, 0<pipe:[20838122]>) = 0</dev/null<char 1:3>>
+213:3139190 1796367797.210518 dup2(6<pipe:[20835060]>, 1<pipe:[20838123]>) = 1<pipe:[20835060]>
+214:3139190 1796367797.210734 dup2(8<pipe:[20835061]>, 2<pipe:[20847920]>) = 2<pipe:[20835061]>
+640:3139244 1796367798.958040 dup2(4</dev/null<char 1:3>>, 0<pipe:[20838122]>) = 0</dev/null<char 1:3>>
+641:3139244 1796367798.958273 dup2(6<pipe:[20827966]>, 1<pipe:[20838123]>) = 1<pipe:[20827966]>
+642:3139244 1796367798.958441 dup2(8<pipe:[20827967]>, 2<pipe:[20847920]>) = 2<pipe:[20827967]>
+1246:3139432 1796367818.133719 dup2(4</dev/null<char 1:3>>, 0<pipe:[20838122]>) = 0</dev/null<char 1:3>>
+1247:3139432 1796367818.133855 dup2(6<pipe:[20852960]>, 1<pipe:[20838123]>) = 1<pipe:[20852960]>
+1248:3139432 1796367818.134007 dup2(8<pipe:[20852961]>, 2<pipe:[20847920]>) = 2<pipe:[20852961]>
+1782:3139450 1796367843.226741 dup2(4</dev/null<char 1:3>>, 0<pipe:[20838122]>) = 0</dev/null<char 1:3>>
+1783:3139450 1796367843.226941 dup2(6<pipe:[20852964]>, 1<pipe:[20838123]>) = 1<pipe:[20852964]>
+1784:3139450 1796367843.227058 dup2(8<pipe:[20852965]>, 2<pipe:[20847920]>) = 2<pipe:[20852965]>
+2327:3139467 1796367866.688327 dup2(4</dev/null<char 1:3>>, 0<pipe:[20838122]>) = 0</dev/null<char 1:3>>
+2328:3139467 1796367866.688538 dup2(6<pipe:[20852966]>, 1<pipe:[20838123]>) = 1<pipe:[20852966]>
+2329:3139467 1796367866.688809 dup2(8<pipe:[20852967]>, 2<pipe:[20847920]>) = 2<pipe:[20852967]>
+2890:3139483 1796367898.127285 dup2(4</dev/null<char 1:3>>, 0<pipe:[20838122]>) = 0</dev/null<char 1:3>>
+2891:3139483 1796367898.128013 dup2(6<pipe:[20839000]>, 1<pipe:[20838123]>) = 1<pipe:[20839000]>
+2892:3139483 1796367898.128091 dup2(8<pipe:[20839001]>, 2<pipe:[20847920]>) = 2<pipe:[20839001]>
+3432:3139504 1796367926.487168 dup2(4</dev/null<char 1:3>>, 0<pipe:[20838122]>) = 0</dev/null<char 1:3>>
+3433:3139504 1796367926.487319 dup2(6<pipe:[20847959]>, 1<pipe:[20838123]>) = 1<pipe:[20847959]>
+3434:3139504 1796367926.487520 dup2(8<pipe:[20847960]>, 2<pipe:[20847920]>) = 2<pipe:[20847960]>
+
+## C. Tail: rustc children exit, import server appends the timing journal and exits cleanly (last 12 lines)
+3139188 1796367927.213458 fcntl(4</tmp/tmp02e8d2m_/compiler-tmp/.tmpEf5qds>, F_SETFD, FD_CLOEXEC) = 0
+3139188 1796367927.213753 unlinkat(4</tmp/tmp02e8d2m_/compiler-tmp/.tmpEf5qds>, "package.rs", 0) = 0
+3139188 1796367927.214095 close(4</tmp/tmp02e8d2m_/compiler-tmp/.tmpEf5qds>) = 0
+3139188 1796367927.214237 unlinkat(AT_FDCWD</home/iu.diachenko/wt/LLMLang/issue-fix-concurrency-hang>, "/tmp/tmp02e8d2m_/compiler-tmp/.tmpEf5qds", AT_REMOVEDIR) = 0
+3139188 1796367927.215704 openat(AT_FDCWD</home/iu.diachenko/wt/LLMLang/issue-fix-concurrency-hang>, "/tmp/tmp02e8d2m_/threads-import/artifacts/.tmp4ioaKM", O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_DIRECTORY) = 4</tmp/tmp02e8d2m_/threads-import/artifacts/.tmp4ioaKM>
+3139188 1796367927.216304 fcntl(4</tmp/tmp02e8d2m_/threads-import/artifacts/.tmp4ioaKM>, F_GETFL) = 0x38000 (flags O_RDONLY|O_LARGEFILE|O_NOFOLLOW|O_DIRECTORY)
+3139188 1796367927.216462 fcntl(4</tmp/tmp02e8d2m_/threads-import/artifacts/.tmp4ioaKM>, F_SETFD, FD_CLOEXEC) = 0
+3139188 1796367927.218517 close(4</tmp/tmp02e8d2m_/threads-import/artifacts/.tmp4ioaKM>) = 0
+3139188 1796367927.219061 unlinkat(AT_FDCWD</home/iu.diachenko/wt/LLMLang/issue-fix-concurrency-hang>, "/tmp/tmp02e8d2m_/threads-import/artifacts/.tmp4ioaKM", AT_REMOVEDIR) = 0
+3139188 1796367927.223873 fcntl(3</tmp/tmp02e8d2m_/threads-import/lock>, F_GETFD) = 0x1 (flags FD_CLOEXEC)
+3139188 1796367927.223986 close(3</tmp/tmp02e8d2m_/threads-import/lock>) = 0
+3139188 1796367927.232658 +++ exited with 0 +++

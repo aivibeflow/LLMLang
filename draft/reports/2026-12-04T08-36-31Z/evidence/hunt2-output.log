@@ -1,0 +1,59 @@
+=== attempt a1 09:45:18 spinners=10 ===
+harness pid 3128118
+[1796366718.928] [watch-a1] watcher start: harness=3128118 deadline=2100.0s
+[1796366722.962] [watch-a1] journal: draft/build/server/target/timings/native-build-e2e-concurrency-20261204T064519Z-9vq6su1d.jsonl
+[1796367046.078] [watch-a1] journal quiet 61s; servers: 3128126(ppid=3128123,R,cpu=9449,thr=1,dir=--state-dir); harness_alive=True
+[1796367046.078] [watch-a1] HUNG pid=3128126 dir=--state-dir state=R cpu=9449 threads=1
+[1796367046.089] [watch-a1] strace log size at hang: 93667; tail saved
+[1796367052.091] [watch-a1] storm rate under strace: {'syscw/s': 6466.0, 'wchar/s': 57836.5, 'utime/s': 3.8333333333333335, 'stime/s': 24.333333333333332}
+[1796367052.091] [watch-a1] killed tracer pid 3128123
+[1796367060.093] [watch-a1] native storm rate: {'syscw/s': 212993.16666666666, 'wchar/s': 1576781.1666666667, 'utime/s': 53.666666666666664, 'stime/s': 17.0}
+[1796367060.096] [watch-a1] SIGSEGV sent to hung server
+[1796367064.097] [watch-a1] no core dump
+[1796367064.097] [watch-a1] HANG CAPTURED; evidence in /home/iu.diachenko/tmp/conc-hang-2/hang-a1
+=== HANG CAPTURED (a1) ===
+=== hunt2 done ===
+=== attempt a2 09:57:08 spinners=10 ===
+harness pid 3135935
+[1796367428.679] [watch-a2] watcher start: harness=3135935 deadline=2100.0s
+[1796367432.705] [watch-a2] journal: draft/build/server/target/timings/native-build-e2e-concurrency-20261204T065709Z-vl_lhr9u.jsonl
+[1796367775.454] [watch-a2] journal quiet 61s; servers: 3135951(ppid=3135948,t,cpu=9994,thr=1,dir=/tmp/tmp02e8d2m_/state); harness_alive=True
+[1796367775.455] [watch-a2] HUNG pid=3135951 dir=/tmp/tmp02e8d2m_/state state=t cpu=9994 threads=1
+[1796367775.465] [watch-a2] strace log size at hang: 93667; tail saved
+[1796367781.478] [watch-a2] storm rate under strace: {'syscw/s': 6778.448099372059, 'wchar/s': 58214.427855067406, 'syscr/s': 0.16630555458603152, 'utime/s': 5.654388855925072, 'stime/s': 25.444749851662824}
+[1796367781.478] [watch-a2] killed tracer pid 3135948
+[1796367793.491] [watch-a2] native storm rate: {'syscw/s': 125254.89177114378, 'wchar/s': 923116.7491017038, 'syscr/s': 0.29962561243509866, 'utime/s': 31.76031491812046, 'stime/s': 13.583027763724473}
+[1796367793.492] [watch-a2] state-dir entries: ['artifacts 6', 'lock 0', 'packages 61', 'state.json 2420567', 'verification 160']
+[1796367793.493] [watch-a2] waiting up to 280s for natural harness death (client timeout 180s)
+[1796368073.621] [watch-a2] harness survived 280s beyond hang detection
+[1796368073.622] [watch-a2] SIGSEGV sent to hung server
+[1796368077.622] [watch-a2] no core dump
+[1796368077.665] [watch-a2] HANG CAPTURED; evidence in /home/iu.diachenko/tmp/conc-hang-2/hang-a2
+=== HANG CAPTURED (a2) ===
+=== hunt2 done ===
+=== attempt a3 10:16:25 spinners=10 ===
+harness pid 3141528 (mode=clean)
+[1796368585.522] [watch-a3] watcher v3 start: harness=3141528 deadline=2100.0s stage=observe
+[1796368588.545] [watch-a3] journal: draft/build/server/target/timings/native-build-e2e-concurrency-20261204T071625Z-f8e99ke5.jsonl
+[1796369667.856] [watch-a3] journal quiet 61s; servers: none
+[1796369667.857] [watch-a3] server exited: run finished without hang
+attempt a3: watcher exit 2
+=== hunt2 done ===
+=== attempt a4 10:36:45 spinners=6 ===
+load suite pid 3156334
+harness pid 3156337 (mode=clean)
+[1796369805.419] [watch-a4] watcher v3 start: harness=3156337 deadline=2100.0s stage=observe
+[1796369808.448] [watch-a4] journal: /home/iu.diachenko/wt/LLMLang/issue-fix-concurrency-hang/draft/build/server/target/timings/native-build-e2e-concurrency-20261204T073645Z-5i20nxwq.jsonl
+[1796370869.108] [watch-a4] journal quiet 61s; servers: none
+[1796370869.109] [watch-a4] server exited: run finished without hang
+attempt a4: watcher exit 2
+=== hunt2 done ===
+=== attempt a5 10:56:02 spinners=32 ===
+load suite pid 3173642
+harness pid 3173645 (mode=clean)
+[1796370962.850] [watch-a5] watcher v3 start: harness=3173645 deadline=2100.0s stage=observe
+[1796370965.906] [watch-a5] journal: /home/iu.diachenko/wt/LLMLang/issue-fix-concurrency-hang/draft/build/server/target/timings/native-build-e2e-concurrency-20261204T075603Z-hbmxkyod.jsonl
+[1796372746.742] [watch-a5] journal quiet 62s; servers: none
+[1796372746.742] [watch-a5] server exited: run finished without hang
+attempt a5: watcher exit 2
+=== hunt2 done ===

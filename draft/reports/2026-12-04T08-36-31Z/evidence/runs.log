@@ -1,0 +1,30 @@
+2026-12-04 09:22:16 iter2 start: worktree 4b5cf8f9, binary freshness check FAILED (worktree md5 6e749a8a != pristine bd7b38f8, leftover patched build) -> rebuilding from clean HEAD
+build pid 3114695
+2026-12-04 09:40:08 rebuild done
+smoke (state-tmpl copy, 19.37MB state.json): pristine server reads state.json ONE BYTE per read() (249742 reads in 60s, read(4,"7",1)=1) -> read-side twin of the 1-byte write storm; full 19MB load ~19M reads. strace overhead 240us/read -> read removed from filter. Rebuild md5 == pristine bd7b38f8 confirmed.
+2026-12-04 09:45:18 hunt2 start: spinners=10 attempts=3
+2026-12-04 09:45:18 attempt a1: starting (spinners=10)
+2026-12-04 09:51:04 attempt a1: HANG CAPTURED
+2026-12-04 09:51:04 hunt2 done
+a1 analysis: hang = state.json full-rewrite crawl; save durations grow 0.06s->7s->15.8s->19.8s->22.9s->24.7s->31.2s->33.8s->43.96s->in-flight-forever; ZERO child spawns (no clone/execve); syscw 213k/s native vs 6.5k/s under strace (30x ptrace cost). NO EOF: harness alive (mcp DEFAULT_TIMEOUT=180). Iteration-1 EOFError explained: their watchers SIGSEGV/SIGINT-killed the spinning server (hunt_watch.py:83, hunt_watch3.py:94) -> fd1 closed -> blocked readline got EOF. a2 planned: fixed state-dir parse, fdinfo pos sampling (storm target fd), state copy, natural harness death observation.
+2026-12-04 09:57:08 hunt2 start: spinners=10 attempts=1 start=2
+2026-12-04 09:57:08 attempt a2: starting (spinners=10)
+2026-12-04 10:07:57 attempt a2: HANG CAPTURED
+2026-12-04 10:07:57 hunt2 done
+2026-12-04 10:16:21 a2 post-analysis: freeze onset ~7s after tracer detach (save completed at native rate then io froze with fds 0-3 present, server alive idle, no response); harness 'survived 280s' suspect zombie-blind proc_alive; core test: dumps work (565KB test core); a3 = clean no-strace run with v3 watcher (1Hz observation, zombie-aware, natural timeout watch)
+2026-12-04 10:16:25 hunt2 start: spinners=10 attempts=1 start=3 mode=clean stage=observe
+2026-12-04 10:16:25 attempt a3: starting (spinners=10)
+2026-12-04 10:34:28 attempt a3: watcher exit 2
+2026-12-04 10:34:28 hunt2 done
+2026-12-04 10:36:40 a3 result: clean run with 10 spinners = GREEN (1004s) -> strace presence was the a1/a2 hang ingredient; a4 = clean + parallel --suite all load (rustc bursts), exact journal from hunt log, server filtered by harness ppid
+2026-12-04 10:36:45 hunt2 start: spinners=6 attempts=1 start=4 mode=clean stage=observe
+2026-12-04 10:36:45 attempt a4: starting (spinners=6)
+2026-12-04 10:54:29 attempt a4: watcher exit 2
+2026-12-04 10:54:29 hunt2 done
+2026-12-04 10:54:37 a4: watcher exit 2 (no hang)
+2026-12-04 10:56:02 hunt2 start: spinners=32 attempts=1 start=5 mode=clean stage=observe
+2026-12-04 10:56:02 attempt a5: starting (spinners=32)
+2026-12-04 11:25:47 attempt a5: watcher exit 2
+2026-12-04 11:25:47 hunt2 done
+2026-12-04 11:25:52 a5 (32 spinners + parallel suite, load avg 35): GREEN, slowest call 12s -> no hang reproduced clean on this machine today; stopping per bounded-iteration rule
+2026-12-04 11:26:12 iteration 2 complete: strace hang windows captured (a1,a2); EOF anomaly debunked (watcher-signal artifact); clean-run hang not reproducible on this machine today (a3-a5 green, 18.8MB final state); artifacts 30MB in ~/tmp/conc-hang-2
