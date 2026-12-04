@@ -1,0 +1,530 @@
+{"category":"start","step":"native-build-e2e-concurrency","schema":1}
+{"category":"mcp","step":"create_package","start_ns":1801434298470884,"elapsed_ns":287171282,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":359908,"start_ns":1801435923600444,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801434587683097,"elapsed_ns":9407694752,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":313227,"start_ns":1801444371863889,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801443995535109,"elapsed_ns":42273703519,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801486269618423,"elapsed_ns":19343599826,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":327221,"start_ns":1801506315768246,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801505613487019,"elapsed_ns":23879810451,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801529493513534,"elapsed_ns":291729362,"status":"passed"}
+{"category":"mcp","step":"inspect_workspace","start_ns":1801529785396580,"elapsed_ns":8879087,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801529794537466,"elapsed_ns":113666333,"status":"passed"}
+{"category":"mcp","step":"inspect_workspace","start_ns":1801529908622334,"elapsed_ns":4567134,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801529913548280,"elapsed_ns":119706155,"status":"passed"}
+{"category":"mcp","step":"inspect_workspace","start_ns":1801530033446110,"elapsed_ns":9866253,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801530043469715,"elapsed_ns":172253990,"status":"passed"}
+{"category":"mcp","step":"inspect_workspace","start_ns":1801530215866695,"elapsed_ns":4537929,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801530220941377,"elapsed_ns":287305955,"status":"passed"}
+{"category":"mcp","step":"inspect_workspace","start_ns":1801530508606249,"elapsed_ns":13711487,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801530522543328,"elapsed_ns":8327399,"status":"passed"}
+{"category":"mcp","step":"inspect_workspace","start_ns":1801530531266068,"elapsed_ns":18592630,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801530550099850,"elapsed_ns":66218482,"status":"passed"}
+{"category":"mcp","step":"inspect_workspace","start_ns":1801530616503729,"elapsed_ns":6968363,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":361175,"start_ns":1801530969326013,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801530623646118,"elapsed_ns":19709713902,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801550333700172,"elapsed_ns":128656162,"status":"passed"}
+{"category":"mcp","step":"open_workspace","start_ns":1801550462498214,"elapsed_ns":25539097288,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801576001746251,"elapsed_ns":496216733,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801576498622471,"elapsed_ns":551187232,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":564033,"start_ns":1801577333752426,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801577050229297,"elapsed_ns":51354995626,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":290024,"start_ns":1801629227136471,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"import_package","start_ns":1801628451198870,"elapsed_ns":5249325247,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":364889,"start_ns":1801634263675907,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"import_package","start_ns":1801633700701360,"elapsed_ns":4944195712,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":364238,"start_ns":1801638928879714,"status":"passed","step":"scalar projection"}
+{"category":"compiler","elapsed_ns":1305403495,"start_ns":1801639378217724,"status":"passed","step":"rustc"}
+{"category":"mcp","step":"build_package","start_ns":1801638645117954,"elapsed_ns":2055376070,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":396730,"start_ns":1801642869445663,"status":"passed","step":"scalar projection"}
+{"category":"compiler","elapsed_ns":973631241,"start_ns":1801643239275212,"status":"passed","step":"rustc"}
+{"category":"mcp","step":"build_package","start_ns":1801642406417014,"elapsed_ns":1814807363,"status":"passed"}
+{"category":"scenario","step":"check_atomics","start_ns":1801434298305182,"elapsed_ns":211529132996,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801645827563648,"elapsed_ns":22450833375,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":407034,"start_ns":1801669285416408,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801668279419609,"elapsed_ns":31573951128,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":276007,"start_ns":1801700518049769,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801699853525761,"elapsed_ns":81603202216,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801781457118928,"elapsed_ns":5570848258,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":1274370,"start_ns":1801787205146269,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801787028375452,"elapsed_ns":862154544,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801787890714331,"elapsed_ns":24973586,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801787915942464,"elapsed_ns":47019511,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801787963399738,"elapsed_ns":35572003,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801787999194202,"elapsed_ns":9600108,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801788009101710,"elapsed_ns":25446103,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":277693,"start_ns":1801788128027670,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801788034696223,"elapsed_ns":978395961,"status":"passed"}
+{"category":"mcp","step":"open_workspace","start_ns":1801789013377967,"elapsed_ns":1167809615,"status":"passed"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801790181362191,"elapsed_ns":609076713,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":285340,"start_ns":1801790880592922,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801790790591183,"elapsed_ns":2071208325,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":423993,"start_ns":1801794188021129,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"import_package","start_ns":1801792922113917,"elapsed_ns":3818426946,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":578807,"start_ns":1801796873457782,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"import_package","start_ns":1801796742463741,"elapsed_ns":4963816394,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":300809,"start_ns":1801801865822190,"status":"passed","step":"scalar projection"}
+{"category":"compiler","elapsed_ns":1239076714,"start_ns":1801801982800267,"status":"passed","step":"rustc"}
+{"category":"mcp","step":"build_package","start_ns":1801801706984672,"elapsed_ns":1522598983,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":596353,"start_ns":1801803586730361,"status":"passed","step":"scalar projection"}
+{"category":"compiler","elapsed_ns":1427398187,"start_ns":1801803730480339,"status":"passed","step":"rustc"}
+{"category":"mcp","step":"build_package","start_ns":1801803505523119,"elapsed_ns":1667152863,"status":"passed"}
+{"category":"compiler","step":"hosted thread start fault injector","start_ns":1801805446662179,"elapsed_ns":168831759,"status":"passed"}
+{"category":"compiler","step":"hosted thread lifecycle rustc O0","start_ns":1801805620174911,"elapsed_ns":883008426,"status":"passed"}
+{"category":"scenario","step":"hosted thread lifecycle O0","start_ns":1801806503377711,"elapsed_ns":6476032,"status":"passed"}
+{"category":"scenario","step":"hosted thread failed start O0","start_ns":1801806510027534,"elapsed_ns":3792904,"status":"passed"}
+{"category":"compiler","step":"hosted thread lifecycle rustc O3","start_ns":1801806513960301,"elapsed_ns":2167877203,"status":"passed"}
+{"category":"scenario","step":"hosted thread lifecycle O3","start_ns":1801808682174984,"elapsed_ns":16514920,"status":"passed"}
+{"category":"scenario","step":"hosted thread failed start O3","start_ns":1801808698843988,"elapsed_ns":4113873,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801808703172803,"elapsed_ns":3198639322,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":438214,"start_ns":1801812034218764,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801811902130919,"elapsed_ns":3268463099,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":285209,"start_ns":1801815246978670,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801815170731182,"elapsed_ns":7560926427,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":331042,"start_ns":1801822835034994,"status":"passed","step":"scalar projection"}
+{"category":"compiler","elapsed_ns":1233752567,"start_ns":1801822905172175,"status":"failed","step":"rustc"}
+{"category":"mcp","step":"build_package","start_ns":1801822731820922,"elapsed_ns":1416899298,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801824148844282,"elapsed_ns":4397026240,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":418147,"start_ns":1801828670281447,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801828546331421,"elapsed_ns":6110021831,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":266860,"start_ns":1801834756028735,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801834656489276,"elapsed_ns":13095086626,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":282964,"start_ns":1801847871643311,"status":"passed","step":"scalar projection"}
+{"category":"compiler","elapsed_ns":991930040,"start_ns":1801847998779105,"status":"failed","step":"rustc"}
+{"category":"mcp","step":"build_package","start_ns":1801847751707829,"elapsed_ns":1245287103,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801848997232279,"elapsed_ns":5477623248,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":263365,"start_ns":1801854647008452,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801854475147312,"elapsed_ns":5341631703,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":392367,"start_ns":1801859947635827,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801859816932193,"elapsed_ns":11462431935,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":326257,"start_ns":1801871392545188,"status":"passed","step":"scalar projection"}
+{"category":"compiler","elapsed_ns":1324922777,"start_ns":1801871460474347,"status":"failed","step":"rustc"}
+{"category":"mcp","step":"build_package","start_ns":1801871279499262,"elapsed_ns":1514332276,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801872793957256,"elapsed_ns":6251227259,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":294029,"start_ns":1801879148132574,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801879045323573,"elapsed_ns":8250971276,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":296732,"start_ns":1801887400279208,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801887296452042,"elapsed_ns":15364365203,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":338972,"start_ns":1801902788511680,"status":"passed","step":"scalar projection"}
+{"category":"compiler","elapsed_ns":1163112761,"start_ns":1801902899540490,"status":"failed","step":"rustc"}
+{"category":"mcp","step":"build_package","start_ns":1801902661233637,"elapsed_ns":1407404846,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801904068757097,"elapsed_ns":6919673289,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":265745,"start_ns":1801911078543475,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801910988576463,"elapsed_ns":5111161714,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":442860,"start_ns":1801916205889271,"status":"passed","step":"scalar projection"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801916099867905,"elapsed_ns":14997635501,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":284054,"start_ns":1801931169608182,"status":"passed","step":"scalar projection"}
+{"category":"compiler","elapsed_ns":728504390,"start_ns":1801931256281029,"status":"failed","step":"rustc"}
+{"category":"mcp","step":"build_package","start_ns":1801931097644107,"elapsed_ns":896526294,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801932012616483,"elapsed_ns":806234113,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":367984,"start_ns":1801932973997408,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":375993,"start_ns":1801932974523523,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":222545,"start_ns":1801932974954121,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801932819111740,"elapsed_ns":946221607,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":299523,"start_ns":1801933862291602,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":310581,"start_ns":1801933862743861,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":156115,"start_ns":1801933863109016,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":4724928,"start_ns":1801933945390745,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":5232138,"start_ns":1801933950308259,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801933765488741,"elapsed_ns":1011592958,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":381978,"start_ns":1801934887435127,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":868416,"start_ns":1801934887992860,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":224401,"start_ns":1801934888941747,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":330384,"start_ns":1801934949786235,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":1569965,"start_ns":1801934950300695,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801934777253305,"elapsed_ns":1484848487,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":494088,"start_ns":1801936404571172,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":284974,"start_ns":1801936405235448,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":149588,"start_ns":1801936405567742,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":335935,"start_ns":1801936487695232,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":1856117,"start_ns":1801936490338882,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801936262277769,"elapsed_ns":2916243102,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801939180514702,"elapsed_ns":924735680,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":312902,"start_ns":1801940292984190,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":284169,"start_ns":1801940293455596,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":273931,"start_ns":1801940293837048,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801940105474940,"elapsed_ns":980138887,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":373348,"start_ns":1801941198747261,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":298653,"start_ns":1801941199289301,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":309091,"start_ns":1801941199634025,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":497348,"start_ns":1801941281245947,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2623413,"start_ns":1801941281960123,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801941085761413,"elapsed_ns":1175952700,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":946838,"start_ns":1801942414173046,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":1960860,"start_ns":1801942415561590,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":186389,"start_ns":1801942417665000,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":419456,"start_ns":1801942489949425,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":3553379,"start_ns":1801942490543912,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801942262138618,"elapsed_ns":1061088047,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801943323425638,"elapsed_ns":802714888,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":285508,"start_ns":1801944244013095,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":176858,"start_ns":1801944244449527,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":69960,"start_ns":1801944244669219,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801944126292237,"elapsed_ns":1276635978,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":515929,"start_ns":1801945556907924,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":192387,"start_ns":1801945557594980,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":74538,"start_ns":1801945557830856,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":277368,"start_ns":1801945625050810,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2158377,"start_ns":1801945625486763,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801945403230510,"elapsed_ns":1035606222,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801946439058598,"elapsed_ns":891067747,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":438511,"start_ns":1801947507444649,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":295164,"start_ns":1801947508236003,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":157962,"start_ns":1801947508595095,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801947330287674,"elapsed_ns":1095861372,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":655864,"start_ns":1801948539570846,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":284639,"start_ns":1801948540400166,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":368413,"start_ns":1801948540731696,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":384954,"start_ns":1801948610891676,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2552905,"start_ns":1801948611459443,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801948426343155,"elapsed_ns":1073393328,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801949499932886,"elapsed_ns":851191812,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":357963,"start_ns":1801950494531967,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":734510,"start_ns":1801950495096357,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":341329,"start_ns":1801950495931963,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801950351301812,"elapsed_ns":1440685336,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":299295,"start_ns":1801951918472027,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":313810,"start_ns":1801951918932019,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":152166,"start_ns":1801951919297871,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801951792187856,"elapsed_ns":1052276527,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801952844629780,"elapsed_ns":987684077,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":286968,"start_ns":1801953989163942,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":318561,"start_ns":1801953989596807,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":223597,"start_ns":1801953989961125,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801953832509637,"elapsed_ns":1093950740,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":294968,"start_ns":1801955045338029,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":361411,"start_ns":1801955045788011,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":197107,"start_ns":1801955046206190,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":554821,"start_ns":1801955116487709,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":9511028,"start_ns":1801955117270861,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801954926615447,"elapsed_ns":1396909195,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":2234813,"start_ns":1801956438958860,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":1879305,"start_ns":1801956445697915,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":288156,"start_ns":1801956447700326,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":339941,"start_ns":1801956543075608,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2988675,"start_ns":1801956543980817,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801956323724498,"elapsed_ns":1286668376,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":582389,"start_ns":1801957792831225,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":371544,"start_ns":1801957793576735,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":203951,"start_ns":1801957794040596,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":335542,"start_ns":1801957893244293,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":7327760,"start_ns":1801957893763296,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801957610694600,"elapsed_ns":2103129065,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801959713990836,"elapsed_ns":905651358,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":445571,"start_ns":1801960763175549,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":233997,"start_ns":1801960763805429,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":85825,"start_ns":1801960764097518,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801960619936487,"elapsed_ns":1055485290,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":311556,"start_ns":1801961857496361,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":220125,"start_ns":1801961857989242,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":74308,"start_ns":1801961858260780,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":307471,"start_ns":1801962024417016,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":5002156,"start_ns":1801962024898671,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801961675585856,"elapsed_ns":1584151300,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801963260079967,"elapsed_ns":1265456442,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":291033,"start_ns":1801964660561288,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":1100494,"start_ns":1801964661268649,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":1169995,"start_ns":1801964662444224,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801964525728009,"elapsed_ns":1386202414,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":472675,"start_ns":1801966053702791,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":325795,"start_ns":1801966054361582,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":705054,"start_ns":1801966054734574,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":923166,"start_ns":1801966229765431,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":10266534,"start_ns":1801966230890948,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801965912475629,"elapsed_ns":1921135032,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":384059,"start_ns":1801967958961504,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":381911,"start_ns":1801967959550522,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":260099,"start_ns":1801967960037152,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":444927,"start_ns":1801968008848405,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":1785232,"start_ns":1801968009578494,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801967833849208,"elapsed_ns":2349200823,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801970183339765,"elapsed_ns":1153425580,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":275355,"start_ns":1801971426487468,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":320663,"start_ns":1801971426905598,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":175850,"start_ns":1801971427276226,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801971336919613,"elapsed_ns":1027247899,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":359313,"start_ns":1801972512868872,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":687896,"start_ns":1801972513393808,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":371405,"start_ns":1801972514172194,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":326781,"start_ns":1801972579167779,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":11140168,"start_ns":1801972579660706,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801972364595765,"elapsed_ns":1460230785,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":515109,"start_ns":1801974019046890,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":351679,"start_ns":1801974019740800,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":178772,"start_ns":1801974020148690,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":473242,"start_ns":1801974122579619,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":3307734,"start_ns":1801974123290225,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801973825156675,"elapsed_ns":1403235492,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":594739,"start_ns":1801975377097836,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":1802568,"start_ns":1801975377885888,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":368482,"start_ns":1801975379829211,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":347879,"start_ns":1801975515272295,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2139036,"start_ns":1801975516015436,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801975228563144,"elapsed_ns":2828299563,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801978057062499,"elapsed_ns":1238804267,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":3037566,"start_ns":1801979496270796,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":973926,"start_ns":1801979499829012,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":472539,"start_ns":1801979501282080,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801979296082922,"elapsed_ns":1415688509,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":747430,"start_ns":1801980811460973,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":477662,"start_ns":1801980812442246,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":344378,"start_ns":1801980812994478,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":710917,"start_ns":1801980922562831,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":19463469,"start_ns":1801980923828390,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801980712271049,"elapsed_ns":1262579470,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":410845,"start_ns":1801982055914949,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":706765,"start_ns":1801982056483215,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":232182,"start_ns":1801982057259863,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":289902,"start_ns":1801982108124309,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":1919393,"start_ns":1801982108581388,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801981975063651,"elapsed_ns":1152155238,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":455008,"start_ns":1801983262788539,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":470393,"start_ns":1801983263495782,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":336045,"start_ns":1801983264075700,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":650567,"start_ns":1801983372492545,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":3563215,"start_ns":1801983373322633,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801983127452979,"elapsed_ns":2343802621,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801985471404600,"elapsed_ns":989476549,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":463999,"start_ns":1801986636693946,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":232328,"start_ns":1801986637358828,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":99561,"start_ns":1801986637649806,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801986461084716,"elapsed_ns":1311524769,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":322388,"start_ns":1801987953163724,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":200859,"start_ns":1801987953651058,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":72326,"start_ns":1801987953894460,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":308637,"start_ns":1801988060210338,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":3189888,"start_ns":1801988060712066,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801987772791599,"elapsed_ns":1513691061,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801989286752009,"elapsed_ns":974374466,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":327276,"start_ns":1801990420936168,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":590090,"start_ns":1801990422172059,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":326984,"start_ns":1801990422865339,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801990261285150,"elapsed_ns":1204233252,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":288665,"start_ns":1801991559135984,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":304284,"start_ns":1801991559574398,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":208412,"start_ns":1801991559924659,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":335757,"start_ns":1801991615426581,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":7713845,"start_ns":1801991615936377,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801991465673816,"elapsed_ns":1569132008,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":478997,"start_ns":1801993178785047,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":325796,"start_ns":1801993179444129,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":347085,"start_ns":1801993179819913,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":450396,"start_ns":1801993246144326,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":1977828,"start_ns":1801993246774522,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801993035095231,"elapsed_ns":1232331387,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":526280,"start_ns":1801994435582156,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":863681,"start_ns":1801994436342371,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":454511,"start_ns":1801994437306554,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":518581,"start_ns":1801994511873269,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2190760,"start_ns":1801994512619317,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1801994267625506,"elapsed_ns":2102825096,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1801996370609776,"elapsed_ns":1261274146,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":301163,"start_ns":1801997778617459,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":347832,"start_ns":1801997779112610,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":208414,"start_ns":1801997779509557,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1801997632356890,"elapsed_ns":1165315533,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":870620,"start_ns":1801999028759710,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":673715,"start_ns":1801999030167835,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":383264,"start_ns":1801999031730305,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":462369,"start_ns":1801999165449257,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":14052085,"start_ns":1801999166167894,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1801998798108695,"elapsed_ns":1593847964,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":416420,"start_ns":1802000507375346,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":406763,"start_ns":1802000507958097,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":234151,"start_ns":1802000508438828,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":287896,"start_ns":1802000569578639,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":1785240,"start_ns":1802000570054610,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1802000392168753,"elapsed_ns":1469113608,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":359121,"start_ns":1802001991076186,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":338364,"start_ns":1802001991591273,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":545985,"start_ns":1802001991996496,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":2035939,"start_ns":1802002054763743,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2402950,"start_ns":1802002057877176,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802001861551731,"elapsed_ns":2242170865,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802004103903213,"elapsed_ns":1243666098,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":1290483,"start_ns":1802005487896981,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":768442,"start_ns":1802005489571901,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":610169,"start_ns":1802005490716611,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802005347759716,"elapsed_ns":1810510901,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":458255,"start_ns":1802007359282253,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":305501,"start_ns":1802007360087425,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":119913,"start_ns":1802007360475719,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":312363,"start_ns":1802007519332249,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2533902,"start_ns":1802007519822187,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802007158464887,"elapsed_ns":2137275697,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802009296052426,"elapsed_ns":845561485,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":278295,"start_ns":1802010275502805,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":208547,"start_ns":1802010275924134,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":75454,"start_ns":1802010276177919,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802010141840470,"elapsed_ns":1184478926,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":304662,"start_ns":1802011449352845,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":231913,"start_ns":1802011449887243,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":76427,"start_ns":1802011450177556,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802011326476162,"elapsed_ns":1343840509,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802012671541573,"elapsed_ns":1263883834,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":347549,"start_ns":1802014218287215,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":412394,"start_ns":1802014218815289,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":244270,"start_ns":1802014219284944,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802013935658292,"elapsed_ns":1661370457,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":428219,"start_ns":1802015705268619,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":1297964,"start_ns":1802015705863488,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":307346,"start_ns":1802015707264126,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":528163,"start_ns":1802015799774577,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":39167431,"start_ns":1802015800578084,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1802015597446378,"elapsed_ns":1298849032,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":288374,"start_ns":1802017026458984,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":393193,"start_ns":1802017026900279,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":241035,"start_ns":1802017027350540,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":316526,"start_ns":1802017079214557,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2651025,"start_ns":1802017079707475,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802016896539489,"elapsed_ns":2773170253,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802019669921209,"elapsed_ns":1131329868,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":481862,"start_ns":1802020945743673,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":183460,"start_ns":1802020946382052,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":71143,"start_ns":1802020946608401,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802020801402892,"elapsed_ns":1284786887,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":292641,"start_ns":1802022183363561,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":218726,"start_ns":1802022183892325,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":77597,"start_ns":1802022184171709,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":285648,"start_ns":1802022239209661,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":5494194,"start_ns":1802022240587216,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802022086341370,"elapsed_ns":1331934325,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802023418446816,"elapsed_ns":1225677215,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":361521,"start_ns":1802024800806751,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":475854,"start_ns":1802024801352526,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":336679,"start_ns":1802024801890788,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802024644281027,"elapsed_ns":2006080428,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":855385,"start_ns":1802026893861083,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":6508858,"start_ns":1802026895304560,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":20138698,"start_ns":1802026902150196,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":513290,"start_ns":1802027097288515,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":12919267,"start_ns":1802027098235932,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1802026650572400,"elapsed_ns":2630608021,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":603847,"start_ns":1802029547717648,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":954273,"start_ns":1802029548558375,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":1051932,"start_ns":1802029550907812,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":515954,"start_ns":1802029722096484,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":5045542,"start_ns":1802029722849983,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802029281373294,"elapsed_ns":3382002112,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802032663665378,"elapsed_ns":964464121,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":322649,"start_ns":1802033858873839,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":335878,"start_ns":1802033859438705,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":140558,"start_ns":1802033860755365,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802033628283931,"elapsed_ns":1181985161,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":436726,"start_ns":1802034917665845,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":217921,"start_ns":1802034919335052,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":80958,"start_ns":1802034919636970,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":500811,"start_ns":1802034994046932,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":4718465,"start_ns":1802034994723373,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802034810423327,"elapsed_ns":1604739313,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802036415692878,"elapsed_ns":1482115966,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":330043,"start_ns":1802038027171542,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":185386,"start_ns":1802038027652118,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":74272,"start_ns":1802038027879656,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802037897960022,"elapsed_ns":1480912099,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":925015,"start_ns":1802039498743640,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":576468,"start_ns":1802039499882311,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":233627,"start_ns":1802039500567440,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802039379414192,"elapsed_ns":1304477494,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802040684194625,"elapsed_ns":1072230343,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":716407,"start_ns":1802041942520109,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":711488,"start_ns":1802041943430746,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":511787,"start_ns":1802041944224074,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802041756583684,"elapsed_ns":1402663035,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":372413,"start_ns":1802043288865352,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":1042384,"start_ns":1802043289395626,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":225704,"start_ns":1802043290570151,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":766599,"start_ns":1802043412042124,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":11251983,"start_ns":1802043414053104,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1802043159448793,"elapsed_ns":1444858817,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":347020,"start_ns":1802044691713381,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":276868,"start_ns":1802044692215925,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":149471,"start_ns":1802044692536872,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":284285,"start_ns":1802044751129917,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":1828167,"start_ns":1802044751572908,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1802044604472061,"elapsed_ns":1304700649,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":310059,"start_ns":1802046022314039,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":318700,"start_ns":1802046022780927,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":153322,"start_ns":1802046023153194,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":547052,"start_ns":1802046098763787,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2231234,"start_ns":1802046099488630,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802045909484746,"elapsed_ns":2524404662,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802048434487434,"elapsed_ns":1191317672,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":481492,"start_ns":1802049760332814,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":303277,"start_ns":1802049760993645,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":152528,"start_ns":1802049761349933,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802049626066191,"elapsed_ns":1630134900,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":480857,"start_ns":1802051445178487,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":333107,"start_ns":1802051445832926,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":168658,"start_ns":1802051446222570,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":279797,"start_ns":1802051503592789,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":5507021,"start_ns":1802051504055380,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1802051256510535,"elapsed_ns":1470151113,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":570045,"start_ns":1802052873190376,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":445132,"start_ns":1802052874513628,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":271898,"start_ns":1802052875075102,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":1201350,"start_ns":1802053152715317,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":4910583,"start_ns":1802053154336713,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1802052726894301,"elapsed_ns":2550306259,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":318708,"start_ns":1802055418312492,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":726676,"start_ns":1802055418799524,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":935127,"start_ns":1802055419609158,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":461633,"start_ns":1802055509186259,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":3194207,"start_ns":1802055509877243,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802055278063257,"elapsed_ns":2840381239,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802058118636867,"elapsed_ns":1175686133,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":358298,"start_ns":1802059434557185,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":357690,"start_ns":1802059435124060,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":168989,"start_ns":1802059435537070,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802059294479257,"elapsed_ns":1307647057,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":380674,"start_ns":1802060713692991,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":286857,"start_ns":1802060714246003,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":152077,"start_ns":1802060714580798,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":467229,"start_ns":1802060784418258,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":4077382,"start_ns":1802060785101872,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802060602532687,"elapsed_ns":1535745991,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802062138446214,"elapsed_ns":1663382647,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":6295076,"start_ns":1802064082822086,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":445143,"start_ns":1802064089448290,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":241682,"start_ns":1802064089954343,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802063802056053,"elapsed_ns":2203884544,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":484399,"start_ns":1802066199566250,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":4514854,"start_ns":1802066200266684,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":344658,"start_ns":1802066204925627,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":451126,"start_ns":1802066281425868,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":3716526,"start_ns":1802066282402491,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802066006152532,"elapsed_ns":2177765165,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802068184557860,"elapsed_ns":1525788422,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":9110689,"start_ns":1802069942023633,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":4257470,"start_ns":1802069951404963,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":357338,"start_ns":1802069955827127,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802069710541652,"elapsed_ns":1761452989,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":316542,"start_ns":1802071574278906,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":1548488,"start_ns":1802071574756716,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":405874,"start_ns":1802071576446449,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802071472327450,"elapsed_ns":1401789461,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802072874718591,"elapsed_ns":1173917992,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":673141,"start_ns":1802074203687109,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":323395,"start_ns":1802074204528631,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":160210,"start_ns":1802074204922483,"status":"passed","step":"lower floating contract obligations"}
+{"category":"mcp","step":"apply_change_set","start_ns":1802074048831681,"elapsed_ns":1529903209,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":441292,"start_ns":1802075711867859,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":251753,"start_ns":1802075712516153,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":111096,"start_ns":1802075712819765,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":485950,"start_ns":1802075811734147,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":6046555,"start_ns":1802075813244937,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1802075578920031,"elapsed_ns":1726898492,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":798304,"start_ns":1802077452906423,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":290354,"start_ns":1802077454045109,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":195045,"start_ns":1802077454403534,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":383780,"start_ns":1802077599198049,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2230527,"start_ns":1802077599850852,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"verify_workspace","start_ns":1802077306103984,"elapsed_ns":1582696329,"status":"passed"}
+{"category":"backend-detail","elapsed_ns":339245,"start_ns":1802079004116942,"status":"passed","step":"scalar projection"}
+{"category":"backend-detail","elapsed_ns":236687,"start_ns":1802079004620626,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":139253,"start_ns":1802079004901104,"status":"passed","step":"lower floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":352070,"start_ns":1802079084362356,"status":"passed","step":"scalar projection"}
+{"category":"solver","elapsed_ns":2337463,"start_ns":1802079084919910,"status":"passed","step":"bounded memory model"}
+{"category":"mcp","step":"commit_workspace","start_ns":1802078889115685,"elapsed_ns":2666594573,"status":"passed"}
+{"category":"mcp","step":"create_package","start_ns":1802081555864567,"elapsed_ns":871235582,"status":"failed"}
+{"category":"scenario","step":"check_host_threads","start_ns":1801645827546483,"elapsed_ns":436599697551,"status":"failed"}
