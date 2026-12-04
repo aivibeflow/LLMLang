@@ -126,7 +126,7 @@ trimmed copy in `evidence/gdb-frames-excerpt.log`, verbatim):
 | Commit | Time (UTC) | Meaning |
 | --- | --- | --- |
 | `0f9813d7771633da775cfb8aa52d6e09d940bf02` | 2026-12-04 (branch HEAD before packaging) | base of the packaging branch `issue-experiment-reports` (PR #875) |
-| packaging commit | 2026-12-04 | the commit that adds this report directory ("Record the concurrency hang investigation across two iterations"); its hash is written by the follow-up hash-record commit below |
+| packaging commit `6735b14f21e2f6d56322552d12bf7b516ad3b6ae` | 2026-12-04 | the commit that adds this report directory ("Record the concurrency hang investigation across two iterations"); its hash is written by the follow-up hash-record commit below |
 | hash-record commit | 2026-12-04 | one-line commit writing the packaging commit hash into these documents |
 
 The investigation itself produced no commits: both iterations stopped
