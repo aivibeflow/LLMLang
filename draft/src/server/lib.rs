@@ -2426,12 +2426,19 @@ fn snapshot_id(program: &Program) -> Result<String> {
 }
 
 fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T> {
-    Ok(serde_json::from_reader(File::open(path)?)?)
+    // Buffer the JSON deserialization so the parser reads 64 KiB chunks
+    // instead of issuing one read syscall per byte through serde_json's
+    // IoRead, which otherwise consumes the reader one byte at a time.
+    let mut reader = io::BufReader::with_capacity(64 * 1024, File::open(path)?);
+    Ok(serde_json::from_reader(&mut reader)?)
 }
 
 fn read_optional<T: DeserializeOwned>(path: &Path) -> Result<Option<T>> {
     match File::open(path) {
-        Ok(input) => Ok(Some(serde_json::from_reader(input)?)),
+        Ok(input) => {
+            let mut reader = io::BufReader::with_capacity(64 * 1024, input);
+            Ok(Some(serde_json::from_reader(&mut reader)?))
+        }
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(error.into()),
     }
