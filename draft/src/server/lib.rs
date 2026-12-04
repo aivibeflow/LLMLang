@@ -2441,9 +2441,16 @@ fn write_atomic(path: &Path, value: &impl Serialize) -> Result<()> {
     let parent = path
         .parent()
         .ok_or_else(|| invalid("missing parent directory"))?;
-    let mut temp = tempfile::NamedTempFile::new_in(parent)?;
-    serde_json::to_writer(&mut temp, value)?;
-    temp.write_all(b"\n")?;
+    let temp = tempfile::NamedTempFile::new_in(parent)?;
+    // Buffer the JSON serialization so each 64 KiB chunk issues one write
+    // instead of one write per token. The flush is explicit and its errors
+    // propagate, so sync_all and persist only ever see the complete bytes.
+    {
+        let mut writer = io::BufWriter::with_capacity(64 * 1024, temp.as_file());
+        serde_json::to_writer(&mut writer, value)?;
+        writer.write_all(b"\n")?;
+        writer.flush()?;
+    }
     temp.as_file().sync_all()?;
     temp.persist(path).map_err(|error| error.error)?;
     Ok(())
