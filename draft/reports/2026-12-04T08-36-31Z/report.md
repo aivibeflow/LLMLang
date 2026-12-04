@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Commit(s) under test | server base `4b5cf8f96f9606e4e4f15ea5819915a67c33ddd7` (clean HEAD both iterations; pristine server binary md5 `bd7b38f8042216aa13678379c37adc53`); packaging branch `issue-experiment-reports` base `0f9813d7771633da775cfb8aa52d6e09d940bf02` (PR #875); the investigation itself shipped no commits |
+| Commit(s) under test | server base `4b5cf8f96f9606e4e4f15ea5819915a67c33ddd7` (clean HEAD both iterations; pristine server binary md5 `bd7b38f8042216aa13678379c37adc53`); packaging branch `issue-experiment-reports` base `0f9813d7771633da775cfb8aa52d6e09d940bf02` (PR #875); packaging commit `6735b14f21e2f6d56322552d12bf7b516ad3b6ae`; the investigation itself shipped no commits |
 
 ## Objective
 

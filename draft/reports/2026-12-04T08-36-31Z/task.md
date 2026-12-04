@@ -7,6 +7,7 @@
 | Worktrees | `~/wt/LLMLang/issue-fix-concurrency-hang` (both iterations); `~/wt/LLMLang/issue-contract-experiment` (this report) |
 | Branch | `issue-fix-concurrency-hang` (investigation); `issue-experiment-reports` (this report, PR #875) |
 | Base commit | `4b5cf8f96f9606e4e4f15ea5819915a67c33ddd7` (clean server HEAD both iterations rebuilt from; server binary md5 `bd7b38f8042216aa13678379c37adc53`) |
+| Final commit | `6735b14f21e2f6d56322552d12bf7b516ad3b6ae` (the packaging commit that adds this report directory) |
 | Related | PR #875 (this reports branch); PR #876 ("Drop superseded package versions from draft/packages" — carries the "Known bug: native concurrency suite hangs" section documenting this defect); PR #877 ("Buffer state.json writes in write_atomic" — the write-side fix, open) |
 | Known bug in PR #876 | PR #876 documents the hang as a pre-existing `main` defect: after the `bounded memory model` solver step the server spins inside `check_atomics`, wedging `--suite concurrency`; PR #876 verifies with `--suite packages` to skip it |
 | Raw artifacts | trimmed copies in `evidence/`; the volatile raw material itself is documented in report.md → Regeneration |
