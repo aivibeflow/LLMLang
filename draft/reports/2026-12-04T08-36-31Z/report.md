@@ -234,8 +234,12 @@ tails.
   run and the 8.5 bytes-per-write average quoted there come from this
   investigation's io-counter measurements. PR #877 explicitly states it
   is a performance improvement, not a hang fix.
-- **Read side — in progress in the same PR stream** (one-byte-read load
-  path; not yet in the PR #877 text at packaging time).
+- **Read side — landed in PR #877 (`90ce7b04`)**: `read_json`/`read_optional`
+  (`lib.rs:2428/2432`) wrap the unbuffered `File` in a
+  `BufReader::with_capacity(64 KiB)`; measured on the saved
+  20,688,483-byte state — 20,688,488 one-byte reads → 321 (≈64,000×),
+  load wall 18.2–21.1 s → 0.46–0.92 s; real daemon startup with the
+  20.7 MB state: 25.02 s → 7.47 s.
 - The quadratic rewrite (conclusion 2) and the post-crawl freeze question
   are untouched by any current PR.
 
@@ -315,8 +319,8 @@ Candidate improvements only — not accepted decisions.
   before any signal is sent to the examined process; the EOF anomaly and
   the phantom "hang 7/7" series are the recorded cost of violating this.
 - **Toolchain candidate: buffered I/O at both state boundaries** —
-  write side landed as PR #877; read side is the same one-line-class
-  fix and should land with it.
+  write side landed as PR #877; read side landed in the same PR
+  (`90ce7b04`).
 - **Open question carried forward:** the ≥ 5 s post-crawl io freeze
   observed once in a2 after the tracer was SIGKILLed (possible genuine
   post-crawl deadlock vs tracer-kill artifact) — never reproduced in
