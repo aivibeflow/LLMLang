@@ -10,7 +10,7 @@ from mcp_e2e import apply_request, scope, server
 from run_timing import step
 
 
-def check_shared_errno(executable, root, python):
+def check_shared_errno(executable, root):
     fixtures = Path(__file__).with_name("fixtures")
     with step("command", "compile-shared-errno-c"):
         archive = make_archive(root, "shared_errno_callback",
@@ -24,7 +24,7 @@ def check_shared_errno(executable, root, python):
     migrated["signature"] = "(expected: I32, worker_errno: I32) -> U64"
     migrated["c_import"].pop("signature")
 
-    with server(executable, root / "shared-errno-author", python) as client:
+    with server(executable, root / "shared-errno-author") as client:
         packages = publish(client.call, pinned_fiber=True, stackless_handoff=True, blocking_offload=True)
         checked_fiber = author_checked_movable_errno(client, packages["builtin"], workers)
         observer = publish_package(client.call, "errno_observer", {"libc": packages["libc"]}, [
@@ -144,7 +144,7 @@ def check_shared_errno(executable, root, python):
             }"""),
         ])
 
-    with server(executable, root / "shared-errno-fresh", python) as client:
+    with server(executable, root / "shared-errno-fresh") as client:
         for package in (*packages.values(), observer, consumer, checked_fiber):
             restored = client.call("import_package", {"path": package["package_path"]})
             assert restored["snapshot_id"] == package["snapshot_id"], restored

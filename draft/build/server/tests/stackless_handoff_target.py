@@ -10,11 +10,11 @@ from mcp_e2e import apply_request, scope, server
 from run_timing import step
 
 
-def check_stackless_handoff(executable, root, python):
+def check_stackless_handoff(executable, root):
     source = Path(__file__).with_name("fixtures") / "stackless_handoff.c"
     with step("command", "compile-stackless-handoff-c"):
         archive = make_archive(root, "stackless_handoff", source.read_text(), "-O2")
-    with server(executable, root / "handoff-author", python) as client:
+    with server(executable, root / "handoff-author") as client:
         builtin = publish(client.call, host_threads=True, libc=True, movable_scope=True, fiber_local=True)
         workspace = client.call("create_package", {"name": "handoff", "language_version": EDITION})
         edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "handoff", [
@@ -549,7 +549,7 @@ def check_stackless_handoff(executable, root, python):
         }, succeeds=False)
         assert rejected["code"] == "BuildFailed" and "borrowed data escapes outside of closure" in rejected["message"], rejected
 
-    with server(executable, root / "handoff-fresh", python) as fresh:
+    with server(executable, root / "handoff-fresh") as fresh:
         for snapshot in (builtin, application):
             imported = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]

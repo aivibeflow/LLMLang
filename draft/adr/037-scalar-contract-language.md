@@ -94,7 +94,7 @@ unary minus, multiplication, addition and subtraction, comparisons,
 associates to the left. A comparison chain is a conjunction of adjacent
 comparisons, so `0 <= x < 10` means `(0 <= x) and (x < 10)`. The expression
 checker rejects names outside the clause scope, mismatched operands, and
-other expression forms. The current checker uses a Python expression parser
+other expression forms. The current checker uses a native expression parser
 with a restricted set of checked nodes. The table specifies the expression
 forms of this profile.
 
@@ -190,8 +190,8 @@ the same contract.
    An empty domain rejects verification.
 
 `apply_change_set` checks and resolves candidate rules before advancing the
-revision. Boogie and Z3 check the resulting obligations. A reference
-evaluator independently replays candidate counterexamples. A timeout,
+revision. Boogie and Z3 check the resulting obligations. The server
+independently replays candidate counterexamples. A timeout,
 unsupported check, or missing proof has insufficient evidence for
 publication. `verify_workspace` previews the exact revision, and
 `commit_workspace` runs the same verification again before publication.
@@ -233,11 +233,10 @@ about their semantics and evidence.
 
 The MCP integration test checks type errors at edit time, typed IR for
 comparison chains, checked arithmetic outcomes, and exact callee pins.
-It exercises body conformance, provider refinement, and call precondition
-failures at commit time. The verifier tests exercise independent
-counterexample replay. The language reference and server guide document the
-authoring syntax and report shape. [MCP test](../build/server/tests/mcp_e2e.py) ·
-[Replay test](../build/server/scalar_verification/test_counterexamples.py) ·
+It exercises body conformance, provider refinement, call precondition
+failures, and independent counterexample replay at commit time. The
+language reference and server guide document the authoring syntax and
+report shape. [MCP test](../build/server/tests/mcp_e2e.py) ·
 [Language reference](../docs/lang.md#contract-rules) · [Server guide](../docs/server.md)
 
 To validate the signature encoding, verify that function and

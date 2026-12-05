@@ -54,7 +54,6 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 
 const VERSIONS: &[&str] = llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS;
 const BUILTIN: &str = "builtin";
@@ -207,8 +206,6 @@ struct PendingCommit {
 
 pub struct Server {
     root: PathBuf,
-    python: String,
-    backend: Backend<PathBuf>,
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
     principal_uid: u32,
     state: State,
@@ -224,70 +221,38 @@ impl Drop for StateDirectoryLock {
     }
 }
 
-enum Backend<P> {
-    Native { worker: Option<P> },
-    External(P),
-}
-
-impl Backend<&Path> {
-    fn canonicalize(self) -> Result<Backend<PathBuf>> {
-        Ok(match self {
-            Self::Native { worker } => Backend::Native {
-                worker: worker.map(Path::canonicalize).transpose()?,
-            },
-            Self::External(path) => Backend::External(path.canonicalize()?),
-        })
-    }
-}
-
 impl Server {
-    /// Convert a private, disposable copy after the old server has released it.
-    pub fn migrate_copy(state_dir: &Path, python: &str, backend: &Path, format: u8) -> Result<Value> {
-        Self::migrate_with_backend(state_dir, python, Backend::External(backend), format)
-    }
-
-    pub fn migrate_default(
-        state_dir: &Path, python: &str, worker: Option<&Path>, format: u8,
-    ) -> Result<Value> {
-        Self::migrate_with_backend(state_dir, python, Backend::Native { worker }, format)
-    }
-
-    fn migrate_with_backend(
-        state_dir: &Path,
-        python: &str,
-        backend: Backend<&Path>,
-        format: u8,
-    ) -> Result<Value> {
+    /// Convert a private, disposable offline copy of a state directory from
+    /// `format` to the current format after the old server has released it.
+    ///
+    /// The copy must contain no pending commit. Like `open`, migration takes
+    /// the exclusive directory lock and requires owner-only permissions, then
+    /// rewrites the copied catalog and managed packages in place. The result
+    /// is the JSON map from old to new snapshot IDs.
+    pub fn migrate(state_dir: &Path, format: u8) -> Result<Value> {
         if !state_dir.is_dir()
             || state_dir.join("pending.json").try_exists()?
             || state_dir.join("pending-package").try_exists()?
         {
             return Err(conflict("state must be an offline copy with no pending commit"));
         }
-        let mut server = Self::open_state(state_dir, python, backend)?;
+        let mut server = Self::open_state(state_dir)?;
         upgrade::migrate(&mut server, format)
     }
 
-    pub fn open(state_dir: &Path, python: &str, backend: &Path) -> Result<Self> {
-        Self::open_with_backend(state_dir, python, Backend::External(backend))
-    }
-
-    pub fn open_default(state_dir: &Path, python: &str, worker: Option<&Path>) -> Result<Self> {
-        Self::open_with_backend(state_dir, python, Backend::Native { worker })
-    }
-
-    fn open_with_backend(
-        state_dir: &Path, python: &str, backend: Backend<&Path>,
-    ) -> Result<Self> {
-        let mut server = Self::open_state(state_dir, python, backend)?;
+    /// Open the owner-private state directory, creating it when missing.
+    ///
+    /// The server takes an exclusive lock on the directory, requires owner-only
+    /// permissions, restores the persisted state, and recovers a pending
+    /// commit before returning.
+    pub fn open(state_dir: &Path) -> Result<Self> {
+        let mut server = Self::open_state(state_dir)?;
         check_current_state(&server.state)?;
         server.recover()?;
         Ok(server)
     }
 
-    fn open_state(
-        state_dir: &Path, python: &str, backend: Backend<&Path>,
-    ) -> Result<Self> {
+    fn open_state(state_dir: &Path) -> Result<Self> {
         fs::DirBuilder::new()
             .recursive(true)
             .mode(0o700)
@@ -313,8 +278,6 @@ impl Server {
         let server = Self {
             state: read_optional(&root.join("state.json"))?.unwrap_or_default(),
             root,
-            python: python.into(),
-            backend: backend.canonicalize()?,
             state_solver: std::sync::Mutex::new(None),
             principal_uid: metadata.uid(),
             _lock: lock,
@@ -1282,9 +1245,7 @@ impl Server {
                     };
                     state_checks.insert(hash);
                     let rules = rules_by_contract.get(domain.as_str()).map_or(&[][..], Vec::as_slice);
-                    if let Some(job) = matches!(&self.backend, Backend::Native { .. }).then(|| {
-                        native_region::static_update_job(package, hash, row, &domain, &revision, rules)
-                    }).flatten() {
+                    if let Some(job) = native_region::static_update_job(package, hash, row, &domain, &revision, rules) {
                         managed_region_jobs.push(job);
                     } else {
                         unsupported.push(json!({
@@ -1320,32 +1281,30 @@ impl Server {
                     }
                     if !checks.is_empty() {
                         state_checks.insert(hash);
-                        if matches!(&self.backend, Backend::Native { .. }) {
-                            if let Some(jobs) = state_verification::composed_construction(
-                                package, hash, &checks, &rules_by_contract,
-                            )? {
-                                state_construction_jobs.extend(jobs);
-                                modeled.push((hash, checks));
-                                continue;
-                            }
-                            if let Some(job) = state_verification::composed_observation(
-                                package, hash, &checks, &rules_by_contract, call_pins.get(hash),
-                            )? {
-                                let observation = &job["composed_mutation"]["observe"];
-                                let callee = observation["callee_impl_hash"].as_str().expect("exact callee pin");
-                                let required = observation["required_contract_hash"].as_str().expect("exact contract pin");
-                                modeled_calls.entry(hash).or_default().insert((callee.into(), required.into()));
-                                state_mutation_jobs.push(job);
-                                modeled.push((hash, checks));
-                                continue;
-                            }
-                            if let Some(job) = state_verification::composed_mutation(
-                                package, hash, &checks, &rules_by_contract,
-                            )? {
-                                state_mutation_jobs.push(job);
-                                modeled.push((hash, checks));
-                                continue;
-                            }
+                        if let Some(jobs) = state_verification::composed_construction(
+                            package, hash, &checks, &rules_by_contract,
+                        )? {
+                            state_construction_jobs.extend(jobs);
+                            modeled.push((hash, checks));
+                            continue;
+                        }
+                        if let Some(job) = state_verification::composed_observation(
+                            package, hash, &checks, &rules_by_contract, call_pins.get(hash),
+                        )? {
+                            let observation = &job["composed_mutation"]["observe"];
+                            let callee = observation["callee_impl_hash"].as_str().expect("exact callee pin");
+                            let required = observation["required_contract_hash"].as_str().expect("exact contract pin");
+                            modeled_calls.entry(hash).or_default().insert((callee.into(), required.into()));
+                            state_mutation_jobs.push(job);
+                            modeled.push((hash, checks));
+                            continue;
+                        }
+                        if let Some(job) = state_verification::composed_mutation(
+                            package, hash, &checks, &rules_by_contract,
+                        )? {
+                            state_mutation_jobs.push(job);
+                            modeled.push((hash, checks));
+                            continue;
                         }
                         if let Some(body) = state_verification::extract(package, hash, &checks, call_pins.get(hash))? {
                             let structure = &checks[0]["struct_impl_hash"];
@@ -1614,26 +1573,18 @@ impl Server {
                 "target": "linux-x86_64",
             });
         }
-        let mut reply = match &self.backend {
-            Backend::Native { worker } => {
-                match scalar_backend::handle(
-                    &request,
-                    |input| match worker {
-                        Some(path) => boogie_process::call_worker(
-                            &self.python, path, action, &input, |frame| self.solve_smt(frame),
-                        ),
-                        None if action == "validate" => floating_native::run(&request, None),
-                        None => self.with_z3_solver(|solver| floating_native::run(&request, Some(solver))),
-                    },
-                    || self.check_state(&request),
-                ) {
-                    Err(error) if error.code == "ValidationFailed" => json!({
-                        "ok": false, "code": error.code, "message": error.message,
-                    }),
-                    result => result?,
-                }
+        let solve = |_| {
+            if action == "validate" {
+                floating_native::run(&request, None)
+            } else {
+                self.with_z3_solver(|solver| floating_native::run(&request, Some(solver)))
             }
-            Backend::External(path) => self.call_backend(path, action, &request)?,
+        };
+        let mut reply = match scalar_backend::handle(&request, solve, || self.check_state(&request)) {
+            Err(error) if error.code == "ValidationFailed" => json!({
+                "ok": false, "code": error.code, "message": error.message,
+            }),
+            result => result?,
         };
         if reply["ok"] != true && !(action == "verify" && reply["report"].is_object()) {
             let code = match reply["code"].as_str() {
@@ -1688,41 +1639,6 @@ impl Server {
         self.with_z3_solver(|solver| state_solver::evaluate(request, solver))
     }
 
-    fn solve_smt(&self, frame: &Value) -> Result<Value> {
-        self.with_z3_solver(|solver| {
-            if frame["action"] == "smt-profile" {
-                return Ok(json!({
-                    "status": "complete", "version": solver.version, "fingerprint": solver.fingerprint,
-                }));
-            }
-            let profile = &frame["profile"];
-            if profile["version"] != solver.version || profile["fingerprint"] != json!(solver.fingerprint) {
-                return Ok(json!({
-                    "status": "unknown", "reason": "Z3 toolchain changed during verification",
-                }));
-            }
-            let assertions = frame["assertions"].as_str()
-                .ok_or_else(|| validation("floating proof needs SMT-LIB assertions"))?;
-            let symbols = frame["symbols"].as_array()
-                .ok_or_else(|| validation("floating proof needs a model symbol list"))?;
-            let symbols = symbols.iter().map(|symbol| {
-                symbol.as_str()
-                    .filter(|name| name.strip_prefix("llmlang_model_").is_some_and(|index| {
-                        !index.is_empty() && index.bytes().all(|byte| byte.is_ascii_digit())
-                    }))
-                    .ok_or_else(|| validation("invalid floating model symbol"))
-            }).collect::<Result<Vec<_>>>()?;
-            let time = frame["timeout_ms"].as_u64()
-                .ok_or_else(|| validation("floating proof needs a time limit"))?.min(5000);
-            let deadline = std::time::Instant::now() + std::time::Duration::from_millis(time);
-            Ok(match solver.check(assertions, &symbols, false, deadline)? {
-                z3_solver::Outcome::Sat(values) => json!({"status": "sat", "values": values}),
-                z3_solver::Outcome::Unsat(_) => json!({"status": "unsat"}),
-                z3_solver::Outcome::Unknown(reason) => json!({"status": "unknown", "reason": reason}),
-            })
-        })
-    }
-
     fn with_z3_solver<T>(&self, operation: impl FnOnce(&mut z3_solver::Solver) -> Result<T>) -> Result<T> {
         let mut state = self.state_solver.lock()
             .map_err(|_| ServerError::new("ToolError", "state solver lock failed"))?;
@@ -1734,30 +1650,6 @@ impl Server {
             *state = None;
         }
         result
-    }
-
-    fn call_backend(&self, path: &Path, action: &str, request: &Value) -> Result<Value> {
-        let input = serde_json::to_vec(request)?;
-        let output = run_timing::measure("backend", action, || {
-            let mut child = Command::new(&self.python)
-                .arg(path)
-                .stdin(Stdio::piped())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped())
-                .spawn()?;
-            let write = child.stdin.take().unwrap().write_all(&input);
-            let output = child.wait_with_output()?;
-            write?;
-            if !output.status.success() {
-                return Err(ServerError::new(
-                    "ToolError",
-                    String::from_utf8_lossy(&output.stderr).trim(),
-                ));
-            }
-            Ok::<_, ServerError>(output)
-        })?;
-        serde_json::from_slice(&output.stdout)
-            .map_err(|error| ServerError::new("ToolError", error.to_string()))
     }
 
     fn verify_revision(&self, args: &RevisionInput) -> Result<Value> {
@@ -2563,8 +2455,7 @@ mod tests {
         let directory = private_state_directory();
         let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
         let draft = server_dir.join("../..");
-        let mut server =
-            Server::open(directory.path(), "python3", &server_dir.join("scalar.py")).unwrap();
+        let mut server = Server::open(directory.path()).unwrap();
         let builtin_id = server.import(&draft.join("packages/builtin")).unwrap()["snapshot_id"]
             .as_str()
             .unwrap()
@@ -2660,8 +2551,7 @@ mod tests {
     #[test]
     fn rejects_unregistered_legacy_system_snapshot_with_matching_name_and_version() {
         let directory = private_state_directory();
-        let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let mut server = Server::open(directory.path(), "python3", &server_dir.join("scalar.py")).unwrap();
+        let mut server = Server::open(directory.path()).unwrap();
         let legacy = Package::empty(Manifest {
             language_version: llmlang_spg::SIMD_LANGUAGE_VERSION.into(),
             language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
@@ -2689,9 +2579,8 @@ mod tests {
     fn resolves_dependencies_by_package_version_and_migrates_legacy_pins_offline() {
         let directory = private_state_directory();
         let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let backend = server_dir.join("scalar.py");
         let draft = server_dir.join("../..");
-        let mut server = Server::open(directory.path(), "python3", &backend).unwrap();
+        let mut server = Server::open(directory.path()).unwrap();
         let builtin = server.import(&draft.join("packages/builtin")).unwrap();
         let builtin_id = builtin["snapshot_id"].as_str().unwrap();
         let version = builtin["version"].as_str().unwrap();
@@ -2710,11 +2599,11 @@ mod tests {
         write_atomic(&directory.path().join("state.json"), &server.state).unwrap();
         drop(server);
 
-        let error = Server::open(directory.path(), "python3", &backend).err().unwrap();
+        let error = Server::open(directory.path()).err().unwrap();
         assert_eq!(error.code, "UnsupportedProfile");
-        let migrated = Server::migrate_copy(directory.path(), "python3", &backend, 11).unwrap();
+        let migrated = Server::migrate(directory.path(), 11).unwrap();
         assert_eq!(migrated["snapshot_ids"][&legacy_id], hello_id);
-        let reopened = Server::open(directory.path(), "python3", &backend).unwrap();
+        let reopened = Server::open(directory.path()).unwrap();
         assert_eq!(reopened.state.snapshots[hello_id].manifest.dependencies["builtin"], version);
         assert!(reopened.validate(&reopened.state.snapshots[hello_id]).is_ok());
     }
@@ -2723,8 +2612,7 @@ mod tests {
     fn checks_native_builtin_access_at_import_and_build() {
         let directory = private_state_directory();
         let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let mut server =
-            Server::open(directory.path(), "python3", &server_dir.join("scalar.py")).unwrap();
+        let mut server = Server::open(directory.path()).unwrap();
         let package = llmlang_spg::load(
             &server_dir.join("../../packages/builtin"),
             VERSIONS,
@@ -2795,8 +2683,7 @@ mod tests {
     #[test]
     fn recovers_published_package_after_interruption() {
         let directory = private_state_directory();
-        let backend = Path::new(env!("CARGO_MANIFEST_DIR")).join("scalar.py");
-        let server = Server::open(directory.path(), "python3", &backend).unwrap();
+        let server = Server::open(directory.path()).unwrap();
 
         let package = llmlang_spg::load(
             &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin"),
@@ -2839,13 +2726,13 @@ mod tests {
         publish_new(&staged, &destination).unwrap();
         // The extra descriptor models what a concurrent fork retains until exec.
         let inherited_lock = server._lock.0.try_clone().unwrap();
-        let Err(error) = Server::open(directory.path(), "python3", &backend) else {
+        let Err(error) = Server::open(directory.path()) else {
             panic!("a live server must retain its state lock");
         };
         assert_eq!(error.code, "Conflict");
         drop(server);
 
-        let server = Server::open(directory.path(), "python3", &backend).unwrap();
+        let server = Server::open(directory.path()).unwrap();
         drop(inherited_lock);
         assert!(server.state.snapshots.contains_key(&id));
         assert!(destination.is_dir());
@@ -2856,10 +2743,7 @@ mod tests {
     fn rejects_shared_state_directory() {
         let directory = tempfile::tempdir().unwrap();
         fs::set_permissions(directory.path(), fs::Permissions::from_mode(0o755)).unwrap();
-        let backend = Path::new(env!("CARGO_MANIFEST_DIR")).join("scalar.py");
-        let error = Server::open(directory.path(), "python3", &backend)
-            .err()
-            .unwrap();
+        let error = Server::open(directory.path()).err().unwrap();
         assert_eq!(error.code, "AccessDenied");
     }
 }

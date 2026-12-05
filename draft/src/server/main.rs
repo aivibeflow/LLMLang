@@ -11,8 +11,7 @@ use std::process::ExitCode;
 
 const PROTOCOL_VERSION: &str = "2025-11-25";
 const SUPPORTED_VERSIONS: &[&str] = &[PROTOCOL_VERSION, "2025-06-18"];
-const USAGE: &str = "Usage: llmlang-server --state-dir PATH [--python PROGRAM] [--backend PATH]
-  --solver-worker PATH        Select the built-in backend's solver worker
+const USAGE: &str = "Usage: llmlang-server --state-dir PATH
   --daemon [--listen IP:PORT]   Serve MCP over Streamable HTTP (default 127.0.0.1:8765)
   --stdio                     Serve MCP over stdin/stdout (compatibility default)
   --migrate-v{6,7,8,9,10,11}-copy   Migrate an offline copy of the state";
@@ -25,9 +24,6 @@ enum Mode {
 
 struct Options {
     state_dir: PathBuf,
-    python: String,
-    backend: Option<PathBuf>,
-    solver_worker: Option<PathBuf>,
     mode: Mode,
     listen: Option<SocketAddr>,
 }
@@ -35,9 +31,6 @@ struct Options {
 impl Options {
     fn parse() -> Result<Option<Self>, String> {
         let mut state_dir = None;
-        let mut python = None;
-        let mut backend = None;
-        let mut solver_worker = None;
         let mut mode = None;
         let mut listen = None;
         let mut args = env::args_os().skip(1);
@@ -46,20 +39,6 @@ impl Options {
                 Some("--help" | "-h") => return Ok(None),
                 Some("--state-dir") if state_dir.is_none() => {
                     state_dir = Some(PathBuf::from(args.next().ok_or("missing state directory")?));
-                }
-                Some("--python") if python.is_none() => {
-                    python = Some(
-                        args.next()
-                            .ok_or("missing Python program")?
-                            .into_string()
-                            .map_err(|_| "Python program must be UTF-8")?,
-                    );
-                }
-                Some("--backend") if backend.is_none() => {
-                    backend = Some(PathBuf::from(args.next().ok_or("missing backend path")?));
-                }
-                Some("--solver-worker") if solver_worker.is_none() => {
-                    solver_worker = Some(PathBuf::from(args.next().ok_or("missing solver worker path")?));
                 }
                 Some("--daemon") if mode.is_none() => mode = Some(Mode::Daemon),
                 Some("--stdio") if mode.is_none() => mode = Some(Mode::Stdio),
@@ -84,14 +63,8 @@ impl Options {
         if listen.is_some() && !matches!(mode, Some(Mode::Daemon)) {
             return Err("--listen requires --daemon".into());
         }
-        if backend.is_some() && solver_worker.is_some() {
-            return Err("--solver-worker requires the built-in scalar backend".into());
-        }
         Ok(Some(Self {
             state_dir: state_dir.ok_or("--state-dir is required")?,
-            python: python.unwrap_or_else(|| "python3".into()),
-            backend,
-            solver_worker,
             mode: mode.unwrap_or(Mode::Stdio),
             listen,
         }))
@@ -785,19 +758,13 @@ fn resource_templates() -> Value {
 
 fn run(options: Options) -> Result<(), String> {
     if let Mode::Migrate(format) = options.mode {
-        let result = match &options.backend {
-            Some(backend) => Server::migrate_copy(&options.state_dir, &options.python, backend, format),
-            None => Server::migrate_default(&options.state_dir, &options.python, options.solver_worker.as_deref(), format),
-        }
-        .map_err(|error| error.to_string())?;
+        let result = Server::migrate(&options.state_dir, format)
+            .map_err(|error| error.to_string())?;
         println!("{result}");
         return Ok(());
     }
-    let server = match &options.backend {
-        Some(backend) => Server::open(&options.state_dir, &options.python, backend),
-        None => Server::open_default(&options.state_dir, &options.python, options.solver_worker.as_deref()),
-    }
-    .map_err(|error| format!("{}: {}", error.code, error.message))?;
+    let server = Server::open(&options.state_dir)
+        .map_err(|error| format!("{}: {}", error.code, error.message))?;
     let mut adapter = Adapter {
         server,
         tools: tools(),

@@ -21,12 +21,12 @@ def exact_read(implementation, contract):
     return f'call("{implementation}", "{contract}", &*self);'
 
 
-def check_state_observation(executable, root, python):
+def check_state_observation(executable, root):
     state = root / "state-observation-author"
-    with server(executable, state, python) as client:
+    with server(executable, state) as client:
         published = author(client, state)
 
-    with server(executable, root / "state-observation-builder", python) as client:
+    with server(executable, root / "state-observation-builder") as client:
         imported = client.call("import_package", {"path": published["package_path"]})
         assert imported["snapshot_id"] == published["snapshot_id"], imported
         for optimize in (False, True):

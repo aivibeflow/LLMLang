@@ -21,8 +21,8 @@ def run_posix_cancellation_control(root, output, optimize):
     subprocess.run([binary], check=True, timeout=10)
 
 
-def check_pthreads(executable, root, python, packages):
-    with server(executable, root / "libc-pthread", python) as client:
+def check_pthreads(executable, root, packages):
+    with server(executable, root / "libc-pthread") as client:
         for snapshot in packages.values():
             loaded = client.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]

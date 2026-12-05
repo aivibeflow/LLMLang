@@ -387,11 +387,11 @@ def author(client, builtin):
     return client.call("commit_workspace", scope(edited))
 
 
-def check_pinned_fiber(executable, root, python):
-    with server(executable, root / "pinned-fiber-author", python) as client:
+def check_pinned_fiber(executable, root):
+    with server(executable, root / "pinned-fiber-author") as client:
         builtin = publish(client.call, pinned_fiber=True, libc=True, movable_scope=True)
         app = author(client, builtin)
-    with server(executable, root / "pinned-fiber-import", python) as client:
+    with server(executable, root / "pinned-fiber-import") as client:
         for snapshot in (builtin, app):
             loaded = client.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]

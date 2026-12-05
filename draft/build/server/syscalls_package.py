@@ -500,7 +500,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", required=True, type=Path)
     parser.add_argument("--state-dir", required=True, type=Path)
-    parser.add_argument("--python", default="python3")
     parser.add_argument("--check", action="store_true",
                         help="verify the published draft/packages/syscalls on a fresh server")
     parser.add_argument("--dump-mapping", type=Path,
@@ -512,7 +511,7 @@ def main():
     if args.rekey:
         rekey(args.rekey)
         return
-    with connect([args.server, "--state-dir", args.state_dir, "--python", args.python],
+    with connect([args.server, "--state-dir", args.state_dir],
                  timeout=args.timeout) as client:
         if args.check:
             smoke(client, DRAFT / "packages")

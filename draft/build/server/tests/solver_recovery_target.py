@@ -57,7 +57,7 @@ def check_recovery(executable, root, proxy, real_z3, scenario):
         "LLMLANG_TEST_UNFINGERPRINTABLE": str(root) if unidentifiable else "",
     }
     resume = scenario == "stable-solver"
-    with patch.dict(os.environ, environment), server(executable, state, root / "unavailable-python") as client:
+    with patch.dict(os.environ, environment), server(executable, state) as client:
         request = author(client)
         status, body, refinement = verify(client, request)
         assert status == body["status"] == "UNKNOWN", (status, body)

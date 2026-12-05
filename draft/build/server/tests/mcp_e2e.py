@@ -43,8 +43,8 @@ class TestSession:
 
 
 @contextmanager
-def server(executable, state_dir, python):
-    with connect([executable, "--state-dir", state_dir, "--python", python]) as client:
+def server(executable, state_dir):
+    with connect([executable, "--state-dir", state_dir]) as client:
         assert {"tools", "resources"} <= client.server["capabilities"].keys(), client.server
         assert client.request("ping") == {}
         yield TestSession(client)
@@ -610,7 +610,7 @@ def check_primitive_boundaries(client, snapshot):
     assert trap in blocked["primitive_boundaries"]
 
 
-def check_committed_library(client, executable, root, python):
+def check_committed_library(client, executable, root):
     workspace = create(client, "verified")
     signature = "(value: I64) -> I64"
     applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "library", [
@@ -651,7 +651,7 @@ def check_committed_library(client, executable, root, python):
         report = evidence.read_bytes()
         assert hashlib.sha256(report).hexdigest() == evidence.stem
         assert json.loads(report)["outcomes"][run["obligationHash"]]["status"] == run["status"]
-    with server(executable, root / "reloaded", python) as fresh:
+    with server(executable, root / "reloaded") as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"]
         assert loaded["verification_status"] == "unchecked"
@@ -682,7 +682,7 @@ def check_committed_library(client, executable, root, python):
     subprocess.run([harness], check=True, timeout=10)
 
 
-def check_integer_narrowing(client, root, state, executable, python):
+def check_integer_narrowing(client, root, state, executable):
     workspace = create(client, "narrowing")
     wid = workspace["workspace_id"]
 
@@ -847,7 +847,7 @@ fn main() {{
     (unchecked / "state.json").write_text(json.dumps({
         "sequence": 0, "snapshots": {identity: program}, "workspaces": {},
     }))
-    with server(executable, unchecked, python) as fresh:
+    with server(executable, unchecked) as fresh:
         error = fresh.call("build_package", {
             "snapshot_id": identity, "target": "linux-x86_64",
         }, succeeds=False)
@@ -1160,7 +1160,7 @@ fn main() {
     assert "F80 literal overflows" in rejected["message"], rejected
 
 
-def check_f80_integer(client, executable, root, state, python):
+def check_f80_integer(client, executable, root, state):
     workspace = client.call("create_package", {"name": "integral", "language_version": "1.5.7.0.0"})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
@@ -1268,7 +1268,7 @@ fn main() {
     unchecked = root / "unchecked-f80-integer"
     unchecked.mkdir(mode=0o700)
     (unchecked / "state.json").write_text(json.dumps(stored))
-    with server(executable, unchecked, python) as fresh:
+    with server(executable, unchecked) as fresh:
         error = fresh.call("build_package", {"snapshot_id": identity, "target": "linux-x86_64"}, succeeds=False)
         assert error["code"] == "VerificationFailed", error
     assert not list((unchecked / "artifacts").iterdir())
@@ -1479,9 +1479,9 @@ def check_function_targets(client):
     assert rejected["code"] == "MissingImplementation", rejected
 
 
-def exercise(executable, root, python):
+def exercise(executable, root):
     state = root / "author"
-    with server(executable, state, python) as client:
+    with server(executable, state) as client:
         run_timing.scenario(check_documentation, client)
         run_timing.scenario(check_program_contracts, client, state)
         run_timing.scenario(check_contract_reuse, client)
@@ -1583,16 +1583,16 @@ def exercise(executable, root, python):
         stored = json.loads((state / "state.json").read_bytes())
         assert stored["workspaces"][workspace["workspace_id"]]["program"]["tables"]["functions"], stored
 
-    with server(executable, state, python) as client:
+    with server(executable, state) as client:
         reopened = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
         assert reopened["revision"] == removed["revision"]
         bad_report = client.call("verify_workspace", scope(bad, bad_version["revision"]))["report"]["report"]
         assert bad_report["status"] == "REJECTED" and bad_report["reused_obligations"] > 0, bad_report
-        run_timing.scenario(check_committed_library, client, executable, root, python)
+        run_timing.scenario(check_committed_library, client, executable, root)
 
     # A fresh CLI session discovers the same schemas and reads the saved workspace.
     command = [sys.executable, "-B", CLIENT]
-    launch = ["--server", executable, "--state-dir", state, "--python", python]
+    launch = ["--server", executable, "--state-dir", state]
     listed = subprocess.check_output([*command, "tools/list", *launch], timeout=10)
     assert json.loads(listed)["tools"] == list(tools.values())
     saved = subprocess.check_output(
@@ -1601,108 +1601,107 @@ def exercise(executable, root, python):
     )
     assert json.loads(json.loads(saved)["contents"][0]["text"])["revision"] == removed["revision"]
 
-    unavailable_python = root / "unavailable-python"
     narrowing_state = root / "narrowing-state"
-    with server(executable, narrowing_state, unavailable_python) as client:
+    with server(executable, narrowing_state) as client:
         run_timing.scenario(check_scalar_source, client)
-        run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable, unavailable_python)
+        run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable)
 
-    with server(executable, root / "constructors-state", unavailable_python) as client:
+    with server(executable, root / "constructors-state") as client:
         run_timing.scenario(check_parameterized_constructors, client)
 
     from solver_recovery_target import check_floating_solver_recovery
     run_timing.scenario(check_floating_solver_recovery, executable, root)
 
     floating_state = root / "floating-state"
-    with server(executable, floating_state, python) as client:
+    with server(executable, floating_state) as client:
         run_timing.scenario(check_floating_contracts, client, floating_state)
         run_timing.scenario(check_floating_calls, client)
         run_timing.scenario(check_f80, client, root)
-        run_timing.scenario(check_f80_integer, client, executable, root, floating_state, python)
+        run_timing.scenario(check_f80_integer, client, executable, root, floating_state)
         run_timing.scenario(check_function_targets, client)
-        run_timing.scenario(check_callable_effects, client, executable, root, python)
-        run_timing.scenario(check_structure_declarations, client, executable, root, python)
-        run_timing.scenario(check_state_contracts, client, executable, root, python)
+        run_timing.scenario(check_callable_effects, client, executable, root)
+        run_timing.scenario(check_structure_declarations, client, executable, root)
+        run_timing.scenario(check_state_contracts, client, executable, root)
         from state_composition_target import check_state_composition
         run_timing.scenario(check_state_composition, client)
         from state_mutation_target import check_state_mutations
-        run_timing.scenario(check_state_mutations, executable, root, python)
-        run_timing.scenario(check_native_records, client, executable, root, python)
-        run_timing.scenario(check_c_exports, client, executable, root, python)
-        run_timing.scenario(check_c_aggregate_exports, client, executable, root, python)
+        run_timing.scenario(check_state_mutations, executable, root)
+        run_timing.scenario(check_native_records, client, executable, root)
+        run_timing.scenario(check_c_exports, client, executable, root)
+        run_timing.scenario(check_c_aggregate_exports, client, executable, root)
 
     from state_composition_target import (
         check_composed_constructor,
         check_composed_parent_observer,
         check_parent_path_proof_reuse,
     )
-    run_timing.scenario(check_composed_constructor, executable, root, python)
-    run_timing.scenario(check_parent_path_proof_reuse, executable, root, python)
-    run_timing.scenario(check_composed_parent_observer, executable, root, python)
+    run_timing.scenario(check_composed_constructor, executable, root)
+    run_timing.scenario(check_parent_path_proof_reuse, executable, root)
+    run_timing.scenario(check_composed_parent_observer, executable, root)
 
     from state_observation_target import check_state_observation
-    run_timing.scenario(check_state_observation, executable, root, python)
+    run_timing.scenario(check_state_observation, executable, root)
 
     from state_exclusive_call_target import check_state_exclusive_call
-    run_timing.scenario(check_state_exclusive_call, executable, root, python)
+    run_timing.scenario(check_state_exclusive_call, executable, root)
 
     from c_import_target import check_c_imports
-    run_timing.scenario(check_c_imports, executable, root, python)
+    run_timing.scenario(check_c_imports, executable, root)
 
     from c_pointer_target import check_c_pointers
-    run_timing.scenario(check_c_pointers, executable, root, python)
+    run_timing.scenario(check_c_pointers, executable, root)
 
     from c_callback_target import check_c_callbacks
-    run_timing.scenario(check_c_callbacks, executable, root, python)
+    run_timing.scenario(check_c_callbacks, executable, root)
 
     from region_admission_target import check_region_admission
-    run_timing.scenario(check_region_admission, executable, root, python)
+    run_timing.scenario(check_region_admission, executable, root)
 
     from region_package_read_target import check_region_factory, check_region_package_reads
-    run_timing.scenario(check_region_package_reads, executable, root, python)
-    run_timing.scenario(check_region_factory, executable, root, python)
+    run_timing.scenario(check_region_package_reads, executable, root)
+    run_timing.scenario(check_region_factory, executable, root)
 
     from region_static_proof_target import (
         check_region_checked_transfer, check_region_static_proof, check_region_symbolic_proof,
     )
-    run_timing.scenario(check_region_static_proof, executable, root, python)
-    run_timing.scenario(check_region_symbolic_proof, executable, root, python)
-    run_timing.scenario(check_region_checked_transfer, executable, root, python)
+    run_timing.scenario(check_region_static_proof, executable, root)
+    run_timing.scenario(check_region_symbolic_proof, executable, root)
+    run_timing.scenario(check_region_checked_transfer, executable, root)
 
     from libc_io_target import check_libc_io
-    run_timing.scenario(check_libc_io, executable, root, python)
+    run_timing.scenario(check_libc_io, executable, root)
 
     from shared_errno_target import check_shared_errno
-    run_timing.scenario(check_shared_errno, executable, root, python)
+    run_timing.scenario(check_shared_errno, executable, root)
 
     from blocking_offload_target import check_blocking_offload
-    run_timing.scenario(check_blocking_offload, executable, root, python)
+    run_timing.scenario(check_blocking_offload, executable, root)
 
     from stackless_handoff_target import check_stackless_handoff
-    run_timing.scenario(check_stackless_handoff, executable, root, python)
+    run_timing.scenario(check_stackless_handoff, executable, root)
 
     from local_tasks_target import check_local_tasks
-    run_timing.scenario(check_local_tasks, executable, root, python)
+    run_timing.scenario(check_local_tasks, executable, root)
 
     from pinned_fiber_target import check_pinned_fiber
-    run_timing.scenario(check_pinned_fiber, executable, root, python)
+    run_timing.scenario(check_pinned_fiber, executable, root)
 
     from associated_operations_target import check_associated_operations
-    run_timing.scenario(check_associated_operations, executable, root, python)
+    run_timing.scenario(check_associated_operations, executable, root)
     from dependent_record_target import check_dependent_records
-    run_timing.scenario(check_dependent_records, executable, root, python)
+    run_timing.scenario(check_dependent_records, executable, root)
 
     from structure_cleanup_target import check_parent_cleanup, check_structure_cleanup
-    run_timing.scenario(check_structure_cleanup, executable, root, python)
-    run_timing.scenario(check_parent_cleanup, executable, root, python)
+    run_timing.scenario(check_structure_cleanup, executable, root)
+    run_timing.scenario(check_parent_cleanup, executable, root)
 
     from constants_target import check_constants
     for edition in ("1.5.7.0.0", "2.5.8.1.1"):
-        run_timing.scenario(check_constants, executable, root, python, edition)
+        run_timing.scenario(check_constants, executable, root, edition)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 
-def check_callable_effects(client, executable, root, python):
+def check_callable_effects(client, executable, root):
     workspace = client.call("create_package", {
         "name": "effects", "language_version": "2.5.8.1.1",
     })
@@ -1774,7 +1773,7 @@ def check_callable_effects(client, executable, root, python):
     committed = client.call("commit_workspace", scope(second))
     package = Path(committed["package_path"])
     before = {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
-    with server(executable, root / "effects-import", python) as fresh:
+    with server(executable, root / "effects-import") as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"], loaded
         uri = f"llmlang://snapshot/{loaded['snapshot_id']}/object"
@@ -1817,7 +1816,7 @@ fn main() {{
     assert unsupported["verification"]["report"]["report"]["status"] == "UNSUPPORTED", unsupported
 
 
-def check_structure_declarations(client, executable, root, python):
+def check_structure_declarations(client, executable, root):
     workspace = client.call("create_package", {
         "name": "records", "language_version": "2.5.8.1.1",
     })
@@ -1968,7 +1967,7 @@ def check_structure_declarations(client, executable, root, python):
          "expected_implementation": None},
     ]))
     external = client.call("commit_workspace", scope(edits))
-    with server(executable, root / "records-import", python) as fresh:
+    with server(executable, root / "records-import") as fresh:
         for commit, pin in [(committed, ids["pair"]), (published, new_pin)]:
             path = Path(commit["package_path"])
             loaded = fresh.call("import_package", {"path": str(path)})
@@ -2005,7 +2004,7 @@ def check_structure_declarations(client, executable, root, python):
     assert still_selected["structImplHash"] == ids["pair"]
 
 
-def check_state_contracts(client, executable, root, python):
+def check_state_contracts(client, executable, root):
     workspace = client.call("create_package", {"name": "state_rules", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
 
@@ -2090,7 +2089,7 @@ def check_state_contracts(client, executable, root, python):
     assert compatibility["status"] == "VERIFIED", compatibility
     assert int(compatibility["witness"][0]["value"]) >= 0, compatibility
     committed = client.call("commit_workspace", scope(good))
-    with server(executable, root / "state-contract-import", python) as fresh:
+    with server(executable, root / "state-contract-import") as fresh:
         imported = fresh.call("import_package", {"path": committed["package_path"]})
         assert imported["snapshot_id"] == committed["snapshot_id"]
         uri = f"llmlang://snapshot/{imported['snapshot_id']}/object"
@@ -2205,7 +2204,7 @@ def check_state_contracts(client, executable, root, python):
             else:
                 assert evidence["status"] == "VERIFIED", evidence
                 proven = fresh.call("commit_workspace", scope(candidate))
-                with server(executable, root / "state-constructor-import", python) as builder:
+                with server(executable, root / "state-constructor-import") as builder:
                     restored = builder.call("import_package", {"path": proven["package_path"]})
                     assert restored["snapshot_id"] == proven["snapshot_id"], restored
                     for optimize in (False, True):
@@ -2279,7 +2278,7 @@ def check_parameterized_constructors(client):
             assert client.call("commit_workspace", scope(candidate))["snapshot_id"]
 
 
-def check_native_records(client, executable, root, python):
+def check_native_records(client, executable, root):
     edition = "2.5.8.1.1"
     owner = "record_values"
     pair = f"Structure<{owner}.Pair>"
@@ -2385,7 +2384,7 @@ def check_native_records(client, executable, root, python):
         assert message in rejected["message"], rejected
 
     committed = client.call("commit_workspace", scope(applied))
-    with server(executable, root / "native-records-import", python) as fresh:
+    with server(executable, root / "native-records-import") as fresh:
         imported = fresh.call("import_package", {"path": committed["package_path"]})
         assert imported["snapshot_id"] == committed["snapshot_id"]
         source = root / "record-harness.rs"
@@ -2452,7 +2451,7 @@ fn main() {{
         assert message in rejected["message"], rejected
 
 
-def check_c_exports(client, executable, root, python):
+def check_c_exports(client, executable, root):
     workspace = client.call("create_package", {
         "name": "c_interface", "language_version": "2.5.8.1.1",
     })
@@ -2489,7 +2488,7 @@ def check_c_exports(client, executable, root, python):
     committed = client.call("commit_workspace", scope(applied))
     package = Path(committed["package_path"])
     before = {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
-    with server(executable, root / "c-interface-import", python) as fresh:
+    with server(executable, root / "c-interface-import") as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"]
         for optimize in (False, True):
@@ -2536,7 +2535,7 @@ int main(int argc, char **argv) {
     assert before == {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
 
 
-def check_c_aggregate_exports(client, executable, root, python):
+def check_c_aggregate_exports(client, executable, root):
     workspace = client.call("create_package", {"name": "c_records", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
 
@@ -2609,7 +2608,7 @@ def check_c_aggregate_exports(client, executable, root, python):
     ids = applied["identities"]
     mix_tag = f"llmlang_record_{ids['mixed']}"
     packet_tag = f"llmlang_record_{ids['packet']}"
-    with server(executable, root / "c-records-import", python) as fresh:
+    with server(executable, root / "c-records-import") as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"]
         for optimized in (False, True):
@@ -2681,12 +2680,10 @@ int main(int argc, char **argv) {{
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path)
-    parser.add_argument("--python", help="select an interpreter when testing a compatibility server")
     args = parser.parse_args()
     with run_timing.run("mcp-e2e"), tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
         root = Path(directory)
-        python = args.python if args.python is not None else root / "unavailable-python"
-        exercise(args.executable.resolve(), root, python)
+        exercise(args.executable.resolve(), root)
 
 
 if __name__ == "__main__":

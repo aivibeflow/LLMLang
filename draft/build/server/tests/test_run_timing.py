@@ -35,7 +35,6 @@ class RunTimingTest(unittest.TestCase):
             for category, name, start, elapsed in [
                 ("suite", "fixture", 100, 100),
                 ("mcp", "verify_workspace", 105, 90),
-                ("backend", "verify", 110, 75),
                 ("solver", "Boogie and Z3", 120, 40),
                 ("solver", "Boogie and Z3", 150, 25),
             ]:
@@ -47,7 +46,6 @@ class RunTimingTest(unittest.TestCase):
             summary = json.loads(path.read_text().splitlines()[-1])
 
         self.assertEqual(summary["exclusive_ns"], {
-            "other": 10, "mcp/verify_workspace": 15, "backend/verify": 20,
-            "solver/Boogie and Z3": 55,
+            "other": 10, "mcp/verify_workspace": 35, "solver/Boogie and Z3": 55,
         })
         self.assertEqual(summary["steps"]["solver/Boogie and Z3"], {"count": 2, "elapsed_ns": 65})

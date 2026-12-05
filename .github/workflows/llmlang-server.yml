@@ -1,4 +1,4 @@
-name: LLMLang scalar server
+name: LLMLang server
 
 on:
   workflow_call:
@@ -27,16 +27,13 @@ jobs:
           python -m pip install z3-solver==4.13.3.0
           command -v z3
           echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
-      - name: Test the scalar verifier and bounded memory model
+      - name: Test the memory model oracle and server tooling unit suites
         run: |
           python -B draft/build/server/run_timing.py scalar-unit -- python -B -m unittest -v \
-            draft.build.server.scalar_verification.test_counterexamples \
-            draft.build.server.scalar_verification.test_floating \
-            draft.build.server.scalar_verification.test_narrowing_arithmetic \
-            draft.build.server.scalar_verification.test_state \
             draft.build.server.tests.test_memory_model \
+            draft.build.server.tests.test_mcp_supervisor \
             draft.build.server.tests.test_run_timing
-      - name: Exercise scalar package authoring through MCP
+      - name: Exercise package authoring through MCP
         run: |
           rustup toolchain install 1.85.1 --profile minimal
           python -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml
@@ -47,6 +44,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: llmlang-scalar-timings
+          name: llmlang-server-timings
           path: draft/build/server/target/timings/*.jsonl
           if-no-files-found: ignore

@@ -9,7 +9,7 @@ from mcp_e2e import apply_request, local, scope, server
 import run_timing
 
 
-def check_structure_cleanup(executable, root, python):
+def check_structure_cleanup(executable, root):
     archive = make_archive(root, "cleanup_observer", """
 #include <unistd.h>
 
@@ -31,7 +31,7 @@ int release_attempts(int unused) { (void)unused; return attempts; }
         "op": "bind_structure", "name": structure, "structure": local("descriptor"),
         "expected_structure": None,
     }
-    with server(executable, root / "structure-cleanup-author", python) as client:
+    with server(executable, root / "structure-cleanup-author") as client:
         workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
         workspace_id = workspace["workspace_id"]
         denied = client.call("apply_change_set", apply_request(workspace_id, 0, "copyable", [
@@ -110,7 +110,7 @@ int release_attempts(int unused) { (void)unused; return attempts; }
         ])
         edited = client.call("apply_change_set", apply_request(workspace_id, 0, "release", operations))
         snapshot = client.call("commit_workspace", scope(edited))
-    with server(executable, root / "structure-cleanup-import", python) as client:
+    with server(executable, root / "structure-cleanup-import") as client:
         restored = client.call("import_package", {"path": snapshot["package_path"]})
         for optimize in (False, True):
             built = client.call("build_package", {
@@ -128,7 +128,7 @@ int release_attempts(int unused) { (void)unused; return attempts; }
         assert library.llmlang_c_exercise() == 0
 
 
-def check_parent_cleanup(executable, root, python):
+def check_parent_cleanup(executable, root):
     # Initialization records 1 through 4, member cleanup records 5 through 7,
     # and cleanup of the complete owner records 8.
     with run_timing.step("compiler", "parent-cleanup/trace archive"):
@@ -153,7 +153,7 @@ int take_trace(int unused)
     part = f"{package}.Part"
     owner = f"{package}.Owner"
     part_type = {"struct_impl_hash": local("part")}
-    with server(executable, root / "parent-cleanup-author", python) as client:
+    with server(executable, root / "parent-cleanup-author") as client:
         workspace = client.call("create_package", {"name": package, "language_version": "2.5.8.1.1"})
         edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "cleanup", [
             version("1"), PLAIN,
@@ -211,7 +211,7 @@ int take_trace(int unused)
         ]))
         snapshot = client.call("commit_workspace", scope(edited))
 
-    with server(executable, root / "parent-cleanup-import", python) as fresh:
+    with server(executable, root / "parent-cleanup-import") as fresh:
         restored = fresh.call("import_package", {"path": snapshot["package_path"]})
         assert restored["snapshot_id"] == snapshot["snapshot_id"], restored
         for optimize in (False, True):

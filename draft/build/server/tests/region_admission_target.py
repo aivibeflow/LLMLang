@@ -10,12 +10,12 @@ from mcp_e2e import DRAFT, apply_request, local, read_object, scope, server
 import run_timing
 
 
-def check_region_admission(executable, root, python):
+def check_region_admission(executable, root):
     root = Path(root)
-    with server(executable, root / "region-admission-author", python) as client:
+    with server(executable, root / "region-admission-author") as client:
         primitives = publish(client.call, host_threads=True)
         published = author(client, primitives["version"])
-    with server(executable, root / "region-admission-builder", python) as client:
+    with server(executable, root / "region-admission-builder") as client:
         client.call("import_package", {"path": primitives["package_path"]})
         imported = client.call("import_package", {"path": published["package_path"]})
         assert imported["snapshot_id"] == published["snapshot_id"], imported
@@ -33,7 +33,7 @@ def check_region_admission(executable, root, python):
             with run_timing.step("scenario", "managed-region mid-edit barrier"):
                 subprocess.run([fixture], check=True, timeout=10)
 
-    with server(executable, root / "typed-region-mismatched", python) as client:
+    with server(executable, root / "typed-region-mismatched") as client:
         primitives = publish(client.call, host_threads=True)
         mismatched = author(client, primitives["version"], mismatched_mapping=True)
         rejected = client.call("build_package", {

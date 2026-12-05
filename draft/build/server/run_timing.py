@@ -83,7 +83,7 @@ def summarize(path):
         return
     start = suite["start_ns"]
     end = start + suite["elapsed_ns"]
-    order = ("solver", "compiler", "process", "backend-detail", "backend", "mcp", "command", "scenario")
+    order = ("solver", "compiler", "process", "backend-detail", "mcp", "command", "scenario")
     priority = {category: index for index, category in enumerate(order)}
     events = defaultdict(Counter)
     totals = defaultdict(lambda: {"count": 0, "elapsed_ns": 0})

@@ -169,8 +169,8 @@ the public or caller-required precondition must imply the provided precondition,
 and every outcome allowed by the provider on that domain must meet the
 public or caller-required guarantees. Actual call arguments must meet the
 pinned required precondition. Each checked input domain must be inhabited.
-The scalar proof route uses Boogie and Z3. A reference evaluator replays
-scalar counterexample candidates when supported. The revision-bound report
+The scalar proof route uses Boogie and Z3. The server replays scalar
+counterexample candidates when supported. The revision-bound report
 relates the evidence to the exact functions and contracts. A missing or
 inconclusive proof supplies insufficient evidence for publication.
 
@@ -1307,7 +1307,7 @@ This predicate checks the signed ABI word on any normal return,
 including a word encoding errno. Applicable predicates form a
 conjunction. This adds a predicate form and keeps the existing rule
 kind, fields, key, and hashing. It does not add integer operations
-on `AbiResult` to either scalar proof backend.
+on `AbiResult` to either proof route.
 
 The server follows the resolved call compatibility graph. It collects
 reachable wrappers owned by `syscalls`, including unbound
