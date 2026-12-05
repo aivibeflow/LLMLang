@@ -112,5 +112,5 @@ confirm the round trip:
 The [native build test](../build/server/tests/native_build_e2e.py)
 performs this import, build, and execution cycle for every checked-in
 example; the catalog's [native package section](../examples/README.md#native-package-example)
-lists the dependency import order (`builtin`, then `linux.syscalls`, then
+lists the dependency import order (`builtin`, then `syscalls`, then
 `stdlib`, then the example).

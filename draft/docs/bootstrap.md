@@ -270,9 +270,9 @@ absolute package paths on the server filesystem.
 1. Read the example's `manifest.json`. Use the exact listed package
    versions from the [package inventory](../packages/README.md).
 2. Call `import_package` with each dependency's absolute directory path
-   in dependency order. Stdlib 0.9.1 in `draft/packages/stdlib` requires
-   builtin 0.3.5, linux.syscalls v6.12-6, and linux.syscalls.constants 1.0.0 —
-   the Linux packages are stdlib's own backend dependencies, and caller
+   in dependency order. Stdlib 0.9.2 in `draft/packages/stdlib` requires
+   builtin 0.3.5 and syscalls v6.12-6 — those two packages are stdlib's
+   own backend dependencies, and caller
    code uses `stdlib::io`, never the raw syscalls. The stdlib-backed
    examples (echo, calculator, balance transfer) are authored in edition
    2.5.8.1.1 and pin exactly these packages.
@@ -297,7 +297,7 @@ The server builds from the SPG package tables. Native import and build return
 observed execution results. For a package of your own, open the standard
 streams as files with `stdlib::io::open` on `/dev/stdout`, `/dev/stderr`,
 and `/dev/stdin` and use `stdlib::io` for regular files;
-`linux.syscalls` is the advanced escape hatch for raw ABI work.
+`syscalls` is the advanced escape hatch for raw ABI work.
 [Typical file I/O](native-package-authoring.md#typical-file-io-stdlibio)
 · [Example catalog](../examples/README.md) · [Native build example](server.md#build-an-existing-native-program)
 

@@ -25,10 +25,9 @@ verifier executables and daemon startup.
    verification tool takes the same `workspace_id` and `expected_revision`.
 2. Call `import_package` with the absolute path of each dependency on the
    server filesystem, dependencies first. `draft/packages/builtin` needs no
-   imports of its own. Stdlib `0.9.1` in `draft/packages/stdlib` resolves its
-   Linux backend through `linux.syscalls` and that package's constants
-   package, so import `draft/packages/linux.syscalls`, then
-   `draft/packages/linux.syscalls.constants`, then `draft/packages/stdlib`.
+   imports of its own. Stdlib `0.9.2` in `draft/packages/stdlib` resolves its
+   Linux backend through `syscalls`, so import `draft/packages/builtin`,
+   then `draft/packages/syscalls`, then `draft/packages/stdlib`.
    The result carries the selected `version`; use that exact string in the pin.
 3. Submit the first `apply_change_set` batch:
    `set_version` for the package version, `pin_dependency` for each
@@ -81,7 +80,7 @@ sequenceDiagram
     participant S as Server workspace
     C->>S: create_package language_version "2.5.8.1.1"
     S-->>C: workspace_id, revision 0
-    C->>S: import_package builtin, linux.syscalls, linux.syscalls.constants, stdlib (absolute paths)
+    C->>S: import_package builtin, syscalls, stdlib (absolute paths)
     S-->>C: snapshot_id, version
     C->>S: apply_change_set rev 0: set_version, pin_dependency, contracts, scalar helpers
     S-->>C: revision 1, identities (helper and contract hashes)
@@ -106,7 +105,7 @@ lost responses and conflicts.
 ## Typical file I/O: stdlib::io
 
 Standard streams and regular files share one dedicated interface — do not
-reach for `linux.syscalls` for either.
+reach for `syscalls` for either.
 
 - **Standard input, standard output, and standard error.** Open the stream
   as a file: call `stdlib::io::open` with the byte path `b"/dev/stdout"`,
@@ -217,8 +216,8 @@ each scenario reports the exact rejection (*observed* on stdlib `0.9.1`):
 - A reopened `b"/dev/stdout"` starts at offset zero like any fresh open:
   in the live run the echoed bytes overwrote the beginning of the output
   file rather than appending after the first write.
-- The `NotRegularFile` boundary is enforced by the `stdlib` `0.9.1` wrapper
-  itself. Its `stdlib::io::open` resolves through raw `linux.syscalls`
+- The `NotRegularFile` boundary is enforced by the `stdlib` `0.9.2` wrapper
+  itself. Its `stdlib::io::open` resolves through raw `syscalls` calls
   (`openat`, `read`, `write`, `lseek`, `close`, `fstat`, `stat` — verified
   from the package dumps), whose `openat` performs no regular-file check;
   the wrapper adds its own check and rejects every non-regular entry with
@@ -229,21 +228,21 @@ The older checked-in examples (0001) write standard output through the
 legacy `builtin.write` interface; new packages use the `stdlib::io` path
 above.
 
-Pin `stdlib` `0.9.1` for file I/O. Its Linux backend is implemented over
-`linux.syscalls` and that package's constants package. Those two are
-stdlib's own dependencies — import `builtin`, then `linux.syscalls`, then
-`linux.syscalls.constants`, then `stdlib`, and pin all four in the
-manifest; caller code still uses `stdlib::io` and never the raw syscalls.
+Pin `stdlib` `0.9.2` for file I/O. Its Linux backend is implemented over
+`syscalls`, which is stdlib's own dependency alongside `builtin` — import
+`builtin`, then `syscalls`, then `stdlib`, and pin the exact imported
+versions in the manifest; pin `syscalls` as well when the package calls it
+directly. Caller code still uses `stdlib::io` and never the raw syscalls.
 The checked-in [Balance Transfer](../examples/0010-balance-transfer/README.md)
 pins exactly this stdlib; the
 [Calculator](../examples/0003-calculator/README.md) additionally pins
-`linux.syscalls` directly because its own `main` reads standard input
+`syscalls` directly because its own `main` reads standard input
 through raw syscalls. Older editions pinned the retired legacy archive
 `stdlib` `0.6.4`, whose only dependency was `builtin`; that archive and
 its builtin-`file_*` backend are gone from the repository and remain
 recoverable from Git history.
 
-`linux.syscalls` is the advanced escape hatch, not the teaching path.
+`syscalls` is the advanced escape hatch, not the teaching path.
 Reach for it when a program needs a syscall the standard interfaces do not
 wrap, manual interruption (`EINTR`) handling, or signal-adjacent ABI work:
 it exposes raw descriptors, negative-errno returns, and per-call retry

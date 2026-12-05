@@ -1,7 +1,0 @@
-[
-{"canonicalDeclaration":{"literal":{"signedValue":"-100","type":"I32"}},"constantHash":"1895f09710f6ee6e47dd7608aed61229242a72f2068f4b58088159f31172774d","name":"linux.syscalls.constants.LINUX_AT_FDCWD"},
-{"canonicalDeclaration":{"literal":{"signedValue":"524288","type":"I32"}},"constantHash":"2c8291cbfc040d1e48f3753b4cb9a9d6a55eb72577973f6d02bf4b6a30231ce0","name":"linux.syscalls.constants.LINUX_O_CLOEXEC"},
-{"canonicalDeclaration":{"literal":{"signedValue":"2048","type":"I32"}},"constantHash":"7b7df8a2c9977b65c50378aa99a7e660601428bcbf7c78091a4a9a6b33ae9eba","name":"linux.syscalls.constants.LINUX_O_NONBLOCK"},
-{"canonicalDeclaration":{"literal":{"signedValue":"256","type":"I32"}},"constantHash":"95d36cc60650795a6a68757ee4389609758213d7a61c295c3ab11c299e81a8ac","name":"linux.syscalls.constants.LINUX_O_NOCTTY"},
-{"canonicalDeclaration":{"literal":{"type":"U16","unsignedValue":"438"}},"constantHash":"9ba77f558e0b4cfc0795dd15cc6e1aed295ea8148aaa26762f83d7f9a0cab5a2","name":"linux.syscalls.constants.LINUX_CREATION_MODE"}
-]
