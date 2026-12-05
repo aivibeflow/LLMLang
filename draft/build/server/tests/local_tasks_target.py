@@ -423,8 +423,160 @@ def author(client, builtin):
                 None => false,
             }
         }"""), *bind("query_cases"),
+        function("cancel_channel_sender",
+                 "async (endpoint: TaskChannelSenderCancelToken, original: TaskCancel, close: Bool) -> I64", """{
+            let mut sender = endpoint;
+            match builtin::task_channel_try_send_cancel_token(&mut sender, builtin::task_cancel_new()) {
+                Ok(()) => (),
+                Err(_) => return -1i64,
+            }
+            let timeout = if close { 60000u32 } else { 1u32 };
+            let returned = match builtin::task_channel_send_cancel_token(&mut sender, original, timeout).await {
+                Err(TaskChannelSendErrorCancelToken::TimedOut(value)) if !close => value,
+                Err(TaskChannelSendErrorCancelToken::Closed(value)) if close => value,
+                _ => return -2i64,
+            };
+            if !builtin::task_cancel_requested(&returned) { return -3i64; }
+            match builtin::task_completion(&returned) {
+                Some(completion) if builtin::task_completion_is_ready(&completion) => 37i64,
+                _ => -4i64,
+            }
+        }"""), *bind("cancel_channel_sender"),
+        function("cancel_channel_receiver",
+                 "async (endpoint: TaskChannelReceiverCancelToken, sending: TaskCancelRef, close: Bool) -> I64", """{
+            let mut receiver = endpoint;
+            let buffered = if close {
+                builtin::task_channel_close_cancel_token(&mut receiver)
+            } else {
+                let completion = match builtin::task_completion(sending) {
+                    Some(completion) => completion,
+                    None => return -1i64,
+                };
+                builtin::task_completion_wait(&completion).await;
+                builtin::task_channel_receive_cancel_token(&mut receiver).await
+            };
+            match buffered {
+                Some(control) if !builtin::task_cancel_requested(&control)
+                    && builtin::task_cancel(&control) => (),
+                _ => return -2i64,
+            }
+            match builtin::task_channel_close_cancel_token(&mut receiver) {
+                None => 41i64,
+                Some(_) => -3i64,
+            }
+        }"""), *bind("cancel_channel_receiver"),
+        function("cancel_channel_case", "(close: Bool) -> Bool", """{
+            let original = builtin::task_cancel_new();
+            let peer = builtin::task_cancel_new();
+            if !builtin::task_cancel(&original) { return false; }
+            match builtin::task_run_cancellable_pair_i64(
+                &original, local_tasks::leaf(23i64), &peer, local_tasks::leaf(29i64)) {
+                Some(pair) if pair.first == None && pair.second == Some(33i64) => (),
+                _ => return false,
+            }
+            let channel = builtin::task_channel_cancel_token();
+            let sending = builtin::task_cancel_new();
+            let receiving = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &sending, local_tasks::cancel_channel_sender(channel.sender, original, close),
+                &receiving, local_tasks::cancel_channel_receiver(channel.receiver, &sending, close)) {
+                Some(pair) => pair.first == Some(37i64) && pair.second == Some(41i64),
+                None => false,
+            }
+        }"""), *bind("cancel_channel_case"),
+        function("cancel_channel_try_case", "() -> Bool", """{
+            let channel = builtin::task_channel_cancel_token();
+            let mut sender = channel.sender;
+            let mut receiver = channel.receiver;
+            match builtin::task_channel_try_send_cancel_token(&mut sender, builtin::task_cancel_new()) {
+                Ok(()) => (),
+                Err(_) => return false,
+            }
+            let owned = builtin::task_cancel_new();
+            if !builtin::task_cancel(&owned) { return false; }
+            let full = match builtin::task_channel_try_send_cancel_token(&mut sender, owned) {
+                Err(TaskChannelTrySendErrorCancelToken::Full(value))
+                    if builtin::task_cancel_requested(&value) => value,
+                _ => return false,
+            };
+            match builtin::task_channel_close_cancel_token(&mut receiver) {
+                Some(buffered) if !builtin::task_cancel_requested(&buffered) => (),
+                _ => return false,
+            }
+            match builtin::task_channel_try_send_cancel_token(&mut sender, full) {
+                Err(TaskChannelTrySendErrorCancelToken::Closed(value)) => builtin::task_cancel_requested(&value),
+                _ => false,
+            }
+        }"""), *bind("cancel_channel_try_case"),
+        function("mutex_update", "async (mutex: TaskMutexI64Ref, expected: I64) -> I64", """{
+            builtin::task_mutex_with_i64(mutex, |value| {
+                if *value != expected { return -1i64; }
+                *value = *value + 1i64;
+                *value
+            }).await
+        }"""), *bind("mutex_update"),
+        function("mutex_cases", "() -> Bool", """{
+            let mutex = builtin::task_mutex_i64(7i64);
+            match builtin::task_run_pair_i64(
+                local_tasks::mutex_update(&mutex, 7i64), local_tasks::mutex_update(&mutex, 8i64)) {
+                Some(pair) if pair.first == 8i64 && pair.second == 9i64 => (),
+                _ => return false,
+            }
+            match builtin::task_run_pair_i64(
+                local_tasks::mutex_update(&mutex, 9i64), local_tasks::mutex_update(&mutex, 10i64)) {
+                Some(pair) => pair.first == 10i64 && pair.second == 11i64,
+                None => false,
+            }
+        }"""), *bind("mutex_cases"),
+        function("condition_waiter", "async (condition: TaskConditionI64Ref) -> I64", """{
+            builtin::task_condition_wait_while_i64(condition, |value| *value == 0i64, |value| {
+                let ready = *value;
+                *value = 0i64;
+                ready
+            }).await
+        }"""), *bind("condition_waiter"),
+        function("condition_publisher",
+                 "async (condition: TaskConditionI64Ref, waiter: TaskCancelRef, cancel: Bool) -> I64", """{
+            let completion = match builtin::task_completion(waiter) {
+                Some(completion) => completion,
+                None => return -1i64,
+            };
+            builtin::task_condition_notify_one_i64(condition);
+            builtin::task_yield().await;
+            if builtin::task_completion_is_ready(&completion) { return -2i64; }
+            if builtin::task_condition_with_i64(condition, |value| {
+                if *value != 0i64 { return -3i64; }
+                *value = 41i64;
+                *value
+            }).await != 41i64 { return -4i64; }
+            if cancel {
+                builtin::task_condition_notify_one_i64(condition);
+                if !builtin::task_cancel(waiter) { return -5i64; }
+            } else {
+                builtin::task_condition_notify_all_i64(condition);
+            }
+            builtin::task_completion_wait(&completion).await;
+            builtin::task_condition_with_i64(condition, |value| *value).await
+        }"""), *bind("condition_publisher"),
+        function("condition_case", "(cancel: Bool) -> Bool", """{
+            let condition = builtin::task_condition_i64(0i64);
+            builtin::task_condition_notify_one_i64(&condition);
+            let waiter = builtin::task_cancel_new();
+            let publisher = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &waiter, local_tasks::condition_waiter(&condition),
+                &publisher, local_tasks::condition_publisher(&condition, &waiter, cancel)) {
+                Some(pair) if cancel => pair.first == None && pair.second == Some(41i64),
+                Some(pair) => pair.first == Some(41i64) && pair.second == Some(0i64),
+                None => false,
+            }
+        }"""), *bind("condition_case"),
         function("main", "() -> ExitStatus", """{
             if !local_tasks::channel_cases() { return 16; }
+            if !local_tasks::cancel_channel_case(false) || !local_tasks::cancel_channel_case(true) { return 23; }
+            if !local_tasks::cancel_channel_try_case() { return 24; }
+            if !local_tasks::mutex_cases() { return 21; }
+            if !local_tasks::condition_case(false) || !local_tasks::condition_case(true) { return 22; }
             if !local_tasks::channel_woken_receiver_case(false)
                 || !local_tasks::channel_woken_receiver_case(true) { return 17; }
             if !local_tasks::cancel_cases() { return 10; }
@@ -488,6 +640,51 @@ def author(client, builtin):
         ],
     ), succeeds=False)
     assert "task channel borrows are direct parameter types" in escaped_endpoint["message"], escaped_endpoint
+    for label, rejected_func, diagnostic in (
+        ("return-mutex-borrow",
+         function("mutex_borrow_escape", "(mutex: TaskMutexI64Ref) -> Option<TaskMutexI64Ref>",
+                  "{ Some(mutex) }"),
+         "task mutex borrows are direct parameter types"),
+        ("return-cancel-channel-borrow",
+         function("cancel_channel_borrow_escape",
+                  "(sender: TaskChannelSenderCancelTokenMut) -> Option<TaskChannelSenderCancelTokenMut>",
+                  "{ Some(sender) }"),
+         "task channel borrows are direct parameter types"),
+        ("return-mutex-payload",
+         function("mutex_payload_escape", "async (mutex: TaskMutexI64Ref) -> I64",
+                  "{ builtin::task_mutex_with_i64(mutex, |value| value).await }"),
+         "task mutex callback must use the scoped parameter only as a dereferenced I64"),
+        ("await-under-mutex",
+         function("mutex_payload_suspension", "async (mutex: TaskMutexI64Ref) -> I64",
+                  "{ builtin::task_mutex_with_i64(mutex, |value| { builtin::task_yield().await; *value }).await }"),
+         "await requires an async function body"),
+        ("return-condition-borrow",
+         function("condition_borrow_escape", "(condition: TaskConditionI64Ref) -> Option<TaskConditionI64Ref>",
+                  "{ Some(condition) }"),
+         "task condition borrows are direct parameter types"),
+        ("escape-condition-predicate",
+         function("condition_predicate_escape", "async (condition: TaskConditionI64Ref) -> I64",
+                  "{ builtin::task_condition_wait_while_i64(condition, |value| { let alias = value; *alias == 0i64 }, |value| *value).await }"),
+         "task condition predicate callback must use the scoped parameter only as a dereferenced I64"),
+        ("escape-condition-consumer",
+         function("condition_consumer_escape", "async (condition: TaskConditionI64Ref) -> I64",
+                  "{ builtin::task_condition_wait_while_i64(condition, |value| *value == 0i64, |value| value).await }"),
+         "task condition consumer callback must use the scoped parameter only as a dereferenced I64"),
+        ("await-in-condition-predicate",
+         function("condition_predicate_suspension", "async (condition: TaskConditionI64Ref) -> I64",
+                  "{ builtin::task_condition_wait_while_i64(condition, |value| { builtin::task_yield().await; *value == 0i64 }, |value| *value).await }"),
+         "await requires an async function body"),
+        ("await-in-condition-consumer",
+         function("condition_consumer_suspension", "async (condition: TaskConditionI64Ref) -> I64",
+                  "{ builtin::task_condition_wait_while_i64(condition, |value| *value == 0i64, |value| { builtin::task_yield().await; *value }).await }"),
+         "await requires an async function body"),
+    ):
+        rejected = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], edited["revision"], label, [
+                {**rejected_func, "provided_contract": edited["identities"]["plain"]},
+            ],
+        ), succeeds=False)
+        assert diagnostic in rejected["message"], rejected
     evidence = client.call("verify_workspace", scope(edited))["report"]["report"]
     tasks = {row["primitive"]: row for row in evidence["primitive_boundaries"] if row["primitive"].startswith("builtin__task_")}
     assert set(tasks) == {
@@ -501,45 +698,152 @@ def author(client, builtin):
         "builtin__task_channel_i64", "builtin__task_channel_send_i64",
         "builtin__task_channel_receive_i64", "builtin__task_channel_close_i64",
         "builtin__task_channel_receive_for_i64",
+        "builtin__task_channel_cancel_token", "builtin__task_channel_send_cancel_token",
+        "builtin__task_channel_try_send_cancel_token",
+        "builtin__task_channel_receive_cancel_token", "builtin__task_channel_close_cancel_token",
+        "builtin__task_mutex_i64", "builtin__task_mutex_with_i64",
+        "builtin__task_condition_i64", "builtin__task_condition_with_i64",
+        "builtin__task_condition_wait_while_i64", "builtin__task_condition_notify_all_i64",
+        "builtin__task_condition_notify_one_i64",
     }, tasks
     assert all(row["status"] == "ASSUMED" and row["calls"] for row in tasks.values())
+    assert all(tasks[name]["primitive_contract"]["blocks_current_thread"] is False for name in (
+        "builtin__task_mutex_with_i64", "builtin__task_condition_wait_while_i64",
+    ))
+    builtin_workspace = client.call("open_workspace", {"snapshot_id": builtin["snapshot_id"]})
+    for operation, signature, arguments in (
+        ("task_mutex_with_i64", "async (mutex: TaskMutexI64Ref, callback: TaskMutexAccessI64) -> I64",
+         "mutex, callback"),
+        ("task_condition_wait_while_i64",
+         "async (condition: TaskConditionI64Ref, predicate: TaskConditionPredicateI64, consume: TaskConditionAccessI64) -> I64",
+         "condition, predicate, consume"),
+        ("task_condition_notify_one_i64", "(condition: TaskConditionI64Ref) -> Unit", "condition"),
+        ("task_channel_send_cancel_token",
+         "async (sender: TaskChannelSenderCancelTokenMut, value: TaskCancel, timeout_ms: U32) -> Result<Unit,TaskChannelSendErrorCancelToken>",
+         "sender, value, timeout_ms"),
+        ("task_channel_try_send_cancel_token",
+         "(sender: TaskChannelSenderCancelTokenMut, value: TaskCancel) -> Result<Unit,TaskChannelTrySendErrorCancelToken>",
+         "sender, value"),
+    ):
+        primitive = f"builtin__{operation}"
+        portable = client.call("apply_change_set", apply_request(
+            builtin_workspace["workspace_id"], builtin_workspace["revision"], f"portable-{operation}", [
+                {"op": "put_function", "id": f"portable_{operation}", "signature": signature,
+                 "canonical_body": f"{{ {primitive}({arguments}) }}",
+                 "provided_contract": tasks[primitive]["contract_hash"]},
+            ],
+        ), succeeds=False)
+        assert "requires its exact registered Linux x86-64 declaration" in portable["message"], portable
     return client.call("commit_workspace", scope(edited))
 
 
-def reject_movable_channel(client, builtin):
-    workspace = client.call("create_package", {"name": "movable_channel_refusal", "language_version": EDITION})
-    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "movable-channel", [
-        {"op": "set_version", "version": "1", "expected_version": None},
-        {"op": "put_contract", "id": "plain", "rules": []},
-        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
-        function("transfer", "async (endpoint: TaskChannelSenderI64) -> I64", """{
+def reject_movable_task_resources(client, builtin):
+    for resource, signature, body, setup, argument in (
+        ("channel", "async (endpoint: TaskChannelSenderI64) -> I64", """{
             let mut sender = endpoint;
             builtin::task_switch_worker().await;
             match builtin::task_channel_send_i64(&mut sender, 1i64, 0u32).await {
                 Ok(()) => 1i64,
                 Err(_) => 0i64,
             }
-        }"""), *bind("transfer"),
+        }""", "let channel = builtin::task_channel_i64();", "channel.sender"),
+        ("cancel_channel", "async (endpoint: TaskChannelSenderCancelToken) -> I64", """{
+            let mut sender = endpoint;
+            builtin::task_switch_worker().await;
+            match builtin::task_channel_send_cancel_token(&mut sender, builtin::task_cancel_new(), 0u32).await {
+                Ok(()) => 1i64,
+                Err(_) => 0i64,
+            }
+        }""", "let channel = builtin::task_channel_cancel_token();", "channel.sender"),
+        ("mutex", "async (mutex: TaskMutexI64) -> I64", """{
+            builtin::task_switch_worker().await;
+            builtin::task_mutex_with_i64(&mutex, |value| *value).await
+        }""", "let mutex = builtin::task_mutex_i64(11i64);", "mutex"),
+        ("condition", "async (condition: TaskConditionI64) -> I64", """{
+            builtin::task_switch_worker().await;
+            builtin::task_condition_with_i64(&condition, |value| *value).await
+        }""", "let condition = builtin::task_condition_i64(11i64);", "condition"),
+    ):
+        name = f"movable_{resource}_refusal"
+        workspace = client.call("create_package", {"name": name, "language_version": EDITION})
+        edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+            function("transfer", signature, body), *bind("transfer"),
+            function("main", "() -> ExitStatus", f"""{{
+                {setup}
+                builtin::task_run_movable_i64({name}::transfer({argument}));
+                0
+            }}"""), *bind("main"),
+        ]))
+        refused = client.call("commit_workspace", scope(edited))
+        rejected = client.call("build_package", {
+            "snapshot_id": refused["snapshot_id"], "target": "linux-x86_64",
+        }, succeeds=False)
+        assert rejected["code"] == "BuildFailed" and "cannot be sent between threads safely" in rejected["message"], rejected
+
+
+def reject_condition_predicate_write(client, builtin):
+    name = "condition_readonly_refusal"
+    workspace = client.call("create_package", {"name": name, "language_version": EDITION})
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+        function("write", "async (condition: TaskConditionI64Ref) -> I64", """{
+            builtin::task_condition_wait_while_i64(condition, |value| { *value = 1i64; false }, |value| *value).await
+        }"""), *bind("write"),
         function("main", "() -> ExitStatus", """{
-            let channel = builtin::task_channel_i64();
-            builtin::task_run_movable_i64(movable_channel_refusal::transfer(channel.sender));
+            let condition = builtin::task_condition_i64(0i64);
+            builtin::task_run_pair_i64(condition_readonly_refusal::write(&condition), condition_readonly_refusal::write(&condition));
             0
         }"""), *bind("main"),
     ]))
-    refused = client.call("commit_workspace", scope(edited))
+    snapshot = client.call("commit_workspace", scope(edited))
     rejected = client.call("build_package", {
-        "snapshot_id": refused["snapshot_id"], "target": "linux-x86_64",
+        "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
     }, succeeds=False)
-    assert rejected["code"] == "BuildFailed" and "cannot be sent between threads safely" in rejected["message"], rejected
+    assert rejected["code"] == "BuildFailed" and "cannot assign to `*value`" in rejected["message"], rejected
+
+
+def reject_moved_channel_control(client, builtin):
+    name = "cancel_channel_move_refusal"
+    workspace = client.call("create_package", {"name": name, "language_version": EDITION})
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+        function("reuse", "async (endpoint: TaskChannelSenderCancelToken) -> I64", """{
+            let mut sender = endpoint;
+            let control = builtin::task_cancel_new();
+            let _ = builtin::task_channel_try_send_cancel_token(&mut sender, control);
+            if builtin::task_cancel_requested(&control) { 1i64 } else { 0i64 }
+        }"""), *bind("reuse"),
+        function("leaf", "async () -> I64", "{ 0i64 }"), *bind("leaf"),
+        function("main", "() -> ExitStatus", """{
+            let channel = builtin::task_channel_cancel_token();
+            builtin::task_run_pair_i64(cancel_channel_move_refusal::reuse(channel.sender), cancel_channel_move_refusal::leaf());
+            0
+        }"""), *bind("main"),
+    ]))
+    snapshot = client.call("commit_workspace", scope(edited))
+    rejected = client.call("build_package", {
+        "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
+    }, succeeds=False)
+    assert rejected["code"] == "BuildFailed" and "borrow of moved value: `control`" in rejected["message"], rejected
 
 
 def check_local_tasks(executable, root, python):
     with server(executable, root / "local-tasks", python) as client:
         builtin = publish(
             client.call, host_threads=True, libc=True, stackless_handoff=True, local_channel=True,
+            local_mutex=True, local_condition=True, local_cancel_channel=True,
         )
         app = author(client, builtin)
-        reject_movable_channel(client, builtin)
+        reject_movable_task_resources(client, builtin)
+        reject_condition_predicate_write(client, builtin)
+        reject_moved_channel_control(client, builtin)
     paths = [Path(snapshot["package_path"]) for snapshot in (builtin, app)]
     originals = [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
                  for package in paths]

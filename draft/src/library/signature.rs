@@ -450,15 +450,24 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
     }
 
     fn channel_borrow(kind: &str) -> bool {
-        matches!(kind, "TaskChannelSenderI64Mut" | "TaskChannelReceiverI64Mut")
+        matches!(kind, "TaskChannelSenderI64Mut" | "TaskChannelReceiverI64Mut"
+            | "TaskChannelSenderCancelTokenMut" | "TaskChannelReceiverCancelTokenMut")
     }
 
-    fn contains_channel_borrow(kind: &Value) -> bool {
+    fn mutex_borrow(kind: &str) -> bool {
+        kind == "TaskMutexI64Ref"
+    }
+
+    fn condition_borrow(kind: &str) -> bool {
+        kind == "TaskConditionI64Ref"
+    }
+
+    fn contains_local_task_borrow(kind: &Value, is_borrow: fn(&str) -> bool) -> bool {
         match kind {
             Value::String(name) => name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
-                .any(channel_borrow),
-            Value::Array(values) => values.iter().any(contains_channel_borrow),
-            Value::Object(fields) => fields.values().any(contains_channel_borrow),
+                .any(is_borrow),
+            Value::Array(values) => values.iter().any(|kind| contains_local_task_borrow(kind, is_borrow)),
+            Value::Object(fields) => fields.values().any(|kind| contains_local_task_borrow(kind, is_borrow)),
             _ => false,
         }
     }
@@ -624,13 +633,19 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
     {
         return Err(invalid("movable fiber cancellation request borrows are synchronous parameter types"));
     }
-    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        && (contains_channel_borrow(&typed["result"]) || parameters.iter().any(|parameter| {
-            let kind = &parameter["type"];
-            contains_channel_borrow(kind) && !kind.as_str().is_some_and(channel_borrow)
-        }))
-    {
-        return Err(invalid("task channel borrows are direct parameter types"));
+    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        for (is_borrow, name) in [
+            (channel_borrow as fn(&str) -> bool, "task channel"),
+            (mutex_borrow, "task mutex"),
+            (condition_borrow, "task condition"),
+        ] {
+            if contains_local_task_borrow(&typed["result"], is_borrow) || parameters.iter().any(|parameter| {
+                let kind = &parameter["type"];
+                contains_local_task_borrow(kind, is_borrow) && !kind.as_str().is_some_and(is_borrow)
+            }) {
+                return Err(invalid(format!("{name} borrows are direct parameter types")));
+            }
+        }
     }
     if matches!(typed["result"].as_str().and_then(|name| super::atomic_type(&manifest.language_version, name)),
         Some((super::AtomicType::Borrow, _))
