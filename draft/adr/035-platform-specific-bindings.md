@@ -81,7 +81,7 @@ flowchart TD
 ```
 
 The same selection applies to public entry points and calls through public
-interfaces. For example, bindings for `linux.syscalls.write` can share one
+interfaces. For example, bindings for `syscalls.write` can share one
 interface revision and one kernel version while selecting these providers:
 
 | `platform` | Selected provider's syscall number |
@@ -141,7 +141,7 @@ version pin.
   the empty-platform row on a target that lacks an exact match.
 - Reject missing and incompatible selections. Check that an incompatible exact
   selection produces an error even when a portable row exists.
-- Resolve `linux.syscalls.write` for two targets from the same source snapshot
+- Resolve `syscalls.write` for two targets from the same source snapshot
   and verify that each build records its selected callee and target ABI.
 - Cross-build with a host and target of different architectures. Confirm that
   a direct call retains the same callee and an interface call selects the

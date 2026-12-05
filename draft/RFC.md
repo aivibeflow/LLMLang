@@ -556,7 +556,7 @@ with its completed prefix length. Both operations borrow an owned regular
 file.
 
 The hosted Linux x86-64 `stdlib` 0.7.0 binds all seven operations to
-LLMLang bodies. The implementation uses the existing `linux.syscalls`
+LLMLang bodies. The implementation uses the existing `syscalls`
 bindings through the common syscall primitive and translates kernel errors
 into portable results. A target-bound `stdlib.File` structure owns the
 descriptor and releases it through its synchronous cleanup operation.
@@ -603,6 +603,16 @@ for signatures. A missing pair
 produces `MissingDependency` even if another version contains the required
 implementations. Dependency resolution has no
 snapshot-ID lookup, range matching, or latest-version fallback.
+
+The registered system packages have since been consolidated: the
+historical `linux.syscalls` `v6.12-6` package from edition `1.5.7.0.0`
+and the `linux.syscalls.constants` `1.0.0` package from edition
+`2.5.8.1.1` were merged into `syscalls` `v6.12-6` published in edition
+`2.5.8.1.1`, combining the `syscalls.<op>` interfaces with the
+`syscalls.LINUX_*` constants. `stdlib` `0.9.2` pins `builtin` `0.3.5`
+and `syscalls` `v6.12-6`. The server still resolves the historical
+`linux.syscalls` name for the whitelisted legacy pins `v6.12-2`,
+`v6.12-5`, and `v6.12-6` as the upgrade path.
 
 `pin_dependency` takes `name` and `version` strings and a required
 `expected_version` field. Null requires absence and a string must match
@@ -1158,7 +1168,7 @@ boundary supplies no claim of proved conformance.
 
 The toolchain embeds a syscall contract registry alongside the
 compiler primitive registry. The syscall registry describes the 358 native
-operations in the Linux v6.12 `linux.syscalls` catalog after resolution of their
+operations in the Linux v6.12 `syscalls` catalog after resolution of their
 ordinary call to `builtin::syscall`. A package cannot authorize its own
 boundary facts. Existing provider and consumer SPG identities keep
 their meaning and remain usable. The native source boundary is the
@@ -1300,7 +1310,7 @@ kind, fields, key, and hashing. It does not add integer operations
 on `AbiResult` to either scalar proof backend.
 
 The server follows the resolved call compatibility graph. It collects
-reachable wrappers owned by `linux.syscalls`, including unbound
+reachable wrappers owned by `syscalls`, including unbound
 implementations in a provider workspace. A recorded entry must match
 the wrapper and its provided contract, the decoded syscall number
 and signature, and the single resolved raw syscall call with its

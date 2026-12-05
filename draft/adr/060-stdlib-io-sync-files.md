@@ -117,7 +117,7 @@ file.
 ## Implementation and validation
 
 The hosted Linux x86-64 source implementation in `stdlib` 0.7.0 binds all
-seven operations to LLMLang bodies. It uses `linux.syscalls` for opening,
+seven operations to LLMLang bodies. It uses `syscalls` for opening,
 metadata, transfer, seeking, and closing. The raw syscall return is decoded
 at the library boundary. A target-bound `stdlib.File` structure owns
 the live descriptor. Its resource declaration controls construction and

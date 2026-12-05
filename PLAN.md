@@ -460,7 +460,7 @@ The [§8.2 Linux syscall package implementation plan](#82-linux-syscall-package-
 
 ### 5.3.1 Implement glibc in LLMLang
 
-**Goal** — implement the GNU C Library in LLMLang for Linux, starting with Linux x86-64 and the System V C ABI. Implement library behavior in LLMLang and use `linux.syscalls` for kernel access. Document any low-level adapters used for entry points or machine-specific operations. The portable POSIX layer backed by system libraries is a separate LLMLang profile. A pinned glibc release defines the full compatibility target. The initial integration uses the shared record layout and native thread substrate with an independently built C client. [libc implementation plan](plan-libc.md) · [Linux syscall package plan, §8.2](#82-linux-syscall-package-implementation-plan) · [RT-10 POSIX architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md) · [GNU C Library manual](https://sourceware.org/glibc/manual/latest/html_node/)
+**Goal** — implement the GNU C Library in LLMLang for Linux, starting with Linux x86-64 and the System V C ABI. Implement library behavior in LLMLang and use `syscalls` for kernel access. Document any low-level adapters used for entry points or machine-specific operations. The portable POSIX layer backed by system libraries is a separate LLMLang profile. A pinned glibc release defines the full compatibility target. The initial integration uses the shared record layout and native thread substrate with an independently built C client. [libc implementation plan](plan-libc.md) · [Linux syscall package plan, §8.2](#82-linux-syscall-package-implementation-plan) · [RT-10 POSIX architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md) · [GNU C Library manual](https://sourceware.org/glibc/manual/latest/html_node/)
 
 #### Function groups and end-to-end examples
 
@@ -484,7 +484,7 @@ The diagram follows a call from C. Memory and string algorithms can run entirely
 flowchart LR
     C["C application"] --> A["Public C headers and target ABI"]
     A --> L["GNU libc functions implemented in LLMLang"]
-    L --> S["linux.syscalls for kernel access"]
+    L --> S["syscalls for kernel access"]
     S --> K["Linux x86-64 kernel"]
 ```
 
@@ -986,7 +986,7 @@ Full self-hosting, additional dialects, semantic Git merge, broader native ABI s
 
 ## 8.2 Linux syscall package implementation plan
 
-The LLMLang `linux.syscalls` package must cover every native Linux x86-64 ABI syscall for a pinned kernel revision. Applications import typed operations with public contracts. The Toolchain binds them to a concrete provider at build time. AArch64, RV64, x32 and the 32-bit compatibility ABI are outside this roadmap.
+The LLMLang `syscalls` package must cover every native Linux x86-64 ABI syscall for a pinned kernel revision. Applications import typed operations with public contracts. The Toolchain binds them to a concrete provider at build time. AArch64, RV64, x32 and the 32-bit compatibility ABI are outside this roadmap.
 
 <a name="syscall-baseline-and-binding"></a>
 

@@ -25,7 +25,6 @@ from syscall_file_abi_target import check_syscall_file_abi
 DRAFT = Path(__file__).resolve().parents[3]
 EXAMPLES = DRAFT / "examples"
 PACKAGES = DRAFT / "packages"
-LINUX_CONSTANTS = PACKAGES / "linux.syscalls.constants"
 NATIVE_EXPORT = re.compile(r"pub unsafe fn llmlang_syscall_(\w+)__[0-9a-f]{64}\s*\(")
 FILE_LIMIT = 4096
 CLI_CASES = (
@@ -570,8 +569,8 @@ def check_native_edits(client, snapshot, main, before, callee):
 
 
 def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, exports):
-    read = exports["linux.syscalls.read"]
-    write = exports["linux.syscalls.write"]
+    read = exports["syscalls.read"]
+    write = exports["syscalls.write"]
     workspace = client.call("open_workspace", {"snapshot_id": syscall_snapshot})
     report = client.call("verify_workspace", scope(workspace))["report"]["report"]
     assert report["status"] == "ASSUMPTIONS_RECORDED", report["status"]
@@ -638,7 +637,7 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     syscall_version = workspace["version"]
 
     def rebind(version, predicate, name="write"):
-        interface = f"linux.syscalls.{name}"
+        interface = f"syscalls.{name}"
         implementation = exports[interface]
         return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, version, [
             {"op": "set_version", "version": version, "expected_version": syscall_version},
@@ -678,8 +677,8 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     valid = rebind("v6.12-recorded-domain", "abi_result_range(-4095, 2147479552)")
     committed = client.call("commit_workspace", scope(valid))
     repinned = client.call("apply_change_set", apply_request(hello["workspace_id"], 0, "domain-pin", [
-        {"op": "pin_dependency", "name": "linux.syscalls", "version": committed["version"],
-         "expected_version": hello["manifest"]["dependencies"]["linux.syscalls"]},
+        {"op": "pin_dependency", "name": "syscalls", "version": committed["version"],
+         "expected_version": hello["manifest"]["dependencies"]["syscalls"]},
     ]))
     report = client.call("verify_workspace", scope(repinned))["report"]["report"]
     assert report["status"] == "ASSUMPTIONS_RECORDED", report
@@ -693,9 +692,9 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
 def check_syscall_words(artifact, exports, directory):
     source = Path(directory, "syscall-words.rs")
     source.write_text(f"""
-use llmlang_native::{{{exports['linux.syscalls.read']} as read, {exports['linux.syscalls.write']} as write}};
-use llmlang_native::{{{exports['linux.syscalls.getpid']} as getpid,
-    {exports['linux.syscalls.gettid']} as gettid, {exports['linux.syscalls.getpriority']} as getpriority}};
+use llmlang_native::{{{exports['syscalls.read']} as read, {exports['syscalls.write']} as write}};
+use llmlang_native::{{{exports['syscalls.getpid']} as getpid,
+    {exports['syscalls.gettid']} as gettid, {exports['syscalls.getpriority']} as getpriority}};
 use std::{{fs::File, os::fd::AsRawFd}};
 
 fn main() {{
@@ -755,7 +754,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -786,8 +785,9 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 
 
 def check_linux_io_constants(client):
-    companion = client.call("import_package", {"path": str(LINUX_CONSTANTS)})
-    assert companion["version"] == "1.0.0", companion
+    package = PACKAGES / "syscalls"
+    imported = client.call("import_package", {"path": str(package)})
+    assert imported["version"] == "v6.12-6", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
@@ -795,17 +795,17 @@ def check_linux_io_constants(client):
         "LINUX_O_NOCTTY": {"type": "I32", "signedValue": str(0o400)},
         "LINUX_CREATION_MODE": {"type": "U16", "unsignedValue": str(0o666)},
     }
-    linux_rows = json.loads((LINUX_CONSTANTS / "constants.json").read_text())
-    assert {row["name"]: row["canonicalDeclaration"] for row in linux_rows} == {
-        f"linux.syscalls.constants.{name}": {"literal": declaration}
+    syscall_rows = json.loads((package / "constants.json").read_text())
+    assert {row["name"]: row["canonicalDeclaration"] for row in syscall_rows} == {
+        f"syscalls.{name}": {"literal": declaration}
         for name, declaration in expected_literals.items()
     }
-    return companion["version"], linux_rows
+    return imported["version"], syscall_rows
 
 
 def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdlib"):
     package_enums = (package / "constants.json").is_file()
-    companion_version, linux_rows = check_linux_io_constants(client) if package_enums else (None, ())
+    syscalls_pin, syscall_constants = check_linux_io_constants(client) if package_enums else (None, ())
     snapshot = client.call("import_package", {"path": str(package)})
     built = client.call("build_package", {
         "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
@@ -816,7 +816,7 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
     source = capture.read_text()
     assert "mod llmlang_io" not in source
     assert ("pub enum IoError" not in source) == package_enums
-    for row in linux_rows:
+    for row in syscall_constants:
         assert f"pub const Constant_{row['constantHash']}" in source, row["name"]
     for syscall in ("openat", "fstat", "stat", "read", "write", "lseek", "close"):
         assert f"llmlang_syscall_{syscall}__" in source, syscall
@@ -834,7 +834,9 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
         assert set(aliases) == {"File", "OpenOptions", "TransferError"}
         manifest = json.loads((package / "manifest.json").read_text())
         assert manifest["profile"] == "llmlang.spg.tables.v14", manifest
-        assert manifest["dependencies"]["linux.syscalls.constants"] == companion_version, manifest
+        assert manifest["dependencies"]["syscalls"] == syscalls_pin, manifest
+        assert "linux.syscalls" not in manifest["dependencies"], manifest
+        assert "linux.syscalls.constants" not in manifest["dependencies"], manifest
         constant_rows = json.loads(constants.read_text())
         assert {row["name"] for row in constant_rows} == {f"stdlib.{name}" for name in enum_names}
         assert all("enumeration" in row["canonicalDeclaration"] for row in constant_rows), constant_rows
@@ -909,7 +911,7 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
                    check=True, timeout=10)
     check_stdlib_io_consumers(client, work, snapshot["version"], "2.5.8.1.1")
     from resource_ownership_target import check_resource_ownership
-    syscalls_version = json.loads((package / "manifest.json").read_text())["dependencies"]["linux.syscalls"]
+    syscalls_version = json.loads((package / "manifest.json").read_text())["dependencies"]["syscalls"]
     check_resource_ownership(client, snapshot["version"], syscalls_version, package_enums)
     if package_enums:
         check_enum_rejections(client, snapshot["version"])
@@ -1369,11 +1371,11 @@ def exercise(executable, directory, qemu=None, suite="all"):
     os.environ["TMPDIR"] = str(compile_tmp)
 
     builtin = PACKAGES / "builtin"
-    dependency = PACKAGES / "linux.syscalls"
+    dependency = PACKAGES / "syscalls"
     stdlib = PACKAGES / "stdlib"
     original_dependencies = {
         path: read_package(path)
-        for path in (builtin, dependency, LINUX_CONSTANTS, stdlib)
+        for path in (builtin, dependency, stdlib)
     }
     state = Path(directory, "state")
     unavailable_python = Path(directory, "unavailable-python")
@@ -1394,15 +1396,15 @@ def exercise(executable, directory, qemu=None, suite="all"):
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         run_timing.scenario(check_libm, client, directory, qemu)
-        # Stdlib 0.9.1 resolves its Linux backend through the constants
-        # package, so register it before stdlib in the import sequence below.
-        client.call("import_package", {"path": str(LINUX_CONSTANTS)})
-        new_edition = {stdlib, echo_args, calculator, balance_transfer}
+        # Stdlib 0.9.2 resolves its Linux backend through the merged syscalls
+        # package, which the import loop below registers right before stdlib.
+        new_edition = {stdlib, dependency, echo_args, calculator, syscall_hello,
+                       balance_transfer, *programs}
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
             before = read_package(package)
             manifest = json.loads(before["manifest.json"])
-            expected_profile = "llmlang.spg.tables.v14" if package == stdlib \
+            expected_profile = "llmlang.spg.tables.v14" if package in (stdlib, dependency) \
                 else "llmlang.spg.tables.v11"
             assert manifest["profile"] == expected_profile, package
             assert manifest["language_version"] == ("2.5.8.1.1" if package in new_edition
@@ -1468,13 +1470,14 @@ def exercise(executable, directory, qemu=None, suite="all"):
                            for row in raw_functions)
                 assert all("builtin__" not in row["canonicalBody"] for row in raw_functions)
                 obligations = json.loads((package / "verification_obligations.json").read_bytes())
-                assert {row["callerImplHash"] for row in obligations
+                calls = [row for row in obligations if row["kind"] == "call_compatibility"]
+                assert {row["callerImplHash"] for row in calls
                         if row["calleeImplHash"] == syscall_impl} == {
                     row["implHash"] for row in raw_functions}
                 builtin_trap = builtin_exports["builtin.trap"]
                 restorer, = (row["implHash"] for row in raw_functions
                              if "builtin::trap()" in row["canonicalBody"])
-                extra, = (row for row in obligations if row["calleeImplHash"] != syscall_impl)
+                extra, = (row for row in calls if row["calleeImplHash"] != syscall_impl)
                 assert (extra["callerImplHash"], extra["calleeImplHash"]) == (restorer, builtin_trap)
                 assert artifact.suffix == ".rlib"
                 assert len(generated) == 355
@@ -1485,7 +1488,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
 
             if package == stdlib:
                 assert artifact.suffix == ".rlib"
-                # Stdlib 0.9.1 carries real LLMLang sources: its rlib compiles
+                # Stdlib 0.9.2 carries real LLMLang sources: its rlib compiles
                 # the io wrappers and reaches builtin helpers, unlike the
                 # retired 0.6.4 passthrough archive. The deep generated-source,
                 # fault-injection, and consumer checks run in
@@ -1549,7 +1552,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 check_native_edits(client, imported["snapshot_id"], main, before,
                                    builtin_exports["builtin.write"])
             elif package == syscall_hello:
-                assert callee_pins == {linux_exports["linux.syscalls.write"], source_exports["builtin.len"]}
+                assert callee_pins == {linux_exports["syscalls.write"], source_exports["builtin.len"]}
                 run_timing.scenario(check_syscall_contracts, client, syscall_snapshot, imported["snapshot_id"], main, linux_exports)
             if package in (hello, syscall_hello):
                 assert execute(artifact) == (0, b"Hello, world!\n")
@@ -1577,7 +1580,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert len(local_calls) == 3 and main["implHash"] not in local_calls
                 run_timing.scenario(check_balance_transfer, artifact)
             elif package.name == "0004-syscall-echo":
-                read_impl = linux_exports["linux.syscalls.read"]
+                read_impl = linux_exports["syscalls.read"]
                 wrapper = next(link for link in main_object["outgoing"]
                                if link["relation"] == "Callee"
                                and link["uri"].rsplit("/", 1)[-1].replace("%3A", ":") == read_impl)

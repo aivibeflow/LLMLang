@@ -21,21 +21,21 @@ def check_resource_ownership(client, stdlib_version, syscalls_version, package_e
     acquire = """
         let acquired = resource::acquire(
             record::stdlib::File { access: 0u8 },
-            unsafe { linux::syscalls::openat(-100i32, c"/dev/null", 0i32, 0u16) },
+            unsafe { syscalls::openat(-100i32, c"/dev/null", 0i32, 0u16) },
         );
     """
     cases = [
         ("raw-scalar", "let forged = record::stdlib::File { fd: 3i32, access: 0u8 };",
          "resource::acquire", "apply"),
         ("invented-acquisition", acquire.replace(
-            'linux::syscalls::openat(-100i32, c"/dev/null", 0i32, 0u16)', "3i32"),
+            'syscalls::openat(-100i32, c"/dev/null", 0i32, 0u16)', "3i32"),
          "direct unsafe openat", "apply"),
         ("implicit-call", open_file + "stdlib::File::dispose(&mut file);",
          "resource cleanup is called only by destruction", "apply"),
         ("raw-write", open_file + "file.fd = 3i32;", "private", "build"),
         ("foreign-acquisition", acquire, "__llmlang_resource_acquire", "build"),
         ("foreign-release", open_file + "resource::release(&mut file, |fd| unsafe {"
-         " linux::syscalls::close(fd) });", "__llmlang_resource_release", "build"),
+         " syscalls::close(fd) });", "__llmlang_resource_release", "build"),
         ("numeric-read", open_file + "if resource::get(&file) < 0 { return 2; }", "", "ok"),
     ]
     for label, fragment, diagnostic, stage in cases:
@@ -46,7 +46,7 @@ def check_resource_ownership(client, stdlib_version, syscalls_version, package_e
         operations = [
             version(label), PLAIN,
             {"op": "pin_dependency", "name": "stdlib", "version": stdlib_version, "expected_version": None},
-            {"op": "pin_dependency", "name": "linux.syscalls", "version": syscalls_version, "expected_version": None},
+            {"op": "pin_dependency", "name": "syscalls", "version": syscalls_version, "expected_version": None},
             {**function("main", "() -> ExitStatus", "{" + fragment + "0}"), "arch": "x86_64", "os": "linux"},
             *publish_as("main"),
         ]

@@ -59,6 +59,16 @@ use their own edition for signatures. A consumer of
 a new-edition package can reach the same legacy system packages through
 its dependencies. Other cross-edition edges require a separate profile.
 
+The registered system packages have since been consolidated: the
+historical `linux.syscalls` `v6.12-6` package from edition `1.5.7.0.0`
+and the `linux.syscalls.constants` `1.0.0` package from edition
+`2.5.8.1.1` were merged into `syscalls` `v6.12-6` published in edition
+`2.5.8.1.1`, combining the `syscalls.<op>` interfaces with the
+`syscalls.LINUX_*` constants. `stdlib` `0.9.2` pins `builtin` `0.3.5`
+and `syscalls` `v6.12-6`. The server continues to resolve the
+historical `linux.syscalls` name for the whitelisted legacy pins
+`v6.12-2`, `v6.12-5`, and `v6.12-6` as the upgrade path.
+
 
 After version resolution, qualified calls select an interface, its
 required contract, and an implementation binding for the build target.

@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 DRAFT = Path(__file__).resolve().parents[3]
-PACKAGE = DRAFT / "packages/linux.syscalls"
+PACKAGE = DRAFT / "packages/syscalls"
 REGISTRY = DRAFT / "src/server/syscall_contracts.json"
 KERNEL = "adc218676eef25575469234709c2d87185ca223a"
 KERNEL_TABLE_SHA256 = "980ce3115028c71c5618e7864d262017bde8103bcfe7b413147a14fd312c92ac"
@@ -156,9 +156,9 @@ def check_coverage(registry, kernel_table=None):
             if (binding["arch"], binding["os"]) != ("x86_64", "linux"):
                 raise ValueError(f"{impl}: wrong binding target")
             interface = interfaces[binding["interfaceHash"]]["name"]
-            if not interface.startswith("linux.syscalls."):
+            if not interface.startswith("syscalls."):
                 raise ValueError(f"{impl}: wrong interface owner")
-            name = interface.removeprefix("linux.syscalls.")
+            name = interface.removeprefix("syscalls.")
         if number in numbers or name in names:
             raise ValueError(f"{name}: duplicate catalog name or number {number}")
         numbers[number] = impl

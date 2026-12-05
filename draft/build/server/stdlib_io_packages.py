@@ -1,4 +1,4 @@
-"""Publish the Linux x86-64 stdlib.io package or its syscall constants dependency."""
+"""Publish the Linux x86-64 stdlib.io package over the merged syscalls package."""
 
 import argparse
 import json
@@ -9,13 +9,10 @@ from mcp_client import connect
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.1"
-CONSTANTS_PACKAGE = "linux.syscalls.constants"
-CONSTANTS_VERSION = "1.0.0"
+VERSION = "0.9.2"
 DEPENDENCIES = {
     "builtin": "0.3.5",
-    "linux.syscalls": "v6.12-6",
-    CONSTANTS_PACKAGE: CONSTANTS_VERSION,
+    "syscalls": "v6.12-6",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
@@ -50,7 +47,7 @@ def open_body():
         -36i64 => constant::stdlib::IoError::InvalidInput,
         -6i64 => {
             let mut metadata = [0u64; 18];
-            let status = unsafe { linux::syscalls::stat(native_path, &mut metadata) };
+            let status = unsafe { syscalls::stat(native_path, &mut metadata) };
             if status == 0 && metadata[3] & 0o170000u64 != 0o100000u64 {
                 constant::stdlib::IoError::NotRegularFile
             } else {
@@ -80,16 +77,16 @@ def open_body():
     }};
     let truncate = if options.truncate {{ 512i32 }} else {{ 0i32 }};
     let append = if options.append {{ 1024i32 }} else {{ 0i32 }};
-    let flags = constant::linux::syscalls::constants::LINUX_O_CLOEXEC
-        | constant::linux::syscalls::constants::LINUX_O_NONBLOCK
-        | constant::linux::syscalls::constants::LINUX_O_NOCTTY | access_mode | creation | truncate | append;
+    let flags = constant::syscalls::LINUX_O_CLOEXEC
+        | constant::syscalls::LINUX_O_NONBLOCK
+        | constant::syscalls::LINUX_O_NOCTTY | access_mode | creation | truncate | append;
     let file = match resource::acquire(
         record::stdlib::File {{ access: options.access }},
-        unsafe {{ linux::syscalls::openat(
-            constant::linux::syscalls::constants::LINUX_AT_FDCWD,
+        unsafe {{ syscalls::openat(
+            constant::syscalls::LINUX_AT_FDCWD,
             native_path,
             flags,
-            constant::linux::syscalls::constants::LINUX_CREATION_MODE
+            constant::syscalls::LINUX_CREATION_MODE
         ) }},
     ) {{
         Ok(file) => file,
@@ -97,7 +94,7 @@ def open_body():
     }};
     let mut metadata = [0u64; 18];
     let status = unsafe {{
-        linux::syscalls::fstat(resource::get(&file) as U32, &mut metadata)
+        syscalls::fstat(resource::get(&file) as U32, &mut metadata)
     }} as I64;
     if status < 0i64 {{
         return Err({error_mapping('status')});
@@ -121,7 +118,7 @@ def bodies():
     let count = builtin::len(dst);
     if count == 0 {{ return Ok(constant::stdlib::ReadOutcome::EmptyRequest); }}
     if file.access == constant::stdlib::FileAccess::WriteOnly {{ return Err(constant::stdlib::IoError::InvalidAccess); }}
-    let result = unsafe {{ linux::syscalls::read(resource::get(file) as U32, dst, count) }} as I64;
+    let result = unsafe {{ syscalls::read(resource::get(file) as U32, dst, count) }} as I64;
     if result < 0i64 {{ return Err({error_mapping('result')}); }}
     if result == 0i64 {{ return Ok(constant::stdlib::ReadOutcome::Eof); }}
     Ok(constant::stdlib::ReadOutcome::Bytes(result as U64))
@@ -130,7 +127,7 @@ def bodies():
     let count = builtin::len(src);
     if count == 0 {{ return Ok(0u64); }}
     if file.access == constant::stdlib::FileAccess::ReadOnly {{ return Err(constant::stdlib::IoError::InvalidAccess); }}
-    let result = unsafe {{ linux::syscalls::write(resource::get(file) as U32, src, count) }} as I64;
+    let result = unsafe {{ syscalls::write(resource::get(file) as U32, src, count) }} as I64;
     if result < 0i64 {{ return Err({error_mapping('result')}); }}
     if result == 0i64 {{ return Err(constant::stdlib::IoError::WriteZero); }}
     Ok(result as U64)
@@ -144,18 +141,18 @@ def bodies():
         constant::stdlib::SeekFrom::Current(offset) => (offset, 1u32),
         constant::stdlib::SeekFrom::End(offset) => (offset, 2u32),
     }};
-    let position = unsafe {{ linux::syscalls::lseek(resource::get(file) as U32, offset, origin) }} as I64;
+    let position = unsafe {{ syscalls::lseek(resource::get(file) as U32, offset, origin) }} as I64;
     if position < 0i64 {{ return Err({error_mapping('position', seek_errors)}); }}
     Ok(position as U64)
 }}""",
         "close": f"""{{
     let mut file = file;
-    let status = resource::release(&mut file, |fd| unsafe {{ linux::syscalls::close(fd) }});
+    let status = resource::release(&mut file, |fd| unsafe {{ syscalls::close(fd) }});
     if status < 0i64 {{ return Err({error_mapping('status')}); }}
     Ok(())
 }}""",
         "dispose": """{
-    let _ = resource::release(self, |fd| unsafe { linux::syscalls::close(fd) });
+    let _ = resource::release(self, |fd| unsafe { syscalls::close(fd) });
 }""",
         "read_exact": """{
     let mut transferred = 0u64;
@@ -292,28 +289,15 @@ def publish_declarations(call, name, version, declarations):
         "workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"],
         "idempotency_key": version, "operations": declarations,
     })
+    verification = call("verify_workspace", {
+        "workspace_id": workspace["workspace_id"], "expected_revision": updated["revision"],
+    })
+    report = verification["report"]["report"]
+    print(json.dumps({"verify_status": report.get("status"),
+                      "ok": verification["report"].get("ok")}, indent=2))
     return call("commit_workspace", {
         "workspace_id": workspace["workspace_id"], "expected_revision": updated["revision"],
     })
-
-
-def publish_linux_constants(call):
-    values = {
-        "LINUX_AT_FDCWD": ("I32", -100),
-        "LINUX_O_CLOEXEC": ("I32", 0o2000000),
-        "LINUX_O_NONBLOCK": ("I32", 0o4000),
-        "LINUX_O_NOCTTY": ("I32", 0o400),
-        "LINUX_CREATION_MODE": ("U16", 0o666),
-    }
-    declarations = [
-        {"op": "set_version", "version": CONSTANTS_VERSION, "expected_version": None},
-        *(
-            {"op": "put_constant", "id": name, "name": f"{CONSTANTS_PACKAGE}.{name}",
-             "type": kind, "value": str(value)}
-            for name, (kind, value) in values.items()
-        ),
-    ]
-    return publish_declarations(call, CONSTANTS_PACKAGE, CONSTANTS_VERSION, declarations)
 
 
 def publish(call):
@@ -329,7 +313,6 @@ def main():
     parser.add_argument("--server", required=True, type=Path)
     parser.add_argument("--state-dir", required=True, type=Path)
     parser.add_argument("--python", default="python3")
-    parser.add_argument("--package", choices=("stdlib", CONSTANTS_PACKAGE), default="stdlib")
     args = parser.parse_args()
     with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
         def call(name, arguments):
@@ -339,8 +322,7 @@ def main():
                 raise RuntimeError(f"{name}: {result}")
             return result
 
-        publisher = publish if args.package == "stdlib" else publish_linux_constants
-        print(json.dumps(publisher(call), indent=2))
+        print(json.dumps(publish(call), indent=2))
 
 
 if __name__ == "__main__":

@@ -18,11 +18,11 @@ BODY = """{
         Ok(value) => value,
         Err(_) => return 2,
     };
-    let fd = unsafe { linux::syscalls::openat(-100i32, path, 0i32, 0u16) };
+    let fd = unsafe { syscalls::openat(-100i32, path, 0i32, 0u16) };
     if fd < 0 { return 3; }
     let fd = fd as U32;
     let mut stat_words = [0u64; 18];
-    let status = unsafe { linux::syscalls::fstat(fd, &mut stat_words) };
+    let status = unsafe { syscalls::fstat(fd, &mut stat_words) };
     if status != 0 || (stat_words[3] as U32 & 0o170000u32) != 0o100000u32 {
         return 4;
     }
@@ -30,12 +30,12 @@ BODY = """{
     let count = {
         let bytes = &mut storage[1..7];
         let length = builtin::len(bytes);
-        unsafe { linux::syscalls::read(fd, bytes, length) }
+        unsafe { syscalls::read(fd, bytes, length) }
     };
     if count != 6 || storage[0] != 0x55u8 || storage[7] != 0x55u8 { return 5; }
-    if unsafe { linux::syscalls::close(fd) } != 0 { return 6; }
+    if unsafe { syscalls::close(fd) } != 0 { return 6; }
     let bytes = &storage[1..7];
-    if unsafe { linux::syscalls::write(1u32, bytes, builtin::len(bytes)) } != count {
+    if unsafe { syscalls::write(1u32, bytes, builtin::len(bytes)) } != count {
         return 7;
     }
     0
@@ -48,7 +48,7 @@ def check_syscall_file_abi(executable, root, python, edition="2.5.8.1.1"):
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
         ]
-        for name in ("builtin", "linux.syscalls"):
+        for name in ("builtin", "syscalls"):
             dependency = client.call("import_package", {"path": str(PACKAGES / name)})
             operations.append({"op": "pin_dependency", "name": name, "version": dependency["version"],
                                "expected_version": None})
@@ -67,7 +67,7 @@ def check_syscall_file_abi(executable, root, python, edition="2.5.8.1.1"):
     with open(path, "wb") as target:
         target.write(payload)
     with server(executable, root / "syscall-file-abi-reload", python) as client:
-        for name in ("builtin", "linux.syscalls"):
+        for name in ("builtin", "syscalls"):
             client.call("import_package", {"path": str(PACKAGES / name)})
         reloaded = client.call("import_package", {"path": snapshot["package_path"]})
         assert reloaded["snapshot_id"] == snapshot["snapshot_id"]

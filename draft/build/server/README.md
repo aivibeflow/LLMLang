@@ -623,13 +623,13 @@ pending.
 Publish the edition `2.5.8.1.1` packages with
 `python3 draft/build/server/libc_packages.py --server PATH --state-dir PATH`.
 This publishes the exact kernel and errno primitives, the
-`linux.syscalls` interfaces, and the `libc` package. The primitive
+`syscalls` interfaces, and the `libc` package. The primitive
 declarations are scoped to Linux x86-64.
 
 Pin the published `libc` snapshot to call `libc::openat`, `libc::read`,
 `libc::write`, `libc::close`, `libc::dup`, `libc::dup3`,
 `libc::lseek`, `libc::ftruncate`, `libc::truncate`, or
-`libc::errno_location` from an unsafe block. `linux.syscalls` returns the raw kernel value. The libc bodies
+`libc::errno_location` from an unsafe block. `syscalls` returns the raw kernel value. The libc bodies
 convert an encoded error to positive `errno` and return `-1`. Success,
 including a short transfer or EOF, preserves `errno`.
 

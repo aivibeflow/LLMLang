@@ -11,7 +11,7 @@
 
 The toolchain embeds a syscall contract registry alongside the
 compiler primitive registry. The syscall registry describes the 358 native
-operations in the Linux v6.12 `linux.syscalls` catalog after resolution of their
+operations in the Linux v6.12 `syscalls` catalog after resolution of their
 ordinary call to `builtin::syscall`. A package cannot authorize its own
 boundary facts. Existing provider and consumer SPG identities keep
 their meaning and remain usable. The native source boundary is the
@@ -153,7 +153,7 @@ kind, fields, key, and hashing. It does not add integer operations
 on `AbiResult` to either scalar proof backend.
 
 The server follows the resolved call compatibility graph. It collects
-reachable wrappers owned by `linux.syscalls`, including unbound
+reachable wrappers owned by `syscalls`, including unbound
 implementations in a provider workspace. A recorded entry must match
 the wrapper and its provided contract, the decoded syscall number
 and signature, and the single resolved raw syscall call with its
