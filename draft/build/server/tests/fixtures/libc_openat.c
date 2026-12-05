@@ -42,6 +42,8 @@ static void check_openat(int (*open_file)(int, const char *, int, mode_t), int *
     assert(*own == ENOENT && *other == 73);
     assert(open_file(-1, "created", O_RDONLY, 0) == -1);
     assert(*own == EBADF && *other == 73);
+    assert(open_file(dirfd, NULL, O_RDONLY, 0) == -1);
+    assert(*own == EFAULT && *other == 73);
 
     assert(unlinkat(dirfd, "created", 0) == 0 && close(dirfd) == 0);
     assert(rmdir(directory) == 0);

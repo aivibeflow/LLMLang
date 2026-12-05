@@ -2026,7 +2026,6 @@ struct RuntimeRequirements {
     stackful: bool,
     managed_regions: bool,
     libc_errno: bool,
-    libc_raw_io: bool,
     requires_io_types: bool,
     requires_io: bool,
 }
@@ -2036,7 +2035,7 @@ impl RuntimeRequirements {
         !self.requires_std
             && !self.host_threads
             && !self.local_tasks
-            && (self.libc_errno || self.libc_raw_io || self.builtins.contains("builtin__syscall"))
+            && (self.libc_errno || self.builtins.contains("builtin__syscall"))
             && self.builtins.iter().all(|name| {
                 matches!(
                     name.as_str(),
@@ -2084,7 +2083,11 @@ impl Lower<'_> {
                 parse_quote!((#arg) as usize)
             }
             "CString" => {
-                if matches!(arg, Expr::MethodCall(call) if call.method == "as_ptr") {
+                // A C ABI adapter can forward an explicit raw pointer without reading
+                // the path. The kernel retains responsibility for reporting EFAULT.
+                let address = matches!(arg, Expr::Cast(cast) if matches!(cast.ty.as_ref(), Type::Ptr(_)))
+                    || matches!(arg, Expr::MethodCall(call) if call.method == "as_ptr");
+                if address {
                     parse_quote!((#arg) as usize)
                 } else {
                     parse_quote!((#arg).as_ptr() as usize)
@@ -2471,8 +2474,7 @@ impl VisitMut for Lower<'_> {
         }
         if let Some(Call::LibcIo(operation)) = self.calls.get(&name) {
             self.used.insert(name);
-            self.requirements.libc_raw_io |= operation.syscall.is_some();
-            self.requirements.libc_errno |= operation.syscall.is_none();
+            self.requirements.libc_errno = true;
             *expr = operation.lower(&call.args);
             return;
         }

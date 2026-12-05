@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 from c_import_target import binding, declaration, file_digest, make_archive
-from libc_packages import export, publish, publish_package
+from libc_fixtures import export, load_libc, publish_package
 from mcp_e2e import apply_request, scope, server
 from run_timing import step
 
@@ -25,7 +25,7 @@ def check_shared_errno(executable, root):
     migrated["c_import"].pop("signature")
 
     with server(executable, root / "shared-errno-author") as client:
-        packages = publish(client.call, pinned_fiber=True, stackless_handoff=True, blocking_offload=True)
+        packages = load_libc(client.call, pinned_fiber=True, stackless_handoff=True, blocking_offload=True)
         checked_fiber = author_checked_movable_errno(client, packages["builtin"], workers)
         observer = publish_package(client.call, "errno_observer", {"libc": packages["libc"]}, [
             *export("observe", "(slot: CMutPtr<I32>, expected: I32) -> Bool", """{

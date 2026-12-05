@@ -1,0 +1,7 @@
+[
+{"functionSignatureContent":"() -> I32","functionSignatureHash":"38a284804983e50cae490cdd8910f30f9fa18c6a5c6fb062e652fd6d966526d8"},
+{"functionSignatureContent":"(handle: CMutPtr<U64>, attributes: CConstPtr<Void>, entry: CFunction<CMutPtr<Void>,CMutPtr<Void>>, context: CMutPtr<Void>) -> I32","functionSignatureHash":"7e53366a62da9e9b04dd48552b222e5ca10f62e8711c05da71df569b9e204ad2"},
+{"functionSignatureContent":"(value: I32) -> Unit","functionSignatureHash":"a11931197b807faaa03208e5e4e98f8f78e07e474266e81d7c580a9e75ce38ed"},
+{"functionSignatureContent":"() -> CMutPtr<I32>","functionSignatureHash":"d3a93c7eaa60ab4d8a7dc267a18b262dea74e5ca70e7ad7c3fd6c7aad085b543"},
+{"functionSignatureContent":"(handle: U64, result: CMutPtr<CMutPtr<Void>>) -> I32","functionSignatureHash":"f3e6eb68494a61d4f5843ef55c385a87cbc92ad9896fda2da0f34522c7729bdb"}
+]

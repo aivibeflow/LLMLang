@@ -617,11 +617,10 @@ pending.
 
 ### Linux libc I/O and errno
 
-Publish the edition `2.5.8.1.1` packages with
-`python3 draft/build/server/libc_packages.py --server PATH --state-dir PATH`.
-This publishes the exact kernel and errno primitives, the
-`syscalls` interfaces, and the `libc` package. The primitive
-declarations are scoped to Linux x86-64.
+Import the checked-in [libc package](../../packages/libc/README.md) and
+its dependencies through MCP. The package uses the registered Linux
+x86-64 `syscalls` catalog for kernel I/O and the builtin runtime
+snapshot for `errno` and pthread entry points.
 
 Pin the published `libc` snapshot to call `libc::openat`, `libc::read`,
 `libc::write`, `libc::close`, `libc::dup`, `libc::dup3`,

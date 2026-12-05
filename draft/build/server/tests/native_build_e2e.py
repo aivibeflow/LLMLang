@@ -16,7 +16,7 @@ import json
 
 from mcp_e2e import apply_request, local, read_object, scope, server
 from mcp_upgrade_e2e import snapshot_id
-from libc_packages import export, publish_package
+from libc_fixtures import export, publish_package
 import run_timing
 from atomic_target import check_atomics
 from host_threads_target import check_host_threads
