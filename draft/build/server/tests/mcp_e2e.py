@@ -1042,7 +1042,7 @@ def check_floating_contracts(client, state):
 
 
 def check_f80(client, root):
-    version = "1.5.7.0.0"
+    version = "2.5.8.1.1"
     workspace = client.call("create_package", {"name": "extended", "language_version": version})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
