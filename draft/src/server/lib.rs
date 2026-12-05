@@ -2426,12 +2426,19 @@ fn snapshot_id(program: &Program) -> Result<String> {
 }
 
 fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T> {
-    Ok(serde_json::from_reader(File::open(path)?)?)
+    // Buffer the JSON deserialization so the parser reads 64 KiB chunks
+    // instead of issuing one read syscall per byte through serde_json's
+    // IoRead, which otherwise consumes the reader one byte at a time.
+    let mut reader = io::BufReader::with_capacity(64 * 1024, File::open(path)?);
+    Ok(serde_json::from_reader(&mut reader)?)
 }
 
 fn read_optional<T: DeserializeOwned>(path: &Path) -> Result<Option<T>> {
     match File::open(path) {
-        Ok(input) => Ok(Some(serde_json::from_reader(input)?)),
+        Ok(input) => {
+            let mut reader = io::BufReader::with_capacity(64 * 1024, input);
+            Ok(Some(serde_json::from_reader(&mut reader)?))
+        }
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(error.into()),
     }
@@ -2441,9 +2448,16 @@ fn write_atomic(path: &Path, value: &impl Serialize) -> Result<()> {
     let parent = path
         .parent()
         .ok_or_else(|| invalid("missing parent directory"))?;
-    let mut temp = tempfile::NamedTempFile::new_in(parent)?;
-    serde_json::to_writer(&mut temp, value)?;
-    temp.write_all(b"\n")?;
+    let temp = tempfile::NamedTempFile::new_in(parent)?;
+    // Buffer the JSON serialization so each 64 KiB chunk issues one write
+    // instead of one write per token. The flush is explicit and its errors
+    // propagate, so sync_all and persist only ever see the complete bytes.
+    {
+        let mut writer = io::BufWriter::with_capacity(64 * 1024, temp.as_file());
+        serde_json::to_writer(&mut writer, value)?;
+        writer.write_all(b"\n")?;
+        writer.flush()?;
+    }
     temp.as_file().sync_all()?;
     temp.persist(path).map_err(|error| error.error)?;
     Ok(())
