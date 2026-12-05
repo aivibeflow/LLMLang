@@ -10,10 +10,6 @@ use syn::ext::IdentExt;
 use syn::visit_mut::{self, VisitMut};
 use syn::{parse_quote, BinOp, Block, Expr, ExprCall, ExprClosure, Ident, Lit, Member, Pat, Stmt, Type, UnOp};
 
-pub(super) fn intrinsic(name: &str) -> bool {
-    matches!(name, "region_admit" | "region_read" | "region_update" | "region_update_shared")
-}
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum LocalRegion {
     Admission,

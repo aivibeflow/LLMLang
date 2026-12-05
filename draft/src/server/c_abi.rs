@@ -186,7 +186,7 @@ impl<'a> Records<'a> {
         let checked_scalar = scalar_source::supported_signature(self.package, function);
         if function["canonical_body"]
             .as_str()
-            .is_some_and(native::uses_source_primitive)
+            .is_some_and(super::builtin::uses_source_primitive)
         {
             return Err(validation(
                 "source primitive wrappers cannot be exported as C functions",

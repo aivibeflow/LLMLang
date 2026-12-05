@@ -6,9 +6,7 @@ mod boogie_report;
 mod boogie_verify;
 mod c_abi;
 mod contract_frontend;
-mod atomic;
-mod host_thread;
-mod libc_io;
+mod builtin;
 mod changes;
 mod concurrency_checks;
 mod concurrency_execution;
@@ -42,6 +40,7 @@ mod state_verification;
 mod verification_runs;
 mod z3_solver;
 
+use builtin::{atomic, errno, host_thread, PACKAGE as BUILTIN};
 use changes::Selection;
 use fs2::FileExt;
 use llmlang_spg::{Graph, LoadOptions, Manifest, Package, SaveOptions, Tables};
@@ -56,7 +55,6 @@ use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 const VERSIONS: &[&str] = llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS;
-const BUILTIN: &str = "builtin";
 const ARCHIVED_BUILTIN_0_3_1: &str =
     "88afae0820d984e60858742199ebbc02ed427fd5005d69639e66f19b808a234d";
 const ARCHIVED_BUILTIN_0_3_4: &str =
@@ -730,7 +728,7 @@ impl Server {
         let mut thread_wrappers = BTreeMap::new();
         for (implementation, function) in &local.tables["functions"] {
             c_abi::import_declaration(package, function)?;
-            libc_io::primitive(package, function, native::LINUX_X86_64)?;
+            errno::primitive(package, function, native::LINUX_X86_64)?;
             if let Some(wrapper) = atomic::primitive(package, function, native::LINUX_X86_64)? {
                 atomic_wrappers.insert(implementation.as_str(), wrapper.name);
             }
@@ -802,7 +800,7 @@ impl Server {
             {
                 return Err(validation("thread interfaces require the exact matching builtin wrapper"));
             }
-            let libc_wrapper = libc_io::primitive(package, function, native::LINUX_X86_64)?;
+            let libc_wrapper = errno::primitive(package, function, native::LINUX_X86_64)?;
             let libc_interface = package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && program.name == BUILTIN && short_name.starts_with("libc_");
             if (libc_wrapper.is_some() || libc_interface)
@@ -969,7 +967,7 @@ impl Server {
                     return Ok(true);
                 }
                 for call in calls {
-                    if native::proof_only_float_conversion(
+                    if builtin::proof_only_float_conversion(
                         &package.tables["functions"][&call.callee_impl_hash],
                     )? {
                         return Ok(true);
@@ -2120,7 +2118,7 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
                 return Err(validation("generic functions are currently limited to builtin and stdlib"));
             }
-            if !body.as_str().is_some_and(native::uses_source_primitive) {
+            if !body.as_str().is_some_and(builtin::uses_source_primitive) {
                 let package = program.package();
                 let signature = package.function_signature(row).map_err(validation)?;
                 native::validate_generic_signature(&program.manifest.language_version, &signature.typed)?;
@@ -2130,9 +2128,9 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             continue;
         }
         let builtin = if let Some(source) = body.as_str() {
-            native::referenced_builtin(source)?
+            builtin::referenced_builtin(source)?
         } else {
-            scalar_uses_fail(body).then(|| "builtin__fail".into())
+            scalar_uses_fail(body).then(|| builtin::FAIL.into())
         };
         if let Some(builtin) = builtin {
             return Err(validation(format!(
@@ -2593,6 +2591,9 @@ mod tests {
         let hello = server.import(&draft.join("examples/0001-hello-world")).unwrap();
         let hello_id = hello["snapshot_id"].as_str().unwrap();
         let mut legacy = server.state.snapshots.remove(hello_id).unwrap();
+        let mut expected = legacy.clone();
+        expected.tables.get_mut("verification_runs").unwrap().clear();
+        let expected_id = snapshot_id(&expected).unwrap();
         legacy.manifest.dependencies.insert("builtin".into(), builtin_id.into());
         let legacy_id = snapshot_id(&legacy).unwrap();
         server.state.snapshots.insert(legacy_id.clone(), legacy);
@@ -2602,10 +2603,10 @@ mod tests {
         let error = Server::open(directory.path()).err().unwrap();
         assert_eq!(error.code, "UnsupportedProfile");
         let migrated = Server::migrate(directory.path(), 11).unwrap();
-        assert_eq!(migrated["snapshot_ids"][&legacy_id], hello_id);
+        assert_eq!(migrated["snapshot_ids"][&legacy_id], expected_id);
         let reopened = Server::open(directory.path()).unwrap();
-        assert_eq!(reopened.state.snapshots[hello_id].manifest.dependencies["builtin"], version);
-        assert!(reopened.validate(&reopened.state.snapshots[hello_id]).is_ok());
+        assert_eq!(reopened.state.snapshots[&expected_id].manifest.dependencies["builtin"], version);
+        assert!(reopened.validate(&reopened.state.snapshots[&expected_id]).is_ok());
     }
 
     #[test]
@@ -2685,12 +2686,8 @@ mod tests {
         let directory = private_state_directory();
         let server = Server::open(directory.path()).unwrap();
 
-        let package = llmlang_spg::load(
-            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin"),
-            VERSIONS,
-            LoadOptions::default(),
-        )
-        .unwrap();
+        let builtin = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin");
+        let package = llmlang_spg::load(&builtin, VERSIONS, LoadOptions::default()).unwrap();
         let program = Program {
             name: "recovery".into(),
             selection: Selection {
@@ -2704,6 +2701,7 @@ mod tests {
         let destination = server.package_path(&program).unwrap();
         let staged = server.root.join("pending-package");
         llmlang_spg::save(&staged, &package, SaveOptions::default()).unwrap();
+        verification_runs::copy_evidence(&program, &builtin, &staged).unwrap();
         write_atomic(
             &staged.join("package.json"),
             &PackageMetadata {

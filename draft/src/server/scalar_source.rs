@@ -34,7 +34,7 @@ pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
         return false;
     }
     if row["canonical_body"].as_str().is_some_and(|source| {
-        super::native::uses_source_primitive(source) || super::native::uses_native_operation(source, &package.manifest.language_version)
+        super::builtin::uses_source_primitive(source) || super::native::uses_native_operation(source, &package.manifest.language_version)
             || super::native_record::uses_source(&package.manifest.language_version, source)
     }) {
         return false;
@@ -132,7 +132,7 @@ pub(super) fn render(value: &Value) -> Result<String> {
                     let name = name
                         .as_str()
                         .ok_or_else(|| validation("missing error label"))?;
-                    format!("return builtin__fail({name:?});")
+                    format!("return {}({name:?});", super::builtin::FAIL)
                 }
                 Some([tag, condition, yes, no]) if tag == "if" => {
                     let tail = if no.as_array().is_some_and(Vec::is_empty) {
@@ -207,7 +207,7 @@ fn statement(stmt: &Stmt) -> Result<Value> {
                 .as_ref()
                 .ok_or_else(|| diagnostic(value.span(), "return requires a value"))?;
             if let Expr::Call(call) = value.as_ref() {
-                if matches!(call.func.as_ref(), Expr::Path(path) if path.path.is_ident("builtin__fail"))
+                if matches!(call.func.as_ref(), Expr::Path(path) if path.path.is_ident(super::builtin::FAIL))
                 {
                     if let Some(Expr::Lit(syn::ExprLit {
                         lit: Lit::Str(label),

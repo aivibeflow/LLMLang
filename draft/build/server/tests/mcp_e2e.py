@@ -1301,11 +1301,11 @@ def check_floating_calls(client):
     ]))
     callee, required = (first["identities"][name] for name in ("root", "root_contract"))
     for key, source, message in [
-        ("method-bypass", "{ input.sqrt() }", "unsupported LLMLang method"),
-        ("raw-method-bypass", "{ input.r#sqrt() }", "unsupported LLMLang method"),
+        ("method-bypass", "{ input.sqrt() }", "requires a known record receiver type"),
+        ("raw-method-bypass", "{ input.r#sqrt() }", "requires a known record receiver type"),
         ("function-value-bypass", "{ let operation = f32::sqrt; input }", "qualified value path"),
-        ("undeclared-method", "{ input.recip() }", "unsupported LLMLang method"),
-        ("wrong-method-arity", "{ input.to_bits(0) }", "unsupported LLMLang method"),
+        ("undeclared-method", "{ input.recip() }", "requires a known record receiver type"),
+        ("wrong-method-arity", "{ input.to_bits(0) }", "requires a known record receiver type"),
         ("old-constructor", "{ F32::from_bits(0u32) }", "has no interface"),
         ("wrong-builtin-arity", "{ builtin::to_bits_f32(input, 0) }", "wrong builtin argument count"),
         ("wrong-library-arity", "{ libm::abs_f32(input, 0) }", "wrong native argument count"),

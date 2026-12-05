@@ -1010,7 +1010,7 @@ fn put(
             }
             if let Some(source) = body.as_str() {
                 if parsed.clone().into_scalar().is_ok()
-                    && !native::uses_source_primitive(source)
+                    && !super::builtin::uses_source_primitive(source)
                     && !native::uses_native_operation(source, &package.manifest.language_version)
                     && !native_record::uses_source(&package.manifest.language_version, source)
                 {

@@ -147,7 +147,7 @@ impl Lower<'_> {
                 LocalShape::BoundMethod(arity) => Some(*arity),
                 _ => None,
             },
-            Expr::Call(call) if intrinsic(call) == Some("bind_method") => {
+            Expr::Call(call) if super::builtin::bound_method_intrinsic(call) == Some("bind_method") => {
                 let Expr::Closure(closure) = call.args.iter().nth(1)? else {
                     return None;
                 };
@@ -427,22 +427,6 @@ impl Lower<'_> {
     }
 }
 
-fn intrinsic(call: &ExprCall) -> Option<&'static str> {
-    let Expr::Path(path) = call.func.as_ref() else {
-        return None;
-    };
-    if path.qself.is_some() {
-        return None;
-    }
-    if path.path.is_ident("bind_method") {
-        Some("bind_method")
-    } else if path.path.is_ident("call_bound") {
-        Some("call_bound")
-    } else {
-        None
-    }
-}
-
 fn unparenthesized(expr: &Expr) -> &Expr {
     match expr {
         Expr::Paren(wrapped) => unparenthesized(&wrapped.expr),
@@ -532,8 +516,8 @@ impl VisitMut for Lower<'_> {
         }
         let lowered = match expr {
             Expr::MethodCall(method) => self.dot_call(method),
-            Expr::Call(call) if intrinsic(call) == Some("bind_method") => self.bind_method(call),
-            Expr::Call(call) if intrinsic(call) == Some("call_bound") => {
+            Expr::Call(call) if super::builtin::bound_method_intrinsic(call) == Some("bind_method") => self.bind_method(call),
+            Expr::Call(call) if super::builtin::bound_method_intrinsic(call) == Some("call_bound") => {
                 let arity = call.args.first().and_then(|value| self.bound_arity(value));
                 let error = match arity {
                     None => validation("call_bound requires a local bound method value"),
