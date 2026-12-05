@@ -1398,7 +1398,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
         run_timing.scenario(check_libm, client, directory, qemu)
         # Stdlib 0.9.2 resolves its Linux backend through the merged syscalls
         # package, which the import loop below registers right before stdlib.
-        new_edition = {stdlib, dependency, echo_args, calculator, balance_transfer}
+        new_edition = {stdlib, dependency, echo_args, calculator, syscall_hello,
+                       balance_transfer, *programs}
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
             before = read_package(package)

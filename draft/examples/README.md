@@ -25,19 +25,17 @@ computation functions. [Verify the exact workspace revision](../docs/server.md#v
 [0001-hello-world](0001-hello-world/README.md) writes its greeting through
 [`builtin.write`](../packages/builtin/README.md).
 [0009-syscall-hello-world](0009-syscall-hello-world/README.md) writes the same
-greeting through `linux.syscalls.write`. Import `draft/packages/builtin` first, then import `draft/packages/linux.syscalls`
+greeting through `syscalls.write`. Import `draft/packages/builtin` first, then import `draft/packages/syscalls`
 before the syscall variant.
 
 [0003-calculator](0003-calculator/README.md) reads one integer expression
 from standard input and reports its result or diagnostic. Import
-`draft/packages/builtin`, `draft/packages/linux.syscalls`,
-`draft/packages/linux.syscalls.constants`, and `draft/packages/stdlib`
+`draft/packages/builtin`, `draft/packages/syscalls`, and `draft/packages/stdlib`
 before importing the calculator.
 
 [0010-balance-transfer](0010-balance-transfer/README.md) reconciles two
 candidate balances with a journal entry before publishing the transfer.
-Import `draft/packages/builtin`, `draft/packages/linux.syscalls`,
-`draft/packages/linux.syscalls.constants`, and `draft/packages/stdlib`
+Import `draft/packages/builtin`, `draft/packages/syscalls`, and `draft/packages/stdlib`
 before this package.
 
 See the [library package catalog](../packages/README.md) for package versions and dependencies.
@@ -56,7 +54,7 @@ have a parameterless `main`. All return `ExitStatus`.
 | [0007-syscall-child](0007-syscall-child/functions.json) | Launch a child, wait for it, and return the child's exit status. |
 | [0008-syscall-tcp-echo](0008-syscall-tcp-echo/functions.json) | Exchange a byte-exact payload on IPv4 loopback. |
 
-The manifest of each program selects version `v6.12` of `linux.syscalls`.
+The manifest of each program selects version `v6.12` of `syscalls`.
 A caller of the SPG graph loader registers the dependency graph for that
 version under `v6.12`. A native function body contains only its source block.
 The server recovers the entry signature through the function's signature-table reference.
