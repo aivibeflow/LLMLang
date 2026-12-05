@@ -169,7 +169,9 @@ fn native_call(name: &str, package: &Package, row: &Value) -> Result<Syscall> {
 }
 
 pub(super) fn is_syscall_wrapper(package_name: &str, row: &Value) -> bool {
-    package_name == "linux.syscalls"
+    // "syscalls" is the merged syscall package name; "linux.syscalls" remains
+    // recognized for archived snapshots and libc test fixtures.
+    matches!(package_name, "syscalls" | "linux.syscalls")
         && row["canonical_body"].as_str().is_some_and(|body| {
             body.trim()
                 .strip_prefix('{')
@@ -288,8 +290,13 @@ fn require_function_target(row: &Value, target: Target<'_>) -> Result<()> {
 
 pub(super) fn check_direct_target(callee: &Value) -> Result<()> {
     let scope = llmlang_spg::target_scope(callee).map_err(validation)?;
-    if scope != ("", "") || is_syscall_wrapper("linux.syscalls", callee)
-        || requires_platform(super::BUILTIN, callee)? {
+    // A direct callee carries no package name, so recognize syscall wrapper
+    // bodies under both the current ("syscalls") and historical names.
+    if scope != ("", "")
+        || is_syscall_wrapper("syscalls", callee)
+        || is_syscall_wrapper("linux.syscalls", callee)
+        || requires_platform(super::BUILTIN, callee)?
+    {
         return Err(validation("platform-dependent calls require a binding"));
     }
     Ok(())
@@ -1175,11 +1182,13 @@ impl VisitMut for SourceCalls<'_> {
                         }
                         visit_mut::visit_expr_struct_mut(self, record);
                         self.resource_boundaries.insert("linux::syscalls::openat".into(), operation);
+                        self.resource_boundaries.insert("syscalls::openat".into(), operation);
                         self.visit_expr_mut(&mut call.args[1]);
                     }
                     Operation::Get => self.visit_expr_mut(&mut call.args[0]),
                     Operation::Release => {
                         self.resource_boundaries.insert("linux::syscalls::close".into(), operation);
+                        self.resource_boundaries.insert("syscalls::close".into(), operation);
                         for argument in &mut call.args {
                             self.visit_expr_mut(argument);
                         }
@@ -1804,7 +1813,7 @@ fn resolve_source(
             if !is_syscall_wrapper(namespace, callee) {
                 return Err(validation("resource ownership requires a native syscall provider"));
             }
-            let (primitive, _) = syscall_target(package, callee, bindings, target)?;
+            let (primitive, _) = syscall_target(namespace, package, callee, bindings, target)?;
             super::syscall_contracts::resource_boundary(package, callee, target, &primitive, *operation)?;
         }
         let signature = package.function_signature(callee).map_err(validation)?;
@@ -3027,12 +3036,13 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
 }
 
 fn syscall_target(
+    owner: &str,
     package: &Package,
     row: &Value,
     bindings: &CallBindings,
     target: Target<'_>,
 ) -> Result<(String, BTreeSet<ResolvedCall>)> {
-    let (calls, resolved) = resolve_source("linux.syscalls", package, row, bindings, target)?;
+    let (calls, resolved) = resolve_source(owner, package, row, bindings, target)?;
     let Some(Call::Source {
         implementation,
         arity: 7,
@@ -3250,7 +3260,7 @@ pub(super) fn lower(
             }
             let row = &package.tables["functions"][&call.implementation];
             require_function_target(row, target)?;
-            let (implementation, resolved) = syscall_target(package, row, bindings, target)?;
+            let (implementation, resolved) = syscall_target(package_name, package, row, bindings, target)?;
             let target = source_symbol(&implementation);
             pending.insert(implementation);
             resolved_calls.insert(call.implementation, resolved);
@@ -3687,5 +3697,78 @@ mod tests {
                 .as_deref(),
             Some("builtin__size_of"),
         );
+    }
+
+    #[test]
+    fn recognizes_syscall_wrappers_under_both_package_names() {
+        let wrapper =
+            json!({"canonical_body": "{\n    builtin::syscall(257, df, path, flags, mode)\n}"});
+        let plain = json!({"canonical_body": "{ () }"});
+        for name in ["syscalls", "linux.syscalls"] {
+            assert!(is_syscall_wrapper(name, &wrapper));
+            assert!(!is_syscall_wrapper(name, &plain));
+        }
+        assert!(!is_syscall_wrapper("other", &wrapper));
+        assert!(!is_syscall_wrapper("other", &plain));
+    }
+
+    #[test]
+    fn direct_calls_reject_syscall_wrapper_callees() {
+        let wrapper = json!({"canonical_body": "{ builtin::syscall(3, fd) }", "arch": "", "os": ""});
+        let error = check_direct_target(&wrapper).unwrap_err();
+        assert_eq!(error.message, "platform-dependent calls require a binding");
+        check_direct_target(&json!({"canonical_body": "{ () }", "arch": "", "os": ""})).unwrap();
+    }
+
+    #[test]
+    fn source_calls_treat_wrapper_bodies_as_syscalls_under_both_package_names() {
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let signature = json!({"parameters": [], "result": "I64"});
+        let signature_hash = package.stage_function_signature(&signature).unwrap();
+        let row = json!({
+            "canonical_body": "{ builtin::syscall(257, df, path, flags, mode) }",
+            "function_signature_hash": signature_hash,
+        });
+        let catalog = BTreeMap::new();
+        for owner in ["syscalls", "linux.syscalls"] {
+            let calls = source_calls(owner, &package, &row, &catalog).unwrap();
+            assert_eq!(calls.names, BTreeSet::from(["builtin::syscall".into()]));
+            assert!(calls.safe_names.is_empty());
+        }
+        let calls = source_calls("other", &package, &row, &catalog).unwrap();
+        assert!(calls.safe_names.contains("builtin::syscall"));
+    }
+
+    #[test]
+    fn resource_operations_accept_both_syscall_call_spellings() {
+        use crate::native_resource::Operation;
+        for openat in ["linux::syscalls::openat", "syscalls::openat"] {
+            let acquire = syn::parse_str::<syn::ExprCall>(&format!(
+                "resource::acquire(Record {{ data: 0 }}, unsafe {{ {openat}(df, path, flags, mode) }})"
+            ))
+            .unwrap();
+            Operation::Acquire.validate(&acquire).unwrap();
+        }
+        for close in ["linux::syscalls::close", "syscalls::close"] {
+            let release = syn::parse_str::<syn::ExprCall>(&format!(
+                "resource::release(resource, |fd| unsafe {{ {close}(fd) }})"
+            ))
+            .unwrap();
+            Operation::Release.validate(&release).unwrap();
+        }
+        let foreign = syn::parse_str::<syn::ExprCall>(
+            "resource::acquire(Record { data: 0 }, unsafe { other::openat(df, path, flags, mode) })",
+        )
+        .unwrap();
+        assert!(Operation::Acquire.validate(&foreign).is_err());
+        let foreign_release = syn::parse_str::<syn::ExprCall>(
+            "resource::release(resource, |fd| unsafe { other::close(fd) })",
+        )
+        .unwrap();
+        assert!(Operation::Release.validate(&foreign_release).is_err());
     }
 }

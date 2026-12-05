@@ -26,13 +26,16 @@ impl Operation {
             return Err(validation(format!("resource operation requires {expected} arguments")));
         }
         let valid_arguments = match self {
+            // Both syscall spellings stay valid: "linux::syscalls::*" for
+            // historical bodies and libc test fixtures, "syscalls::*" for the
+            // merged syscall package.
             Self::Acquire => matches!(&call.args[0], Expr::Struct(_))
-                && Self::syscall_expression(&call.args[1], "linux::syscalls::openat").is_some(),
+                && Self::syscall_expression(&call.args[1], &["linux::syscalls::openat", "syscalls::openat"]).is_some(),
             Self::Get => true,
             Self::Release => match &call.args[1] {
                 Expr::Closure(closure) if closure.inputs.len() == 1 => {
                     let parameter = &closure.inputs[0];
-                    let syscall = Self::syscall_expression(&closure.body, "linux::syscalls::close");
+                    let syscall = Self::syscall_expression(&closure.body, &["linux::syscalls::close", "syscalls::close"]);
                     matches!((parameter, syscall),
                         (Pat::Ident(parameter), Some(syscall))
                             if parameter.attrs.is_empty() && parameter.by_ref.is_none()
@@ -52,7 +55,7 @@ impl Operation {
         Ok(())
     }
 
-    fn syscall_expression<'a>(expression: &'a Expr, expected: &str) -> Option<&'a ExprCall> {
+    fn syscall_expression<'a>(expression: &'a Expr, expected: &[&str]) -> Option<&'a ExprCall> {
         let Expr::Unsafe(unsafe_block) = expression else {
             return None;
         };
@@ -60,8 +63,9 @@ impl Operation {
             return None;
         };
         let Expr::Path(path) = call.func.as_ref() else { return None };
+        let spelling = native::call_spelling(&path.path);
         (path.qself.is_none() && path.path.leading_colon.is_none()
-            && native::call_spelling(&path.path) == expected).then_some(call)
+            && expected.contains(&spelling.as_str())).then_some(call)
     }
 }
 

@@ -586,11 +586,14 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
 }
 
 fn requires_v9_scope(owner: &str, row: &Value) -> Result<bool> {
-    Ok(owner == "linux.syscalls" || (owner == BUILTIN && native::requires_platform(owner, row)?))
+    // "syscalls" is the merged syscall package name; "linux.syscalls" remains
+    // recognized for archived snapshots and libc test fixtures.
+    Ok(matches!(owner, "syscalls" | "linux.syscalls")
+        || (owner == BUILTIN && native::requires_platform(owner, row)?))
 }
 
 fn scope_v9_syscalls(server: &Server, program: &mut Program) -> Result<()> {
-    if !matches!(program.name.as_str(), "linux.syscalls" | BUILTIN) {
+    if !matches!(program.name.as_str(), "syscalls" | "linux.syscalls" | BUILTIN) {
         return Ok(());
     }
     let combined = server.combined_package(program)?;
@@ -785,5 +788,53 @@ mod tests {
             caller["canonical_body"],
             format!("{{ /* π */ call(\"{hash}\", \"{contract}\"); }}")
         );
+    }
+
+    #[test]
+    fn migrates_v9_syscall_scopes_for_both_syscall_package_names() {
+        let directory = private_state_directory();
+        let backend = Path::new(env!("CARGO_MANIFEST_DIR")).join("scalar.py");
+        let server = Server::open(directory.path(), "python3", &backend).unwrap();
+        let signature = json!({"parameters": [], "result": "I64"});
+        let contract = "a".repeat(64);
+        let body = json!("{ builtin::syscall(257, df, path, flags, mode) }");
+        let authored = changes::function_identity(&signature, &body, &contract, ("", "")).unwrap();
+        let program = |name: &str| -> Program {
+            let mut package = Package::empty(Manifest {
+                language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+                language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+                dependencies: BTreeMap::new(),
+            });
+            let signature_hash = package.stage_function_signature(&signature).unwrap();
+            let row = json!({
+                "canonical_body": body.clone(), "provided_contract_hash": contract,
+                "function_signature_hash": signature_hash, "impl_hash": authored,
+            });
+            package.tables.get_mut("functions").unwrap().insert(authored.clone(), row);
+            Program {
+                name: name.into(),
+                selection: Selection::default(),
+                manifest: package.manifest,
+                tables: package.tables,
+            }
+        };
+
+        for name in ["syscalls", "linux.syscalls"] {
+            let mut migrated = program(name);
+            scope_v9_syscalls(&server, &mut migrated).unwrap();
+            let scoped = migrated.tables["functions"].keys().next().unwrap().clone();
+            assert_eq!(scoped, changes::function_identity(
+                &signature, &body, &contract, native::LINUX_X86_64).unwrap());
+            let row = &migrated.tables["functions"][&scoped];
+            assert_eq!(row["arch"], json!(native::LINUX_X86_64.0));
+            assert_eq!(row["os"], json!(native::LINUX_X86_64.1));
+        }
+
+        let mut untouched = program("other");
+        scope_v9_syscalls(&server, &mut untouched).unwrap();
+        // The guard returns before touching any table, so the authored
+        // implementation identity stays selected unchanged.
+        assert!(untouched.tables["functions"].contains_key(&authored));
+        assert_eq!(untouched.tables["functions"].len(), 1);
     }
 }
