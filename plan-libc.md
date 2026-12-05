@@ -6,7 +6,7 @@ This plan schedules implementation work under the accepted native interoperabili
 
 ## Execution and storage invariants
 
-- `linux.syscalls` returns raw kernel results. The libc implementation applies the operation's C contract and sets `errno` when required. A successful `read` or `write` does not clear `errno`.
+- `syscalls` returns raw kernel results. The libc implementation applies the operation's C contract and sets `errno` when required. A successful `read` or `write` does not clear `errno`.
 - Each OS thread has a TLS fallback slot. Each LLMLang coroutine has a separate FLS slot with a stable address for the lifetime of the coroutine. Migration carries the slot's ownership and address along with the coroutine state.
 - The scheduler sets a thread-local pointer to the active coroutine before executing it and restores the previous pointer when execution returns to the scheduler. The LLMLang accessor and the C export `__errno_location()` both use this selection. A synchronous C call and any synchronous callback see the same active context.
 - The executable and its libc shared library must resolve the context accessor to a single runtime instance. Loading a library does not create a second scheduler context or a second fallback slot for the same runtime.
@@ -49,7 +49,7 @@ documents the synchronous callback fixture.
 
 ## 3. Add TLS and build the first libc slice
 
-**Depends on steps 1 and 2.** Specify thread-local initialization, access, and lifetime. Implement `read`, `write`, `__errno_location`, and the `errno` header macro. Keep error conversion in the shared LLMLang implementation and use `linux.syscalls` for kernel access. Implement the common accessor with a TLS slot. Exercise ELF TLS in the hosted shared-object fixture and provide startup initialization for the independent native slice.
+**Depends on steps 1 and 2.** Specify thread-local initialization, access, and lifetime. Implement `read`, `write`, `__errno_location`, and the `errno` header macro. Keep error conversion in the shared LLMLang implementation and use `syscalls` for kernel access. Implement the common accessor with a TLS slot. Exercise ELF TLS in the hosted shared-object fixture and provide startup initialization for the independent native slice.
 
 The same Linux x86-64 packages expose `close` to C and LLMLang.
 Success leaves `errno` unchanged. The fixture closes a writer, observes
