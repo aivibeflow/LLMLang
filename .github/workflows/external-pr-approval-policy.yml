@@ -2,6 +2,11 @@ name: Enforce external PR approval policy
 
 on:
   workflow_dispatch:
+    # Manual re-evaluation of the approval policy for one pull request.
+    # Run it against the pull request branch in this repository so the
+    # check run lands on that branch head, which is the commit the
+    # ruleset evaluates. Fork pull requests have no branch here; re-run
+    # the latest pull_request_target run for them instead.
     inputs:
       pr_number:
         description: Pull request number to check
@@ -13,10 +18,16 @@ on:
       - reopened
       - synchronize
       - ready_for_review
-  pull_request_review:
-    types:
-      - submitted
-      - dismissed
+  # pull_request_review is intentionally NOT a trigger. Review events
+  # execute this workflow file from the pull request merge commit, which
+  # for fork pull requests is controlled by the external author; a forged
+  # fork copy could post a success check under this job name and satisfy
+  # the branch ruleset without any collaborator approval. Only
+  # pull_request_target (file from the base branch) and workflow_dispatch
+  # may produce this check. To re-evaluate after a collaborator approves
+  # an external pull request, re-run the latest pull_request_target run
+  # (it executes the base-branch file) or dispatch this workflow on the
+  # pull request branch.
 
 permissions:
   contents: read
@@ -70,12 +81,11 @@ jobs:
 
           # Keep only each reviewer's latest submitted review. An approval is
           # valid only when it targets the current PR head commit.
-          reviews="$(gh api --paginate --slurp "repos/$repo/pulls/$PR_NUMBER/reviews?per_page=100" | jq 'add')"
+          reviews="$(gh api --paginate "repos/$repo/pulls/$PR_NUMBER/reviews?per_page=100" | jq -s 'add')"
           approvers="$(jq -r --arg head "$HEAD_SHA" '
             map(select(.user.login != null))
-            | sort_by(.submitted_at // "")
             | group_by(.user.login)
-            | map(last)
+            | map(sort_by(.submitted_at // "") | last)
             | map(select(.state == "APPROVED" and .commit_id == $head))
             | .[].user.login
           ' <<< "$reviews")"
