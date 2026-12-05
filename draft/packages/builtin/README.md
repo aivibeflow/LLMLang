@@ -7,6 +7,10 @@ for sequences, iterators, bytes, text, and checked integers.
 It is the package allowed to reference compiler primitives whose names start with
 `builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)
 
+The [libc runtime snapshot](libc-runtime/README.md) supplies the errno and
+pthread interfaces used by `libc`. It can coexist with version `0.3.5`
+in the same package catalog.
+
 The full interface list is in [`interfaces.json`](interfaces.json). Generic
 signatures declare type variables and their bounds. Floating-point interfaces
 include square root, bit reinterpretation, conversion, classification, and

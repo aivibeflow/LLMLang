@@ -53,7 +53,7 @@ def load_libc(call, *, pinned_fiber=False, blocking_offload=False, stackless_han
     for key, directory in (
         ("syscall_builtin", "builtin"),
         ("syscalls", "syscalls"),
-        ("libc_runtime", "builtin.libc-runtime"),
+        ("libc_runtime", "builtin/libc-runtime"),
         ("libc", "libc"),
     ):
         path = str(PACKAGES / directory)
