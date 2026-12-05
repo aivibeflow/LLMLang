@@ -873,7 +873,7 @@ mod tests {
             )
             .unwrap()
         };
-        let mut syscalls = read("linux.syscalls");
+        let mut syscalls = read("syscalls");
         let mut builtin = read("builtin");
         syscalls
             .tables

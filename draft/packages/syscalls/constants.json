@@ -1,0 +1,7 @@
+[
+{"canonicalDeclaration":{"literal":{"signedValue":"2048","type":"I32"}},"constantHash":"4708f06e9afdf0e5cc9a3e1e9c093855dd1bf39b9feb200213178bb73313e522","name":"syscalls.LINUX_O_NONBLOCK"},
+{"canonicalDeclaration":{"literal":{"signedValue":"-100","type":"I32"}},"constantHash":"a2f8427f76986ec5a67fcf41cb0a3eaf0790d4cad5871ce8b2c8c1bd6c28f01d","name":"syscalls.LINUX_AT_FDCWD"},
+{"canonicalDeclaration":{"literal":{"signedValue":"256","type":"I32"}},"constantHash":"c3e1c8f4e49e408d29f5f58f2a5882581a17b8bac2c1ee7787f5653990b3bc07","name":"syscalls.LINUX_O_NOCTTY"},
+{"canonicalDeclaration":{"literal":{"type":"U16","unsignedValue":"438"}},"constantHash":"c972c63d3449307ea6ff84f0236ede299037a7bcecb34769ea581c1518c20e6a","name":"syscalls.LINUX_CREATION_MODE"},
+{"canonicalDeclaration":{"literal":{"signedValue":"524288","type":"I32"}},"constantHash":"f1d4d233ce74192f075dcc2fdc04efa025a9a4fa4d12b8903221cc8b26f51819","name":"syscalls.LINUX_O_CLOEXEC"}
+]
