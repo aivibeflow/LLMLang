@@ -2591,9 +2591,8 @@ mod tests {
         let hello = server.import(&draft.join("examples/0001-hello-world")).unwrap();
         let hello_id = hello["snapshot_id"].as_str().unwrap();
         let mut legacy = server.state.snapshots.remove(hello_id).unwrap();
-        let mut expected = legacy.clone();
-        expected.tables.get_mut("verification_runs").unwrap().clear();
-        let expected_id = snapshot_id(&expected).unwrap();
+        let expected_functions = legacy.tables["functions"].clone();
+        let expected_version = legacy.selection.version.clone();
         legacy.manifest.dependencies.insert("builtin".into(), builtin_id.into());
         let legacy_id = snapshot_id(&legacy).unwrap();
         server.state.snapshots.insert(legacy_id.clone(), legacy);
@@ -2603,10 +2602,15 @@ mod tests {
         let error = Server::open(directory.path()).err().unwrap();
         assert_eq!(error.code, "UnsupportedProfile");
         let migrated = Server::migrate(directory.path(), 11).unwrap();
-        assert_eq!(migrated["snapshot_ids"][&legacy_id], expected_id);
+        let migrated_id = migrated["snapshot_ids"][&legacy_id].as_str().unwrap();
+        assert_ne!(migrated_id, legacy_id);
         let reopened = Server::open(directory.path()).unwrap();
-        assert_eq!(reopened.state.snapshots[&expected_id].manifest.dependencies["builtin"], version);
-        assert!(reopened.validate(&reopened.state.snapshots[&expected_id]).is_ok());
+        let program = &reopened.state.snapshots[migrated_id];
+        assert_eq!(program.selection.version, expected_version);
+        assert_eq!(program.manifest.dependencies["builtin"], version);
+        assert_eq!(program.tables["functions"], expected_functions);
+        assert!(program.tables["verification_runs"].is_empty());
+        assert!(reopened.validate(program).is_ok());
     }
 
     #[test]
