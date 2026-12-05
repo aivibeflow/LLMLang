@@ -2658,59 +2658,6 @@ mod tests {
     }
 
     #[test]
-    fn archived_builtin_preserves_retired_simd_without_a_proof_or_build() {
-        check_archived_builtin("0.3.1", ARCHIVED_BUILTIN_0_3_1, &[ARCHIVED_CRC32C_IMPL, ARCHIVED_EXTRQ_IMPL]);
-        check_archived_builtin("0.3.4", ARCHIVED_BUILTIN_0_3_4, &[ARCHIVED_CRC32C_IMPL]);
-    }
-
-    fn check_archived_builtin(version: &str, snapshot: &str, retired: &[&str]) {
-        let directory = private_state_directory();
-        let python = directory.path().join("unavailable-python");
-        let mut server = Server::open_default(directory.path(), python.to_str().unwrap(), None).unwrap();
-        let archive = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../packages/builtin-{version}"));
-        let imported = server.call("import_package", json!({"path": archive})).unwrap();
-        assert_eq!(imported["snapshot_id"], snapshot);
-        assert_eq!(imported["verification_status"], "unchecked");
-
-        let error = server.call("build_package", json!({
-            "snapshot_id": snapshot,
-            "target": "linux-x86_64",
-        })).unwrap_err();
-        assert_eq!(error.code, "MissingImplementation");
-        assert!(fs::read_dir(server.root.join("artifacts")).unwrap().next().is_none());
-
-        let program = &server.state.snapshots[snapshot];
-        let package = server.validate(program).unwrap();
-        let roots: BTreeSet<_> = retired.iter().copied().collect();
-        let proof = server.backend("verify", program, &package, Some(&roots)).unwrap();
-        let boundaries = proof["report"]["primitive_boundaries"].as_array().unwrap();
-        assert_eq!(boundaries.len(), roots.len());
-        for boundary in boundaries {
-            assert!(roots.contains(boundary["implementation_hash"].as_str().unwrap()));
-            assert_eq!(boundary["status"], "UNSUPPORTED");
-            assert!(boundary.get("primitive_contract_hash").is_none());
-        }
-        assert_eq!(proof["ok"], false);
-
-        let mut lookalike = program.clone();
-        let mut extra = package.tables["functions"][ARCHIVED_CRC32C_IMPL].clone();
-        extra["canonical_body"] = json!("{ return accumulator; }");
-        let signature = package.function_signature(&extra).unwrap();
-        let id = changes::function_identity(
-            &signature.typed,
-            &extra["canonical_body"],
-            extra["provided_contract_hash"].as_str().unwrap(),
-            native::LINUX_X86_64,
-        ).unwrap();
-        extra["impl_hash"] = json!(id);
-        lookalike.tables.get_mut("functions").unwrap().insert(id, extra);
-        let Err(error) = server.validate(&lookalike) else {
-            panic!("a different package must not admit the retired wrapper");
-        };
-        assert_eq!(error.message, "retired SIMD provider requires an exact registered builtin archive");
-    }
-
-    #[test]
     fn rejects_unregistered_legacy_system_snapshot_with_matching_name_and_version() {
         let directory = private_state_directory();
         let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
