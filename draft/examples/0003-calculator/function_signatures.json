@@ -1,4 +1,4 @@
 [
-{"functionSignatureContent":"(left: I64, right: I64) -> I64","functionSignatureHash":"01ab4f41f3858a98e2437bed2c67c112970966c7c236e2a27136ee7d49564d52"},
-{"functionSignatureContent":"() -> ExitStatus","functionSignatureHash":"f43d29a51290b279d579cbd335e823c2251d744b6fc9db0f2e2ea51b0ed23b0b"}
+{"functionSignatureContent":"(left: I64, right: I64) -> I64","functionSignatureHash":"5de68d0e514c7846299f6cd8ec84d134f571cf13608cae4c40dfbb156eda1006"},
+{"functionSignatureContent":"() -> ExitStatus","functionSignatureHash":"d2b7b1e4cf2da8dd72357b07d33b41a272c5770015e917ac85fdcd25dd83827c"}
 ]

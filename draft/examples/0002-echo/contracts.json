@@ -1,3 +1,4 @@
 [
-{"contractHash":"c8a3f2b3a7fbddb0e96c51adcc4b5ce21048419c674638e198d88f840ee4a8b5","contractKind":"function","userRequestTexts":["R-0002-01: The program excludes the executable name from the output.","R-0002-02: The program preserves the order and contents of all supplied arguments.","R-0002-03: Adjacent arguments are separated by exactly one ASCII space, with no leading or trailing separator other than the final LF.","R-0002-04: The program writes exactly one LF after all arguments; with no arguments, it writes only LF.","R-0002-05: On success, standard error is empty and the process exits with status code `0`.","R-0002-06: If output fails, the process exits with a nonzero status.","R-0002-07: Argument boundaries are preserved; whitespace inside an argument is not treated as a separator."]}
+{"contractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509","contractKind":"function"},
+{"contractHash":"a7d4d998efa0c355cecdf63998637af06e7fbdedd6f1a9d74187a1c131b3b5cd","contractKind":"function"}
 ]

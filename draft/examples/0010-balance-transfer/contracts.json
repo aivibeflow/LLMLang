@@ -1,8 +1,8 @@
 [
-{"contractHash":"06da8952766d26d3b00490d2d297757c690690c9ca2c73e90c84a762fd5a78c1","contractKind":"function"},
-{"contractHash":"3bba5f7792cefbd6180a197917164f36319e9319cb163173bbf087fa60d5f771","contractKind":"function"},
-{"contractHash":"728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4","contractKind":"function"},
-{"contractHash":"8dea6f5a3ef2050ea2fba3311f50c52405fca85fa777555f0b8e306269379473","contractKind":"function"},
-{"contractHash":"a06f566a635cfea44b4d03ac3c29f18c6a871c2a277090611b06e58b768b663a","contractKind":"function"},
-{"contractHash":"cba801586f75369c037110b73c6c7d621869880d4e20eb61784384bf25ddb55e","contractKind":"function","userRequestTexts":["R-0010-01. Validate the three arguments and reject invalid input before considering a transfer.","R-0010-02. A successful transfer debits and credits exactly the requested amount and adds one journal entry with that debit and credit.","R-0010-03. Before commit, reconcile each candidate balance with its initial value and the corresponding journal delta. Balances remain nonnegative and the mathematical sum of both balances is conserved.","R-0010-04. A refusal leaves both original balances and the journal unchanged. Evaluate insufficient funds before destination overflow.","R-0010-05. Report the final state and exit status using the specified interface. Handle report write failure."]}
+{"contractHash":"0a92c07587793da8df7b41a7ba29056d7623e87963c9352ec40b0fb5ee02e04d","contractKind":"function"},
+{"contractHash":"51257cfb11776c67bdb9c34ae393ec5f60b2954f20c9cfdf3830e7e1b5c97536","contractKind":"function"},
+{"contractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509","contractKind":"function"},
+{"contractHash":"839e2830941e10e4e94e6ea98ebfcff9888a561d4972e336507989a4d5e9b22a","contractKind":"function"},
+{"contractHash":"e5e1cfd36745d158a8f790f531540eeb33ef2ea271f8b7512b9aa6ca5b5edb54","contractKind":"function"},
+{"contractHash":"f14e87c866b42b7c935605a672f4d43311ffc59ba5cd19410fa8da7bd73b8440","contractKind":"function"}
 ]

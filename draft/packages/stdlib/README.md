@@ -45,8 +45,5 @@ constants package, and translates raw results to the portable types.
 
 The [source publisher](../../build/server/stdlib_io_packages.py) authors
 the package through MCP. Publication metadata records the actual verification
-run, so two publications can have different snapshot identifiers. The
-[historical 0.9.0 snapshot](../stdlib-0.9.0/README.md),
-[historical 0.7.0 snapshot](../stdlib-0.7.0/README.md) and
-[legacy-edition 0.6.4 snapshot](../stdlib-0.6.4/README.md) are listed in
-the [package inventory](../README.md).
+run, so two publications can have different snapshot identifiers. Superseded
+historical snapshots remain recoverable from Git history.
