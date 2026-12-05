@@ -558,11 +558,18 @@ def check_primitive_boundaries(client, snapshot):
     registry = json.loads((DRAFT / "src/server/primitive_contracts.json").read_text())["contracts"]
     wrappers = json.loads((DRAFT / "packages/builtin/functions.json").read_text())
     assert {row["implementation_hash"]: row["primitive"] for row in boundaries} == {
-        row["implHash"]: registry[row["implHash"]]["primitive"]
+        row["implHash"]: re.search(r"\bbuiltin__\w+", row["canonicalBody"])[0]
         for row in wrappers if "builtin__" in row["canonicalBody"]
     }
     for row in boundaries:
-        assert row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"], row
+        assert row["status"] == "ASSUMED", row
+        if row["implementation_hash"] in registry:
+            assert row["primitive_contract"]["outcomes"], row
+        elif row["primitive"].startswith("builtin__libc_errno_"):
+            assert row["primitive_contract"]["operation"] == row["primitive"].removeprefix("builtin__"), row
+        else:
+            assert row["primitive"] in {"builtin__thread_pthread_create", "builtin__thread_pthread_join"}, row
+            assert row["primitive_contract"]["profile"] == "llmlang.hosted-linux-thread/v1", row
         assert row["target"] == {"arch": "x86_64", "os": "linux"}, row
         assert re.fullmatch(r"sha256:[0-9a-f]{64}", row["primitive_contract_hash"]), row
     trap = next(row for row in boundaries if row["primitive"] == "builtin__trap")
@@ -939,7 +946,7 @@ def check_floating_contracts(client, state):
                 f"bits(a) == {two:#x} and bits(b) == {one:#x}")
     declare("scalar_answer", "() -> I64", "{ return 42; }", "result == 42")
 
-    workspace = client.call("create_package", {"name": "floating", "language_version": "1.5.7.0.0"})
+    workspace = client.call("create_package", {"name": "floating", "language_version": "2.5.8.1.1"})
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "float-proof", operations))
     preview = client.call("verify_workspace", scope(edited))["report"]
     assert preview["ok"] and preview["report"]["status"] == "PARTIALLY_VERIFIED", preview
@@ -1015,7 +1022,7 @@ def check_floating_contracts(client, state):
     ), succeeds=False)
     assert rejected["code"] == "ValidationFailed", rejected
 
-    workspace = client.call("create_package", {"name": "floating", "language_version": "1.5.7.0.0"})
+    workspace = client.call("create_package", {"name": "floating", "language_version": "2.5.8.1.1"})
     operations = [{"op": "set_version", "version": "3", "expected_version": None}]
     declare("unknown_math", "(x: F32) -> F32", "{ let mut value = x; value = x; value }",
             "is_finite(result)", "x == 4")
@@ -1161,7 +1168,7 @@ fn main() {
 
 
 def check_f80_integer(client, executable, root, state):
-    workspace = client.call("create_package", {"name": "integral", "language_version": "1.5.7.0.0"})
+    workspace = client.call("create_package", {"name": "integral", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
     for name in ("builtin", "libm"):
@@ -1277,7 +1284,7 @@ fn main() {
 def check_floating_calls(client):
     primitives = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     dependency = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
-    workspace = client.call("create_package", {"name": "floatcalls", "language_version": "1.5.7.0.0"})
+    workspace = client.call("create_package", {"name": "floatcalls", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
     first = client.call("apply_change_set", apply_request(workspace_id, 0, "sqrt-provider", [
         {"op": "set_version", "version": "1", "expected_version": None},

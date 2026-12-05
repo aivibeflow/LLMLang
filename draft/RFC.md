@@ -1192,6 +1192,12 @@ The root object has the following required fields.
 | `abi_error_sources` | Nonempty array of pinned declaration URLs for raw errno encoding. An ordinary encoded errno is a signed word in `[-4095, -1]`. Decode it by negation where the operation reserves that interval for errors. |
 | `wrappers` | Object keyed by exact LLMLang wrapper implementation hash. Each value is a recorded entry or a revocation. |
 
+The optional `legacy_builtin_implementations` object maps current raw syscall
+and signal-restorer trap implementation hashes to their exact archived
+`builtin` counterparts. Verification still requires the resolved primitive's
+own assumed contract and the caller's pin to that contract. The stored proof
+references the resolved primitive's contract identity.
+
 Every recorded entry has the following required fields.
 
 | Field | Type and constraint |
@@ -1199,7 +1205,7 @@ Every recorded entry has the following required fields.
 | `state` | String equal to `recorded`. |
 | `syscall`, `number` | Wrapper operation name and unsigned 16-bit native syscall number. |
 | `provided_contract_hash` | Exact hash of the wrapper's provided SPG function contract. |
-| `primitive_implementation_hash` | Exact hash of the resolved `builtin::syscall` implementation, with an assumed `builtin__syscall` contract. |
+| `primitive_implementation_hash` | Exact hash of the current `builtin::syscall` implementation. The selected implementation must have an assumed `builtin__syscall` contract. |
 | `outcome` | Tagged object with one of the layouts below. |
 | `declaration` | Source-linked behavioral clauses, as defined below. |
 | `effects` | Array of possible effects using the tags below. |

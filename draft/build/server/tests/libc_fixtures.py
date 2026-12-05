@@ -51,9 +51,8 @@ def publish_package(call, name, dependencies, declarations):
 def load_libc(call, *, pinned_fiber=False, blocking_offload=False, stackless_handoff=False):
     snapshots = {}
     for key, directory in (
-        ("syscall_builtin", "builtin"),
+        ("catalog_builtin", "builtin"),
         ("syscalls", "syscalls"),
-        ("libc_runtime", "builtin/libc-runtime"),
         ("libc", "libc"),
     ):
         path = str(PACKAGES / directory)

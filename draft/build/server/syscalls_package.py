@@ -381,7 +381,6 @@ def summarize(committed, copied, legacy_functions, applied):
 def smoke(client, packages_root):
     """Import builtin and the published syscalls package into a fresh server."""
     builtin = call(client, "import_package", {"path": str(packages_root / "builtin")})
-    assert builtin["version"] == "0.3.5", builtin
     imported = call(client, "import_package", {"path": str(packages_root / NAME)})
     print(json.dumps({"imported": {"name": imported.get("name"), "version": imported["version"],
                                    "snapshot_id": imported["snapshot_id"]}}, indent=2))
@@ -401,7 +400,7 @@ def smoke(client, packages_root):
         "idempotency_key": f"{NAME}-consumer-smoke",
         "operations": [
             {"op": "set_version", "version": "0.1.0", "expected_version": None},
-            {"op": "pin_dependency", "name": "builtin", "version": "0.3.5", "expected_version": None},
+            {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
             {"op": "pin_dependency", "name": NAME, "version": imported["version"],
              "expected_version": None},
         ],

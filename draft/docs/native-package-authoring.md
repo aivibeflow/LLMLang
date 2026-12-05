@@ -25,7 +25,7 @@ verifier executables and daemon startup.
    verification tool takes the same `workspace_id` and `expected_revision`.
 2. Call `import_package` with the absolute path of each dependency on the
    server filesystem, dependencies first. `draft/packages/builtin` needs no
-   imports of its own. Stdlib `0.9.2` in `draft/packages/stdlib` resolves its
+   imports of its own. Stdlib `0.9.3` in `draft/packages/stdlib` resolves its
    Linux backend through `syscalls`, so import `draft/packages/builtin`,
    then `draft/packages/syscalls`, then `draft/packages/stdlib`.
    The result carries the selected `version`; use that exact string in the pin.
@@ -36,7 +36,7 @@ verifier executables and daemon startup.
    braced scalar dialect of [structured scalar syntax](lang.md#scalar-mcp-authoring).
 
 ```json
-{"op":"pin_dependency","name":"builtin","version":"0.3.5","expected_version":null}
+{"op":"pin_dependency","name":"builtin","version":"0.4.0","expected_version":null}
 ```
 
 A helper contract can be empty (`"rules": []`) when the function needs no
@@ -216,7 +216,7 @@ each scenario reports the exact rejection (*observed* on stdlib `0.9.1`):
 - A reopened `b"/dev/stdout"` starts at offset zero like any fresh open:
   in the live run the echoed bytes overwrote the beginning of the output
   file rather than appending after the first write.
-- The `NotRegularFile` boundary is enforced by the `stdlib` `0.9.2` wrapper
+- The `NotRegularFile` boundary is enforced by the `stdlib` `0.9.3` wrapper
   itself. Its `stdlib::io::open` resolves through raw `syscalls` calls
   (`openat`, `read`, `write`, `lseek`, `close`, `fstat`, `stat` — verified
   from the package dumps), whose `openat` performs no regular-file check;
@@ -228,7 +228,7 @@ The older checked-in examples (0001) write standard output through the
 legacy `builtin.write` interface; new packages use the `stdlib::io` path
 above.
 
-Pin `stdlib` `0.9.2` for file I/O. Its Linux backend is implemented over
+Pin `stdlib` `0.9.3` for file I/O. Its Linux backend is implemented over
 `syscalls`, which is stdlib's own dependency alongside `builtin` — import
 `builtin`, then `syscalls`, then `stdlib`, and pin the exact imported
 versions in the manifest; pin `syscalls` as well when the package calls it

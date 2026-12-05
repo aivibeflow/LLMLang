@@ -482,7 +482,7 @@ fn check_f32() {
         assert re.search(rf"\b{mnemonic}\b", assembly), mnemonic
 
 
-    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "1.5.7.0.0"})
+    workspace = client.call("create_package", {"name": "mathcheck", "language_version": "2.5.8.1.1"})
     edits = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "use-libm", [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "libm", "version": imported["version"],
@@ -754,7 +754,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -787,7 +787,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-6", imported
+    assert imported["version"] == "v6.12-7", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
@@ -949,7 +949,7 @@ def check_enum_rejections(client, stdlib_version):
 
 
 def check_simd(client, directory, capture, qemu=None):
-    workspace = client.call("create_package", {"name": "simdcheck", "language_version": "1.5.7.0.0"})
+    workspace = client.call("create_package", {"name": "simdcheck", "language_version": "2.5.8.1.1"})
     operations = [{"op": "set_version", "version": "1", "expected_version": None},
                   {"op": "put_contract", "id": "plain", "rules": []}]
     for name in ("builtin", "libm"):
@@ -1395,10 +1395,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         run_timing.scenario(check_libm, client, directory, qemu)
-        # Stdlib 0.9.2 resolves its Linux backend through the merged syscalls
+        # Stdlib 0.9.3 resolves its Linux backend through the merged syscalls
         # package, which the import loop below registers right before stdlib.
-        new_edition = {stdlib, dependency, echo_args, calculator, syscall_hello,
-                       balance_transfer, *programs}
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
             before = read_package(package)
@@ -1406,8 +1404,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
             expected_profile = "llmlang.spg.tables.v14" if package in (stdlib, dependency) \
                 else "llmlang.spg.tables.v11"
             assert manifest["profile"] == expected_profile, package
-            assert manifest["language_version"] == ("2.5.8.1.1" if package in new_edition
-                                                    else "1.5.7.0.0"), package
+            assert manifest["language_version"] == "2.5.8.1.1", package
             assert all("profile" not in row and "typedSignature" not in row
                        for row in json.loads(before["contracts.json"]))
             assert re.fullmatch(r"[0-9a-f]{64}", manifest["language_component_registry_digest"])
@@ -1441,14 +1438,18 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
-                assert len(declared) == 92 and len(source_exports) == 32
+                assert len(declared) == 97 and len(source_exports) == 32
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert not any(name.startswith("builtin.simd_") for name in declared)
                 hosted_io = {source_exports[f"builtin.file_{operation}"]
                              for operation in ("open", "read", "write", "seek", "close")}
+                libc_runtime = {declared[f"builtin.{operation}"] for operation in (
+                    "libc_errno_location", "libc_errno_get", "libc_errno_set",
+                    "thread_pthread_create", "thread_pthread_join",
+                )}
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
-                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl} | hosted_io
+                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl} | hosted_io | libc_runtime
                 functions = {row["implHash"]: row["canonicalBody"]
                              for row in json.loads(before["functions.json"])}
                 ordinary = {name for name, impl in declared.items() if "builtin__" not in functions[impl]}
@@ -1487,7 +1488,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
 
             if package == stdlib:
                 assert artifact.suffix == ".rlib"
-                # Stdlib 0.9.2 carries real LLMLang sources: its rlib compiles
+                # Stdlib 0.9.3 carries real LLMLang sources: its rlib compiles
                 # the io wrappers and reaches builtin helpers, unlike the
                 # retired 0.6.4 passthrough archive. The deep generated-source,
                 # fault-injection, and consumer checks run in

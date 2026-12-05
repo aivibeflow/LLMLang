@@ -1,7 +1,0 @@
-[
-{"interfaceHash":"1628f0260277717b6c72f63b00520d01d658d53b7e8cf7e6d56debb1d87e9321","name":"builtin.libc_errno_set","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
-{"interfaceHash":"9f27864f99e9b087f8805f6f19a5f6f978ba8c4dc0544a3312d5d9bab1c653eb","name":"builtin.thread_pthread_join","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
-{"interfaceHash":"e2118193f3d39e87eadb8fa169e5a63f73e8aa62e0767921031d710768fd925b","name":"builtin.libc_errno_location","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
-{"interfaceHash":"f6303beb4e3bed1138c63e0be27d34cdde86c07432c69ac73d7884e8538cc8dd","name":"builtin.thread_pthread_create","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
-{"interfaceHash":"f7c7dfe15cde55201e7059d3aac96c77d65f292c0c45e50a3e8ff8445b134332","name":"builtin.libc_errno_get","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"}
-]
