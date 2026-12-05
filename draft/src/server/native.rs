@@ -67,6 +67,7 @@ fn find_builtin(source: &str, matches: impl Fn(&str) -> bool) -> Result<Option<S
 #[derive(Clone)]
 struct Syscall {
     name: String,
+    owner: String,
     implementation: String,
     number: u16,
     types: Vec<String>,
@@ -159,6 +160,8 @@ fn native_call(name: &str, package: &Package, row: &Value) -> Result<Syscall> {
     }
     Ok(Syscall {
         name: name.into(),
+        // Call sites override this with the owning package of the wrapper.
+        owner: String::new(),
         implementation: row["impl_hash"]
             .as_str()
             .ok_or_else(|| invalid("missing syscall identity"))?
@@ -1904,7 +1907,10 @@ fn resolve_source(
             }
             Call::LibcIo(primitive)
         } else if is_syscall_wrapper(namespace, callee) {
-            Call::Syscall(native_call(name, package, callee)?)
+            Call::Syscall(Syscall {
+                owner: namespace.to_owned(),
+                ..native_call(name, package, callee)?
+            })
         } else if let Some(operation) = super::primitive_contracts::operation(package, callee, target)? {
             if source.arities[&source_name]
                 .iter()
@@ -3229,7 +3235,10 @@ pub(super) fn lower(
             let (_, name) = export
                 .rsplit_once('.')
                 .ok_or_else(|| invalid("missing native namespace"))?;
-            let call = native_call(name, package, row)?;
+            let call = Syscall {
+                owner: package_name.to_owned(),
+                ..native_call(name, package, row)?
+            };
             let symbol = call.symbol();
             symbols.insert(export, symbol.to_string());
             reachable.insert(symbol, call);
@@ -3260,7 +3269,7 @@ pub(super) fn lower(
             }
             let row = &package.tables["functions"][&call.implementation];
             require_function_target(row, target)?;
-            let (implementation, resolved) = syscall_target(package_name, package, row, bindings, target)?;
+            let (implementation, resolved) = syscall_target(&call.owner, package, row, bindings, target)?;
             let target = source_symbol(&implementation);
             pending.insert(implementation);
             resolved_calls.insert(call.implementation, resolved);

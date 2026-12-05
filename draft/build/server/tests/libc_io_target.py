@@ -270,7 +270,7 @@ def author_independent(client, packages):
             let slot = libc::errno_location();
             if *slot != 0i32 { return 11; }
             *slot = 76i32;
-            if linux::syscalls::read(-1i32, first, 4u64) != -9i64 { return 12; }
+            if syscalls::read(-1i32, first, 4u64) != -9i64 { return 12; }
             if *slot != 76i32 { return 13; }
             if libc::read(-1i32, first, 4u64) != -1i64 || *slot != 9i32 { return 14; }
             *slot = 45i32;
@@ -279,32 +279,32 @@ def author_independent(client, packages):
             if libc::read(0i32, first, 4u64) != 0i64 || *slot != 45i32 { return 17; }
             if libc::errno_location() != slot { return 18; }
             if libc::close(1i32) != 0i32 || *slot != 45i32 { return 19; }
-            if linux::syscalls::close(1i32) != -9i64 || *slot != 45i32 { return 20; }
+            if syscalls::close(1i32) != -9i64 || *slot != 45i32 { return 20; }
             if libc::close(1i32) != -1i32 || *slot != 9i32 { return 21; }
             *slot = 34i32;
-            if linux::syscalls::lseek(-1i32, 0i64, 1i32) != -9i64 || *slot != 34i32 { return 22; }
+            if syscalls::lseek(-1i32, 0i64, 1i32) != -9i64 || *slot != 34i32 { return 22; }
             if libc::lseek(-1i32, 0i64, 1i32) != -1i64 || *slot != 9i32 { return 23; }
             let path = b"llmlang-openat-probe\\0";
             let path_pointer = &path[0] as CConstPtr<U8>;
             *slot = 34i32;
-            if linux::syscalls::openat(-1i32, path_pointer, 0i32, 0u16) != -9i64
+            if syscalls::openat(-1i32, path_pointer, 0i32, 0u16) != -9i64
                 || *slot != 34i32 { return 24; }
             if libc::openat(-1i32, path_pointer, 0i32, 0u32) != -1i32 || *slot != 9i32 { return 25; }
             *slot = 34i32;
-            if linux::syscalls::ftruncate(-1i32, 0i64) != -9i64 || *slot != 34i32 { return 26; }
+            if syscalls::ftruncate(-1i32, 0i64) != -9i64 || *slot != 34i32 { return 26; }
             if libc::ftruncate(-1i32, 0i64) != -1i32 || *slot != 9i32 { return 27; }
             let empty_path = b"\\0";
             let empty = &empty_path[0] as CConstPtr<U8>;
             *slot = 34i32;
-            if linux::syscalls::truncate(empty, 0i64) != -2i64 || *slot != 34i32 { return 28; }
+            if syscalls::truncate(empty, 0i64) != -2i64 || *slot != 34i32 { return 28; }
             if libc::truncate(empty, 0i64) != -1i32 || *slot != 2i32 { return 29; }
             *slot = 34i32;
-            if linux::syscalls::dup(-1i32) != -9i64 || *slot != 34i32 { return 30; }
+            if syscalls::dup(-1i32) != -9i64 || *slot != 34i32 { return 30; }
             if libc::dup(-1i32) != -1i32 || *slot != 9i32 { return 31; }
             *slot = 34i32;
             if libc::dup(0i32) != 1i32 || *slot != 34i32 { return 32; }
             if libc::close(1i32) != 0i32 || *slot != 34i32 { return 33; }
-            if linux::syscalls::dup3(0i32, 0i32, 0i32) != -22i64 || *slot != 34i32 { return 34; }
+            if syscalls::dup3(0i32, 0i32, 0i32) != -22i64 || *slot != 34i32 { return 34; }
             if libc::dup3(0i32, 0i32, 0i32) != -1i32 || *slot != 22i32 { return 35; }
             if libc::dup3(0i32, 1i32, 0i32) != 1i32 || *slot != 22i32 { return 36; }
             if libc::close(1i32) != 0i32 || *slot != 22i32 { return 37; }
@@ -315,7 +315,7 @@ def author_independent(client, packages):
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         *({"op": "pin_dependency", "name": name, "version": packages[name]["version"],
-           "expected_version": None} for name in ("libc", "linux.syscalls")),
+           "expected_version": None} for name in ("libc", "syscalls")),
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
          "canonical_body": source, "provided_contract": local("plain")},
         {"op": "put_interface", "id": "main_api", "name": "main", "public_contract": local("plain")},

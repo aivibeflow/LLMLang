@@ -66,7 +66,7 @@ def publish_package(call, name, dependencies, declarations):
 def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_handoff=False):
     builtin = publish_builtins(call, host_threads=True, libc=True, pinned_fiber=pinned_fiber,
                                blocking_offload=blocking_offload, stackless_handoff=stackless_handoff)
-    syscalls = publish_package(call, "linux.syscalls", {"builtin": builtin}, [
+    syscalls = publish_package(call, "syscalls", {"builtin": builtin}, [
         *export("read", READ, "{ unsafe { builtin::libc_linux_read(fd, buffer, count) } }"),
         *export("write", WRITE, "{ unsafe { builtin::libc_linux_write(fd, buffer, count) } }"),
         *export("close", RAW_FD_SIGNATURE, "{ unsafe { builtin::libc_linux_close(fd) } }"),
@@ -86,7 +86,7 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
         abi_signature = {"parameters": ["int", buffer, "size_t"], "result": "ssize_t"}
         operations.extend(export(name, signature, f"""{{
             unsafe {{
-                let raw = linux::syscalls::{name}(fd, buffer, count);
+                let raw = syscalls::{name}(fd, buffer, count);
                 if raw < 0i64 {{
                     *libc::errno_location() = (-raw) as I32;
                     -1i64
@@ -97,7 +97,7 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
         }}""", c_symbol=f"llmlang_c_{name}", c_signature=abi_signature))
     operations.extend(export("close", FD_SIGNATURE, """{
         unsafe {
-            let raw = linux::syscalls::close(fd);
+            let raw = syscalls::close(fd);
             if raw < 0i64 {
                 *libc::errno_location() = (-raw) as I32;
                 -1i32
@@ -108,7 +108,7 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
     }""", c_symbol="llmlang_c_close", c_signature={"parameters": ["int"], "result": "int"}))
     operations.extend(export("lseek", LSEEK, """{
         unsafe {
-            let raw = linux::syscalls::lseek(fd, offset, whence);
+            let raw = syscalls::lseek(fd, offset, whence);
             if raw >= -4095i64 && raw < 0i64 {
                 *libc::errno_location() = (-raw) as I32;
                 -1i64
@@ -124,7 +124,7 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
     ):
         operations.extend(export(name, signature, f"""{{
         unsafe {{
-            let raw = linux::syscalls::{name}({operands});
+            let raw = syscalls::{name}({operands});
             if raw < 0i64 {{
                 *libc::errno_location() = (-raw) as I32;
                 -1i32
@@ -139,7 +139,7 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
     ):
         operations.extend(export(name, signature, f"""{{
         unsafe {{
-            let raw = linux::syscalls::{name}({operand}, length);
+            let raw = syscalls::{name}({operand}, length);
             if raw < 0i64 {{
                 *libc::errno_location() = (-raw) as I32;
                 -1i32
@@ -151,7 +151,7 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
                                  c_signature={"parameters": [c_operand, "off_t"], "result": "int"}))
     operations.extend(export("openat", OPENAT, """{
         unsafe {
-            let raw = linux::syscalls::openat(dirfd, path, flags, mode as U16);
+            let raw = syscalls::openat(dirfd, path, flags, mode as U16);
             if raw < 0i64 {
                 *libc::errno_location() = (-raw) as I32;
                 -1i32
@@ -170,8 +170,8 @@ def publish(call, *, pinned_fiber=False, blocking_offload=False, stackless_hando
                              "{ unsafe { builtin::thread_pthread_join(handle, result) } }",
                              c_symbol="llmlang_c_pthread_join",
                              c_signature={"parameters": [None] * 2, "result": "int"}))
-    library = publish_package(call, "libc", {"builtin": builtin, "linux.syscalls": syscalls}, operations)
-    return {"builtin": builtin, "linux.syscalls": syscalls, "libc": library}
+    library = publish_package(call, "libc", {"builtin": builtin, "syscalls": syscalls}, operations)
+    return {"builtin": builtin, "syscalls": syscalls, "libc": library}
 
 
 def main():
