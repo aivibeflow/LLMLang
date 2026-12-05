@@ -67,6 +67,39 @@ checks directory-relative creation and reopen, mode after umask,
 `O_CLOEXEC`, and the selected error slot for `EEXIST`, `ENOENT`, and
 `EBADF`. The generated Linux x86-64 library and host C run at `O0` and `O3`.
 
+The fixed-width Linux x86-64 `ftruncate` adapter takes C `off_t` and
+LLMLang `I64`. It preserves the open file offset when shrinking or
+zero-extending a writable regular file and preserves `errno` on success.
+The [C fixture](draft/build/server/tests/fixtures/libc_truncate.c) checks
+resize effects and `EINVAL` and `EBADF` for both host and generated libc
+at `O0` and `O3`. The independent LLMLang case checks the raw negative
+kernel result separately from the converted libc error.
+The same fixture checks pathname-based `truncate(const char *, off_t)`.
+It resizes the named file without moving an already open descriptor's
+offset. After unlink, pathname lookup reports `ENOENT` while that
+descriptor still reads the resized file. LLMLang separately checks the
+raw and converted forms of the missing-path outcome.
+The fixture also replaces the pathname after opening the original file.
+`truncate` resizes the replacement, while `ftruncate` through a duplicate
+descriptor resizes the original. The shared offset and the two
+independent offsets keep their values across both calls.
+
+The [dup fixture](draft/build/server/tests/fixtures/libc_dup.c) verifies
+that the hosted Linux `dup` adapter allocates the lowest free descriptor,
+shares the original description's offset, and clears `FD_CLOEXEC` on
+the new descriptor. The duplicate stays usable after the original is
+closed. Host and generated libc preserve both errno slots on success
+and select their own slot for `EBADF`. The independent LLMLang case
+checks raw and converted errors and reuse of a known free descriptor.
+[RT-10 file identity](research/runtime-and-systems/RT-10/RT-10-POSIX-FILE-IDENTITY-2026-11-25.md)
+
+The same fixture checks the fixed Linux `dup3` adapter. It replaces the
+specified descriptor, shares the original offset, and sets or clears
+close-on-exec according to the flags. A surviving duplicate still reads
+the replaced description. Invalid flags, identical descriptors, and a
+bad source return their errors with the target intact. The independent
+LLMLang case checks raw and converted `EINVAL` and successful replacement.
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.

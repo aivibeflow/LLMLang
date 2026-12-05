@@ -7,7 +7,10 @@ import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
 from run_timing import step
-from libc_packages import EDITION, ERRNO, READ, export, publish, publish_package
+from libc_packages import (
+    EDITION, ERRNO, RAW_DUP3, RAW_FD_SIGNATURE, RAW_FTRUNCATE, RAW_TRUNCATE, READ,
+    export, publish, publish_package,
+)
 from pthread_target import check_pthreads, run_posix_cancellation_control
 
 
@@ -29,7 +32,7 @@ def check_libc_io(executable, root, python):
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
             run_hosted(root, hosted, optimize)
-            for operation in ("seek", "openat"):
+            for operation in ("seek", "openat", "truncate", "dup"):
                 run_file_fixture(root, hosted, optimize, operation)
             run_interrupted_io(root, hosted, optimize)
             run_posix_cancellation_control(root, hosted, optimize)
@@ -55,9 +58,10 @@ def run_file_fixture(root, output, optimize, operation):
     source = Path(__file__).with_name("fixtures") / f"libc_{operation}.c"
     level = "O3" if optimize else "O0"
     binary = root / f"libc_{operation}_{level}"
+    feature_macro = "-D_GNU_SOURCE" if operation == "dup" else "-D_POSIX_C_SOURCE=200809L"
     with step("compiler", f"cc-libc-{operation}-{level}"):
         subprocess.run([
-            "cc", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror",
+            "cc", "-std=c17", feature_macro, "-Wall", "-Wextra", "-Werror",
             f"-{level}", "-include", output["header"], source, output["artifact"], "-o", binary,
         ], check=True, timeout=30)
     with step("command", f"run-libc-{operation}-{level}"):
@@ -240,14 +244,21 @@ int main(void) {{
 
 def reject_forged_primitives(client, builtin):
     workspace = client.call("open_workspace", {"snapshot_id": builtin["snapshot_id"]})
-    error = client.call("apply_change_set", apply_request(
-        workspace["workspace_id"], workspace["revision"], "forge-linux-read", [
-            {"op": "put_contract", "id": "plain", "rules": []},
-            {"op": "put_function", "id": "forged_read", "signature": READ,
-             "canonical_body": "{ builtin__libc_linux_read(fd, buffer, count + 1u64) }",
-             "provided_contract": local("plain"), "arch": "x86_64", "os": "linux"},
-        ]), succeeds=False)
-    assert "requires its exact registered Linux x86-64 declaration" in error["message"], error
+    for name, signature, body in (
+        ("read", READ, "{ builtin__libc_linux_read(fd, buffer, count + 1u64) }"),
+        ("dup", RAW_FD_SIGNATURE, "{ builtin__libc_linux_dup(fd + 1i32) }"),
+        ("dup3", RAW_DUP3, "{ builtin__libc_linux_dup3(oldfd, newfd, flags + 1i32) }"),
+        ("ftruncate", RAW_FTRUNCATE, "{ builtin__libc_linux_ftruncate(fd, length + 1i64) }"),
+        ("truncate", RAW_TRUNCATE, "{ builtin__libc_linux_truncate(path, length + 1i64) }"),
+    ):
+        error = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], f"forge-linux-{name}", [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": f"forged_{name}", "signature": signature,
+                 "canonical_body": body, "provided_contract": local("plain"),
+                 "arch": "x86_64", "os": "linux"},
+            ]), succeeds=False)
+        assert "requires its exact registered Linux x86-64 declaration" in error["message"], error
 
 
 def author_independent(client, packages):
@@ -279,6 +290,24 @@ def author_independent(client, packages):
             if linux::syscalls::openat(-1i32, path_pointer, 0i32, 0u16) != -9i64
                 || *slot != 34i32 { return 24; }
             if libc::openat(-1i32, path_pointer, 0i32, 0u32) != -1i32 || *slot != 9i32 { return 25; }
+            *slot = 34i32;
+            if linux::syscalls::ftruncate(-1i32, 0i64) != -9i64 || *slot != 34i32 { return 26; }
+            if libc::ftruncate(-1i32, 0i64) != -1i32 || *slot != 9i32 { return 27; }
+            let empty_path = b"\\0";
+            let empty = &empty_path[0] as CConstPtr<U8>;
+            *slot = 34i32;
+            if linux::syscalls::truncate(empty, 0i64) != -2i64 || *slot != 34i32 { return 28; }
+            if libc::truncate(empty, 0i64) != -1i32 || *slot != 2i32 { return 29; }
+            *slot = 34i32;
+            if linux::syscalls::dup(-1i32) != -9i64 || *slot != 34i32 { return 30; }
+            if libc::dup(-1i32) != -1i32 || *slot != 9i32 { return 31; }
+            *slot = 34i32;
+            if libc::dup(0i32) != 1i32 || *slot != 34i32 { return 32; }
+            if libc::close(1i32) != 0i32 || *slot != 34i32 { return 33; }
+            if linux::syscalls::dup3(0i32, 0i32, 0i32) != -22i64 || *slot != 34i32 { return 34; }
+            if libc::dup3(0i32, 0i32, 0i32) != -1i32 || *slot != 22i32 { return 35; }
+            if libc::dup3(0i32, 1i32, 0i32) != 1i32 || *slot != 22i32 { return 36; }
+            if libc::close(1i32) != 0i32 || *slot != 22i32 { return 37; }
         }
         0
     }"""
@@ -297,9 +326,16 @@ def author_independent(client, packages):
     assumed = {row["primitive"]: row["primitive_contract"]
                for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
     for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write",
-                      "builtin__libc_linux_close", "builtin__libc_linux_lseek", "builtin__libc_linux_openat"):
+                      "builtin__libc_linux_close", "builtin__libc_linux_lseek",
+                      "builtin__libc_linux_openat", "builtin__libc_linux_ftruncate",
+                      "builtin__libc_linux_truncate", "builtin__libc_linux_dup",
+                      "builtin__libc_linux_dup3"):
         assert assumed[primitive]["posix_cancellation_point"] is False, assumed
     assert assumed["builtin__libc_linux_lseek"]["syscall_number"] == 8, assumed
+    assert assumed["builtin__libc_linux_dup"]["syscall_number"] == 32, assumed
+    assert assumed["builtin__libc_linux_dup3"]["syscall_number"] == 292, assumed
+    assert assumed["builtin__libc_linux_ftruncate"]["syscall_number"] == 77, assumed
+    assert assumed["builtin__libc_linux_truncate"]["syscall_number"] == 76, assumed
     assert assumed["builtin__libc_linux_openat"]["syscall_number"] == 257, assumed
     assert "builtin__libc_errno_location" in assumed, assumed
     return client.call("commit_workspace", scope(edited))
@@ -319,7 +355,8 @@ def run_hosted(root, output, optimize):
     library = Path(output["artifact"])
     assert set(output["exports"].values()) == {
         "llmlang_c_read", "llmlang_c_write", "llmlang_c_close", "llmlang_c_errno_location",
-        "llmlang_c_lseek", "llmlang_c_openat", "llmlang_c_pthread_create", "llmlang_c_pthread_join",
+        "llmlang_c_lseek", "llmlang_c_openat", "llmlang_c_ftruncate", "llmlang_c_truncate",
+        "llmlang_c_dup", "llmlang_c_dup3", "llmlang_c_pthread_create", "llmlang_c_pthread_join",
     }
     symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
     assert re.search(r"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+__llmlang_context_v1_errno_location\b",
