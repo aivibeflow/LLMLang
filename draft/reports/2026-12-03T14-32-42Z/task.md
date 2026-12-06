@@ -10,64 +10,11 @@
 | Final commit | 584f9816876349b76026df812837b613929e73ff (content commit; see log.md "Commit sequence") |
 | Commit(s) under test | base `fe5f90b26089c04a3fda1779a53985abf2a09e7c`; precommit rounds `d76406967344190c4de0d4f9da5e5972b2eccd27` (verify round), `2a91e5eb8e19c34ae4c248f98637178e2d4676e7` (build round), `17627b6b0bfba9a28acb417ab9adeb25eeb24464` (run round), `ff16898c55ccaa14682723051d80c542fe730141` and `024c6b423d372864465123099bd519d8b5f1b516` (smoke/restored-log rows) — all squashed into `58c2b22aaaf0f11aaa972cb481b97301b78a351d` (`build-ok`); the full hash list with times is in log.md |
 
-The delegation below came as two texts: an integration prompt (channel and
-boundaries) and the repository task statement
-(`agent-test-tasks/001-safe-average.md`, authoritative for requirements).
-Both are copied 1:1, without edits.
+The repository task statement
+(`agent-test-tasks/001-safe-average.md`, authoritative for requirements) is
+copied below 1:1, without edits.
 
-## Verbatim delegation prompt
-
-```text
-Worktree: /home/iu.diachenko/wt/LLMLang/issue-safe-average-mcp-2
-
-Работай ТОЛЬКО в этом worktree (ветка issue-safe-average-mcp-2). Первой командой покажи pwd и git rev-parse --show-toplevel.
-
-Твоя задача — В ТОЧНОСТИ выполнить задание из файла agent-test-tasks/001-safe-average.md в корне worktree. Прочти его первым и следуй всем его требованиям: программа (дефолтный вариант: average + div_checked + скалярный caller-компонент + main), протокол статистики (timing_log.jsonl, таксономия ошибок E1–E5, честность, фазовые тайминги), deliverables, финальный отчёт, acceptance criteria. Файл задания — первоисточник; этот промпт задаёт КАНАЛ ИНТЕГРАЦИИ и границы.
-
-## Канал интеграции (жёстко)
-
-В твоём наборе инструментов есть MCP-инструменты LLMLang: llmlang_create_package, llmlang_import_package, llmlang_open_workspace, llmlang_inspect_workspace, llmlang_apply_change_set, llmlang_verify_workspace, llmlang_commit_workspace, llmlang_build_package, а также list_mcp_resources / read_mcp_resource (документация сервера — llmlang://doc/*).
-
-- Вся работа с тулчейном — ТОЛЬКО через эти MCP-инструменты, против работающего системного сервера. Никаких собственных daemon'ов, никаких mcp_client.py / connect_http / прямых HTTP-вызовов, никакой настройки токенов/портов/state-dir — интеграция уже настроена.
-- Сборку артефакта делает llmlang_build_package; запуск собранного бинарника — обычным bash (артефактный путь вернёт tool).
-- Системный сервис НЕ рестартовать и не останавливать. Твой пакет публикуется в общий state-dir сервера — это нормальная часть честного сценария; отметь в отчёте, какие пакеты ты опубликовал.
-
-## Тайминги (методика «сэндвич»)
-
-Непосредственно ПЕРЕД каждым MCP-вызовом — bash `date +%s.%N`, непосредственно ПОСЛЕ — bash `date +%s.%N`; между ними ровно один MCP-вызов, никакой другой работы. duration = разность (включает накладные расходы сэндвича — замерь пару пустых сэндвичей для оценки погрешности и укажи её в STATS.md). Каждая пара — отдельное событие в timing_log.jsonl (step/phase/start/end/duration_s/command/exit_code/outcome/notes; в command — имя MCP-инструмента и кратко параметры). Запуски бинарника и bash-подготовка таймятся обычным способом.
-
-## Прочти перед началом (целиком)
-
-agent-test-tasks/001-safe-average.md (задание), AGENTS.md, CONTRIBUTING.md (Project Language), draft/docs/bootstrap.md, draft/docs/server.md, draft/docs/lang.md, draft/docs/native-package-authoring.md, draft/docs/example-publishing.md, draft/docs/toolchain-environment.md, draft/examples/README.md (правила каталога — выполн их, включая запись о новом примере), draft/reports/README.md (конвенция отчётов).
-
-## Границы честности измерения
-
-- НЕ открывай каталоги предыдущих экспериментов draft/reports/2026-12-03T11-26-00Z/ и любые другие чужие реализации этой задачи как источник решений; единственное, что тебе нужно от draft/reports/ — формат из draft/reports/README.md. Твои входы: файл задания + документация + легитимные примеры (0001/0003/0010).
-- Работай только в своём worktree; не фетчь и не читай другие экспериментальные ветки.
-- Пиши естественно, без намеренных багов; ошибки фиксируй как есть (протокол в файле задания).
-- НЕ задавай вопросов пользователю: задание полностью определено, неоднозначности решай по документации и правилам, решения фиксируй в отчёте.
-
-## Deliverables (по файлу задания + конвенции репо)
-
-1. Пакет-пример: draft/examples/0011-safe-average/ (следующий свободный номер по draft/examples/README.md; полный чек-ин артефакт по draft/docs/example-publishing.md, включая verification/) + запись в каталоге draft/examples/README.md.
-2. timing_log.jsonl + STATS.md (английский, таблицы фаз и ошибок, методологическая пометка про «сэндвич» и его измеренную погрешность) в папке примера.
-3. Отчёт по конвенции: draft/reports/<UTC-time-YYYY-MM-DDTHH-MM-SSZ>/ с task.md (дословно этот промпт + файл задания), log.md (хронология, все события timing_log.jsonl, вербатим-диагностики, commit sequence), report.md (сводка; явно укажи канал интеграции: MCP-инструменты против системного сервера). Обязательное поле "Commit(s) under test" (base, precommit-хеши раундов — восстанавливай точно через reflog до сквоша, build-ok, final).
-4. Язык всех текстов — английский.
-
-## Коммиты
-
-- git commit -am precommit перед каждым раундом верификации/сборки/прогона.
-- После успеха: сквош precommit-ов в один build-ok, затем финальный коммит с развернутым английским сообщением. НЕ коммить мусор (target/, __pycache__). git status чистый в конце.
-
-## Формат финального отчёта (верни в ответе)
-
-1. Программа: назначение, функции, контракты (дословно сигнатуры и правила), пакет.
-2. Какие MCP-инструменты использованы и в какой последовательности (дословно имена); что вернул llmlang_build_package; версия Boogie/Z3 из верификационного отчёта.
-3. Таблица фаз и длительностей (setup/learn/author/verify/build/run/report, итого) + измеренная погрешность сэндвича.
-4. Статистика ошибок: попытки, E1–E5, причины/фиксы, 1–3 вербатим-диагностики.
-5. Оценка полезности контрактов: что поймал верификатор сверх типов/сборки; помогла ли диагностика; вердикт.
-6. Хеши коммитов (base, precommit-раунды, build-ok, final), чистота git status, список опубликованных в общий state пакетов.
-```
+Recording note: The original operator directive was provided in Russian and has been redacted from this record; the operative task specification is [agent-test-tasks/001-safe-average.md](../../../agent-test-tasks/001-safe-average.md).
 
 ## Verbatim task statement (agent-test-tasks/001-safe-average.md)
 
