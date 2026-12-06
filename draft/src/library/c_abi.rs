@@ -106,6 +106,9 @@ impl CImport {
         }
         super::check_hash(&import.archive_sha256)
             .map_err(|_| invalid("invalid C import archive SHA-256"))?;
+        if let Some(signature) = &import.signature {
+            signature.validate_parameter_names()?;
+        }
         Ok(import)
     }
 
@@ -148,7 +151,7 @@ impl CImport {
         for (index, parameter) in parameters.iter().enumerate() {
             check_type(
                 &parameter["type"],
-                aliases.and_then(|aliases| aliases.parameters[index]),
+                aliases.and_then(|aliases| aliases.parameters[index].alias()),
             )?;
         }
         check_type(
@@ -161,8 +164,67 @@ impl CImport {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct CSignature {
-    pub parameters: Vec<Option<CTypeAlias>>,
+    pub parameters: Vec<CParameter>,
     pub result: Option<CTypeAlias>,
+}
+
+impl CSignature {
+    fn validate_parameter_names(&self) -> Result<()> {
+        let mut names = std::collections::BTreeSet::new();
+        for (index, parameter) in self.parameters.iter().enumerate() {
+            let name = parameter.name().map(str::to_owned).unwrap_or_else(|| format!("arg_{index}"));
+            if !is_c_parameter_name(&name) || !names.insert(name.clone()) {
+                return Err(invalid(format!("invalid or duplicate C parameter name {name:?}")));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum CParameter {
+    Named(NamedCParameter),
+    Alias(Option<CTypeAlias>),
+}
+
+impl CParameter {
+    pub fn alias(&self) -> Option<CTypeAlias> {
+        match self {
+            Self::Named(parameter) => parameter.alias,
+            Self::Alias(alias) => *alias,
+        }
+    }
+
+    pub fn name(&self) -> Option<&str> {
+        match self {
+            Self::Named(parameter) => Some(&parameter.name),
+            Self::Alias(_) => None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct NamedCParameter {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alias: Option<CTypeAlias>,
+}
+
+pub(crate) fn is_c_parameter_name(name: &str) -> bool {
+    const C_KEYWORDS: &[&str] = &[
+        "_Alignas", "_Alignof", "_Atomic", "_Bool", "_Complex", "_Generic", "_Imaginary",
+        "_Noreturn", "_Static_assert", "_Thread_local", "auto", "bool", "break", "case",
+        "char", "const", "continue", "default", "do", "double", "else", "enum", "extern",
+        "false", "float", "for", "goto", "if", "inline", "int", "long", "register",
+        "restrict", "return", "short", "signed", "sizeof", "static", "struct", "switch",
+        "true", "typedef", "union", "unsigned", "void", "volatile", "while",
+    ];
+    let mut bytes = name.bytes();
+    bytes.next().is_some_and(|byte| byte.is_ascii_alphabetic() || byte == b'_')
+        && bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+        && !C_KEYWORDS.contains(&name)
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
@@ -221,6 +283,9 @@ impl CExport {
             return Err(invalid(
                 "hosted C export symbols must start with llmlang_c_",
             ));
+        }
+        if let Some(signature) = &export.signature {
+            signature.validate_parameter_names()?;
         }
         Ok(export)
     }

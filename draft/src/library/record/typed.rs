@@ -109,6 +109,52 @@ impl Column for wire::CTypeAliasSlot {
     }
 }
 
+impl Column for wire::CParameterSlot {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        let value = required(value)?;
+        if value.is_object() {
+            let fields = object(Some(value), &["name", "alias"])?;
+            let name = String::read(fields.get("name"))?;
+            if !crate::c_abi::is_c_parameter_name(&name) {
+                return Err(invalid(format!("invalid C parameter name {name:?}")));
+            }
+            let alias = fields
+                .get("alias")
+                .map(|alias| {
+                    serde_json::from_value::<crate::c_abi::CTypeAlias>(alias.clone())?;
+                    String::read(Some(alias))
+                })
+                .transpose()?;
+            Ok(Self {
+                alias,
+                name: Some(name),
+            })
+        } else {
+            let alias = wire::CTypeAliasSlot::read(Some(value))?.alias;
+            Ok(Self { alias, name: None })
+        }
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        if self.name.is_some() {
+            Ok(self.proto_json())
+        } else {
+            Ok(Some(json!(self.alias)))
+        }
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        let mut fields = Map::new();
+        if let Some(name) = &self.name {
+            fields.insert("name".into(), json!(name));
+        }
+        if let Some(alias) = &self.alias {
+            fields.insert("alias".into(), json!(alias));
+        }
+        Some(Value::Object(fields))
+    }
+}
+
 message!(ContractReview {
     decision => ("decision", "decision", true),
     reviewer => ("reviewer", "reviewer", false),

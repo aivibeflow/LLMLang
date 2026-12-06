@@ -352,11 +352,30 @@ def run_independent(output):
 def run_hosted(root, output, optimize):
     header = Path(output["header"])
     library = Path(output["artifact"])
-    assert set(output["exports"].values()) == {
-        "llmlang_c_read", "llmlang_c_write", "llmlang_c_close", "llmlang_c_errno_location",
-        "llmlang_c_lseek", "llmlang_c_openat", "llmlang_c_ftruncate", "llmlang_c_truncate",
-        "llmlang_c_dup", "llmlang_c_dup3", "llmlang_c_pthread_create", "llmlang_c_pthread_join",
+    parameter_names = {
+        "read": ("fd", "buf", "count"),
+        "write": ("fd", "buf", "count"),
+        "close": ("fd",),
+        "errno_location": (),
+        "lseek": ("fd", "offset", "whence"),
+        "openat": ("dirfd", "path", "flags", "mode"),
+        "ftruncate": ("fd", "length"),
+        "truncate": ("path", "length"),
+        "dup": ("oldfd",),
+        "dup3": ("oldfd", "newfd", "flags"),
+        "pthread_create": ("thread", "attr", "start_routine", "arg"),
+        "pthread_join": ("thread", "retval"),
     }
+    assert set(output["exports"].values()) == {f"llmlang_c_{name}" for name in parameter_names}
+    prototypes = header.read_text()
+    for name, expected in parameter_names.items():
+        prototype = re.search(rf"\bllmlang_c_{name}\(([^()]*)\);", prototypes)
+        assert prototype, name
+        parameters = prototype[1]
+        actual = () if parameters == "void" else tuple(
+            parameter.split()[-1] for parameter in parameters.split(",")
+        )
+        assert actual == expected, (name, actual, expected)
     symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
     assert re.search(r"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+__llmlang_context_v1_errno_location\b",
                      symbols), symbols

@@ -109,7 +109,7 @@ fn exports_use_typed_declarations_and_reject_extra_fields() {
         "declaration": {
             "abi": "linux-x86_64-sysv",
             "symbol": "llmlang_c_write",
-            "signature": {"parameters": [null, "size_t"], "result": "ssize_t"}
+            "signature": {"parameters": [null, {"name": "count", "alias": "size_t"}], "result": "ssize_t"}
         }
     });
     package.tables.get_mut("exports").unwrap().insert(key.clone(), row.clone());
@@ -123,7 +123,7 @@ fn exports_use_typed_declarations_and_reject_extra_fields() {
             "abi": "linux-x86_64-sysv",
             "symbol": "llmlang_c_write",
             "signature": {
-                "parameters": [{}, {"alias": "size_t"}],
+                "parameters": [{}, {"name": "count", "alias": "size_t"}],
                 "result": {"alias": "ssize_t"}
             }
         }
