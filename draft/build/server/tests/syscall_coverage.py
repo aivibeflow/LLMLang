@@ -9,7 +9,7 @@ import re
 
 DRAFT = Path(__file__).resolve().parents[3]
 PACKAGE = DRAFT / "packages/syscalls"
-REGISTRY = DRAFT / "src/server/syscall_contracts.json"
+REGISTRY = PACKAGE / "syscall_contracts.json"
 KERNEL = "adc218676eef25575469234709c2d87185ca223a"
 KERNEL_TABLE_SHA256 = "980ce3115028c71c5618e7864d262017bde8103bcfe7b413147a14fd312c92ac"
 CONTINUATIONS = {

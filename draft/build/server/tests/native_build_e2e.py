@@ -676,6 +676,11 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     workspace = client.call("open_workspace", {"snapshot_id": syscall_snapshot})
     valid = rebind("v6.12-recorded-domain", "abi_result_range(-4095, 2147479552)")
     committed = client.call("commit_workspace", scope(valid))
+    published = Path(committed["package_path"])
+    published_metadata = json.loads((published / "package.json").read_text())
+    source_metadata = json.loads((REGISTRY.parent / "package.json").read_text())
+    assert published_metadata["syscall_contracts_digest"] == source_metadata["syscall_contracts_digest"]
+    assert (published / "syscall_contracts.pb").read_bytes() == REGISTRY.with_suffix(".pb").read_bytes()
     repinned = client.call("apply_change_set", apply_request(hello["workspace_id"], 0, "domain-pin", [
         {"op": "pin_dependency", "name": "syscalls", "version": committed["version"],
          "expected_version": hello["manifest"]["dependencies"]["syscalls"]},

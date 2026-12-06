@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package llmlang.spg.syscalls.v1;
+
+// Package artifact. The verifier validates the tags and their allowed fields
+// against the syscall contract model before admitting the declared facts.
+message Registry {
+  string schema = 1;
+  string kernel_commit = 2;
+  repeated string assumptions = 3;
+  repeated string abi_call_sources = 4;
+  repeated string abi_error_sources = 5;
+  map<string, string> legacy_builtin_implementations = 6;
+  map<string, Entry> wrappers = 7;
+}
+
+message Entry {
+  oneof state {
+    Recorded recorded = 1;
+    Revoked revoked = 2;
+  }
+}
+
+message Recorded {
+  string syscall = 1;
+  uint32 number = 2;
+  string provided_contract_hash = 3;
+  string primitive_implementation_hash = 4;
+  Outcome outcome = 5;
+  repeated string effects = 6;
+  repeated string sources = 7;
+  Declaration declaration = 8;
+}
+
+message Revoked {
+  string reason = 1;
+}
+
+message Outcome {
+  string kind = 1;
+  optional sint64 max_success = 2;
+  optional sint64 min_success = 3;
+  optional string meaning = 4;
+  optional bool can_fail = 5;
+  optional string count_parameter = 6;
+  optional string buffer_parameter = 7;
+  optional string buffer_access = 8;
+  repeated uint32 errno = 9;
+  optional string mode = 10;
+  optional string selector = 11;
+  repeated CommandGroup groups = 12;
+  optional string outside_profile = 13;
+  Continuation continuation = 14;
+  optional string availability = 15;
+  repeated string evidence = 16;
+}
+
+message Continuation {
+  string kind = 1;
+  optional string trap_implementation_hash = 2;
+}
+
+message CommandGroup {
+  map<string, uint32> commands = 1;
+  Declaration declaration = 2;
+}
+
+message Declaration {
+  Clause conditions = 1;
+  Clause success = 2;
+  Errors errors = 3;
+  Clause observable_effects = 4;
+  repeated Clause qualifications = 5;
+}
+
+message Clause {
+  string text = 1;
+  repeated string sources = 2;
+}
+
+message Errors {
+  string kind = 1;
+  Clause clause = 2;
+}
