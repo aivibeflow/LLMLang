@@ -649,7 +649,7 @@ The loader resolves the two language-definition fields before interpreting langu
 Each dependency supplies its own manifest. Missing fields, unknown registry
 digests, malformed tuples, and unsupported combinations reject the load.
 The repository profile defines the physical encodings, file names, and
-deterministic record order. Repository profile `llmlang.spg.tables.v11`
+deterministic record order. Repository profile `llmlang.spg.tables.v15`
 stores every textual SHA-256 digest as 64 lowercase hexadecimal digits.
 Prefixes are invalid. This applies to manifest digests, package snapshot
 IDs, table hash fields and references, and index keys.
@@ -673,12 +673,12 @@ copy of the catalog. It replaces each legacy reference with the
 dependency's selected package version and processes dependencies before
 dependents. It reconstructs affected call obligations and snapshot IDs,
 regenerates managed packages, and returns the old-to-new snapshot ID
-map. The conversion preserves package version strings and uses the same
-repository dump profile.
+map. The conversion preserves package version strings and writes managed
+packages in the current repository profile.
 
 Each table in that profile has one binary dump and one companion index, including empty tables. A dump stores the table's Protobuf records in independently compressed frames, initially using LZ4. The index maps each Content Hash to the zero-based byte offset of its frame. The companion dump identifies the data file, and the frame header supplies the compressed length. The loader can consult a validated cache by hash before reading the payload. On a miss, it checks the frame bounds, decodes the record, and verifies its hash. Scanning verified records can reconstruct the index. A fixed repository profile produces identical package bytes for identical logical content.
 
-The function signature table has its own dump and companion index. In repository profile v11, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. The corresponding ProtoJSON field is a JSON string. Scalar structured bodies stay in memory. When converting a package with inline signatures, validate the original records under their profile, produce canonical signature strings, and rebuild function rows with verified references. Publish the converted package only after checking the reconstructed typed signatures, implementation identities, and bindings.
+The function signature table has its own dump and companion index. In repository profile v15, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. The corresponding ProtoJSON field is a JSON string. Scalar structured bodies stay in memory. Server state migration to canonical signature strings rebuilds function rows with verified references and checks the reconstructed signatures, implementation identities, and bindings before publishing regenerated packages.
 
 The persistence library accepts `write_text_dump` on save and load. It defaults to `false`. When enabled, save exports the same Protobuf messages used to write each binary table, and load exports the validated decoded messages. Both emit one additional ProtoJSON file per table in record order. Load writes the text files to a separate output location. Text exports leave canonical package bytes and semantic identities unchanged.
 
@@ -864,8 +864,7 @@ erDiagram
 
 #### Native exports
 
-Repository profile `llmlang.spg.tables.v12` adds the `EXPORTS` table
-and uses the same digest encodings as v11. Its primary key is
+The `EXPORTS` table has the primary key
 `(version_hash, interface_hash)`. The two required string columns
 refer to `VERSIONS` and `INTERFACES`. The required logical `declaration`
 contains the target ABI and external symbol strings and may
@@ -874,11 +873,11 @@ include a C signature with parameter and result overrides.
 The version binding digest includes the selected export rows. The
 ordinary target binding still selects the provider. Changing only the
 export declaration preserves the interface and implementation identities.
-Profile v11 omits the `EXPORTS` table.
+The dump and index are present even when exports are empty.
 
 #### Package constants
 
-Repository profiles `llmlang.spg.tables.v13` and `llmlang.spg.tables.v14` include the `CONSTANTS` table.
+Repository profile `llmlang.spg.tables.v15` includes the `CONSTANTS` table.
 The primary key is `constant_hash: Hash`. The two other required
 columns are the qualified `name: String` and the tagged
 `canonical_declaration: Value`. A name has at least two identifier
@@ -895,7 +894,7 @@ the declaration and recompute its identity on import.
 | `kind: "literal"` | `type: ScalarType` and `value`. The type is a fixed-width integer type or `Bool`. The value is an in-range decimal string with no leading zeros, leading plus sign, or negative zero for an integer, or a JSON Boolean for `Bool`. Integer types are `I8`, `I16`, `I32`, `I64`, `U8`, `U16`, `U32`, and `U64`. |
 | `kind: "enum"` | `copy_policy: CopyPolicy` and `variants: List<Variant>`. The copy policy is `copyable` or `forbidden`. The ordered variant list has one through `U32::MAX` entries. Each variant has a unique unqualified `name: Identifier` and ordered `payload: List<ScalarType>`. An empty payload denotes a unit variant. |
 
-Profile v14 writes constants as typed Protobuf messages.
+Profile v15 writes constants as typed Protobuf messages.
 
 | Message | Fields and constraints |
 | --- | --- |
@@ -914,24 +913,14 @@ its numeric bounds. The semantic hash and record Content Hash use the
 logical row. The typed encoding leaves both hashes and snapshot identity
 unchanged.
 
-The v13 loader uses `LegacyConstantRecord` with the same hash and name
-fields at 2 and 3 and the historical generic-value
-declaration at field 4. Both
-profiles use the existing dump framing and Content Hash index formats for
-`constants.dump` and `constants.index.json` and include the exports
-dump and index even when exports are empty. Text-dump mode emits
-`constants.json` as ProtoJSON of the selected physical message. In v14
-it contains the selected `canonicalDeclaration` arm, scalar enum names,
-and 64-bit numeric values as decimal strings. MCP and the SPG graph
-continue to expose the logical declaration.
-
-Profiles v11 and v12 omit constants. Their loaders provide an empty in-memory constants table
-and preserve their original physical inventories and digest encodings.
-The repository profile is independent of the language edition.
+Text-dump mode emits `constants.json` with the selected
+`canonicalDeclaration` arm, scalar enum names, and 64-bit numeric values as
+decimal strings. MCP and the SPG graph expose the logical declaration.
+Repository profile selection is independent of the language edition.
 
 #### Typed table records
 
-Profile `llmlang.spg.tables.v15` is the write format for every SPG package.
+Every SPG package uses profile `llmlang.spg.tables.v15`.
 It contains all 15 tables, including empty `exports` and `constants` tables.
 Every table record uses explicit Protobuf fields. Structured columns use
 named messages and closed `oneof` variants. Unknown logical fields and
@@ -946,7 +935,7 @@ noncanonical Protobuf records are rejected.
 | `structures` | Required `canonical_declaration: StructureDeclaration`, with named fields, parents, copy policy, and optional contract, cleanup, resource, and variants. |
 | `structure_types` | Ordered `ordered_member_types: repeated MemberType`. A member type selects a scalar, structure implementation hash, type hash, constant hash, or ordered variant payload. |
 | `structure_layouts` | Required `target_abi_profile: TargetAbiProfile` and `layout_descriptor: LayoutDescriptor`, with byte offsets, sizes, alignment, padding, and stride. |
-| `constants` | Required `canonical_declaration: ConstantDeclaration` with a literal or enumeration arm, using the same encoding as v14. |
+| `constants` | Required `canonical_declaration: ConstantDeclaration` with a literal or enumeration arm. |
 
 `ExportRecord` has the composite primary key `(version_hash, interface_hash)`.
 Its required fields are `1 version_hash: string`, `2 interface_hash: string`,
@@ -961,11 +950,8 @@ contains ordered `1 parameters: repeated CTypeAliasSlot` and required
 An empty slot preserves the default C type for that position.
 
 The [current schema](build/library/proto/spg.proto) defines all field numbers and message types.
-Profiles v11 through v14 remain readable using their original table inventories
-and record encodings. To migrate a package, load it and save it to a new
-directory. The writer regenerates frame offsets and preserves logical rows,
-record Content Hash values, and snapshot identity. Opt-in text dumps use
-ProtoJSON from the selected profile. MCP and the SPG graph expose the logical
+The loader requires v15 and rejects older repository profiles before reading
+any tables. Text dumps use ProtoJSON. MCP and the SPG graph expose logical
 rows.
 
 #### Package static variables
@@ -1011,7 +997,7 @@ A reference to a static uses its local name. Resolve that name in the owning pac
 `INTERFACES`, and `FUNCTIONS`, respectively. Each key is unique. A qualified
 name identifies one interface revision per version across its binding rows.
 The version's `binding_hash` covers both target columns and the implementation
-hash of each row. Repository profile v11 stores both columns in Protobuf
+hash of each row. Repository profile v15 stores both columns in Protobuf
 fields 6 and 7 and includes both in the key used for the record Content Hash.
 
 `arch` and `os` are required, case-sensitive ASCII strings. Each value must

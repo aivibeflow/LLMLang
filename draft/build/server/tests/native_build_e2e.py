@@ -804,7 +804,7 @@ def check_linux_io_constants(client):
 
 
 def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdlib"):
-    package_enums = (package / "constants.json").is_file()
+    package_enums = bool(json.loads((package / "constants.json").read_text()))
     syscalls_pin, syscall_constants = check_linux_io_constants(client) if package_enums else (None, ())
     snapshot = client.call("import_package", {"path": str(package)})
     built = client.call("build_package", {
@@ -822,18 +822,16 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
         assert f"llmlang_syscall_{syscall}__" in source, syscall
 
     structures = json.loads((package / "structures.json").read_text())
-    def declared_name(row):
-        fields = row["canonicalDeclaration"]["objectValue"]["fields"]
-        return next(field["value"]["stringValue"] for field in fields if field["key"] == "name")
-
-    aliases = {declared_name(row).removeprefix("stdlib."): f"Record_{row['structImplHash']}"
-               for row in structures}
+    aliases = {
+        row["canonicalDeclaration"]["name"].removeprefix("stdlib."): f"Record_{row['structImplHash']}"
+        for row in structures
+    }
     constants = package / "constants.json"
     if package_enums:
         enum_names = {"FileAccess", "FileCreation", "IoError", "ReadOutcome", "SeekFrom"}
         assert set(aliases) == {"File", "OpenOptions", "TransferError"}
         manifest = json.loads((package / "manifest.json").read_text())
-        assert manifest["profile"] == "llmlang.spg.tables.v14", manifest
+        assert manifest["profile"] == "llmlang.spg.tables.v15", manifest
         assert manifest["dependencies"]["syscalls"] == syscalls_pin, manifest
         assert "linux.syscalls" not in manifest["dependencies"], manifest
         assert "linux.syscalls.constants" not in manifest["dependencies"], manifest
@@ -1401,9 +1399,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                         balance_transfer, *programs]:
             before = read_package(package)
             manifest = json.loads(before["manifest.json"])
-            expected_profile = "llmlang.spg.tables.v14" if package in (stdlib, dependency) \
-                else "llmlang.spg.tables.v11"
-            assert manifest["profile"] == expected_profile, package
+            assert manifest["profile"] == "llmlang.spg.tables.v15", package
             assert manifest["language_version"] == "2.5.8.1.1", package
             assert all("profile" not in row and "typedSignature" not in row
                        for row in json.loads(before["contracts.json"]))

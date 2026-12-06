@@ -24,7 +24,6 @@ message FunctionSignatureRecord {
   optional string function_signature_content = 2;
 }
 
-// v14 uses the typed declaration; v13 used LegacyConstantRecord.
 message ConstantRecord {
   reserved 1, 4;
   reserved "key";
@@ -118,7 +117,6 @@ message VerificationRunRecord {
   optional string checked_at = 7;
 }
 
-// Current declarations for columns that used dynamic objects through profile v14.
 message ExportRecord {
   optional string version_hash = 1;
   optional string interface_hash = 2;

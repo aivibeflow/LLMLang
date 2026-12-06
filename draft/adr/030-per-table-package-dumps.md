@@ -32,7 +32,7 @@ flowchart LR
     L -. "Load flag enabled" .-> J
 ```
 
-Repository profile `llmlang.spg.tables.v11` stores each textual SHA-256
+Repository profile `llmlang.spg.tables.v15` stores each textual SHA-256
 digest as exactly 64 lowercase hexadecimal digits. This encoding applies to
 manifest digests, package snapshot IDs, table hash columns and their
 references, and index keys. Prefixes are invalid. Each binary frame stores its
@@ -42,7 +42,7 @@ and indexes.
 
 ## Typed table records
 
-Profile `llmlang.spg.tables.v15` is the write format for every SPG package.
+Every SPG package uses profile `llmlang.spg.tables.v15`.
 It contains all 15 tables, including empty `exports` and `constants` tables.
 Every table record uses explicit Protobuf fields. Structured columns use
 named messages and closed `oneof` variants. Unknown logical fields and
@@ -57,7 +57,7 @@ noncanonical Protobuf records are rejected.
 | `structures` | Required `canonical_declaration: StructureDeclaration`, with named fields, parents, copy policy, and optional contract, cleanup, resource, and variants. |
 | `structure_types` | Ordered `ordered_member_types: repeated MemberType`. A member type selects a scalar, structure implementation hash, type hash, constant hash, or ordered variant payload. |
 | `structure_layouts` | Required `target_abi_profile: TargetAbiProfile` and `layout_descriptor: LayoutDescriptor`, with byte offsets, sizes, alignment, padding, and stride. |
-| `constants` | Required `canonical_declaration: ConstantDeclaration` with a literal or enumeration arm, using the same encoding as v14. |
+| `constants` | Required `canonical_declaration: ConstantDeclaration` with a literal or enumeration arm. |
 
 `ExportRecord` has the composite primary key `(version_hash, interface_hash)`.
 Its required fields are `1 version_hash: string`, `2 interface_hash: string`,
@@ -72,11 +72,8 @@ contains ordered `1 parameters: repeated CTypeAliasSlot` and required
 An empty slot preserves the default C type for that position.
 
 The [current schema](../build/library/proto/spg.proto) defines all field numbers and message types.
-Profiles v11 through v14 remain readable using their original table inventories
-and record encodings. To migrate a package, load it and save it to a new
-directory. The writer regenerates frame offsets and preserves logical rows,
-record Content Hash values, and snapshot identity. Opt-in text dumps use
-ProtoJSON from the selected profile. MCP and the SPG graph expose the logical
+The loader requires v15 and rejects older repository profiles before reading
+any tables. Text dumps use ProtoJSON. MCP and the SPG graph expose logical
 rows.
 
 ## Alternatives and consequences
@@ -91,4 +88,4 @@ Exact file names and extensions, manifest and index encodings, and JSON formatti
 - Reject a missing manifest or an invalid or unsupported manifest language version. Reject offsets outside the file, malformed frames, and record hash mismatches.
 - Check both flag settings on save and load. Confirm that the flag is off by default, that enabled exports represent the same messages in the same order, and that enabling JSON leaves the manifest, binary dump, and index bytes identical.
 
-- Read a legacy package and resave it in v15. Compare the logical rows and Content Hash keys across both profiles. Verify the v15 writer rejects unknown fields in structured columns.
+- Reject older profiles in full-package load, graph load, indexed record lookup, and index rebuild. Verify the v15 writer rejects unknown fields in structured columns.

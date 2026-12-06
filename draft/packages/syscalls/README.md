@@ -3,7 +3,7 @@
 The merged Linux x86-64 syscall package combines the historical
 `linux.syscalls` wrappers and the `linux.syscalls.constants` literals
 into one package, `syscalls`, first released as `v6.12-6` at language edition
-`2.5.8.1.1` with repository profile `llmlang.spg.tables.v14`. The
+`2.5.8.1.1` and stored in repository profile `llmlang.spg.tables.v15`. The
 superseded historical package directories were removed; their snapshots
 remain recoverable from Git history.
 

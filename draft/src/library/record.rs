@@ -10,120 +10,6 @@ mod wire {
     include!(concat!(env!("OUT_DIR"), "/llmlang.spg.storage.v7.rs"));
 }
 
-use wire::{legacy_value::Kind, LegacyField as Field, LegacyList as List, LegacyObject as Object, LegacyValue as WireValue};
-
-impl Object {
-    fn encode_fields(fields: &Map<String, Value>, depth: usize) -> Result<Self> {
-        let mut sorted: Vec<_> = fields.iter().collect();
-        sorted.sort_unstable_by(|(left, _), (right, _)| left.cmp(right));
-        let fields = sorted
-            .into_iter()
-            .map(|(key, value)| {
-                Ok(Field {
-                    key: key.clone(),
-                    value: Some(WireValue::from_value(value, depth)?),
-                })
-            })
-            .collect::<Result<_>>()?;
-        Ok(Self { fields })
-    }
-
-    fn logical(&self) -> Result<Map<String, Value>> {
-        let mut values = Map::new();
-        let mut previous = None;
-        for field in &self.fields {
-            if previous.is_some_and(|key: &str| key >= field.key.as_str()) {
-                return Err(invalid("duplicate or unordered Protobuf object fields"));
-            }
-            previous = Some(field.key.as_str());
-            values.insert(
-                field.key.clone(),
-                field
-                    .value
-                    .as_ref()
-                    .ok_or_else(|| invalid("missing Protobuf field value"))?
-                    .logical()?,
-            );
-        }
-        Ok(values)
-    }
-
-    fn proto_json(&self) -> Value {
-        if self.fields.is_empty() {
-            return json!({});
-        }
-        let fields: Vec<_> = self
-            .fields
-            .iter()
-            .map(|field| {
-                let mut result = Map::new();
-                if !field.key.is_empty() {
-                    result.insert("key".into(), json!(field.key));
-                }
-                result.insert("value".into(), field.value.as_ref().unwrap().proto_json());
-                result
-            })
-            .collect();
-        json!({"fields": fields})
-    }
-}
-
-impl WireValue {
-    fn from_value(value: &Value, depth: usize) -> Result<Self> {
-        if depth > 24 {
-            return Err(invalid("record exceeds nesting limit"));
-        }
-        let kind = match value {
-            Value::Null => Kind::NullValue(true),
-            Value::Bool(value) => Kind::BoolValue(*value),
-            Value::Number(value) => Kind::IntValue(
-                value
-                    .as_i64()
-                    .ok_or_else(|| invalid("record number must be a signed 64-bit integer"))?,
-            ),
-            Value::String(value) => Kind::StringValue(value.clone()),
-            Value::Array(values) => Kind::ListValue(List {
-                values: values
-                    .iter()
-                    .map(|value| Self::from_value(value, depth + 1))
-                    .collect::<Result<_>>()?,
-            }),
-            Value::Object(fields) => Kind::ObjectValue(Object::encode_fields(fields, depth + 1)?),
-        };
-        Ok(Self { kind: Some(kind) })
-    }
-
-    fn logical(&self) -> Result<Value> {
-        Ok(match &self.kind {
-            Some(Kind::NullValue(true)) => Value::Null,
-            Some(Kind::BoolValue(value)) => json!(value),
-            Some(Kind::IntValue(value)) => json!(value),
-            Some(Kind::StringValue(value)) => json!(value),
-            Some(Kind::ListValue(list)) => Value::Array(
-                list.values
-                    .iter()
-                    .map(Self::logical)
-                    .collect::<Result<_>>()?,
-            ),
-            Some(Kind::ObjectValue(object)) => Value::Object(object.logical()?),
-            _ => return Err(invalid("invalid or missing Protobuf value kind")),
-        })
-    }
-
-    fn proto_json(&self) -> Value {
-        match self.kind.as_ref().unwrap() {
-            Kind::NullValue(value) => json!({"nullValue": value}),
-            Kind::BoolValue(value) => json!({"boolValue": value}),
-            Kind::IntValue(value) => json!({"intValue": value.to_string()}),
-            Kind::StringValue(value) => json!({"stringValue": value}),
-            Kind::ListValue(list) if list.values.is_empty() => json!({"listValue": {}}),
-            Kind::ListValue(list) => json!({"listValue": {"values": list.values.iter()
-                .map(Self::proto_json).collect::<Vec<_>>()}}),
-            Kind::ObjectValue(object) => json!({"objectValue": object.proto_json()}),
-        }
-    }
-}
-
 /// Compute the logical Content Hash independently of the table encoding.
 pub fn content_hash(key: &str, row: &Value) -> Result<String> {
     if key.is_empty() {
@@ -136,7 +22,7 @@ pub fn content_hash(key: &str, row: &Value) -> Result<String> {
     Ok(hex::encode(digest(key, row)?))
 }
 
-// Preserve the logical Content Hash domain without using the legacy wire codec.
+// Preserve the logical Content Hash domain independently of the Protobuf encoding.
 fn validate_logical_value(value: &Value, depth: usize) -> Result<()> {
     if depth > 24 {
         return Err(invalid("record exceeds nesting limit"));
@@ -260,18 +146,6 @@ impl Column for String {
     }
     fn proto_json(&self) -> Option<Value> {
         Some(json!(self))
-    }
-}
-
-impl Column for WireValue {
-    fn read(value: Option<&Value>) -> Result<Self> {
-        WireValue::from_value(value.ok_or_else(|| invalid("missing value"))?, 0)
-    }
-    fn logical(&self) -> Result<Option<Value>> {
-        WireValue::logical(self).map(Some)
-    }
-    fn proto_json(&self) -> Option<Value> {
-        Some(WireValue::proto_json(self))
     }
 }
 
@@ -448,11 +322,8 @@ macro_rules! table_records {
                     return Err(invalid("record key is empty"));
                 }
                 let fields = row.as_object().ok_or_else(|| invalid("record content must be an object"))?;
-                let logical_table = table.strip_prefix("typed_").unwrap_or(table);
-                if table.starts_with("typed_") {
-                    for value in fields.values() {
-                        validate_logical_value(value, 0)?;
-                    }
+                for value in fields.values() {
+                    validate_logical_value(value, 0)?;
                 }
                 match table {
                     $($table => {
@@ -461,7 +332,7 @@ macro_rules! table_records {
                                 return Err(invalid(format!("{table}: unknown column {field}")));
                             }
                         }
-                        if matches!(logical_table, "functions" | "bindings") {
+                        if matches!(table, "functions" | "bindings") {
                             super::target_scope(row).map_err(|error| invalid(format!("{table}: {error}")))?;
                         }
                         for (name, value) in fields {
@@ -470,7 +341,7 @@ macro_rules! table_records {
                                     .map_err(|_| invalid(format!("{table}: invalid {name}")))?;
                             }
                         }
-                        if logical_table == "functions" {
+                        if table == "functions" {
                             match (fields.get("canonical_body"), fields.get("c_import")) {
                                 (Some(source), None) => super::signature::validate_block(source.as_str()
                                     .ok_or_else(|| invalid("canonical body must be source text"))?)?,
@@ -545,48 +416,14 @@ table_records! {
         name: (true, "name"),
         public_contract_hash: (true, "publicContractHash"),
     },
-    "exports" => Export(LegacyExportRecord) [version_hash, interface_hash] {
-        version_hash: (true, "versionHash"),
-        interface_hash: (true, "interfaceHash"),
-        declaration: (true, "declaration"),
-    },
     "function_signatures" => FunctionSignature(FunctionSignatureRecord) [function_signature_hash] {
         function_signature_hash: (true, "functionSignatureHash"),
         function_signature_content: (true, "functionSignatureContent"),
-    },
-    "functions" => Function(LegacyFunctionRecord) [impl_hash] {
-        impl_hash: (true, "implHash"),
-        function_signature_hash: (true, "functionSignatureHash"),
-        canonical_body: (false, "canonicalBody"),
-        c_import: (false, "cImport"),
-        provided_contract_hash: (true, "providedContractHash"),
-        arch: (true, "arch"),
-        os: (true, "os"),
-    },
-    "contracts" => Contract(LegacyContractRecord) [contract_hash] {
-        contract_hash: (true, "contractHash"),
-        contract_kind: (true, "contractKind"),
-        state_signature: (false, "stateSignature"),
-        user_request_texts: (true, "userRequestTexts"),
-        review_records: (true, "reviewRecords"),
     },
     "constants" => Constant(ConstantRecord) [constant_hash] {
         constant_hash: (true, "constantHash"),
         name: (true, "name"),
         canonical_declaration: (true, "canonicalDeclaration"),
-    },
-    "legacy_constants" => LegacyConstant(LegacyConstantRecord) [constant_hash] {
-        constant_hash: (true, "constantHash"),
-        name: (true, "name"),
-        canonical_declaration: (true, "canonicalDeclaration"),
-    },
-    "contract_rules" => ContractRule(LegacyContractRuleRecord) [contract_hash, rule_hash] {
-        contract_hash: (true, "contractHash"),
-        rule_hash: (true, "ruleHash"),
-        kind: (true, "kind"),
-        error_label: (false, "errorLabel"),
-        predicate: (false, "predicate"),
-        check_boundary: (false, "checkBoundary"),
     },
     "bindings" => Binding(BindingRecord) [version_hash, interface_hash, arch, os] {
         version_hash: (true, "versionHash"),
@@ -594,24 +431,6 @@ table_records! {
         impl_hash: (true, "implHash"),
         arch: (true, "arch"),
         os: (true, "os"),
-    },
-    "structures" => Structure(LegacyStructureRecord) [struct_impl_hash] {
-        struct_impl_hash: (true, "structImplHash"),
-        type_hash: (true, "typeHash"),
-        contract_hash: (false, "contractHash"),
-        canonical_declaration: (true, "canonicalDeclaration"),
-    },
-    "structure_types" => StructureType(LegacyStructureTypeRecord) [type_hash] {
-        type_hash: (true, "typeHash"),
-        identity_hash: (true, "identityHash"),
-        aggregate_kind: (true, "aggregateKind"),
-        ordered_member_types: (true, "orderedMemberTypes"),
-    },
-    "structure_layouts" => StructureLayout(LegacyStructureLayoutRecord) [layout_hash] {
-        layout_hash: (true, "layoutHash"),
-        type_hash: (true, "typeHash"),
-        target_abi_profile: (true, "targetAbiProfile"),
-        layout_descriptor: (true, "layoutDescriptor"),
     },
     "structure_bindings" => StructureBinding(StructureBindingRecord) [version_hash, name] {
         version_hash: (true, "versionHash"),
@@ -638,12 +457,12 @@ table_records! {
         evidence_ref: (true, "evidenceRef"),
         checked_at: (true, "checkedAt"),
     },
-    "typed_exports" => TypedExport(ExportRecord) [version_hash, interface_hash] {
+    "exports" => Export(ExportRecord) [version_hash, interface_hash] {
         version_hash: (true, "versionHash"),
         interface_hash: (true, "interfaceHash"),
         declaration: (true, "declaration"),
     },
-    "typed_functions" => TypedFunction(FunctionRecord) [impl_hash] {
+    "functions" => Function(FunctionRecord) [impl_hash] {
         impl_hash: (true, "implHash"),
         function_signature_hash: (true, "functionSignatureHash"),
         canonical_body: (false, "canonicalBody"),
@@ -652,14 +471,14 @@ table_records! {
         arch: (true, "arch"),
         os: (true, "os"),
     },
-    "typed_contracts" => TypedContract(ContractRecord) [contract_hash] {
+    "contracts" => Contract(ContractRecord) [contract_hash] {
         contract_hash: (true, "contractHash"),
         contract_kind: (true, "contractKind"),
         state_signature: (false, "stateSignature"),
         user_request_texts: (true, "userRequestTexts"),
         review_records: (true, "reviewRecords"),
     },
-    "typed_contract_rules" => TypedContractRule(ContractRuleRecord) [contract_hash, rule_hash] {
+    "contract_rules" => ContractRule(ContractRuleRecord) [contract_hash, rule_hash] {
         contract_hash: (true, "contractHash"),
         rule_hash: (true, "ruleHash"),
         kind: (true, "kind"),
@@ -667,19 +486,19 @@ table_records! {
         predicate: (false, "predicate"),
         check_boundary: (false, "checkBoundary"),
     },
-    "typed_structures" => TypedStructure(StructureRecord) [struct_impl_hash] {
+    "structures" => Structure(StructureRecord) [struct_impl_hash] {
         struct_impl_hash: (true, "structImplHash"),
         type_hash: (true, "typeHash"),
         contract_hash: (false, "contractHash"),
         canonical_declaration: (true, "canonicalDeclaration"),
     },
-    "typed_structure_types" => TypedStructureType(StructureTypeRecord) [type_hash] {
+    "structure_types" => StructureType(StructureTypeRecord) [type_hash] {
         type_hash: (true, "typeHash"),
         identity_hash: (true, "identityHash"),
         aggregate_kind: (true, "aggregateKind"),
         ordered_member_types: (true, "orderedMemberTypes"),
     },
-    "typed_structure_layouts" => TypedStructureLayout(StructureLayoutRecord) [layout_hash] {
+    "structure_layouts" => StructureLayout(StructureLayoutRecord) [layout_hash] {
         layout_hash: (true, "layoutHash"),
         type_hash: (true, "typeHash"),
         target_abi_profile: (true, "targetAbiProfile"),
@@ -690,58 +509,7 @@ table_records! {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{constant::{self, Declaration, Variant}, structure::CopyPolicy};
-
-    #[test]
-    fn typed_constant_rows_round_trip_across_wire_profiles() {
-        let literals = [
-            Declaration::Literal { kind: "Bool".into(), value: json!(false) },
-            Declaration::Literal { kind: "I64".into(), value: json!(i64::MIN.to_string()) },
-            Declaration::Literal { kind: "U64".into(), value: json!(u64::MAX.to_string()) },
-            Declaration::Enum {
-                copy_policy: CopyPolicy::Forbidden,
-                variants: vec![
-                    Variant { name: "None".into(), payload: Vec::new() },
-                    Variant { name: "State".into(), payload: vec!["Bool".into(), "I16".into(), "U64".into()] },
-                ],
-            },
-        ];
-        for (index, declaration) in literals.into_iter().enumerate() {
-            let row = constant::row(&format!("wire.Constant{index}"), &declaration).unwrap();
-            let key = row["constant_hash"].as_str().unwrap();
-            let old = TableRecord::new("legacy_constants", key, &row).unwrap().encode_to_vec();
-            let new = TableRecord::new("constants", key, &row).unwrap().encode_to_vec();
-
-            assert!(new.len() < old.len());
-            assert_eq!(TableRecord::parse("legacy_constants", &old).unwrap().2, row);
-            assert_eq!(TableRecord::parse("constants", &new).unwrap().2, row);
-            assert!(TableRecord::parse("legacy_constants", &new).is_err());
-            assert!(TableRecord::parse("constants", &old).is_err());
-        }
-    }
-
-    #[test]
-    fn legacy_and_typed_exports_have_the_same_logical_row() {
-        let version = "a".repeat(64);
-        let interface = "b".repeat(64);
-        let key = format!("{version}:{interface}");
-        let row = json!({
-            "version_hash": version,
-            "interface_hash": interface,
-            "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_write"}
-        });
-
-        let legacy = TableRecord::new("exports", &key, &row).unwrap().encode_to_vec();
-        let (_, legacy_key, legacy_row) = TableRecord::parse("exports", &legacy).unwrap();
-        let typed = TableRecord::new("typed_exports", &legacy_key, &legacy_row)
-            .unwrap().encode_to_vec();
-        let (_, typed_key, typed_row) = TableRecord::parse("typed_exports", &typed).unwrap();
-        assert!(TableRecord::parse("typed_exports", &legacy).is_err());
-        assert_eq!(typed_key, key);
-        assert_eq!(typed_row, row);
-        assert_eq!(content_hash(&typed_key, &typed_row).unwrap(),
-                   content_hash(&legacy_key, &legacy_row).unwrap());
-    }
+    use crate::constant::{self, Declaration};
 
     #[test]
     fn typed_constant_codec_rejects_mismatched_values() {

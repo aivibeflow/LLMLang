@@ -109,7 +109,7 @@ dependents, reconstructs the affected call obligations and snapshot IDs,
 and regenerates managed package directories. Package names and published
 version strings are preserved. The migration returns the old-to-new
 snapshot ID map for existing workspace and build references. The
-repository dump profile remains `llmlang.spg.tables.v11`.
+regenerated dumps use the current repository profile, `llmlang.spg.tables.v15`.
 
 ## Validation
 
