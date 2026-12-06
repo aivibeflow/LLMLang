@@ -103,6 +103,15 @@ def check_export_table(client, libc):
     uri = f"llmlang://workspace/{initial['workspace_id']}/object"
     version, = json.loads((directory / "versions.json").read_text())
     version_hash = version["versionHash"]
+    persisted_export, = [
+        row for row in json.loads((directory / "exports.json").read_text())
+        if (row["versionHash"], row["interfaceHash"]) == (version_hash, interface)
+    ]
+    assert persisted_export["declaration"] == {
+        "abi": "linux-x86_64-sysv",
+        "symbol": "llmlang_c_errno_location",
+        "signature": {"result": {"alias": "int_ptr"}},
+    }, persisted_export
     declaration = read_object(client, f"{uri}/exports/{version_hash}:{interface}")
     original = read_object(client, f"{uri}/interfaces/{interface}")["row"]
     assert declaration["row"]["declaration"]["symbol"] == "llmlang_c_errno_location", declaration
