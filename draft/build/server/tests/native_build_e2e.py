@@ -14,7 +14,7 @@ import tempfile
 
 import json
 
-from mcp_e2e import apply_request, local, read_object, scope, server
+from mcp_e2e import apply_request, local, read_object, scope, server, shutdown_suite_daemons
 from mcp_upgrade_e2e import snapshot_id
 from owned_iterator_filter import check_filter
 from owned_iterator_zip import check_zip
@@ -2403,7 +2403,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     label = "native-build-e2e" if args.suite == "all" else f"native-build-e2e-{args.suite}"
     with run_timing.run(label), tempfile.TemporaryDirectory() as directory:
-        exercise(args.server.resolve(), directory, args.qemu, args.suite)
+        try:
+            exercise(args.server.resolve(), directory, args.qemu, args.suite)
+        finally:
+            shutdown_suite_daemons()
     if args.suite == "all":
         print("Native package build, reachability, execution, and read-only package checks passed")
     else:

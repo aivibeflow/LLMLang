@@ -16,13 +16,19 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 CLIENT = Path(__file__).resolve().parents[1] / "mcp_client.py"
 DRAFT = CLIENT.parents[2]
 sys.path.insert(0, str(CLIENT.parent))
-from mcp_client import DEFAULT_TIMEOUT, RpcError, connect_http
+from mcp_client import DEFAULT_TIMEOUT, RpcError, connect_http, ensure_daemon, read_endpoint
 from mcp_test_daemon import daemon
 import run_timing
+
+if __name__ == "__main__":
+    # The target modules import this file by name. Reuse the running script
+    # module so every block shares one suite daemon registry.
+    sys.modules.setdefault("mcp_e2e", sys.modules[__name__])
 
 
 class TestSession:
@@ -43,6 +49,76 @@ class TestSession:
             if "structuredContent" in result:
                 return result["structuredContent"]
             return json.loads(result["content"][0]["text"])
+
+
+SUITE_DAEMONS = {}
+DAEMON_STOP_TIMEOUT = 10.0
+
+
+def suite_daemon(executable, state_dir):
+    """Ensure a suite-owned daemon serves the state directory and connect to it.
+
+    The suite registry keys detached daemons by resolved state directory.
+    Every session for that directory reuses one daemon through ensure_daemon,
+    and the suite terminates all registered daemons when it finishes. A block
+    that must observe an isolated catalog keeps its own state directory and
+    therefore its own registered daemon.
+    """
+    url, token = ensure_daemon(state_dir, executable)
+    endpoint = read_endpoint(state_dir)
+    SUITE_DAEMONS[str(Path(state_dir).resolve())] = {
+        "path": Path(state_dir), "pid": endpoint["pid"],
+    }
+    return url, token
+
+
+def stop_daemon(entry, timeout=DAEMON_STOP_TIMEOUT):
+    """Terminate one suite daemon gracefully and confirm its endpoint removal."""
+    path, pid = entry["path"], entry["pid"]
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if not (path / "endpoint").exists():
+            break
+        time.sleep(0.05)
+    else:
+        os.kill(pid, signal.SIGKILL)
+        raise AssertionError(f"Daemon {pid} kept its endpoint file in {path} for over {timeout}s")
+    while time.monotonic() < deadline:
+        try:
+            done, _ = os.waitpid(pid, os.WNOHANG)
+        except ChildProcessError:
+            return  # Not a child of this process; nothing left to reap.
+        if done == pid:
+            return
+        time.sleep(0.05)
+    os.kill(pid, signal.SIGKILL)
+    try:
+        os.waitpid(pid, 0)
+    except ChildProcessError:
+        return
+    raise AssertionError(f"Daemon {pid} in {path} ignored SIGTERM for over {timeout}s")
+
+
+def shutdown_suite_daemons():
+    """Stop every daemon the suite started; report without masking failures."""
+    failures = []
+    for key, entry in SUITE_DAEMONS.items():
+        try:
+            stop_daemon(entry)
+        except (AssertionError, OSError) as error:
+            failures.append(f"{key}: {error}")
+    SUITE_DAEMONS.clear()
+    if not failures:
+        return
+    message = "Suite daemon shutdown failures:\n" + "\n".join(failures)
+    if sys.exc_info()[0] is not None:
+        print(f"mcp_e2e: {message}", file=sys.stderr)
+    else:
+        raise AssertionError(message)
 
 
 @contextmanager
@@ -3337,7 +3413,10 @@ def main():
     args = parser.parse_args()
     with run_timing.run("mcp-e2e"), tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
         root = Path(directory)
-        exercise(args.executable.resolve(), root)
+        try:
+            exercise(args.executable.resolve(), root)
+        finally:
+            shutdown_suite_daemons()
 
 
 if __name__ == "__main__":
