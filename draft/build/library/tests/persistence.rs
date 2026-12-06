@@ -78,11 +78,6 @@ fn round_trip_binary_and_protojson() {
         read(&with_text, "manifest.json")
     );
     for table in TABLES {
-        if matches!(table, "constants" | "exports") {
-            assert!(!binary.join(format!("{table}.dump")).exists());
-            assert!(!with_text.join(format!("{table}.json")).exists());
-            continue;
-        }
         for extension in ["dump", "index.json"] {
             let name = format!("{table}.{extension}");
             assert_eq!(read(&binary, &name), read(&with_text, &name));
@@ -103,6 +98,50 @@ fn round_trip_binary_and_protojson() {
 }
 
 #[test]
+fn exports_use_typed_declarations_and_reject_extra_fields() {
+    let area = tempfile::tempdir().unwrap();
+    let path = area.path().join("package");
+    let key = format!("{VERSION}:{INTERFACE}");
+    let mut package = fixture();
+    let row = json!({
+        "version_hash": VERSION,
+        "interface_hash": INTERFACE,
+        "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_write",
+            "signature": {"parameters": [null, "size_t"], "result": "ssize_t"}
+        }
+    });
+    package.tables.get_mut("exports").unwrap().insert(key.clone(), row.clone());
+    save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
+
+    let rows: serde_json::Value = serde_json::from_slice(&read(&path, "exports.json")).unwrap();
+    assert_eq!(rows, json!([{
+        "versionHash": VERSION,
+        "interfaceHash": INTERFACE,
+        "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_write",
+            "signature": {
+                "parameters": [{}, {"alias": "size_t"}],
+                "result": {"alias": "ssize_t"}
+            }
+        }
+    }]));
+    assert_eq!(load(&path, VERSIONS, LoadOptions::default()).unwrap(), package);
+    let hash = content_hash(&key, &row).unwrap();
+    assert_eq!(load_record(&path, VERSIONS, "exports", &hash, None).unwrap(), Some((key.clone(), row)));
+    assert!(rebuild_index(&path, VERSIONS, "exports").unwrap().contains_key(&hash));
+
+    package.tables.get_mut("exports").unwrap().get_mut(&key).unwrap()
+        ["declaration"]["extra"] = json!({"free_form": true});
+    let rejected = area.path().join("rejected");
+    let error = save(&rejected, &package, SaveOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("unknown typed column extra"));
+    assert!(!rejected.exists());
+}
+
+#[test]
 fn constants_profile_round_trips_and_protects_optional_tables() {
     use llmlang_spg::{constant::Declaration, CALLABLE_EFFECTS_LANGUAGE_VERSION};
 
@@ -120,7 +159,7 @@ fn constants_profile_round_trips_and_protects_optional_tables() {
     assert!(path.join("exports.dump").is_file());
     assert!(path.join("constants.dump").is_file());
     let manifest: serde_json::Value = serde_json::from_slice(&read(&path, "manifest.json")).unwrap();
-    assert_eq!(manifest["profile"], "llmlang.spg.tables.v14");
+    assert_eq!(manifest["profile"], "llmlang.spg.tables.v15");
     let versions = [CALLABLE_EFFECTS_LANGUAGE_VERSION];
     assert_eq!(load(&path, &versions, LoadOptions::default()).unwrap(), package);
     let digest = content_hash(&constant_hash, &package.tables["constants"][&constant_hash]).unwrap();
@@ -162,7 +201,9 @@ fn constants_profile_round_trips_and_protects_optional_tables() {
 
     let fake = directory.path().join("fake-old");
     save(&fake, &Package::empty(package.manifest.clone()), SaveOptions::default()).unwrap();
-    fs::copy(path.join("constants.dump"), fake.join("constants.dump")).unwrap();
+    let mut manifest: serde_json::Value = serde_json::from_slice(&read(&fake, "manifest.json")).unwrap();
+    manifest["profile"] = json!("llmlang.spg.tables.v12");
+    fs::write(fake.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
     assert!(load(&fake, &versions, LoadOptions::default()).unwrap_err()
         .to_string().contains("constants require"));
 }
@@ -392,7 +433,7 @@ fn rejects_invalid_versions_indexes_and_frames() {
         .contains("unknown language component registry digest"));
     let old_manifest = String::from_utf8(manifest.clone())
         .unwrap()
-        .replace("llmlang.spg.tables.v11", "llmlang.spg.tables.v10");
+        .replace("llmlang.spg.tables.v15", "llmlang.spg.tables.v10");
     fs::write(path.join("manifest.json"), old_manifest).unwrap();
     let error = load(&path, VERSIONS, LoadOptions::default()).unwrap_err();
     assert!(error.to_string().contains("unsupported repository profile"));
@@ -443,6 +484,14 @@ fn all_tables_round_trip_with_their_own_columns() {
             json!({"contract_hash": CONTRACT, "rule_hash": RULE, "kind": "requires", "predicate": true}),
         ),
         (
+            "contract_rules",
+            &format!("{CONTRACT}:{CONTEXT}"),
+            json!({"contract_hash": CONTRACT, "rule_hash": CONTEXT, "kind": "process_case",
+                "predicate": {"id": "broken-pipe", "requirements": ["handles-failing-output"],
+                    "args": [], "stdin": "", "stdout_sink": "broken_pipe",
+                    "stdout": null, "exit": "nonzero"}}),
+        ),
+        (
             "bindings",
             &format!("{VERSION}:{INTERFACE}::"),
             json!({"version_hash": VERSION, "interface_hash": INTERFACE, "arch": "", "os": "", "impl_hash": FIRST}),
@@ -460,7 +509,7 @@ fn all_tables_round_trip_with_their_own_columns() {
         (
             "structures",
             STRUCTURE,
-            json!({"struct_impl_hash": STRUCTURE, "type_hash": TYPE, "canonical_declaration": {}}),
+            json!({"struct_impl_hash": STRUCTURE, "type_hash": TYPE, "canonical_declaration": {"name": "fixture.S", "fields": [], "parents": [], "copy_policy": "copyable"}}),
         ),
         (
             "structure_types",
@@ -470,7 +519,9 @@ fn all_tables_round_trip_with_their_own_columns() {
         (
             "structure_layouts",
             LAYOUT,
-            json!({"layout_hash": LAYOUT, "type_hash": TYPE, "target_abi_profile": {}, "layout_descriptor": {}}),
+            json!({"layout_hash": LAYOUT, "type_hash": TYPE, "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1},
+                "layout_descriptor": {"field_offsets": [], "size": 0, "alignment": 1,
+                    "internal_padding": [], "trailing_padding": 0, "array_stride": 0}}),
         ),
         (
             "structure_bindings",

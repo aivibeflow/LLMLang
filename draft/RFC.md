@@ -867,14 +867,14 @@ erDiagram
 Repository profile `llmlang.spg.tables.v12` adds the `EXPORTS` table
 and uses the same digest encodings as v11. Its primary key is
 `(version_hash, interface_hash)`. The two required string columns
-refer to `VERSIONS` and `INTERFACES`. The required `declaration`
-object contains the target ABI and external symbol strings and may
+refer to `VERSIONS` and `INTERFACES`. The required logical `declaration`
+contains the target ABI and external symbol strings and may
 include a C signature with parameter and result overrides.
 `ExportRecord` stores these columns in Protobuf fields 1, 2 and 3.
 The version binding digest includes the selected export rows. The
 ordinary target binding still selects the provider. Changing only the
 export declaration preserves the interface and implementation identities.
-Packages without constants or export rows use profile v11.
+Profile v11 omits the `EXPORTS` table.
 
 #### Package constants
 
@@ -915,8 +915,8 @@ logical row. The typed encoding leaves both hashes and snapshot identity
 unchanged.
 
 The v13 loader uses `LegacyConstantRecord` with the same hash and name
-fields at 2 and 3 and a repository-local `llmlang.spg.storage.v7.Value`
-declaration at field 4. Resaving a constants package writes v14. Both
+fields at 2 and 3 and the historical generic-value
+declaration at field 4. Both
 profiles use the existing dump framing and Content Hash index formats for
 `constants.dump` and `constants.index.json` and include the exports
 dump and index even when exports are empty. Text-dump mode emits
@@ -925,10 +925,48 @@ it contains the selected `canonicalDeclaration` arm, scalar enum names,
 and 64-bit numeric values as decimal strings. MCP and the SPG graph
 continue to expose the logical declaration.
 
-Packages without constants use v12 or v11 according to the presence
-of exports. Those loaders provide an empty in-memory constants table
+Profiles v11 and v12 omit constants. Their loaders provide an empty in-memory constants table
 and preserve their original physical inventories and digest encodings.
 The repository profile is independent of the language edition.
+
+#### Typed table records
+
+Profile `llmlang.spg.tables.v15` is the write format for every SPG package.
+It contains all 15 tables, including empty `exports` and `constants` tables.
+Every table record uses explicit Protobuf fields. Structured columns use
+named messages and closed `oneof` variants. Unknown logical fields and
+noncanonical Protobuf records are rejected.
+
+| Table | Structured columns in v15 |
+| --- | --- |
+| `exports` | Required `declaration: CExportDeclaration`. |
+| `functions` | Optional `c_import: CImportDeclaration`, present for a C import in place of `canonical_body`. |
+| `contracts` | Optional `state_signature: StateSignature` and ordered `review_records: repeated ContractReview`. A state role shape selects a view or an exact structure implementation. |
+| `contract_rules` | Optional `predicate: RulePredicate`. Its `oneof` selects a Boolean, expression, state predicate, process case, or conversion check. A state predicate selects a Boolean, signed integer, field observation, negation, or binary expression. |
+| `structures` | Required `canonical_declaration: StructureDeclaration`, with named fields, parents, copy policy, and optional contract, cleanup, resource, and variants. |
+| `structure_types` | Ordered `ordered_member_types: repeated MemberType`. A member type selects a scalar, structure implementation hash, type hash, constant hash, or ordered variant payload. |
+| `structure_layouts` | Required `target_abi_profile: TargetAbiProfile` and `layout_descriptor: LayoutDescriptor`, with byte offsets, sizes, alignment, padding, and stride. |
+| `constants` | Required `canonical_declaration: ConstantDeclaration` with a literal or enumeration arm, using the same encoding as v14. |
+
+`ExportRecord` has the composite primary key `(version_hash, interface_hash)`.
+Its required fields are `1 version_hash: string`, `2 interface_hash: string`,
+and `3 declaration: CExportDeclaration`. The hashes reference `VERSIONS` and
+`INTERFACES`. The declaration has required `1 abi: string` and
+`2 symbol: string`, with optional `3 signature: CSignatureDeclaration`.
+`CImportDeclaration` has required `1 abi: string`, `2 symbol: string`,
+`3 linkage: string`, and `4 archive_sha256: string`, with optional
+`5 signature: CSignatureDeclaration`. In either declaration, the signature
+contains ordered `1 parameters: repeated CTypeAliasSlot` and required
+`2 result: CTypeAliasSlot`. A slot contains optional `1 alias: string`.
+An empty slot preserves the default C type for that position.
+
+The [current schema](build/library/proto/spg.proto) defines all field numbers and message types.
+Profiles v11 through v14 remain readable using their original table inventories
+and record encodings. To migrate a package, load it and save it to a new
+directory. The writer regenerates frame offsets and preserves logical rows,
+record Content Hash values, and snapshot identity. Opt-in text dumps use
+ProtoJSON from the selected profile. MCP and the SPG graph expose the logical
+rows.
 
 #### Package static variables
 

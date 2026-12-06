@@ -1,5 +1,7 @@
 use crate::{invalid, Error, Result};
 use prost::Message;
+
+mod typed;
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
@@ -8,7 +10,7 @@ mod wire {
     include!(concat!(env!("OUT_DIR"), "/llmlang.spg.storage.v7.rs"));
 }
 
-use wire::{value::Kind, Field, List, Object, Value as WireValue};
+use wire::{legacy_value::Kind, LegacyField as Field, LegacyList as List, LegacyObject as Object, LegacyValue as WireValue};
 
 impl Object {
     fn encode_fields(fields: &Map<String, Value>, depth: usize) -> Result<Self> {
@@ -127,11 +129,35 @@ pub fn content_hash(key: &str, row: &Value) -> Result<String> {
     if key.is_empty() {
         return Err(invalid("record key is empty"));
     }
-    let fields = row
-        .as_object()
-        .ok_or_else(|| invalid("record content must be an object"))?;
-    Object::encode_fields(fields, 0)?;
+    let fields = row.as_object().ok_or_else(|| invalid("record content must be an object"))?;
+    for value in fields.values() {
+        validate_logical_value(value, 0)?;
+    }
     Ok(hex::encode(digest(key, row)?))
+}
+
+// Preserve the logical Content Hash domain without using the legacy wire codec.
+fn validate_logical_value(value: &Value, depth: usize) -> Result<()> {
+    if depth > 24 {
+        return Err(invalid("record exceeds nesting limit"));
+    }
+    match value {
+        Value::Number(number) if number.as_i64().is_none() => {
+            return Err(invalid("record number must be a signed 64-bit integer"));
+        }
+        Value::Array(values) => {
+            for child in values {
+                validate_logical_value(child, depth + 1)?;
+            }
+        }
+        Value::Object(fields) => {
+            for child in fields.values() {
+                validate_logical_value(child, depth + 1)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 pub(crate) fn canonical_json(value: &Value, output: &mut Vec<u8>) -> Result<()> {
@@ -422,6 +448,12 @@ macro_rules! table_records {
                     return Err(invalid("record key is empty"));
                 }
                 let fields = row.as_object().ok_or_else(|| invalid("record content must be an object"))?;
+                let logical_table = table.strip_prefix("typed_").unwrap_or(table);
+                if table.starts_with("typed_") {
+                    for value in fields.values() {
+                        validate_logical_value(value, 0)?;
+                    }
+                }
                 match table {
                     $($table => {
                         for field in fields.keys() {
@@ -429,7 +461,7 @@ macro_rules! table_records {
                                 return Err(invalid(format!("{table}: unknown column {field}")));
                             }
                         }
-                        if matches!(table, "functions" | "bindings") {
+                        if matches!(logical_table, "functions" | "bindings") {
                             super::target_scope(row).map_err(|error| invalid(format!("{table}: {error}")))?;
                         }
                         for (name, value) in fields {
@@ -438,7 +470,7 @@ macro_rules! table_records {
                                     .map_err(|_| invalid(format!("{table}: invalid {name}")))?;
                             }
                         }
-                        if table == "functions" {
+                        if logical_table == "functions" {
                             match (fields.get("canonical_body"), fields.get("c_import")) {
                                 (Some(source), None) => super::signature::validate_block(source.as_str()
                                     .ok_or_else(|| invalid("canonical body must be source text"))?)?,
@@ -513,7 +545,7 @@ table_records! {
         name: (true, "name"),
         public_contract_hash: (true, "publicContractHash"),
     },
-    "exports" => Export(ExportRecord) [version_hash, interface_hash] {
+    "exports" => Export(LegacyExportRecord) [version_hash, interface_hash] {
         version_hash: (true, "versionHash"),
         interface_hash: (true, "interfaceHash"),
         declaration: (true, "declaration"),
@@ -522,7 +554,7 @@ table_records! {
         function_signature_hash: (true, "functionSignatureHash"),
         function_signature_content: (true, "functionSignatureContent"),
     },
-    "functions" => Function(FunctionRecord) [impl_hash] {
+    "functions" => Function(LegacyFunctionRecord) [impl_hash] {
         impl_hash: (true, "implHash"),
         function_signature_hash: (true, "functionSignatureHash"),
         canonical_body: (false, "canonicalBody"),
@@ -531,7 +563,7 @@ table_records! {
         arch: (true, "arch"),
         os: (true, "os"),
     },
-    "contracts" => Contract(ContractRecord) [contract_hash] {
+    "contracts" => Contract(LegacyContractRecord) [contract_hash] {
         contract_hash: (true, "contractHash"),
         contract_kind: (true, "contractKind"),
         state_signature: (false, "stateSignature"),
@@ -548,7 +580,7 @@ table_records! {
         name: (true, "name"),
         canonical_declaration: (true, "canonicalDeclaration"),
     },
-    "contract_rules" => ContractRule(ContractRuleRecord) [contract_hash, rule_hash] {
+    "contract_rules" => ContractRule(LegacyContractRuleRecord) [contract_hash, rule_hash] {
         contract_hash: (true, "contractHash"),
         rule_hash: (true, "ruleHash"),
         kind: (true, "kind"),
@@ -563,19 +595,19 @@ table_records! {
         arch: (true, "arch"),
         os: (true, "os"),
     },
-    "structures" => Structure(StructureRecord) [struct_impl_hash] {
+    "structures" => Structure(LegacyStructureRecord) [struct_impl_hash] {
         struct_impl_hash: (true, "structImplHash"),
         type_hash: (true, "typeHash"),
         contract_hash: (false, "contractHash"),
         canonical_declaration: (true, "canonicalDeclaration"),
     },
-    "structure_types" => StructureType(StructureTypeRecord) [type_hash] {
+    "structure_types" => StructureType(LegacyStructureTypeRecord) [type_hash] {
         type_hash: (true, "typeHash"),
         identity_hash: (true, "identityHash"),
         aggregate_kind: (true, "aggregateKind"),
         ordered_member_types: (true, "orderedMemberTypes"),
     },
-    "structure_layouts" => StructureLayout(StructureLayoutRecord) [layout_hash] {
+    "structure_layouts" => StructureLayout(LegacyStructureLayoutRecord) [layout_hash] {
         layout_hash: (true, "layoutHash"),
         type_hash: (true, "typeHash"),
         target_abi_profile: (true, "targetAbiProfile"),
@@ -606,16 +638,53 @@ table_records! {
         evidence_ref: (true, "evidenceRef"),
         checked_at: (true, "checkedAt"),
     },
-}
-
-impl TableRecord {
-    pub(crate) fn new_legacy_constant(key: &str, row: &Value) -> Result<Self> {
-        Self::new("legacy_constants", key, row)
-    }
-
-    pub(crate) fn parse_legacy_constant(raw: &[u8]) -> Result<(Self, String, Value)> {
-        Self::parse("legacy_constants", raw)
-    }
+    "typed_exports" => TypedExport(ExportRecord) [version_hash, interface_hash] {
+        version_hash: (true, "versionHash"),
+        interface_hash: (true, "interfaceHash"),
+        declaration: (true, "declaration"),
+    },
+    "typed_functions" => TypedFunction(FunctionRecord) [impl_hash] {
+        impl_hash: (true, "implHash"),
+        function_signature_hash: (true, "functionSignatureHash"),
+        canonical_body: (false, "canonicalBody"),
+        c_import: (false, "cImport"),
+        provided_contract_hash: (true, "providedContractHash"),
+        arch: (true, "arch"),
+        os: (true, "os"),
+    },
+    "typed_contracts" => TypedContract(ContractRecord) [contract_hash] {
+        contract_hash: (true, "contractHash"),
+        contract_kind: (true, "contractKind"),
+        state_signature: (false, "stateSignature"),
+        user_request_texts: (true, "userRequestTexts"),
+        review_records: (true, "reviewRecords"),
+    },
+    "typed_contract_rules" => TypedContractRule(ContractRuleRecord) [contract_hash, rule_hash] {
+        contract_hash: (true, "contractHash"),
+        rule_hash: (true, "ruleHash"),
+        kind: (true, "kind"),
+        error_label: (false, "errorLabel"),
+        predicate: (false, "predicate"),
+        check_boundary: (false, "checkBoundary"),
+    },
+    "typed_structures" => TypedStructure(StructureRecord) [struct_impl_hash] {
+        struct_impl_hash: (true, "structImplHash"),
+        type_hash: (true, "typeHash"),
+        contract_hash: (false, "contractHash"),
+        canonical_declaration: (true, "canonicalDeclaration"),
+    },
+    "typed_structure_types" => TypedStructureType(StructureTypeRecord) [type_hash] {
+        type_hash: (true, "typeHash"),
+        identity_hash: (true, "identityHash"),
+        aggregate_kind: (true, "aggregateKind"),
+        ordered_member_types: (true, "orderedMemberTypes"),
+    },
+    "typed_structure_layouts" => TypedStructureLayout(StructureLayoutRecord) [layout_hash] {
+        layout_hash: (true, "layoutHash"),
+        type_hash: (true, "typeHash"),
+        target_abi_profile: (true, "targetAbiProfile"),
+        layout_descriptor: (true, "layoutDescriptor"),
+    },
 }
 
 #[cfg(test)]
@@ -640,15 +709,38 @@ mod tests {
         for (index, declaration) in literals.into_iter().enumerate() {
             let row = constant::row(&format!("wire.Constant{index}"), &declaration).unwrap();
             let key = row["constant_hash"].as_str().unwrap();
-            let old = TableRecord::new_legacy_constant(key, &row).unwrap().encode_to_vec();
+            let old = TableRecord::new("legacy_constants", key, &row).unwrap().encode_to_vec();
             let new = TableRecord::new("constants", key, &row).unwrap().encode_to_vec();
 
             assert!(new.len() < old.len());
-            assert_eq!(TableRecord::parse_legacy_constant(&old).unwrap().2, row);
+            assert_eq!(TableRecord::parse("legacy_constants", &old).unwrap().2, row);
             assert_eq!(TableRecord::parse("constants", &new).unwrap().2, row);
-            assert!(TableRecord::parse_legacy_constant(&new).is_err());
+            assert!(TableRecord::parse("legacy_constants", &new).is_err());
             assert!(TableRecord::parse("constants", &old).is_err());
         }
+    }
+
+    #[test]
+    fn legacy_and_typed_exports_have_the_same_logical_row() {
+        let version = "a".repeat(64);
+        let interface = "b".repeat(64);
+        let key = format!("{version}:{interface}");
+        let row = json!({
+            "version_hash": version,
+            "interface_hash": interface,
+            "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_write"}
+        });
+
+        let legacy = TableRecord::new("exports", &key, &row).unwrap().encode_to_vec();
+        let (_, legacy_key, legacy_row) = TableRecord::parse("exports", &legacy).unwrap();
+        let typed = TableRecord::new("typed_exports", &legacy_key, &legacy_row)
+            .unwrap().encode_to_vec();
+        let (_, typed_key, typed_row) = TableRecord::parse("typed_exports", &typed).unwrap();
+        assert!(TableRecord::parse("typed_exports", &legacy).is_err());
+        assert_eq!(typed_key, key);
+        assert_eq!(typed_row, row);
+        assert_eq!(content_hash(&typed_key, &typed_row).unwrap(),
+                   content_hash(&legacy_key, &legacy_row).unwrap());
     }
 
     #[test]

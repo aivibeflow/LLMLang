@@ -97,7 +97,7 @@ def check_export_table(client, libc):
     from mcp_e2e import read_object
 
     directory = Path(libc["package_path"])
-    assert json.loads((directory / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v12"
+    assert json.loads((directory / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v15"
     initial = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
     interface = next(row["interface_hash"] for row in initial["exports"] if row["name"] == "errno_location")
     uri = f"llmlang://workspace/{initial['workspace_id']}/object"

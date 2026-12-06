@@ -37,8 +37,47 @@ digest as exactly 64 lowercase hexadecimal digits. This encoding applies to
 manifest digests, package snapshot IDs, table hash columns and their
 references, and index keys. Prefixes are invalid. Each binary frame stores its
 Content Hash as 32 raw bytes. ProtoJSON preserves the text stored in Protobuf
-string fields. A profile migration regenerates affected record hashes and
-indexes from the converted rows.
+string fields. A migration that changes logical rows regenerates the affected record hashes
+and indexes.
+
+## Typed table records
+
+Profile `llmlang.spg.tables.v15` is the write format for every SPG package.
+It contains all 15 tables, including empty `exports` and `constants` tables.
+Every table record uses explicit Protobuf fields. Structured columns use
+named messages and closed `oneof` variants. Unknown logical fields and
+noncanonical Protobuf records are rejected.
+
+| Table | Structured columns in v15 |
+| --- | --- |
+| `exports` | Required `declaration: CExportDeclaration`. |
+| `functions` | Optional `c_import: CImportDeclaration`, present for a C import in place of `canonical_body`. |
+| `contracts` | Optional `state_signature: StateSignature` and ordered `review_records: repeated ContractReview`. A state role shape selects a view or an exact structure implementation. |
+| `contract_rules` | Optional `predicate: RulePredicate`. Its `oneof` selects a Boolean, expression, state predicate, process case, or conversion check. A state predicate selects a Boolean, signed integer, field observation, negation, or binary expression. |
+| `structures` | Required `canonical_declaration: StructureDeclaration`, with named fields, parents, copy policy, and optional contract, cleanup, resource, and variants. |
+| `structure_types` | Ordered `ordered_member_types: repeated MemberType`. A member type selects a scalar, structure implementation hash, type hash, constant hash, or ordered variant payload. |
+| `structure_layouts` | Required `target_abi_profile: TargetAbiProfile` and `layout_descriptor: LayoutDescriptor`, with byte offsets, sizes, alignment, padding, and stride. |
+| `constants` | Required `canonical_declaration: ConstantDeclaration` with a literal or enumeration arm, using the same encoding as v14. |
+
+`ExportRecord` has the composite primary key `(version_hash, interface_hash)`.
+Its required fields are `1 version_hash: string`, `2 interface_hash: string`,
+and `3 declaration: CExportDeclaration`. The hashes reference `VERSIONS` and
+`INTERFACES`. The declaration has required `1 abi: string` and
+`2 symbol: string`, with optional `3 signature: CSignatureDeclaration`.
+`CImportDeclaration` has required `1 abi: string`, `2 symbol: string`,
+`3 linkage: string`, and `4 archive_sha256: string`, with optional
+`5 signature: CSignatureDeclaration`. In either declaration, the signature
+contains ordered `1 parameters: repeated CTypeAliasSlot` and required
+`2 result: CTypeAliasSlot`. A slot contains optional `1 alias: string`.
+An empty slot preserves the default C type for that position.
+
+The [current schema](../build/library/proto/spg.proto) defines all field numbers and message types.
+Profiles v11 through v14 remain readable using their original table inventories
+and record encodings. To migrate a package, load it and save it to a new
+directory. The writer regenerates frame offsets and preserves logical rows,
+record Content Hash values, and snapshot identity. Opt-in text dumps use
+ProtoJSON from the selected profile. MCP and the SPG graph expose the logical
+rows.
 
 ## Alternatives and consequences
 
@@ -52,4 +91,4 @@ Exact file names and extensions, manifest and index encodings, and JSON formatti
 - Reject a missing manifest or an invalid or unsupported manifest language version. Reject offsets outside the file, malformed frames, and record hash mismatches.
 - Check both flag settings on save and load. Confirm that the flag is off by default, that enabled exports represent the same messages in the same order, and that enabling JSON leaves the manifest, binary dump, and index bytes identical.
 
-Implementation and format conformance are pending.
+- Read a legacy package and resave it in v15. Compare the logical rows and Content Hash keys across both profiles. Verify the v15 writer rejects unknown fields in structured columns.
