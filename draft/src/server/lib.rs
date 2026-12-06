@@ -123,8 +123,6 @@ fn validation(error: impl fmt::Display) -> ServerError {
 #[derive(Clone, Serialize, Deserialize)]
 struct Program {
     name: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    syscall_contracts_digest: Option<String>,
     selection: Selection,
     manifest: Manifest,
     #[serde(serialize_with = "serialize_program_tables", deserialize_with = "program_tables")]
@@ -194,8 +192,6 @@ struct State {
 #[serde(deny_unknown_fields)]
 struct PackageMetadata {
     name: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    syscall_contracts_digest: Option<String>,
     selection: Selection,
     snapshot_id: String,
 }
@@ -209,7 +205,6 @@ struct PendingCommit {
 pub struct Server {
     root: PathBuf,
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
-    syscall_contracts: std::sync::Mutex<BTreeMap<String, std::sync::Arc<syscall_contracts::Registry>>>,
     principal_uid: u32,
     state: State,
     _lock: StateDirectoryLock,
@@ -282,7 +277,6 @@ impl Server {
             state: read_optional(&root.join("state.json"))?.unwrap_or_default(),
             root,
             state_solver: std::sync::Mutex::new(None),
-            syscall_contracts: Default::default(),
             principal_uid: metadata.uid(),
             _lock: lock,
         };
@@ -312,7 +306,6 @@ impl Server {
                 });
                 let program = Program {
                     name: args.name,
-                    syscall_contracts_digest: None,
                     selection: Selection::default(),
                     manifest: package.manifest,
                     tables: package.tables,
@@ -706,12 +699,8 @@ impl Server {
 
     fn native_catalogs(&self, program: &Program) -> Result<native::CallBindings> {
         let dependencies = self.dependency_packages(program)?;
-        let mut bindings = native::CallBindings::default();
+        let mut bindings = BTreeMap::new();
         for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
-            if let Some(digest) = &candidate.syscall_contracts_digest {
-                let registry = self.load_syscall_contracts(digest)?;
-                bindings.syscall_contracts.insert(&registry, &candidate.tables["functions"])?;
-            }
             let mut catalog = Self::native_catalog(candidate)?;
             for (name, version) in &candidate.manifest.dependencies {
                 let (_, dependency) = self.dependency(name, version)?;
@@ -723,33 +712,12 @@ impl Server {
             }
             let catalog = std::sync::Arc::new(catalog);
             for implementation in candidate.tables["functions"].keys() {
-                bindings.interfaces
+                bindings
                     .entry(implementation.clone())
                     .or_insert_with(|| catalog.clone());
             }
         }
         Ok(bindings)
-    }
-
-    fn load_syscall_contracts(&self, digest: &str) -> Result<std::sync::Arc<syscall_contracts::Registry>> {
-        let mut cache = self.syscall_contracts.lock()
-            .map_err(|_| ServerError::new("ToolError", "syscall contract cache lock failed"))?;
-        if let Some(registry) = cache.get(digest) {
-            return Ok(registry.clone());
-        }
-        let registry = std::sync::Arc::new(syscall_contracts::load_artifact(&self.root, digest)?);
-        cache.insert(digest.into(), registry.clone());
-        Ok(registry)
-    }
-
-    fn import_syscall_contracts(&self, path: &Path, program: &Program) -> Result<()> {
-        if let Some(digest) = &program.syscall_contracts_digest {
-            let registry = syscall_contracts::import_artifact(&self.root, path, digest)?;
-            self.syscall_contracts.lock()
-                .map_err(|_| ServerError::new("ToolError", "syscall contract cache lock failed"))?
-                .insert(digest.clone(), std::sync::Arc::new(registry));
-        }
-        Ok(())
     }
 
     fn validate_native(&self, program: &Program, package: &Package) -> Result<()> {
@@ -1102,7 +1070,7 @@ impl Server {
                     &program.name,
                     package,
                     row,
-                    &catalogs.interfaces[implementation],
+                    &catalogs[implementation],
                 )?;
                 if authored != *implementation && linked != *implementation {
                     return Err(validation("function source or interface identity mismatch"));
@@ -1214,7 +1182,7 @@ impl Server {
                     })
                 })
                 .collect();
-            syscalls = syscall_contracts::resolve(package, &checked, &wrappers, &boundaries, &catalogs.syscall_contracts)?;
+            syscalls = syscall_contracts::resolve(package, &checked, &wrappers, &boundaries)?;
             unsupported.append(&mut syscalls.missing);
             let mut rules_by_contract = BTreeMap::<&str, Vec<&Value>>::new();
             for rule in package.tables["contract_rules"].values() {
@@ -1429,7 +1397,7 @@ impl Server {
                         .unwrap_or_default();
                     if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);
-                    } else if let Some(job) = catalogs.interfaces.get(hash).and_then(|catalog| {
+                    } else if let Some(job) = catalogs.get(hash).and_then(|catalog| {
                         concurrency_verification::job(package, hash, &check, rules, &boundaries, catalog)
                     }) {
                         concurrency_jobs.push(job);
@@ -1801,18 +1769,11 @@ impl Server {
         let version = program.selection.version.clone().expect("checked package version");
         let metadata = PackageMetadata {
             name: program.name.clone(),
-            syscall_contracts_digest: program.syscall_contracts_digest.clone(),
             selection: program.selection.clone(),
             snapshot_id: id.clone(),
         };
         let finish_package = write_atomic(&staged.join("package.json"), &metadata)
-            .and_then(|()| verification_runs::copy_evidence(program, &self.root, &staged))
-            .and_then(|()| {
-                if let Some(digest) = &program.syscall_contracts_digest {
-                    syscall_contracts::export_artifact(&self.root, &staged, digest)?;
-                }
-                Ok(())
-            });
+            .and_then(|()| verification_runs::copy_evidence(program, &self.root, &staged));
         if let Err(error) = finish_package {
             fs::remove_dir_all(&staged)?;
             return Err(error);
@@ -1876,7 +1837,6 @@ impl Server {
             llmlang_spg::load(path, VERSIONS, LoadOptions::default()).map_err(validation)?;
         let program = Program {
             name: metadata.name,
-            syscall_contracts_digest: metadata.syscall_contracts_digest,
             selection: metadata.selection,
             manifest: package.manifest,
             tables: package.tables,
@@ -1887,7 +1847,6 @@ impl Server {
             return Err(validation("package snapshot identity mismatch"));
         }
         self.check_version(&program, &id)?;
-        self.import_syscall_contracts(path, &program)?;
         self.validate(&program)?;
         verification_runs::copy_evidence(&program, path, &self.root)?;
         let mut next = self.state.clone();
@@ -1991,9 +1950,7 @@ impl Server {
             let path = self.package_path(program)?;
             if path.exists() && !self.root.join("pending-package").exists() {
                 let metadata: PackageMetadata = read_json(&path.join("package.json"))?;
-                if metadata.snapshot_id != pending.snapshot_id
-                    || metadata.syscall_contracts_digest != program.syscall_contracts_digest
-                {
+                if metadata.snapshot_id != pending.snapshot_id {
                     return Err(conflict(
                         "pending package publication conflicts with destination",
                     ));
@@ -2003,7 +1960,6 @@ impl Server {
                 if package != program.package() {
                     return Err(validation("pending package differs from journal"));
                 }
-                self.import_syscall_contracts(&path, program)?;
                 verification_runs::copy_evidence(program, &path, &self.root)?;
                 self.store(pending.state)?;
             }
@@ -2601,7 +2557,6 @@ mod tests {
         });
         let claimed = Program {
             name: "builtin".into(),
-            syscall_contracts_digest: None,
             selection: Selection { version: Some("0.3.1".into()), entry_point: None },
             manifest: legacy.manifest.clone(),
             tables: legacy.tables,
@@ -2671,7 +2626,6 @@ mod tests {
         .unwrap();
         let legacy = Program {
             name: "stdlib".into(),
-            syscall_contracts_digest: None,
             selection: Selection {
                 version: Some("0.3.0".into()),
                 entry_point: None,
@@ -2686,7 +2640,6 @@ mod tests {
             &path.join("package.json"),
             &PackageMetadata {
                 name: legacy.name.clone(),
-                syscall_contracts_digest: None,
                 selection: legacy.selection.clone(),
                 snapshot_id: id.clone(),
             },
@@ -2741,7 +2694,6 @@ mod tests {
         let package = llmlang_spg::load(&builtin, VERSIONS, LoadOptions::default()).unwrap();
         let program = Program {
             name: "recovery".into(),
-            syscall_contracts_digest: None,
             selection: Selection {
                 version: Some("1".into()),
                 entry_point: None,
@@ -2758,7 +2710,6 @@ mod tests {
             &staged.join("package.json"),
             &PackageMetadata {
                 name: program.name.clone(),
-                syscall_contracts_digest: None,
                 selection: program.selection.clone(),
                 snapshot_id: id.clone(),
             },

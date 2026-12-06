@@ -41,11 +41,9 @@ the process umask.
 Import `builtin` before importing or building this package through MCP.
 Imports and builds report `unchecked`. Open a workspace and use
 `verify_workspace` for the reachable call and assumption evidence. The
-recorded syscall boundaries are part of the package in
-`syscall_contracts.pb`. The digest in `package.json` binds that artifact
-to the snapshot. [syscall_contracts.json](syscall_contracts.json) is the
-editable source for the artifact. The server verifies the digest before
-using the artifact from the selected package version.
+recorded syscall boundaries live in the
+[toolchain registry](../../src/server/syscall_contracts.json), re-keyed to
+this package's edition 2.5.8.1.1 implementation and contract hashes.
 
 ## Recorded syscall boundaries
 

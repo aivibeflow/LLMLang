@@ -251,7 +251,7 @@ fn convert_implementation_ids(
         {
             changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)?
         } else {
-            let catalog = &catalogs.interfaces[&old];
+            let catalog = &catalogs[&old];
             let expected = native::implementation_identity_for_body(
                 &program.name,
                 &package,
@@ -563,7 +563,7 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
         )?;
         row["provided_contract_hash"] = json!(contract);
         let hash =
-            native::implementation_identity(&program.name, &combined, &row, &catalogs.interfaces[&old])?;
+            native::implementation_identity(&program.name, &combined, &row, &catalogs[&old])?;
         row["impl_hash"] = json!(hash);
         functions.insert(hash.clone(), row);
         mapped.insert(old, hash);
@@ -612,7 +612,7 @@ fn scope_v9_syscalls(server: &Server, program: &mut Program) -> Result<()> {
         );
         let authored = previous(("", ""))? == old;
         if !authored
-            && native::implementation_identity(&program.name, &combined, &row, &catalogs.interfaces[&old])?
+            && native::implementation_identity(&program.name, &combined, &row, &catalogs[&old])?
                 != old.strip_prefix("sha256:").unwrap_or(&old)
         {
             return Err(validation("invalid v9 syscall implementation identity"));
@@ -623,7 +623,7 @@ fn scope_v9_syscalls(server: &Server, program: &mut Program) -> Result<()> {
             let mut scoped = row.clone();
             scoped["arch"] = json!(native::LINUX_X86_64.0);
             scoped["os"] = json!(native::LINUX_X86_64.1);
-            native::implementation_identity(&program.name, &combined, &scoped, &catalogs.interfaces[&old])?
+            native::implementation_identity(&program.name, &combined, &scoped, &catalogs[&old])?
         };
         row["arch"] = json!(native::LINUX_X86_64.0);
         row["os"] = json!(native::LINUX_X86_64.1);
@@ -666,7 +666,6 @@ fn regenerate_packages(
                 .ok_or_else(|| validation("saved package is missing from the snapshot catalog"))?;
             if server.package_path(previous)? != version.path()
                 || metadata.name != previous.name
-                || metadata.syscall_contracts_digest != previous.syscall_contracts_digest
                 || metadata.selection.version != previous.selection.version
                 || metadata.selection.entry_point != previous.selection.entry_point
             {
@@ -692,12 +691,8 @@ fn regenerate_packages(
                     name: program.name.clone(),
                     selection: program.selection.clone(),
                     snapshot_id: id.to_owned(),
-                    syscall_contracts_digest: program.syscall_contracts_digest.clone(),
                 },
             )?;
-            if let Some(digest) = &program.syscall_contracts_digest {
-                super::syscall_contracts::export_artifact(&server.root, &destination, digest)?;
-            }
             for entry in fs::read_dir(version.path())? {
                 let entry = entry?;
                 let target = destination.join(entry.file_name());
@@ -778,7 +773,6 @@ mod tests {
         );
         let mut program = Program {
             name: "test".into(),
-            syscall_contracts_digest: None,
             selection: Selection::default(),
             manifest: package.manifest,
             tables: package.tables,
@@ -817,7 +811,6 @@ mod tests {
             package.tables.get_mut("functions").unwrap().insert(authored.clone(), row);
             Program {
                 name: name.into(),
-                syscall_contracts_digest: None,
                 selection: Selection::default(),
                 manifest: package.manifest,
                 tables: package.tables,

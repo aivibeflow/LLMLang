@@ -269,11 +269,7 @@ pub(super) fn check_direct_target(callee: &Value) -> Result<()> {
 }
 
 pub(super) type Catalog = BTreeMap<String, InterfaceBinding>;
-#[derive(Default)]
-pub(super) struct CallBindings {
-    pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
-    pub syscall_contracts: super::syscall_contracts::Catalogs,
-}
+pub(super) type CallBindings = BTreeMap<String, std::sync::Arc<Catalog>>;
 
 pub(super) fn call_spelling(path: &syn::Path) -> String {
     path.segments
@@ -1424,7 +1420,7 @@ fn resolve_source(
     if target != LINUX_X86_64 && row["canonical_body"].as_str().is_some_and(uses_cpu_supports) {
         return Err(ServerError::new("MissingImplementation", "cpu_supports requires Linux x86-64"));
     }
-    let catalog = bindings.interfaces
+    let catalog = bindings
         .get(row["impl_hash"].as_str().unwrap())
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let mut calls = BTreeMap::new();
@@ -1492,9 +1488,7 @@ fn resolve_source(
                 return Err(validation("resource ownership requires a native syscall provider"));
             }
             let (primitive, _) = syscall_target(namespace, package, callee, bindings, target)?;
-            super::syscall_contracts::resource_boundary(
-                &bindings.syscall_contracts, package, callee, target, &primitive, *operation,
-            )?;
+            super::syscall_contracts::resource_boundary(package, callee, target, &primitive, *operation)?;
         }
         let signature = package.function_signature(callee).map_err(validation)?;
         if source.offload_names.contains(&source_name) {
@@ -1673,7 +1667,7 @@ pub(super) fn proof_call_names(
     let hash = row["impl_hash"]
         .as_str()
         .ok_or_else(|| validation("missing implementation hash"))?;
-    let catalog = bindings.interfaces
+    let catalog = bindings
         .get(hash)
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let source = source_calls(owner, package, row, catalog)?;
@@ -2211,7 +2205,7 @@ fn lower_body(
         return Ok((super::scalar_source::compile(&body)?, resolved));
     }
     let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
-    let mut body = prepared_body(package, row, &bindings.interfaces[row["impl_hash"].as_str().unwrap()])?;
+    let mut body = prepared_body(package, row, &bindings[row["impl_hash"].as_str().unwrap()])?;
     let signature = package.function_signature(row).map_err(validation)?;
     let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
     let mut lower = Lower {
@@ -2547,7 +2541,7 @@ fn cleanup_provider(
     let owner = declaration.name.rsplit_once('.').expect("qualified record").0;
     let operation = declaration.cleanup.as_deref().expect("cleanup record");
     let name = format!("{}.{operation}", declaration.name);
-    let binding = bindings.interfaces.values().find_map(|catalog| catalog.get(&name))
+    let binding = bindings.values().find_map(|catalog| catalog.get(&name))
         .filter(|binding| binding.associated)
         .ok_or_else(|| validation(format!("no selected structure cleanup {name}")))?;
     let (_, implementation) = binding.select(target, &package.tables["functions"])?;

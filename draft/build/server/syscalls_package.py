@@ -24,8 +24,8 @@ Modes:
 - ``--dump-mapping FILE``: author only and write the old-to-new identity
   mapping the syscall contract registry re-key consumes (implementation
   hashes are deterministic, so the mapping is stable across runs);
-- ``--rekey FILE``: re-key the package contract source to the merged implementation hashes;
-- ``--encode-contracts PROTOC``: encode the package contract artifact from that source;
+- ``--rekey FILE``: re-key ``draft/src/server/syscall_contracts.json`` to
+  the merged package's implementation hashes without contacting a server;
 - ``--check``: verify the installed ``draft/packages/syscalls`` on a fresh
   server (import, snapshot verification, and a pinned consumer workspace).
 """
@@ -34,7 +34,6 @@ import argparse
 import json
 from pathlib import Path
 import shutil
-import subprocess
 
 from mcp_client import connect
 
@@ -45,7 +44,7 @@ NAME = "syscalls"
 VERSION = "v6.12-6"
 LEGACY_WRAPPERS = DRAFT / "packages" / "linux.syscalls"
 LEGACY_CONSTANTS = DRAFT / "packages" / "linux.syscalls.constants"
-REGISTRY = DRAFT / "packages" / NAME / "syscall_contracts.json"
+REGISTRY = DRAFT / "src" / "server" / "syscall_contracts.json"
 TARGET = {"arch": "x86_64", "os": "linux"}
 
 README = """\
@@ -92,11 +91,9 @@ the process umask.
 Import `builtin` before importing or building this package through MCP.
 Imports and builds report `unchecked`. Open a workspace and use
 `verify_workspace` for the reachable call and assumption evidence. The
-recorded syscall boundaries are part of the package in
-`syscall_contracts.pb`. The digest in `package.json` binds that artifact
-to the snapshot. [syscall_contracts.json](syscall_contracts.json) is the
-editable source for the artifact. The server verifies the digest before
-using the artifact from the selected package version.
+recorded syscall boundaries live in the
+[toolchain registry](../../src/server/syscall_contracts.json), re-keyed to
+this package's edition 2.5.8.1.1 implementation and contract hashes.
 
 ## Recorded syscall boundaries
 
@@ -352,8 +349,10 @@ def diagnose(failure, legacy_functions, applied):
         "failure_kinds_and_reasons": {f"{kind}: {reason}": count
                                       for (kind, reason), count in sorted(reasons.items())},
         "impl_hash_examples": examples,
-        "note": ("the original publication used a historical server; the current "
-                 "server requires a trusted contract artifact attached to the package snapshot"),
+        "note": ("the compiled-in registry draft/src/server/syscall_contracts.json must be "
+                 "re-keyed to the merged package's edition "
+                 f"{EDITION} implementation and contract hashes first: run with "
+                 "--dump-mapping FILE, --rekey FILE, rebuild the server, and rerun."),
     }, indent=2))
 
 
@@ -496,58 +495,21 @@ def rekey(mapping_path: Path):
                      indent=2))
 
 
-def encode_contracts(protoc):
-    """Encode the package's typed Protobuf contract artifact."""
-    # The contract source uses tagged JSON declarations. Translate its maps
-    # and the two variant fields to their Protobuf text-format representation.
-    def fields(row):
-        for name, value in sorted(row.items()):
-            if isinstance(value, dict) and name in ("wrappers", "commands", "legacy_builtin_implementations"):
-                items = [{"key": key, "value": item} for key, item in sorted(value.items())]
-            else:
-                items = value if isinstance(value, list) else [value]
-            for item in items:
-                if isinstance(item, dict):
-                    yield f"{name} {{ " + " ".join(fields(item)) + " }"
-                else:
-                    yield f"{name}: {json.dumps(item, ensure_ascii=False)}"
-
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    for implementation, entry in registry["wrappers"].items():
-        state = entry.pop("state")
-        if state == "recorded" and isinstance(entry["outcome"].get("mode"), dict):
-            entry["outcome"]["continuation"] = entry["outcome"].pop("mode")
-        registry["wrappers"][implementation] = {state: entry}
-    schema = DRAFT / "build/library/proto/syscall_contracts.proto"
-    artifact = subprocess.run(
-        [protoc, f"--proto_path={schema.parent}", "--deterministic_output",
-         "--encode=llmlang.spg.syscalls.v1.Registry", str(schema)],
-        input="\n".join(fields(registry)).encode(), stdout=subprocess.PIPE, check=True,
-    ).stdout
-    REGISTRY.with_suffix(".pb").write_bytes(artifact)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", type=Path)
-    parser.add_argument("--state-dir", type=Path)
+    parser.add_argument("--server", required=True, type=Path)
+    parser.add_argument("--state-dir", required=True, type=Path)
     parser.add_argument("--check", action="store_true",
                         help="verify the published draft/packages/syscalls on a fresh server")
     parser.add_argument("--dump-mapping", type=Path,
                         help="author only, then write the registry re-key mapping to FILE")
     parser.add_argument("--rekey", type=Path,
-                        help="re-key the package contract source from FILE")
-    parser.add_argument("--encode-contracts", help="protoc executable used to encode the package contract artifact")
+                        help="re-key draft/src/server/syscall_contracts.json from FILE")
     parser.add_argument("--timeout", type=float, default=900)
     args = parser.parse_args()
     if args.rekey:
         rekey(args.rekey)
         return
-    if args.encode_contracts:
-        encode_contracts(args.encode_contracts)
-        return
-    if not args.server or not args.state_dir:
-        parser.error("--server and --state-dir are required for MCP operations")
     with connect([args.server, "--state-dir", args.state_dir],
                  timeout=args.timeout) as client:
         if args.check:

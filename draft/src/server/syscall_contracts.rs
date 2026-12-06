@@ -3,21 +3,16 @@
 use super::{hash, native, primitive_contracts, validation, BTreeMap, BTreeSet, Package, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::{fs, io::{Read, Write}, path::{Path, PathBuf}, sync::Arc};
-use sha2::{Digest, Sha256};
+use std::sync::OnceLock;
 
 const SCHEMA: &str = "llmlang-linux-syscall-contracts/v3";
-pub(super) const FILE_NAME: &str = "syscall_contracts.pb";
-const MAX_ARTIFACT_BYTES: u64 = 16 * 1024 * 1024;
-const TRUSTED_DIGESTS: &[&str] = &[
-    "381e361eb7bfe98e523191700a4157689157641a99c35f70737037937b76ab4d",
-];
+const KERNEL_COMMIT: &str = "adc218676eef25575469234709c2d87185ca223a";
 const RANGE: &str = "abi_result_range(";
 const ERRNO_WORDS: (i64, i64) = (-4095, -1);
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Registry {
+struct Registry {
     schema: String,
     kernel_commit: String,
     assumptions: Vec<Environment>,
@@ -358,100 +353,43 @@ enum Effect {
     ControlWithCommands,
 }
 
-impl Registry {
-    fn decode(bytes: &[u8]) -> Result<Self> {
-        let registry: Self = serde_json::from_value(
-            llmlang_spg::syscall_artifact::decode(bytes).map_err(validation)?,
-        ).map_err(validation)?;
-        if registry.schema != SCHEMA {
-            return Err(validation("unknown syscall contract registry schema"));
-        }
-        if registry.kernel_commit.len() != 40
-            || !registry.kernel_commit.bytes().all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
-            || registry.assumptions != [Environment::NativeLinuxX86_64, Environment::NoReturnInterposition]
-            || registry.abi_call_sources.is_empty()
-            || registry.abi_error_sources.is_empty()
-            || registry.wrappers.is_empty()
-            || registry.wrappers.values().any(|entry| match entry {
-                Entry::Recorded { outcome, sources, declaration, .. } => {
-                    sources.is_empty() || !outcome.valid() || !declaration.valid(outcome)
-                }
-                Entry::Revoked { reason } => reason.trim().is_empty(),
-            })
-        {
-            return Err(validation("invalid syscall outcome or missing provenance"));
-        }
-        Ok(registry)
-    }
-}
-
-fn read_artifact(path: &Path, digest: &str) -> Result<Vec<u8>> {
-    if !TRUSTED_DIGESTS.contains(&digest) {
-        return Err(validation("untrusted syscall contract artifact digest"));
-    }
-    let mut bytes = Vec::new();
-    fs::File::open(path)?.take(MAX_ARTIFACT_BYTES + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > MAX_ARTIFACT_BYTES || format!("{:x}", Sha256::digest(&bytes)) != digest {
-        return Err(validation("syscall contract artifact digest mismatch"));
-    }
-    Ok(bytes)
-}
-
-fn stored_path(root: &Path, digest: &str) -> PathBuf {
-    root.join("syscall-contracts").join(format!("{digest}.pb"))
-}
-
-pub(super) fn import_artifact(root: &Path, package: &Path, digest: &str) -> Result<Registry> {
-    let bytes = read_artifact(&package.join(FILE_NAME), digest)?;
-    let registry = Registry::decode(&bytes)?;
-    let path = stored_path(root, digest);
-    let directory = path.parent().expect("artifact store directory");
-    fs::create_dir_all(directory)?;
-    let mut temp = tempfile::NamedTempFile::new_in(directory)?;
-    temp.write_all(&bytes)?;
-    temp.as_file().sync_all()?;
-    temp.persist(path).map_err(|error| error.error)?;
-    Ok(registry)
-}
-
-pub(super) fn load_artifact(root: &Path, digest: &str) -> Result<Registry> {
-    // Validate the reference before using it in a filesystem path.
-    if !TRUSTED_DIGESTS.contains(&digest) {
-        return Err(validation("untrusted syscall contract artifact digest"));
-    }
-    Registry::decode(&read_artifact(&stored_path(root, digest), digest)?)
-}
-
-pub(super) fn export_artifact(root: &Path, package: &Path, digest: &str) -> Result<()> {
-    if !TRUSTED_DIGESTS.contains(&digest) {
-        return Err(validation("untrusted syscall contract artifact digest"));
-    }
-    let bytes = read_artifact(&stored_path(root, digest), digest)?;
-    fs::write(package.join(FILE_NAME), bytes)?;
-    Ok(())
-}
-
-#[derive(Default)]
-pub(super) struct Catalogs(BTreeMap<String, Arc<Registry>>);
-
-impl Catalogs {
-    pub(super) fn insert(&mut self, registry: &Arc<Registry>, functions: &llmlang_spg::Rows) -> Result<()> {
-        for implementation in registry.wrappers.keys().filter(|hash| functions.contains_key(*hash)) {
-            let selected = self.0.entry(implementation.clone()).or_insert_with(|| registry.clone());
-            if !Arc::ptr_eq(selected, registry) {
-                return Err(validation("conflicting syscall contracts for a selected implementation"));
+fn registry() -> Result<&'static Registry> {
+    static REGISTRY: OnceLock<std::result::Result<Registry, String>> = OnceLock::new();
+    REGISTRY
+        .get_or_init(|| {
+            let registry: Registry =
+                serde_json::from_str(include_str!("syscall_contracts.json"))
+                    .map_err(|error| format!("invalid syscall contract registry: {error}"))?;
+            if registry.schema != SCHEMA {
+                return Err("unknown syscall contract registry schema".into());
             }
-        }
-        Ok(())
-    }
-
-    fn get(&self, implementation: &str) -> Option<&Registry> {
-        self.0.get(implementation).map(Arc::as_ref)
-    }
+            if registry.kernel_commit != KERNEL_COMMIT
+                || registry.assumptions
+                    != [
+                        Environment::NativeLinuxX86_64,
+                        Environment::NoReturnInterposition,
+                    ]
+                || registry.abi_call_sources.is_empty()
+                || registry.abi_error_sources.is_empty()
+                || registry.wrappers.values().any(|entry| match entry {
+                    Entry::Recorded {
+                        outcome,
+                        sources,
+                        declaration,
+                        ..
+                    } => sources.is_empty() || !outcome.valid() || !declaration.valid(outcome),
+                    Entry::Revoked { reason } => reason.trim().is_empty(),
+                })
+            {
+                return Err("invalid syscall outcome or missing provenance".into());
+            }
+            Ok(registry)
+        })
+        .as_ref()
+        .map_err(|error| super::ServerError::new("ToolError", error.clone()))
 }
 
 pub(super) fn resource_boundary(
-    catalogs: &Catalogs,
     package: &Package,
     row: &Value,
     target: native::Target<'_>,
@@ -465,9 +403,7 @@ pub(super) fn resource_boundary(
         Operation::Get => return Ok(()),
     };
     let implementation = row["impl_hash"].as_str().unwrap_or_default();
-    let registry = catalogs.get(implementation).ok_or_else(|| validation(format!(
-        "resource boundary requires a package contract for Linux syscall {name}"
-    )))?;
+    let registry = registry()?;
     if target == native::LINUX_X86_64
         && native::matches_syscall(package, row, name, number)?
         && matches!(registry.wrappers.get(implementation), Some(Entry::Recorded {
@@ -531,17 +467,16 @@ pub(super) fn resolve<'a>(
     reachable: &BTreeSet<&'a str>,
     wrappers: &BTreeSet<&str>,
     primitives: &primitive_contracts::Boundaries<'_>,
-    catalogs: &Catalogs,
 ) -> Result<Boundaries<'a>> {
-    resolve_with_registry(package, reachable, wrappers, primitives, |implementation| catalogs.get(implementation))
+    resolve_with_registry(package, reachable, wrappers, primitives, registry()?)
 }
 
-fn resolve_with_registry<'a, 'r>(
+fn resolve_with_registry<'a>(
     package: &'a Package,
     reachable: &BTreeSet<&'a str>,
     wrappers: &BTreeSet<&str>,
     primitives: &primitive_contracts::Boundaries<'_>,
-    registry_for: impl Fn(&str) -> Option<&'r Registry>,
+    registry: &Registry,
 ) -> Result<Boundaries<'a>> {
     let target = json!({"arch": "x86_64", "os": "linux"});
     let mut result = Boundaries::default();
@@ -575,12 +510,6 @@ fn resolve_with_registry<'a, 'r>(
             "calls": incoming.get(implementation).map(Vec::as_slice).unwrap_or_default(),
             "status": "UNSUPPORTED",
         });
-        let Some(registry) = registry_for(implementation) else {
-            row["reason"] = json!("no trusted syscall contract artifact for this wrapper");
-            result.missing.push(row.clone());
-            result.rows.push(row);
-            continue;
-        };
         match registry.wrappers.get(implementation) {
             Some(
                 entry @ Entry::Recorded {
@@ -971,35 +900,9 @@ mod tests {
     }
 
     #[test]
-    fn package_artifact_is_verified_and_retained_by_digest() {
-        let package = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/syscalls");
-        let store = tempfile::tempdir().unwrap();
-        let exported = tempfile::tempdir().unwrap();
-        let digest = TRUSTED_DIGESTS[0];
-
-        let registry = import_artifact(store.path(), &package, digest).unwrap();
-        assert_eq!(registry.wrappers.len(), 358);
-        assert_eq!(load_artifact(store.path(), digest).unwrap().wrappers.len(), 358);
-        export_artifact(store.path(), exported.path(), digest).unwrap();
-        assert_eq!(
-            fs::read(exported.path().join(FILE_NAME)).unwrap(),
-            fs::read(package.join(FILE_NAME)).unwrap(),
-        );
-
-        fs::write(exported.path().join(FILE_NAME), b"tampered").unwrap();
-        let error = import_artifact(store.path(), exported.path(), digest).err().unwrap();
-        assert!(error.message.contains("artifact digest mismatch"));
-        assert_eq!(load_artifact(store.path(), digest).unwrap().wrappers.len(), 358);
-        let error = import_artifact(store.path(), &package, &"0".repeat(64)).err().unwrap();
-        assert!(error.message.contains("untrusted syscall contract artifact digest"));
-    }
-
-    #[test]
     fn syscall_forms_match_the_exact_catalog_and_reject_incompatible_use() {
         let package = package();
-        let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/syscalls");
-        let bytes = read_artifact(&directory.join(FILE_NAME), TRUSTED_DIGESTS[0]).unwrap();
-        let registry = Registry::decode(&bytes).unwrap();
+        let registry = registry().unwrap();
         for (name, compatible, incompatible) in [
             (
                 "execve",
@@ -1072,7 +975,7 @@ mod tests {
                     legacy_builtin_implementations: registry.legacy_builtin_implementations.clone(),
                     wrappers: BTreeMap::from([(id.clone(), entry)]),
                 };
-                resolve_with_registry(&package, &reachable, &wrappers, &primitives, |_| Some(&selected))
+                resolve_with_registry(&package, &reachable, &wrappers, &primitives, &selected)
                     .unwrap()
             };
 

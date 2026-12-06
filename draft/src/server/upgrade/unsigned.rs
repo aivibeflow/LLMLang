@@ -504,7 +504,7 @@ fn convert_functions(
         };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.
         let new = if old.starts_with("sha256:") {
-            native::implementation_identity(&program.name, &combined, &row, &catalogs.interfaces[&old])?
+            native::implementation_identity(&program.name, &combined, &row, &catalogs[&old])?
         } else {
             let signature = combined.function_signature(&row).map_err(validation)?;
             changes::function_identity(
