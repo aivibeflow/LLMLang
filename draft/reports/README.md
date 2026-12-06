@@ -39,7 +39,7 @@ draft/reports/
 - `<YYYY-MM-DDTHH-MM-SSZ>` is the UTC time the experiment started — the
   `start` of the earliest event in the experiment's recorded timing data —
   with hyphens inside the time part so the name stays one path component
-  (example: `2026-12-03T11-26-00Z`).
+  (example: `2026-12-03T14-32-42Z`).
 - An experiment directory contains exactly the three files above, nothing
   else. Raw machine-readable data and build artifacts stay with the
   experiment's own artifacts (for example in `draft/examples/<package>/`)
