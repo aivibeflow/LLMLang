@@ -1193,13 +1193,21 @@ boundary supplies no claim of proved conformance.
 
 ### Linux syscall wrapper result domains
 
-The toolchain embeds a syscall contract registry alongside the
-compiler primitive registry. The syscall registry describes the 358 native
-operations in the Linux v6.12 `syscalls` catalog after resolution of their
-ordinary call to `builtin::syscall`. A package cannot authorize its own
-boundary facts. Existing provider and consumer SPG identities keep
-their meaning and remain usable. The native source boundary is the
-one established for calls through `builtin`.
+The `syscalls` package carries `syscall_contracts.pb`, a typed Protobuf
+artifact describing the 358 native operations in the Linux v6.12 catalog.
+The optional `syscall_contracts_digest` string in `package.json` identifies
+the artifact by its lowercase SHA-256 digest and participates in the
+package snapshot ID. Import checks the claimed digest against the
+verifier's trusted digest list and the artifact bytes, then stores the
+artifact in its private state by digest. Verification and native resource
+admission select contracts from the local snapshot and its exact pinned
+dependencies. Package publication preserves the referenced artifact.
+
+The [Protobuf schema](build/library/proto/syscall_contracts.proto) defines the artifact wire fields.
+The package's `syscall_contracts.json` is its editable source. The verifier
+uses the decoded Protobuf artifact and checks its binding to the exact
+wrapper, provided SPG contract, raw primitive, and target ABI. A reachable
+wrapper without a trusted artifact remains unsupported for verification.
 
 #### Syscall registry
 
@@ -1213,7 +1221,7 @@ The root object has the following required fields.
 | Field | Type and constraint |
 | --- | --- |
 | `schema` | String equal to `llmlang-linux-syscall-contracts/v3`. |
-| `kernel_commit` | The full Linux v6.12 commit ID `adc218676eef25575469234709c2d87185ca223a`. |
+| `kernel_commit` | Full source kernel commit ID. The checked-in Linux v6.12 package uses `adc218676eef25575469234709c2d87185ca223a`. |
 | `assumptions` | Array containing the environment tags `native_linux_x86_64` and `no_return_interposition`, in that order. These require the native ABI and ordinary dispatch without syscall argument or result substitution by tracing, emulation or filtering. The model assumes conformance to the cited declarations in this environment. |
 | `abi_call_sources` | Nonempty array of immutable native register ABI declaration URLs. |
 | `abi_error_sources` | Nonempty array of pinned declaration URLs for raw errno encoding. An ordinary encoded errno is a signed word in `[-4095, -1]`. Decode it by negation where the operation reserves that interval for errors. |
@@ -1419,7 +1427,7 @@ and any effect the observation contradicts. Corrections change the
 assumption digest. Keep a revoked key as a tombstone in the registry
 so re-verification of a reachable previously recorded wrapper fails
 closed. Verification evidence remains tied to the toolchain and its
-assumption digest. A rebuilt server rechecks on publication.
+assumption digest. Publication rechecks the artifact selected by the snapshot.
 
 #### Syscall catalog coverage
 

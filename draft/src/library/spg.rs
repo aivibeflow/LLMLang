@@ -8,6 +8,7 @@ pub use c_abi::CTypeAlias as CIntegerAlias;
 pub mod structure;
 pub mod constant;
 pub mod state_contract;
+pub mod syscall_artifact;
 mod graph;
 pub use graph::*;
 mod language_version;
