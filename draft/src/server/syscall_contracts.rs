@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 const SCHEMA: &str = "llmlang-linux-syscall-contracts/v3";
 const TRUSTED_CATALOGS: &[&str] = &[
-    "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0fcb04",
+    "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04",
 ];
 const RANGE: &str = "abi_result_range(";
 const ERRNO_WORDS: (i64, i64) = (-4095, -1);
