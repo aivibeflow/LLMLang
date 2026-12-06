@@ -151,11 +151,11 @@ message CImportDeclaration {
 
 // An empty slot selects the native type at this position in the signature.
 message CTypeAliasSlot {
-  optional string alias = 1;
+  optional string type = 1;
 }
 
 message CParameterSlot {
-  optional string alias = 1;
+  optional string type = 1;
   optional string name = 2;
 }
 

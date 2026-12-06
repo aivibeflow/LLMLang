@@ -89,21 +89,21 @@ impl Column for wire::CTypeAliasSlot {
     fn read(value: Option<&Value>) -> Result<Self> {
         let value = required(value)?;
         if value.is_null() {
-            return Ok(Self { alias: None });
+            return Ok(Self { r#type: None });
         }
         serde_json::from_value::<crate::c_abi::CTypeAlias>(value.clone())?;
         Ok(Self {
-            alias: Some(String::read(Some(value))?),
+            r#type: Some(String::read(Some(value))?),
         })
     }
 
     fn logical(&self) -> Result<Option<Value>> {
-        Ok(Some(json!(self.alias)))
+        Ok(Some(json!(self.r#type)))
     }
 
     fn proto_json(&self) -> Option<Value> {
-        Some(match &self.alias {
-            Some(alias) => json!({"alias": alias}),
+        Some(match &self.r#type {
+            Some(alias) => json!({"type": alias}),
             None => json!({}),
         })
     }
@@ -126,32 +126,41 @@ impl Column for wire::CParameterSlot {
                 })
                 .transpose()?;
             Ok(Self {
-                alias,
+                r#type: alias,
                 name: Some(name),
             })
         } else {
-            let alias = wire::CTypeAliasSlot::read(Some(value))?.alias;
-            Ok(Self { alias, name: None })
+            let alias = wire::CTypeAliasSlot::read(Some(value))?.r#type;
+            Ok(Self {
+                r#type: alias,
+                name: None,
+            })
         }
     }
 
     fn logical(&self) -> Result<Option<Value>> {
         if self.name.is_some() {
-            Ok(self.proto_json())
+            Ok(Some(self.with_type_field("alias")))
         } else {
-            Ok(Some(json!(self.alias)))
+            Ok(Some(json!(self.r#type)))
         }
     }
 
     fn proto_json(&self) -> Option<Value> {
+        Some(self.with_type_field("type"))
+    }
+}
+
+impl wire::CParameterSlot {
+    fn with_type_field(&self, key: &str) -> Value {
         let mut fields = Map::new();
         if let Some(name) = &self.name {
             fields.insert("name".into(), json!(name));
         }
-        if let Some(alias) = &self.alias {
-            fields.insert("alias".into(), json!(alias));
+        if let Some(alias) = &self.r#type {
+            fields.insert(key.into(), json!(alias));
         }
-        Some(Value::Object(fields))
+        Value::Object(fields)
     }
 }
 

@@ -68,7 +68,7 @@ and `3 declaration: CExportDeclaration`. The hashes reference `VERSIONS` and
 `3 linkage: string`, and `4 archive_sha256: string`, with optional
 `5 signature: CSignatureDeclaration`. In either declaration, the signature
 contains ordered `1 parameters: repeated CParameterSlot` and required
-`2 result: CTypeAliasSlot`. Both slot types contain optional `1 alias: string`.
+`2 result: CTypeAliasSlot`. Both slot types contain optional `1 type: string` for the C type alias.
 `CParameterSlot` also contains optional `2 name: string`. The alias overrides
 the default C type. An explicit parameter name must be a valid C identifier,
 and the effective names must be unique. The C header uses the explicit name

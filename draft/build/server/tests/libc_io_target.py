@@ -110,7 +110,7 @@ def check_export_table(client, libc):
     assert persisted_export["declaration"] == {
         "abi": "linux-x86_64-sysv",
         "symbol": "llmlang_c_errno_location",
-        "signature": {"result": {"alias": "int_ptr"}},
+        "signature": {"result": {"type": "int_ptr"}},
     }, persisted_export
     declaration = read_object(client, f"{uri}/exports/{version_hash}:{interface}")
     original = read_object(client, f"{uri}/interfaces/{interface}")["row"]

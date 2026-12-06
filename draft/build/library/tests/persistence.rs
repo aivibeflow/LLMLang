@@ -123,8 +123,8 @@ fn exports_use_typed_declarations_and_reject_extra_fields() {
             "abi": "linux-x86_64-sysv",
             "symbol": "llmlang_c_write",
             "signature": {
-                "parameters": [{}, {"name": "count", "alias": "size_t"}],
-                "result": {"alias": "ssize_t"}
+                "parameters": [{}, {"name": "count", "type": "size_t"}],
+                "result": {"type": "ssize_t"}
             }
         }
     }]));
