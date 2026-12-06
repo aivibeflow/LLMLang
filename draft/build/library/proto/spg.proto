@@ -228,6 +228,7 @@ message RulePredicate {
     StatePredicate state = 3;
     ProcessCase process = 4;
     ConversionCheck conversion = 5;
+    SyscallBoundary syscall_boundary = 6;
   }
 }
 
@@ -374,4 +375,85 @@ message LayoutDescriptor {
 message LayoutPadding {
   optional uint64 offset = 1;
   optional uint64 size = 2;
+}
+
+
+// An operating-system contract pinned to an exact wrapper implementation.
+message SyscallBoundary {
+  string implementation_hash = 1;
+  string kernel_commit = 2;
+  repeated string assumptions = 3;
+  repeated string abi_call_sources = 4;
+  repeated string abi_error_sources = 5;
+  map<string, string> legacy_builtin_implementations = 6;
+  SyscallEntry entry = 7;
+}
+
+message SyscallEntry {
+  oneof state {
+    RecordedSyscall recorded = 1;
+    RevokedSyscall revoked = 2;
+  }
+}
+
+message RecordedSyscall {
+  string syscall = 1;
+  uint32 number = 2;
+  string provided_contract_hash = 3;
+  string primitive_implementation_hash = 4;
+  SyscallOutcome outcome = 5;
+  repeated string effects = 6;
+  repeated string sources = 7;
+  SyscallDeclaration declaration = 8;
+}
+
+message RevokedSyscall {
+  string reason = 1;
+}
+
+message SyscallOutcome {
+  string kind = 1;
+  optional sint64 max_success = 2;
+  optional sint64 min_success = 3;
+  optional string meaning = 4;
+  optional bool can_fail = 5;
+  optional string count_parameter = 6;
+  optional string buffer_parameter = 7;
+  optional string buffer_access = 8;
+  repeated uint32 errno = 9;
+  optional string mode = 10;
+  optional string selector = 11;
+  repeated SyscallCommandGroup groups = 12;
+  optional string outside_profile = 13;
+  SyscallContinuation continuation = 14;
+  optional string availability = 15;
+  repeated string evidence = 16;
+}
+
+message SyscallContinuation {
+  string kind = 1;
+  optional string trap_implementation_hash = 2;
+}
+
+message SyscallCommandGroup {
+  map<string, uint32> commands = 1;
+  SyscallDeclaration declaration = 2;
+}
+
+message SyscallDeclaration {
+  SyscallClause conditions = 1;
+  SyscallClause success = 2;
+  SyscallErrors errors = 3;
+  SyscallClause observable_effects = 4;
+  repeated SyscallClause qualifications = 5;
+}
+
+message SyscallClause {
+  string text = 1;
+  repeated string sources = 2;
+}
+
+message SyscallErrors {
+  string kind = 1;
+  SyscallClause clause = 2;
 }

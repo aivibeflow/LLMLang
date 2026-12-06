@@ -1193,13 +1193,21 @@ boundary supplies no claim of proved conformance.
 
 ### Linux syscall wrapper result domains
 
-The toolchain embeds a syscall contract registry alongside the
-compiler primitive registry. The syscall registry describes the 358 native
-operations in the Linux v6.12 `syscalls` catalog after resolution of their
-ordinary call to `builtin::syscall`. A package cannot authorize its own
-boundary facts. Existing provider and consumer SPG identities keep
-their meaning and remain usable. The native source boundary is the
-one established for calls through `builtin`.
+The `syscalls` package stores the Linux system-call contracts in its SPG
+`contracts` and `contract_rules` tables. Each syscall boundary contract is
+a `function` contract with one `syscall_boundary` rule. Its Protobuf
+`RulePredicate.syscall_boundary` message contains the exact
+`implementation_hash`, ABI and kernel provenance, and the syscall entry.
+The rule has a graph edge to that wrapper. It describes the operating-system
+boundary reached by the wrapper. Calls still use the wrapper's SPG
+provided and required contract identities.
+
+The verifier reconstructs syscall facts from the selected package's SPG
+rows and checks the canonical catalog digest against its trusted list.
+Each fact still requires the exact resolved wrapper, provided SPG
+contract, raw primitive, and target ABI. A reachable wrapper without an
+approved matching fact reports `UNSUPPORTED`. Package publication
+preserves the contract rows.
 
 #### Syscall registry
 
@@ -1208,7 +1216,9 @@ Linux man-pages, kernel documentation, and public UAPI definitions. Linux ABI de
 type widths and address ranges. The syscall number table and the exact
 LLMLang pins identify the adapter to which those declarations apply.
 
-The root object has the following required fields.
+The verifier assembles the following logical catalog from the rules.
+Each rule carries the common fields and an `entry` value indexed by the
+rule's `implementation_hash`.
 
 | Field | Type and constraint |
 | --- | --- |
@@ -1419,7 +1429,7 @@ and any effect the observation contradicts. Corrections change the
 assumption digest. Keep a revoked key as a tombstone in the registry
 so re-verification of a reachable previously recorded wrapper fails
 closed. Verification evidence remains tied to the toolchain and its
-assumption digest. A rebuilt server rechecks on publication.
+assumption digest. Publication rechecks the contracts selected by the package dependency graph.
 
 #### Syscall catalog coverage
 

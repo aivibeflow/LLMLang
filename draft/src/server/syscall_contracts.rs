@@ -3,10 +3,12 @@
 use super::{hash, native, primitive_contracts, validation, BTreeMap, BTreeSet, Package, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::sync::OnceLock;
+use std::sync::Arc;
 
 const SCHEMA: &str = "llmlang-linux-syscall-contracts/v3";
-const KERNEL_COMMIT: &str = "adc218676eef25575469234709c2d87185ca223a";
+const TRUSTED_CATALOGS: &[&str] = &[
+    "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0fcb04",
+];
 const RANGE: &str = "abi_result_range(";
 const ERRNO_WORDS: (i64, i64) = (-4095, -1);
 
@@ -353,43 +355,105 @@ enum Effect {
     ControlWithCommands,
 }
 
-fn registry() -> Result<&'static Registry> {
-    static REGISTRY: OnceLock<std::result::Result<Registry, String>> = OnceLock::new();
-    REGISTRY
-        .get_or_init(|| {
-            let registry: Registry =
-                serde_json::from_str(include_str!("syscall_contracts.json"))
-                    .map_err(|error| format!("invalid syscall contract registry: {error}"))?;
-            if registry.schema != SCHEMA {
-                return Err("unknown syscall contract registry schema".into());
-            }
-            if registry.kernel_commit != KERNEL_COMMIT
-                || registry.assumptions
-                    != [
-                        Environment::NativeLinuxX86_64,
-                        Environment::NoReturnInterposition,
-                    ]
-                || registry.abi_call_sources.is_empty()
-                || registry.abi_error_sources.is_empty()
-                || registry.wrappers.values().any(|entry| match entry {
-                    Entry::Recorded {
-                        outcome,
-                        sources,
-                        declaration,
-                        ..
-                    } => sources.is_empty() || !outcome.valid() || !declaration.valid(outcome),
-                    Entry::Revoked { reason } => reason.trim().is_empty(),
-                })
-            {
-                return Err("invalid syscall outcome or missing provenance".into());
-            }
-            Ok(registry)
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RuleFact {
+    implementation_hash: String,
+    kernel_commit: String,
+    assumptions: Vec<Environment>,
+    abi_call_sources: Vec<String>,
+    abi_error_sources: Vec<String>,
+    legacy_builtin_implementations: BTreeMap<String, String>,
+    entry: Entry,
+}
+
+pub(super) fn validate_rule(predicate: &Value) -> Result<()> {
+    let row = predicate.as_object().filter(|fields| fields.len() == 1)
+        .and_then(|fields| fields.get("syscall_boundary"))
+        .ok_or_else(|| validation("missing syscall boundary fact"))?;
+    let fact: RuleFact = serde_json::from_value(row.clone()).map_err(validation)?;
+    llmlang_spg::check_hash(&fact.implementation_hash).map_err(validation)?;
+    if fact.kernel_commit.len() != 40
+        || !fact.kernel_commit.bytes().all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+        || fact.assumptions != [Environment::NativeLinuxX86_64, Environment::NoReturnInterposition]
+        || fact.abi_call_sources.is_empty()
+        || fact.abi_error_sources.is_empty()
+        || fact.legacy_builtin_implementations.iter().any(|(current, legacy)| {
+            llmlang_spg::check_hash(current).is_err() || llmlang_spg::check_hash(legacy).is_err()
         })
-        .as_ref()
-        .map_err(|error| super::ServerError::new("ToolError", error.clone()))
+    {
+        return Err(validation("invalid syscall ABI or missing source provenance"));
+    }
+    let valid = match fact.entry {
+        Entry::Recorded { outcome, sources, declaration, provided_contract_hash,
+            primitive_implementation_hash, .. } => {
+            !sources.is_empty() && outcome.valid() && declaration.valid(&outcome)
+                && llmlang_spg::check_hash(&provided_contract_hash).is_ok()
+                && llmlang_spg::check_hash(&primitive_implementation_hash).is_ok()
+        }
+        Entry::Revoked { reason } => !reason.trim().is_empty(),
+    };
+    if !valid {
+        return Err(validation("invalid syscall outcome or missing source provenance"));
+    }
+    Ok(())
+}
+
+impl Registry {
+    fn from_rules(rules: &llmlang_spg::Rows) -> Result<Option<Self>> {
+        let mut header = None;
+        let mut wrappers = BTreeMap::new();
+        for row in rules.values().filter(|row| row["kind"] == "syscall_boundary") {
+            let mut fact = row["predicate"]["syscall_boundary"].as_object()
+                .ok_or_else(|| validation("missing syscall boundary fact"))?.clone();
+            let implementation: String = serde_json::from_value(fact.remove("implementation_hash")
+                .ok_or_else(|| validation("syscall rule has no implementation pin"))?)?;
+            let entry = fact.remove("entry").ok_or_else(|| validation("syscall rule has no entry"))?;
+            if wrappers.insert(implementation, entry).is_some() {
+                return Err(validation("duplicate syscall contract for a wrapper"));
+            }
+            if header.as_ref().is_some_and(|header| header != &fact) {
+                return Err(validation("inconsistent syscall ABI assumptions in package"));
+            }
+            header.get_or_insert(fact);
+        }
+        let Some(mut fields) = header else { return Ok(None); };
+        fields.insert("schema".into(), json!(SCHEMA));
+        fields.insert("wrappers".into(), json!(wrappers));
+        let value = Value::Object(fields);
+        if !TRUSTED_CATALOGS.contains(&hash(&value)?.as_str()) {
+            return Err(validation("untrusted package syscall contracts"));
+        }
+        let registry: Self = serde_json::from_value(value)?;
+        debug_assert_eq!(registry.schema, SCHEMA);
+        Ok(Some(registry))
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Catalogs(BTreeMap<String, Arc<Registry>>);
+
+impl Catalogs {
+    pub(super) fn insert(&mut self, functions: &llmlang_spg::Rows, rules: &llmlang_spg::Rows) -> Result<()> {
+        let Some(registry) = Registry::from_rules(rules)? else { return Ok(()); };
+        let registry = Arc::new(registry);
+        for implementation in registry.wrappers.keys() {
+            if !functions.contains_key(implementation) {
+                return Err(validation("syscall contract must pin a local wrapper"));
+            }
+            // Two selections of one approved catalog can share wrapper implementations.
+            self.0.entry(implementation.clone()).or_insert_with(|| registry.clone());
+        }
+        Ok(())
+    }
+
+    fn get(&self, implementation: &str) -> Option<&Registry> {
+        self.0.get(implementation).map(Arc::as_ref)
+    }
 }
 
 pub(super) fn resource_boundary(
+    catalogs: &Catalogs,
     package: &Package,
     row: &Value,
     target: native::Target<'_>,
@@ -403,7 +467,9 @@ pub(super) fn resource_boundary(
         Operation::Get => return Ok(()),
     };
     let implementation = row["impl_hash"].as_str().unwrap_or_default();
-    let registry = registry()?;
+    let registry = catalogs.get(implementation).ok_or_else(|| validation(format!(
+        "resource boundary requires an approved package contract for Linux syscall {name}"
+    )))?;
     if target == native::LINUX_X86_64
         && native::matches_syscall(package, row, name, number)?
         && matches!(registry.wrappers.get(implementation), Some(Entry::Recorded {
@@ -467,16 +533,17 @@ pub(super) fn resolve<'a>(
     reachable: &BTreeSet<&'a str>,
     wrappers: &BTreeSet<&str>,
     primitives: &primitive_contracts::Boundaries<'_>,
+    catalogs: &Catalogs,
 ) -> Result<Boundaries<'a>> {
-    resolve_with_registry(package, reachable, wrappers, primitives, registry()?)
+    resolve_with_registry(package, reachable, wrappers, primitives, |implementation| catalogs.get(implementation))
 }
 
-fn resolve_with_registry<'a>(
+fn resolve_with_registry<'a, 'r>(
     package: &'a Package,
     reachable: &BTreeSet<&'a str>,
     wrappers: &BTreeSet<&str>,
     primitives: &primitive_contracts::Boundaries<'_>,
-    registry: &Registry,
+    registry_for: impl Fn(&str) -> Option<&'r Registry>,
 ) -> Result<Boundaries<'a>> {
     let target = json!({"arch": "x86_64", "os": "linux"});
     let mut result = Boundaries::default();
@@ -510,6 +577,12 @@ fn resolve_with_registry<'a>(
             "calls": incoming.get(implementation).map(Vec::as_slice).unwrap_or_default(),
             "status": "UNSUPPORTED",
         });
+        let Some(registry) = registry_for(implementation) else {
+            row["reason"] = json!("no approved package syscall contract for this wrapper");
+            result.missing.push(row.clone());
+            result.rows.push(row);
+            continue;
+        };
         match registry.wrappers.get(implementation) {
             Some(
                 entry @ Entry::Recorded {
@@ -900,9 +973,19 @@ mod tests {
     }
 
     #[test]
+    fn rejects_modified_package_syscall_contracts() {
+        let mut package = package();
+        let rule = package.tables.get_mut("contract_rules").unwrap()
+            .values_mut().next().unwrap();
+        rule["predicate"]["syscall_boundary"]["entry"]["number"] = json!(u16::MAX);
+        let error = Registry::from_rules(&package.tables["contract_rules"]).err().unwrap();
+        assert!(error.message.contains("untrusted package syscall contracts"));
+    }
+
+    #[test]
     fn syscall_forms_match_the_exact_catalog_and_reject_incompatible_use() {
         let package = package();
-        let registry = registry().unwrap();
+        let registry = Registry::from_rules(&package.tables["contract_rules"]).unwrap().unwrap();
         for (name, compatible, incompatible) in [
             (
                 "execve",
@@ -975,7 +1058,7 @@ mod tests {
                     legacy_builtin_implementations: registry.legacy_builtin_implementations.clone(),
                     wrappers: BTreeMap::from([(id.clone(), entry)]),
                 };
-                resolve_with_registry(&package, &reachable, &wrappers, &primitives, &selected)
+                resolve_with_registry(&package, &reachable, &wrappers, &primitives, |_| Some(&selected))
                     .unwrap()
             };
 

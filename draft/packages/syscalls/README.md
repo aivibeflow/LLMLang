@@ -41,9 +41,11 @@ the process umask.
 Import `builtin` before importing or building this package through MCP.
 Imports and builds report `unchecked`. Open a workspace and use
 `verify_workspace` for the reachable call and assumption evidence. The
-recorded syscall boundaries live in the
-[toolchain registry](../../src/server/syscall_contracts.json), re-keyed to
-this package's edition 2.5.8.1.1 implementation and contract hashes.
+recorded syscall boundaries are stored in the standard SPG
+`contracts` and `contract_rules` tables. Each `syscall_boundary` rule
+pins its wrapper implementation and records the kernel ABI, outcome,
+errors, effects and source references. The verifier admits the model
+when the package catalog matches an approved digest.
 
 ## Recorded syscall boundaries
 

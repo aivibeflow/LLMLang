@@ -699,8 +699,11 @@ impl Server {
 
     fn native_catalogs(&self, program: &Program) -> Result<native::CallBindings> {
         let dependencies = self.dependency_packages(program)?;
-        let mut bindings = BTreeMap::new();
+        let mut bindings = native::CallBindings::default();
         for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
+            bindings.syscall_contracts.insert(
+                &candidate.tables["functions"], &candidate.tables["contract_rules"],
+            )?;
             let mut catalog = Self::native_catalog(candidate)?;
             for (name, version) in &candidate.manifest.dependencies {
                 let (_, dependency) = self.dependency(name, version)?;
@@ -712,7 +715,7 @@ impl Server {
             }
             let catalog = std::sync::Arc::new(catalog);
             for implementation in candidate.tables["functions"].keys() {
-                bindings
+                bindings.interfaces
                     .entry(implementation.clone())
                     .or_insert_with(|| catalog.clone());
             }
@@ -1070,7 +1073,7 @@ impl Server {
                     &program.name,
                     package,
                     row,
-                    &catalogs[implementation],
+                    &catalogs.interfaces[implementation],
                 )?;
                 if authored != *implementation && linked != *implementation {
                     return Err(validation("function source or interface identity mismatch"));
@@ -1182,7 +1185,7 @@ impl Server {
                     })
                 })
                 .collect();
-            syscalls = syscall_contracts::resolve(package, &checked, &wrappers, &boundaries)?;
+            syscalls = syscall_contracts::resolve(package, &checked, &wrappers, &boundaries, &catalogs.syscall_contracts)?;
             unsupported.append(&mut syscalls.missing);
             let mut rules_by_contract = BTreeMap::<&str, Vec<&Value>>::new();
             for rule in package.tables["contract_rules"].values() {
@@ -1397,7 +1400,7 @@ impl Server {
                         .unwrap_or_default();
                     if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);
-                    } else if let Some(job) = catalogs.get(hash).and_then(|catalog| {
+                    } else if let Some(job) = catalogs.interfaces.get(hash).and_then(|catalog| {
                         concurrency_verification::job(package, hash, &check, rules, &boundaries, catalog)
                     }) {
                         concurrency_jobs.push(job);

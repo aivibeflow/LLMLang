@@ -390,6 +390,10 @@ impl Column for wire::RulePredicate {
         let kind = match value {
             Value::Bool(value) => Kind::Boolean(*value),
             Value::String(value) => Kind::Expression(value.clone()),
+            Value::Object(fields) if fields.contains_key("syscall_boundary") => {
+                let fields = object(Some(value), &["syscall_boundary"])?;
+                Kind::SyscallBoundary(wire::SyscallBoundary::read(fields.get("syscall_boundary"))?)
+            }
             Value::Object(fields) if fields.contains_key("op") => {
                 Kind::State(wire::StatePredicate::read(Some(value))?)
             }
@@ -412,6 +416,9 @@ impl Column for wire::RulePredicate {
             Some(Kind::State(state)) => state.logical(),
             Some(Kind::Process(process)) => process.logical(),
             Some(Kind::Conversion(conversion)) => conversion.logical(),
+            Some(Kind::SyscallBoundary(boundary)) => Ok(Some(json!({
+                "syscall_boundary": boundary.logical()?,
+            }))),
             None => Err(invalid("missing typed contract predicate")),
         }
     }
@@ -424,7 +431,109 @@ impl Column for wire::RulePredicate {
             Kind::State(state) => json!({"state": state.proto_json()}),
             Kind::Process(process) => json!({"process": process.proto_json()}),
             Kind::Conversion(conversion) => json!({"conversion": conversion.proto_json()}),
+            Kind::SyscallBoundary(boundary) => json!({"syscallBoundary": boundary.proto_json()}),
         })
+    }
+}
+
+impl Column for wire::SyscallBoundary {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        use wire::syscall_entry::State;
+        let mut value = required(value)?.clone();
+        let mut entry = value
+            .as_object_mut()
+            .and_then(|fields| fields.remove("entry"))
+            .ok_or_else(|| invalid("missing syscall entry"))?;
+        let fields = entry
+            .as_object_mut()
+            .ok_or_else(|| invalid("invalid syscall entry"))?;
+        let state = fields.remove("state");
+        let state = match state.as_ref().and_then(Value::as_str) {
+            Some("recorded") => {
+                if let Some(outcome) = entry.get_mut("outcome").and_then(Value::as_object_mut) {
+                    if outcome.get("mode").is_some_and(Value::is_object) {
+                        let mode = outcome.remove("mode").expect("present mode");
+                        if outcome.insert("continuation".into(), mode).is_some() {
+                            return Err(invalid("duplicate syscall continuation"));
+                        }
+                    }
+                }
+                State::Recorded(serde_json::from_value(entry)?)
+            }
+            Some("revoked") => State::Revoked(serde_json::from_value(entry)?),
+            _ => return Err(invalid("invalid syscall entry state")),
+        };
+        let mut boundary: Self = serde_json::from_value(value)?;
+        crate::check_hash(&boundary.implementation_hash)?;
+        boundary.entry = Some(wire::SyscallEntry { state: Some(state) });
+        Ok(boundary)
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        let mut value = serde_json::to_value(self)?;
+        let (state, mut entry) = self.entry_fields()?;
+        if let Some(outcome) = entry.get_mut("outcome").and_then(Value::as_object_mut) {
+            if let Some(mode) = outcome.remove("continuation") {
+                if outcome.insert("mode".into(), mode).is_some() {
+                    return Err(invalid("duplicate syscall continuation"));
+                }
+            }
+        }
+        entry["state"] = json!(state);
+        value["entry"] = entry;
+        Ok(Some(value))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        let mut value = serde_json::to_value(self).expect("serializable syscall boundary");
+        let (state, entry) = self.entry_fields().expect("validated syscall boundary");
+        value["entry"] = json!({(state): entry});
+        Some(syscall_proto_json(value))
+    }
+}
+
+impl wire::SyscallBoundary {
+    fn entry_fields(&self) -> Result<(&'static str, Value)> {
+        use wire::syscall_entry::State;
+        match self.entry.as_ref().and_then(|entry| entry.state.as_ref()) {
+            Some(State::Recorded(entry)) => Ok(("recorded", serde_json::to_value(entry)?)),
+            Some(State::Revoked(entry)) => Ok(("revoked", serde_json::to_value(entry)?)),
+            None => Err(invalid("missing syscall entry state")),
+        }
+    }
+}
+
+fn syscall_proto_json(value: Value) -> Value {
+    match value {
+        Value::Array(rows) => Value::Array(rows.into_iter().map(syscall_proto_json).collect()),
+        Value::Object(fields) => Value::Object(
+            fields
+                .into_iter()
+                .filter_map(|(key, value)| {
+                    if value.is_null()
+                        || value.as_array().is_some_and(Vec::is_empty)
+                        || value.as_object().is_some_and(Map::is_empty)
+                        || (key == "number" && value == 0)
+                    {
+                        return None;
+                    }
+                    let mut segments = key.split('_');
+                    let mut name = segments.next().unwrap_or_default().to_owned();
+                    for segment in segments {
+                        let mut chars = segment.chars();
+                        name.extend(chars.next().map(|ch| ch.to_ascii_uppercase()));
+                        name.extend(chars);
+                    }
+                    let value = match key.as_str() {
+                        "min_success" | "max_success" => json!(value.to_string()),
+                        "commands" | "legacy_builtin_implementations" => value,
+                        _ => syscall_proto_json(value),
+                    };
+                    Some((name, value))
+                })
+                .collect(),
+        ),
+        other => other,
     }
 }
 
