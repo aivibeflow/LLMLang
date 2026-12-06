@@ -73,6 +73,7 @@ enum RuleKind {
     ErrorGuard,
     ProcessCase,
     ConversionCheck,
+    SyscallBoundary,
 }
 
 #[derive(Debug, Deserialize)]
@@ -268,6 +269,9 @@ fn canonical_rule(rule: &Rule) -> Result<Value> {
     match (rule.kind, label, predicate, supported) {
         (RuleKind::ProcessCase, None, Some(case), _) => {
             super::process_contract::validate_case(case)?
+        }
+        (RuleKind::SyscallBoundary, None, Some(fact), _) => {
+            super::syscall_contracts::validate_rule(fact)?;
         }
         (RuleKind::ConversionCheck, None, Some(policy), _) => {
             let Some(fields) = policy.as_object() else {

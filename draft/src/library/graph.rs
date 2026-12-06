@@ -723,6 +723,12 @@ impl Row {
             },
             Self::ContractRule(r) => {
                 add(OwningContract, "contracts", &r.contract_hash);
+                if r.kind == "syscall_boundary" {
+                    let implementation = r.predicate.as_ref()
+                        .and_then(|predicate| predicate["syscall_boundary"]["implementation_hash"].as_str())
+                        .ok_or_else(|| invalid("missing syscall wrapper implementation"))?;
+                    add(Implementation, "functions", implementation);
+                }
                 for ir in [&r.predicate, &r.check_boundary].into_iter().flatten() {
                     ir_pins(ir, &mut pins, &mut calls)?;
                 }

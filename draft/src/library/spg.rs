@@ -512,7 +512,8 @@ fn check_table(table: &str) -> Result<()> {
     Ok(())
 }
 
-fn check_hash(hash: &str) -> Result<()> {
+/// Validate the repository spelling of a SHA-256 digest.
+pub fn check_hash(hash: &str) -> Result<()> {
     if hash.len() != 64
         || !hash
             .bytes()

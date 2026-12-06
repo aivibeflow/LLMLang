@@ -577,9 +577,9 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     boundaries = {row["implementation_hash"]: row for row in report["syscall_boundaries"]}
     facts = {row["syscall_contract"]["entry"]["syscall"]: row["syscall_contract"]
              for row in boundaries.values() if row["status"] == "ASSUMED"}
-    from syscall_coverage import REGISTRY, check_coverage, load
+    from syscall_coverage import check_coverage, load_registry
 
-    registry = load(REGISTRY)
+    registry = load_registry()
     _, missing = check_coverage(registry)
     assert not missing, missing
     assert len(boundaries) == len(facts) == 358
@@ -676,6 +676,8 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     workspace = client.call("open_workspace", {"snapshot_id": syscall_snapshot})
     valid = rebind("v6.12-recorded-domain", "abi_result_range(-4095, 2147479552)")
     committed = client.call("commit_workspace", scope(valid))
+    packed_rules = json.loads((Path(committed["package_path"]) / "contract_rules.json").read_text())
+    assert sum(row["kind"] == "syscall_boundary" for row in packed_rules) == 358
     repinned = client.call("apply_change_set", apply_request(hello["workspace_id"], 0, "domain-pin", [
         {"op": "pin_dependency", "name": "syscalls", "version": committed["version"],
          "expected_version": hello["manifest"]["dependencies"]["syscalls"]},

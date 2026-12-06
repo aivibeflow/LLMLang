@@ -9,7 +9,7 @@ import re
 
 DRAFT = Path(__file__).resolve().parents[3]
 PACKAGE = DRAFT / "packages/syscalls"
-REGISTRY = DRAFT / "src/server/syscall_contracts.json"
+CONTRACT_RULES = PACKAGE / "contract_rules.json"
 KERNEL = "adc218676eef25575469234709c2d87185ca223a"
 KERNEL_TABLE_SHA256 = "980ce3115028c71c5618e7864d262017bde8103bcfe7b413147a14fd312c92ac"
 CONTINUATIONS = {
@@ -31,6 +31,47 @@ def unique_object(pairs):
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+
+
+def load_registry():
+    """Read the logical syscall model from the package's SPG ProtoJSON."""
+    def logical(value):
+        if isinstance(value, list):
+            return [logical(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        result = {}
+        for key, item in value.items():
+            name = re.sub(r"(?<!^)(?=[A-Z])", "_", key).lower()
+            if name in ("min_success", "max_success"):
+                result[name] = int(item)
+            elif name in ("commands", "legacy_builtin_implementations"):
+                result[name] = item
+            else:
+                result[name] = logical(item)
+        return result
+
+    shared = {}
+    wrappers = {}
+    for row in load(CONTRACT_RULES):
+        if row["kind"] != "syscall_boundary":
+            continue
+        fact = logical(row["predicate"]["syscallBoundary"])
+        implementation = fact.pop("implementation_hash")
+        (state, entry), = fact.pop("entry").items()
+        entry["state"] = state
+        if state == "recorded":
+            entry.setdefault("number", 0)
+            outcome = entry["outcome"]
+            if "continuation" in outcome:
+                outcome["mode"] = outcome.pop("continuation")
+        if shared and shared != fact:
+            raise ValueError("inconsistent syscall contract context")
+        if implementation in wrappers:
+            raise ValueError(f"duplicate syscall contract for {implementation}")
+        shared = fact
+        wrappers[implementation] = entry
+    return {"schema": "llmlang-linux-syscall-contracts/v3", **shared, "wrappers": wrappers}
 
 
 def index(rows, field):
@@ -213,7 +254,7 @@ def main():
     args = parser.parse_args()
     try:
         kernel_table = kernel_inventory(args.kernel_table) if args.kernel_table else None
-        counts, missing = check_coverage(load(REGISTRY), kernel_table)
+        counts, missing = check_coverage(load_registry(), kernel_table)
     except (KeyError, OSError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
     print(f"{sum(counts.values())}/358 recorded ({', '.join(f'{key}: {counts[key]}' for key in sorted(counts))})")

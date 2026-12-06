@@ -693,3 +693,30 @@ fn state_contract_graph_rejects_rewritten_predicates_with_stale_identities() {
     let error = Graph::from_package(&data).unwrap_err();
     assert!(error.to_string().contains("invalid state rule identity"), "{error}");
 }
+
+#[test]
+fn syscall_contract_rules_link_to_their_package_wrappers() {
+    use std::path::Path;
+
+    let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+    let versions = llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS;
+    let builtin = load_graph(&packages.join("builtin"), versions, GraphLoadOptions::default()).unwrap();
+    let graph = load_graph(&packages.join("syscalls"), versions, GraphLoadOptions {
+        dependencies: BTreeMap::from([(("builtin", "0.4.0"), &builtin)]),
+        ..GraphLoadOptions::default()
+    }).unwrap();
+    let package = llmlang_spg::load(
+        &packages.join("syscalls"), versions, llmlang_spg::LoadOptions::default(),
+    ).unwrap();
+    assert_eq!(package.tables["contract_rules"].len(), 358);
+    for row in package.tables["contract_rules"].values() {
+        let owner = row["contract_hash"].as_str().unwrap();
+        let hash = row["rule_hash"].as_str().unwrap();
+        let implementation = row["predicate"]["syscall_boundary"]["implementation_hash"]
+            .as_str().unwrap();
+        let node = graph.get("contract_rules", &[owner, hash]).unwrap();
+        assert!(node.outgoing().any(|(relation, target)| {
+            relation == Relation::Implementation && target.object().storage_key == implementation
+        }));
+    }
+}

@@ -21,11 +21,8 @@ The transfer is 1:1 with two renames and one identity change:
 Modes:
 
 - default: author, verify, commit, and install the package;
-- ``--dump-mapping FILE``: author only and write the old-to-new identity
-  mapping the syscall contract registry re-key consumes (implementation
-  hashes are deterministic, so the mapping is stable across runs);
-- ``--rekey FILE``: re-key ``draft/src/server/syscall_contracts.json`` to
-  the merged package's implementation hashes without contacting a server;
+- ``--dump-mapping FILE``: author only and write the original old-to-new
+  identity mapping;
 - ``--check``: verify the installed ``draft/packages/syscalls`` on a fresh
   server (import, snapshot verification, and a pinned consumer workspace).
 """
@@ -44,7 +41,6 @@ NAME = "syscalls"
 VERSION = "v6.12-6"
 LEGACY_WRAPPERS = DRAFT / "packages" / "linux.syscalls"
 LEGACY_CONSTANTS = DRAFT / "packages" / "linux.syscalls.constants"
-REGISTRY = DRAFT / "src" / "server" / "syscall_contracts.json"
 TARGET = {"arch": "x86_64", "os": "linux"}
 
 README = """\
@@ -91,9 +87,9 @@ the process umask.
 Import `builtin` before importing or building this package through MCP.
 Imports and builds report `unchecked`. Open a workspace and use
 `verify_workspace` for the reachable call and assumption evidence. The
-recorded syscall boundaries live in the
-[toolchain registry](../../src/server/syscall_contracts.json), re-keyed to
-this package's edition 2.5.8.1.1 implementation and contract hashes.
+recorded syscall boundaries are stored in the standard SPG
+`contracts` and `contract_rules` tables, with each boundary rule pinned to
+its exact wrapper implementation.
 
 ## Recorded syscall boundaries
 
@@ -349,10 +345,8 @@ def diagnose(failure, legacy_functions, applied):
         "failure_kinds_and_reasons": {f"{kind}: {reason}": count
                                       for (kind, reason), count in sorted(reasons.items())},
         "impl_hash_examples": examples,
-        "note": ("the compiled-in registry draft/src/server/syscall_contracts.json must be "
-                 "re-keyed to the merged package's edition "
-                 f"{EDITION} implementation and contract hashes first: run with "
-                 "--dump-mapping FILE, --rekey FILE, rebuild the server, and rerun."),
+        "note": ("the historical authoring workflow used the original package and toolchain "
+                 "snapshots; the current catalog stores its syscall boundary rules in SPG"),
     }, indent=2))
 
 
@@ -459,42 +453,6 @@ def dump_mapping(client, destination: Path):
                       "verify_failures_cross_checked": len(checked)}, indent=2))
 
 
-def rekey(mapping_path: Path):
-    """Re-key the syscall contract registry to the merged package's identities.
-
-    Only the wrapper map keys and each record's ``provided_contract_hash``
-    change; the recorded contract prose, sources, outcomes, effects, and the
-    primitive pins (builtin stays at its own edition) transfer 1:1.
-    """
-    dump = json.loads(mapping_path.read_text())
-    mapping = dump["impl_hashes"]
-    old_contract = dump["old_contract_hash"]
-    new_contract = dump["new_contract_hash"]
-    registry = json.loads(REGISTRY.read_text(), object_pairs_hook=dict)
-    wrappers = registry["wrappers"]
-    assert set(wrappers) == set(mapping), (
-        f"registry keys {len(wrappers)} vs mapping keys {len(mapping)}")
-    rekeyed = {}
-    for old_impl, entry in wrappers.items():
-        assert entry["provided_contract_hash"] == old_contract, old_impl
-        new_impl = mapping[old_impl]
-        transferred = dict(entry)
-        transferred["provided_contract_hash"] = new_contract
-        rekeyed[new_impl] = transferred
-    assert len(rekeyed) == len(wrappers) == 358, (len(rekeyed), len(wrappers))
-    transferred = {
-        "schema": registry["schema"], "kernel_commit": registry["kernel_commit"],
-        "assumptions": registry["assumptions"],
-        "abi_call_sources": registry["abi_call_sources"],
-        "abi_error_sources": registry["abi_error_sources"],
-        "wrappers": dict(sorted(rekeyed.items())),
-    }
-    REGISTRY.write_text(json.dumps(transferred, indent=2) + "\n")
-    print(json.dumps({"rekeyed": str(REGISTRY), "wrappers": len(rekeyed),
-                      "old_contract_hash": old_contract, "new_contract_hash": new_contract},
-                     indent=2))
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", required=True, type=Path)
@@ -503,13 +461,8 @@ def main():
                         help="verify the published draft/packages/syscalls on a fresh server")
     parser.add_argument("--dump-mapping", type=Path,
                         help="author only, then write the registry re-key mapping to FILE")
-    parser.add_argument("--rekey", type=Path,
-                        help="re-key draft/src/server/syscall_contracts.json from FILE")
     parser.add_argument("--timeout", type=float, default=900)
     args = parser.parse_args()
-    if args.rekey:
-        rekey(args.rekey)
-        return
     with connect([args.server, "--state-dir", args.state_dir],
                  timeout=args.timeout) as client:
         if args.check:

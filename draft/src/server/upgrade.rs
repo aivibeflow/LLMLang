@@ -251,7 +251,7 @@ fn convert_implementation_ids(
         {
             changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)?
         } else {
-            let catalog = &catalogs[&old];
+            let catalog = &catalogs.interfaces[&old];
             let expected = native::implementation_identity_for_body(
                 &program.name,
                 &package,
@@ -563,7 +563,7 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
         )?;
         row["provided_contract_hash"] = json!(contract);
         let hash =
-            native::implementation_identity(&program.name, &combined, &row, &catalogs[&old])?;
+            native::implementation_identity(&program.name, &combined, &row, &catalogs.interfaces[&old])?;
         row["impl_hash"] = json!(hash);
         functions.insert(hash.clone(), row);
         mapped.insert(old, hash);
@@ -612,7 +612,7 @@ fn scope_v9_syscalls(server: &Server, program: &mut Program) -> Result<()> {
         );
         let authored = previous(("", ""))? == old;
         if !authored
-            && native::implementation_identity(&program.name, &combined, &row, &catalogs[&old])?
+            && native::implementation_identity(&program.name, &combined, &row, &catalogs.interfaces[&old])?
                 != old.strip_prefix("sha256:").unwrap_or(&old)
         {
             return Err(validation("invalid v9 syscall implementation identity"));
@@ -623,7 +623,7 @@ fn scope_v9_syscalls(server: &Server, program: &mut Program) -> Result<()> {
             let mut scoped = row.clone();
             scoped["arch"] = json!(native::LINUX_X86_64.0);
             scoped["os"] = json!(native::LINUX_X86_64.1);
-            native::implementation_identity(&program.name, &combined, &scoped, &catalogs[&old])?
+            native::implementation_identity(&program.name, &combined, &scoped, &catalogs.interfaces[&old])?
         };
         row["arch"] = json!(native::LINUX_X86_64.0);
         row["os"] = json!(native::LINUX_X86_64.1);
