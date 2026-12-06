@@ -1,10 +1,14 @@
-"""Call llmlang-server over MCP or bridge a stdio client to its HTTP daemon."""
+"""Call llmlang-server over MCP, manage its daemon for a state directory,
+or bridge a stdio client to the daemon's HTTP endpoint."""
 
 import argparse
 from contextlib import contextmanager, suppress
 import json
 import math
 import os
+from pathlib import Path
+import secrets
+import subprocess
 import sys
 import time
 from urllib.error import HTTPError
@@ -27,6 +31,14 @@ class RpcError(RuntimeError):
 class NoRedirects(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
+
+
+class SessionLost(OSError):
+    """The daemon reports this MCP session as unknown or expired (HTTP 404).
+
+    The transport raises it to give exchange a chance to re-establish the
+    session transparently; callers treat it like any other transport error.
+    """
 
 
 class HttpTransport:
@@ -57,9 +69,12 @@ class HttpTransport:
         except HTTPError as error:
             error.close()
             detail = " (session may have expired)" if error.code == 404 and "Mcp-Session-Id" in headers else ""
-            raise OSError(f"MCP HTTP {error.code} {error.reason}{detail}") from None
+            message = f"MCP HTTP {error.code} {error.reason}{detail}"
+            if error.code == 404:
+                raise SessionLost(message) from None
+            raise OSError(message) from None
 
-    def exchange(self, message, deadline):
+    def _post(self, message, deadline):
         data = json.dumps(message, allow_nan=False).encode("utf-8")
         with self._open("POST", data, deadline) as response:
             if "id" not in message and response.status == 202:
@@ -78,6 +93,32 @@ class HttpTransport:
                         self._headers["Mcp-Session-Id"] = session
                     self._headers["MCP-Protocol-Version"] = version
             return reply
+
+    def _reinitialize(self, deadline):
+        """Discard the lost session and run a complete initialize handshake.
+
+        Session identity and the protocol version header reset fully; the new
+        session id and negotiated version are captured from the response.
+        """
+        self._headers.pop("Mcp-Session-Id", None)
+        self._headers.pop("MCP-Protocol-Version", None)
+        self._post({
+            "jsonrpc": "2.0", "id": 0, "method": "initialize",
+            "params": {"protocolVersion": SUPPORTED_VERSIONS[0], "capabilities": {},
+                       "clientInfo": {"name": "llmlang-python", "version": "1.0.0"}},
+        }, deadline)
+        self._post({"jsonrpc": "2.0", "method": "notifications/initialized"}, deadline)
+
+    def exchange(self, message, deadline):
+        try:
+            return self._post(message, deadline)
+        except SessionLost:
+            if message.get("method") == "initialize":
+                raise  # A 404 before any session means the endpoint itself is wrong.
+            self._reinitialize(deadline)
+            if "id" not in message:
+                return None  # Notifications have no reply to wait for; do not repeat them.
+            return self._post(message, deadline)  # A repeated 404 propagates as a normal error.
 
     def close(self):
         if "Mcp-Session-Id" in self._headers:
@@ -140,6 +181,178 @@ def connect_http(url, *, token=None, timeout=DEFAULT_TIMEOUT):
         transport.close()
 
 
+def read_endpoint(state_dir):
+    """Read the daemon's endpoint file from a server state directory.
+
+    Args:
+        state_dir: path of the server state directory holding `endpoint`.
+
+    Returns:
+        The endpoint object: a dict with a nonempty "url" string, a "pid"
+        integer above zero, and a "token" that is a string or None.
+
+    Raises:
+        FileNotFoundError: the endpoint file does not exist.
+        ValueError: the file holds no valid JSON or misses the expected
+            fields.
+    """
+    path = Path(state_dir) / "endpoint"
+    endpoint = json.loads(path.read_bytes())
+    if (not isinstance(endpoint, dict)
+            or not isinstance(endpoint.get("url"), str) or not endpoint["url"]
+            or type(endpoint.get("pid")) is not int or endpoint["pid"] < 1
+            or not (endpoint.get("token") is None or isinstance(endpoint.get("token"), str))):
+        raise ValueError(f"Malformed daemon endpoint file: {path}")
+    return endpoint
+
+
+def endpoint_alive(endpoint):
+    """Report whether an endpoint object describes a live daemon process.
+
+    Args:
+        endpoint: dict as returned by read_endpoint (or any object).
+
+    Returns:
+        True when the object carries a URL and its "pid" names a live
+        process. os.kill(pid, 0) drives the check: ESRCH means the process
+        is gone, while EPERM (a live process this user cannot signal) counts
+        as alive. No HTTP probe is made; the first real call surfaces any
+        connection problem.
+
+    Raises:
+        Nothing; every problem is reported as False.
+    """
+    if not isinstance(endpoint, dict):
+        return False
+    pid = endpoint.get("pid")
+    if type(pid) is not int or pid < 1 or not endpoint.get("url"):
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass  # A live process this user cannot signal still serves the endpoint.
+    except OSError:
+        return False
+    return True
+
+
+def daemon_log_tail(path, limit=2048):
+    """Return the tail of a daemon log file for inclusion in error messages.
+
+    Args:
+        path: path of the log file to read.
+        limit: maximum number of trailing bytes to include.
+
+    Returns:
+        The decoded, whitespace-trimmed tail of the file, or the string
+        "<no daemon log>" when the file cannot be read.
+
+    Raises:
+        Nothing.
+    """
+    try:
+        with open(path, "rb") as log:
+            log.seek(0, os.SEEK_END)
+            log.seek(max(0, log.tell() - limit))
+            return log.read().decode("utf-8", "replace").strip()
+    except OSError:
+        return "<no daemon log>"
+
+
+def ensure_daemon(state_dir, server_bin):
+    """Ensure a daemon serves the state directory and return its connection data.
+
+    Args:
+        state_dir: server state directory that holds the endpoint file.
+        server_bin: path of the llmlang-server binary used to start a daemon
+            when none is running.
+
+    Returns:
+        (url, token): the endpoint URL of a live daemon and its bearer token.
+
+    Raises:
+        ValueError: a daemon must be started but server_bin is empty, or the
+            endpoint file is malformed.
+        TimeoutError: the started daemon published no endpoint file within
+            15 seconds; the message ends with the tail of
+            <state-dir>/server.log.
+        OSError: the started daemon exited before publishing its endpoint;
+            the message ends with the tail of <state-dir>/server.log.
+
+    An already live endpoint is reused as is. A started daemon runs detached
+    in its own session and deliberately outlives this process; its output
+    goes to <state-dir>/server.log. The bearer token is always freshly
+    generated (secrets.token_urlsafe(32)) and passed to the daemon through
+    its environment, so the manager knows the value without trusting an
+    inherited LLMLANG_MCP_TOKEN. The token is never printed.
+    """
+    try:
+        endpoint = read_endpoint(state_dir)
+    except (FileNotFoundError, ValueError):
+        endpoint = None
+    if endpoint is not None and endpoint_alive(endpoint):
+        return endpoint["url"], endpoint["token"]
+
+    if not server_bin:
+        raise ValueError("a daemon must be started, but no server binary is set (--server PATH)")
+    state_dir = Path(state_dir)
+    os.makedirs(state_dir, mode=0o700, exist_ok=True)
+    log_path = state_dir / "server.log"
+    token = secrets.token_urlsafe(32)
+    command = [str(server_bin), "--daemon", "--listen", "127.0.0.1:0",
+               "--state-dir", str(state_dir)]
+    environment = {**os.environ, "LLMLANG_MCP_TOKEN": token}
+    with open(log_path, "ab") as log:
+        child = subprocess.Popen(command, start_new_session=True, stdin=subprocess.DEVNULL,
+                                 stdout=log, stderr=log, env=environment)
+        deadline = time.monotonic() + 15
+        while True:
+            try:
+                endpoint = read_endpoint(state_dir)
+            except (FileNotFoundError, ValueError):
+                endpoint = None
+            if endpoint is not None and endpoint.get("pid") == child.pid and endpoint_alive(endpoint):
+                # Do not wait for the child: the daemon outlives this manager
+                # deliberately as a detached process.
+                return endpoint["url"], endpoint["token"]
+            if child.poll() is not None:
+                raise OSError(
+                    f"daemon exited with status {child.returncode}: {daemon_log_tail(log_path)}")
+            if time.monotonic() >= deadline:
+                child.kill()
+                child.wait()
+                raise TimeoutError(
+                    f"daemon published no endpoint within 15s: {daemon_log_tail(log_path)}")
+            time.sleep(0.05)
+
+
+@contextmanager
+def connect_state_dir(state_dir, server_bin, *, timeout=DEFAULT_TIMEOUT):
+    """Ensure a daemon for the state directory and open an initialized session.
+
+    Args:
+        state_dir: server state directory that holds the endpoint file.
+        server_bin: path of the llmlang-server binary, required when no
+            daemon is running for this state directory yet.
+        timeout: request timeout in seconds for every exchange.
+
+    Yields:
+        An initialized Client connected to the daemon over HTTP.
+
+    Raises:
+        Whatever ensure_daemon, connect_http, or the initialize handshake
+        raise.
+
+    A daemon started here runs detached and keeps serving after the block.
+    """
+    validate_timeout(timeout)
+    url, token = ensure_daemon(state_dir, server_bin)
+    with connect_http(url, token=token, timeout=timeout) as client:
+        yield client
+
+
 def bridge(url, timeout):
     validate_timeout(timeout)
     transport = HttpTransport(url, os.environ.get("LLMLANG_MCP_TOKEN"))
@@ -180,7 +393,11 @@ def main():
     parser.add_argument("params", nargs="?", default="{}", help="JSON object or - for stdin")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="request timeout in seconds")
     parser.add_argument("--stdio", action="store_true", help="bridge stdin/stdout to --url")
-    parser.add_argument("--url", required=True, help="LLMLang daemon MCP endpoint")
+    endpoint = parser.add_mutually_exclusive_group(required=True)
+    endpoint.add_argument("--url", help="LLMLang daemon MCP endpoint URL")
+    endpoint.add_argument("--state-dir", help="state directory whose daemon to ensure and use")
+    parser.add_argument("--server", metavar="PATH",
+                        help="llmlang-server binary used by --state-dir to start a daemon")
     args = parser.parse_args()
     if args.stdio:
         if args.method is not None:
@@ -196,7 +413,11 @@ def main():
             raise ValueError("MCP params must be a JSON object")
         if args.method == "initialize" and params:
             raise ValueError("initialize is automatic and takes no CLI params")
-        with connect_http(args.url, timeout=args.timeout) as client:
+        if args.url:
+            session = connect_http(args.url, timeout=args.timeout)
+        else:
+            session = connect_state_dir(args.state_dir, args.server, timeout=args.timeout)
+        with session as client:
             result = client.server if args.method == "initialize" else client.request(args.method, **params)
         print(json.dumps(result, indent=2))
         return int(args.method == "tools/call" and result.get("isError", False))

@@ -1,20 +1,66 @@
-"""Exercise the HTTP daemon and the client-side stdio bridge."""
+"""Exercise the HTTP daemon, the client-side stdio bridge, and the state-dir client manager."""
 
 import json
 import os
 from http.cookies import SimpleCookie
 from pathlib import Path
+import secrets
+import signal
+import socket
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 SERVER_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SERVER_DIR))
 
-from mcp_client import RpcError, connect_http
+from mcp_client import RpcError, connect_http, endpoint_alive, read_endpoint
 from mcp_test_daemon import daemon
+
+ENDPOINT_TIMEOUT = 15
+
+
+def wait_endpoint(state, pid, *, process=None, timeout=ENDPOINT_TIMEOUT):
+    """Poll a state directory until its endpoint file names the given pid."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            endpoint = read_endpoint(state)
+        except (FileNotFoundError, ValueError):
+            endpoint = None
+        if endpoint is not None and endpoint.get("pid") == pid:
+            return endpoint
+        if process is not None and process.poll() is not None:
+            raise AssertionError(
+                f"Daemon {pid} exited with status {process.returncode} "
+                f"before publishing its endpoint:\n{process.stderr.read()}")
+        time.sleep(0.05)
+    raise AssertionError(f"Daemon {pid} published no endpoint in {state} within {timeout}s")
+
+
+def wait_gone(pid, timeout=10):
+    """Wait until a killed process is reaped and no longer signalable."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return
+        time.sleep(0.05)
+    raise AssertionError(f"Process {pid} was still signalable after {timeout}s")
+
+
+def wait_endpoint_gone(state, timeout=10):
+    """Wait until the state directory's endpoint file disappears."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if not (Path(state) / "endpoint").exists():
+            return
+        time.sleep(0.05)
+    raise AssertionError(f"Endpoint file still present in {state} after {timeout}s")
 
 
 def exercise(executable, state):
@@ -102,6 +148,117 @@ def exercise(executable, state):
                 raise AssertionError("Default memory store restored a workspace after restart")
     assert not (state / "state.json").exists()
     assert not (state / "state.sqlite3").exists()
+
+
+def client_cli(*arguments, env):
+    """Run the bundled client CLI and return its completed process."""
+    command = [sys.executable, "-B", SERVER_DIR / "mcp_client.py", *arguments]
+    return subprocess.run(command, env=env, capture_output=True, text=True, timeout=120)
+
+
+def check_manager(executable, state):
+    """The CLI starts, reuses, and replaces the detached daemon for a state dir."""
+    # The manager generates and tracks its own token; deliberately provide none.
+    env = {key: value for key, value in os.environ.items() if key != "LLMLANG_MCP_TOKEN"}
+    ping = ["ping", "--state-dir", str(state), "--server", str(executable)]
+
+    result = client_cli(*ping, env=env)
+    assert result.returncode == 0, result.stderr
+    first = read_endpoint(state)
+    assert endpoint_alive(first), first
+    assert first["token"], first
+    assert first["token"] not in result.stdout + result.stderr, "The token must never be printed"
+    assert json.loads(result.stdout) == {}, result.stdout
+
+    result = client_cli(*ping, env=env)
+    assert result.returncode == 0, result.stderr
+    assert read_endpoint(state)["pid"] == first["pid"], "The second call must reuse the running daemon"
+
+    os.kill(first["pid"], signal.SIGKILL)
+    wait_gone(first["pid"])
+    result = client_cli(*ping, env=env)
+    assert result.returncode == 0, result.stderr
+    second = read_endpoint(state)
+    assert second["pid"] != first["pid"] and endpoint_alive(second), second
+    assert json.loads(result.stdout) == {}, result.stdout
+
+    # Teardown: the manager leaves the daemon running on purpose; stop it here
+    # so the detached process does not leak into CI.
+    os.kill(second["pid"], signal.SIGTERM)
+    wait_endpoint_gone(state)
+    wait_gone(second["pid"])
+
+
+def check_reconnect(executable, state):
+    """A bridge session transparently re-initializes after a daemon restart."""
+    token = secrets.token_urlsafe(32)
+    env = {**os.environ, "LLMLANG_MCP_TOKEN": token}
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    url = f"http://127.0.0.1:{port}/mcp"
+    resource = "llmlang://doc/bootstrap.md"
+    initialize = {
+        "jsonrpc": "2.0", "id": "init", "method": "initialize",
+        "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                   "clientInfo": {"name": "transport-e2e", "version": "1"}},
+    }
+
+    def start_daemon():
+        process = subprocess.Popen(
+            [executable, "--daemon", "--listen", f"127.0.0.1:{port}", "--state-dir", state],
+            env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        wait_endpoint(state, process.pid, process=process)
+        return process
+
+    def read_request(identifier):
+        return {"jsonrpc": "2.0", "id": identifier, "method": "resources/read",
+                "params": {"uri": resource}}
+
+    daemon_process = start_daemon()
+    bridge = subprocess.Popen(
+        [sys.executable, "-B", SERVER_DIR / "mcp_client.py", "--stdio", "--url", url],
+        env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    replacement = None
+    try:
+        def exchange(message):
+            bridge.stdin.write(json.dumps(message) + "\n")
+            bridge.stdin.flush()
+            return json.loads(bridge.stdout.readline())
+
+        def notify(message):
+            bridge.stdin.write(json.dumps(message) + "\n")
+            bridge.stdin.flush()
+
+        handshake = exchange(initialize)
+        assert handshake["id"] == "init" and handshake["result"]["protocolVersion"] == "2025-06-18"
+        notify({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        first_read = exchange(read_request("first"))
+        assert first_read["id"] == "first", first_read
+        assert first_read["result"]["contents"][0]["uri"] == resource, first_read
+
+        # Kill the daemon and serve the same URL with a replacement. The
+        # bridge's next request hits HTTP 404 for its lost session and must
+        # re-initialize transparently.
+        daemon_process.kill()
+        daemon_process.wait(timeout=10)
+        replacement = start_daemon()
+        second_read = exchange(read_request("second"))
+        assert second_read["id"] == "second", second_read
+        assert second_read["result"]["contents"][0]["uri"] == resource, second_read
+
+        # Ending the bridge against a dead session must stay quiet: the final
+        # DELETE hits HTTP 404 and the bridge still exits cleanly.
+        replacement.kill()
+        replacement.wait(timeout=10)
+    finally:
+        bridge.stdin.close()
+        try:
+            bridge.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            bridge.kill()
+            raise
+    assert bridge.returncode == 0, bridge.stderr.read()
 
 
 def check_persistent_restart(executable, state, store):
@@ -313,4 +470,6 @@ if __name__ == "__main__":
             check_persistent_restart(executable, root / store, store)
         check_spg_webview(executable, root / "spg")
         check_store_options(executable, root)
-    print("MCP HTTP daemon, client bridge, and SPG webview checks passed")
+        check_manager(executable, root / "manager-state")
+        check_reconnect(executable, root / "reconnect-state")
+    print("MCP HTTP daemon, client bridge, state-dir manager, and SPG webview checks passed")
