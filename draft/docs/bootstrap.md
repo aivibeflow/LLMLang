@@ -270,8 +270,8 @@ absolute package paths on the server filesystem.
 1. Read the example's `manifest.json`. Use the exact listed package
    versions from the [package inventory](../packages/README.md).
 2. Call `import_package` with each dependency's absolute directory path
-   in dependency order. Stdlib 0.9.2 in `draft/packages/stdlib` requires
-   builtin 0.3.5 and syscalls v6.12-6 — those two packages are stdlib's
+   in dependency order. Stdlib 0.9.3 in `draft/packages/stdlib` requires
+   builtin 0.4.0 and syscalls v6.12-7 — those two packages are stdlib's
    own backend dependencies, and caller
    code uses `stdlib::io`, never the raw syscalls. The stdlib-backed
    examples (echo, calculator, balance transfer) are authored in edition

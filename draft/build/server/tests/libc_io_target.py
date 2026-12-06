@@ -7,16 +7,16 @@ import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
 from run_timing import step
-from libc_packages import (
-    EDITION, ERRNO, RAW_DUP3, RAW_FD_SIGNATURE, RAW_FTRUNCATE, RAW_TRUNCATE, READ,
-    export, publish, publish_package,
-)
+from libc_fixtures import EDITION, ERRNO, export, load_libc, publish_package
 from pthread_target import check_pthreads, run_posix_cancellation_control
+
+
+READ = "(fd: I32, buffer: CMutPtr<U8>, count: U64) -> I64"
 
 
 def check_libc_io(executable, root):
     with server(executable, root / "libc-author") as client:
-        packages = publish(client.call)
+        packages = load_libc(client.call)
         independent = author_independent(client, packages)
         task_local = author_task_local_errno(client, packages)
         observer = author_shared_observer(client, packages["libc"])
@@ -97,12 +97,21 @@ def check_export_table(client, libc):
     from mcp_e2e import read_object
 
     directory = Path(libc["package_path"])
-    assert json.loads((directory / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v12"
+    assert json.loads((directory / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v15"
     initial = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
     interface = next(row["interface_hash"] for row in initial["exports"] if row["name"] == "errno_location")
     uri = f"llmlang://workspace/{initial['workspace_id']}/object"
     version, = json.loads((directory / "versions.json").read_text())
     version_hash = version["versionHash"]
+    persisted_export, = [
+        row for row in json.loads((directory / "exports.json").read_text())
+        if (row["versionHash"], row["interfaceHash"]) == (version_hash, interface)
+    ]
+    assert persisted_export["declaration"] == {
+        "abi": "linux-x86_64-sysv",
+        "symbol": "llmlang_c_errno_location",
+        "signature": {"result": {"type": "int_ptr"}},
+    }, persisted_export
     declaration = read_object(client, f"{uri}/exports/{version_hash}:{interface}")
     original = read_object(client, f"{uri}/interfaces/{interface}")["row"]
     assert declaration["row"]["declaration"]["symbol"] == "llmlang_c_errno_location", declaration
@@ -244,21 +253,14 @@ int main(void) {{
 
 def reject_forged_primitives(client, builtin):
     workspace = client.call("open_workspace", {"snapshot_id": builtin["snapshot_id"]})
-    for name, signature, body in (
-        ("read", READ, "{ builtin__libc_linux_read(fd, buffer, count + 1u64) }"),
-        ("dup", RAW_FD_SIGNATURE, "{ builtin__libc_linux_dup(fd + 1i32) }"),
-        ("dup3", RAW_DUP3, "{ builtin__libc_linux_dup3(oldfd, newfd, flags + 1i32) }"),
-        ("ftruncate", RAW_FTRUNCATE, "{ builtin__libc_linux_ftruncate(fd, length + 1i64) }"),
-        ("truncate", RAW_TRUNCATE, "{ builtin__libc_linux_truncate(path, length + 1i64) }"),
-    ):
-        error = client.call("apply_change_set", apply_request(
-            workspace["workspace_id"], workspace["revision"], f"forge-linux-{name}", [
-                {"op": "put_contract", "id": "plain", "rules": []},
-                {"op": "put_function", "id": f"forged_{name}", "signature": signature,
-                 "canonical_body": body, "provided_contract": local("plain"),
-                 "arch": "x86_64", "os": "linux"},
-            ]), succeeds=False)
-        assert "requires its exact registered Linux x86-64 declaration" in error["message"], error
+    error = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], workspace["revision"], "forge-errno-set", [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "forged_errno_set", "signature": "(value: I32) -> Unit",
+             "canonical_body": "{ builtin__libc_errno_set(value + 1i32) }", "provided_contract": local("plain"),
+             "arch": "x86_64", "os": "linux"},
+        ]), succeeds=False)
+    assert "requires its exact registered Linux x86-64 declaration" in error["message"], error
 
 
 def author_independent(client, packages):
@@ -270,7 +272,7 @@ def author_independent(client, packages):
             let slot = libc::errno_location();
             if *slot != 0i32 { return 11; }
             *slot = 76i32;
-            if syscalls::read(-1i32, first, 4u64) != -9i64 { return 12; }
+            if syscalls::read(-1i32 as U32, first, 4u64 as Usize) as I64 != -9i64 { return 12; }
             if *slot != 76i32 { return 13; }
             if libc::read(-1i32, first, 4u64) != -1i64 || *slot != 9i32 { return 14; }
             *slot = 45i32;
@@ -279,32 +281,32 @@ def author_independent(client, packages):
             if libc::read(0i32, first, 4u64) != 0i64 || *slot != 45i32 { return 17; }
             if libc::errno_location() != slot { return 18; }
             if libc::close(1i32) != 0i32 || *slot != 45i32 { return 19; }
-            if syscalls::close(1i32) != -9i64 || *slot != 45i32 { return 20; }
+            if syscalls::close(1u32) as I64 != -9i64 || *slot != 45i32 { return 20; }
             if libc::close(1i32) != -1i32 || *slot != 9i32 { return 21; }
             *slot = 34i32;
-            if syscalls::lseek(-1i32, 0i64, 1i32) != -9i64 || *slot != 34i32 { return 22; }
+            if syscalls::lseek(-1i32 as U32, 0i64, 1u32) as I64 != -9i64 || *slot != 34i32 { return 22; }
             if libc::lseek(-1i32, 0i64, 1i32) != -1i64 || *slot != 9i32 { return 23; }
             let path = b"llmlang-openat-probe\\0";
             let path_pointer = &path[0] as CConstPtr<U8>;
             *slot = 34i32;
-            if syscalls::openat(-1i32, path_pointer, 0i32, 0u16) != -9i64
+            if syscalls::openat(-1i32, path_pointer as CConstPtr<U8>, 0i32, 0u16) as I64 != -9i64
                 || *slot != 34i32 { return 24; }
             if libc::openat(-1i32, path_pointer, 0i32, 0u32) != -1i32 || *slot != 9i32 { return 25; }
             *slot = 34i32;
-            if syscalls::ftruncate(-1i32, 0i64) != -9i64 || *slot != 34i32 { return 26; }
+            if syscalls::ftruncate(-1i32 as U32, 0i64) as I64 != -9i64 || *slot != 34i32 { return 26; }
             if libc::ftruncate(-1i32, 0i64) != -1i32 || *slot != 9i32 { return 27; }
             let empty_path = b"\\0";
             let empty = &empty_path[0] as CConstPtr<U8>;
             *slot = 34i32;
-            if syscalls::truncate(empty, 0i64) != -2i64 || *slot != 34i32 { return 28; }
+            if syscalls::truncate(empty as CConstPtr<U8>, 0i64) as I64 != -2i64 || *slot != 34i32 { return 28; }
             if libc::truncate(empty, 0i64) != -1i32 || *slot != 2i32 { return 29; }
             *slot = 34i32;
-            if syscalls::dup(-1i32) != -9i64 || *slot != 34i32 { return 30; }
+            if syscalls::dup(-1i32 as U32) as I64 != -9i64 || *slot != 34i32 { return 30; }
             if libc::dup(-1i32) != -1i32 || *slot != 9i32 { return 31; }
             *slot = 34i32;
             if libc::dup(0i32) != 1i32 || *slot != 34i32 { return 32; }
             if libc::close(1i32) != 0i32 || *slot != 34i32 { return 33; }
-            if syscalls::dup3(0i32, 0i32, 0i32) != -22i64 || *slot != 34i32 { return 34; }
+            if syscalls::dup3(0u32, 0u32, 0i32) as I64 != -22i64 || *slot != 34i32 { return 34; }
             if libc::dup3(0i32, 0i32, 0i32) != -1i32 || *slot != 22i32 { return 35; }
             if libc::dup3(0i32, 1i32, 0i32) != 1i32 || *slot != 22i32 { return 36; }
             if libc::close(1i32) != 0i32 || *slot != 22i32 { return 37; }
@@ -325,18 +327,15 @@ def author_independent(client, packages):
     report = client.call("verify_workspace", scope(edited))["report"]["report"]
     assumed = {row["primitive"]: row["primitive_contract"]
                for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
-    for primitive in ("builtin__libc_linux_read", "builtin__libc_linux_write",
-                      "builtin__libc_linux_close", "builtin__libc_linux_lseek",
-                      "builtin__libc_linux_openat", "builtin__libc_linux_ftruncate",
-                      "builtin__libc_linux_truncate", "builtin__libc_linux_dup",
-                      "builtin__libc_linux_dup3"):
-        assert assumed[primitive]["posix_cancellation_point"] is False, assumed
-    assert assumed["builtin__libc_linux_lseek"]["syscall_number"] == 8, assumed
-    assert assumed["builtin__libc_linux_dup"]["syscall_number"] == 32, assumed
-    assert assumed["builtin__libc_linux_dup3"]["syscall_number"] == 292, assumed
-    assert assumed["builtin__libc_linux_ftruncate"]["syscall_number"] == 77, assumed
-    assert assumed["builtin__libc_linux_truncate"]["syscall_number"] == 76, assumed
-    assert assumed["builtin__libc_linux_openat"]["syscall_number"] == 257, assumed
+    assert "builtin__syscall" in assumed, assumed
+    syscall_numbers = {
+        row["syscall_contract"]["entry"]["syscall"]: row["syscall_contract"]["entry"]["number"]
+        for row in report["syscall_boundaries"] if row["status"] == "ASSUMED"
+    }
+    assert syscall_numbers == {
+        "read": 0, "write": 1, "close": 3, "lseek": 8, "dup": 32,
+        "truncate": 76, "ftruncate": 77, "openat": 257, "dup3": 292,
+    }, syscall_numbers
     assert "builtin__libc_errno_location" in assumed, assumed
     return client.call("commit_workspace", scope(edited))
 
@@ -353,11 +352,30 @@ def run_independent(output):
 def run_hosted(root, output, optimize):
     header = Path(output["header"])
     library = Path(output["artifact"])
-    assert set(output["exports"].values()) == {
-        "llmlang_c_read", "llmlang_c_write", "llmlang_c_close", "llmlang_c_errno_location",
-        "llmlang_c_lseek", "llmlang_c_openat", "llmlang_c_ftruncate", "llmlang_c_truncate",
-        "llmlang_c_dup", "llmlang_c_dup3", "llmlang_c_pthread_create", "llmlang_c_pthread_join",
+    parameter_names = {
+        "read": ("fd", "buf", "count"),
+        "write": ("fd", "buf", "count"),
+        "close": ("fd",),
+        "errno_location": (),
+        "lseek": ("fd", "offset", "whence"),
+        "openat": ("dirfd", "path", "flags", "mode"),
+        "ftruncate": ("fd", "length"),
+        "truncate": ("path", "length"),
+        "dup": ("oldfd",),
+        "dup3": ("oldfd", "newfd", "flags"),
+        "pthread_create": ("thread", "attr", "start_routine", "arg"),
+        "pthread_join": ("thread", "retval"),
     }
+    assert set(output["exports"].values()) == {f"llmlang_c_{name}" for name in parameter_names}
+    prototypes = header.read_text()
+    for name, expected in parameter_names.items():
+        prototype = re.search(rf"\bllmlang_c_{name}\(([^()]*)\);", prototypes)
+        assert prototype, name
+        parameters = prototype[1]
+        actual = () if parameters == "void" else tuple(
+            parameter.split()[-1] for parameter in parameters.split(",")
+        )
+        assert actual == expected, (name, actual, expected)
     symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
     assert re.search(r"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+__llmlang_context_v1_errno_location\b",
                      symbols), symbols
@@ -437,6 +455,9 @@ static void check_zero_pipe_io(ssize_t (*read_bytes)(int, void *, size_t),
     assert(read_bytes(pipefd[0], &received, 0) == 0 && received == 0x5a);
     assert(*error == EINVAL && *other_error == EDOM);
     assert(write_bytes(pipefd[1], &queued, 0) == 0);
+    assert(*error == EINVAL && *other_error == EDOM);
+    assert(read_bytes(pipefd[0], NULL, 0) == 0);
+    assert(write_bytes(pipefd[1], NULL, 0) == 0);
     assert(*error == EINVAL && *other_error == EDOM);
     assert(read_bytes(pipefd[0], &received, 1) == -1 && received == 0x5a);
     assert(*error == EAGAIN && *other_error == EDOM);

@@ -2,8 +2,8 @@
 
 The merged Linux x86-64 syscall package combines the historical
 `linux.syscalls` wrappers and the `linux.syscalls.constants` literals
-into one package: `syscalls` `v6.12-6`, authored at language edition
-`2.5.8.1.1` with repository profile `llmlang.spg.tables.v14`. The
+into one package, `syscalls`, first released as `v6.12-6` at language edition
+`2.5.8.1.1` and stored in repository profile `llmlang.spg.tables.v15`. The
 superseded historical package directories were removed; their snapshots
 remain recoverable from Git history.
 
@@ -13,13 +13,13 @@ bodies, signatures, and the empty provided function contract transfer
 unchanged from the historical packages; their content hashes differ because
 the edition participates in the contract, signature, and implementation
 identities. Each implementation carries `arch: "x86_64", os: "linux"` and
-every binding references version `v6.12-6` with the same target.
+every binding references version `v6.12-7` with the same target.
 
 The function table contains the same 358 native declarations as the
 historical package, from the pinned
 [archived provider source](https://github.com/aivibeflow/LLMLang/blob/744aaf3f98e357a5375b55a67a538d7295d3608c/packages/linux.syscalls/provider/src/native.llmlang),
 each `canonicalBody` a call to `builtin::syscall`. The
-manifest pins [builtin](../builtin/README.md) `0.3.5`. The `stackless`,
+Version `v6.12-7` pins [builtin](../builtin/README.md) `0.4.0`. The `stackless`,
 `restorer`, and `kernel` entries remain unbound because they use dedicated
 continuation profiles. The 355 unsafe interfaces bind directly to those
 implementations; during lowering, the server converts typed operands to ABI
@@ -107,4 +107,4 @@ dispatch support. Kernel, compiler and adapter conformance remain
 assumptions. See [ADR-059](../../adr/059-linux-syscall-result-domains.md).
 
 The package is authored through MCP.
-[Source publisher](../../build/server/syscalls_package.py)
+[Original merge publisher](../../build/server/syscalls_package.py)

@@ -332,9 +332,17 @@ fn tuple(parts: &[Value]) -> Value {
 }
 
 fn c_signature_schema() -> Value {
+    let aliases = ["int", "size_t", "ssize_t", "off_t", "mode_t", "int_ptr",
+                   "void_ptr", "const_void_ptr", "const_char_ptr"];
+    let alias = json!({"enum": aliases});
+    let default_or_alias = json!({"anyOf": [alias, {"type": "null"}]});
+    let named_parameter = record(&[
+        ("name", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
+        ("alias", json!({"enum": aliases})),
+    ], &["alias"], false);
     record(&[
-        ("parameters", json!({"type": "array", "items": {"enum": [null, "int", "size_t", "ssize_t", "int_ptr", "void_ptr", "const_void_ptr"]}})),
-        ("result", json!({"enum": [null, "int", "size_t", "ssize_t", "int_ptr", "void_ptr", "const_void_ptr"]})),
+        ("parameters", json!({"type": "array", "items": {"oneOf": [default_or_alias, named_parameter]}})),
+        ("result", default_or_alias),
     ], &[], false)
 }
 

@@ -78,11 +78,6 @@ fn round_trip_binary_and_protojson() {
         read(&with_text, "manifest.json")
     );
     for table in TABLES {
-        if matches!(table, "constants" | "exports") {
-            assert!(!binary.join(format!("{table}.dump")).exists());
-            assert!(!with_text.join(format!("{table}.json")).exists());
-            continue;
-        }
         for extension in ["dump", "index.json"] {
             let name = format!("{table}.{extension}");
             assert_eq!(read(&binary, &name), read(&with_text, &name));
@@ -103,7 +98,51 @@ fn round_trip_binary_and_protojson() {
 }
 
 #[test]
-fn constants_profile_round_trips_and_protects_optional_tables() {
+fn exports_use_typed_declarations_and_reject_extra_fields() {
+    let area = tempfile::tempdir().unwrap();
+    let path = area.path().join("package");
+    let key = format!("{VERSION}:{INTERFACE}");
+    let mut package = fixture();
+    let row = json!({
+        "version_hash": VERSION,
+        "interface_hash": INTERFACE,
+        "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_write",
+            "signature": {"parameters": [null, {"name": "count", "alias": "size_t"}], "result": "ssize_t"}
+        }
+    });
+    package.tables.get_mut("exports").unwrap().insert(key.clone(), row.clone());
+    save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
+
+    let rows: serde_json::Value = serde_json::from_slice(&read(&path, "exports.json")).unwrap();
+    assert_eq!(rows, json!([{
+        "versionHash": VERSION,
+        "interfaceHash": INTERFACE,
+        "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_write",
+            "signature": {
+                "parameters": [{}, {"name": "count", "type": "size_t"}],
+                "result": {"type": "ssize_t"}
+            }
+        }
+    }]));
+    assert_eq!(load(&path, VERSIONS, LoadOptions::default()).unwrap(), package);
+    let hash = content_hash(&key, &row).unwrap();
+    assert_eq!(load_record(&path, VERSIONS, "exports", &hash, None).unwrap(), Some((key.clone(), row)));
+    assert!(rebuild_index(&path, VERSIONS, "exports").unwrap().contains_key(&hash));
+
+    package.tables.get_mut("exports").unwrap().get_mut(&key).unwrap()
+        ["declaration"]["extra"] = json!({"free_form": true});
+    let rejected = area.path().join("rejected");
+    let error = save(&rejected, &package, SaveOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("unknown typed column extra"));
+    assert!(!rejected.exists());
+}
+
+#[test]
+fn constants_round_trip_and_require_a_supported_edition() {
     use llmlang_spg::{constant::Declaration, CALLABLE_EFFECTS_LANGUAGE_VERSION};
 
     let mut package = Package::empty(Manifest {
@@ -120,7 +159,7 @@ fn constants_profile_round_trips_and_protects_optional_tables() {
     assert!(path.join("exports.dump").is_file());
     assert!(path.join("constants.dump").is_file());
     let manifest: serde_json::Value = serde_json::from_slice(&read(&path, "manifest.json")).unwrap();
-    assert_eq!(manifest["profile"], "llmlang.spg.tables.v14");
+    assert_eq!(manifest["profile"], "llmlang.spg.tables.v15");
     let versions = [CALLABLE_EFFECTS_LANGUAGE_VERSION];
     assert_eq!(load(&path, &versions, LoadOptions::default()).unwrap(), package);
     let digest = content_hash(&constant_hash, &package.tables["constants"][&constant_hash]).unwrap();
@@ -133,22 +172,22 @@ fn constants_profile_round_trips_and_protects_optional_tables() {
     assert_eq!(rows[0]["constantHash"], constant_hash);
     assert_eq!(rows[0]["name"], "example.Max");
 
-    let legacy = directory.path().join("legacy-constant");
-    let mut legacy_package = package.clone();
-    legacy_package.manifest.language_version = SIMD_LANGUAGE_VERSION.into();
-    save(&legacy, &legacy_package, SaveOptions::default()).unwrap();
+    let simd = directory.path().join("simd-constants");
+    let mut simd_package = package.clone();
+    simd_package.manifest.language_version = SIMD_LANGUAGE_VERSION.into();
+    save(&simd, &simd_package, SaveOptions::default()).unwrap();
     assert_eq!(
-        load(&legacy, &[SIMD_LANGUAGE_VERSION], LoadOptions::default()).unwrap(),
-        legacy_package
+        load(&simd, &[SIMD_LANGUAGE_VERSION], LoadOptions::default()).unwrap(),
+        simd_package
     );
 
     let mut spoofed_manifest: serde_json::Value =
-        serde_json::from_slice(&read(&legacy, "manifest.json")).unwrap();
+        serde_json::from_slice(&read(&simd, "manifest.json")).unwrap();
     spoofed_manifest["language_version"] = json!(LANGUAGE_VERSION);
-    fs::write(legacy.join("manifest.json"), serde_json::to_vec(&spoofed_manifest).unwrap()).unwrap();
-    assert!(load(&legacy, &[LANGUAGE_VERSION], LoadOptions::default()).unwrap_err()
+    fs::write(simd.join("manifest.json"), serde_json::to_vec(&spoofed_manifest).unwrap()).unwrap();
+    assert!(load(&simd, &[LANGUAGE_VERSION], LoadOptions::default()).unwrap_err()
         .to_string().contains("constants require the SIMD or callable-effects edition"));
-    assert!(load_graph(&legacy, &[LANGUAGE_VERSION], GraphLoadOptions::default()).unwrap_err()
+    assert!(load_graph(&simd, &[LANGUAGE_VERSION], GraphLoadOptions::default()).unwrap_err()
         .to_string().contains("constants require the SIMD or callable-effects edition"));
 
     let mut duplicate = package.clone();
@@ -160,11 +199,6 @@ fn constants_profile_round_trips_and_protects_optional_tables() {
     assert!(save(&directory.path().join("duplicate"), &duplicate, SaveOptions::default())
         .unwrap_err().to_string().contains("duplicate constant name example.Max"));
 
-    let fake = directory.path().join("fake-old");
-    save(&fake, &Package::empty(package.manifest.clone()), SaveOptions::default()).unwrap();
-    fs::copy(path.join("constants.dump"), fake.join("constants.dump")).unwrap();
-    assert!(load(&fake, &versions, LoadOptions::default()).unwrap_err()
-        .to_string().contains("constants require"));
 }
 
 #[test]
@@ -267,7 +301,7 @@ fn legacy_constant_message(hash: &str, name: &str, value: &str) -> Vec<u8> {
 }
 
 #[test]
-fn compact_constants_preserve_verbose_v13_identity_and_reject_mixed_profiles() {
+fn rejects_legacy_constant_wire_encoding() {
     use llmlang_spg::{constant::Declaration, CALLABLE_EFFECTS_LANGUAGE_VERSION};
 
     let mut package = Package::empty(Manifest {
@@ -284,12 +318,8 @@ fn compact_constants_preserve_verbose_v13_identity_and_reject_mixed_profiles() {
     let digest = content_hash(&hash, row).unwrap();
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("package");
-    let rewritten = directory.path().join("rewritten");
-    let legacy_text = directory.path().join("legacy-text");
     save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
     let compact_dump = read(&path, "constants.dump");
-    let compact_index = read(&path, "constants.index.json");
-    let compact_manifest = read(&path, "manifest.json");
     let versions = [CALLABLE_EFFECTS_LANGUAGE_VERSION];
     let compact_graph = load_graph(&path, &versions, GraphLoadOptions::default()).unwrap();
     let cache = BTreeMap::from([(digest.clone(), (hash.clone(), row.clone()))]);
@@ -314,31 +344,6 @@ fn compact_constants_preserve_verbose_v13_identity_and_reject_mixed_profiles() {
     assert!(load_record(&path, &versions, "constants", &digest, Some(&cache)).is_err());
     assert!(rebuild_index(&path, &versions, "constants").is_err());
 
-    let mut legacy_manifest: serde_json::Value = serde_json::from_slice(&compact_manifest).unwrap();
-    legacy_manifest["profile"] = json!("llmlang.spg.tables.v13");
-    fs::write(path.join("manifest.json"), serde_json::to_vec(&legacy_manifest).unwrap()).unwrap();
-    let restored = load(&path, &versions, LoadOptions {
-        write_text_dump: true, text_dump_dir: Some(&legacy_text),
-    }).unwrap();
-    assert_eq!(restored, package);
-    let rows: Vec<serde_json::Value> =
-        serde_json::from_slice(&read(&legacy_text, "constants.json")).unwrap();
-    assert!(rows[0]["canonicalDeclaration"]["objectValue"].is_object());
-    load_graph(&path, &versions, GraphLoadOptions::default()).unwrap();
-    assert!(rebuild_index(&path, &versions, "constants").unwrap().contains_key(&digest));
-    assert_eq!(read(&path, "constants.index.json"), compact_index);
-    assert_eq!(
-        load_record(&path, &versions, "constants", &digest, None).unwrap(),
-        Some((hash, row.clone())),
-    );
-    save(&rewritten, &restored, SaveOptions::default()).unwrap();
-    assert_eq!(read(&rewritten, "constants.dump"), compact_dump);
-    assert_eq!(read(&rewritten, "constants.index.json"), compact_index);
-    assert_eq!(read(&rewritten, "manifest.json"), compact_manifest);
-
-    fs::write(path.join("constants.dump"), &compact_dump).unwrap();
-    assert!(load(&path, &versions, LoadOptions::default()).is_err());
-    assert!(load_graph(&path, &versions, GraphLoadOptions::default()).is_err());
 }
 
 #[test]
@@ -390,12 +395,21 @@ fn rejects_invalid_versions_indexes_and_frames() {
     assert!(error
         .to_string()
         .contains("unknown language component registry digest"));
-    let old_manifest = String::from_utf8(manifest.clone())
-        .unwrap()
-        .replace("llmlang.spg.tables.v11", "llmlang.spg.tables.v10");
-    fs::write(path.join("manifest.json"), old_manifest).unwrap();
-    let error = load(&path, VERSIONS, LoadOptions::default()).unwrap_err();
-    assert!(error.to_string().contains("unsupported repository profile"));
+    for profile in ["v10", "v11", "v12", "v13", "v14"] {
+        let old_manifest = String::from_utf8(manifest.clone())
+            .unwrap()
+            .replace("llmlang.spg.tables.v15", &format!("llmlang.spg.tables.{profile}"));
+        fs::write(path.join("manifest.json"), old_manifest).unwrap();
+        let hash = content_hash(FIRST, &package.tables["functions"][FIRST]).unwrap();
+        for error in [
+            load(&path, VERSIONS, LoadOptions::default()).unwrap_err(),
+            load_graph(&path, VERSIONS, GraphLoadOptions::default()).err().unwrap(),
+            load_record(&path, VERSIONS, "functions", &hash, None).unwrap_err(),
+            rebuild_index(&path, VERSIONS, "functions").unwrap_err(),
+        ] {
+            assert!(error.to_string().contains("unsupported repository profile"), "{error}");
+        }
+    }
     fs::write(path.join("manifest.json"), b"{}").unwrap();
     assert!(load(&path, VERSIONS, LoadOptions::default()).is_err());
     fs::write(path.join("manifest.json"), manifest).unwrap();
@@ -443,6 +457,14 @@ fn all_tables_round_trip_with_their_own_columns() {
             json!({"contract_hash": CONTRACT, "rule_hash": RULE, "kind": "requires", "predicate": true}),
         ),
         (
+            "contract_rules",
+            &format!("{CONTRACT}:{CONTEXT}"),
+            json!({"contract_hash": CONTRACT, "rule_hash": CONTEXT, "kind": "process_case",
+                "predicate": {"id": "broken-pipe", "requirements": ["handles-failing-output"],
+                    "args": [], "stdin": "", "stdout_sink": "broken_pipe",
+                    "stdout": null, "exit": "nonzero"}}),
+        ),
+        (
             "bindings",
             &format!("{VERSION}:{INTERFACE}::"),
             json!({"version_hash": VERSION, "interface_hash": INTERFACE, "arch": "", "os": "", "impl_hash": FIRST}),
@@ -460,7 +482,7 @@ fn all_tables_round_trip_with_their_own_columns() {
         (
             "structures",
             STRUCTURE,
-            json!({"struct_impl_hash": STRUCTURE, "type_hash": TYPE, "canonical_declaration": {}}),
+            json!({"struct_impl_hash": STRUCTURE, "type_hash": TYPE, "canonical_declaration": {"name": "fixture.S", "fields": [], "parents": [], "copy_policy": "copyable"}}),
         ),
         (
             "structure_types",
@@ -470,7 +492,9 @@ fn all_tables_round_trip_with_their_own_columns() {
         (
             "structure_layouts",
             LAYOUT,
-            json!({"layout_hash": LAYOUT, "type_hash": TYPE, "target_abi_profile": {}, "layout_descriptor": {}}),
+            json!({"layout_hash": LAYOUT, "type_hash": TYPE, "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1},
+                "layout_descriptor": {"field_offsets": [], "size": 0, "alignment": 1,
+                    "internal_padding": [], "trailing_padding": 0, "array_stride": 0}}),
         ),
         (
             "structure_bindings",

@@ -8,7 +8,7 @@ import subprocess
 from mcp_e2e import apply_request, local, scope, server
 from atomic_builtins import EDITION, publish
 from c_import_target import binding, declaration, file_digest, make_archive
-from libc_packages import export, publish_package
+from libc_fixtures import export, publish_package
 from run_timing import step
 
 

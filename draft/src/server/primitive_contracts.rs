@@ -1,6 +1,6 @@
 //! Reviewable assumptions on exact compiler-primitive wrappers for the native target.
 
-use super::{atomic, hash, host_thread, libc_io, native, scalar_source, BTreeMap, BTreeSet, Package, Result, ServerError};
+use super::{builtin::{self, atomic, errno, host_thread}, hash, native, scalar_source, BTreeMap, BTreeSet, Package, Result, ServerError};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::OnceLock;
@@ -138,7 +138,7 @@ pub(super) fn operation(
     package: &Package,
     row: &Value,
     target: native::Target<'_>,
-) -> Result<Option<native::SourceOperation>> {
+) -> Result<Option<builtin::SourceOperation>> {
     let registry = registry()?;
     if target != (&registry.target.arch, &registry.target.os) {
         return Ok(None);
@@ -152,11 +152,11 @@ pub(super) fn operation(
     let [Outcome::SourceOperation { operation }] = model.outcomes.as_slice() else {
         return Ok(None);
     };
-    if model.primitive.strip_prefix("builtin__") != Some(operation) {
+    if model.primitive.strip_prefix(builtin::PREFIX) != Some(operation) {
         return Ok(None);
     }
-    native::validate_io_primitive(package, row, operation)?;
-    Ok(native::source_operation(operation))
+    builtin::validate_io_primitive(package, row, operation)?;
+    Ok(builtin::source_operation(operation))
 }
 
 pub(super) fn resolve<'a>(
@@ -185,14 +185,12 @@ pub(super) fn resolve<'a>(
         include_str!("native_small_float.rs"),
         include_str!("native_f80.rs"),
         include_str!("native_simd.rs"),
-        include_str!("atomic.rs"),
+        include_str!("builtin.rs"),
         include_str!("native_atomic_runtime.rs"),
-        include_str!("host_thread.rs"),
         include_str!("native_host_thread.rs"),
         include_str!("native_pthread.rs"),
         include_str!("native_local_tasks.rs"),
         include_str!("c_abi.rs"),
-        include_str!("libc_io.rs"),
         include_str!("native_errno.rs"),
         include_str!("native_errno_start.rs"),
         include_str!("native_start.rs"),
@@ -204,11 +202,11 @@ pub(super) fn resolve<'a>(
         let mut primitives = if function.get("c_import").is_some() {
             BTreeSet::from(["c_import".into()])
         } else if let Some(source) = function["canonical_body"].as_str() {
-            let mut names = native::primitive_references(source)?;
-            if native::uses_register_asm(source) {
+            let mut names = builtin::primitive_references(source)?;
+            if builtin::uses_register_asm(source) {
                 names.insert("register_asm".into());
             }
-            if native::uses_cpu_supports(source) {
+            if builtin::uses_cpu_supports(source) {
                 names.insert("cpu_supports".into());
             }
             if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -304,7 +302,7 @@ pub(super) fn resolve<'a>(
                     && match entry.outcomes.as_slice() {
                         [Outcome::FloatingSquareRoot { .. }] => true,
                         [Outcome::SourceOperation { operation }] => {
-                            native::source_operation(operation).is_some_and(|model| model.floating)
+                            builtin::source_operation(operation).is_some_and(|model| model.floating)
                         }
                         _ => false,
                     };
@@ -351,8 +349,8 @@ pub(super) fn resolve<'a>(
                 } else if single_primitive && primitive.starts_with(atomic::PREFIX) {
                     atomic::primitive(package, function, (arch, os))?
                         .map(|operation| ("llmlang-atomic-primitive/v1", operation.evidence()))
-                } else if single_primitive && primitive.starts_with(libc_io::PREFIX) {
-                    libc_io::primitive(package, function, (arch, os))?
+                } else if single_primitive && primitive.starts_with(errno::PREFIX) {
+                    errno::primitive(package, function, (arch, os))?
                         .map(|operation| ("llmlang-libc-io-primitive/v1", operation.evidence()))
                 } else if single_primitive && host_thread::raw_name(&primitive) {
                     host_thread::primitive(package, function, (arch, os))?

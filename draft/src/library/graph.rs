@@ -217,7 +217,7 @@ pub fn load_graph(
     supported_versions: &[&str],
     options: GraphLoadOptions<'_>,
 ) -> Result<Graph> {
-    let (manifest, profile) = read_manifest(path, supported_versions)?;
+    let manifest = read_manifest(path, supported_versions)?;
     let mut graph = Graph::empty(manifest);
 
     let mut dependencies = Vec::new();
@@ -264,9 +264,6 @@ pub fn load_graph(
     }
     let mut constants = BTreeSet::new();
     for table in TABLES {
-        if !profile.stores(table) {
-            continue;
-        }
         let mut entries: Vec<_> = read_index(path, table)?.into_iter().collect();
         entries.sort_unstable_by_key(|(_, offset)| *offset);
         if entries
@@ -305,7 +302,7 @@ pub fn load_graph(
                 }
                 let (reader, size) = dump.as_mut().unwrap();
                 reader.seek(SeekFrom::Start(*offset))?;
-                let frame = read_frame(reader, &graph.manifest, profile, *offset, *size, table)?;
+                let frame = read_frame(reader, &graph.manifest, *offset, *size, table)?;
                 let next = entries.get(position + 1).map_or(*size, |entry| entry.1);
                 if hex::encode(frame.hash) != *hash || frame.next != next {
                     return Err(invalid(format!(

@@ -558,11 +558,18 @@ def check_primitive_boundaries(client, snapshot):
     registry = json.loads((DRAFT / "src/server/primitive_contracts.json").read_text())["contracts"]
     wrappers = json.loads((DRAFT / "packages/builtin/functions.json").read_text())
     assert {row["implementation_hash"]: row["primitive"] for row in boundaries} == {
-        row["implHash"]: registry[row["implHash"]]["primitive"]
+        row["implHash"]: re.search(r"\bbuiltin__\w+", row["canonicalBody"])[0]
         for row in wrappers if "builtin__" in row["canonicalBody"]
     }
     for row in boundaries:
-        assert row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"], row
+        assert row["status"] == "ASSUMED", row
+        if row["implementation_hash"] in registry:
+            assert row["primitive_contract"]["outcomes"], row
+        elif row["primitive"].startswith("builtin__libc_errno_"):
+            assert row["primitive_contract"]["operation"] == row["primitive"].removeprefix("builtin__"), row
+        else:
+            assert row["primitive"] in {"builtin__thread_pthread_create", "builtin__thread_pthread_join"}, row
+            assert row["primitive_contract"]["profile"] == "llmlang.hosted-linux-thread/v1", row
         assert row["target"] == {"arch": "x86_64", "os": "linux"}, row
         assert re.fullmatch(r"sha256:[0-9a-f]{64}", row["primitive_contract_hash"]), row
     trap = next(row for row in boundaries if row["primitive"] == "builtin__trap")
@@ -639,7 +646,7 @@ def check_committed_library(client, executable, root):
     final_report = read_object(client, f"{workspace_uri}/verification/{applied['revision']}")
     assert final_report["report"]["report"]["reused_checks"] == 1, final_report
     package = Path(committed["package_path"])
-    assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v11"
+    assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v15"
     assert all("profile" not in row and "typedSignature" not in row for row in json.loads((package / "contracts.json").read_text()))
     runs = json.loads((package / "verification_runs.json").read_text())
     obligations = json.loads((package / "verification_obligations.json").read_text())
@@ -939,7 +946,7 @@ def check_floating_contracts(client, state):
                 f"bits(a) == {two:#x} and bits(b) == {one:#x}")
     declare("scalar_answer", "() -> I64", "{ return 42; }", "result == 42")
 
-    workspace = client.call("create_package", {"name": "floating", "language_version": "1.5.7.0.0"})
+    workspace = client.call("create_package", {"name": "floating", "language_version": "2.5.8.1.1"})
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "float-proof", operations))
     preview = client.call("verify_workspace", scope(edited))["report"]
     assert preview["ok"] and preview["report"]["status"] == "PARTIALLY_VERIFIED", preview
@@ -1015,7 +1022,7 @@ def check_floating_contracts(client, state):
     ), succeeds=False)
     assert rejected["code"] == "ValidationFailed", rejected
 
-    workspace = client.call("create_package", {"name": "floating", "language_version": "1.5.7.0.0"})
+    workspace = client.call("create_package", {"name": "floating", "language_version": "2.5.8.1.1"})
     operations = [{"op": "set_version", "version": "3", "expected_version": None}]
     declare("unknown_math", "(x: F32) -> F32", "{ let mut value = x; value = x; value }",
             "is_finite(result)", "x == 4")
@@ -1035,7 +1042,7 @@ def check_floating_contracts(client, state):
 
 
 def check_f80(client, root):
-    version = "1.5.7.0.0"
+    version = "2.5.8.1.1"
     workspace = client.call("create_package", {"name": "extended", "language_version": version})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
@@ -1161,7 +1168,7 @@ fn main() {
 
 
 def check_f80_integer(client, executable, root, state):
-    workspace = client.call("create_package", {"name": "integral", "language_version": "1.5.7.0.0"})
+    workspace = client.call("create_package", {"name": "integral", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
     for name in ("builtin", "libm"):
@@ -1277,7 +1284,7 @@ fn main() {
 def check_floating_calls(client):
     primitives = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     dependency = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
-    workspace = client.call("create_package", {"name": "floatcalls", "language_version": "1.5.7.0.0"})
+    workspace = client.call("create_package", {"name": "floatcalls", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
     first = client.call("apply_change_set", apply_request(workspace_id, 0, "sqrt-provider", [
         {"op": "set_version", "version": "1", "expected_version": None},
@@ -1294,11 +1301,11 @@ def check_floating_calls(client):
     ]))
     callee, required = (first["identities"][name] for name in ("root", "root_contract"))
     for key, source, message in [
-        ("method-bypass", "{ input.sqrt() }", "unsupported LLMLang method"),
-        ("raw-method-bypass", "{ input.r#sqrt() }", "unsupported LLMLang method"),
+        ("method-bypass", "{ input.sqrt() }", "requires a known record receiver type"),
+        ("raw-method-bypass", "{ input.r#sqrt() }", "requires a known record receiver type"),
         ("function-value-bypass", "{ let operation = f32::sqrt; input }", "qualified value path"),
-        ("undeclared-method", "{ input.recip() }", "unsupported LLMLang method"),
-        ("wrong-method-arity", "{ input.to_bits(0) }", "unsupported LLMLang method"),
+        ("undeclared-method", "{ input.recip() }", "requires a known record receiver type"),
+        ("wrong-method-arity", "{ input.to_bits(0) }", "requires a known record receiver type"),
         ("old-constructor", "{ F32::from_bits(0u32) }", "has no interface"),
         ("wrong-builtin-arity", "{ builtin::to_bits_f32(input, 0) }", "wrong builtin argument count"),
         ("wrong-library-arity", "{ libm::abs_f32(input, 0) }", "wrong native argument count"),

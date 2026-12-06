@@ -1,11 +1,14 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.3.5` for LLMLang `1.5.7.0.0`.
-It defines 92 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.4.0` for LLMLang `2.5.8.1.1`.
+It defines 97 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, and checked integers.
 It is the package allowed to reference compiler primitives whose names start with
 `builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)
+
+The Linux x86-64 interfaces include the three errno slot operations and
+the two pthread entry points used by [libc](../libc/README.md).
 
 The full interface list is in [`interfaces.json`](interfaces.json). Generic
 signatures declare type variables and their bounds. Floating-point interfaces
@@ -31,8 +34,8 @@ option, and result helpers.
 | `builtin.sockaddr_in_loopback` | `builtin__sockaddr_in_loopback` | Constructs a Linux IPv4 loopback address with a port supplied in host byte order. |
 | `builtin.sockaddr_in_size` | `builtin__size_of` specialized to `sockaddr_in` | Returns the size of `sockaddr_in` for the native ABI. |
 
-The raw `builtin.syscall` binding specifies `arch: "x86_64", os: "linux"`. The other
-interfaces have portable bindings. Import this package before its consumers.
+The raw `builtin.syscall` binding, hosted file bindings, and libc runtime
+bindings target Linux x86-64. Import this package before its consumers.
 
 The `F80` conversions use `from_<format>_f80` and `to_<format>_f80`.
 Supported suffixes are `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`.

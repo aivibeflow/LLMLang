@@ -59,7 +59,7 @@ participates in the record's structural identity and derived layout.
 
 ### Persistence
 
-Repository profile `llmlang.spg.tables.v14` writes constants to
+Repository profile `llmlang.spg.tables.v15` writes constants to
 `constants.dump` and `constants.index.json` using the existing record and
 index framing. The typed Protobuf representation stores one declaration
 arm per row. Scalar type identifiers use stable numbers, and integer
@@ -89,21 +89,9 @@ enum names. The 64-bit values appear as decimal strings. MCP and graph
 operations continue to expose the logical `kind`, `type`, `value`,
 `copy_policy`, and `variants` form described above.
 
-The loader still accepts profile `llmlang.spg.tables.v13`. That profile
-uses `LegacyConstantRecord` with the same hash and name fields at 2 and
-3 and a repository-local `llmlang.spg.storage.v7.Value` declaration at
-4. Resaving a constants package selects v14. The physical manifest
-profile, record bytes, debug text, and index offsets can change.
-The decoded logical row, its `constant_hash`, its Content Hash, exact
-references, and the package snapshot ID remain the same. A v14 package
-requires a reader that supports that profile.
-
-Both constants profiles include the exports dump and index, including
-an empty pair when there are no exports. Packages with no constants save
-in v12 when they contain native exports and v11 otherwise. Profiles
-v11 and v12 load with an empty in-memory constants table and keep
-their existing physical format. Repository profile selection is
-independent of the language edition.
+Profile v15 includes both the constants and exports dump and index files,
+including an empty pair for a table with no rows. Repository profile
+selection is independent of the language edition.
 
 ### Native representation
 

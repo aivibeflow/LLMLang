@@ -11,15 +11,6 @@ pub(super) enum Operation {
 }
 
 impl Operation {
-    pub fn from_name(name: &str) -> Option<Self> {
-        match name {
-            "resource::acquire" => Some(Self::Acquire),
-            "resource::get" => Some(Self::Get),
-            "resource::release" => Some(Self::Release),
-            _ => None,
-        }
-    }
-
     pub fn validate(self, call: &ExprCall) -> Result<()> {
         let expected = if self == Self::Get { 1 } else { 2 };
         if call.args.len() != expected {

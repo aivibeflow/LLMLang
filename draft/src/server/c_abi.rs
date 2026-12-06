@@ -177,7 +177,7 @@ impl<'a> Records<'a> {
             .map(|(index, parameter)| {
                 self.check_type(
                     &parameter["type"],
-                    aliases.and_then(|aliases| aliases.parameters[index]),
+                    aliases.and_then(|aliases| aliases.parameters[index].alias()),
                 )
             })
             .collect::<Result<_>>()?;
@@ -186,7 +186,7 @@ impl<'a> Records<'a> {
         let checked_scalar = scalar_source::supported_signature(self.package, function);
         if function["canonical_body"]
             .as_str()
-            .is_some_and(native::uses_source_primitive)
+            .is_some_and(super::builtin::uses_source_primitive)
         {
             return Err(validation(
                 "source primitive wrappers cannot be exported as C functions",
@@ -542,7 +542,11 @@ pub(super) fn wrap(
             let kind = &parameter["type"];
             let rust_type = native::library_type(&package.manifest.language_version, kind, true)?;
             rust_parameters.push(quote!(#argument: #rust_type));
-            c_parameters.push(format!("{} {argument}", provider.parameters[index]));
+            let c_name = declaration.signature.as_ref()
+                .and_then(|signature| signature.parameters[index].name())
+                .map(str::to_owned)
+                .unwrap_or_else(|| argument.to_string());
+            c_parameters.push(format!("{} {c_name}", provider.parameters[index]));
             arguments.push(argument);
         }
         let result = &signature["result"];
@@ -607,9 +611,9 @@ pub(super) fn wrap(
         .values()
         .filter_map(|export| export.signature.as_ref())
         .flat_map(|signature| {
-            signature.parameters.iter().chain(std::iter::once(&signature.result))
-        })
-        .flatten();
+            signature.parameters.iter().filter_map(|parameter| parameter.alias())
+                .chain(signature.result)
+        });
     if c_aliases.clone().any(|alias| matches!(alias, CTypeAlias::OffT)) {
         header.push_str(
             "_Static_assert(sizeof(off_t) == 8 && _Alignof(off_t) == 8 && (off_t)-1 < 0, \"LLMLang C off_t ABI mismatch\");\n\n"

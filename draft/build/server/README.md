@@ -438,10 +438,9 @@ field can reference an exact enum using a type descriptor such as
 `{"constant_hash":{"local":"read_result"}}` in the same Change Set.
 The workspace reports declarations in `constants`.
 
-Packages with constants write a typed `constants.dump` and its
-`constants.index.json` in repository profile v14. The loader still reads
-v13 packages with the original generic declaration encoding. The physical
-profile leaves MCP declarations and exact identities unchanged.
+Every package includes `constants.dump` and `constants.index.json` in
+repository profile v15. Constants are stored as typed Protobuf rows. MCP
+exposes their logical declarations and exact identities.
 
 ### Hosted C export
 
@@ -464,9 +463,8 @@ The required `declaration` object contains the ABI and symbol strings
 and optionally a C signature. Replacing the export declaration
 preserves the interface identity and the provider binding.
 `remove_export` takes the same interface reference and removes its C
-export. Packages without constants use profile v12 with export rows and
-v11 without them. Packages with constants write v14 and include the
-physical export table even when it is empty.
+export. Repository profile v15 includes the export dump and index even when
+the table is empty.
 
 The hosted profile reserves the `llmlang_c_` prefix for
 exported names to keep them distinct from host runtime symbols.
@@ -617,11 +615,10 @@ pending.
 
 ### Linux libc I/O and errno
 
-Publish the edition `2.5.8.1.1` packages with
-`python3 draft/build/server/libc_packages.py --server PATH --state-dir PATH`.
-This publishes the exact kernel and errno primitives, the
-`syscalls` interfaces, and the `libc` package. The primitive
-declarations are scoped to Linux x86-64.
+Import the checked-in [libc package](../../packages/libc/README.md) and
+its dependencies through MCP. The package uses the registered Linux
+x86-64 `syscalls` catalog for kernel I/O and the `builtin` package
+for `errno` and pthread entry points.
 
 Pin the published `libc` snapshot to call `libc::openat`, `libc::read`,
 `libc::write`, `libc::close`, `libc::dup`, `libc::dup3`,
@@ -1044,7 +1041,7 @@ removes the directory when compilation ends. Executables and libraries go
 under `<state-dir>/artifacts/`. Package directories are read-only during
 import and build.
 
-The checked-in packages use repository profile `llmlang.spg.tables.v11`.
+The checked-in packages use repository profile `llmlang.spg.tables.v15`.
 The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates state
 formats 6 through 11 and returns the old-to-new snapshot ID map. State
 format 12 uses dependency versions. For a standalone server, run

@@ -1,7 +1,11 @@
 //! Lower a package to a temporary Rust translation unit for Linux x86-64.
 
 use super::{
-    atomic, c_abi, host_thread, invalid, libc_io,
+    builtin::{self, atomic, c_pointer_intrinsic, cpu_feature, errno, f80_integer_direction, host_thread,
+        register_asm_name, register_asm_template,
+        source_operation, uses_cpu_supports, uses_source_primitive, uses_vector_conversion,
+        uses_register_asm, vector_conversion, SourceOperation},
+    c_abi, invalid,
     native_methods, native_record,
     obligations::{CallsByCaller, ResolvedCall},
     validation, Package, Path, Result, ServerError, BUILTIN,
@@ -22,47 +26,6 @@ use syn::{
     visit_mut::{self, VisitMut},
     Expr, Item, Type,
 };
-
-pub(super) fn referenced_builtin(source: &str) -> Result<Option<String>> {
-    find_builtin(source, |name| name.starts_with("builtin__"))
-}
-
-pub(super) fn uses_source_primitive(source: &str) -> bool {
-    primitive_references(source).is_ok_and(|names| {
-        names.iter().any(|name| {
-            name.starts_with(atomic::PREFIX) || host_thread::raw_name(name) || name.starts_with(libc_io::PREFIX) || name.strip_prefix("builtin__")
-                .and_then(source_operation)
-                .is_some()
-        })
-    })
-}
-
-pub(super) fn primitive_references(source: &str) -> Result<BTreeSet<String>> {
-    fn collect(tokens: TokenStream, names: &mut BTreeSet<String>) {
-        for token in tokens {
-            match token {
-                TokenTree::Ident(identifier) => {
-                    let spelling = identifier.to_string();
-                    let name = spelling.strip_prefix("r#").unwrap_or(&spelling);
-                    if name.starts_with("builtin__") {
-                        names.insert(name.to_owned());
-                    }
-                }
-                TokenTree::Group(group) => collect(group.stream(), names),
-                _ => {}
-            }
-        }
-    }
-    let mut names = BTreeSet::new();
-    collect(source.parse().map_err(validation)?, &mut names);
-    Ok(names)
-}
-
-fn find_builtin(source: &str, matches: impl Fn(&str) -> bool) -> Result<Option<String>> {
-    Ok(primitive_references(source)?
-        .into_iter()
-        .find(|name| matches(name)))
-}
 
 #[derive(Clone)]
 struct Syscall {
@@ -87,7 +50,7 @@ impl Syscall {
 enum Call {
     Atomic(atomic::Primitive),
     HostThread(host_thread::Primitive),
-    LibcIo(libc_io::Primitive),
+    Errno(errno::Primitive),
     Syscall(Syscall),
     Operation(SourceOperation),
     Source {
@@ -191,8 +154,8 @@ pub(super) fn matches_syscall(
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
     Ok(row.get("c_import").is_some() || is_syscall_wrapper(owner, row)
         || (owner == BUILTIN
-            && find_builtin(row["canonical_body"].as_str().unwrap_or_default(), |name| {
-                name == "builtin__syscall" || name.starts_with(atomic::PREFIX) || host_thread::raw_name(name) || name.starts_with(libc_io::PREFIX)
+            && builtin::find_builtin(row["canonical_body"].as_str().unwrap_or_default(), |name| {
+                name == builtin::SYSCALL || name.starts_with(atomic::PREFIX) || host_thread::raw_name(name) || name.starts_with(errno::PREFIX)
             })?
             .is_some()))
 }
@@ -215,7 +178,7 @@ pub(super) fn associated_structure<'a>(version: &str, owner: &str, name: &'a str
 
 fn identifier(name: &str) -> bool {
     let mut bytes = name.bytes();
-    !name.starts_with("builtin__")
+    !name.starts_with(builtin::PREFIX)
         && bytes
             .next()
             .is_some_and(|byte| byte.is_ascii_alphabetic() || byte == b'_')
@@ -350,96 +313,6 @@ struct SourceCalls<'a> {
     constant_package: Option<&'a Package>,
 }
 
-#[derive(Clone, Copy, Debug)]
-enum Receiver {
-    Value,
-    Shared,
-    Mutable,
-    Slice,
-    MutableSlice,
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct SourceOperation {
-    target: String,
-    receiver: Receiver,
-    arity: usize,
-    needs_std: bool,
-    needs_io: bool,
-    pub floating: bool,
-}
-
-fn io_source_operation(name: &str) -> Option<SourceOperation> {
-    let (operation, arity) = match name {
-        "file_open" => ("open", 2),
-        "file_read" => ("read", 2),
-        "file_write" => ("write", 2),
-        "file_seek" => ("seek", 2),
-        "file_close" => ("close", 1),
-        _ => return None,
-    };
-    Some(SourceOperation {
-        target: format!("llmlang_io::{operation}"),
-        receiver: Receiver::Value,
-        arity,
-        needs_std: true,
-        needs_io: true,
-        floating: false,
-    })
-}
-
-pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
-    use Receiver::{Mutable, MutableSlice, Shared, Slice, Value};
-    if let Some(operation) = io_source_operation(name) {
-        return Some(operation);
-    }
-    let (target, receiver, arity, needs_std) = match name {
-        "len" => ("<[_]>::len", Slice, 0, false),
-        "is_empty" => ("<[_]>::is_empty", Slice, 0, false),
-        "iter" => ("<[_]>::iter", Slice, 0, false),
-        "iter_mut" => ("<[_]>::iter_mut", MutableSlice, 0, false),
-        "to_vec" => ("<[_]>::to_vec", Slice, 0, true),
-        "split" => ("<[u8]>::split", Slice, 1, false),
-        "zip" => ("core::iter::Iterator::zip", Value, 1, false),
-        "filter" => ("core::iter::Iterator::filter", Value, 1, false),
-        "position" => ("core::iter::Iterator::position", Mutable, 1, false),
-        "next" => ("core::iter::Iterator::next", Mutable, 0, false),
-        "join" => ("llmlang_join_args", Shared, 1, true),
-        "extend_from_slice" => ("Vec::extend_from_slice", Mutable, 1, true),
-        "push" => ("LlmlangPush::push", Mutable, 1, true),
-        "push_str" => ("String::push_str", Mutable, 1, true),
-        "to_owned" => ("llmlang_owned_text", Shared, 0, true),
-        "to_string" => ("llmlang_decimal", Value, 0, true),
-        "is_ascii_digit" => ("u8::is_ascii_digit", Shared, 0, false),
-        "unsigned_abs" => ("i64::unsigned_abs", Value, 0, false),
-        "checked_add" => ("LlmlangChecked::checked_add", Shared, 1, false),
-        "checked_sub" => ("LlmlangChecked::checked_sub", Shared, 1, false),
-        "checked_mul" => ("LlmlangChecked::checked_mul", Shared, 1, false),
-        "and_then" => ("Option::and_then", Value, 1, false),
-        "ok" => ("Result::ok", Value, 0, false),
-        _ => return floating_source_operation(name),
-    };
-    Some(SourceOperation {
-        target: target.into(),
-        receiver,
-        arity: arity + 1,
-        needs_std,
-        needs_io: false,
-        floating: false,
-    })
-}
-
-fn f80_integer_direction(name: &str) -> Option<&str> {
-    let (direction, kind) = name.strip_suffix("_f80")?.rsplit_once('_')?;
-    if matches!(direction, "from" | "to" | "try_to")
-        && super::scalar_source::rust_integer(kind).is_some()
-    {
-        Some(direction)
-    } else {
-        None
-    }
-}
-
 pub(super) fn uses_unsafe_source(source: &str) -> bool {
     fn scan(tokens: TokenStream) -> bool {
         tokens.into_iter().any(|token| match token {
@@ -459,15 +332,6 @@ pub(super) fn requires_unsafe_call(version: &str, typed: &Value, row: &Value) ->
             && (typed["result"] == "AbiResult"
                 || llmlang_spg::c_pointer_signature(version, typed)
                 || row["canonical_body"].as_str().is_some_and(uses_unsafe_source)),
-    }
-}
-
-fn c_pointer_intrinsic(name: &str) -> Option<usize> {
-    match name {
-        "c_null" | "c_null_mut" => Some(0),
-        "c_is_null" => Some(1),
-        "c_offset" => Some(2),
-        _ => None,
     }
 }
 
@@ -525,101 +389,6 @@ fn prepared_body(package: &Package, row: &Value, catalog: &Catalog) -> Result<sy
     Ok(body)
 }
 
-const REGISTER_ASM_F16C: &str = "asm_xmm_f16c";
-const REGISTER_ASM_U32: &str = "asm_reg_u32";
-const REGISTER_ASM_U64: &str = "asm_xmm_u64";
-const REGISTER_ASM_V128: &str = "asm_xmm_v128";
-
-fn register_asm_name(name: &str) -> bool {
-    matches!(name, REGISTER_ASM_F16C | REGISTER_ASM_U32 | REGISTER_ASM_U64 | REGISTER_ASM_V128)
-}
-
-fn register_asm_vector_type(template: &str) -> Option<Type> {
-    Some(match template {
-        "paddb {dst}, {src}" | "paddusb {dst}, {src}" | "pshufb {dst}, {src}" => parse_quote!(Vector<u8, 16>),
-        "paddw {dst}, {src}" | "paddsw {dst}, {src}" => parse_quote!(Vector<i16, 8>),
-        "paddd {dst}, {src}" | "pmulld {dst}, {src}"
-        | "unpcklpd {dst}, {src}" | "unpckhpd {dst}, {src}"
-        | "haddpd {dst}, {src}" | "addpd {dst}, {src}" => parse_quote!(Vector<i32, 4>),
-        _ => return None,
-    })
-}
-
-fn uses_named_call(source: &str, spelling: fn(&str) -> bool) -> bool {
-    fn scan(tokens: TokenStream, spelling: fn(&str) -> bool) -> bool {
-        let tokens: Vec<_> = tokens.into_iter().collect();
-        tokens.iter().any(|token| matches!(token, TokenTree::Group(group) if scan(group.stream(), spelling)))
-            || tokens.windows(2).any(|pair| matches!(pair, [TokenTree::Ident(name), TokenTree::Group(args)]
-                if spelling(&name.to_string()) && args.delimiter() == proc_macro2::Delimiter::Parenthesis))
-    }
-    source.parse().is_ok_and(|tokens| scan(tokens, spelling))
-}
-
-pub(super) fn uses_register_asm(source: &str) -> bool {
-    (source.contains("asm_xmm_") || source.contains(REGISTER_ASM_U32)) && uses_named_call(source, register_asm_name)
-}
-
-pub(super) fn uses_cpu_supports(source: &str) -> bool {
-    source.contains("cpu_supports") && uses_named_call(source, |name| name == "cpu_supports")
-}
-
-fn vector_conversion(name: &str) -> Option<syn::Ident> {
-    let method = match name {
-        "vector_from_array" => "from_array",
-        "vector_to_array" => "to_array",
-        _ => return None,
-    };
-    Some(format_ident!("{method}"))
-}
-
-fn uses_vector_conversion(source: &str) -> bool {
-    source.contains("vector_") && uses_named_call(source, |name| vector_conversion(name).is_some())
-}
-
-fn cpu_feature(call: &syn::ExprCall, version: &str) -> Result<Option<syn::Ident>> {
-    if !llmlang_spg::supports_simd(version) || call.args.len() != 1 {
-        return Err(invalid("cpu_supports requires a SIMD edition and one feature name"));
-    }
-    let Some(Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(feature), .. })) = call.args.first() else {
-        return Err(invalid("cpu_supports requires a literal feature name"));
-    };
-    let flag = match feature.value().as_str() {
-        "sse2" => return Ok(None),
-        "sse3" => "SSE3",
-        "ssse3" => "SSSE3",
-        "sse4.1" => "SSE41",
-        "sse4.2" => "SSE42",
-        "sse4a" => "SSE4A",
-        "f16c" => "F16C",
-        _ => return Err(invalid(format!("unknown CPU feature {:?}", feature.value()))),
-    };
-    Ok(Some(syn::Ident::new(flag, feature.span())))
-}
-
-fn register_asm_template(call: &syn::ExprCall, name: &str, version: &str) -> Result<syn::LitStr> {
-    let arity = if name == REGISTER_ASM_F16C { 2 } else { 3 };
-    if !llmlang_spg::supports_simd(version) || call.args.len() != arity {
-        return Err(invalid(format!("{name} requires a SIMD edition, a template and {} operand(s)", arity - 1)));
-    }
-    let Some(Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(template), .. })) = call.args.first() else {
-        return Err(invalid(format!("{name} requires a literal template")));
-    };
-    let template_text = template.value();
-    let supported = if name == REGISTER_ASM_V128 {
-        register_asm_vector_type(&template_text).is_some()
-    } else if name == REGISTER_ASM_F16C {
-        matches!(template_text.as_str(), "vcvtph2ps" | "vcvtps2ph" | "vcvtph2ps; sqrtss; vcvtps2ph")
-    } else if name == REGISTER_ASM_U32 {
-        template_text == "crc32 {dst:e}, {src:e}"
-    } else {
-        matches!(template_text.as_str(), "extrq {dst}, {src}" | "pxor {dst}, {src}")
-    };
-    if !supported {
-        return Err(invalid(format!("unsupported {name} template")));
-    }
-    Ok(template.clone())
-}
-
 pub(super) fn uses_native_operation(source: &str, language_version: &str) -> bool {
     fn scan(tokens: TokenStream, native_interfaces: bool) -> bool {
         let nodes: Vec<_> = tokens.into_iter().collect();
@@ -628,7 +397,7 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
                 || matches!(token, TokenTree::Literal(value) if value.to_string().ends_with("f80"))
                 || native_interfaces && matches!(token, TokenTree::Ident(name)
                     if name == "c_invoke" || name == "CFunction" || c_pointer_intrinsic(&name.to_string()).is_some()
-                        || super::native_region::intrinsic(&name.to_string())
+                        || builtin::region_intrinsic(&name.to_string())
                         || llmlang_spg::c_pointer_constructor(&name.to_string()))
         }) || nodes.windows(4).any(|path| {
             matches!(path, [TokenTree::Ident(owner), TokenTree::Punct(first),
@@ -680,69 +449,6 @@ fn uses_short_circuit(source: &str) -> bool {
     let mut visitor = ShortCircuit::default();
     visitor.visit_block_mut(&mut body);
     visitor.0
-}
-
-pub(super) fn proof_only_float_conversion(row: &Value) -> Result<bool> {
-    let Some(source) = row["canonical_body"].as_str() else {
-        return Ok(false);
-    };
-    Ok(primitive_references(source)?.iter().any(|name| {
-        name.strip_prefix("builtin__")
-            .and_then(f80_integer_direction) == Some("to")
-    }))
-}
-
-fn floating_source_operation(name: &str) -> Option<SourceOperation> {
-    let (method, suffix) = name.rsplit_once('_')?;
-    if suffix == "f80" {
-        if let Some(direction) = f80_integer_direction(name) {
-            return Some(SourceOperation {
-                target: format!("F80::{method}"),
-                receiver: Receiver::Value,
-                arity: 1,
-                needs_std: false,
-                needs_io: false,
-                floating: direction != "try_to",
-            });
-        }
-        let arity = match method {
-            "copysign" => 2,
-            "trunc" | "floor" | "ceil" | "round_ties_even"
-            | "from_f32" | "from_f64" | "from_f16" | "from_e4m3fn" | "from_e5m2"
-            | "to_f32" | "to_f64" | "to_f16" | "to_e4m3fn" | "to_e5m2" => 1,
-            _ => return None,
-        };
-        return Some(SourceOperation {
-            target: format!("F80::{method}"),
-            receiver: Receiver::Value,
-            arity,
-            needs_std: false,
-            needs_io: false,
-            floating: true,
-        });
-    }
-    let (kind, small) = match suffix {
-        "f32" => ("f32", false),
-        "f64" => ("f64", false),
-        "f16" => ("F16", true),
-        "e4m3fn" => ("F8E4M3FN", true),
-        "e5m2" => ("F8E5M2", true),
-        _ => return None,
-    };
-    match (small, method) {
-        (_, "from_bits" | "to_bits" | "abs")
-        | (false, "is_finite" | "is_nan")
-        | (true, "from_f64" | "to_f64") => {}
-        _ => return None,
-    }
-    Some(SourceOperation {
-        target: format!("{kind}::{method}"),
-        receiver: Receiver::Value,
-        arity: 1,
-        needs_std: false,
-        needs_io: false,
-        floating: true,
-    })
 }
 
 fn explicit_f80_truncation(expr: &Expr) -> bool {
@@ -1134,7 +840,7 @@ impl VisitMut for SourceCalls<'_> {
             }
             let is_offload = matches!(name.as_str(), "builtin::task_offload_i64" | "builtin::task_offload_libc_i64");
             if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-                && super::native_region::intrinsic(&name)
+                && builtin::region_intrinsic(&name)
             {
                 if let Err(error) = super::native_region::lower(
                     self.package.expect("package native source"), &name, call,
@@ -1163,7 +869,7 @@ impl VisitMut for SourceCalls<'_> {
                 }
                 return;
             }
-            if let Some(operation) = super::native_resource::Operation::from_name(&name) {
+            if let Some(operation) = builtin::resource_intrinsic(&name) {
                 use super::native_resource::{self, Operation};
                 let Some(package) = self.package else {
                     self.error.get_or_insert_with(|| validation("resource contracts require the callable-effects edition"));
@@ -1320,7 +1026,7 @@ impl VisitMut for SourceCalls<'_> {
                     },
                     Some((_, name))
                         if !name.starts_with("builtin::")
-                            && !name.starts_with("builtin__")
+                            && !name.starts_with(builtin::PREFIX)
                             && !self.callable_parameters.contains(&name) =>
                     {
                         self.offload_names.insert(name);
@@ -1399,41 +1105,6 @@ fn io_variant(path: &syn::Path) -> bool {
                 | "IoError::Interrupted" | "IoError::UnexpectedEof" | "IoError::WriteZero"
                 | "IoError::StorageFull" | "IoError::Unsupported" | "IoError::Other"
         )
-}
-
-// Keep the hosted ABI signatures exact at the registered builtin boundary.
-pub(super) fn validate_io_primitive(package: &Package, row: &Value, operation: &str) -> Result<()> {
-    let (signature, arguments) = match operation {
-        "file_open" => (
-            r#"(path: "&Path", options: OpenOptions) -> Result<File,IoError>"#,
-            "path, options",
-        ),
-        "file_read" => (
-            r#"(file: "&mut File", dst: "&mut [U8]") -> Result<ReadOutcome,IoError>"#,
-            "file, dst",
-        ),
-        "file_write" => (
-            r#"(file: "&mut File", src: "&[U8]") -> Result<U64,IoError>"#,
-            "file, src",
-        ),
-        "file_seek" => (
-            r#"(file: "&mut File", from: SeekFrom) -> Result<U64,IoError>"#,
-            "file, from",
-        ),
-        "file_close" => ("(file: File) -> Result<Unit,IoError>", "file"),
-        _ => return Ok(()),
-    };
-    let source = format!("{{ builtin__{operation}({arguments}) }}");
-    let typed = package.function_signature(row).map_err(validation)?.typed;
-    if row["canonical_body"] != source
-        || llmlang_spg::target_scope(row).map_err(validation)? != LINUX_X86_64
-        || llmlang_spg::function_signature_text(&typed).map_err(validation)? != signature
-    {
-        return Err(validation(
-            "hosted I/O builtin requires its exact wrapper and Linux x86-64 scope",
-        ));
-    }
-    Ok(())
 }
 
 fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
@@ -1682,7 +1353,7 @@ fn interface_calls(
     names: BTreeSet<String>, catalog: &Catalog,
 ) -> Result<BTreeMap<String, &InterfaceBinding>> {
     names.into_iter()
-        .filter(|name| !name.starts_with("builtin__"))
+        .filter(|name| !name.starts_with(builtin::PREFIX))
         .map(|name| Ok((name.clone(), interface_call(&name, catalog)?)))
         .collect()
 }
@@ -1798,7 +1469,7 @@ fn resolve_source(
         }
     }
     for awaited in &source.awaited_names {
-        if !source.names.contains(awaited) || awaited.starts_with("builtin__") {
+        if !source.names.contains(awaited) || awaited.starts_with(builtin::PREFIX) {
             return Err(validation("await requires an async computation"));
         }
     }
@@ -1834,7 +1505,7 @@ fn resolve_source(
                         host_thread::primitive(package, callee, target)?
                             .is_some_and(|primitive| primitive.name == name)
                     }
-                    "libc_errno_get" | "libc_errno_set" => libc_io::primitive(package, callee, target)?
+                    "libc_errno_get" | "libc_errno_set" => errno::primitive(package, callee, target)?
                         .is_some_and(|primitive| primitive.name == name),
                     _ => false,
                 };
@@ -1899,13 +1570,13 @@ fn resolve_source(
         } else if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
             && namespace == BUILTIN && name.starts_with("libc_")
         {
-            let primitive = libc_io::primitive(package, callee, target)?
+            let primitive = errno::primitive(package, callee, target)?
                 .filter(|primitive| primitive.name == name)
                 .ok_or_else(|| validation(format!("{source_name} requires its exact libc primitive")))?;
             if source.arities[&source_name].iter().any(|count| *count != primitive.arity()) {
                 return Err(validation(format!("{source_name}: wrong libc primitive argument count")));
             }
-            Call::LibcIo(primitive)
+            Call::Errno(primitive)
         } else if is_syscall_wrapper(namespace, callee) {
             Call::Syscall(Syscall {
                 owner: namespace.to_owned(),
@@ -2026,7 +1697,6 @@ struct RuntimeRequirements {
     stackful: bool,
     managed_regions: bool,
     libc_errno: bool,
-    libc_raw_io: bool,
     requires_io_types: bool,
     requires_io: bool,
 }
@@ -2036,16 +1706,8 @@ impl RuntimeRequirements {
         !self.requires_std
             && !self.host_threads
             && !self.local_tasks
-            && (self.libc_errno || self.libc_raw_io || self.builtins.contains("builtin__syscall"))
-            && self.builtins.iter().all(|name| {
-                matches!(
-                    name.as_str(),
-                    "builtin__syscall"
-                        | "builtin__size_of"
-                        | "builtin__sockaddr_in_loopback"
-                        | "builtin__write_utf8"
-                )
-            })
+            && (self.libc_errno || self.builtins.contains(builtin::SYSCALL))
+            && self.builtins.iter().all(|name| builtin::permits_freestanding(name))
     }
 }
 
@@ -2084,7 +1746,11 @@ impl Lower<'_> {
                 parse_quote!((#arg) as usize)
             }
             "CString" => {
-                if matches!(arg, Expr::MethodCall(call) if call.method == "as_ptr") {
+                // A C ABI adapter can forward an explicit raw pointer without reading
+                // the path. The kernel retains responsibility for reporting EFAULT.
+                let address = matches!(arg, Expr::Cast(cast) if matches!(cast.ty.as_ref(), Type::Ptr(_)))
+                    || matches!(arg, Expr::MethodCall(call) if call.method == "as_ptr");
+                if address {
                     parse_quote!((#arg) as usize)
                 } else {
                     parse_quote!((#arg).as_ptr() as usize)
@@ -2242,7 +1908,7 @@ impl VisitMut for Lower<'_> {
         use super::native_resource::{self, Operation};
         if let Expr::Call(call) = expr {
             if let Expr::Path(path) = call.func.as_ref() {
-                if let Some(operation) = Operation::from_name(&call_spelling(&path.path)) {
+                if let Some(operation) = builtin::resource_intrinsic(&call_spelling(&path.path)) {
                     match operation {
                         Operation::Acquire => {
                             let Expr::Struct(record) = &mut call.args[0] else {
@@ -2326,98 +1992,15 @@ impl VisitMut for Lower<'_> {
             return;
         };
         let name = call_spelling(&callee.path);
-        if let Some(method) = vector_conversion(&name) {
-            let value = &call.args[0];
-            *expr = parse_quote!(Vector::#method(#value));
-            return;
-        }
-        if name == "cpu_supports" {
-            match cpu_feature(call, self.language_version) {
-                Ok(Some(flag)) => *expr = parse_quote!(llmlang_simd::cpu_supports(llmlang_simd::#flag)),
-                Ok(None) => *expr = parse_quote!(true),
+        if let Some(lowered) = builtin::lower_simd(&name, call, self.language_version) {
+            match lowered {
+                Ok(lowered) => *expr = lowered,
                 Err(error) => { self.error.get_or_insert(error); }
             }
             return;
         }
-        if register_asm_name(&name) {
-            let template = match register_asm_template(call, &name, self.language_version) {
-                Ok(template) => template,
-                Err(error) => {
-                    self.error.get_or_insert(error);
-                    return;
-                }
-            };
-            let left = &call.args[1];
-            if name == REGISTER_ASM_F16C {
-                *expr = lower_f16c(&template.value(), left);
-                return;
-            }
-            let right = &call.args[2];
-            if name == REGISTER_ASM_U32 {
-                *expr = parse_quote!({
-                    let (mut dst, src): (u32, u32) = (#left, #right);
-                    unsafe {
-                        core::arch::asm!(
-                            #template,
-                            dst = inout(reg) dst,
-                            src = in(reg) src,
-                            options(pure, nomem, nostack, preserves_flags),
-                        );
-                    }
-                    dst
-                });
-                return;
-            }
-            let instruction = if matches!(template.value().as_str(), "haddpd {dst}, {src}" | "addpd {dst}, {src}") {
-                quote!(
-                    let mut saved = 0u32;
-                    let control = 0x1f80u32;
-                    core::arch::asm!(
-                        "stmxcsr [{saved}]",
-                        "ldmxcsr [{control}]",
-                        #template,
-                        "ldmxcsr [{saved}]",
-                        dst = inout(xmm_reg) dst,
-                        src = in(xmm_reg) src,
-                        saved = in(reg) &mut saved,
-                        control = in(reg) &control,
-                        options(nostack, preserves_flags),
-                    );
-                )
-            } else {
-                quote!(core::arch::asm!(
-                    #template,
-                    dst = inout(xmm_reg) dst,
-                    src = in(xmm_reg) src,
-                    options(nomem, nostack, preserves_flags),
-                );)
-            };
-            if let Some(vector) = register_asm_vector_type(&template.value()) {
-                *expr = parse_quote!({
-                    let (left, right): (#vector, #vector) = (#left, #right);
-                    unsafe {
-                        let mut dst: core::arch::x86_64::__m128i = core::mem::transmute(left);
-                        let src: core::arch::x86_64::__m128i = core::mem::transmute(right);
-                        #instruction
-                        core::mem::transmute::<core::arch::x86_64::__m128i, #vector>(dst)
-                    }
-                });
-            } else {
-                *expr = parse_quote!({
-                    let (left, right): (u64, u64) = (#left, #right);
-                    unsafe {
-                        let mut dst: core::arch::x86_64::__m128i = core::mem::transmute([left, 0u64]);
-                        let src: core::arch::x86_64::__m128i = core::mem::transmute([right, 0u64]);
-                        #instruction
-                        let words: [u64; 2] = core::mem::transmute(dst);
-                        words[0]
-                    }
-                });
-            }
-            return;
-        }
         if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-            if super::native_region::intrinsic(&name) {
+            if builtin::region_intrinsic(&name) {
                 match super::native_region::lower(self.package, &name, call) {
                     Ok(lowered) => {
                         self.requirements.requires_std = true;
@@ -2428,51 +2011,18 @@ impl VisitMut for Lower<'_> {
                 }
                 return;
             }
-            match (name.as_str(), call.args.first()) {
-                ("bind_method", Some(receiver)) => {
-                    let Expr::Closure(closure) = &call.args[1] else {
-                        unreachable!("validated bound method");
-                    };
-                    let mut inputs = closure.inputs.iter();
-                    let capture = inputs.next().expect("bound receiver parameter");
-                    let body = &closure.body;
-                    *expr = parse_quote!(match #receiver { #capture => move |#(#inputs),*| #body });
-                    return;
-                }
-                ("call_bound", Some(method)) => {
-                    let args = call.args.iter().skip(1);
-                    *expr = parse_quote!((#method)(#(#args),*));
-                    return;
-                }
-                ("c_null", None) => { *expr = parse_quote!(core::ptr::null()); return; }
-                ("c_null_mut", None) => { *expr = parse_quote!(core::ptr::null_mut()); return; }
-                ("c_is_null", Some(pointer)) => { *expr = parse_quote!((#pointer).is_null()); return; }
-                ("c_invoke", Some(function)) => {
-                    let args: Vec<_> = call.args.iter().skip(1).collect();
-                    let slots: Vec<_> = (0..args.len()).map(|index| format_ident!("arg_{index}")).collect();
-                    let types: Vec<Type> = slots.iter().map(|_| parse_quote!(_)).collect();
-                    *expr = parse_quote!({
-                        let (function, #(#slots,)*): (Option<unsafe extern "C" fn(#(#types),*) -> _>, #(#types,)*) =
-                            (#function, #(#args,)*);
-                        function.map(|entry| unsafe { entry(#(#slots),*) })
-                    });
-                    return;
-                }
-                ("c_offset", Some(pointer)) => {
-                    let offset = &call.args[1];
-                    *expr = parse_quote!({
-                        let (address, distance): (_, i64) = (#pointer, #offset);
-                        address.offset(distance as isize)
-                    });
-                    return;
-                }
-                _ => {}
+            if let Some(lowered) = builtin::lower_bound_method(&name, call) {
+                *expr = lowered;
+                return;
+            }
+            if let Some(lowered) = builtin::lower_c_pointer(&name, call) {
+                *expr = lowered;
+                return;
             }
         }
-        if let Some(Call::LibcIo(operation)) = self.calls.get(&name) {
+        if let Some(Call::Errno(operation)) = self.calls.get(&name) {
             self.used.insert(name);
-            self.requirements.libc_raw_io |= operation.syscall.is_some();
-            self.requirements.libc_errno |= operation.syscall.is_none();
+            self.requirements.libc_errno = true;
             *expr = operation.lower(&call.args);
             return;
         }
@@ -2585,7 +2135,7 @@ impl VisitMut for Lower<'_> {
             *expr = parse_quote!(unsafe { #func(#(#words),*) });
             return;
         }
-        if let Some(operation) = name.strip_prefix("builtin__").and_then(source_operation) {
+        if let Some(operation) = name.strip_prefix(builtin::PREFIX).and_then(source_operation) {
             if operation.needs_io {
                 self.reject("hosted I/O lowering requires a registered builtin interface binding");
                 return;
@@ -2598,22 +2148,12 @@ impl VisitMut for Lower<'_> {
             *expr = operation.lower(&call.args);
             return;
         }
-        if name.starts_with("builtin__") {
+        if name.starts_with(builtin::PREFIX) {
             self.requirements.builtins.insert(name.clone());
-        }
-        let sqrt_type = match name.as_str() {
-            "builtin__sqrt_f80" => Some("F80"),
-            "builtin__sqrt_f64" => Some("f64"),
-            "builtin__sqrt_f32" => Some("f32"),
-            "builtin__sqrt_f16" => Some("F16"),
-            "builtin__sqrt_e4m3fn" => Some("F8E4M3FN"),
-            "builtin__sqrt_e5m2" => Some("F8E5M2"),
-            _ => None,
-        };
-        if let (Some(kind), 1) = (sqrt_type, call.args.len()) {
-            let kind = format_ident!("{kind}");
-            call.func = Box::new(parse_quote!(#kind::sqrt));
-            return;
+            if let Some(lowered) = builtin::lower_core(&name, &callee.path, &call.args) {
+                *expr = lowered;
+                return;
+            }
         }
         match name.as_str() {
             "Some" | "Ok" | "Err" if call.args.len() == 1 => {}
@@ -2622,105 +2162,10 @@ impl VisitMut for Lower<'_> {
             _ if native_record::variant_arity(self.package, &callee.path) == Some(call.args.len()) => {}
             _ if llmlang_spg::constant::supports(self.language_version)
                 && super::native_constant::variant_arity(self.package, &callee.path) == Some(call.args.len()) => {}
-            "builtin__size_of" if call.args.is_empty() => {
-                let generics = &callee.path.segments.last().unwrap().arguments;
-                call.func = Box::new(parse_quote!(core::mem::size_of #generics));
-            }
-            "builtin__trap" if call.args.is_empty() => {
-                *expr = parse_quote!(std::process::abort());
-            }
-            "builtin__cstring_from_bytes" if call.args.len() == 1 => {
-                let arg = &call.args[0];
-                *expr = parse_quote!(CString::new(#arg));
-            }
-            "builtin__errno_message" if call.args.len() == 1 => {
-                call.func = Box::new(parse_quote!(errno_message));
-            }
-            "builtin__sockaddr_in_loopback" if call.args.len() == 1 => {
-                call.func = Box::new(parse_quote!(sockaddr_in::loopback));
-            }
-            "builtin__syscall" if call.args.len() == 7 => {
-                let mut args = call.args.iter();
-                let number = args.next().unwrap();
-                *expr = parse_quote!(unsafe { invoke_syscall(#number, [#(#args),*]) });
-            }
-            "builtin__write_utf8" if call.args.len() == 2 => {
-                call.func = Box::new(parse_quote!(write_utf8));
-            }
             _ => self.reject(format!(
                 "call is outside the native profile or has no pin: {name}"
             )),
         }
-    }
-}
-
-// The LLMLang callers handle NaNs by bits before entering these templates.
-fn lower_f16c(template: &str, operand: &Expr) -> Expr {
-    if template == "vcvtph2ps" {
-        return parse_quote!({
-            let operand: F16 = #operand;
-            let bits = u32::from(operand.to_bits());
-            let result: f32;
-            unsafe {
-                core::arch::asm!(
-                    "vmovd {result}, {bits:e}",
-                    "vcvtph2ps {result}, {result}",
-                    result = out(xmm_reg) result,
-                    bits = in(reg) bits,
-                    options(nomem, nostack, preserves_flags),
-                );
-            }
-            result
-        });
-    }
-    let (setup, operation) = if template == "vcvtps2ph" {
-        (quote!(let input: f32 = #operand;), quote!("vcvtps2ph {input}, {input}, 0",))
-    } else {
-        (
-            quote!(let input = f32::from_bits(u32::from(F16::to_bits(#operand)));),
-            quote!(
-                "vcvtph2ps {input}, {input}",
-                "sqrtss {input}, {input}",
-                "vcvtps2ph {input}, {input}, 0",
-            ),
-        )
-    };
-    parse_quote!({
-        #setup
-        let mut saved = 0u32;
-        let control = 0x1f80u32;
-        let result: u32;
-        unsafe {
-            core::arch::asm!(
-                "stmxcsr [{saved}]",
-                "ldmxcsr [{control}]",
-                #operation
-                "vmovd {result:e}, {input}",
-                "ldmxcsr [{saved}]",
-                input = inout(xmm_reg) input => _,
-                result = out(reg) result,
-                saved = in(reg) &mut saved,
-                control = in(reg) &control,
-                options(nostack, preserves_flags),
-            );
-        }
-        F16::from_bits(result as u16)
-    })
-}
-
-impl SourceOperation {
-    fn lower(&self, args: &syn::punctuated::Punctuated<Expr, syn::Token![,]>) -> Expr {
-        let target: Expr = syn::parse_str(&self.target).expect("valid compiler operation");
-        let mut args = args.iter();
-        let receiver = args.next().expect("primitive arity was checked");
-        let receiver = match self.receiver {
-            Receiver::Value => quote!(#receiver),
-            Receiver::Shared => quote!(&(#receiver)),
-            Receiver::Mutable => quote!(&mut (#receiver)),
-            Receiver::Slice => quote!(&(#receiver)[..]),
-            Receiver::MutableSlice => quote!(&mut (#receiver)[..]),
-        };
-        parse_quote!(#target(#receiver #(, #args)*))
     }
 }
 
@@ -2784,7 +2229,7 @@ fn lower_body(
     }
     for call in calls.into_values() {
         match call {
-            Call::Operation(_) | Call::Atomic(_) | Call::HostThread(_) | Call::LibcIo(_) => {}
+            Call::Operation(_) | Call::Atomic(_) | Call::HostThread(_) | Call::Errno(_) => {}
             Call::Syscall(call) => {
                 syscalls.insert(call.symbol(), call);
             }
@@ -3176,7 +2621,7 @@ pub(super) fn lower(
         let signature = signature.typed;
         if atomic::primitive(package, row, target)?.is_some()
             || host_thread::primitive(package, row, target)?.is_some()
-            || libc_io::primitive(package, row, target)?.is_some()
+            || errno::primitive(package, row, target)?.is_some()
         {
             continue;
         }
@@ -3697,11 +3142,11 @@ mod tests {
     #[test]
     fn builtin_references_ignore_comments_and_literals() {
         assert_eq!(
-            referenced_builtin(r#"{ /* builtin__trap() */ let name = "builtin__trap"; }"#).unwrap(),
+            builtin::referenced_builtin(r#"{ /* builtin__trap() */ let name = "builtin__trap"; }"#).unwrap(),
             None,
         );
         assert_eq!(
-            referenced_builtin("{ wrapper::<u32>(qualified::r#builtin__size_of::<u32>()); }")
+            builtin::referenced_builtin("{ wrapper::<u32>(qualified::r#builtin__size_of::<u32>()); }")
                 .unwrap()
                 .as_deref(),
             Some("builtin__size_of"),

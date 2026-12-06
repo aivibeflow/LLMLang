@@ -9,10 +9,10 @@ from mcp_client import connect
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.2"
+VERSION = "0.9.3"
 DEPENDENCIES = {
-    "builtin": "0.3.5",
-    "syscalls": "v6.12-6",
+    "builtin": "0.4.0",
+    "syscalls": "v6.12-7",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}

@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from libc_packages import EDITION, publish
+from libc_fixtures import EDITION, load_libc
 from associated_operations_target import borrow, publish_as
 from c_import_target import binding, declaration, file_digest, make_archive
 from local_tasks_target import bind, function
@@ -17,7 +17,7 @@ def check_blocking_offload(executable, root):
     with step("command", "compile-blocking-offload-c"):
         archive = make_archive(root, "blocking_offload", source.read_text(), "-pthread", "-O2")
     with server(executable, root / "offload-author") as client:
-        packages = publish(client.call, blocking_offload=True)
+        packages = load_libc(client.call, blocking_offload=True)
         builtin = packages["builtin"]
         workspace = client.call("create_package", {"name": "blocking_offload", "language_version": EDITION})
         frame = "blocking_offload.OffloadFrame"

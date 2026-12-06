@@ -18,7 +18,16 @@ struct Registry {
     assumptions: Vec<Environment>,
     abi_call_sources: Vec<String>,
     abi_error_sources: Vec<String>,
+    #[serde(default)]
+    legacy_builtin_implementations: BTreeMap<String, String>,
     wrappers: BTreeMap<String, Entry>,
+}
+
+impl Registry {
+    fn matches_builtin(&self, current: &str, resolved: &str) -> bool {
+        current == resolved
+            || self.legacy_builtin_implementations.get(current).is_some_and(|legacy| legacy == resolved)
+    }
 }
 
 #[derive(Deserialize, Serialize)]
@@ -394,14 +403,15 @@ pub(super) fn resource_boundary(
         Operation::Get => return Ok(()),
     };
     let implementation = row["impl_hash"].as_str().unwrap_or_default();
+    let registry = registry()?;
     if target == native::LINUX_X86_64
         && native::matches_syscall(package, row, name, number)?
-        && matches!(registry()?.wrappers.get(implementation), Some(Entry::Recorded {
+        && matches!(registry.wrappers.get(implementation), Some(Entry::Recorded {
             syscall, number: recorded_number, provided_contract_hash,
             primitive_implementation_hash, outcome, effects, ..
         }) if syscall == name && *recorded_number == number
             && row["provided_contract_hash"] == provided_contract_hash.as_str()
-            && primitive_implementation_hash == primitive
+            && registry.matches_builtin(primitive_implementation_hash, primitive)
             && match operation {
                 Operation::Acquire => matches!(outcome,
                     Outcome::ValueRange { min_success: 0, max_success: 2147483647,
@@ -519,9 +529,10 @@ fn resolve_with_registry<'a>(
                     primitives.rows.iter().find(|primitive| {
                         primitive["status"] == "ASSUMED"
                             && primitive["primitive"] == kind
-                            && primitive["implementation_hash"] == implementation
+                            && primitive["implementation_hash"].as_str()
+                                .is_some_and(|resolved| registry.matches_builtin(implementation, resolved))
                             && calls.iter().any(|call| {
-                                call["callee_impl_hash"] == implementation
+                                call["callee_impl_hash"] == primitive["implementation_hash"]
                                     && call["caller_required_contract_hash"]
                                         == primitive["contract_hash"]
                             })
@@ -961,6 +972,7 @@ mod tests {
                     assumptions: serde_json::from_value(json!(registry.assumptions)).unwrap(),
                     abi_call_sources: registry.abi_call_sources.clone(),
                     abi_error_sources: registry.abi_error_sources.clone(),
+                    legacy_builtin_implementations: registry.legacy_builtin_implementations.clone(),
                     wrappers: BTreeMap::from([(id.clone(), entry)]),
                 };
                 resolve_with_registry(&package, &reachable, &wrappers, &primitives, &selected)

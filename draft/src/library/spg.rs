@@ -3,7 +3,7 @@
 mod c_abi;
 mod atomic_type;
 pub use atomic_type::{atomic_lane, atomic_type, is_atomic_constructor, AtomicLane, AtomicType};
-pub use c_abi::{c_function_type, is_c_indirect_type, c_pointer_constructor, c_pointer_signature, c_pointer_type, c_scalar_type, CExport, CImport, CImportLinkage, CTypeAlias, CSignature, Padding, RecordLayout, LINUX_X86_64_C_ABI};
+pub use c_abi::{c_function_type, is_c_indirect_type, c_pointer_constructor, c_pointer_signature, c_pointer_type, c_scalar_type, CExport, CImport, CImportLinkage, CParameter, CTypeAlias, CSignature, NamedCParameter, Padding, RecordLayout, LINUX_X86_64_C_ABI};
 pub use c_abi::CTypeAlias as CIntegerAlias;
 pub mod structure;
 pub mod constant;
@@ -57,51 +57,7 @@ pub const TABLES: [&str; 15] = [
     "versions",
 ];
 
-const PROFILE: &str = "llmlang.spg.tables.v11";
-const EXPORT_PROFILE: &str = "llmlang.spg.tables.v12";
-const LEGACY_CONSTANT_PROFILE: &str = "llmlang.spg.tables.v13";
-const CONSTANT_PROFILE: &str = "llmlang.spg.tables.v14";
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum RepositoryProfile {
-    Core,
-    Exports,
-    LegacyConstants,
-    Constants,
-}
-
-impl RepositoryProfile {
-    fn parse(name: &str) -> Result<Self> {
-        match name {
-            PROFILE => Ok(Self::Core),
-            EXPORT_PROFILE => Ok(Self::Exports),
-            LEGACY_CONSTANT_PROFILE => Ok(Self::LegacyConstants),
-            CONSTANT_PROFILE => Ok(Self::Constants),
-            _ => Err(invalid("unsupported repository profile")),
-        }
-    }
-
-    fn name(self) -> &'static str {
-        match self {
-            Self::Core => PROFILE,
-            Self::Exports => EXPORT_PROFILE,
-            Self::LegacyConstants => LEGACY_CONSTANT_PROFILE,
-            Self::Constants => CONSTANT_PROFILE,
-        }
-    }
-
-    fn stores(self, table: &str) -> bool {
-        match table {
-            "exports" => self != Self::Core,
-            "constants" => matches!(self, Self::LegacyConstants | Self::Constants),
-            _ => true,
-        }
-    }
-
-    fn legacy_constant(self, table: &str) -> bool {
-        self == Self::LegacyConstants && table == "constants"
-    }
-}
+const PROFILE: &str = "llmlang.spg.tables.v15";
 const MANIFEST: &str = "manifest.json";
 const MAGIC: &[u8; 8] = b"LLSPG\x0b\r\n";
 const HEADER: u64 = 40;
@@ -261,24 +217,18 @@ struct PackageManifest {
     dependencies: BTreeMap<String, String>,
 }
 
-fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, RepositoryProfile)> {
+fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<Manifest> {
     let manifest: PackageManifest = serde_json::from_slice(&read_metadata(&path.join(MANIFEST))?)?;
-    let profile = RepositoryProfile::parse(&manifest.profile)?;
+    if manifest.profile != PROFILE {
+        return Err(invalid(format!("unsupported repository profile {}; expected {PROFILE}", manifest.profile)));
+    }
     let result = Manifest {
         language_version: manifest.language_version,
         language_component_registry_digest: manifest.language_component_registry_digest,
         dependencies: manifest.dependencies,
     };
     check_manifest(&result, supported_versions)?;
-    for (table, required) in [("exports", "v12–v14"), ("constants", "v13 or v14")] {
-        if !profile.stores(table)
-            && (dump_path(path, table).symlink_metadata().is_ok()
-                || index_path(path, table).symlink_metadata().is_ok())
-        {
-            return Err(invalid(format!("{table} require the {required} repository profile")));
-        }
-    }
-    Ok((result, profile))
+    Ok(result)
 }
 
 /// Write a complete package and publish it at a new directory.
@@ -291,15 +241,8 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
     }
     check_local_rows(package)?;
     let staging = stage(path)?;
-    let profile = if !package.tables["constants"].is_empty() {
-        RepositoryProfile::Constants
-    } else if !package.tables["exports"].is_empty() {
-        RepositoryProfile::Exports
-    } else {
-        RepositoryProfile::Core
-    };
     let manifest = PackageManifest {
-        profile: profile.name().into(),
+        profile: PROFILE.into(),
         language_version: package.manifest.language_version.clone(),
         language_component_registry_digest: package
             .manifest
@@ -309,9 +252,6 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
     };
     write_json(File::create(staging.path().join(MANIFEST))?, &manifest)?;
     for (table, rows) in &package.tables {
-        if !profile.stores(table) {
-            continue;
-        }
         let mut dump = BufWriter::new(File::create(dump_path(staging.path(), table))?);
         dump.write_all(MAGIC)?;
         let mut index = Index::new();
@@ -344,7 +284,7 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
 
 /// Read all records and verify that every index describes its companion dump.
 pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) -> Result<Package> {
-    let (manifest, profile) = read_manifest(path, supported_versions)?;
+    let manifest = read_manifest(path, supported_versions)?;
     let text = if options.write_text_dump {
         let destination = options
             .text_dump_dir
@@ -361,10 +301,6 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     };
     let mut tables = Tables::new();
     for table in TABLES {
-        if !profile.stores(table) {
-            tables.insert(table.into(), Rows::new());
-            continue;
-        }
         let expected = read_index(path, table)?;
         let mut rows = Rows::new();
         let mut output = TextDump::open(
@@ -372,7 +308,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
             table,
             text.is_some(),
         )?;
-        let observed = scan(path, &manifest, profile, table, |frame| {
+        let observed = scan(path, &manifest, table, |frame| {
             output.record(&frame.record)?;
             rows.insert(frame.key, frame.row);
             Ok(())
@@ -423,13 +359,10 @@ fn check_local_rows(package: &Package) -> Result<()> {
 
 /// Rebuild a table index from a fully verified dump and replace it atomically.
 pub fn rebuild_index(path: &Path, supported_versions: &[&str], table: &str) -> Result<Index> {
-    let (manifest, profile) = read_manifest(path, supported_versions)?;
+    let manifest = read_manifest(path, supported_versions)?;
     check_table(table)?;
-    if !profile.stores(table) {
-        return Err(invalid(format!("the repository profile has no {table} table")));
-    }
     let mut constant_names = std::collections::BTreeSet::new();
-    let index = scan(path, &manifest, profile, table, |frame| {
+    let index = scan(path, &manifest, table, |frame| {
         if table == "constants" {
             let name = frame.row["name"].as_str().expect("validated constant name");
             if !constant_names.insert(name.to_owned()) {
@@ -451,23 +384,16 @@ pub fn load_record(
     hash: &str,
     cache: Option<&BTreeMap<String, (String, Value)>>,
 ) -> Result<Option<(String, Value)>> {
-    let (manifest, profile) = read_manifest(path, supported_versions)?;
+    let manifest = read_manifest(path, supported_versions)?;
     check_table(table)?;
     check_hash(hash)?;
-    if !profile.stores(table) {
-        return Ok(None);
-    }
     let index = read_index(path, table)?;
     let Some(&offset) = index.get(hash) else {
         return Ok(None);
     };
     if let Some((key, row)) = cache.and_then(|cache| cache.get(hash)) {
         check_semantic_record(&manifest, table, key, row)?;
-        let record = if profile.legacy_constant(table) {
-            Record::new_legacy_constant(key, row)?
-        } else {
-            Record::new(table, key, row)?
-        };
+        let record = Record::new(table, key, row)?;
         let size = record.encode_to_vec().len();
         if size > MAX_RECORD || hex::encode(digest(key, row)?) != hash {
             return Err(invalid(
@@ -480,7 +406,7 @@ pub fn load_record(
     }
     let (mut dump, size) = open_dump(path, table)?;
     dump.seek(SeekFrom::Start(offset))?;
-    let frame = read_frame(&mut dump, &manifest, profile, offset, size, table)?;
+    let frame = read_frame(&mut dump, &manifest, offset, size, table)?;
     if hex::encode(frame.hash) != hash {
         return Err(invalid("indexed offset points to a different record"));
     }
@@ -510,7 +436,6 @@ fn open_dump(path: &Path, table: &str) -> Result<(BufReader<File>, u64)> {
 fn read_frame(
     stream: &mut impl Read,
     manifest: &Manifest,
-    profile: RepositoryProfile,
     offset: u64,
     size: u64,
     table: &str,
@@ -536,11 +461,7 @@ fn read_frame(
     if raw_bytes.len() != raw {
         return Err(invalid("decompressed record size mismatch"));
     }
-    let (record, key, row) = if profile.legacy_constant(table) {
-        Record::parse_legacy_constant(&raw_bytes)?
-    } else {
-        Record::parse(table, &raw_bytes)?
-    };
+    let (record, key, row) = Record::parse(table, &raw_bytes)?;
     check_semantic_record(manifest, table, &key, &row)?;
     if digest(&key, &row)? != hash {
         return Err(invalid("record content hash mismatch"));
@@ -557,7 +478,6 @@ fn read_frame(
 fn scan(
     path: &Path,
     manifest: &Manifest,
-    profile: RepositoryProfile,
     table: &str,
     mut record: impl FnMut(Frame) -> Result<()>,
 ) -> Result<Index> {
@@ -566,7 +486,7 @@ fn scan(
     let mut index = Index::new();
     let mut previous = String::new();
     while offset < size {
-        let frame = read_frame(&mut dump, manifest, profile, offset, size, table)?;
+        let frame = read_frame(&mut dump, manifest, offset, size, table)?;
         if frame.key <= previous {
             return Err(invalid("duplicate or unordered record key"));
         }

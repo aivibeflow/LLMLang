@@ -142,7 +142,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         assert operation["smoke_snapshot_id"] in executables, operation
         backup = Path(operation["backup_path"])
         assert (backup / "state.json").read_text() == old_catalog
-        assert json.loads((managed / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v11"
+        assert json.loads((managed / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v15"
         assert json.loads((managed / "package.json").read_text())["snapshot_id"] == mapped[builtin]
         registry = json.loads((managed / "manifest.json").read_text())["language_component_registry_digest"]
         assert re.fullmatch(r"[0-9a-f]{64}", registry)

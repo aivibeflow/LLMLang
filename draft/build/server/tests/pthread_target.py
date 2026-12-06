@@ -6,7 +6,7 @@ import subprocess
 
 from mcp_e2e import server
 from run_timing import step
-from libc_packages import ERRNO, PTHREAD_CREATE, PTHREAD_JOIN, export, publish_package
+from libc_fixtures import ERRNO, PTHREAD_CREATE, PTHREAD_JOIN, export, publish_package
 
 
 def run_posix_cancellation_control(root, output, optimize):

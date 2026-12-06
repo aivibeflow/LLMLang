@@ -96,20 +96,8 @@ The draft specifies the storage contract and leaves the physical encoding to a
 repository profile. The profile is independent of the language edition.
 Textual SHA-256 digests are exactly 64 lowercase hexadecimal digits.
 
-| Profile | Physical tables |
-| --- | --- |
-| `llmlang.spg.tables.v11` | Thirteen core tables. |
-| `llmlang.spg.tables.v12` | Core tables and `exports`. |
-| `llmlang.spg.tables.v13` | Read-compatible profile with core tables, `exports`, and generic-value `constants`. |
-| `llmlang.spg.tables.v14` | Core tables, `exports`, and typed `constants`. |
-
-Packages with constants save in v14. Other packages save in v12 with
-exports or v11 without them. Profiles that omit exports or constants load
-the corresponding in-memory tables as empty. Constants use one logical row
-per `constant_hash` with a qualified `name` and a tagged
-`canonical_declaration`. In v14, the Protobuf record encodes this as a
-typed literal or enum. Reading v13 and saving v14 preserves the logical
-rows, record Content Hash values, and snapshot identity.
+The reader and writer use `llmlang.spg.tables.v15` for all 15 tables.
+The reader rejects an older profile before opening table files.
 
 - `manifest.json` contains `profile`, `language_version`, `language_component_registry_digest`, and a `dependencies` map from package names to exact versions.
 - Each physical table has a lowercase `<table>.dump` and
@@ -125,9 +113,9 @@ rows, record Content Hash values, and snapshot identity.
   [SPG Protobuf schema](proto/spg.proto), such as `FunctionRecord` for
   `functions.dump` and `VersionRecord` for `versions.dump`. Cargo generates
   these Rust types with Prost and a bundled `protoc`. Columns have explicit
-  field numbers, and other structured fields such as contract signatures use a shared recursive
-  `Value` message. It supports null, bool, signed 64-bit integers, strings,
-  lists, and objects with sorted UTF-8 keys. Nesting depth is limited to 24.
+  field numbers. Structured columns such as exports, state signatures, and
+  layouts use declared messages and closed `oneof` variants. Logical value
+  nesting is limited to 24.
 - Content Hash is SHA-256 over the bytes `llmlang-spg-content/v1\0` followed by
   compact UTF-8 JSON for the record's `content` and `key`, with object keys sorted
   recursively. It is independent of framing and compression.
