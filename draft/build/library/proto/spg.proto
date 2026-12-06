@@ -2,31 +2,6 @@ syntax = "proto3";
 
 package llmlang.spg.storage.v7;
 
-// Fields in an Object are unique and stored in increasing Unicode key order.
-message Object {
-  repeated Field fields = 1;
-}
-
-message Field {
-  string key = 1;
-  Value value = 2;
-}
-
-message List {
-  repeated Value values = 1;
-}
-
-message Value {
-  oneof kind {
-    bool null_value = 1;
-    bool bool_value = 2;
-    sint64 int_value = 3;
-    string string_value = 4;
-    List list_value = 5;
-    Object object_value = 6;
-  }
-}
-
 // Each dump selects one message below by table name.
 message VersionRecord {
   reserved 1;
@@ -44,41 +19,9 @@ message InterfaceRecord {
   optional string public_contract_hash = 4;
 }
 
-message ExportRecord {
-  optional string version_hash = 1;
-  optional string interface_hash = 2;
-  Value declaration = 3;
-}
-
-message FunctionRecord {
-  reserved 1;
-  reserved "key";
-  optional string impl_hash = 2;
-  reserved 3;
-  reserved "typed_signature";
-  optional string function_signature_hash = 6;
-  optional string canonical_body = 4;
-  optional string provided_contract_hash = 5;
-  optional string arch = 7;
-  optional string os = 8;
-  Value c_import = 9;
-}
-
 message FunctionSignatureRecord {
   optional string function_signature_hash = 1;
   optional string function_signature_content = 2;
-}
-
-message ContractRecord {
-  reserved 1;
-  reserved "key";
-  optional string contract_hash = 2;
-  optional string contract_kind = 3;
-  reserved 4, 5, 9;
-  reserved "profile", "typed_signature";
-  Value state_signature = 6;
-  repeated string user_request_texts = 7;
-  repeated Value review_records = 8;
 }
 
 // v14 uses the typed declaration; v13 used LegacyConstantRecord.
@@ -88,14 +31,6 @@ message ConstantRecord {
   optional string constant_hash = 2;
   optional string name = 3;
   ConstantDeclaration canonical_declaration = 5;
-}
-
-message LegacyConstantRecord {
-  reserved 1;
-  reserved "key";
-  optional string constant_hash = 2;
-  optional string name = 3;
-  Value canonical_declaration = 4;
 }
 
 message ConstantDeclaration {
@@ -137,17 +72,6 @@ message ConstantVariant {
   repeated ConstantScalar payload = 2 [packed = true];
 }
 
-message ContractRuleRecord {
-  reserved 1;
-  reserved "key";
-  optional string contract_hash = 2;
-  optional string rule_hash = 3;
-  optional string kind = 4;
-  optional string error_label = 5;
-  Value predicate = 6;
-  Value check_boundary = 7;
-}
-
 message BindingRecord {
   reserved 1;
   reserved "key";
@@ -158,34 +82,6 @@ message BindingRecord {
   reserved "platform";
   optional string arch = 6;
   optional string os = 7;
-}
-
-message StructureRecord {
-  reserved 1;
-  reserved "key";
-  optional string struct_impl_hash = 2;
-  optional string type_hash = 3;
-  optional string contract_hash = 4;
-  Value canonical_declaration = 5;
-}
-
-message StructureTypeRecord {
-  reserved 1;
-  reserved "key";
-  optional string type_hash = 2;
-  optional string identity_hash = 3;
-  optional string aggregate_kind = 4;
-  repeated Value ordered_member_types = 5;
-  reserved 6;
-}
-
-message StructureLayoutRecord {
-  reserved 1;
-  reserved "key";
-  optional string layout_hash = 2;
-  optional string type_hash = 3;
-  Value target_abi_profile = 4;
-  Value layout_descriptor = 5;
 }
 
 message StructureBindingRecord {
@@ -220,4 +116,259 @@ message VerificationRunRecord {
   optional string toolchain_digest = 5;
   optional string evidence_ref = 6;
   optional string checked_at = 7;
+}
+
+// Current declarations for columns that used dynamic objects through profile v14.
+message ExportRecord {
+  optional string version_hash = 1;
+  optional string interface_hash = 2;
+  CExportDeclaration declaration = 3;
+}
+
+message FunctionRecord {
+  reserved 1, 3;
+  reserved "key", "typed_signature";
+  optional string impl_hash = 2;
+  optional string canonical_body = 4;
+  optional string provided_contract_hash = 5;
+  optional string function_signature_hash = 6;
+  optional string arch = 7;
+  optional string os = 8;
+  CImportDeclaration c_import = 9;
+}
+
+message CExportDeclaration {
+  optional string abi = 1;
+  optional string symbol = 2;
+  CSignatureDeclaration signature = 3;
+}
+
+message CImportDeclaration {
+  optional string abi = 1;
+  optional string symbol = 2;
+  optional string linkage = 3;
+  optional string archive_sha256 = 4;
+  CSignatureDeclaration signature = 5;
+}
+
+// An empty slot selects the native type at this position in the signature.
+message CTypeAliasSlot {
+  optional string alias = 1;
+}
+
+message CSignatureDeclaration {
+  repeated CTypeAliasSlot parameters = 1;
+  CTypeAliasSlot result = 2;
+}
+
+message ContractRecord {
+  reserved 1, 4, 5, 9;
+  reserved "key", "profile", "typed_signature";
+  optional string contract_hash = 2;
+  optional string contract_kind = 3;
+  StateSignature state_signature = 6;
+  repeated string user_request_texts = 7;
+  repeated ContractReview review_records = 8;
+}
+
+message ContractReview {
+  optional string decision = 1;
+  optional string reviewer = 2;
+  optional string key_identity = 3;
+  optional string signature = 4;
+  optional string version_hash = 5;
+  optional string packet_digest = 6;
+  optional string packet_bytes = 7;
+}
+
+message StateSignature {
+  repeated StateRole roles = 1;
+  optional string compatibility = 2;
+}
+
+message StateRole {
+  optional string name = 1;
+  StateShape shape = 2;
+}
+
+message StateShape {
+  oneof kind {
+    StateView view = 1;
+    string struct_impl_hash = 2;
+  }
+}
+
+message StateView {
+  repeated StateField fields = 1;
+}
+
+message StateField {
+  repeated string path = 1;
+  MemberType kind = 2;
+}
+
+message ContractRuleRecord {
+  reserved 1;
+  reserved "key";
+  optional string contract_hash = 2;
+  optional string rule_hash = 3;
+  optional string kind = 4;
+  optional string error_label = 5;
+  RulePredicate predicate = 6;
+  optional string check_boundary = 7;
+}
+
+message RulePredicate {
+  oneof kind {
+    bool boolean = 1;
+    string expression = 2;
+    StatePredicate state = 3;
+    ProcessCase process = 4;
+    ConversionCheck conversion = 5;
+  }
+}
+
+message StatePredicate {
+  oneof kind {
+    bool boolean = 1;
+    sint64 integer = 2;
+    StateObservation field = 3;
+    StatePredicate negate = 4;
+    StateBinary binary = 5;
+  }
+}
+
+message StateObservation {
+  optional string role = 1;
+  repeated string path = 2;
+  optional string state = 3;
+}
+
+message StateBinary {
+  optional string operator = 1;
+  StatePredicate left = 2;
+  StatePredicate right = 3;
+}
+
+message ProcessCase {
+  optional string id = 1;
+  repeated string requirements = 2;
+  repeated string args = 3;
+  optional string stdin = 4;
+  optional string stdout_sink = 5;
+  ProcessOutput stdout = 6;
+  ProcessOutput stderr = 7;
+  ProcessExit exit = 8;
+}
+
+// An empty message preserves an explicit null stream expectation in a logical row.
+message ProcessOutput {
+  optional string hex_bytes = 1;
+}
+
+message ProcessExit {
+  oneof kind {
+    uint32 code = 1;
+    bool nonzero = 2;
+  }
+}
+
+message ConversionCheck {
+  optional string binding = 1;
+  optional string level = 2;
+}
+
+message StructureRecord {
+  reserved 1;
+  reserved "key";
+  optional string struct_impl_hash = 2;
+  optional string type_hash = 3;
+  optional string contract_hash = 4;
+  StructureDeclaration canonical_declaration = 5;
+}
+
+message StructureDeclaration {
+  optional string name = 1;
+  repeated StructureField fields = 2;
+  repeated ParentSubobject parents = 3;
+  optional string copy_policy = 4;
+  optional string contract_hash = 5;
+  optional string cleanup = 6;
+  StructureResource resource = 7;
+  StructureVariants variants = 8;
+}
+
+message StructureField {
+  optional string name = 1;
+  MemberType kind = 2;
+}
+
+message ParentSubobject {
+  optional string name = 1;
+  optional string struct_impl_hash = 2;
+}
+
+message StructureResource {
+  optional string field = 1;
+  optional string profile = 2;
+}
+
+message StructureVariants {
+  repeated StructureVariant variants = 1;
+}
+
+message StructureVariant {
+  optional string name = 1;
+  repeated string payload = 2;
+}
+
+message StructureTypeRecord {
+  reserved 1, 6;
+  reserved "key";
+  optional string type_hash = 2;
+  optional string identity_hash = 3;
+  optional string aggregate_kind = 4;
+  repeated MemberType ordered_member_types = 5;
+}
+
+message MemberType {
+  oneof kind {
+    string scalar = 1;
+    string struct_impl_hash = 2;
+    string type_hash = 3;
+    string constant_hash = 4;
+    VariantPayload variant_payload = 5;
+  }
+}
+
+message VariantPayload {
+  repeated string types = 1;
+}
+
+message StructureLayoutRecord {
+  reserved 1;
+  reserved "key";
+  optional string layout_hash = 2;
+  optional string type_hash = 3;
+  TargetAbiProfile target_abi_profile = 4;
+  LayoutDescriptor layout_descriptor = 5;
+}
+
+message TargetAbiProfile {
+  optional string abi = 1;
+  optional uint64 version = 2;
+}
+
+message LayoutDescriptor {
+  repeated uint64 field_offsets = 1;
+  optional uint64 size = 2;
+  optional uint64 alignment = 3;
+  repeated LayoutPadding internal_padding = 4;
+  optional uint64 trailing_padding = 5;
+  optional uint64 array_stride = 6;
+}
+
+message LayoutPadding {
+  optional uint64 offset = 1;
+  optional uint64 size = 2;
 }

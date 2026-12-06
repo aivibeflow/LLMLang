@@ -53,7 +53,7 @@ fn legacy_system_signature_keeps_its_edition_in_linked_graphs() {
 
     let mut stateful_system = system.clone();
     insert(&mut stateful_system, "contracts", CONTRACT, json!({
-        "contract_hash": CONTRACT, "contract_kind": "domain", "state_signature": {},
+        "contract_hash": CONTRACT, "contract_kind": "domain", "state_signature": {"roles": []},
         "user_request_texts": [], "review_records": [],
     }));
     let stateful_path = directory.path().join("stateful-legacy");

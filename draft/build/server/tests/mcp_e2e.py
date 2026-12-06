@@ -646,7 +646,7 @@ def check_committed_library(client, executable, root):
     final_report = read_object(client, f"{workspace_uri}/verification/{applied['revision']}")
     assert final_report["report"]["report"]["reused_checks"] == 1, final_report
     package = Path(committed["package_path"])
-    assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v11"
+    assert json.loads((package / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v15"
     assert all("profile" not in row and "typedSignature" not in row for row in json.loads((package / "contracts.json").read_text()))
     runs = json.loads((package / "verification_runs.json").read_text())
     obligations = json.loads((package / "verification_obligations.json").read_text())

@@ -80,7 +80,7 @@ def author_provider(client, edition):
     snapshot = client.call("commit_workspace", scope(edited))
     package_path = Path(snapshot["package_path"])
     manifest = json.loads((package_path / "manifest.json").read_text())
-    assert manifest["profile"] == "llmlang.spg.tables.v14", manifest
+    assert manifest["profile"] == "llmlang.spg.tables.v15", manifest
     for name in ("constants.dump", "constants.index.json", "exports.dump", "exports.index.json"):
         assert (package_path / name).stat().st_size > 0
     return snapshot, identities
@@ -115,5 +115,5 @@ def author_consumer(client, provider, pins, edition):
         assert f"Constant_{pins[id]}" in main["row"]["canonical_body"], main
     snapshot = client.call("commit_workspace", scope(edited))
     manifest = json.loads((Path(snapshot["package_path"]) / "manifest.json").read_text())
-    assert manifest["profile"] in ("llmlang.spg.tables.v11", "llmlang.spg.tables.v12"), manifest
+    assert manifest["profile"] == "llmlang.spg.tables.v15", manifest
     return snapshot

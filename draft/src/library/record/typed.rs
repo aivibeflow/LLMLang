@@ -1,0 +1,490 @@
+//! Typed SPG columns for the current repository profile.
+
+use super::{invalid, wire, Column, Map, Result, Value};
+use serde_json::json;
+
+fn required(value: Option<&Value>) -> Result<&Value> {
+    value.ok_or_else(|| invalid("missing typed column"))
+}
+
+fn object<'a>(value: Option<&'a Value>, allowed: &[&str]) -> Result<&'a Map<String, Value>> {
+    let fields = required(value)?
+        .as_object()
+        .ok_or_else(|| invalid("expected object column"))?;
+    if let Some(key) = fields.keys().find(|key| !allowed.contains(&key.as_str())) {
+        return Err(invalid(format!("unknown typed column {key}")));
+    }
+    Ok(fields)
+}
+
+macro_rules! message {
+    ($wire:ident { $($field:ident => ($key:literal, $proto:literal, $required:literal)),+ $(,)? }) => {
+        impl Column for wire::$wire {
+            fn read(value: Option<&Value>) -> Result<Self> {
+                let fields = object(value, &[$($key),+])?;
+                Ok(Self {
+                    $($field: {
+                        let value = fields.get($key);
+                        if $required && value.is_none() {
+                            return Err(invalid(concat!("missing typed column ", $key)));
+                        }
+                        Column::read(value)?
+                    }),+
+                })
+            }
+
+            fn logical(&self) -> Result<Option<Value>> {
+                let mut fields = Map::new();
+                $(if let Some(value) = self.$field.logical()? {
+                    fields.insert($key.into(), value);
+                })+
+                Ok(Some(Value::Object(fields)))
+            }
+
+            fn proto_json(&self) -> Option<Value> {
+                let mut fields = Map::new();
+                $(if let Some(value) = self.$field.proto_json() {
+                    fields.insert($proto.into(), value);
+                })+
+                Some(Value::Object(fields))
+            }
+        }
+    }
+}
+
+impl Column for u64 {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        required(value)?
+            .as_u64()
+            .ok_or_else(|| invalid("expected unsigned integer column"))
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        Ok(Some(json!(self)))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        Some(json!(self.to_string()))
+    }
+}
+
+message!(CExportDeclaration {
+    abi => ("abi", "abi", true),
+    symbol => ("symbol", "symbol", true),
+    signature => ("signature", "signature", false),
+});
+message!(CImportDeclaration {
+    abi => ("abi", "abi", true),
+    symbol => ("symbol", "symbol", true),
+    linkage => ("linkage", "linkage", true),
+    archive_sha256 => ("archive_sha256", "archiveSha256", true),
+    signature => ("signature", "signature", false),
+});
+message!(CSignatureDeclaration {
+    parameters => ("parameters", "parameters", true),
+    result => ("result", "result", true),
+});
+
+impl Column for wire::CTypeAliasSlot {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        let value = required(value)?;
+        if value.is_null() {
+            return Ok(Self { alias: None });
+        }
+        serde_json::from_value::<crate::c_abi::CTypeAlias>(value.clone())?;
+        Ok(Self {
+            alias: Some(String::read(Some(value))?),
+        })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        Ok(Some(json!(self.alias)))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        Some(match &self.alias {
+            Some(alias) => json!({"alias": alias}),
+            None => json!({}),
+        })
+    }
+}
+
+message!(ContractReview {
+    decision => ("decision", "decision", true),
+    reviewer => ("reviewer", "reviewer", false),
+    key_identity => ("key_identity", "keyIdentity", false),
+    signature => ("signature", "signature", false),
+    version_hash => ("version_hash", "versionHash", false),
+    packet_digest => ("packet_digest", "packetDigest", false),
+    packet_bytes => ("packet_bytes", "packetBytes", false),
+});
+message!(StateSignature {
+    roles => ("roles", "roles", true),
+    compatibility => ("compatibility", "compatibility", false),
+});
+message!(StateRole {
+    name => ("name", "name", true),
+    shape => ("shape", "shape", true),
+});
+message!(StateView {
+    fields => ("fields", "fields", true),
+});
+message!(StateField {
+    path => ("path", "path", true),
+    kind => ("type", "kind", true),
+});
+
+impl Column for wire::StateShape {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        use wire::state_shape::Kind;
+        let fields = object(value, &["fields", "struct_impl_hash"])?;
+        let kind = match (fields.get("fields"), fields.get("struct_impl_hash")) {
+            (Some(_), None) => Kind::View(wire::StateView::read(value)?),
+            (None, Some(hash)) => Kind::StructImplHash(String::read(Some(hash))?),
+            _ => return Err(invalid("expected exactly one state role shape")),
+        };
+        Ok(Self { kind: Some(kind) })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        use wire::state_shape::Kind;
+        match self.kind.as_ref() {
+            Some(Kind::View(view)) => view.logical(),
+            Some(Kind::StructImplHash(hash)) => Ok(Some(json!({"struct_impl_hash": hash}))),
+            None => Err(invalid("missing state role shape")),
+        }
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        use wire::state_shape::Kind;
+        self.kind.as_ref().map(|kind| match kind {
+            Kind::View(view) => json!({"view": view.proto_json()}),
+            Kind::StructImplHash(hash) => json!({"structImplHash": hash}),
+        })
+    }
+}
+
+message!(StateObservation {
+    role => ("role", "role", true),
+    path => ("path", "path", true),
+    state => ("state", "state", true),
+});
+message!(StateBinary {
+    operator => ("operator", "operator", true),
+    left => ("left", "left", true),
+    right => ("right", "right", true),
+});
+
+fn tagged(value: &Value, op: &str, keys: &[&str]) -> Result<Value> {
+    let fields = object(Some(value), keys)?;
+    if fields.get("op").and_then(Value::as_str) != Some(op) {
+        return Err(invalid("unexpected state predicate operation"));
+    }
+    let mut fields = fields.clone();
+    fields.remove("op");
+    Ok(Value::Object(fields))
+}
+
+impl Column for wire::StatePredicate {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        use wire::state_predicate::Kind;
+        let value = required(value)?;
+        let kind = match value["op"].as_str() {
+            Some("bool") => Kind::Boolean(
+                tagged(value, "bool", &["op", "value"])?["value"]
+                    .as_bool()
+                    .ok_or_else(|| invalid("expected boolean state predicate"))?,
+            ),
+            Some("int") => Kind::Integer(
+                tagged(value, "int", &["op", "value"])?["value"]
+                    .as_i64()
+                    .ok_or_else(|| invalid("expected integer state predicate"))?,
+            ),
+            Some("field") => Kind::Field(wire::StateObservation::read(Some(&tagged(
+                value,
+                "field",
+                &["op", "role", "path", "state"],
+            )?))?),
+            Some("not") => {
+                let fields = tagged(value, "not", &["op", "operand"])?;
+                Kind::Negate(Box::new(Self::read(fields.get("operand"))?))
+            }
+            Some("binary") => {
+                let fields = tagged(value, "binary", &["op", "operator", "left", "right"])?;
+                Kind::Binary(Box::new(wire::StateBinary::read(Some(&fields))?))
+            }
+            _ => return Err(invalid("unknown state predicate operation")),
+        };
+        Ok(Self { kind: Some(kind) })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        use wire::state_predicate::Kind;
+        let (op, mut value) = match self.kind.as_ref() {
+            Some(Kind::Boolean(value)) => ("bool", json!({"value": value})),
+            Some(Kind::Integer(value)) => ("int", json!({"value": value})),
+            Some(Kind::Field(field)) => ("field", required(field.logical()?.as_ref())?.clone()),
+            Some(Kind::Negate(operand)) => ("not", json!({"operand": operand.logical()?})),
+            Some(Kind::Binary(binary)) => ("binary", required(binary.logical()?.as_ref())?.clone()),
+            None => return Err(invalid("missing state predicate kind")),
+        };
+        value["op"] = json!(op);
+        Ok(Some(value))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        use wire::state_predicate::Kind;
+        self.kind.as_ref().map(|kind| match kind {
+            Kind::Boolean(value) => json!({"boolean": value}),
+            Kind::Integer(value) => json!({"integer": value.to_string()}),
+            Kind::Field(field) => json!({"field": field.proto_json()}),
+            Kind::Negate(operand) => json!({"negate": operand.proto_json()}),
+            Kind::Binary(binary) => json!({"binary": binary.proto_json()}),
+        })
+    }
+}
+
+impl<T: Column> Column for Box<T> {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        Ok(Box::new(T::read(value)?))
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        self.as_ref().logical()
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        self.as_ref().proto_json()
+    }
+}
+
+message!(ConversionCheck {
+    binding => ("binding", "binding", true),
+    level => ("level", "level", true),
+});
+message!(ProcessCase {
+    id => ("id", "id", true),
+    requirements => ("requirements", "requirements", true),
+    args => ("args", "args", true),
+    stdin => ("stdin", "stdin", true),
+    stdout_sink => ("stdout_sink", "stdoutSink", true),
+    stdout => ("stdout", "stdout", false),
+    stderr => ("stderr", "stderr", false),
+    exit => ("exit", "exit", true),
+});
+
+impl Column for wire::ProcessOutput {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        let value = required(value)?;
+        let hex_bytes = if value.is_null() {
+            None
+        } else {
+            Some(String::read(Some(value))?)
+        };
+        Ok(Self { hex_bytes })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        Ok(Some(json!(self.hex_bytes)))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        Some(match &self.hex_bytes {
+            Some(bytes) => json!({"hexBytes": bytes}),
+            None => json!({}),
+        })
+    }
+}
+
+impl Column for wire::ProcessExit {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        use wire::process_exit::Kind;
+        let value = required(value)?;
+        let kind = if value.as_str() == Some("nonzero") {
+            Kind::Nonzero(true)
+        } else if let Some(code) = value.as_u64().and_then(|code| u8::try_from(code).ok()) {
+            Kind::Code(code.into())
+        } else {
+            return Err(invalid("invalid process exit expectation"));
+        };
+        Ok(Self { kind: Some(kind) })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        use wire::process_exit::Kind;
+        Ok(Some(match self.kind {
+            Some(Kind::Code(value)) if value <= u8::MAX.into() => json!(value),
+            Some(Kind::Nonzero(true)) => json!("nonzero"),
+            _ => return Err(invalid("invalid process exit expectation")),
+        }))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        use wire::process_exit::Kind;
+        self.kind.as_ref().map(|kind| match kind {
+            Kind::Code(code) => json!({"code": code}),
+            Kind::Nonzero(nonzero) => json!({"nonzero": nonzero}),
+        })
+    }
+}
+
+impl Column for wire::RulePredicate {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        use wire::rule_predicate::Kind;
+        let value = required(value)?;
+        let kind = match value {
+            Value::Bool(value) => Kind::Boolean(*value),
+            Value::String(value) => Kind::Expression(value.clone()),
+            Value::Object(fields) if fields.contains_key("op") => {
+                Kind::State(wire::StatePredicate::read(Some(value))?)
+            }
+            Value::Object(fields) if fields.contains_key("id") => {
+                Kind::Process(wire::ProcessCase::read(Some(value))?)
+            }
+            Value::Object(fields) if fields.contains_key("binding") => {
+                Kind::Conversion(wire::ConversionCheck::read(Some(value))?)
+            }
+            _ => return Err(invalid("unknown typed contract predicate")),
+        };
+        Ok(Self { kind: Some(kind) })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        use wire::rule_predicate::Kind;
+        match self.kind.as_ref() {
+            Some(Kind::Boolean(value)) => Ok(Some(json!(value))),
+            Some(Kind::Expression(value)) => Ok(Some(json!(value))),
+            Some(Kind::State(state)) => state.logical(),
+            Some(Kind::Process(process)) => process.logical(),
+            Some(Kind::Conversion(conversion)) => conversion.logical(),
+            None => Err(invalid("missing typed contract predicate")),
+        }
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        use wire::rule_predicate::Kind;
+        self.kind.as_ref().map(|kind| match kind {
+            Kind::Boolean(value) => json!({"boolean": value}),
+            Kind::Expression(value) => json!({"expression": value}),
+            Kind::State(state) => json!({"state": state.proto_json()}),
+            Kind::Process(process) => json!({"process": process.proto_json()}),
+            Kind::Conversion(conversion) => json!({"conversion": conversion.proto_json()}),
+        })
+    }
+}
+
+message!(StructureDeclaration {
+    name => ("name", "name", true),
+    fields => ("fields", "fields", true),
+    parents => ("parents", "parents", true),
+    copy_policy => ("copy_policy", "copyPolicy", true),
+    contract_hash => ("contract_hash", "contractHash", false),
+    cleanup => ("cleanup", "cleanup", false),
+    resource => ("resource", "resource", false),
+    variants => ("variants", "variants", false),
+});
+message!(StructureField {
+    name => ("name", "name", true),
+    kind => ("type", "kind", true),
+});
+message!(ParentSubobject {
+    name => ("name", "name", true),
+    struct_impl_hash => ("struct_impl_hash", "structImplHash", true),
+});
+message!(StructureResource {
+    field => ("field", "field", true),
+    profile => ("profile", "profile", true),
+});
+message!(StructureVariant {
+    name => ("name", "name", true),
+    payload => ("payload", "payload", true),
+});
+
+impl Column for wire::StructureVariants {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        Ok(Self {
+            variants: Vec::read(value)?,
+        })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        self.variants.logical()
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        Some(
+            self.variants
+                .proto_json()
+                .map_or_else(|| json!({}), |rows| json!({"variants": rows})),
+        )
+    }
+}
+
+impl Column for wire::MemberType {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        use wire::member_type::Kind;
+        let value = required(value)?;
+        let kind = match value {
+            Value::String(kind) => Kind::Scalar(kind.clone()),
+            Value::Array(_) => Kind::VariantPayload(wire::VariantPayload {
+                types: Vec::read(Some(value))?,
+            }),
+            Value::Object(fields) if fields.len() == 1 => {
+                let (key, value) = fields.iter().next().expect("one field");
+                let hash = String::read(Some(value))?;
+                crate::check_hash(&hash)?;
+                match key.as_str() {
+                    "struct_impl_hash" => Kind::StructImplHash(hash),
+                    "type_hash" => Kind::TypeHash(hash),
+                    "constant_hash" => Kind::ConstantHash(hash),
+                    _ => return Err(invalid("unknown structured member type")),
+                }
+            }
+            _ => return Err(invalid("invalid structured member type")),
+        };
+        Ok(Self { kind: Some(kind) })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        use wire::member_type::Kind;
+        Ok(Some(match self.kind.as_ref() {
+            Some(Kind::Scalar(kind)) => json!(kind),
+            Some(Kind::StructImplHash(hash)) => json!({"struct_impl_hash": hash}),
+            Some(Kind::TypeHash(hash)) => json!({"type_hash": hash}),
+            Some(Kind::ConstantHash(hash)) => json!({"constant_hash": hash}),
+            Some(Kind::VariantPayload(payload)) => json!(payload.types),
+            None => return Err(invalid("missing structured member type")),
+        }))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        use wire::member_type::Kind;
+        self.kind.as_ref().map(|kind| match kind {
+            Kind::Scalar(kind) => json!({"scalar": kind}),
+            Kind::StructImplHash(hash) => json!({"structImplHash": hash}),
+            Kind::TypeHash(hash) => json!({"typeHash": hash}),
+            Kind::ConstantHash(hash) => json!({"constantHash": hash}),
+            Kind::VariantPayload(payload) => match payload.types.proto_json() {
+                Some(types) => json!({"variantPayload": {"types": types}}),
+                None => json!({"variantPayload": {}}),
+            },
+        })
+    }
+}
+
+message!(TargetAbiProfile {
+    abi => ("abi", "abi", true),
+    version => ("version", "version", true),
+});
+message!(LayoutDescriptor {
+    field_offsets => ("field_offsets", "fieldOffsets", true),
+    size => ("size", "size", true),
+    alignment => ("alignment", "alignment", true),
+    internal_padding => ("internal_padding", "internalPadding", true),
+    trailing_padding => ("trailing_padding", "trailingPadding", true),
+    array_stride => ("array_stride", "arrayStride", true),
+});
+message!(LayoutPadding {
+    offset => ("offset", "offset", true),
+    size => ("size", "size", true),
+});

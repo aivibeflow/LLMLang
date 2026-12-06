@@ -61,6 +61,7 @@ const PROFILE: &str = "llmlang.spg.tables.v11";
 const EXPORT_PROFILE: &str = "llmlang.spg.tables.v12";
 const LEGACY_CONSTANT_PROFILE: &str = "llmlang.spg.tables.v13";
 const CONSTANT_PROFILE: &str = "llmlang.spg.tables.v14";
+const TYPED_PROFILE: &str = "llmlang.spg.tables.v15";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum RepositoryProfile {
@@ -68,6 +69,7 @@ enum RepositoryProfile {
     Exports,
     LegacyConstants,
     Constants,
+    Typed,
 }
 
 impl RepositoryProfile {
@@ -77,6 +79,7 @@ impl RepositoryProfile {
             EXPORT_PROFILE => Ok(Self::Exports),
             LEGACY_CONSTANT_PROFILE => Ok(Self::LegacyConstants),
             CONSTANT_PROFILE => Ok(Self::Constants),
+            TYPED_PROFILE => Ok(Self::Typed),
             _ => Err(invalid("unsupported repository profile")),
         }
     }
@@ -87,19 +90,30 @@ impl RepositoryProfile {
             Self::Exports => EXPORT_PROFILE,
             Self::LegacyConstants => LEGACY_CONSTANT_PROFILE,
             Self::Constants => CONSTANT_PROFILE,
+            Self::Typed => TYPED_PROFILE,
         }
     }
 
     fn stores(self, table: &str) -> bool {
         match table {
             "exports" => self != Self::Core,
-            "constants" => matches!(self, Self::LegacyConstants | Self::Constants),
+            "constants" => matches!(self, Self::LegacyConstants | Self::Constants | Self::Typed),
             _ => true,
         }
     }
 
-    fn legacy_constant(self, table: &str) -> bool {
-        self == Self::LegacyConstants && table == "constants"
+    fn wire_table(self, table: &str) -> &str {
+        match (self, table) {
+            (Self::LegacyConstants, "constants") => "legacy_constants",
+            (Self::Typed, "exports") => "typed_exports",
+            (Self::Typed, "functions") => "typed_functions",
+            (Self::Typed, "contracts") => "typed_contracts",
+            (Self::Typed, "contract_rules") => "typed_contract_rules",
+            (Self::Typed, "structures") => "typed_structures",
+            (Self::Typed, "structure_types") => "typed_structure_types",
+            (Self::Typed, "structure_layouts") => "typed_structure_layouts",
+            _ => table,
+        }
     }
 }
 const MANIFEST: &str = "manifest.json";
@@ -270,7 +284,7 @@ fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, 
         dependencies: manifest.dependencies,
     };
     check_manifest(&result, supported_versions)?;
-    for (table, required) in [("exports", "v12–v14"), ("constants", "v13 or v14")] {
+    for (table, required) in [("exports", "v12 or later"), ("constants", "v13 or later")] {
         if !profile.stores(table)
             && (dump_path(path, table).symlink_metadata().is_ok()
                 || index_path(path, table).symlink_metadata().is_ok())
@@ -291,13 +305,7 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
     }
     check_local_rows(package)?;
     let staging = stage(path)?;
-    let profile = if !package.tables["constants"].is_empty() {
-        RepositoryProfile::Constants
-    } else if !package.tables["exports"].is_empty() {
-        RepositoryProfile::Exports
-    } else {
-        RepositoryProfile::Core
-    };
+    let profile = RepositoryProfile::Typed;
     let manifest = PackageManifest {
         profile: profile.name().into(),
         language_version: package.manifest.language_version.clone(),
@@ -309,16 +317,13 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
     };
     write_json(File::create(staging.path().join(MANIFEST))?, &manifest)?;
     for (table, rows) in &package.tables {
-        if !profile.stores(table) {
-            continue;
-        }
         let mut dump = BufWriter::new(File::create(dump_path(staging.path(), table))?);
         dump.write_all(MAGIC)?;
         let mut index = Index::new();
         let mut offset = MAGIC.len() as u64;
         let mut text = TextDump::open(staging.path(), table, options.write_text_dump)?;
         for (key, row) in rows {
-            let record = Record::new(table, key, row)?;
+            let record = Record::new(profile.wire_table(table), key, row)?;
             check_semantic_record(&package.manifest, table, key, row)?;
             let raw = record.encode_to_vec();
             if raw.len() > MAX_RECORD {
@@ -463,11 +468,7 @@ pub fn load_record(
     };
     if let Some((key, row)) = cache.and_then(|cache| cache.get(hash)) {
         check_semantic_record(&manifest, table, key, row)?;
-        let record = if profile.legacy_constant(table) {
-            Record::new_legacy_constant(key, row)?
-        } else {
-            Record::new(table, key, row)?
-        };
+        let record = Record::new(profile.wire_table(table), key, row)?;
         let size = record.encode_to_vec().len();
         if size > MAX_RECORD || hex::encode(digest(key, row)?) != hash {
             return Err(invalid(
@@ -536,11 +537,7 @@ fn read_frame(
     if raw_bytes.len() != raw {
         return Err(invalid("decompressed record size mismatch"));
     }
-    let (record, key, row) = if profile.legacy_constant(table) {
-        Record::parse_legacy_constant(&raw_bytes)?
-    } else {
-        Record::parse(table, &raw_bytes)?
-    };
+    let (record, key, row) = Record::parse(profile.wire_table(table), &raw_bytes)?;
     check_semantic_record(manifest, table, &key, &row)?;
     if digest(&key, &row)? != hash {
         return Err(invalid("record content hash mismatch"));
