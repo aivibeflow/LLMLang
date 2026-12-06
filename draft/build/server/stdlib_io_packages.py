@@ -312,9 +312,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", required=True, type=Path)
     parser.add_argument("--state-dir", required=True, type=Path)
-    parser.add_argument("--python", default="python3")
     args = parser.parse_args()
-    with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
+    with connect([args.server, "--state-dir", args.state_dir]) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
             result = json.loads(reply["content"][0]["text"])

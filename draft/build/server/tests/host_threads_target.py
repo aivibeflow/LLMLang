@@ -98,7 +98,7 @@ def check_host_threads(client, directory, executable):
     assert "requires its exact registered Linux x86-64 declaration" in forged["message"], forged
     committed = client.call("commit_workspace", scope(edited))
     compiler = os.environ.get("LLMLANG_REAL_RUSTC", "rustc")
-    with server(executable, directory / "threads-import", "python3") as fresh:
+    with server(executable, directory / "threads-import") as fresh:
         for snapshot in (primitives, committed):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
@@ -125,7 +125,7 @@ def check_host_threads(client, directory, executable):
     check_atomic_publication(client, directory, executable, primitives, compiler, fault_library)
 
 
-def check_atomic_publication(client, directory, executable, primitives, compiler, fault_library, python=None):
+def check_atomic_publication(client, directory, executable, primitives, compiler, fault_library):
     source = """{
         let payload = builtin::atomic_new_i64(0i64);
         let flag = builtin::atomic_new_i64(0i64);
@@ -291,9 +291,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     u32_acqrel_snapshots = check_u32_acqrel_fetch_add(client, author)
     u32_seq_cst_snapshots = check_u32_seq_cst_fetch_add(client, author)
     u32_fence_snapshots = check_u32_fence_publication(client, author)
-    if python is None:
-        python = directory / "unavailable-python"
-    with server(executable, directory / "atomic-publication-import", python) as fresh:
+    with server(executable, directory / "atomic-publication-import") as fresh:
         loaded = fresh.call("import_package", {"path": primitives["package_path"]})
         assert loaded["snapshot_id"] == primitives["snapshot_id"], loaded
         for snapshot, export, outcomes in (

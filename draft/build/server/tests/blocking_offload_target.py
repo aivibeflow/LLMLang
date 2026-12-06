@@ -12,11 +12,11 @@ from mcp_e2e import apply_request, local, scope, server
 from run_timing import step
 
 
-def check_blocking_offload(executable, root, python):
+def check_blocking_offload(executable, root):
     source = Path(__file__).with_name("fixtures") / "blocking_offload.c"
     with step("command", "compile-blocking-offload-c"):
         archive = make_archive(root, "blocking_offload", source.read_text(), "-pthread", "-O2")
-    with server(executable, root / "offload-author", python) as client:
+    with server(executable, root / "offload-author") as client:
         packages = publish(client.call, blocking_offload=True)
         builtin = packages["builtin"]
         workspace = client.call("create_package", {"name": "blocking_offload", "language_version": EDITION})
@@ -211,7 +211,7 @@ def check_blocking_offload(executable, root, python):
             assert contract["operation"].endswith(f"_{errno}_errno_receipt")
         application = client.call("commit_workspace", scope(edited))
 
-    with server(executable, root / "offload-fresh", python) as fresh:
+    with server(executable, root / "offload-fresh") as fresh:
         for snapshot in (*packages.values(), application):
             imported = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]

@@ -205,8 +205,8 @@ def author_consumer(client, provider, ids, variant, forwarder=None):
     return client.call("commit_workspace", scope(edited)), edited["identities"]["main"]
 
 
-def check_region_package_reads(executable, root, python):
-    with server(executable, root / "managed-reader-author", python) as client:
+def check_region_package_reads(executable, root):
+    with server(executable, root / "managed-reader-author") as client:
         provider, ids = author_reader(client)
         accepted, entry = author_consumer(client, provider, ids, "exact")
         snapshot, pair_entry = author_consumer(client, provider, ids, "snapshot")
@@ -236,7 +236,7 @@ def check_region_package_reads(executable, root, python):
     )
     compiler.chmod(0o700)
     with patch.dict(os.environ, RUSTC=str(compiler)):
-        with server(executable, root / "managed-reader-import", python) as client:
+        with server(executable, root / "managed-reader-import") as client:
             for package in snapshots:
                 imported = client.call("import_package", {"path": package["package_path"]})
                 assert imported["snapshot_id"] == package["snapshot_id"], imported
@@ -330,10 +330,10 @@ def check_region_package_reads(executable, root, python):
     assert [package_bytes(package) for package in snapshots] == original
 
 
-def check_region_factory(executable, root, python):
+def check_region_factory(executable, root):
     factory_name = "package_region_factory"
 
-    with server(executable, root / "managed-factory-author", python) as client:
+    with server(executable, root / "managed-factory-author") as client:
         records, ids = author_reader(client)
         workspace = client.call("create_package", {"name": factory_name, "language_version": EDITION})
         own = json.loads(managed_argument(ids, "owned"))
@@ -405,7 +405,7 @@ def check_region_factory(executable, root, python):
 
     snapshots = [records, factory, accepted, hidden]
     original = [package_bytes(package) for package in snapshots]
-    with server(executable, root / "managed-factory-import", python) as client:
+    with server(executable, root / "managed-factory-import") as client:
         with run_timing.step("scenario", "managed factory fresh import"):
             for package in snapshots:
                 imported = client.call("import_package", {"path": package["package_path"]})

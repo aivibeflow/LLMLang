@@ -32,15 +32,12 @@ the token share the server OS user's authority and workspace access. Package
 and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
-The server creates its state directory if it is missing. The default Rust
-backend verifies scalar contracts with Boogie and Z3. It builds and checks
-floating-point and state obligations through a supervised Z3 SMT-LIB session.
-The server selects Boogie and Z3 from `BOOGIE` and `Z3` or from `PATH`.
-Process cases directly supervise the compiled executable. Python is used by
-the bundled MCP client and compatibility tools. Use `--backend` to select
-an external verifier that implements the original package JSON interface,
-and `--python` to choose its interpreter. The optional `--solver-worker`
-retains the Python floating-point worker for compatibility.
+The server creates its state directory if it is missing. It verifies scalar
+contracts with Boogie and Z3 and checks floating-point and state obligations
+through a supervised Z3 SMT-LIB session. The server selects Boogie and Z3
+from `BOOGIE` and `Z3` or from `PATH`. Process cases directly supervise the
+compiled executable. Python is used by the bundled MCP client and
+compatibility tools.
 
 ### Integration run timings
 
@@ -1179,16 +1176,8 @@ A rejected guarantee reports the model's exact read-from witness. Other
 source shapes require a supported model to pass the verification gate.
 
 The native server evaluates this profile in Rust and stores local receipts
-for successful checks. The integration fixture disables the server's Python
-interpreter and checks reuse of successful proofs and replay of rejected
-comparisons. The differential test compares sorted I64 outcomes, exact
-first witnesses, and refusals for overflow and fixture bounds against the
-Python reference over 38,682 fixtures.
-
-```sh
-cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib \
-  concurrency_execution::tests::agrees_with_the_production_python_model -- --ignored --nocapture
-```
+for successful checks. The bounded Python model is an independent oracle for
+the hosted atomics integration fixture and the unittest suite below.
 
 The [witness ledger](tests/fixtures/adr_052_witnesses.jsonl) records the
 complete outcomes and read-source and modification-order witnesses for
@@ -1210,7 +1199,6 @@ cmp /tmp/adr_052_witnesses.jsonl draft/build/server/tests/fixtures/adr_052_witne
 cargo test --locked --manifest-path draft/build/library/Cargo.toml
 cargo test --locked --manifest-path draft/build/server/Cargo.toml
 cargo build --locked --manifest-path draft/build/server/Cargo.toml
-python3 -B -m unittest draft.build.server.scalar_verification.test_counterexamples
 python3 -B draft/build/server/tests/mcp_transport_e2e.py draft/build/server/target/debug/llmlang-server
 python3 -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server
 python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server
@@ -1219,7 +1207,6 @@ python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/targe
 The transport test checks the HTTP daemon, the stdio bridge, and the
 compatibility subprocess without Boogie or Z3.
 The verifier test uses Boogie and Z3 and checks publication, import, and compilation.
-It passes an unavailable interpreter path to the server by default.
 The native test imports packages, builds artifacts, and executes the binaries.
 For edition `2.5.8.1.1`, the MCP test covers exact and interface-bound async calls,
 versioned structure signatures and dependency pins, state contract authoring
@@ -1239,7 +1226,6 @@ and the `draft` directory from the previous source checkout. Pass
 `--old-format 6`, `--old-format 7`, or `--old-format 9` for the respective
 fixtures. The default is v8. For the retired unsigned spelling scenario,
 use the executable and fixtures from `dbc3c978` with `--old-format 9 --ui-era`.
-Install `z3-solver` for the previous server when its verifier uses Python.
 
 ```sh
 python3 -B draft/build/server/tests/mcp_upgrade_e2e.py \

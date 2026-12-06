@@ -317,7 +317,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", type=Path, required=True)
     parser.add_argument("--state-dir", type=Path, required=True)
-    parser.add_argument("--python", default="python3")
     parser.add_argument("--host-threads", action="store_true")
     parser.add_argument("--pinned-fiber", action="store_true")
     parser.add_argument("--stackless-handoff", action="store_true")
@@ -345,7 +344,7 @@ def main():
         parser.error("--local-mutex requires hosted threads")
     if args.local_condition and not (args.host_threads or args.pinned_fiber):
         parser.error("--local-condition requires hosted threads")
-    with connect([args.server, "--state-dir", args.state_dir, "--python", args.python]) as client:
+    with connect([args.server, "--state-dir", args.state_dir]) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
             if reply.get("isError"):

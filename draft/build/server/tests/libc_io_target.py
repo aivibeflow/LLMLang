@@ -14,15 +14,15 @@ from libc_packages import (
 from pthread_target import check_pthreads, run_posix_cancellation_control
 
 
-def check_libc_io(executable, root, python):
-    with server(executable, root / "libc-author", python) as client:
+def check_libc_io(executable, root):
+    with server(executable, root / "libc-author") as client:
         packages = publish(client.call)
         independent = author_independent(client, packages)
         task_local = author_task_local_errno(client, packages)
         observer = author_shared_observer(client, packages["libc"])
         reject_forged_primitives(client, packages["builtin"])
         renamed, erased = check_export_table(client, packages["libc"])
-    with server(executable, root / "libc-fresh", python) as fresh:
+    with server(executable, root / "libc-fresh") as fresh:
         for snapshot in (*packages.values(), independent, observer, task_local, renamed, erased):
             imported = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
@@ -51,7 +51,7 @@ def check_libc_io(executable, root, python):
             })
             run_shared_observer(root, shared)
             check_export_artifacts(root, fresh, hosted, renamed, erased, optimize)
-    check_pthreads(executable, root, python, packages)
+    check_pthreads(executable, root, packages)
 
 
 def run_file_fixture(root, output, optimize, operation):

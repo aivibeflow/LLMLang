@@ -21,13 +21,13 @@ def create(client, name, edition):
     return client.call("create_package", {"name": name, "language_version": edition})["workspace_id"]
 
 
-def check_constants(executable, root, python, edition="2.5.8.1.1"):
-    with server(executable, root / f"constants-{edition}-author", python) as client:
+def check_constants(executable, root, edition="2.5.8.1.1"):
+    with server(executable, root / f"constants-{edition}-author") as client:
         provider, pins = author_provider(client, edition)
         consumer = author_consumer(client, provider, pins, edition)
     packages = [provider, consumer]
     published_bytes = [package_bytes(package) for package in packages]
-    with server(executable, root / f"constants-{edition}-reload", python) as client:
+    with server(executable, root / f"constants-{edition}-reload") as client:
         for package in packages:
             restored = client.call("import_package", {"path": package["package_path"]})
             assert restored["snapshot_id"] == package["snapshot_id"]

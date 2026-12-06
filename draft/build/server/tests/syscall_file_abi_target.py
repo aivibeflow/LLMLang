@@ -42,8 +42,8 @@ BODY = """{
 }"""
 
 
-def check_syscall_file_abi(executable, root, python, edition="2.5.8.1.1"):
-    with server(executable, root / "syscall-file-abi", python) as client:
+def check_syscall_file_abi(executable, root, edition="2.5.8.1.1"):
+    with server(executable, root / "syscall-file-abi") as client:
         operations = [
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
@@ -66,7 +66,7 @@ def check_syscall_file_abi(executable, root, python, edition="2.5.8.1.1"):
     payload = b"\x00A\xffB\nC"
     with open(path, "wb") as target:
         target.write(payload)
-    with server(executable, root / "syscall-file-abi-reload", python) as client:
+    with server(executable, root / "syscall-file-abi-reload") as client:
         for name in ("builtin", "syscalls"):
             client.call("import_package", {"path": str(PACKAGES / name)})
         reloaded = client.call("import_package", {"path": snapshot["package_path"]})

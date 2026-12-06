@@ -99,6 +99,15 @@ def sync_tree(root):
         sync_directory(directory)
 
 
+def release_command(release, root):
+    binary = Path(release["binary"])
+    if not binary.is_absolute():
+        raise UpgradeError("InvalidRelease", "The release binary path must be absolute")
+    if "backend" in release:
+        raise UpgradeError("InvalidRelease", 'unsupported release field "backend"')
+    return [str(binary), "--state-dir", str(root)]
+
+
 class Supervisor:
     def __init__(self, root, config):
         self.root = root
@@ -128,17 +137,7 @@ class Supervisor:
             raise
 
     def command(self, version, root):
-        release = self.releases[version]
-        binary = Path(release["binary"])
-        if not binary.is_absolute():
-            raise UpgradeError("InvalidRelease", "The release binary path must be absolute")
-        command = [str(binary), "--state-dir", str(root)]
-        if "backend" in release:
-            backend = Path(release["backend"])
-            if not backend.is_absolute():
-                raise UpgradeError("InvalidRelease", "The release backend path must be absolute")
-            command.extend(["--backend", str(backend)])
-        return command
+        return release_command(self.releases[version], root)
 
     def start_child(self, version, root):
         context = connect(self.command(version, root), timeout=DEFAULT_TIMEOUT)

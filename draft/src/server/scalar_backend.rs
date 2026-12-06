@@ -1,4 +1,4 @@
-//! Prepare canonical scalar programs and assemble reports from the solver worker.
+//! Prepare canonical scalar programs and assemble reports from the native verifier.
 
 use super::{boogie_verify, contract_frontend, scalar_frontend, Result, ServerError};
 use serde_json::{json, Map, Value};
@@ -456,11 +456,11 @@ fn no_obligations() -> Value {
     json!({"status": "NO_OBLIGATIONS", "checks": []})
 }
 
-fn worker_list<'a>(value: &'a Value, name: &str) -> Result<&'a [Value]> {
+fn required_list<'a>(value: &'a Value, name: &str) -> Result<&'a [Value]> {
     value[name]
         .as_array()
         .map(Vec::as_slice)
-        .ok_or_else(|| ServerError::new("ToolError", format!("solver worker omitted {name}")))
+        .ok_or_else(|| ServerError::new("ToolError", format!("verification omitted {name}")))
 }
 
 pub(super) fn handle(
@@ -510,7 +510,7 @@ pub(super) fn handle(
         no_obligations()
     };
     let manifest = &package["manifest"];
-    let worker = if has_float {
+    let floating = if has_float {
         solve(json!({
             "action": action,
             "floating_jobs": request["floating_jobs"],
@@ -521,8 +521,8 @@ pub(super) fn handle(
     } else {
         json!({"ok": true})
     };
-    if worker["ok"] != true || action == "validate" {
-        return Ok(worker);
+    if floating["ok"] != true || action == "validate" {
+        return Ok(floating);
     }
 
     if has_functions {
@@ -565,7 +565,7 @@ pub(super) fn handle(
         )
     });
     if has_float {
-        let checks = worker_list(&worker, "floating_checks")?;
+        let checks = required_list(&floating, "floating_checks")?;
         let statuses = checks
             .iter()
             .filter_map(|row| row["status"].as_str())
@@ -575,8 +575,8 @@ pub(super) fn handle(
             .into_iter()
             .find(|status| statuses.contains(status))
             .unwrap_or("ERROR");
-        report["floating_checks"] = worker["floating_checks"].clone();
-        report["floating_solver"] = worker["floating_solver"].clone();
+        report["floating_checks"] = floating["floating_checks"].clone();
+        report["floating_solver"] = floating["floating_solver"].clone();
         report["status"] = json!(status);
         message = Some(format!("verification returned {status}"));
     }
@@ -612,7 +612,7 @@ pub(super) fn handle(
         let mut unknown = false;
         let mut verified = false;
         for (section, rejection_message) in sections {
-            let checks = worker_list(&state, section)?;
+            let checks = required_list(&state, section)?;
             if checks.iter().any(|row| row["status"] == "REJECTED") {
                 rejected.get_or_insert(rejection_message);
             }

@@ -36,14 +36,14 @@ def bind(name, public_name=None):
     ]
 
 
-def check_state_mutations(executable, root, python):
+def check_state_mutations(executable, root):
     root = Path(root)
-    with server(executable, root / "state-updates-author", python) as client:
+    with server(executable, root / "state-updates-author") as client:
         published, ids = author(client)
         check_rejections(client, published, ids)
         check_write_order(client)
         alias_published = check_alias_writes(client, published, ids)
-    with server(executable, root / "state-updates-builder", python) as client:
+    with server(executable, root / "state-updates-builder") as client:
         for snapshot in (published, alias_published):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"], imported

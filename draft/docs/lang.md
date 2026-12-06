@@ -109,8 +109,8 @@ Arithmetic operands have the same type.
    the caller's expression. Verification requires the arguments to satisfy
    the exact caller-required contract before the call.
 
-The scalar reference evaluator replays reported counterexamples using these
-outcomes and exact callee pins. [Reference evaluator](../build/server/scalar_verification/runtime.py)
+The server replays reported counterexamples using these outcomes and exact
+callee pins.
 
 ### Contract rules
 
@@ -125,7 +125,7 @@ A `put_contract` operation takes an array of rules. The server takes the paramet
 ]
 ```
 
-Predicate values can be JSON Booleans or Boolean expression strings. The predicate language supports comparisons, including chains, `and`, `or`, `not`, and mathematical integer `+`, `-`, `*`, and unary minus. Use `quotient(a, b)` for the totalized quotient, which truncates toward zero and returns zero when `b` is zero. Program arithmetic can fail. The example rules apply to the `divide` signature with `left` and `right` as `I64`. The precondition excludes the signed division overflow case. [Historical Scalar Contract IR](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/CONTRACT-IR.md) · [Server rule adapter](../build/server/scalar.py)
+Predicate values can be JSON Booleans or Boolean expression strings. The predicate language supports comparisons, including chains, `and`, `or`, `not`, and mathematical integer `+`, `-`, `*`, and unary minus. Use `quotient(a, b)` for the totalized quotient, which truncates toward zero and returns zero when `b` is zero. Program arithmetic can fail. The example rules apply to the `divide` signature with `left` and `right` as `I64`. The precondition excludes the signed division overflow case. [Historical Scalar Contract IR](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/CONTRACT-IR.md) · [Scalar verification](server.md#verify-a-scalar-workspace)
 
 ### Process cases
 
@@ -191,7 +191,7 @@ flowchart LR
     I --> V["Boogie obligations and Z3"]
     P --> V
     V --> R["Revision-bound MCP verification report"]
-    P --> E["Reference execution for counterexample replay"]
+    P --> E["Counterexample replay"]
     E --> R
 ```
 
@@ -210,7 +210,7 @@ caller/callee pins. `VERIFIED` is a result for the exact revision, resolved
 language definition and verification backend.
 Timeout, unsupported constructs, and solver failures retain their respective
 statuses. A fully verified source workspace can be committed and built.
-[Verifier](../build/server/scalar_verification/verify.py) · [Verification architecture](../adr/018-formal-verification-backends.md)
+[Scalar verification](server.md#verify-a-scalar-workspace) · [Verification architecture](../adr/018-formal-verification-backends.md)
 
 ## Native source syntax
 

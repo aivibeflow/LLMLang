@@ -15,8 +15,8 @@ jobs:
     uses: ./.github/workflows/llmlang-linux-syscalls.yml
   llmlang-native-concurrency:
     uses: ./.github/workflows/llmlang-native-concurrency.yml
-  llmlang-scalar-server:
-    uses: ./.github/workflows/llmlang-scalar-server.yml
+  llmlang-server:
+    uses: ./.github/workflows/llmlang-server.yml
   logos-binding:
     uses: ./.github/workflows/logos-binding.yml
   package-identity:
@@ -38,7 +38,7 @@ jobs:
     needs:
       - llmlang-linux-syscalls
       - llmlang-native-concurrency
-      - llmlang-scalar-server
+      - llmlang-server
       - logos-binding
       - package-identity
       - package-index

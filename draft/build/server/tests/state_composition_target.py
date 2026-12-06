@@ -109,8 +109,8 @@ def check_state_composition(client):
             assert client.call("commit_workspace", scope(with_export))["snapshot_id"]
 
 
-def check_composed_constructor(executable, root, python):
-    with server(executable, root / "composed-constructor-author", python) as client:
+def check_composed_constructor(executable, root):
+    with server(executable, root / "composed-constructor-author") as client:
         dependency = client.call("create_package", {"name": "constructor_part", "language_version": EDITION})
         edited = client.call("apply_change_set", apply_request(
             dependency["workspace_id"], 0, "part", [
@@ -490,7 +490,7 @@ def check_composed_constructor(executable, root, python):
             assert denied["code"] == "VerificationFailed", denied
             assert denied["verification"]["failures"] == verified["failures"], denied
 
-    with server(executable, root / "composed-constructor-import", python) as client:
+    with server(executable, root / "composed-constructor-import") as client:
         for snapshot in (imported, *(row[0] for row in published)):
             restored = client.call("import_package", {"path": snapshot["package_path"]})
             assert restored["snapshot_id"] == snapshot["snapshot_id"], restored
@@ -529,12 +529,12 @@ def check_composed_constructor(executable, root, python):
                     subprocess.run([fixture], check=True, timeout=10)
 
 
-def check_parent_path_proof_reuse(executable, root, python):
+def check_parent_path_proof_reuse(executable, root):
     owner = "proof_cache_parents"
     consumer = "proof_cache_child"
     owned = f"Structure<{consumer}.Child>"
     signature = f"(self: {borrow(owned, 'exclusive')}) -> Unit"
-    with server(executable, root / "parent-proof-cache-author", python) as client:
+    with server(executable, root / "parent-proof-cache-author") as client:
         workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
         operations = [version("1"), PLAIN]
         for role, name, comparison in (("left", "Weak", "ge"), ("right", "Strong", "gt")):
@@ -635,7 +635,7 @@ def check_parent_path_proof_reuse(executable, root, python):
             assert reused["reused_state_checks"] == report["reused_state_checks"] + len(checks), reused
             second = client.call("commit_workspace", scope(corrected))
 
-    with server(executable, root / "parent-proof-cache-import", python) as client:
+    with server(executable, root / "parent-proof-cache-import") as client:
         for snapshot in (provider, first, second):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
@@ -663,21 +663,21 @@ def check_parent_path_proof_reuse(executable, root, python):
                     subprocess.run([probe], check=True, timeout=10)
 
 
-def check_composed_parent_observer(executable, root, python):
+def check_composed_parent_observer(executable, root):
     for chained in (False, True):
         depth = 2 if chained else 1
         directory = root / f"parent-observer-depth-{depth}"
         directory.mkdir()
         with run_timing.step("scenario", f"parent observer depth {depth}"):
-            _check_composed_parent_observer(executable, directory, python, chained)
+            _check_composed_parent_observer(executable, directory, chained)
 
 
-def _check_composed_parent_observer(executable, root, python, chained):
+def _check_composed_parent_observer(executable, root, chained):
     provider = "parent_observer_part"
     consumer = "parent_observer_owner"
     parent = f"{provider}.Part"
     owner = f"{consumer}.Owner"
-    with server(executable, root / "parent-observer-author", python) as client:
+    with server(executable, root / "parent-observer-author") as client:
         dependency = client.call("create_package", {"name": provider, "language_version": EDITION})
         edited = client.call("apply_change_set", apply_request(dependency["workspace_id"], 0, "part", [
             version("1"), PLAIN, invariant("part_rules", ["amount"], "ge"),
@@ -806,7 +806,7 @@ def _check_composed_parent_observer(executable, root, python, chained):
             for row in refused["verification"]["failures"]
         ), refused
 
-    with server(executable, root / "parent-observer-import", python) as client:
+    with server(executable, root / "parent-observer-import") as client:
         with run_timing.step("scenario", "parent observer fresh import"):
             for snapshot in (dependency, published):
                 restored = client.call("import_package", {"path": snapshot["package_path"]})

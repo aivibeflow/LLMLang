@@ -742,8 +742,7 @@ mod tests {
     #[test]
     fn remaps_legacy_native_ids_and_rehashes_exact_callers() {
         let directory = private_state_directory();
-        let backend = Path::new(env!("CARGO_MANIFEST_DIR")).join("scalar.py");
-        let server = Server::open(directory.path(), "python3", &backend).unwrap();
+        let server = Server::open(directory.path()).unwrap();
         let mut package = Package::empty(Manifest {
             language_version: llmlang_spg::LANGUAGE_VERSION.into(),
             language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
@@ -793,8 +792,7 @@ mod tests {
     #[test]
     fn migrates_v9_syscall_scopes_for_both_syscall_package_names() {
         let directory = private_state_directory();
-        let backend = Path::new(env!("CARGO_MANIFEST_DIR")).join("scalar.py");
-        let server = Server::open(directory.path(), "python3", &backend).unwrap();
+        let server = Server::open(directory.path()).unwrap();
         let signature = json!({"parameters": [], "result": "I64"});
         let contract = "a".repeat(64);
         let body = json!("{ builtin::syscall(257, df, path, flags, mode) }");

@@ -1,6 +1,6 @@
 //! Finite executable observations attached to an ordinary entry point.
 
-use super::{native, run_timing, validation, Backend, Package, Program, Result, Server, Value};
+use super::{native, run_timing, validation, Package, Program, Result, Server, Value};
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
@@ -13,7 +13,7 @@ use std::os::unix::{
     process::{CommandExt, ExitStatusExt},
 };
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::time::{Duration, Instant};
 
 pub(super) const KIND: &str = "process_case";
@@ -235,42 +235,16 @@ pub(super) fn execute(
         return Err(validation("process cases require an executable"));
     }
     native::compile(&output, &artifact, false, false, &BTreeMap::new())?;
-    let external = match &server.backend {
-        Backend::Native { worker: None } => {
-            return Ok(Value::Array(
-                cases
-                    .iter()
-                    .map(|case| {
-                        run_timing::measure("process", "observe executable outcome", || {
-                            check(&artifact, case)
-                        })
-                    })
-                    .collect::<Result<Vec<_>>>()?,
-            ));
-        }
-        Backend::Native { worker: Some(path) } | Backend::External(path) => path,
-    };
-    let mut child = Command::new(&server.python)
-        .arg(external.with_file_name("process_contract.py"))
-        .arg(artifact)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
-    let write = child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(&serde_json::to_vec(cases)?);
-    let result = child.wait_with_output()?;
-    write?;
-    if !result.status.success() {
-        return Err(super::ServerError::new(
-            "ToolError",
-            String::from_utf8_lossy(&result.stderr).trim(),
-        ));
-    }
-    Ok(serde_json::from_slice(&result.stdout)?)
+    Ok(Value::Array(
+        cases
+            .iter()
+            .map(|case| {
+                run_timing::measure("process", "observe executable outcome", || {
+                    check(&artifact, case)
+                })
+            })
+            .collect::<Result<Vec<_>>>()?,
+    ))
 }
 
 fn decode_bytes(hex: &str) -> Result<Vec<u8>> {

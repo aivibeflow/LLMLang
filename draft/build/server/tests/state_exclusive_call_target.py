@@ -20,12 +20,12 @@ def exact_write(implementation, contract):
     return f'call("{implementation}", "{contract}", &mut *self);'
 
 
-def check_state_exclusive_call(executable, root, python):
+def check_state_exclusive_call(executable, root):
     state = root / "state-exclusive-call-author"
-    with server(executable, state, python) as client:
+    with server(executable, state) as client:
         published = author(client, state)
 
-    with server(executable, root / "state-exclusive-call-builder", python) as client:
+    with server(executable, root / "state-exclusive-call-builder") as client:
         imported = client.call("import_package", {"path": published["package_path"]})
         assert imported["snapshot_id"] == published["snapshot_id"], imported
         for optimize in (False, True):

@@ -461,46 +461,15 @@ pub(super) fn server_digest() -> Result<&'static str> {
 }
 
 fn toolchain(server: &Server, report: &Value) -> Result<Value> {
-    use super::Backend;
-    let external = match &server.backend {
-        Backend::Native { worker } => worker.as_deref(),
-        Backend::External(path) => Some(path.as_path()),
-    };
-    let mut sources = BTreeMap::new();
-    if let Some(backend) = external {
-        sources.insert("backend".to_owned(), file_digest(backend)?);
-        let support = backend.with_file_name("scalar_verification");
-        for name in [
-            "contract.py", "frontend.py", "runtime.py", "verify.py", "floating.py", "proof_cache.py",
-        ] {
-            let path = support.join(name);
-            if path.is_file() {
-                sources.insert(name.to_owned(), file_digest(&path)?);
-            }
-        }
-        if report["process_status"].as_str().is_some_and(|status| status != "NOT_RUN") {
-            sources.insert("process_contract.py".to_owned(), file_digest(&backend.with_file_name("process_contract.py"))?);
-        }
-        if matches!(&server.backend, Backend::External(_)) && report.get("concurrency_checks").is_some() {
-            for name in ["concurrency_verification.py", "memory_model.py"] {
-                sources.insert(name.to_owned(), file_digest(&backend.with_file_name(name))?);
-            }
-        }
-        if matches!(&server.backend, Backend::External(_)) && report.get("state_solver").is_some() {
-            sources.insert("state.py".to_owned(), file_digest(&support.join("state.py"))?);
-        }
-    }
-    let mut result = json!({"server": server_digest()?, "sources": sources,
+    let mut result = json!({"server": server_digest()?, "sources": {},
         "scalar_tools": report["tools"], "floating_solver": report["floating_solver"]});
     if let Some(solver) = report.get("state_solver") {
         result["state_solver"] = solver.clone();
     }
-    if matches!(&server.backend, Backend::Native { .. }) && report.get("concurrency_checks").is_some() {
+    if report.get("concurrency_checks").is_some() {
         result["concurrency_model"] = json!(super::concurrency_execution::MODEL_PROFILE);
     }
-    if matches!(&server.backend, Backend::Native { .. })
-        && (report.get("state_solver").is_some() || report.get("floating_solver").is_some())
-    {
+    if report.get("state_solver").is_some() || report.get("floating_solver").is_some() {
         let state = server.state_solver.lock()
             .map_err(|_| super::ServerError::new("ToolError", "state solver lock failed"))?;
         result["z3_toolchain"] = json!(state.as_ref().and_then(|solver| solver.fingerprint.as_ref()));

@@ -51,7 +51,7 @@ def declaration(name, symbol, archive):
                          "signature": {"parameters": ["int"], "result": "int"}}}
 
 
-def check_c_imports(executable, root, python):
+def check_c_imports(executable, root):
     root = Path(root)
     provider = make_archive(root, "independent_provider", """
 extern int llmlang_c_feedback(int);
@@ -61,7 +61,7 @@ int transform(int value) { return llmlang_c_feedback(value) + 1; }
     unrelated = make_archive(root, "unrelated_provider", "int different(int x) { return x; }\n")
     foreign_target = make_archive(root, "other_target", "int transform(int x) { return x; }\n", "-m32")
     state = root / "c-import-author"
-    with server(executable, state, python) as client:
+    with server(executable, state) as client:
         workspace = client.call("create_package", {"name": "c_provider", "language_version": EDITION})
         provider_id = workspace["workspace_id"]
         imported = declaration("transform", "transform", provider)
@@ -105,7 +105,7 @@ int transform(int value) { return llmlang_c_feedback(value) + 1; }
 
     packages = [Path(snapshot["package_path"]) for snapshot in (dependency, consumer, missing_symbol, wrong_target)]
     original = [{p.name: p.read_bytes() for p in path.iterdir() if p.is_file()} for path in packages]
-    with server(executable, root / "c-import-fresh", python) as fresh:
+    with server(executable, root / "c-import-fresh") as fresh:
         for path, snapshot in zip(packages, (dependency, consumer, missing_symbol, wrong_target)):
             imported = fresh.call("import_package", {"path": str(path)})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
@@ -124,7 +124,7 @@ int transform(int value) { return llmlang_c_feedback(value) + 1; }
             assert all(item["symbol"] == "transform" for item in output["native_imports"].values())
             check_artifact(root, output)
     assert original == [{p.name: p.read_bytes() for p in path.iterdir() if p.is_file()} for path in packages]
-    with server(executable, root / "c-import-system", python) as client:
+    with server(executable, root / "c-import-system") as client:
         check_system_archive(client)
         check_aggregate_imports(client, root)
 

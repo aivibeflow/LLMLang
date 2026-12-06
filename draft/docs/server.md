@@ -4,7 +4,7 @@ The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages o
 
 ## Build and connect
 
-Use Linux x86-64, Rust 1.85.1 or newer with Cargo and a native linker, Python 3.10 or newer, Boogie with its .NET runtime, and Z3. The scalar CI setup uses Python 3.12, Boogie 3.5.5 on .NET 8, and Z3 4.13.3. The Boogie and Z3 executables are required for scalar verification. The native package backend compiles with `rustc`. [Scalar CI setup](../../.github/workflows/llmlang-scalar-server.yml)
+Use Linux x86-64, Rust 1.85.1 or newer with Cargo and a native linker, Boogie with its .NET runtime, and Z3. Python 3.10 or newer is used by the bundled MCP client, the MCP supervisor, and the repository test clients. The server CI workflow uses Python 3.12, Boogie 3.5.5 on .NET 8, and Z3 4.13.3. The Boogie and Z3 executables are required for scalar verification. The native package backend compiles with `rustc`. [Server CI](../../.github/workflows/llmlang-server.yml)
 
 Build and start a daemon from the repository root.
 
@@ -26,12 +26,11 @@ private to its owner, typically mode `0700`. One process holds an exclusive
 lock on each state directory. Clients with the token share the authority of
 the server OS user. Package and artifact paths are local to the daemon.
 
-The default backend is `draft/build/server/scalar.py` at the checkout path
-recorded during the build. Pass `--backend /absolute/path/to/scalar.py`
-after moving a checkout and use `--python /absolute/path/to/python3` to
-choose the interpreter. Set `RUSTC` or provide `rustc` on `PATH` for builds.
-Set `BOOGIE` and `Z3` in the daemon's environment if the executables are
-outside `PATH`. [Server CLI](../src/server/main.rs) · [Scalar backend](../build/server/scalar.py)
+The server verifies scalar contracts with the Boogie and Z3 executables and
+checks floating-point and state obligations through a supervised Z3 SMT-LIB
+session. Set `RUSTC` or provide `rustc` on `PATH` for builds. Set `BOOGIE`
+and `Z3` in the daemon's environment if the executables are outside `PATH`.
+[Server CLI](../src/server/main.rs)
 
 To start the daemon at boot, use the systemd template and adapt its paths
 and service account to the host. [Run the daemon with systemd](../build/server/README.md#run-the-daemon-with-systemd)
@@ -94,7 +93,7 @@ resources use `text/markdown`, and workspace and snapshot resources use
 
 The Python supervisor runs as a standalone stdio compatibility endpoint.
 Stop the daemon or any other server using the state directory before
-launching the supervisor with that directory. The supervisor owns the backend process
+launching the supervisor with that directory. The supervisor owns the server process
 and keeps the MCP connection open during an upgrade.
 
 ```sh
@@ -105,10 +104,10 @@ python3 /path/to/LLMLang/draft/build/server/mcp_supervisor.py \
 
 The release catalog must be owned by the launching OS user and writable only
 by that user. Each entry points to a trusted executable already available
-locally. Keep the previous executable available for recovery. Supply an
-absolute `backend` path if a release's default scalar backend is unavailable.
-`initial_version` identifies the binary that can open the state directory on
-its first managed launch.
+locally. Keep the previous executable available for recovery. A release
+entry must not carry a `backend` field; the supervisor rejects such a
+catalog with `InvalidRelease`. `initial_version` identifies the binary
+that can open the state directory on its first managed launch.
 
 ```json
 {
@@ -362,9 +361,9 @@ invoking the compiler. [Narrowing syntax and policies](lang.md#fixed-width-integ
 
 ### Verify floating-point contracts
 
-Install the Python package `z3-solver==4.13.3.0` in the interpreter
-configured for the server. It provides the floating-point prover. The
-scalar Boogie workflow continues to use the Boogie and Z3 executables.
+Floating-point contracts are checked with the Z3 executable through a
+supervised SMT-LIB session. The scalar Boogie workflow uses the Boogie and
+Z3 executables.
 
 Use `put_contract` with the floating-point rule predicates and bind it
 to a supported native implementation. The server type-checks the rules

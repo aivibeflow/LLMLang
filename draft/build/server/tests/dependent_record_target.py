@@ -46,13 +46,13 @@ def author_consumer(client, name, dependency, body):
     return client.call("commit_workspace", scope(edited)), node
 
 
-def check_dependent_records(executable, root, python):
+def check_dependent_records(executable, root):
     initializer = f"""record::{OWNER}::Child {{
         left: record::{OWNER}::Base {{ amount: 2i64 }},
         right: record::{OWNER}::Base {{ amount: 3i64 }},
         tag: 4i64,
     }}"""
-    with server(executable, root / "dependent-records-author", python) as client:
+    with server(executable, root / "dependent-records-author") as client:
         dependency, pins = author_records(client)
         accepted, node = author_consumer(client, "dependent_record_ok", dependency, f"""{{
             let mut item = {initializer};
@@ -72,7 +72,7 @@ def check_dependent_records(executable, root, python):
             if moved.left.amount == item.right.amount {{ 0 }} else {{ 1 }}
         }}""")
 
-    with server(executable, root / "dependent-records-import", python) as fresh:
+    with server(executable, root / "dependent-records-import") as fresh:
         for snapshot in (dependency, accepted, refused):
             restored = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert restored["snapshot_id"] == snapshot["snapshot_id"], restored

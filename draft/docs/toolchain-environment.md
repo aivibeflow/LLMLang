@@ -13,7 +13,7 @@ contract experiment [pinned to `issue-contract-experiment` at commit
 Use Linux x86-64 with Rust 1.85.1 or newer and build without changing the
 lockfile. The same command appears in the
 [server README](../build/server/README.md#build-and-run-the-daemon) and in
-[scalar CI](../../.github/workflows/llmlang-scalar-server.yml).
+[server CI](../../.github/workflows/llmlang-server.yml).
 
 ```sh
 cargo build --locked --manifest-path draft/build/server/Cargo.toml
@@ -56,9 +56,8 @@ beginning `You must install .NET` and the proof fails as a tool error
 | Rust compiler | `RUSTC`, then `PATH` | 1.85.1 or newer; CI installs 1.85.1 |
 | Boogie | `BOOGIE`, then `PATH` | CI installs 3.5.5; CI setup documents 3.5.5 on .NET 8 |
 | Z3 CLI | `Z3`, then `PATH` | CI installs the `z3-solver==4.13.3.0` wheel, whose `z3` CLI lands on `PATH`; the server enforces no version |
-| Python `z3-solver` | server interpreter | `z3-solver==4.13.3.0` for the floating-point prover |
 
-The server itself pins no Z3 version. [Scalar CI](../../.github/workflows/llmlang-scalar-server.yml)
+The server itself pins no Z3 version. [Server CI](../../.github/workflows/llmlang-server.yml)
 installs `z3-solver==4.13.3.0` through pip and its wheel supplies the `z3`
 CLI used by the proofs; the
 [native concurrency](../../.github/workflows/llmlang-native-concurrency.yml)
@@ -66,9 +65,9 @@ and [Linux syscalls](../../.github/workflows/llmlang-linux-syscalls.yml)
 workflows pin the same wheel. Older system Z3 versions can work: the
 experiment ran every scalar proof with system Z3 4.8.12 against the CI pin
 of 4.13.3 (*observed*; a version gap is unsupported territory — treat a
-passing older solver as an observation, not a guarantee). The floating-point
-prover additionally needs the `z3-solver` Python package in the interpreter
-configured for the server; see
+passing older solver as an observation, not a guarantee). Floating-point
+obligations run through the same `z3` CLI in the server's supervised
+SMT-LIB session; see
 [verify floating-point contracts](server.md#verify-floating-point-contracts).
 Proofs bind to a Z3 fingerprint: a solver that changes identity during a
 server's lifetime turns affected checks unknown, so keep one solver

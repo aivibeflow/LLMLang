@@ -834,8 +834,8 @@ def reject_moved_channel_control(client, builtin):
     assert rejected["code"] == "BuildFailed" and "borrow of moved value: `control`" in rejected["message"], rejected
 
 
-def check_local_tasks(executable, root, python):
-    with server(executable, root / "local-tasks", python) as client:
+def check_local_tasks(executable, root):
+    with server(executable, root / "local-tasks") as client:
         builtin = publish(
             client.call, host_threads=True, libc=True, stackless_handoff=True, local_channel=True,
             local_mutex=True, local_condition=True, local_cancel_channel=True,
@@ -847,7 +847,7 @@ def check_local_tasks(executable, root, python):
     paths = [Path(snapshot["package_path"]) for snapshot in (builtin, app)]
     originals = [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
                  for package in paths]
-    with server(executable, root / "local-tasks-fresh", python) as client:
+    with server(executable, root / "local-tasks-fresh") as client:
         for path, snapshot in zip(paths, (builtin, app)):
             loaded = client.call("import_package", {"path": str(path)})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
@@ -873,8 +873,7 @@ def check_local_tasks(executable, root, python):
 
 
 def check_scoped_movable_join_source(executable, root):
-    python = root / "unavailable-python"
-    with server(executable, root / "scoped-join-author", python) as client:
+    with server(executable, root / "scoped-join-author") as client:
         builtin = publish(client.call, host_threads=True, movable_scope=True)
         app = publish_package(client.call, "scoped_movable_join", {"builtin": builtin}, [
             *export("child", "async () -> I64", "{ 41i64 }"),
@@ -910,7 +909,7 @@ def check_scoped_movable_join_source(executable, root):
                 match result { Some(0i64) => 0, _ => 1 }
             }"""),
         ])
-    with server(executable, root / "scoped-join-fresh", python) as client:
+    with server(executable, root / "scoped-join-fresh") as client:
         for snapshot in (builtin, app):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
@@ -925,7 +924,6 @@ def check_scoped_movable_join_source(executable, root):
 
 
 def check_movable_scope_unwind(executable, root):
-    python = root / "unavailable-python"
     with step("compiler", "prepare-movable-scope-unwind-marker"):
         archive = make_archive(root, "scope_unwind_marker", """
             #include <stdatomic.h>
@@ -934,7 +932,7 @@ def check_movable_scope_unwind(executable, root):
                 return atomic_fetch_or_explicit(&state, flag, memory_order_seq_cst);
             }
         """)
-    with server(executable, root / "movable-unwind-author", python) as client:
+    with server(executable, root / "movable-unwind-author") as client:
         builtin = publish(client.call, host_threads=True, movable_scope=True)
         app = publish_package(client.call, "movable_scope_unwind", {"builtin": builtin}, [
             declaration("marker_c", "scope_unwind_marker", archive), *binding("marker_c", target=True),
@@ -962,7 +960,7 @@ def check_movable_scope_unwind(executable, root):
                 1
             }"""),
         ])
-    with server(executable, root / "movable-unwind-fresh", python) as client:
+    with server(executable, root / "movable-unwind-fresh") as client:
         for snapshot in (builtin, app):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"], imported

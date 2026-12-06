@@ -12,13 +12,13 @@ def function(name, signature, body):
             "canonical_body": body, "provided_contract": local("plain")}
 
 
-def check_c_pointers(executable, root, python):
+def check_c_pointers(executable, root):
     archive = make_archive(root, "independent_pointers", """
 #include <stdint.h>
 int32_t get_slot(const int32_t *p) { return p == 0 ? -1 : *p; }
 int32_t *next_slot(int32_t *p) { return p == 0 ? 0 : p + 1; }
 """)
-    with server(executable, root / "c-pointer-author", python) as client:
+    with server(executable, root / "c-pointer-author") as client:
         package = "pointer_abi"
         workspace = client.call("create_package", {"name": package, "language_version": EDITION})
         provider = []
@@ -82,7 +82,7 @@ int32_t *next_slot(int32_t *p) { return p == 0 ? 0 : p + 1; }
         check_invalid_dereferences(client)
     path = Path(main["package_path"])
     before = {item.name: item.read_bytes() for item in path.iterdir() if item.is_file()}
-    with server(executable, root / "c-pointer-fresh", python) as fresh:
+    with server(executable, root / "c-pointer-fresh") as fresh:
         loaded = fresh.call("import_package", {"path": str(path)})
         assert loaded["snapshot_id"] == main["snapshot_id"]
         for optimize in (False, True):

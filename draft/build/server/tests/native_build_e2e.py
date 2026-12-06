@@ -107,12 +107,12 @@ def check_balance_transfer(artifact):
         assert execute(artifact, "100", "50", "30", stdout=full) == (2, None)
 
 
-def check_managed_balance_transfer(executable, root, python):
+def check_managed_balance_transfer(executable, root):
     example = EXAMPLES / "0010-balance-transfer"
     fixture = runpy.run_path(str(example / "managed.py"))
-    with server(executable, root / "managed-balance-author", python) as author:
+    with server(executable, root / "managed-balance-author") as author:
         committed, result_revision = fixture["publish"](author.call)
-    with server(executable, root / "managed-balance-guarded-refusal", python) as author:
+    with server(executable, root / "managed-balance-guarded-refusal") as author:
         rejected_scope, ids = fixture["author"](author.call, inject_guarded_failure=True)
         with run_timing.step("scenario", "managed-balance/guarded-proof-refusal"):
             rejected = author.call("verify_workspace", rejected_scope)
@@ -163,7 +163,7 @@ int main(void)
     assert(!llmlang_c_managed_transfer_guarded(INT64_MAX));
 }
 ''', encoding="utf-8")
-    with server(executable, root / "managed-balance-builder", python) as builder:
+    with server(executable, root / "managed-balance-builder") as builder:
         imported = builder.call("import_package", {"path": str(package)})
         assert imported["snapshot_id"] == committed["snapshot_id"]
         for optimize in (False, True):
@@ -1378,14 +1378,13 @@ def exercise(executable, directory, qemu=None, suite="all"):
         for path in (builtin, dependency, stdlib)
     }
     state = Path(directory, "state")
-    unavailable_python = Path(directory, "unavailable-python")
     if suite == "concurrency":
-        with server(executable, state, unavailable_python) as client:
+        with server(executable, state) as client:
             check_native_concurrency(client, directory, capture, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
         return
 
-    with server(executable, state, unavailable_python) as client:
+    with server(executable, state) as client:
         hello = EXAMPLES / "0001-hello-world"
         echo_args = EXAMPLES / "0002-echo"
         calculator = EXAMPLES / "0003-calculator"
@@ -1623,8 +1622,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
         if suite == "all":
             check_native_concurrency(client, directory, capture, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
-    run_timing.scenario(check_syscall_file_abi, executable, Path(directory), sys.executable)
-    run_timing.scenario(check_managed_balance_transfer, executable, Path(directory), sys.executable)
+    run_timing.scenario(check_syscall_file_abi, executable, Path(directory))
+    run_timing.scenario(check_managed_balance_transfer, executable, Path(directory))
 
 
 if __name__ == "__main__":

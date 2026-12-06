@@ -44,18 +44,18 @@ def record(name, fields, previous=None):
     ]
 
 
-def check_associated_operations(executable, root, python):
-    with server(executable, root / "associated-author", python) as client:
+def check_associated_operations(executable, root):
+    with server(executable, root / "associated-author") as client:
         v1, ids = author_first_version(client)
         v2 = author_new_revision(client, v1, ids)
     before = [package_bytes(snapshot) for snapshot in (v1, v2)]
-    with server(executable, root / "associated-fresh", python) as fresh:
+    with server(executable, root / "associated-fresh") as fresh:
         for snapshot in (v1, v2):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
         snapshot = author_success(fresh, v1, ids)
         before_dot = package_bytes(snapshot)
-        with server(executable, root / "dot-roundtrip", python) as loaded:
+        with server(executable, root / "dot-roundtrip") as loaded:
             for package in (v1, snapshot):
                 restored = loaded.call("import_package", {"path": package["package_path"]})
                 assert restored["snapshot_id"] == package["snapshot_id"]
@@ -68,10 +68,10 @@ def check_associated_operations(executable, root, python):
         check_bad_calls(fresh, v1, v2)
         reject_namespace_collision(fresh, v1)
     assert before == [package_bytes(snapshot) for snapshot in (v1, v2)]
-    check_scoped_structures(executable, root, python)
+    check_scoped_structures(executable, root)
 
 
-def check_scoped_structures(executable, root, python):
+def check_scoped_structures(executable, root):
     owner = "scoped_records"
     name = f"{owner}.Entry"
     kind = f"Structure<{name}>"
@@ -111,7 +111,7 @@ def check_scoped_structures(executable, root, python):
         }}"""), **linux},
         main_api, {**main_binding, **linux},
     ]
-    with server(executable, root / "scoped-records-author", python) as client:
+    with server(executable, root / "scoped-records-author") as client:
         ws = client.call("create_package", {"name": owner, "language_version": EDITION})["workspace_id"]
         rejected = client.call("apply_change_set", apply_request(ws, 0, "missing default", [
             version("1"), PLAIN, *structure("entry_linux", "linux_value", linux),
@@ -120,7 +120,7 @@ def check_scoped_structures(executable, root, python):
         assert "no selected structure" in rejected["message"], rejected
         edited = client.call("apply_change_set", apply_request(ws, 0, "scoped", changes))
         snapshot = client.call("commit_workspace", scope(edited))
-    with server(executable, root / "scoped-records-import", python) as client:
+    with server(executable, root / "scoped-records-import") as client:
         restored = client.call("import_package", {"path": snapshot["package_path"]})
         built = client.call("build_package", {
             "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64",
