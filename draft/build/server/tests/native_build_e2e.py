@@ -1433,19 +1433,26 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 builtin_symbols = build["exports"]
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
-                source_exports = {name: impl for name, impl in declared.items() if name not in builtin_symbols}
-                assert len(declared) == 97 and len(source_exports) == 32
+                libc_runtime = {f"builtin.{operation}": declared[f"builtin.{operation}"] for operation in (
+                    "libc_errno_location", "libc_errno_get", "libc_errno_set",
+                    "thread_pthread_create", "thread_pthread_join",
+                )}
+                assert libc_runtime.keys().isdisjoint(builtin_symbols)
+                source_exports = {
+                    name: impl for name, impl in declared.items()
+                    if name not in builtin_symbols and name not in libc_runtime
+                }
+                assert len(declared) == 97 and len(source_exports) == 32, (
+                    len(declared), len(builtin_symbols), len(source_exports),
+                )
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert not any(name.startswith("builtin.simd_") for name in declared)
                 hosted_io = {source_exports[f"builtin.file_{operation}"]
                              for operation in ("open", "read", "write", "seek", "close")}
-                libc_runtime = {declared[f"builtin.{operation}"] for operation in (
-                    "libc_errno_location", "libc_errno_get", "libc_errno_set",
-                    "thread_pthread_create", "thread_pthread_join",
-                )}
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
-                        if (row["arch"], row["os"]) == ("x86_64", "linux")} == {syscall_impl} | hosted_io | libc_runtime
+                        if (row["arch"], row["os"]) == ("x86_64", "linux")
+                        } == {syscall_impl} | hosted_io | set(libc_runtime.values())
                 functions = {row["implHash"]: row["canonicalBody"]
                              for row in json.loads(before["functions.json"])}
                 ordinary = {name for name, impl in declared.items() if "builtin__" not in functions[impl]}
