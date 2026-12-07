@@ -1,7 +1,7 @@
 //! Project the checked native floating-point fragment for the proof backend.
 
 use super::{json, native, scalar_source, validation, Package, Result, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use syn::spanned::Spanned;
 use syn::{BinOp, Expr, ExprLit, Lit, Pat, Path, PathArguments, Stmt, UnOp};
 
@@ -10,6 +10,98 @@ type NativeContext<'a> = (
     &'a native::CallBindings,
     &'a BTreeMap<&'a str, Value>,
 );
+
+#[derive(Default)]
+pub(super) struct IntegralAdmission<'a> {
+    providers: BTreeSet<(&'a str, &'a str)>,
+    calls: BTreeSet<(&'a str, &'a str, &'a str, &'a str)>,
+}
+
+impl IntegralAdmission<'_> {
+    pub fn required(&self) -> bool {
+        !self.providers.is_empty() || !self.calls.is_empty()
+    }
+
+    pub fn verified(&self, report: &Value) -> bool {
+        let checks = report["floating_checks"].as_array();
+        let proved = |implementation: &str, kind: &str, contract: &str, other: Option<(&str, &str)>| {
+            checks.is_some_and(|checks| checks.iter().any(|check| {
+                check["implementation_hash"] == implementation && check["kind"] == kind
+                    && check["contract_hash"] == contract && check["status"] == "VERIFIED"
+                    && other.is_none_or(|(field, name)| check[field] == name)
+            }))
+        };
+        self.providers.iter().all(|(callee, provided)| proved(callee, "body_conformance", provided, None))
+            && self.calls.iter().all(|(caller, callee, required, provided)| {
+                proved(caller, "callee_precondition", required, Some(("callee_impl_hash", callee)))
+                    && (required == provided
+                        || proved(callee, "call_refinement", required, Some(("caller_impl_hash", caller))))
+            })
+    }
+}
+
+/// Require a proof for resolved F80-to-integer contracts with an explicit range
+/// precondition. A provider and a caller can select different contracts, so
+/// either side may trigger admission and the report must cover the exact edge.
+pub(super) fn integral_admission<'a>(
+    package: &'a Package,
+    calls: &'a super::obligations::CallsByCaller,
+) -> Result<IntegralAdmission<'a>> {
+    let implementations = &package.tables["functions"];
+    let mut admission = IntegralAdmission::default();
+    let mut matches = BTreeMap::new();
+    let mut range_precondition = |implementation: &'a str, contract: &'a str| -> Result<bool> {
+        if let Some(known) = matches.get(&(implementation, contract)) {
+            return Ok(*known);
+        }
+        let row = &implementations[implementation];
+        // Registered source primitives retain their existing legacy gate.
+        if row["canonical_body"].as_str().is_none_or(super::builtin::uses_source_primitive) {
+            matches.insert((implementation, contract), false);
+            return Ok(false);
+        }
+        let signature = package.function_signature(row).map_err(validation)?.typed;
+        let mut matched = false;
+        if let (Some(kind), Some([parameter])) = (
+            signature["result"].as_str().and_then(|kind| super::floating_terms::Kind::parse(kind).ok()),
+            signature["parameters"].as_array().map(Vec::as_slice),
+        ) {
+            if kind.word() && parameter["type"] == "F80" {
+                let name = parameter["name"].as_str().expect("typed parameter name");
+                let operation = format!("fits_{}", kind.0.to_ascii_lowercase());
+                matched = package.tables["contract_rules"].values().any(|rule| {
+                    rule["contract_hash"] == contract && rule["kind"] == "requires"
+                        && rule["check_boundary"].is_null()
+                        && rule["predicate"].as_str().is_some_and(|predicate| {
+                            let Ok(Expr::Call(call)) = syn::parse_str::<Expr>(predicate) else { return false; };
+                            matches!(&*call.func, Expr::Path(path) if path.qself.is_none() && path.path.is_ident(operation.as_str()))
+                                && call.args.len() == 1
+                                && matches!(call.args.first(), Some(Expr::Path(path)) if
+                                    path.qself.is_none() && path.path.is_ident(name))
+                        })
+                });
+            }
+        }
+        matches.insert((implementation, contract), matched);
+        Ok(matched)
+    };
+    for (caller, edges) in calls {
+        let supplied = implementations[caller]["provided_contract_hash"].as_str().expect("provided contract");
+        if range_precondition(caller, supplied)? {
+            admission.providers.insert((caller, supplied));
+        }
+        for edge in edges {
+            let callee = edge.callee_impl_hash.as_str();
+            let required = edge.required_contract_hash.as_str();
+            let provided = implementations[callee]["provided_contract_hash"].as_str().expect("provided contract");
+            if range_precondition(callee, required)? || range_precondition(callee, provided)? {
+                admission.calls.insert((caller, callee, required, provided));
+                admission.providers.insert((callee, provided));
+            }
+        }
+    }
+    Ok(admission)
+}
 
 pub(super) fn handles(check: &Value) -> bool {
     matches!(

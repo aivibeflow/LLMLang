@@ -1003,6 +1003,7 @@ impl Server {
             contract.as_str().is_some_and(|hash| current_errno_contracts.contains(hash))
         }).collect::<BTreeSet<_>>();
         let buffer_requirements = sequence_proof::buffer_proof_requirements(package, &emitted);
+        let integral_admission = float_verification::integral_admission(package, &output.calls)?;
         let requires_proof = || -> Result<bool> {
             for (hash, calls) in &output.calls {
                 let body = scalar_source::body(package, &package.tables["functions"][hash])?;
@@ -1021,7 +1022,7 @@ impl Server {
         };
         let needs_existing_proofs = output.requires_state_verification
             || !managed_requirements.is_empty() || !total_requirements.is_empty()
-            || !generic_requirements.is_empty() || requires_proof()?;
+            || !generic_requirements.is_empty() || integral_admission.required() || requires_proof()?;
         let scoped_proof_roots = current_errno_requirements.iter().copied()
             .chain(buffer_requirements.iter().map(|(implementation, _)| *implementation))
             .collect::<BTreeSet<_>>();
@@ -1065,7 +1066,7 @@ impl Server {
             });
             if missing_state_evidence || missing_managed_evidence || missing_generic_evidence
                 || missing_total_evidence || missing_buffer_evidence || missing_errno_evidence
-                || report["ok"] != true || !matches!(
+                || !integral_admission.verified(&report["report"]) || report["ok"] != true || !matches!(
                 report["report"]["status"].as_str(),
                 Some("VERIFIED" | "PARTIALLY_VERIFIED")
             ) {
