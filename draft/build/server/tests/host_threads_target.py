@@ -275,6 +275,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     ]
     sc_comparison_snapshots = check_seq_cst_comparison_failures(client, author)
     projection_snapshots = check_atomic_compare_projections(client, author)
+    narrow_projection_snapshots = check_narrow_compare_projections(client, author)
     pthread_claim_snapshots = check_pthread_claim_model(client, author)
     dependency_snapshots = check_atomic_compare_dependencies(client, author)
     copy_snapshots = check_atomic_copies(client, author)
@@ -306,6 +307,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             *comparison_snapshots,
             *sc_comparison_snapshots,
             *projection_snapshots,
+            *narrow_projection_snapshots,
             *pthread_claim_snapshots,
             *dependency_snapshots,
             *copy_snapshots,
@@ -822,6 +824,96 @@ def check_atomic_compare_projections(client, author):
     assert refused["code"] == "VerificationFailed", refused
     report = refused["verification"]["report"]["report"]
     assert report["unsupported"] and not report.get("concurrency_checks"), report
+    return snapshots
+
+
+def check_narrow_compare_projections(client, author):
+    snapshots = []
+    for lane, initial, competing in (
+        ("i32", -(1 << 31), -2),
+        ("u32", (1 << 32) - 1, (1 << 32) - 202),
+    ):
+        store = f"builtin::atomic_store_{lane}(&value, {competing}{lane}, Release);"
+        operation = f"atomic_compare_exchange_{lane}"
+        source = f"""{{
+            let value = builtin::atomic_new_{lane}({initial}{lane});
+            let bias = builtin::atomic_new_{lane}(100{lane});
+            match builtin::thread_run_scoped_i64(|| {{
+                let attempt = builtin::{operation}(&value, {initial}{lane}, 11{lane}, AcqRel, Acquire);
+                let old = attempt.observed;
+                let changed = attempt.success;
+                let extra = builtin::atomic_load_{lane}(&bias, Relaxed);
+                if !changed {{ (old as I64) + (extra as I64) }} else {{ attempt.observed as I64 }}
+            }}, || {{
+                {store}
+            }}) {{
+                Ok(value) => value,
+                Err(_) => -1i64,
+            }}
+        }}"""
+        weak = source.replace(operation, f"atomic_compare_exchange_weak_{lane}")
+        weak = weak.replace("let changed = attempt.success;", "").replace("if !changed", "if !attempt.success")
+        for strength, body, observed, source_write in (
+            ("strong", source, competing, "parent:0"),
+            ("weak", weak, initial, "init:value"),
+        ):
+            label = f"concurrent_compare_projection_{lane}_{strength}"
+            outcomes = [-1, initial, competing + 100]
+            if strength == "weak":
+                outcomes.append(initial + 100)
+            outcomes.sort()
+            guarantee = " or ".join(f"result == {value}" for value in outcomes)
+            workspace = author(label, body, guarantee)
+            verification = client.call("verify_workspace", scope(workspace))["report"]
+            assert verification["ok"], verification
+            checks = verification["report"]["concurrency_checks"]
+            assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+            for row in checks:
+                execution = row["execution"]
+                assert row["status"] == "VERIFIED" and row["possible_results"] == outcomes, row
+                assert execution["cell_bits"] == 32, row
+                assert execution.get("cell_unsigned", False) == (lane == "u32"), row
+                assert execution["result"] == {
+                    "condition": {"not": {"comparison": "worker:attempt"}},
+                    "then": {"op": "add", "left": {"read": "worker:attempt"}, "right": {"read": "worker:extra"}},
+                    "else": {"read": "worker:attempt"},
+                }, row
+            repeated = client.call("verify_workspace", scope(workspace))["report"]["report"]
+            assert repeated["reused_concurrency_checks"] == len(checks), repeated
+            assert repeated["concurrency_checks"] == checks, repeated
+            snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", outcomes))
+
+            rejected_case = author(f"{label}_reject", body, f"result != {observed + 100}")
+            rejected = client.call("commit_workspace", scope(rejected_case), succeeds=False)
+            assert rejected["code"] == "VerificationFailed", rejected
+            failures = rejected["verification"]["failures"]
+            assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
+            evidence = failures[0]["evidence"]
+            assert evidence["result"] == observed + 100 and evidence["possible_results"] == outcomes, evidence
+            witness = evidence["witness"]
+            assert dict(witness["comparisons"]) == {"worker:attempt": False}, witness
+            assert dict(witness["mo"])["value"] == ["init:value", "parent:0"], witness
+            assert dict(witness["rf"]) == {"worker:attempt": source_write, "worker:extra": "init:bias"}, witness
+            assert dict(witness["observations"]) == {
+                "worker:attempt": observed & 0xFFFF_FFFF, "worker:extra": 100,
+            }, witness
+            assert witness["sw"] == ([["parent:0", "worker:attempt"]] if strength == "strong" else []), witness
+
+        late_cast = source.replace("(old as I64) + (extra as I64)", "(old + extra) as I64")
+        workspace = author(f"concurrent_compare_projection_{lane}_late_cast", late_cast, "result >= -2147483648")
+        refused = client.call("commit_workspace", scope(workspace), succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        report = refused["verification"]["report"]["report"]
+        assert report["unsupported"] and not report.get("concurrency_checks"), report
+
+        if lane == "i32":
+            oversized = source.replace(store, store * 5)
+            workspace = author("concurrent_compare_projection_event_bound", oversized, "result >= -2147483648")
+            refused = client.call("commit_workspace", scope(workspace), succeeds=False)
+            assert refused["code"] == "VerificationFailed", refused
+            failures = refused["verification"]["failures"]
+            assert failures and all(row["kind"] == "unsupported-concurrency-proof" for row in failures), failures
+            assert all("at most six atomic events" in row["evidence"]["reason"] for row in failures), failures
     return snapshots
 
 

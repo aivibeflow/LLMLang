@@ -179,6 +179,16 @@ impl ComparisonCondition {
 }
 
 impl Expression {
+    fn is_narrow_value(&self) -> bool {
+        match self {
+            Self::Read { .. } => true,
+            Self::Arithmetic { op: Arithmetic::Add, left, right } => {
+                matches!(left.as_ref(), Self::Read { .. }) && matches!(right.as_ref(), Self::Read { .. })
+            }
+            _ => false,
+        }
+    }
+
     fn evaluate(
         &self,
         observations: &[(&str, u64)],
@@ -349,21 +359,15 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
     let unsigned = execution.cell_unsigned;
     if narrow_cells {
         let valid_result = match &execution.result {
-            Expression::Read { .. } => true,
-            Expression::Arithmetic {
-                op: Arithmetic::Add,
-                left,
-                right,
-            } => {
-                matches!(left.as_ref(), Expression::Read { .. })
-                    && matches!(right.as_ref(), Expression::Read { .. })
+            Expression::Select { then, otherwise, .. } => {
+                then.is_narrow_value() && otherwise.is_narrow_value()
             }
-            _ => false,
+            value => value.is_narrow_value(),
         };
         if !valid_result {
             let cell_type = if unsigned { "U32" } else { "I32" };
             return Err(format!(
-                "{cell_type} profile requires a widened read or the sum of two widened reads"
+                "{cell_type} result requires a widened read or sum of two widened reads, with optional comparison selection"
             ));
         }
     }
@@ -1023,7 +1027,7 @@ mod tests {
         );
         fixture["result"]["right"] = json!({"constant": 1});
         assert!(matches!(outcomes(&execution(fixture)), Err(reason) if
-            reason == "I32 profile requires a widened read or the sum of two widened reads"));
+            reason == "I32 result requires a widened read or sum of two widened reads, with optional comparison selection"));
     }
 
     #[test]

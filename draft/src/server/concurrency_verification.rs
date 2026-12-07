@@ -148,44 +148,53 @@ fn comparison_condition(
     Some(json!({"comparison": event}))
 }
 
+fn scalar_read(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
+    let value = match expression {
+        Expr::Paren(wrapped) => return scalar_read(&wrapped.expr, bindings),
+        Expr::Path(_) => bindings.get(&name(expression)?)?.clone(),
+        Expr::Field(_) => comparison_projection(expression, bindings)?,
+        _ => return None,
+    };
+    let ThreadBinding::Read(event) = value else {
+        return None;
+    };
+    Some(json!({"read": event}))
+}
+
+fn comparison_result(
+    branch: &syn::ExprIf,
+    bindings: &BTreeMap<String, ThreadBinding>,
+    lower: impl Fn(&Expr, &BTreeMap<String, ThreadBinding>) -> Option<Value>,
+) -> Option<Value> {
+    // Both arms describe values in an already extracted execution.
+    let [Stmt::Expr(then_value, None)] = branch.then_branch.stmts.as_slice() else {
+        return None;
+    };
+    let (_, alternate) = branch.else_branch.as_ref()?;
+    let Expr::Block(alternate) = alternate.as_ref() else {
+        return None;
+    };
+    let [Stmt::Expr(else_value, None)] = alternate.block.stmts.as_slice() else {
+        return None;
+    };
+    if alternate.label.is_some() {
+        return None;
+    }
+    Some(json!({
+        "condition": comparison_condition(&branch.cond, bindings)?,
+        "then": lower(then_value, bindings)?,
+        "else": lower(else_value, bindings)?,
+    }))
+}
+
 fn result_expr(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
     if let Some(value) = integer(expression) {
         return Some(json!({"constant": value}));
     }
     match expression {
-        Expr::Path(_) | Expr::Field(_) => {
-            let value = if matches!(expression, Expr::Path(_)) {
-                bindings.get(&name(expression)?)?.clone()
-            } else {
-                comparison_projection(expression, bindings)?
-            };
-            let ThreadBinding::Read(event) = value else {
-                return None;
-            };
-            Some(json!({"read": event}))
-        }
+        Expr::Path(_) | Expr::Field(_) => scalar_read(expression, bindings),
         Expr::Paren(wrapped) => result_expr(&wrapped.expr, bindings),
-        Expr::If(branch) => {
-            // Both result arms describe values in an already extracted execution.
-            let [Stmt::Expr(then_value, None)] = branch.then_branch.stmts.as_slice() else {
-                return None;
-            };
-            let (_, alternate) = branch.else_branch.as_ref()?;
-            let Expr::Block(alternate) = alternate.as_ref() else {
-                return None;
-            };
-            let [Stmt::Expr(else_value, None)] = alternate.block.stmts.as_slice() else {
-                return None;
-            };
-            if alternate.label.is_some() {
-                return None;
-            }
-            Some(json!({
-                "condition": comparison_condition(&branch.cond, bindings)?,
-                "then": result_expr(then_value, bindings)?,
-                "else": result_expr(else_value, bindings)?,
-            }))
-        }
+        Expr::If(branch) => comparison_result(branch, bindings, result_expr),
         Expr::Binary(binary) => {
             let op = match binary.op {
                 BinOp::Add(_) => "add",
@@ -444,9 +453,21 @@ fn thread_narrow(
             if cells.contains_key(&binding) || bindings.contains_key(&binding) {
                 return None;
             }
+            if let Some(projection) = comparison_projection(initializer, bindings) {
+                bindings.insert(binding, projection);
+                continue;
+            }
             let event_name = format!("{thread}:{binding}");
-            bindings.insert(binding, ThreadBinding::Read(event_name.clone()));
-            if let Some(call) = builtin(initializer, fetch_add) {
+            let comparison = compare_exchange(initializer, &event_name, cells, required, Some(cell));
+            let binding_value = if comparison.is_some() {
+                ThreadBinding::Comparison(event_name.clone())
+            } else {
+                ThreadBinding::Read(event_name.clone())
+            };
+            bindings.insert(binding, binding_value);
+            if let Some(event) = comparison {
+                event
+            } else if let Some(call) = builtin(initializer, fetch_add) {
                 let [target, delta, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
                 let ordering = order(ordering)?;
                 let delta = integer_with_suffix(delta, suffix)?;
@@ -511,21 +532,26 @@ fn widened_read(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -
     if target.qself.is_some() || !target.path.is_ident("I64") {
         return None;
     }
-    let ThreadBinding::Read(read) = bindings.get(&name(&cast.expr)?)? else {
-        return None;
-    };
-    Some(json!({"read": read}))
+    scalar_read(&cast.expr, bindings)
 }
 
-fn narrow_result(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
+fn narrow_value(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
     match expression {
-        Expr::Paren(wrapped) => narrow_result(&wrapped.expr, bindings),
+        Expr::Paren(wrapped) => narrow_value(&wrapped.expr, bindings),
         Expr::Binary(binary) if matches!(binary.op, BinOp::Add(_)) => Some(json!({
             "op": "add",
             "left": widened_read(&binary.left, bindings)?,
             "right": widened_read(&binary.right, bindings)?,
         })),
         _ => widened_read(expression, bindings),
+    }
+}
+
+fn narrow_result(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
+    match expression {
+        Expr::Paren(wrapped) => narrow_result(&wrapped.expr, bindings),
+        Expr::If(branch) => comparison_result(branch, bindings, narrow_value),
+        _ => narrow_value(expression, bindings),
     }
 }
 
