@@ -475,8 +475,8 @@ the operation requires it. A mutating operation such as
 
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
-| Array, slice, or vector | `len` measures the element count. `to_vec` copies the elements into an owned vector. |
-| Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
+| Array, slice, or vector | `len` measures the element count. |
+| Vector | `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
 | Integer | `to_string` formats a `U64` in decimal. |
 | Float | Small formats have `to_f64_*` and `from_f64_*`. FP8 widens through `libm::to_f64_e4m3fn` and `libm::to_f64_e5m2`. The bit reinterpretation interfaces and the `to_f32_*` and `from_f32_*` conversions are in `libm`. |

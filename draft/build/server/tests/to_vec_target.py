@@ -146,17 +146,15 @@ def check_to_vec(client, builtin_version):
 }""")
     subprocess.run([artifact["artifact"]], check=True, timeout=10)
 
-    # A vector can be cloned by the historical native operation. Passing
-    # the same elements to the new CopySequence interface must fail.
-    legacy = """{
-    let child = builtin::to_vec([8u8, 9u8]);
+    # Nested vectors implement Clone. The Copy-only control cannot copy them.
+    source = """{
+    let mut child = vector::new();
+    vector::push(&mut child, 8u8);
+    vector::push(&mut child, 9u8);
     let input = [child];
-    let output = builtin::to_vec(input);
+    let output = stdlib::to_vec(input);
     if input[0][1] == 9u8 && output[0][0] == 8u8 { 0 } else { 1 }
 }"""
-    artifact = build("to_vec_legacy_clone_probe", legacy)
-    subprocess.run([artifact["artifact"]], check=True, timeout=10)
-    source = legacy.replace("let output = builtin::", "let output = stdlib::")
     artifact = build("to_vec_clone_only_probe", source)
     subprocess.run([artifact["artifact"]], check=True, timeout=10)
     clone_only = build("to_vec_copy_rejects_clone", source, library=copy_package, succeeds=False)

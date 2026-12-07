@@ -137,20 +137,6 @@
       ],
       "effects": []
     },
-    "0fada8a54e065597b69d800ca1ed89134cc4819ebb2eb139bbd1263b0e70c512": {
-      "primitive": "builtin__to_vec",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "to_vec"
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
-    },
     "115d8bc7c43a5b06f5c4e2f526fbf0fa2fa210e7b3c024b9a5c3bdc8b830ad36": {
       "primitive": "builtin__from_i16_f80",
       "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
@@ -295,21 +281,6 @@
         }
       ],
       "effects": []
-    },
-    "20e9be704dfdc28daffa774d464c97170d79ca57c6fc9f6b76639ea61bd9fba5": {
-      "primitive": "builtin__extend_from_slice",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "extend_from_slice"
-        }
-      ],
-      "effects": [
-        "allocate",
-        "mutate_receiver"
-      ]
     },
     "220ccb0cc19906a4455b229cc3e2375f044c8f15b0bff11dd62ff37d09c302ac": {
       "primitive": "builtin__try_to_i8_f80",
@@ -654,20 +625,6 @@
         }
       ],
       "effects": []
-    },
-    "46587246d9abc3a2eadeb2fb9765932b1eb9c88f10559137c605784c889a3a62": {
-      "primitive": "builtin__to_vec",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "to_vec"
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
     },
     "46d8de3e68503a1821ff50f91228a1a0b41509dbcdbc485a7008f66dde570dd0": {
       "primitive": "builtin__try_to_u64_f80",
@@ -1091,20 +1048,6 @@
         }
       ],
       "effects": []
-    },
-    "700422184843165a6af408afdf062abf198537ca7e66fc0d124aef791e02c697": {
-      "primitive": "builtin__to_vec",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "to_vec"
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
     },
     "70486552291ca0463bd25265d656894fda7585342c925b8bd1b337fb84144b39": {
       "primitive": "builtin__from_e5m2_f80",
@@ -1779,21 +1722,6 @@
         "terminate_process"
       ]
     },
-    "b2632ab098e9b4cf88f281363d0800d5e34ee10bd41893691d6bdabf645ffb33": {
-      "primitive": "builtin__extend_from_slice",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "extend_from_slice"
-        }
-      ],
-      "effects": [
-        "allocate",
-        "mutate_receiver"
-      ]
-    },
     "b301225e7c6f8c7965f0c4fd496933c709fcda35f6c1da853b6bb5dd13fe1fa6": {
       "primitive": "builtin__from_f32_f80",
       "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
@@ -2046,21 +1974,6 @@
         }
       ],
       "effects": []
-    },
-    "cd2605dab6f01950048e42761ef20269f6a0c68bf4ae0815e71adab39f1bcc16": {
-      "primitive": "builtin__extend_from_slice",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "extend_from_slice"
-        }
-      ],
-      "effects": [
-        "allocate",
-        "mutate_receiver"
-      ]
     },
     "d15ad7e67d3405bb1d6f99781173243d78d84e04fed17e78bfc4fd6e0cc835ff": {
       "primitive": "builtin__abs_e4m3fn",
@@ -2603,9 +2516,9 @@
         "register_asm"
       ],
       "callees": [
-          "3e1c114f1b552c1d033faf8aab5cd806d80c25289958363d1f8aacc9dc1a0ead",
+        "3e1c114f1b552c1d033faf8aab5cd806d80c25289958363d1f8aacc9dc1a0ead",
         "b145316b23862d39f67c4828469747d8ea42b863b095b6dd72ae26b4f12d9cc0",
-      "cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c"
+        "cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c"
       ],
       "outcome": {
         "kind": "source_operation",

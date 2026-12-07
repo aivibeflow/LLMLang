@@ -227,6 +227,7 @@ STDLIB_SOURCE_EXPORTS = {
     "stdlib.unsigned_abs",
     "stdlib.iter", "stdlib.iter_mut", "stdlib.zip", "stdlib.split", "stdlib.filter",
     "stdlib.append_byte", "stdlib.append_bytes", "stdlib.join",
+    "stdlib.to_vec", "stdlib.extend_from_slice", "stdlib.push_value",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -740,7 +741,8 @@ def check_position(client, builtin_version):
          "canonical_body": """{
     let bytes = [1u8, 4u8, 4u8, 9u8];
     if slice::len(bytes) != 4 || slice::len(&bytes[1..3]) != 2 { return 11; }
-    let vector = builtin::to_vec(bytes);
+    let mut vector = vector::new();
+    for &byte in &bytes[..] { vector::push(&mut vector, byte); }
     if slice::len(vector) != 4 || slice::len(vector) != 4 { return 12; }
     let mut evaluations = 0u8;
     if slice::len({ evaluations = evaluations + 1; bytes }) != 4 || evaluations != 1 { return 13; }
@@ -2091,7 +2093,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 62 and len(source_exports) == 15, (
+                assert len(declared) == 60 and len(source_exports) == 13, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -2231,7 +2233,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 finally:
                     os.close(write_end)
             elif package == echo_args:
-                assert source_calls == {"builtin.push"} and "stdlib.join" in stdlib_calls
+                assert not source_calls and {"stdlib.join", "stdlib.push_value"} <= stdlib_calls
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
                 run_timing.scenario(check_allocated_echo, client, imported, before, artifact, stdlib_catalog)

@@ -1526,6 +1526,10 @@ pub(super) fn buffer_proof_requirements<'a>(
                 && rule["predicate"].as_str().is_some_and(|predicate| {
                     predicate.starts_with("appends_bytes_within_capacity(")
                         || predicate.starts_with("joins_byte_sequences(")
+                        || predicate.starts_with("clones_sequence(")
+                        || predicate.starts_with("copies_sequence(")
+                        || predicate.starts_with("appends_clones_in_order(")
+                        || predicate.starts_with("moves_to_vector_tail(")
                         || predicate.starts_with("copies_sequence(")
                         || predicate.starts_with("clones_sequence(")
                         || predicate.starts_with("appends_clones_in_order(")
