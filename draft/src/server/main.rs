@@ -1,17 +1,21 @@
 mod documentation;
 mod http;
 
-use llmlang_server::{Server, ServerError};
+use llmlang_server::{Server, ServerError, StateStore};
 use serde_json::{json, Map, Value};
 use std::env;
+use std::fs::Permissions;
 use std::io::{self, BufRead, Write};
 use std::net::SocketAddr;
+use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 const PROTOCOL_VERSION: &str = "2025-11-25";
 const SUPPORTED_VERSIONS: &[&str] = &[PROTOCOL_VERSION, "2025-06-18"];
-const USAGE: &str = "Usage: llmlang-server --state-dir PATH
+const USAGE: &str = "Usage: llmlang-server [--state-dir PATH]
+  --state-store STORE          memory (default), json, or sqlite (env: LLMLANG_STATE_STORE)
+  --state-dir PATH             Required for json and sqlite, optional for memory
   --daemon [--listen IP:PORT]   Serve MCP over Streamable HTTP (default 127.0.0.1:8765)
   --stdio                     Serve MCP over stdin/stdout (compatibility default)
   --migrate-v{6,7,8,9,10,11}-copy   Migrate an offline copy of the state";
@@ -23,7 +27,8 @@ enum Mode {
 }
 
 struct Options {
-    state_dir: PathBuf,
+    state_dir: Option<PathBuf>,
+    state_store: StateStore,
     mode: Mode,
     listen: Option<SocketAddr>,
 }
@@ -31,6 +36,7 @@ struct Options {
 impl Options {
     fn parse() -> Result<Option<Self>, String> {
         let mut state_dir = None;
+        let mut state_store = None;
         let mut mode = None;
         let mut listen = None;
         let mut args = env::args_os().skip(1);
@@ -39,6 +45,10 @@ impl Options {
                 Some("--help" | "-h") => return Ok(None),
                 Some("--state-dir") if state_dir.is_none() => {
                     state_dir = Some(PathBuf::from(args.next().ok_or("missing state directory")?));
+                }
+                Some("--state-store") if state_store.is_none() => {
+                    let value = args.next().ok_or("missing state store")?;
+                    state_store = Some(parse_state_store(value.to_str())?);
                 }
                 Some("--daemon") if mode.is_none() => mode = Some(Mode::Daemon),
                 Some("--stdio") if mode.is_none() => mode = Some(Mode::Stdio),
@@ -63,11 +73,36 @@ impl Options {
         if listen.is_some() && !matches!(mode, Some(Mode::Daemon)) {
             return Err("--listen requires --daemon".into());
         }
+        let migrating = matches!(mode, Some(Mode::Migrate(_)));
+        let state_store = match state_store {
+            Some(store) => store,
+            None => match env::var_os("LLMLANG_STATE_STORE") {
+                Some(value) => parse_state_store(value.to_str())?,
+                None if migrating => StateStore::Json,
+                None => StateStore::default(),
+            },
+        };
+        if migrating && state_store != StateStore::Json {
+            return Err("state migration requires the json state store".into());
+        }
+        if state_store != StateStore::Memory && state_dir.is_none() {
+            return Err("--state-dir is required for json and sqlite".into());
+        }
         Ok(Some(Self {
-            state_dir: state_dir.ok_or("--state-dir is required")?,
+            state_dir,
+            state_store,
             mode: mode.unwrap_or(Mode::Stdio),
             listen,
         }))
+    }
+}
+
+fn parse_state_store(value: Option<&str>) -> Result<StateStore, String> {
+    match value {
+        Some("memory") => Ok(StateStore::Memory),
+        Some("json") => Ok(StateStore::Json),
+        Some("sqlite") => Ok(StateStore::Sqlite),
+        _ => Err("state store must be memory, json, or sqlite".into()),
     }
 }
 
@@ -767,12 +802,24 @@ fn resource_templates() -> Value {
 
 fn run(options: Options) -> Result<(), String> {
     if let Mode::Migrate(format) = options.mode {
-        let result = Server::migrate(&options.state_dir, format)
-            .map_err(|error| error.to_string())?;
+        let state_dir = options.state_dir.as_deref().ok_or("--state-dir is required")?;
+        let result = Server::migrate(state_dir, format).map_err(|error| error.to_string())?;
         println!("{result}");
         return Ok(());
     }
-    let server = Server::open(&options.state_dir)
+    let temporary_directory;
+    let state_dir = match options.state_dir.as_deref() {
+        Some(path) => path,
+        None => {
+            temporary_directory = tempfile::Builder::new()
+                .prefix("llmlang-server-")
+                .permissions(Permissions::from_mode(0o700))
+                .tempdir()
+                .map_err(|error| error.to_string())?;
+            temporary_directory.path()
+        }
+    };
+    let server = Server::open_with_store(state_dir, options.state_store)
         .map_err(|error| format!("{}: {}", error.code, error.message))?;
     let mut adapter = Adapter {
         server,

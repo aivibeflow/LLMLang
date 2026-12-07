@@ -2,16 +2,18 @@
 
 This Linux server edits, verifies, publishes, imports, and compiles packages
 over MCP Streamable HTTP. A long-running daemon serves multiple MCP sessions
-from one owner-private state directory. It holds an exclusive lock on that
-directory and serializes Toolchain operations. The operations are also
-available through the Rust `Server` API.
+from one state store and serializes Toolchain operations. It holds an
+exclusive lock on its owner-private working directory. The operations are
+also available through the Rust `Server` API.
 
 The Rust sources are in [draft/src/server](../../src/server).
 
 ## Build and run the daemon
 
-Use Rust 1.85.1 or newer, Boogie with its .NET runtime, and Z3. Native Linux x86-64 executable builds also use GNU `objcopy`. Run the following from the
-repository root.
+Use Rust 1.85.1 or newer and a C compiler to build the server with its
+bundled SQLite library. Scalar verification uses Boogie with its .NET runtime
+and Z3. Native Linux x86-64 executable builds also use GNU `objcopy`. Run the
+following from the repository root.
 
 ```sh
 cargo build --locked --manifest-path draft/build/server/Cargo.toml
@@ -20,7 +22,7 @@ export BOOGIE=/path/to/boogie
 export Z3=/path/to/z3
 export LLMLANG_MCP_TOKEN="$(openssl rand -hex 32)"
 
-draft/build/server/target/debug/llmlang-server --daemon --state-dir /path/to/private-state
+draft/build/server/target/debug/llmlang-server --daemon
 ```
 
 Connect to `http://127.0.0.1:8765/mcp` and send `Authorization: Bearer <token>`
@@ -32,14 +34,23 @@ the token share the server OS user's authority and workspace access. Package
 and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
+The default `--state-store memory` keeps server state for the lifetime of the
+process. Use `--state-store json --state-dir PATH` to persist state in JSON,
+including when reopening an existing state directory, or
+`--state-store sqlite --state-dir PATH` to persist state in SQLite.
+[State store options](../../docs/server.md#choose-the-state-store)
+
 The server creates its state directory if it is missing. It verifies scalar
 contracts with Boogie and Z3 and checks floating-point and state obligations
 through a supervised Z3 SMT-LIB session. The server selects Boogie and Z3
 from `BOOGIE` and `Z3` or from `PATH`. Process cases directly supervise the
 compiled executable. Python is used by the bundled MCP client and
-compatibility tools.
+the upgrade supervisor.
 
 ### Integration run timings
+
+Ordinary integration fixtures use the memory store. Restart and migration
+fixtures explicitly choose the persistent store they exercise.
 
 The MCP and native build integration suites write a new JSONL journal under
 `draft/build/server/target/timings/` on each invocation. Set
@@ -72,10 +83,14 @@ uses other names.
 Copy the template to a working file named `llmlang-server.service`. Set the
 absolute path in `ExecStart` to the built server binary. The service user
 must be able to read the packages and run the toolchain.
-Adjust `--listen` if needed. The template uses loopback port 8765. systemd
-creates the persistent, owner-private state directory at `%S/llmlang`,
-normally `/var/lib/llmlang`. If you change the directory name, update both
-`StateDirectory` and `--state-dir`.
+Adjust `--listen` if needed. The template uses loopback port 8765 and
+selects the memory store. Workspaces and snapshot registrations expire when
+the server stops. systemd keeps published packages and build artifacts in
+the private `%S/llmlang-memory` directory, normally `/var/lib/llmlang-memory`.
+An earlier JSON service catalog remains in `%S/llmlang`. To reopen it, set
+`--state-store json` and `--state-dir "%S/llmlang"` in `ExecStart` and change
+`StateDirectory` to `llmlang`. For SQLite, select `--state-store sqlite`
+and use a separate directory, with `--state-dir` matching `StateDirectory`.
 
 Create `/etc/llmlang-server.env` owned by root with mode `0600`. Set
 `LLMLANG_MCP_TOKEN` to a generated token and give the same token to your MCP
@@ -104,8 +119,9 @@ Confirm the MCP connection with `tools/list` as shown below.
 ## Python MCP client
 
 The bundled [client](mcp_client.py) uses the Python 3.10+ standard library.
-With the daemon running and its token available to the client, discover the
-current schemas and call tools by their advertised names.
+Start the daemon separately, set `LLMLANG_MCP_TOKEN` in the client
+environment to the daemon's token, and pass the MCP endpoint as `--url`.
+Discover the current schemas and call tools by their advertised names.
 
 ```sh
 url=http://127.0.0.1:8765/mcp
@@ -138,29 +154,25 @@ with connect_http("http://127.0.0.1:8765/mcp") as client:
     })
 ```
 
-## Stdio compatibility
+## Stdio bridge
 
-For a client that accepts only stdio MCP servers, configure it to launch the
-bridge and supply the daemon's token in the bridge environment.
+For a client that uses stdio, start the HTTP daemon separately and configure
+the client to launch the bridge with the daemon's URL and token.
 
 ```sh
 python3 draft/build/server/mcp_client.py --stdio --url http://127.0.0.1:8765/mcp
 ```
 
-To run the compatibility server directly, launch `llmlang-server --stdio
---state-dir /path/to/private-state`. Invocations without a mode flag also use
-stdio for existing launchers. The transport uses one JSON-RPC message per
-line and the server exits on EOF. Use a separate state directory if the
-daemon is running. The CLI's `--server` option launches that subprocess
-with the supplied arguments and must come last. For the equivalent Python
-API, use `connect(command)`.
-
-```sh
-python3 draft/build/server/mcp_client.py tools/list \
-  --server draft/build/server/target/debug/llmlang-server --stdio --state-dir /path/to/private-state
-```
+The bridge forwards MCP messages to the daemon over HTTP and closes the
+session when stdin reaches EOF.
 
 ## Package lifecycle
+
+The `atomic_builtins.py` and `stdlib_io_packages.py`
+publishers connect to the running daemon with `--url` and
+`LLMLANG_MCP_TOKEN`. They write packages under the daemon's working
+directory. Choose `json` or `sqlite` when starting the daemon to retain
+snapshot registrations after restart.
 
 Use `tools/list` to discover the input and output schemas. Start with
 `create_package` using `language_version: "0.1.0.0.0"`.
@@ -385,7 +397,7 @@ reuse after consumption.
 ### Hosted threads and thread-local storage
 
 Publish the Linux x86-64 `builtin` snapshot with
-`python3 draft/build/server/atomic_builtins.py --server PATH --state-dir PATH --host-threads`.
+`python3 draft/build/server/atomic_builtins.py --url http://127.0.0.1:8765/mcp --host-threads`.
 Pin the resulting snapshot in a package using edition `2.5.8.1.1`.
 
 - `builtin::thread_spawn_i64(move || body)` transfers an owned entry.
@@ -824,7 +836,7 @@ remain pending.
 ### Pinned stackful tasks
 
 Publish the Linux x86-64 hosted builtin with `atomic_builtins.py
---pinned-fiber`. A synchronous LLMLang function can drive a pinned
+--url http://127.0.0.1:8765/mcp --pinned-fiber`. A synchronous LLMLang function can drive a pinned
 fiber and a cold stackless peer with
 `builtin::task_run_fiber_pair_i64(|| package::entry(), peer)`. The first
 argument is a zero-argument closure calling one exact provider with
@@ -1042,11 +1054,12 @@ under `<state-dir>/artifacts/`. Package directories are read-only during
 import and build.
 
 The checked-in packages use repository profile `llmlang.spg.tables.v15`.
-The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates state
-formats 6 through 11 and returns the old-to-new snapshot ID map. State
-format 12 uses dependency versions. For a standalone server, run
-`llmlang-server --state-dir PATH --migrate-v11-copy` on a private offline
-copy of a v11 state directory to convert legacy snapshot dependency pins. The command rewrites
+The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates JSON
+state formats 6 through 11 and returns the old-to-new snapshot ID map.
+State format 12 uses dependency versions. For a standalone server, run
+`llmlang-server --state-store json --state-dir PATH --migrate-v11-copy` on a
+private offline copy of a v11 state directory to convert legacy snapshot
+dependency pins. The command rewrites
 the copied catalog and managed packages. For standalone v10 package
 directories, import them with a v10 server in dependency order and place
 copies under `<state-dir>/packages/<name>/<version>/` before migrating the
@@ -1068,13 +1081,13 @@ debug file. Set `OBJCOPY` to select another executable providing GNU
 
 Edition `2.5.8.1.1` supports `Atomic<T>` and the shared parameter type
 `AtomicRef<T>` for `Bool` and signed and unsigned 8-, 16-, 32- and
-64-bit integers on Linux x86-64. Publish the exact wrapper package in a
-server state directory, then add its returned snapshot ID as the
+64-bit integers on Linux x86-64. Publish the exact wrapper package through
+the running daemon, then add its returned snapshot ID as the
 `builtin` dependency of the caller.
 
 ```sh
 python3 -B draft/build/server/atomic_builtins.py \
-  --server draft/build/server/target/debug/llmlang-server --state-dir /path/to/llmlang-state
+  --url http://127.0.0.1:8765/mcp
 ```
 
 In source, `builtin::atomic_new_u32(0u32)` constructs an owned cell.
@@ -1201,8 +1214,8 @@ python3 -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/l
 python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server
 ```
 
-The transport test checks the HTTP daemon, the stdio bridge, and the
-compatibility subprocess without Boogie or Z3.
+The transport test checks the HTTP daemon and the client's HTTP bridge
+without Boogie or Z3.
 The verifier test uses Boogie and Z3 and checks publication, import, and compilation.
 The native test imports packages, builds artifacts, and executes the binaries.
 For edition `2.5.8.1.1`, the MCP test covers exact and interface-bound async calls,

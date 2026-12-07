@@ -208,8 +208,9 @@ walks through the deployment.
 
 ## Run the Python MCP client
 
-Build and start the daemon first. From the repository root, use the bundled
-Python 3.10+ client with the daemon's `LLMLANG_MCP_TOKEN` in the environment.
+Build and start the daemon separately. From the repository root, use the
+bundled Python 3.10+ client with the daemon's MCP URL and the same
+`LLMLANG_MCP_TOKEN` in the client environment.
 [Build and connection instructions](server.md#build-and-connect) · [CLI and API reference](../build/server/README.md#python-mcp-client)
 
 ```sh

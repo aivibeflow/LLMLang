@@ -4,14 +4,14 @@ The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages o
 
 ## Build and connect
 
-Use Linux x86-64, Rust 1.85.1 or newer with Cargo and a native linker, Boogie with its .NET runtime, and Z3. Python 3.10 or newer is used by the bundled MCP client, the MCP supervisor, and the repository test clients. The server CI workflow uses Python 3.12, Boogie 3.5.5 on .NET 8, and Z3 4.13.3. The Boogie and Z3 executables are required for scalar verification. The native package backend compiles with `rustc`. [Server CI](../../.github/workflows/llmlang-server.yml)
+Use Linux x86-64, Rust 1.85.1 or newer with Cargo, a C compiler and a native linker, Boogie with its .NET runtime, and Z3. Python 3.10 or newer is used by the bundled MCP client, the MCP supervisor, and the repository test clients. The server CI workflow uses Python 3.12, Boogie 3.5.5 on .NET 8, and Z3 4.13.3. The Boogie and Z3 executables are required for scalar verification. The native package backend compiles with `rustc`. [Server CI](../../.github/workflows/llmlang-server.yml)
 
 Build and start a daemon from the repository root.
 
 ```sh
 cargo build --locked --manifest-path draft/build/server/Cargo.toml
 export LLMLANG_MCP_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
-draft/build/server/target/debug/llmlang-server --daemon --state-dir /path/to/private/llmlang-state
+draft/build/server/target/debug/llmlang-server --daemon
 ```
 
 Configure your MCP client to use Streamable HTTP at
@@ -21,10 +21,8 @@ default. Set `--listen IP:PORT` to override the address. For remote clients,
 use an HTTPS reverse proxy that forwards the authorization and MCP headers,
 and keep the backend listener on loopback.
 
-The server can create the state directory. An existing directory must be
-private to its owner, typically mode `0700`. One process holds an exclusive
-lock on each state directory. Clients with the token share the authority of
-the server OS user. Package and artifact paths are local to the daemon.
+Clients with the token share the authority of the server OS user. Package
+and artifact paths are local to the daemon.
 
 The server verifies scalar contracts with the Boogie and Z3 executables and
 checks floating-point and state obligations through a supervised Z3 SMT-LIB
@@ -35,9 +33,33 @@ and `Z3` in the daemon's environment if the executables are outside `PATH`.
 To start the daemon at boot, use the systemd template and adapt its paths
 and service account to the host. [Run the daemon with systemd](../build/server/README.md#run-the-daemon-with-systemd)
 
+### Choose the state store
+
+When starting the server, use `--state-store` or set the
+`LLMLANG_STATE_STORE` environment variable. The command-line flag takes
+precedence.
+
+| Store | State lifecycle |
+| --- | --- |
+| `memory` (default) | Workspaces, snapshot registrations, verification reports, and change-set receipts live for the lifetime of the server process. With no `--state-dir`, the server uses a temporary directory for package output and build artifacts and removes it on normal exit. Pass `--state-dir PATH` to keep those files at a stable path. |
+| `json` | Stores the catalog in `state.json` and uses `pending.json` to recover an interrupted publish. Select this mode to reopen a state directory from an earlier release. |
+| `sqlite` | Stores the catalog and pending publication records in `state.sqlite3`. Use a separate directory from any existing JSON store. |
+
+Both persistent stores require `--state-dir PATH` and restore server state
+after a restart. The server requires the matching storage mode for an
+existing catalog. For example, start a daemon with SQLite using
+`llmlang-server --daemon --state-store sqlite --state-dir /path/to/private/llmlang-state`.
+The server creates the directory if needed. An existing directory must be
+private to its owner, typically mode `0700`. One process holds an exclusive
+lock on each state directory. The working directory also holds published
+packages, build artifacts, and the proof cache in every mode.
+The Rust API defaults to memory in `Server::open`. Use
+`Server::open_with_store` to select a persistent store.
+
 ### Check the connection from a terminal
 
-In a terminal with the token available, run the bundled client.
+Start the daemon separately, then run the bundled client in a terminal
+with the same `LLMLANG_MCP_TOKEN`.
 
 ```sh
 url=http://127.0.0.1:8765/mcp
@@ -56,9 +78,8 @@ after one hour, and a client that receives HTTP 404 for its session should
 initialize a fresh one. Workspaces remain available by ID independently of
 the transport session.
 
-### Stdio compatibility
+### Stdio bridge
 
-Existing stdio launchers can use `llmlang-server --stdio --state-dir PATH`.
 For a stdio client connecting to a running daemon, set `command` to
 `python3` with these arguments in order.
 
@@ -91,10 +112,9 @@ resources use `text/markdown`, and workspace and snapshot resources use
 
 ## Upgrade through MCP
 
-The Python supervisor runs as a standalone stdio compatibility endpoint.
-Stop the daemon or any other server using the state directory before
-launching the supervisor with that directory. The supervisor owns the server process
-and keeps the MCP connection open during an upgrade.
+The Python upgrade supervisor migrates JSON state between releases and
+keeps its MCP connection open during the upgrade. Stop any server using
+the state directory before handing that directory to the supervisor.
 
 ```sh
 python3 /path/to/LLMLang/draft/build/server/mcp_supervisor.py \
@@ -271,8 +291,8 @@ binding and verifies refinement before commit.
 Pass the returned `revision` as `expected_revision` to `verify_workspace` with
 the workspace ID. A successful preview has `report.report.status` set to
 `VERIFIED`. Change the returned literal to `41` while keeping the
-postcondition to exercise a verification failure. The workspace and its report
-persist in the server state directory.
+postcondition to exercise a verification failure. With `json` or `sqlite`,
+the workspace and its report remain available after restart.
 The normalized proof input is available in `report.report.contract_ir`, keyed
 first by the checked implementation hash and then by the SPG contract hash. [Scalar syntax and semantics](lang.md#scalar-mcp-authoring)
 
@@ -289,8 +309,9 @@ report retains inconclusive checks and unconfirmed witnesses.
 
 `commit_workspace` evaluates verification for the exact revision. The
 server reuses locally proven scalar procedures and floating-point checks
-when their proof inputs and toolchain fingerprints match. The local
-receipts survive restart and an unrelated edit can leave a proof applicable.
+when their proof inputs and toolchain fingerprints match. Local proof cache
+entries can be reused after restarting with the same working directory.
+An unrelated edit can leave a proof applicable.
 Rejected or inconclusive checks remain eligible for a fresh attempt.
 In the verifier report, `reused_obligations` counts reused scalar
 procedures and `reused_checks` counts fully reused scalar checks.
@@ -317,7 +338,7 @@ includes the revision, verification input digest, toolchain information,
 and per-obligation outcomes. `checked_at` is a decimal string giving
 nanoseconds since the Unix epoch. Import verifies the report's digest
 and exposes the saved rows through snapshot resources. Proof reuse depends
-on receipts issued in the server's private state directory.
+on receipts in the server's local proof cache.
 
 The server type-checks rules for each supported function signature during
 SPG validation. A function without any behavioral obligations appears under
@@ -433,7 +454,7 @@ The native build resolves `<package>.main` through the selected version's bindin
 - After a lost `apply_change_set` response, retry with the same workspace, expected revision, key, and operations. The server returns the saved receipt when the original request was applied. Reusing a key for different input produces `Conflict`.
 - On `StaleRevision` or an object precondition conflict, inspect the current workspace and affected objects, reconcile the changes, and send the revised batch with a new key. A rejected batch leaves the workspace revision unchanged.
 - On `MissingDependency`, import the required package version and its transitive dependencies. On a verification failure, inspect the preview report and revise the contract or implementation according to the intended behavior. Check the Boogie and Z3 paths if the report indicates a tool error.
-- After an interrupted commit, reconnect to the same state directory and inspect the workspace for `state: "committed"` and its `snapshot_id`. The server recovers pending publication on startup. For further edits, open a workspace from the committed snapshot.
+- After an interrupted commit with `json` or `sqlite`, restart with the same store and directory, then inspect the workspace for `state: "committed"` and its `snapshot_id`. The server recovers pending publication on startup. For further edits, open a workspace from the committed snapshot.
 
 Run the repository's end-to-end check from the root with `BOOGIE` and `Z3` available to the test process. The tests cover scalar editing, verification, publication, and reload, as well as import, build, and execution of native package examples.
 

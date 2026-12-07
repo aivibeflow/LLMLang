@@ -37,11 +37,14 @@ mod read_prefix;
 mod upgrade;
 mod verification_report;
 mod state_solver;
+mod state_storage;
 mod state_verification;
 mod verification_runs;
 mod z3_solver;
 
 use builtin::{atomic, errno, host_thread, PACKAGE as BUILTIN};
+pub use state_storage::StateStore;
+use state_storage::Storage;
 use changes::Selection;
 use fs2::FileExt;
 use llmlang_spg::{Graph, LoadOptions, Manifest, Package, SaveOptions, Tables};
@@ -197,7 +200,7 @@ struct PackageMetadata {
     snapshot_id: String,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 struct PendingCommit {
     state: State,
     snapshot_id: String,
@@ -208,6 +211,8 @@ pub struct Server {
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
     principal_uid: u32,
     state: State,
+    workspace_prefix: Option<String>,
+    storage: Storage,
     _lock: StateDirectoryLock,
 }
 
@@ -235,23 +240,25 @@ impl Server {
         {
             return Err(conflict("state must be an offline copy with no pending commit"));
         }
-        let mut server = Self::open_state(state_dir)?;
+        let mut server = Self::open_state(state_dir, StateStore::Json)?;
         upgrade::migrate(&mut server, format)
     }
 
-    /// Open the owner-private state directory, creating it when missing.
-    ///
-    /// The server takes an exclusive lock on the directory, requires owner-only
-    /// permissions, restores the persisted state, and recovers a pending
-    /// commit before returning.
+    /// Open an in-memory server in an owner-private working directory.
     pub fn open(state_dir: &Path) -> Result<Self> {
-        let mut server = Self::open_state(state_dir)?;
+        Self::open_with_store(state_dir, StateStore::default())
+    }
+
+    /// Open a state store, taking an exclusive lock on its working directory
+    /// and recovering any interrupted commit before returning.
+    pub fn open_with_store(state_dir: &Path, store: StateStore) -> Result<Self> {
+        let mut server = Self::open_state(state_dir, store)?;
         check_current_state(&server.state)?;
         server.recover()?;
         Ok(server)
     }
 
-    fn open_state(state_dir: &Path) -> Result<Self> {
+    fn open_state(state_dir: &Path, store: StateStore) -> Result<Self> {
         fs::DirBuilder::new()
             .recursive(true)
             .mode(0o700)
@@ -272,10 +279,22 @@ impl Server {
         lock.try_lock_exclusive()
             .map_err(|_| conflict("state directory is already in use"))?;
         let lock = StateDirectoryLock(lock);
+        let storage = Storage::open(&root, store)?;
+        let workspace_prefix = if store == StateStore::Memory {
+            // A stale client must never address a new workspace after restart.
+            let mut random = [0; 16];
+            getrandom::getrandom(&mut random)
+                .map_err(|error| ServerError::new("IoError", error.to_string()))?;
+            Some(format!("workspace-{:032x}", u128::from_be_bytes(random)))
+        } else {
+            None
+        };
         fs::create_dir_all(root.join("packages"))?;
         fs::create_dir_all(root.join("artifacts"))?;
         let server = Self {
-            state: read_optional(&root.join("state.json"))?.unwrap_or_default(),
+            state: storage.state()?,
+            workspace_prefix,
+            storage,
             root,
             state_solver: std::sync::Mutex::new(None),
             principal_uid: metadata.uid(),
@@ -286,7 +305,7 @@ impl Server {
     }
 
     pub fn call(&mut self, tool: &str, args: Value) -> Result<Value> {
-        if self.root.join("pending.json").try_exists()? {
+        if self.storage.has_pending()? {
             self.recover()?;
         }
         match tool {
@@ -379,7 +398,8 @@ impl Server {
             .sequence
             .checked_add(1)
             .ok_or_else(|| conflict("workspace ID exhausted"))?;
-        let workspace_id = format!("workspace-{}", next.sequence);
+        let prefix = self.workspace_prefix.as_deref().unwrap_or("workspace");
+        let workspace_id = format!("{prefix}-{}", next.sequence);
         let workspace = Workspace {
             base_snapshot: id.into(),
             revision: 0,
@@ -1859,7 +1879,7 @@ impl Server {
             state: next.clone(),
             snapshot_id: id.clone(),
         };
-        if let Err(error) = write_atomic(&self.root.join("pending.json"), &pending) {
+        if let Err(error) = self.storage.save_pending(pending) {
             fs::remove_dir_all(staged)?;
             return Err(error);
         }
@@ -1867,7 +1887,7 @@ impl Server {
             self.clear_pending()?;
             return Err(error);
         }
-        if let Err(error) = write_atomic(&self.root.join("state.json"), &pending.state) {
+        if let Err(error) = self.storage.save_state(&next) {
             // The journal remains available if restoring the previous generation fails.
             fs::rename(&path, &staged)?;
             self.clear_pending()?;
@@ -1875,7 +1895,7 @@ impl Server {
         }
         self.state = next;
         // A stale journal is safe to replay after state and package publication.
-        let _ = fs::remove_file(self.root.join("pending.json"));
+        let _ = self.storage.clear_pending();
         Ok(json!({"snapshot_id": id, "version": version, "package_path": path,
             "revision": args.expected_revision}))
     }
@@ -2006,13 +2026,13 @@ impl Server {
     }
 
     fn store(&mut self, state: State) -> Result<()> {
-        write_atomic(&self.root.join("state.json"), &state)?;
+        self.storage.save_state(&state)?;
         self.state = state;
         Ok(())
     }
 
     fn recover(&mut self) -> Result<()> {
-        if let Some(pending) = read_optional::<PendingCommit>(&self.root.join("pending.json"))? {
+        if let Some(pending) = self.storage.pending()? {
             check_state_layout(&pending.state)?;
             check_current_state(&pending.state)?;
             let program = pending
@@ -2040,16 +2060,12 @@ impl Server {
         self.clear_pending()
     }
 
-    fn clear_pending(&self) -> Result<()> {
+    fn clear_pending(&mut self) -> Result<()> {
         let staged = self.root.join("pending-package");
         if staged.exists() {
             fs::remove_dir_all(staged)?;
         }
-        let journal = self.root.join("pending.json");
-        if journal.exists() {
-            fs::remove_file(journal)?;
-        }
-        Ok(())
+        self.storage.clear_pending()
     }
 
     pub fn read_resource(&self, uri: &str) -> Result<Value> {
@@ -2688,12 +2704,12 @@ mod tests {
         write_atomic(&directory.path().join("state.json"), &server.state).unwrap();
         drop(server);
 
-        let error = Server::open(directory.path()).err().unwrap();
+        let error = Server::open_with_store(directory.path(), StateStore::Json).err().unwrap();
         assert_eq!(error.code, "UnsupportedProfile");
         let migrated = Server::migrate(directory.path(), 11).unwrap();
         let migrated_id = migrated["snapshot_ids"][&legacy_id].as_str().unwrap();
         assert_ne!(migrated_id, legacy_id);
-        let reopened = Server::open(directory.path()).unwrap();
+        let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
         let program = &reopened.state.snapshots[migrated_id];
         assert_eq!(program.selection.version, expected_version);
         assert_eq!(program.manifest.dependencies["builtin"], version);
@@ -2775,9 +2791,18 @@ mod tests {
     }
 
     #[test]
-    fn recovers_published_package_after_interruption() {
+    fn json_recovers_published_package_after_interruption() {
+        check_published_package_recovery(StateStore::Json);
+    }
+
+    #[test]
+    fn sqlite_recovers_published_package_after_interruption() {
+        check_published_package_recovery(StateStore::Sqlite);
+    }
+
+    fn check_published_package_recovery(kind: StateStore) {
         let directory = private_state_directory();
-        let server = Server::open(directory.path()).unwrap();
+        let mut server = Server::open_with_store(directory.path(), kind).unwrap();
 
         let builtin = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin");
         let package = llmlang_spg::load(&builtin, VERSIONS, LoadOptions::default()).unwrap();
@@ -2806,28 +2831,27 @@ mod tests {
         .unwrap();
         let mut successor = server.state.clone();
         successor.snapshots.insert(id.clone(), program);
-        write_atomic(
-            &server.root.join("pending.json"),
-            &PendingCommit {
+        server
+            .storage
+            .save_pending(PendingCommit {
                 state: successor,
                 snapshot_id: id.clone(),
-            },
-        )
-        .unwrap();
+            })
+            .unwrap();
         publish_new(&staged, &destination).unwrap();
         // The extra descriptor models what a concurrent fork retains until exec.
         let inherited_lock = server._lock.0.try_clone().unwrap();
-        let Err(error) = Server::open(directory.path()) else {
+        let Err(error) = Server::open_with_store(directory.path(), kind) else {
             panic!("a live server must retain its state lock");
         };
         assert_eq!(error.code, "Conflict");
         drop(server);
 
-        let server = Server::open(directory.path()).unwrap();
+        let server = Server::open_with_store(directory.path(), kind).unwrap();
         drop(inherited_lock);
         assert!(server.state.snapshots.contains_key(&id));
         assert!(destination.is_dir());
-        assert!(!server.root.join("pending.json").exists());
+        assert!(!server.storage.has_pending().unwrap());
     }
 
     #[test]

@@ -1,11 +1,8 @@
-"""Exercise the HTTP daemon, the stdio bridge, and the compatibility process."""
+"""Exercise the HTTP daemon and the client-side stdio bridge."""
 
-from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
-import secrets
-import selectors
 import subprocess
 import sys
 import tempfile
@@ -15,43 +12,20 @@ from urllib.request import Request, urlopen
 SERVER_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SERVER_DIR))
 
-from mcp_client import RpcError, connect, connect_http
-
-
-@contextmanager
-def daemon(executable, state, env):
-    command = [executable, "--daemon", "--listen", "127.0.0.1:0", "--state-dir", state]
-    with subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
-        try:
-            with selectors.DefaultSelector() as selector:
-                selector.register(process.stderr, selectors.EVENT_READ)
-                assert selector.select(10), "Daemon did not report readiness"
-                startup = process.stderr.readline().strip()
-            prefix = "llmlang-server: listening on "
-            assert startup.startswith(prefix), startup
-            yield startup.removeprefix(prefix)
-        finally:
-            process.terminate()
-            try:
-                process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                raise
-        assert process.returncode == 0, process.stderr.read()
-        assert process.stdout.read() == ""
+from mcp_client import RpcError, connect_http
+from mcp_test_daemon import daemon
 
 
 def exercise(executable, state):
-    token = secrets.token_urlsafe(32)
-    env = {**os.environ, "LLMLANG_MCP_TOKEN": token}
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/json, text/event-stream",
-        "Content-Type": "application/json",
-    }
+    state_args = ["--state-dir", state]
+    with daemon(executable, *state_args) as (url, token):
+        env = {**os.environ, "LLMLANG_MCP_TOKEN": token}
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json, text/event-stream",
+            "Content-Type": "application/json",
+        }
 
-    with daemon(executable, state, env) as url:
         def http(method, message=None, *, extra=None):
             data = json.dumps(message).encode() if message is not None else None
             request = Request(url, method=method, data=data,
@@ -113,34 +87,88 @@ def exercise(executable, state):
                                          input=json.dumps({"uri": resource}))
         assert json.loads(output)["contents"][0]["uri"] == resource
 
-    for mode in ([], ["--stdio"]):
-        with connect([executable, *mode, "--state-dir", state], timeout=5) as client:
-            assert client.request("resources/read", uri=resource)["contents"][0]["uri"] == resource
+    with daemon(executable, *state_args) as (url, token):
+        with connect_http(url, token=token, timeout=5) as client:
+            fresh = client.call_tool(
+                "create_package", {"name": "fresh", "language_version": "0.1.0.0.0"}
+            )["structuredContent"]
+            assert fresh["workspace_id"] != workspace
+            try:
+                client.request("resources/read", uri=resource)
+            except RpcError as error:
+                assert error.error["data"]["code"] == "MissingReference", error.error
+            else:
+                raise AssertionError("Default memory store restored a workspace after restart")
+    assert not (state / "state.json").exists()
+    assert not (state / "state.sqlite3").exists()
 
 
-def check_stdio_server_messages():
-    # Emit a notification and a server request before completing initialize.
-    script = """
-import json
+def check_persistent_restart(executable, state, store):
+    args = ["--state-store", store, "--state-dir", state]
+    with daemon(executable, *args) as (url, token), connect_http(url, token=token, timeout=5) as client:
+        created = client.call_tool(
+            "create_package", {"name": "durable", "language_version": "0.1.0.0.0"}
+        )["structuredContent"]
+        workspace = created["workspace_id"]
+        change = {
+            "workspace_id": workspace,
+            "expected_revision": created["revision"],
+            "idempotency_key": "select-version",
+            "operations": [{"op": "set_version", "version": "1.0.0", "expected_version": None}],
+        }
+        edited = client.call_tool("apply_change_set", change)["structuredContent"]
+        assert edited["revision"] == created["revision"] + 1
 
-def send(message):
-    print(json.dumps({"jsonrpc": "2.0", **message}), flush=True)
+    with daemon(executable, *args) as (url, token), connect_http(url, token=token, timeout=5) as client:
+        resource = f"llmlang://workspace/{workspace}"
+        read = client.request("resources/read", uri=resource)["contents"][0]
+        assert read["uri"] == resource
+        assert json.loads(read["text"])["version"] == "1.0.0"
+        assert client.call_tool("apply_change_set", change)["structuredContent"] == edited
+    assert (state / "state.json").exists() == (store == "json")
+    assert (state / "state.sqlite3").exists() == (store == "sqlite")
 
-initialize = json.loads(input())
-send({"method": "notifications/message"})
-send({"id": "server-ping", "method": "ping"})
-assert json.loads(input()) == {"jsonrpc": "2.0", "id": "server-ping", "result": {}}
-send({"id": initialize["id"], "result": {"protocolVersion": "2025-11-25"}})
-assert json.loads(input())["method"] == "notifications/initialized"
-request = json.loads(input())
-send({"id": request["id"], "result": {"method": request["method"]}})
-"""
-    with connect([sys.executable, "-c", script], timeout=5) as client:
-        assert client.request("tools/list") == {"method": "tools/list"}
+
+def check_store_options(executable, root):
+    def run(*args, store=None):
+        env = os.environ.copy()
+        env.pop("LLMLANG_STATE_STORE", None)
+        if store is not None:
+            env["LLMLANG_STATE_STORE"] = store
+        return subprocess.run([executable, "--daemon", "--listen", "127.0.0.1:0", *args],
+                              stdin=subprocess.DEVNULL, env=env,
+                              capture_output=True, text=True, timeout=5)
+
+    for store in ("json", "sqlite"):
+        missing_path = run("--state-store", store)
+        assert missing_path.returncode == 2 and "--state-dir" in missing_path.stderr, missing_path
+
+    invalid_store = run(store="unknown")
+    assert invalid_store.returncode == 2 and "state store must be" in invalid_store.stderr, invalid_store
+    env = {**os.environ, "LLMLANG_STATE_STORE": "sqlite"}
+    env_selected = root / "env-store"
+    with daemon(executable, "--state-dir", env_selected, env=env) as (url, token):
+        with connect_http(url, token=token, timeout=5) as client:
+            assert client.request("ping") == {}
+    assert (env_selected / "state.sqlite3").read_bytes().startswith(b"SQLite format 3\0")
+    with daemon(executable, "--state-store", "memory", env=env) as (url, token):
+        with connect_http(url, token=token, timeout=5) as client:
+            assert client.request("ping") == {}
+
+    for created, selected in (("json", "sqlite"), ("sqlite", "json")):
+        mismatch = run("--state-store", selected, "--state-dir", root / created)
+        assert mismatch.returncode == 1 and "different state store" in mismatch.stderr, mismatch
 
 
 if __name__ == "__main__":
-    check_stdio_server_messages()
+    os.environ.pop("LLMLANG_STATE_STORE", None)
+    executable = Path(sys.argv[1]).resolve()
+    with daemon(executable) as (url, token), connect_http(url, token=token, timeout=5) as client:
+        assert client.request("ping") == {}
     with tempfile.TemporaryDirectory(prefix="llmlang-mcp-transports-") as directory:
-        exercise(Path(sys.argv[1]).resolve(), Path(directory) / "state")
-    print("MCP HTTP daemon and stdio compatibility checks passed")
+        root = Path(directory)
+        exercise(executable, root / "memory")
+        for store in ("json", "sqlite"):
+            check_persistent_restart(executable, root / store, store)
+        check_store_options(executable, root)
+    print("MCP HTTP daemon and client bridge checks passed")

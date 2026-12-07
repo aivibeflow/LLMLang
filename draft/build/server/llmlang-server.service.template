@@ -6,12 +6,12 @@ After=network.target
 Type=exec
 User=llmlang
 Group=llmlang
-StateDirectory=llmlang
+StateDirectory=llmlang-memory
 StateDirectoryMode=0700
 UMask=0077
 EnvironmentFile=/etc/llmlang-server.env
 # Replace the executable path with the installed server path.
-ExecStart="/opt/llmlang/bin/llmlang-server" --daemon --listen 127.0.0.1:8765 --state-dir "%S/llmlang"
+ExecStart="/opt/llmlang/bin/llmlang-server" --daemon --listen 127.0.0.1:8765 --state-store memory --state-dir "%S/llmlang-memory"
 Restart=on-failure
 RestartSec=3s
 KillMode=mixed

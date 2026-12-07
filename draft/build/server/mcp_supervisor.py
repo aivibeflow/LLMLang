@@ -1,19 +1,95 @@
 """Stable stdio MCP endpoint for a locally managed LLMLang server (Linux)."""
 
 import argparse
+from contextlib import contextmanager
 import fcntl
 import json
 import os
 from pathlib import Path
+import selectors
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import uuid
 
-from mcp_client import DEFAULT_TIMEOUT, RpcError, SUPPORTED_VERSIONS, connect
+from mcp_client import Client, DEFAULT_TIMEOUT, RpcError, SUPPORTED_VERSIONS, validate_timeout
+
+
+class _ReleaseTransport:
+    def __init__(self, process, selector):
+        self._process = process
+        self._selector = selector
+        self._pending = bytearray()
+
+    def _wait(self, stream, event, deadline):
+        self._selector.register(stream, event)
+        try:
+            wait = deadline - time.monotonic()
+            if wait <= 0 or not self._selector.select(wait):
+                raise TimeoutError("MCP stdio deadline exceeded")
+        finally:
+            self._selector.unregister(stream)
+
+    def send(self, message, deadline):
+        stream = self._process.stdin
+        encoded = memoryview((json.dumps(message, allow_nan=False) + "\n").encode("utf-8"))
+        while encoded:
+            self._wait(stream, selectors.EVENT_WRITE, deadline)
+            try:
+                written = os.write(stream.fileno(), encoded)
+            except BlockingIOError:
+                continue
+            encoded = encoded[written:]
+
+    def receive(self, deadline):
+        stream = self._process.stdout
+        while b"\n" not in self._pending:
+            self._wait(stream, selectors.EVENT_READ, deadline)
+            data = os.read(stream.fileno(), 8192)
+            if not data:
+                raise EOFError("MCP server closed stdout")
+            self._pending.extend(data)
+        line, _, self._pending = self._pending.partition(b"\n")
+        return json.loads(line.decode("utf-8"))
+
+    def exchange(self, message, deadline):
+        self.send(message, deadline)
+        if "id" not in message:
+            return None
+        while True:
+            response = self.receive(deadline)
+            if not isinstance(response, dict) or response.get("jsonrpc") != "2.0":
+                raise ValueError("Invalid MCP response")
+            if "method" not in response:
+                return response
+            if "id" in response:
+                reply = {"jsonrpc": "2.0", "id": response["id"]}
+                if response["method"] == "ping":
+                    reply["result"] = {}
+                else:
+                    reply["error"] = {"code": -32601, "message": "Method not found"}
+                self.send(reply, deadline)
+
+
+@contextmanager
+def _connect_release(command, *, timeout=DEFAULT_TIMEOUT, env=None):
+    """Launch a legacy release or supervisor over its private stdio connection."""
+    validate_timeout(timeout)
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0, env=env) as process:
+        try:
+            os.set_blocking(process.stdin.fileno(), False)
+            with selectors.DefaultSelector() as selector:
+                yield Client(_ReleaseTransport(process, selector), timeout)
+        finally:
+            process.stdin.close()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
 
 
 def object_schema(fields):
@@ -112,6 +188,8 @@ class Supervisor:
     def __init__(self, root, config):
         self.root = root
         self.releases = config["releases"]
+        # The supervisor migrates JSON catalogs. Older releases already default to JSON.
+        self.child_env = {**os.environ, "LLMLANG_STATE_STORE": "json"}
         self.control = root.with_name(f".{root.name}.upgrade")
         self.control.mkdir(mode=0o700, exist_ok=True)
         require_owner(self.control, mode=0o077, kind=stat.S_ISDIR)
@@ -140,7 +218,7 @@ class Supervisor:
         return release_command(self.releases[version], root)
 
     def start_child(self, version, root):
-        context = connect(self.command(version, root), timeout=DEFAULT_TIMEOUT)
+        context = _connect_release(self.command(version, root), env=self.child_env)
         child = context.__enter__()
         try:
             child.request("ping")
@@ -296,7 +374,8 @@ class Supervisor:
         command = self.command(version, candidate)
         if route[0] != route[1]:
             migration = subprocess.run([*command, f"--migrate-v{route[0]}-copy"], stdin=subprocess.DEVNULL,
-                                       capture_output=True, text=True, timeout=DEFAULT_TIMEOUT)
+                                       capture_output=True, text=True, timeout=DEFAULT_TIMEOUT,
+                                       env=self.child_env)
             if migration.returncode:
                 raise UpgradeError("MigrationFailed", migration.stderr.strip() or "State conversion failed")
             result = json.loads(migration.stdout)
@@ -304,7 +383,7 @@ class Supervisor:
             state_path = candidate / "state.json"
             state = json.loads(state_path.read_text()) if state_path.exists() else {}
             result = {"snapshot_ids": {key: key for key in state.get("snapshots", {})}}
-        with connect(command) as child:
+        with _connect_release(command, env=self.child_env) as child:
             child.request("ping")
             child.request("tools/list")
             if snapshot := result.get("smoke_snapshot_id"):
