@@ -446,6 +446,51 @@ def position_declarations(body=POSITION_BODY, iterator_body=POSITION_ITER_BODY):
         ])
     return declarations
 
+FIRST_BYTE = """{
+    let mut index: Usize = 0;
+    let length = slice::len(bytes);
+    while index < length {
+        if bytes[index] == needle { return Some(index); }
+        index = index + 1;
+    }
+    None
+}"""
+
+
+def first_byte_declarations(name, body=FIRST_BYTE):
+    contract = {"local": "first_byte_contract"}
+    return [
+        {"op": "put_contract", "id": "first_byte_contract", "rules": [
+            {"kind": "ensures", "predicate": "first_byte(bytes, needle)"},
+        ]},
+        {"op": "put_function", "id": "first_byte", "signature": "(bytes: ByteSlice, needle: U8) -> Option<Usize>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "first_byte_api", "name": f"{name}.first_byte",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "first_byte_api"}, "implementation": {"local": "first_byte"},
+         "expected_implementation": None},
+    ]
+
+
+OWNED_C_STRING_BODY = """{
+    let mut buffer: Allocation<U8> = allocation::values(slice::len(input) + 1);
+    let nul_position = @first_byte@(input, 0u8);
+    for index in 0..slice::len(input) {
+        let _ = allocation::push(&mut buffer, input[index]);
+    }
+    match nul_position {
+        Some(position) => c_string::nul_error(buffer, position),
+        None => {
+            let _ = allocation::push(&mut buffer, 0u8);
+            c_string::from_terminated(buffer)
+        }
+    }
+}"""
+
+def owned_c_string_body(first_byte):
+    return OWNED_C_STRING_BODY.replace("@first_byte@", first_byte)
+
+
 # Kernel errors are returned as negative errno values. The common mapping is
 # shared at source generation time to avoid adding public helper interfaces.
 COMMON_ERROR_ARMS = """\
@@ -488,7 +533,8 @@ def open_body():
     {{
         return Err(constant::stdlib::IoError::InvalidInput);
     }}
-    let native_path = match builtin::cstring_from_bytes(path) {{
+    let input = path;
+    let native_path = match {owned_c_string_body("stdlib::first_byte")} {{
         Ok(path) => path,
         Err(_) => return Err(constant::stdlib::IoError::InvalidInput),
     }};
@@ -715,6 +761,7 @@ def operations():
          "expected_structure": None, **TARGET},
         *value_declarations(),
         *position_declarations(),
+        *first_byte_declarations("stdlib"),
         *iter_declarations(),
         *iter_mut_declarations(),
         *zip_declarations(),
