@@ -886,7 +886,7 @@ def check_total_scalar(client, executable, root):
     edited = client.call("apply_change_set", apply_request(
         workspace["workspace_id"], 0, "total-magnitude", declarations))
     proof = client.call("verify_workspace", scope(edited))["report"]["report"]
-    assert proof["status"] == "VERIFIED", proof
+    assert proof["status"] == "VERIFIED" and len(proof["checks"]) == 1, proof
     assert all(row["body"] == row["refinement"] == "verified" for row in proof["checks"]), proof
     committed = client.call("commit_workspace", scope(edited))
     with server(executable, root / "total-scalar-fresh") as fresh:
