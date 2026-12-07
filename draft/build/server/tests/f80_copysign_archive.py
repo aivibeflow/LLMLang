@@ -150,12 +150,20 @@ def exports(snapshot):
 F80_RETIRED = {"builtin.copysign_f80"} | {
     f"builtin.from_{suffix}_f80" for suffix in ("e4m3fn", "e5m2", "f16", "f32", "f64")
 }
-F80_RETAINED = "builtin.from_i8_f80"
+F80_RETAINED = "builtin.try_to_i8_f80"
+
+
+def archived_integer_widenings(revision):
+    unsigned = "ui" if revision == "08036374" else "u"
+    return {f"builtin.from_{family}{width}_f80"
+            for family in ("i", unsigned) for width in (8, 16, 32, 64)}
 
 
 def exercise(server, revision, directory, source):
     version, selected = ARCHIVES[revision]
-    old_builtin_id, builtin = isolated(revision, "builtin", F80_RETIRED | {F80_RETAINED})
+    retired = F80_RETIRED | archived_integer_widenings(revision)
+    old_builtin_id, builtin = isolated(revision, "builtin", retired | {F80_RETAINED})
+    assert {name for name, _, _ in exports(builtin)} == retired | {F80_RETAINED}, revision
     old_libm_id, libm = isolated(revision, "libm", selected)
     state = directory / "state.json"
     (directory / "packages").mkdir()
@@ -169,7 +177,10 @@ def exercise(server, revision, directory, source):
     ids = result["snapshot_ids"]
     assert result["smoke_snapshot_id"] == ids[old_builtin_id], (revision, result)
     retained = {scope: body for scope, body in exports(builtin).items() if scope[0] == F80_RETAINED}
-    assert exports(snapshots[ids[old_builtin_id]]) == retained, revision
+    migrated_builtin = snapshots[ids[old_builtin_id]]
+    assert exports(migrated_builtin) == retained, revision
+    assert {row["name"] for row in migrated_builtin["tables"]["interfaces"].values()} == {F80_RETAINED}
+    assert [row["canonical_body"] for row in migrated_builtin["tables"]["functions"].values()] == list(retained.values())
     bodies = exports(snapshots[ids[old_libm_id]])
     assert bodies.keys() == exports(libm).keys(), (revision, bodies)
     for (name, _, _), body in bodies.items():
