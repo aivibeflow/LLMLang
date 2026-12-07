@@ -697,6 +697,7 @@ def check_libm(client, directory, qemu=None):
                    for kind in ("f16", "e4m3fn", "e5m2")}
     bitcasts = {f"{direction}_bits_{kind}" for direction in ("from", "to")
                 for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2")}
+    conversions.add("to_f64_e5m2")
     names.update(classification | conversions)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
@@ -728,6 +729,9 @@ def check_libm(client, directory, qemu=None):
     }}
 """
     harness.write_text(imports + "\nfn main() {\n" + classification_checks + """
+    let e5m2_subnormal = llmlang_native::F8E5M2::from_bits(1);
+    assert_eq!(to_f64_e5m2(e5m2_subnormal).to_bits(), 0x3ef0_0000_0000_0000);
+
     for (sign_exponent, significand) in [
         (0x8000_u16, 0_u64), (0x8000, 1), (0xbfff, 0x8000_0000_0000_0000),
         (0xffff, 0x8000_0000_0000_0000), (0xffff, 0x8000_0000_0000_1234),
@@ -1134,7 +1138,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10", "0.9.11", "0.9.12", "0.9.13"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10", "0.9.11", "0.9.12", "0.9.13", "0.9.14"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -1167,7 +1171,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-14", imported
+    assert imported["version"] == "v6.12-15", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
@@ -1859,7 +1863,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 72 and len(source_exports) == 20, (
+                assert len(declared) == 71 and len(source_exports) == 20, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

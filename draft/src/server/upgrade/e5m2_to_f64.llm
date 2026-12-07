@@ -1,0 +1,23 @@
+{
+    let source = bitcast::<F8E5M2, U8>(value);
+    let exponent = source & 0x7cu8;
+    let fraction = source & 3u8;
+    let sign = ((source & 0x80u8) as U64) << 56u32;
+    let magnitude = if exponent == 0u8 {
+        if fraction == 0u8 {
+            0u64
+        } else if fraction == 1u8 {
+            0x3ef0_0000_0000_0000u64
+        } else if fraction == 2u8 {
+            0x3f00_0000_0000_0000u64
+        } else {
+            0x3f08_0000_0000_0000u64
+        }
+    } else if exponent == 0x7cu8 {
+        if fraction == 0u8 { 0x7ff0_0000_0000_0000u64 } else { 0x7ff8_0000_0000_0000u64 }
+    } else {
+        let base = if exponent < 0x40u8 { 0x3f00_0000_0000_0000u64 } else { 0x4000_0000_0000_0000u64 };
+        base | (((source & 0x3fu8) as U64) << 50u32)
+    };
+    bitcast::<U64, F64>(sign | magnitude)
+}

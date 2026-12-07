@@ -1197,9 +1197,13 @@ def check_float_bitcasts(client, root):
 
     pairs = [("e4m3fn", "F8E4M3FN", 8), ("e5m2", "F8E5M2", 8),
              ("f16", "F16", 16), ("f32", "F32", 32), ("f64", "F64", 64)]
-    providers = {row["implHash"] for row in json.loads((path / "functions.json").read_text())
-                 if "bitcast::<" in row["canonicalBody"]}
-    assert len(providers) == 10, providers
+    interfaces = {f"libm.{direction}_bits_{name}" for direction in ("from", "to")
+                  for name, _, _ in pairs}
+    exported = {row["interfaceHash"] for row in json.loads((path / "interfaces.json").read_text())
+                if row["name"] in interfaces}
+    providers = {row["implHash"] for row in json.loads((path / "bindings.json").read_text())
+                 if row["interfaceHash"] in exported}
+    assert len(providers) == len(interfaces), providers
     preview = client.call("verify_workspace", scope(workspace))["report"]
     assert preview["ok"], preview
     checks = [row for row in preview["report"]["floating_checks"]

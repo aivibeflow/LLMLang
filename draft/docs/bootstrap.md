@@ -271,8 +271,8 @@ absolute package paths on the server filesystem.
 1. Read the example's `manifest.json`. Use the exact listed package
    versions from the [package inventory](../packages/README.md).
 2. Call `import_package` with each dependency's absolute directory path
-   in dependency order. Stdlib 0.9.13 in `draft/packages/stdlib` depends on
-   builtin 0.4.7 and syscalls v6.12-14. Hello World, Echo, Calculator, and
+   in dependency order. Stdlib 0.9.14 in `draft/packages/stdlib` depends on
+   builtin 0.4.8 and syscalls v6.12-15. Hello World, Echo, Calculator, and
    Balance Transfer use `stdlib::io` in edition 2.5.8.1.1.
    TCP echo also imports `linux_net` from `draft/packages/linux_net`.
 3. Import the example directory and use its returned `snapshot_id` as the

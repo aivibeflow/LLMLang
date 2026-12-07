@@ -1,5 +1,6 @@
 """Prove and exercise an ordinary LLMLang E5M2 to binary64 conversion."""
 
+import json
 import os
 import subprocess
 
@@ -8,31 +9,8 @@ from run_timing import step
 
 
 SIGNATURE = "(value: F8E5M2) -> F64"
-# Adding the binary64 bias difference (1008) to the E5M2 exponent
-# gives 0x3f0 + exponent below 16 and 0x400 + (exponent - 16) otherwise.
-BODY = """{
-    let source = bitcast::<F8E5M2, U8>(value);
-    let exponent = source & 0x7cu8;
-    let fraction = source & 3u8;
-    let sign = ((source & 0x80u8) as U64) << 56u32;
-    let magnitude = if exponent == 0u8 {
-        if fraction == 0u8 {
-            0u64
-        } else if fraction == 1u8 {
-            0x3ef0_0000_0000_0000u64
-        } else if fraction == 2u8 {
-            0x3f00_0000_0000_0000u64
-        } else {
-            0x3f08_0000_0000_0000u64
-        }
-    } else if exponent == 0x7cu8 {
-        if fraction == 0u8 { 0x7ff0_0000_0000_0000u64 } else { 0x7ff8_0000_0000_0000u64 }
-    } else {
-        let base = if exponent < 0x40u8 { 0x3f00_0000_0000_0000u64 } else { 0x4000_0000_0000_0000u64 };
-        base | (((source & 0x3fu8) as U64) << 50u32)
-    };
-    bitcast::<U64, F64>(sign | magnitude)
-}"""
+SOURCE = DRAFT / "src/server/upgrade/e5m2_to_f64.llm"
+BODY = SOURCE.read_text(encoding="utf-8").strip()
 
 POSTCONDITION = (
     "(is_finite(value) and exact(value, result))"
@@ -57,41 +35,40 @@ def declare(name, signature, body, rules):
 
 def check_fp8_widening(client, root):
     edition = "2.5.8.1.1"
-    builtin = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
-    workspace = client.call("create_package", {"name": "libm", "language_version": edition})
+    client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
+    path = DRAFT / "packages/libm"
+    provider = client.call("import_package", {"path": str(path)})
+    workspace = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
     rules = [{"kind": "ensures", "predicate": POSTCONDITION}]
-    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "fp8-widening", [
-        {"op": "set_version", "version": "test-e5m2-widening", "expected_version": None},
-        *declare("to_f64_e5m2", SIGNATURE, BODY, rules),
-    ]))
-    report = client.call("verify_workspace", scope(edited))["report"]
+    implementations = [row["implHash"] for row in json.loads((path / "functions.json").read_text())
+                       if row["canonicalBody"] == BODY]
+    implementation, = implementations
+    report = client.call("verify_workspace", scope(workspace))["report"]
     assert report["ok"], report
-    checks = report["report"]["floating_checks"]
+    checks = [row for row in report["report"]["floating_checks"]
+              if row["implementation_hash"] == implementation
+              and row["kind"] in {"body_conformance", "public_refinement"}]
     assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
     assert all(row["status"] == "VERIFIED" and not row.get("primitive_assumptions") for row in checks), checks
-    provider = client.call("commit_workspace", scope(edited))
 
     consumer = client.call("create_package", {"name": "fp8_consumer", "language_version": edition})
     authored = client.call("apply_change_set", apply_request(consumer["workspace_id"], 0, "fp8-compare", [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "libm", "version": provider["version"], "expected_version": None},
-        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
         *declare("verified", SIGNATURE, "{ libm::to_f64_e5m2(value) }", rules),
-        *declare("previous", SIGNATURE, "{ builtin::to_f64_e5m2(value) }", []),
     ]))
     committed = client.call("commit_workspace", scope(authored))
     for optimize in (False, True):
         built = client.call("build_package", {
             "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
         })
-        old = built["exports"]["fp8_consumer.previous"]
         new = built["exports"]["fp8_consumer.verified"]
         source = root / "fp8_widening.rs"
         source.write_text(f"""use llmlang_native as native;
 fn main() {{
     for bits in 0u8..=u8::MAX {{
         let input = native::F8E5M2::from_bits(bits);
-        assert_eq!(native::{new}(input).to_bits(), native::{old}(input).to_bits(), "{{bits:#04x}}");
+        assert_eq!(native::{new}(input).to_bits(), input.to_f64().to_bits(), "{{bits:#04x}}");
     }}
 }}
 """, encoding="utf-8")
@@ -102,9 +79,8 @@ fn main() {{
         with step("process", "compare all 256 E5M2 encodings"):
             subprocess.run([artifact], check=True, timeout=10)
 
-    invalid = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
-    operations = [{"op": "set_version", "version": "test-e5m2-widening-invalid",
-                   "expected_version": provider["version"]}]
+    invalid = client.call("create_package", {"name": "fp8_invalid", "language_version": edition})
+    operations = [{"op": "set_version", "version": "1", "expected_version": None}]
     cases = (
         ("wrong_zero_sign", "<< 56u32", "<< 55u32", "bits(value) == 0x80"),
         ("wrong_subnormal", "0x3ef0_0000_0000_0000u64", "0x3f00_0000_0000_0000u64", "bits(value) == 1"),
@@ -124,9 +100,9 @@ fn main() {{
               if row["kind"] == "body-postcondition"}
     assert failed == {edited["identities"][case[0]] for case in cases}, rejection
 
-    bounds = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
+    bounds = client.call("create_package", {"name": "fp8_shift_bounds", "language_version": edition})
     edited = client.call("apply_change_set", apply_request(bounds["workspace_id"], 0, "fp8-shift-bounds", [
-        {"op": "set_version", "version": "test-e5m2-widening-overshift", "expected_version": provider["version"]},
+        {"op": "set_version", "version": "1", "expected_version": None},
         *declare("word_width_shift", SIGNATURE, BODY.replace("<< 56u32", "<< 64u32"), rules),
     ]))
     report = client.call("verify_workspace", scope(edited))["report"]

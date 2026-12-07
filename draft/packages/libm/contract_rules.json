@@ -1,4 +1,5 @@
 [
+{"contractHash":"021dca14c7d1e00a9f5dae9db5e5240626d2280fd6ed892102109906334141ae","kind":"ensures","predicate":{"expression":"(is_finite(value) and exact(value, result)) or (bits(value) == 0x7c and bits(result) == 0x7ff0000000000000) or (bits(value) == 0xfc and bits(result) == 0xfff0000000000000) or (bits(value) > 0x7c and bits(value) < 0x80 and bits(result) == 0x7ff8000000000000) or (bits(value) > 0xfc and bits(result) == 0xfff8000000000000)"},"ruleHash":"3d0e9716efe48a64f84c69505b1686042d7a2bbff8b68752e7cd23a0eeab6d2d"},
 {"contractHash":"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46","kind":"ensures","predicate":{"expression":"bits(result) == value"},"ruleHash":"d18f8bcc5a2d948980468e768ab61e0fb53b5cef0f59481f35d33c5e1a53418c"},
 {"contractHash":"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b","kind":"ensures","predicate":{"expression":"result == bits(value)"},"ruleHash":"3548fc5d39b43b5027f3e5107da72b85eb664370eaec5e7baa3dd7b6320cfdf6"}
 ]
