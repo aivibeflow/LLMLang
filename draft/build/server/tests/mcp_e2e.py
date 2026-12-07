@@ -1505,7 +1505,6 @@ def check_f80(client, root):
     declare("large", "() -> F80", "{ 1.0e4932f80 }", "is_finite(result) and result > 1.0e308")
     declare("tiny", "() -> F80", "{ 1.0e-4950f80 }", "is_finite(result) and result > 0.0")
     declare("root", "() -> F80", "{ libm::sqrtl(9.0f80) }", "result == 3.0")
-    declare("round", "() -> F80", "{ libm::round_ties_even_f80(2.5f80) }", "result == 2.0")
     declare("sign", "() -> F80", "{ libm::copysignl(2.0f80, -0.0f80) }", "result == -2.0")
     declare("f64_round_up", "(input: F80) -> F64",
             "{ builtin::to_f64_f80(1.00000000000000011113f80) }",
@@ -1559,7 +1558,6 @@ fn main() {
     assert_eq!(rounded, one());
     assert_eq!(tie(), one());
     assert_eq!(root(), add(one(), two()));
-    assert_eq!(round(), two());
     assert_eq!(f64_round_up(one()).to_bits(), 0x3ff0000000000001);
     assert_eq!(f32_round_up(one()).to_bits(), 0x3f800001);
     assert_eq!(f16_round_up(one()).to_bits(), 0x3c01);
@@ -2103,8 +2101,9 @@ def exercise(executable, root):
         from f80_integer_widening_target import check_f80_integer_provider, check_f80_integer_widening
         run_timing.scenario(check_f80_integer_widening, client)
         run_timing.scenario(check_f80_integer_provider, client)
-        from f80_integral_target import check_f80_integral
+        from f80_integral_target import check_f80_integral, check_published_f80_integral_aliases
         run_timing.scenario(check_f80_integral, client)
+        run_timing.scenario(check_published_f80_integral_aliases)
         integer_state = root / "f80-integer-state"
         with server(executable, integer_state, state_store="json") as integer_client:
             run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state)

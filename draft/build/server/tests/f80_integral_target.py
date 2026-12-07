@@ -1,8 +1,27 @@
 """Prove all four integral rounding modes and reject faulty publication."""
 
+import json
+
 from f80_integral_package import MODES, declarations, rounding_body, rounding_rules
 from fp8_widening_target import declare
-from mcp_e2e import apply_request, scope
+from mcp_e2e import DRAFT, apply_request, scope
+
+
+def check_published_f80_integral_aliases():
+    package = DRAFT / "packages/libm"
+    interfaces = {row["name"]: row for row in json.loads((package / "interfaces.json").read_text())}
+    bindings = json.loads((package / "bindings.json").read_text())
+    functions = {row["implHash"]: row for row in json.loads((package / "functions.json").read_text())}
+    for mode, (_, alias) in MODES.items():
+        canonical = interfaces[f"libm.{mode}_f80"]
+        alternate = interfaces[f"libm.{alias}"]
+        assert canonical["publicContractHash"] == alternate["publicContractHash"]
+        selected = [next(row["implHash"] for row in bindings if row["interfaceHash"] == interface["interfaceHash"])
+                    for interface in (canonical, alternate)]
+        assert selected[0] == selected[1], (mode, selected)
+        function = functions[selected[0]]
+        assert function["providedContractHash"] == canonical["publicContractHash"], function
+        assert function["canonicalBody"] == rounding_body(mode), function
 
 
 def check_f80_integral(client):

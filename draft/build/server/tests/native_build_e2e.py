@@ -1007,8 +1007,7 @@ fn check_f32() {
     if root == 3.0 && narrow == 4.0 && libm::to_f64_f16(half) == 2.0
         && libm::to_bits_e4m3fn(tiny) == 0x40u8 && libm::to_f32_e5m2(wide) == 2.0
         && builtin::to_f64_f80(libm::sqrtl(libm::from_f32_f80(9.0))) == 3.0
-        && libm::truncl(-1.5f80) == -1.0f80 && libm::floorl(-1.5f80) == -2.0f80
-        && libm::ceill(-1.5f80) == -1.0f80 && libm::fabsl(-2.0f80) == 2.0f80
+        && libm::fabsl(-2.0f80) == 2.0f80
         && slice::len([narrow]) == 1 && slice::len([half, half]) == 2 { 0 } else { 1 }
 }""",
          "provided_contract": local("plain")},
