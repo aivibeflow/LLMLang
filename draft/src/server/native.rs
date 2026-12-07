@@ -1294,7 +1294,8 @@ impl VisitMut for SourceCalls<'_> {
             }
             for (index, argument) in call.args.iter_mut().enumerate() {
                 let movable_entry = index == 0 && matches!(name.as_str(),
-                    "builtin::task_run_movable_fiber_i64" | "builtin::task_run_cancellable_movable_fiber_pair_i64");
+                    "builtin::task_run_movable_fiber_i64" | "builtin::task_run_cancellable_movable_fiber_pair_i64"
+                        | "builtin::task_run_movable_fiber_with_peer_i64");
                 if (movable_entry || matches!((name.as_str(), index), ("builtin::task_run_fiber_pair_i64", 0)
                     | ("builtin::task_run_cancellable_fiber_pair_i64", 1))
                     )

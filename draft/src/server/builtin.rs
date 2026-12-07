@@ -1127,6 +1127,11 @@ pub(super) mod host_thread {
                     "(entry: FiberEntryI64) -> Option<I64>",
                     "drive_one_checked_movable_fiber",
                 ),
+                "task_run_movable_fiber_with_peer_i64" => (
+                    "task_run_movable_fiber_with_peer_i64", &["entry", "peer"],
+                    "(entry: FiberEntryI64, peer: ComputationI64) -> Option<TaskPairI64>",
+                    "drive_one_checked_movable_fiber_and_one_stackless_peer_on_the_same_executor",
+                ),
                 "task_run_cancellable_movable_fiber_pair_i64" => (
                     "task_run_cancellable_movable_fiber_pair_i64", &["entry", "requester"],
                     "(entry: FiberEntryI64, requester: MovableFiberCancelRequesterI64) -> Option<TaskPairOutcomeI64>",
@@ -1417,6 +1422,7 @@ pub(super) mod host_thread {
                     | "task_run_fiber_pair_i64"
                     | "task_run_cancellable_fiber_pair_i64"
                     | "task_run_movable_fiber_i64"
+                    | "task_run_movable_fiber_with_peer_i64"
                     | "task_run_cancellable_movable_fiber_pair_i64"
                     | "task_request_movable_fiber_cancel"
                     | "task_request_movable_fiber_cancel_after_return"
@@ -1434,6 +1440,7 @@ pub(super) mod host_thread {
                     "task_run_fiber_pair_i64"
                         | "task_run_cancellable_fiber_pair_i64"
                         | "task_run_movable_fiber_i64"
+                        | "task_run_movable_fiber_with_peer_i64"
                         | "task_run_cancellable_movable_fiber_pair_i64"
                         | "task_request_movable_fiber_cancel"
                         | "task_request_movable_fiber_cancel_after_return"
@@ -1536,6 +1543,7 @@ pub(super) mod host_thread {
             } else if matches!(
                 self.name,
                 "task_run_movable_fiber_i64" | "task_run_cancellable_movable_fiber_pair_i64"
+                    | "task_run_movable_fiber_with_peer_i64"
             ) {
                 parse_quote!(unsafe { __llmlang_local_tasks::#operation(#(#args),*) })
             } else if self.is_local_task() {

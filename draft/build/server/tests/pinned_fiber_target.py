@@ -218,6 +218,15 @@ def author(client, builtin, libc):
         }"""), *bind("move_at_depth"),
         function("movable_entry", "() -> I64 effects(suspends, movable)",
                  "{ pinned_fiber::move_at_depth(3i64, 3i64) }"), *bind("movable_entry"),
+        function("movable_peer", "async () -> I64", """{
+            if libc::errno_get() != 0i32 { return -1i64; }
+            libc::errno_set(73i32);
+            if !builtin::task_switch_worker().await || libc::errno_get() != 73i32 {
+                return -2i64;
+            }
+            builtin::task_yield().await;
+            if libc::errno_get() == 73i32 { 31i64 } else { -3i64 }
+        }"""), *bind("movable_peer"),
         function("movable_negative_entry", "() -> I64 effects(suspends, movable)",
                  "{ pinned_fiber::move_at_depth(3i64, -3i64) }"), *bind("movable_negative_entry"),
         function("movable_cancel_at_depth", "(depth: I64) -> I64 effects(suspends, movable)", """{
@@ -280,6 +289,11 @@ def author(client, builtin, libc):
             if builtin::task_run_movable_fiber_i64(|| pinned_fiber::movable_entry()) != Some(28i64)
                 || builtin::task_run_movable_fiber_i64(|| pinned_fiber::movable_negative_entry()) != Some(14i64) {
                 return 4;
+            }
+            match builtin::task_run_movable_fiber_with_peer_i64(
+                || pinned_fiber::movable_entry(), pinned_fiber::movable_peer()) {
+                Some(pair) if pair.first == 28i64 && pair.second == 31i64 => {},
+                _ => return 16,
             }
             match builtin::task_run_cancellable_movable_fiber_pair_i64(
                 || pinned_fiber::movable_cancel_entry(),
@@ -387,6 +401,10 @@ def author(client, builtin, libc):
         }""", "stackful suspension requires a declared suspending caller"),
         ("ordinary-pinned-entry", "() -> I64", """{
             builtin::task_run_movable_fiber_i64(|| pinned_fiber::entry());
+            0i64
+        }""", "movable fiber requires an explicitly movable direct provider"),
+        ("mixed-pinned-entry", "() -> I64", """{
+            builtin::task_run_movable_fiber_with_peer_i64(|| pinned_fiber::entry(), pinned_fiber::movable_peer());
             0i64
         }""", "movable fiber requires an explicitly movable direct provider"),
         ("cancellable-pinned-entry", "() -> I64", """{
@@ -520,6 +538,7 @@ def author(client, builtin, libc):
         "builtin__task_fiber_sleep_for",
         "builtin__task_fiber_switch_worker", "builtin__task_fiber_return_worker",
         "builtin__task_run_movable_fiber_i64",
+        "builtin__task_run_movable_fiber_with_peer_i64",
         "builtin__task_request_movable_fiber_cancel", "builtin__task_request_movable_fiber_cancel_after_return",
         "builtin__task_run_cancellable_movable_fiber_pair_i64",
     }
@@ -531,7 +550,8 @@ def author(client, builtin, libc):
 
 def check_pinned_fiber(executable, root):
     with server(executable, root / "pinned-fiber-author") as client:
-        builtin = publish(client.call, pinned_fiber=True, libc=True, movable_scope=True, stackful_timer=True)
+        builtin = publish(client.call, pinned_fiber=True, libc=True, movable_scope=True,
+                          stackful_timer=True, mixed_movable_fiber=True)
         libc = publish_scoped_errno(client.call, builtin)
         app = author(client, builtin, libc)
     with server(executable, root / "pinned-fiber-import") as client:

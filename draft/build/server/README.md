@@ -1000,6 +1000,15 @@ including after an early wake. An inactive fiber, foreign frame, or live
 task-local borrow also returns `false`. The existing pinned profile
 version remains available without the timer option.
 
+Add `--mixed-movable-fiber` to publish
+`builtin::task_run_movable_fiber_with_peer_i64(|| package::entry(), computation)`.
+The driver takes a checked zero-argument movable entry and a transferable
+stackless computation. It joins both on the two OS workers of one executor and
+returns the fiber's value in `first` and the peer's value in `second`. Each task
+can request its own handoff and keeps its own task-local state after resumption.
+The driver has no cancellation handle. Use `--stackless-handoff` when the peer
+needs to call `builtin::task_switch_worker()`.
+
 A synchronous function can run a movable entry with
 `builtin::task_run_movable_fiber_i64(|| package::entry())`.
 After switching to the destination with `builtin::task_fiber_switch_worker()`,

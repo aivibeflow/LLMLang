@@ -2023,6 +2023,30 @@ mod __llmlang_local_tasks {
             ).map(|[value]| value.expect("checked movable fiber has no cancellation exit"))
         }
 
+        /// Drive a movable fiber and a stackless peer on the same two workers.
+        ///
+        /// # Safety
+        ///
+        /// The entry must have a checked movable call chain and exit through ordinary frame returns.
+        pub unsafe fn task_run_movable_fiber_with_peer_i64<'a>(
+            entry: impl FnOnce() -> Option<i64> + Send + 'static,
+            peer: impl Future<Output = i64> + Send + 'a,
+        ) -> Option<TaskPairI64> {
+            let [second, first] = run_movable(
+                || Some([
+                    MovableTask::new(async move { Some(peer.await) }),
+                    MovableTask::new(MovableFiber(Fiber::new(entry).ok()?)),
+                ]),
+                Some(|| Stack::check_target().is_ok()),
+                true,
+                None,
+            )?;
+            Some(TaskPairI64 {
+                first: first.expect("checked movable fiber has no cancellation exit"),
+                second: second.expect("stackless peer produces a value"),
+            })
+        }
+
         /// The checked entry can return `None` after acknowledging a request following handoff.
         ///
         /// # Safety
@@ -2293,6 +2317,7 @@ mod __llmlang_local_tasks {
         task_request_movable_fiber_cancel, task_request_movable_fiber_cancel_after_return,
         task_run_cancellable_movable_fiber_i64,
         task_run_cancellable_movable_fiber_pair_i64, task_run_fiber_pair_i64, task_run_movable_fiber_i64,
+        task_run_movable_fiber_with_peer_i64,
         MovableFiberCancel, MovableFiberCancelRequest};
 
     pub async fn task_yield() {
@@ -2702,6 +2727,91 @@ mod __llmlang_local_tasks {
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn movable_peer_runs_on_destination_before_deep_fiber_resumes() {
+            thread_local! {
+                static WORKER_VALUE: Cell<i64> = const { Cell::new(0) };
+            }
+
+            #[inline(never)]
+            fn worker_value() -> i64 {
+                WORKER_VALUE.with(Cell::get)
+            }
+
+            #[inline(never)]
+            fn descend(
+                depth: i64,
+                source: std::thread::ThreadId,
+                arrival: &Mutex<Option<(std::thread::ThreadId, usize)>>,
+            ) -> i64 {
+                let mut value = depth;
+                let address = std::ptr::from_mut(std::hint::black_box(&mut value)).addr();
+                let result = if depth != 0 {
+                    descend(depth - 1, source, arrival)
+                } else {
+                    assert_eq!(std::thread::current().id(), source);
+                    assert_eq!(worker_value(), 11);
+                    let errno = current_errno().unwrap();
+                    assert_eq!(unsafe { errno.replace(37) }, 0);
+                    let local = fiber_local_with_i64(|slot| {
+                        assert_eq!(*slot, 0);
+                        *slot = 43;
+                        std::ptr::from_mut(slot).addr()
+                    }).unwrap();
+                    assert!(task_fiber_switch_worker());
+                    let destination = std::thread::current().id();
+                    assert_ne!(destination, source);
+                    let (peer_worker, peer_errno) = arrival.lock().unwrap().expect("peer arrived first");
+                    assert_eq!(destination, peer_worker);
+                    assert_ne!(errno.addr(), peer_errno);
+                    assert_eq!(worker_value(), 77);
+                    assert_eq!(current_errno(), Some(errno));
+                    assert_eq!(unsafe { *errno }, 37);
+                    assert_eq!(fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
+                        Ok((local, 43)));
+                    7
+                };
+                assert_eq!(std::ptr::from_mut(std::hint::black_box(&mut value)).addr(), address);
+                result + value
+            }
+
+            let source = std::thread::current().id();
+            WORKER_VALUE.with(|value| value.set(11));
+            let arrival = Arc::new(Mutex::new(None));
+            let fiber_arrival = Arc::clone(&arrival);
+            let result = unsafe { task_run_movable_fiber_with_peer_i64(
+                move || Some(descend(4, source, &fiber_arrival)),
+                async move {
+                    assert_eq!(std::thread::current().id(), source);
+                    assert_eq!(worker_value(), 11);
+                    let errno = {
+                        let errno = current_errno().unwrap();
+                        assert_eq!(errno.replace(23), 0);
+                        errno.addr()
+                    };
+                    fiber_local_with_i64(|slot| {
+                        assert_eq!(*slot, 0);
+                        *slot = 53;
+                    }).unwrap();
+                    assert!(task_switch_worker().await);
+                    let destination = std::thread::current().id();
+                    assert_ne!(destination, source);
+                    assert_eq!(worker_value(), 0);
+                    let observed_errno = current_errno().unwrap();
+                    assert_eq!(observed_errno.addr(), errno);
+                    assert_eq!(*observed_errno, 23);
+                    assert_eq!(fiber_local_with_i64(|slot| *slot), Ok(53));
+                    WORKER_VALUE.with(|value| value.set(77));
+                    *arrival.lock().unwrap() = Some((destination, errno));
+                    31
+                },
+            ) };
+            assert_eq!(result, Some(TaskPairI64 { first: 17, second: 31 }));
+            assert_eq!(worker_value(), 11);
+            assert_eq!(current_errno(), None);
+        }
 
         #[test]
         fn movable_child_publishes_one_result_after_cleanup_and_a_cancelled_receipt() {
