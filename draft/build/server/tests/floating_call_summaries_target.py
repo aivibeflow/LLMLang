@@ -1,0 +1,70 @@
+"""Check exact floating helper summaries and their proof boundaries."""
+
+from fp8_widening_target import declare
+from mcp_e2e import apply_request, scope
+
+
+SIGNATURE = "(value: F64) -> F64"
+EXACT = "exact(result, value)"
+ONE = "bits(value) == 0x3ff0000000000000"
+TWO = "bits(value) == 0x4000000000000000"
+
+
+def rules(domain, result=EXACT):
+    return [{"kind": "requires", "predicate": domain},
+            {"kind": "ensures", "predicate": result}]
+
+
+def author(client, name, invalid=False):
+    workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
+    workspace_id = workspace["workspace_id"]
+    helpers = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        *declare("identity", SIGNATURE, "{ value }", rules(ONE)),
+    ]
+    if invalid:
+        helpers.extend(declare("wrong", SIGNATURE, "{ 0.0f64 }", rules(ONE)))
+    else:
+        helpers.extend(declare("weak", SIGNATURE, "{ value }", rules(ONE, "is_finite(result)")))
+    first = client.call("apply_change_set", apply_request(workspace_id, 0, "helpers", helpers))
+
+    def call(helper):
+        implementation = first["identities"][helper]
+        contract = first["identities"][f"{helper}_contract"]
+        return f'{{ call("{implementation}", "{contract}", value) }}'
+
+    if invalid:
+        callers = [
+            *declare("bad_precondition", SIGNATURE, call("identity"), rules(TWO)),
+            *declare("bad_provider", SIGNATURE, call("wrong"), rules(ONE)),
+        ]
+    else:
+        callers = [
+            *declare("summarized", SIGNATURE, call("identity"), rules(ONE)),
+            *declare("inline_fallback", SIGNATURE, call("weak"), rules(ONE)),
+        ]
+    return first, client.call("apply_change_set", apply_request(workspace_id, 1, "callers", callers))
+
+
+def check_floating_call_summaries(client):
+    helpers, edit = author(client, "float_summary")
+    report = client.call("verify_workspace", scope(edit))["report"]
+    assert report["ok"], report
+    checked = {row["implementation_hash"]: row for row in report["report"]["floating_checks"]
+               if row["kind"] == "body_conformance"}
+    identity = helpers["identities"]["identity"]
+    provided = helpers["identities"]["identity_contract"]
+    caller = checked[edit["identities"]["summarized"]]
+    assert caller["status"] == "VERIFIED" and caller["summarized_bodies"] == {identity: provided}, caller
+    fallback = checked[edit["identities"]["inline_fallback"]]
+    assert fallback["status"] == "VERIFIED" and "summarized_bodies" not in fallback, fallback
+    client.call("commit_workspace", scope(edit))
+
+    helpers, edit = author(client, "float_summary_invalid", invalid=True)
+    refused = client.call("commit_workspace", scope(edit), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    failures = {(row["function"]["impl_hash"], row["kind"])
+                for row in refused["verification"]["failures"]}
+    assert (edit["identities"]["bad_precondition"], "callee-precondition") in failures, refused
+    assert (helpers["identities"]["wrong"], "body-postcondition") in failures, refused
+    assert (edit["identities"]["bad_provider"], "body-postcondition") in failures, refused

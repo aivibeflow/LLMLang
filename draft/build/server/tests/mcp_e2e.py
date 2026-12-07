@@ -2113,6 +2113,8 @@ def exercise(executable, root):
         run_timing.scenario(check_float_bitcasts, client)
         run_timing.scenario(check_floating_contracts, client, floating_state)
         run_timing.scenario(check_floating_calls, client)
+        from floating_call_summaries_target import check_floating_call_summaries
+        run_timing.scenario(check_floating_call_summaries, client)
         run_timing.scenario(check_f80, client, root)
         from f80_words_target import check_f80_words
         run_timing.scenario(check_f80_words, client)
