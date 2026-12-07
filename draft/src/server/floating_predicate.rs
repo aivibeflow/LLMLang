@@ -195,6 +195,11 @@ impl Parser<'_, '_> {
                 let significand = self.formula.typed(significand.clone(), Kind("U64"))?;
                 self.formula.f80_words("from_canonical_words", &[head, significand])
             }
+            ("wrapping_add", [left, right]) => {
+                let (left, right) = self.formula.operands(left.clone(), right.clone())?;
+                let (result, _) = self.formula.checked_unsigned_arithmetic("+", left, right)?;
+                Ok(result)
+            }
             ("shift_left" | "shift_right", [value, Expr::Literal(count)]) if count.integer => {
                 let count = count
                     .spelling
