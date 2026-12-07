@@ -7,7 +7,7 @@ Runnable examples are in [draft/examples](../examples/README.md).
 | Package | Version | Dependency |
 | --- | --- | --- |
 | [builtin](builtin/README.md) | `0.4.18` | |
-| [libc](libc/README.md) | `2.5.8.1.1-io.35` | `builtin` `0.4.18`, `syscalls` `v6.12-25`, `stdlib` `0.9.24` |
+| [libc](libc/README.md) | `2.5.8.1.1-io.35.1` | `builtin` `0.4.18`, `syscalls` `v6.12-25`, `stdlib` `0.9.24` |
 | [libm](libm/README.md) | `0.6.18` | `builtin` `0.4.18` |
 | [linux_net](linux_net/README.md) | `0.1.2` | |
 | [syscalls](syscalls/README.md) | `v6.12-25` | `builtin` `0.4.18` |
