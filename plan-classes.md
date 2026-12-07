@@ -185,9 +185,16 @@ checks enclosing and component exit rules over the common entry and exit
 states. The fixture checks the exact callee and required contract, the
 declaration pin for each projection segment, and the callee write ordinal.
 It rejects a caller invariant failure with the intermediate state and
-executes accepted code after fresh import at O0 and O3. Projected calls
-through a local exclusive alias still require proof, and the composed fixture
-checks that the exact call pins survive refusal.
+executes accepted code after fresh import at O0 and O3. A caller can also
+write literals to the same component before and after the call. The
+verifier checks observation at the actual call entry and uses separate
+intervals for the callee and the enclosing operation. A staged state that
+violates an invariant at entry blocks commit even when both exits pass.
+An invalid caller transition also blocks commit when the callee transition
+passes over its narrower interval.
+Calls through an exclusive alias, multiple calls, and guarded calls remain
+outside this proof profile. The fixtures check that refusal retains the
+exact call pins.
 
 The [exact exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
 replays one direct whole-receiver reborrow into a synchronous assignment-only

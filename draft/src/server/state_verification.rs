@@ -183,12 +183,18 @@ pub(super) fn composed_mutation(
     }
     let Some(body) = row["canonical_body"].as_str().and_then(|source| syn::parse_str::<syn::Block>(source).ok())
     else { return Ok(None) };
-    if let [Stmt::Expr(Expr::Call(call), _)] = body.stmts.as_slice() {
+    if let Some((index, call)) = body.stmts.iter().enumerate().find_map(|(index, statement)| {
+        match statement {
+            Stmt::Expr(Expr::Call(call), _) => Some((index, call)),
+            _ => None,
+        }
+    }) {
         let Some(pins) = pins else { return Ok(None) };
         if native::requires_unsafe_call(&package.manifest.language_version, &signature, row) {
             return Ok(None);
         }
-        return composed_exclusive_call(package, implementation, root, call, pins, rules_by_contract);
+        return composed_exclusive_call(package, implementation, root, call, pins, rules_by_contract,
+                                       (&body.stmts[..index], &body.stmts[index + 1..]));
     }
     let (first, second) = match body.stmts.as_slice() {
         [Stmt::Expr(Expr::Assign(_), _), Stmt::Expr(Expr::Assign(second), _)] => (&body.stmts[..1], Some(second)),
@@ -214,7 +220,7 @@ pub(super) fn composed_mutation(
     })))
 }
 
-/// A sole exact call shares the enclosing operation's entry and exit states.
+/// Replay one exact call and direct literal writes to the same component around it.
 fn composed_exclusive_call(
     package: &Package,
     implementation: &str,
@@ -222,6 +228,7 @@ fn composed_exclusive_call(
     call: &syn::ExprCall,
     pins: &CallPins<'_>,
     rules_by_contract: &BTreeMap<&str, Vec<&Value>>,
+    (before, after): (&[Stmt], &[Stmt]),
 ) -> Result<Option<Value>> {
     let Some(pin) = exact_state_call(call, pins) else { return Ok(None) };
     let Expr::Reference(argument) = &call.args[2] else { return Ok(None) };
@@ -234,7 +241,21 @@ fn composed_exclusive_call(
     let signature = package.function_signature(callee).map_err(validation)?.typed;
     let Some(assignments) = exclusive_assignments(package, callee, &signature, &component.revision, &component.declaration)
     else { return Ok(None) };
-    let mut writes = Vec::new();
+    let staged_writes = |statements: &[Stmt]| -> Result<Option<Vec<Value>>> {
+        let mut writes = Vec::new();
+        for statement in statements {
+            let Stmt::Expr(Expr::Assign(write), _) = statement else { return Ok(None) };
+            let Some(write_path) = composed_write_path(package, root, &write.left)? else { return Ok(None) };
+            let Some(value) = literal("I64", &write.right) else { return Ok(None) };
+            if write_path[..write_path.len() - 1] != path {
+                return Ok(None);
+            }
+            writes.push(json!({"path": write_path, "value": value}));
+        }
+        Ok(Some(writes))
+    };
+    let Some(mut writes) = staged_writes(before)? else { return Ok(None) };
+    let start = writes.len();
     for assignment in assignments {
         let Some([field]) = assignment["write"].as_array().map(Vec::as_slice) else { return Ok(None) };
         let Some(field) = field.as_str() else { return Ok(None) };
@@ -246,17 +267,24 @@ fn composed_exclusive_call(
         write_path.push(field.into());
         writes.push(json!({"path": write_path, "value": value}));
     }
+    let end = writes.len();
+    let Some(after) = staged_writes(after)? else { return Ok(None) };
+    writes.extend(after);
     let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, Some(&path))? else { return Ok(None) };
     if !static_scopes(package, &scopes) {
         return Ok(None);
     }
+    let mut call = json!({
+        "callee_impl_hash": pin.callee_impl_hash, "required_contract_hash": pin.required_contract_hash,
+        "component_projection": component.pins,
+    });
+    if start != 0 || end != writes.len() {
+        call["write_range"] = json!({"start": start, "end": end, "component_path": path});
+    }
     Ok(Some(json!({
         "implementation_hash": implementation, "struct_impl_hash": root,
         "signature": {"roles": []},
-        "composed_mutation": {"scopes": scopes, "writes": writes, "exclusive_call": {
-            "callee_impl_hash": pin.callee_impl_hash, "required_contract_hash": pin.required_contract_hash,
-            "component_projection": component.pins,
-        }},
+        "composed_mutation": {"scopes": scopes, "writes": writes, "exclusive_call": call},
     })))
 }
 

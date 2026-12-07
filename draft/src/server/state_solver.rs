@@ -608,6 +608,14 @@ fn assign_field(
     Ok(old)
 }
 
+#[derive(Clone, Copy)]
+enum ComposedBoundary {
+    Observation,
+    Write(usize),
+    CallExit,
+    OperationExit,
+}
+
 fn evaluate_composed_mutation(
     job: &Value,
     structures: &Value,
@@ -618,6 +626,19 @@ fn evaluate_composed_mutation(
     let observation = mutation.get("observe");
     let exclusive_call = mutation.get("exclusive_call");
     let writes = if observation.is_some() { &[] } else { list(&mutation["writes"])? };
+    let write_range = exclusive_call.and_then(|call| call.get("write_range"));
+    let (call_start, call_end) = if let Some(range) = write_range {
+        let index = |key: &str| range[key].as_u64().and_then(|value| usize::try_from(value).ok());
+        let (Some(start), Some(end)) = (index("start"), index("end")) else {
+            return Err(invalid("exclusive call requires exact write boundaries"));
+        };
+        if start >= end || end > writes.len() {
+            return Err(invalid("exclusive call writes exceed the enclosing operation"));
+        }
+        (start, end)
+    } else {
+        (0, writes.len())
+    };
     let paths = writes.iter().map(|write| &write["path"]).collect::<Vec<_>>();
     let shape = json!({"struct_impl_hash": job["struct_impl_hash"]});
     let mut script = String::new();
@@ -658,24 +679,27 @@ fn evaluate_composed_mutation(
             if rule["kind"] == "invariant" {
                 invariants.push(term(&rule["predicate"], &mut |operand| resolve(operand, 0))?);
             }
-            let mut add_goal = |before, after, step, at_observation| -> Result<()> {
+            let mut add_goal = |before, after, boundary| -> Result<()> {
                 let guarantee = term(&rule["predicate"], &mut |operand| {
                     resolve(operand, if operand["state"] == "before" { before } else { after })
                 })?;
-                guarantees.push((scope, rule, guarantee, before, after, step, at_observation));
+                guarantees.push((scope, rule, guarantee, before, after, boundary));
                 Ok(())
             };
             if observation.is_some() || (exclusive_call.is_some() && rule["kind"] == "invariant") {
-                add_goal(0, 0, None, true)?;
+                add_goal(call_start, call_start, ComposedBoundary::Observation)?;
             }
             if observation.is_some() {
                 continue;
             } else if rule["check_boundary"] == "write" {
                 for step in 1..=writes.len() {
-                    add_goal(step - 1, step, Some(step), false)?;
+                    add_goal(step - 1, step, ComposedBoundary::Write(step))?;
                 }
             } else {
-                add_goal(0, writes.len(), None, false)?;
+                if write_range.is_some_and(|range| scope["component_path"] == range["component_path"]) {
+                    add_goal(call_start, call_end, ComposedBoundary::CallExit)?;
+                }
+                add_goal(0, writes.len(), ComposedBoundary::OperationExit)?;
             }
         }
         for invariant in invariants {
@@ -689,33 +713,46 @@ fn evaluate_composed_mutation(
     }).collect::<Vec<_>>();
     let entry = solver.check(&script, &[], false, deadline)?;
     let mut reports = Vec::new();
-    for (scope, rule, guarantee, before, after, step, at_observation) in guarantees {
+    for (scope, rule, guarantee, before, after, boundary) in guarantees {
         let mut result = base_result(job, rule, "structure_mutation");
         result["struct_impl_hash"] = scope["struct_impl_hash"].clone();
         result["contract_hash"] = scope["contract_hash"].clone();
         result["component_path"] = scope["component_path"].clone();
         result["root_struct_impl_hash"] = job["struct_impl_hash"].clone();
         result["rule_kind"] = rule["kind"].clone();
-        let footprint = if at_observation { &[][..] } else { step.map_or(paths.as_slice(), |step| &paths[step - 1..step]) };
+        let footprint = &paths[before..after];
         result["writes"] = json!(footprint);
         result["write"] = if let [path] = footprint { (*path).clone() } else { Value::Null };
         result["reads"] = json!([]);
-        if at_observation {
-            result["declared_boundary"] = rule["check_boundary"].clone();
-            result["check_boundary"] = json!("observation");
-        }
-        if let Some(call) = observation.or(exclusive_call) {
+        let call = match boundary {
+            ComposedBoundary::Observation => {
+                result["declared_boundary"] = rule["check_boundary"].clone();
+                result["check_boundary"] = json!("observation");
+                observation.or(exclusive_call)
+            }
+            ComposedBoundary::Write(ordinal) if exclusive_call.is_some() && (call_start < ordinal && ordinal <= call_end) => {
+                result["callee_step"] = json!(ordinal - call_start);
+                exclusive_call
+            }
+            ComposedBoundary::Write(ordinal) => {
+                let ordinal = if exclusive_call.is_some() && ordinal > call_end {
+                    ordinal - (call_end - call_start) + 1
+                } else {
+                    ordinal
+                };
+                result["step"] = json!(ordinal);
+                None
+            }
+            ComposedBoundary::CallExit => exclusive_call,
+            ComposedBoundary::OperationExit => exclusive_call.filter(|_| write_range.is_none()),
+        };
+        if let Some(call) = call {
             for key in ["reads", "parent_projection", "component_projection", "callee_impl_hash", "required_contract_hash"] {
                 if let Some(value) = call.get(key) {
                     result[key] = value.clone();
                 }
             }
-            result["step"] = json!(1);
-            if let Some(step) = step {
-                result["callee_step"] = json!(step);
-            }
-        } else if let Some(step) = step {
-            result["step"] = json!(step);
+            result["step"] = json!(call_start + 1);
         }
         match &entry {
             Outcome::Unknown(reason) => unknown(&mut result, reason.clone()),
