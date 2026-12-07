@@ -1,14 +1,13 @@
 // Hosted C adapters share the owned-thread substrate with LLMLang threads.
 
 mod __llmlang_pthread {
-    use super::__llmlang_host_thread::{is_current, spawn};
+    use super::__llmlang_host_thread::{spawn, HostedThread, ThreadJoinError};
     use core::ffi::c_void;
     use std::collections::BTreeMap;
     use std::sync::{
         atomic::{AtomicU64, Ordering},
         Mutex,
     };
-    use std::thread::JoinHandle;
 
     const ESRCH: i32 = 3;
     const EAGAIN: i32 = 11;
@@ -56,7 +55,7 @@ mod __llmlang_pthread {
     }
 
     static NEXT_THREAD: AtomicU64 = AtomicU64::new(1);
-    static THREADS: Mutex<BTreeMap<u64, JoinHandle<TransferPointer>>> = Mutex::new(BTreeMap::new());
+    static THREADS: Mutex<BTreeMap<u64, HostedThread<TransferPointer>>> = Mutex::new(BTreeMap::new());
 
     pub unsafe fn thread_pthread_create(
         output: *mut u64,
@@ -94,13 +93,15 @@ mod __llmlang_pthread {
             let Some(handle) = threads.get(&id) else {
                 return ESRCH;
             };
-            if is_current(handle) {
+            if handle.is_current() {
                 return EDEADLK;
             }
             threads.remove(&id).unwrap()
         };
-        let Ok(result) = handle.join() else {
-            return EINVAL;
+        let result = match handle.wait() {
+            Ok(value) => value,
+            Err(ThreadJoinError::SelfJoin) => return EDEADLK,
+            Err(ThreadJoinError::Panicked) => return EINVAL,
         };
         if !output.is_null() {
             unsafe { output.write(result.into_raw()) };

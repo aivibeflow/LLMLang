@@ -734,7 +734,8 @@ the token, waits for thread cleanup, and publishes the result. The caller
 joins each successful start to release its runtime record. A null result
 output discards the pointer value. Failures return positive POSIX error
 numbers directly. Both adapters preserve the caller's host and LLMLang
-`errno` slots. Self-join
+`errno` slots. The hosted owned-thread boundary provides the same typed
+start and wait to both C adapters and language threads. Self-join
 returns `EDEADLK` and preserves the token for a different joiner.
 Detach, cancellation, custom attributes, and interoperability with
 system `pthread_t` values remain outside this hosted profile.
@@ -744,6 +745,13 @@ LLMLang starts in one shared object, per-thread `errno`, argument and
 result publication, cleanup before join returns, and an injected
 `EAGAIN` start failure. Its C worker checks a wait predicate after a
 notification without work and a publication before the worker waits.
+
+The concurrency probes also model a candidate atomic claim and result
+publication for a future package registry. The claim probe checks that a
+second contender cannot overwrite a winning claim. The publication probe
+checks that acquiring the completed state observes the published result.
+Both probes run with deliberately incorrect transitions to check the
+counterexamples. The hosted registry still claims handles under a mutex.
 
 ### Local executor for stackless tasks
 
