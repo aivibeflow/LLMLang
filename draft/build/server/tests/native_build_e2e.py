@@ -2228,7 +2228,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 finally:
                     os.close(write_end)
             elif package == echo_args:
-                assert source_calls == {"builtin.join", "builtin.push"}
+                assert source_calls == {"builtin.push"} and "stdlib.join" in stdlib_calls
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
                 run_timing.scenario(check_allocated_echo, client, imported, before, artifact, stdlib_catalog)
