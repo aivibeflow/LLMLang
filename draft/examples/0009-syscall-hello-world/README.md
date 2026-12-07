@@ -4,8 +4,8 @@ The body in [`functions.json`](functions.json) calls `syscalls.write` with file
 descriptor 1, the remaining bytes, and their length. It retries interrupted
 writes, advances after short writes, and returns 1 if output fails.
 
-Through MCP, import `draft/packages/builtin` version `0.4.19`, then
-`draft/packages/syscalls` version `v6.12-26`. Import this package and
+Through MCP, import `draft/packages/builtin` version `0.4.20`, then
+`draft/packages/syscalls` version `v6.12-27`. Import this package and
 build it for `linux-x86_64`. The
 [native MCP test](../../build/server/tests/native_build_e2e.py) checks the exact
 output `Hello, world!\n`, exit status zero, empty stderr, and failure

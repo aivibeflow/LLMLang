@@ -776,8 +776,21 @@ numbers directly. Both adapters preserve the caller's host and LLMLang
 `errno` slots. The hosted owned-thread boundary provides the same typed
 start and wait to both C adapters and language threads. Self-join
 returns `EDEADLK` and preserves the token for a different joiner.
+The libc package authoring script publishes create policy using a staged hosted
+thread handle. A failed start returns the host status (or `EAGAIN` if no
+status is available) before registering a handle or changing the C output.
+Registration consumes the staged handle and returns the registry ID that libc
+writes to the output. The target runtime owns ID allocation, the hosted
+callback transfer, and registry synchronization.
 Detach, cancellation, custom attributes, and interoperability with
 system `pthread_t` values remain outside this hosted profile.
+
+The current hosted provider exposes the C create and join adapters through
+`libc::pthread_create` and `libc::pthread_join`. Older hosted builtin snapshots
+that declare `builtin.thread_pthread_create` or `builtin.thread_pthread_join`
+are incompatible with this compiler. Migrate LLMLang calls to the equivalent
+libc interface and update package pins before building. The libc C symbols,
+signatures and result conventions remain the same.
 
 The libc source publisher separates registry claim from blocking wait.
 `thread::claim_registered(id)` requires an unsafe block and authority to

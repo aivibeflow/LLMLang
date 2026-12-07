@@ -294,10 +294,12 @@ pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catal
         })
 }
 
-fn registered_thread_operation(name: &str) -> Option<(&'static str, bool)> {
+fn registered_thread_operation(name: &str) -> Option<(&'static str, usize, bool)> {
     match name {
-        "thread::claim_registered" => Some(("claim_registered", true)),
-        "thread::wait_claimed" => Some(("wait_claimed", false)),
+        "thread::start_unregistered" => Some(("start_unregistered", 2, true)),
+        "thread::register_started" => Some(("register_started", 1, false)),
+        "thread::claim_registered" => Some(("claim_registered", 1, true)),
+        "thread::wait_claimed" => Some(("wait_claimed", 1, false)),
         _ => None,
     }
 }
@@ -1102,17 +1104,17 @@ impl VisitMut for SourceCalls<'_> {
                         self.error.get_or_insert(error);
                     }
                 }
-            } else if let Some((_, unsafe_call)) = registered_thread_operation(&name).filter(|_| {
+            } else if let Some((_, arity, unsafe_call)) = registered_thread_operation(&name).filter(|_| {
                 self.catalog.is_some_and(|catalog| {
                     collection_operation_is_intrinsic(&name, self.language_version, catalog)
                 })
             }) {
-                let message = if call.args.len() != 1 {
-                    Some(format!("{name} requires one operand"))
+                let message = if call.args.len() != arity {
+                    Some(format!("{name} requires {arity} operand(s)"))
                 } else if self.callable_kind != llmlang_spg::CallableKind::Synchronous {
                     Some(format!("{name} can block the OS thread and requires a synchronous body"))
                 } else if unsafe_call && self.unsafe_depth == 0 {
-                    Some(format!("{name} requires an unsafe block for the registry join authority"))
+                    Some(format!("{name} requires an unsafe block for the hosted thread operation"))
                 } else {
                     None
                 };
@@ -2201,19 +2203,19 @@ impl VisitMut for Lower<'_> {
             }
         }
         let name = call_spelling(&callee.path);
-        if let Some((operation, _)) = registered_thread_operation(&name).filter(|_| {
+        if let Some((operation, arity, _)) = registered_thread_operation(&name).filter(|_| {
             self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && !self.calls.contains_key(&name)
         }) {
-            if call.args.len() != 1 {
-                self.reject(format!("{name} requires one operand"));
+            if call.args.len() != arity {
+                self.reject(format!("{name} requires {arity} operand(s)"));
                 return;
             }
             self.requirements.host_threads = true;
             self.requirements.host_pthreads = true;
             let operation = format_ident!("{operation}");
-            let operand = &call.args[0];
-            *expr = parse_quote!(__llmlang_pthread::#operation(#operand));
+            let arguments = &call.args;
+            *expr = parse_quote!(__llmlang_pthread::#operation(#arguments));
             return;
         }
         if let Some((operation, arity)) = hosted_storage_operation(&name).filter(|_| {
@@ -2310,7 +2312,6 @@ impl VisitMut for Lower<'_> {
         if let Some(Call::HostThread(operation)) = self.calls.get(&name) {
             self.used.insert(name);
             self.requirements.host_threads |= !operation.is_local_task();
-            self.requirements.host_pthreads |= operation.is_pthread();
             self.requirements.local_tasks |= operation.is_local_task();
             self.requirements.stackful |= operation.is_stackful();
             self.requirements.libc_errno |= operation.uses_libc_errno();

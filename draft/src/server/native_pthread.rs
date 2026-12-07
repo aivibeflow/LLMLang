@@ -9,12 +9,6 @@ mod __llmlang_pthread {
         Mutex,
     };
 
-    const ESRCH: i32 = 3;
-    const EAGAIN: i32 = 11;
-    const EINVAL: i32 = 22;
-    const EDEADLK: i32 = 35;
-    const ENOTSUP: i32 = 95;
-
     type CEntry = unsafe extern "C" fn(*mut c_void) -> *mut c_void;
 
     extern "C" {
@@ -57,33 +51,32 @@ mod __llmlang_pthread {
     static NEXT_THREAD: AtomicU64 = AtomicU64::new(1);
     static THREADS: Mutex<BTreeMap<u64, HostedThread<TransferPointer>>> = Mutex::new(BTreeMap::new());
 
-    pub unsafe fn thread_pthread_create(
-        output: *mut u64,
-        attributes: *const c_void,
-        entry: Option<CEntry>,
+    #[must_use]
+    pub(super) struct StartedThread {
+        id: u64,
+        handle: HostedThread<TransferPointer>,
+    }
+
+    // The unsafe caller supplies a callback and context valid on the worker.
+    // Allocate the ID first so exhaustion cannot leave an unregistered worker.
+    pub(super) unsafe fn start_unregistered(
+        entry: CEntry,
         context: *mut c_void,
-    ) -> i32 {
+    ) -> Result<StartedThread, Option<i32>> {
         let _host_errno = HostErrno::preserve();
-        let Some(entry) = entry else { return EINVAL };
-        if output.is_null() {
-            return EINVAL;
-        }
-        if !attributes.is_null() {
-            return ENOTSUP;
-        }
-        let Ok(id) =
-            NEXT_THREAD.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |id| id.checked_add(1))
-        else {
-            return EAGAIN;
-        };
+        let id = NEXT_THREAD
+            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |id| id.checked_add(1))
+            .map_err(|_| None)?;
         let context = TransferPointer(context);
-        let handle = match spawn(move || TransferPointer(unsafe { entry(context.into_raw()) })) {
-            Ok(handle) => handle,
-            Err(error) => return error.os_code.unwrap_or(EAGAIN),
-        };
-        THREADS.lock().unwrap().insert(id, handle);
-        unsafe { output.write(id) };
-        0
+        let handle = spawn(move || TransferPointer(unsafe { entry(context.into_raw()) }))
+            .map_err(|error| error.os_code)?;
+        Ok(StartedThread { id, handle })
+    }
+
+    pub(super) fn register_started(started: StartedThread) -> u64 {
+        let _host_errno = HostErrno::preserve();
+        THREADS.lock().unwrap().insert(started.id, started.handle);
+        started.id
     }
 
     pub(super) enum JoinClaimError {
@@ -112,22 +105,5 @@ mod __llmlang_pthread {
     pub(super) fn wait_claimed(claim: ClaimedThread) -> Result<*mut c_void, ThreadJoinError> {
         let _host_errno = HostErrno::preserve();
         claim.handle.wait().map(TransferPointer::into_raw)
-    }
-
-    pub unsafe fn thread_pthread_join(id: u64, output: *mut *mut c_void) -> i32 {
-        let claim = match unsafe { claim_registered(id) } {
-            Ok(claim) => claim,
-            Err(JoinClaimError::Missing) => return ESRCH,
-            Err(JoinClaimError::SelfJoin) => return EDEADLK,
-        };
-        let result = match wait_claimed(claim) {
-            Ok(value) => value,
-            Err(ThreadJoinError::SelfJoin) => return EDEADLK,
-            Err(ThreadJoinError::Panicked) => return EINVAL,
-        };
-        if !output.is_null() {
-            unsafe { output.write(result) };
-        }
-        0
     }
 }
