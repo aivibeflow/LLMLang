@@ -47,6 +47,8 @@ def assert_pins(row, ids):
 
 
 def check_exact_managed_transfer(executable, root):
+    root = root / "exact-managed-transfer"
+    root.mkdir()
     example = Path(__file__).resolve().parents[3] / "examples" / "0010-balance-transfer" / "managed.py"
     managed = runpy.run_path(str(example))
     _, shapes = legacy_shapes(executable, root)

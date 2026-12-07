@@ -389,6 +389,15 @@ reports concrete initial and candidate balances for a journal mismatch.
 The C probe exercises both balance and amount bounds at O0 and O3. The
 general CLI uses the runtime-checked transfer above.
 
+The [exact managed transfer fixture](draft/build/server/tests/exact_managed_transfer_target.py)
+replays the guarded transfer in v16 with exact host-layout pins for the
+ledger and its nested accounts and journal. The solver checks the
+logical domain roles and records the exact type and layout alongside
+the initial, arithmetic and publication obligations. An independent C
+client runs the verified transfer at O0 and O3 after fresh import.
+Verification presents a concrete staged journal for a wrong credit and
+blocks publication.
+
 Use the existing suites as entry points. Build the server before running the Python integration clients.
 
 ```sh
