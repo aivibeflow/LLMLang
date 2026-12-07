@@ -378,12 +378,13 @@ segment exactly once, including an empty segment when the input ends
 with a separator or starts empty. Leading and consecutive separators
 likewise produce empty segments.
 
-A package-owned mutable iterator could store its exclusive remaining slice
-and transfer the tail to the next iterator state on every step. Such a
-cursor needs an element parameter and a borrow lifetime shared by its tail
-and each yielded element. An in-place step also needs a way to move the
-exclusive remainder out of the cursor and replace it. A yielded reference
-must remain valid across subsequent steps on the smaller remainder.
+A generic function with an owned `Iterator<T>` and a
+`CallableMut<Shared<T>,Bool>` can return an `Iterator<T>` that retains
+both values. The `filters_in_order(value, predicate)` postcondition
+checks that the closure advances in input order, calls the predicate
+once on each candidate, and yields the first accepted item. A pull
+returns `None` if its input stops before any acceptance. The next pull
+can resume from the retained input position.
 
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
@@ -398,8 +399,7 @@ the operation requires it. A mutating operation such as
 
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
-| Array, slice, or vector | `len` measures the element count. `iter_mut` visits elements in order by mutable reference. Use `stdlib::iter` for shared references. `to_vec` copies the elements into an owned vector. |
-| Iterator | `zip` pairs elements until either iterator ends. `filter` yields matching elements. `next` advances by one element or returns `None`. `position` advances through the first match and returns its relative index, or `None`. |
+| Array, slice, or vector | `len` measures the element count. `to_vec` copies the elements into an owned vector. |
 | Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
