@@ -1589,10 +1589,9 @@ pub(super) fn buffer_proof_requirements<'a>(
                         || predicate.starts_with("copies_sequence(")
                         || predicate.starts_with("appends_clones_in_order(")
                         || predicate.starts_with("moves_to_vector_tail(")
-                        || predicate.starts_with("copies_sequence(")
-                        || predicate.starts_with("clones_sequence(")
-                        || predicate.starts_with("appends_clones_in_order(")
-                        || predicate.starts_with("moves_to_vector_tail(")
+                        || predicate.starts_with("owns_utf8_copy(")
+                        || predicate.starts_with("appends_utf8(")
+                        || predicate.starts_with("appends_utf8_scalar(")
                 })
         }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
     }).collect()
@@ -1726,34 +1725,12 @@ fn byte_join_conditions(source: &str, values: &str, separator: &str) -> Result<S
     ))
 }
 
-fn byte_join_job(
+fn byte_append_assumption<'a>(
     package: &Package,
     implementation: &str,
-    check: &Value,
-    rules: &[&Value],
-    signature: &Value,
-    source: &str,
-    boundaries: &Boundaries<'_>,
+    boundaries: &'a Boundaries<'_>,
     catalog: &super::native::Catalog,
-) -> Result<Option<Value>> {
-    let (Some([values, separator]), [rule]) = (signature["parameters"].as_array().map(Vec::as_slice), rules)
-    else { return Ok(None); };
-    let (Some(values_name), Some(separator_name)) = (values["name"].as_str(), separator["name"].as_str())
-    else { return Ok(None); };
-    if values["type"] != "Sequence<ByteVec>" || separator["type"] != "U8"
-        || signature["result"] != "ByteVec" || rule["kind"] != "ensures"
-        || rule["predicate"] != format!("joins_byte_sequences({values_name}, {separator_name})")
-        || !rule["check_boundary"].is_null()
-    {
-        return Ok(None);
-    }
-    let version = &package.manifest.language_version;
-    if !["slice::len", "allocation::values", "allocation::push", "allocation::into_values"]
-        .into_iter().all(|op| super::native::collection_operation_is_intrinsic(op, version, catalog))
-    {
-        return Ok(None);
-    }
-
+) -> Result<Option<&'a Value>> {
     let Some(trap) = boundaries.rows.iter().find(|row| {
         row["status"] == "ASSUMED" && row["primitive"] == "builtin__trap"
             && row["primitive_contract"]["requires"] == json!([])
@@ -1786,6 +1763,39 @@ fn byte_join_job(
     }) {
         return Ok(None);
     }
+    Ok(Some(&trap["primitive_contract_hash"]))
+}
+
+fn byte_join_job(
+    package: &Package,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    signature: &Value,
+    source: &str,
+    boundaries: &Boundaries<'_>,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    let (Some([values, separator]), [rule]) = (signature["parameters"].as_array().map(Vec::as_slice), rules)
+    else { return Ok(None); };
+    let (Some(values_name), Some(separator_name)) = (values["name"].as_str(), separator["name"].as_str())
+    else { return Ok(None); };
+    if values["type"] != "Sequence<ByteVec>" || separator["type"] != "U8"
+        || signature["result"] != "ByteVec" || rule["kind"] != "ensures"
+        || rule["predicate"] != format!("joins_byte_sequences({values_name}, {separator_name})")
+        || !rule["check_boundary"].is_null()
+    {
+        return Ok(None);
+    }
+    let version = &package.manifest.language_version;
+    if !["slice::len", "allocation::values", "allocation::push", "allocation::into_values"]
+        .into_iter().all(|op| super::native::collection_operation_is_intrinsic(op, version, catalog))
+    {
+        return Ok(None);
+    }
+
+    let Some(trap_contract) = byte_append_assumption(package, implementation, boundaries, catalog)?
+    else { return Ok(None); };
     // A provider with a failed copy proof must fail independently when the
     // verifier traverses the exact ordinary call.
     let mut result = match byte_join_conditions(source, values_name, separator_name) {
@@ -1793,8 +1803,214 @@ fn byte_join_job(
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
     };
-    result["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
+    result["primitive_assumptions"] = json!([trap_contract]);
     Ok(Some(result))
+}
+
+fn text_copy_conditions(
+    source: &str,
+    value: &str,
+    other: Option<&str>,
+) -> Result<String> {
+    use quote::ToTokens;
+    use syn::parse_quote;
+
+    if source.len() > MAX_SOURCE_BYTES || other == Some(value)
+        || [Some(value), other].into_iter().flatten().any(|name| {
+            matches!(name, "bytes" | "owner" | "text" | "Ok" | "Err")
+        })
+    {
+        return Err(unsupported());
+    }
+    let value: syn::Ident = syn::parse_str(value).map_err(|_| unsupported())?;
+    let other: Option<syn::Ident> = other.map(syn::parse_str).transpose().map_err(|_| unsupported())?;
+    let mut body: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let Some(Stmt::Local(bytes)) = body.stmts.first_mut() else { return Err(unsupported()); };
+    let Some(binding) = bytes.init.as_mut() else { return Err(unsupported()); };
+    let Expr::Call(call) = binding.expr.as_mut() else { return Err(unsupported()); };
+    let Some(argument) = call.args.first_mut() else { return Err(unsupported()); };
+    let argument = std::mem::replace(argument, parse_quote!(__utf8_source));
+    let input = other.as_ref().unwrap_or(&value).to_string();
+    let expected: Block = if other.is_some() {
+        parse_quote!({
+            let bytes = text::bytes(__utf8_source);
+            let mut owner = text::take_bytes(#value);
+            allocation::reserve(&mut owner, slice::len(bytes));
+            if !stdlib::append_bytes(&mut owner, bytes) { builtin::trap(); }
+            *#value = match allocation::into_utf8(owner) {
+                Ok(text) => text,
+                Err(_) => builtin::trap(),
+            };
+        })
+    } else {
+        parse_quote!({
+            let bytes = text::bytes(__utf8_source);
+            let mut owner: Allocation<U8> = allocation::values(slice::len(bytes));
+            if !stdlib::append_bytes(&mut owner, bytes) { builtin::trap(); }
+            match allocation::into_utf8(owner) {
+                Ok(text) => text,
+                Err(_) => builtin::trap(),
+            }
+        })
+    };
+    if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(unsupported());
+    }
+    let (length, content) = if path_is(&argument, &input) {
+        ("source_len".to_owned(), "(source (- index initial))".to_owned())
+    } else if matches!(argument, Expr::Lit(expression)
+        if expression.attrs.is_empty() && matches!(&expression.lit, syn::Lit::Str(value) if value.value().is_empty()))
+    {
+        ("0".to_owned(), "0".to_owned())
+    } else {
+        return Err(unsupported());
+    };
+    // A normal target reserve leaves at least the requested spare capacity.
+    // The verified byte append leaves all old bytes intact and appends the
+    // selected input in order. String constructors only publish valid UTF-8.
+    let initial = if other.is_some() { "old_len" } else { "0" };
+    Ok(format!(
+        "(declare-const old_len Int)
+         (declare-const source_len Int)
+         (declare-const index Int)
+         (declare-fun before (Int) Int)
+         (declare-fun source (Int) Int)
+         (define-fun initial () Int {initial})
+         (define-fun actual_end () Int (+ initial {length}))
+         (define-fun expected_end () Int (+ initial source_len))
+         (define-fun actual () Int (ite (< index initial) (before index) {content}))
+         (define-fun expected () Int
+           (ite (< index initial) (before index) (source (- index initial))))
+         (assert (and (<= 0 old_len) (<= 0 source_len)
+                      (<= expected_end 18446744073709551615)))
+         (assert (or (distinct actual_end expected_end)
+             (and (<= 0 index) (< index expected_end) (distinct actual expected))))"
+    ))
+}
+
+fn text_copy_job(
+    package: &Package,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    signature: &Value,
+    source: &str,
+    boundaries: &Boundaries<'_>,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    let (Some(parameters), [rule]) = (signature["parameters"].as_array().map(Vec::as_slice), rules)
+    else { return Ok(None); };
+    let (value, other) = match parameters {
+        [value] if value["type"] == "Utf8" && signature["result"] == "Text" =>
+            (value, None),
+        [value, other] if value["type"] == "&mut Text" && other["type"] == "Utf8"
+            && signature["result"] == "Unit" => (value, other["name"].as_str()),
+        _ => return Ok(None),
+    };
+    let Some(value) = value["name"].as_str() else { return Ok(None); };
+    let (predicate, operations) = match other {
+        Some(other) => (format!("appends_utf8({value}, {other})"),
+            &["text::bytes", "text::take_bytes", "allocation::reserve", "allocation::into_utf8", "slice::len"][..]),
+        None => (format!("owns_utf8_copy({value})"),
+            &["text::bytes", "allocation::values", "allocation::into_utf8", "slice::len"][..]),
+    };
+    if rule["kind"] != "ensures" || rule["predicate"] != predicate || !rule["check_boundary"].is_null()
+        || !operations.iter().all(|op| super::native::collection_operation_is_intrinsic(
+            op, &package.manifest.language_version, catalog,
+        ))
+    {
+        return Ok(None);
+    }
+    let Some(trap_contract) = byte_append_assumption(package, implementation, boundaries, catalog)?
+    else { return Ok(None); };
+    let mut result = match text_copy_conditions(source, value, other) {
+        Ok(query) => sequence_job(check, implementation, rule, query, None),
+        Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    result["primitive_assumptions"] = json!([trap_contract]);
+    Ok(Some(result))
+}
+
+fn text_push_job(
+    package: &Package,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    signature: &Value,
+    source: &str,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    use quote::ToTokens;
+    use syn::parse_quote;
+
+    let (Some([value, other]), [rule]) = (signature["parameters"].as_array().map(Vec::as_slice), rules)
+    else { return Ok(None); };
+    let (Some(value_name), Some(other_name)) = (value["name"].as_str(), other["name"].as_str())
+    else { return Ok(None); };
+    if value["type"] != "&mut Text" || other["type"] != "Char" || signature["result"] != "Unit"
+        || value_name == other_name
+        || [value_name, other_name].into_iter().any(|name| matches!(name, "encoded" | "buffer"))
+        || rule["kind"] != "ensures" || !rule["check_boundary"].is_null()
+        || rule["predicate"] != format!("appends_utf8_scalar({value_name}, {other_name})")
+        || source.len() > MAX_SOURCE_BYTES
+        || !super::native::collection_operation_is_intrinsic(
+            "text::encode_scalar", &package.manifest.language_version, catalog,
+        )
+    {
+        return Ok(None);
+    }
+    let Ok(append) = super::native::interface_call("stdlib::push_str", catalog)
+    else { return Ok(None); };
+    let (_, append_impl) = append.select(super::native::LINUX_X86_64, &package.tables["functions"])?;
+    if implementation == append_impl { return Ok(None); }
+    let append_function = &package.tables["functions"][append_impl];
+    let append_signature = package.function_signature(append_function).map_err(super::validation)?.typed;
+    let Some([target, suffix]) = append_signature["parameters"].as_array().map(Vec::as_slice)
+    else { return Ok(None); };
+    let (Some(target_name), Some(suffix_name)) = (target["name"].as_str(), suffix["name"].as_str())
+    else { return Ok(None); };
+    let provided = &append_function["provided_contract_hash"];
+    if provided != append.pin.required_contract_hash.as_str() || !package.tables["contract_rules"].values().any(|rule| {
+        rule["contract_hash"] == *provided && rule["kind"] == "ensures"
+            && rule["predicate"] == format!("appends_utf8({target_name}, {suffix_name})")
+            && rule["check_boundary"].is_null()
+    }) {
+        return Ok(None);
+    }
+
+    let (Ok(value), Ok(other), Ok(mut body)) = (
+        syn::parse_str::<syn::Ident>(value_name), syn::parse_str::<syn::Ident>(other_name),
+        syn::parse_str::<Block>(source),
+    ) else { return Ok(None); };
+    let [_, Stmt::Local(encoded), _] = body.stmts.as_mut_slice() else { return Ok(None); };
+    let Some(binding) = encoded.init.as_mut() else { return Ok(None); };
+    let Expr::Call(encode) = binding.expr.as_mut() else { return Ok(None); };
+    let Some(argument) = encode.args.first_mut() else { return Ok(None); };
+    let operand = std::mem::replace(argument, parse_quote!(__unicode_scalar));
+    let expected: Block = parse_quote!({
+        let mut buffer = [0u8; 4];
+        let encoded = text::encode_scalar(__unicode_scalar, &mut buffer);
+        stdlib::push_str(#value, encoded);
+    });
+    if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Ok(None);
+    }
+    let actual = if path_is(&operand, &other.to_string()) {
+        "scalar".to_owned()
+    } else if let Expr::Lit(expression) = operand {
+        let syn::Lit::Char(value) = expression.lit else { return Ok(None); };
+        if !expression.attrs.is_empty() { return Ok(None); }
+        (value.value() as u32).to_string()
+    } else {
+        return Ok(None);
+    };
+    let query = format!(
+        "(declare-const scalar Int)
+         (assert (and (<= 0 scalar 1114111) (or (< scalar 55296) (> scalar 57343))))
+         (assert (distinct scalar {actual}))"
+    );
+    Ok(Some(sequence_job(check, implementation, rule, query, None)))
 }
 
 fn vector_copy_job(
@@ -2130,6 +2346,17 @@ pub(super) fn job(
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
     }
+    if let ([rule], Some(source)) = (rules, row["canonical_body"].as_str()) {
+        if !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| {
+                super::native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+            })
+        {
+            if let Some(query) = super::suffix_proof::query(package, &signature, rule, source)? {
+                return Ok(Some(sequence_job(check, implementation, rule, query, None)));
+            }
+        }
+    }
     if signature["type_parameters"]
         .as_array()
         .is_some_and(|parameters| parameters.len() == 2)
@@ -2188,6 +2415,16 @@ pub(super) fn job(
         if let (Some(source), Some(catalog)) = (row["canonical_body"].as_str(), catalog) {
             if let Some(job) = byte_join_job(
                 package, implementation, check, rules, &signature, source, boundaries, catalog,
+            )? {
+                return Ok(Some(job));
+            }
+            if let Some(job) = text_copy_job(
+                package, implementation, check, rules, &signature, source, boundaries, catalog,
+            )? {
+                return Ok(Some(job));
+            }
+            if let Some(job) = text_push_job(
+                package, implementation, check, rules, &signature, source, catalog,
             )? {
                 return Ok(Some(job));
             }

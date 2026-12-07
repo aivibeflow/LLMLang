@@ -36,6 +36,7 @@ mod scalar_frontend;
 mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
+mod suffix_proof;
 mod pointer_origin;
 mod syscall_contracts;
 mod read_prefix;

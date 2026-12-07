@@ -29,7 +29,9 @@ from atomic_target import check_atomics
 from byte_echo_target import check_allocated_echo
 from byte_prefix_target import check_byte_prefix
 from to_vec_target import check_to_vec
+from decimal_target import check_decimal
 from host_threads_target import check_host_threads
+from owned_utf8_target import check_owned_utf8
 from syscall_file_abi_target import check_syscall_file_abi
 
 DRAFT = Path(__file__).resolve().parents[3]
@@ -2292,6 +2294,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
             else:
                 assert execute(artifact) == (0, b"")
         run_timing.scenario(check_byte_prefix, client)
+        run_timing.scenario(check_decimal, client, directory)
+        run_timing.scenario(check_owned_utf8, client, directory)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_simd, client, directory, capture, qemu)
         if suite == "all":

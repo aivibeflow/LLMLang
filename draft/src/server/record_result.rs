@@ -4,7 +4,7 @@ use super::{native_record, validation, Package, Result};
 use llmlang_spg::structure::MemberType;
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, fmt::Write};
-use syn::{BinOp, Block, Expr, Lit, Member, Stmt};
+use syn::{BinOp, Block, Expr, Lit, Member, Stmt, Type};
 
 fn width(kind: &str) -> Option<u32> {
     match kind {
@@ -27,6 +27,41 @@ struct Formula<'a> {
 }
 
 impl Formula<'_> {
+    fn cast_width(kind: &Type) -> Option<u32> {
+        let Type::Path(path) = kind else { return None };
+        if path.qself.is_some() {
+            return None;
+        }
+        width(&path.path.get_ident()?.to_string())
+    }
+
+    fn operand_width(&self, expr: &Expr) -> Option<u32> {
+        match expr {
+            Expr::Paren(expr) => self.operand_width(&expr.expr),
+            Expr::Path(expr) => {
+                let name = expr.path.get_ident()?.to_string();
+                self.arguments.get(&name).map(|(_, bits)| *bits)
+            }
+            Expr::Lit(expr) => {
+                let Lit::Int(value) = &expr.lit else {
+                    return None;
+                };
+                match value.suffix() {
+                    "u8" => Some(8),
+                    "u16" => Some(16),
+                    "u32" => Some(32),
+                    "u64" => Some(64),
+                    _ => None,
+                }
+            }
+            Expr::Cast(expr) => Self::cast_width(&expr.ty),
+            Expr::Binary(expr) => self
+                .operand_width(&expr.left)
+                .or_else(|| self.operand_width(&expr.right)),
+            _ => None,
+        }
+    }
+
     fn term(&mut self, expr: &Expr) -> Option<String> {
         match expr {
             Expr::Paren(expr) if expr.attrs.is_empty() => self.term(&expr.expr),
@@ -47,6 +82,25 @@ impl Formula<'_> {
                 let name = expr.path.get_ident()?.to_string();
                 let (symbol, width) = self.arguments.get(&name)?;
                 (self.safe_arithmetic.is_none() || *width == self.bits).then(|| symbol.clone())
+            }
+            Expr::Cast(expr) if expr.attrs.is_empty() => {
+                let target = Self::cast_width(&expr.ty)?;
+                if target != self.bits {
+                    return None;
+                }
+                let source = self.operand_width(&expr.expr)?;
+                let conditions = self.safe_arithmetic.as_deref_mut()?;
+                let result = Formula {
+                    arguments: self.arguments,
+                    bits: source,
+                    safe_arithmetic: Some(conditions),
+                }
+                .term(&expr.expr)?;
+                conditions.push(format!(
+                    "(and (<= 0 {result}) (<= {result} {}))",
+                    maximum(target)
+                ));
+                Some(result)
             }
             Expr::Binary(expr) if expr.attrs.is_empty() => {
                 let operator = match expr.op {
