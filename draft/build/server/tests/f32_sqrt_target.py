@@ -132,4 +132,3 @@ def check_f32_sqrt(client):
     assert (edited["identities"]["truncate"], "body-postcondition") in failures, rejected
     assert (edited["identities"]["missing_coverage"], "provider-guarantee") in failures, rejected
     assert (edited["identities"]["erase_payload"], "body-postcondition") in failures, rejected
-
