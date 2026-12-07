@@ -25,7 +25,7 @@ verifier executables and daemon startup.
    verification tool takes the same `workspace_id` and `expected_revision`.
 2. Call `import_package` with the absolute path of each dependency on the
    server filesystem, dependencies first. `draft/packages/builtin` needs no
-   imports of its own. Stdlib `0.9.20` in `draft/packages/stdlib` resolves its
+   imports of its own. Stdlib `0.9.21` in `draft/packages/stdlib` resolves its
    Linux backend through `syscalls`, so import `draft/packages/builtin`,
    then `draft/packages/syscalls`, then `draft/packages/stdlib`.
    The result carries the selected `version`; use that exact string in the pin.
@@ -36,7 +36,7 @@ verifier executables and daemon startup.
    braced scalar dialect of [structured scalar syntax](lang.md#scalar-mcp-authoring).
 
 ```json
-{"op":"pin_dependency","name":"builtin","version":"0.4.14","expected_version":null}
+{"op":"pin_dependency","name":"builtin","version":"0.4.15","expected_version":null}
 ```
 
 A helper contract can be empty (`"rules": []`) when the function needs no
@@ -139,7 +139,7 @@ with the portable `IoError` in `cause` and the completed byte count in
 `transferred`. [ADR-060](../adr/060-stdlib-io-sync-files.md)
 
 Import `builtin`, `syscalls`, and `stdlib` in that order. Pin `stdlib` at
-`0.9.20` in the consumer and pin `builtin` when its interfaces are used
+`0.9.21` in the consumer and pin `builtin` when its interfaces are used
 directly. The Linux backend is implemented in LLMLang over the `syscalls`
 package. The [syscall examples](../examples/README.md#linux-syscall-program-packages)
 show direct access to the Linux ABI.
