@@ -1092,6 +1092,11 @@ pub(super) mod host_thread {
                     "(completion: TaskCompletionRef, timeout_ms: U32, force_ready_yield: Bool) -> FiberCompletionWaitOutcome effects(suspends)",
                     "wait_on_completion_readiness_from_a_pinned_fiber_with_deadline_and_cancellation",
                 ),
+                "task_fiber_sleep_for" => (
+                    "task_fiber_sleep_for", &["duration_ms"],
+                    "(duration_ms: U32) -> Bool effects(suspends, movable)",
+                    "park_the_active_fiber_until_a_monotonic_deadline_or_cancellation",
+                ),
                 "task_fiber_cancel_current" => (
                     "task_fiber_cancel_current", &[],
                     "() -> Bool effects(suspends)",

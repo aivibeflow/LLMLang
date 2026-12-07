@@ -15,7 +15,7 @@ def author(client, builtin, libc):
     live_borrow = """{
         let value = input * 3i64 - 2i64;
         let borrowed = &value;
-        if builtin::task_fiber_yield() && builtin::task_fiber_yield() { *borrowed } else { -100i64 }
+        if builtin::task_fiber_yield() && builtin::task_fiber_sleep_for(2u32) { *borrowed } else { -100i64 }
     }"""
     workspace = client.call("create_package", {"name": "pinned_fiber", "language_version": EDITION})
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "fiber", [
@@ -183,6 +183,9 @@ def author(client, builtin, libc):
                     && builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_switch_worker() && !builtin::task_fiber_wait_cancel()
                     && !builtin::task_fiber_cancel_current() {
+                    libc::errno_set(37i32);
+                    if !builtin::task_fiber_sleep_for(0u32) || !builtin::task_fiber_sleep_for(2u32)
+                        || libc::errno_get() != 37i32 { return -105i64; }
                     let destination_view = &value;
                     let copied = if positive {
                         if !builtin::task_fiber_yield() { return -103i64; }
@@ -378,6 +381,10 @@ def author(client, builtin, libc):
             builtin::task_fiber_cancel_current();
             0i64
         }""", "stackful suspension requires a declared suspending caller"),
+        ("sleep-outside-effect", "() -> I64", """{
+            builtin::task_fiber_sleep_for(0u32);
+            0i64
+        }""", "stackful suspension requires a declared suspending caller"),
         ("ordinary-pinned-entry", "() -> I64", """{
             builtin::task_run_movable_fiber_i64(|| pinned_fiber::entry());
             0i64
@@ -485,6 +492,7 @@ def author(client, builtin, libc):
         "builtin__task_run_cancellable_fiber_pair_i64", "builtin__task_fiber_wait_cancel",
         "builtin__task_fiber_cancel_current", "builtin__task_fiber_wait_cancel_forced",
         "builtin__task_fiber_wait_completion_for",
+        "builtin__task_fiber_sleep_for",
         "builtin__task_fiber_switch_worker", "builtin__task_fiber_return_worker",
         "builtin__task_run_movable_fiber_i64",
         "builtin__task_request_movable_fiber_cancel", "builtin__task_request_movable_fiber_cancel_after_return",
@@ -498,7 +506,7 @@ def author(client, builtin, libc):
 
 def check_pinned_fiber(executable, root):
     with server(executable, root / "pinned-fiber-author") as client:
-        builtin = publish(client.call, pinned_fiber=True, libc=True, movable_scope=True)
+        builtin = publish(client.call, pinned_fiber=True, libc=True, movable_scope=True, stackful_timer=True)
         libc = publish_scoped_errno(client.call, builtin)
         app = author(client, builtin, libc)
     with server(executable, root / "pinned-fiber-import") as client:

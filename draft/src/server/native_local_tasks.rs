@@ -474,6 +474,15 @@ mod __llmlang_local_tasks {
             // A re-poll replaces the old dispatch generation after an unrelated wake.
             state.timers.insert((self.expires, timer), interval);
         }
+
+        fn poll(&mut self) -> Poll<()> {
+            if Instant::now() >= self.expires {
+                Poll::Ready(())
+            } else {
+                self.arm();
+                Poll::Pending
+            }
+        }
     }
 
     impl Drop for TaskDeadline {
@@ -571,15 +580,7 @@ mod __llmlang_local_tasks {
 
     pub async fn task_sleep_for(duration_ms: u32) {
         let mut deadline = TaskDeadline::after(duration_ms);
-        poll_fn(|_| {
-            if Instant::now() >= deadline.expires {
-                Poll::Ready(())
-            } else {
-                deadline.arm();
-                Poll::Pending
-            }
-        })
-        .await;
+        poll_fn(|_| deadline.poll()).await;
     }
 
     #[derive(Debug, Eq, PartialEq)]
@@ -1805,6 +1806,26 @@ mod __llmlang_local_tasks {
             wait_cancel(true)
         }
 
+        #[inline(never)]
+        pub fn task_fiber_sleep_for(duration_ms: u32) -> bool {
+            let switch = ACTIVE_FIBER.get();
+            let Some(context) = ACTIVE_TASK.get() else { return false };
+            if switch.is_null() || FOREIGN.get() || task_has_local_borrow(unsafe { context.as_ref() }) {
+                return false;
+            }
+
+            let mut deadline = TaskDeadline::after(duration_ms);
+            loop {
+                if task_current_cancel_requested() == Some(true) {
+                    return false;
+                }
+                if deadline.poll().is_ready() {
+                    return true;
+                }
+                unsafe { park(switch) };
+            }
+        }
+
         pub fn task_fiber_wait_completion_for(
             completion: &TaskCompletion,
             timeout_ms: u32,
@@ -2267,7 +2288,7 @@ mod __llmlang_local_tasks {
     #[cfg(llmlang_stackful)]
     pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel,
         task_fiber_wait_cancel_forced, task_fiber_wait_completion_for, task_fiber_yield,
-        task_fiber_offload_with_errno_i64,
+        task_fiber_offload_with_errno_i64, task_fiber_sleep_for,
         task_fiber_switch_worker, task_fiber_return_worker, task_run_cancellable_fiber_pair_i64,
         task_request_movable_fiber_cancel, task_request_movable_fiber_cancel_after_return,
         task_run_cancellable_movable_fiber_i64,
@@ -3229,6 +3250,93 @@ mod __llmlang_local_tasks {
             assert_ne!(destination, source);
             assert_eq!(&*drops, &[(0, destination), (1, destination), (2, destination), (3, destination)]);
             assert_eq!(current_errno(), None);
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn pinned_fiber_sleep_checks_context_and_waits_for_the_deadline() {
+            assert!(!task_fiber_sleep_for(0));
+            let owner = std::thread::current().id();
+            let result = task_run_fiber_pair_i64(|| {
+                let foreign = enter_foreign();
+                assert!(!task_fiber_sleep_for(0));
+                drop(foreign);
+                assert_eq!(fiber_local_with_i64(|_| task_fiber_sleep_for(0)), Ok(false));
+                assert!(task_fiber_sleep_for(0));
+                let start = Instant::now();
+                assert!(task_fiber_sleep_for(2));
+                assert!(start.elapsed() >= Duration::from_millis(2));
+                assert_eq!(std::thread::current().id(), owner);
+                let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
+                assert!(context.queue.state.lock().unwrap().timers.is_empty());
+                Some(13)
+            }, async { 17 });
+            assert_eq!(result, Some(TaskPairI64 { first: 13, second: 17 }));
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn cancelled_movable_sleep_rechecks_an_early_wake_and_removes_its_timer() {
+            fn armed_timer(view: &TaskCompletion, after: u64) -> ((Instant, u64), Interval) {
+                let limit = Instant::now() + Duration::from_secs(5);
+                loop {
+                    let state = view.queue.state.lock().unwrap();
+                    let slot = &state.slots[view.task];
+                    assert_ne!(slot.execution, Execution::Terminal, "fiber sleep returned before cancellation");
+                    if slot.execution == Execution::Waiting && slot.generation > after {
+                        assert!(slot.worker == Worker::Destination);
+                        assert_eq!(state.timers.len(), 1);
+                        let (&key, &interval) = state.timers.iter().next().unwrap();
+                        assert_eq!(interval, slot.interval(view.task));
+                        return (key, interval);
+                    }
+                    drop(state);
+                    assert!(Instant::now() < limit, "destination did not park with its timer armed");
+                    std::thread::yield_now();
+                }
+            }
+
+            let source = std::thread::current().id();
+            let control = Arc::new(MovableFiberCancel::default());
+            let (arrived, destination_arrived) = mpsc::sync_channel(0);
+            std::thread::scope(|scope| {
+                let requester_control = Arc::clone(&control);
+                let requester = scope.spawn(move || {
+                    destination_arrived.recv_timeout(Duration::from_secs(5)).unwrap();
+                    let view = requester_control.completion().unwrap();
+                    let (key, interval) = armed_timer(&view, 0);
+                    assert!(view.queue.state.lock().unwrap().wake(interval));
+                    view.queue.changed.notify_all();
+                    let (rearmed, _) = armed_timer(&view, interval.generation);
+                    assert_eq!(rearmed, key);
+                    assert!(requester_control.request_after_handoff());
+                });
+                let entry_control = Arc::clone(&control);
+                let entry = move || {
+                    let view = entry_control.completion().unwrap();
+                    let errno = current_errno().unwrap();
+                    unsafe { *errno = 47 };
+                    assert!(task_fiber_switch_worker());
+                    let destination = std::thread::current().id();
+                    assert_ne!(destination, source);
+                    arrived.send(()).unwrap();
+                    assert!(!task_fiber_sleep_for(u32::MAX));
+                    assert_eq!(std::thread::current().id(), destination);
+                    assert_eq!(current_errno(), Some(errno));
+                    assert_eq!(unsafe { *errno }, 47);
+                    assert!(!task_fiber_sleep_for(0));
+                    assert!(view.queue.state.lock().unwrap().timers.is_empty());
+                    assert!(!task_completion_is_ready(&view));
+                    assert!(task_fiber_cancel_current());
+                    None
+                };
+                let outcome = unsafe { task_run_cancellable_movable_fiber_i64(&control, entry) };
+                requester.join().unwrap();
+                assert_eq!(outcome, Some(None));
+            });
+            let view = control.completion().unwrap();
+            assert!(task_completion_is_ready(&view));
+            assert!(view.queue.state.lock().unwrap().timers.is_empty());
         }
 
         #[cfg(llmlang_stackful)]

@@ -953,6 +953,15 @@ foreign fiber context, a movable fiber, or an active task-local borrow.
 The forced-ready option yields once and rechecks before returning. The
 completion view never takes the target's result.
 
+Add `--stackful-timer` to the pinned builtin publisher to enable
+`builtin::task_fiber_sleep_for(duration_ms)`. This suspending operation
+is available in pinned and movable fibers. It starts a monotonic
+millisecond deadline and returns `true` after it expires. Zero can
+complete in the current interval. A pending cancellation returns `false`,
+including after an early wake. An inactive fiber, foreign frame, or live
+task-local borrow also returns `false`. The existing pinned profile
+version remains available without the timer option.
+
 A synchronous function can run a movable entry with
 `builtin::task_run_movable_fiber_i64(|| package::entry())`.
 After switching to the destination with `builtin::task_fiber_switch_worker()`,
