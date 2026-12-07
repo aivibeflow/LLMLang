@@ -2230,6 +2230,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
         assert all(read_package(path) == original for path, original in original_dependencies.items())
     run_timing.scenario(check_syscall_file_abi, executable, Path(directory))
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory))
+    from exact_construction_target import check_exact_construction
     from exact_layout_target import check_exact_layouts
     from exact_managed_transfer_target import check_exact_managed_transfer
     from exact_state_contract_target import check_exact_state_contracts
@@ -2237,6 +2238,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
 
     run_timing.scenario(check_exact_layouts, executable, Path(directory))
     run_timing.scenario(check_exact_state_contracts, executable, Path(directory))
+    run_timing.scenario(check_exact_construction, executable, Path(directory))
     run_timing.scenario(check_managed_layout_migration, executable, executable, Path(directory))
     run_timing.scenario(check_exact_managed_transfer, executable, Path(directory))
 
