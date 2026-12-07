@@ -1,6 +1,6 @@
 //! Lower logical fields of admitted exact-layout records.
 
-use super::{native, native_record, validation, Result};
+use super::{native, native_record, obligations::{ResolvedBinding, ResolvedCall}, validation, Package, Result};
 use llmlang_spg::{
     structure::{CopyPolicy, Declaration, MemberType},
     structure_layout::{ByteOrder, ExactLayout},
@@ -47,7 +47,10 @@ impl Kind<'_> {
 
 struct Lower<'a> {
     graph: &'a Graph,
+    package: &'a Package,
+    catalog: &'a native::Catalog,
     locals: BTreeMap<String, Kind<'a>>,
+    calls: BTreeSet<ResolvedCall>,
 }
 
 impl<'a> Lower<'a> {
@@ -185,6 +188,7 @@ impl<'a> Lower<'a> {
             Expr::Lit(literal) if literal.attrs.is_empty() =>
                 Ok((expression.clone(), Kind::Scalar(literal_kind(&literal.lit)?.into()))),
             Expr::Struct(record) => self.constructor(record),
+            Expr::Call(call) if call.attrs.is_empty() => self.call(call),
             Expr::Field(field) if field.attrs.is_empty() => {
                 let (base, place, name, kind) = self.field(field)?;
                 let member = &field.member;
@@ -205,6 +209,67 @@ impl<'a> Lower<'a> {
             Expr::Reference(_) => Err(validation("ordinary references to exact fields require host byte order")),
             _ => Err(validation("unsupported exact-layout expression")),
         }
+    }
+
+    fn call(&mut self, call: &syn::ExprCall) -> Result<(Expr, Kind<'a>)> {
+        let Expr::Path(path) = call.func.as_ref() else {
+            return Err(validation("exact field operations require a pinned direct call"));
+        };
+        if path.qself.is_some() || !path.attrs.is_empty() || !path.path.is_ident("call") {
+            return Err(validation("exact field operations require call(implementation, contract, ...)"));
+        }
+        let mut selected = native::direct_pin(call)?;
+        let functions = &self.package.tables["functions"];
+        let callee = functions.get(&selected.callee_impl_hash)
+            .ok_or_else(|| validation("unknown exact call implementation"))?;
+        let required = &selected.required_contract_hash;
+        if self.package.tables["contracts"].get(required).is_none_or(|row| row["contract_kind"] != "function")
+            || callee["provided_contract_hash"].as_str() != Some(required.as_str())
+            || self.package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == *required)
+        {
+            return Err(validation("exact calls require identical empty provided and required contracts"));
+        }
+        let binding = self.catalog.values().find_map(|binding| {
+            if binding.pin.required_contract_hash != *required {
+                return None;
+            }
+            let Ok(((arch, os), implementation)) = binding.select(native::LINUX_X86_64, functions) else {
+                return None;
+            };
+            (implementation == selected.callee_impl_hash).then(|| ResolvedBinding {
+                target_arch: "x86_64".into(), target_os: "linux".into(),
+                binding_arch: arch.into(), binding_os: os.into(), interface: binding.pin.clone(),
+            })
+        }).ok_or_else(|| validation("exact call does not name a selected public implementation of a pinned package"))?;
+        selected.binding = Some(binding);
+        let signature = self.package.function_signature(callee).map_err(validation)?;
+        if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+            || signature.typed["safety"] == "unsafe" || signature.typed.get("type_parameters").is_some()
+            || callee.get("c_import").is_some()
+        {
+            return Err(validation("exact calls require an ordinary synchronous source provider"));
+        }
+        let parameters = signature.typed["parameters"].as_array().expect("canonical parameters");
+        if call.args.len().saturating_sub(2) != parameters.len() {
+            return Err(validation("wrong number of exact call arguments"));
+        }
+        let mut arguments = Vec::new();
+        for (argument, formal) in call.args.iter().skip(2).zip(parameters) {
+            let (expression, actual) = self.value(argument)?;
+            let expected = self.kind(&formal["type"])?;
+            if matches!(expected, Kind::Record(Place { borrowed: true, .. })) {
+                return Err(validation("exact calls currently require owned record arguments"));
+            }
+            actual.check(&expected)?;
+            arguments.push(expression);
+        }
+        let result = self.kind(&signature.typed["result"])?;
+        if matches!(result, Kind::Record(Place { borrowed: true, .. })) {
+            return Err(validation("exact calls cannot return borrowed records"));
+        }
+        let symbol = native::source_symbol(&selected.callee_impl_hash);
+        self.calls.insert(selected);
+        Ok((parse_quote!(#symbol(#(#arguments),*)), result))
     }
 
     fn assignment(&mut self, write: &syn::ExprAssign) -> Result<Expr> {
@@ -261,8 +326,11 @@ fn literal_kind(literal: &syn::Lit) -> Result<&'static str> {
     Ok(kind)
 }
 
-pub(super) fn lower(graph: &Graph, signature: &Value, source: &str) -> Result<Block> {
-    let mut lower = Lower { graph, locals: BTreeMap::new() };
+pub(super) fn lower(
+    graph: &Graph, package: &Package, catalog: &native::Catalog,
+    signature: &Value, source: &str,
+) -> Result<(Block, BTreeSet<ResolvedCall>)> {
+    let mut lower = Lower { graph, package, catalog, locals: BTreeMap::new(), calls: BTreeSet::new() };
     for parameter in signature["parameters"].as_array().expect("canonical parameters") {
         let name = parameter["name"].as_str().expect("canonical parameter");
         native_record::field_ident(name)?;
@@ -318,5 +386,39 @@ pub(super) fn lower(graph: &Graph, signature: &Value, source: &str) -> Result<Bl
         }
     }
     result.check(&expected)?;
-    Ok(block)
+    Ok((block, lower.calls))
+}
+
+/// Check selected layout roots through all directly pinned source calls before
+/// verification or native lowering consumes a layout.
+pub(super) fn check_reachable_layouts<'a>(
+    graph: &Graph,
+    package: &Package,
+    bindings: &native::CallBindings,
+    roots: impl IntoIterator<Item = (&'a str, &'a str)>,
+) -> Result<()> {
+    let mut reachable = native_record::Reachable::default();
+    let mut pending = roots.into_iter().map(|(name, implementation)| {
+        (implementation.to_owned(), name.to_owned())
+    }).collect::<Vec<_>>();
+    let mut visited = BTreeSet::new();
+    while let Some((implementation, path)) = pending.pop() {
+        if !visited.insert(implementation.clone()) {
+            continue;
+        }
+        let row = &package.tables["functions"][&implementation];
+        let signature = package.function_signature(row).map_err(validation)?;
+        let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing exact-layout function source"))?;
+        let catalog = bindings.interfaces.get(&implementation)
+            .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
+        let (_, calls) = lower(graph, package, catalog, &signature.typed, source)?;
+        reachable.add_exact_signature(&signature.typed, &format!("{path} -> signature"));
+        reachable.add_exact_source(source, &format!("{path} -> body"))?;
+        for call in calls {
+            let binding = call.binding.expect("admitted exact call binding");
+            let callee_path = format!("{path} -> {}", binding.interface.name);
+            pending.push((call.callee_impl_hash, callee_path));
+        }
+    }
+    reachable.check_exact_layouts(graph)
 }

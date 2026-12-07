@@ -1186,11 +1186,13 @@ impl Server {
     }
 
     fn exact_call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
-        use llmlang_spg::{CallableKind, Relation};
+        use llmlang_spg::CallableKind;
 
         let mut linked = package.clone();
         linked.manifest.dependencies.clear();
         let graph = Graph::from_package(&linked).map_err(validation)?;
+        let bindings = self.native_catalogs(program)?;
+        let mut calls = BTreeMap::new();
         for (implementation, row) in &program.tables["functions"] {
             let signature = package.function_signature(row).map_err(validation)?;
             let target = llmlang_spg::target_scope(row).map_err(validation)?;
@@ -1209,30 +1211,22 @@ impl Server {
             if changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)? != *implementation {
                 return Err(validation("function source identity mismatch"));
             }
-            native_exact_body::lower(&graph, &signature.typed, source)?;
+            let catalog = bindings.interfaces.get(implementation)
+                .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
+            let (_, resolved) = native_exact_body::lower(&graph, package, catalog, &signature.typed, source)?;
+            if !resolved.is_empty() {
+                calls.insert(implementation.clone(), resolved);
+            }
         }
         let mut roots = Vec::new();
         for binding in program.tables["bindings"].values().filter(|row| row["arch"] == "x86_64" && row["os"] == "linux") {
             let implementation = binding["impl_hash"].as_str().expect("admitted implementation");
             let interface = binding["interface_hash"].as_str().expect("admitted interface");
             let name = program.tables["interfaces"][interface]["name"].as_str().expect("admitted interface name");
-            let function = graph.get("functions", &[implementation]).expect("admitted binding");
-            for (relation, node) in function.outgoing() {
-                match relation {
-                    Relation::StructureType => roots.push((node.object().storage_key.clone(), format!("{name} -> {implementation} -> body"))),
-                    Relation::Signature => {
-                        for (relation, ty) in node.outgoing() {
-                            if relation == Relation::StructureType {
-                                roots.push((ty.object().storage_key.clone(), format!("{name} -> {implementation} -> signature")));
-                            }
-                        }
-                    }
-                    _ => {}
-                }
-            }
+            roots.push((name, implementation));
         }
-        graph.check_exact_type_layouts(roots.iter().map(|(pin, path)| (pin.as_str(), path.clone()))).map_err(validation)?;
-        Ok(BTreeMap::new())
+        native_exact_body::check_reachable_layouts(&graph, package, &bindings, roots)?;
+        obligations::rows(package, &calls)
     }
 
     fn backend(

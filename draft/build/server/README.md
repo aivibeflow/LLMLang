@@ -375,7 +375,7 @@ selected type in `structure_bindings`.
 In the Linux x86-64 System V native profile, use
 `Structure<package.Record>` in a target-specific signature and
 `record::package::Record` for source construction. The server pins
-the selected type in both places. The checked leaf profile supports
+the selected type in both places. The checked native profile supports
 copyable records, fixed-width integer and Boolean values, named
 construction, nested reads and scalar stores through an exclusive
 record parameter. It rejects ordinary field references, type
@@ -384,10 +384,18 @@ proofs. On export, a record borrow uses a C pointer and retains
 the selected layout. Valid C calls must supply live, correctly owned
 storage for the duration of a borrow.
 
+Use `call("implementation_hash", "required_contract_hash", ...)` to
+call a synchronous source provider selected by a public Linux x86-64
+binding in the caller's catalog, including pinned dependencies.
+The required and provided contracts must be identical and empty.
+Arguments can be scalars or owned copyable records. The derived call
+obligation commits to the selected interface, version and target binding.
+
 Verification and native lowering check selected layouts and their
-inline dependencies for conflicts. The native MCP fixture rebuilds an
-imported package at O0 and O3 and compares its network-order record
-bytes with an independently compiled C client.
+inline dependencies for conflicts, including layouts reached only in
+a callee body. The native MCP fixture rebuilds imported packages at O0
+and O3. An independent C client checks the network-order bytes and
+calls an export whose provider constructs a record in a pinned dependency.
 
 ### Qualified structure operations
 

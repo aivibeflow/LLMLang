@@ -39,7 +39,10 @@ geometry. Native leaf functions pin exact types in their signatures and
 record constructors. The C ABI test exchanges a nested network-order
 record after fresh import at O0 and O3. A dependency catalog may contain
 another layout, and selecting it alongside the nested layout rejects
-the combined graph with both paths. The current managed balance-transfer
+the combined graph with both paths. A statically pinned source call to
+a dependency also contributes the layouts reached by its callee body.
+The fixture rejects a conflicting layout through that call and rebuilds
+the accepted call after fresh import. The current managed balance-transfer
 proof uses its existing v15 profile.
 [Exact structure layouts](draft/build/server/README.md#exact-structure-layouts)
 

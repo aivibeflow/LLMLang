@@ -107,7 +107,9 @@ pub(super) fn proof_signature(
 pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
     // Archived scalar SIMD wrappers retain their native identities in the
     // graph. Archive ownership is checked before any functions are combined.
-    if row.get("c_import").is_some() || super::is_archived_scalar_simd(row) {
+    if package.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
+        || row.get("c_import").is_some() || super::is_archived_scalar_simd(row)
+    {
         return false;
     }
     if row["canonical_body"].as_str().is_some_and(|source| {

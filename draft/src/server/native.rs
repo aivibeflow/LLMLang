@@ -2705,8 +2705,12 @@ fn lower_body(
         let signature = package.function_signature(row).map_err(validation)?;
         let source = row["canonical_body"].as_str()
             .ok_or_else(|| validation("exact-layout functions require a source body"))?;
-        let body = super::native_exact_body::lower(graph, &signature.typed, source)?;
-        return Ok((body, BTreeSet::new()));
+        let implementation = row["impl_hash"].as_str().expect("admitted implementation");
+        let catalog = bindings.interfaces.get(implementation)
+            .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
+        let (body, resolved) = super::native_exact_body::lower(graph, package, catalog, &signature.typed, source)?;
+        pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
+        return Ok((body, resolved));
     }
     if super::scalar_source::supported_signature(package, row) {
         let body = super::scalar_source::body(package, row)?;
@@ -3294,17 +3298,9 @@ pub(super) fn lower(
         let mut combined = package.clone();
         combined.manifest.dependencies.clear();
         let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
-        // This profile admits leaf source bodies. Their exports therefore
-        // identify every supported root before layout-sensitive lowering.
-        for (export, implementation) in exports {
-            let row = &package.tables["functions"][implementation];
-            let signature = package.function_signature(row).map_err(validation)?;
-            records.add_exact_signature(&signature.typed, export);
-            if let Some(source) = row["canonical_body"].as_str() {
-                records.add_exact_source(source, export)?;
-            }
-        }
-        records.check_exact_layouts(&graph)?;
+        super::native_exact_body::check_reachable_layouts(&graph, package, bindings,
+            exports.iter().map(|(name, implementation)| (name.as_str(), implementation.as_str())),
+        )?;
         Some(graph)
     } else {
         None

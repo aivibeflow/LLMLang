@@ -72,6 +72,10 @@ def check_exact_layouts(executable, root):
             }""", plain),
             *exported("read", f"(packet: {shared}) -> U16", "{ packet.header.port }", plain),
             *exported("store", f"(packet: {exclusive}, port: U16) -> Unit", "{ packet.header.port = port; }", plain),
+            *exported("constant_port", "() -> U16", """{
+                let header = record::exact_wire::Header { port: 0x1234u16, tag: 7u8 };
+                header.port
+            }""", plain, c_symbol=False),
         ]))
         ids = authored["identities"]
         bad = client.call("apply_change_set", apply_request(workspace_id, authored["revision"], "borrow-wire", [
@@ -105,6 +109,7 @@ def check_exact_layouts(executable, root):
         assert verified["report"]["ok"], verified
         committed = client.call("commit_workspace", scope(authored))
         check_transitive_conflict(client, committed, ids, shared, host)
+        caller = check_dependency_calls(client, committed, ids, host)
 
     source = root / "exact-layout.c"
     source.write_text(r'''
@@ -134,6 +139,8 @@ int main(void)
         imported = client.call("import_package", {"path": committed["package_path"]})
         snapshot = imported["snapshot_id"]
         assert snapshot == committed["snapshot_id"], imported
+        imported_caller = client.call("import_package", {"path": caller["package_path"]})
+        assert imported_caller["snapshot_id"] == caller["snapshot_id"], imported_caller
         uri = f"llmlang://snapshot/{snapshot}/object"
         function = read_object(client, f'{uri}/functions/{ids["store"]}')
         signature = function["row"]["function_signature_hash"]
@@ -150,6 +157,52 @@ int main(void)
                                 source, build["artifact"], "-o", binary], check=True, timeout=30)
             with step("process", f"independent exact-layout C O{level}"):
                 subprocess.run([binary], check=True, timeout=10)
+            run_dependency_call(client, imported_caller["snapshot_id"], root, level, optimize)
+
+
+def check_dependency_calls(client, wire, ids, host):
+    workspace = client.call("create_package", {"name": "wire_caller", "language_version": EDITION})
+    workspace_id = workspace["workspace_id"]
+    body = f'{{ call("{ids["constant_port"]}", "{ids["plain"]}") }}'
+    edited = client.call("apply_change_set", apply_request(workspace_id, 0, "wire-caller", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "exact_wire", "version": wire["version"], "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        *exported("get_port", "() -> U16", body, local("plain"), owner="wire_caller"),
+    ]))
+    plain = edited["identities"]["plain"]
+    bad_call = client.call("apply_change_set", apply_request(workspace_id, edited["revision"], "wrong-contract", [
+        *exported("bad", "() -> U16", body.replace(ids["plain"], "a" * 64), plain, owner="wire_caller"),
+    ]), succeeds=False)
+    assert "identical empty provided and required contracts" in bad_call["message"], bad_call
+    unknown_call = client.call("apply_change_set", apply_request(workspace_id, edited["revision"], "unknown-call", [
+        *exported("unknown", "() -> U16", "{ indirect() }", plain, owner="wire_caller"),
+    ]), succeeds=False)
+    assert "require call(implementation, contract" in unknown_call["message"], unknown_call
+    conflict = client.call("apply_change_set", apply_request(workspace_id, edited["revision"], "callee-layout-conflict", [
+        *exported("host_port", f"(packet: {host}) -> U16", "{ packet.port }", plain, owner="wire_caller"),
+    ]), succeeds=False)
+    assert all(text in conflict["message"] for text in (
+        "conflicting layouts", ids["host_header"], ids["wire_header"], "host_port", "get_port -> exact_wire.constant_port -> body",
+    )), conflict
+    checked = client.call("verify_workspace", scope(edited))
+    assert checked["report"]["ok"], checked
+    return client.call("commit_workspace", scope(edited))
+
+
+def run_dependency_call(client, snapshot, root, level, optimize):
+    build = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64",
+                                          "artifact_kind": "c_shared", "optimize": optimize})
+    source = root / "exact-foreign-call.c"
+    source.write_text("#include <assert.h>\nint main(void) { assert(llmlang_c_exact_get_port() == 0x1234); }\n",
+                      encoding="utf-8")
+    binary = root / f"exact-foreign-call-O{level}"
+    with step("compiler", f"independent exact call C O{level}"):
+        subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
+                        "-include", build["header"], source, build["artifact"], "-o", binary],
+                       check=True, timeout=30)
+    with step("process", f"independent exact call C O{level}"):
+        subprocess.run([binary], check=True, timeout=10)
 
 
 def check_transitive_conflict(client, wire, ids, shared, host):
