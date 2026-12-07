@@ -450,9 +450,10 @@ def check_position(client, builtin_version):
 def check_builtin(artifact, exports, directory):
     assert {
         "builtin.syscall", "builtin.errno_message", "builtin.cstring_from_bytes",
-        "builtin.trap", "builtin.sockaddr_in_loopback", "builtin.sockaddr_in_size",
+        "builtin.trap",
     } <= exports.keys(), exports
     assert RETIRED_IO_EXPORTS.isdisjoint(exports), exports
+    assert {"builtin.sockaddr_in_loopback", "builtin.sockaddr_in_size"}.isdisjoint(exports), exports
     formats = (
         ("f16", "F16", "u16", 0x7e00), ("e4m3fn", "F8E4M3FN", "u8", 0x7f),
         ("e5m2", "F8E5M2", "u8", 0x7e),
@@ -1648,6 +1649,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         run_timing.scenario(check_libm, client, directory, qemu)
+        client.call("import_package", {"path": str(PACKAGES / "linux_net")})
+        net_exports = selected_exports(read_package(PACKAGES / "linux_net"))
         # Stdlib resolves its Linux backend through the merged syscalls
         # package, which the import loop below registers right before stdlib.
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
@@ -1698,7 +1701,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 89 and len(source_exports) == 25, (
+                assert len(declared) == 86 and len(source_exports) == 24, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -1803,8 +1806,12 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 re.sub(r"\s*::\s*", ".", name)
                 for name in re.findall(r"\bstdlib(?:\s*::\s*\w+)+(?=\s*\()", body)
             }, (package, stdlib_calls)
+            net_calls = {name for name, impl in net_exports.items() if impl in callee_pins}
+            assert net_calls == {
+                f"linux_net.{name}" for name in re.findall(r"\blinux_net\s*::\s*(\w+)\s*\(", body)
+            }, (package, net_calls)
             local_calls = callee_pins & functions.keys()
-            assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(stdlib_calls) + len(local_calls)
+            assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(stdlib_calls) + len(net_calls) + len(local_calls)
                     == len(callee_pins)), (package, obligations)
             reachable_linux = linux_calls
             if package in stdlib_io_syscalls:

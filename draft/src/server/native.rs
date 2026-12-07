@@ -666,8 +666,7 @@ impl VisitMut for SourceCalls<'_> {
             }
         }
         if record.qself.is_some()
-            || !(record.path.is_ident("pollfd")
-                || record.path.is_ident("sockaddr_in"))
+            || !record.path.is_ident("pollfd")
         {
             self.error.get_or_insert_with(|| {
                 invalid("record is outside the LLMLang native source fragment")
@@ -724,7 +723,6 @@ impl VisitMut for SourceCalls<'_> {
                                         | "CString"
                                         | "pollfd"
                                         | "sockaddr"
-                                        | "sockaddr_in"
                                 )
                         }
                         syn::PathArguments::AngleBracketed(_)
@@ -831,12 +829,7 @@ impl VisitMut for SourceCalls<'_> {
             }
             if path.qself.is_some()
                 || path.path.leading_colon.is_some()
-                || (name != "builtin__size_of"
-                    && path
-                        .path
-                        .segments
-                        .iter()
-                        .any(|part| !part.arguments.is_empty()))
+                || path.path.segments.iter().any(|part| !part.arguments.is_empty())
             {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
@@ -2135,7 +2128,7 @@ impl VisitMut for Lower<'_> {
         }
         if name.starts_with(builtin::PREFIX) {
             self.requirements.builtins.insert(name.clone());
-            if let Some(lowered) = builtin::lower_core(&name, &callee.path, &call.args) {
+            if let Some(lowered) = builtin::lower_core(&name, &call.args) {
                 *expr = lowered;
                 return;
             }
@@ -2474,7 +2467,6 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
             Ok(parse_quote!(std::result::Result<CString, std::ffi::NulError>))
         }
         (Some("Never"), false) => Ok(parse_quote!(!)),
-        (Some("sockaddr_in"), false) => Ok(parse_quote!(sockaddr_in)),
         (Some("Utf8"), true) => Ok(parse_quote!(Utf8<'_>)),
         (Some("IoResult"), false) => Ok(parse_quote!(IoResult)),
         (Some("&mut [U8]"), true) => Ok(parse_quote!(&mut [u8])),
@@ -3137,10 +3129,10 @@ mod tests {
             None,
         );
         assert_eq!(
-            builtin::referenced_builtin("{ wrapper::<u32>(qualified::r#builtin__size_of::<u32>()); }")
+            builtin::referenced_builtin("{ wrapper::<u32>(qualified::r#builtin__trap()); }")
                 .unwrap()
                 .as_deref(),
-            Some("builtin__size_of"),
+            Some("builtin__trap"),
         );
     }
 

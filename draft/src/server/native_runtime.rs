@@ -65,25 +65,6 @@ struct pollfd {
     revents: i16,
 }
 
-#[repr(C)]
-pub struct sockaddr_in {
-    family: u16,
-    port: u16,
-    address: [u8; 4],
-    padding: [u8; 8],
-}
-
-impl sockaddr_in {
-    fn loopback(port: u16) -> Self {
-        Self {
-            family: AF_INET as u16,
-            port: port.to_be(),
-            address: [127, 0, 0, 1],
-            padding: [0; 8],
-        }
-    }
-}
-
 unsafe fn invoke_syscall(number: Usize, words: [Usize; 6]) -> AbiResult {
     if matches!(number, 15 | 58 | 335) {
         return -38; // ENOSYS: these calls need dedicated continuation profiles.

@@ -1,7 +1,7 @@
 # Built-in library
 
 This SPG package is `builtin` version `0.4.4` for LLMLang `2.5.8.1.1`.
-It defines 89 interfaces covering Linux x86-64 operations, floating-point
+It defines 86 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, and checked integers.
 It is the package allowed to reference compiler primitives whose names start with
@@ -30,14 +30,15 @@ option, and result helpers.
 `builtin` 0.4.2 removes `builtin::position`. Iterator consumers use
 [`stdlib::position_iter`](../stdlib/README.md#sequence-search).
 
+IPv4 users import [linux_net](../linux_net/README.md) for
+`sockaddr_in_loopback` and `sockaddr_in_size`.
+
 | Interface | Compiler primitive | Behavior |
 | --- | --- | --- |
 | `builtin.syscall` | `builtin__syscall` | Invokes the native Linux x86-64 ABI with six words. The caller supplies zero for unused words and must meet the chosen syscall's ABI requirements. The result is the raw signed return value, including negative errno. Calls requiring a dedicated continuation return `-ENOSYS`. |
 | `builtin.errno_message` | `builtin__errno_message` | Formats a positive Linux errno as diagnostic bytes with a trailing line feed. |
 | `builtin.cstring_from_bytes` | `builtin__cstring_from_bytes` | Copies bytes into a NUL-terminated C string or returns an error for an embedded NUL. |
 | `builtin.trap` | `builtin__trap` | Aborts the process. |
-| `builtin.sockaddr_in_loopback` | `builtin__sockaddr_in_loopback` | Constructs a Linux IPv4 loopback address with a port supplied in host byte order. |
-| `builtin.sockaddr_in_size` | `builtin__size_of` specialized to `sockaddr_in` | Returns the size of `sockaddr_in` for the native ABI. |
 
 The raw `builtin.syscall` and libc runtime bindings target Linux x86-64.
 Import this package before its consumers.

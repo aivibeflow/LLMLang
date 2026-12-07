@@ -208,20 +208,14 @@ impl SourceOperation {
 
 pub(super) fn lower_core(
     name: &str,
-    path: &syn::Path,
     args: &Punctuated<Expr, Token![,]>,
 ) -> Option<Expr> {
     let name = name.strip_prefix(PREFIX)?;
     let arity = args.len();
     Some(match (name, arity) {
-        ("size_of", 0) => {
-            let generics = &path.segments.last().unwrap().arguments;
-            parse_quote!(core::mem::size_of #generics ())
-        }
         ("trap", 0) => parse_quote!(std::process::abort()),
         ("cstring_from_bytes", 1) => parse_quote!(CString::new(#args)),
         ("errno_message", 1) => parse_quote!(errno_message(#args)),
-        ("sockaddr_in_loopback", 1) => parse_quote!(sockaddr_in::loopback(#args)),
         ("syscall", 7) => {
             let mut args = args.iter();
             let number = args.next().expect("the syscall arity was checked");
@@ -245,10 +239,7 @@ pub(super) fn lower_core(
 }
 
 pub(super) fn permits_freestanding(name: &str) -> bool {
-    matches!(
-        name,
-        SYSCALL | "builtin__size_of" | "builtin__sockaddr_in_loopback"
-    )
+    name == SYSCALL
 }
 
 pub(super) fn c_pointer_intrinsic(name: &str) -> Option<usize> {

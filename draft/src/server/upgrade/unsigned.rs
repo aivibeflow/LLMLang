@@ -433,28 +433,71 @@ fn convert_contracts(program: &mut Program, ids: &mut BTreeMap<String, String>) 
     Ok(())
 }
 
-fn retire_archived_builtin_wrappers(program: &mut Program) {
+pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
     if program.name != BUILTIN {
         return;
     }
-    let retired: BTreeSet<_> = [
+    let retired = [
         ("103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0",
          "{\n    builtin__position(value, other)\n}"),
+        ("e9c5ac3aa6100cb08e54ebcd0c32322935eff01493817844c2ea2d1a29e4ff0d",
+         "{\n    builtin__next(value)\n}"),
         ("b8789c29388b85dc1527e4fa60c7c68f856ed8218c126007ec6b8a15f8869475",
          "{\n    builtin__unsigned_abs(value)\n}"),
-    ].into_iter().filter_map(|(id, body)| {
-        (program.tables["functions"].get(id)?.get("canonical_body")? == body).then_some(id)
-    }).collect();
+        ("ce2590d36cff8c32799df7e4693d752b6db1bf873006e26049b58409253047f4",
+         "{\n    builtin__sockaddr_in_loopback(port)\n}"),
+        ("9e0a7538d1db043ad4d11d8b559cb9659135abdbee18201ee0134e2085e07c52",
+         "{\n    builtin__size_of::<sockaddr_in>()\n}"),
+        ("sha256:05c715ae413c93568127940ac2bb5f68e892494c34fabfdd09494e3261e850ba",
+         "{\n    builtin__sockaddr_in_loopback(port)\n}"),
+        ("sha256:8c0580f99b23d85dddaa72b4d65119b2f2f430ec5c335de5854229b3cf5f3971",
+         "{\n    builtin__size_of::<sockaddr_in>()\n}"),
+    ];
     let mut interfaces = BTreeSet::new();
-    program.tables.get_mut("bindings").unwrap().retain(|_, row| {
-        if row["impl_hash"].as_str().is_none_or(|id| !retired.contains(id)) {
-            return true;
+    for (wrapper, body) in retired {
+        if program.tables["functions"].get(wrapper).is_none_or(|row| row["canonical_body"] != body) {
+            continue;
         }
-        interfaces.insert(row["interface_hash"].as_str().expect("validated binding").to_owned());
-        false
-    });
+        program.tables.get_mut("bindings").unwrap().retain(|_, row| {
+            if row["impl_hash"] != wrapper {
+                return true;
+            }
+            interfaces.insert(row["interface_hash"].as_str().expect("validated binding").to_owned());
+            false
+        });
+        program.tables.get_mut("functions").unwrap().remove(wrapper);
+    }
+    for row in program.tables["bindings"].values() {
+        if let Some(interface) = row["interface_hash"].as_str() {
+            interfaces.remove(interface);
+        }
+    }
     program.tables.get_mut("interfaces").unwrap().retain(|id, _| !interfaces.contains(id));
-    program.tables.get_mut("functions").unwrap().retain(|id, _| !retired.contains(id.as_str()));
+}
+
+pub(super) fn rewrite_archived_tcp_echo(implementation: &str, body: String) -> String {
+    use sha2::{Digest, Sha256};
+
+    let matches_v9 = implementation == "b447ffec5ca6633e4f33e971d4f2608e52eaf389fee4b248982c966b9a1d0b18";
+    let matches_v8 = implementation == "sha256:a9a834eaf54ac0e5870962458a3165ec33771b901a7d72e0221f083368439a12"
+        && format!("{:x}", Sha256::digest(body.as_bytes()))
+            == "576e9d33d41d244d5aee861a0cd4d15233ab367f1e75b98f0ee67ed9e1d23";
+    if !(matches_v8 || matches_v9) {
+        return body;
+    }
+    // The archived example uses port zero, which asks Linux to select a free port.
+    // Four native words encode AF_INET, port zero, 127.0.0.1 and eight zero bytes.
+    // These words keep the address aligned when getsockname overwrites it.
+    let body = body.replace("builtin::sockaddr_in_loopback(0)", "[2u32, 0x0100007fu32, 0u32, 0u32]")
+        .replace("builtin::sockaddr_in_size() as I32", "16i32");
+    if matches_v8 {
+        // Both receive buffers have the same fixed size as the example payload.
+        body.replace("message.len()", "19")
+            .replace("bytes.len()", "19")
+            .replace("response.len()", "19")
+    } else {
+        body
+    }
 }
 
 fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
@@ -543,7 +586,7 @@ fn convert_functions(
         row["canonical_body"] = if program.name == BUILTIN {
             json!(rewrite_small_float_conversion(body))
         } else {
-            json!(rewrite_archived_calculator(&old, body))
+            json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))
         };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.
         let new = if old.starts_with("sha256:") {

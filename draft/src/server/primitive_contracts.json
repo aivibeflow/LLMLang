@@ -237,26 +237,6 @@
         "allocate"
       ]
     },
-    "12cec3682afb7d96ecd22d52bce60e196e317f3baf8df6459eb75c3f414cb5e9": {
-      "primitive": "builtin__sockaddr_in_loopback",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "ipv4_socket_address",
-          "family": 2,
-          "address": [
-            127,
-            0,
-            0,
-            1
-          ],
-          "port_parameter": "port",
-          "port_order": "network"
-        }
-      ],
-      "effects": []
-    },
     "14b6f6d718c0ab0285b2967042bd60b2edefd48f863df17e51ff2abdb5355638": {
       "primitive": "builtin__from_i16_f80",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -473,32 +453,6 @@
         {
           "kind": "source_operation",
           "operation": "ceil_f80"
-        }
-      ],
-      "effects": []
-    },
-    "26f2c668890660eada203dd9d89bcef6759c79a6d909b0189aafb1bc64d3ac08": {
-      "primitive": "builtin__size_of",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "exact_size_in_bytes",
-          "type": "sockaddr_in",
-          "value": 16
-        }
-      ],
-      "effects": []
-    },
-    "2b5598dc59b28df251592a443eb4930e3e83a4bd42be3a9be4770ac81564cb20": {
-      "primitive": "builtin__size_of",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "exact_size_in_bytes",
-          "type": "sockaddr_in",
-          "value": 16
         }
       ],
       "effects": []
@@ -1756,19 +1710,6 @@
       ],
       "effects": []
     },
-    "7f01c702dfd350d254b0d0218592930ee5ca5da10cf4f1d7d4e6ef3f8820ba49": {
-      "primitive": "builtin__size_of",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "exact_size_in_bytes",
-          "type": "sockaddr_in",
-          "value": 16
-        }
-      ],
-      "effects": []
-    },
     "831dbb6b916b07166f7e10f858b4af88e1ed46b97386114bb49fe7fd2adfb4f5": {
       "primitive": "builtin__sqrt_f32",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -2898,26 +2839,6 @@
       ],
       "effects": []
     },
-    "d342a8c015d870184586a50f007f66e34e477305b4200bf99711e4278840e9b3": {
-      "primitive": "builtin__sockaddr_in_loopback",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "ipv4_socket_address",
-          "family": 2,
-          "address": [
-            127,
-            0,
-            0,
-            1
-          ],
-          "port_parameter": "port",
-          "port_order": "network"
-        }
-      ],
-      "effects": []
-    },
     "d48a72e4923bf22825913b7b8cd637621ee242b9e359b627f9bef70015d3f109": {
       "primitive": "builtin__from_u16_f80",
       "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
@@ -3206,26 +3127,6 @@
         {
           "kind": "source_operation",
           "operation": "from_bits_f16"
-        }
-      ],
-      "effects": []
-    },
-    "eafc80fd07f3f4e42b11177c91342a3f937acb12f13430083bba0b6386cae61b": {
-      "primitive": "builtin__sockaddr_in_loopback",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "ipv4_socket_address",
-          "family": 2,
-          "address": [
-            127,
-            0,
-            0,
-            1
-          ],
-          "port_parameter": "port",
-          "port_order": "network"
         }
       ],
       "effects": []

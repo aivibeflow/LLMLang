@@ -1940,6 +1940,10 @@ def exercise(executable, root):
     run_timing.scenario(check_associated_operations, executable, root)
     from dependent_record_target import check_dependent_records
     run_timing.scenario(check_dependent_records, executable, root)
+    from record_layout_size_target import check_record_layout_size
+    run_timing.scenario(check_record_layout_size, executable, root)
+    from sockaddr_target import check_sockaddr_package
+    run_timing.scenario(check_sockaddr_package, executable, root)
 
     from structure_cleanup_target import check_parent_cleanup, check_structure_cleanup
     run_timing.scenario(check_structure_cleanup, executable, root)

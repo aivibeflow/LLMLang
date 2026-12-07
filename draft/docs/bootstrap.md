@@ -274,6 +274,7 @@ absolute package paths on the server filesystem.
    in dependency order. Stdlib 0.9.10 in `draft/packages/stdlib` depends on
    builtin 0.4.4 and syscalls v6.12-11. Hello World, Echo, Calculator, and
    Balance Transfer use `stdlib::io` in edition 2.5.8.1.1.
+   TCP echo also imports `linux_net` from `draft/packages/linux_net`.
 3. Import the example directory and use its returned `snapshot_id` as the
    `snapshot_id` argument to `build_package`. Set `target` to
    `linux-x86_64`.
