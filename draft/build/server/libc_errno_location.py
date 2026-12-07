@@ -50,3 +50,29 @@ def location_declarations(source=LOCATION, *, expected=None):
             "symbol": "llmlang_c_errno_location",
         }},
     ]
+
+
+GET_SIGNATURE = "safe () -> I32"
+SET_SIGNATURE = "safe (value: I32) -> Unit"
+GET_BODY = "{ unsafe { *libc::errno_location() } }"
+SET_BODY = "{ unsafe { *libc::errno_location() = value; } }"
+
+
+def access_declarations(*, expected=None, write=SET_BODY):
+    expected = expected or {}
+    for name, signature, body, predicate in (
+        ("errno_get", GET_SIGNATURE, GET_BODY, "reads_current_errno()"),
+        ("errno_set", SET_SIGNATURE, write, "writes_current_errno(value)"),
+    ):
+        contract_id = name + "_contract"
+        contract = {"local": contract_id}
+        interface = {"local": name + "_interface"}
+        yield {"op": "put_contract", "id": contract_id, "rules": [
+            {"kind": "ensures", "predicate": predicate},
+        ]}
+        yield {"op": "put_function", "id": name, "signature": signature,
+               "canonical_body": body, "provided_contract": contract, **TARGET}
+        yield {"op": "put_interface", "id": interface["local"], "name": name,
+               "public_contract": contract}
+        yield {"op": "bind", "interface": interface, "implementation": {"local": name},
+               "expected_implementation": expected.get(name), **TARGET}

@@ -1536,7 +1536,11 @@ fn resolve_source(
                 };
             let scalar_identity = movable && !movable_entry && namespace != BUILTIN
                 && is_direct_safe_i64_identity(callee, &signature);
-            if !transfer_safe_operation && !scalar_identity {
+            let scoped_errno_access = movable && !movable_entry
+                && signature.typed["safety"] == "safe"
+                && callee["provided_contract_hash"] == contract.as_str()
+                && super::pointer_origin::scoped_access_contract(package, contract);
+            if !transfer_safe_operation && !scalar_identity && !scoped_errno_access {
                 return Err(validation("movable fiber requires an explicitly movable direct provider"));
             }
         }

@@ -580,6 +580,16 @@ The fallback is initialized, non-null and valid for the current OS
 thread. A C caller uses the returned pointer within its originating
 live context.
 
+`reads_current_errno()` and `writes_current_errno(value)` verify safe
+scalar access through the exact bound `libc::errno_location()` provider.
+The checked body performs a single load, or stores its `I32` argument
+once, in its synchronous call frame. The proof uses the selected
+location's two runtime assumptions. Builds check the exact body
+evidence before compiling code that reaches these providers, including
+freshly imported snapshots. A movable fiber can call these safe scalar
+interfaces through an exact binding whose provided contract matches
+the public contract.
+
 Use `c_null()` and `c_null_mut()` where the pointee type is known,
 `c_is_null(p)` to test null, and `c_offset(p, elements)` for a signed
 `I64` offset in elements. Cast a borrow when taking the address of an

@@ -126,6 +126,13 @@ task slots, and the original C signature. The proof records the target
 acquisition assumptions for both slots. Preventing pointer escape in
 arbitrary foreign code remains part of the caller's lifetime contract.
 
+The same fixture checks ordinary `errno_get` and `errno_set` bodies
+against the exact location provider. It exercises safe access across a
+movable fiber handoff and concurrent use of independently owned TLS and
+task slots. The checker rejects a store of a constant in place of its
+argument, and a separate build test rejects an unchecked imported
+provider that claims the scoped contract.
+
 The [hosted C fixture](draft/build/server/tests/libc_io_target.py)
 checks that writing to a pipe with no readers delivers `SIGPIPE` and
 returns `-1` with `EPIPE`. It runs the generated shared-library export

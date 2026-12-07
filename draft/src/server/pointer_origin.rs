@@ -8,6 +8,7 @@ use super::{
     Result,
 };
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 use syn::{Block, Expr, Pat, Stmt, UnOp};
 
 enum Selector {
@@ -35,14 +36,15 @@ impl Selector {
     }
 }
 
+fn named_parameter(expression: &Expr, name: &str) -> bool {
+    matches!(expression, Expr::Path(path)
+        if path.qself.is_none() && path.attrs.is_empty() && path.path.is_ident(name))
+}
+
 fn parameter(expression: &Expr, names: [&str; 2]) -> Option<usize> {
-    let Expr::Path(path) = expression else {
-        return None;
-    };
-    if path.qself.is_some() || !path.attrs.is_empty() {
-        return None;
-    }
-    names.iter().position(|name| path.path.is_ident(name))
+    names
+        .iter()
+        .position(|name| named_parameter(expression, name))
 }
 
 fn tail(block: &Block) -> Option<&Expr> {
@@ -113,6 +115,8 @@ fn select_origin(source: &str, names: [&str; 2]) -> Option<Selector> {
 }
 
 const CURRENT_ERRNO: &str = "current_errno_origin()";
+const READ_ERRNO: &str = "reads_current_errno()";
+const WRITE_ERRNO: &str = "writes_current_errno(value)";
 const TASK_SLOT: &str = "libc_task_errno_slot";
 const THREAD_SLOT: &str = "libc_thread_errno_slot";
 
@@ -253,6 +257,209 @@ fn compare_origins(
     }
 }
 
+fn access_predicate(predicate: &str) -> bool {
+    matches!(predicate, READ_ERRNO | WRITE_ERRNO)
+}
+
+fn requires_current_errno_proof(rule: &Value) -> bool {
+    rule["kind"] == "ensures"
+        && rule["predicate"]
+            .as_str()
+            .is_some_and(|predicate| predicate == CURRENT_ERRNO || access_predicate(predicate))
+}
+
+pub(super) fn current_errno_contracts(package: &Package) -> BTreeSet<&str> {
+    package.tables["contract_rules"]
+        .values()
+        .filter(|rule| requires_current_errno_proof(rule))
+        .filter_map(|rule| rule["contract_hash"].as_str())
+        .collect()
+}
+
+fn sole_ensures<'a>(package: &'a Package, contract: &str) -> Option<&'a str> {
+    let mut rules = package.tables["contract_rules"]
+        .values()
+        .filter(|rule| rule["contract_hash"] == contract);
+    let primary = rules.next()?;
+    if rules.next().is_some()
+        || primary["kind"] != "ensures"
+        || !primary["check_boundary"].is_null()
+    {
+        return None;
+    }
+    primary["predicate"].as_str()
+}
+
+pub(super) fn scoped_access_contract(package: &Package, contract: &str) -> bool {
+    sole_ensures(package, contract).is_some_and(access_predicate)
+}
+
+fn location_deref(expr: &Expr) -> Option<()> {
+    let Expr::Unary(deref) = expr else {
+        return None;
+    };
+    let Expr::Call(call) = deref.expr.as_ref() else {
+        return None;
+    };
+    let Expr::Path(path) = call.func.as_ref() else {
+        return None;
+    };
+    if !deref.attrs.is_empty()
+        || !matches!(deref.op, UnOp::Deref(_))
+        || !call.attrs.is_empty()
+        || !call.args.is_empty()
+        || !path.attrs.is_empty()
+        || path.qself.is_some()
+        || path.path.leading_colon.is_some()
+        || path
+            .path
+            .segments
+            .iter()
+            .any(|segment| !segment.arguments.is_empty())
+    {
+        return None;
+    }
+    let mut segments = path.path.segments.iter();
+    (segments.next()?.ident == "libc"
+        && segments.next()?.ident == "errno_location"
+        && segments.next().is_none())
+    .then_some(())
+}
+
+fn checked_location<'a>(
+    package: &'a Package,
+    caller: &str,
+    boundaries: &Boundaries<'_>,
+) -> Result<Option<(&'a str, Value)>> {
+    let targets = package.tables["verification_obligations"]
+        .values()
+        .filter(|row| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == caller)
+        .filter_map(|row| {
+            Some((
+                row["callee_impl_hash"].as_str()?,
+                row["caller_required_contract_hash"].as_str()?,
+            ))
+        })
+        .collect::<BTreeSet<_>>();
+    let Some(&(target, required)) = targets.first().filter(|_| targets.len() == 1) else {
+        return Ok(None);
+    };
+    let row = &package.tables["functions"][target];
+    if row["provided_contract_hash"] != required
+        || sole_ensures(package, required) != Some(CURRENT_ERRNO)
+        || row.get("c_import").is_some()
+    {
+        return Ok(None);
+    }
+    let typed = package.function_signature(row).map_err(validation)?.typed;
+    if typed["parameters"] != json!([])
+        || typed["result"] != "CMutPtr<I32>"
+        || typed.get("callable_kind").is_some()
+        || typed.get("type_parameters").is_some()
+    {
+        return Ok(None);
+    }
+    let Some(source) = row["canonical_body"].as_str() else {
+        return Ok(None);
+    };
+    let mut origin = json!({});
+    if current_errno(source, target, boundaries, &mut origin).is_none() {
+        return Ok(None);
+    }
+    if origin["status"] != "VERIFIED" {
+        return Ok(None);
+    }
+    Ok(Some((target, origin["primitive_assumptions"].clone())))
+}
+
+enum AccessEffect {
+    Read,
+    Write,
+    Constant(i32),
+}
+
+fn access_effect(source: &str, predicate: &str) -> Option<AccessEffect> {
+    if source.len() > 8192 {
+        return None;
+    }
+    let body = syn::parse_str::<Block>(source).ok()?;
+    let Expr::Unsafe(unsafe_block) = tail(&body)? else {
+        return None;
+    };
+    if !unsafe_block.attrs.is_empty() {
+        return None;
+    }
+    if predicate == READ_ERRNO {
+        location_deref(tail(&unsafe_block.block)?)?;
+        return Some(AccessEffect::Read);
+    }
+    let [Stmt::Expr(Expr::Assign(write), Some(_))] = unsafe_block.block.stmts.as_slice() else {
+        return None;
+    };
+    if !write.attrs.is_empty() {
+        return None;
+    }
+    location_deref(&write.left)?;
+    if named_parameter(&write.right, "value") {
+        return Some(AccessEffect::Write);
+    }
+    let Expr::Lit(literal) = write.right.as_ref() else {
+        return None;
+    };
+    let syn::Lit::Int(value) = &literal.lit else {
+        return None;
+    };
+    if !literal.attrs.is_empty() || !matches!(value.suffix(), "" | "i32") {
+        return None;
+    }
+    Some(AccessEffect::Constant(value.base10_parse().ok()?))
+}
+
+fn checked_access(
+    package: &Package,
+    implementation: &str,
+    predicate: &str,
+    typed: &Value,
+    body: &Value,
+    boundaries: &Boundaries<'_>,
+    mut evidence: Value,
+) -> Result<Option<Value>> {
+    let signature = if predicate == READ_ERRNO {
+        typed["parameters"] == json!([]) && typed["result"] == "I32"
+    } else {
+        typed["parameters"] == json!([{"name":"value","type":"I32"}]) && typed["result"] == "Unit"
+    };
+    if !signature || typed["safety"] != "safe" {
+        return Ok(None);
+    }
+    let Some(effect) = body
+        .as_str()
+        .and_then(|source| access_effect(source, predicate))
+    else {
+        return Ok(None);
+    };
+    let Some((location, assumptions)) = checked_location(package, implementation, boundaries)?
+    else {
+        return Ok(None);
+    };
+    evidence["location_implementation_hash"] = json!(location);
+    evidence["primitive_assumptions"] = assumptions;
+    evidence["status"] = json!("VERIFIED");
+    evidence["access"] = match effect {
+        AccessEffect::Read => json!("read"),
+        AccessEffect::Write => json!("write"),
+        AccessEffect::Constant(value) => {
+            evidence["status"] = json!("REJECTED");
+            evidence["counterexample"] = json!({
+                "value": i32::from(value == 0),
+                "actual_stored_value": value,
+            });
+            json!("write")
+        }
+    };
+    Ok(Some(evidence))
+}
+
 pub(super) fn check(
     package: &Package,
     implementation: &str,
@@ -266,7 +473,9 @@ pub(super) fn check(
         return Ok(None);
     };
     let Some(pred) = rule["predicate"].as_str().filter(|predicate| {
-        *predicate == CURRENT_ERRNO || predicate.starts_with("first_pointer_origin(")
+        *predicate == CURRENT_ERRNO
+            || access_predicate(predicate)
+            || predicate.starts_with("first_pointer_origin(")
     }) else {
         return Ok(None);
     };
@@ -283,10 +492,7 @@ pub(super) fn check(
         return Ok(None);
     }
     let signature = package.function_signature(row).map_err(validation)?.typed;
-    if signature.get("callable_kind").is_some()
-        || signature.get("safety").is_some()
-        || signature.get("type_parameters").is_some()
-    {
+    if signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some() {
         return Ok(None);
     }
     let mut evidence = obligation.clone();
@@ -294,6 +500,20 @@ pub(super) fn check(
     evidence["rule_hash"] = rule["rule_hash"].clone();
     evidence["predicate"] = rule["predicate"].clone();
     evidence["profile"] = json!("c-pointer-origin/v1");
+    if access_predicate(pred) {
+        return checked_access(
+            package,
+            implementation,
+            pred,
+            &signature,
+            &row["canonical_body"],
+            boundaries,
+            evidence,
+        );
+    }
+    if signature.get("safety").is_some() {
+        return Ok(None);
+    }
     if pred == CURRENT_ERRNO {
         if signature["result"] != "CMutPtr<I32>" || signature["parameters"] != json!([]) {
             return Ok(None);
