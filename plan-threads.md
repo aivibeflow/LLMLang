@@ -508,6 +508,10 @@ cells. The fixture checks that a relaxed read of the flag connects the
 two fences only in the proper source order. The signed case reports the
 32-bit flag bits in the witness and sign-extends the observed value when
 computing the I64 result.
+Literal compare-exchange with a discarded return value is supported for
+homogeneous I32 and U32 cells. Strong success, unequal operands, and weak
+spurious failure share the bounded comparison model. The witness records
+the cell-width bits and the failure contributes no write.
 Persisted evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the

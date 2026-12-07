@@ -260,21 +260,41 @@ fn compare_exchange(
     name: &str,
     cells: &BTreeMap<String, i64>,
     required: &mut BTreeSet<&'static str>,
+    narrow: Option<NarrowCell>,
 ) -> Option<Value> {
-    let (primitive, call, weak) = [
-        ("builtin__atomic_compare_exchange_i64", false),
-        ("builtin__atomic_compare_exchange_weak_i64", true),
-    ]
-    .into_iter()
-    .find_map(|(primitive, weak)| {
-        builtin(expression, primitive.strip_prefix("builtin__")?)
-            .map(|call| (primitive, call, weak))
-    })?;
+    let (strong, weak, suffix) = match narrow {
+        None => (
+            "builtin__atomic_compare_exchange_i64",
+            "builtin__atomic_compare_exchange_weak_i64",
+            "i64",
+        ),
+        Some(NarrowCell::I32) => (
+            "builtin__atomic_compare_exchange_i32",
+            "builtin__atomic_compare_exchange_weak_i32",
+            "i32",
+        ),
+        Some(NarrowCell::U32) => (
+            "builtin__atomic_compare_exchange_u32",
+            "builtin__atomic_compare_exchange_weak_u32",
+            "u32",
+        ),
+    };
+    let (primitive, call, weak) = [(strong, false), (weak, true)]
+        .into_iter()
+        .find_map(|(primitive, weak)| {
+            builtin(expression, primitive.strip_prefix("builtin__")?)
+                .map(|call| (primitive, call, weak))
+        })?;
     let [target, expected, desired, success, failure] =
         call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+    let expected = integer_with_suffix(expected, suffix)?;
+    let desired = integer_with_suffix(desired, suffix)?;
+    if narrow.is_some_and(|cell| !cell.accepts(expected) || !cell.accepts(desired)) {
+        return None;
+    }
     let event = json!({
         "kind": "compare_exchange", "name": name, "location": location(target, cells)?,
-        "expected": integer(expected)?, "desired": integer(desired)?,
+        "expected": expected, "desired": desired,
         "success": order(success)?, "failure": order(failure)?, "weak": weak,
     });
     required.insert(primitive);
@@ -300,7 +320,7 @@ fn thread_events(
                 continue;
             }
             let name = format!("{thread}:{binding}");
-            if let Some(event) = compare_exchange(initializer, &name, cells, required) {
+            if let Some(event) = compare_exchange(initializer, &name, cells, required, None) {
                 bindings.insert(binding, ThreadBinding::Comparison(name));
                 event
             } else if let Some(call) = builtin(initializer, "atomic_fetch_add_i64") {
@@ -329,7 +349,8 @@ fn thread_events(
                 fetch_add(event_name, call, cells)?
             } else if let Some(call) = builtin(expression, "atomic_fence") {
                 fence(call, event_name, required)?
-            } else if let Some(event) = compare_exchange(expression, &event_name, cells, required) {
+            } else if let Some(event) = compare_exchange(expression, &event_name, cells, required, None)
+            {
                 event
             } else {
                 let call = builtin(expression, "atomic_store_i64")?;
@@ -453,6 +474,9 @@ fn thread_narrow(
             let event_name = format!("{thread}:{index}");
             if let Some(call) = builtin(expression, "atomic_fence") {
                 fence(call, event_name, required)?
+            } else if let Some(event) = compare_exchange(expression, &event_name, cells, required, Some(cell))
+            {
+                event
             } else {
                 let call = builtin(expression, store)?;
                 let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;

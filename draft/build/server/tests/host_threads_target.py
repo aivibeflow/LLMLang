@@ -269,7 +269,10 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     ordered_fetch_add_snapshots = check_ordered_fetch_add(client, author, source)
     sc_fetch_add_snapshots = check_seq_cst_fetch_add(client, author)
     fence_snapshots = check_atomic_fences(client, author, source)
-    comparison_snapshots = check_atomic_comparisons(client, author)
+    comparison_snapshots = [
+        snapshot for lane in ("i64", "i32", "u32")
+        for snapshot in check_atomic_comparisons(client, author, lane=lane)
+    ]
     sc_comparison_snapshots = check_seq_cst_comparison_failures(client, author)
     projection_snapshots = check_atomic_compare_projections(client, author)
     pthread_claim_snapshots = check_pthread_claim_model(client, author)
@@ -496,42 +499,51 @@ def check_atomic_fences(client, author, source):
     return snapshots
 
 
-def check_atomic_comparisons(client, author):
-    source = """{
-        let value = builtin::atomic_new_i64(-2i64);
-        let unrelated = builtin::atomic_new_i64(0i64);
-        match builtin::thread_run_scoped_i64(|| {
-            builtin::atomic_compare_exchange_i64(&value, -2i64, -3i64, AcqRel, Acquire);
-            let changed = builtin::atomic_load_i64(&value, Relaxed);
-            changed
-        }, || {
-            builtin::atomic_store_i64(&unrelated, 1i64, Relaxed);
-        }) {
+def check_atomic_comparisons(client, author, *, lane="i64"):
+    initial, desired = {
+        "i64": (-2, -3), "i32": (-(1 << 31), (1 << 31) - 1), "u32": ((1 << 32) - 1, 0),
+    }[lane]
+    operation = f"atomic_compare_exchange_{lane}"
+    result = "changed" if lane == "i64" else "changed as I64"
+    source = f"""{{
+        let value = builtin::atomic_new_{lane}({initial}{lane});
+        let unrelated = builtin::atomic_new_{lane}(0{lane});
+        match builtin::thread_run_scoped_i64(|| {{
+            builtin::{operation}(&value, {initial}{lane}, {desired}{lane}, AcqRel, Acquire);
+            let changed = builtin::atomic_load_{lane}(&value, Relaxed);
+            {result}
+        }}, || {{
+            builtin::atomic_store_{lane}(&unrelated, 1{lane}, Relaxed);
+        }}) {{
             Ok(value) => value,
             Err(_) => -1i64,
-        }
-    }"""
-    strong_guarantee = "result == -3 or result == -1"
+        }}
+    }}"""
+    strong_guarantee = f"result == {desired} or result == -1"
+    prefix = "concurrent_compare" if lane == "i64" else f"concurrent_compare_{lane}"
+    weak_operation = f"atomic_compare_exchange_weak_{lane}"
     snapshots = []
     for label, body, primitive, expected, results in (
-        ("concurrent_compare_strong", source, "builtin__atomic_compare_exchange_i64", -2, [-3, -1]),
-        ("concurrent_compare_mismatch", source.replace("&value, -2i64", "&value, 7i64"),
-         "builtin__atomic_compare_exchange_i64", 7, [-2, -1]),
-        ("concurrent_compare_weak", source.replace("atomic_compare_exchange_i64", "atomic_compare_exchange_weak_i64"),
-         "builtin__atomic_compare_exchange_weak_i64", -2, [-3, -2, -1]),
+        (f"{prefix}_strong", source, operation, initial, sorted([desired, -1])),
+        (f"{prefix}_mismatch", source.replace(f"&value, {initial}{lane}", f"&value, 7{lane}"),
+         operation, 7, sorted([initial, -1])),
+        (f"{prefix}_weak", source.replace(operation, weak_operation),
+         weak_operation, initial, sorted([desired, initial, -1])),
     ):
-        if -2 in results:
+        if initial in results:
             rejected_case = author(f"{label}_reject", body, strong_guarantee)
             rejected = client.call("commit_workspace", scope(rejected_case), succeeds=False)
             assert rejected["code"] == "VerificationFailed", rejected
             failures = rejected["verification"]["failures"]
             assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
             evidence = failures[0]["evidence"]
-            assert evidence["result"] == -2 and evidence["possible_results"] == results, evidence
+            assert evidence["result"] == initial and evidence["possible_results"] == results, evidence
             witness = evidence["witness"]
             assert dict(witness["comparisons"]) == {"worker:0": False}, witness
             assert dict(witness["mo"])["value"] == ["init:value"], witness
             assert dict(witness["rf"]) == {"worker:0": "init:value", "worker:changed": "init:value"}, witness
+            bits = initial & ((1 << int(lane[1:])) - 1)
+            assert dict(witness["observations"]) == {"worker:0": bits, "worker:changed": bits}, witness
             repeated = client.call("verify_workspace", scope(rejected_case))["report"]
             assert not repeated["ok"] and repeated["report"]["status"] == "REJECTED", repeated
             assert repeated["report"]["reused_concurrency_checks"] == 0, repeated
@@ -547,15 +559,26 @@ def check_atomic_comparisons(client, author):
                            for event in thread if event["kind"] == "compare_exchange"]
             assert comparison == {
                 "kind": "compare_exchange", "name": "worker:0", "location": "value",
-                "expected": expected, "desired": -3, "success": "acq_rel", "failure": "acquire",
-                "weak": primitive == "builtin__atomic_compare_exchange_weak_i64",
+                "expected": expected, "desired": desired, "success": "acq_rel", "failure": "acquire",
+                "weak": primitive == weak_operation,
             }, row
-            pin, = [item for item in row["primitive_assumptions"] if item["primitive"] == primitive]
+            pin, = [item for item in row["primitive_assumptions"] if item["primitive"] == f"builtin__{primitive}"]
             assert pin["implementation_hash"] and pin["contract_hash"] and pin["runtime_digest"], pin
         repeated = client.call("verify_workspace", scope(workspace))["report"]["report"]
         assert repeated["reused_concurrency_checks"] == len(checks), repeated
         assert repeated["concurrency_checks"] == checks, repeated
         snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", results))
+    if lane != "i64":
+        call = f"builtin::{operation}(&value, {initial}{lane}"
+        dynamic = source.replace(call, (
+            f"let expected = builtin::atomic_load_{lane}(&value, Relaxed); "
+            f"builtin::{operation}(&value, expected"
+        ))
+        workspace = author(f"{prefix}_dynamic", dynamic, strong_guarantee)
+        refused = client.call("commit_workspace", scope(workspace), succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        report = refused["verification"]["report"]["report"]
+        assert report["unsupported"] and not report.get("concurrency_checks"), report
     return snapshots
 
 

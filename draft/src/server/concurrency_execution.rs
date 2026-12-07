@@ -240,6 +240,16 @@ fn i64_cell_bits() -> u8 {
     64
 }
 
+impl Execution {
+    fn encode_cell(&self, value: i64) -> u64 {
+        if self.cell_bits == 32 {
+            u64::from(value as u32)
+        } else {
+            value as u64
+        }
+    }
+}
+
 #[derive(Clone, Serialize)]
 pub(super) struct Witness {
     mo: Vec<(String, Vec<String>)>,
@@ -413,8 +423,13 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                             return Err(format!("{cell_type} fetch-add delta out of range: {}", op.name));
                         }
                     }
+                    Access::CompareExchange(comparison) => {
+                        if !fits(comparison.expected) || !fits(comparison.desired) {
+                            return Err(format!("{cell_type} comparison operand out of range: {}", op.name));
+                        }
+                    }
                     _ => {
-                        return Err(format!("{cell_type} profile admits only named loads, literal stores, literal fetch-add, and fences"));
+                        return Err(format!("{cell_type} profile requires literal operands for stores, fetch-add, and compare-exchange"));
                     }
                 }
             }
@@ -551,13 +566,7 @@ impl Explorer<'_> {
         let value = match &self.events[write].access {
             Access::Store {
                 value: StoreOperand::Literal(value),
-            } => {
-                if self.execution.cell_bits == 32 {
-                    *value as u32 as u64
-                } else {
-                    *value as u64
-                }
-            }
+            } => self.execution.encode_cell(*value),
             Access::ComputedStore { read, arithmetic } => {
                 let source_value =
                     self.write_value(source_by_read[*read], source_by_read, writes, pending)?;
@@ -576,7 +585,7 @@ impl Explorer<'_> {
                 // Equality with the observed value justifies the existence
                 // of this write, even though its value is a literal.
                 self.write_value(source_by_read[write], source_by_read, writes, pending)?;
-                comparison.desired as u64
+                self.execution.encode_cell(comparison.desired)
             }
             _ => unreachable!("modification order contains only validated writes"),
         };
@@ -745,7 +754,7 @@ impl Explorer<'_> {
         }
         for &(id, comparison) in &self.comparisons {
             let old = writes[source_by_read[id]].expect("comparison source has a value");
-            let equal = old == comparison.expected as u64;
+            let equal = old == self.execution.encode_cell(comparison.expected);
             let succeeded = self.successes & (1 << id) != 0;
             if succeeded && !equal || !succeeded && equal && !comparison.weak {
                 return Ok(());
