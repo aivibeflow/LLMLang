@@ -930,12 +930,30 @@ impl Formula {
         }
     }
 
+    fn f80_round_integral(&mut self, value: Term, operation: &str) -> Result<Term> {
+        let mode = match operation {
+            "trunc" => "RTZ",
+            "floor" => "RTN",
+            "ceil" => "RTP",
+            "round_ties_even" => "RNE",
+            _ => return Err(invalid("unknown F80 integral rounding operation")),
+        };
+        let number = self.as_float(value)?;
+        let rounded = self.rounded(number.sort, "fp.roundToIntegral", mode, &[number]);
+        let result = self.encode(value.kind, rounded, None)?;
+        let finite = self.is_finite(value)?;
+        Ok(Term::new(value.kind, self.ite(finite, result.bits, value.bits)))
+    }
+
     pub fn predicate(&mut self, name: &str, values: &[Term]) -> Result<Term> {
         let result = match (name, values) {
             ("bits", [value]) => return self.bits(*value),
             ("sign_exponent" | "significand", _) => return self.f80_words(name, values),
             ("abs", [value]) => return self.absolute(*value),
             ("sqrt", [value]) => return self.sqrt(*value, None),
+            ("trunc" | "floor" | "ceil" | "round_ties_even", [value]) if value.kind == Kind("F80") => {
+                return self.f80_round_integral(*value, name);
+            }
             ("is_finite", [value]) => self.is_finite(*value)?,
             ("is_nan", [value]) => self.is_nan(*value)?,
             ("exact", [left, right]) => self.exact(*left, *right)?,
@@ -988,6 +1006,30 @@ impl Formula {
         let count = self.bv(width, count.into());
         let bits = self.apply(Sort::Word(width), operation, &[value.bits, count]);
         Ok(Term { bits, ..value })
+    }
+
+    pub fn dynamic_word_shift(&mut self, value: Term, left: bool, count: Term) -> Result<(Term, Symbol)> {
+        if !value.kind.word() || !count.kind.word() || count.kind.signed() {
+            return Err(invalid("a variable word shift requires an unsigned count"));
+        }
+        let width = value.kind.width()?;
+        let count_width = count.kind.width()?;
+        let limit = self.bv(count_width, width.into());
+        let in_range = self.apply(Sort::Bool, "bvult", &[count.bits, limit]);
+        let count = match count_width.cmp(&width) {
+            std::cmp::Ordering::Less => self.apply(
+                Sort::Word(width), &format!("(_ zero_extend {})", width - count_width), &[count.bits],
+            ),
+            std::cmp::Ordering::Greater => self.extract(count.bits, width - 1, 0),
+            std::cmp::Ordering::Equal => count.bits,
+        };
+        let operation = match (left, value.kind.signed()) {
+            (true, _) => "bvshl",
+            (false, true) => "bvashr",
+            (false, false) => "bvlshr",
+        };
+        let bits = self.apply(Sort::Word(width), operation, &[value.bits, count]);
+        Ok((Term { bits, ..value }, in_range))
     }
 
     pub fn source_cast(
@@ -1064,21 +1106,8 @@ impl Formula {
             );
             return Ok(Term::new(kind, bits));
         }
-        if let (Kind("F80"), Some(mode)) = (
-            kind,
-            match method {
-                "trunc" => Some("RTZ"),
-                "floor" => Some("RTN"),
-                "ceil" => Some("RTP"),
-                "round_ties_even" => Some("RNE"),
-                _ => None,
-            },
-        ) {
-            let number = self.as_float(operand)?;
-            let rounded = self.rounded(number.sort, "fp.roundToIntegral", mode, &[number]);
-            let result = self.encode(kind, rounded, None)?;
-            let finite = self.is_finite(operand)?;
-            return Ok(Term::new(kind, self.ite(finite, result.bits, operand.bits)));
+        if kind == Kind("F80") && matches!(method, "trunc" | "floor" | "ceil" | "round_ties_even") {
+            return self.f80_round_integral(operand, method);
         }
         match method {
             "is_finite" | "is_nan" => return self.predicate(method, &[operand]),

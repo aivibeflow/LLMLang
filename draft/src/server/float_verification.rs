@@ -331,17 +331,18 @@ fn expression(expr: &Expr) -> Option<Value> {
         }
         Expr::Binary(binary) if binary.attrs.is_empty() => {
             if matches!(binary.op, BinOp::Shl(_) | BinOp::Shr(_)) {
-                let Expr::Lit(ExprLit { lit: Lit::Int(count), attrs }) = binary.right.as_ref() else {
-                    return None;
-                };
-                if !attrs.is_empty() || !matches!(count.suffix(), "" | "u8" | "u16" | "u32" | "u64"
-                    | "i8" | "i16" | "i32" | "i64")
-                {
-                    return None;
-                }
                 let left_shift = matches!(binary.op, BinOp::Shl(_));
-                return Some(json!(["word_shift", left_shift, expression(&binary.left)?,
-                                   count.base10_parse::<u32>().ok()?]));
+                if let Expr::Lit(ExprLit { lit: Lit::Int(count), attrs }) = binary.right.as_ref() {
+                    if !attrs.is_empty() || !matches!(count.suffix(), "" | "u8" | "u16" | "u32" | "u64"
+                        | "i8" | "i16" | "i32" | "i64")
+                    {
+                        return None;
+                    }
+                    return Some(json!(["word_shift", left_shift, expression(&binary.left)?,
+                                       count.base10_parse::<u32>().ok()?]));
+                }
+                return Some(json!(["dynamic_word_shift", left_shift, expression(&binary.left)?,
+                                   expression(&binary.right)?]));
             }
             let op = match binary.op {
                 BinOp::BitAnd(_) => "&",
