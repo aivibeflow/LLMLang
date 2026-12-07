@@ -50,6 +50,9 @@ def check_f16_narrowing(client):
     ))
     rejected = client.call("commit_workspace", scope(edited), succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected
-    failed = {row["function"]["impl_hash"] for row in rejected["verification"]["failures"]
+    failed = {row["function"]["impl_hash"]: row for row in rejected["verification"]["failures"]
               if row["kind"] == "body-postcondition"}
-    assert failed == {edited["identities"][name] for name, *_ in mutations}, rejected
+    assert set(failed) == {edited["identities"][name] for name, *_ in mutations}, rejected
+    for name, _, _, encoding in mutations:
+        witness = failed[edited["identities"][name]]["evidence"]["counterexample"]["value"]
+        assert witness["type"] == "F64" and int(witness["bits"], 16) == encoding, witness

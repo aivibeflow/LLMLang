@@ -51,9 +51,13 @@ def check_f16_sqrt(client):
     ]))
     rejected = client.call("commit_workspace", scope(edited), succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected
-    failed = {(row["function"]["impl_hash"], row["kind"]) for row in rejected["verification"]["failures"]}
-    assert failed == {
-        (edited["identities"]["bump_midpoint"], "body-postcondition"),
-        (edited["identities"]["erase_zero_sign"], "body-postcondition"),
-        (edited["identities"]["overflow_word"], "word-definedness"),
-    }, rejected
+    failed = {(row["function"]["impl_hash"], row["kind"]): row for row in rejected["verification"]["failures"]}
+    expected = (
+        ("bump_midpoint", "body-postcondition", "0x2bff"),
+        ("erase_zero_sign", "body-postcondition", "0x8000"),
+        ("overflow_word", "word-definedness", "0x3c00"),
+    )
+    assert set(failed) == {(edited["identities"][name], kind) for name, kind, _ in expected}, rejected
+    for name, kind, encoding in expected:
+        witness = failed[(edited["identities"][name], kind)]["evidence"]["counterexample"]["value"]
+        assert witness == {"type": "F16", "bits": encoding}, witness
