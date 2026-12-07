@@ -45,6 +45,13 @@ T04 can start independently of frontend work. T06 and T07 can proceed independen
 
 **Acceptance.** Pass disjoint field writes, valid reborrows, a borrow ending before a subsequent mutation, and initialization before use on every path. Reject use after move, use of a possibly uninitialized place, a conflicting borrow, a borrow escaping the owner, and unchecked raw dereference outside unsafe code. Observe exactly-once destruction on early return and ordinary failure. Exercise null and invalid range contracts at safe wrappers with controlled fixtures. Invalid unsafe dereferences are checked by the reference model or diagnostics, where available.
 
+The [hosted thread fixture](draft/build/server/tests/host_threads_target.py)
+executes writes to disjoint tuple fields from the caller and its scoped
+worker. The caller observes both updated fields after join at O0 and O3
+from a freshly imported package. The Rust backend rejects both a second
+exclusive borrow and a concurrent shared access to the field that the
+worker borrows exclusively.
+
 ## T03. Implement `Send`, `Sync`, lifetime transfer, and pinning
 
 **Implement.** Derive transfer and sharing properties from fields and closure captures. Respect explicit affinity and interior mutability, including raw pointers and TLS borrows. Check generic constraints against declaration identity and concrete instantiation. If supporting a trusted unsafe implementation of either property, verify declaration authority and record its contract. Model scope-borrowed inputs separately from independently valid unscoped captures. Use liveness and pending drop obligations at suspension points. Pin address-sensitive frames and distinguish address stability from thread placement.
@@ -515,6 +522,19 @@ fixture uses an intervening Relaxed marker store. Coherence through
 that store orders the two SeqCst operations on the marker cell. The
 result distinguishes the permitted AcqRel execution from the outcome
 excluded by the SeqCst total order. The mixed-width control fails closed.
+Paired acquire and release fences also work with homogeneous I32 and U32
+cells. The fixture checks that a relaxed read of the flag connects the
+two fences only in the proper source order. The signed case reports the
+32-bit flag bits in the witness and sign-extends the observed value when
+computing the I64 result.
+Literal compare-exchange supports homogeneous I32 and U32 cells. Strong
+success, unequal operands, and weak spurious failure share the bounded
+comparison model. The witness records the cell-width bits and the failure
+contributes no write. A worker can use a comparison's success flag to
+choose between already observed values and sums of explicitly widened
+values. Both projections refer to the same event. Result expressions
+with atomic effects, sums widened after the addition, and executions
+with more than six atomic events fail closed.
 Persisted evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the
