@@ -20,6 +20,7 @@
 {"functionSignatureContent":"(value: U32) -> F80","functionSignatureHash":"29e4f8930d283c49970992e02fa0101419e730627158fd7ec042d836dcbf9eda"},
 {"functionSignatureContent":"(magnitude: F8E5M2, sign: F8E5M2) -> F8E5M2","functionSignatureHash":"2d3e4d5579b129b870d4626ae7f1eb4cae3af403cb1caeafb8a4533c6b661b5b"},
 {"functionSignatureContent":"(value: F8E5M2) -> F64","functionSignatureHash":"2d7ea8e994ce2b5388b2e37706e108769b2f11b8acac56e8afa0e4ec68720659"},
+{"functionSignatureContent":"(value: F64) -> F16","functionSignatureHash":"2de4c36af3dd8547c713b734bcb8b1cf25531e8a68b169f0803d1bf6bfccc942"},
 {"functionSignatureContent":"(value: I64) -> F80","functionSignatureHash":"2ffe66ca912cad59377637e39fced378e21734ba81df3a539027f04138ef5f1e"},
 {"functionSignatureContent":"(value: F32) -> U32","functionSignatureHash":"350f68bc9e74e7d0b6252beb0cadee43f317e7f62a86acbbfea5377539cd762b"},
 {"functionSignatureContent":"(value: F16) -> F16","functionSignatureHash":"3bba13a8893a37d140d8a0d0671780e4f2465afd7718b1acffd93bd5fbd12585"},
