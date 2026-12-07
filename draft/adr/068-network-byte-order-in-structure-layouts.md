@@ -1,8 +1,9 @@
 # ADR-068 — Per-field byte order in structure layouts
 
-- **Status** — Proposed
+- **Status** — Accepted
+- **Accepted** — 2026-12-07
 - **Date** — 2026-12-07
-- **Scope** — Per-field byte order in C-layout structures, field access, and ABI verification
+- **Scope** — Exact structure layouts and type bindings, per-field byte order, field access, and ABI verification
 - **Related decisions** — [C ABI](019-bidirectional-native-library-abi.md) · [Structure layout](021-structures-and-data-layout.md) · [Structure contracts](026-structure-contracts-and-invariant-verification.md) · [Structure projection](028-structure-relational-projection.md) · [Ownership and memory](052-ownership-and-memory-model.md) · [Syscall domains](059-linux-syscall-result-domains.md)
 - **Design sources** — [Type and layout proposal](../../research/compiler-and-translation/RT-09/RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md) · [Native record layout experiments](../../research/compiler-and-translation/RT-13/RT-13-NATIVE-RECORD-LAYOUT-2026-11-25.md)
 
@@ -11,16 +12,17 @@
 The Linux C ABI places the fields of `sockaddr_in` according to the C
 record layout. The socket interface interprets `sin_family` in native
 byte order and `sin_port` in network byte order. The current native
-implementation of `builtin__sockaddr_in_loopback` converts the port
-before storing it. A package should be able to construct the same value
-as an ordinary structure and state its contract over a port number.
+`linux_net` package constructs the C-layout record with explicit
+byte-order conversion on its current target. Field encoding lets a
+package construct the record from the logical port number and state
+its contract over that number.
 
 The layout research separates C offsets and alignment from logical
 structure identity. Its native record experiment validates geometry and
 target byte order. Per-field byte order still requires explicit schema,
 code generation, and verification rules.
 
-## Proposal
+## Decision
 
 ### Declaration, layout, and named type
 
@@ -28,9 +30,11 @@ The package declares the structure first, then declares one or more
 layouts for it. Each layout selects an exact `struct_impl_hash` and
 specifies byte order by field name. A structure type selects one
 exact layout. The package binds a published name in a package version
-and target ABI profile to that type. This proposal revises the
-structure projection and exact signature references for adopting
-editions and repository profiles.
+and target ABI profile to that type. This decision amends ADR-021's
+layout identity and ADR-028's structure projection and exact
+signature references in the language edition and repository profile
+that adopt it. The draft native implementation continues to use its
+existing profile until the new edition and table encoding ship.
 
 | Table | Required fields and relationships |
 | --- | --- |
@@ -184,11 +188,12 @@ LLMLang assigns the logical value `8080` to `sin_port`. The field
 stores bytes `1f 90`, and a later read yields `8080`. A C caller
 using this layout can assign `htons(8080)` or obtain `8080` with
 `ntohs(addr.sin_port)`. The package constructor can prove
-`result.sin_port == port` with ordinary initialization and retire
-the specialized constructor intrinsic after its callers migrate.
+`result.sin_port == port` with ordinary initialization. The
+`linux_net` implementation can use the layout to replace its
+explicit byte-order conversion.
 
 For example, the authored signature
-`(addr: Structure<syscalls.SockaddrIn>) -> U16` resolves to the
+`(addr: Structure<example.SockaddrIn>) -> U16` resolves to the
 following typed signature. `T` stands for the hash selected by the
 binding in the compilation target's profile.
 
@@ -218,7 +223,12 @@ gives each canonical signature a reproducible representation. The
 same authored signature must be resolved separately whenever the
 compilation target needs a different layout.
 
-## Validation before claiming support
+## Integration and validation
+
+The adopting profile must assign versioned table and signature
+encodings and define how layout-sensitive uses of declaration pins,
+including package statics, cleanup receivers, and managed-region
+records, select the exact type when those features are enabled.
 
 - Check raw bytes and logical round trips for each supported width and byte order,
   including zero, the maximum value, and a non-symmetric byte pattern.

@@ -41,7 +41,7 @@ In direct-entry mode the target image supplies the checked values before the hos
 - **Source dialects.** A build declares dialect and frontend versions. Conforming dialects lower their supported constructs into the same typed SPG with the same observable semantics, exact call bindings and applicable semantic identities. Source locations and formatting can be retained for tooling. A renderer can emit a dialect for the subset it supports, with a reparse and equivalence check.
 - **Immutable objects and calls.** Changes produce new semantic objects or component versions. `ImplHash` identifies a canonical implementation with its provided contract and hash-relevant dependencies. A caller retains its required contract reference. A direct call pins an exact, platform-independent callee. A qualified public name resolves to an interface revision in a pinned version. The build selects its implementation through a binding for the target. The build rejects missing pins and incompatible calls. Build-time callable compatibility is scoped to one coherent Toolchain version.
 - **Behavioral verification.** A public interface revision specifies the contract callers can rely on. Provider admission checks the callable signature and two distinct obligations. The body must satisfy the provided contract, and that contract must refine the public contract under the owning language definition and applicable assumptions. Evidence binds to the exact revisions.
-- **Structures and managed state.** Structures have named typed fields and a canonical member sequence. Identity Hash describes shape, Type Hash adds representation requirements, Layout Hash binds the resolved target layout, and Function ABI Hash describes the call boundary. Structure and domain contracts add state invariants and permitted transitions. All due obligations must hold together. Inconclusive static compatibility is rejected by default, with explicit profile-dependent options for compatibility analysis that preserve individual invariant obligations. A contract can defer a check to a defined boundary while intermediate state stays private. Managed-state commit publishes the whole verified change or retains the previous state. In the hosted profile, a scoped worker can read a copy of one published version through a shared region borrow. An explicitly shared update reserves the writer for the region, stages the candidate privately, and refuses overlapping writers. Both shared and exclusive update invocations publish at the same synchronization boundary after the edit and due contracts succeed. A synchronous projection can take one shared managed-region parameter with an exact domain, record revision and role mapping. It returns a mapped scalar field from one published version. A single read can also return mapped scalars from that version in an exact copyable record without parent subobjects, cleanup or an attached contract. The signature and admission identities constrain the caller to the same mapping. A synchronous scalar projection can also take one `managed_region` parameter with `mode` equal to `owned` and the same exact pins. The caller moves the handle into the projection, which borrows it for one bounded mapped scalar read and drops it on return. A subsequent use of the moved handle fails native compilation. A safe synchronous function can also directly return its single owned handle by value for a runtime domain contract. The result type has the same exact record, domain and complete role mapping. The caller uses the returned owner. The owned forwarding signature has no C ABI representation. A safe synchronous function with no parameters can return an optional owned handle by directly admitting a complete record literal with explicit `I64` leaves. Its `option` result wraps the exact owned `managed_region` type with the same runtime domain, record revision and role mapping. A failed initial invariant returns `None`. The factory signature has no C ABI representation. The first static managed update profile proves a single exclusive assignment-only update of a known literal `I64` record. Admission invariants and publication rules must be verified before commit or native compilation. The runtime still checks those contracts at the corresponding boundaries. A guarded variant accepts one `I64` input. It can assign the input directly or add or subtract it from the current value of the field being assigned. The profile covers up to two successive arithmetic assignments to that field. Verification covers every value in the leading runtime guard's nonempty interval, proves each result is representable when its step is reached, and reports a concrete input and operands when a check fails. Closed composed constructors with literal `I64` leaves verify the enclosing and component invariants at their exact paths before returning the value. A native operation with a single exclusive receiver can assign one literal `I64` to a scalar field of a direct embedded record or a named parent of a copyable structure. Verification assumes the combined entry invariants and proves the due write and exit invariants with the updated field at its exact path. For a named parent field, the body can instead bind a local mutable borrow and write the literal once through it. Verification uses the borrowed field's exact path. Two direct literal writes can target fields of the same named parent subobject. Write rules cover each consecutive pair of states. Operation-exit rules span entry to the final state. A named parent write also checks each before-and-after transition at its declared boundary for contracts on the enclosing structure or a parent on the written path. Each rule receives a separate proof outcome. Applicable contract guarantees survive supported inheritance, composition, and template specialization.
+- **Structures and managed state.** Structures have named typed fields and a canonical member sequence. Identity Hash describes shape. In the exact-layout model, Layout Hash binds a declaration to its resolved target representation, and Type Hash pins that layout. Function ABI Hash describes the call boundary. Structure and domain contracts add state invariants and permitted transitions. All due obligations must hold together. Inconclusive static compatibility is rejected by default, with explicit profile-dependent options for compatibility analysis that preserve individual invariant obligations. A contract can defer a check to a defined boundary while intermediate state stays private. Managed-state commit publishes the whole verified change or retains the previous state. In the hosted profile, a scoped worker can read a copy of one published version through a shared region borrow. An explicitly shared update reserves the writer for the region, stages the candidate privately, and refuses overlapping writers. Both shared and exclusive update invocations publish at the same synchronization boundary after the edit and due contracts succeed. A synchronous projection can take one shared managed-region parameter with an exact domain, record revision and role mapping. It returns a mapped scalar field from one published version. A single read can also return mapped scalars from that version in an exact copyable record without parent subobjects, cleanup or an attached contract. The signature and admission identities constrain the caller to the same mapping. A synchronous scalar projection can also take one `managed_region` parameter with `mode` equal to `owned` and the same exact pins. The caller moves the handle into the projection, which borrows it for one bounded mapped scalar read and drops it on return. A subsequent use of the moved handle fails native compilation. A safe synchronous function can also directly return its single owned handle by value for a runtime domain contract. The result type has the same exact record, domain and complete role mapping. The caller uses the returned owner. The owned forwarding signature has no C ABI representation. A safe synchronous function with no parameters can return an optional owned handle by directly admitting a complete record literal with explicit `I64` leaves. Its `option` result wraps the exact owned `managed_region` type with the same runtime domain, record revision and role mapping. A failed initial invariant returns `None`. The factory signature has no C ABI representation. The first static managed update profile proves a single exclusive assignment-only update of a known literal `I64` record. Admission invariants and publication rules must be verified before commit or native compilation. The runtime still checks those contracts at the corresponding boundaries. A guarded variant accepts one `I64` input. It can assign the input directly or add or subtract it from the current value of the field being assigned. The profile covers up to two successive arithmetic assignments to that field. Verification covers every value in the leading runtime guard's nonempty interval, proves each result is representable when its step is reached, and reports a concrete input and operands when a check fails. Closed composed constructors with literal `I64` leaves verify the enclosing and component invariants at their exact paths before returning the value. A native operation with a single exclusive receiver can assign one literal `I64` to a scalar field of a direct embedded record or a named parent of a copyable structure. Verification assumes the combined entry invariants and proves the due write and exit invariants with the updated field at its exact path. For a named parent field, the body can instead bind a local mutable borrow and write the literal once through it. Verification uses the borrowed field's exact path. Two direct literal writes can target fields of the same named parent subobject. Write rules cover each consecutive pair of states. Operation-exit rules span entry to the final state. A named parent write also checks each before-and-after transition at its declared boundary for contracts on the enclosing structure or a parent on the written path. Each rule receives a separate proof outcome. Applicable contract guarantees survive supported inheritance, composition, and template specialization.
 
 ### Composite language version
 
@@ -726,11 +726,13 @@ flowchart LR
 
 ### Relational SPG projection
 
-The Toolchain builds the projection from validated canonical package inputs. Versions select exact structure declarations and provide the bindings used to select exact interface implementations for a build target. A structure declaration stores its ordered named field types and can pin its own contract. Functions refer to exact structure declarations by `StructImplHash` in their signatures or bodies. Edition `2.5.8.1.1` uses the selected target's C ABI layout for ordinary records. Concrete layouts are resolved for particular target profiles.
+The Toolchain builds the projection from validated canonical package inputs. Versions select structure types and provide bindings for exact interface implementations. A structure declaration stores its ordered named field types and can pin its own contract.
 
-The draft native server supports scoped `STRUCTURE_BINDINGS` rows. Each row has required `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier` equal to the selected declaration's name, and `struct_impl_hash: Hash` referencing `STRUCTURES`. A portable row omits both optional target columns and is keyed by `(version_hash, name)`. A scoped row adds `arch: String` and `os: String` to the key. Both columns are present and at least one is nonempty. A nonempty dimension must match a registered target. Authoring resolves names using the function's declared target scope and selected package version. An exact match wins over a partial match. Conflicting partial matches require an exact match, and the portable row is the fallback. Portable functions can author references through portable rows. Canonical pins keep the resolved declaration across builds.
+The current native profile predates exact layout bindings. Edition `2.5.8.1.1` uses the selected target's C ABI layout for ordinary records and pins exact declarations in canonical record types. The implementation and projection diagram below use that profile. The exact-layout model has its own schema in this section.
 
-The canonical signature represents an owned record as `{"struct_impl_hash":"<Hash>"}` and an owned result as `{"result":[<SuccessType>,<ErrorType>]}` with ordered payload descriptors. Result payloads may use exact record pins. Parameter borrow descriptors pair `"borrow":"shared"` or `"borrow":"exclusive"` with a `type` that identifies an exact record or a byte slice `{"slice":"U8"}`. The native backend lowers these to owned records, results, and parameter borrows.
+In that native profile, the server supports scoped `STRUCTURE_BINDINGS` rows. Each row has required `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier` equal to the selected declaration's name, and `struct_impl_hash: Hash` referencing `STRUCTURES`. A portable row omits both optional target columns and is keyed by `(version_hash, name)`. A scoped row adds `arch: String` and `os: String` to the key. Both columns are present and at least one is nonempty. A nonempty dimension must match a registered target. Authoring resolves names using the function's declared target scope and selected package version. An exact match wins over a partial match. Conflicting partial matches require an exact match, and the portable row is the fallback. Portable functions can author references through portable rows. Canonical pins keep the resolved declaration across builds.
+
+In that profile, the canonical signature represents an owned record as `{"struct_impl_hash":"<Hash>"}` and an owned result as `{"result":[<SuccessType>,<ErrorType>]}` with ordered payload descriptors. Result payloads may use exact record pins. Parameter borrow descriptors pair `"borrow":"shared"` or `"borrow":"exclusive"` with a `type` that identifies an exact record or a byte slice `{"slice":"U8"}`. The native backend lowers these to owned records, results, and parameter borrows.
 
 Each structure declaration requires a `copy_policy`. The value `copyable` guarantees implicit copying by value and requires every field and parent subobject to be copyable along exact declaration pins. The Toolchain rejects a declaration that violates this requirement during authoring and package admission. The value `forbidden` selects ownership transfer on by-value use and is valid regardless of the members' copyability.
 
@@ -895,6 +897,99 @@ erDiagram
     CONTRACTS |o..o{ STRUCTURES : "own contract"
 ```
 
+#### Structure layout selection and per-field byte order
+
+In the edition and repository profile adopting this model, a package
+declares a structure, declares
+one or more layouts for it, then publishes a name bound to an exact
+type. The structured argument or result in a canonical signature
+holds `{"type_hash": "…"}`. Borrowed structures wrap that same type
+reference. A declaration contains logical fields and contracts.
+Its layout supplies physical representation for a target, and its
+type selects one exact layout.
+
+| Table | Required fields and relationships |
+| --- | --- |
+| `structures` | `struct_impl_hash: Hash` is the primary key. `canonical_declaration: StructureDeclaration` holds the qualified name, ordered named logical fields, and exact semantic pins. `identity_hash: Hash` identifies the logical shape. An optional `contract_hash: Hash` references `contracts.contract_hash` and agrees with the declaration. An inline record member pins its logical `struct_impl_hash`. |
+| `structure_layouts` | `layout_hash: Hash` is the primary key. `struct_impl_hash: Hash` references `structures`. The row contains `target_abi_profile: {abi: String, version: U64}` and `layout_descriptor: LayoutDescriptor`. |
+| `structure_types` | `type_hash: Hash` is the primary key. `layout_hash: Hash` references `structure_layouts`. |
+| `structure_bindings` | The primary key is `(version_hash: Hash, structure_name: String, target_abi_profile: TargetAbiProfile)`. `version_hash` references `versions`. `type_hash: Hash` references `structure_types`. The name and profile agree with the declaration and layout selected by the type. |
+
+```mermaid
+flowchart LR
+    B["Structure binding<br/>version, name, target profile"]
+    F["Canonical function signature"]
+    T["Structure type"]
+    L["Target layout<br/>field options by name"]
+    S["Logical structure declaration"]
+    B -->|type_hash| T
+    F -->|type_hash| T
+    T -->|layout_hash| L
+    L -->|struct_impl_hash| S
+```
+
+Arrows show stored references in the adopting profile.
+
+The logical shape hash derives from ordered logical member types.
+The declaration hash derives from the canonical declaration. The
+layout hash derives from the declaration hash, target ABI profile,
+and canonical layout descriptor. The type hash derives from its exact
+layout hash. Use distinct versioned hash domains. This dependency
+order lets a single declaration support several layouts even within
+one target profile. Changing a selected layout changes the layout
+and type hashes. Name resolution uses the package version and target
+profile. Canonical signatures with these type references are
+target-specific. Layout-sensitive code generation, ABI evidence, and
+proofs depend on the exact selected layout. An attached structure
+contract describes `self` through its logical shape. A proof about
+physical representation depends on the selected type and layout.
+
+`LayoutDescriptor` contains ordered member offsets
+`field_offsets: List<U64>`, byte counts `size: U64`,
+`alignment: U64`, `trailing_padding: U64`, `array_stride: U64`,
+and `internal_padding: List<{offset: U64, size: U64}>`. The
+placement and size come from the target C ABI. An optional
+`fields: Map<String, FieldLayoutOptions>` maps direct member names
+in the exact declaration to these properties.
+
+| Property | Logical type and constraint |
+| --- | --- |
+| `byte_order` | Optional `ByteOrder` for direct fields of type `U16`, `U32`, or `U64`. Allowed values are `"le"`, `"be"`, `"net"`, and `"host"`. Absence means `host`. |
+| `layout_hash` | Required `Hash` for an inline record member, including a named parent subobject, or for the element type of a supported inline array of records. Only those members use this property. The layout refers to the member's exact logical declaration and shares the containing target profile. |
+
+Reject unknown or duplicate field names and option keys before
+normalization. Validate options against the member type. The inline
+layout graph is acyclic. Validate geometry using the pinned child
+layouts. For canonical encoding and hashing, omit explicit `host`
+after validation, drop field entries with no options, and omit
+an empty `fields` map. Encode keys in ascending ASCII order.
+Key order in authored input has no effect on identity. `le` stores the least significant
+byte first and `be` stores the most significant byte first. `net`
+stores the same bytes as `be` and retains its own layout identity.
+`host` uses the native byte order of the compilation target.
+Explicit `host` and omission produce the same canonical layout and
+type. Each order preserves the logical unsigned type, field
+placement and alignment, record size, padding, and stride.
+
+Initialization and assignment encode the value and preserve bytes
+outside the field. Reads decode the value. Field contracts observe
+logical values, and byte contracts observe the same storage through
+its encoded bytes. Reject ordinary scalar references and typed
+pointers to fixed-order fields, including when their bytes match
+native order. Existing borrow and pointer rules apply to `host`.
+Whole-record borrows and pointers retain their layout. Existing
+copy and padding rules govern same-layout copies. Conversion between different layouts requires
+explicit construction from decoded field values.
+
+C headers keep the ordinary unsigned C member type. Foreign
+contracts record the required encoding separately from C placement
+and call classification. For example, the layout of `sockaddr_in`
+can contain `{"fields": {"sin_port": {"byte_order": "net"}}}`,
+while `sin_family` uses the default `host`
+order. Assigning `8080` to the port in LLMLang stores bytes `1f 90`. C code writes the
+same bytes with `htons(8080)` and recovers the logical port with
+`ntohs`.
+
 #### Native exports
 
 The `EXPORTS` table has the primary key
@@ -953,8 +1048,8 @@ Repository profile selection is independent of the language edition.
 
 #### Typed table records
 
-Every SPG package uses profile `llmlang.spg.tables.v15`.
-It contains all 15 tables, including empty `exports` and `constants` tables.
+The draft native server currently writes profile `llmlang.spg.tables.v15`.
+This profile contains all 15 tables, including empty `exports` and `constants` tables. The exact-layout structure model requires a separate versioned profile.
 Every table record uses explicit Protobuf fields. Structured columns use
 named messages and closed `oneof` variants. Unknown logical fields and
 noncanonical Protobuf records are rejected.
@@ -1654,6 +1749,13 @@ JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in na
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
+The exact-layout structure model requires implementation in an adopting
+language edition and repository profile, including versioned table and
+signature encodings. Integration must define exact type selection for
+layout-sensitive declaration pins in package statics, cleanup
+receivers, and managed-region records before those features use the
+new profile.
+
 Implementation work for package statics includes the repository profile
 encoding, proof of initial invariants, and native target validation.
 
@@ -1933,83 +2035,6 @@ rechecks current authorization and capacity. Native enforcement
 claims require provider evidence for the actual scope. The initial
 integration targets mediated logical read bytes.
 
-### Proposed structure layout selection and per-field byte order
-
-In the proposed profile, a package declares a structure, declares
-one or more layouts for it, then publishes a name bound to an exact
-type. The structured argument or result in a canonical signature
-holds `{"type_hash": "…"}`. Borrowed structures wrap that same type
-reference. A declaration contains logical fields and contracts.
-Its layout supplies physical representation for a target, and its
-type selects one exact layout.
-
-| Table | Required fields and relationships |
-| --- | --- |
-| `structures` | `struct_impl_hash: Hash` is the primary key. `canonical_declaration: StructureDeclaration` holds the qualified name, ordered named logical fields, and exact semantic pins. `identity_hash: Hash` identifies the logical shape. An optional `contract_hash: Hash` references `contracts.contract_hash` and agrees with the declaration. An inline record member pins its logical `struct_impl_hash`. |
-| `structure_layouts` | `layout_hash: Hash` is the primary key. `struct_impl_hash: Hash` references `structures`. The row contains `target_abi_profile: {abi: String, version: U64}` and `layout_descriptor: LayoutDescriptor`. |
-| `structure_types` | `type_hash: Hash` is the primary key. `layout_hash: Hash` references `structure_layouts`. |
-| `structure_bindings` | The primary key is `(version_hash: Hash, structure_name: String, target_abi_profile: TargetAbiProfile)`. `version_hash` references `versions`. `type_hash: Hash` references `structure_types`. The name and profile agree with the declaration and layout selected by the type. |
-
-The logical shape hash derives from ordered logical member types.
-The declaration hash derives from the canonical declaration. The
-layout hash derives from the declaration hash, target ABI profile,
-and canonical layout descriptor. The type hash derives from its exact
-layout hash. Use distinct versioned hash domains. This dependency
-order lets a single declaration support several layouts even within
-one target profile. Changing a selected layout changes the layout
-and type hashes. Name resolution uses the package version and target
-profile. Canonical signatures with these type references are
-target-specific. Layout-sensitive code generation, ABI evidence, and
-proofs depend on the exact selected layout. An attached structure
-contract describes `self` through its logical shape. A proof about
-physical representation depends on the selected type and layout.
-
-`LayoutDescriptor` contains ordered member offsets
-`field_offsets: List<U64>`, byte counts `size: U64`,
-`alignment: U64`, `trailing_padding: U64`, `array_stride: U64`,
-and `internal_padding: List<{offset: U64, size: U64}>`. The
-placement and size come from the target C ABI. An optional
-`fields: Map<String, FieldLayoutOptions>` maps direct member names
-in the exact declaration to these properties.
-
-| Property | Logical type and constraint |
-| --- | --- |
-| `byte_order` | Optional `ByteOrder` for direct fields of type `U16`, `U32`, or `U64`. Allowed values are `"le"`, `"be"`, `"net"`, and `"host"`. Absence means `host`. |
-| `layout_hash` | Required `Hash` for an inline record member, including a named parent subobject, or for the element type of a supported inline array of records. Only those members use this property. The layout refers to the member's exact logical declaration and shares the containing target profile. |
-
-Reject unknown or duplicate field names and option keys before
-normalization. Validate options against the member type. The inline
-layout graph is acyclic. Validate geometry using the pinned child
-layouts. For canonical encoding and hashing, omit explicit `host`
-after validation, drop field entries with no options, and omit
-an empty `fields` map. Encode keys in ascending ASCII order.
-Key order in authored input has no effect on identity. `le` stores the least significant
-byte first and `be` stores the most significant byte first. `net`
-stores the same bytes as `be` and retains its own layout identity.
-`host` uses the native byte order of the compilation target.
-Explicit `host` and omission produce the same canonical layout and
-type. Each order preserves the logical unsigned type, field
-placement and alignment, record size, padding, and stride.
-
-Initialization and assignment encode the value and preserve bytes
-outside the field. Reads decode the value. Field contracts observe
-logical values, and byte contracts observe the same storage through
-its encoded bytes. Reject ordinary scalar references and typed
-pointers to fixed-order fields, including when their bytes match
-native order. Existing borrow and pointer rules apply to `host`.
-Whole-record borrows and pointers retain their layout. Existing
-copy and padding rules govern same-layout copies. Conversion between different layouts requires
-explicit construction from decoded field values.
-
-C headers keep the ordinary unsigned C member type. Foreign
-contracts record the required encoding separately from C placement
-and call classification. For example, the layout of `sockaddr_in`
-can contain `{"fields": {"sin_port": {"byte_order": "net"}}}`,
-while `sin_family` uses the default `host`
-order. Assigning `8080` to the port in LLMLang stores bytes `1f 90`. C code writes the
-same bytes with `htons(8080)` and recovers the logical port with
-`ntohs`.
-
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
 ## Sources
@@ -2068,6 +2093,6 @@ same bytes with `htons(8080)` and recovers the logical port with
 - [ADR-065 — Track affine resource authority in contracts (proposed)](adr/065-affine-resource-contracts.md)
 - [ADR-066 — Declare package constants and closed enums (proposed)](adr/066-closed-enums.md)
 - [ADR-067 — Declare UTF-8 string values as named constants (proposed)](adr/067-utf8-constant-values.md)
-- [ADR-068 — Per-field byte order in structure layouts (proposed)](adr/068-network-byte-order-in-structure-layouts.md)
+- [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
