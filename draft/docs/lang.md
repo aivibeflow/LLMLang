@@ -239,7 +239,23 @@ by its parameter name. Generic `Sequence<T>` parameters borrow the input as
 a slice. LLMLang `2.5.8.1.1` provides `slice::len(value)` to read the
 element count of an array, slice, or vector as `Usize`. It evaluates
 the operand once and borrows it for the call. An explicitly bound
-`slice.len` interface retains call resolution priority. The native source fragment
+`slice.len` interface retains call resolution priority.
+`slice::split_at_mut(view, index)` takes an exclusive slice view and a
+`Usize` index. It returns `Some((left, right))` with the elements before
+and from the index, or `None` if the index exceeds the length.
+`slice::split_first_mut(view)` returns `Some((head, tail))` or `None` on
+an empty slice. The returned views borrow through the original mutable
+input. They can be used together. The original slice cannot be used to
+create an overlapping borrow while those views are live.
+
+A package-owned mutable iterator could store its exclusive remaining slice
+and transfer the tail to the next iterator state on every step. Such a
+cursor needs an element parameter and a borrow lifetime shared by its tail
+and each yielded element. An in-place step also needs a way to move the
+exclusive remainder out of the cursor and replace it. A yielded reference
+must remain valid across subsequent steps on the smaller remainder.
+
+The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 
 Compiler source operations use the `builtin::` namespace and resolve through an

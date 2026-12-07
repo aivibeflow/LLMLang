@@ -273,9 +273,25 @@ pub(super) fn check_direct_target(callee: &Value) -> Result<()> {
 pub(super) type Catalog = BTreeMap<String, InterfaceBinding>;
 
 pub(super) fn slice_len_is_intrinsic(version: &str, catalog: &Catalog) -> bool {
-    version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        && !catalog.values().any(|binding| binding.pin.name == "slice.len")
+    slice_operation_is_intrinsic(SLICE_LEN, version, catalog)
 }
+
+fn slice_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {
+    version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && name.strip_prefix("slice::").is_some_and(|symbol| {
+            !catalog.values().any(|binding| binding.pin.name.strip_prefix("slice.") == Some(symbol))
+        })
+}
+
+fn slice_operation(name: &str) -> Option<(&'static str, usize)> {
+    match name {
+        SLICE_LEN => Some(("len", 1)),
+        "slice::split_at_mut" => Some(("split_at_mut_checked", 2)),
+        "slice::split_first_mut" => Some(("split_first_mut", 1)),
+        _ => None,
+    }
+}
+
 #[derive(Default)]
 pub(super) struct CallBindings {
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
@@ -296,7 +312,7 @@ struct SourceCalls<'a> {
     arities: BTreeMap<String, BTreeSet<usize>>,
     resource_boundaries: BTreeMap<String, super::native_resource::Operation>,
     callable_parameters: BTreeSet<String>,
-    slice_len_is_intrinsic: bool,
+    catalog: Option<&'a Catalog>,
     atomic_arguments: BTreeMap<String, Vec<Vec<Option<String>>>>,
     thread_arguments: BTreeMap<String, Vec<Vec<host_thread::ArgumentShape>>>,
     direct: BTreeSet<ResolvedCall>,
@@ -938,9 +954,15 @@ impl VisitMut for SourceCalls<'_> {
                         self.error.get_or_insert(error);
                     }
                 }
-            } else if name == SLICE_LEN && self.slice_len_is_intrinsic {
-                if call.args.len() != 1 {
-                    self.error.get_or_insert_with(|| validation("slice::len requires one sequence operand"));
+            } else if let Some((_, arity)) = slice_operation(&name).filter(|_| {
+                self.catalog.is_some_and(|catalog| {
+                    slice_operation_is_intrinsic(&name, self.language_version, catalog)
+                })
+            }) {
+                if call.args.len() != arity {
+                    self.error.get_or_insert_with(|| validation(format!(
+                        "{name} requires {arity} operand(s)"
+                    )));
                 }
             } else if vector_conversion(&name).is_some() {
                 if !llmlang_spg::supports_simd(self.language_version) || call.args.len() != 1 {
@@ -1186,14 +1208,14 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
     Ok(())
 }
 
-fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Catalog) -> Result<SourceCalls<'a>> {
+fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &'a Catalog) -> Result<SourceCalls<'a>> {
     let source = row["canonical_body"]
         .as_str()
         .ok_or_else(|| invalid("native implementation requires plain source"))?;
     let signature = package.function_signature(row).map_err(validation)?;
     let mut calls = SourceCalls {
         callable_parameters: callable_parameters(&signature.typed),
-        slice_len_is_intrinsic: slice_len_is_intrinsic(&package.manifest.language_version, catalog),
+        catalog: Some(catalog),
         language_version: &package.manifest.language_version,
         package: (package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION).then_some(package),
         constant_package: llmlang_spg::constant::supports(&package.manifest.language_version).then_some(package),
@@ -1953,14 +1975,22 @@ impl VisitMut for Lower<'_> {
             return;
         };
         let name = call_spelling(&callee.path);
-        if name == SLICE_LEN && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-            && !self.calls.contains_key(&name)
-        {
-            let Some(sequence) = call.args.first().filter(|_| call.args.len() == 1) else {
-                self.reject("slice::len requires one sequence operand");
+        if let Some((method, arity)) = slice_operation(&name).filter(|_| {
+            self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && !self.calls.contains_key(&name)
+        }) {
+            if call.args.len() != arity {
+                self.reject(format!("{name} requires {arity} operand(s)"));
                 return;
-            };
-            *expr = parse_quote!(<[_]>::len(&(#sequence)[..]));
+            }
+            if name == SLICE_LEN {
+                let sequence = &call.args[0];
+                *expr = parse_quote!(<[_]>::len(&(#sequence)[..]));
+            } else {
+                let method = format_ident!("{method}");
+                let args = &call.args;
+                *expr = parse_quote!(<[_]>::#method(#args));
+            }
             return;
         }
         if let Some(lowered) = builtin::lower_simd(&name, call, self.language_version) {
