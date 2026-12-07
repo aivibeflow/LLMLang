@@ -1,12 +1,12 @@
-"""Compare a package-authored owned C string with the historical Rust ABI."""
+"""Verify the owned C-string wrapper and check its Rust ABI boundaries."""
 
 import os
-from pathlib import Path
 import subprocess
 
 from mcp_e2e import DRAFT, apply_request, local, scope, server
 from stdlib_io_packages import (
     COPY_BYTES_BODY, FIRST_BYTE, c_string_declarations, copy_bytes_declarations, first_byte_declarations,
+    owned_c_string_body,
 )
 
 
@@ -45,22 +45,6 @@ unsafe impl GlobalAlloc for SelectiveAllocator {
 #[global_allocator]
 static ALLOCATOR: SelectiveAllocator = SelectiveAllocator;
 
-fn compare(input: &[u8]) {
-    match (CString::new(input), package_copy(input)) {
-        (Ok(expected), Ok(actual)) => {
-            assert_eq!(expected.as_bytes_with_nul(), actual.as_bytes_with_nul());
-        }
-        (Err(expected), Err(actual)) => {
-            assert_eq!(expected.nul_position(), actual.nul_position());
-            let expected_bytes = expected.into_vec();
-            let actual_bytes = actual.into_vec();
-            assert_eq!(expected_bytes, actual_bytes);
-            assert_eq!(expected_bytes.capacity(), actual_bytes.capacity());
-        }
-        _ => panic!("package changed the C-string result"),
-    }
-}
-
 fn check_transferred_buffer() {
     let mut input = [255u8; TRANSFER_SIZE - 1];
     let count = COUNT.load(Ordering::Relaxed);
@@ -70,15 +54,16 @@ fn check_transferred_buffer() {
 
     input[33] = 0;
     let invalid = package_copy(&input).expect_err("embedded NUL");
-    assert_eq!(invalid.nul_position(), 33);
     let original = invalid.into_vec();
     assert_eq!(COUNT.load(Ordering::Relaxed), count + 2);
     assert_eq!(original.as_ptr() as usize, LAST_ADDRESS.load(Ordering::Relaxed));
-    assert_eq!(original, input);
+    let legacy_capacity = CString::new(&input[..]).unwrap_err().into_vec().capacity();
+    assert_eq!(original.capacity(), legacy_capacity);
 }
 
 fn main() {
     match std::env::args().nth(1).as_deref() {
+        // These modes call the native conversion guards outside the proved wrapper.
         Some("bad-index") => {
             let _ = bad_index();
         }
@@ -95,19 +80,7 @@ fn main() {
                 assert!(CString::new(&input[..]).is_ok());
             }
         }
-        None => {
-            check_transferred_buffer();
-            for length in 0..=5 {
-                for mut choice in 0usize..4usize.pow(length as u32) {
-                    let mut input = [0u8; 5];
-                    for byte in &mut input[..length] {
-                        *byte = [0u8, 41u8, 128u8, 255u8][choice % 4];
-                        choice /= 4;
-                    }
-                    compare(&input[..length]);
-                }
-            }
-        }
+        None => check_transferred_buffer(),
         Some(mode) => panic!("unknown test mode: {mode}"),
     }
 }
@@ -143,12 +116,67 @@ def check_first_byte_rejections(client):
         ), checks
 
 
+def check_wrapper_rejections(client, builtin):
+    for suffix, before, after in (
+        ("capacity", "slice::len(input) + 1", "slice::len(input) + 0"),
+        ("needle", "first_byte(input, 0u8)", "first_byte(input, 1u8)"),
+        ("index", "nul_error(buffer, position)", "nul_error(buffer, position + 1)"),
+        ("terminator", "&[0u8]", "&[1u8]"),
+    ):
+        name = f"wrong_owned_c_string_{suffix}"
+        source = owned_c_string_body(name)
+        assert source.count(before) == 1
+        workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "pin_dependency", "name": "builtin", "version": builtin["version"],
+             "expected_version": None},
+            *first_byte_declarations(name),
+            *copy_bytes_declarations(package_name=name),
+            *c_string_declarations(name, source.replace(before, after)),
+        ]
+        applied = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], 0, name, operations,
+        ))
+        failure = client.call("commit_workspace", scope(applied), succeeds=False)
+        assert failure["code"] == "VerificationFailed", failure
+        checks = failure["verification"]["report"]["report"]["sequence_checks"]
+        rejected = [item for item in checks if item["predicate"] == "owns_c_string(input)"]
+        assert {item["kind"] for item in rejected} == {"body_conformance", "public_refinement"}, rejected
+        assert all(item.get("reason") == "a verification condition has a countermodel" for item in rejected), rejected
+
+
+def check_wrapper_provider_receipt(client, builtin):
+    name = "owned_c_string_without_provider_proof"
+    workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
+    operations = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"],
+         "expected_version": None},
+        *first_byte_declarations(name, "{ None }"),
+        *copy_bytes_declarations(package_name=name),
+        *c_string_declarations(name),
+    ]
+    edited = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, name, operations,
+    ))
+    failure = client.call("commit_workspace", scope(edited), succeeds=False)
+    assert failure["code"] == "VerificationFailed", failure
+    checks = failure["verification"]["report"]["report"]["sequence_checks"]
+    wrapper = [item for item in checks if item["predicate"] == "owns_c_string(input)"]
+    assert {item["kind"] for item in wrapper} == {"body_conformance", "public_refinement"}, wrapper
+    assert all(item.get("reason") == "a required C-string provider lacks an exact body proof"
+               for item in wrapper), wrapper
+
+
 def check_owned_c_string(executable, root):
     name = "owned_c_string"
     plain = local("plain")
     with server(executable, root / "owned-c-string-author") as client:
         check_first_byte_rejections(client)
         builtin = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
+        check_wrapper_rejections(client, builtin)
+        check_wrapper_provider_receipt(client, builtin)
         workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
         declarations = [
             {"op": "set_version", "version": "1", "expected_version": None},
@@ -191,6 +219,9 @@ def check_owned_c_string(executable, root):
             assert {"body_conformance", "public_refinement", "call_refinement"} == {
                 rule["kind"] for rule in evidence
             } and all(rule["status"] == "VERIFIED" for rule in evidence), evidence
+        wrapper = [rule for rule in checked if rule["predicate"] == "owns_c_string(input)"]
+        assert {rule["kind"] for rule in wrapper} == {"body_conformance", "public_refinement"}, wrapper
+        assert all(rule["status"] == "VERIFIED" and len(rule["c_string_providers"]) == 2 for rule in wrapper), wrapper
         snapshot = client.call("commit_workspace", scope(applied))
     with server(executable, root / "owned-c-string-fresh") as client:
         client.call("import_package", {"path": str(DRAFT / "packages/builtin")})

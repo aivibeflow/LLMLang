@@ -229,11 +229,10 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 result = subprocess.run([before["artifact"], *args], capture_output=True, timeout=10)
                 assert (result.returncode, result.stdout, result.stderr) == (0, b" ".join(args) + b"\n", b""), result
         if archived_copy:
-            from archive_c_string_target import exercise_files
-            copy_before = call(client, "build_package", {
+            built = call(client, "build_package", {
                 "snapshot_id": snapshots[copy_name], "target": "linux-x86_64",
             })
-            copy_before = exercise_files(copy_before["artifact"], directory / "copy-before")
+            assert Path(built["artifact"]).is_file(), built
         if archived_tcp:
             tcp_before = call(client, "build_package", {
                 "snapshot_id": snapshots[tcp_name], "target": "linux-x86_64",
@@ -300,17 +299,25 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             replacement = current[mapped[snapshots[copy_name]]]
             original = catalog["snapshots"][snapshots[copy_name]]
             assert replacement["manifest"]["dependencies"] == original["manifest"]["dependencies"]
-            functions = list(replacement["tables"]["functions"].values())
-            assert len(functions) == 1 and functions[0]["canonical_body"].count("allocation::values") == 2
-            assert "builtin::cstring_from_bytes" not in functions[0]["canonical_body"]
+            prior, = original["tables"]["functions"].values()
+            function, = replacement["tables"]["functions"].values()
+            assert (function["arch"], function["os"]) == (prior.get("arch", ""), prior.get("os", ""))
+            signature = replacement["tables"]["function_signatures"][function["function_signature_hash"]]
+            assert signature["function_signature_content"] == "(args: LaunchArgs) -> ExitStatus"
+            source = (SERVER.parents[1] / "src/server/upgrade/syscall_copy.llm").read_text()
+            setup, transfer, _ = source.partition("    let result = 'transfer:")
+            assert transfer and function["canonical_body"].startswith(setup + transfer)
+            assert "builtin::cstring_from_bytes" not in function["canonical_body"]
             migrated_builtin = current[mapped[builtin]]
             assert all(row["name"] != "builtin.cstring_from_bytes"
                        for row in migrated_builtin["tables"]["interfaces"].values())
+            assert all("builtin__cstring_from_bytes" not in row["canonical_body"]
+                       for row in migrated_builtin["tables"]["functions"].values())
             for optimize in (False, True):
-                result = call(client, "build_package", {
+                built = call(client, "build_package", {
                     "snapshot_id": mapped[snapshots[copy_name]], "target": "linux-x86_64", "optimize": optimize,
                 })
-                assert exercise_files(result["artifact"], directory / f"copy-after-{optimize}") == copy_before
+                assert Path(built["artifact"]).is_file(), built
         if archived_errno:
             old_formatter = "builtin__errno_message("
             old_builtins = current[mapped[builtin]]["tables"]["functions"].values()

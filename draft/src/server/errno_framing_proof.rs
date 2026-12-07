@@ -1,8 +1,8 @@
 //! Verify the signed decimal diagnostic over exact standard library contracts.
 
-use super::native::{self, Catalog};
-use super::sequence_proof::{binding, path_is, unsupported};
-use super::{native_record, validation, Package, Result};
+use super::native::Catalog;
+use super::sequence_proof::{binding, path_is, proof_provider, unsupported};
+use super::{native_record, Package, Result};
 use llmlang_spg::structure::MemberType;
 use quote::ToTokens;
 use serde_json::{json, Value};
@@ -254,41 +254,6 @@ fn conditions(source: &str, input: &str) -> Result<String> {
     ))
 }
 
-fn select<'a>(
-    package: &'a Package,
-    catalog: &Catalog,
-    name: &str,
-) -> Result<(&'a str, Value, &'a Value)> {
-    let pin = native::interface_call(name, catalog).map_err(|_| unsupported())?;
-    let (_, implementation) = pin.select(native::LINUX_X86_64, &package.tables["functions"])?;
-    let function = &package.tables["functions"][implementation];
-    let provided = &function["provided_contract_hash"];
-    if provided != pin.pin.required_contract_hash.as_str() || function.get("c_import").is_some() {
-        return Err(unsupported());
-    }
-    let mut rules = package.tables["contract_rules"]
-        .values()
-        .filter(|row| row["contract_hash"] == *provided);
-    let rule = rules.next().ok_or_else(unsupported)?;
-    if rules.next().is_some() || rule["kind"] != "ensures" || !rule["check_boundary"].is_null() {
-        return Err(unsupported());
-    }
-    let signature = package
-        .function_signature(function)
-        .map_err(validation)?
-        .typed;
-    if signature.get("type_parameters").is_some() || signature.get("callable_kind").is_some() {
-        return Err(unsupported());
-    }
-    Ok((
-        package.tables["functions"]
-            .get_key_value(implementation)
-            .ok_or_else(unsupported)?
-            .0,
-        signature,
-        rule,
-    ))
-}
 
 fn one(signature: &Value, kind: &str) -> Result<String> {
     let Some([arg]) = signature["parameters"].as_array().map(Vec::as_slice) else {
@@ -330,12 +295,12 @@ fn digit_contract(input: &str, fields: &[String]) -> String {
 }
 
 fn providers(package: &Package, catalog: &Catalog) -> Result<Value> {
-    let (magnitude, signature, magnitude_rule) = select(package, catalog, "stdlib::unsigned_abs")?;
+    let (magnitude, signature, magnitude_rule) = proof_provider(package, catalog, "stdlib::unsigned_abs")?;
     let argument = one(&signature, "I64")?;
     if signature["result"] != "U64" || magnitude_rule["predicate"]
         != format!("({argument} < 0 and result == -{argument}) or ({argument} >= 0 and result == {argument})")
     { return Err(unsupported()); }
-    let (digits, signature, digit_rule) = select(package, catalog, "stdlib::decimal_digits")?;
+    let (digits, signature, digit_rule) = proof_provider(package, catalog, "stdlib::decimal_digits")?;
     let argument = one(&signature, "U64")?;
     let record = signature["result"]["struct_impl_hash"]
         .as_str()
@@ -353,7 +318,7 @@ fn providers(package: &Package, catalog: &Catalog) -> Result<Value> {
     {
         return Err(unsupported());
     }
-    let (trim, signature, trim_rule) = select(package, catalog, "stdlib::write_decimal_digits")?;
+    let (trim, signature, trim_rule) = proof_provider(package, catalog, "stdlib::write_decimal_digits")?;
     let Some([dst, input]) = signature["parameters"].as_array().map(Vec::as_slice) else {
         return Err(unsupported());
     };
@@ -367,7 +332,7 @@ fn providers(package: &Package, catalog: &Catalog) -> Result<Value> {
     {
         return Err(unsupported());
     }
-    let (append, _, append_rule) = select(package, catalog, "stdlib::append_bytes")?;
+    let (append, _, append_rule) = proof_provider(package, catalog, "stdlib::append_bytes")?;
     Ok(json!({
         "magnitude": magnitude,
         "digits": {"implementation_hash": digits, "rule_hash": digit_rule["rule_hash"]},

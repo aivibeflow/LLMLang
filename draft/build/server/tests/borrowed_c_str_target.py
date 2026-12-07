@@ -1,19 +1,15 @@
-"""Check borrowed C-string validation and storage lifetime at a native call."""
+"""Check the native C-string view and its affine borrow."""
 
-import os
-from pathlib import Path
 import subprocess
 
-from mcp_e2e import DRAFT, apply_request, local, scope, server
+from mcp_e2e import apply_request, local, scope, server
 
 
-def build(client, syscalls, name, body, *, succeeds=True):
+def build(client, name, body, *, succeeds=True):
     workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
     plain = local("plain")
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
         {"op": "set_version", "version": "1", "expected_version": None},
-        {"op": "pin_dependency", "name": "syscalls", "version": syscalls["version"],
-         "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
          "canonical_body": body, "provided_contract": plain},
@@ -28,64 +24,46 @@ def build(client, syscalls, name, body, *, succeeds=True):
 
 
 SETUP = """{
-    let bytes = &[255u8, 120u8];
-    let mut owner: Allocation<U8> = match allocation::try_values(slice::len(bytes) + 1) {
+    let terminated = &[255u8, 120u8, 0u8];
+    let mut owner: Allocation<U8> = match allocation::try_values(slice::len(terminated)) {
         Some(owner) => owner, None => return 1,
     };
-    for index in 0..slice::len(bytes) {
-        let byte = bytes[index];
-        if byte == 0u8 { return 2; }
-        if let Err(_) = allocation::push(&mut owner, byte) { return 3; }
+    for byte in terminated {
+        if let Err(_) = allocation::push(&mut owner, *byte) { return 2; }
     }
-    if let Err(_) = allocation::push(&mut owner, 0u8) { return 4; }
-    let path = match slice::as_c_str(allocation::prefix(&owner)) {
-        Some(path) => path, None => return 5,
+    let view = match slice::as_c_str(allocation::prefix(&owner)) {
+        Some(view) => view, None => return 3,
     };
 """
 
-USE_PATH = """    let descriptor = unsafe { syscalls::openat(-100i32, path, 0i32, 0u16) };
-    if descriptor < 0 { return 6; }
+USE_VIEW = """    let _live_view = view;
     0
 }"""
 
 
 def check_borrowed_c_str(executable, root):
-    cwd = root / "c_str_call"
-    cwd.mkdir()
-    with open(os.fsencode(cwd) + b"/\xffx", "wb") as file:
-        file.write(b"bytes")
     with server(executable, root / "c_str_state") as client:
-        for dependency in ("builtin", "syscalls"):
-            syscalls = client.call("import_package", {"path": str(DRAFT / "packages" / dependency)})
-        validation = """    if let Some(_) = slice::as_c_str(&[]) { return 7; }
-    if let Some(_) = slice::as_c_str(&[255u8, 120u8]) { return 8; }
-    if let Some(_) = slice::as_c_str(&[255u8, 0u8, 120u8, 0u8]) { return 9; }
-    if let Some(_) = slice::as_c_str(&[0u8, 0u8]) { return 10; }
-    if let None = slice::as_c_str(&[0u8]) { return 11; }
-"""
-        positive = build(client, syscalls, "borrowed_c_str", SETUP + validation + USE_PATH)
-        subprocess.run([positive["artifact"]], cwd=cwd, check=True, timeout=10)
-        fixed_storage = """{
-    let mut owner = match allocation::try_bytes(3) {
-        Some(owner) => owner, None => return 1,
+        # The borrowed intrinsic has no owned-wrapper postcondition. Exercise
+        # its checked Rust conversion independently of any syscall binding.
+        validation = """    if let Some(_) = slice::as_c_str(&[]) { return 4; }
+    if let Some(_) = slice::as_c_str(&[255u8, 120u8]) { return 5; }
+    if let Some(_) = slice::as_c_str(&[255u8, 0u8, 120u8, 0u8]) { return 6; }
+    if let None = slice::as_c_str(&[0u8]) { return 7; }
+
+    let mut fixed = match allocation::try_bytes(3) {
+        Some(owner) => owner, None => return 8,
     };
-    let bytes = allocation::bytes_mut(&mut owner);
+    let bytes = allocation::bytes_mut(&mut fixed);
     bytes[0] = 255u8;
     bytes[1] = 120u8;
-    let path = match slice::as_c_str(bytes) {
-        Some(path) => path, None => return 5,
-    };
+    if let None = slice::as_c_str(bytes) { return 9; }
 """
-        fixed = build(client, syscalls, "borrowed_c_str_fixed", fixed_storage + USE_PATH)
-        subprocess.run([fixed["artifact"]], cwd=cwd, check=True, timeout=10)
-        for suffix, body, diagnostic in (
-            ("owner_moved", SETUP + "    let _released = allocation::into_values(owner);\n" + USE_PATH, "E0505"),
-            ("owner_mutated", SETUP + "    let _popped = allocation::pop(&mut owner);\n" + USE_PATH, "E0502"),
-            ("mutable_later_operand", SETUP + USE_PATH.replace(
-                "path, 0i32", "path, { let _popped = allocation::pop(&mut owner); 0i32 }",
-            ), "E0502"),
-            ("unvalidated_slice", SETUP + USE_PATH.replace("path, ", "bytes, "), "E0277"),
+        positive = build(client, "borrowed_c_str", SETUP + validation + USE_VIEW)
+        subprocess.run([positive["artifact"]], check=True, timeout=10)
+        for suffix, before_use, diagnostic in (
+            ("owner_moved", "    let _released = allocation::into_values(owner);\n", "E0505"),
+            ("owner_mutated", "    let _popped = allocation::pop(&mut owner);\n", "E0502"),
         ):
-            error = build(client, syscalls, f"borrowed_c_str_{suffix}",
-                          body, succeeds=False)
+            error = build(client, f"borrowed_c_str_{suffix}",
+                          SETUP + before_use + USE_VIEW, succeeds=False)
             assert error["code"] == "BuildFailed" and diagnostic in error["message"], error

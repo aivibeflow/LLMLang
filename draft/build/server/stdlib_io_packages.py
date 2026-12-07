@@ -540,14 +540,18 @@ def owned_c_string_body(package_name):
             .replace("@append_bytes@", f"{package_name}::append_bytes"))
 
 
-def c_string_declarations(package_name="stdlib"):
-    plain = {"local": "plain"}
+def c_string_declarations(package_name="stdlib", body=None):
+    contract = {"local": "owned_c_string_contract"}
     return [
+        {"op": "put_contract", "id": "owned_c_string_contract", "rules": [
+            {"kind": "ensures", "predicate": "owns_c_string(input)"},
+        ]},
         {"op": "put_function", "id": "cstring_from_bytes",
          "signature": "(input: ByteSlice) -> CStringResult",
-         "canonical_body": owned_c_string_body(package_name), "provided_contract": plain},
+         "canonical_body": owned_c_string_body(package_name) if body is None else body,
+         "provided_contract": contract},
         {"op": "put_interface", "id": "cstring_from_bytes_api",
-         "name": f"{package_name}.cstring_from_bytes", "public_contract": plain},
+         "name": f"{package_name}.cstring_from_bytes", "public_contract": contract},
         {"op": "bind", "interface": {"local": "cstring_from_bytes_api"},
          "implementation": {"local": "cstring_from_bytes"}, "expected_implementation": None},
     ]
