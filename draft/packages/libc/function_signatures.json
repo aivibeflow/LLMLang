@@ -1,6 +1,8 @@
 [
 {"functionSignatureContent":"(fd: I32, buffer: CMutPtr<U8>, count: U64) -> I64","functionSignatureHash":"0982f8d7e57d97d1bf3b5654f072c0a8ea49151bd404e73504d40c245f9f5e0a"},
+{"functionSignatureContent":"safe () -> I32","functionSignatureHash":"0ef748ab753e674eb09ca639f337cd33ee115ce3556c17f71ef6482cdd61c479"},
 {"functionSignatureContent":"(fd: I32, length: I64) -> I32","functionSignatureHash":"1707c0b0cc78aa4152eebe3be604d67425c57370fd7efd264c8f47c6f39bb2a0"},
+{"functionSignatureContent":"safe (value: I32) -> Unit","functionSignatureHash":"192639a4362929bc3c620d717ad45d571441057fd24d62ec70d7dd43d8773469"},
 {"functionSignatureContent":"() -> I32","functionSignatureHash":"38a284804983e50cae490cdd8910f30f9fa18c6a5c6fb062e652fd6d966526d8"},
 {"functionSignatureContent":"(fd: I32, buffer: CConstPtr<U8>, count: U64) -> I64","functionSignatureHash":"58ec2a038c121c064c540e3e7189af67a154891ef3a76423b2400dfb3686cff2"},
 {"functionSignatureContent":"(fd: I32) -> I32","functionSignatureHash":"6fad25354f5d1bd4d14bca54d094dfa0679b554328a5a06e0d241407970051b3"},
