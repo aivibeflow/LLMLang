@@ -10,7 +10,7 @@ Runnable examples are in [draft/examples](../examples/README.md).
 | [libc](libc/README.md) | `2.5.8.1.1-io.15` | `builtin` `0.4.0`, `syscalls` `v6.12-7` |
 | [libm](libm/README.md) | `0.6.0` | `builtin` `0.4.0` |
 | [syscalls](syscalls/README.md) | `v6.12-7` | `builtin` `0.4.0` |
-| [stdlib](stdlib/README.md) | `0.9.4` | `builtin` `0.4.0`, `syscalls` `v6.12-7` |
+| [stdlib](stdlib/README.md) | `0.9.5` | `builtin` `0.4.0`, `syscalls` `v6.12-7` |
 
 Import dependencies before their consumers. Follow the
 [MCP bootstrap guide](../docs/bootstrap.md) for the import steps.

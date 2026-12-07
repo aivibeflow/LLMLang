@@ -18,8 +18,8 @@ POSIX compatibility callers need the native return and error conventions.
 ## Decision
 
 `stdlib.io` is the LLMLang standard-library namespace for synchronous byte
-I/O on regular files and inherited standard streams. Calls can block the calling thread. The first target
-profile is hosted Linux x86-64. The POSIX compatibility interface has its own
+I/O on regular files and inherited standard streams. Calls can block the
+calling thread. The first target profile is hosted Linux x86-64. The POSIX compatibility interface has its own
 contracts for numeric descriptors, flags, return values, and `errno`.
 `stdlib.io` exposes typed results and owned handles. Public standard-library
 I/O results use platform-independent types and meanings. Backends translate
@@ -38,6 +38,7 @@ canonical SPG signature encoding to the relevant language components.
 | `open` | `open(path: &Path, options: OpenOptions) -> Result<File, IoError>` |
 | `stdin` | `stdin() -> Result<File, IoError>` |
 | `stdout` | `stdout() -> Result<File, IoError>` |
+| `stderr` | `stderr() -> Result<File, IoError>` |
 | `read` | `read(file: &mut File, dst: &mut [U8]) -> Result<ReadOutcome, IoError>` |
 | `write` | `write(file: &mut File, src: &[U8]) -> Result<U64, IoError>` |
 | `seek` | `seek(file: &mut File, from: SeekFrom) -> Result<U64, IoError>` |
@@ -60,7 +61,7 @@ canonical SPG signature encoding to the relevant language components.
 ### Opening, seeking, and ownership
 
 - `open` uses normal target path resolution, including the process working directory for a relative path. `OpenExisting` requires an existing entry. `OpenOrCreate` may create a missing entry. `CreateNew` atomically requires a new entry and fails if the name exists. Creation, truncation, and append require writable access. Invalid path representations or option combinations return `InvalidInput`. A successful open yields a regular-file handle with offset zero. Truncation sets the file length to zero during open. In append mode, the operating system selects the end of the file for each underlying write, including each step of `write_all`. New files follow target permission rules. The initial Linux profile requests mode `0666` subject to the process umask and filesystem policy and opens with close-on-exec.
-- `stdin()` and `stdout()` return owned handles for the inherited input and output streams, including pipe redirections. They permit reads and writes, respectively. The Linux backend duplicates descriptor 0 or 1 with `fcntl(F_DUPFD_CLOEXEC, 3)`. The duplicate shares the underlying open file description and its status flags. Closing or dropping the handle closes the duplicate. A missing inherited descriptor returns `InvalidAccess`. A pipe is not seekable, so `seek` returns `Unsupported`. A write to a pipe with no readers follows the process's `SIGPIPE` policy.
+- `stdin()`, `stdout()`, and `stderr()` return owned handles for standard input, output, and error, including pipe redirections. The input handle permits reading. The output and error handles permit writing. Linux duplicates the current descriptor 0, 1, or 2 with `fcntl(F_DUPFD_CLOEXEC, 3)` and uses `F_GETFL` on the duplicate to check access. A missing descriptor, incompatible access mode, or `O_PATH` descriptor returns `InvalidAccess`. A hosted runtime can fill a closed descriptor during process startup. The duplicate shares the underlying open file description, position, and status flags. Closing or dropping the handle closes the duplicate. A pipe does not support seeking and returns `Unsupported`. A write to a pipe with no readers follows the process's `SIGPIPE` policy.
 - `seek` sets the current offset from the requested origin and returns the resulting absolute offset. It allows positions past EOF when the target supports them. It does not extend the file. A negative resulting position or an offset outside the target's representable range returns `InvalidInput`.
 - `close` consumes the owner on every outcome. The Linux backend makes a single close attempt. A failed close supplies the error and the descriptor number cannot be retried through this interface. The exclusive borrow restricts access through one `File` value. Other handles or processes can still change the underlying file.
 
@@ -76,7 +77,7 @@ canonical SPG signature encoding to the relevant language components.
 | Variant | Meaning |
 | --- | --- |
 | `InvalidInput` | The path representation, option combination, or requested position is invalid or outside the supported range. |
-| `InvalidAccess` | The requested transfer requires an access mode the file was opened without. |
+| `InvalidAccess` | A standard descriptor is missing or lacks the requested access, or a transfer requires an access mode the handle does not permit. |
 | `NotFound` | A required path entry does not exist. |
 | `AlreadyExists` | An exclusive creation request found an existing entry. |
 | `PermissionDenied` | Host access policy denies the operation. |

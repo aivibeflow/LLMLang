@@ -35,13 +35,11 @@ rejects the directory when any stored byte disagrees with it.
 | `verification/` | Required whenever `verification_runs.json` has rows: the evidence reports named `verification/<sha256>.json`, exactly as the commit wrote them. See [evidence lifecycle](#evidence-lifecycle). |
 | `README.md` | The requirement-to-code mapping and honest verification status per the catalog rules. |
 
-A package without committed verification rows — for example
-[0001-hello-world](../examples/0001-hello-world/README.md), which has
-`verification_runs.json` as an empty object — has no `verification/`
-directory, and that is correct. The [Calculator](../examples/0003-calculator/README.md)
-shows the minimal layout: `package.json` with `entry_point: null`,
-`manifest.json`, the thirteen table dumps with `.gitattributes`, and
-`README.md`.
+A package without committed verification rows has no `verification/`
+directory. [Hello World](../examples/0001-hello-world/README.md) shows a
+package with stored process-case evidence. The
+[Calculator](../examples/0003-calculator/README.md) also stores evidence
+for its formal arithmetic contracts.
 
 ## Version identity in a shared catalog
 

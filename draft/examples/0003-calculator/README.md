@@ -21,10 +21,10 @@ printf '20 / 4\n' | /path/to/artifact
 
 | Requirements | Implementation |
 |---|---|
-| R-0003-01, R-0003-10 | Read descriptor 0 through the first LF or EOF. Split the record on spaces, tabs and CR, and require exactly three tokens. |
+| R-0003-01, R-0003-10 | Read from `stdlib::io::stdin()` with `stdlib::io::read` through the first LF or EOF. Split the record on spaces, tabs and CR, and require exactly three tokens. |
 | R-0003-02, R-0003-03 | Parse optional signs and ASCII decimal digits with checked accumulation. Dispatch only the four supported operators. |
 | R-0003-04 to R-0003-07 | Use checked signed 64-bit operations. Division truncates toward zero. Zero divisors and arithmetic overflow produce distinct failures. |
-| R-0003-08, R-0003-09 | Write the canonical decimal result and LF to descriptor 1 with status 0, or the specified diagnostic and LF to descriptor 2 with status 1. |
+| R-0003-08, R-0003-09 | Use `stdlib::io::write_all` to send the canonical decimal result and LF to stdout with status 0, or the specified diagnostic and LF to stderr with status 1. |
 
 The four arithmetic functions are called through exact SPG pins. Their
 formal contracts check signed arithmetic, truncation toward zero,

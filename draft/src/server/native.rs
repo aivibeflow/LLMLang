@@ -3217,7 +3217,8 @@ mod tests {
         for (arguments, accepted) in [
             ("0u32, 1030u32, 3u64", true),
             ("1u32, 1030u32, 3u64", true),
-            ("2u32, 1030u32, 3u64", false),
+            ("2u32, 1030u32, 3u64", true),
+            ("3u32, 1030u32, 3u64", false),
             ("0u32, 0u32, 3u64", false),
             ("0u32, 1030u32, 0u64", false),
             ("fd, 1030u32, 3u64", false),

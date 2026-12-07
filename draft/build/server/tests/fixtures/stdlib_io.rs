@@ -50,15 +50,34 @@ fn check_stdio() {
     }
     assert_eq!(close(input), Ok(()));
     assert_eq!(close(output), Ok(()));
+    let mut diagnostic = stderr().unwrap();
+    assert_eq!(transfer(write_all(&mut diagnostic, b"diagnostic\n")), Ok(()));
+    drop(diagnostic);
     assert!(stdin().is_ok());
     assert!(stdout().is_ok());
+    assert!(stderr().is_ok());
 }
 
 fn main() {
     #[cfg(llmlang_uninstrumented_syscalls)]
-    if std::env::args().nth(1).as_deref() == Some("--stdio") {
-        check_stdio();
-        return;
+    match std::env::args().nth(1).as_deref() {
+        Some("--stdio") => {
+            check_stdio();
+            return;
+        }
+        Some("--invalid-stdin") => {
+            assert_eq!(stdin().err(), Some(InvalidAccess));
+            return;
+        }
+        Some("--invalid-stdout") => {
+            assert_eq!(stdout().err(), Some(InvalidAccess));
+            return;
+        }
+        Some("--invalid-stderr") => {
+            assert_eq!(stderr().err(), Some(InvalidAccess));
+            return;
+        }
+        _ => (),
     }
     let path = b"data-\xff";
     #[cfg(not(llmlang_uninstrumented_syscalls))]

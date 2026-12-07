@@ -270,12 +270,9 @@ absolute package paths on the server filesystem.
 1. Read the example's `manifest.json`. Use the exact listed package
    versions from the [package inventory](../packages/README.md).
 2. Call `import_package` with each dependency's absolute directory path
-   in dependency order. Stdlib 0.9.4 in `draft/packages/stdlib` requires
-   builtin 0.4.0 and syscalls v6.12-7 — those two packages are stdlib's
-   own backend dependencies, and caller
-   code uses `stdlib::io`, never the raw syscalls. The stdlib-backed
-   examples (echo, calculator, balance transfer) are authored in edition
-   2.5.8.1.1 and pin exactly these packages.
+   in dependency order. Stdlib 0.9.5 in `draft/packages/stdlib` depends on
+   builtin 0.4.0 and syscalls v6.12-7. Hello World, Echo, Calculator, and
+   Balance Transfer use `stdlib::io` in edition 2.5.8.1.1.
 3. Import the example directory and use its returned `snapshot_id` as the
    `snapshot_id` argument to `build_package`. Set `target` to
    `linux-x86_64`.
@@ -285,7 +282,7 @@ absolute package paths on the server filesystem.
 
 | Examples | Package path |
 | --- | --- |
-| Hello World through the built-in write interface | `draft/examples/0001-hello-world` |
+| Hello World through `stdlib::io` | `draft/examples/0001-hello-world` |
 | [Echo command-line arguments](../examples/0002-echo/README.md) | `draft/examples/0002-echo` |
 | [Balance Transfer](../examples/0010-balance-transfer/README.md) | `draft/examples/0010-balance-transfer` |
 | Hello World through the Linux write interface | `draft/examples/0009-syscall-hello-world` |

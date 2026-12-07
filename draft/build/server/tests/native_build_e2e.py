@@ -518,15 +518,15 @@ fn check_f32() {
     assert read_package(package) == original
 
 
-def check_native_edits(client, snapshot, main, before, callee):
+def check_native_edits(client, snapshot, main, before, callees):
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
     workspace_id = workspace["workspace_id"]
     uri = f"llmlang://workspace/{workspace_id}/object/functions/{main['implHash']}"
     original = read_object(client, uri)
-    dependency, pin = next(iter(json.loads(before["manifest.json"])["dependencies"].items()))
+    pin = json.loads(before["manifest.json"])["dependencies"]["stdlib"]
     old_version = json.loads(before["package.json"])["selection"]["version"]
-    set_version = {"op": "set_version", "version": "0.3.0", "expected_version": old_version}
-    unpin = {"op": "unpin_dependency", "name": dependency, "expected_version": pin}
+    set_version = {"op": "set_version", "version": "native-edit-check", "expected_version": old_version}
+    unpin = {"op": "unpin_dependency", "name": "stdlib", "expected_version": pin}
     request = apply_request(workspace_id, 0, "native-edit", [set_version, unpin])
     rejected = client.call("apply_change_set", request, succeeds=False)
     assert "no interface" in rejected["message"], rejected
@@ -534,10 +534,10 @@ def check_native_edits(client, snapshot, main, before, callee):
     assert read_object(client, uri) == original
 
     revised = client.call("apply_change_set", {**request, "operations": [set_version]})
-    assert revised["revision"] == 1 and revised["version"] == "0.3.0", revised
+    assert revised["revision"] == 1 and revised["version"] == "native-edit-check", revised
     assert {link["uri"].rsplit("/", 1)[-1].replace("%3A", ":")
             for link in read_object(client, uri)["outgoing"]
-            if link["relation"] == "Callee"} == {callee}
+            if link["relation"] == "Callee"} == callees
     assert read_object(
         client, f"llmlang://snapshot/{snapshot}/object/functions/{main['implHash']}",
     )["row"] == original["row"]
@@ -546,11 +546,18 @@ def check_native_edits(client, snapshot, main, before, callee):
     request = {**scope(revised), "run_process_cases": True}
     verification = client.call("verify_workspace", request)["report"]["report"]
     assert verification["status"] == "TESTED_WITH_ASSUMPTIONS", verification
-    boundary, = verification["primitive_boundaries"]
-    assert boundary["primitive"] == "builtin__write_utf8" and boundary["status"] == "ASSUMED", boundary
-    assert any(call["caller_impl_hash"] == main["implHash"]
-               and call["callee_impl_hash"] == boundary["implementation_hash"]
-               for call in boundary["calls"]), boundary
+    primitives = {row["primitive"] for row in verification["primitive_boundaries"]
+                  if row["status"] == "ASSUMED"}
+    assert "builtin__syscall" in primitives and "builtin__write_utf8" not in primitives, primitives
+    syscalls = {row["syscall_contract"]["entry"]["syscall"]: row
+                for row in verification["syscall_boundaries"] if row["status"] == "ASSUMED"}
+    assert {"fcntl", "write"} <= syscalls.keys(), syscalls
+    for syscall in ("fcntl", "write"):
+        boundary = syscalls[syscall]
+        assert boundary["calls"], boundary
+        assert all(call["caller_impl_hash"] != main["implHash"]
+                   and call["callee_impl_hash"] == boundary["implementation_hash"]
+                   for call in boundary["calls"]), boundary
     committed = client.call("commit_workspace", request)
     assert Path(committed["package_path"], "functions.dump").is_file()
     package = Path(committed["package_path"])
@@ -756,7 +763,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -805,6 +812,24 @@ def check_linux_io_constants(client):
     return imported["version"], syscall_rows
 
 
+def check_stdio_fixture(executable):
+    for payload in (bytes(range(256)) * 137, b""):
+        result = subprocess.run([executable, "--stdio"], input=payload, capture_output=True, timeout=10)
+        assert (result.returncode, result.stdout, result.stderr) == (0, payload, b"diagnostic\n"), result
+
+    read_end, write_end = os.pipe()
+    path_only = os.open("/dev/null", os.O_PATH)
+    try:
+        cases = (("stdin", write_end), ("stdout", read_end), ("stderr", read_end), ("stdin", path_only))
+        for name, descriptor in cases:
+            result = subprocess.run([executable, f"--invalid-{name}"], **{name: descriptor}, timeout=10)
+            assert result.returncode == 0, (name, result)
+    finally:
+        os.close(read_end)
+        os.close(write_end)
+        os.close(path_only)
+
+
 def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdlib"):
     package_enums = bool(json.loads((package / "constants.json").read_text()))
     syscalls_pin, syscall_constants = check_linux_io_constants(client) if package_enums else (None, ())
@@ -812,7 +837,7 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
     built = client.call("build_package", {
         "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
     })
-    names = ("open", "stdin", "stdout", "read", "write", "seek", "close", "read_exact", "write_all")
+    names = ("open", "stdin", "stdout", "stderr", "read", "write", "seek", "close", "read_exact", "write_all")
     assert set(built["exports"]) == STDLIB_SOURCE_EXPORTS | {"stdlib.io." + name for name in names}
     exports = {name: built["exports"]["stdlib.io." + name] for name in names}
     source = capture.read_text()
@@ -855,7 +880,11 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
     run_timing.scenario(check_stdlib_source, Path(built["artifact"]), built["exports"], work)
     os.mkfifo(work / "fifo")
     harness = work / "stdlib_io.rs"
-    imports = [f"use llmlang_native::{symbol} as {name};" for name, symbol in exports.items()]
+    imports = []
+    for name, symbol in exports.items():
+        if name in {"stdin", "stdout", "stderr"}:
+            imports.append("#[cfg(llmlang_uninstrumented_syscalls)]")
+        imports.append(f"use llmlang_native::{symbol} as {name};")
     imports.extend(f"use llmlang_native::{item} as {name};" for name, item in aliases.items())
     fixture = Path(__file__).with_name("fixtures") / "stdlib_io.rs"
     harness.write_text("\n".join(imports) + "\n" + fixture.read_text())
@@ -869,9 +898,7 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
                     "-o", executable], check=True, timeout=40)
     subprocess.run([executable], cwd=work, umask=0o027, preexec_fn=limit_file_size, check=True, timeout=10)
 
-    piped = bytes(range(256)) * 137
-    assert execute(executable, "--stdio", data=piped) == (0, piped)
-    assert execute(executable, "--stdio", data=b"") == (0, b"")
+    run_timing.scenario(check_stdio_fixture, executable)
 
     optimized = client.call("build_package", {
         "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "optimize": True,
@@ -887,7 +914,7 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
     subprocess.run([executable], cwd=optimized_work, umask=0o027, preexec_fn=limit_file_size,
                    check=True, timeout=10)
 
-    assert execute(executable, "--stdio", data=piped) == (0, piped)
+    run_timing.scenario(check_stdio_fixture, executable)
 
     # Recompile the same generated source with only the raw syscall boundary
     # replaced to exercise deterministic kernel outcomes.
@@ -1396,12 +1423,18 @@ def exercise(executable, directory, qemu=None, suite="all"):
         calculator = EXAMPLES / "0003-calculator"
         syscall_hello = EXAMPLES / "0009-syscall-hello-world"
         balance_transfer = EXAMPLES / "0010-balance-transfer"
+        stdlib_io_syscalls = {
+            hello: {"close", "fcntl", "write"},
+            echo_args: {"close", "fcntl", "write"},
+            calculator: {"close", "fcntl", "read", "write"},
+            balance_transfer: {"close", "fcntl", "write"},
+        }
         programs = sorted(EXAMPLES.glob("000[4-8]-syscall-*"))
         assert len(programs) == 5
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         run_timing.scenario(check_libm, client, directory, qemu)
-        # Stdlib 0.9.4 resolves its Linux backend through the merged syscalls
+        # Stdlib 0.9.5 resolves its Linux backend through the merged syscalls
         # package, which the import loop below registers right before stdlib.
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
@@ -1431,7 +1464,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert "debug_artifact" not in build, build
             else:
                 freestanding = package.name in {
-                    "0006-syscall-pipe-poll", "0008-syscall-tcp-echo", "0009-syscall-hello-world",
+                    "0001-hello-world", "0006-syscall-pipe-poll", "0008-syscall-tcp-echo", "0009-syscall-hello-world",
                 }
                 assert ("#![no_std]" in generated_source) == freestanding, package
                 run_timing.scenario(check_executable, artifact, Path(build["debug_artifact"]), freestanding)
@@ -1499,7 +1532,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
 
             if package == stdlib:
                 assert artifact.suffix == ".rlib"
-                # Stdlib 0.9.4 carries real LLMLang sources: its rlib compiles
+                # Stdlib 0.9.5 carries real LLMLang sources: its rlib compiles
                 # the io wrappers and reaches builtin helpers, unlike the
                 # retired 0.6.4 passthrough archive. The deep generated-source,
                 # fault-injection, and consumer checks run in
@@ -1515,7 +1548,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
             assert (main_binding["arch"], main_binding["os"]) == ("", "")
             assert selected_exports(before) == {f"{package.name}.main": main["implHash"]}
             body = main["canonicalBody"]
-            assert isinstance(body, str) and body.startswith("{") and body.endswith("}")
+            assert isinstance(body, str) and body.strip().startswith("{") and body.strip().endswith("}")
             assert "builtin__" not in body
             assert "typedSignature" not in main
             signatures = json.loads((package / "function_signatures.json").read_bytes())
@@ -1545,23 +1578,29 @@ def exercise(executable, directory, qemu=None, suite="all"):
             source_calls = {name for name, impl in source_exports.items()
                             if name not in builtin_exports and impl in callee_pins}
             assert source_calls == {
-                f"builtin.{name}" for name in re.findall(r"\bbuiltin::(\w+)\(", body)
+                f"builtin.{name}" for name in re.findall(r"\bbuiltin\s*::\s*(\w+)\s*\(", body)
                 if f"builtin.{name}" not in builtin_exports
             }, (package, source_calls)
             stdlib_calls = {name for name, impl in stdlib_exports.items() if impl in callee_pins}
-            assert stdlib_calls == {f"stdlib.{name}" for name in re.findall(r"\bstdlib::(\w+)\(", body)}
+            assert stdlib_calls == {
+                re.sub(r"\s*::\s*", ".", name)
+                for name in re.findall(r"\bstdlib(?:\s*::\s*\w+)+(?=\s*\()", body)
+            }, (package, stdlib_calls)
             local_calls = callee_pins & functions.keys()
             assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(stdlib_calls) + len(local_calls)
                     == len(callee_pins)), (package, obligations)
             reachable_linux = linux_calls
+            if package in stdlib_io_syscalls:
+                assert not linux_calls and "builtin.write" not in builtin_calls, package
+                assert "syscalls" not in manifest["dependencies"], package
+                assert {"stdlib.io.stdout", "stdlib.io.write_all"} <= stdlib_calls, package
+                reachable_linux = stdlib_io_syscalls[package]
             assert generated == reachable_linux, (package, generated, reachable_linux)
             expected_builtin = builtin_calls | ({"builtin.syscall"} if reachable_linux else set())
             assert reachable_builtin == expected_builtin, (package, reachable_builtin, expected_builtin)
             payload = bytes(range(256)) * 83 + b"\x00\xff"
             if package == hello:
-                assert callee_pins == {builtin_exports["builtin.write"]}
-                check_native_edits(client, imported["snapshot_id"], main, before,
-                                   builtin_exports["builtin.write"])
+                check_native_edits(client, imported["snapshot_id"], main, before, callee_pins)
             elif package == syscall_hello:
                 assert callee_pins == {linux_exports["syscalls.write"], source_exports["builtin.len"]}
                 run_timing.scenario(check_syscall_contracts, client, syscall_snapshot, imported["snapshot_id"], main, linux_exports)
@@ -1577,17 +1616,16 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 finally:
                     os.close(write_end)
             elif package == echo_args:
-                assert linux_calls == {"write"}
-                assert source_calls == {"builtin.join", "builtin.push", "builtin.len"}
+                assert source_calls == {"builtin.join", "builtin.push"}
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
             elif package == calculator:
-                assert linux_calls == {"read", "write"} and len(local_calls) == 4
+                assert {"stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stderr"} <= stdlib_calls
+                assert len(local_calls) == 4
                 run_timing.scenario(check_calculator, artifact)
             elif package == balance_transfer:
-                assert builtin_calls == {"builtin.write"}
-                assert stdlib_calls == {"stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.and_then"}
-                assert not linux_calls
+                assert {"stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.and_then",
+                        "stdlib.io.stderr"} <= stdlib_calls
                 assert len(local_calls) == 3 and main["implHash"] not in local_calls
                 run_timing.scenario(check_balance_transfer, artifact)
             elif package.name == "0004-syscall-echo":

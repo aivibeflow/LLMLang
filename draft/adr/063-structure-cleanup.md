@@ -38,7 +38,7 @@ Automatic cleanup is synchronous and has no ordinary failure result. An explicit
 ### Linux file descriptor ownership
 
 The selected `linux_file_descriptor` profile ties the owner to the recorded
-Linux x86-64 `openat` and `close` boundaries. The native compiler checks the
+Linux x86-64 `openat`, `fcntl(F_DUPFD_CLOEXEC)`, and `close` boundaries. The native compiler checks the
 selected wrapper implementation and its selected raw syscall primitive
 against the syscall registry. A numeric descriptor in ordinary code is
 copyable. The exact record owns the affine capability and moves it with its
@@ -48,7 +48,7 @@ to generated code for the declaring package. The other fields are accessible
 inside that package. An arbitrary scalar or C aggregate cannot initialize a
 live owner. The existing C ABI by-value checks exclude noncopyable records.
 
-- `resource::acquire(record::pkg::Resource { ... }, unsafe { linux::syscalls::openat(...) })` supplies all ordinary initializers and omits the resource field. The compiler evaluates the other initializers before the syscall. On a nonnegative result, it creates exactly one live owner. A negative result is returned as `Err(I64)`, with no owner.
+- `resource::acquire(record::pkg::Resource { ... }, unsafe { syscalls::openat(...) })` supplies all ordinary initializers and omits the resource field. Acquisition also accepts `syscalls::fcntl(fd, 1030u32, 3u64)` in the unsafe block, with a literal descriptor 0, 1, or 2. This fixed command duplicates the descriptor with close-on-exec. The compiler evaluates the other initializers before the syscall. On a nonnegative result, it creates exactly one live owner. A negative result is returned as `Err(I64)`, with no owner.
 - `resource::get(&owner)` borrows the owner and returns a copy of the numeric descriptor. The copy conveys neither ownership nor authority to release the descriptor. Unsafe code that invokes descriptor operations is responsible for preserving the owner's contract.
 - `resource::release(&mut owner, |fd| unsafe { linux::syscalls::close(fd) })` requires exclusive access and the authority of the declaring package. The compiler validates that the closure calls the exact close boundary on its own parameter. It clears the stored ownership state before invoking that call. An already empty owner returns zero and performs no syscall.
 
@@ -61,8 +61,8 @@ close, including when a close reports an error.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Live: Recorded openat succeeds
-    [*] --> [*]: Recorded openat fails
+    [*] --> Live: Recorded acquisition succeeds
+    [*] --> [*]: Recorded acquisition fails
     Live --> Live: Move owner or read descriptor
     Live --> Empty: Take descriptor and attempt recorded close
     Empty --> [*]: Drop without another close

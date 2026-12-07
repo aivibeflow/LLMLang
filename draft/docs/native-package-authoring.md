@@ -25,7 +25,7 @@ verifier executables and daemon startup.
    verification tool takes the same `workspace_id` and `expected_revision`.
 2. Call `import_package` with the absolute path of each dependency on the
    server filesystem, dependencies first. `draft/packages/builtin` needs no
-   imports of its own. Stdlib `0.9.4` in `draft/packages/stdlib` resolves its
+   imports of its own. Stdlib `0.9.5` in `draft/packages/stdlib` resolves its
    Linux backend through `syscalls`, so import `draft/packages/builtin`,
    then `draft/packages/syscalls`, then `draft/packages/stdlib`.
    The result carries the selected `version`; use that exact string in the pin.
@@ -104,153 +104,45 @@ lost responses and conflicts.
 
 ## Typical file I/O: stdlib::io
 
-Standard streams and regular files share one dedicated interface — do not
-reach for `syscalls` for either.
+Use `stdlib::io::stdin()`, `stdout()`, or `stderr()` to obtain an owned
+`File` for a standard stream. The handle works with pipes, terminals, and
+file redirections. Calls to `read` and `write` borrow the handle, while
+`close` consumes it. Scope exit also closes the handle. On Linux, each
+handle owns a duplicate of the process descriptor, so its cleanup preserves
+the standard stream for later callers.
 
-- **Standard input, standard output, and standard error.** Open the stream
-  as a file: call `stdlib::io::open` with the byte path `b"/dev/stdout"`,
-  `b"/dev/stderr"`, or `b"/dev/stdin"` and an options record —
-  `record::stdlib::OpenOptions { access: constant::stdlib::FileAccess::WriteOnly, creation: constant::stdlib::FileCreation::OpenExisting, truncate: false, append: false }`
-  for the output streams,
-  `record::stdlib::OpenOptions { access: constant::stdlib::FileAccess::ReadOnly, ... }`
-  for the input stream. Write with `write_all` or read with `read_exact`,
-  then dispose the stream with `stdlib::io::close`. The dispose closes the
-  descriptor and consumes the `File` owner on either outcome, so every
-  write and read must happen before it.
-- **Regular files.** Pin `stdlib` and call `stdlib::io::open`, `read`,
-  `write`, `seek`, `close`, `read_exact`, and `write_all` through the
-  `stdlib::io` namespace. `open` takes a borrowed byte path and a
-  `record::stdlib::OpenOptions` record with `access`, `creation`,
-  `truncate`, and `append`;
-  `read` returns `ReadOutcome` (`Bytes`, `Eof`, or `EmptyRequest`); a
-  failed compound operation returns `TransferError` with the portable
-  `IoError` in `cause` and the completed byte count in `transferred`;
-  `close` consumes the `File` owner on either outcome. Match enum variants
-  with paths such as `constant::stdlib::ReadOutcome::Bytes(count)`.
-  [The standard library](../packages/stdlib/README.md#synchronous-file-io)
-  and [ADR-060](../adr/060-stdlib-io-sync-files.md) define the interface.
-
-The following `main` writes a line to each output stream and echoes four
-bytes from the input stream. The body is recorded verbatim from a verified
-live exercise against stdlib `0.9.1` — it passed `verify_workspace` (status
-`ASSUMPTIONS_RECORDED`), committed as package `stdiostream` version `3`,
-built for `linux-x86_64`, and ran with standard output and standard error
-redirected to separate files. With standard input attached to a regular
-file the process exited `0`, the output files contained the two lines, and
-the echoed bytes landed in the standard-output file. With standard input
-piped from another process the run stopped at arm 7 — the piped-stream
-open is rejected, as the boundary below records.
+[Hello World](../examples/0001-hello-world/README.md) writes its greeting
+with `write_all`, which handles partial writes and retries interruption.
 
 ```text
 {
-    let out_options = record::stdlib::OpenOptions { access: constant::stdlib::FileAccess::WriteOnly, creation: constant::stdlib::FileCreation::OpenExisting, truncate: false, append: false };
-    let mut out = match stdlib::io::open(b"/dev/stdout", out_options) {
+    let mut output = match stdlib::io::stdout() {
         Ok(file) => file,
         Err(_) => return 1,
     };
-    match stdlib::io::write_all(&mut out, &b"iostream ok\n"[..]) {
-        Ok(_) => (),
-        Err(_) => return 2,
+    match stdlib::io::write_all(&mut output, &b"Hello, world!\n"[..]) {
+        Ok(()) => 0,
+        Err(_) => 1,
     }
-    match stdlib::io::close(out) {
-        Ok(()) => (),
-        Err(_) => return 3,
-    }
-    let err_options = record::stdlib::OpenOptions { access: constant::stdlib::FileAccess::WriteOnly, creation: constant::stdlib::FileCreation::OpenExisting, truncate: false, append: false };
-    let mut err = match stdlib::io::open(b"/dev/stderr", err_options) {
-        Ok(file) => file,
-        Err(_) => return 4,
-    };
-    match stdlib::io::write_all(&mut err, &b"stderr ok\n"[..]) {
-        Ok(_) => (),
-        Err(_) => return 5,
-    }
-    match stdlib::io::close(err) {
-        Ok(()) => (),
-        Err(_) => return 6,
-    }
-    let in_options = record::stdlib::OpenOptions { access: constant::stdlib::FileAccess::ReadOnly, creation: constant::stdlib::FileCreation::OpenExisting, truncate: false, append: false };
-    let mut input = match stdlib::io::open(b"/dev/stdin", in_options) {
-        Ok(file) => file,
-        Err(_) => return 7,
-    };
-    let mut buf = [0u8; 4];
-    match stdlib::io::read_exact(&mut input, &mut buf) {
-        Ok(()) => (),
-        Err(_) => return 8,
-    }
-    match stdlib::io::close(input) {
-        Ok(()) => (),
-        Err(_) => return 9,
-    }
-    let echo_options = record::stdlib::OpenOptions { access: constant::stdlib::FileAccess::WriteOnly, creation: constant::stdlib::FileCreation::OpenExisting, truncate: false, append: false };
-    let mut echo = match stdlib::io::open(b"/dev/stdout", echo_options) {
-        Ok(file) => file,
-        Err(_) => return 10,
-    };
-    match stdlib::io::write_all(&mut echo, &buf[..]) {
-        Ok(_) => (),
-        Err(_) => return 11,
-    }
-    match stdlib::io::close(echo) {
-        Ok(()) => (),
-        Err(_) => return 12,
-    }
-    0
 }
 ```
 
-The same live exercise fixed the boundary of the standard-stream open.
-The exercise ran the walkthrough package above and a probe package whose
-failing-open arms map each `IoError` variant to a distinct exit code, so
-each scenario reports the exact rejection (*observed* on stdlib `0.9.1`):
+[Calculator](../examples/0003-calculator/README.md) reads standard input
+in chunks using `read` and matches `ReadOutcome::Bytes(count)`, `Eof`, and
+`EmptyRequest`. It writes results to `stdout()` and diagnostics to `stderr()`.
+Match the variants with paths such as `constant::stdlib::ReadOutcome::Bytes(count)`.
 
-- The stream entry must resolve to a regular file. With standard output,
-  standard error, and standard input attached to regular files the process
-  exited `0`. The rejected attachments all report
-  `IoError::NotRegularFile` from `stdlib::io::open`: standard input piped
-  from another process (the walkthrough run stopped at arm 7; the probe's
-  stdin-open arm named `NotRegularFile`), standard output redirected to a
-  FIFO (probe stdout-open arm `NotRegularFile`, walkthrough arm 1),
-  standard output attached to a pty, and standard input attached to a pty.
-- A reopened `b"/dev/stdout"` starts at offset zero like any fresh open:
-  in the live run the echoed bytes overwrote the beginning of the output
-  file rather than appending after the first write.
-- The `NotRegularFile` boundary is enforced by the `stdlib` `0.9.4` wrapper
-  itself. Its `stdlib::io::open` resolves through raw `syscalls` calls
-  (`openat`, `read`, `write`, `lseek`, `close`, `fstat`, `stat` — verified
-  from the package dumps), whose `openat` performs no regular-file check;
-  the wrapper adds its own check and rejects every non-regular entry with
-  `IoError::NotRegularFile`, the same observable boundary the retired
-  `stdlib` `0.6.4` archive exposed through the `builtin.file_*` interfaces.
+Use `stdlib::io::open` for regular files. It takes a byte path and a
+`record::stdlib::OpenOptions` record with `access`, `creation`, `truncate`,
+and `append`. `read_exact` and `write_all` report an error as a `TransferError`
+with the portable `IoError` in `cause` and the completed byte count in
+`transferred`. [ADR-060](../adr/060-stdlib-io-sync-files.md)
 
-The older checked-in examples (0001) write standard output through the
-legacy `builtin.write` interface; new packages use the `stdlib::io` path
-above.
-
-Pin `stdlib` `0.9.4` for file I/O. Its Linux backend is implemented over
-`syscalls`, which is stdlib's own dependency alongside `builtin` — import
-`builtin`, then `syscalls`, then `stdlib`, and pin the exact imported
-versions in the manifest; pin `syscalls` as well when the package calls it
-directly. Caller code still uses `stdlib::io` and never the raw syscalls.
-The checked-in [Balance Transfer](../examples/0010-balance-transfer/README.md)
-pins exactly this stdlib; the
-[Calculator](../examples/0003-calculator/README.md) additionally pins
-`syscalls` directly because its own `main` reads standard input
-through raw syscalls. Older editions pinned the retired legacy archive
-`stdlib` `0.6.4`, whose only dependency was `builtin`; that archive and
-its builtin-`file_*` backend are gone from the repository and remain
-recoverable from Git history.
-
-`syscalls` is the advanced escape hatch, not the teaching path.
-Reach for it when a program needs a syscall the standard interfaces do not
-wrap, manual interruption (`EINTR`) handling, or signal-adjacent ABI work:
-it exposes raw descriptors, negative-errno returns, and per-call retry
-responsibility. The native runtime prelude (unqualified type aliases and
-`EINTR`/flag constants) and the checked-in
-[syscall programs](../examples/README.md#linux-syscall-program-packages)
-belong to that advanced path. [Native examples](../examples/README.md#native-package-example)
-catalog both styles.
+Import `builtin`, `syscalls`, and `stdlib` in that order. Pin `stdlib` at
+`0.9.5` in the consumer and pin `builtin` when its interfaces are used
+directly. The Linux backend is implemented in LLMLang over the `syscalls`
+package. The [syscall examples](../examples/README.md#linux-syscall-program-packages)
+show direct access to the Linux ABI.
 
 ## Replacing an implementation (replace-by-id)
 

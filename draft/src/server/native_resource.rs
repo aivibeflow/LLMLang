@@ -39,7 +39,7 @@ impl Operation {
         };
         if !valid_arguments {
             return Err(validation(
-                "resource acquisition requires a record and direct unsafe openat or F_DUPFD_CLOEXEC for stdin or stdout. Resource release requires a closure that directly closes its only parameter",
+                "resource acquisition requires a record and direct unsafe openat or F_DUPFD_CLOEXEC for stdin, stdout, or stderr. Resource release requires a closure that directly closes its only parameter",
             ));
         }
         Ok(())
@@ -54,7 +54,7 @@ impl Operation {
             let mut args = call.args.iter();
             match (args.next(), args.next(), args.next(), args.next()) {
                 (Some(fd), Some(command), Some(minimum), None)
-                    if matches!(Self::integer_literal(fd), Some(0 | 1))
+                    if matches!(Self::integer_literal(fd), Some(0..=2))
                         && Self::integer_literal(command) == Some(u64::from(F_DUPFD_CLOEXEC))
                         && Self::integer_literal(minimum) == Some(3) => {}
                 _ => return None,

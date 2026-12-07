@@ -1256,13 +1256,21 @@ impl Server {
                         }));
                     }
                 }
+                // A behavioral proof can depend on cleanup in its callees.
+                let mut cleanup_scope = BTreeSet::new();
+                let mut pending = obligations.keys().copied().collect::<Vec<_>>();
+                while let Some(hash) = pending.pop() {
+                    if cleanup_scope.insert(hash) {
+                        pending.extend(edges.get(hash).into_iter().flatten().copied());
+                    }
+                }
                 let mut modeled = Vec::new();
                 let mut modeled_calls = BTreeMap::<&str, BTreeSet<(String, String)>>::new();
                 for &hash in &checked {
                     let checks = verification_report::structure_checks(
                         package, hash, &rules_by_contract,
                     )?;
-                    if !obligations.is_empty() || !checks.is_empty() {
+                    if cleanup_scope.contains(hash) || !checks.is_empty() {
                         let row = &package.tables["functions"][hash];
                         let signature = package.function_signature(row).map_err(validation)?;
                         let mut records = native_record::Reachable::default();

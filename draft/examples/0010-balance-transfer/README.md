@@ -3,9 +3,9 @@
 This SPG package implements [Task 0010](../../../examples/0010-balance-transfer.md)
 in LLMLang `2.5.8.1.1`.
 The program body is stored as `canonicalBody` in [functions.json](functions.json).
-The package exports `main(args: LaunchArgs) -> ExitStatus` and pins
-`builtin` version `0.4.0` for writing the report and diagnostics.
-It uses `stdlib` version `0.9.4` for input validation and option handling.
+The package exports `main(args: LaunchArgs) -> ExitStatus`. It uses
+`stdlib` version `0.9.5` for input validation, option handling, and writing
+reports and diagnostics through `stdlib::io`.
 
 ## Build and run
 
@@ -47,7 +47,7 @@ flowchart LR
 | R-0010-01 | Parse exactly three ASCII decimal arguments with checked accumulation and require a positive amount. |
 | R-0010-02 and R-0010-03 | Prepare both balances and the journal entry, then reconcile the debit and credit before selecting the new state. |
 | R-0010-04 | Return the initial state on failed subtraction or addition, in that order. |
-| R-0010-05 | Report the selected state via `builtin.write` and propagate a report write failure as status 2. |
+| R-0010-05 | Report the selected state through `stdlib::io::stdout()` and `stdlib::io::write_all` and propagate a report write failure as status 2. |
 
 The [formal contracts](contract_rules.json) cover the resulting balances,
 the journal reconciliation, conservation over mathematical integers, and
