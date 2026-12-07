@@ -4,11 +4,11 @@ import os
 from pathlib import Path
 import subprocess
 
-from mcp_e2e import apply_request, local, scope, server
-from stdlib_io_packages import FIRST_BYTE, first_byte_declarations, owned_c_string_body
+from mcp_e2e import DRAFT, apply_request, local, scope, server
+from stdlib_io_packages import (
+    COPY_BYTES_BODY, FIRST_BYTE, c_string_declarations, copy_bytes_declarations, first_byte_declarations,
+)
 
-
-COPY = owned_c_string_body("owned_c_string::first_byte")
 
 HARNESS = """
 use std::alloc::{GlobalAlloc, Layout, System};
@@ -115,15 +115,22 @@ fn main() {
 
 
 def check_first_byte_rejections(client):
-    for name, body in (
-        ("wrong_byte", FIRST_BYTE.replace("== needle", "!= needle")),
-        ("wrong_position", FIRST_BYTE.replace("Some(index)", "Some(index + 1)")),
-        ("skipped_byte", FIRST_BYTE.replace("index = index + 1", "index = index + 2")),
-    ):
+    candidates = [
+        (name, first_byte_declarations(name, body))
+        for name, body in (
+            ("wrong_byte", FIRST_BYTE.replace("== needle", "!= needle")),
+            ("wrong_position", FIRST_BYTE.replace("Some(index)", "Some(index + 1)")),
+            ("skipped_byte", FIRST_BYTE.replace("index = index + 1", "index = index + 2")),
+        )
+    ]
+    candidates.append(("wrong_copy", copy_bytes_declarations(
+        COPY_BYTES_BODY.replace("output, *byte", "output, 1u8"), package_name="wrong_copy",
+    )))
+    for name, operations in candidates:
         workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
         declarations = [
             {"op": "set_version", "version": "1", "expected_version": None},
-            *first_byte_declarations(name, body),
+            *operations,
         ]
         applied = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], 0, name, declarations,
@@ -141,14 +148,18 @@ def check_owned_c_string(executable, root):
     plain = local("plain")
     with server(executable, root / "owned-c-string-author") as client:
         check_first_byte_rejections(client)
+        builtin = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
         workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
         declarations = [
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
             *first_byte_declarations(name),
+            *copy_bytes_declarations(package_name=name),
+            *c_string_declarations(name),
+            {"op": "pin_dependency", "name": "builtin", "version": builtin["version"],
+             "expected_version": None},
         ]
         for symbol, signature, body in (
-            ("from_bytes", "(input: ByteSlice) -> CStringResult", COPY),
             ("bad_index", "() -> CStringResult", """{
                 let mut buffer: Allocation<U8> = allocation::values(2);
                 let _ = allocation::push(&mut buffer, 0u8);
@@ -175,11 +186,14 @@ def check_owned_c_string(executable, root):
         verification = client.call("verify_workspace", scope(applied))["report"]
         assert verification["ok"], verification
         checked = verification["report"]["sequence_checks"]
-        assert {"body_conformance", "public_refinement", "call_refinement"} == {
-            rule["kind"] for rule in checked
-        } and all(rule["status"] == "VERIFIED" for rule in checked), checked
+        for predicate in ("first_byte(bytes, needle)", "appends_bytes_within_capacity(output, input)"):
+            evidence = [rule for rule in checked if rule["predicate"] == predicate]
+            assert {"body_conformance", "public_refinement", "call_refinement"} == {
+                rule["kind"] for rule in evidence
+            } and all(rule["status"] == "VERIFIED" for rule in evidence), evidence
         snapshot = client.call("commit_workspace", scope(applied))
     with server(executable, root / "owned-c-string-fresh") as client:
+        client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
         imported = client.call("import_package", {"path": snapshot["package_path"]})
         assert imported["snapshot_id"] == snapshot["snapshot_id"]
         for optimize in (False, True):
@@ -190,7 +204,7 @@ def check_owned_c_string(executable, root):
             source = root / "check_owned_c_string.rs"
             probe = root / f"check_owned_c_string_{optimize}"
             exports = built["exports"]
-            body = HARNESS.replace("COPY", exports[f"{name}.from_bytes"])
+            body = HARNESS.replace("COPY", exports[f"{name}.cstring_from_bytes"])
             body = body.replace("BAD_INDEX", exports[f"{name}.bad_index"])
             body = body.replace("BAD_TERMINATOR", exports[f"{name}.bad_terminator"])
             source.write_text(body, encoding="utf-8")

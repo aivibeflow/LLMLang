@@ -228,7 +228,7 @@ COPY_BYTES_BODY = """{
 }"""
 
 
-def copy_bytes_declarations(body=COPY_BYTES_BODY):
+def copy_bytes_declarations(body=COPY_BYTES_BODY, *, package_name="stdlib"):
     contract = {"local": "copy_bytes_contract"}
     return [
         {"op": "put_contract", "id": "copy_bytes_contract", "rules": [{
@@ -237,7 +237,7 @@ def copy_bytes_declarations(body=COPY_BYTES_BODY):
         {"op": "put_function", "id": "copy_bytes",
          "signature": '(output: "&mut Allocation<U8>", input: Sequence<U8>) -> Bool',
          "canonical_body": body, "provided_contract": contract},
-        {"op": "put_interface", "id": "copy_bytes_api", "name": "stdlib.append_bytes",
+        {"op": "put_interface", "id": "copy_bytes_api", "name": f"{package_name}.append_bytes",
          "public_contract": contract},
         {"op": "bind", "interface": {"local": "copy_bytes_api"},
          "implementation": {"local": "copy_bytes"}, "expected_implementation": None},
@@ -475,20 +475,32 @@ def first_byte_declarations(name, body=FIRST_BYTE):
 OWNED_C_STRING_BODY = """{
     let mut buffer: Allocation<U8> = allocation::values(slice::len(input) + 1);
     let nul_position = @first_byte@(input, 0u8);
-    for index in 0..slice::len(input) {
-        let _ = allocation::push(&mut buffer, input[index]);
-    }
+    if !@append_bytes@(&mut buffer, input) { builtin::trap(); }
     match nul_position {
         Some(position) => c_string::nul_error(buffer, position),
         None => {
-            let _ = allocation::push(&mut buffer, 0u8);
+            if !@append_bytes@(&mut buffer, &[0u8]) { builtin::trap(); }
             c_string::from_terminated(buffer)
         }
     }
 }"""
 
-def owned_c_string_body(first_byte):
-    return OWNED_C_STRING_BODY.replace("@first_byte@", first_byte)
+def owned_c_string_body(package_name):
+    return (OWNED_C_STRING_BODY.replace("@first_byte@", f"{package_name}::first_byte")
+            .replace("@append_bytes@", f"{package_name}::append_bytes"))
+
+
+def c_string_declarations(package_name="stdlib"):
+    plain = {"local": "plain"}
+    return [
+        {"op": "put_function", "id": "cstring_from_bytes",
+         "signature": "(input: ByteSlice) -> CStringResult",
+         "canonical_body": owned_c_string_body(package_name), "provided_contract": plain},
+        {"op": "put_interface", "id": "cstring_from_bytes_api",
+         "name": f"{package_name}.cstring_from_bytes", "public_contract": plain},
+        {"op": "bind", "interface": {"local": "cstring_from_bytes_api"},
+         "implementation": {"local": "cstring_from_bytes"}, "expected_implementation": None},
+    ]
 
 
 # Kernel errors are returned as negative errno values. The common mapping is
@@ -533,8 +545,7 @@ def open_body():
     {{
         return Err(constant::stdlib::IoError::InvalidInput);
     }}
-    let input = path;
-    let native_path = match {owned_c_string_body("stdlib::first_byte")} {{
+    let native_path = match stdlib::cstring_from_bytes(path) {{
         Ok(path) => path,
         Err(_) => return Err(constant::stdlib::IoError::InvalidInput),
     }};
@@ -762,6 +773,7 @@ def operations():
         *value_declarations(),
         *position_declarations(),
         *first_byte_declarations("stdlib"),
+        *c_string_declarations(),
         *iter_declarations(),
         *iter_mut_declarations(),
         *zip_declarations(),
