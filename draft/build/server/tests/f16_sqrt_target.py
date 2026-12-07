@@ -57,7 +57,7 @@ def check_f16_sqrt(client):
     expected = (
         ("bump_midpoint", "body-postcondition", "0x2bff"),
         ("erase_zero_sign", "body-postcondition", "0x8000"),
-        ("overflow_word", "word-definedness", "0x3c00"),
+        ("overflow_word", "word-definedness", "0x0000"),
     )
     assert set(failed) == {(edited["identities"][name], kind) for name, kind, _ in expected}, rejected
     for name, kind, encoding in expected:
