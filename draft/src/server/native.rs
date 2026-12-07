@@ -276,7 +276,7 @@ pub(super) fn slice_len_is_intrinsic(version: &str, catalog: &Catalog) -> bool {
     collection_operation_is_intrinsic(SLICE_LEN, version, catalog)
 }
 
-fn collection_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {
+pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {
     version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && name.split_once("::").is_some_and(|(namespace, symbol)| {
             !catalog.values().any(|binding| {
@@ -285,7 +285,7 @@ fn collection_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalo
         })
 }
 
-const ITERATOR_FROM_FN: &str = "iterator::from_fn";
+pub(super) const ITERATOR_FROM_FN: &str = "iterator::from_fn";
 
 fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {

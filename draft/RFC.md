@@ -1145,7 +1145,11 @@ borrows the input sequence and yields references tied to that input.
 `iterator::from_fn(pull)` stores a synchronous zero-argument callable
 whose next invocation returns an option. Every iterator step invokes
 the callable once, including steps after `None`. An explicit
-`iterator.from_fn` interface binding has resolution priority.
+`iterator.from_fn` interface binding has resolution priority. The
+`enumerates_slice(value)` postcondition checks a counted shared cursor
+against its input slice. The verifier establishes its initial state and
+shows that each pull returns the current element and advances one index,
+or returns `None` with an exhausted cursor.
 
 The `first_observation(value, predicate)` postcondition for a counted slice
 traversal describes the actual callback trace. `Some(i)` requires ordered,

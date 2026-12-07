@@ -336,6 +336,9 @@ Each step calls `pull` exactly once. A pull callable can retain owned
 state between steps and controls what later steps do after `None`.
 For example, a closure can capture a shared sequence and the index of
 its next element. An explicit `iterator.from_fn` binding keeps resolution priority.
+The `enumerates_slice(value)` postcondition checks this counted cursor.
+It establishes a zero starting index, one sequential element per successful
+step, and repeated `None` with no state change after exhaustion.
 
 A package-owned mutable iterator could store its exclusive remaining slice
 and transfer the tail to the next iterator state on every step. Such a

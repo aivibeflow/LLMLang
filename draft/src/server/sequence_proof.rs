@@ -364,6 +364,41 @@ enum SliceLength {
     Builtin,
 }
 
+fn direct_callee(call: &syn::ExprCall, arity: usize) -> Result<String> {
+    let Expr::Path(function) = call.func.as_ref() else {
+        return Err(unsupported());
+    };
+    if !call.attrs.is_empty()
+        || !function.attrs.is_empty()
+        || function.qself.is_some()
+        || function.path.leading_colon.is_some()
+        || function
+            .path
+            .segments
+            .iter()
+            .any(|segment| !segment.arguments.is_empty())
+        || call.args.len() != arity
+    {
+        return Err(unsupported());
+    }
+    Ok(super::native::call_spelling(&function.path))
+}
+
+fn slice_length_operation(expr: &Expr, slice: &str) -> Result<SliceLength> {
+    let Expr::Call(call) = expr else {
+        return Err(unsupported());
+    };
+    let name = direct_callee(call, 1)?;
+    if !path_is(&call.args[0], slice) {
+        return Err(unsupported());
+    }
+    match name.as_str() {
+        super::native::SLICE_LEN => Ok(SliceLength::Intrinsic),
+        "builtin::len" => Ok(SliceLength::Builtin),
+        _ => Err(unsupported()),
+    }
+}
+
 /// Caller must verify the parameter types and callback ABI and establish the
 /// selected length operation's semantics before admitting this profile.
 fn first_observation_conditions(
@@ -395,31 +430,7 @@ fn first_observation_conditions(
     if distinct.len() != 4 {
         return Err(unsupported());
     }
-    let Expr::Call(len_call) = length_expr else {
-        return Err(unsupported());
-    };
-    let Expr::Path(len_func) = len_call.func.as_ref() else {
-        return Err(unsupported());
-    };
-    if !len_call.attrs.is_empty()
-        || !len_func.attrs.is_empty()
-        || len_func.qself.is_some()
-        || len_func.path.leading_colon.is_some()
-        || len_func
-            .path
-            .segments
-            .iter()
-            .any(|segment| !segment.arguments.is_empty())
-        || len_call.args.len() != 1
-        || !path_is(&len_call.args[0], slice)
-    {
-        return Err(unsupported());
-    }
-    let length_operation = match super::native::call_spelling(&len_func.path).as_str() {
-        super::native::SLICE_LEN => SliceLength::Intrinsic,
-        "builtin::len" => SliceLength::Builtin,
-        _ => return Err(unsupported()),
-    };
+    let length_operation = slice_length_operation(length_expr, slice)?;
     let bindings = Bindings {
         input: Input::Slice {
             name: slice,
@@ -528,6 +539,144 @@ fn first_event_conditions(source: &str, iterator: &str) -> Result<String> {
         (assert (or (and yielded (not {})) (and (not yielded) (not {}))))",
         conformance(on_yield),
         conformance(after_loop)
+    ))
+}
+
+/// One pull step preserves the cursor invariant and increments exactly when
+/// it yields the shared element at the current index.
+fn shared_cursor_conditions(source: &str, input: &str) -> Result<String> {
+    if source.len() > MAX_SOURCE_BYTES {
+        return Err(unsupported());
+    }
+    let syntax: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [init, len, Stmt::Expr(Expr::Call(factory), None)] = syntax.stmts.as_slice() else {
+        return Err(unsupported());
+    };
+    if !matches!(init, Stmt::Local(local) if matches!(local.pat, Pat::Type(_)))
+        || direct_callee(factory, 1)? != super::native::ITERATOR_FROM_FN
+    {
+        return Err(unsupported());
+    }
+    let (cursor, start) = binding(init, true)?;
+    let (length, length_expr) = binding(len, false)?;
+    if !matches!(
+        slice_length_operation(length_expr, input)?,
+        SliceLength::Intrinsic
+    ) {
+        return Err(unsupported());
+    }
+    let Expr::Closure(pull) = &factory.args[0] else {
+        return Err(unsupported());
+    };
+    let Expr::Block(body) = pull.body.as_ref() else {
+        return Err(unsupported());
+    };
+    if !pull.attrs.is_empty()
+        || pull.lifetimes.is_some()
+        || pull.constness.is_some()
+        || pull.movability.is_some()
+        || pull.asyncness.is_some()
+        || pull.capture.is_none()
+        || !pull.inputs.is_empty()
+        || !matches!(pull.output, syn::ReturnType::Default)
+        || !body.attrs.is_empty()
+        || body.label.is_some()
+    {
+        return Err(unsupported());
+    }
+    let [Stmt::Expr(Expr::If(stop), None), item, Stmt::Expr(Expr::Assign(step), Some(_)), Stmt::Expr(Expr::Call(yielded), None)] =
+        body.block.stmts.as_slice()
+    else {
+        return Err(unsupported());
+    };
+    let [Stmt::Expr(Expr::Return(done), Some(_))] = stop.then_branch.stmts.as_slice() else {
+        return Err(unsupported());
+    };
+    let (item_name, item_value) = binding(item, false)?;
+    let Expr::Reference(reference) = item_value else {
+        return Err(unsupported());
+    };
+    let Expr::Index(index) = reference.expr.as_ref() else {
+        return Err(unsupported());
+    };
+    let cursor_name = cursor.to_string();
+    let length_name = length.to_string();
+    let item_name = item_name.to_string();
+    let names = [
+        input,
+        cursor_name.as_str(),
+        length_name.as_str(),
+        item_name.as_str(),
+    ];
+    if names
+        .iter()
+        .collect::<std::collections::BTreeSet<_>>()
+        .len()
+        != names.len()
+        || names.iter().any(|name| matches!(*name, "Some" | "None"))
+        || !stop.attrs.is_empty()
+        || stop.else_branch.is_some()
+        || !done.attrs.is_empty()
+        || !done
+            .expr
+            .as_deref()
+            .is_some_and(|expr| path_is(expr, "None"))
+        || !matches!(item, Stmt::Local(local) if matches!(local.pat, Pat::Ident(_)))
+        || !reference.attrs.is_empty()
+        || reference.mutability.is_some()
+        || !index.attrs.is_empty()
+        || !path_is(&index.expr, input)
+        || !step.attrs.is_empty()
+        || !path_is(&step.left, &cursor_name)
+        || direct_callee(yielded, 1)? != "Some"
+        || !path_is(&yielded.args[0], &item_name)
+    {
+        return Err(unsupported());
+    }
+    let initial = Bindings {
+        input: Input::Iterator { item: "" },
+        callback: "",
+        cursor: "",
+    };
+    let cursor = Bindings {
+        input: Input::Slice {
+            name: input,
+            length: &length_name,
+        },
+        callback: "",
+        cursor: &cursor_name,
+    };
+    let mut vcs = Conditions::default();
+    let mut path = Path {
+        cursor: "cursor".into(),
+        calls: String::new(),
+        indices: String::new(),
+        assumptions: vec![],
+    };
+    let start = initial.index(start, &path, &mut vcs)?;
+    vcs.require(&path, &format!("(= {start} 0)"));
+    path.assumptions
+        .push("(and (<= 0 cursor) (<= cursor len))".into());
+    let guard = cursor.condition(&stop.cond, &mut path, &mut vcs)?;
+    vcs.require(&path, &format!("(= {guard} (= cursor len))"));
+    path.assumptions.push(format!("(not {guard})"));
+    let item_index = cursor.index(&index.index, &path, &mut vcs)?;
+    vcs.require(
+        &path,
+        &format!("(and (= {item_index} cursor) (<= 0 {item_index}) (< {item_index} len))"),
+    );
+    let next_index = cursor.index(&step.right, &path, &mut vcs)?;
+    vcs.require(
+        &path,
+        &format!("(and (= {next_index} (+ cursor 1)) (<= {next_index} len))"),
+    );
+    Ok(format!(
+        "(define-fun max_usize () Int 18446744073709551615)
+        (declare-const len Int)
+        (declare-const cursor Int)
+        (assert (and (<= 0 len) (<= len max_usize)))
+        (assert (or {}))",
+        vcs.failed_claims.join("\n")
     ))
 }
 
@@ -674,12 +823,18 @@ pub(super) fn job(
     };
     enum Mode<'a> {
         Event,
+        SharedCursor,
         Iterator(&'a str),
         Slice(&'a str),
     }
     let mode = match parameters.as_slice() {
         [_] if input_is_iterator && signature["result"] == format!("Option<{element}>") => {
             Mode::Event
+        }
+        [_] if input["type"] == format!("Sequence<{element}>")
+            && signature["result"] == format!("Iterator<Shared<{element}>>") =>
+        {
+            Mode::SharedCursor
         }
         [_, callback] if signature["result"] == "Option<Usize>" => {
             let Some(name) = callback["name"].as_str() else {
@@ -699,6 +854,7 @@ pub(super) fn job(
     };
     let predicate = match mode {
         Mode::Event => format!("first_iterator_event({input_name})"),
+        Mode::SharedCursor => format!("enumerates_slice({input_name})"),
         Mode::Iterator(callback) | Mode::Slice(callback) => {
             format!("first_observation({input_name}, {callback})")
         }
@@ -757,6 +913,20 @@ pub(super) fn job(
         }
         Mode::Event if dependencies.is_none() => {
             first_event_conditions(source, input_name).map(|query| (query, None))
+        }
+        Mode::SharedCursor
+            if dependencies.is_none()
+                && catalog.is_some_and(|catalog| {
+                    let version = &package.manifest.language_version;
+                    super::native::slice_len_is_intrinsic(version, catalog)
+                        && super::native::collection_operation_is_intrinsic(
+                            super::native::ITERATOR_FROM_FN,
+                            version,
+                            catalog,
+                        )
+                }) =>
+        {
+            shared_cursor_conditions(source, input_name).map(|query| (query, None))
         }
         _ => return Ok(None),
     };

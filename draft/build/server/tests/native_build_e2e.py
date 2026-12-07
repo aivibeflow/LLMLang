@@ -18,7 +18,8 @@ from mcp_e2e import apply_request, local, read_object, scope, server
 from mcp_upgrade_e2e import snapshot_id
 from libc_fixtures import export, publish_package
 from stdlib_io_packages import (
-    NEXT_BODY, POSITION_BODY, POSITION_ITER_BODY, next_declarations, position_declarations,
+    ITER_BODY, NEXT_BODY, POSITION_BODY, POSITION_ITER_BODY,
+    iter_declarations, next_declarations, position_declarations,
 )
 import run_timing
 from atomic_target import check_atomics
@@ -237,19 +238,36 @@ def check_library_cases(artifact, body, directory, name):
 
 
 def check_shared_slice_cursor(client):
-    stdlib = publish_package(client.call, "stdlib", {}, [
-        *next_declarations(),
-        *export("stdlib.iter", "<T>(value: Sequence<T>) -> Iterator<Shared<T>>", """{
-    let mut index: Usize = 0;
-    let length = slice::len(value);
-    iterator::from_fn(move || {
-        if index == length { return None; }
-        let item = &value[index];
-        index = index + 1;
-        Some(item)
-    })
-}"""),
-    ])
+    def author(version, source):
+        workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": version, "expected_version": None},
+            *next_declarations(),
+            *iter_declarations(source),
+        ]
+        return scope(client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], version, operations,
+        )))
+
+    correct = author("shared-slice-cursor", ITER_BODY)
+    report = client.call("verify_workspace", correct)["report"]
+    assert report["ok"] and report["report"]["status"] == "VERIFIED", report
+    checks = [check for check in report["report"]["sequence_checks"]
+              if check["predicate"] == "enumerates_slice(value)"]
+    assert {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}, checks
+    assert all(check["status"] == "VERIFIED" and "primitive_assumptions" not in check for check in checks), checks
+    stdlib = client.call("commit_workspace", correct)
+
+    for name, incorrect in (
+        ("shared-slice-skipped-index", ITER_BODY.replace("index + 1", "index + 2")),
+        ("shared-slice-wrong-item", ITER_BODY.replace("value[index]", "value[index + 1]")),
+    ):
+        result = client.call("commit_workspace", author(name, incorrect), succeeds=False)
+        assert result["code"] == "VerificationFailed", result
+        checks = [check for check in result["verification"]["report"]["report"]["sequence_checks"]
+                  if check["predicate"] == "enumerates_slice(value)"]
+        assert checks and all(check["status"] == "UNKNOWN" and
+                              check["reason"] == "a verification condition has a countermodel" for check in checks), checks
 
     def build(name, body, *, succeeds=True):
         package = publish_package(client.call, name, {"stdlib": stdlib}, export(
