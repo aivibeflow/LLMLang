@@ -22,81 +22,118 @@ code generation, and verification rules.
 
 ## Proposal
 
-### Declaration and resolved layout
+### Declaration, layout, and named type
 
-A C-layout structure field of type `U16`, `U32`, or `U64` may declare
-a `byte_order` for the whole field. The allowed values are:
+The package declares the structure first, then declares one or more
+layouts for it. Each layout selects an exact `struct_impl_hash` and
+specifies byte order by field name. A structure type selects one
+exact layout. The package binds a published name in a package version
+and target ABI profile to that type. This proposal revises the
+structure projection and exact signature references for adopting
+editions and repository profiles.
+
+| Table | Required fields and relationships |
+| --- | --- |
+| `structures` | `struct_impl_hash: Hash` is the primary key. `canonical_declaration: StructureDeclaration` holds the qualified name, ordered named logical fields, and exact semantic pins. `identity_hash: Hash` identifies the logical shape. An optional `contract_hash: Hash` refers to `contracts.contract_hash` and agrees with the declaration. Layout and type hashes are absent. An inline record member declaration pins its logical `struct_impl_hash`. |
+| `structure_layouts` | `layout_hash: Hash` is the primary key. `struct_impl_hash: Hash` references `structures.struct_impl_hash`. `target_abi_profile: {abi: String, version: U64}` identifies the target profile. `layout_descriptor: LayoutDescriptor` holds geometry and field representations. |
+| `structure_types` | `type_hash: Hash` is the primary key. `layout_hash: Hash` references `structure_layouts.layout_hash`. The layout supplies the exact structure declaration and target profile. |
+| `structure_bindings` | The primary key is `(version_hash: Hash, structure_name: String, target_abi_profile: TargetAbiProfile)`. `version_hash` references `versions.version_hash`. `type_hash: Hash` references `structure_types.type_hash`. The binding name agrees with the selected declaration's qualified name and the binding profile agrees with the selected layout. |
+
+The layout engine computes geometry from the C ABI for the selected
+profile. The layout can select a byte order for a field of type
+`U16`, `U32`, or `U64`. Geometry is independent of this choice.
 
 | Value | Meaning |
 | --- | --- |
 | `le` | Little-endian on every target. Store the least significant byte first. |
 | `be` | Big-endian on every target. Store the most significant byte first. |
-| `net` | Network byte order. Store the same bytes as `be`, with an explicit network representation in the layout. |
+| `net` | Network byte order. Store the same bytes as `be` with an explicit network representation. |
 | `host` | Use the native byte order of the compilation target. This is the default when omitted. |
 
-Reject unknown values and explicit annotations on ineligible field
-types. Normalize explicit `host` to an omitted property in the canonical
-declaration. The canonical field declaration supplies the input to
-layout resolution. The resolved encoding is stored in
-`structure_layouts.layout_descriptor`.
-
-The layout engine computes geometry from the existing C ABI rules.
-It resolves the encoding independently for each declared field. The
-annotation preserves field width, offset, effective alignment, record
-size, padding, and array stride. Member ordinals are zero-based in the
-same canonical sequence as `field_offsets`.
-
-The logical `structure_layouts` row has four required columns.
-`layout_hash: Hash` is the primary key. `type_hash: Hash` is a foreign
-key to `structure_types.type_hash`. `target_abi_profile` holds
-`abi: String` and `version: U64`. `layout_descriptor` holds the
-following members.
+The layout descriptor has the following members.
 
 | Member | Logical type and constraint |
 | --- | --- |
 | `field_offsets` | Required ordered list of `U64` byte offsets, one per canonical member. |
 | `size`, `alignment`, `trailing_padding`, `array_stride` | Required `U64` byte counts derived from the target C ABI. |
 | `internal_padding` | Required ordered list of `{offset: U64, size: U64}` byte ranges derived from the target C ABI. |
-| `field_byte_orders` | Optional ordered list of `{field_index: U32, byte_order: FixedByteOrder}`. `FixedByteOrder` is a closed enumeration with logical spellings `"le"`, `"be"`, and `"net"`. Missing entries use `host`. |
-| `nested_field_layouts` | Optional ordered list of `{field_index: U32, layout_hash: Hash}`. Each entry selects an inline record member whose resolved descriptor contains a direct or transitive fixed byte order. The hash references its row in `structure_layouts` for the same target profile. For an admitted inline array of records, the hash selects the element layout. |
+| `field_byte_orders` | Optional list of `{field: String, byte_order: FixedByteOrder}`. Each field names an eligible member in the exact declaration. The canonical values are `"le"`, `"be"`, and `"net"`. Omit a `host` entry in the canonical descriptor. |
+| `nested_field_layouts` | Optional list of `{field: String, layout_hash: Hash}`. Each entry names an inline record member and references its exact layout. For a supported inline array of records, the hash selects the element layout. Require an entry for each such member, including members that use host order. |
 
-Both optional lists are sorted by strictly increasing field index.
-Omit an empty list in the canonical descriptor. Reject invalid or
-duplicate indices, unknown byte orders, mismatches with the exact field
-declaration, and missing or mismatched nested layout pins. Validate
-supplied rows against derived descriptors during package admission.
-Persist the field annotation and resolved layout metadata as typed
-fields in an adopting repository profile.
+Sort both optional lists by field name in ascending ASCII order and
+omit empty lists. Reject unknown or repeated names, ineligible fields,
+unknown orders, and missing or mismatched nested layout references.
+Byte-order entries name direct scalar fields. Inline records,
+including named parent subobjects, use their own layout for their fields.
+Validate `host` entries before canonicalizing them away. A nested
+layout must refer to the declaration pinned by the member and use the
+same target profile as its containing layout. The inline layout graph
+is acyclic. Use the pinned nested geometry to derive the containing
+geometry. Validate all references, geometry, and computed hashes at
+package admission. Persist these records as typed fields in an
+adopting repository profile.
 
-### Identity and selection
+### Hashes and signature resolution
 
-Within an adopting edition, changing the canonical annotation changes the exact
-`struct_impl_hash`. The shape and logical member types stay the same,
-so the annotation leaves `identity_hash` and `type_hash` unchanged.
-`layout_hash` continues to hash `type_hash`, the target ABI profile,
-and the full canonical descriptor under the structure-layout hash
-scheme. The three fixed byte orders are distinct layout values. In
-particular, `be` and `net` produce distinct hashes for identical
-geometry and bytes, and a fixed byte order remains distinct from
-`host` even on a target with that order. Explicit `host` and omission
-have the same declaration and layout hashes. Nested layout pins
-propagate differences to containing records.
+The canonical hash inputs, in dependency order, are:
 
-Resolve the layout from the exact structure declaration and target
-profile. Require one derived layout per such pair. A lookup by
-`type_hash` and target profile alone can find several layouts.
-Declarations with the same type and resolved descriptor may share
-one layout row. Record the selected layout hash in layout-sensitive
-code generation, ABI evidence, and proof dependencies.
+1. `identity_hash` hashes the logical shape and ordered logical member
+   types. A named record member contributes its logical shape.
+2. `struct_impl_hash` hashes the canonical declaration, including its
+   named fields, exact logical member pins, and optional contract pin.
+3. `layout_hash` hashes the exact `struct_impl_hash`, target ABI
+   profile, and canonical descriptor, including named byte-order
+   entries and nested layout pins.
+4. `type_hash` hashes the selected `layout_hash`. It therefore
+   commits to the target profile and exact declaration through that
+   reference.
+
+Use versioned, distinct hash domains for the adopting schema. Several
+layouts can refer to one declaration under the same target profile.
+The binding selects one exact type for that name, version and profile.
+Changing only a field's byte order changes `layout_hash` and
+`type_hash`, while preserving `struct_impl_hash` and `identity_hash`.
+Explicit `host` and an omitted entry have the same canonical layout.
+`be` and `net` retain distinct layouts even when their bytes match.
+
+A name in an authored function signature resolves against the binding
+for the selected package version and target profile. The canonical
+structure argument or result uses `{"type_hash": "…"}`. A shared or
+exclusive borrow wraps that same type reference. The function
+signature hash commits to the chosen type, so signatures that use
+such a type are target-specific. Preserve the exact layout as a
+dependency of code generation, ABI evidence, and proofs.
+Resolve a logical member declaration through the containing type's
+pinned nested layout when checking a field access.
+
+A structure's own contract describes `self` through its logical
+shape. A proof about physical representation depends on the selected
+type and layout.
+
+```mermaid
+flowchart LR
+    B["structure_bindings<br/>version, name, target profile"]
+    F["Canonical function signature<br/>argument type_hash"]
+    T["structure_types<br/>type_hash and layout_hash"]
+    L["structure_layouts<br/>layout_hash, struct_impl_hash, field byte orders"]
+    S["structures<br/>struct_impl_hash and logical declaration"]
+    B -->|type_hash| T
+    F -->|type_hash| T
+    T -->|layout_hash| L
+    L -->|struct_impl_hash| S
+```
+
+Arrows show stored references. The declaration, layout and type can be
+hashed in that order. Bindings and signatures both select the type.
 
 ### Field access and contracts
 
 For an `N`-byte field, set `k = i` for little-endian storage and
 `k = N - 1 - i` for big-endian storage. A store of value `v` writes
 byte `i` as `(v >> (8 * k)) & 255`. A load reconstructs `v`
-from the same bytes. Resolve `host` using the target ABI. This rule applies to field initialization,
-assignment, and value reads on every target. The target lowering uses
-the field's actual alignment. A field store preserves bytes outside
+from the same bytes. Resolve `host` using the target ABI. This rule
+applies to field initialization, assignment, and reads on every target.
+The target lowering uses the field's actual alignment. A field store preserves bytes outside
 the field. Contracts over field values observe the decoded unsigned
 integer. Byte-level contracts observe the encoded bytes and use the
 same underlying memory and alias model.
@@ -117,19 +154,19 @@ field values.
 Generated C declarations use the existing unsigned C field type.
 The foreign interface contract records the field encoding separately
 from C placement and call classification. C code writing or reading an
-encoded field uses the applicable network conversion. Consuming a
-foreign record requires a boundary contract that establishes the
+encoded field uses a conversion for its width and declared byte order.
+Consuming a foreign record requires a boundary contract that establishes the
 expected encoding. A matching C declaration and matching geometry
 alone establish placement.
 
-The field named `sin_port` declares `byte_order: "net"`. The layout
-engine resolves that field to ordinal 1 in the descriptor below.
-`sin_family` at ordinal 0 uses the default `host` order.
+The declaration names `sin_port` and `sin_family` and gives each
+the logical type `U16`. Its selected layout contains the following
+descriptor fragment. `sin_family` uses the default `host` order.
 
 ```json
 {
   "field_byte_orders": [
-    { "field_index": 1, "byte_order": "net" }
+    { "field": "sin_port", "byte_order": "net" }
   ]
 }
 ```
@@ -141,6 +178,20 @@ using this layout can assign `htons(8080)` or obtain `8080` with
 `result.sin_port == port` with ordinary initialization and retire
 the specialized constructor intrinsic after its callers migrate.
 
+For example, the authored signature
+`(addr: Structure<syscalls.SockaddrIn>) -> U16` resolves to the
+following typed signature. `T` stands for the hash selected by the
+binding in the compilation target's profile.
+
+```json
+{
+  "parameters": [
+    { "name": "addr", "type": { "type_hash": "T" } }
+  ],
+  "result": "U16"
+}
+```
+
 ## Alternatives and trade-offs
 
 Explicit conversion at each use works for C and keeps the layout
@@ -151,6 +202,12 @@ support typed references to encoded values. This proposal keeps port
 values as ordinary unsigned integers and centralizes conversion at
 the field boundary. It requires the checker, lowerer, and ABI evidence
 to agree on the exact resolved layout.
+
+A target-neutral signature could select a layout later through a
+target-to-layout map. Selecting a single layout in the type instead
+gives each canonical signature a reproducible representation. The
+same authored signature must be resolved separately whenever the
+compilation target needs a different layout.
 
 ## Validation before claiming support
 
@@ -164,8 +221,11 @@ to agree on the exact resolved layout.
 - Compare `sockaddr_in` size, alignment, offsets, and stride with an
   independent C compiler. Exchange a port in both directions with
   independently built C code and check the raw bytes and `sin_family`.
-- Reject malformed descriptors and missing or stale nested pins. Check
-  that distinct fixed orders resolve independently even when their
-  bytes match, and invalidate dependent build and proof evidence,
-  including evidence for containing records. Verify that explicit
-  `host` and omission produce the same canonical identities.
+- Bind two versions of the same name and target to different layouts
+  of the same declaration. Confirm that canonical signatures pin the
+  respective type and that the declaration hash remains the same.
+- Reject unknown or duplicate field names, missing or stale nested
+  pins, and target profile mismatches. Verify that distinct fixed orders
+  retain distinct identities even when their bytes match, including
+  through containing records. Verify that explicit `host` and omission
+  yield the same layout and type identities.

@@ -1933,47 +1933,59 @@ rechecks current authorization and capacity. Native enforcement
 claims require provider evidence for the actual scope. The initial
 integration targets mediated logical read bytes.
 
-### Proposed per-field byte order
+### Proposed structure layout selection and per-field byte order
 
-A C-layout structure field of type `U16`, `U32`, or `U64` can
-declare `byte_order` in an adopting language edition. `le` stores
-the least significant byte first. `be` stores the most significant
-byte first. `net` stores the same bytes as `be` and identifies
-network representation. These three encodings are fixed across
-targets. `host` uses the native byte order of the compilation target.
-Reject explicit annotations on ineligible field types. Canonicalize
-explicit `host` to an omitted property. Each byte order preserves
-the logical unsigned type, C field placement and alignment, record
-size, padding, and stride.
+In the proposed profile, a package declares a structure, declares
+one or more layouts for it, then publishes a name bound to an exact
+type. The structured argument or result in a canonical signature
+holds `{"type_hash": "…"}`. Borrowed structures wrap that same type
+reference. A declaration contains logical fields and contracts.
+Its layout supplies physical representation for a target, and its
+type selects one exact layout.
 
-The canonical field declaration supplies the annotation. The
-`structure_layouts` row has required `layout_hash: Hash` as its
-primary key, `type_hash: Hash` as a foreign key to `structure_types`,
-`target_abi_profile: {abi: String, version: U64}`, and
-`layout_descriptor: LayoutDescriptor`. The descriptor retains its
-ordered `field_offsets: List<U64>`, byte counts `size: U64`,
-`alignment: U64`, `trailing_padding: U64`, `array_stride: U64`, and
-`internal_padding: List<{offset: U64, size: U64}>`. An adopting
-repository profile adds two optional typed descriptor members.
+| Table | Required fields and relationships |
+| --- | --- |
+| `structures` | `struct_impl_hash: Hash` is the primary key. `canonical_declaration: StructureDeclaration` holds the qualified name, ordered named logical fields, and exact semantic pins. `identity_hash: Hash` identifies the logical shape. An optional `contract_hash: Hash` references `contracts.contract_hash` and agrees with the declaration. An inline record member pins its logical `struct_impl_hash`. |
+| `structure_layouts` | `layout_hash: Hash` is the primary key. `struct_impl_hash: Hash` references `structures`. The row contains `target_abi_profile: {abi: String, version: U64}` and `layout_descriptor: LayoutDescriptor`. |
+| `structure_types` | `type_hash: Hash` is the primary key. `layout_hash: Hash` references `structure_layouts`. |
+| `structure_bindings` | The primary key is `(version_hash: Hash, structure_name: String, target_abi_profile: TargetAbiProfile)`. `version_hash` references `versions`. `type_hash: Hash` references `structure_types`. The name and profile agree with the declaration and layout selected by the type. |
+
+The logical shape hash derives from ordered logical member types.
+The declaration hash derives from the canonical declaration. The
+layout hash derives from the declaration hash, target ABI profile,
+and canonical layout descriptor. The type hash derives from its exact
+layout hash. Use distinct versioned hash domains. This dependency
+order lets a single declaration support several layouts even within
+one target profile. Changing a selected layout changes the layout
+and type hashes. Name resolution uses the package version and target
+profile. Canonical signatures with these type references are
+target-specific. Layout-sensitive code generation, ABI evidence, and
+proofs depend on the exact selected layout. An attached structure
+contract describes `self` through its logical shape. A proof about
+physical representation depends on the selected type and layout.
+
+`LayoutDescriptor` contains ordered member offsets
+`field_offsets: List<U64>`, byte counts `size: U64`,
+`alignment: U64`, `trailing_padding: U64`, `array_stride: U64`,
+and `internal_padding: List<{offset: U64, size: U64}>`. The
+placement and size come from the target C ABI. Two optional lists
+select field representations by name.
 
 | Member | Logical type and constraint |
 | --- | --- |
-| `field_byte_orders` | `List<{field_index: U32, byte_order: FixedByteOrder}>`. `FixedByteOrder` is a closed enumeration with logical spellings `"le"`, `"be"`, and `"net"`. Missing entries use `host`. |
-| `nested_field_layouts` | `List<{field_index: U32, layout_hash: Hash}>`. Each hash references the layout of an inline record member, or of the record element of an admitted inline array. Include an entry when the nested descriptor carries a direct or transitive fixed byte order. |
+| `field_byte_orders` | `List<{field: String, byte_order: FixedByteOrder}>`. The named field belongs to the exact declaration and has type `U16`, `U32`, or `U64`. The canonical values are `"le"`, `"be"`, and `"net"`. Omit `host` entries. |
+| `nested_field_layouts` | `List<{field: String, layout_hash: Hash}>`. Each hash references the layout of an inline record member, or of the record element of a supported inline array. Require a pin for each such member. Its layout must refer to the member's exact logical declaration and share the containing target profile. The inline layout graph is acyclic. |
 
-Both lists use zero-based member ordinals in the order of
-`field_offsets`. Require strictly increasing indices and omit empty
-lists. Package admission checks the records against the exact
-declaration, selected target profile, and derived nested layouts.
-The canonical annotation affects exact declaration identity while
-preserving structural and logical type identity within the edition. Layout
-resolution uses the exact declaration and target profile. The layout
-hash includes the complete descriptor, including nested layout pins.
-Distinct fixed byte order values produce distinct hashes even when
-their encoded bytes match. Explicit `host` and omission produce
-the same declaration and layout hashes.
-Layout-sensitive code generation, ABI evidence, and proofs depend on
-the selected layout hash.
+Sort both lists by field name in ascending ASCII order and omit
+empty lists. Reject unknown or duplicate names, ineligible fields,
+unknown orders, and invalid nested layout pins. Validate geometry
+using the pinned child layouts. `le` stores the least significant
+byte first and `be` stores the most significant byte first. `net`
+stores the same bytes as `be` and retains its own layout identity.
+`host` uses the native byte order of the compilation target.
+Explicit `host` and omission produce the same canonical layout and
+type. Each order preserves the logical unsigned type, field
+placement and alignment, record size, padding, and stride.
 
 Initialization and assignment encode the value and preserve bytes
 outside the field. Reads decode the value. Field contracts observe
@@ -1981,15 +1993,16 @@ logical values, and byte contracts observe the same storage through
 its encoded bytes. Reject ordinary scalar references and typed
 pointers to fixed-order fields, including when their bytes match
 native order. Existing borrow and pointer rules apply to `host`.
-Whole-record borrows and pointers retain their layout. Existing copy and padding rules govern
-same-layout copies. Conversion between different layouts requires
+Whole-record borrows and pointers retain their layout. Existing
+copy and padding rules govern same-layout copies. Conversion between different layouts requires
 explicit construction from decoded field values.
 
 C headers keep the ordinary unsigned C member type. Foreign
 contracts record the required encoding separately from C placement
-and call classification. For example, `sockaddr_in.sin_port` uses
-`net`, while `sin_family` uses `host`. Assigning `8080`
-to the port in LLMLang stores bytes `1f 90`. C code writes the
+and call classification. For example, the layout of `sockaddr_in`
+can contain `{"field": "sin_port", "byte_order": "net"}` in
+`field_byte_orders`, while `sin_family` uses the default `host`
+order. Assigning `8080` to the port in LLMLang stores bytes `1f 90`. C code writes the
 same bytes with `htons(8080)` and recovers the logical port with
 `ntohs`.
 
