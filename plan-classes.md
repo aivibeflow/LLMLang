@@ -163,11 +163,12 @@ component invariant at entry. The fixture checks refusal for a violated
 component or enclosing invariant, and executes the successful update after
 fresh import at O0 and O3.
 
-For a qualified parent `I64` field, one local mutable borrow can carry the
-same literal assignment. Verification reports the original path and applies
-the enclosing and parent rules, including a transition rule. The fixture
-runs the accepted case after fresh import at O0 and O3 and verifies refusals
-for a violating value, a reborrow and a borrow of an embedded field.
+One local mutable borrow can carry a literal assignment to an `I64` field
+reached through parent projections or embedded components. Verification
+reports the original path and applies the enclosing and component rules.
+The fixture checks an embedded transition rule, runs accepted direct and
+alias writes after fresh import at O0 and O3, and verifies refusals for a
+violating value and a reborrow.
 
 The [exact observer fixture](draft/build/server/tests/state_observation_target.py)
 checks a whole-receiver shared reborrow at an exact synchronous call in a flat
@@ -176,13 +177,24 @@ keeps its implementation and required contract pins, checks invariants at the
 observation, and reports the invalid midpoint even when both endpoint rules
 pass. Other call shapes remain outside this proof fragment.
 
-The composed fixture verifies a direct literal write through a named parent
-at O0 and O3. Calling the parent's independently verified operation through
-that projected receiver still requires call-boundary modeling. An exact
-call pin is retained in the graph. Verification refuses publication with
-the missing proof for the parent contract. The failure and its stored
-verification outcome include the exact callee implementation and required
-function contract.
+The [projected exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
+checks a sole exact call through mutable parent and embedded projections to
+an independently verified assignment-only operation. The call establishes the
+entry observation, applies each literal `I64` write at its exact path, and
+checks enclosing and component exit rules over the common entry and exit
+states. The fixture checks the exact callee and required contract, the
+declaration pin for each projection segment, and the callee write ordinal.
+It rejects a caller invariant failure with the intermediate state and
+executes accepted code after fresh import at O0 and O3. A caller can also
+write literals to the same component before and after the call. The
+verifier checks observation at the actual call entry and uses separate
+intervals for the callee and the enclosing operation. A staged state that
+violates an invariant at entry blocks commit even when both exits pass.
+An invalid caller transition also blocks commit when the callee transition
+passes over its narrower interval.
+Calls through an exclusive alias, multiple calls, and guarded calls remain
+outside this proof profile. The fixtures check that refusal retains the
+exact call pins.
 
 The [exact exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
 replays one direct whole-receiver reborrow into a synchronous assignment-only

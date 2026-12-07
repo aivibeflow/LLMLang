@@ -130,6 +130,11 @@ def check_composed_constructor(executable, root):
                  "fields": []},
                 {"op": "bind_structure", "name": "constructor_part.Branch", "structure": local("branch"),
                  "expected_structure": None},
+                {"op": "put_structure", "id": "embedded_branch", "name": "constructor_part.EmbeddedBranch",
+                 "copy_policy": "copyable", "parents": [],
+                 "fields": [{"name": "base", "type": {"struct_impl_hash": local("part")}}]},
+                {"op": "bind_structure", "name": "constructor_part.EmbeddedBranch",
+                 "structure": local("embedded_branch"), "expected_structure": None},
                 {"op": "put_structure", "id": "apex", "name": "constructor_part.Apex",
                  "copy_policy": "copyable", "parents": [{"name": "branch", "struct_impl_hash": local("branch")}],
                  "fields": []},
@@ -145,10 +150,11 @@ def check_composed_constructor(executable, root):
         part_pair = edited["identities"]["part_pair"]
         part_rules = edited["identities"]["part_rules"]
         branch = edited["identities"]["branch"]
+        embedded_branch = edited["identities"]["embedded_branch"]
         apex = edited["identities"]["apex"]
         set_one = edited["identities"]["set_one"]
         required = edited["identities"]["plain"]
-        parent_call = f'call("{set_one}", "{required}", &mut self.left)'
+        parent_call = f'let part = &mut self.left; call("{set_one}", "{required}", part)'
         published = []
 
         for variant, left, right, update, status, expected_path in (
@@ -160,7 +166,8 @@ def check_composed_constructor(executable, root):
             ("update_component", "0i64", "0i64", "self.left.amount = -1i64", "REJECTED", ["left"]),
             ("update_enclosing", "0i64", "0i64", "self.right.amount = 1i64", "REJECTED", []),
             ("update_computed", "0i64", "0i64", "self.left.amount = 1i64 + 1i64", "UNSUPPORTED", None),
-            ("update_transition", "0i64", "0i64", "self.left.amount = 1i64", "UNSUPPORTED", None),
+            ("update_transition", "0i64", "0i64", "self.left.amount = 1i64", "VERIFIED", None),
+            ("update_transition_rejected", "0i64", "0i64", "self.left.amount = 0i64", "REJECTED", []),
             ("parent_updated", "0i64", "0i64", "self.left.amount = 1i64", "VERIFIED", None),
             ("parent_exact_call", "0i64", "0i64", parent_call, "UNSUPPORTED", None),
             ("parent_component", "0i64", "0i64", "self.left.amount = -1i64", "REJECTED", ["left"]),
@@ -184,7 +191,14 @@ def check_composed_constructor(executable, root):
             ("deep_alias_reborrow", "0i64", "0i64",
              "let slot = &mut self.left.branch.base.amount; let other = &mut *slot; *other = 1i64",
              "UNSUPPORTED", None),
-            ("alias_embedded", "0i64", "0i64", "let slot = &mut self.left.amount; *slot = 1i64", "UNSUPPORTED", None),
+            ("alias_embedded", "0i64", "0i64", "let slot = &mut self.left.amount; *slot = 1i64", "VERIFIED", None),
+            ("embedded_nested_alias", "0i64", "0i64", "let slot = &mut self.left.base.amount; *slot = 1i64",
+             "VERIFIED", None),
+            ("embedded_nested_violation", "0i64", "0i64", "let slot = &mut self.left.base.amount; *slot = -1i64",
+             "REJECTED", ["left", "base"]),
+            ("embedded_nested_write", "0i64", "0i64", "self.left.base.amount = 1i64", "VERIFIED", None),
+            ("embedded_nested_reborrow", "0i64", "0i64",
+             "let slot = &mut self.left.base.amount; let other = &mut *slot; *other = 1i64", "UNSUPPORTED", None),
             ("deep_transition_sequence_ok", "0i64", "0i64",
              "self.left.branch.base.amount = 1i64; self.left.branch.base.amount = 2i64", "VERIFIED", None),
             ("deep_transition_sequence_write", "0i64", "0i64",
@@ -201,22 +215,25 @@ def check_composed_constructor(executable, root):
             workspace = client.call("create_package", {"name": name, "language_version": EDITION})
             deep = variant.startswith("deep_")
             pair = variant.startswith("parent_two_fields_")
-            transition_case = pair or variant == "update_transition" or variant.startswith("deep_transition_")
+            transition_case = pair or variant.startswith(("update_transition", "deep_transition_"))
             sequence = variant.startswith("deep_transition_sequence_")
             write_steps = 2 if sequence or pair else 1
             transition_pair = sequence or variant.startswith("deep_transition_pair")
             transition_count = int(transition_case) + int(transition_pair)
-            transition_boundary = "write" if transition_pair or variant == "deep_transition_violation" else "operation_exit"
+            transition_boundary = "write" if transition_pair or variant in (
+                "update_transition_rejected", "deep_transition_violation",
+            ) else "operation_exit"
             diamond = deep or variant.startswith("diamond_")
             inherited = diamond or variant.startswith("parent_")
+            embedded_nested = variant.startswith("embedded_nested_")
             leaf_pin = part_pair if pair else part
-            component_pin = apex if deep else branch if diamond else leaf_pin
+            component_pin = apex if deep else branch if diamond else embedded_branch if embedded_nested else leaf_pin
             parents = [{"name": alias, "struct_impl_hash": component_pin}
                        for alias in ("left", "right")] if inherited else []
             fields = [] if inherited else [
-                {"name": alias, "type": {"struct_impl_hash": part}} for alias in ("left", "right")
+                {"name": alias, "type": {"struct_impl_hash": component_pin}} for alias in ("left", "right")
             ]
-            suffix = ["branch", "base"] if deep else ["base"] if diamond else []
+            suffix = ["branch", "base"] if deep else ["base"] if diamond or embedded_nested else []
             left_path = ["left", *suffix, "amount"]
             right_path = ["right", *suffix, "amount"]
             reserve_path = ["left", *suffix, "reserve"]
@@ -228,9 +245,10 @@ def check_composed_constructor(executable, root):
             extra = ", reserve: 0i64" if pair else ""
             left_init = f"record::constructor_part::{leaf_name} {{ amount: {left}{extra} }}"
             right_init = f"record::constructor_part::{leaf_name} {{ amount: {right}{extra} }}"
-            if diamond:
-                left_init = f"record::constructor_part::Branch {{ base: {left_init} }}"
-                right_init = f"record::constructor_part::Branch {{ base: {right_init} }}"
+            if diamond or embedded_nested:
+                branch_name = "EmbeddedBranch" if embedded_nested else "Branch"
+                left_init = f"record::constructor_part::{branch_name} {{ base: {left_init} }}"
+                right_init = f"record::constructor_part::{branch_name} {{ base: {right_init} }}"
             if deep:
                 left_init = f"record::constructor_part::Apex {{ branch: {left_init} }}"
                 right_init = f"record::constructor_part::Apex {{ branch: {right_init} }}"
