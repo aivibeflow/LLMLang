@@ -533,18 +533,6 @@
       ],
       "effects": []
     },
-    "367643d3668e85f883737395d9ffdb09ed65fbcc8997580ccbb92bbfcae98c1b": {
-      "primitive": "builtin__split",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "split"
-        }
-      ],
-      "effects": []
-    },
     "37ed2685fab43978b570d0be032422191bdab4a7a48485f3d786bedee3ef7f70": {
       "primitive": "builtin__try_to_u32_f80",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -1124,18 +1112,6 @@
         {
           "kind": "source_operation",
           "operation": "try_to_u16_f80"
-        }
-      ],
-      "effects": []
-    },
-    "69f7943a1543703c4bcfde3e90128e7bc9b3a7b45575284e595218bc0591c405": {
-      "primitive": "builtin__split",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "split"
         }
       ],
       "effects": []
@@ -2070,18 +2046,6 @@
         {
           "kind": "floating_square_root",
           "parameter": "value"
-        }
-      ],
-      "effects": []
-    },
-    "bd47e3279f35049f8df0596d19e20c171eb01a16e1d436818249fa4bd4be5426": {
-      "primitive": "builtin__split",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "split"
         }
       ],
       "effects": []

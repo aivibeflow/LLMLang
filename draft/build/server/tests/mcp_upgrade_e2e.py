@@ -142,6 +142,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         if ui_era:
             calculator_cases = (
                 (b"20 / 4\n1 / 0\n", 0, b"5\n", b""),
+                (b"  20\t\t/ \r4 \t\n", 0, b"5\n", b""),
+                (b" \t \r\n", 1, b"", b"invalid input\n"),
+                (b"20 / 4 junk\n", 1, b"", b"invalid input\n"),
                 (b"-9223372036854775808 + 0\n", 0, b"-9223372036854775808\n", b""),
                 (b"9223372036854775807 + 0\n", 0, b"9223372036854775807\n", b""),
                 (b"-9223372036854775809 + 0\n", 1, b"", b"invalid input\n"),
@@ -232,7 +235,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -11 - len(float_wrappers)
+                        delta = -12 - len(float_wrappers)
                     elif table == "verification_obligations":
                         delta = 5 if name == "builtin" else 0
                         delta -= sum(row.get("callee_impl_hash") in float_wrappers
@@ -240,7 +243,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     assert len(migrated["tables"][table]) == len(old_tables[table]) + delta, (name, table)
                 if name == "builtin":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
-                    retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__unsigned_abs",
+                    retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__unsigned_abs",
                                "builtin__size_of", "builtin__sockaddr_in_loopback",
                                "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)

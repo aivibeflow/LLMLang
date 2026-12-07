@@ -399,7 +399,6 @@ the operation requires it. A mutating operation such as
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
 | Array, slice, or vector | `len` measures the element count. `iter_mut` visits elements in order by mutable reference. Use `stdlib::iter` for shared references. `to_vec` copies the elements into an owned vector. |
-| Byte slice | `split` yields slices between bytes matching a predicate. Leading, trailing, and adjacent delimiters yield empty slices. |
 | Iterator | `zip` pairs elements until either iterator ends. `filter` yields matching elements. `next` advances by one element or returns `None`. `position` advances through the first match and returns its relative index, or `None`. |
 | Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |

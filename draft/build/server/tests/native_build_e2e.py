@@ -221,7 +221,7 @@ STDLIB_SOURCE_EXPORTS = {
     "stdlib.position", "stdlib.position_iter",
     "stdlib.checked_add", "stdlib.checked_sub", "stdlib.checked_mul", "stdlib.next",
     "stdlib.unsigned_abs",
-    "stdlib.iter", "stdlib.iter_mut", "stdlib.zip",
+    "stdlib.iter", "stdlib.iter_mut", "stdlib.zip", "stdlib.split",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -2075,7 +2075,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 69 and len(source_exports) == 18, (
+                assert len(declared) == 68 and len(source_exports) == 17, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

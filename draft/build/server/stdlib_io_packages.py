@@ -543,6 +543,7 @@ def operations():
         *iter_mut_declarations(),
         *zip_declarations(),
         *filter_declarations(),
+        *split_declarations(),
         *next_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),

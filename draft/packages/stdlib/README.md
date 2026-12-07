@@ -71,6 +71,11 @@ to the cursor and returns an exclusive borrow of the head. References
 to different yielded elements can be live together. Use this function
 when migrating calls to `builtin::iter_mut`.
 
+`stdlib::split(values, predicate)` yields the segments between matching
+elements, excluding those separators. Leading, trailing, and consecutive
+separators produce empty segments. It calls the predicate lazily in input
+order and replaces `builtin::split`.
+
 ## Sequence search
 
 `stdlib::position(values, predicate)` accepts a shared sequence and a
