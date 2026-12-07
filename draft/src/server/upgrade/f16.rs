@@ -4,6 +4,22 @@ const WIDEN: &str = include_str!("f16_to_f64.llm");
 const NARROW: &str = include_str!("f16_from_f64.llm");
 const SQRT: &str = include_str!("f16_sqrt.llm");
 
+// V10/V11 retained the F64 implementations used by archived F16 rounding.
+pub(super) fn raw_rounding_bitcast(implementation: &str, body: &str) -> bool {
+    matches!(
+        (implementation, body),
+        (
+            "6047c762fb2887ef744da9f34221783f53f7e88dfc29c3c6079971370cfb0566"
+                | "757d08fc6b316b3d5ca7e60fd3397e11a805a9b30708225a32d9383b91fb79f8",
+            "{\n    builtin__to_bits_f64(value)\n}"
+        ) | (
+            "fbf2d7a2ea4a84f388b98b0c863ca0198033ac94af1c4bda58e74cb8b08bfdf1"
+                | "ad8f6594877a35ee3d6b49b54a549bde6f2055c0b7fba69f33c4857d2484458c",
+            "{\n    builtin__from_bits_f64(value)\n}"
+        )
+    )
+}
+
 pub(super) fn raw_wrapper(implementation: &str, body: &str) -> bool {
     (body == "{\n    builtin__from_f64_f16(value)\n}"
         && matches!(
@@ -23,9 +39,55 @@ pub(super) fn raw_wrapper(implementation: &str, body: &str) -> bool {
             ))
 }
 
+fn replay_rounding_bitcasts(implementation: &str, body: &str) -> Option<String> {
+    let source = match implementation {
+        "15687d50c13c76aba011597ca3d2cadc21e794a345aaf0e54a8b536bc98948bb"
+        | "336723dd459b099eac788d6b63054ded9cdc7f13422d810afb0c1222e6995364" => {
+            r#"{
+    let bits = builtin::to_bits_f64(value);
+    let exponent = (bits >> 52) & 0x7ffu64;
+    if exponent < 1023 {
+        builtin::from_bits_f64(bits & 0x8000_0000_0000_0000u64)
+    } else if exponent >= 1075 {
+        value
+    } else {
+        let fraction_mask = (1u64 << (1075 - exponent)) - 1;
+        builtin::from_bits_f64(bits & !fraction_mask)
+    }
+}"#
+        }
+        "975b740f46e9574a7f93638d91175a7149b9d189ea9809de3ae639e134a650a8"
+        | "d67f2d4777ae65a4c3a8d552e10c2610aeecb71bbb239d47e19d9b9673e5fa30" => {
+            r#"{
+    builtin::from_bits_f64(builtin::to_bits_f64(value) & 0x7fff_ffff_ffff_ffffu64)
+}"#
+        }
+        "9757358695cdc7da64e9b0efa094081f1223af16fd792fb849fd0585b17593ab"
+        | "dd1f28cdf447141995488565b2ae3b878d618c4e2849512dc6c3d80ea2c61263" => {
+            r#"{
+    let integral = libm::trunc(value);
+    let distance = libm::abs_f64(value - integral);
+    if distance > 0.5 || (distance == 0.5 && (integral as i64 & 1) != 0) {
+        if (builtin::to_bits_f64(value) & 0x8000_0000_0000_0000u64) != 0 { integral - 1.0 } else { integral + 1.0 }
+    } else {
+        integral
+    }
+}"#
+        }
+        _ => return None,
+    };
+    (source == body).then(|| {
+        body.replace("builtin::to_bits_f64(", "bitcast::<F64, U64>(")
+            .replace("builtin::from_bits_f64(", "bitcast::<U64, F64>(")
+    })
+}
+
 pub(super) fn rewrite(owner: &str, implementation: &str, body: &str) -> Option<String> {
     if owner != "libm" {
         return None;
+    }
+    if let Some(rewritten) = replay_rounding_bitcasts(implementation, body) {
+        return Some(rewritten);
     }
     if body == "{\n    builtin::sqrt_f16(value)\n}"
         && matches!(
