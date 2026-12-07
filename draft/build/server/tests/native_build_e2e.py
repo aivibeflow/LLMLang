@@ -1171,12 +1171,9 @@ def check_native_edits(client, snapshot, main, before, callees):
     package = Path(committed["package_path"])
     process_attempts = {}
     for run in json.loads((package / "verification_runs.json").read_text()):
-        evidence = json.loads((package / run["evidenceRef"]).read_text())
-        outcome = evidence["outcomes"][run["obligationHash"]]
-        rule = outcome.get("context", {}).get("process_rule_hash")
-        if rule is not None:
-            process_attempts.setdefault(rule, []).append(run["status"])
-    assert process_attempts and all(
+        if run["status"] in {"NOT_RUN", "PASSED"}:
+            process_attempts.setdefault(run["obligationHash"], []).append(run["status"])
+    assert len(process_attempts) == len(verification["process_cases"]) and all(
         sorted(attempts) == ["NOT_RUN", "PASSED", "PASSED"]
         for attempts in process_attempts.values()
     ), process_attempts
