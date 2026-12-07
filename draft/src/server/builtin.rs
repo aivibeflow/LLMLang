@@ -136,7 +136,6 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
             });
         }
         let arity = match method {
-            "copysign" => 2,
             "trunc" | "floor" | "ceil" | "round_ties_even" | "from_f32" | "from_f64"
             | "from_f16" | "from_e4m3fn" | "from_e5m2" | "to_f32" | "to_f64" | "to_f16"
             | "to_e4m3fn" | "to_e5m2" => 1,

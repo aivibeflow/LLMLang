@@ -104,11 +104,6 @@ impl PartialOrd for F80 {
 }
 
 impl F80 {
-    fn copysign(self, sign: Self) -> Self {
-        let (exponent, significand) = self.words();
-        Self::from_words((exponent & 0x7fff) | (sign.words().0 & 0x8000), significand)
-    }
-
     fn is_finite(self) -> bool {
         self.words().0 & 0x7fff != 0x7fff
     }
