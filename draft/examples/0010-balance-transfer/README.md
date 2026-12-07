@@ -70,8 +70,10 @@ reconciled entry. The failure fixture stages the two balance changes and a
 mismatched journal credit. The contract refuses publication, so the region
 still holds both original balances and an empty journal.
 
-Call `publish(call)` with an MCP client method that accepts a tool name
-and argument object. It returns the committed snapshot metadata and the
+Call `publish(call, exact=True)` with an MCP client method that accepts a tool
+name and argument object. This publishes version `2.0.0` in edition
+`2.5.9.1.1` with exact Linux x86-64 System V layouts. `publish(call)`
+publishes version `1.1.0` in the legacy edition. It returns the committed snapshot metadata and the
 exact result structure revision. In a fresh server, import the returned
 `package_path` and build that snapshot with target `linux-x86_64` and
 `artifact_kind` set to `c_shared`. Compile the [C driver](managed_cli.c)
@@ -87,7 +89,9 @@ cc -std=c17 -include "$header" \
 ```
 
 The driver handles input parsing and reporting, including write failures.
-The managed contracts run at runtime within the LLMLang transfer.
+The general transfer checks its domain during admission and publication.
+The exact variant pins the type and layout in its managed region and
+records those pins in static proof evidence.
 The [native suite](../../build/server/tests/native_build_e2e.py) uses the
 same CLI cases for both entry points and tests the full journal and
 rollback through an independently compiled C client. It builds and runs
@@ -134,7 +138,8 @@ import must preserve field order, scalar signedness, and each nested
 declaration and layout. An independent C compiler measures size, alignment,
 stride, offsets, and padding for the v15 declarations. The check compares
 those measurements with the imported v16 layout descriptors and refuses a
-ledger that pins a journal layout as its source account. Its coverage is
-limited to the declaration and layout transport. The managed-region
-implementation, domain contracts, and C exports need their own v16
-execution and proof replay.
+ledger that pins a journal layout as its source account. The same native
+suite publishes and executes both editions through the authoring fixture.
+For v16 it also verifies the effect of replacing only the runtime domain
+with one that caps the destination balance. The independent C caller
+observes rollback above the cap and publication at the cap.
