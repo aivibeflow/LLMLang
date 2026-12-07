@@ -36,6 +36,7 @@ mod scalar_frontend;
 mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
+mod pointer_origin;
 mod syscall_contracts;
 mod read_prefix;
 mod record_result;
@@ -1203,6 +1204,7 @@ impl Server {
         let mut managed_region_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
         let mut sequence_checks = Vec::new();
+        let mut pointer_origin_checks = Vec::new();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
         let mut boundaries = primitive_contracts::Boundaries::default();
@@ -1536,6 +1538,8 @@ impl Server {
                         .then(|| record_result::job(package, hash, &check, rules)).transpose()?.flatten()
                     {
                         record_result_jobs.push(job);
+                    } else if let Some(evidence) = pointer_origin::check(package, hash, &check, rules)? {
+                        pointer_origin_checks.push(evidence);
                     } else if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);
                     } else if let Some(job) = catalogs.interfaces.get(hash).and_then(|catalog| {
@@ -1652,6 +1656,7 @@ impl Server {
                 };
                 syscalls.attach(&mut reply, syscall_checks);
                 sequence_proof::attach(&mut reply, sequence_checks);
+                pointer_origin::attach(&mut reply, pointer_origin_checks);
                 return Ok(reply);
             }
         }
@@ -1796,6 +1801,7 @@ impl Server {
             reply["report"]["primitive_boundaries"] = json!(boundaries.rows);
             syscalls.attach(&mut reply, syscall_checks);
             sequence_proof::attach(&mut reply, sequence_checks);
+            pointer_origin::attach(&mut reply, pointer_origin_checks);
         }
         Ok(reply)
     }

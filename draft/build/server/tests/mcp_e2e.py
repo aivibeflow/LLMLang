@@ -2082,6 +2082,8 @@ def exercise(executable, root):
         run_timing.scenario(check_native_records, client, executable, root)
         run_timing.scenario(check_c_exports, client, executable, root)
         run_timing.scenario(check_c_aggregate_exports, client, executable, root)
+        from errno_provenance_target import check_errno_provenance
+        run_timing.scenario(check_errno_provenance, client, root)
 
     from state_composition_target import (
         check_composed_constructor,

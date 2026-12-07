@@ -111,6 +111,14 @@ The [Linux libc I/O profile](draft/build/server/README.md#linux-libc-io-and-errn
 documents the prefixed hosted C API, the LLMLang interfaces and the
 initial-thread independent startup path.
 
+The [pointer-origin fixture](draft/build/server/tests/errno_provenance_target.py)
+proves that an ordinary LLMLang C export forwards the current task's
+pointer when supplied and the thread's pointer otherwise. It rejects a
+reversed selection and exercises the C export with live task slots and
+independently live thread slots. The production accessor still needs
+typed acquisition of the two runtime slots and a contract limiting each
+borrow to its owning execution interval.
+
 The [hosted C fixture](draft/build/server/tests/libc_io_target.py)
 checks that writing to a pipe with no readers delivers `SIGPIPE` and
 returns `-1` with `EPIPE`. It runs the generated shared-library export

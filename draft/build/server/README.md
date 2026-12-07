@@ -561,6 +561,16 @@ before accessing data or applying an element offset. A
 `CMutPtr<CMutPtr<Void>>` represents `void **` for pointer output.
 Pointer fields and pointers to aggregates remain pending.
 
+For a synchronous selector with two parameters and a result of the same
+raw C pointer type, the `ensures` predicate
+`first_pointer_origin(candidate, fallback)` requires the exact candidate
+pointer when non-null and the exact fallback pointer otherwise. The
+checker follows null-test branches and requires each return to forward
+a parameter directly. It checks every input nullness combination and
+reports the two parameter origins when a branch disagrees. Pointer
+validity, access permissions and the lifetime of the selected slot
+remain obligations of the supplying context.
+
 Use `c_null()` and `c_null_mut()` where the pointee type is known,
 `c_is_null(p)` to test null, and `c_offset(p, elements)` for a signed
 `I64` offset in elements. Cast a borrow when taking the address of an
