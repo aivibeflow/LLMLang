@@ -1349,7 +1349,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10", "0.9.11", "0.9.12", "0.9.13", "0.9.14"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10", "0.9.11", "0.9.12", "0.9.13", "0.9.14", "0.9.15"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -1382,7 +1382,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-15", imported
+    assert imported["version"] == "v6.12-16", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
