@@ -1006,6 +1006,9 @@ fn put(
                 if let Some(name) = super::builtin::find_builtin(source, super::builtin::retired_io)? {
                     return Err(crate::validation(format!("{name} has been retired. Use stdlib.io")));
                 }
+                if let Some(name) = super::builtin::find_builtin(source, super::bitcast::retired)? {
+                    return Err(crate::validation(format!("{name} has been retired. Use bitcast")));
+                }
             }
             let mut body = canonical_body.clone();
             if structure_edition(package) {

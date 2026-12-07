@@ -3,7 +3,7 @@
 use super::*;
 use proc_macro2::Span;
 use std::ops::Range;
-use syn::visit_mut::{self, VisitMut};
+use syn::{spanned::Spanned, visit_mut::{self, VisitMut}};
 
 #[derive(Default)]
 pub(super) struct Migration {
@@ -284,6 +284,13 @@ impl VisitMut for SourceEdits {
             let segments = &path.path.segments;
             let name = &segments.last().unwrap().ident;
             let old = name.to_string();
+            if !self.predicate && segments.len() == 2 && segments[0].ident == BUILTIN {
+                if let Some((source, target)) = crate::bitcast::legacy_pair(&old) {
+                    self.edit(path.path.span(), format!("bitcast::<{source}, {target}>"));
+                    visit_mut::visit_expr_call_mut(self, call);
+                    return;
+                }
+            }
             let new = match segments.len() {
                 1 if self.predicate => old
                     .strip_prefix("fits_")
@@ -437,7 +444,7 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
     if program.name != BUILTIN {
         return;
     }
-    let retired = [
+    let known = [
         ("103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0",
          "{\n    builtin__position(value, other)\n}"),
         ("e9c5ac3aa6100cb08e54ebcd0c32322935eff01493817844c2ea2d1a29e4ff0d",
@@ -453,20 +460,24 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
         ("sha256:8c0580f99b23d85dddaa72b4d65119b2f2f430ec5c335de5854229b3cf5f3971",
          "{\n    builtin__size_of::<sockaddr_in>()\n}"),
     ];
+    let retired: BTreeSet<_> = program.tables["functions"]
+        .iter()
+        .filter_map(|(id, row)| {
+            let body = row["canonical_body"].as_str()?;
+            (crate::bitcast::legacy_wrapper(body)
+                || known.iter().any(|(wrapper, source)| id.as_str() == *wrapper && body == *source))
+                .then(|| id.clone())
+        })
+        .collect();
     let mut interfaces = BTreeSet::new();
-    for (wrapper, body) in retired {
-        if program.tables["functions"].get(wrapper).is_none_or(|row| row["canonical_body"] != body) {
-            continue;
+    program.tables.get_mut("bindings").unwrap().retain(|_, row| {
+        if row["impl_hash"].as_str().is_none_or(|id| !retired.contains(id)) {
+            return true;
         }
-        program.tables.get_mut("bindings").unwrap().retain(|_, row| {
-            if row["impl_hash"] != wrapper {
-                return true;
-            }
-            interfaces.insert(row["interface_hash"].as_str().expect("validated binding").to_owned());
-            false
-        });
-        program.tables.get_mut("functions").unwrap().remove(wrapper);
-    }
+        interfaces.insert(row["interface_hash"].as_str().expect("validated binding").to_owned());
+        false
+    });
+    program.tables.get_mut("functions").unwrap().retain(|id, _| !retired.contains(id));
     for row in program.tables["bindings"].values() {
         if let Some(interface) = row["interface_hash"].as_str() {
             interfaces.remove(interface);

@@ -64,7 +64,7 @@ fraction field, `m` its width and `b` the exponent bias.
 - In `F8E4M3FN`, `0x7f` and `0xff` encode NaN. The remaining all-ones
   exponent encodings are finite normals. `F8E4M3FN` has no infinities.
 
-The typed `builtin` bit constructors and extractors are inverses for every
+The typed `libm` bit constructors and extractors are inverses for every
 pattern of the corresponding unsigned bit type. They preserve the NaN
 payload and signed zero. They operate on a bit word. Wire byte order
 belongs to the caller's serialization format.
@@ -113,9 +113,9 @@ NaN classification where appropriate and leaves the arithmetic NaN sign
 and payload unspecified. Bit reinterpretation and sign-bit operations
 retain their separate bit-level guarantees.
 
-For example, `builtin::to_bits_e4m3fn(builtin::from_f64_e4m3fn(464.0))` returns `0x7eu8`,
-`builtin::to_bits_e4m3fn(builtin::from_f64_e4m3fn(465.0))` returns `0x7fu8`, and
-`builtin::to_bits_e5m2(builtin::from_f64_e5m2(61440.0))` returns `0x7cu8`.
+For example, `libm::to_bits_e4m3fn(builtin::from_f64_e4m3fn(464.0))` returns `0x7eu8`,
+`libm::to_bits_e4m3fn(builtin::from_f64_e4m3fn(465.0))` returns `0x7fu8`, and
+`libm::to_bits_e5m2(builtin::from_f64_e5m2(61440.0))` returns `0x7cu8`.
 
 ### Math package and implementation boundary
 

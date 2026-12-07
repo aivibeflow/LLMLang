@@ -222,6 +222,22 @@ smallest positive normal is 2⁻¹⁶³⁸². An all-ones exponent encodes
 signed infinity with a zero fraction and NaN with a nonzero fraction.
 The canonical arithmetic NaN is `0x7fffc000000000000000`.
 
+The fixed-width unsigned edition and later editions support
+`bitcast::<S, T>(value)` with
+two concrete representation types and one operand of exactly type `S`.
+The available pairs, in both directions, are `U8` with `F8E4M3FN` or
+`F8E5M2`, `U16` with `F16`, `U32` with `F32`, and `U64` with `F64`.
+The result of type `T` has the same bits, including the sign of zero,
+subnormal encodings, and every bit of a NaN representation. The
+verification model transfers the same bit vector between the two types.
+
+The canonical `F80` representation has 80 meaningful bits. The Linux
+x86-64 System V C `long double` object layout has sixteen bytes and
+sixteen-byte alignment, with the ten-byte x87 value at the low address
+and six padding bytes. `F80` defines the language value independently of
+this object layout. Its C calling convention, a canonical bit-word type
+and validation for noncanonical incoming encodings remain open.
+
 An `F80` source literal uses the `f80` suffix and includes a decimal
 point or exponent, as in `1.0f80` and `1e4932f80`. After discarding
 underscores, its spelling before the suffix has at most 128 characters
@@ -230,8 +246,9 @@ exact decimal value directly to `F80`, to nearest with ties to even.
 It rejects a literal that rounds to infinity. A tiny value rounds
 to a subnormal or zero. Unary minus supplies the sign.
 
-For formats with an unsigned bit type, the typed `builtin` bit constructors and extractors are inverses on every pattern
-of the corresponding unsigned word. They preserve signed zero and NaN
+For formats with an unsigned bit type, the typed `libm` bit constructors
+and extractors are inverses on every pattern of the corresponding unsigned
+word. They preserve signed zero and NaN
 payloads. Wire byte order is specified by the serialization format.
 
 Same-type `+`, `-`, `*`, and `/` use IEEE value rules and round each

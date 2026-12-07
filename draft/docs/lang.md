@@ -301,7 +301,7 @@ the operation requires it. A mutating operation such as
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
 | Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `to_string` formats a `U64` in decimal. |
-| Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. Small formats have `to_f64_*` and `from_f64_*`. Their `to_f32_*` and `from_f32_*` operations are in `libm`. |
+| Float | Small formats have `to_f64_*` and `from_f64_*`. The bit reinterpretation interfaces and the `to_f32_*` and `from_f32_*` conversions are in `libm`. |
 
 For an exact C record type, `size_of::<record::package::Type>()` returns its
 size in bytes as `U64` on Linux x86-64. The compiler and verifier use the
@@ -353,8 +353,8 @@ encodings with an all-ones exponent and fraction are NaNs. Its other
 encodings are finite.
 
 For exact bit reinterpretation, including NaN and signed-zero encodings,
-use functions such as `builtin::from_bits_f16(bits)` and
-`builtin::to_bits_f16(value)`. Narrowing rounds to nearest, ties to even.
+use functions such as `libm::from_bits_f16(bits)` and
+`libm::to_bits_f16(value)`. Narrowing rounds to nearest, ties to even.
 For example, write `let half: F16 = libm::from_f32_f16(0.5);`.
 Widening through `libm::to_f32_f16(half)` or
 `builtin::to_f64_f16(half)` preserves finite values exactly.
@@ -510,7 +510,7 @@ condition to prove obligations on each path. In this body, the
     if libm::is_finite_f64(x) && libm::abs_f64(x) <= 464.0 {
         builtin::from_f64_e4m3fn(x)
     } else {
-        builtin::from_bits_e4m3fn(0u8)
+        libm::from_bits_e4m3fn(0u8)
     }
 }
 ```

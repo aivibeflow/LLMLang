@@ -5,7 +5,7 @@ use super::{
         register_asm_name, register_asm_template,
         source_operation, uses_cpu_supports, uses_source_primitive, uses_vector_conversion,
         uses_register_asm, vector_conversion, SourceOperation},
-    c_abi, invalid,
+    bitcast, c_abi, invalid,
     native_methods, native_record,
     obligations::{CallsByCaller, ResolvedCall},
     validation, Package, Path, Result, ServerError, BUILTIN,
@@ -418,15 +418,20 @@ fn prepared_body(package: &Package, row: &Value, catalog: &Catalog) -> Result<sy
 }
 
 pub(super) fn uses_native_operation(source: &str, language_version: &str) -> bool {
-    fn scan(tokens: TokenStream, native_interfaces: bool) -> bool {
+    fn scan(tokens: TokenStream, native_interfaces: bool, bitcasts: bool) -> bool {
         let nodes: Vec<_> = tokens.into_iter().collect();
         nodes.iter().any(|token| {
-            matches!(token, TokenTree::Group(group) if scan(group.stream(), native_interfaces))
+            matches!(token, TokenTree::Group(group) if scan(group.stream(), native_interfaces, bitcasts))
                 || matches!(token, TokenTree::Literal(value) if value.to_string().ends_with("f80"))
                 || native_interfaces && matches!(token, TokenTree::Ident(name)
                     if name == "c_invoke" || name == "CFunction" || c_pointer_intrinsic(&name.to_string()).is_some()
                         || builtin::region_intrinsic(&name.to_string())
                         || llmlang_spg::c_pointer_constructor(&name.to_string()))
+        }) || bitcasts && nodes.windows(4).any(|path| {
+            matches!(path, [TokenTree::Ident(name), TokenTree::Punct(first),
+                TokenTree::Punct(second), TokenTree::Punct(open)]
+                if name == bitcast::NAME && first.as_char() == ':' && second.as_char() == ':'
+                    && open.as_char() == '<')
         }) || nodes.windows(4).any(|path| {
             matches!(path, [TokenTree::Ident(owner), TokenTree::Punct(first),
                 TokenTree::Punct(second), TokenTree::Ident(name)]
@@ -450,7 +455,7 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
     llmlang_spg::constant::supports(language_version)
         && llmlang_spg::constant::body_constant_pins(source).is_ok_and(|pins| !pins.is_empty())
         || native_interfaces && (uses_unsafe_source(source) || uses_method_syntax(source))
-        || source.parse::<TokenStream>().is_ok_and(|tokens| scan(tokens, native_interfaces))
+        || source.parse::<TokenStream>().is_ok_and(|tokens| scan(tokens, native_interfaces, bitcast::supports(language_version)))
         || llmlang_spg::supports_simd(language_version) && uses_short_circuit(source)
 }
 
@@ -829,6 +834,20 @@ impl VisitMut for SourceCalls<'_> {
         let movable_fiber_entry = std::mem::take(&mut self.movable_fiber_entry);
         if let Expr::Path(path) = call.func.as_ref() {
             let name = call_spelling(&path.path);
+            if bitcast::has_type_arguments(&path.path) {
+                let checked = if bitcast::supports(self.language_version) {
+                    bitcast::Pair::parse(call).map(|_| ())
+                } else {
+                    Err(validation("bitcast requires the fixed-width unsigned edition or later"))
+                };
+                if let Err(error) = checked {
+                    self.error.get_or_insert(error);
+                }
+                for operand in &mut call.args {
+                    self.visit_expr_mut(operand);
+                }
+                return;
+            }
             if let Some(direction) = name.strip_prefix("builtin::").and_then(f80_integer_direction)
             {
                 if direction != "from" && !call.args.first().is_some_and(explicit_f80_truncation) {
@@ -1890,6 +1909,17 @@ impl VisitMut for Lower<'_> {
         use super::native_resource::{self, Operation};
         if let Expr::Call(call) = expr {
             if let Expr::Path(path) = call.func.as_ref() {
+                if bitcast::has_type_arguments(&path.path) {
+                    let result = bitcast::Pair::parse(call).and_then(|pair| {
+                        self.visit_expr_mut(&mut call.args[0]);
+                        pair.lower(&call.args[0], self.language_version)
+                    });
+                    match result {
+                        Ok(lowered) => *expr = lowered,
+                        Err(error) => { self.error.get_or_insert(error); }
+                    }
+                    return;
+                }
                 if let Some(operation) = builtin::resource_intrinsic(&call_spelling(&path.path)) {
                     match operation {
                         Operation::Acquire => {
