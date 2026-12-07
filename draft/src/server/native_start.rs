@@ -91,6 +91,12 @@ unsafe extern "C" fn memcmp(left: *const u8, right: *const u8, len: usize) -> i3
     comparison
 }
 
+#[no_mangle]
+unsafe extern "C" fn bcmp(left: *const u8, right: *const u8, len: usize) -> i32 {
+    // The compiler only needs zero for equal ranges and nonzero otherwise.
+    unsafe { memcmp(left, right, len) }
+}
+
 fn exit_process(status: ExitStatus) -> ! {
     unsafe {
         asm!(

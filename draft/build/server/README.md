@@ -753,7 +753,10 @@ EOF, successful calls preserving `errno`, and two concurrently live
 host threads with distinct addresses. It also checks a shared artifact
 that contains both calling paths. After fresh import, it also builds
 the independent executable at O0 and O3 and runs both artifacts with
-no interpreter, dynamic dependency, or hosted runtime provider.
+no interpreter, dynamic dependency, or hosted runtime provider. The
+same executable compares 4 KiB byte arrays from runtime input, using
+the freestanding comparison routines to distinguish equality and a
+mismatch near the start or at the last byte.
 The [shared errno fixture](tests/shared_errno_target.py)
 checks the selector before and after suspension in stackless tasks and
 pinned fibers. The hosted executable calls independently compiled C,
