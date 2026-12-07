@@ -16,5 +16,6 @@
 {"functionSignatureContent":"<T>(value: MutIterator<T>) -> Option<T>","functionSignatureHash":"b5dc63f6819a35b43a268538d90be780a4a6ddd08d4e02056ec3b28e66ff9e21"},
 {"functionSignatureContent":"<T>(value: FixedInteger<T>, other: T) -> Option<T>","functionSignatureHash":"ca0777d86677a433c0d954d30869b3d0035fc8e4553fee8eea322d80ead47adf"},
 {"functionSignatureContent":"safe (file: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae\"}}, src: \"&[U8]\") -> {\"result\":[\"Unit\",{\"struct_impl_hash\":\"8d4877a2a761915f823c768bbc0aec04b211a6fb56f1257baec5ca1f6b39eb8f\"}]}","functionSignatureHash":"e0d017fe3c3759e78280b0c2dbcd34ccbc4b73ff8072975527d17da9325e1ef4"},
-{"functionSignatureContent":"<T>(value: MutIterator<T>, predicate: CallableMut<T,Bool>) -> Option<Usize>","functionSignatureHash":"e3a09e87207719bd4d9e02bfb7821844192b458b7cfb3285020d07c8a5be998a"}
+{"functionSignatureContent":"<T>(value: MutIterator<T>, predicate: CallableMut<T,Bool>) -> Option<Usize>","functionSignatureHash":"e3a09e87207719bd4d9e02bfb7821844192b458b7cfb3285020d07c8a5be998a"},
+{"functionSignatureContent":"<T>(value: Sequence<T>) -> Iterator<Shared<T>>","functionSignatureHash":"fa0fb8070860526f506a30f4c0a84a4c9624e72bd4bb013f7303c4c6d978c473"}
 ]
