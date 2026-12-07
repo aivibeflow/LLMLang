@@ -1,6 +1,6 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.1` for LLMLang `2.5.8.1.1`.
+This SPG package is `builtin` version `0.4.2` for LLMLang `2.5.8.1.1`.
 It defines 91 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, and checked integers.
@@ -23,6 +23,11 @@ and reports their conformance as scoped assumptions.
 See [libm](../libm/README.md) for floating-point classification and
 absolute value, and [stdlib](../stdlib/README.md) for the ASCII, sequence,
 option, and result helpers.
+
+`builtin::position(iterator, predicate)` uses an ordinary package body.
+It advances the supplied iterator through the first match or until the
+iterator yields `None`. To search a slice directly, use
+[`stdlib::position`](../stdlib/README.md#sequence-search).
 
 | Interface | Compiler primitive | Behavior |
 | --- | --- | --- |

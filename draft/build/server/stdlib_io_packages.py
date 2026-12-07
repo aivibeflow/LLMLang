@@ -9,15 +9,40 @@ from mcp_client import connect_http
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.7"
+VERSION = "0.9.8"
 DEPENDENCIES = {
-    "builtin": "0.4.1",
-    "syscalls": "v6.12-8",
+    "builtin": "0.4.2",
+    "syscalls": "v6.12-9",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
 FILE = "Structure<stdlib.File>"
 FILE_BORROW = json.dumps({"borrow": "exclusive", "type": FILE}, separators=(",", ":"))
+POSITION_BODY = """{
+    let mut index: Usize = 0;
+    let length = builtin::len(value);
+    while index < length {
+        if predicate(&value[index]) { return Some(index); }
+        index = index + 1;
+    }
+    None
+}"""
+
+
+def position_declarations(body=POSITION_BODY):
+    contract = {"local": "position_contract"}
+    return [
+        {"op": "put_contract", "id": "position_contract", "rules": [
+            {"kind": "ensures", "predicate": "first_observation(value, predicate)"},
+        ]},
+        {"op": "put_function", "id": "position",
+         "signature": "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Option<Usize>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "position_interface", "name": "stdlib.position",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "position_interface"},
+         "implementation": {"local": "position"}, "expected_implementation": None},
+    ]
 
 # Kernel errors are returned as negative errno values. The common mapping is
 # shared at source generation time to avoid adding public helper interfaces.
@@ -287,6 +312,7 @@ def operations():
         {"op": "bind_structure", "name": "stdlib.File", "structure": {"local": "file"},
          "expected_structure": None, **TARGET},
         *value_declarations(),
+        *position_declarations(),
     ]
     for name, body in bodies().items():
         interface = f"{name}_interface"

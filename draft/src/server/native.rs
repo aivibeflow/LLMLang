@@ -57,7 +57,7 @@ enum Call {
         implementation: String,
         arity: usize,
         raw_abi: bool,
-        slice_arguments: BTreeSet<usize>,
+        borrowed_arguments: BTreeMap<usize, ArgumentBorrow>,
         suspending: bool,
     },
 }
@@ -1568,7 +1568,7 @@ fn resolve_source(
                 implementation: implementation.into(),
                 arity,
                 raw_abi: signature["result"] == "AbiResult",
-                slice_arguments: slice_parameters(&signature),
+                borrowed_arguments: borrowed_parameters(&signature),
                 suspending,
             }
         };
@@ -2011,8 +2011,8 @@ impl VisitMut for Lower<'_> {
                     let callee = &self.package.tables["functions"][&pin.callee_impl_hash];
                     match self.package.function_signature(callee) {
                         Ok(signature) => {
-                            let slice_arguments = slice_parameters(&signature.typed);
-                            let arguments = adapt_sequence_arguments(call.args.iter().skip(2), &slice_arguments);
+                            let borrowed = borrowed_parameters(&signature.typed);
+                            let arguments = adapt_arguments(call.args.iter().skip(2), &borrowed);
                             *expr = parse_quote!(#target(#(#arguments),*));
                             if signature.callable_kind() == llmlang_spg::CallableKind::Suspending
                                 && self.closure_depth == 0
@@ -2033,7 +2033,7 @@ impl VisitMut for Lower<'_> {
             implementation,
             arity,
             raw_abi,
-            slice_arguments,
+            borrowed_arguments,
             suspending,
         }) = self.calls.get(&name)
         {
@@ -2043,7 +2043,7 @@ impl VisitMut for Lower<'_> {
             }
             self.used.insert(name);
             let symbol = source_symbol(implementation);
-            let args = adapt_sequence_arguments(call.args.iter(), slice_arguments);
+            let args = adapt_arguments(call.args.iter(), borrowed_arguments);
             *expr = if *raw_abi {
                 parse_quote!(unsafe { #symbol(#(#args),*) })
             } else {
@@ -2202,30 +2202,47 @@ fn lower_body(
 
 fn callable_parameters(signature: &Value) -> BTreeSet<String> {
     signature["parameters"].as_array().into_iter().flatten()
-        .filter(|parameter| parameter["type"].as_str().is_some_and(|kind| kind.starts_with("Callable<")))
+        .filter(|parameter| parameter["type"].as_str().is_some_and(|kind| {
+            kind.starts_with("Callable<") || mutable_callable_type(kind)
+        }))
         .filter_map(|parameter| parameter["name"].as_str().map(str::to_owned))
         .collect()
 }
 
-fn slice_parameters(signature: &Value) -> BTreeSet<usize> {
+fn mutable_callable_type(kind: &str) -> bool {
+    kind.starts_with("CallableMut<") || kind.starts_with("Predicate<")
+}
+
+#[derive(Clone, Copy)]
+enum ArgumentBorrow {
+    Slice,
+    Exclusive,
+}
+
+fn borrowed_parameters(signature: &Value) -> BTreeMap<usize, ArgumentBorrow> {
     signature["parameters"].as_array().into_iter().flatten().enumerate()
-        .filter(|(_, parameter)| {
-            parameter["type"].as_str().is_some_and(|kind| kind.starts_with("Sequence<"))
+        .filter_map(|(index, parameter)| {
+            let kind = parameter["type"].as_str()?;
+            let borrow = if kind.starts_with("Sequence<") {
+                ArgumentBorrow::Slice
+            } else if kind.starts_with("MutIterator<") {
+                ArgumentBorrow::Exclusive
+            } else {
+                return None;
+            };
+            Some((index, borrow))
         })
-        .map(|(index, _)| index)
         .collect()
 }
 
-fn adapt_sequence_arguments<'a>(
+fn adapt_arguments<'a>(
     arguments: impl Iterator<Item = &'a Expr> + 'a,
-    slice_arguments: &'a BTreeSet<usize>,
+    borrowed_arguments: &'a BTreeMap<usize, ArgumentBorrow>,
 ) -> impl Iterator<Item = TokenStream> + 'a {
-    arguments.enumerate().map(|(index, argument)| {
-        if slice_arguments.contains(&index) {
-            quote!(&(#argument)[..])
-        } else {
-            quote!(#argument)
-        }
+    arguments.enumerate().map(|(index, argument)| match borrowed_arguments.get(&index) {
+        Some(ArgumentBorrow::Slice) => quote!(&(#argument)[..]),
+        Some(ArgumentBorrow::Exclusive) => quote!(&mut (#argument)),
+        None => quote!(#argument),
     })
 }
 
@@ -2256,10 +2273,13 @@ fn generic_library_type(
     let args = arguments
         .args
         .iter()
-        .map(|argument| match argument {
-            syn::GenericArgument::Type(kind) => {
-                generic_library_type(version, kind, variables, false)
-            }
+        .enumerate()
+        .map(|(index, argument)| match argument {
+            syn::GenericArgument::Type(kind) => generic_library_type(
+                version, kind, variables, parameter && segment.ident == "CallableMut" && index == 0
+                    && matches!(kind, Type::Path(path) if path.path.segments.len() == 1
+                        && path.path.segments[0].ident == "Shared"),
+            ),
             _ => Err(bad_type()),
         })
         .collect::<Result<Vec<_>>>()?;
@@ -2267,7 +2287,13 @@ fn generic_library_type(
         ("Option", [value]) => Ok(parse_quote!(Option<#value>)),
         ("Result", [value, error]) => Ok(parse_quote!(Result<#value, #error>)),
         ("Sequence", [element]) if parameter => Ok(parse_quote!(&[#element])),
+        ("MutIterator", [element]) if parameter => {
+            Ok(parse_quote!(&mut impl core::iter::Iterator<Item = #element>))
+        }
+        ("Shared", [value]) if parameter => Ok(parse_quote!(&#value)),
         ("Callable", [input, output]) if parameter => Ok(parse_quote!(impl FnOnce(#input) -> #output)),
+        ("CallableMut", [input, output]) if parameter => Ok(parse_quote!(impl FnMut(#input) -> #output)),
+        ("Predicate", [input]) if parameter => Ok(parse_quote!(impl FnMut(#input) -> bool)),
         _ => Err(bad_type()),
     }
 }
@@ -2745,7 +2771,10 @@ pub(super) fn lower(
                     }
                 }
                 let name: syn::Ident = syn::parse_str(name).map_err(validation)?;
-                Ok(quote!(#name: #kind))
+                let mutable = parameter["type"].as_str()
+                    .is_some_and(mutable_callable_type)
+                    .then(|| quote!(mut));
+                Ok(quote!(#mutable #name: #kind))
             })
             .collect::<Result<Vec<_>>>()?;
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;

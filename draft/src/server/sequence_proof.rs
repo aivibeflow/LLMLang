@@ -1,0 +1,778 @@
+//! Generate verification conditions for the first successful observation of a traversal.
+//
+// This experimental source profile models a reusable callback as an arbitrary
+// stream of outcomes. It checks bounds, the order and number of calls, the
+// returned index, and termination of the traversal when each callback returns.
+// It does not interpret callback effects: each event represents the actual
+// call, including any external effects, and records the index passed to it.
+
+use super::z3_solver::{Outcome, Solver};
+use super::{
+    primitive_contracts::Boundaries, syscall_contracts::records_call_from, Package, Result,
+    ServerError,
+};
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+use std::time::{Duration, Instant};
+use syn::{BinOp, Block, Expr, Pat, Stmt};
+
+const MAX_SOURCE_BYTES: usize = 4096;
+const MAX_SYMBOLIC_STEPS: usize = 128;
+const MAX_INDEX_TERM_BYTES: usize = 4096;
+
+fn unsupported() -> ServerError {
+    ServerError::new("UnsupportedProfile", "unsupported checked traversal")
+}
+
+fn path_is(expr: &Expr, name: &str) -> bool {
+    matches!(expr, Expr::Path(path) if path.attrs.is_empty()
+        && path.qself.is_none() && path.path.is_ident(name))
+}
+
+fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)> {
+    let Stmt::Local(local) = stmt else {
+        return Err(unsupported());
+    };
+    let pat = match &local.pat {
+        Pat::Type(typed)
+            if typed.attrs.is_empty()
+                && matches!(typed.ty.as_ref(), syn::Type::Path(path)
+                if path.qself.is_none() && path.path.is_ident("Usize")) =>
+        {
+            typed.pat.as_ref()
+        }
+        pat => pat,
+    };
+    let (Pat::Ident(name), Some(init)) = (pat, &local.init) else {
+        return Err(unsupported());
+    };
+    if !local.attrs.is_empty()
+        || !name.attrs.is_empty()
+        || name.by_ref.is_some()
+        || name.mutability.is_some() != mutable
+        || name.subpat.is_some()
+        || init.diverge.is_some()
+    {
+        return Err(unsupported());
+    }
+    Ok((&name.ident, &init.expr))
+}
+
+#[derive(Clone, Copy)]
+enum Input<'a> {
+    Slice { name: &'a str, length: &'a str },
+    Iterator { item: &'a str },
+}
+
+struct Bindings<'a> {
+    input: Input<'a>,
+    callback: &'a str,
+    cursor: &'a str,
+}
+
+impl Bindings<'_> {
+    fn index(&self, expr: &Expr, path: &Path, vcs: &mut Conditions) -> Result<String> {
+        self.index_with_overflow(expr, path, vcs, None)
+    }
+
+    fn index_with_overflow(
+        &self,
+        expr: &Expr,
+        path: &Path,
+        vcs: &mut Conditions,
+        overflow: Option<&str>,
+    ) -> Result<String> {
+        vcs.step()?;
+        let term = match expr {
+            Expr::Path(_) if path_is(expr, self.cursor) => return Ok(path.cursor.clone()),
+            Expr::Path(_) if matches!(self.input, Input::Slice { length, .. } if path_is(expr, length)) =>
+            {
+                return Ok("len".into());
+            }
+            Expr::Lit(literal) if literal.attrs.is_empty() => {
+                let syn::Lit::Int(value) = &literal.lit else {
+                    return Err(unsupported());
+                };
+                if !matches!(value.suffix(), "" | "usize") {
+                    return Err(unsupported());
+                }
+                value
+                    .base10_parse::<u64>()
+                    .map_err(|_| unsupported())?
+                    .to_string()
+            }
+            Expr::Paren(expr) if expr.attrs.is_empty() => {
+                return self.index_with_overflow(&expr.expr, path, vcs, overflow)
+            }
+            Expr::Binary(bin) if bin.attrs.is_empty() && matches!(bin.op, BinOp::Add(_)) => {
+                format!(
+                    "(+ {} {})",
+                    self.index(&bin.left, path, vcs)?,
+                    self.index(&bin.right, path, vcs)?
+                )
+            }
+            _ => return Err(unsupported()),
+        };
+        if term.len() > MAX_INDEX_TERM_BYTES {
+            return Err(unsupported());
+        }
+        let fits = format!("(<= {term} max_usize)");
+        if let Some(overflow) = overflow {
+            vcs.require(path, &format!("(or {fits} {overflow})"));
+        } else {
+            vcs.require(path, &fits);
+        }
+        Ok(term)
+    }
+
+    fn has_usize_operand(&self, expr: &Expr) -> bool {
+        match expr {
+            Expr::Path(_) => {
+                path_is(expr, self.cursor)
+                    || matches!(self.input, Input::Slice { length, .. } if path_is(expr, length))
+            }
+            Expr::Lit(literal) => {
+                matches!(&literal.lit, syn::Lit::Int(value) if value.suffix() == "usize")
+            }
+            Expr::Paren(expr) => self.has_usize_operand(&expr.expr),
+            Expr::Binary(bin) => {
+                self.has_usize_operand(&bin.left) || self.has_usize_operand(&bin.right)
+            }
+            _ => false,
+        }
+    }
+
+    fn condition(&self, expr: &Expr, path: &mut Path, vcs: &mut Conditions) -> Result<String> {
+        if let Expr::Call(call) = expr {
+            if !call.attrs.is_empty() || call.args.len() != 1 || !path_is(&call.func, self.callback)
+            {
+                return Err(unsupported());
+            }
+            let argument = &call.args[0];
+            let index = match self.input {
+                Input::Slice { name, .. } => {
+                    let Expr::Reference(element) = argument else {
+                        return Err(unsupported());
+                    };
+                    let Expr::Index(element_index) = element.expr.as_ref() else {
+                        return Err(unsupported());
+                    };
+                    if !element.attrs.is_empty()
+                        || element.mutability.is_some()
+                        || !element_index.attrs.is_empty()
+                        || !path_is(&element_index.expr, name)
+                    {
+                        return Err(unsupported());
+                    }
+                    let index = self.index(&element_index.index, path, vcs)?;
+                    vcs.require(path, &format!("(and (<= 0 {index}) (< {index} len))"));
+                    index
+                }
+                Input::Iterator { item } if path_is(argument, item) => {
+                    // The loop item is the value produced by the head's
+                    // next() event, independently of mutations of the local.
+                    "cursor".into()
+                }
+                Input::Iterator { .. } => return Err(unsupported()),
+            };
+            let observed = format!("(select outcomes {})", path.calls);
+            path.indices = format!("(store {} {} {index})", path.indices, path.calls);
+            path.calls = format!("(+ {} 1)", path.calls);
+            return Ok(observed);
+        }
+        let Expr::Binary(bin) = expr else {
+            return Err(unsupported());
+        };
+        if !bin.attrs.is_empty()
+            || !(self.has_usize_operand(&bin.left) || self.has_usize_operand(&bin.right))
+        {
+            return Err(unsupported());
+        }
+        let op = match bin.op {
+            BinOp::Lt(_) => "<",
+            BinOp::Le(_) => "<=",
+            BinOp::Eq(_) => "=",
+            BinOp::Gt(_) => ">",
+            BinOp::Ge(_) => ">=",
+            _ => return Err(unsupported()),
+        };
+        let left = self.index(&bin.left, path, vcs)?;
+        let right = self.index(&bin.right, path, vcs)?;
+        Ok(format!("({op} {left} {right})"))
+    }
+
+    fn block(&self, stmts: &[Stmt], path: Path, vcs: &mut Conditions) -> Result<Vec<Path>> {
+        let Some((stmt, rest)) = stmts.split_first() else {
+            return Ok(vec![path]);
+        };
+        vcs.step()?;
+        let mut path = path;
+        let next = match stmt {
+            Stmt::Expr(Expr::Assign(assign), Some(_))
+                if assign.attrs.is_empty() && path_is(&assign.left, self.cursor) =>
+            {
+                let overflow = matches!(self.input, Input::Iterator { .. }).then(|| {
+                    // Checked overflow is the legacy result only when the
+                    // next item was consumed and its callback returned false
+                    // at index Usize::MAX.
+                    format!(
+                        "(and (= cursor max_usize) (= {} (+ cursor 1))
+                         (= (select {} cursor) cursor) (not (select outcomes cursor)))",
+                        path.calls, path.indices,
+                    )
+                });
+                let cursor =
+                    self.index_with_overflow(&assign.right, &path, vcs, overflow.as_deref())?;
+                if overflow.is_some() {
+                    path.assumptions.push(format!("(<= {cursor} max_usize)"));
+                }
+                path.cursor = cursor;
+                vec![path]
+            }
+            Stmt::Expr(Expr::If(branch), None)
+                if branch.attrs.is_empty() && branch.else_branch.is_none() =>
+            {
+                let cond = self.condition(&branch.cond, &mut path, vcs)?;
+                let mut taken = path.clone();
+                taken.assumptions.push(cond.clone());
+                let mut taken = self.block(&branch.then_branch.stmts, taken, vcs)?;
+                path.assumptions.push(format!("(not {cond})"));
+                taken.push(path);
+                taken
+            }
+            Stmt::Expr(Expr::Return(result), Some(_)) if result.attrs.is_empty() => {
+                let expr = result.expr.as_deref().ok_or_else(unsupported)?;
+                self.outcome(expr, &path, false, vcs)?;
+                vec![]
+            }
+            _ => return Err(unsupported()),
+        };
+        let mut paths = Vec::new();
+        for path in next {
+            paths.extend(self.block(rest, path, vcs)?);
+        }
+        Ok(paths)
+    }
+
+    fn outcome(
+        &self,
+        expr: &Expr,
+        path: &Path,
+        terminal_next: bool,
+        vcs: &mut Conditions,
+    ) -> Result<()> {
+        let claim = if path_is(expr, "None") {
+            match self.input {
+                Input::Slice { .. } => format!(
+                    "(and (= {} len) {})",
+                    path.calls,
+                    self.false_prefix(&path.indices, "len")
+                ),
+                Input::Iterator { .. } if terminal_next => format!(
+                    "(and (= {} cursor) (not (select yielded cursor)) {})",
+                    path.calls,
+                    self.false_prefix(&path.indices, "cursor")
+                ),
+                Input::Iterator { .. } => "false".into(),
+            }
+        } else {
+            let Expr::Call(some) = expr else {
+                return Err(unsupported());
+            };
+            if !some.attrs.is_empty() || some.args.len() != 1 || !path_is(&some.func, "Some") {
+                return Err(unsupported());
+            }
+            let index = self.index(&some.args[0], path, vcs)?;
+            let found = match self.input {
+                Input::Slice { .. } => format!("(< {index} len)"),
+                Input::Iterator { .. } if terminal_next => "false".into(),
+                Input::Iterator { .. } => {
+                    format!("(and (= {index} cursor) (select yielded {index}))")
+                }
+            };
+            format!(
+                "(and (<= 0 {index}) {found} (= {} (+ {index} 1))
+                 (= (select {} {index}) {index}) (select outcomes {index}) {})",
+                path.calls,
+                path.indices,
+                self.false_prefix(&path.indices, &index)
+            )
+        };
+        vcs.require(path, &claim);
+        Ok(())
+    }
+
+    fn false_prefix(&self, indices: &str, count: &str) -> String {
+        let yielded = match self.input {
+            Input::Slice { .. } => "true",
+            Input::Iterator { .. } => "(select yielded j)",
+        };
+        format!(
+            "(forall ((j Int)) (=> (and (<= 0 j) (< j {count}))
+                 (and {yielded} (= (select {indices} j) j) (not (select outcomes j)))))"
+        )
+    }
+
+    fn invariant(&self, path: &Path) -> String {
+        let bound = match self.input {
+            Input::Slice { .. } => "len",
+            Input::Iterator { .. } => "max_usize",
+        };
+        format!(
+            "(and (<= 0 {}) (<= {} {bound}) (= {} {}) {})",
+            path.cursor,
+            path.cursor,
+            path.calls,
+            path.cursor,
+            self.false_prefix(&path.indices, &path.calls)
+        )
+    }
+}
+
+#[derive(Clone)]
+struct Path {
+    cursor: String,
+    calls: String,
+    indices: String,
+    assumptions: Vec<String>,
+}
+
+#[derive(Default)]
+struct Conditions {
+    failed_claims: Vec<String>,
+    steps: usize,
+}
+
+impl Conditions {
+    fn step(&mut self) -> Result<()> {
+        self.steps += 1;
+        if self.steps > MAX_SYMBOLIC_STEPS {
+            return Err(unsupported());
+        }
+        Ok(())
+    }
+
+    fn require(&mut self, path: &Path, claim: &str) {
+        let assumptions = path.assumptions.join(" ");
+        self.failed_claims
+            .push(format!("(and true {assumptions} (not {claim}))"));
+    }
+}
+
+/// Caller must resolve builtin::len to the shared slice length operation and
+/// verify the parameter types and callback ABI before admitting this profile.
+fn first_observation_conditions(source: &str, slice: &str, callback: &str) -> Result<String> {
+    if source.len() > MAX_SOURCE_BYTES {
+        return Err(unsupported());
+    }
+    let syntax: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [init, len, Stmt::Expr(Expr::While(loop_expr), None), Stmt::Expr(result, None)] =
+        syntax.stmts.as_slice()
+    else {
+        return Err(unsupported());
+    };
+    if !loop_expr.attrs.is_empty()
+        || loop_expr.label.is_some()
+        || !matches!(init, Stmt::Local(local) if matches!(local.pat, Pat::Type(_)))
+    {
+        return Err(unsupported());
+    }
+    let (cursor, start) = binding(init, true)?;
+    let (length, length_expr) = binding(len, false)?;
+    let cursor = cursor.to_string();
+    let length = length.to_string();
+    let distinct =
+        std::collections::BTreeSet::from([slice, callback, cursor.as_str(), length.as_str()]);
+    if distinct.len() != 4 {
+        return Err(unsupported());
+    }
+    let Expr::Call(len_call) = length_expr else {
+        return Err(unsupported());
+    };
+    let Expr::Path(len_func) = len_call.func.as_ref() else {
+        return Err(unsupported());
+    };
+    if !len_call.attrs.is_empty()
+        || !len_func.attrs.is_empty()
+        || len_func.qself.is_some()
+        || len_func.path.leading_colon.is_some()
+        || len_func
+            .path
+            .segments
+            .iter()
+            .any(|segment| !segment.arguments.is_empty())
+        || super::native::call_spelling(&len_func.path) != "builtin::len"
+        || len_call.args.len() != 1
+        || !path_is(&len_call.args[0], slice)
+    {
+        return Err(unsupported());
+    }
+    let bindings = Bindings {
+        input: Input::Slice {
+            name: slice,
+            length: &length,
+        },
+        callback,
+        cursor: &cursor,
+    };
+    traversal_conditions(
+        &bindings,
+        start,
+        |head, vcs| bindings.condition(&loop_expr.cond, head, vcs),
+        &loop_expr.body,
+        result,
+    )
+}
+
+/// One IntoIterator/next sequence over the exclusively borrowed iterator.
+/// A false yielded event performs one final next() and exits. Later events
+/// remain unrestricted, including Some after a None from a non-fused iterator.
+fn iterator_observation_conditions(source: &str, iterator: &str, callback: &str) -> Result<String> {
+    if source.len() > MAX_SOURCE_BYTES {
+        return Err(unsupported());
+    }
+    let syntax: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [init, Stmt::Expr(Expr::ForLoop(loop_expr), None), Stmt::Expr(result, None)] =
+        syntax.stmts.as_slice()
+    else {
+        return Err(unsupported());
+    };
+    let Pat::Ident(item) = loop_expr.pat.as_ref() else {
+        return Err(unsupported());
+    };
+    if !loop_expr.attrs.is_empty()
+        || loop_expr.label.is_some()
+        || !item.attrs.is_empty()
+        || item.by_ref.is_some()
+        || item.mutability.is_some()
+        || item.subpat.is_some()
+        || !path_is(&loop_expr.expr, iterator)
+        || !matches!(init, Stmt::Local(local) if matches!(local.pat, Pat::Type(_)))
+    {
+        return Err(unsupported());
+    }
+    let (cursor, start) = binding(init, true)?;
+    let cursor = cursor.to_string();
+    let item = item.ident.to_string();
+    let distinct =
+        std::collections::BTreeSet::from([iterator, callback, cursor.as_str(), item.as_str()]);
+    if distinct.len() != 4 {
+        return Err(unsupported());
+    }
+    let bindings = Bindings {
+        input: Input::Iterator { item: &item },
+        callback,
+        cursor: &cursor,
+    };
+    traversal_conditions(
+        &bindings,
+        start,
+        |_, _| Ok("(select yielded cursor)".into()),
+        &loop_expr.body,
+        result,
+    )
+}
+
+fn traversal_conditions(
+    bindings: &Bindings,
+    start: &Expr,
+    condition: impl FnOnce(&mut Path, &mut Conditions) -> Result<String>,
+    body: &Block,
+    result: &Expr,
+) -> Result<String> {
+    // Empty bindings make forward/self references in the initializer unsupported.
+    let no_lengths = Input::Iterator { item: "" };
+    let initial = Bindings {
+        cursor: "",
+        input: no_lengths,
+        callback: "",
+    };
+    let mut initial_path = Path {
+        cursor: String::new(),
+        calls: "0".into(),
+        indices: "indices".into(),
+        assumptions: vec![],
+    };
+    let mut vcs = Conditions::default();
+    initial_path.cursor = initial.index(start, &initial_path, &mut vcs)?;
+    vcs.require(&initial_path, &bindings.invariant(&initial_path));
+    let mut head = Path {
+        cursor: "cursor".into(),
+        calls: "calls".into(),
+        indices: "indices".into(),
+        assumptions: vec![],
+    };
+    head.assumptions.push(bindings.invariant(&head));
+    let condition = condition(&mut head, &mut vcs)?;
+    let mut entered = head.clone();
+    entered.assumptions.push(condition.clone());
+    for tail in bindings.block(&body.stmts, entered, &mut vcs)? {
+        vcs.require(&tail, &bindings.invariant(&tail));
+        vcs.require(&tail, &format!("(> {} cursor)", tail.cursor));
+    }
+    head.assumptions.push(format!("(not {condition})"));
+    bindings.outcome(
+        result,
+        &head,
+        matches!(bindings.input, Input::Iterator { .. }),
+        &mut vcs,
+    )?;
+    Ok(format!(
+        "(define-fun max_usize () Int 18446744073709551615)
+        (declare-const len Int)
+        (declare-const cursor Int)
+        (declare-const calls Int)
+        (declare-const outcomes (Array Int Bool))
+        (declare-const yielded (Array Int Bool))
+        (declare-const indices (Array Int Int))
+        (assert (and (<= 0 len) (<= len max_usize)))
+        (assert (or {}))",
+        vcs.failed_claims.join("\n")
+    ))
+}
+
+/// Admit only the exact slice or exclusive iterator signature and a mutable
+/// callback. The contract follows actual observations in call order.
+pub(super) fn job(
+    package: &Package,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    boundaries: &Boundaries<'_>,
+) -> Result<Option<Value>> {
+    let row = &package.tables["functions"][implementation];
+    if check["contract_hash"] != row["provided_contract_hash"]
+        || !matches!(
+            check["kind"].as_str(),
+            Some("body_conformance" | "public_refinement" | "call_refinement")
+        )
+        || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || row.get("c_import").is_some()
+    {
+        return Ok(None);
+    }
+    let signature = package
+        .function_signature(row)
+        .map_err(super::validation)?
+        .typed;
+    if signature.get("callable_kind").is_some()
+        || signature.get("safety").is_some()
+        || signature["result"] != "Option<Usize>"
+    {
+        return Ok(None);
+    }
+    let Some([element]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let Some(element) = element.as_str() else {
+        return Ok(None);
+    };
+    let Some([input, callback]) = signature["parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let uses_slice = input["type"] == format!("Sequence<{element}>")
+        && callback["type"] == format!("CallableMut<Shared<{element}>,Bool>");
+    let uses_iterator = input["type"] == format!("MutIterator<{element}>")
+        && callback["type"] == format!("CallableMut<{element},Bool>");
+    if !(uses_slice || uses_iterator) {
+        return Ok(None);
+    }
+    let (Some(input), Some(callback)) = (input["name"].as_str(), callback["name"].as_str()) else {
+        return Ok(None);
+    };
+    let predicate = format!("first_observation({input}, {callback})");
+    let [rule] = rules else {
+        return Ok(None);
+    };
+    if rule["kind"] != "ensures"
+        || rule["predicate"] != predicate
+        || !rule["check_boundary"].is_null()
+    {
+        return Ok(None);
+    }
+    let Some(source) = row["canonical_body"].as_str() else {
+        return Ok(None);
+    };
+    let dependencies = boundaries.dependencies.get(implementation);
+    let (conditions, length) = if uses_slice {
+        let length = boundaries.rows.iter().find(|row| {
+            row["status"] == "ASSUMED"
+                && row["primitive"] == "builtin__len"
+                && row["primitive_contract"]["requires"] == json!([])
+                && row["primitive_contract"]["effects"] == json!([])
+                && row["primitive_contract"]["outcomes"]
+                    == json!([{"kind": "source_operation", "operation": "len"}])
+                && records_call_from(row, implementation)
+        });
+        let Some(length) = length else {
+            return Ok(None);
+        };
+        let Some(length_impl) = length["implementation_hash"].as_str() else {
+            return Ok(None);
+        };
+        if !dependencies.is_some_and(|deps| deps.len() == 1 && deps.contains(length_impl)) {
+            return Ok(None);
+        }
+        (
+            first_observation_conditions(source, input, callback),
+            Some(length),
+        )
+    } else {
+        if dependencies.is_some() {
+            return Ok(None);
+        }
+        (
+            iterator_observation_conditions(source, input, callback),
+            None,
+        )
+    };
+    let conditions = match conditions {
+        Ok(query) => query,
+        Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let mut job = check.clone();
+    job["implementation_hash"] = json!(implementation);
+    job["rule_hash"] = rule["rule_hash"].clone();
+    job["predicate"] = rule["predicate"].clone();
+    if let Some(length) = length {
+        job["length_primitive_contract_hash"] = length["primitive_contract_hash"].clone();
+        job["primitive_assumptions"] = json!([length["primitive_contract_hash"]]);
+    }
+    job["conditions"] = json!(conditions);
+    Ok(Some(job))
+}
+
+pub(super) fn solve(checks: &mut [Value], solver: &mut Solver) -> Result<()> {
+    let mut queries = BTreeMap::new();
+    for check in checks {
+        let query = check
+            .as_object_mut()
+            .expect("sequence check object")
+            .remove("conditions")
+            .expect("sequence check query");
+        let query = query.as_str().expect("sequence query text");
+        let (status, reason) = if let Some(result) = queries.get(query) {
+            Clone::clone(result)
+        } else {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            let result = match solver.check(query, &[], false, deadline)? {
+                Outcome::Unsat(_) => ("VERIFIED", None),
+                Outcome::Sat(_) => (
+                    "UNKNOWN",
+                    Some("a verification condition has a countermodel".into()),
+                ),
+                Outcome::Unknown(reason) => ("UNKNOWN", Some(reason)),
+            };
+            queries.insert(query.to_owned(), result.clone());
+            result
+        };
+        check["status"] = json!(status);
+        check["solver"] = json!({"version": solver.version, "fingerprint": solver.fingerprint});
+        if let Some(reason) = reason {
+            check["reason"] = json!(reason);
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn attach(reply: &mut Value, checks: Vec<Value>) {
+    if checks.is_empty() {
+        return;
+    }
+    reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
+    if reply["ok"] == true {
+        if checks.iter().all(|check| check["status"] == "VERIFIED") {
+            let assumptions = reply["report"]["status"] == "PARTIALLY_VERIFIED"
+                || reply["report"]["primitive_boundaries"]
+                    .as_array()
+                    .is_some_and(|rows| !rows.is_empty());
+            reply["report"]["status"] = if assumptions {
+                json!("PARTIALLY_VERIFIED")
+            } else {
+                json!("VERIFIED")
+            };
+        } else {
+            reply["ok"] = json!(false);
+            reply["message"] = json!("required sequence verification was inconclusive");
+            reply["report"]["status"] = json!("UNKNOWN");
+        }
+    }
+    reply["report"]["sequence_checks"] = json!(checks);
+}
+
+#[test]
+#[ignore = "requires Z3"]
+fn checked_slice_observation() {
+    let source = "{ let mut index: Usize = 0; let length = builtin::len(value);
+        while index < length {
+            if predicate(&value[index]) { return Some(index); }
+            index = index + 1;
+        }
+        None
+    }";
+    let mut solver = Solver::spawn().unwrap();
+    let mut verify = |source: &str| {
+        let script = first_observation_conditions(source, "value", "predicate").unwrap();
+        solver
+            .check(&script, &[], false, Instant::now() + Duration::from_secs(5))
+            .unwrap()
+    };
+    assert!(matches!(verify(source), Outcome::Unsat(_)));
+    for (before, after) in [
+        ("index + 1", "index + 2"),
+        ("return Some(index);", "return Some(index + 1);"),
+        ("index < length", "index + 1 < length"),
+        (
+            "return Some(index);",
+            "if predicate(&value[index]) { return Some(index); }",
+        ),
+    ] {
+        let source = source.replace(before, after);
+        assert!(matches!(verify(&source), Outcome::Sat(_)), "{source}");
+    }
+}
+
+#[test]
+#[ignore = "requires Z3"]
+fn checked_iterator_observation() {
+    use super::z3_solver::{Outcome, Solver};
+    use std::time::{Duration, Instant};
+
+    let source = "{ let mut index: Usize = 0;
+        for item in value {
+            if predicate(item) { return Some(index); }
+            index = index + 1;
+        }
+        None
+    }";
+    let mut solver = Solver::spawn().unwrap();
+    let mut verify = |source: &str, first_step: bool| {
+        let mut script = iterator_observation_conditions(source, "value", "predicate").unwrap();
+        if first_step {
+            // Each mutation has an actual witness at the first next() event.
+            // Avoid asking the solver to construct a large abstract prefix.
+            script.push_str("\n(assert (= cursor 0))");
+        }
+        solver
+            .check(&script, &[], false, Instant::now() + Duration::from_secs(5))
+            .unwrap()
+    };
+    assert!(matches!(verify(source, false), Outcome::Unsat(_)));
+    for (before, after) in [
+        ("index + 1", "index + 2"),
+        ("return Some(index);", "return Some(index + 1);"),
+        ("return Some(index);", "return None;"),
+        (
+            "if predicate(item) { return Some(index); }",
+            "if index == 0 { return None; }",
+        ),
+        (
+            "return Some(index);",
+            "if predicate(item) { return Some(index); }",
+        ),
+    ] {
+        let source = source.replace(before, after);
+        assert!(matches!(verify(&source, true), Outcome::Sat(_)), "{source}");
+    }
+}

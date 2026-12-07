@@ -97,7 +97,6 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
         "split" => ("<[u8]>::split", Slice, 1, false),
         "zip" => ("core::iter::Iterator::zip", Value, 1, false),
         "filter" => ("core::iter::Iterator::filter", Value, 1, false),
-        "position" => ("core::iter::Iterator::position", Mutable, 1, false),
         "next" => ("core::iter::Iterator::next", Mutable, 0, false),
         "join" => ("llmlang_join_args", Shared, 1, true),
         "extend_from_slice" => ("Vec::extend_from_slice", Mutable, 1, true),

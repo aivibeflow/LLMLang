@@ -54,11 +54,21 @@ Generic implementations in this MVP belong to `builtin` or `stdlib`.
 Only `builtin` can wrap source primitives. Both packages can provide
 ordinary LLMLang bodies. These bodies support type variables,
 `Option<T>`, `Result<T,E>`, and native concrete types. Parameter types
-also support `Sequence<T>` and `Callable<T,U>`. A sequence parameter
+also support `Sequence<T>`, `Shared<T>`, `Callable<T,U>`, and
+`CallableMut<T,U>`. A sequence parameter
 borrows an array, slice, or vector as a shared slice. A callable
 parameter consumes a synchronous unary callable and can invoke it
-by its parameter name. The Rust backend infers types and checks
-borrows and moves at each use.
+by its parameter name. `CallableMut<T,U>` accepts a synchronous unary
+callable that can be invoked repeatedly and can mutate its captures.
+`Shared<T>` is a shared borrow and can also describe the input of a
+`CallableMut`, for example `CallableMut<Shared<T>,Bool>`. The Rust
+backend infers types and checks borrows and moves at each use.
+
+`MutIterator<T>` borrows a mutable iterator for the duration of a call.
+The caller supplies an iterator value or mutable place and the call
+borrows that receiver exclusively. Traversing the iterator advances that
+same receiver. `Predicate<T>` is the existing spelling for a reusable
+callable from `T` to `Bool`.
 
 ### Resolution and compilation
 
@@ -115,6 +125,34 @@ backend must implement the declared operation and its type, borrowing
 and effect rules while preserving the same resolution boundary.
 General user-defined generics and their specialization identities are
 separate design work.
+
+### Observed callback results
+
+In LLMLang `2.5.8.1.1`, an ordinary slice traversal can declare
+`first_observation(value, predicate)` in an `ensures` rule. The arguments
+name its shared sequence and reusable Boolean callback parameters. The
+contract observes actual callback results and their input indices. A
+`Some(i)` result requires one call at each index from zero through `i`,
+all earlier calls returning false and the call at `i` returning true.
+A `None` result requires one false result at every index in the slice.
+The contract applies when callback invocations return normally and does
+not invoke the callback again to check the contract.
+
+The supported source fragment is a counted `while` loop with a local
+cursor, a fixed length read and conditional return. The verifier derives
+verification conditions for bounds, cursor progress, observed index order
+and the result from the source. It checks loop entry and preservation
+with an invariant relating the cursor to the observed false prefix.
+Verification records the implementation, contract rule, solver and exact
+registered slice length assumption in the existing evidence tables.
+
+The same contract supports an exclusive iterator input and a `for` loop.
+It observes each `next` event and calls the predicate once per yielded
+item. Returning `None` consumes the first `next` event that yields no
+item. Later calls may advance the same iterator again. If a predicate
+returns false at `Usize`'s maximum index, the checked increment traps.
+The iterator proof treats the effects of each `next` event and predicate
+call as part of that observation, including the terminal `next` event.
 
 ## Alternatives and validation
 

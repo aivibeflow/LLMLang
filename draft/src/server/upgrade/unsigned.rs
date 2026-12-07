@@ -433,6 +433,16 @@ fn convert_contracts(program: &mut Program, ids: &mut BTreeMap<String, String>) 
     Ok(())
 }
 
+fn rewrite_position(implementation: &str, body: String) -> String {
+    if implementation == "103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0"
+        && body == "{\n    builtin__position(value, other)\n}"
+    {
+        return "{\n    let mut index: Usize = 0;\n    for item in value {\n        if other(item) { return Some(index); }\n        index = index + 1;\n    }\n    None\n}"
+            .into();
+    }
+    body
+}
+
 // The v9 catalog can contain the retired F32 conversion wrappers.
 fn rewrite_small_float_conversion(body: String) -> String {
     let source = body.trim();
@@ -498,7 +508,7 @@ fn convert_functions(
         let (mut row, edits) = pending.remove(&old).unwrap();
         let body = edits.rewrite(text(&row, "canonical_body")?, ids);
         row["canonical_body"] = if program.name == BUILTIN {
-            json!(rewrite_small_float_conversion(body))
+            json!(rewrite_small_float_conversion(rewrite_position(&old, body)))
         } else {
             json!(body)
         };

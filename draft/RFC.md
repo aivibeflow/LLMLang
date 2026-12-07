@@ -1102,7 +1102,7 @@ Ordinary functions can also use exact implementation pins. Raw
 compiler primitives use `builtin__*` only inside `builtin`.
 ChangeSet validation and import reject method calls, host types and
 values, macros, nested items, and unrestricted indirect calls. Generic
-bodies in `builtin` and `stdlib` can invoke unary `Callable<T,U>` parameters by name.
+bodies in `builtin` and `stdlib` can invoke unary callable parameters by name.
 
 Generic builtin signatures quantify distinct, ordered type variables in
 an angle-bracket prefix, for example `<T>(value: Sequence<T>) -> Usize`.
@@ -1114,8 +1114,23 @@ the MVP belong to `builtin` or `stdlib`. Both packages can use
 ordinary LLMLang bodies. Primitive wrappers belong to `builtin`. Ordinary signatures support type variables,
 `Option<T>`, `Result<T,E>`, and native concrete types. A parameter
 can additionally be `Sequence<T>`, a shared slice of an array, slice
-or vector, or `Callable<T,U>`, a synchronous unary callable consumed
-when invoked.
+or vector, or `Shared<T>`, a shared borrow of a value. `Callable<T,U>`
+is a synchronous unary callable consumed when invoked. `CallableMut<T,U>`
+can be invoked repeatedly and can mutate its captures. Its input can be
+a shared borrow, as in `CallableMut<Shared<T>,Bool>`.
+`MutIterator<T>` exclusively borrows a mutable iterator at a call and
+advances the same iterator when the callee traverses it. `Predicate<T>`
+denotes a reusable callable from `T` to `Bool`.
+
+The `first_observation(value, predicate)` postcondition for a counted slice
+traversal describes the actual callback trace. `Some(i)` requires ordered,
+single calls at indices zero through `i`, with false results before `i`
+and a true result at `i`. `None` requires one false result per slice
+element. The checker derives bounds, loop and result obligations from
+source and records its assumption for the resolved slice length operation.
+For `MutIterator<T>`, the same postcondition observes `next` events,
+including the terminal event that yields no item. It allows resumed
+iteration after that event and preserves the checked index increment.
 
 A source operation call selects an exact interface revision and binding
 for the target. Resolve the implementation and required contract before
