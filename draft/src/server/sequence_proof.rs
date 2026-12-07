@@ -12,7 +12,7 @@ use super::{
     ServerError,
 };
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 use syn::{BinOp, Block, Expr, Pat, Stmt};
 
@@ -450,6 +450,13 @@ fn first_observation_conditions(
 }
 
 fn iterator_item<'a>(loop_expr: &'a syn::ExprForLoop, receiver: &str) -> Result<&'a syn::Ident> {
+    if !path_is(&loop_expr.expr, receiver) {
+        return Err(unsupported());
+    }
+    loop_binding(loop_expr)
+}
+
+fn loop_binding(loop_expr: &syn::ExprForLoop) -> Result<&syn::Ident> {
     let Pat::Ident(item) = loop_expr.pat.as_ref() else {
         return Err(unsupported());
     };
@@ -459,11 +466,142 @@ fn iterator_item<'a>(loop_expr: &'a syn::ExprForLoop, receiver: &str) -> Result<
         || item.by_ref.is_some()
         || item.mutability.is_some()
         || item.subpat.is_some()
-        || !path_is(&loop_expr.expr, receiver)
     {
         return Err(unsupported());
     }
     Ok(&item.ident)
+}
+
+fn borrowed_receiver(loop_expr: &syn::ExprForLoop, left: &str, right: &str) -> Result<bool> {
+    let Expr::Reference(reference) = loop_expr.expr.as_ref() else {
+        return Err(unsupported());
+    };
+    if !reference.attrs.is_empty() || reference.mutability.is_none() {
+        return Err(unsupported());
+    }
+    if path_is(&reference.expr, left) {
+        Ok(true)
+    } else if path_is(&reference.expr, right) {
+        Ok(false)
+    } else {
+        Err(unsupported())
+    }
+}
+
+/// Check which input events a pull observes and whether its tuple keeps the
+/// two yielded values in input order. The inputs may yield again after None.
+fn zip_conditions(source: &str, left: &str, right: &str) -> Result<String> {
+    if source.len() > MAX_SOURCE_BYTES || left == right {
+        return Err(unsupported());
+    }
+    let block: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [first, second, Stmt::Expr(Expr::Call(factory), None)] = block.stmts.as_slice() else {
+        return Err(unsupported());
+    };
+    let (left_binding, left_value) = binding(first, true)?;
+    let (right_binding, right_value) = binding(second, true)?;
+    let Expr::Call(conversion) = right_value else {
+        return Err(unsupported());
+    };
+    if left_binding != left
+        || !path_is(left_value, left)
+        || right_binding != right
+        || direct_callee(conversion, 1)? != super::native::ITERATOR_INTO_ITER
+        || !path_is(&conversion.args[0], right)
+    {
+        return Err(unsupported());
+    }
+    if direct_callee(factory, 1)? != super::native::ITERATOR_FROM_FN {
+        return Err(unsupported());
+    }
+    let Expr::Closure(pull) = &factory.args[0] else {
+        return Err(unsupported());
+    };
+    let Expr::Block(body) = pull.body.as_ref() else {
+        return Err(unsupported());
+    };
+    if !pull.attrs.is_empty()
+        || pull.asyncness.is_some()
+        || pull.constness.is_some()
+        || pull.movability.is_some()
+        || pull.lifetimes.is_some()
+        || !matches!(pull.output, syn::ReturnType::Default)
+        || pull.capture.is_none()
+        || !pull.inputs.is_empty()
+        || body.label.is_some()
+        || !body.attrs.is_empty()
+    {
+        return Err(unsupported());
+    }
+    let [Stmt::Expr(Expr::ForLoop(outer), None), Stmt::Expr(empty, None)] =
+        body.block.stmts.as_slice()
+    else {
+        return Err(unsupported());
+    };
+    let [Stmt::Expr(Expr::ForLoop(inner), None), Stmt::Expr(Expr::Return(shorter), Some(_))] =
+        outer.body.stmts.as_slice()
+    else {
+        return Err(unsupported());
+    };
+    if !path_is(empty, "None")
+        || !shorter.attrs.is_empty()
+        || !shorter
+            .expr
+            .as_deref()
+            .is_some_and(|expr| path_is(expr, "None"))
+    {
+        return Err(unsupported());
+    }
+    let first_item = loop_binding(outer)?.to_string();
+    let second_item = loop_binding(inner)?.to_string();
+    if BTreeSet::from([left, right, first_item.as_str(), second_item.as_str()]).len() != 4 {
+        return Err(unsupported());
+    }
+    let first_is_left = borrowed_receiver(outer, left, right)?;
+    let second_is_left = borrowed_receiver(inner, left, right)?;
+    if first_is_left == second_is_left {
+        return Err(unsupported());
+    }
+    let [Stmt::Expr(Expr::Return(result), Some(_))] = inner.body.stmts.as_slice() else {
+        return Err(unsupported());
+    };
+    if !result.attrs.is_empty() {
+        return Err(unsupported());
+    }
+    let result = result.expr.as_deref().ok_or_else(unsupported)?;
+    let correct_pair = if path_is(result, "None") {
+        false
+    } else {
+        let Expr::Call(some) = result else {
+            return Err(unsupported());
+        };
+        let Some(Expr::Tuple(pair)) = some.args.first() else {
+            return Err(unsupported());
+        };
+        if direct_callee(some, 1)? != "Some" || !pair.attrs.is_empty() || pair.elems.len() != 2 {
+            return Err(unsupported());
+        }
+        let (a, b) = if first_is_left {
+            (&first_item, &second_item)
+        } else {
+            (&second_item, &first_item)
+        };
+        path_is(&pair.elems[0], a) && path_is(&pair.elems[1], b)
+    };
+    // The outer loop consumes one event even on None. It enters the inner
+    // loop exactly on Some. Both loops exit at the first event.
+    let first_yields = if first_is_left {
+        "left_yields"
+    } else {
+        "right_yields"
+    };
+    Ok(format!(
+        "(declare-const left_yields Bool)
+         (declare-const right_yields Bool)
+         (assert (or (not {first_is_left})
+                     (not (= left_yields {first_yields}))
+                     (and left_yields right_yields (not {correct_pair}))))"
+    ))
 }
 
 #[derive(Clone, Copy)]
@@ -930,6 +1068,54 @@ fn traversal_conditions(
     ))
 }
 
+fn zip_job(
+    signature: &Value,
+    source: &str,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+) -> Result<Option<Value>> {
+    let Some([a, b]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let (Some(a), Some(b)) = (a.as_str(), b.as_str()) else {
+        return Ok(None);
+    };
+    let Some([left, right]) = signature["parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    if left["type"] != format!("Iterator<{a}>")
+        || right["type"] != format!("IntoIterator<{b}>")
+        || signature["result"] != format!("Iterator<Pair<{a},{b}>>")
+    {
+        return Ok(None);
+    }
+    let (Some(left), Some(right)) = (left["name"].as_str(), right["name"].as_str()) else {
+        return Ok(None);
+    };
+    let [rule] = rules else {
+        return Ok(None);
+    };
+    if rule["kind"] != "ensures"
+        || rule["predicate"] != format!("pairs_in_order({left}, {right})")
+        || !rule["check_boundary"].is_null()
+    {
+        return Ok(None);
+    }
+    match zip_conditions(source, left, right) {
+        Ok(conditions) => {
+            let mut job = check.clone();
+            job["implementation_hash"] = json!(implementation);
+            job["rule_hash"] = rule["rule_hash"].clone();
+            job["predicate"] = rule["predicate"].clone();
+            job["conditions"] = json!(conditions);
+            Ok(Some(job))
+        }
+        Err(error) if error.code == "UnsupportedProfile" => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 /// Admit only the exact slice or exclusive iterator signature and a mutable
 /// callback. The contract follows actual observations in call order.
 pub(super) fn job(
@@ -957,6 +1143,26 @@ pub(super) fn job(
         .typed;
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
+    }
+    if signature["type_parameters"]
+        .as_array()
+        .is_some_and(|parameters| parameters.len() == 2)
+        && boundaries.dependencies.get(implementation).is_none()
+        && catalog.is_some_and(|catalog| {
+            super::native::collection_operation_is_intrinsic(
+                super::native::ITERATOR_FROM_FN,
+                &package.manifest.language_version,
+                catalog,
+            ) && super::native::collection_operation_is_intrinsic(
+                super::native::ITERATOR_INTO_ITER,
+                &package.manifest.language_version,
+                catalog,
+            )
+        })
+    {
+        if let Some(source) = row["canonical_body"].as_str() {
+            return zip_job(&signature, source, implementation, check, rules);
+        }
     }
     let Some([element]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
         return Ok(None);

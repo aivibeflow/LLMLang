@@ -100,6 +100,34 @@ def iter_mut_declarations(body=ITER_MUT_BODY):
     ]
 
 
+ZIP_BODY = """{
+    let mut left = left;
+    let mut right = iterator::into_iter(right);
+    iterator::from_fn(move || {
+        for a in &mut left {
+            for b in &mut right { return Some((a, b)); }
+            return None;
+        }
+        None
+    })
+}"""
+
+
+def zip_declarations(body=ZIP_BODY):
+    contract = {"local": "zip_contract"}
+    return [
+        {"op": "put_contract", "id": "zip_contract", "rules": [
+            {"kind": "ensures", "predicate": "pairs_in_order(left, right)"},
+        ]},
+        {"op": "put_function", "id": "zip",
+         "signature": "<T, U>(left: Iterator<T>, right: IntoIterator<U>) -> Iterator<Pair<T,U>>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "zip_api", "name": "stdlib.zip", "public_contract": contract},
+        {"op": "bind", "interface": {"local": "zip_api"}, "implementation": {"local": "zip"},
+         "expected_implementation": None},
+    ]
+
+
 NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
 NEXT_BODY = """{
     for item in value {

@@ -352,6 +352,19 @@ new suffix, and return the exclusive element reference. The
 for ordered yields, separation of the remaining suffix from earlier
 outputs, and exhaustion.
 
+A parameter of type `Iterator<T>` consumes an iterator as a value.
+`IntoIterator<T>` consumes any iterable with elements of type `T`.
+`iterator::into_iter(value)` converts it to its owning iterator, with
+resolution priority for an explicit `iterator.into_iter` binding.
+An ordinary generic function can return `Iterator<Pair<T,U>>`. A pull
+closure may capture iterators passed by value, including iterators that
+borrow their input. The output retains those input borrows.
+`pairs_in_order(left, right)` checks that the provider converts the right
+input once during construction. Each pull then advances the left iterator
+first and advances the right one only when the left yields. It returns a
+pair in left-to-right order when both steps yield. A pull that encounters
+`None` returns `None`. A later pull still observes the original inputs.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 

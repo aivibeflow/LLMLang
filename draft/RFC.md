@@ -1155,6 +1155,17 @@ against its input slice. The verifier establishes its initial state and
 shows that each pull returns the current element and advances one index,
 or returns `None` with an exhausted cursor.
 
+An `Iterator<T>` parameter takes ownership of an iterator. An
+`IntoIterator<T>` parameter takes ownership of an iterable and
+`iterator::into_iter` converts it to its iterator unless a package
+binding wins resolution. A returned iterator can yield `Pair<T,U>` and
+capture iterators received by value. Any borrows in those inputs remain
+live in the returned iterator. The `pairs_in_order(left, right)`
+postcondition checks one construction-time conversion of the right
+input, and per-pull observation of the left input before the right.
+The right advances only after a left yield. A pull returns the ordered
+pair when both yield and returns `None` when either step returns `None`.
+
 The `first_observation(value, predicate)` postcondition for a counted slice
 traversal describes the actual callback trace. `Some(i)` requires ordered,
 single calls at indices zero through `i`, with false results before `i`

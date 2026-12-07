@@ -288,6 +288,7 @@ pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catal
 pub(super) const ITERATOR_FROM_FN: &str = "iterator::from_fn";
 pub(super) const SLICE_SPLIT_FIRST_MUT: &str = "slice::split_first_mut";
 pub(super) const OPTION_TAKE: &str = "option::take";
+pub(super) const ITERATOR_INTO_ITER: &str = "iterator::into_iter";
 
 fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
@@ -296,6 +297,7 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
         SLICE_SPLIT_FIRST_MUT => Some(("split_first_mut", 1)),
         OPTION_TAKE => Some(("take", 1)),
         ITERATOR_FROM_FN => Some(("from_fn", 1)),
+        ITERATOR_INTO_ITER => Some(("into_iter", 1)),
         _ => None,
     }
 }
@@ -2043,6 +2045,9 @@ impl VisitMut for Lower<'_> {
             } else if name == OPTION_TAKE {
                 let slot = &call.args[0];
                 *expr = parse_quote!(core::option::Option::take(#slot));
+            } else if name == ITERATOR_INTO_ITER {
+                let value = &call.args[0];
+                *expr = parse_quote!(core::iter::IntoIterator::into_iter(#value));
             } else {
                 let method = format_ident!("{method}");
                 let args = &call.args;
@@ -2501,6 +2506,12 @@ fn signature_rust_type(
     }
     let spelling = kind.as_str().ok_or_else(|| invalid("expected native generic signature type"))?;
     if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        if let Some(item) = spelling.strip_prefix("IntoIterator<").filter(|_| parameter)
+            .and_then(|kind| kind.strip_suffix('>'))
+        {
+            let item = generic_library_type(version, &syn::parse_str(item).map_err(validation)?, variables, false)?;
+            return Ok(parse_quote!(impl core::iter::IntoIterator<Item = #item>));
+        }
         if let Some(item) = spelling.strip_prefix("Iterator<").and_then(|kind| kind.strip_suffix('>')) {
             let item = generic_library_type(version, &syn::parse_str(item).map_err(validation)?, variables, false)?;
             return Ok(parse_quote!(impl core::iter::Iterator<Item = #item>));
