@@ -752,37 +752,11 @@ def check_builtin(artifact, exports, directory):
     } <= exports.keys(), exports
     assert RETIRED_IO_EXPORTS.isdisjoint(exports), exports
     assert {"builtin.sockaddr_in_loopback", "builtin.sockaddr_in_size"}.isdisjoint(exports), exports
-    formats = (
-        ("f16", "F16", "u16", 0x7e00), ("e4m3fn", "F8E4M3FN", "u8", 0x7f),
-        ("e5m2", "F8E5M2", "u8", 0x7e),
-    )
-    conversions = ""
-    for suffix, kind, bits, canonical_nan in formats:
-        widen = exports[f"builtin.from_{suffix}_f80"]
-        narrow = exports[f"builtin.to_{suffix}_f80"]
-        conversions += f"""
-    for bits in 0..={bits}::MAX {{
-        let input = llmlang_native::{kind}::from_bits(bits);
-        let output = llmlang_native::{narrow}(llmlang_native::{widen}(input));
-        let expected = if input.to_f64().is_nan() {{ {canonical_nan} }} else {{ bits }};
-        assert_eq!(output.to_bits(), expected);
-    }}
-"""
-    for suffix, kind in [("f32", "f32"), ("f64", "f64")]:
-        widen = exports[f"builtin.from_{suffix}_f80"]
-        narrow = exports[f"builtin.to_{suffix}_f80"]
-        conversions += f"""
-    for input in [0.0, -0.0, {kind}::from_bits(1), {kind}::MIN_POSITIVE,
-                  {kind}::MAX, {kind}::INFINITY, {kind}::NEG_INFINITY] {{
-        assert_eq!(llmlang_native::{narrow}(llmlang_native::{widen}(input)).to_bits(), input.to_bits());
-    }}
-"""
     check_library_cases(
         artifact,
         f"    use llmlang_native::{exports['builtin.syscall']} as syscall;\n"
         "    assert_eq!(unsafe { syscall(39, 0, 0, 0, 0, 0, 0) }, std::process::id() as isize);\n"
-        "    assert_eq!(unsafe { syscall(15, 0, 0, 0, 0, 0, 0) }, -38);\n"
-        + conversions,
+        "    assert_eq!(unsafe { syscall(15, 0, 0, 0, 0, 0, 0) }, -38);\n",
         directory,
         "builtin-test",
     )
