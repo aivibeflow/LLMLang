@@ -235,6 +235,86 @@ def check_library_cases(artifact, body, directory, name):
 
 
 
+def check_disjoint_slice_borrows(client):
+    def build(name, body, *, succeeds=True):
+        package = publish_package(client.call, name, {}, export(
+            f"{name}.main", "() -> ExitStatus", body,
+        ))
+        return client.call("build_package", {
+            "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
+        }, succeeds=succeeds)
+
+    program = build("disjointslices", """{
+    let mut bytes = [0u8, 0u8, 0u8, 0u8];
+    match slice::split_at_mut(&mut bytes, 2) {
+        Some((left, right)) => {
+            let (first, tail) = match slice::split_first_mut(left) {
+                Some(parts) => parts,
+                None => return 1,
+            };
+            let second = match slice::split_first_mut(tail) {
+                Some((item, _)) => item,
+                None => return 2,
+            };
+            *first = 1;
+            *second = 2;
+            right[0] = 3;
+            right[1] = 4;
+        },
+        None => return 3,
+    }
+    if bytes != [1u8, 2u8, 3u8, 4u8] { return 4; }
+    match slice::split_at_mut(&mut bytes, 0) {
+        Some((left, right)) => {
+            if slice::len(left) != 0 || slice::len(right) != 4 { return 5; }
+        },
+        None => return 6,
+    }
+    match slice::split_at_mut(&mut bytes, 4) {
+        Some((left, right)) => {
+            if slice::len(left) != 4 || slice::len(right) != 0 { return 7; }
+            if let Some(_) = slice::split_first_mut(right) { return 8; }
+        },
+        None => return 9,
+    }
+    match slice::split_at_mut(&mut bytes, 5) {
+        Some(_) => return 10,
+        None => {},
+    }
+    0
+}""")
+    assert execute(program["artifact"]) == (0, b"")
+
+    overlapping = build("overlappingslices", """{
+    let mut bytes = [0u8, 0u8];
+    let (left, right) = match slice::split_at_mut(&mut bytes, 1) {
+        Some(parts) => parts,
+        None => return 1,
+    };
+    let (first, _) = match slice::split_first_mut(&mut bytes) {
+        Some(parts) => parts,
+        None => return 2,
+    };
+    left[0] = 1;
+    right[0] = 2;
+    *first = 3;
+    0
+}""", succeeds=False)
+    assert overlapping["code"] == "BuildFailed" and "E0499" in overlapping["message"], overlapping
+
+    escaping = build("escapingslice", """{
+    let escaped = {
+        let mut bytes = [1u8];
+        match slice::split_first_mut(&mut bytes) {
+            Some((head, _)) => head,
+            None => return 1,
+        }
+    };
+    if *escaped == 1 { 0 } else { 2 }
+}""", succeeds=False)
+    assert escaping["code"] == "BuildFailed" and "E0597" in escaping["message"], escaping
+
+
 def check_next(client, builtin, stdlib):
     workspace = client.call("open_workspace", {"snapshot_id": stdlib["snapshot_id"]})
     verification = client.call("verify_workspace", scope(workspace))["report"]
@@ -1689,6 +1769,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert artifact.suffix == ".rlib" and not generated
                 run_timing.scenario(check_builtin, artifact, build["exports"], directory)
                 run_timing.scenario(check_position, client, imported["version"])
+                run_timing.scenario(check_disjoint_slice_borrows, client)
                 builtin_symbols = build["exports"]
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
