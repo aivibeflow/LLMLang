@@ -2,7 +2,7 @@
 
 use super::{
     floating_predicate,
-    floating_terms::{invalid, Expr, Formula, Kind, Literal, Sort, Symbol, Term},
+    floating_terms::{invalid, Expr, Formula, Kind, Literal, Symbol, Term},
     Result, ServerError,
 };
 use serde_json::{json, Value as Json};
@@ -61,7 +61,7 @@ pub(super) struct Body<'a> {
     deadline: Instant,
     active: Vec<String>,
     pub constraints: Vec<Symbol>,
-    pub definedness: Vec<Symbol>,
+    pub definedness: BTreeMap<Symbol, BTreeSet<Symbol>>,
     pub primitive_assumptions: BTreeSet<String>,
     pub preconditions: Vec<Precondition<'a>>,
     pub observations: Vec<Observation>,
@@ -75,15 +75,11 @@ impl<'a> Body<'a> {
             deadline,
             active: Vec::new(),
             constraints: Vec::new(),
-            definedness: Vec::new(),
+            definedness: BTreeMap::new(),
             primitive_assumptions: BTreeSet::new(),
             preconditions: Vec::new(),
             observations: Vec::new(),
         }
-    }
-
-    fn require_defined(&mut self, formula: &mut Formula, path: Symbol, safe: Symbol) {
-        self.definedness.push(formula.apply(Sort::Bool, "=>", &[path, safe]));
     }
 
     fn bounded(&self, depth: usize) -> Result<()> {
@@ -354,7 +350,7 @@ impl<'a> Body<'a> {
                     let (left, right) = formula.operands(left, right)?;
                     if left.kind.word() && !left.kind.signed() {
                         let (value, safe) = formula.checked_unsigned_arithmetic(operator, left, right)?;
-                        self.require_defined(formula, path, safe);
+                        self.definedness.entry(path).or_default().insert(safe);
                         return Ok(value.into());
                     }
                     return Ok(formula.binary(operator, left.into(), right.into(), Some(&mut self.constraints))?.into());

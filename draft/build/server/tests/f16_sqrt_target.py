@@ -44,10 +44,12 @@ def check_f16_sqrt(client):
                  [{"kind": "requires", "predicate": "bits(value) == 0x8000"}, *rules]),
         *declare("overflow_word", signature, """{
     let source = bitcast::<F16, U16>(value);
-    let wrapped = 65535u16 + source;
-    bitcast::<U16, F16>(wrapped)
-}""", [{"kind": "requires", "predicate": "bits(value) == 0x3c00"},
-         {"kind": "ensures", "predicate": True}]),
+    if source == 0u16 {
+        let below_zero = source - 1u16;
+        return bitcast::<U16, F16>(below_zero);
+    }
+    bitcast::<U16, F16>(source - 1u16)
+}""", [{"kind": "ensures", "predicate": True}]),
     ]))
     rejected = client.call("commit_workspace", scope(edited), succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected

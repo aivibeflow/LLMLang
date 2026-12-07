@@ -261,10 +261,11 @@ impl<'a> Job<'a> {
         with_result.insert("result".into(), self.output);
         let mut prover = Prover::new(&mut self.formula, &body, &self.row, solver, deadline)?;
         if checks_body {
-            if !body.definedness.is_empty() {
-                let guarantee = prover.formula.and(&body.definedness);
+            for (&path, obligations) in &body.definedness {
+                let assumptions = prover.formula.and(&[self.provided_domain, path]);
+                let guarantee = prover.formula.and(&obligations.iter().copied().collect::<Vec<_>>());
                 if let Some(failure) = prover.prove(
-                    self.provided_domain,
+                    assumptions,
                     guarantee,
                     "word-definedness",
                     &self.inputs,
