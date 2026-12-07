@@ -227,6 +227,18 @@ impl ExactLayout {
         &self.layout_descriptor.geometry
     }
 
+    /// Resolve the encoding of a direct field of the corresponding declaration.
+    pub fn field_byte_order(&self, field: &str) -> ByteOrder {
+        self.layout_descriptor.fields.get(field)
+            .and_then(|options| options.byte_order)
+            .unwrap_or(ByteOrder::Host)
+    }
+
+    /// Resolve the exact layout selected for an inline record member.
+    pub fn nested_layout_hash(&self, field: &str) -> Option<&str> {
+        self.layout_descriptor.fields.get(field)?.layout_hash.as_deref()
+    }
+
     pub fn type_hash(&self) -> Result<String> {
         exact_hash("llmlang-structure-type/v3", &json!([self.layout_hash]))
     }
