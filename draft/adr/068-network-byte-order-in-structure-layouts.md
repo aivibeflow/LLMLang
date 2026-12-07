@@ -1,8 +1,8 @@
-# ADR-068 — Network byte order in structure layouts
+# ADR-068 — Per-field byte order in structure layouts
 
 - **Status** — Proposed
 - **Date** — 2026-12-07
-- **Scope** — Per-field network byte order in C-layout structures, field access, and ABI verification
+- **Scope** — Per-field byte order in C-layout structures, field access, and ABI verification
 - **Related decisions** — [C ABI](019-bidirectional-native-library-abi.md) · [Structure layout](021-structures-and-data-layout.md) · [Structure contracts](026-structure-contracts-and-invariant-verification.md) · [Structure projection](028-structure-relational-projection.md) · [Ownership and memory](052-ownership-and-memory-model.md) · [Syscall domains](059-linux-syscall-result-domains.md)
 - **Design sources** — [Type and layout proposal](../../research/compiler-and-translation/RT-09/RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md) · [Native record layout experiments](../../research/compiler-and-translation/RT-13/RT-13-NATIVE-RECORD-LAYOUT-2026-11-25.md)
 
@@ -25,13 +25,20 @@ code generation, and verification rules.
 ### Declaration and resolved layout
 
 A C-layout structure field of type `U16`, `U32`, or `U64` may declare
-`byte_order: "net"` in the canonical field declaration. This metadata
-is the input to layout resolution. The resolved encoding is stored in
-`structure_layouts.layout_descriptor`. Existing field declarations
-that omit the property use native byte order. The first edition that
-adopts this proposal accepts only `net` as an explicit value and
-rejects it on ineligible field types. An annotation applies to the
-whole unsigned scalar field.
+a `byte_order` for the whole field. The allowed values are:
+
+| Value | Meaning |
+| --- | --- |
+| `le` | Little-endian on every target. Store the least significant byte first. |
+| `be` | Big-endian on every target. Store the most significant byte first. |
+| `net` | Network byte order. Store the same bytes as `be`, with an explicit network representation in the layout. |
+| `host` | Use the native byte order of the compilation target. This is the default when omitted. |
+
+Reject unknown values and explicit annotations on ineligible field
+types. Normalize explicit `host` to an omitted property in the canonical
+declaration. The canonical field declaration supplies the input to
+layout resolution. The resolved encoding is stored in
+`structure_layouts.layout_descriptor`.
 
 The layout engine computes geometry from the existing C ABI rules.
 It resolves the encoding independently for each declared field. The
@@ -50,8 +57,8 @@ following members.
 | `field_offsets` | Required ordered list of `U64` byte offsets, one per canonical member. |
 | `size`, `alignment`, `trailing_padding`, `array_stride` | Required `U64` byte counts derived from the target C ABI. |
 | `internal_padding` | Required ordered list of `{offset: U64, size: U64}` byte ranges derived from the target C ABI. |
-| `field_byte_orders` | Optional ordered list of `{field_index: U32, byte_order: Net}`. The logical spelling of `Net` is `"net"`. Each entry selects one directly annotated field. |
-| `nested_field_layouts` | Optional ordered list of `{field_index: U32, layout_hash: Hash}`. Each entry selects an inline record member whose resolved descriptor contains a direct or transitive network encoding. The hash references its row in `structure_layouts` for the same target profile. For an admitted inline array of records, the hash selects the element layout. |
+| `field_byte_orders` | Optional ordered list of `{field_index: U32, byte_order: FixedByteOrder}`. `FixedByteOrder` is a closed enumeration with logical spellings `"le"`, `"be"`, and `"net"`. Missing entries use `host`. |
+| `nested_field_layouts` | Optional ordered list of `{field_index: U32, layout_hash: Hash}`. Each entry selects an inline record member whose resolved descriptor contains a direct or transitive fixed byte order. The hash references its row in `structure_layouts` for the same target profile. For an admitted inline array of records, the hash selects the element layout. |
 
 Both optional lists are sorted by strictly increasing field index.
 Omit an empty list in the canonical descriptor. Reject invalid or
@@ -63,15 +70,17 @@ fields in an adopting repository profile.
 
 ### Identity and selection
 
-Within an adopting edition, changing the annotation changes the exact
+Within an adopting edition, changing the canonical annotation changes the exact
 `struct_impl_hash`. The shape and logical member types stay the same,
 so the annotation leaves `identity_hash` and `type_hash` unchanged.
 `layout_hash` continues to hash `type_hash`, the target ABI profile,
 and the full canonical descriptor under the structure-layout hash
-scheme. Distinct network encodings therefore produce distinct layout
-hashes even when their geometry matches or when the target is already
-big-endian. Nested layout pins propagate the difference to containing
-records.
+scheme. The three fixed byte orders are distinct layout values. In
+particular, `be` and `net` produce distinct hashes for identical
+geometry and bytes, and a fixed byte order remains distinct from
+`host` even on a target with that order. Explicit `host` and omission
+have the same declaration and layout hashes. Nested layout pins
+propagate differences to containing records.
 
 Resolve the layout from the exact structure declaration and target
 profile. Require one derived layout per such pair. A lookup by
@@ -82,18 +91,20 @@ code generation, ABI evidence, and proof dependencies.
 
 ### Field access and contracts
 
-For an annotated `N`-byte field, a store of value `v` writes byte
-`i` as `(v >> (8 * (N - 1 - i))) & 255`. A load reconstructs
-`v` from the same bytes. This rule applies to field initialization,
+For an `N`-byte field, set `k = i` for little-endian storage and
+`k = N - 1 - i` for big-endian storage. A store of value `v` writes
+byte `i` as `(v >> (8 * k)) & 255`. A load reconstructs `v`
+from the same bytes. Resolve `host` using the target ABI. This rule applies to field initialization,
 assignment, and value reads on every target. The target lowering uses
 the field's actual alignment. A field store preserves bytes outside
 the field. Contracts over field values observe the decoded unsigned
 integer. Byte-level contracts observe the encoded bytes and use the
 same underlying memory and alias model.
 
-Reject an ordinary scalar reference or typed pointer to an annotated
-field, including on a big-endian target. An ordinary scalar reference
-or pointer promises native-order access. Whole-record borrows and
+Reject an ordinary scalar reference or typed pointer to a field with
+`le`, `be`, or `net`, including when the encoding matches the
+target's native order. For `host`, the existing borrow and pointer
+rules apply. Whole-record borrows and
 pointers retain the exact record layout. Raw byte access follows the
 existing memory permissions and checks. A same-layout aggregate copy
 may preserve the encoded storage under the existing copy and padding
@@ -111,8 +122,9 @@ foreign record requires a boundary contract that establishes the
 expected encoding. A matching C declaration and matching geometry
 alone establish placement.
 
-The following fragment of the resolved layout selects `sin_port` at
-ordinal 1. `sin_family` at ordinal 0 uses native order.
+The field named `sin_port` declares `byte_order: "net"`. The layout
+engine resolves that field to ordinal 1 in the descriptor below.
+`sin_family` at ordinal 0 uses the default `host` order.
 
 ```json
 {
@@ -142,16 +154,18 @@ to agree on the exact resolved layout.
 
 ## Validation before claiming support
 
-- Check raw bytes and logical round trips for each supported width,
+- Check raw bytes and logical round trips for each supported width and byte order,
   including zero, the maximum value, and a non-symmetric byte pattern.
   Exercise little- and big-endian target behavior.
 - Prove that a field write changes only its field bytes and that a
   field read agrees with raw bytes written under the applicable memory
-  contract. Reject native-order scalar borrows of encoded fields.
+  contract. Reject native-order scalar borrows of fixed-order fields
+  and apply existing borrow rules to `host`.
 - Compare `sockaddr_in` size, alignment, offsets, and stride with an
   independent C compiler. Exchange a port in both directions with
   independently built C code and check the raw bytes and `sin_family`.
 - Reject malformed descriptors and missing or stale nested pins. Check
-  that records with identical geometry and different annotations
-  resolve independently and invalidate dependent build and proof
-  evidence, including evidence for containing records.
+  that distinct fixed orders resolve independently even when their
+  bytes match, and invalidate dependent build and proof evidence,
+  including evidence for containing records. Verify that explicit
+  `host` and omission produce the same canonical identities.
