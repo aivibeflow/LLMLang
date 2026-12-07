@@ -1418,20 +1418,21 @@ impl Server {
                             modeled.push((hash, checks));
                             continue;
                         }
-                        if let Some(job) = state_verification::composed_observation(
+                        let composed = match state_verification::composed_observation(
                             package, hash, &checks, &rules_by_contract, call_pins.get(hash),
                         )? {
-                            let observation = &job["composed_mutation"]["observe"];
-                            let callee = observation["callee_impl_hash"].as_str().expect("exact callee pin");
-                            let required = observation["required_contract_hash"].as_str().expect("exact contract pin");
-                            modeled_calls.entry(hash).or_default().insert((callee.into(), required.into()));
-                            state_mutation_jobs.push(job);
-                            modeled.push((hash, checks));
-                            continue;
-                        }
-                        if let Some(job) = state_verification::composed_mutation(
-                            package, hash, &checks, &rules_by_contract,
-                        )? {
+                            Some(job) => Some(job),
+                            None => state_verification::composed_mutation(
+                                package, hash, &checks, &rules_by_contract, call_pins.get(hash),
+                            )?,
+                        };
+                        if let Some(job) = composed {
+                            let mutation = &job["composed_mutation"];
+                            if let Some(call) = mutation.get("observe").or_else(|| mutation.get("exclusive_call")) {
+                                let callee = call["callee_impl_hash"].as_str().expect("exact callee pin");
+                                let required = call["required_contract_hash"].as_str().expect("exact contract pin");
+                                modeled_calls.entry(hash).or_default().insert((callee.into(), required.into()));
+                            }
                             state_mutation_jobs.push(job);
                             modeled.push((hash, checks));
                             continue;
