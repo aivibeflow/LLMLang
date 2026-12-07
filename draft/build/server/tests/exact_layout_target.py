@@ -42,6 +42,40 @@ def exported(name, signature, body, plain, *, c_symbol=True, owner="exact_wire")
     return operations
 
 
+def sockaddr_in_operations(plain):
+    padding = [f"pad_{index}" for index in range(8)]
+    padding_initializer = ", ".join(f"{name}: 0u8" for name in padding)
+    shared = '{"borrow":"shared","type":"Structure<exact_wire.SockaddrIn>"}'
+    exclusive = '{"borrow":"exclusive","type":"Structure<exact_wire.SockaddrIn>"}'
+    return [
+        structure("ipv4", "InAddr", [{"name": "s_addr", "type": "U32"}]),
+        structure("sockaddr", "SockaddrIn", [
+            {"name": "sin_family", "type": "U16"},
+            {"name": "sin_port", "type": "U16"},
+            {"name": "sin_addr", "type": {"struct_impl_hash": local("ipv4")}},
+            *({"name": name, "type": "U8"} for name in padding),
+        ]),
+        layout("ipv4_layout", "ipv4", [{"name": "s_addr", "options": [{"byte_order": "net"}]}]),
+        layout("sockaddr_layout", "sockaddr", [
+            {"name": "sin_port", "options": [{"byte_order": "net"}]},
+            {"name": "sin_addr", "options": [{"layout_hash": local("ipv4_layout")}]},
+        ]),
+        *select_type("ipv4_type", "InAddr", "ipv4_layout"),
+        *select_type("sockaddr_type", "SockaddrIn", "sockaddr_layout"),
+        *exported("make_sockaddr", "(family: U16, port: U16, address: U32) -> Structure<exact_wire.SockaddrIn>",
+                  f"""{{ record::exact_wire::SockaddrIn {{
+                      sin_family: family, sin_port: port,
+                      sin_addr: record::exact_wire::InAddr {{ s_addr: address }},
+                      {padding_initializer},
+                  }} }}""", plain),
+        *exported("sockaddr_family", f"(address: {shared}) -> U16", "{ address.sin_family }", plain),
+        *exported("sockaddr_port", f"(address: {shared}) -> U16", "{ address.sin_port }", plain),
+        *exported("sockaddr_ipv4", f"(address: {shared}) -> U32", "{ address.sin_addr.s_addr }", plain),
+        *exported("set_sockaddr_port", f"(address: {exclusive}, port: U16) -> Unit",
+                  "{ address.sin_port = port; }", plain),
+    ]
+
+
 def check_exact_layouts(executable, root):
     shared = '{"borrow":"shared","type":"Structure<exact_wire.Address>"}'
     exclusive = '{"borrow":"exclusive","type":"Structure<exact_wire.Address>"}'
@@ -76,6 +110,7 @@ def check_exact_layouts(executable, root):
                 let header = record::exact_wire::Header { port: 0x1234u16, tag: 7u8 };
                 header.port
             }""", plain, c_symbol=False),
+            *sockaddr_in_operations(plain),
         ]))
         ids = authored["identities"]
         bad = client.call("apply_change_set", apply_request(workspace_id, authored["revision"], "borrow-wire", [
@@ -114,10 +149,62 @@ def check_exact_layouts(executable, root):
     source = root / "exact-layout.c"
     source.write_text(r'''
 #include <assert.h>
+#include <arpa/inet.h>
+#include <stddef.h>
 #include <string.h>
+
+_Static_assert(sizeof(struct SOCKET_ADDRESS) == sizeof(struct sockaddr_in), "sockaddr_in size");
+_Static_assert(_Alignof(struct SOCKET_ADDRESS) == _Alignof(struct sockaddr_in), "sockaddr_in alignment");
+_Static_assert(sizeof(struct SOCKET_ADDRESS[2]) == sizeof(struct sockaddr_in[2]), "sockaddr_in stride");
+_Static_assert(sizeof(struct IPV4_ADDRESS) == sizeof(struct in_addr), "in_addr size");
+_Static_assert(_Alignof(struct IPV4_ADDRESS) == _Alignof(struct in_addr), "in_addr alignment");
+_Static_assert(offsetof(struct IPV4_ADDRESS, llmlang_field_s_addr) == offsetof(struct in_addr, s_addr),
+               "in_addr.s_addr offset");
+#define CHECK_OFFSET(field) \
+    _Static_assert(offsetof(struct SOCKET_ADDRESS, llmlang_field_ ## field) == \
+                   offsetof(struct sockaddr_in, field), "sockaddr_in." #field " offset")
+CHECK_OFFSET(sin_family);
+CHECK_OFFSET(sin_port);
+CHECK_OFFSET(sin_addr);
+_Static_assert(offsetof(struct SOCKET_ADDRESS, llmlang_field_pad_0) == offsetof(struct sockaddr_in, sin_zero),
+               "sockaddr_in.sin_zero start");
+_Static_assert(offsetof(struct SOCKET_ADDRESS, llmlang_field_pad_7) ==
+               offsetof(struct sockaddr_in, sin_zero) + sizeof(((struct sockaddr_in *)0)->sin_zero) - 1,
+               "sockaddr_in.sin_zero end");
+
+static void check_sockaddr_in(void)
+{
+    const uint16_t ports[] = {0, UINT16_MAX, 0x1234};
+    const uint32_t addresses[] = {0, UINT32_MAX, UINT32_C(0xc000027b)};
+    for (size_t i = 0; i < sizeof(ports) / sizeof(ports[0]); ++i) {
+        struct SOCKET_ADDRESS wire = llmlang_c_exact_make_sockaddr(AF_INET, ports[i], addresses[i]);
+        struct sockaddr_in native;
+        memcpy(&native, &wire, sizeof(native));
+        assert(native.sin_family == AF_INET);
+        assert(ntohs(native.sin_port) == ports[i]);
+        assert(ntohl(native.sin_addr.s_addr) == addresses[i]);
+        const unsigned char *bytes = (const unsigned char *)&native.sin_port;
+        assert(bytes[0] == ports[i] >> 8 && bytes[1] == (ports[i] & 0xff));
+        assert(memcmp(native.sin_zero, (unsigned char[8]){0}, sizeof(native.sin_zero)) == 0);
+
+        memset(&native, 0x55, sizeof(native));
+        native.sin_family = AF_INET;
+        native.sin_port = htons(ports[i]);
+        native.sin_addr.s_addr = htonl(addresses[i]);
+        memcpy(&wire, &native, sizeof(wire));
+        assert(llmlang_c_exact_sockaddr_family(&wire) == AF_INET);
+        assert(llmlang_c_exact_sockaddr_port(&wire) == ports[i]);
+        assert(llmlang_c_exact_sockaddr_ipv4(&wire) == addresses[i]);
+
+        native.sin_port = htons(0xfedc);
+        llmlang_c_exact_set_sockaddr_port(&wire, 0xfedc);
+        assert(memcmp(&wire, &native, sizeof(wire)) == 0);
+    }
+}
 
 int main(void)
 {
+    check_sockaddr_in();
     struct ADDRESS packet = llmlang_c_exact_make(0x1234, 7, UINT64_C(0x1122334455667788));
     unsigned char *bytes = (unsigned char *)&packet;
     const unsigned char word[] = {0x88, 0x77, 0x66, 0x55, 0x44, 0x33, 0x22, 0x11};
@@ -154,6 +241,8 @@ int main(void)
             with step("compiler", f"independent exact-layout C O{level}"):
                 subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
                                 "-include", build["header"], f'-DADDRESS=llmlang_record_{ids["address_type"]}',
+                                f'-DSOCKET_ADDRESS=llmlang_record_{ids["sockaddr_type"]}',
+                                f'-DIPV4_ADDRESS=llmlang_record_{ids["ipv4_type"]}',
                                 source, build["artifact"], "-o", binary], check=True, timeout=30)
             with step("process", f"independent exact-layout C O{level}"):
                 subprocess.run([binary], check=True, timeout=10)
