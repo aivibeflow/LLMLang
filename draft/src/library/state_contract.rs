@@ -402,10 +402,31 @@ pub(crate) fn declaration(graph: &Graph, hash: &str) -> Result<Declaration> {
     let node = graph
         .get("structures", &[hash])
         .ok_or_else(|| invalid(format!("missing state structure pin {hash}")))?;
-    let Row::Structure(row) = &node.object().row else {
+    let declaration = match &node.object().row {
+        Row::Structure(row) => &row.canonical_declaration,
+        Row::ExactStructure(row) => &row.canonical_declaration,
+        _ => unreachable!(),
+    };
+    Ok(serde_json::from_value(declaration.clone())?)
+}
+
+pub(crate) fn check_structure_attachment(
+    graph: &Graph,
+    hash: &str,
+    record: &Declaration,
+) -> Result<()> {
+    let contract = graph.get("contracts", &[hash])
+        .ok_or_else(|| invalid(format!("missing structure contract pin {hash}")))?;
+    let Row::Contract(contract) = &contract.object().row else {
         unreachable!()
     };
-    Ok(serde_json::from_value(row.canonical_declaration.clone())?)
+    if contract.contract_kind != "structure" {
+        return Err(invalid("structure attachment requires a structure contract"));
+    }
+    let signature: Signature = serde_json::from_value(
+        contract.state_signature.clone().unwrap_or(serde_json::Value::Null),
+    )?;
+    signature.check_self(record, &|pin| declaration(graph, pin))
 }
 
 pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {

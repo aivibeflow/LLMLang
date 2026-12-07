@@ -23,6 +23,78 @@ fn package() -> Package {
 }
 
 #[test]
+fn exact_layout_archive_selects_the_adopting_graph() {
+    use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
+    use llmlang_spg::{load, LoadOptions, EXACT_LAYOUTS_LANGUAGE_VERSION, LINUX_X86_64_C_ABI};
+
+    let mut exact = package();
+    exact.manifest.language_version = EXACT_LAYOUTS_LANGUAGE_VERSION.into();
+    let declaration = serde_json::from_value(json!({
+        "name": "example.Address", "parents": [], "copy_policy": "copyable",
+        "fields": [{"name": "family", "type": "U16"}, {"name": "port", "type": "U16"}],
+    })).unwrap();
+    let structure = exact_declaration_row(&declaration, |_| unreachable!()).unwrap();
+    let structure_hash = structure["struct_impl_hash"].as_str().unwrap().to_owned();
+    let target = TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 };
+    let layout = ExactLayout::derive_record(
+        &structure_hash, &declaration, target.clone(),
+        serde_json::from_value(json!({"port": {"byte_order": "net"}})).unwrap(), |_| None,
+    ).unwrap();
+    let hash = layout.layout_hash();
+    let ty = layout.type_hash().unwrap();
+    let version = "a".repeat(64);
+    let key = format!("{version}:example.Address:{LINUX_X86_64_C_ABI}:1");
+    insert(&mut exact, "structures", &structure_hash, structure);
+    insert(&mut exact, "structure_layouts", hash, serde_json::to_value(&layout).unwrap());
+    insert(&mut exact, "structure_types", &ty, json!({"type_hash": ty, "layout_hash": hash}));
+    insert(&mut exact, "versions", &version, json!({
+        "version_hash": version, "version": "1", "binding_hash": "b".repeat(64),
+    }));
+    insert(&mut exact, "structure_bindings", &key, json!({
+        "version_hash": version, "structure_name": "example.Address",
+        "target_abi_profile": target, "type_hash": ty,
+    }));
+
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("exact");
+    let supported = [llmlang_spg::LANGUAGE_VERSION, EXACT_LAYOUTS_LANGUAGE_VERSION];
+    save(&path, &exact, SaveOptions::default()).unwrap();
+    assert_eq!(load(&path, &supported, LoadOptions::default()).unwrap(), exact);
+    let graph = load_graph(&path, &supported, GraphLoadOptions::default()).unwrap();
+    let binding = graph.get("structure_bindings", &[&version, "example.Address", LINUX_X86_64_C_ABI, "1"]).unwrap();
+    let (relation, ty) = binding.outgoing().find(|(relation, _)| *relation == Relation::StructureType).unwrap();
+    assert_eq!(relation, Relation::StructureType);
+    let (relation, layout_node) = ty.outgoing().next().unwrap();
+    assert_eq!(relation, Relation::StructureLayout);
+    let (relation, record) = layout_node.outgoing().next().unwrap();
+    assert_eq!(relation, Relation::Structure);
+    assert_eq!(record.object().storage_key, structure_hash);
+    assert_eq!(graph.exact_structure_layout(hash), Some(&layout));
+
+    let legacy = directory.path().join("legacy");
+    save(&legacy, &package(), SaveOptions::default()).unwrap();
+    assert_eq!(load(&legacy, &supported, LoadOptions::default()).unwrap(), package());
+    let manifest = fs::read_to_string(path.join("manifest.json")).unwrap();
+    assert!(manifest.contains("llmlang.spg.tables.v16"));
+    fs::write(path.join("manifest.json"), manifest.replace("tables.v16", "tables.v15")).unwrap();
+    assert!(load(&path, &supported, LoadOptions::default()).unwrap_err().to_string()
+        .contains("unsupported repository profile"));
+
+    let forged = directory.path().join("forged");
+    exact.tables.get_mut("structure_layouts").unwrap().get_mut(hash).unwrap()
+        ["layout_descriptor"]["array_stride"] = json!(8);
+    save(&forged, &exact, SaveOptions::default()).unwrap();
+    for error in [
+        load(&forged, &supported, LoadOptions::default()).unwrap_err(),
+        load_graph(&forged, &supported, GraphLoadOptions {
+            previous: Some(&graph), ..GraphLoadOptions::default()
+        }).unwrap_err(),
+    ] {
+        assert!(error.to_string().contains("exact structure layout identity or geometry mismatch"), "{error}");
+    }
+}
+
+#[test]
 fn legacy_system_signature_keeps_its_edition_in_linked_graphs() {
     use llmlang_spg::{CALLABLE_EFFECTS_LANGUAGE_VERSION, SIMD_LANGUAGE_VERSION};
 

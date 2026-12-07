@@ -586,23 +586,7 @@ pub(crate) fn resolve_graph(
                 ));
             }
             if let Some(hash) = &row.contract_hash {
-                let contract = graph
-                    .get("contracts", &[hash])
-                    .ok_or_else(|| invalid(format!("missing structure contract pin {hash}")))?;
-                let Row::Contract(contract) = &contract.object().row else {
-                    unreachable!()
-                };
-                if contract.contract_kind != "structure" {
-                    return Err(invalid(
-                        "structure attachment requires a structure contract",
-                    ));
-                }
-                let signature: super::state_contract::Signature = serde_json::from_value(
-                    contract.state_signature.clone().unwrap_or(Value::Null),
-                )?;
-                signature.check_self(&declaration, &|pin| {
-                    super::state_contract::declaration(graph, pin)
-                })?;
+                super::state_contract::check_structure_attachment(graph, hash, &declaration)?;
             }
             declarations.insert(&row.struct_impl_hash, (row, declaration));
         }

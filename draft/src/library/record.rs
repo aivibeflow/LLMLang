@@ -290,6 +290,23 @@ pub(crate) enum WireProfile {
     V16,
 }
 
+impl WireProfile {
+    pub(crate) fn for_manifest(manifest: &crate::Manifest) -> Self {
+        if manifest.language_version == crate::EXACT_LAYOUTS_LANGUAGE_VERSION {
+            Self::V16
+        } else {
+            Self::V15
+        }
+    }
+
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::V15 => "llmlang.spg.tables.v15",
+            Self::V16 => "llmlang.spg.tables.v16",
+        }
+    }
+}
+
 macro_rules! profile_pattern {
     () => { _ };
     ($profile:ident) => { WireProfile::$profile };
@@ -336,6 +353,7 @@ macro_rules! table_records {
                 }
             }
 
+            #[cfg(test)]
             pub(crate) fn new(table: &str, key: &str, row: &Value) -> Result<Self> {
                 Self::new_for(WireProfile::V15, table, key, row)
             }
@@ -389,6 +407,7 @@ macro_rules! table_records {
                 }
             }
 
+            #[cfg(test)]
             pub(crate) fn parse(table: &str, raw: &[u8]) -> Result<(Self, String, Value)> {
                 Self::parse_for(WireProfile::V15, table, raw)
             }

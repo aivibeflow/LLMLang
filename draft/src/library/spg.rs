@@ -19,6 +19,7 @@ pub use language_version::{
     F80_LANGUAGE_VERSION, INITIAL_SMALL_FLOAT_LANGUAGE_VERSION, LANGUAGE_VERSION,
     supports_legacy_system_dependency, supports_simd, CALLABLE_EFFECTS_LANGUAGE_VERSION, SIMD_LANGUAGE_VERSION, SMALL_FLOAT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS,
     UNSIGNED_LANGUAGE_VERSION,
+    EXACT_LAYOUTS_LANGUAGE_VERSION,
 };
 mod simd_type;
 pub use simd_type::{is_simd_constructor, simd_type, SimdType};
@@ -31,7 +32,7 @@ pub use signature::{
 };
 
 pub use record::content_hash;
-use record::{digest, TableRecord as Record};
+use record::{digest, TableRecord as Record, WireProfile};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -58,7 +59,6 @@ pub const TABLES: [&str; 15] = [
     "versions",
 ];
 
-const PROFILE: &str = "llmlang.spg.tables.v15";
 const MANIFEST: &str = "manifest.json";
 const MAGIC: &[u8; 8] = b"LLSPG\x0b\r\n";
 const HEADER: u64 = 40;
@@ -220,14 +220,15 @@ struct PackageManifest {
 
 fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<Manifest> {
     let manifest: PackageManifest = serde_json::from_slice(&read_metadata(&path.join(MANIFEST))?)?;
-    if manifest.profile != PROFILE {
-        return Err(invalid(format!("unsupported repository profile {}; expected {PROFILE}", manifest.profile)));
-    }
     let result = Manifest {
         language_version: manifest.language_version,
         language_component_registry_digest: manifest.language_component_registry_digest,
         dependencies: manifest.dependencies,
     };
+    let profile = WireProfile::for_manifest(&result).name();
+    if manifest.profile != profile {
+        return Err(invalid(format!("unsupported repository profile {}; expected {profile}", manifest.profile)));
+    }
     check_manifest(&result, supported_versions)?;
     Ok(result)
 }
@@ -242,8 +243,9 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
     }
     check_local_rows(package)?;
     let staging = stage(path)?;
+    let profile = WireProfile::for_manifest(&package.manifest);
     let manifest = PackageManifest {
-        profile: PROFILE.into(),
+        profile: profile.name().into(),
         language_version: package.manifest.language_version.clone(),
         language_component_registry_digest: package
             .manifest
@@ -259,7 +261,7 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
         let mut offset = MAGIC.len() as u64;
         let mut text = TextDump::open(staging.path(), table, options.write_text_dump)?;
         for (key, row) in rows {
-            let record = Record::new(table, key, row)?;
+            let record = Record::new_for(profile, table, key, row)?;
             check_semantic_record(&package.manifest, table, key, row)?;
             let raw = record.encode_to_vec();
             if raw.len() > MAX_RECORD {
@@ -322,6 +324,11 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     }
     let package = Package::with_tables(manifest, tables);
     check_local_rows(&package)?;
+    if WireProfile::for_manifest(&package.manifest) == WireProfile::V16
+        && package.manifest.dependencies.is_empty()
+    {
+        Graph::from_package(&package)?;
+    }
     if let Some((staging, destination)) = text {
         publish(staging, destination)?;
     }
@@ -394,7 +401,7 @@ pub fn load_record(
     };
     if let Some((key, row)) = cache.and_then(|cache| cache.get(hash)) {
         check_semantic_record(&manifest, table, key, row)?;
-        let record = Record::new(table, key, row)?;
+        let record = Record::new_for(WireProfile::for_manifest(&manifest), table, key, row)?;
         let size = record.encode_to_vec().len();
         if size > MAX_RECORD || hex::encode(digest(key, row)?) != hash {
             return Err(invalid(
@@ -462,7 +469,7 @@ fn read_frame(
     if raw_bytes.len() != raw {
         return Err(invalid("decompressed record size mismatch"));
     }
-    let (record, key, row) = Record::parse(table, &raw_bytes)?;
+    let (record, key, row) = Record::parse_for(WireProfile::for_manifest(manifest), table, &raw_bytes)?;
     check_semantic_record(manifest, table, &key, &row)?;
     if digest(&key, &row)? != hash {
         return Err(invalid("record content hash mismatch"));
