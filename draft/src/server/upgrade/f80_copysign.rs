@@ -50,7 +50,11 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
     let retired: BTreeSet<_> = if program.name == BUILTIN {
         program.tables["functions"]
             .iter()
-            .filter_map(|(id, row)| raw_wrapper(id, row["canonical_body"].as_str()?).then(|| id.clone()))
+            .filter_map(|(id, row)| {
+                let body = row["canonical_body"].as_str()?;
+                (raw_wrapper(id, body) || super::f80_widenings::raw_wrapper(id, body))
+                    .then(|| id.clone())
+            })
             .collect()
     } else {
         BTreeSet::new()
