@@ -7,6 +7,8 @@
 - **Scope** — Named-field structures, structural identity, memory representation, and native ABI boundaries
 - **Related decisions** — [ADR-019 on native library interoperability](019-bidirectional-native-library-abi.md) · [ADR-020 on immutable objects and implementation identity](020-immutable-objects-and-implhash-calls.md)
 
+In the edition and repository profile adopting [ADR-068](068-network-byte-order-in-structure-layouts.md), the layout hash commits to the exact structure declaration and the type hash pins that layout. The hash rules below describe the preceding profile.
+
 ## Context
 
 A structure groups typed fields. LLMLang needs a portable description of its shape, while a compiler and native libraries need to agree about the bytes used to store or pass a value. Two structures with the same fields may have different target layouts or representation requirements. Even identical memory layout leaves the calling convention and the way a function passes or returns the structure to be checked separately.
