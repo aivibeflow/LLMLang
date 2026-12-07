@@ -52,6 +52,7 @@ def check_f80_integer_widening(client):
         assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
         assert all(row["status"] == "VERIFIED" and not row.get("primitive_assumptions")
                    for row in checks), checks
+    client.call("commit_workspace", scope(edited))
 
     bad_name = "f80_integer_bad"
     correct = list(implementations(bad_name))
@@ -69,9 +70,13 @@ def check_f80_integer_widening(client):
     bad = author(client, bad_name, [*correct, *mutations])
     rejected = client.call("commit_workspace", scope(bad), succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected
-    failures = {row["function"]["impl_hash"] for row in rejected["verification"]["failures"]
+    failures = {row["function"]["impl_hash"]: row for row in rejected["verification"]["failures"]
                 if row["kind"] == "body-postcondition"}
-    assert failures == {bad["identities"][name] for name, _, _ in mutations}, rejected
+    assert set(failures) == {bad["identities"][name] for name, _, _ in mutations}, rejected
+    for name, word, _ in mutations:
+        counterexample = failures[bad["identities"][name]]["evidence"]["counterexample"]
+        assert counterexample["value"]["type"] == word, counterexample
+        assert counterexample["result"]["type"] == "F80", counterexample
 
 
 def check_f80_integer_provider(client, builtin_path=None, libm_path=None):
