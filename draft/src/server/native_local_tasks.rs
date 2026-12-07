@@ -3791,6 +3791,69 @@ mod __llmlang_local_tasks {
         }
 
         #[test]
+        fn movable_scope_admission_races_cancel_and_join_without_losing_owned_frames() {
+            use std::sync::atomic::{AtomicU8, Ordering::Relaxed};
+            use std::sync::Barrier;
+
+            #[derive(Default)]
+            struct Trace {
+                polls: AtomicU8,
+                task_drops: AtomicU8,
+                producer_drops: AtomicU8,
+            }
+
+            struct Frame(Arc<Trace>);
+
+            impl Drop for Frame {
+                fn drop(&mut self) {
+                    let drops = if current_errno().is_some() {
+                        &self.0.task_drops
+                    } else {
+                        &self.0.producer_drops
+                    };
+                    drops.fetch_add(1, Relaxed);
+                }
+            }
+
+            let submissions = (0..32).map(|_| Arc::new(Trace::default())).collect::<Vec<_>>();
+            let start = Barrier::new(3);
+            let admitted = task_run_movable_scope_i64(|scope| {
+                std::thread::scope(|producers| {
+                    let submit = |batch: &[Arc<Trace>]| {
+                        start.wait();
+                        batch.iter().map(|trace| {
+                            let frame = Frame(Arc::clone(trace));
+                            task_submit_movable_i64(scope, async move {
+                                frame.0.polls.fetch_add(1, Relaxed);
+                                assert!(task_run_movable_scope_i64(|_| panic!("reentrant executor")).is_none());
+                                task_switch_worker().await;
+                                drop(frame);
+                                1
+                            })
+                        }).collect::<Vec<_>>()
+                    };
+                    let (first, second) = submissions.split_at(submissions.len() / 2);
+                    let first = producers.spawn(move || submit(first));
+                    let second = producers.spawn(move || submit(second));
+                    start.wait();
+                    assert!(task_cancel_movable_scope(scope));
+                    assert!(!task_cancel_movable_scope(scope));
+                    let admitted = first.join().unwrap().into_iter().chain(second.join().unwrap());
+                    for (trace, accepted) in submissions.iter().zip(admitted) {
+                        assert_eq!(trace.producer_drops.load(Relaxed), u8::from(!accepted));
+                    }
+                });
+                7
+            });
+            assert_eq!(admitted, Some(7));
+            for trace in &submissions {
+                let task_drops = trace.task_drops.load(Relaxed);
+                assert_eq!(trace.producer_drops.load(Relaxed) + task_drops, 1);
+                assert!(trace.polls.load(Relaxed) <= task_drops);
+            }
+        }
+
+        #[test]
         fn movable_scope_releases_both_dispatchers_when_a_poll_panics() {
             for transfer in [false, true] {
                 let panic = std::panic::catch_unwind(|| {
