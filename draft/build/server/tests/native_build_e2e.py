@@ -1291,7 +1291,10 @@ def check_independent_worker(revised_syscalls, directory):
     bindings = selected_exports(files)
     functions = {row["implHash"]: row["canonicalBody"] for row in json.loads(files["functions.json"])}
     numbers = {}
-    for name in ("mmap", "mprotect", "munmap", "futex", "getpid", "gettid", "clone", "exit"):
+    for name in (
+        "mmap", "mprotect", "munmap", "futex", "getpid", "gettid", "clone", "exit",
+        "prctl", "seccomp", "mincore",
+    ):
         body = functions[bindings[f"syscalls.{name}"]]
         numbers[name] = int(re.search(r"builtin::syscall[(]([0-9]+)", body)[1])
     assert "child_tidptr, tls" in functions[bindings["syscalls.clone"]]

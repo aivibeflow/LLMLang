@@ -215,6 +215,29 @@ admission, owning creation and join, and the independent
 `pthread_create`/`pthread_join` surface remain follow-up work.
 [Worker fixture](draft/build/server/tests/fixtures/independent_worker.rs)
 
+The same independent ELF also forces a real `clone` failure through a
+test-process seccomp filter after the successful worker has exited. The
+target continuation returns `-EAGAIN` on the parent's original stack.
+The fixture checks that no entry ran, the TID is still zero, and neither
+the parent's installed TLS nor the prepared worker errno slot changed.
+The caller unmaps its prepared stack and probes every page with
+`mincore` for `ENOMEM`. This checks caller ownership on a failed launch.
+
+A source package can already allocate, protect and unmap a stack through
+the exact syscall bindings, and apply release/acquire to an LLMLang
+atomic. The unchecked address word from `mmap` currently carries no
+affine mapping identity. `AtomicRef<I32>` also carries no projection
+for a scoped kernel TID store and futex wait on that same atomic. The
+typed target boundary needs an initialized independent TLS record, an
+exclusive prepared stack, a kernel-visible TID slot tied to the
+worker scope, and a synchronously callable entry pinned to a compatible
+implementation. A successful launch holds these borrows until clear-TID
+completes, while an error preserves their ownership in the caller.
+These are the premises a package needs before it can express a checked
+scoped worker and join with ordinary atomics and syscalls.
+[ADR-052](draft/adr/052-ownership-and-memory-model.md) ·
+[ADR-053](draft/adr/053-threads-coroutines-and-local-storage.md)
+
 ## 5. Integrate the single-thread coroutine runtime
 
 **Runtime prerequisite.** [T07–T10](plan-threads.md#t07-check-suspension-and-foreign-call-boundaries) own the compiler's suspension checks, scheduler, stackless lowering, single-thread executor and cancellation semantics. Use those production entry points for this integration gate. The libc work adds a fixture that starts from synchronous `main`, drives the executor, and invokes the synchronous C exports and callbacks. A future async API exposed to C uses explicit task handles.
