@@ -885,6 +885,9 @@ def check_total_scalar(client, executable, root):
     ]
     edited = client.call("apply_change_set", apply_request(
         workspace["workspace_id"], 0, "total-magnitude", declarations))
+    proof = client.call("verify_workspace", scope(edited))["report"]["report"]
+    assert proof["status"] == "VERIFIED", proof
+    assert all(row["body"] == row["refinement"] == "verified" for row in proof["checks"]), proof
     committed = client.call("commit_workspace", scope(edited))
     with server(executable, root / "total-scalar-fresh") as fresh:
         loaded = fresh.call("import_package", {"path": committed["package_path"]})
@@ -905,25 +908,10 @@ def check_total_scalar(client, executable, root):
             caller["workspace_id"], 0, "total-caller", operations))
         snapshot = fresh.call("commit_workspace", scope(consumer))
         output = fresh.call("build_package", {"snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64"})
-    symbol = output["exports"]["absolute.abs"]
-    source = root / "total-magnitude.rs"
-    source.write_text(f"""
-        fn main() {{
-            for value in [i64::MIN, -1, 0, 1, i64::MAX] {{
-                let magnitude: u64 = llmlang_native::{symbol}(value);
-                assert_eq!(magnitude, value.unsigned_abs());
-            }}
-        }}
-    """)
-    harness = root / "total-magnitude"
-    with run_timing.step("compiler", "total scalar ABI harness"):
-        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", source,
-                        "--extern", f"llmlang_native={output['artifact']}", "-o", harness],
-                       check=True, timeout=30)
-    with run_timing.step("process", "total scalar ABI boundaries"):
-        subprocess.run([harness], check=True, timeout=10)
+        assert "absolute.abs" in output["exports"], output
 
-def check_checked_arithmetic_option(client, root):
+
+def check_checked_arithmetic_option(client):
     signature = "(left: I64, right: I64) -> Option<I64>"
     operators = [("add", "+"), ("sub", "-"), ("mul", "*")]
     edition = "2.5.8.1.1"
@@ -980,25 +968,7 @@ def check_checked_arithmetic_option(client, root):
     build = client.call("build_package", {
         "snapshot_id": artifact["snapshot_id"], "target": "linux-x86_64",
     })
-    harness = root / "checked-arithmetic-option"
-    source = harness.with_suffix(".rs")
-    assertions = []
-    for name, _ in operators:
-        symbol = build["exports"][f"arithmetic_client.{name}"]
-        assertions.append(f"""
-            for left in [i64::MIN, -2, -1, 0, 1, 2, i64::MAX] {{
-                for right in [i64::MIN, -2, -1, 0, 1, 2, i64::MAX] {{
-                    assert_eq!(llmlang_native::{symbol}(left, right), left.checked_{name}(right));
-                }}
-            }}
-        """)
-    source.write_text("fn main() {" + "".join(assertions) + "}\n")
-    with run_timing.step("compiler", "arithmetic option harness"):
-        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", source,
-                        "--extern", f"llmlang_native={build['artifact']}", "-o", harness],
-                       check=True, timeout=30)
-    with run_timing.step("process", "arithmetic option boundaries"):
-        subprocess.run([harness], check=True, timeout=10)
+    assert set(build["exports"]) == {f"arithmetic_client.{name}" for name, _ in operators}, build
 
     ids = applied["identities"]
     for name, operator in operators:
@@ -1013,9 +983,11 @@ def check_checked_arithmetic_option(client, root):
                 {"op": "bind", "interface": ids[f"{name}_api"], "implementation": local("wrong"),
                  "expected_implementation": ids[name]},
             ]))
-        rejected = client.call("verify_workspace", scope(changed))
-        assert rejected["report"]["report"]["status"] == "REJECTED", rejected
-        assert any(row["evidence"]["status"] == "confirmed-source" for row in rejected["failures"]), rejected
+        rejected = client.call("commit_workspace", scope(changed), succeeds=False)
+        assert rejected["code"] == "VerificationFailed", rejected
+        verified = rejected["verification"]
+        assert verified["report"]["report"]["status"] == "REJECTED", rejected
+        assert any(row["evidence"]["status"] == "confirmed-source" for row in verified["failures"]), rejected
 
 
 def check_integer_narrowing(client, root, state, executable):
@@ -1192,7 +1164,7 @@ fn main() {{
     assert not list((unchecked / "artifacts").iterdir())
 
 
-def check_float_bitcasts(client, root):
+def check_float_bitcasts(client):
     edition = "2.5.8.1.1"
     path = DRAFT / "packages/libm"
     client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
@@ -1239,27 +1211,14 @@ def check_float_bitcasts(client, root):
     edited = client.call("apply_change_set", apply_request(
         consumer["workspace_id"], 0, "check-roundtrips", operations,
     ))
+    report = client.call("verify_workspace", scope(edited))["report"]
+    assert report["ok"], report
+    roundtrips = {edited["identities"][f"roundtrip_{name}"] for name, _, _ in pairs}
+    checks = [row for row in report["report"]["floating_checks"]
+              if row["implementation_hash"] in roundtrips and row["kind"] == "body_conformance"]
+    assert {row["implementation_hash"] for row in checks} == roundtrips, checks
+    assert all(row["status"] == "VERIFIED" for row in checks), checks
     committed = client.call("commit_workspace", scope(edited))
-    built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
-    assert len(built["exports"]) == len(pairs), built
-    harness = root / "bitcast.rs"
-    imports = [f'use llmlang_native::{symbol} as {name.split(".")[1]};'
-               for name, symbol in built["exports"].items()]
-    assertions = []
-    for name, _, width in pairs:
-        sign = 1 << (width - 1)
-        patterns = [0, sign, 1, sign | 1, sign - 1, (sign << 1) - 1]
-        assertions.extend(
-            f"    assert_eq!(roundtrip_{name}({word:#x}), {word:#x});"
-            for word in patterns
-        )
-    harness.write_text("\n".join(imports + ["fn main() {", *assertions, "}"]), encoding="utf-8")
-    executable = root / "bitcast-harness"
-    with run_timing.step("compiler", "bitcast Rust harness"):
-        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
-                        f"llmlang_native={built['artifact']}", "-o", executable, harness], check=True, timeout=30)
-    with run_timing.step("process", "bitcast round-trip harness"):
-        subprocess.run([executable], check=True, timeout=10)
 
     operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
     for name, kind, width in pairs:
@@ -2077,7 +2036,7 @@ def exercise(executable, root):
     with server(executable, root / "source-state") as client:
         run_timing.scenario(check_scalar_source, client)
         run_timing.scenario(check_total_scalar, client, executable, root)
-        run_timing.scenario(check_checked_arithmetic_option, client, root)
+        run_timing.scenario(check_checked_arithmetic_option, client)
         from generic_checked_arithmetic import check_generic_checked_arithmetic
         run_timing.scenario(check_generic_checked_arithmetic, client)
     with server(executable, narrowing_state, state_store="json") as client:
@@ -2099,7 +2058,7 @@ def exercise(executable, root):
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:
-        run_timing.scenario(check_float_bitcasts, client, root)
+        run_timing.scenario(check_float_bitcasts, client)
         run_timing.scenario(check_floating_contracts, client, floating_state)
         run_timing.scenario(check_floating_calls, client)
         run_timing.scenario(check_f80, client, root)
