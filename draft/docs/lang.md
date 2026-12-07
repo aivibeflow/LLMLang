@@ -738,7 +738,7 @@ can specify any small-format value, including a NaN payload. For
 arithmetic expressions in predicates. Use `bits(result)` to check the
 bit pattern of a value returned by the function.
 
-For `(x: F64) -> F8E4M3FN` with body `{ builtin::from_f64_e4m3fn(x) }`,
+For `(x: F64) -> F8E4M3FN` with body `{ libm::from_f64_e4m3fn(x) }`,
 the following rules prove that the explicit narrowing returns a finite
 value, including at magnitude 464.
 
@@ -762,7 +762,7 @@ condition to prove obligations on each path. In this body, the
 ```text
 {
     if libm::is_finite_f64(x) && libm::abs_f64(x) <= 464.0 {
-        builtin::from_f64_e4m3fn(x)
+        libm::from_f64_e4m3fn(x)
     } else {
         libm::from_bits_e4m3fn(0u8)
     }

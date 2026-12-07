@@ -1,0 +1,42 @@
+{
+    let source = bitcast::<F64, U64>(value);
+    let absolute = source & 0x7fff_ffff_ffff_ffffu64;
+    let overflow = absolute > 0x407d_0000_0000_0000u64;
+    let sign = if overflow || source == absolute { 0u8 } else { 0x80u8 };
+    let rounded = if overflow {
+        0x7fu8
+    } else if absolute < 0x3f90_0000_0000_0000u64 {
+        // Subnormal midpoints are spaced by 2^-9, including the tie into normal.
+        if absolute <= 0x3f50_0000_0000_0000u64 { 0u8 }
+        else if absolute < 0x3f68_0000_0000_0000u64 { 1u8 }
+        else if absolute <= 0x3f74_0000_0000_0000u64 { 2u8 }
+        else if absolute < 0x3f7c_0000_0000_0000u64 { 3u8 }
+        else if absolute <= 0x3f82_0000_0000_0000u64 { 4u8 }
+        else if absolute < 0x3f86_0000_0000_0000u64 { 5u8 }
+        else if absolute <= 0x3f8a_0000_0000_0000u64 { 6u8 }
+        else if absolute < 0x3f8e_0000_0000_0000u64 { 7u8 }
+        else { 8u8 }
+    } else {
+        // The F64 bias exceeds the E4M3FN bias by 1016, so the low three
+        // exponent bits agree. The fourth E4M3FN bit becomes set at 2.
+        let exponent = (if absolute & 0x0010_0000_0000_0000u64 != 0u64 { 8u8 } else { 0u8 })
+                     | (if absolute & 0x0020_0000_0000_0000u64 != 0u64 { 16u8 } else { 0u8 })
+                     | (if absolute & 0x0040_0000_0000_0000u64 != 0u64 { 32u8 } else { 0u8 })
+                     | (if absolute >= 0x4000_0000_0000_0000u64 { 64u8 } else { 0u8 });
+        let fraction = absolute & 0x000f_ffff_ffff_ffffu64;
+        if fraction <= 0x0001_0000_0000_0000u64 { exponent }
+        else if fraction < 0x0003_0000_0000_0000u64 { exponent | 1u8 }
+        else if fraction <= 0x0005_0000_0000_0000u64 { exponent | 2u8 }
+        else if fraction < 0x0007_0000_0000_0000u64 { exponent | 3u8 }
+        else if fraction <= 0x0009_0000_0000_0000u64 { exponent | 4u8 }
+        else if fraction < 0x000b_0000_0000_0000u64 { exponent | 5u8 }
+        else if fraction <= 0x000d_0000_0000_0000u64 { exponent | 6u8 }
+        else if fraction < 0x000f_0000_0000_0000u64 { exponent | 7u8 }
+        // At the last midpoint of an ordinary bin, the next exponent is even.
+        else if exponent & 8u8 == 0u8 { exponent | 8u8 }
+        else if exponent & 16u8 == 0u8 { exponent ^ 24u8 }
+        else if exponent & 32u8 == 0u8 { exponent ^ 56u8 }
+        else { exponent ^ 120u8 }
+    };
+    bitcast::<U8, F8E4M3FN>(sign | rounded)
+}

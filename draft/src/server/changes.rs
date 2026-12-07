@@ -1014,7 +1014,8 @@ fn put(
                 }
                 if let Some(name) = super::builtin::find_builtin(source, |name| {
                     matches!(name, "builtin__to_f64_f16" | "builtin__to_f64_e5m2" | "builtin__to_f64_e4m3fn"
-                        | "builtin__sqrt_e5m2" | "builtin__sqrt_e4m3fn" | "builtin__from_f64_e5m2")
+                        | "builtin__sqrt_e5m2" | "builtin__sqrt_e4m3fn"
+                        | "builtin__from_f64_e5m2" | "builtin__from_f64_e4m3fn")
                 })? {
                     let interface = name.trim_start_matches("builtin__");
                     return Err(crate::validation(format!("{name} has been retired. Use libm::{interface}")));

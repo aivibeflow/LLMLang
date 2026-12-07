@@ -461,6 +461,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__zip(value, other)\n}"),
         ("cacea7c20aac6013085fc9b272274701427bc01bd3b8e50cefb381aefe8de7ad",
          "{\n    builtin__filter(value, other)\n}"),
+        ("c4cd1e2cc5a28fb9237bced6784a555f4bea69db81d1cdcb87a0c97d67d8e464",
+         "{\n    builtin__from_f64_e4m3fn(value)\n}"),
         ("1523318bdf84ad4962a0e73d9c55a77196c89734303fee88bc8bc20a215699e1",
          "{\n    builtin__from_f64_e5m2(value)\n}"),
         ("eb1fcaee226ef4e3b1b7e286a26324c190e7d5657eb7c37a9e29524b2167d972",
@@ -827,6 +829,7 @@ pub(super) fn rewrite_archived_balance_transfer(implementation: &str, original: 
 }
 
 const F16_WIDENING: &str = include_str!("f16_to_f64.llm");
+const E4M3FN_NARROWING: &str = include_str!("e4m3fn_from_f64.llm");
 const E5M2_NARROWING: &str = include_str!("e5m2_from_f64.llm");
 const E5M2_WIDENING: &str = include_str!("e5m2_to_f64.llm");
 const E4M3FN_WIDENING: &str = include_str!("e4m3fn_to_f64.llm");
@@ -853,18 +856,30 @@ fn rewrite_archived_small_float_widening(implementation: &str, body: String) -> 
     body.replace(call, widening.trim())
 }
 
-fn rewrite_archived_e5m2_narrowing(implementation: &str, body: String) -> String {
-    let rounding = match implementation {
-        "000aa874c017495c4daa20d7251ab5533e97a17abf4f7304e7c6b278b0ae10d3" => "trunc_f64",
-        "3580155303b82473462ae2b26440c27a3ab290db911ea3e2ae7bef1f0fac1708" => "round_ties_even_f64",
-        "686178dffec792a0b7bd0fe61b40694e5aafa371491abefdd9c34ff6f0f714e1" => "floor_f64",
-        "a228b59d5c3ebd514fa55a02927e42254d9cf6a403d20609c6ae60220afa9c73" => "ceil_f64",
+fn rewrite_archived_fp8_narrowing(implementation: &str, body: String) -> String {
+    let (rounding, suffix, narrowing) = match implementation {
+        "000aa874c017495c4daa20d7251ab5533e97a17abf4f7304e7c6b278b0ae10d3" =>
+            ("trunc_f64", "e5m2", E5M2_NARROWING),
+        "3580155303b82473462ae2b26440c27a3ab290db911ea3e2ae7bef1f0fac1708" =>
+            ("round_ties_even_f64", "e5m2", E5M2_NARROWING),
+        "686178dffec792a0b7bd0fe61b40694e5aafa371491abefdd9c34ff6f0f714e1" =>
+            ("floor_f64", "e5m2", E5M2_NARROWING),
+        "a228b59d5c3ebd514fa55a02927e42254d9cf6a403d20609c6ae60220afa9c73" =>
+            ("ceil_f64", "e5m2", E5M2_NARROWING),
+        "600aa5f6417fccf3a500d3ed1797dadf69439e57199abd9eef266e7138834020" =>
+            ("floor_f64", "e4m3fn", E4M3FN_NARROWING),
+        "6153ea96b94d5bb75e92d669dab8b09eb2c5a201217b2025746877a4cd2cd067" =>
+            ("round_ties_even_f64", "e4m3fn", E4M3FN_NARROWING),
+        "9240cf70400278613446205c27560d9d8977b86e1231c3fd37fd171807206b53" =>
+            ("ceil_f64", "e4m3fn", E4M3FN_NARROWING),
+        "9537d1af51d101cb4147f586745af7d9023447eef75192d803463a19b7e58ef5" =>
+            ("trunc_f64", "e4m3fn", E4M3FN_NARROWING),
         _ => return body,
     };
     let input = format!("libm::{rounding}(widened)");
     body.replace(
-        &format!("builtin::from_f64_e5m2({input})"),
-        &format!("{{ let value: F64 = {input}; {} }}", E5M2_NARROWING.trim()),
+        &format!("builtin::from_f64_{suffix}({input})"),
+        &format!("{{ let value: F64 = {input}; {} }}", narrowing.trim()),
     )
 }
 
@@ -881,10 +896,15 @@ fn rewrite_archived_fp8_sqrt(implementation: &str, body: String) -> String {
 
 // The v9 catalog can contain the retired F32 conversion wrappers.
 fn rewrite_small_float_conversion(implementation: &str, body: String) -> String {
-    if implementation == "c5c665549aaea6cf0f2730fe52930db16ac1fa38a56491aed756c589eabc837e"
-        && body == "{\n    builtin__from_f32_e5m2(value)\n}"
-    {
-        return format!("{{ let value: F64 = value as F64; {} }}", E5M2_NARROWING.trim());
+    let narrowing = match (implementation, body.as_str()) {
+        ("c5c665549aaea6cf0f2730fe52930db16ac1fa38a56491aed756c589eabc837e",
+         "{\n    builtin__from_f32_e5m2(value)\n}") => Some(E5M2_NARROWING),
+        ("310e20320daca7c7bf3b460ff9d548b59e91f2394f9e5577f930efca4221a2d7",
+         "{\n    builtin__from_f32_e4m3fn(value)\n}") => Some(E4M3FN_NARROWING),
+        _ => None,
+    };
+    if let Some(narrowing) = narrowing {
+        return format!("{{ let value: F64 = value as F64; {} }}", narrowing.trim());
     }
     let source = body.trim();
     let Some(call) = source.strip_prefix('{').and_then(|block| block.strip_suffix('}')) else {
@@ -900,7 +920,7 @@ fn rewrite_small_float_conversion(implementation: &str, body: String) -> String 
         return body;
     }
     match direction {
-        "from" if suffix != "e5m2" => format!("{{ builtin::from_f64_{suffix}(value as F64) }}"),
+        "from" if suffix == "f16" => "{ builtin::from_f64_f16(value as F64) }".to_owned(),
         "to" if suffix == "e5m2" => format!("{{ ({}) as F32 }}", E5M2_WIDENING.trim()),
         "to" if suffix == "e4m3fn" => format!("{{ ({}) as F32 }}", E4M3FN_WIDENING.trim()),
         "to" => format!("{{ ({}) as F32 }}", F16_WIDENING.trim()),
@@ -962,7 +982,7 @@ fn convert_functions(
             let body = rewrite_archived_balance_transfer(&old, text(&row, "canonical_body")?, body);
             let body = rewrite_archived_fp8_sqrt(&old, body);
             let body = rewrite_archived_small_float_widening(&old, body);
-            let body = rewrite_archived_e5m2_narrowing(&old, body);
+            let body = rewrite_archived_fp8_narrowing(&old, body);
             let body = rewrite_archived_errno_message(&program.name, &old, text(&row, "canonical_body")?, body);
             let body = rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body));
             json!(rewrite_archived_slice_lengths(&old, text(&row, "canonical_body")?, body)?)
