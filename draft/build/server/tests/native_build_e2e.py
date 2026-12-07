@@ -17,7 +17,9 @@ import json
 from mcp_e2e import apply_request, local, read_object, scope, server
 from mcp_upgrade_e2e import snapshot_id
 from libc_fixtures import export, publish_package
-from stdlib_io_packages import POSITION_BODY, POSITION_ITER_BODY, position_declarations
+from stdlib_io_packages import (
+    NEXT_BODY, POSITION_BODY, POSITION_ITER_BODY, next_declarations, position_declarations,
+)
 import run_timing
 from atomic_target import check_atomics
 from host_threads_target import check_host_threads
@@ -213,7 +215,7 @@ def check_executable(artifact, debug, freestanding):
 
 STDLIB_SOURCE_EXPORTS = {
     "stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.ok", "stdlib.and_then",
-    "stdlib.position", "stdlib.position_iter",
+    "stdlib.position", "stdlib.position_iter", "stdlib.next",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -231,31 +233,122 @@ def check_library_cases(artifact, body, directory, name):
     assert execute(program) == (0, b"")
 
 
-def check_position(client, builtin_version):
-    def author_position(version, body=POSITION_BODY, iterator_body=POSITION_ITER_BODY):
+
+def check_next(client, builtin, stdlib):
+    workspace = client.call("open_workspace", {"snapshot_id": stdlib["snapshot_id"]})
+    verification = client.call("verify_workspace", scope(workspace))["report"]
+    assert verification["ok"], verification
+    checks = [
+        check for check in verification["report"]["sequence_checks"]
+        if check["predicate"] == "first_iterator_event(value)"
+    ]
+    assert {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}, checks
+    assert all(check["status"] == "VERIFIED" and "primitive_assumptions" not in check for check in checks), checks
+
+    for suffix, bad in (
+        ("discards-yield", NEXT_BODY.replace("return Some(item);", "return None;")),
+        ("advances-twice", NEXT_BODY.replace("return Some(item);", "continue;")),
+    ):
+        version = f"test-next-{suffix}"
         workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
         operations = [
             {"op": "set_version", "version": version, "expected_version": None},
-            {"op": "pin_dependency", "name": "builtin", "version": builtin_version,
-             "expected_version": None},
+            *next_declarations(bad),
+        ]
+        edited = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], version, operations))
+        failure = client.call("commit_workspace", scope(edited), succeeds=False)
+        assert failure["code"] == "VerificationFailed", failure
+        report = failure["verification"]["report"]["report"]
+        assert report["status"] == "UNKNOWN" and all(
+            check["reason"] == "a verification condition has a countermodel"
+            for check in report["sequence_checks"]
+        ), report
+
+    workspace = client.call("create_package", {"name": "nextcheck", "language_version": "2.5.8.1.1"})
+    operations = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+        {"op": "pin_dependency", "name": "stdlib", "version": stdlib["version"], "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+         "canonical_body": """{
+    let bytes = [1u8, 2u8];
+    let mut values = builtin::iter(bytes);
+    if stdlib::next(values) != Some(&1u8) { return 1; }
+    if stdlib::next(values) != Some(&2u8) { return 2; }
+    if stdlib::next(values) != None || stdlib::next(values) != None { return 3; }
+    let mut mutable = [0u8, 0u8];
+    {
+        let mut elements = builtin::iter_mut(mutable);
+        let first = match stdlib::next(elements) { Some(item) => item, None => return 4 };
+        let second = match stdlib::next(elements) { Some(item) => item, None => return 5 };
+        *first = 4;
+        *second = 5;
+    }
+    if mutable != [4u8, 5u8] { return 6; }
+    let left = [1u8, 2u8, 3u8];
+    let right = [0u8];
+    let mut trace = 0u32;
+    {
+        let filtered = builtin::filter(builtin::iter(left), |&&byte| {
+            trace = trace * 10 + byte as U32;
+            true
+        });
+        let mut zipped = builtin::zip(filtered, builtin::iter(right));
+        if stdlib::next(zipped) != Some((&1u8, &0u8)) { return 7; }
+        if stdlib::next(zipped) != None { return 8; }
+    }
+    if trace == 12 { 0 } else { 9 }
+}""", "provided_contract": local("plain")},
+        {"op": "put_interface", "id": "entry", "name": "nextcheck.main", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("entry"), "implementation": local("main"),
+         "expected_implementation": None},
+    ]
+    edited = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], workspace["revision"], "next", operations))
+    committed = client.call("commit_workspace", scope(edited))
+    executable = client.call("build_package", {
+        "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
+    })
+    assert execute(executable["artifact"]) == (0, b"")
+
+
+def check_position(client, builtin_version):
+    def author_position(version, body, iterator_body=POSITION_ITER_BODY, *, dependencies=None):
+        dependencies = dependencies or {}
+        workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": version, "expected_version": None},
+            *({"op": "pin_dependency", "name": name, "version": pin,
+               "expected_version": None} for name, pin in dependencies.items()),
             *position_declarations(body, iterator_body),
         ]
         return scope(client.call("apply_change_set", apply_request(
             workspace["workspace_id"], 0, version, operations,
         )))
 
-    correct = author_position("position-checked")
-    report = client.call("verify_workspace", correct)["report"]
+    legacy_body = POSITION_BODY.replace("slice::len", "builtin::len")
+    legacy = author_position("position-length-wrapper", legacy_body, dependencies={"builtin": builtin_version})
+    report = client.call("verify_workspace", legacy)["report"]
     assert report["ok"] and report["report"]["status"] == "PARTIALLY_VERIFIED", report
+    assert sum("primitive_assumptions" in check for check in report["report"]["sequence_checks"]) == 2, report
+
+    direct_length = POSITION_BODY.replace("builtin::len", "slice::len")
+    correct = author_position("position-checked", direct_length)
+    report = client.call("verify_workspace", correct)["report"]
+    assert report["ok"] and report["report"]["status"] == "VERIFIED", report
     checks = report["report"]["sequence_checks"]
     assert {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}, checks
-    assert len(checks) == 4 and all(check["status"] == "VERIFIED" for check in checks), checks
-    assert sum("primitive_assumptions" in check for check in checks) == 2, checks
+    assert len(checks) == 4 and all(
+        check["status"] == "VERIFIED" and "primitive_assumptions" not in check for check in checks
+    ), checks
     stdlib = client.call("commit_workspace", correct)
 
     cases = (
-        author_position("position-skips-element", body=POSITION_BODY.replace("index + 1", "index + 2")),
-        author_position("position-loses-match", iterator_body=POSITION_ITER_BODY.replace("Some(index)", "None")),
+        author_position("position-skips-element", direct_length.replace("index + 1", "index + 2")),
+        author_position("position-loses-match", direct_length,
+                        iterator_body=POSITION_ITER_BODY.replace("Some(index)", "None")),
     )
     for candidate in cases:
         failure = client.call("commit_workspace", candidate, succeeds=False)
@@ -276,6 +369,11 @@ def check_position(client, builtin_version):
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
          "canonical_body": """{
     let bytes = [1u8, 4u8, 4u8, 9u8];
+    if slice::len(bytes) != 4 || slice::len(&bytes[1..3]) != 2 { return 11; }
+    let vector = builtin::to_vec(bytes);
+    if slice::len(vector) != 4 || slice::len(vector) != 4 { return 12; }
+    let mut evaluations = 0u8;
+    if slice::len({ evaluations = evaluations + 1; bytes }) != 4 || evaluations != 1 { return 13; }
     let mut slice_trace = 0u32;
     let first = stdlib::position(bytes, |&byte| {
         slice_trace = slice_trace * 10 + byte as U32;
@@ -328,6 +426,22 @@ def check_position(client, builtin_version):
     committed = client.call("commit_workspace", scope(edits))
     executable = client.call("build_package", {
         "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
+    })
+    assert execute(executable["artifact"]) == (0, b"")
+
+    length_provider = publish_package(client.call, "slice", {}, export(
+        "slice.len", "(value: ByteSlice) -> Usize", "{ 42 }",
+    ))
+    bound = author_position("position-bound-length", direct_length, dependencies={"slice": length_provider["version"]})
+    report = client.call("verify_workspace", bound)["report"]
+    assert not report["ok"] and report["report"]["status"] == "UNSUPPORTED", report
+
+    consumer = publish_package(client.call, "slicelengthoverride", {"slice": length_provider}, export(
+        "slicelengthoverride.main", "() -> ExitStatus",
+        "{ if slice::len(&[0u8]) == 42 { 0 } else { 1 } }",
+    ))
+    executable = client.call("build_package", {
+        "snapshot_id": consumer["snapshot_id"], "target": "linux-x86_64",
     })
     assert execute(executable["artifact"]) == (0, b"")
 
@@ -857,7 +971,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -890,7 +1004,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-9", imported
+    assert imported["version"] == "v6.12-10", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
@@ -1578,7 +1692,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 90 and len(source_exports) == 26, (
+                assert len(declared) == 89 and len(source_exports) == 25, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -1592,6 +1706,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
                              for row in json.loads(before["functions.json"])}
                 ordinary = {name for name, impl in declared.items() if "builtin__" not in functions[impl]}
                 assert not ordinary, ordinary
+                assert "builtin.next" not in declared, declared
+                builtin_catalog = imported
                 continue
 
             reachable_builtin = {name for name, symbol in builtin_symbols.items()
@@ -1625,6 +1741,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 continue
 
             if package == stdlib:
+                run_timing.scenario(check_next, client, builtin_catalog, imported)
                 assert artifact.suffix == ".rlib"
                 # Stdlib carries real LLMLang sources: its rlib compiles
                 # the io wrappers and reaches builtin helpers, unlike the
@@ -1714,7 +1831,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
             elif package == calculator:
-                assert {"stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stderr"} <= stdlib_calls
+                assert {"stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stderr", "stdlib.next"} <= stdlib_calls
                 assert len(local_calls) == 4
                 run_timing.scenario(check_calculator, artifact)
             elif package == balance_transfer:

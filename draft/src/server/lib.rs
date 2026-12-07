@@ -1490,7 +1490,10 @@ impl Server {
                             }
                             syscall_checks.push(check);
                         }
-                    } else if let Some(job) = sequence_proof::job(package, hash, &check, rules, &boundaries)? {
+                    } else if let Some(job) = sequence_proof::job(
+                        package, hash, &check, rules, &boundaries,
+                        catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
+                    )? {
                         sequence_checks.push(job);
                     } else if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);

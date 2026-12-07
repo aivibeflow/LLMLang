@@ -9,10 +9,10 @@ from mcp_client import connect_http
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.8"
+VERSION = "0.9.9"
 DEPENDENCIES = {
-    "builtin": "0.4.2",
-    "syscalls": "v6.12-9",
+    "builtin": "0.4.3",
+    "syscalls": "v6.12-10",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
@@ -20,7 +20,7 @@ FILE = "Structure<stdlib.File>"
 FILE_BORROW = json.dumps({"borrow": "exclusive", "type": FILE}, separators=(",", ":"))
 POSITION_BODY = """{
     let mut index: Usize = 0;
-    let length = builtin::len(value);
+    let length = slice::len(value);
     while index < length {
         if predicate(&value[index]) { return Some(index); }
         index = index + 1;
@@ -35,6 +35,29 @@ POSITION_ITER_BODY = """{
     }
     None
 }"""
+
+
+NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
+NEXT_BODY = """{
+    for item in value {
+        return Some(item);
+    }
+    None
+}"""
+
+
+def next_declarations(body=NEXT_BODY):
+    contract = {"local": "next_contract"}
+    return [
+        {"op": "put_contract", "id": "next_contract", "rules": [
+            {"kind": "ensures", "predicate": "first_iterator_event(value)"},
+        ]},
+        {"op": "put_function", "id": "next", "signature": NEXT_SIGNATURE,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "next_api", "name": "stdlib.next", "public_contract": contract},
+        {"op": "bind", "interface": {"local": "next_api"}, "implementation": {"local": "next"},
+         "expected_implementation": None},
+    ]
 
 
 def position_declarations(body=POSITION_BODY, iterator_body=POSITION_ITER_BODY):
@@ -329,6 +352,7 @@ def operations():
          "expected_structure": None, **TARGET},
         *value_declarations(),
         *position_declarations(),
+        *next_declarations(),
     ]
     for name, body in bodies().items():
         interface = f"{name}_interface"

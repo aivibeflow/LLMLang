@@ -1,4 +1,5 @@
 [
 {"contractHash":"8c957cf72501319d03fc2f7e709890a97477ef8021e1675dfead896e8cb7dd3a","kind":"ensures","predicate":{"expression":"first_observation(value, predicate)"},"ruleHash":"ff1b83e186981ec2bd207f0117195ccdcf2f452176f78a94379baef4db59b8b6"},
+{"contractHash":"a50b874877e3fe5f0d7090112980498dced352cdd48f15d94584b21677a2064f","kind":"ensures","predicate":{"expression":"first_iterator_event(value)"},"ruleHash":"b4ee7ab29254cd6ec5cc9c4000fe9320b5581a03088caadf6b4293159c8d8083"},
 {"contractHash":"e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907","kind":"ensures","predicate":{"expression":"read_writes_prefix(dst)"},"ruleHash":"6c8486f4de88043ad656dcd4822968eedda4a1a3a96cfcf0f21b2adc5c7cbb31"}
 ]

@@ -433,10 +433,9 @@ fn convert_contracts(program: &mut Program, ids: &mut BTreeMap<String, String>) 
     Ok(())
 }
 
-fn retire_archived_position(program: &mut Program) {
-    let wrapper = "103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0";
+fn retire_archived_builtin(program: &mut Program, wrapper: &str, body: &str) {
     if program.name != BUILTIN || program.tables["functions"].get(wrapper)
-        .is_none_or(|row| row["canonical_body"] != "{\n    builtin__position(value, other)\n}")
+        .is_none_or(|row| row["canonical_body"] != body)
     {
         return;
     }
@@ -461,6 +460,9 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
     body.replace(
         "builtin::position(builtin::iter(chunk), |&byte| byte == b'\\n')",
         "{\n                let mut index: Usize = 0;\n                let length = builtin::len(chunk);\n                while index < length && chunk[index] != b'\\n' {\n                    index = index + 1;\n                }\n                if index < length { Some(index) } else { None }\n            }",
+    ).replace(
+        "builtin::next(tokens)",
+        "'next_token: { for item in &mut tokens { break 'next_token Some(item); } None }",
     )
 }
 
@@ -492,7 +494,16 @@ fn convert_functions(
     update_fp8: bool,
     ids: &mut Identities,
 ) -> Result<()> {
-    retire_archived_position(program);
+    retire_archived_builtin(
+        program,
+        "103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0",
+        "{\n    builtin__position(value, other)\n}",
+    );
+    retire_archived_builtin(
+        program,
+        "e9c5ac3aa6100cb08e54ebcd0c32322935eff01493817844c2ea2d1a29e4ff0d",
+        "{\n    builtin__next(value)\n}",
+    );
     let combined = server.combined_package(program)?;
     let catalogs = server.native_catalogs(program)?;
     let functions = program.tables.get_mut("functions").unwrap();

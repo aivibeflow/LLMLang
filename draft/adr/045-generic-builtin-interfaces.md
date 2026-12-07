@@ -142,8 +142,14 @@ cursor, a fixed length read and conditional return. The verifier derives
 verification conditions for bounds, cursor progress, observed index order
 and the result from the source. It checks loop entry and preservation
 with an invariant relating the cursor to the observed false prefix.
-Verification records the implementation, contract rule, solver and exact
-registered slice length assumption in the existing evidence tables.
+LLMLang `2.5.8.1.1` makes the element count available directly as
+`slice::len(value) -> Usize` on an array, slice, or vector. The operation
+evaluates its operand once, borrows a shared slice and reads the length
+from the slice. An explicitly bound `slice.len` interface retains call
+resolution priority. The verifier uses that length for the same slice
+that the loop indexes. Existing source can use the registered `builtin::len`
+wrapper while migrating. Verification records the implementation, contract
+rule, solver and any assumption about the wrapper in the evidence tables.
 
 The same contract supports an exclusive iterator input and a `for` loop.
 It observes each `next` event and calls the predicate once per yielded
@@ -152,6 +158,17 @@ item. Later calls may advance the same iterator again. If a predicate
 returns false at `Usize`'s maximum index, the checked increment traps.
 The iterator proof treats the effects of each `next` event and predicate
 call as part of that observation, including the terminal `next` event.
+
+An exclusive iterator traversal can declare
+`first_iterator_event(value)` for a `MutIterator<T>` parameter and an
+`Option<T>` result. The contract requires exactly one call that advances
+the borrowed iterator. On a yield, the function transfers the item from
+that call into `Some`. On an empty event it returns `None` with the
+iterator state left by that event. A subsequent call can yield another
+item. The verifier derives the two branches from a `for` loop over the
+exclusive iterator and checks that the yield branch returns its bound
+item before the next iteration. This profile covers normally returning
+iterator steps.
 
 ## Alternatives and validation
 

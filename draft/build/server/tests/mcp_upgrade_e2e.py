@@ -187,13 +187,14 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -1
+                        delta = -2
                     elif name == "builtin" and table == "verification_obligations":
                         delta = 6
                     assert len(migrated["tables"][table]) == len(old_tables[table]) + delta, (name, table)
                 if name == "builtin":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
-                    assert all("builtin__position" not in body for body in bodies)
+                    assert all(all(name not in body for name in ("builtin__position", "builtin__next"))
+                               for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
                         assert f"{{ builtin::to_f64_{suffix}(value) as F32 }}" in bodies

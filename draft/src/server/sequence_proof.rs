@@ -359,9 +359,18 @@ impl Conditions {
     }
 }
 
-/// Caller must resolve builtin::len to the shared slice length operation and
-/// verify the parameter types and callback ABI before admitting this profile.
-fn first_observation_conditions(source: &str, slice: &str, callback: &str) -> Result<String> {
+enum SliceLength {
+    Intrinsic,
+    Builtin,
+}
+
+/// Caller must verify the parameter types and callback ABI and establish the
+/// selected length operation's semantics before admitting this profile.
+fn first_observation_conditions(
+    source: &str,
+    slice: &str,
+    callback: &str,
+) -> Result<(String, SliceLength)> {
     if source.len() > MAX_SOURCE_BYTES {
         return Err(unsupported());
     }
@@ -401,12 +410,16 @@ fn first_observation_conditions(source: &str, slice: &str, callback: &str) -> Re
             .segments
             .iter()
             .any(|segment| !segment.arguments.is_empty())
-        || super::native::call_spelling(&len_func.path) != "builtin::len"
         || len_call.args.len() != 1
         || !path_is(&len_call.args[0], slice)
     {
         return Err(unsupported());
     }
+    let length_operation = match super::native::call_spelling(&len_func.path).as_str() {
+        super::native::SLICE_LEN => SliceLength::Intrinsic,
+        "builtin::len" => SliceLength::Builtin,
+        _ => return Err(unsupported()),
+    };
     let bindings = Bindings {
         input: Input::Slice {
             name: slice,
@@ -415,13 +428,107 @@ fn first_observation_conditions(source: &str, slice: &str, callback: &str) -> Re
         callback,
         cursor: &cursor,
     };
-    traversal_conditions(
+    let conditions = traversal_conditions(
         &bindings,
         start,
         |head, vcs| bindings.condition(&loop_expr.cond, head, vcs),
         &loop_expr.body,
         result,
-    )
+    )?;
+    Ok((conditions, length_operation))
+}
+
+fn iterator_item<'a>(loop_expr: &'a syn::ExprForLoop, receiver: &str) -> Result<&'a syn::Ident> {
+    let Pat::Ident(item) = loop_expr.pat.as_ref() else {
+        return Err(unsupported());
+    };
+    if !loop_expr.attrs.is_empty()
+        || loop_expr.label.is_some()
+        || !item.attrs.is_empty()
+        || item.by_ref.is_some()
+        || item.mutability.is_some()
+        || item.subpat.is_some()
+        || !path_is(&loop_expr.expr, receiver)
+    {
+        return Err(unsupported());
+    }
+    Ok(&item.ident)
+}
+
+#[derive(Clone, Copy)]
+enum FirstEventExit {
+    ReturnNone,
+    ReturnItem,
+    Continue,
+}
+
+fn first_event_return(expr: &Expr, item: Option<&str>) -> Result<FirstEventExit> {
+    if path_is(expr, "None") {
+        return Ok(FirstEventExit::ReturnNone);
+    }
+    let Expr::Call(some) = expr else {
+        return Err(unsupported());
+    };
+    if !some.attrs.is_empty()
+        || !path_is(&some.func, "Some")
+        || some.args.len() != 1
+        || !item.is_some_and(|item| path_is(&some.args[0], item))
+    {
+        return Err(unsupported());
+    }
+    Ok(FirstEventExit::ReturnItem)
+}
+
+fn first_event_body(
+    block: &Block,
+    item: &str,
+    after_loop: FirstEventExit,
+) -> Result<FirstEventExit> {
+    match block.stmts.as_slice() {
+        [] => Ok(FirstEventExit::Continue),
+        [Stmt::Expr(Expr::Continue(next), _)] if next.attrs.is_empty() && next.label.is_none() => {
+            Ok(FirstEventExit::Continue)
+        }
+        [Stmt::Expr(Expr::Break(exit), _)]
+            if exit.attrs.is_empty() && exit.label.is_none() && exit.expr.is_none() =>
+        {
+            Ok(after_loop)
+        }
+        [Stmt::Expr(Expr::Return(result), _)] if result.attrs.is_empty() => {
+            first_event_return(result.expr.as_deref().ok_or_else(unsupported)?, Some(item))
+        }
+        _ => Err(unsupported()),
+    }
+}
+
+fn first_event_conditions(source: &str, iterator: &str) -> Result<String> {
+    if source.len() > MAX_SOURCE_BYTES {
+        return Err(unsupported());
+    }
+    let syntax: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [Stmt::Expr(Expr::ForLoop(loop_expr), None), Stmt::Expr(result, None)] =
+        syntax.stmts.as_slice()
+    else {
+        return Err(unsupported());
+    };
+    let item = iterator_item(loop_expr, iterator)?.to_string();
+    let after_loop = first_event_return(result, None)?;
+    let on_yield = first_event_body(&loop_expr.body, &item, after_loop)?;
+    // The mutably borrowed iterator is the only next receiver. Entry to
+    // either arm follows one call on that same receiver. An unlabelled
+    // continue or falling through crosses the edge into a second call,
+    // violating the one-transition contract independently of its result.
+    let conformance = |outcome| match outcome {
+        FirstEventExit::ReturnNone => "(not yielded)",
+        FirstEventExit::ReturnItem => "yielded",
+        FirstEventExit::Continue => "false",
+    };
+    Ok(format!(
+        "(declare-const yielded Bool)
+        (assert (or (and yielded (not {})) (and (not yielded) (not {}))))",
+        conformance(on_yield),
+        conformance(after_loop)
+    ))
 }
 
 /// One IntoIterator/next sequence over the exclusively borrowed iterator.
@@ -437,23 +544,13 @@ fn iterator_observation_conditions(source: &str, iterator: &str, callback: &str)
     else {
         return Err(unsupported());
     };
-    let Pat::Ident(item) = loop_expr.pat.as_ref() else {
-        return Err(unsupported());
-    };
-    if !loop_expr.attrs.is_empty()
-        || loop_expr.label.is_some()
-        || !item.attrs.is_empty()
-        || item.by_ref.is_some()
-        || item.mutability.is_some()
-        || item.subpat.is_some()
-        || !path_is(&loop_expr.expr, iterator)
-        || !matches!(init, Stmt::Local(local) if matches!(local.pat, Pat::Type(_)))
-    {
+    if !matches!(init, Stmt::Local(local) if matches!(local.pat, Pat::Type(_))) {
         return Err(unsupported());
     }
+    let item = iterator_item(loop_expr, iterator)?;
     let (cursor, start) = binding(init, true)?;
     let cursor = cursor.to_string();
-    let item = item.ident.to_string();
+    let item = item.to_string();
     let distinct =
         std::collections::BTreeSet::from([iterator, callback, cursor.as_str(), item.as_str()]);
     if distinct.len() != 4 {
@@ -539,6 +636,7 @@ pub(super) fn job(
     check: &Value,
     rules: &[&Value],
     boundaries: &Boundaries<'_>,
+    catalog: Option<&super::native::Catalog>,
 ) -> Result<Option<Value>> {
     let row = &package.tables["functions"][implementation];
     if check["contract_hash"] != row["provided_contract_hash"]
@@ -555,10 +653,7 @@ pub(super) fn job(
         .function_signature(row)
         .map_err(super::validation)?
         .typed;
-    if signature.get("callable_kind").is_some()
-        || signature.get("safety").is_some()
-        || signature["result"] != "Option<Usize>"
-    {
+    if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
     }
     let Some([element]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
@@ -567,20 +662,47 @@ pub(super) fn job(
     let Some(element) = element.as_str() else {
         return Ok(None);
     };
-    let Some([input, callback]) = signature["parameters"].as_array().map(Vec::as_slice) else {
+    let Some(parameters) = signature["parameters"].as_array() else {
         return Ok(None);
     };
-    let uses_slice = input["type"] == format!("Sequence<{element}>")
-        && callback["type"] == format!("CallableMut<Shared<{element}>,Bool>");
-    let uses_iterator = input["type"] == format!("MutIterator<{element}>")
-        && callback["type"] == format!("CallableMut<{element},Bool>");
-    if !(uses_slice || uses_iterator) {
+    let Some(input) = parameters.first() else {
         return Ok(None);
+    };
+    let input_is_iterator = input["type"] == format!("MutIterator<{element}>");
+    let Some(input_name) = input["name"].as_str() else {
+        return Ok(None);
+    };
+    enum Mode<'a> {
+        Event,
+        Iterator(&'a str),
+        Slice(&'a str),
     }
-    let (Some(input), Some(callback)) = (input["name"].as_str(), callback["name"].as_str()) else {
-        return Ok(None);
+    let mode = match parameters.as_slice() {
+        [_] if input_is_iterator && signature["result"] == format!("Option<{element}>") => {
+            Mode::Event
+        }
+        [_, callback] if signature["result"] == "Option<Usize>" => {
+            let Some(name) = callback["name"].as_str() else {
+                return Ok(None);
+            };
+            if input_is_iterator && callback["type"] == format!("CallableMut<{element},Bool>") {
+                Mode::Iterator(name)
+            } else if input["type"] == format!("Sequence<{element}>")
+                && callback["type"] == format!("CallableMut<Shared<{element}>,Bool>")
+            {
+                Mode::Slice(name)
+            } else {
+                return Ok(None);
+            }
+        }
+        _ => return Ok(None),
     };
-    let predicate = format!("first_observation({input}, {callback})");
+    let predicate = match mode {
+        Mode::Event => format!("first_iterator_event({input_name})"),
+        Mode::Iterator(callback) | Mode::Slice(callback) => {
+            format!("first_observation({input_name}, {callback})")
+        }
+    };
     let [rule] = rules else {
         return Ok(None);
     };
@@ -594,39 +716,51 @@ pub(super) fn job(
         return Ok(None);
     };
     let dependencies = boundaries.dependencies.get(implementation);
-    let (conditions, length) = if uses_slice {
-        let length = boundaries.rows.iter().find(|row| {
-            row["status"] == "ASSUMED"
-                && row["primitive"] == "builtin__len"
-                && row["primitive_contract"]["requires"] == json!([])
-                && row["primitive_contract"]["effects"] == json!([])
-                && row["primitive_contract"]["outcomes"]
-                    == json!([{"kind": "source_operation", "operation": "len"}])
-                && records_call_from(row, implementation)
-        });
-        let Some(length) = length else {
-            return Ok(None);
-        };
-        let Some(length_impl) = length["implementation_hash"].as_str() else {
-            return Ok(None);
-        };
-        if !dependencies.is_some_and(|deps| deps.len() == 1 && deps.contains(length_impl)) {
-            return Ok(None);
+    let conditions = match mode {
+        Mode::Slice(callback) => match first_observation_conditions(source, input_name, callback) {
+            Ok((conditions, SliceLength::Intrinsic))
+                if dependencies.is_none()
+                    && catalog.is_some_and(|catalog| {
+                        super::native::slice_len_is_intrinsic(
+                            &package.manifest.language_version,
+                            catalog,
+                        )
+                    }) =>
+            {
+                Ok((conditions, None))
+            }
+            Ok((conditions, SliceLength::Builtin)) => {
+                let Some(length) = boundaries.rows.iter().find(|row| {
+                    row["status"] == "ASSUMED"
+                        && row["primitive"] == "builtin__len"
+                        && row["primitive_contract"]["requires"] == json!([])
+                        && row["primitive_contract"]["effects"] == json!([])
+                        && row["primitive_contract"]["outcomes"]
+                            == json!([{"kind": "source_operation", "operation": "len"}])
+                        && records_call_from(row, implementation)
+                }) else {
+                    return Ok(None);
+                };
+                let Some(length_impl) = length["implementation_hash"].as_str() else {
+                    return Ok(None);
+                };
+                if !dependencies.is_some_and(|deps| deps.len() == 1 && deps.contains(length_impl)) {
+                    return Ok(None);
+                }
+                Ok((conditions, Some(length)))
+            }
+            Ok(_) => return Ok(None),
+            Err(error) => Err(error),
+        },
+        Mode::Iterator(callback) if dependencies.is_none() => {
+            iterator_observation_conditions(source, input_name, callback).map(|query| (query, None))
         }
-        (
-            first_observation_conditions(source, input, callback),
-            Some(length),
-        )
-    } else {
-        if dependencies.is_some() {
-            return Ok(None);
+        Mode::Event if dependencies.is_none() => {
+            first_event_conditions(source, input_name).map(|query| (query, None))
         }
-        (
-            iterator_observation_conditions(source, input, callback),
-            None,
-        )
+        _ => return Ok(None),
     };
-    let conditions = match conditions {
+    let (conditions, length) = match conditions {
         Ok(query) => query,
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -713,12 +847,14 @@ fn checked_slice_observation() {
     }";
     let mut solver = Solver::spawn().unwrap();
     let mut verify = |source: &str| {
-        let script = first_observation_conditions(source, "value", "predicate").unwrap();
+        let (script, _) = first_observation_conditions(source, "value", "predicate").unwrap();
         solver
             .check(&script, &[], false, Instant::now() + Duration::from_secs(5))
             .unwrap()
     };
     assert!(matches!(verify(source), Outcome::Unsat(_)));
+    let direct = source.replace("builtin::len", super::native::SLICE_LEN);
+    assert!(matches!(verify(&direct), Outcome::Unsat(_)));
     for (before, after) in [
         ("index + 1", "index + 2"),
         ("return Some(index);", "return Some(index + 1);"),
@@ -774,5 +910,28 @@ fn checked_iterator_observation() {
     ] {
         let source = source.replace(before, after);
         assert!(matches!(verify(&source, true), Outcome::Sat(_)), "{source}");
+    }
+}
+
+#[test]
+#[ignore = "requires Z3"]
+fn checked_first_iterator_event() {
+    use super::z3_solver::{Outcome, Solver};
+    use std::time::{Duration, Instant};
+
+    let mut solver = Solver::spawn().unwrap();
+    let mut verify = |source: &str| {
+        let script = first_event_conditions(source, "value").unwrap();
+        solver
+            .check(&script, &[], false, Instant::now() + Duration::from_secs(5))
+            .unwrap()
+    };
+    assert!(matches!(
+        verify("{ for item in value { return Some(item); } None }"),
+        Outcome::Unsat(_)
+    ));
+    for body in ["return None;", "continue;", "break;", ""] {
+        let source = format!("{{ for item in value {{ {body} }} None }}");
+        assert!(matches!(verify(&source), Outcome::Sat(_)), "{source}");
     }
 }
