@@ -642,22 +642,88 @@ fn rewrite_archived_argument_echo(implementation: &str, body: String) -> String 
     )
 }
 
-fn rewrite_archived_balance_transfer(implementation: &str, body: String) -> String {
-    if implementation != "ef192c18df51a6172fdeeb54e74a282c4a813f29063b268523758a4f8ec137a1" {
+const BALANCE_V8: &str = "sha256:f1d169acfcb053c6c7ae70cd2882e8d293f455bd57658ad5fd279e9e6ccb6a92";
+const BALANCE_V9: &str = "ef192c18df51a6172fdeeb54e74a282c4a813f29063b268523758a4f8ec137a1";
+
+fn balance_write(fd: u8, buffer: &str) -> String {
+    format!(r#"{{
+        let mut remaining = {buffer};
+        loop {{
+            if slice::len(remaining) == 0 {{ break Ok(()); }}
+            let written = fd::write({fd}i32, remaining);
+            if written == -EINTR {{ continue; }}
+            if written < 0 {{ break Err(-written as I32); }}
+            if written == 0 {{ break Err(5i32); }}
+            remaining = &remaining[written as Usize..];
+        }}
+    }}"#)
+}
+
+pub(super) fn rewrite_archived_balance_transfer(implementation: &str, original: &str, body: String) -> String {
+    let digest = match implementation {
+        BALANCE_V8 => "2da2895084d3b9920b828edc105fc3ce43dc6311be2b0ffba551b59c337e22b9",
+        BALANCE_V9 => "c28491774f3459315f42e41aac4984606477502bb0606e404876e18c63fda399",
+        _ => return body,
+    };
+    if format!("{:x}", Sha256::digest(original.as_bytes())) != digest {
         return body;
     }
-    // This archived parser checks that both inputs have three elements
-    // before visiting the argument bytes and assigning the parsed values.
-    body.replace(
-        "for (value, token) in builtin::zip(builtin::iter_mut(values), builtin::iter(args)) {",
-        "let mut index: Usize = 0;\n        for token in &args {\n            let value = &mut values[index];\n            index = index + 1;",
-    ).replace(
-        "builtin::push(report, ' ');",
-        "builtin::push_str(report, \" \");",
-    ).replace(
-        "builtin::push(report, '\\n');",
-        "builtin::push_str(report, \"\\n\");",
-    )
+
+    let body = body.replace("args.len()", "slice::len(args)")
+        .replace("builtin::len(args)", "slice::len(args)")
+        .replace("token.is_empty()", "slice::len(token) == 0")
+        .replace("builtin::is_empty(token)", "slice::len(token) == 0")
+        .replace("!byte.is_ascii_digit()", "byte < b'0' || byte > b'9'")
+        .replace("!builtin::is_ascii_digit(byte)", "byte < b'0' || byte > b'9'");
+    let old_loop = if implementation == BALANCE_V8 {
+        "for (value, token) in values.iter_mut().zip(args.iter()) {"
+    } else {
+        "for (value, token) in builtin::zip(builtin::iter_mut(values), builtin::iter(args)) {"
+    };
+    let old_arithmetic = if implementation == BALANCE_V8 {
+        "let Some(parsed) = value.checked_mul(10).and_then(|prefix| prefix.checked_add(digit))"
+    } else {
+        "let Some(parsed) = builtin::and_then(builtin::checked_mul(value, 10), |prefix| builtin::checked_add(prefix, digit))"
+    };
+    let mut body = body.replace(old_loop, r#"let mut index: Usize = 0;
+        for token in &args {
+            let value = &mut values[index];
+            index = index + 1;"#)
+        .replace(old_arithmetic, r#"let Some(parsed) = ({
+                    if *value <= 1844674407370955161u64 {
+                        let prefix = *value * 10u64;
+                        if prefix <= 18446744073709551615u64 - digit {
+                            Some(prefix + digit)
+                        } else { None }
+                    } else { None }
+                })"#);
+    // v9's exact calls and their contracts are left in place. The v8
+    // implementation expresses the same checked operations as methods.
+    if implementation == BALANCE_V8 {
+        body = body.replace("source.checked_sub(debit)",
+            "({ if source >= debit { Some(source - debit) } else { None } })")
+            .replace("destination.checked_add(credit)",
+            "({ if destination <= 18446744073709551615u64 - credit { Some(destination + credit) } else { None } })")
+            .replace("!source.checked_sub(source_after).is_some_and(|delta| delta == debit)",
+                "source < source_after || source - source_after != debit")
+            .replace("!destination_after.checked_sub(destination).is_some_and(|delta| delta == credit)",
+                "destination_after < destination || destination_after - destination != credit");
+    }
+    for text in ["insufficient funds", "balance overflow", "committed"] {
+        body = body.replace(&format!(r#""{text}""#), &format!(r#"&b"{text}"[..]"#));
+    }
+    for diagnostic in ["invalid input", "inconsistent transaction"] {
+        body = body.replace(&format!(r#"builtin::write(2, "{diagnostic}\n")"#),
+            &balance_write(2, &format!(r#"&b"{diagnostic}\n"[..]"#)));
+    }
+
+    let Some((head, _)) = body.split_once("    let (source_after, destination_after, ledger) = state;") else {
+        return body;
+    };
+    // ASCII status, three decimal U64 values and separators fit in 82 bytes.
+    // Format the same report once and keep it contiguous across partial writes.
+    format!("{head}{}\n    match {} {{\n        Ok(()) => status,\n        Err(_) => 2,\n    }}\n}}",
+        include_str!("balance_transfer_output.llm").trim_end(), balance_write(1, "&report[..used]"))
 }
 
 const F16_WIDENING: &str = include_str!("f16_to_f64.llm");
@@ -761,7 +827,7 @@ fn convert_functions(
             json!(copy)
         } else {
             let body = rewrite_archived_argument_echo(&old, body);
-            let body = rewrite_archived_balance_transfer(&old, body);
+            let body = rewrite_archived_balance_transfer(&old, text(&row, "canonical_body")?, body);
             let body = if old == "6e9d712991a3f876381c6900012fbe073da6080286398f4dfca564524e38ffa7"
                 && body == "{\n    builtin::sqrt_e5m2(value)\n}"
             {

@@ -180,6 +180,17 @@ signatures, regenerates affected identities and call obligations, and
 preserves verification evidence for the original identities in the backup.
 Converted sources are validated against the current native profile before activation.
 
+Migration recognizes the exact v8 and v9 `0010-balance-transfer`
+implementations by their archived identities and source digests. The
+converted entry point checks decimal arithmetic before computing it and
+writes the same ASCII report through the Linux byte-write boundary. A
+short write advances the slice, `EINTR` retries it, a negative result
+returns its positive errno, and zero progress returns `EIO`.
+The upgrade regression runs the original and migrated executables and
+compares exit status, stdout, and stderr for successful transfers,
+insufficient funds, destination and parse overflow, malformed input, and
+read-only output descriptors.
+
 ## Tools and resources
 
 For a raw client, invoke tools with `tools/call`. This request creates an empty package and opens a workspace at revision 0.
