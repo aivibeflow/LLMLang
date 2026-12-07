@@ -82,10 +82,6 @@ impl LlmlangPush for String {
     }
 }
 
-fn llmlang_join_args(args: &[Vec<u8>], separator: &u8) -> Vec<u8> {
-    args.join(separator)
-}
-
 fn llmlang_owned_text(input: &str) -> String {
     String::from(input)
 }

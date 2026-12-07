@@ -448,7 +448,6 @@ the operation requires it. A mutating operation such as
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
 | Array, slice, or vector | `len` measures the element count. `to_vec` copies the elements into an owned vector. |
-| Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
 | Integer | `to_string` formats a `U64` in decimal. |

@@ -649,6 +649,8 @@ def operations():
         *split_declarations(),
         *next_declarations(),
         *append_byte_declarations(),
+        *copy_bytes_declarations(),
+        *join_bytes_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),
     ]

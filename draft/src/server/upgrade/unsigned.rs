@@ -445,6 +445,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
         return;
     }
     let known = [
+        ("269cf3430c7f07c3bd2196e591b80449a98c08c75d5f5ba9744b096c6150327d",
+         "{\n    builtin__join(value, other)\n}"),
         ("4632ee474299e77229f349a695316d2e669e5af4319c0e4aef85d152d9a0673d",
          "{\n    builtin__zip(value, other)\n}"),
         ("cacea7c20aac6013085fc9b272274701427bc01bd3b8e50cefb381aefe8de7ad",
@@ -599,6 +601,17 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
     )
 }
 
+fn rewrite_archived_argument_echo(implementation: &str, body: String) -> String {
+    if implementation != "278bda7daa722126b683e06c9882acb1d27d4de97955c7096269a02decf34307" {
+        return body;
+    }
+    // Preserve one contiguous output buffer, including empty arguments.
+    body.replace(
+        "let mut output = builtin::join(args, &b' ');",
+        "let mut output = builtin::to_vec(b\"\");\n    let mut previous = false;\n    for arg in &args {\n        if previous { builtin::push(output, b' '); }\n        builtin::extend_from_slice(output, &arg[..]);\n        previous = true;\n    }",
+    )
+}
+
 fn rewrite_archived_balance_transfer(implementation: &str, body: String) -> String {
     if implementation != "ef192c18df51a6172fdeeb54e74a282c4a813f29063b268523758a4f8ec137a1" {
         return body;
@@ -707,6 +720,7 @@ fn convert_functions(
         row["canonical_body"] = if program.name == BUILTIN {
             json!(rewrite_small_float_conversion(body))
         } else {
+            let body = rewrite_archived_argument_echo(&old, body);
             let body = rewrite_archived_balance_transfer(&old, body);
             let body = rewrite_archived_small_float_widening(&old, body);
             json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))

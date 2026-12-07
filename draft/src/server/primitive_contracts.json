@@ -189,20 +189,6 @@
       ],
       "effects": []
     },
-    "15c9f17a483ee4d7ab15e85b68da653d2bbb89919705f80b95750d241c681447": {
-      "primitive": "builtin__join",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "join"
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
-    },
     "15f963d2709d000fb879447c4d774706fcaac4f8cb8ba6902be2e190c22a9fff": {
       "primitive": "builtin__push_str",
       "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
@@ -584,20 +570,6 @@
         }
       ],
       "effects": []
-    },
-    "3d8c2e301dd26bbe82b6b46df30ceba4800d7a5378aa622c59db49e53d1f07bd": {
-      "primitive": "builtin__join",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "join"
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
     },
     "3e2408133005689db29f0915900f409ba11858c510fcc64a6de85e06361519fb": {
       "primitive": "builtin__floor_f80",
@@ -2073,20 +2045,6 @@
         }
       ],
       "effects": []
-    },
-    "cab0917e0d3775967bdcf335f2fa177648d245d723d4ee608b7e91384848cb8f": {
-      "primitive": "builtin__join",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "join"
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
     },
     "cb55ff1b476f502d94b983d2c4881e98f5e88e8f60fd8c9e4a047cb8037df396": {
       "primitive": "builtin__from_e4m3fn_f80",

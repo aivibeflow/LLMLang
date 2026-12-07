@@ -58,7 +58,9 @@ def echo_allocation_edits(client, workspace, baseline_files, stdlib_version, *, 
     old = binding["implHash"]
     functions = json.loads(baseline_files["functions.json"])
     main, = (row for row in functions if row["implHash"] == old)
-    assert "builtin::join(args, &b' ')" in main["canonicalBody"] and "builtin::push" in main["canonicalBody"]
+    assert ("builtin::join(args, &b' ')" in main["canonicalBody"]
+            or "stdlib::join(args, b' ')" in main["canonicalBody"])
+    assert "builtin::push" in main["canonicalBody"]
     signature, = (
         row["functionSignatureContent"] for row in json.loads(baseline_files["function_signatures.json"])
         if row["functionSignatureHash"] == main["functionSignatureHash"]
@@ -91,9 +93,11 @@ def check_allocated_echo(client, baseline, baseline_files, baseline_artifact, st
     # Publish a new stdlib version with the same IO layout and dependencies as
     # the active snapshot, so the real caller changes only its buffer path.
     workspace = client.call("open_workspace", {"snapshot_id": stdlib["snapshot_id"]})
+    already_published = any(row["name"] == "stdlib.append_byte"
+                            for row in json.loads((Path(stdlib["package_path"]) / "interfaces.json").read_text()))
     updated = edit_workspace(client, workspace, "echo-append-byte", [
         {"op": "set_version", "version": "echo-append-byte", "expected_version": workspace["version"]},
-        *append_byte_declarations(),
+        *([] if already_published else append_byte_declarations()),
     ])
     report = client.call("verify_workspace", updated)["report"]
     assert report["ok"], report
