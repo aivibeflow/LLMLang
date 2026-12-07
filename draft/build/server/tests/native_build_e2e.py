@@ -26,8 +26,8 @@ from stdlib_io_packages import (
 )
 import run_timing
 from atomic_target import check_atomics
-from byte_echo_target import check_allocated_echo
 from byte_prefix_target import check_byte_prefix
+from join_bytes_target import check_byte_join
 from to_vec_target import check_to_vec
 from decimal_target import check_decimal
 from host_threads_target import check_host_threads
@@ -2242,7 +2242,6 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert not source_calls and {"stdlib.join", "stdlib.push_value"} <= stdlib_calls
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
-                run_timing.scenario(check_allocated_echo, client, imported, before, artifact, stdlib_catalog)
             elif package == calculator:
                 assert "stdlib.iter_mut" in stdlib_calls
                 assert {"stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stderr", "stdlib.next"} <= stdlib_calls
@@ -2295,9 +2294,10 @@ def exercise(executable, directory, qemu=None, suite="all"):
             else:
                 assert execute(artifact) == (0, b"")
         run_timing.scenario(check_byte_prefix, client)
+        run_timing.scenario(check_byte_join, client, stdlib_catalog)
         run_timing.scenario(check_decimal, client, directory)
         run_timing.scenario(check_owned_utf8, client, directory)
-        run_timing.scenario(check_owned_text, client, directory, stdlib_catalog)
+        run_timing.scenario(check_owned_text, client, stdlib_catalog)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_simd, client, directory, capture, qemu)
         if suite == "all":
