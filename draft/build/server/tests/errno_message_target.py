@@ -8,7 +8,7 @@ import re
 import subprocess
 import tempfile
 
-from decimal_package import author
+from decimal_package import WRITE_CONTRACT, author
 from libc_errno_message import ERRNO_MESSAGE_BODY, errno_message_declarations
 from mcp_e2e import apply_request, read_object, scope, server
 from run_timing import run, scenario
@@ -21,7 +21,17 @@ def check_errno_message(client, root):
     packages = {}
     for name in ("builtin", "syscalls", "stdlib", "libc"):
         packages[name] = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
-    packages["decimal"] = client.call("commit_workspace", author(client.call))
+    decimal_workspace = author(client.call)
+    decimal = client.call("verify_workspace", decimal_workspace)["report"]
+    assert decimal["ok"], decimal
+    report = decimal["report"]
+    assert report["record_result_checks"] and all(
+        row["status"] == "VERIFIED" for row in report["record_result_checks"]
+    ), report
+    suffix = [row for row in report["sequence_checks"] if row["predicate"] == WRITE_CONTRACT]
+    assert {"body_conformance", "public_refinement"} <= {row["kind"] for row in suffix}, suffix
+    assert all(row["status"] == "VERIFIED" for row in suffix), suffix
+    packages["decimal"] = client.call("commit_workspace", decimal_workspace)
     libc = packages["libc"]
     workspace = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
     for version, body, expected in (
@@ -40,7 +50,7 @@ def check_errno_message(client, root):
         })
         check_native(root, built, version, expected)
         if expected == 0:
-            check_callers(client, root, library)
+            check_callers(client, root, library, edited["identities"]["errno_message"])
             workspace = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
 
 
@@ -81,7 +91,7 @@ fn main() {{
         assert observed.stderr == b"errno formatting mismatch for 0\n", observed
 
 
-def retarget_caller(client, name, libc):
+def retarget_caller(client, name, libc, errno_message):
     package = DRAFT / "examples" / name
     imported = client.call("import_package", {"path": str(package)})
     workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
@@ -109,12 +119,17 @@ def retarget_caller(client, name, libc):
         {"op": "remove_object", "table": "functions", "identity": implementation, "expected_hash": expected_hash},
     ]))
     snapshot = client.call("commit_workspace", {**scope(changed), "run_process_cases": True})
+    published_main = changed["identities"]["main"]
+    object_uri = f"llmlang://snapshot/{snapshot['snapshot_id']}/object/functions/{published_main}"
+    callers = read_object(client, object_uri)["outgoing"]
+    assert any(link["relation"] == "Callee" and link["uri"].endswith(f"/{errno_message}")
+               for link in callers), callers
     built = client.call("build_package", {"snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64"})
     return built["artifact"]
 
 
-def check_callers(client, root, libc):
-    echo = retarget_caller(client, "0004-syscall-echo", libc)
+def check_callers(client, root, libc, errno_message):
+    echo = retarget_caller(client, "0004-syscall-echo", libc, errno_message)
     read_end, write_end = os.pipe()
     os.close(read_end)
     try:
@@ -124,7 +139,7 @@ def check_callers(client, root, libc):
         os.close(write_end)
     assert (result.returncode, result.stderr) == (1, b"Error: Kernel(Errno(32))\n"), result
 
-    copy = retarget_caller(client, "0005-syscall-copy", libc)
+    copy = retarget_caller(client, "0005-syscall-copy", libc, errno_message)
     source = root / "source"
     source.write_bytes(b"data")
     result = subprocess.run([copy, source, root / "missing" / "destination"], capture_output=True, timeout=10)
