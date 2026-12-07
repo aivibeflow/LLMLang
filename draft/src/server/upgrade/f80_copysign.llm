@@ -1,0 +1,5 @@
+{
+    let exponent = f80::sign_exponent(magnitude) & 0x7fffu16;
+    let sign_bit = f80::sign_exponent(sign) & 0x8000u16;
+    f80::from_words(exponent | sign_bit, f80::significand(magnitude))
+}
