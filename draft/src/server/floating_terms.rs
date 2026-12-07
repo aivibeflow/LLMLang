@@ -2,7 +2,7 @@
 
 use super::{f80_literal, Result, ServerError};
 use serde_json::{json, Value as Json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -221,9 +221,12 @@ impl std::fmt::Display for Symbol {
 
 #[derive(Default)]
 pub(super) struct Formula {
-    declarations: String,
+    declarations: Vec<(Symbol, Option<String>)>,
     terms: BTreeMap<(Sort, String), Symbol>,
-    next: usize,
+    constants: BTreeMap<Symbol, u128>,
+    masks: BTreeMap<Symbol, (Symbol, u128)>,
+    equalities: BTreeMap<Symbol, (Symbol, Symbol)>,
+    conjunctions: BTreeMap<Symbol, Vec<Symbol>>,
 }
 
 type Environment = BTreeMap<String, Term>;
@@ -231,11 +234,10 @@ type Environment = BTreeMap<String, Term>;
 impl Formula {
     fn fresh(&mut self, sort: Sort) -> Symbol {
         let symbol = Symbol {
-            id: self.next,
+            id: self.declarations.len(),
             sort,
         };
-        self.next += 1;
-        writeln!(self.declarations, "(declare-const {symbol} {sort})").unwrap();
+        self.declarations.push((symbol, None));
         symbol
     }
 
@@ -244,21 +246,105 @@ impl Formula {
             return *symbol;
         }
         let symbol = Symbol {
-            id: self.next,
+            id: self.declarations.len(),
             sort,
         };
-        self.next += 1;
-        writeln!(
-            self.declarations,
-            "(define-fun {symbol} () {sort} {expression})"
-        )
-        .unwrap();
+        self.declarations.push((symbol, Some(expression.clone())));
         self.terms.insert((sort, expression), symbol);
         symbol
     }
 
     pub fn assertions(&self, terms: impl IntoIterator<Item = Symbol>) -> String {
-        let mut result = self.declarations.clone();
+        self.render_assertions(&BTreeMap::new(), terms)
+    }
+
+    pub fn assertions_under(
+        &self,
+        assumption: Symbol,
+        terms: impl IntoIterator<Item = Symbol>,
+    ) -> String {
+        let mut fixed = BTreeMap::<Symbol, (u128, u128)>::new();
+        let mut pending = vec![assumption];
+        let mut visited = BTreeSet::new();
+        while let Some(clause) = pending.pop() {
+            if !visited.insert(clause) {
+                continue;
+            }
+            if let Some(children) = self.conjunctions.get(&clause) {
+                pending.extend(children);
+            }
+            let Some(&(left, right)) = self.equalities.get(&clause) else {
+                continue;
+            };
+            for (expression, literal) in [(left, right), (right, left)] {
+                let Some(&value) = self.constants.get(&literal) else {
+                    continue;
+                };
+                let (input, mask) = self.masks.get(&expression).copied().unwrap_or_else(|| {
+                    let Sort::Word(width) = expression.sort else {
+                        unreachable!()
+                    };
+                    (expression, u128::MAX >> (128 - width))
+                });
+                if self.declarations[input.id].1.is_some() {
+                    continue;
+                }
+                let bits = fixed.entry(input).or_default();
+                if value & !mask != 0 || (value ^ bits.1) & mask & bits.0 != 0 {
+                    return self.assertions(terms.into_iter().chain([assumption]));
+                }
+                bits.0 |= mask;
+                bits.1 |= value;
+            }
+        }
+        self.render_assertions(&fixed, terms.into_iter().chain([assumption]))
+    }
+
+    fn render_assertions(
+        &self,
+        fixed: &BTreeMap<Symbol, (u128, u128)>,
+        terms: impl IntoIterator<Item = Symbol>,
+    ) -> String {
+        let mut result = String::new();
+        for (symbol, declaration) in &self.declarations {
+            let sort = symbol.sort;
+            if let Some(expression) = declaration {
+                writeln!(result, "(define-fun {symbol} () {sort} {expression})").unwrap();
+            } else if let Some(&(mask, value)) = fixed.get(symbol).filter(|(mask, _)| *mask != 0) {
+                let Sort::Word(width) = sort else {
+                    unreachable!()
+                };
+                // Materialize the constrained bits and keep one fresh, independent
+                // variable for each contiguous run of unconstrained bits.
+                let mut chunks = Vec::new();
+                let mut end = width;
+                while end != 0 {
+                    let known = (mask >> (end - 1)) & 1 != 0;
+                    let mut start = end - 1;
+                    while start > 0 && ((mask >> (start - 1)) & 1 != 0) == known {
+                        start -= 1;
+                    }
+                    let length = end - start;
+                    if known {
+                        let bits = (value >> start) & (u128::MAX >> (128 - length));
+                        chunks.push(format!("(_ bv{bits} {length})"));
+                    } else {
+                        let free = format!("{symbol}_free_{start}");
+                        writeln!(result, "(declare-const {free} (_ BitVec {length}))").unwrap();
+                        chunks.push(free);
+                    }
+                    end = start;
+                }
+                let expression = chunks
+                    .into_iter()
+                    .rev()
+                    .reduce(|low, high| format!("(concat {high} {low})"))
+                    .expect("word width is positive");
+                writeln!(result, "(define-fun {symbol} () {sort} {expression})").unwrap();
+            } else {
+                writeln!(result, "(declare-const {symbol} {sort})").unwrap();
+            }
+        }
         for term in terms {
             writeln!(result, "(assert {term})").unwrap();
         }
@@ -279,7 +365,9 @@ impl Formula {
     }
 
     fn bv(&mut self, width: u32, bits: u128) -> Symbol {
-        self.define(Sort::Word(width), format!("(_ bv{bits} {width})"))
+        let symbol = self.define(Sort::Word(width), format!("(_ bv{bits} {width})"));
+        self.constants.insert(symbol, bits);
+        symbol
     }
 
     pub fn word(&mut self, kind: Kind, value: &str) -> Result<Term> {
@@ -390,7 +478,27 @@ impl Formula {
             write!(expression, " {value}").unwrap();
         }
         expression.push(')');
-        self.define(output, expression)
+        let symbol = self.define(output, expression);
+        match (operator, values) {
+            ("and", _) => {
+                self.conjunctions
+                    .entry(symbol)
+                    .or_insert_with(|| values.to_vec());
+            }
+            ("=", [left, right]) if matches!(left.sort, Sort::Word(_)) => {
+                self.equalities.insert(symbol, (*left, *right));
+            }
+            ("bvand", [left, right]) => {
+                for (operand, literal) in [(*left, *right), (*right, *left)] {
+                    if let Some(&mask) = self.constants.get(&literal) {
+                        self.masks.insert(symbol, (operand, mask));
+                        break;
+                    }
+                }
+            }
+            _ => {}
+        }
+        symbol
     }
 
     pub fn and(&mut self, values: &[Symbol]) -> Symbol {
@@ -709,7 +817,9 @@ impl Formula {
     ) -> Result<(Term, Symbol)> {
         let kind = left.kind;
         if kind != right.kind || !kind.word() || kind.signed() {
-            return Err(invalid("checked word arithmetic requires matching unsigned operands"));
+            return Err(invalid(
+                "checked word arithmetic requires matching unsigned operands",
+            ));
         }
         let (operation, reference) = match operator {
             "+" => ("bvadd", left.bits),
@@ -1075,12 +1185,20 @@ impl Formula {
             std::cmp::Ordering::Equal => return Ok(Term { kind, ..value }),
             std::cmp::Ordering::Less => format!("(_ extract {} 0)", width - 1),
             std::cmp::Ordering::Greater => {
-                let extension = if kind.signed() { "sign_extend" } else { "zero_extend" };
+                let extension = if kind.signed() {
+                    "sign_extend"
+                } else {
+                    "zero_extend"
+                };
                 format!("(_ {extension} {})", width - source_width)
             }
         };
         let bits = self.apply(Sort::Word(width), &operation, &[value.bits]);
-        Ok(Term { kind, bits, observable: value.observable })
+        Ok(Term {
+            kind,
+            bits,
+            observable: value.observable,
+        })
     }
 
     pub fn shift_word(&mut self, value: Term, left: bool, count: u32) -> Result<Term> {
@@ -1089,7 +1207,9 @@ impl Formula {
         }
         let width = value.kind.width()?;
         if count >= width {
-            return Err(invalid("literal shift count must be smaller than the word width"));
+            return Err(invalid(
+                "literal shift count must be smaller than the word width",
+            ));
         }
         let operation = match (left, value.kind.signed()) {
             (true, _) => "bvshl",
