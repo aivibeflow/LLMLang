@@ -652,3 +652,94 @@ message!(LayoutPadding {
     offset => ("offset", "offset", true),
     size => ("size", "size", true),
 });
+
+message!(ExactLayoutDescriptor {
+    field_offsets => ("field_offsets", "fieldOffsets", true),
+    size => ("size", "size", true),
+    alignment => ("alignment", "alignment", true),
+    internal_padding => ("internal_padding", "internalPadding", true),
+    trailing_padding => ("trailing_padding", "trailingPadding", true),
+    array_stride => ("array_stride", "arrayStride", true),
+    fields => ("fields", "fields", false),
+});
+
+impl Column for wire::LayoutFieldOptions {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        let fields = object(value, &["byte_order", "layout_hash"])?;
+        let byte_order = fields.get("byte_order").map(|value| {
+            use wire::FixedByteOrder::*;
+            match value.as_str() {
+                Some("le") => Ok(Le as i32),
+                Some("be") => Ok(Be as i32),
+                Some("net") => Ok(Net as i32),
+                _ => Err(invalid("expected a canonical fixed field byte order")),
+            }
+        }).transpose()?;
+        let layout_hash = fields.get("layout_hash").map(|value| {
+            let hash = String::read(Some(value))?;
+            crate::check_hash(&hash)?;
+            Ok::<_, crate::Error>(hash)
+        }).transpose()?;
+        if byte_order.is_none() && layout_hash.is_none() {
+            return Err(invalid("omit empty field layout options"));
+        }
+        Ok(Self { byte_order, layout_hash })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        let mut fields = Map::new();
+        if let Some(value) = self.byte_order {
+            let kind = wire::FixedByteOrder::try_from(value)
+                .ok()
+                .filter(|kind| *kind as i32 != 0)
+                .ok_or_else(|| invalid("unknown fixed field byte order"))?;
+            fields.insert("byte_order".into(), json!(kind.as_str_name().to_ascii_lowercase()));
+        }
+        if let Some(hash) = &self.layout_hash {
+            fields.insert("layout_hash".into(), json!(hash));
+        }
+        Ok(Some(Value::Object(fields)))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        let mut fields = Map::new();
+        if let Some(kind) = self.byte_order.and_then(|number| wire::FixedByteOrder::try_from(number).ok()) {
+            fields.insert("byteOrder".into(), json!(kind.as_str_name()));
+        }
+        if let Some(hash) = &self.layout_hash {
+            fields.insert("layoutHash".into(), json!(hash));
+        }
+        Some(Value::Object(fields))
+    }
+}
+
+impl Column for std::collections::BTreeMap<String, wire::LayoutFieldOptions> {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        let Some(value) = value else { return Ok(Self::new()); };
+        let fields = value.as_object()
+            .filter(|fields| !fields.is_empty())
+            .ok_or_else(|| invalid("omit an empty layout field map"))?;
+        fields.iter().map(|(name, value)| {
+            if !crate::structure::identifier(name) {
+                return Err(invalid(format!("invalid layout field name {name}")));
+            }
+            Ok((name.clone(), wire::LayoutFieldOptions::read(Some(value))?))
+        }).collect()
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        if self.is_empty() {
+            return Ok(None);
+        }
+        let fields = self.iter().map(|(name, options)| {
+            Ok((name.clone(), options.logical()?.expect("field options are present")))
+        }).collect::<Result<Map<_, _>>>()?;
+        Ok(Some(Value::Object(fields)))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        (!self.is_empty()).then(|| Value::Object(self.iter().filter_map(|(name, options)| {
+            options.proto_json().map(|options| (name.clone(), options))
+        }).collect()))
+    }
+}

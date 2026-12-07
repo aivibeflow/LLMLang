@@ -4,7 +4,7 @@
 
 use super::c_abi::{record_layout, RecordLayout, LINUX_X86_64_C_ABI};
 use super::structure::{exact_digest, Declaration, MemberType};
-use super::{c_scalar_type, invalid, Result};
+use super::{c_scalar_type, invalid, Result, Tables};
 use serde::de::{MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{json, Value};
@@ -17,6 +17,18 @@ use std::fmt;
 pub struct TargetAbiProfile {
     pub abi: String,
     pub version: u64,
+}
+
+impl TargetAbiProfile {
+    pub(crate) fn binding_key(&self, version_hash: &str, name: &str) -> Result<String> {
+        if self.abi.is_empty() || self.abi.contains(':') || self.version == 0 {
+            return Err(invalid("invalid structure binding target ABI profile"));
+        }
+        Ok(format!(
+            "{version_hash}:{name}:{}:{}",
+            self.abi, self.version
+        ))
+    }
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -124,30 +136,15 @@ impl ExactLayout {
         if profile.abi != LINUX_X86_64_C_ABI || profile.version != 1 {
             return Err(invalid("unsupported exact layout target ABI profile"));
         }
-        if declaration.variants.is_some() {
-            return Err(invalid("exact record layout requires a record declaration"));
-        }
         let mut options = options.0;
         let mut fields = BTreeMap::new();
         let mut dimensions = Vec::new();
-        let members = declaration
+        let names = declaration
             .parents
             .iter()
-            .map(|parent| {
-                (
-                    parent.name.as_str(),
-                    MemberType::Structure {
-                        struct_impl_hash: parent.struct_impl_hash.clone(),
-                    },
-                )
-            })
-            .chain(
-                declaration
-                    .fields
-                    .iter()
-                    .map(|field| (field.name.as_str(), field.kind.clone())),
-            );
-        for (name, member) in members {
+            .map(|parent| parent.name.as_str())
+            .chain(declaration.fields.iter().map(|field| field.name.as_str()));
+        for (name, member) in names.zip(declaration.record_members()?) {
             let mut field = options.remove(name).unwrap_or_default();
             if field.byte_order.is_some()
                 && !matches!(&member, MemberType::Scalar(kind) if matches!(kind.as_str(), "U16" | "U32" | "U64"))
@@ -239,6 +236,231 @@ fn exact_hash(domain: &str, value: &Value) -> Result<String> {
     digest.update(b"\0");
     digest.update(material);
     Ok(format!("{:x}", digest.finalize()))
+}
+
+/// Derive a declaration row whose logical identity is independent of layouts.
+pub fn exact_declaration_row(
+    declaration: &Declaration,
+    mut identity_of: impl FnMut(&str) -> Result<String>,
+) -> Result<Value> {
+    let shape = declaration
+        .record_members()?
+        .into_iter()
+        .map(|member| {
+            Ok(match member {
+                MemberType::Scalar(kind) => json!(kind),
+                MemberType::Structure { struct_impl_hash } => {
+                    json!({"identity_hash": identity_of(&struct_impl_hash)?})
+                }
+                MemberType::Constant { constant_hash } => json!({"constant_hash": constant_hash}),
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let identity_hash = exact_hash("llmlang-structure-shape/v2", &json!(["struct", shape]))?;
+    let canonical_declaration = serde_json::to_value(declaration)?;
+    let struct_impl_hash = exact_hash(
+        "llmlang-structure-declaration/v2",
+        &json!([canonical_declaration]),
+    )?;
+    let mut row = json!({"struct_impl_hash": struct_impl_hash, "identity_hash": identity_hash,
+        "canonical_declaration": canonical_declaration});
+    if let Some(contract) = &declaration.contract_hash {
+        row["contract_hash"] = json!(contract);
+    }
+    Ok(row)
+}
+
+/// Validate the structural rows in a decoded exact-layout dependency graph.
+///
+/// The caller supplies the linked tables, including pinned declarations,
+/// contracts, constants and versions. Independent layouts of a declaration
+/// may coexist here. Apply the one-layout rule to the selected build roots.
+pub fn admit_exact_structure_rows(tables: &Tables) -> Result<BTreeMap<String, ExactLayout>> {
+    let table = |name| {
+        tables
+            .get(name)
+            .ok_or_else(|| invalid(format!("missing table {name}")))
+    };
+    let declarations = table("structures")?
+        .iter()
+        .map(|(hash, row)| {
+            let declaration: Declaration =
+                serde_json::from_value(row["canonical_declaration"].clone())?;
+            Ok((hash.as_str(), declaration))
+        })
+        .collect::<Result<BTreeMap<_, _>>>()?;
+    let contracts = table("contracts")?;
+    let constants = table("constants")?;
+    let declaration_dependencies = declarations
+        .iter()
+        .map(|(&hash, declaration)| (hash, declaration.dependencies().collect()))
+        .collect();
+    resolve_rows(
+        declaration_dependencies,
+        "structure declaration",
+        |hash, identities: &BTreeMap<String, String>| {
+            let declaration = &declarations[hash];
+            let resolve = |pin: &str| Ok(declarations[pin].clone());
+            declaration.check_copy_policy(resolve, |pin| {
+                let constant = constants
+                    .get(pin)
+                    .ok_or_else(|| invalid(format!("missing enum constant pin {pin}")))?;
+                Ok(serde_json::from_value(
+                    constant["canonical_declaration"].clone(),
+                )?)
+            })?;
+            declaration.check_inherited_field_names(resolve)?;
+            if let Some(contract) = &declaration.contract_hash {
+                if !contracts.contains_key(contract) {
+                    return Err(invalid(format!(
+                        "missing structure contract pin {contract}"
+                    )));
+                }
+            }
+            let expected = exact_declaration_row(declaration, |pin| Ok(identities[pin].clone()))?;
+            if expected["struct_impl_hash"] != hash || tables["structures"][hash] != expected {
+                return Err(invalid(format!(
+                    "exact structure declaration identity mismatch {hash}"
+                )));
+            }
+            Ok(expected["identity_hash"]
+                .as_str()
+                .expect("computed shape identity")
+                .to_owned())
+        },
+    )?;
+
+    let layout_rows = table("structure_layouts")?;
+    let options = layout_rows
+        .iter()
+        .map(|(hash, row)| {
+            let fields = row["layout_descriptor"]
+                .get("fields")
+                .cloned()
+                .unwrap_or_else(|| json!({}));
+            Ok((
+                hash.as_str(),
+                serde_json::from_value::<FieldLayouts>(fields)?,
+            ))
+        })
+        .collect::<Result<BTreeMap<_, _>>>()?;
+    let layout_dependencies = options
+        .iter()
+        .map(|(&hash, fields)| {
+            let dependencies = fields
+                .0
+                .values()
+                .filter_map(|field| field.layout_hash.as_deref());
+            (hash, dependencies.collect())
+        })
+        .collect();
+    let layouts = resolve_rows(layout_dependencies, "structure layout", |hash, layouts| {
+        let row = &layout_rows[hash];
+        let struct_impl_hash = row["struct_impl_hash"]
+            .as_str()
+            .ok_or_else(|| invalid("missing exact structure declaration pin"))?;
+        let declaration = declarations.get(struct_impl_hash).ok_or_else(|| {
+            invalid(format!(
+                "missing exact structure declaration {struct_impl_hash}"
+            ))
+        })?;
+        let layout = ExactLayout::derive_record(
+            struct_impl_hash,
+            declaration,
+            serde_json::from_value(row["target_abi_profile"].clone())?,
+            options[hash].clone(),
+            |pin| layouts.get(pin),
+        )?;
+        if layout.layout_hash != hash || serde_json::to_value(&layout)? != *row {
+            return Err(invalid(format!(
+                "exact structure layout identity or geometry mismatch {hash}"
+            )));
+        }
+        Ok(layout)
+    })?;
+
+    let mut types = BTreeMap::new();
+    for (hash, row) in table("structure_types")? {
+        let pin = row["layout_hash"]
+            .as_str()
+            .ok_or_else(|| invalid("missing exact type layout pin"))?;
+        let layout = layouts
+            .get(pin)
+            .ok_or_else(|| invalid(format!("missing exact type layout {pin}")))?;
+        if layout.type_hash()? != *hash || *row != json!({"type_hash": hash, "layout_hash": pin}) {
+            return Err(invalid(format!(
+                "exact structure type identity mismatch {hash}"
+            )));
+        }
+        types.insert(hash.as_str(), layout);
+    }
+    let versions = table("versions")?;
+    for (key, row) in table("structure_bindings")? {
+        let version_hash = row["version_hash"]
+            .as_str()
+            .ok_or_else(|| invalid("missing structure binding version"))?;
+        let name = row["structure_name"]
+            .as_str()
+            .ok_or_else(|| invalid("missing structure binding name"))?;
+        let type_hash = row["type_hash"]
+            .as_str()
+            .ok_or_else(|| invalid("missing structure binding type"))?;
+        let layout = types
+            .get(type_hash)
+            .ok_or_else(|| invalid(format!("missing exact bound type {type_hash}")))?;
+        let target_abi_profile: TargetAbiProfile =
+            serde_json::from_value(row["target_abi_profile"].clone())?;
+        if !versions.contains_key(version_hash)
+            || declarations[layout.struct_impl_hash.as_str()].name != name
+            || layout.target_abi_profile != target_abi_profile
+            || *key != target_abi_profile.binding_key(version_hash, name)?
+            || *row
+                != json!({"version_hash": version_hash, "structure_name": name,
+                "target_abi_profile": target_abi_profile, "type_hash": type_hash})
+        {
+            return Err(invalid(format!("exact structure binding mismatch {key}")));
+        }
+    }
+    Ok(layouts)
+}
+
+fn resolve_rows<T>(
+    dependencies: BTreeMap<&str, BTreeSet<&str>>,
+    kind: &str,
+    mut admit: impl FnMut(&str, &BTreeMap<String, T>) -> Result<T>,
+) -> Result<BTreeMap<String, T>> {
+    let mut dependents = BTreeMap::<&str, Vec<&str>>::new();
+    let mut remaining = BTreeMap::new();
+    let mut ready = BTreeSet::new();
+    for (&hash, pins) in &dependencies {
+        remaining.insert(hash, pins.len());
+        if pins.is_empty() {
+            ready.insert(hash);
+        }
+        for &pin in pins {
+            if !dependencies.contains_key(pin) {
+                return Err(invalid(format!(
+                    "{kind} {hash} references missing {kind} {pin}"
+                )));
+            }
+            dependents.entry(pin).or_default().push(hash);
+        }
+    }
+    let mut resolved = BTreeMap::new();
+    while let Some(hash) = ready.pop_first() {
+        resolved.insert(hash.to_owned(), admit(hash, &resolved)?);
+        for &dependent in dependents.get(hash).into_iter().flatten() {
+            let count = remaining.get_mut(dependent).expect("known row");
+            *count -= 1;
+            if *count == 0 {
+                ready.insert(dependent);
+            }
+        }
+    }
+    if resolved.len() != dependencies.len() {
+        return Err(invalid(format!("cyclic exact {kind} graph")));
+    }
+    Ok(resolved)
 }
 
 /// Check layouts selected by exact roots in a resolved build.
