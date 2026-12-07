@@ -794,7 +794,12 @@ impl Formula {
             return self.exact_word_f80(left, right);
         }
         if right.kind.word() && left.kind == Kind("F80") {
-            return self.exact_word_f80(right, left);
+            // In the narrowing direction, the range and integrality guard makes
+            // conversion to the output word exact and keeps the model in that width.
+            let fits = self.fits(left, right.kind)?;
+            let narrowed = self.integral_word(left, right.kind)?;
+            let same = self.equal(narrowed.bits, right.bits);
+            return Ok(self.and(&[fits, same]));
         }
         let (exponent, significand) = if [left.kind.0, right.kind.0].contains(&"F80") {
             (15, 64)
