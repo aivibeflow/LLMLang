@@ -132,6 +132,8 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         version += "-offload.2"
     if pinned_fiber:
         version += "-pinned-fiber.7"
+        if blocking_offload:
+            version += "-fiber-offload.1"
     if stackless_handoff or movable_scope:
         if not host_threads:
             raise ValueError("stackless handoff requires hosted threads")
@@ -188,6 +190,12 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             declarations.append((
                 name, "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
                 f"{{ builtin__{name}(entry) }}",
+            ))
+        if pinned_fiber:
+            declarations.append((
+                "task_fiber_offload_libc_i64",
+                "(entry: ThreadEntryI64) -> Option<BlockingResultI64> effects(suspends, movable)",
+                "{ builtin__task_fiber_offload_libc_i64(entry) }",
             ))
     if movable_scope:
         declarations.extend((

@@ -875,6 +875,8 @@ current dispatch generation. Dropping the wait during cancellation
 withdraws its registration. An await borrows the view, so callers may
 await it again. The executor retains ownership of the result. The
 caller must choose a target that can settle while the waiter is parked.
+The wait observes a pending cancellation before registering or reporting
+readiness, including a request recorded during the current execution interval.
 
 `builtin::task_completion_wait_for(&completion, timeout_ms).await` uses
 a monotonic deadline starting at the first poll. The timeout is a `U32`
@@ -882,8 +884,9 @@ number of milliseconds. The local queue parks only until the earliest
 registered timer and uses the existing dispatch generation when waking
 an expired waiter. A settled target returns `true` even if the deadline
 is also due. Expiration returns `false` and leaves the target and its
-result with the executor. A cancellation already pending at dispatch
-settles the waiter as cancelled and removes both registrations.
+result with the executor. The waiter checks cancellation before reporting
+readiness or expiration. Cancellation settles the waiter and removes both
+registrations.
 
 `builtin::task_completion_wait_yield_for(&completion, timeout_ms).await`
 uses the same deadline. It yields once when it first observes readiness,
@@ -1027,6 +1030,33 @@ error in its own slot. Cancellation defers frame cleanup until the
 worker settles. The [blocking offload fixture](tests/blocking_offload_target.py)
 checks both errno sources through independently compiled C, with a
 sibling releasing the host C call on the initiating thread.
+
+The combined `--host-threads --pinned-fiber --blocking-offload` profile
+also exposes `builtin::task_fiber_offload_libc_i64(move || wrapper(arg))`.
+A checked movable fiber can match its receipt directly and read the
+scalar `value` and `errno` fields. The closure transfers only arguments
+accepted by a concrete synchronous scalar provider. The same provider
+must pass the ordinary movable call checks if the fiber also invokes it
+outside the offload boundary.
+
+The fiber can submit only on its destination after committing a
+handoff. The foreign call runs on a dedicated blocking worker. If
+cancellation is recorded before the fiber takes its receipt, the fiber
+returns from the operation with `None` after the worker settles and can
+observe the request with `task_fiber_cancel_current`. The original
+fiber's slot remains selected when its frames resume. The
+[shared errno fixture](tests/shared_errno_target.py) checks the source
+wrapper and the underlying native executor against the generated
+shared object at `O0` and `O3`.
+
+A movable fiber can keep the checked Linux file owner from
+`match stdlib::io::stdin()` live across that operation. Within the
+successful arm, `let descriptor = resource::get(&owner);` copies a
+descriptor for a delegated scalar call and ends the borrow before the
+fiber parks. The checker rejects other uses of that descriptor and
+escape of the owner from the matched arm. The resource-specific
+cleanup uses the existing consuming close on the fiber's normal
+cancellation exit.
 
 Publish with `--host-threads --stackless-handoff` to enable
 `builtin::task_run_movable_i64(task)` and

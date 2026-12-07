@@ -27,6 +27,7 @@ def check_shared_errno(executable, root):
     with server(executable, root / "shared-errno-author") as client:
         packages = load_libc(client.call, pinned_fiber=True, stackless_handoff=True, blocking_offload=True)
         checked_fiber = author_checked_movable_errno(client, packages["builtin"], packages["libc"], workers)
+        checked_offload = author_checked_movable_offload(client, packages, archive)
         observer = publish_package(client.call, "errno_observer", {"libc": packages["libc"]}, [
             *export("observe", "(slot: CMutPtr<I32>, expected: I32) -> Bool", """{
                 unsafe {
@@ -145,7 +146,7 @@ def check_shared_errno(executable, root):
         ])
 
     with server(executable, root / "shared-errno-fresh") as client:
-        for package in (*packages.values(), observer, consumer, checked_fiber):
+        for package in (*packages.values(), observer, consumer, checked_fiber, checked_offload):
             restored = client.call("import_package", {"path": package["package_path"]})
             assert restored["snapshot_id"] == package["snapshot_id"], restored
         for optimize in (False, True):
@@ -182,8 +183,19 @@ def check_shared_errno(executable, root):
             with step("command", f"run-shared-errno-{label}"):
                 subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
             check_header_errno_context(root, library, provider, optimize)
-            check_movable_fiber_errno(root, provider, archive, workers, optimize, environment)
+            check_movable_fiber_errno(root, provider, workers, optimize, environment)
             check_checked_movable_errno(root, client, checked_fiber, library, provider, target)
+            program = client.call("build_package", {
+                **target, "snapshot_id": checked_offload["snapshot_id"],
+                "native_archives": {file_digest(archive): str(archive)},
+            })
+            assert {row["symbol"] for row in program["native_imports"].values()} == {
+                "probe_delegated_errno", "prepare_fiber_cancel_read", "run_fiber_cancel_read",
+                "wait_fiber_cancel_read", "release_fiber_cancel_read", "verify_fiber_cancel_read_closed",
+            }
+            assert program["runtime_provider"] == provider, program
+            with step("command", f"run-checked-movable-offload-{label}"):
+                subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
 
 
 def author_checked_movable_errno(client, builtin, libc, workers):
@@ -223,6 +235,121 @@ def author_checked_movable_errno(client, builtin, libc, workers):
     return client.call("commit_workspace", scope(edited))
 
 
+def author_checked_movable_offload(client, packages, archive):
+    name = "checked_movable_offload"
+    workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
+    signature = "() -> I64 effects(suspends, movable)"
+    plain = {"op": "put_contract", "id": "plain", "rules": []}
+    cancellation_imports = [
+        operation
+        for name, symbol in (
+            ("prepare_read", "prepare_fiber_cancel_read"),
+            ("read_c", "run_fiber_cancel_read"),
+            ("wait_read", "wait_fiber_cancel_read"),
+            ("release_read", "release_fiber_cancel_read"),
+            ("verify_closed", "verify_fiber_cancel_read_closed"),
+        )
+        for operation in (declaration(name, symbol, archive), *binding(name, target=True))
+    ]
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "valid-offload", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        plain,
+        *({"op": "pin_dependency", "name": dep, "version": packages[dep]["version"], "expected_version": None}
+          for dep in ("builtin", "libc", "stdlib")),
+        declaration("delegate_c", "probe_delegated_errno", archive), *binding("delegate_c", target=True),
+        *cancellation_imports,
+        *export("delegate", "(destination: I32) -> I64", "{ checked_movable_offload::delegate_c(destination) as I64 }"),
+        *export("blocking_read", "(descriptor: I32) -> I64",
+                "{ checked_movable_offload::read_c(descriptor) as I64 }"),
+        *export("entry", signature, """{
+            let marker = 0i32;
+            match builtin::task_fiber_offload_libc_i64(move || checked_movable_offload::delegate(marker)) {
+                None => {},
+                _ => return -1i64,
+            }
+            libc::errno_set(61i32);
+            if !builtin::task_fiber_switch_worker() { return -2i64; }
+            match builtin::task_fiber_offload_libc_i64(move || checked_movable_offload::delegate(marker)) {
+                Some(receipt) if receipt.value == -1i64 && receipt.errno == 9i32 => {
+                    if libc::errno_get() != 61i32 { return -3i64; }
+                    libc::errno_set(receipt.errno);
+                }
+                _ => return -4i64,
+            }
+            if libc::errno_get() == 9i32 { 19i64 } else { -5i64 }
+        }"""),
+        *export("cancelled_entry", signature, """{
+            match stdlib::io::stdin() {
+                Ok(owner) => {
+                    let descriptor = resource::get(&owner);
+                    libc::errno_set(73i32);
+                    if !builtin::task_fiber_switch_worker() { return -1i64; }
+                    match builtin::task_fiber_offload_libc_i64(move || checked_movable_offload::blocking_read(descriptor)) {
+                        None => {
+                            if libc::errno_get() != 73i32 { return -2i64; }
+                            builtin::task_fiber_cancel_current();
+                            -3i64
+                        }
+                        _ => -4i64,
+                    }
+                }
+                Err(_) => -5i64,
+            }
+        }"""),
+        *export("request_cancel", "(request: MovableFiberCancelRequestRef) -> I64", """{
+            if checked_movable_offload::wait_read(0i32) != 1i32 { return -1i64; }
+            let requested = builtin::task_request_movable_fiber_cancel(request);
+            let released = checked_movable_offload::release_read(0i32);
+            if !requested || released != 1i32 { return -2i64; }
+            19i64
+        }"""),
+        *export("main", "() -> ExitStatus", """{
+            libc::errno_set(87i32);
+            if builtin::task_run_movable_fiber_i64(|| checked_movable_offload::entry()) != Some(19i64) {
+                return 1;
+            }
+            if libc::errno_get() != 87i32 { return 2; }
+            if checked_movable_offload::prepare_read(0i32) != 1i32 { return 3; }
+            match builtin::task_run_cancellable_movable_fiber_pair_i64(
+                || checked_movable_offload::cancelled_entry(),
+                |request| checked_movable_offload::request_cancel(request)) {
+                Some(pair) if pair.first == None && pair.second == Some(19i64) => {},
+                _ => return 4,
+            }
+            if checked_movable_offload::verify_closed(0i32) != 1i32 { return 5; }
+            if libc::errno_get() == 87i32 { 0 } else { 6 }
+        }"""),
+    ]))
+    for label, source, diagnostic in (
+        ("ordinary-also", """{
+            builtin::task_fiber_offload_libc_i64(move || checked_movable_offload::delegate(0i32));
+            checked_movable_offload::delegate(0i32)
+        }""", "movable fiber requires an explicitly movable direct provider"),
+        ("borrowed-closure", """{
+            builtin::task_fiber_offload_libc_i64(|| checked_movable_offload::delegate(0i32));
+            0i64
+        }""", "task offload requires a zero-argument move closure making one direct call"),
+        ("nested-call", """{
+            builtin::task_fiber_offload_libc_i64(move || checked_movable_offload::delegate(libc::errno_get()));
+            0i64
+        }""", "task offload requires a zero-argument move closure making one direct call"),
+        ("returned-borrow", """{
+            match stdlib::io::stdin() {
+                Ok(owner) => {
+                    let descriptor = resource::get(&owner);
+                    if descriptor == 0i32 { 1i64 } else { 2i64 }
+                }
+                Err(_) => -1i64,
+            }
+        }""", "movable fiber frames require scalar locals and direct calls"),
+    ):
+        rejected = client.call("apply_change_set", apply_request(workspace["workspace_id"], edited["revision"], label, [
+            plain, *export("invalid", signature, source),
+        ]), succeeds=False)
+        assert diagnostic in rejected["message"], rejected
+    return client.call("commit_workspace", scope(edited))
+
+
 def check_checked_movable_errno(root, client, package, library, provider, target):
     artifact = client.call("build_package", {**target, "snapshot_id": package["snapshot_id"]})
     assert artifact["runtime_provider"] == provider, artifact
@@ -256,7 +383,7 @@ def check_header_errno_context(root, library, provider, optimize):
         subprocess.run([binary], check=True, timeout=10)
 
 
-def check_movable_fiber_errno(root, provider, archive, workers, optimize, environment):
+def check_movable_fiber_errno(root, provider, workers, optimize, environment):
     runtime = Path(__file__).resolve().parents[3] / "src/server"
     fixture = Path(__file__).with_name("fixtures") / "movable_shared_errno.rs"
     harness = root / "movable-shared-errno.rs"
@@ -268,6 +395,9 @@ def check_movable_fiber_errno(root, provider, archive, workers, optimize, enviro
         encoding="utf-8",
     )
     level = 3 if optimize else 0
+    with step("compiler", f"cc-movable-fiber-errno-O{level}"):
+        source = fixture.with_name("shared_errno_callback.c")
+        archive = make_archive(root, f"movable_fiber_errno_O{level}", source.read_text(), f"-O{level}")
     binary = root / f"movable-shared-errno-O{level}"
     provider_elf = Path(provider["artifact"])
     compiler = os.environ.get("RUSTC", "rustc")
