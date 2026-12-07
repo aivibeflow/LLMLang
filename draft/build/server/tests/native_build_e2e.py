@@ -1896,8 +1896,11 @@ fn main() {
 
 
 def check_native_concurrency(client, directory, capture, executable):
+    from task_process_cases_target import check_task_process_cases
+
     run_timing.scenario(check_atomics, client, directory, capture, executable)
     run_timing.scenario(check_host_threads, client, directory, executable)
+    run_timing.scenario(check_task_process_cases, executable, Path(directory))
 
 
 def exercise(executable, directory, qemu=None, suite="all"):
