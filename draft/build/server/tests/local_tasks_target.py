@@ -879,12 +879,39 @@ def check_scoped_movable_join_source(executable, root):
         builtin = publish(client.call, host_threads=True, movable_scope=True)
         app = publish_package(client.call, "scoped_movable_join", {"builtin": builtin}, [
             *export("child", "async () -> I64", "{ 41i64 }"),
-            *export("join_for", "async (child: MovableChildI64Mut) -> I64", """{
+            *export("join_for", "async (child: MovableChildI64Mut, trace: AtomicRef<I64>) -> I64", """{
                 let view = builtin::task_movable_child_completion(child);
+                builtin::atomic_store_i64(trace, 1i64, SeqCst);
                 if !builtin::task_completion_wait_yield_for(&view, 5000u32).await { return -1i64; }
+                builtin::atomic_store_i64(trace, 2i64, SeqCst);
                 match builtin::task_take_movable_result_i64(child) {
                     Ok(Some(Some(value))) => value,
                     _ => -2i64,
+                }
+            }"""),
+            *export("cancel_join", "async (waiter: TaskCancelRef, trace: AtomicRef<I64>) -> I64", """{
+                if builtin::atomic_load_i64(trace, SeqCst) != 1i64 { return -1i64; }
+                if !builtin::task_cancel(waiter) { return -2i64; }
+                7i64
+            }"""),
+            *export("run_joins", "(child: MovableChildI64Mut) -> I64", """{
+                let view = builtin::task_movable_child_completion(child);
+                if builtin::task_completion_block_for(&view, 5000u32) != Some(true) { return -1i64; }
+                let trace = builtin::atomic_new_i64(0i64);
+                let waiter = builtin::task_cancel_new();
+                let canceller = builtin::task_cancel_new();
+                match builtin::task_run_cancellable_pair_i64(
+                    &waiter, scoped_movable_join::join_for(child, &trace),
+                    &canceller, scoped_movable_join::cancel_join(&waiter, &trace)) {
+                    Some(pair) if pair.first == None && pair.second == Some(7i64) => (),
+                    _ => return -2i64,
+                };
+                if builtin::atomic_load_i64(&trace, SeqCst) != 1i64 { return -3i64; }
+                match builtin::task_run_pair_i64(
+                    scoped_movable_join::join_for(child, &trace), scoped_movable_join::child()) {
+                    Some(pair) if pair.first == 41i64 && pair.second == 41i64 =>
+                        builtin::atomic_load_i64(&trace, SeqCst),
+                    _ => -4i64,
                 }
             }"""),
             *export("main", "() -> ExitStatus", """{
@@ -893,15 +920,10 @@ def check_scoped_movable_join_source(executable, root):
                         Some(child) => child,
                         None => return -3i64,
                     };
-                    let joined = builtin::thread_run_scoped_i64(|| {
-                        match builtin::task_run_pair_i64(
-                            scoped_movable_join::join_for(&mut child), scoped_movable_join::child()) {
-                            Some(pair) => pair.first,
-                            None => -4i64,
-                        }
-                    }, || {});
+                    let joined = builtin::thread_run_scoped_i64(
+                        || scoped_movable_join::run_joins(&mut child), || {});
                     match joined {
-                        Ok(41i64) => match builtin::task_take_movable_result_i64(&mut child) {
+                        Ok(2i64) => match builtin::task_take_movable_result_i64(&mut child) {
                             Err(_) => 0i64,
                             _ => -5i64,
                         },
@@ -921,7 +943,7 @@ def check_scoped_movable_join_source(executable, root):
                 artifact = client.call("build_package", {
                     "snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
                 })["artifact"]
-            with step("scenario", f"scoped movable async join run O{level}"):
+            with step("process", f"scoped movable async join run O{level}"):
                 subprocess.run([artifact], check=True, timeout=10)
 
 
