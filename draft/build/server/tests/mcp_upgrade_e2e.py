@@ -304,6 +304,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 (name for name in (copy_name, tcp_name) if name in snapshots),
                 key=snapshots.__getitem__, default=None,
             )
+        if archived_errno:
+            smoke_name = ERRNO_PROGRAMS[0]
         native_smoke = mapped[snapshots[smoke_name]] if smoke_name is not None else None
         assert operation.get("smoke_snapshot_id") == native_smoke, operation
         backup = Path(operation["backup_path"])
