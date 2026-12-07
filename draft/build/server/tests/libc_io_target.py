@@ -276,7 +276,7 @@ def reject_forged_primitives(client, builtin):
 def author_independent(client, packages):
     workspace = client.call("create_package", {"name": "independent_libc", "language_version": EDITION})
     source = """{
-        let mut buffer = [0u8; 4];
+        let mut buffer = [0u8; 32];
         let first = &mut buffer[0] as CMutPtr<U8>;
         unsafe {
             let slot = libc::errno_location();
@@ -287,6 +287,12 @@ def author_independent(client, packages):
             if libc::read(-1i32, first, 4u64) != -1i64 || *slot != 9i32 { return 14; }
             *slot = 45i32;
             if libc::read(0i32, first, 4u64) != 3i64 || *slot != 45i32 { return 15; }
+            let mut expected = [0u8; 32];
+            expected[0] = 97u8;
+            expected[1] = 98u8;
+            expected[2] = 99u8;
+            if buffer != expected { return 38; }
+            let first = &mut buffer[0] as CMutPtr<U8>;
             if libc::write(1i32, first as CConstPtr<U8>, 3u64) != 3i64 || *slot != 45i32 { return 16; }
             if libc::read(0i32, first, 4u64) != 0i64 || *slot != 45i32 { return 17; }
             if libc::errno_location() != slot { return 18; }
@@ -358,6 +364,8 @@ def run_independent(output):
     assert "(NEEDED)" not in dynamic and "runtime_provider" not in output, output
     result = subprocess.run([artifact], input=b"abc", capture_output=True, timeout=10)
     assert (result.returncode, result.stdout, result.stderr) == (0, b"abc", b""), result
+    mismatch = subprocess.run([artifact], input=b"abx", capture_output=True, timeout=10)
+    assert (mismatch.returncode, mismatch.stdout, mismatch.stderr) == (38, b"", b""), mismatch
 
 
 def run_hosted(root, output, optimize):

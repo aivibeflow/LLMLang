@@ -744,8 +744,8 @@ synchronous callback through an independently linked library.
 Independent executables set up the initial thread's TLS at Linux
 `_start` before calling LLMLang code. The current independent runtime
 covers the initial thread. Both unoptimized and optimized builds supply
-the compiler's copy and fill routines through the freestanding startup
-code and link without a host libc.
+the compiler's copy, fill, and comparison routines through the
+freestanding startup code and link without a host libc.
 
 The [libc target fixture](tests/libc_io_target.py) checks the selected
 ELF provider, raw error versus libc error conversion, short transfers,
