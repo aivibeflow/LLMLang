@@ -285,6 +285,14 @@ pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catal
         })
 }
 
+fn byte_allocation_operation(name: &str) -> Option<&'static str> {
+    match name {
+        "allocation::try_bytes" => Some("llmlang_allocate_bytes"),
+        "allocation::bytes_mut" => Some("llmlang_allocation_bytes_mut"),
+        _ => None,
+    }
+}
+
 pub(super) const ITERATOR_FROM_FN: &str = "iterator::from_fn";
 pub(super) const SLICE_SPLIT_FIRST_MUT: &str = "slice::split_first_mut";
 pub(super) const OPTION_TAKE: &str = "option::take";
@@ -712,6 +720,8 @@ impl VisitMut for SourceCalls<'_> {
             if host_thread::rust_type(self.language_version, &spelling).is_some()
                 || host_thread::local_task_type(self.language_version, &spelling).is_some()
                 || llmlang_spg::is_c_indirect_type(self.language_version, &spelling)
+                || (self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                    && spelling == "ByteAllocation")
             {
                 return;
             }
@@ -982,11 +992,12 @@ impl VisitMut for SourceCalls<'_> {
                         self.error.get_or_insert(error);
                     }
                 }
-            } else if let Some((_, arity)) = collection_operation(&name).filter(|_| {
-                self.catalog.is_some_and(|catalog| {
+            } else if let Some(arity) = collection_operation(&name).map(|(_, arity)| arity)
+                .or_else(|| byte_allocation_operation(&name).map(|_| 1))
+                .filter(|_| self.catalog.is_some_and(|catalog| {
                     collection_operation_is_intrinsic(&name, self.language_version, catalog)
-                })
-            }) {
+                }))
+            {
                 if call.args.len() != arity {
                     self.error.get_or_insert_with(|| validation(format!(
                         "{name} requires {arity} operand(s)"
@@ -1847,6 +1858,12 @@ impl VisitMut for Lower<'_> {
     fn visit_type_mut(&mut self, kind: &mut Type) {
         if let Type::Path(_) = kind {
             let spelling = kind.to_token_stream().to_string().replace(' ', "");
+            if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && spelling == "ByteAllocation"
+            {
+                self.requirements.requires_std = true;
+                return;
+            }
             if let Some(pointer) = c_pointer_rust_type(self.language_version, &spelling) {
                 *kind = pointer;
                 return;
@@ -2030,6 +2047,20 @@ impl VisitMut for Lower<'_> {
             }
         }
         let name = call_spelling(&callee.path);
+        if let Some(operation) = byte_allocation_operation(&name).filter(|_| {
+            self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && !self.calls.contains_key(&name)
+        }) {
+            if call.args.len() != 1 {
+                self.reject(format!("{name} requires one operand"));
+                return;
+            }
+            self.requirements.requires_std = true;
+            let operation = format_ident!("{operation}");
+            let argument = &call.args[0];
+            *expr = parse_quote!(#operation(#argument));
+            return;
+        }
         if let Some((method, arity)) = collection_operation(&name).filter(|_| {
             self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && !self.calls.contains_key(&name)
@@ -2648,6 +2679,15 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
     if kind == "I32" {
         return Ok(parse_quote!(I32));
     }
+    if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        match (kind.as_str(), parameter) {
+            (Some("ByteAllocation"), _) => return Ok(parse_quote!(ByteAllocation)),
+            (Some("Option<ByteAllocation>"), _) => {
+                return Ok(parse_quote!(Option<ByteAllocation>));
+            }
+            _ => {}
+        }
+    }
     if let Some(integer) = kind
         .as_str()
         .and_then(llmlang_spg::scalar_integer_kind)
@@ -3011,6 +3051,7 @@ pub(super) fn lower(
         };
         for kind in parameters.iter().map(|parameter| &parameter["type"]).chain([&signature["result"]]) {
             requirements.managed_regions |= kind.get("managed_region").is_some();
+            requirements.requires_std |= matches!(kind.as_str(), Some("ByteAllocation" | "Option<ByteAllocation>"));
         }
         requirements.requires_std |= requirements.managed_regions;
         let parameters = parameters

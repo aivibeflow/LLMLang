@@ -2,6 +2,7 @@
 
 import subprocess
 
+from byte_allocation_target import check_byte_allocation
 from mcp_e2e import apply_request, local, scope
 
 
@@ -97,3 +98,4 @@ def check_byte_prefix(client):
         "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
     })
     subprocess.run([built["artifact"]], check=True, timeout=10)
+    check_byte_allocation(client, package)

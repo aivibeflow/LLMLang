@@ -2,6 +2,24 @@ use std::ffi::CString;
 
 type LaunchArgs = Vec<Vec<u8>>;
 
+mod byte_allocation {
+    pub struct ByteAllocation(Vec<u8>);
+
+    pub(super) fn llmlang_allocate_bytes(capacity: usize) -> Option<ByteAllocation> {
+        let mut bytes = Vec::new();
+        bytes.try_reserve_exact(capacity).ok()?;
+        bytes.resize(capacity, 0);
+        Some(ByteAllocation(bytes))
+    }
+
+    pub(super) fn llmlang_allocation_bytes_mut(allocation: &mut ByteAllocation) -> &mut [u8] {
+        &mut allocation.0
+    }
+}
+
+pub use byte_allocation::ByteAllocation;
+use byte_allocation::{llmlang_allocate_bytes, llmlang_allocation_bytes_mut};
+
 trait LlmlangPush {
     type Item;
     fn push(&mut self, value: Self::Item);

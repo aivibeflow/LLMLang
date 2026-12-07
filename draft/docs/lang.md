@@ -398,6 +398,19 @@ It models an initialized prefix in an existing writable slice.
 Allocating storage and tracking which bytes may safely be read through
 a future owned buffer require separate contracts.
 
+In the hosted byte allocation profile, `allocation::try_bytes(capacity)`
+returns `Some(ByteAllocation)` with exactly that many zeroed bytes, or
+`None` if the capacity is unrepresentable or the host allocator refuses
+it. `allocation::bytes_mut(&mut owner)` borrows the entire fixed-length
+storage as a mutable byte slice. Use `slice::len` to read its length.
+The owner cannot be copied or used after it is moved. Its storage is
+released when the owner leaves scope, including on an ordinary error exit.
+A package can expose a consuming release function to end the lifetime
+explicitly. Release is rejected while a borrow of the owner remains live.
+The package can track a logical prefix with `append_initialized_byte`.
+The hosted owner exposes physically initialized bytes and obtains them
+from the process allocator.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 
