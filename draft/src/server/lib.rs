@@ -1371,51 +1371,52 @@ impl Server {
                 }
             }
             let mut state_checks = BTreeSet::new();
-            if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-                if roots.is_none() {
-                    for (hash, row) in &program.tables["contracts"] {
-                        if let Some(signature) = row.get("state_signature") {
-                            let rules = rules_by_contract.get(hash.as_str()).into_iter()
-                                .flatten().filter(|rule| rule["kind"] == "invariant")
-                                .collect::<Vec<_>>();
-                            if !rules.is_empty() {
-                                state_compatibility_jobs.push(json!({
-                                    "contract_hash": hash, "signature": signature, "rules": rules,
-                                }));
-                            }
-                        }
-                    }
-                    let composed: Vec<_> = program.tables["structures"].iter()
-                        .filter(|(_, row)| {
-                            let declaration = &row["canonical_declaration"];
-                            declaration["parents"].as_array().is_some_and(|parents| !parents.is_empty())
-                                || declaration["fields"].as_array().is_some_and(|fields| {
-                                    fields.iter().any(|field| field["type"].get("struct_impl_hash").is_some())
-                                })
-                        })
-                        .map(|(hash, _)| hash)
-                        .collect();
-                    if !composed.is_empty() {
-                        let contracts: BTreeMap<_, _> = package.tables["structures"].iter()
-                            .filter_map(|(structure, row)| {
-                                let contract = row["contract_hash"].as_str()?;
-                                let signature = &package.tables["contracts"][contract]["state_signature"];
-                                if signature["compatibility"] != "static" {
-                                    return None;
-                                }
-                                let rules = rules_by_contract.get(contract)?.iter()
-                                    .filter(|rule| rule["kind"] == "invariant")
-                                    .collect::<Vec<_>>();
-                                (!rules.is_empty()).then(|| (structure, json!({
-                                    "contract_hash": contract, "rules": rules,
-                                })))
-                            })
-                            .collect();
-                        if !contracts.is_empty() {
-                            state_composition = json!({"roots": composed, "contracts": contracts});
+            let state_declarations = llmlang_spg::state_contract::supports_declarations(&program.manifest.language_version);
+            if roots.is_none() && state_declarations {
+                for (hash, row) in &program.tables["contracts"] {
+                    if let Some(signature) = row.get("state_signature") {
+                        let rules = rules_by_contract.get(hash.as_str()).into_iter()
+                            .flatten().filter(|rule| rule["kind"] == "invariant")
+                            .collect::<Vec<_>>();
+                        if !rules.is_empty() {
+                            state_compatibility_jobs.push(json!({
+                                "contract_hash": hash, "signature": signature, "rules": rules,
+                            }));
                         }
                     }
                 }
+                let composed: Vec<_> = program.tables["structures"].iter()
+                    .filter(|(_, row)| {
+                        let declaration = &row["canonical_declaration"];
+                        declaration["parents"].as_array().is_some_and(|parents| !parents.is_empty())
+                            || declaration["fields"].as_array().is_some_and(|fields| {
+                                fields.iter().any(|field| field["type"].get("struct_impl_hash").is_some())
+                            })
+                    })
+                    .map(|(hash, _)| hash)
+                    .collect();
+                if !composed.is_empty() {
+                    let contracts: BTreeMap<_, _> = package.tables["structures"].iter()
+                        .filter_map(|(structure, row)| {
+                            let contract = row["contract_hash"].as_str()?;
+                            let signature = &package.tables["contracts"][contract]["state_signature"];
+                            if signature["compatibility"] != "static" {
+                                return None;
+                            }
+                            let rules = rules_by_contract.get(contract)?.iter()
+                                .filter(|rule| rule["kind"] == "invariant")
+                                .collect::<Vec<_>>();
+                            (!rules.is_empty()).then(|| (structure, json!({
+                                "contract_hash": contract, "rules": rules,
+                            })))
+                        })
+                        .collect();
+                    if !contracts.is_empty() {
+                        state_composition = json!({"roots": composed, "contracts": contracts});
+                    }
+                }
+            }
+            if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 for &hash in &checked {
                     let row = &package.tables["functions"][hash];
                     let Some((domain, revision)) = native_region::static_admission(package, row)? else {
@@ -1688,7 +1689,7 @@ impl Server {
             for (hash, row) in &program.tables["contracts"] {
                 // Earlier editions do not admit typed state declarations.
                 if roots.is_none()
-                    && program.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                    && !state_declarations
                     && row["contract_kind"] != "function"
                     && program.tables["contract_rules"]
                         .values()

@@ -372,6 +372,15 @@ later in the same change set. Verification and commit admit the graph
 and publish its typed rows. Reopening an imported workspace shows the
 selected type in `structure_bindings`.
 
+`put_state_contract` also accepts logical declarations in this edition.
+Attach a structure contract with a `self` view through `put_structure`.
+Exact domain role shapes use `struct_impl_hash` to refer to a logical
+declaration, including when a predicate traverses an inline component.
+Verification checks static invariant compatibility for each contract and
+across embedded structures. The declaration and its transition rules survive
+fresh import. Native state transitions and managed regions still require
+the adopting execution model.
+
 In the Linux x86-64 System V native profile, use
 `Structure<package.Record>` in a target-specific signature and
 `record::package::Record` for source construction. The server pins

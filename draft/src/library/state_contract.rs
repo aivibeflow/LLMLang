@@ -9,6 +9,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Logical state declarations are independent of their record storage layouts.
+pub fn supports_declarations(version: &str) -> bool {
+    matches!(version, super::CALLABLE_EFFECTS_LANGUAGE_VERSION | super::EXACT_LAYOUTS_LANGUAGE_VERSION)
+}
+
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
@@ -350,7 +355,7 @@ impl Package {
         rules: &[Rule],
         dependencies: &[&super::Tables],
     ) -> Result<String> {
-        if self.manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        if !supports_declarations(&self.manifest.language_version) {
             return Err(invalid(
                 "state contracts require the callable-effects edition",
             ));
