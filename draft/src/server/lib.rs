@@ -327,6 +327,9 @@ impl Server {
                         format!("expected LLMLang {}", VERSIONS.join(" or ")),
                     ));
                 }
+                if args.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+                    return Err(ServerError::new("UnsupportedProfile", "exact layout packages support import and inspection"));
+                }
                 let package = Package::empty(Manifest {
                     language_version: args.language_version,
                     language_component_registry_digest:
@@ -444,6 +447,9 @@ impl Server {
             };
         }
         let mut workspace = self.checked_workspace(&revision)?.clone();
+        if workspace.program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+            return Err(ServerError::new("UnsupportedProfile", "exact layout packages support import and inspection"));
+        }
         let mut package = workspace.program.package();
         let changes = changes::apply(
             &mut package,
@@ -596,6 +602,13 @@ impl Server {
     }
 
     fn validate(&self, program: &Program) -> Result<Package> {
+        if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
+            && (program.selection.entry_point.is_some()
+                || ["functions", "function_signatures", "bindings", "exports"]
+                    .iter().any(|table| !program.tables[*table].is_empty()))
+        {
+            return Err(ServerError::new("UnsupportedProfile", "exact layout functions require exact type resolution"));
+        }
         let package = self.combined_package(program)?;
         changes::check_identities(&program.package(), &program.selection)?;
         self.validate_native(program, &package)?;
@@ -769,7 +782,9 @@ impl Server {
                 thread_wrappers.insert(implementation.as_str(), wrapper.name);
             }
         }
-        if local.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        if matches!(local.manifest.language_version.as_str(),
+            llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION | llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION)
+        {
             for structure in local.tables["structures"].values() {
                 let name = structure["canonical_declaration"]["name"].as_str().unwrap();
                 if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str()) {
@@ -1899,6 +1914,9 @@ impl Server {
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
         let mut workspace = self.checked_workspace(&args)?.clone();
         let program = &workspace.program;
+        if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+            return Err(ServerError::new("UnsupportedProfile", "exact layout packages support import and inspection"));
+        }
         let version = program
             .selection
             .version
@@ -2062,6 +2080,9 @@ impl Server {
             .get(&args.snapshot_id)
             .filter(|program| program.selection.version.is_some())
             .ok_or_else(|| missing("unknown committed snapshot"))?;
+        if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+            return Err(ServerError::new("UnsupportedProfile", "exact layout native builds require exact type lowering"));
+        }
         let target = match args.target.as_str() {
             "linux-x86_64" => native::LINUX_X86_64,
             _ => {
@@ -2436,7 +2457,9 @@ fn view(id: &str, workspace: &Workspace) -> Value {
         "entry_point": program.selection.entry_point,
         "resource_uri": format!("llmlang://workspace/{id}"),
     });
-    if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+    if matches!(program.manifest.language_version.as_str(),
+        llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION | llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION)
+    {
         result["structure_bindings"] = json!(program.tables["structure_bindings"].values().collect::<Vec<_>>());
     }
     if let Some(constants) = program.tables.get("constants").filter(|rows| !rows.is_empty()) {
@@ -2639,6 +2662,88 @@ mod tests {
             .permissions(fs::Permissions::from_mode(0o700))
             .tempdir()
             .unwrap()
+    }
+
+    #[test]
+    fn import_exact_structure_selection_and_reject_forged_layout() {
+        use llmlang_spg::structure::Declaration;
+        use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
+
+        let declaration: Declaration = serde_json::from_value(json!({
+            "name": "exact_abi.Socket", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "port", "type": "U16"}],
+        })).unwrap();
+        let row = exact_declaration_row(&declaration, |_| unreachable!("scalar record")).unwrap();
+        let structure = row["struct_impl_hash"].as_str().unwrap();
+        let target = TargetAbiProfile { abi: "linux-x86_64-sysv".into(), version: 1 };
+        let layout = ExactLayout::derive_record(
+            structure, &declaration, target.clone(),
+            serde_json::from_value(json!({"port": {"byte_order": "net"}})).unwrap(), |_| None,
+        ).unwrap();
+        let layout_hash = layout.layout_hash();
+        let type_hash = layout.type_hash().unwrap();
+        let version_hash = changes::version_identity("1").unwrap();
+        let binding_key = format!("{version_hash}:{}:{}:{}", declaration.name, target.abi, target.version);
+        let mut package = Package::empty(Manifest {
+            language_version: llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        for (table, key, value) in [
+            ("structures", structure.to_owned(), row.clone()),
+            ("structure_layouts", layout_hash.to_owned(), json!(layout)),
+            ("structure_types", type_hash.clone(), json!({"type_hash": type_hash, "layout_hash": layout_hash})),
+            ("structure_bindings", binding_key.clone(), json!({
+                "version_hash": version_hash, "structure_name": declaration.name,
+                "target_abi_profile": target, "type_hash": type_hash,
+            })),
+        ] {
+            package.tables.get_mut(table).unwrap().insert(key, value);
+        }
+        let binding_hash = changes::binding_identity(&package, &version_hash).unwrap();
+        package.tables.get_mut("versions").unwrap().insert(version_hash.clone(), json!({
+            "version_hash": version_hash, "version": "1", "binding_hash": binding_hash,
+        }));
+        let mut program = Program {
+            name: "exact_abi".into(),
+            selection: Selection { version: Some("1".into()), entry_point: None },
+            manifest: package.manifest,
+            tables: package.tables,
+        };
+        let source = private_state_directory();
+        let save = |program: &Program, name: &str| {
+            let path = source.path().join(name);
+            llmlang_spg::save(&path, &program.package(), SaveOptions::default()).unwrap();
+            let snapshot = snapshot_id(program).unwrap();
+            write_atomic(&path.join("package.json"), &PackageMetadata {
+                name: program.name.clone(), selection: program.selection.clone(), snapshot_id: snapshot.clone(),
+            }).unwrap();
+            (path, snapshot)
+        };
+        let (valid, snapshot) = save(&program, "valid");
+        let fresh = private_state_directory();
+        let mut server = Server::open(fresh.path()).unwrap();
+        let imported = server.call("import_package", json!({"path": valid})).unwrap();
+        assert_eq!(imported["snapshot_id"], snapshot);
+        let workspace = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        assert_eq!(workspace["structure_bindings"][0], program.tables["structure_bindings"][&binding_key]);
+        let selected = server.read_resource(&format!("llmlang://snapshot/{snapshot}/object/structure_types/{type_hash}")).unwrap();
+        assert_eq!(selected["row"]["layout_hash"], layout_hash);
+        assert!(selected["outgoing"].as_array().unwrap().iter().any(|link| {
+            link["uri"] == format!("llmlang://snapshot/{snapshot}/object/structure_layouts/{layout_hash}")
+        }));
+        let refusal = server.call("build_package", json!({"snapshot_id": snapshot, "target": "linux-x86_64"})).unwrap_err();
+        assert_eq!(refusal.code, "UnsupportedProfile");
+
+        program.tables.get_mut("structure_layouts").unwrap().get_mut(layout_hash).unwrap()
+            ["layout_descriptor"]["size"] = json!(4);
+        let (forged, forged_snapshot) = save(&program, "forged");
+        let refusal = server.call("import_package", json!({"path": forged})).unwrap_err();
+        assert!(refusal.message.contains("layout"), "{refusal}");
+        assert!(!server.state.snapshots.contains_key(&forged_snapshot));
+
+        let builtin = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin");
+        assert_eq!(server.call("import_package", json!({"path": builtin})).unwrap()["version"], "0.4.31");
     }
 
     fn builtin_sqrt_consumer(server: &mut Server, version: &str) -> Program {

@@ -354,7 +354,7 @@ pub(super) fn interface_identity(name: &str, public: &str) -> Result<String> {
     )
 }
 
-fn version_identity(version: &str) -> Result<String> {
+pub(super) fn version_identity(version: &str) -> Result<String> {
     hash("llmlang-server-version-v1", &json!({"version": version}))
 }
 
@@ -363,14 +363,16 @@ pub(super) fn binding_identity(package: &Package, version_hash: &str) -> Result<
         .values()
         .filter(|row| row["version_hash"] == version_hash)
         .collect();
-    if structure_edition(package) {
+    let exact = package.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION;
+    if structure_edition(package) || exact {
         let structures: Vec<_> = package.tables["structure_bindings"].values()
             .filter(|row| row["version_hash"] == version_hash)
             .collect();
         let native_exports: Vec<_> = package.tables["exports"].values()
             .filter(|row| row["version_hash"] == version_hash).collect();
-        if !native_exports.is_empty() {
-            return hash("llmlang-server-bindings-v5", &json!({
+        if exact || !native_exports.is_empty() {
+            let domain = if exact { "llmlang-server-bindings-v6" } else { "llmlang-server-bindings-v5" };
+            return hash(domain, &json!({
                 "bindings": rows, "structure_bindings": structures,
                 "exports": native_exports,
             }));
@@ -1626,6 +1628,18 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
         {
             return Err(invalid(format!("invalid interface identity {key}")));
         }
+    }
+    if package.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+        let version = selection.version.as_deref().ok_or_else(|| invalid("package version is required"))?;
+        let version_hash = version_identity(version)?;
+        let binding_hash = binding_identity(package, &version_hash)?;
+        let expected = json!({"version_hash": version_hash, "version": version, "binding_hash": binding_hash});
+        if package.tables["versions"].len() != 1
+            || package.tables["versions"].get(&version_hash) != Some(&expected)
+        {
+            return Err(invalid("invalid identities in versions"));
+        }
+        return Ok(());
     }
     let exports = exports(package)?;
     let structures = structure_selections(package)?;
