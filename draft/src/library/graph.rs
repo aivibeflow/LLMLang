@@ -592,7 +592,12 @@ impl Graph {
                     for hash in &body_constants {
                         references.pins.insert((Relation::Constant, "constants", hash));
                     }
-                    if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                    if self.manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION {
+                        body_records = super::structure::body_record_pins(source)?;
+                        for hash in &body_records {
+                            references.pins.insert((Relation::StructureType, "structure_types", hash));
+                        }
+                    } else if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                         body_records = super::structure::body_record_pins(source)?;
                         for hash in &body_records {
                             references.pins.insert((Relation::Structure, "structures", hash));
@@ -735,8 +740,8 @@ impl Graph {
         }
         for object in &self.objects {
             let value = match &object.row {
-                Row::Function(_) | Row::Binding(_) | Row::Export(_) => {
-                    return Err(invalid("function bodies and bindings are unavailable in the exact-layout profile"));
+                Row::Function(row) if row.c_import.is_some() => {
+                    return Err(invalid("C imports require an exact-layout foreign admission model"));
                 }
                 Row::ExactStructure(row) => {
                     let mut value = json!({"struct_impl_hash": row.struct_impl_hash, "identity_hash": row.identity_hash,

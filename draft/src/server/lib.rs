@@ -23,6 +23,7 @@ mod floating_terms;
 mod generic_arithmetic;
 mod native;
 mod native_record;
+mod native_exact_body;
 mod native_region;
 mod native_constant;
 mod native_resource;
@@ -598,10 +599,9 @@ impl Server {
     fn validate(&self, program: &Program) -> Result<Package> {
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && (program.selection.entry_point.is_some()
-                || ["functions", "function_signatures", "bindings", "exports"]
-                    .iter().any(|table| !program.tables[*table].is_empty()))
+                || !program.tables["functions"].is_empty() && !program.tables["contract_rules"].is_empty())
         {
-            return Err(ServerError::new("UnsupportedProfile", "exact layout functions require exact type resolution"));
+            return Err(ServerError::new("UnsupportedProfile", "exact layout functions require the adopting entry-point and contract model"));
         }
         let package = self.combined_package(program)?;
         changes::check_identities(&program.package(), &program.selection)?;
@@ -1119,6 +1119,9 @@ impl Server {
     }
 
     fn call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
+        if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+            return self.exact_call_rows(program, package);
+        }
         let catalogs = self.native_catalogs(program)?;
         let mut calls = obligations::from_ir(&program.package())?;
         for call in calls.values().flatten() {
@@ -1180,6 +1183,56 @@ impl Server {
             }
         }
         obligations::rows(package, &calls)
+    }
+
+    fn exact_call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
+        use llmlang_spg::{CallableKind, Relation};
+
+        let mut linked = package.clone();
+        linked.manifest.dependencies.clear();
+        let graph = Graph::from_package(&linked).map_err(validation)?;
+        for (implementation, row) in &program.tables["functions"] {
+            let signature = package.function_signature(row).map_err(validation)?;
+            let target = llmlang_spg::target_scope(row).map_err(validation)?;
+            if target != native::LINUX_X86_64 || signature.callable_kind() != CallableKind::Synchronous
+                || signature.typed["safety"] == "unsafe" || signature.typed.get("type_parameters").is_some()
+                || signature.typed["parameters"].as_array().expect("canonical parameters")
+                    .iter().any(|parameter| parameter["name"] == "self")
+            {
+                return Err(validation("exact field operations require a regular synchronous Linux x86-64 function"));
+            }
+            let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing provided contract"))?;
+            if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == contract) {
+                return Err(validation("exact-layout function proof rules require the adopting verifier"));
+            }
+            let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing exact-layout function source"))?;
+            if changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)? != *implementation {
+                return Err(validation("function source identity mismatch"));
+            }
+            native_exact_body::lower(&graph, &signature.typed, source)?;
+        }
+        let mut roots = Vec::new();
+        for binding in program.tables["bindings"].values().filter(|row| row["arch"] == "x86_64" && row["os"] == "linux") {
+            let implementation = binding["impl_hash"].as_str().expect("admitted implementation");
+            let interface = binding["interface_hash"].as_str().expect("admitted interface");
+            let name = program.tables["interfaces"][interface]["name"].as_str().expect("admitted interface name");
+            let function = graph.get("functions", &[implementation]).expect("admitted binding");
+            for (relation, node) in function.outgoing() {
+                match relation {
+                    Relation::StructureType => roots.push((node.object().storage_key.clone(), format!("{name} -> {implementation} -> body"))),
+                    Relation::Signature => {
+                        for (relation, ty) in node.outgoing() {
+                            if relation == Relation::StructureType {
+                                roots.push((ty.object().storage_key.clone(), format!("{name} -> {implementation} -> signature")));
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        graph.check_exact_type_layouts(roots.iter().map(|(pin, path)| (pin.as_str(), path.clone()))).map_err(validation)?;
+        Ok(BTreeMap::new())
     }
 
     fn backend(
@@ -2073,7 +2126,9 @@ impl Server {
             .get(&args.snapshot_id)
             .filter(|program| program.selection.version.is_some())
             .ok_or_else(|| missing("unknown committed snapshot"))?;
-        if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+        if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
+            && program.tables["bindings"].is_empty()
+        {
             return Err(ServerError::new("UnsupportedProfile", "exact layout native builds require exact type lowering"));
         }
         let target = match args.target.as_str() {
