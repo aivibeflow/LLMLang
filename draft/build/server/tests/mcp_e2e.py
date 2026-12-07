@@ -2097,6 +2097,8 @@ def exercise(executable, root):
         run_timing.scenario(check_floating_contracts, client, floating_state)
         run_timing.scenario(check_floating_calls, client)
         run_timing.scenario(check_f80, client, root)
+        from f80_words_target import check_f80_words
+        run_timing.scenario(check_f80_words, client)
         integer_state = root / "f80-integer-state"
         with server(executable, integer_state, state_store="json") as integer_client:
             run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state)

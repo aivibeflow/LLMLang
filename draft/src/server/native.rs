@@ -294,6 +294,15 @@ pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catal
         })
 }
 
+pub(super) fn f80_words_operation(name: &str) -> Option<(&'static str, &'static [&'static str])> {
+    match name {
+        "f80::sign_exponent" => Some(("sign_exponent", &["F80"])),
+        "f80::significand" => Some(("significand", &["F80"])),
+        "f80::from_words" => Some(("from_canonical_words", &["U16", "U64"])),
+        _ => None,
+    }
+}
+
 fn registered_thread_operation(name: &str) -> Option<(&'static str, usize, bool)> {
     match name {
         "thread::start_unregistered" => Some(("start_unregistered", 2, true)),
@@ -974,6 +983,20 @@ impl VisitMut for SourceCalls<'_> {
                 };
                 if let Err(error) = checked {
                     self.error.get_or_insert(error);
+                }
+                for operand in &mut call.args {
+                    self.visit_expr_mut(operand);
+                }
+                return;
+            }
+            if let Some((_, operands)) = f80_words_operation(&name) {
+                if !bitcast::supports(self.language_version) {
+                    self.error.get_or_insert_with(|| validation("F80 word access requires the fixed-width unsigned edition or later"));
+                } else if path.qself.is_some() || path.path.leading_colon.is_some()
+                    || path.path.segments.iter().any(|segment| !segment.arguments.is_empty())
+                    || !call.attrs.is_empty() || !path.attrs.is_empty() || call.args.len() != operands.len()
+                {
+                    self.error.get_or_insert_with(|| validation(format!("{name} requires {} operand(s) and no type arguments", operands.len())));
                 }
                 for operand in &mut call.args {
                     self.visit_expr_mut(operand);
@@ -2203,6 +2226,16 @@ impl VisitMut for Lower<'_> {
             }
         }
         let name = call_spelling(&callee.path);
+        if let Some((method, operands)) = f80_words_operation(&name) {
+            if !bitcast::supports(self.language_version) || call.args.len() != operands.len() {
+                self.reject("invalid F80 word operation");
+                return;
+            }
+            let method = format_ident!("{method}");
+            let args = &call.args;
+            *expr = parse_quote!(F80::#method(#args));
+            return;
+        }
         if let Some((operation, arity, _)) = registered_thread_operation(&name).filter(|_| {
             self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && !self.calls.contains_key(&name)

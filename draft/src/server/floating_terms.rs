@@ -846,9 +846,45 @@ impl Formula {
         self.encode(value.kind, result, nan)
     }
 
+    pub(super) fn f80_words(&mut self, name: &str, values: &[Term]) -> Result<Term> {
+        match (name, values) {
+            ("sign_exponent", [value]) if value.kind == Kind("F80") => {
+                Ok(Term::new(Kind("U16"), self.extract(value.bits, 78, 63)))
+            }
+            ("significand", [value]) if value.kind == Kind("F80") => {
+                let exponent = self.extract(value.bits, 77, 63);
+                let zero = self.bv(15, 0);
+                let subnormal_or_zero = self.equal(exponent, zero);
+                let zero_bit = self.bv(1, 0);
+                let one_bit = self.bv(1, 1);
+                let integer = self.ite(subnormal_or_zero, zero_bit, one_bit);
+                let fraction = self.extract(value.bits, 62, 0);
+                Ok(Term::new(Kind("U64"), self.apply(Sort::Word(64), "concat", &[integer, fraction])))
+            }
+            ("from_canonical_words", [head, significand])
+                if head.kind == Kind("U16") && significand.kind == Kind("U64") =>
+            {
+                let exponent = self.extract(head.bits, 14, 0);
+                let zero = self.bv(15, 0);
+                let subnormal_or_zero = self.equal(exponent, zero);
+                let integer = self.extract(significand.bits, 63, 63);
+                let zero_bit = self.bv(1, 0);
+                let integer_is_zero = self.equal(integer, zero_bit);
+                let canonical = self.equal(subnormal_or_zero, integer_is_zero);
+                let fraction = self.extract(significand.bits, 62, 0);
+                let bits = self.apply(Sort::Word(79), "concat", &[head.bits, fraction]);
+                let kind = Kind("F80");
+                let nan = self.bv(79, kind.canonical_nan().unwrap());
+                Ok(Term::new(kind, self.ite(canonical, bits, nan)))
+            }
+            _ => Err(invalid("F80 word operation requires F80, or U16 and U64 for construction")),
+        }
+    }
+
     pub fn predicate(&mut self, name: &str, values: &[Term]) -> Result<Term> {
         let result = match (name, values) {
             ("bits", [value]) => return self.bits(*value),
+            ("sign_exponent" | "significand", _) => return self.f80_words(name, values),
             ("abs", [value]) => return self.absolute(*value),
             ("sqrt", [value]) => return self.sqrt(*value, None),
             ("is_finite", [value]) => self.is_finite(*value)?,

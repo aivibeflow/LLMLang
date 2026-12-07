@@ -697,14 +697,18 @@ decimal literal rounds directly to `F80` to nearest, ties to even.
 
 The checked floating-point fragment supports `F80` numeric predicates
 and reports its canonical 80-bit encoding in counterexamples. The
-`bits(x)` predicate is available for formats with one unsigned
-representation word. In F80 contracts, use `sign_exponent(x)` and
-`significand(x)` to read the two unsigned canonical words. In source,
-`f80::sign_exponent(x)` returns the sign and biased exponent as `U16`,
-and `f80::significand(x)` returns the explicit integer bit and fraction
-as `U64`. Reconstruct a value with `f80::from_words(sign_exponent, significand)`.
-An integer bit that disagrees with whether the exponent is nonzero
-yields the positive canonical quiet NaN.
+`bits(x)` predicate is available for formats with an unsigned word type.
+In LLMLang `1.5.6.0.0` and later, use `f80::sign_exponent(x)` for the
+sign and exponent word (`U16`) and `f80::significand(x)` for the full
+significand (`U64`), including its explicit leading integer bit.
+Predicates use `sign_exponent(x)` and `significand(x)`.
+
+`f80::from_words(head, significand)` preserves canonical words, including
+the sign of zero and NaN payloads. The leading integer bit must be clear
+exactly when the exponent is zero. A mismatch produces the positive
+canonical quiet NaN. These operations specify numeric words independent
+of native byte or C record layout.
+
 Use `builtin::from_f64_f80(x)` to widen or `builtin::to_f64_f80(x)`
 to round to `F64`. The same naming pattern works for `f32`, `f16`,
 `e4m3fn`, and `e5m2`. Narrowing rounds once in the destination format.
