@@ -184,7 +184,7 @@ fn try_arithmetic_operand(block: &Block) -> Option<&Expr> {
     }
 }
 
-fn lower_overflow_option(source: &str) -> Result<Value> {
+pub(super) fn lower_overflow_option(source: &str) -> Result<Value> {
     fn is_arithmetic(value: &Value) -> bool {
         match value.as_array().map(Vec::as_slice) {
             Some([tag, _]) => tag == "var" || tag.as_str().and_then(rust_integer).is_some(),

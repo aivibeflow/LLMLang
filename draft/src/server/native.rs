@@ -1240,6 +1240,10 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &'a
         callable_kind: signature.callable_kind(),
         ..SourceCalls::default()
     };
+    if generic_arithmetic(package, row, &signature.typed).is_some() {
+        super::scalar_source::lower_overflow_option(source)?;
+        return Ok(calls);
+    }
     if is_syscall_wrapper(owner, row) {
         // Some ABI operand names are reserved Rust words.
         calls.names.insert("builtin::syscall".into());
@@ -2251,9 +2255,21 @@ fn lower_body(
         };
         return Ok((body, resolved));
     }
+    let signature = package.function_signature(row).map_err(validation)?;
+    if generic_arithmetic(package, row, &signature.typed).is_some() {
+        // Read after evaluating both arguments, while the caller's shared borrow is live.
+        let value: syn::Ident = syn::parse_str(signature.typed["parameters"][0]["name"]
+            .as_str().ok_or_else(|| invalid("missing FixedInteger parameter name"))?)
+            .map_err(validation)?;
+        let source = row["canonical_body"].as_str().expect("generic arithmetic source");
+        let body = super::scalar_source::compile(&super::scalar_source::lower_overflow_option(source)?)?;
+        return Ok((parse_quote!({
+            let #value = LlmlangChecked::read_value(#value);
+            core::result::Result::ok((|| -> Result<_, LlmlangError> #body)())
+        }), BTreeSet::new()));
+    }
     let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
     let mut body = prepared_body(package, row, &bindings.interfaces[row["impl_hash"].as_str().unwrap()])?;
-    let signature = package.function_signature(row).map_err(validation)?;
     let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
     let mut lower = Lower {
         calls: &calls,
@@ -2316,6 +2332,7 @@ fn mutable_callable_type(kind: &str) -> bool {
 enum ArgumentBorrow {
     Slice,
     Exclusive,
+    Shared,
 }
 
 fn borrowed_parameters(signature: &Value) -> BTreeMap<usize, ArgumentBorrow> {
@@ -2326,6 +2343,8 @@ fn borrowed_parameters(signature: &Value) -> BTreeMap<usize, ArgumentBorrow> {
                 ArgumentBorrow::Slice
             } else if kind.starts_with("MutIterator<") {
                 ArgumentBorrow::Exclusive
+            } else if kind.starts_with("FixedInteger<") {
+                ArgumentBorrow::Shared
             } else {
                 return None;
             };
@@ -2341,8 +2360,37 @@ fn adapt_arguments<'a>(
     arguments.enumerate().map(|(index, argument)| match borrowed_arguments.get(&index) {
         Some(ArgumentBorrow::Slice) => quote!(&(#argument)[..]),
         Some(ArgumentBorrow::Exclusive) => quote!(&mut (#argument)),
+        Some(ArgumentBorrow::Shared) => quote!(&(#argument)),
         None => quote!(#argument),
     })
+}
+
+fn generic_arithmetic_parameter(signature: &Value) -> Option<&str> {
+    if !signature["callable_kind"].is_null() || !signature["safety"].is_null() {
+        return None;
+    }
+    let [parameter] = signature["type_parameters"].as_array()?.as_slice() else {
+        return None;
+    };
+    let [receiver, other] = signature["parameters"].as_array()?.as_slice() else {
+        return None;
+    };
+    let parameter = parameter.as_str()?;
+    (receiver["type"] == format!("FixedInteger<{parameter}>")
+        && other["type"] == parameter
+        && signature["result"] == format!("Option<{parameter}>"))
+        .then_some(parameter)
+}
+
+fn generic_arithmetic<'a>(package: &Package, row: &Value, signature: &'a Value) -> Option<&'a str> {
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || !row["canonical_body"].as_str().is_some_and(|source| {
+            source.contains("try_arithmetic") && !uses_source_primitive(source)
+        })
+    {
+        return None;
+    }
+    generic_arithmetic_parameter(signature)
 }
 
 fn generic_library_type(
@@ -2390,6 +2438,9 @@ fn generic_library_type(
             Ok(parse_quote!(&mut impl core::iter::Iterator<Item = #element>))
         }
         ("Shared", [value]) if parameter => Ok(parse_quote!(&#value)),
+        ("FixedInteger", [element]) if parameter
+            && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
+            Ok(parse_quote!(&impl LlmlangChecked<Integer = #element>)),
         ("Callable", [input, output]) if parameter => Ok(parse_quote!(impl FnOnce(#input) -> #output)),
         ("CallableMut", [input, output]) if parameter => Ok(parse_quote!(impl FnMut(#input) -> #output)),
         _ => Err(bad_type()),
@@ -2420,6 +2471,11 @@ fn generic_variables(signature: &Value) -> Result<Vec<syn::Ident>> {
 }
 
 pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Result<()> {
+    if signature["parameters"].as_array().into_iter().flatten().any(|parameter| {
+        parameter["type"].as_str().is_some_and(|kind| kind.starts_with("FixedInteger<"))
+    }) && generic_arithmetic_parameter(signature).is_none() {
+        return Err(invalid("FixedInteger<T> requires a matching integer operand and Option<T> result"));
+    }
     let variables = generic_variables(signature)?;
     for parameter in signature["parameters"].as_array().into_iter().flatten() {
         signature_rust_type(version, &parameter["type"], true, &variables)?;
@@ -2850,7 +2906,13 @@ pub(super) fn lower(
             parameter["type"] == "MovableFiberCancelRequestRef");
         let receiver = native_record::receiver_binding(package, row)?;
         let variables = generic_variables(&signature)?;
-        let generics = (!variables.is_empty()).then(|| quote!(<#(#variables),*>));
+        let generics = if let Some(variable) = generic_arithmetic(package, row, &signature) {
+            checked_arithmetic = true;
+            let name = format_ident!("{variable}");
+            Some(quote!(<#name: LlmlangChecked<Integer = #name> + Copy>))
+        } else {
+            (!variables.is_empty()).then(|| quote!(<#(#variables),*>))
+        };
         for kind in parameters.iter().map(|parameter| &parameter["type"]).chain([&signature["result"]]) {
             requirements.managed_regions |= kind.get("managed_region").is_some();
         }

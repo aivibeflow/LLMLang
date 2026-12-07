@@ -2043,6 +2043,8 @@ def exercise(executable, root):
         run_timing.scenario(check_scalar_source, client)
         run_timing.scenario(check_total_scalar, client, executable, root)
         run_timing.scenario(check_checked_arithmetic_option, client, root)
+        from generic_checked_arithmetic import check_generic_checked_arithmetic
+        run_timing.scenario(check_generic_checked_arithmetic, client)
     with server(executable, narrowing_state, state_store="json") as client:
         run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable)
 

@@ -5,6 +5,7 @@ use core::arch::asm;
 
 trait LlmlangChecked: Sized {
     type Integer;
+    fn read_value(&self) -> Self::Integer;
     fn checked_add(&self, rhs: Self::Integer) -> Option<Self::Integer>;
     fn checked_sub(&self, rhs: Self::Integer) -> Option<Self::Integer>;
     fn checked_mul(&self, rhs: Self::Integer) -> Option<Self::Integer>;
@@ -14,6 +15,7 @@ macro_rules! llmlang_checked {
     ($($kind:ty),+) => {$(
         impl LlmlangChecked for $kind {
             type Integer = Self;
+            fn read_value(&self) -> Self { *self }
             fn checked_add(&self, rhs: Self) -> Option<Self> { <$kind>::checked_add(*self, rhs) }
             fn checked_sub(&self, rhs: Self) -> Option<Self> { <$kind>::checked_sub(*self, rhs) }
             fn checked_mul(&self, rhs: Self) -> Option<Self> { <$kind>::checked_mul(*self, rhs) }
@@ -25,6 +27,9 @@ llmlang_checked!(i8, i16, i32, i64, u8, u16, u32, u64);
 
 impl<T: LlmlangChecked> LlmlangChecked for &mut T {
     type Integer = T::Integer;
+    fn read_value(&self) -> Self::Integer {
+        (**self).read_value()
+    }
     fn checked_add(&self, rhs: Self::Integer) -> Option<Self::Integer> {
         (**self).checked_add(rhs)
     }

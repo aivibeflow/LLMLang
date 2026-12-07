@@ -100,6 +100,30 @@ The scalar verifier checks both outcomes. The native package interface
 returns the declared `Option` directly. This source form accepts a complete
 return statement, and scalar callers cannot consume an option.
 
+The generic arithmetic prototype accepts this package function signature
+and body.
+
+```text
+<T>(value: FixedInteger<T>, other: T) -> Option<T>
+{
+    return try_arithmetic(value + other);
+}
+```
+
+A native package call shares the first operand for the duration of the
+call. The accepted receiver shapes are a fixed-width integer or a mutable
+borrow of another accepted shape. The provider reads the integer through
+the shared borrow. The second operand is a value of the same integer type.
+
+The prototype driver checks the selected canonical body independently at
+all eight concrete integer widths and signedness combinations. Its
+aggregate JSON includes the exact generic implementation, specialized
+implementations, contracts, and outcomes. Run
+`draft/build/server/tests/generic_checked_arithmetic.py` with the server
+executable and `--evidence-out` to produce the evidence for the fixture.
+Pass `--provider` to check an existing stdlib snapshot. Native package
+verification does not consume this experiment's aggregate evidence.
+
 ### Fixed-width integer conversions
 
 An immutable binding converts its integer initializer to its annotated type.
