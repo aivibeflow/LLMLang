@@ -40,7 +40,7 @@ def declarations(name, width, body, provided, public_rules):
     return [{"op": "put_contract", "id": public, "rules": public_rules}, *ops]
 
 
-def check_f32_sqrt(client):
+def f32_sqrt_contracts():
     width, fraction, exponent = 32, 23, 8
     sign = 1 << (width - 1)
     infinity = ((1 << exponent) - 1) << fraction
@@ -70,13 +70,18 @@ def check_f32_sqrt(client):
         specializes(negative_nonzero_number, invalid_nan),
     ]
 
-    edition = "2.5.8.1.1"
-    workspace = client.call("create_package", {"name": f"f{width}_sqrt", "language_version": edition})
-    version = {"op": "set_version", "version": "1", "expected_version": None}
-    body = (DRAFT / f"src/server/upgrade/f{width}_sqrt.llm").read_text(encoding="utf-8").strip()
     provided = [specializes(domain, math) for domain in finite] + special
+    return provided, public_rules
+
+
+def check_f32_sqrt(client):
+    provided, public_rules = f32_sqrt_contracts()
+    edition = "2.5.8.1.1"
+    workspace = client.call("create_package", {"name": "f32_sqrt", "language_version": edition})
+    version = {"op": "set_version", "version": "1", "expected_version": None}
+    body = (DRAFT / "src/server/upgrade/f32_sqrt.llm").read_text(encoding="utf-8").strip()
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "prove-root", [
-        version, *declarations("sqrt", width, body, provided, public_rules),
+        version, *declarations("sqrt", 32, body, provided, public_rules),
     ]))
     report = client.call("verify_workspace", scope(edited))["report"]
     assert report["ok"], report
@@ -89,16 +94,16 @@ def check_f32_sqrt(client):
     assert all(row["status"] == "VERIFIED" and not row.get("primitive_assumptions") for row in checks), checks
     client.call("commit_workspace", scope(edited))
 
-    invalid = client.call("create_package", {"name": f"f{width}_sqrt_invalid", "language_version": edition})
-    wrong = body.replace(f"if bump {{ truncated + 1u{width} }} else {{ truncated }}", "truncated")
-    discarded_payload = body.replace(f"source | {quiet:#x}u{width}", f"{infinity | quiet:#x}u{width}")
+    invalid = client.call("create_package", {"name": "f32_sqrt_invalid", "language_version": edition})
+    wrong = body.replace("if bump { truncated + 1u32 } else { truncated }", "truncated")
+    discarded_payload = body.replace("source | 0x400000u32", "0x7fc00000u32")
     assert wrong != body and discarded_payload != body
     rounds_up = 0x3fc00000
     edited = client.call("apply_change_set", apply_request(invalid["workspace_id"], 0, "reject-root", [
         version,
-        *declarations("truncate", width, wrong, [specializes(f"bits(value) == {rounds_up:#x}", math)], public_rules),
-        *declarations("missing_coverage", width, body, [specializes(finite[0], math)], public_rules),
-        *declarations("erase_payload", width, discarded_payload, [special[2]], public_rules),
+        *declarations("truncate", 32, wrong, [specializes(f"bits(value) == {rounds_up:#x}", "result == sqrt(value)")], public_rules),
+        *declarations("missing_coverage", 32, body, provided[:1], public_rules),
+        *declarations("erase_payload", 32, discarded_payload, [provided[-2]], public_rules),
     ]))
     rejected = client.call("commit_workspace", scope(edited), succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected
