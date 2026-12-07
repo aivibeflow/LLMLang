@@ -453,22 +453,52 @@ impl<'a, 'b> Prover<'a, 'b> {
         values: &Environment,
         rule: &Value,
     ) -> Result<Option<Value>> {
+        let inputs = Formula::input_ids(
+            values
+                .iter()
+                .filter_map(|(name, value)| (name != "result").then_some(value.bits)),
+        );
         let guarantees = self
             .formula
             .guarded_conjuncts(guarantee)
             .unwrap_or_else(|| vec![guarantee]);
         let mut established = vec![domain];
         for guarantee in guarantees {
-            let assumptions = self.formula.and(&established);
-            if let Some(failure) =
-                self.prove(assumptions, guarantee, "body-postcondition", values, Some(rule), None)?
+            if !self.body.constraints.is_empty()
+                && self.formula.uses_only_inputs(guarantee, &inputs)
+                && self.prove_without_body(domain, guarantee)?
             {
+                established.push(guarantee);
+                continue;
+            }
+            let assumptions = self.formula.and(&established);
+            if let Some(failure) = self.prove(
+                assumptions,
+                guarantee,
+                "body-postcondition",
+                values,
+                Some(rule),
+                None,
+            )? {
                 return Ok(Some(failure));
             }
             // Each preceding guarded conjunct was proved on the same input domain.
             established.push(guarantee);
         }
         Ok(None)
+    }
+
+    fn prove_without_body(&mut self, domain: Symbol, guarantee: Symbol) -> Result<bool> {
+        let negated = self.formula.not(guarantee);
+        let query = self.formula.specialize_input_assertions([domain, negated]);
+        let deadline = self.deadline.min(Instant::now() + Duration::from_secs(2));
+        // With fewer assertions, UNSAT still proves the original goal.
+        // SAT and UNKNOWN must proceed to the full proof, which can report a model.
+        let outcome = self.solver.check(&query, &[], false, deadline)?;
+        if self.solver.stopped() && Instant::now() < self.deadline {
+            resume_solver(self.solver, self.deadline)?;
+        }
+        Ok(matches!(outcome, Outcome::Unsat(_)))
     }
 
     fn prove(

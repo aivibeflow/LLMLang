@@ -237,6 +237,7 @@ enum WordProjection {
 pub(super) struct Formula {
     declarations: Vec<(Symbol, Option<String>)>,
     terms: BTreeMap<(Sort, String), Symbol>,
+    dependencies: Vec<Vec<usize>>,
     constants: BTreeMap<Symbol, u128>,
     masks: BTreeMap<Symbol, (Symbol, u128)>,
     projections: BTreeMap<Symbol, WordProjection>,
@@ -253,6 +254,7 @@ impl Formula {
             sort,
         };
         self.declarations.push((symbol, None));
+        self.dependencies.push(Vec::new());
         symbol
     }
 
@@ -264,6 +266,13 @@ impl Formula {
             id: self.declarations.len(),
             sort,
         };
+        // Internal SMT definitions use v<N> for previously defined operands.
+        self.dependencies.push(
+            expression
+                .split(|c: char| c.is_ascii_whitespace() || c == '(' || c == ')')
+                .filter_map(|token| token.strip_prefix('v')?.parse().ok())
+                .collect(),
+        );
         self.declarations.push((symbol, Some(expression.clone())));
         self.terms.insert((sort, expression), symbol);
         symbol
@@ -272,7 +281,37 @@ impl Formula {
     pub fn specialize_assertions(&self, terms: impl IntoIterator<Item = Symbol>) -> String {
         let terms: Vec<_> = terms.into_iter().collect();
         let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();
-        self.render_assertions(&fixed, terms)
+        self.render_assertions(&fixed, terms, None)
+    }
+
+    pub fn uses_only_inputs(&self, term: Symbol, inputs: &BTreeSet<usize>) -> bool {
+        self.declaration_cone([term])
+            .iter()
+            .all(|&id| self.declarations[id].1.is_some() || inputs.contains(&id))
+    }
+
+    pub fn input_ids(inputs: impl IntoIterator<Item = Symbol>) -> BTreeSet<usize> {
+        inputs.into_iter().map(|symbol| symbol.id).collect()
+    }
+
+    pub fn specialize_input_assertions(&self, terms: [Symbol; 2]) -> String {
+        let declarations = self.declaration_cone(terms);
+        let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();
+        self.render_assertions(&fixed, terms, Some(&declarations))
+    }
+
+    fn declaration_cone(&self, terms: impl IntoIterator<Item = Symbol>) -> BTreeSet<usize> {
+        let mut pending = terms
+            .into_iter()
+            .map(|symbol| symbol.id)
+            .collect::<Vec<_>>();
+        let mut used = BTreeSet::new();
+        while let Some(id) = pending.pop() {
+            if used.insert(id) {
+                pending.extend(&self.dependencies[id]);
+            }
+        }
+        used
     }
 
     pub fn boolean_assertions(&self, terms: &[Symbol]) -> String {
@@ -444,9 +483,13 @@ impl Formula {
         &self,
         fixed: &BTreeMap<Symbol, (u128, u128)>,
         terms: impl IntoIterator<Item = Symbol>,
+        needed: Option<&BTreeSet<usize>>,
     ) -> String {
         let mut result = String::new();
         for (symbol, declaration) in &self.declarations {
+            if needed.is_some_and(|ids| !ids.contains(&symbol.id)) {
+                continue;
+            }
             let sort = symbol.sort;
             if let Some(expression) = declaration {
                 writeln!(result, "(define-fun {symbol} () {sort} {expression})").unwrap();
