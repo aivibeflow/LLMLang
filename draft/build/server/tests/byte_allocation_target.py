@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 from mcp_e2e import apply_request, local, scope
 import run_timing
+from typed_allocation_transition import check_typed_push_transition
 
 
 def publish_allocator(client):
@@ -190,6 +191,7 @@ def check_byte_allocation(client, storage):
         "snapshot_id": allocator["snapshot_id"], "target": "linux-x86_64",
     })
     check_deallocation(library["artifact"], library["exports"])
+    check_typed_push_transition()
 
 
     typed_setup = """
