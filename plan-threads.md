@@ -229,8 +229,17 @@ The stackless peer can request cancellation after the recursive fiber
 parks. The fiber exits through the same declared frames, whose
 destructors run once on its owner with its task-local errno before
 settlement. The mixed driver also covers cancellation before body entry
-and normal return after a request. Completion waits and queue switching
-remain open.
+and normal return after a request.
+
+The hosted pinned wait borrows a completion view inside the launch scope
+and shares the stackless registration and deadline protocol. The source
+fixture checks fast and forced waits on a settled stackless task and lets
+a stackless observer wait for the fiber to settle. The native fixture also
+parks the fiber on a pending stackless peer and covers deadline, forced
+yield, and simultaneous cancellation and readiness. Neither wait takes
+the target's result. The builder refuses a completion borrow at movable
+fiber entry and rejects the wait in a synchronous provider. Queue switching
+remains open.
 
 ## T13. Add worker pools and movable stackless tasks
 

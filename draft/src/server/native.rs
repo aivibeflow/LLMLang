@@ -450,12 +450,9 @@ struct SourceCalls<'a> {
     offload_names: BTreeSet<String>,
     offload_direct: BTreeSet<ResolvedCall>,
     closure_depth: usize,
-    fiber_entry: bool,
-    movable_fiber_entry: bool,
-    fiber_entry_names: BTreeSet<String>,
-    fiber_entry_direct: BTreeSet<ResolvedCall>,
-    movable_fiber_entries: BTreeSet<String>,
-    movable_fiber_direct_entries: BTreeSet<ResolvedCall>,
+    fiber_entry: Option<FiberEntryKind>,
+    fiber_entry_names: BTreeMap<String, BTreeSet<FiberEntryKind>>,
+    fiber_entry_direct: BTreeMap<ResolvedCall, BTreeSet<FiberEntryKind>>,
     ordinary_names: BTreeSet<String>,
     ordinary_direct: BTreeSet<ResolvedCall>,
     unsafe_depth: usize,
@@ -467,6 +464,13 @@ struct SourceCalls<'a> {
     language_version: &'a str,
     package: Option<&'a Package>,
     constant_package: Option<&'a Package>,
+}
+
+#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+enum FiberEntryKind {
+    Pinned,
+    PinnedCompletionBorrow,
+    Movable,
 }
 
 pub(super) fn uses_unsafe_source(source: &str) -> bool {
@@ -660,11 +664,26 @@ impl SourceCalls<'_> {
                 if let Expr::Call(call) = closure.body.as_mut() {
                     if let Expr::Path(path) = call.func.as_ref() {
                         let name = call_spelling(&path.path);
-                        if (name == "call" && call.args.len() == 2)
-                            || (name.contains("::") && call.args.is_empty())
-                        {
-                            self.fiber_entry = true;
-                            self.movable_fiber_entry = movable;
+                        let prefix = match name.as_str() {
+                            "call" => Some(2),
+                            name if name.contains("::") => Some(0),
+                            _ => None,
+                        };
+                        let entry = prefix.and_then(|prefix| match call.args.len().checked_sub(prefix) {
+                            Some(0) if movable => Some(FiberEntryKind::Movable),
+                            Some(0) => Some(FiberEntryKind::Pinned),
+                            Some(1) if !movable && matches!(call.args.last(), Some(Expr::Reference(borrow))
+                                if borrow.attrs.is_empty() && borrow.mutability.is_none()
+                                    && matches!(borrow.expr.as_ref(), Expr::Path(local)
+                                        if local.attrs.is_empty() && local.qself.is_none()
+                                            && local.path.get_ident().is_some())) =>
+                            {
+                                Some(FiberEntryKind::PinnedCompletionBorrow)
+                            }
+                            _ => None,
+                        });
+                        if let Some(entry) = entry {
+                            self.fiber_entry = Some(entry);
                             self.visit_expr_call_mut(call);
                             return;
                         }
@@ -960,6 +979,8 @@ impl VisitMut for SourceCalls<'_> {
                     | "JoinClaimError::SelfJoin"
                     | "TaskChannelReceiveOutcomeI64::Closed"
                     | "TaskChannelReceiveOutcomeI64::TimedOut"
+                    | "FiberCompletionWaitOutcome::Ready" | "FiberCompletionWaitOutcome::TimedOut"
+                    | "FiberCompletionWaitOutcome::Cancelled" | "FiberCompletionWaitOutcome::Unavailable"
             );
         if (path.qself.is_some()
             || path.path.leading_colon.is_some()
@@ -981,8 +1002,7 @@ impl VisitMut for SourceCalls<'_> {
     }
 
     fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
-        let fiber_entry = std::mem::take(&mut self.fiber_entry);
-        let movable_fiber_entry = std::mem::take(&mut self.movable_fiber_entry);
+        let fiber_entry = self.fiber_entry.take();
         if let Expr::Path(path) = call.func.as_ref() {
             let name = call_spelling(&path.path);
             if bitcast::has_type_arguments(&path.path) {
@@ -1115,11 +1135,8 @@ impl VisitMut for SourceCalls<'_> {
                         if self.unsafe_depth == 0 {
                             self.safe_direct.insert(pin.clone());
                         }
-                        if fiber_entry {
-                            self.fiber_entry_direct.insert(pin.clone());
-                            if movable_fiber_entry {
-                                self.movable_fiber_direct_entries.insert(pin.clone());
-                            }
+                        if let Some(entry) = fiber_entry {
+                            self.fiber_entry_direct.entry(pin.clone()).or_default().insert(entry);
                         } else {
                             self.ordinary_direct.insert(pin.clone());
                         }
@@ -1218,11 +1235,8 @@ impl VisitMut for SourceCalls<'_> {
                 if self.unsafe_depth == 0 {
                     self.safe_names.insert(name.clone());
                 }
-                if fiber_entry {
-                    self.fiber_entry_names.insert(name.clone());
-                    if movable_fiber_entry {
-                        self.movable_fiber_entries.insert(name.clone());
-                    }
+                if let Some(entry) = fiber_entry {
+                    self.fiber_entry_names.entry(name.clone()).or_default().insert(entry);
                 } else {
                     self.ordinary_names.insert(name.clone());
                 }
@@ -1464,13 +1478,25 @@ fn check_callable_use(
     Ok(())
 }
 
-fn check_fiber_entry_signature(signature: &llmlang_spg::FunctionSignature) -> Result<()> {
+fn check_fiber_entry_signature(
+    signature: &llmlang_spg::FunctionSignature,
+    entries: &BTreeSet<FiberEntryKind>,
+) -> Result<()> {
     let typed = &signature.typed;
-    if typed["result"] != "I64"
-        || !typed["parameters"].as_array().is_some_and(Vec::is_empty)
-        || typed.get("type_parameters").is_some()
-    {
-        return Err(validation("fiber entry requires a provider with signature () -> I64 effects(suspends)"));
+    let parameters = typed["parameters"].as_array().expect("decoded parameters");
+    for entry in entries {
+        let valid_parameters = match entry {
+            FiberEntryKind::PinnedCompletionBorrow => matches!(parameters.as_slice(), [completion]
+                if completion["type"] == "TaskCompletionRef" && !signature.is_movable_fiber()),
+            FiberEntryKind::Pinned | FiberEntryKind::Movable => parameters.is_empty(),
+        };
+        if typed["result"] != "I64" || !valid_parameters || typed.get("type_parameters").is_some() {
+            return Err(validation(match entry {
+                FiberEntryKind::PinnedCompletionBorrow =>
+                    "pinned fiber entry with a capture requires a provider with signature (completion: TaskCompletionRef) -> I64 effects(suspends)",
+                _ => "fiber entry requires a provider with signature () -> I64 effects(suspends)",
+            }));
+        }
     }
     Ok(())
 }
@@ -1631,24 +1657,26 @@ fn resolve_source(
         if source.offload_direct.contains(pin) {
             check_offload_target(&signature)?;
         }
-        if (movable || source.movable_fiber_direct_entries.contains(pin)) && !signature.is_movable_fiber() {
+        let fiber_entry = source.fiber_entry_direct.get(pin);
+        if (movable || fiber_entry.is_some_and(|entries| entries.contains(&FiberEntryKind::Movable)))
+            && !signature.is_movable_fiber()
+        {
             return Err(validation("movable fiber requires an explicitly movable direct provider"));
         }
         if source.safe_direct.contains(pin)
             && requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee) {
             return Err(validation("calls to unsafe functions require an unsafe block"));
         }
-        let fiber_entry = source.fiber_entry_direct.contains(pin);
         check_callable_use(
             source.callable_kind,
             signature.callable_kind(),
             source.awaited_direct.contains(pin),
             source.closure_direct.contains(pin),
-            fiber_entry,
+            fiber_entry.is_some(),
             source.ordinary_direct.contains(pin),
         )?;
-        if fiber_entry {
-            check_fiber_entry_signature(&signature)?;
+        if let Some(entries) = fiber_entry {
+            check_fiber_entry_signature(&signature, entries)?;
         }
         let required = package.tables["contracts"]
             .get(&pin.required_contract_hash)
@@ -1695,7 +1723,8 @@ fn resolve_source(
         if source.offload_names.contains(&source_name) {
             check_offload_target(&signature)?;
         }
-        let movable_entry = source.movable_fiber_entries.contains(&source_name);
+        let fiber_entry = source.fiber_entry_names.get(&source_name);
+        let movable_entry = fiber_entry.is_some_and(|entries| entries.contains(&FiberEntryKind::Movable));
         if (movable || movable_entry) && !signature.is_movable_fiber() {
             // These exact runtime calls use the selected context on either worker.
             // Scalar errno access never lends the slot or crosses a foreign frame.
@@ -1730,16 +1759,15 @@ fn resolve_source(
                 "{source_name} requires a synchronous C import caller"
             )));
         }
-        let fiber_entry = source.fiber_entry_names.contains(&source_name);
         check_callable_use(
             source.callable_kind, signature.callable_kind(),
             source.awaited_names.contains(&source_name),
             source.closure_names.contains(&source_name),
-            fiber_entry,
+            fiber_entry.is_some(),
             source.ordinary_names.contains(&source_name),
         )?;
-        if fiber_entry {
-            check_fiber_entry_signature(&signature)?;
+        if let Some(entries) = fiber_entry {
+            check_fiber_entry_signature(&signature, entries)?;
         }
         let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
@@ -2113,7 +2141,9 @@ impl VisitMut for Lower<'_> {
                     | "TaskChannelSendErrorCancelToken::Closed" | "TaskChannelSendErrorCancelToken::TimedOut"
                     | "TaskChannelTrySendErrorCancelToken::Full" | "TaskChannelTrySendErrorCancelToken::Closed"
                     | "TaskChannelReceiveOutcomeI64::Value" | "TaskChannelReceiveOutcomeI64::Closed"
-                    | "TaskChannelReceiveOutcomeI64::TimedOut")
+                    | "TaskChannelReceiveOutcomeI64::TimedOut"
+                    | "FiberCompletionWaitOutcome::Ready" | "FiberCompletionWaitOutcome::TimedOut"
+                    | "FiberCompletionWaitOutcome::Cancelled" | "FiberCompletionWaitOutcome::Unavailable")
         {
             *path = parse_quote!(__llmlang_local_tasks::#path);
             self.requirements.local_tasks = true;
