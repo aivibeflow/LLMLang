@@ -1210,7 +1210,9 @@ impl Server {
             if changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)? != *implementation {
                 return Err(validation("function source identity mismatch"));
             }
-            if native_region::lower_exact_static(package, &graph, row)?.is_some() {
+            if native_region::lower_exact_static(package, &graph, row)?.is_some()
+                || native_region::lower_exact_runtime(package, &graph, row, true)?.is_some()
+            {
                 continue;
             }
             let catalog = bindings.interfaces.get(implementation)

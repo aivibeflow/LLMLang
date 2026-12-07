@@ -16,14 +16,19 @@ def author(client, managed, shapes, credit):
         *migration_operations("2.0.0", shapes),
     ]))
     ids = declarations["identities"]
-    domain = managed["transfer_contract"](guarded=True)
-    for role in domain["state_signature"]["roles"]:
-        shape = "GuardedJournal" if role["name"] == "journal" else "GuardedAccount"
-        role["shape"]["struct_impl_hash"] = ids[shape]
+    domains = []
+    for guarded in (True, False):
+        domain = managed["transfer_contract"](guarded=guarded)
+        prefix = "Guarded" if guarded else ""
+        for role in domain["state_signature"]["roles"]:
+            component = "Journal" if role["name"] == "journal" else "Account"
+            role["shape"]["struct_impl_hash"] = ids[prefix + component]
+        domains.append(domain)
     contract = client.call("apply_change_set", apply_request(identifier, declarations["revision"], "logical-domain", [
-        domain, {"op": "put_contract", "id": "plain", "rules": []},
+        *domains, {"op": "put_contract", "id": "plain", "rules": []},
     ]))
     domain_hash = contract["identities"]["guarded_domain"]
+    runtime_domain = contract["identities"]["domain"]
     plain = contract["identities"]["plain"]
     configured = client.call("apply_change_set", apply_request(identifier, contract["revision"], "checked-transfer", [
         {"op": "put_function", "id": "transfer", "signature": "(amount: I64) -> Bool",
@@ -34,8 +39,17 @@ def author(client, managed, shapes, credit):
          "expected_implementation": None, "arch": "x86_64", "os": "linux"},
         {"op": "put_export", "interface": local("api"),
          "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_exact_managed_transfer"}},
+        {"op": "put_function", "id": "runtime", "provided_contract": plain, "arch": "x86_64", "os": "linux",
+         "signature": f"(source: U64, destination: U64, amount: U64, inject_failure: Bool) -> Structure<{PACKAGE}.TransferResult>",
+         "canonical_body": managed["transfer_body"](runtime_domain, ids["Ledger_type"])},
+        {"op": "put_interface", "id": "runtime_api", "name": f"{PACKAGE}.transfer_runtime", "public_contract": plain},
+        {"op": "bind", "interface": local("runtime_api"), "implementation": local("runtime"),
+         "expected_implementation": None, "arch": "x86_64", "os": "linux"},
+        {"op": "put_export", "interface": local("runtime_api"),
+         "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_exact_managed_transfer_runtime"}},
     ]))
-    return configured, {**ids, "domain": domain_hash, "transfer": configured["identities"]["transfer"]}
+    return configured, {**ids, "domain": domain_hash, "runtime_domain": runtime_domain,
+                        "transfer": configured["identities"]["transfer"]}
 
 
 def assert_pins(row, ids):
@@ -47,6 +61,9 @@ def assert_pins(row, ids):
 
 
 def check_exact_managed_transfer(executable, root):
+    from native_build_e2e import check_balance_transfer
+    from run_timing import scenario
+
     root = root / "exact-managed-transfer"
     root.mkdir()
     example = Path(__file__).resolve().parents[3] / "examples" / "0010-balance-transfer" / "managed.py"
@@ -61,6 +78,9 @@ def check_exact_managed_transfer(executable, root):
         for check in checks:
             assert check["status"] == "VERIFIED", check
             assert_pins(check, ids)
+        compatibility = proof["report"]["state_compatibility_checks"]
+        assert any(row["contract_hash"] == ids["runtime_domain"] and row["status"] == "DEFERRED"
+                   for row in compatibility), compatibility
         committed = client.call("commit_workspace", scope(authored))
 
     with server(executable, root / "exact-transfer-refusal") as client:
@@ -92,6 +112,18 @@ int main(void)
     assert(!llmlang_c_exact_managed_transfer(0));
     assert(!llmlang_c_exact_managed_transfer(101));
     assert(!llmlang_c_exact_managed_transfer(INT64_MAX));
+
+    struct TRANSFER_RESULT committed = llmlang_c_exact_managed_transfer_runtime(100, 50, 30, false);
+    assert(committed.llmlang_field_status == 0);
+    assert(committed.llmlang_field_source == 70 && committed.llmlang_field_destination == 80);
+    assert(committed.llmlang_field_entries == 1);
+    assert(committed.llmlang_field_debit == 30 && committed.llmlang_field_credit == 30);
+
+    struct TRANSFER_RESULT rolled_back = llmlang_c_exact_managed_transfer_runtime(100, 50, 30, true);
+    assert(rolled_back.llmlang_field_status == 4);
+    assert(rolled_back.llmlang_field_source == 100 && rolled_back.llmlang_field_destination == 50);
+    assert(rolled_back.llmlang_field_entries == 0);
+    assert(rolled_back.llmlang_field_debit == 0 && rolled_back.llmlang_field_credit == 0);
 }
 ''', encoding="utf-8")
     with server(executable, root / "exact-transfer-fresh") as client:
@@ -106,9 +138,14 @@ int main(void)
             built = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64",
                                                   "artifact_kind": "c_shared", "optimize": optimize})
             binary = root / f"exact-managed-transfer-O{level}"
-            with step("compiler", f"independent exact managed transfer C O{level}"):
-                subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
-                                "-include", built["header"], source, built["artifact"], "-o", binary],
-                               check=True, timeout=30)
+            cli = root / f"exact-managed-cli-O{level}"
+            compile_args = ["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
+                            "-include", built["header"], f'-DTRANSFER_RESULT=llmlang_record_{ids["TransferResult_type"]}',
+                            "-Dllmlang_c_managed_transfer=llmlang_c_exact_managed_transfer_runtime"]
+            for input_path, output_path in ((source, binary), (example.with_name("managed_cli.c"), cli)):
+                with step("compiler", f"independent {input_path.name} O{level}"):
+                    subprocess.run([*compile_args, input_path, built["artifact"], "-o", output_path],
+                                   check=True, timeout=30)
             with step("process", f"independent exact managed transfer C O{level}"):
                 subprocess.run([binary], check=True, timeout=10)
+            scenario(check_balance_transfer, cli)

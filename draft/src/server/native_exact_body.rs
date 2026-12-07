@@ -413,7 +413,9 @@ pub(super) fn check_reachable_layouts<'a>(
             .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
         reachable.add_exact_signature(&signature.typed, &format!("{path} -> signature"));
         reachable.add_exact_source(source, &format!("{path} -> body"))?;
-        if super::native_region::lower_exact_static(package, graph, row)?.is_some() {
+        if super::native_region::lower_exact_static(package, graph, row)?.is_some()
+            || super::native_region::lower_exact_runtime(package, graph, row, false)?.is_some()
+        {
             continue;
         }
         let (_, calls) = lower(graph, package, catalog, &signature.typed, source)?;
