@@ -128,7 +128,14 @@ function recordData(endpoint, row) {
 
 function recordOutput(endpoint, row) {
   if (endpoint.table !== "functions") {
-    return element("pre", jsonText(recordData(endpoint, row)), "record-output");
+    let data = recordData(endpoint, row);
+    if (prettify.checked && endpoint.table === "contracts" && inspection.record_graph) {
+      const rules = (recordGraph.incoming.get(endpointId(endpoint)) ?? [])
+        .filter(({source, relation}) => source.table === "contract_rules" && relation === "OwningContract")
+        .map(({source}) => graphRecord(source).row);
+      data = {...data, rules};
+    }
+    return element("pre", jsonText(data), "record-output");
   }
   const {canonicalBody} = row;
   const body = element("section", undefined, "record-output function-body");
