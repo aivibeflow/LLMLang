@@ -2237,6 +2237,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
     run_timing.scenario(check_syscall_file_abi, executable, Path(directory))
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory))
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory), True)
+    from exact_composed_construction_target import check_exact_composed_construction
     from exact_construction_target import check_exact_construction
     from exact_host_borrow_target import check_exact_host_borrows
     from exact_layout_target import check_exact_layouts
@@ -2248,6 +2249,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
     run_timing.scenario(check_exact_host_borrows, executable, Path(directory))
     run_timing.scenario(check_exact_state_contracts, executable, Path(directory))
     run_timing.scenario(check_exact_construction, executable, Path(directory))
+    run_timing.scenario(check_exact_composed_construction, executable, Path(directory))
     run_timing.scenario(check_managed_layout_migration, executable, executable, Path(directory))
     run_timing.scenario(check_exact_managed_transfer, executable, Path(directory))
 
