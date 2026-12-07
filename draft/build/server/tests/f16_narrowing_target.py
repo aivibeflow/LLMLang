@@ -10,6 +10,12 @@ def check_f16_narrowing(client):
     rules = [{"kind": "ensures", "predicate": "rounds_to(value, result)"}]
     version = {"op": "set_version", "version": "1", "expected_version": None}
     workspace = client.call("create_package", {"name": "f16_narrowing", "language_version": "2.5.8.1.1"})
+    retired = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "f16-narrowing-retired", [
+            version, *declare("narrow", signature, "{ builtin__from_f64_f16(value) }", rules),
+        ],
+    ), succeeds=False)
+    assert "Use libm::from_f64_f16" in retired["message"], retired
     authored = client.call("apply_change_set", apply_request(
         workspace["workspace_id"], 0, "f16-narrowing", [version, *declare("narrow", signature, source, rules)],
     ))

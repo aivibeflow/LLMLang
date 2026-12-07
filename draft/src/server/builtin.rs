@@ -115,17 +115,16 @@ pub(super) fn retired_f80_integer_conversion(name: &str) -> bool {
 
 fn floating_source_operation(name: &str) -> Option<SourceOperation> {
     let (method, suffix) = name.rsplit_once('_')?;
-    let (kind, small) = match suffix {
-        "f32" => ("f32", false),
-        "f64" => ("f64", false),
-        "f16" => ("F16", true),
-        "e4m3fn" => ("F8E4M3FN", true),
-        "e5m2" => ("F8E5M2", true),
+    let kind = match suffix {
+        "f32" => "f32",
+        "f64" => "f64",
+        "f16" => "F16",
+        "e4m3fn" => "F8E4M3FN",
+        "e5m2" => "F8E5M2",
         _ => return None,
     };
-    match (small, method) {
-        (_, "abs") | (false, "is_finite" | "is_nan") => {}
-        (true, "from_f64") if suffix == "f16" => {}
+    match (suffix, method) {
+        (_, "abs") | ("f32" | "f64", "is_finite" | "is_nan") => {}
         _ => return None,
     }
     Some(SourceOperation {

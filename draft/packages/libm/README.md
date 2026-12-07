@@ -90,7 +90,11 @@ remain deferred.
 ## F32 conversions for small formats
 
 On Linux x86-64, `from_f32_f16`, `to_f32_f16`, and `sqrt_f16`
-use F16C when the CPU and operating system enable it. The square root
+use F16C when the CPU and operating system enable it. The F32-to-F16
+provider admits the F16C proof assumption for the exact audited hardware
+body and its selected, verified `libm::from_f64_f16` fallback.
+The conversion saves and restores MXCSR and uses nearest-even, gradual
+underflow and masked exceptions inside the instruction template. The square root
 uses binary32 arithmetic between the two conversions. The LLMLang
 bodies preserve the library's NaN encodings and signed zeros. Narrowing
 and square root run with nearest-even rounding and restore MXCSR.

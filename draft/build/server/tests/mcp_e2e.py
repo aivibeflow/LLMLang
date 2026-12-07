@@ -1324,8 +1324,7 @@ def check_floating_contracts(client, state):
     for suffix, kind, operator, bound in [
         ("f16", "F16", "<", 65520), ("e4m3fn", "F8E4M3FN", "<=", 464), ("e5m2", "F8E5M2", "<", 61440),
     ]:
-        provider = "builtin" if suffix == "f16" else "libm"
-        declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ {provider}::from_f64_{suffix}(x) }}",
+        declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ libm::from_f64_{suffix}(x) }}",
                 "is_finite(result)", f"is_finite(x) and abs(x) {operator} {bound}")
         declare(f"widen_{suffix}", f"(x: {kind}) -> F32", f"{{ libm::to_f32_{suffix}(x) }}",
                 "exact(x, result)", "is_finite(x)")
@@ -1340,12 +1339,14 @@ def check_floating_contracts(client, state):
                     libm::from_bits_e4m3fn(0u8)
                 }
             }""", "is_finite(result)")
+    declare("narrow_f16_f32", "(x: F32) -> F16", "{ libm::from_f32_f16(x) }",
+            "rounds_to(x, result)")
     declare("guarded_f16", "(x: F64) -> F16",
             """{
                 if !libm::is_finite_f64(x) || libm::abs_f64(x) >= 65520.0 {
                     return libm::from_bits_f16(0u16);
                 }
-                builtin::from_f64_f16(x)
+                libm::from_f64_f16(x)
             }""", "is_finite(result)")
     declare("separate_rounding", "(a: F32, b: F32, c: F32) -> F32",
             "{ let product = a * b; product + c }", "bits(result) == 0",
@@ -1365,7 +1366,7 @@ def check_floating_contracts(client, state):
     checks = preview["report"]["floating_checks"]
     authored = set(edited["identities"].values())
     assert len([row for row in checks if row["implementation_hash"] in authored
-                and row["kind"] in {"body_conformance", "public_refinement"}]) == 56
+                and row["kind"] in {"body_conformance", "public_refinement"}]) == 58
     assert all(row["status"] == "VERIFIED" for row in checks)
     widen = next(row for row in checks if row["kind"] == "body_conformance"
                  and row["implementation_hash"] == edited["identities"]["widen_f16"])
@@ -1376,6 +1377,14 @@ def check_floating_contracts(client, state):
     assert provider["primitive_contract"]["outcome"] == {
         "kind": "source_operation", "operation": "to_f32_f16",
     }, provider
+    narrowing = next(row for row in checks if row["kind"] == "body_conformance"
+                     and row["implementation_hash"] == edited["identities"]["narrow_f16_f32"])
+    guarded_narrow, = (assumptions[identity] for identity in narrowing["primitive_assumptions"])
+    assert guarded_narrow["primitive"] == "guarded_floating_provider", guarded_narrow
+    assert guarded_narrow["primitive_contract"]["outcome"] == {
+        "kind": "source_operation", "operation": "from_f32_f16",
+    }, guarded_narrow
+    assert bindings["libm.from_f64_f16"] in guarded_narrow["primitive_contract"]["callees"], guarded_narrow
     repeated = client.call("verify_workspace", scope(edited))["report"]["report"]
     assert any(row.get("reused") for row in repeated["floating_checks"]), repeated
     assert all(bool(row.get("reused")) == (not row.get("primitive_assumptions"))
@@ -1383,7 +1392,7 @@ def check_floating_contracts(client, state):
     assert len(preview["report"]["checks"]) == 1
     committed = client.call("commit_workspace", scope(edited))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
-    assert len(built["exports"]) == 29
+    assert len(built["exports"]) == 30
 
     workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
     operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]

@@ -505,6 +505,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__push_str(value, other)\n}"),
         ("3f33cfde1f552b6f86b600a76e1d823fa50d830dc369acac038205aca3739b26",
          "{\n    builtin__to_string(value)\n}"),
+        ("22ba39e552f669798f15e0a4d901d668a6d1a0c7970bab1d8a3157fcf3418292",
+         "{\n    builtin__from_f64_f16(value)\n}"),
         ("ce2590d36cff8c32799df7e4693d752b6db1bf873006e26049b58409253047f4",
          "{\n    builtin__sockaddr_in_loopback(port)\n}"),
         ("9e0a7538d1db043ad4d11d8b559cb9659135abdbee18201ee0134e2085e07c52",
@@ -837,6 +839,7 @@ pub(super) fn rewrite_archived_balance_transfer(implementation: &str, original: 
 }
 
 const F16_WIDENING: &str = include_str!("f16_to_f64.llm");
+const F16_NARROWING: &str = include_str!("f16_from_f64.llm");
 const E4M3FN_NARROWING: &str = include_str!("e4m3fn_from_f64.llm");
 const E5M2_NARROWING: &str = include_str!("e5m2_from_f64.llm");
 const E5M2_WIDENING: &str = include_str!("e5m2_to_f64.llm");
@@ -864,8 +867,16 @@ fn rewrite_archived_small_float_widening(implementation: &str, body: String) -> 
     body.replace(call, widening.trim())
 }
 
-fn rewrite_archived_fp8_narrowing(implementation: &str, body: String) -> String {
+fn rewrite_archived_small_float_narrowing(implementation: &str, body: String) -> String {
     let (rounding, suffix, narrowing) = match implementation {
+        "40c094d16b6aebc3799c30e09a62a47fc3a06e5f6db499c6a5b511a038204c1883" =>
+            ("round_ties_even_f64", "f16", F16_NARROWING),
+        "6f56148bf509c6e92fb6ce80b32a757365be663f456110792e20b98a5fa633ee" =>
+            ("trunc_f64", "f16", F16_NARROWING),
+        "7ee87403d29124aae047a023c599e421ce5996ddccecbf18598ef510ed23724e" =>
+            ("floor_f64", "f16", F16_NARROWING),
+        "d11bf13c7e794efa5e02ffd71a957a8169ad2f38237a2272cab08da74de52d81" =>
+            ("ceil_f64", "f16", F16_NARROWING),
         "000aa874c017495c4daa20d7251ab5533e97a17abf4f7304e7c6b278b0ae10d3" =>
             ("trunc_f64", "e5m2", E5M2_NARROWING),
         "3580155303b82473462ae2b26440c27a3ab290db911ea3e2ae7bef1f0fac1708" =>
@@ -905,6 +916,8 @@ fn rewrite_archived_fp8_sqrt(implementation: &str, body: String) -> String {
 // The v9 catalog can contain the retired F32 conversion wrappers.
 fn rewrite_small_float_conversion(implementation: &str, body: String) -> String {
     let narrowing = match (implementation, body.as_str()) {
+        ("348f4b617d7f35354843886e8a6f0bf1e71c14c3c30f437e5fadf7abcc056a4a",
+         "{\n    builtin__from_f32_f16(value)\n}") => Some(F16_NARROWING),
         ("c5c665549aaea6cf0f2730fe52930db16ac1fa38a56491aed756c589eabc837e",
          "{\n    builtin__from_f32_e5m2(value)\n}") => Some(E5M2_NARROWING),
         ("310e20320daca7c7bf3b460ff9d548b59e91f2394f9e5577f930efca4221a2d7",
@@ -928,7 +941,6 @@ fn rewrite_small_float_conversion(implementation: &str, body: String) -> String 
         return body;
     }
     match direction {
-        "from" if suffix == "f16" => "{ builtin::from_f64_f16(value as F64) }".to_owned(),
         "to" if suffix == "e5m2" => format!("{{ ({}) as F32 }}", E5M2_WIDENING.trim()),
         "to" if suffix == "e4m3fn" => format!("{{ ({}) as F32 }}", E4M3FN_WIDENING.trim()),
         "to" => format!("{{ ({}) as F32 }}", F16_WIDENING.trim()),
@@ -994,7 +1006,7 @@ fn convert_functions(
             let body = rewrite_archived_balance_transfer(&old, text(&row, "canonical_body")?, body);
             let body = rewrite_archived_fp8_sqrt(&old, body);
             let body = rewrite_archived_small_float_widening(&old, body);
-            let body = rewrite_archived_fp8_narrowing(&old, body);
+            let body = rewrite_archived_small_float_narrowing(&old, body);
             let body = rewrite_archived_errno_message(&program.name, &old, text(&row, "canonical_body")?, body);
             let body = rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body));
             json!(rewrite_archived_slice_lengths(&old, text(&row, "canonical_body")?, body)?)
