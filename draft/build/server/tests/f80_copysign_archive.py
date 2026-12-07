@@ -151,18 +151,19 @@ F80_RETIRED = {"builtin.copysign_f80"} | {
     f"builtin.{direction}_{suffix}_f80" for direction in ("from", "to")
     for suffix in ("e4m3fn", "e5m2", "f16", "f32", "f64")
 }
-F80_RETAINED = "builtin.try_to_i8_f80"
+F80_RETAINED = "builtin.trap"
 
 
-def archived_integer_widenings(revision):
+def archived_integer_conversions(revision):
     unsigned = "ui" if revision == "08036374" else "u"
-    return {f"builtin.from_{family}{width}_f80"
+    return {f"builtin.{direction}_{family}{width}_f80"
+            for direction in ("from", "to", "try_to")
             for family in ("i", unsigned) for width in (8, 16, 32, 64)}
 
 
 def exercise(server, revision, directory, source):
     version, selected = ARCHIVES[revision]
-    retired = F80_RETIRED | archived_integer_widenings(revision)
+    retired = F80_RETIRED | archived_integer_conversions(revision)
     old_builtin_id, builtin = isolated(revision, "builtin", retired | {F80_RETAINED})
     assert {name for name, _, _ in exports(builtin)} == retired | {F80_RETAINED}, revision
     old_libm_id, libm = isolated(revision, "libm", selected)

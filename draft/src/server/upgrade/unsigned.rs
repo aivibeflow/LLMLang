@@ -522,6 +522,7 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
                 || super::f80_copysign::raw_wrapper(id, body)
                 || super::f80_widenings::raw_wrapper(id, body)
                 || super::f80_narrowing::raw_wrapper(id, body)
+                || super::f80_integer_narrowings::raw_wrapper(id, body)
                 || known.iter().any(|(wrapper, source)| id.as_str() == *wrapper && body == *source))
                 .then(|| id.clone())
         })

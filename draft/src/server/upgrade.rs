@@ -5,6 +5,7 @@ use super::*;
 mod f80_copysign;
 mod f80_integral;
 mod f80_narrowing;
+mod f80_integer_narrowings;
 mod f80_widenings;
 mod unsigned;
 
