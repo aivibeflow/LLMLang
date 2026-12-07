@@ -1,7 +1,15 @@
 {
     let source = bitcast::<F32, U32>(value);
-    if source & 2147483647u32 == 0u32 || source == 2139095040u32 { return value; }
-    if source > 2139095040u32 { return bitcast::<U32, F32>(2143289344u32); }
+    if source & 2147483647u32 == 0u32 || source == 2139095040u32 {
+        return value;
+    }
+    if (source & 0x7f800000u32) == 0x7f800000u32 && (source & 0x7fffffu32) != 0u32 {
+        return bitcast::<U32, F32>(source | 0x400000u32);
+    }
+    // Match the x86-64 indefinite NaN for invalid numeric inputs.
+    if (source & 0x80000000u32) != 0u32 {
+        return bitcast::<U32, F32>(0xffc00000u32);
+    }
 
     // Normalize the significand and keep the adjusted exponent unsigned.
     let exponent = (source >> 23u32) & 255u32;
