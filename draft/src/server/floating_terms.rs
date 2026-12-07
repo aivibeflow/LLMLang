@@ -765,6 +765,12 @@ impl Formula {
     }
 
     fn exact(&mut self, left: Term, right: Term) -> Result<Symbol> {
+        if left.kind.word() && right.kind == Kind("F80") {
+            return self.exact_word_f80(left, right);
+        }
+        if right.kind.word() && left.kind == Kind("F80") {
+            return self.exact_word_f80(right, left);
+        }
         let (exponent, significand) = if [left.kind.0, right.kind.0].contains(&"F80") {
             (15, 64)
         } else {
@@ -781,6 +787,25 @@ impl Formula {
         let right_sign = self.sign(right)?;
         let same_sign = self.equal(left_sign, right_sign);
         Ok(self.and(&[left_finite, right_finite, same, same_sign]))
+    }
+
+    fn exact_word_f80(&mut self, word: Term, floating: Term) -> Result<Symbol> {
+        let (exponent, significand) = Kind("F80").ieee().expect("F80 dimensions");
+        if word.kind.width()? > significand {
+            return Err(invalid("integer width exceeds the F80 precision"));
+        }
+        let integer_cast = if word.kind.signed() { "to_fp" } else { "to_fp_unsigned" };
+        // At this precision the integer conversion cannot round. Numeric equality
+        // recognizes both F80 zeros as the integer zero and rejects NaNs and infinities.
+        let sort = Sort::Float(exponent, significand);
+        let exact_value = self.rounded(
+            sort,
+            &format!("(_ {integer_cast} {exponent} {significand})"),
+            "RNE",
+            &[word.bits],
+        );
+        let floating_value = self.as_float(floating)?;
+        Ok(self.apply(Sort::Bool, "fp.eq", &[exact_value, floating_value]))
     }
 
     fn fits(&mut self, value: Term, kind: Kind) -> Result<Symbol> {
@@ -927,13 +952,16 @@ impl Formula {
     }
 
     pub fn cast_word(&mut self, kind: Kind, value: Term) -> Result<Term> {
-        if !kind.word() || !value.kind.word() || kind.signed() != value.kind.signed() {
-            return Err(invalid("word casts require matching signedness"));
+        if !kind.word() || !value.kind.word() {
+            return Err(invalid("word casts require integer operands"));
         }
         let width = kind.width()?;
         let source_width = value.kind.width()?;
+        if width != source_width && kind.signed() != value.kind.signed() {
+            return Err(invalid("width-changing word casts require matching signedness"));
+        }
         let operation = match width.cmp(&source_width) {
-            std::cmp::Ordering::Equal => return Ok(value),
+            std::cmp::Ordering::Equal => return Ok(Term { kind, ..value }),
             std::cmp::Ordering::Less => format!("(_ extract {} 0)", width - 1),
             std::cmp::Ordering::Greater => {
                 let extension = if kind.signed() { "sign_extend" } else { "zero_extend" };
