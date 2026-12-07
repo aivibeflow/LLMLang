@@ -1514,6 +1514,23 @@ fn allocation_copy_conditions(source: &str, owner: &str, input: &str) -> Result<
     ))
 }
 
+pub(super) fn buffer_proof_requirements<'a>(
+    package: &'a Package,
+    emitted: &BTreeSet<&'a str>,
+) -> BTreeSet<(&'a str, &'a str)> {
+    let rules = &package.tables["contract_rules"];
+    emitted.iter().flat_map(|&implementation| {
+        let provided = &package.tables["functions"][implementation]["provided_contract_hash"];
+        rules.values().filter(move |rule| {
+            rule["contract_hash"] == *provided && rule["kind"] == "ensures"
+                && rule["predicate"].as_str().is_some_and(|predicate| {
+                    predicate.starts_with("appends_bytes_within_capacity(")
+                        || predicate.starts_with("joins_byte_sequences(")
+                })
+        }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
+    }).collect()
+}
+
 fn allocation_copy_job(
     signature: &Value,
     implementation: &str,
@@ -1537,6 +1554,183 @@ fn allocation_copy_job(
         Err(error) if error.code == "UnsupportedProfile" => Ok(None),
         Err(error) => Err(error),
     }
+}
+
+fn byte_join_conditions(source: &str, values: &str, separator: &str) -> Result<String> {
+    use quote::ToTokens;
+    use syn::parse_quote;
+
+    if source.len() > MAX_SOURCE_BYTES || values == separator
+        || [values, separator].iter().any(|name| matches!(
+            *name, "maximum" | "capacity" | "has_previous" | "value" | "count" | "output" | "Err" | "Some" | "None"
+        ))
+    {
+        return Err(unsupported());
+    }
+    let values: syn::Ident = syn::parse_str(values).map_err(|_| unsupported())?;
+    let separator: syn::Ident = syn::parse_str(separator).map_err(|_| unsupported())?;
+    let mut body: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [_, _, _, _, _, _, Stmt::Expr(Expr::ForLoop(copy), None), _] = body.stmts.as_mut_slice()
+    else { return Err(unsupported()); };
+    let Some(Stmt::Expr(Expr::If(separate), None)) = copy.body.stmts.first_mut()
+    else { return Err(unsupported()); };
+    let Some(Stmt::Expr(Expr::If(push), None)) = separate.then_branch.stmts.first_mut()
+    else { return Err(unsupported()); };
+    let Expr::Let(binding) = push.cond.as_mut() else { return Err(unsupported()); };
+    let Expr::Call(call) = binding.expr.as_mut() else { return Err(unsupported()); };
+    let Some(byte) = call.args.iter_mut().nth(1) else { return Err(unsupported()); };
+    let byte = std::mem::replace(byte, parse_quote!(__separator_byte));
+    let expected: Block = parse_quote!({
+        let maximum: Usize = !0usize;
+        let mut capacity: Usize = 0;
+        let mut has_previous = false;
+        for value in #values {
+            if has_previous {
+                if capacity == maximum { builtin::trap(); }
+                capacity = capacity + 1;
+            }
+            let count = slice::len(value);
+            if count > maximum - capacity { builtin::trap(); }
+            capacity = capacity + count;
+            has_previous = true;
+        }
+        let mut output: Allocation<U8> = match allocation::try_values(capacity) {
+            Some(output) => output,
+            None => builtin::trap(),
+        };
+        has_previous = false;
+        for value in #values {
+            if has_previous {
+                if let Err(_) = allocation::push(&mut output, __separator_byte) { builtin::trap(); }
+            }
+            if !stdlib::append_bytes(&mut output, value) { builtin::trap(); }
+            has_previous = true;
+        }
+        allocation::into_values(output)
+    });
+    if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(unsupported());
+    }
+    let byte = if path_is(&byte, &separator.to_string()) {
+        "separator".to_owned()
+    } else if let Expr::Lit(expression) = byte {
+        let syn::Lit::Int(byte) = expression.lit else { return Err(unsupported()); };
+        if !expression.attrs.is_empty() || !matches!(byte.suffix(), "" | "u8") {
+            return Err(unsupported());
+        }
+        byte.base10_parse::<u8>().map_err(|_| unsupported())?.to_string()
+    } else {
+        return Err(unsupported());
+    };
+
+    // The prepass checks each nonnegative length addition before performing
+    // it. During construction, the remaining plan covers the current
+    // separator/segment and every later segment. The checked append frame
+    // preserves all earlier initialized bytes. These obligations quantify
+    // one arbitrary byte index by checking its negation.
+    Ok(format!(
+        "(define-fun maximum () Int 18446744073709551615)
+         (declare-const measured Int)
+         (declare-const used Int)
+         (declare-const count Int)
+         (declare-const later Int)
+         (declare-const separator Int)
+         (declare-const previous Bool)
+         (declare-const index Int)
+         (declare-fun before (Int) Int)
+         (declare-fun segment (Int) Int)
+         (define-fun width () Int (ite previous 1 0))
+         (define-fun start () Int (+ used width))
+         (define-fun limit () Int (+ start count))
+         (define-fun cap () Int (+ limit later))
+         (define-fun copied () Bool (and (<= start index) (< index limit)))
+         (define-fun separated () Bool (and previous (= used index)))
+         (define-fun actual () Int
+           (ite copied (segment (- index start)) (ite separated {byte} (before index))))
+         (define-fun expected () Int
+           (ite copied (segment (- index start)) (ite separated separator (before index))))
+         (assert (and (<= 0 measured maximum) (<= 0 used) (<= 0 count) (<= 0 later)
+                      (<= 0 separator 255)))
+         (assert (or
+           (and (or (not previous) (< measured maximum))
+                (<= count (- maximum (+ measured width)))
+                (> (+ measured width count) maximum))
+           (and (<= cap maximum)
+                (not (and (=> previous (< used cap))
+                          (<= count (- cap start))
+                          (= actual expected))))))"
+    ))
+}
+
+fn byte_join_job(
+    package: &Package,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    signature: &Value,
+    source: &str,
+    boundaries: &Boundaries<'_>,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    let (Some([values, separator]), [rule]) = (signature["parameters"].as_array().map(Vec::as_slice), rules)
+    else { return Ok(None); };
+    let (Some(values_name), Some(separator_name)) = (values["name"].as_str(), separator["name"].as_str())
+    else { return Ok(None); };
+    if values["type"] != "Sequence<ByteVec>" || separator["type"] != "U8"
+        || signature["result"] != "ByteVec" || rule["kind"] != "ensures"
+        || rule["predicate"] != format!("joins_byte_sequences({values_name}, {separator_name})")
+        || !rule["check_boundary"].is_null()
+    {
+        return Ok(None);
+    }
+    let version = &package.manifest.language_version;
+    if !["slice::len", "allocation::try_values", "allocation::push", "allocation::into_values"]
+        .into_iter().all(|op| super::native::collection_operation_is_intrinsic(op, version, catalog))
+    {
+        return Ok(None);
+    }
+
+    let Some(trap) = boundaries.rows.iter().find(|row| {
+        row["status"] == "ASSUMED" && row["primitive"] == "builtin__trap"
+            && row["primitive_contract"]["requires"] == json!([])
+            && row["primitive_contract"]["outcomes"] == json!([{"kind": "aborts_process"}])
+            && records_call_from(row, implementation)
+    }) else { return Ok(None); };
+    let Some(trap_impl) = trap["implementation_hash"].as_str() else { return Ok(None); };
+    if !boundaries.dependencies.get(implementation).is_some_and(|deps| {
+        deps.len() == 1 && deps.contains(trap_impl)
+    }) {
+        return Ok(None);
+    }
+    let Ok(copy) = super::native::interface_call("stdlib::append_bytes", catalog)
+    else { return Ok(None); };
+    let (_, copy_impl) = copy.select(super::native::LINUX_X86_64, &package.tables["functions"])?;
+    if implementation == copy_impl {
+        return Ok(None);
+    }
+    let copy_signature = package.function_signature(&package.tables["functions"][copy_impl])
+        .map_err(super::validation)?.typed;
+    let Some([owner, input]) = copy_signature["parameters"].as_array().map(Vec::as_slice)
+    else { return Ok(None); };
+    let (Some(owner), Some(input)) = (owner["name"].as_str(), input["name"].as_str())
+    else { return Ok(None); };
+    let provided = &package.tables["functions"][copy_impl]["provided_contract_hash"];
+    if provided != copy.pin.required_contract_hash.as_str() || !package.tables["contract_rules"].values().any(|rule| {
+        rule["contract_hash"] == *provided && rule["kind"] == "ensures"
+            && rule["predicate"] == format!("appends_bytes_within_capacity({owner}, {input})")
+            && rule["check_boundary"].is_null()
+    }) {
+        return Ok(None);
+    }
+    // A provider with a failed copy proof must fail independently when the
+    // verifier traverses the exact ordinary call.
+    let mut result = match byte_join_conditions(source, values_name, separator_name) {
+        Ok(query) => sequence_job(check, implementation, rule, query, None),
+        Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    result["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
+    Ok(Some(result))
 }
 
 /// Select a supported sequence proof and bind its conditions to the rule.
@@ -1602,6 +1796,13 @@ pub(super) fn job(
         }
     }
     if signature.get("type_parameters").is_none() {
+        if let (Some(source), Some(catalog)) = (row["canonical_body"].as_str(), catalog) {
+            if let Some(job) = byte_join_job(
+                package, implementation, check, rules, &signature, source, boundaries, catalog,
+            )? {
+                return Ok(Some(job));
+            }
+        }
         if !boundaries.dependencies.contains_key(implementation)
             && catalog.is_some_and(|catalog| {
                 ["slice::len", "allocation::capacity", "allocation::len", "allocation::push"]

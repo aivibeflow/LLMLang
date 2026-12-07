@@ -9,7 +9,7 @@ import tempfile
 from libc_fixtures import export, publish_package
 from mcp_e2e import apply_request, scope, server
 from run_timing import run, scenario
-from stdlib_io_packages import COPY_BYTES_BODY, copy_bytes_declarations, join_bytes_declarations
+from stdlib_io_packages import COPY_BYTES_BODY, JOIN_BYTES_BODY, copy_bytes_declarations, join_bytes_declarations
 
 
 BUILTIN = Path(__file__).resolve().parents[3] / "packages" / "builtin"
@@ -20,16 +20,27 @@ def check_byte_join(client, directory):
     stdlib = publish_package(client.call, "stdlib", {"builtin": builtin}, [
         *copy_bytes_declarations(), *join_bytes_declarations(),
     ])
-    mutant = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
-    updates = client.call("apply_change_set", apply_request(mutant["workspace_id"], 0, "wrong-byte", [
-        {"op": "set_version", "version": "mutated-copy", "expected_version": None},
-        *copy_bytes_declarations(COPY_BYTES_BODY.replace("output, *byte", "output, 0u8")),
-    ]))
-    failure = client.call("commit_workspace", scope(updates), succeeds=False)
-    assert failure["code"] == "VerificationFailed", failure
-    checks = failure["verification"]["report"]["report"]["sequence_checks"]
-    assert checks and all(check["reason"] == "a verification condition has a countermodel"
-                          for check in checks), checks
+    for version, predicate, declarations in (
+        ("wrong-byte", "appends_bytes_within_capacity", [
+            *copy_bytes_declarations(COPY_BYTES_BODY.replace("output, *byte", "output, 0u8")),
+        ]),
+        ("wrong-separator", "joins_byte_sequences", [
+            *copy_bytes_declarations(),
+            *join_bytes_declarations(JOIN_BYTES_BODY.replace("&mut output, separator", "&mut output, 0u8")),
+        ]),
+    ):
+        mutant = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
+        updates = client.call("apply_change_set", apply_request(mutant["workspace_id"], 0, version, [
+            {"op": "set_version", "version": version, "expected_version": None},
+            {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+            *declarations,
+        ]))
+        failure = client.call("commit_workspace", scope(updates), succeeds=False)
+        assert failure["code"] == "VerificationFailed", failure
+        checks = [check for check in failure["verification"]["report"]["report"]["sequence_checks"]
+                  if check["predicate"].startswith(predicate + "(")]
+        assert checks and all(check["reason"] == "a verification condition has a countermodel"
+                              for check in checks), checks
     caller = publish_package(client.call, "bytejoin", {"stdlib": stdlib}, export(
         "bytejoin.main", "(values: LaunchArgs) -> ExitStatus", r"""{
     let mut copy: Allocation<U8> = match allocation::try_values(4) {

@@ -275,12 +275,14 @@ JOIN_BYTES_BODY = """{
 }"""
 
 
-def join_bytes_declarations():
+def join_bytes_declarations(body=JOIN_BYTES_BODY):
     contract = {"local": "join_bytes_contract"}
     return [
-        {"op": "put_contract", "id": "join_bytes_contract", "rules": []},
+        {"op": "put_contract", "id": "join_bytes_contract", "rules": [{
+            "kind": "ensures", "predicate": "joins_byte_sequences(values, separator)",
+        }]},
         {"op": "put_function", "id": "join_bytes", "signature": JOIN_BYTES_SIGNATURE,
-         "canonical_body": JOIN_BYTES_BODY, "provided_contract": contract},
+         "canonical_body": body, "provided_contract": contract},
         {"op": "put_interface", "id": "join_bytes_api", "name": "stdlib.join",
          "public_contract": contract},
         {"op": "bind", "interface": {"local": "join_bytes_api"},
