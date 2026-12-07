@@ -451,6 +451,13 @@ historical intrinsic uses Rust's slice specialization, which can omit
 calls to a custom Rust `Clone` implementation on a `Copy` type when
 consumed directly from a Rust host.
 
+`stdlib::extend_from_slice` takes an exclusive `MutVector<T>` and a
+shared `CloneSequence<T>`. It reserves room for the entire input before
+calling `Clone` and appends the results in order while preserving
+the existing prefix. Rust's historical slice extension has the same
+specialization caveat as the historical conversion when called directly
+with a custom Rust `Copy` type.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 

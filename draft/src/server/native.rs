@@ -348,6 +348,8 @@ pub(super) const SLICE_SPLIT_FIRST_MUT: &str = "slice::split_first_mut";
 pub(super) const OPTION_TAKE: &str = "option::take";
 pub(super) const ITERATOR_INTO_ITER: &str = "iterator::into_iter";
 pub(super) const VALUE_CLONE: &str = "value::clone";
+pub(super) const VECTOR_RESERVE: &str = "vector::reserve";
+pub(super) const VECTOR_PUSH: &str = "vector::push";
 
 fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
@@ -358,6 +360,8 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
         ITERATOR_FROM_FN => Some(("from_fn", 1)),
         ITERATOR_INTO_ITER => Some(("into_iter", 1)),
         VALUE_CLONE => Some(("clone", 1)),
+        VECTOR_RESERVE => Some(("reserve", 2)),
+        VECTOR_PUSH => Some(("push", 2)),
         _ => None,
     }
 }
@@ -2192,6 +2196,11 @@ impl VisitMut for Lower<'_> {
             } else if name == VALUE_CLONE {
                 let value = &call.args[0];
                 *expr = parse_quote!(core::clone::Clone::clone(#value));
+            } else if matches!(name.as_str(), VECTOR_RESERVE | VECTOR_PUSH) {
+                self.requirements.requires_std = true;
+                let operation = format_ident!("{method}");
+                let args = &call.args;
+                *expr = parse_quote!(Vec::#operation(#args));
             } else {
                 let method = format_ident!("{method}");
                 let args = &call.args;
@@ -2510,7 +2519,7 @@ fn borrowed_parameters(signature: &Value) -> BTreeMap<usize, ArgumentBorrow> {
                 ArgumentBorrow::Slice
             } else if kind.starts_with("MutSequence<") {
                 ArgumentBorrow::MutableSlice
-            } else if kind.starts_with("MutIterator<") {
+            } else if kind.starts_with("MutIterator<") || kind.starts_with("MutVector<") {
                 ArgumentBorrow::Exclusive
             } else if kind.starts_with("FixedInteger<") {
                 ArgumentBorrow::Shared
@@ -2619,6 +2628,11 @@ fn generic_library_type(
             if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
         {
             Ok(parse_quote!(Vec<#element>))
+        }
+        ("MutVector", [element])
+            if parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
+        {
+            Ok(parse_quote!(&mut Vec<#element>))
         }
         ("MutSequence", [element])
             if parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>

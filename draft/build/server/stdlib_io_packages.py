@@ -317,6 +317,30 @@ def to_vec_declarations(body=TO_VEC_BODY, *, copy_only=False):
     ]
 
 
+EXTEND_FROM_SLICE_SIGNATURE = "<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit"
+EXTEND_FROM_SLICE_BODY = """{
+    vector::reserve(output, slice::len(source));
+    for element in source {
+        vector::push(output, value::clone(element));
+    }
+}"""
+
+
+def extend_from_slice_declarations(body=EXTEND_FROM_SLICE_BODY):
+    contract = {"local": "extend_from_slice_contract"}
+    return [
+        {"op": "put_contract", "id": "extend_from_slice_contract", "rules": [{
+            "kind": "ensures", "predicate": "appends_clones_in_order(output, source)",
+        }]},
+        {"op": "put_function", "id": "extend_from_slice", "signature": EXTEND_FROM_SLICE_SIGNATURE,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "extend_from_slice_api", "name": "stdlib.extend_from_slice",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "extend_from_slice_api"},
+         "implementation": {"local": "extend_from_slice"}, "expected_implementation": None},
+    ]
+
+
 NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
 NEXT_BODY = """{
     for item in value {
@@ -679,6 +703,7 @@ def operations():
         *copy_bytes_declarations(),
         *join_bytes_declarations(),
         *to_vec_declarations(),
+        *extend_from_slice_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),
     ]

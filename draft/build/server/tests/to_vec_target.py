@@ -6,7 +6,9 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from mcp_e2e import apply_request, local, scope
-from stdlib_io_packages import TO_VEC_BODY, to_vec_declarations
+from stdlib_io_packages import (
+    EXTEND_FROM_SLICE_BODY, TO_VEC_BODY, extend_from_slice_declarations, to_vec_declarations,
+)
 import run_timing
 
 
@@ -14,7 +16,7 @@ VERSION = "2.5.8.1.1"
 
 
 def check_to_vec(client, builtin_version):
-    def author(version, body, *, copy_only=False):
+    def author(version, body, *, copy_only=False, extend=None):
         workspace = client.call("create_package", {"name": "stdlib", "language_version": VERSION})
         return scope(client.call("apply_change_set", apply_request(
             workspace["workspace_id"], 0, version, [
@@ -22,6 +24,7 @@ def check_to_vec(client, builtin_version):
                 {"op": "pin_dependency", "name": "builtin", "version": builtin_version,
                  "expected_version": None},
                 *to_vec_declarations(body, copy_only=copy_only),
+                *(extend_from_slice_declarations(extend) if extend is not None else ()),
             ],
         )))
 
@@ -53,6 +56,32 @@ def check_to_vec(client, builtin_version):
     ))
     rejected = client.call("commit_workspace", duplicate, succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected
+
+    extend = author("extend-from-slice", TO_VEC_BODY, extend=EXTEND_FROM_SLICE_BODY)
+    verified = client.call("verify_workspace", extend)["report"]
+    checks = [
+        row for row in verified["report"]["sequence_checks"]
+        if row["predicate"] == "appends_clones_in_order(output, source)"
+    ]
+    assert verified["ok"] and {row["kind"] for row in checks} == {
+        "body_conformance", "public_refinement",
+    } and all(row["status"] == "VERIFIED" for row in checks), verified
+    extend_package = client.call("commit_workspace", extend)
+    for version, before, after in (
+        ("extend-overwrites-prefix", "vector::push(output, value::clone(element))",
+         "output[0] = value::clone(element)"),
+        ("extend-repeats-first", "value::clone(element)", "value::clone(&source[0])"),
+    ):
+        started = author(version, TO_VEC_BODY, extend=EXTEND_FROM_SLICE_BODY.replace(before, after))
+        rejected = client.call("commit_workspace", started, succeeds=False)
+        assert rejected["code"] == "VerificationFailed", rejected
+        checks = [
+            row for row in rejected["verification"]["report"]["report"]["sequence_checks"]
+            if row["predicate"] == "appends_clones_in_order(output, source)"
+        ]
+        assert len(checks) == 2 and all(
+            row["reason"] == "a verification condition has a countermodel" for row in checks
+        ), checks
 
     def build(name, body, *, library=package, succeeds=True):
         workspace = client.call("create_package", {"name": name, "language_version": VERSION})
@@ -116,20 +145,40 @@ def check_to_vec(client, builtin_version):
 }""", succeeds=False)
     assert affine["code"] == "BuildFailed" and "Clone" in affine["message"], affine
 
+    extends = build("extend_from_slice_probe", """{
+    let first = stdlib::to_vec([11u8, 7u8]);
+    let second = stdlib::to_vec([3u8]);
+    let original = [first, second];
+    let mut output = stdlib::to_vec(&original[..1]);
+    stdlib::extend_from_slice(output, &original[1..]);
+    stdlib::extend_from_slice(output, &original[..0]);
+    if slice::len(output) != 2 || output[0][0] != 11u8 || output[1][0] != 3u8 { return 1; }
+    output[1][0] = 9u8;
+    if original[1][0] == 3u8 { 0 } else { 2 }
+}""", library=extend_package)
+    subprocess.run([extends["artifact"]], check=True, timeout=10)
+    alias = build("extend_without_exclusive_borrow", """{
+    let mut output = stdlib::to_vec([1u8]);
+    stdlib::extend_from_slice(output, &output[..]);
+    0
+}""", library=extend_package, succeeds=False)
+    assert alias["code"] == "BuildFailed" and "E0502" in alias["message"], alias
+
     built = client.call("build_package", {
-        "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
+        "snapshot_id": extend_package["snapshot_id"], "target": "linux-x86_64",
     })
-    check_observed_clones(built["artifact"], built["exports"]["stdlib.to_vec"])
+    check_observed_clones(built["artifact"], built["exports"])
 
 
-def check_observed_clones(artifact, symbol):
+def check_observed_clones(artifact, exports):
     compiler = os.environ.get("LLMLANG_REAL_RUSTC", os.environ.get("RUSTC", "rustc"))
     with TemporaryDirectory(prefix="llmlang-clone-effects-") as directory:
         root = Path(directory)
         probe = root / "probe.rs"
         executable = root / "probe"
         probe.write_text(f"""
-use llmlang_native::{symbol} as to_vec;
+use llmlang_native::{exports["stdlib.to_vec"]} as to_vec;
+use llmlang_native::{exports["stdlib.extend_from_slice"]} as extend_from_slice;
 use std::sync::Mutex;
 
 static TRACE: Mutex<Vec<u8>> = Mutex::new(Vec::new());
@@ -147,6 +196,15 @@ fn main() {{
     assert_eq!(*TRACE.lock().unwrap(), [3, 9, 5]);
     assert_eq!(input.iter().map(|value| value.0).collect::<Vec<_>>(), [3, 9, 5]);
     assert_eq!(output.iter().map(|value| value.0).collect::<Vec<_>>(), [4, 10, 6]);
+
+    TRACE.lock().unwrap().clear();
+    let mut output = vec![Observed(23), Observed(13)];
+    extend_from_slice(&mut output, &[]);
+    assert!(TRACE.lock().unwrap().is_empty());
+    extend_from_slice(&mut output, &input);
+    assert_eq!(*TRACE.lock().unwrap(), [3, 9, 5]);
+    assert_eq!(input.iter().map(|value| value.0).collect::<Vec<_>>(), [3, 9, 5]);
+    assert_eq!(output.iter().map(|value| value.0).collect::<Vec<_>>(), [23, 13, 4, 10, 6]);
 }}
 """, encoding="utf-8")
         with run_timing.step("compiler", "rustc clone observation harness"):
