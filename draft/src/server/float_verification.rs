@@ -18,8 +18,9 @@ pub(super) struct IntegralAdmission<'a> {
 }
 
 impl IntegralAdmission<'_> {
-    pub fn required(&self) -> bool {
-        !self.providers.is_empty() || !self.calls.is_empty()
+    pub fn roots(&self) -> impl Iterator<Item = &str> {
+        self.providers.iter().map(|(provider, _)| *provider)
+            .chain(self.calls.iter().map(|(caller, _, _, _)| *caller))
     }
 
     pub fn verified(&self, report: &Value) -> bool {

@@ -1015,9 +1015,10 @@ impl Server {
         };
         let needs_existing_proofs = output.requires_state_verification
             || !managed_requirements.is_empty() || !total_requirements.is_empty()
-            || !generic_requirements.is_empty() || integral_admission.required() || requires_proof()?;
+            || !generic_requirements.is_empty() || requires_proof()?;
         let scoped_proof_roots = current_errno_requirements.iter().copied()
             .chain(buffer_requirements.iter().map(|(implementation, _)| *implementation))
+            .chain(integral_admission.roots())
             .collect::<BTreeSet<_>>();
         if needs_existing_proofs || !scoped_proof_roots.is_empty() {
             let roots = if needs_existing_proofs { &emitted } else { &scoped_proof_roots };
