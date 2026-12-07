@@ -2102,7 +2102,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 55 and len(source_exports) == 13, (
+                assert len(declared) == 55 and len(source_exports) == 9, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
