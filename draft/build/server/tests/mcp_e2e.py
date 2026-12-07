@@ -2054,6 +2054,10 @@ def exercise(executable, root):
     from solver_recovery_target import check_floating_solver_recovery
     run_timing.scenario(check_floating_solver_recovery, executable, root)
 
+    from fp8_widening_target import check_fp8_widening
+    with server(executable, root / "fp8-widening-state") as client:
+        run_timing.scenario(check_fp8_widening, client, root)
+
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:
         run_timing.scenario(check_float_bitcasts, client, root)

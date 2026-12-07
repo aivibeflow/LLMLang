@@ -866,6 +866,39 @@ impl Formula {
         Ok(Term::new(Kind("Bool"), result))
     }
 
+    pub fn widen_word(&mut self, kind: Kind, value: Term) -> Result<Term> {
+        if !kind.word() || !value.kind.word() || kind.signed() != value.kind.signed() {
+            return Err(invalid("word widening requires matching signedness"));
+        }
+        let width = kind.width()?;
+        let extension = width.checked_sub(value.kind.width()?)
+            .ok_or_else(|| invalid("word narrowing is outside the floating proof fragment"))?;
+        if extension == 0 {
+            return Ok(value);
+        }
+        let operation = if kind.signed() { "sign_extend" } else { "zero_extend" };
+        let bits = self.apply(Sort::Word(width), &format!("(_ {operation} {extension})"), &[value.bits]);
+        Ok(Term { kind, bits, observable: value.observable })
+    }
+
+    pub fn shift_word(&mut self, value: Term, left: bool, count: u32) -> Result<Term> {
+        if !value.kind.word() {
+            return Err(invalid("word shift requires an integer operand"));
+        }
+        let width = value.kind.width()?;
+        if count >= width {
+            return Err(invalid("literal shift count must be smaller than the word width"));
+        }
+        let operation = match (left, value.kind.signed()) {
+            (true, _) => "bvshl",
+            (false, true) => "bvashr",
+            (false, false) => "bvlshr",
+        };
+        let count = self.bv(width, count.into());
+        let bits = self.apply(Sort::Word(width), operation, &[value.bits, count]);
+        Ok(Term { bits, ..value })
+    }
+
     pub fn source_cast(
         &mut self,
         kind: Kind,

@@ -1563,7 +1563,10 @@ full `F80` precision when either operand is `F80`.
 The initial body fragment supports immutable locals, value-producing
 `if/else`, early return guards, short-circuit evaluation, bit
 reinterpretation, explicit small-format and `F80` numeric conversions,
-and the supported arithmetic and classification operations. The verifier
+and the supported arithmetic and classification operations. Fixed-width
+integer casts can widen a typed word to a word of the same signedness.
+Integer shifts support nonnegative literal counts smaller than the left
+operand's width. Signed right shifts extend the sign bit. The verifier
 uses each branch condition on its corresponding path. It checks
 that contracts admit inputs, the body meets provided postconditions,
 and the provided contract refines applicable public and pinned
