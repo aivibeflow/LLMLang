@@ -172,6 +172,10 @@ def filter_declarations(body=FILTER_BODY):
          "canonical_body": body, "provided_contract": contract},
         {"op": "put_interface", "id": "filter_api", "name": "stdlib.filter", "public_contract": contract},
         {"op": "bind", "interface": {"local": "filter_api"}, "implementation": {"local": "filter"},
+         "expected_implementation": None},
+    ]
+
+
 def split_declarations(body=SPLIT_BODY):
     contract = {"local": "split_contract"}
     return [
