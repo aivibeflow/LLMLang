@@ -1,7 +1,7 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.26` for LLMLang `2.5.8.1.1`.
-It defines 34 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.4.27` for LLMLang `2.5.8.1.1`.
+It defines 30 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations).
 It is the package allowed to reference compiler primitives whose names start with
 `builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)
@@ -37,6 +37,9 @@ The checked addition, subtraction, and multiplication interfaces are in
 
 `builtin` 0.4.2 removes `builtin::position`. Iterator consumers use
 [`stdlib::position_iter`](../stdlib/README.md#sequence-search).
+
+`builtin` 0.4.27 moves the four F80 integral rounding operations to
+[libm](../libm/README.md).
 
 IPv4 users import [linux_net](../linux_net/README.md) for
 `sockaddr_in_loopback` and `sockaddr_in_size`.
