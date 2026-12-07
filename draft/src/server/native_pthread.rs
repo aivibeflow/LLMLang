@@ -86,25 +86,47 @@ mod __llmlang_pthread {
         0
     }
 
-    pub unsafe fn thread_pthread_join(id: u64, output: *mut *mut c_void) -> i32 {
+    pub(super) enum JoinClaimError {
+        Missing,
+        SelfJoin,
+    }
+
+    pub(super) struct ClaimedThread {
+        handle: HostedThread<TransferPointer>,
+        same_thread: core::marker::PhantomData<std::rc::Rc<()>>,
+    }
+
+    // The caller must have the POSIX join authority for this registry ID.
+    // The mutex covers classification and ownership transfer together.
+    pub(super) unsafe fn claim_registered(id: u64) -> Result<ClaimedThread, JoinClaimError> {
         let _host_errno = HostErrno::preserve();
-        let handle = {
-            let mut threads = THREADS.lock().unwrap();
-            let Some(handle) = threads.get(&id) else {
-                return ESRCH;
-            };
-            if handle.is_current() {
-                return EDEADLK;
-            }
-            threads.remove(&id).unwrap()
+        let mut threads = THREADS.lock().unwrap();
+        let handle = threads.get(&id).ok_or(JoinClaimError::Missing)?;
+        if handle.is_current() {
+            return Err(JoinClaimError::SelfJoin);
+        }
+        let handle = threads.remove(&id).expect("registry entry under the same lock");
+        Ok(ClaimedThread { handle, same_thread: core::marker::PhantomData })
+    }
+
+    pub(super) fn wait_claimed(claim: ClaimedThread) -> Result<*mut c_void, ThreadJoinError> {
+        let _host_errno = HostErrno::preserve();
+        claim.handle.wait().map(TransferPointer::into_raw)
+    }
+
+    pub unsafe fn thread_pthread_join(id: u64, output: *mut *mut c_void) -> i32 {
+        let claim = match unsafe { claim_registered(id) } {
+            Ok(claim) => claim,
+            Err(JoinClaimError::Missing) => return ESRCH,
+            Err(JoinClaimError::SelfJoin) => return EDEADLK,
         };
-        let result = match handle.wait() {
+        let result = match wait_claimed(claim) {
             Ok(value) => value,
             Err(ThreadJoinError::SelfJoin) => return EDEADLK,
             Err(ThreadJoinError::Panicked) => return EINVAL,
         };
         if !output.is_null() {
-            unsafe { output.write(result.into_raw()) };
+            unsafe { output.write(result) };
         }
         0
     }

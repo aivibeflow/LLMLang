@@ -1,6 +1,9 @@
 [
+{"contractHash":"1970e582b51666af6e4e523a12c677a6fe67443d9b8bed875fa80bcca2655fd8","contractKind":"function"},
+{"contractHash":"49c248a72ff77b4ba03f3145f657e98c7b3c4768e1be590860212c031848725b","contractKind":"function"},
 {"contractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509","contractKind":"function"},
 {"contractHash":"af3b7977fe7046ac06c5388beb8a304c99adc9fd63708753f0d059021a25e083","contractKind":"function"},
+{"contractHash":"dd68274c677e97feefb24002279d701fffdfd5bbd332e4ba5076973980cc3017","contractKind":"function"},
 {"contractHash":"e299c22fb12394631f94858a1f95c9761eed5e2bb4c145783346a9c83ae19638","contractKind":"function"},
 {"contractHash":"eddd3fa4890dbc2145f1d9d3b0cecd6a032964baa0d118965145198e11ed4a35","contractKind":"function"}
 ]
