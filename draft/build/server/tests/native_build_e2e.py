@@ -1280,6 +1280,52 @@ def check_clone_x86_64_abi(client, executable, directory, syscall_snapshot):
                     check_executable(Path(artifact["artifact"]), Path(artifact["debug_artifact"]), freestanding=True)
                 with run_timing.step("command", f"run-clone-abi-{label}-{level}"):
                     subprocess.run([artifact["artifact"]], check=True, timeout=10)
+    run_timing.scenario(check_independent_worker, revised, directory)
+
+
+def check_independent_worker(revised_syscalls, directory):
+    # Reuse the runtime startup as compiled source. The dedicated clone
+    # continuation needs assembly because the child returns on a new stack.
+    files = read_package(Path(revised_syscalls["package_path"]))
+    assert json.loads(files["package.json"])["selection"]["version"] == CLONE_X86_64_VERSION
+    bindings = selected_exports(files)
+    functions = {row["implHash"]: row["canonicalBody"] for row in json.loads(files["functions.json"])}
+    numbers = {}
+    for name in ("mmap", "mprotect", "munmap", "futex", "getpid", "gettid", "clone", "exit"):
+        body = functions[bindings[f"syscalls.{name}"]]
+        numbers[name] = int(re.search(r"builtin::syscall[(]([0-9]+)", body)[1])
+    assert "child_tidptr, tls" in functions[bindings["syscalls.clone"]]
+
+    runtime = DRAFT / "src/server"
+    fixture = Path(__file__).with_name("fixtures") / "independent_worker.rs"
+    source = Path(directory, "independent-worker.rs")
+    source.write_text("".join([
+        "#![no_std]\n#![no_main]\n",
+        *((runtime / name).read_text() for name in (
+            "native_runtime.rs", "native_errno_start.rs", "native_start.rs", "native_thread_start.rs",
+        )),
+        *(f"const SYS_{name.upper()}: usize = {number};\n" for name, number in numbers.items()),
+        "const _: () = assert!(SYS_CLONE == LLMLANG_NATIVE_CLONE);\n",
+        "const _: () = assert!(SYS_EXIT == LLMLANG_NATIVE_THREAD_EXIT);\n",
+        fixture.read_text(),
+    ]), encoding="utf-8")
+    for level in (0, 3):
+        artifact = Path(directory, f"independent-worker-O{level}")
+        with run_timing.step("compiler", f"independent-worker-O{level}"):
+            subprocess.run([
+                os.environ["LLMLANG_REAL_RUSTC"], "--edition=2021", "--crate-name", "independent_worker",
+                "--target", "x86_64-unknown-linux-gnu", "-C", f"opt-level={level}", "-C", "panic=abort",
+                "-C", "relocation-model=static", "-C", "link-arg=-nostartfiles",
+                "-C", "link-arg=-static", "-o", artifact, source,
+            ], check=True, timeout=30)
+        with run_timing.step("command", f"inspect-independent-worker-O{level}"):
+            headers = subprocess.check_output(["readelf", "-lW", artifact], text=True)
+            assert "INTERP" not in headers and "DYNAMIC" not in headers, headers
+            symbols = subprocess.check_output(["readelf", "-sW", artifact], text=True)
+            assert re.search(r"\b_start$", symbols, re.M) and "lang_start_internal" not in symbols
+            assert "__llmlang_start_independent_worker" in symbols
+        with run_timing.step("command", f"run-independent-worker-O{level}"):
+            subprocess.run([artifact], check=True, timeout=10)
 
 
 def check_syscall_words(artifact, exports, directory):

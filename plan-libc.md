@@ -192,6 +192,29 @@ both callers preserve their own host and LLMLang errno values.
 The host-call controls also change host `errno` during creation and join
 and check that the generated adapters restore it.
 
+The independent worker probe uses a freestanding ELF at `O0` and
+`O3` with a writable alternate stack, a guard page and an initialized
+worker TLS record. It observes the process and thread identities, the
+worker's stack range and distinct errno slots for both threads. While the
+worker is held, a futex wait on its live TID times out. The parent then
+releases the worker and waits for Linux to clear the TID before unmapping
+the stack. An explicit release/acquire publication carries the worker's
+result. ELF inspection checks for the absence of an interpreter and
+dynamic segment.
+
+The [target continuation](draft/src/server/native_thread_start.rs)
+adapts the corrected Linux x86-64 `clone` ABI to a System V C entry. Linux
+changes `rsp` and FS before the child returns from the syscall, so the
+instruction path restores the entry and argument from the new stack,
+calls the entry and uses thread-only `exit`. The caller supplies aligned
+storage and keeps it live until the clear-TID wait completes. This
+boundary assumes the kernel's `CLONE_SETTLS`, parent TID store and
+clear-TID wake semantics. The probe exercises those assumptions with
+one restricted entry and fixed clone flags. Checked LLMLang worker
+admission, owning creation and join, and the independent
+`pthread_create`/`pthread_join` surface remain follow-up work.
+[Worker fixture](draft/build/server/tests/fixtures/independent_worker.rs)
+
 ## 5. Integrate the single-thread coroutine runtime
 
 **Runtime prerequisite.** [T07–T10](plan-threads.md#t07-check-suspension-and-foreign-call-boundaries) own the compiler's suspension checks, scheduler, stackless lowering, single-thread executor and cancellation semantics. Use those production entry points for this integration gate. The libc work adds a fixture that starts from synchronous `main`, drives the executor, and invokes the synchronous C exports and callbacks. A future async API exposed to C uses explicit task handles.
