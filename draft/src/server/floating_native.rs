@@ -268,9 +268,9 @@ impl<'a> Job<'a> {
             domains.push(("required", self.required_domain, &job["contract_hash"]));
         }
         for (role, term, contract_hash) in domains {
-            let query = self
-                .formula
-                .assertions(body.constraints.iter().copied().chain([term]));
+            // Domain rules mention inputs only. Constraints produced by the
+            // implementation are relevant to its proof, not domain inhabitation.
+            let query = self.formula.specialize_assertions([term]);
             match solver.check(&query, &[], false, deadline)? {
                 Outcome::Unknown(reason) => return Ok(status(self.row, "UNKNOWN", Some(&reason))),
                 Outcome::Unsat(_) => {
