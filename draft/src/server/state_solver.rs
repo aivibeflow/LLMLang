@@ -322,11 +322,24 @@ fn managed_counterexample(value: &Value, arguments: &Value) -> Result<Value> {
     }.map(|result| json!(result)).ok_or_else(|| invalid("managed publication witness is outside I64"))
 }
 
+fn managed_witness(snapshot: &Value, arguments: &Value) -> Result<Value> {
+    let fields = obj(snapshot)?.iter().map(|(field, value)| {
+        Ok((field.clone(), managed_counterexample(value, arguments)?))
+    }).collect::<Result<Map<_, _>>>()?;
+    Ok(Value::Object(fields))
+}
+
 fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) -> Result<Vec<Value>> {
     let mut script = String::new();
     let mut arguments = BTreeMap::new();
-    if let Some(range) = job.get("input_range") {
-        let input = variable(&mut script, "managed_input".into(), "I64")?;
+    let ranges = match job.get("input_ranges") {
+        Some(ranges) => list(ranges)?,
+        None => job.get("input_range").map_or(&[][..], std::slice::from_ref),
+    };
+    let range_key = if job.get("input_ranges").is_some() { "input_ranges" } else { "input_range" };
+    for (index, range) in ranges.iter().enumerate() {
+        let name = if ranges.len() == 1 { "managed_input".into() } else { format!("managed_input_{index}") };
+        let input = variable(&mut script, name, "I64")?;
         let low = constant(&range["minimum"])?;
         let high = constant(&range["maximum"])?;
         writeln!(script, "(assert (<= {low} {input} {high}))").unwrap();
@@ -346,12 +359,13 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
             "implementation_hash": job["implementation_hash"],
             "struct_impl_hash": job["struct_impl_hash"], "contract_hash": job["contract_hash"],
             "check_boundary": "transaction_commit", "role_mapping": job["role_mapping"],
-            "input_range": job["input_range"], "step": arithmetic["step"],
+            "step": arithmetic["step"],
             "writes": [field.split('.').collect::<Vec<_>>()], "arithmetic": arithmetic["value"],
         });
+        row[range_key] = job[range_key].clone();
         prove(solver, &arithmetic_script, guarantee.clone(), models, &mut row, deadline)?;
         if row["status"] == "REJECTED" {
-            row["before"] = job["before"].clone();
+            row["before"] = managed_witness(&job["before"], &row["arguments"])?;
             let operation = &arithmetic["value"];
             row["operands"] = json!({
                 "base": managed_counterexample(&operation["base"], &row["arguments"])?,
@@ -388,19 +402,14 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
             let mut row = base_result(job, rule, "managed_region_update");
             row["phase"] = json!(phase);
             row["role_mapping"] = job["role_mapping"].clone();
-            if let Some(range) = job.get("input_range") {
-                row["input_range"] = range.clone();
+            if let Some(value) = job.get(range_key) {
+                row[range_key] = value.clone();
             }
             prove(solver, &script, guarantee, models, &mut row, deadline)?;
             if row["status"] == "REJECTED" {
-                row["before"] = job["before"].clone();
+                row["before"] = managed_witness(&job["before"], &row["arguments"])?;
                 if publication_safe {
-                    let after: Map<String, Value> = obj(&job["after"])?.iter()
-                        .map(|(field, value)| {
-                            Ok((field.clone(), managed_counterexample(value, &row["arguments"])?))
-                        })
-                        .collect::<Result<_>>()?;
-                    row["after"] = Value::Object(after);
+                    row["after"] = managed_witness(&job["after"], &row["arguments"])?;
                 }
             }
             evidence.push(row);
