@@ -83,6 +83,48 @@ def author(client, builtin, libc):
                 None => false,
             }
         }"""), *bind("completion_case"),
+        function("pending_stackless_child", "async () -> I64", """{
+            builtin::task_sleep_for(4294967295u32).await;
+            -1i64
+        }"""), *bind("pending_stackless_child"),
+        function("wait_for_child", "(completion: TaskCompletionRef) -> I64 effects(suspends)", """{
+            if builtin::task_fiber_wait_completion_for(completion, 0u32, false)
+                != FiberCompletionWaitOutcome::TimedOut { return -1i64; }
+            if builtin::task_fiber_wait_completion_for(completion, 5000u32, false)
+                == FiberCompletionWaitOutcome::Ready && builtin::task_completion_is_ready(completion) {
+                61i64
+            } else { -2i64 }
+        }"""), *bind("wait_for_child"),
+        function("cancel_stackless_child", "async (child: MovableChildI64Ref) -> I64", """{
+            let completion = builtin::task_movable_child_completion(child);
+            if builtin::task_completion_is_ready(&completion) || !builtin::task_cancel_movable_child_i64(child) {
+                return -1i64;
+            }
+            43i64
+        }"""), *bind("cancel_stackless_child"),
+        function("run_wait_for_child", "(child: MovableChildI64Mut) -> I64", """{
+            let view = builtin::task_movable_child_completion(child);
+            match builtin::task_run_fiber_pair_i64(
+                || pinned_fiber::wait_for_child(&view), pinned_fiber::cancel_stackless_child(child)) {
+                Some(pair) if pair.first == 61i64 && pair.second == 43i64 => (),
+                _ => return -1i64,
+            };
+            match builtin::task_take_movable_result_i64(child) {
+                Ok(Some(None)) => 41i64,
+                _ => -2i64,
+            }
+        }"""), *bind("run_wait_for_child"),
+        function("cross_executor_completion_case", "() -> Bool", """{
+            builtin::task_run_movable_scope_i64(|scope| {
+                let mut child = match builtin::task_submit_movable_child_i64(scope, pinned_fiber::pending_stackless_child()) {
+                    Some(child) => child,
+                    None => return -1i64,
+                };
+                let result = builtin::thread_run_scoped_i64(|| pinned_fiber::run_wait_for_child(&mut child), || {});
+                builtin::task_cancel_movable_child_i64(&child);
+                match result { Ok(value) => value, Err(_) => -2i64 }
+            }) == Some(41i64)
+        }"""), *bind("cross_executor_completion_case"),
         function("optional", "(value: Option<I64>) -> Option<I64> effects(suspends)", """{
             let present = match value { Some(present) => present, None => return None };
             Some(present + 1i64)
@@ -283,6 +325,7 @@ def author(client, builtin, libc):
             }
             libc::errno_set(75i32);
             if !pinned_fiber::completion_case() || libc::errno_get() != 75i32 { return 12; }
+            if !pinned_fiber::cross_executor_completion_case() || libc::errno_get() != 75i32 { return 13; }
             match builtin::task_run_fiber_pair_i64(|| pinned_fiber::entry(), pinned_fiber::peer()) {
                 Some(pair) if pair.first == 19i64 && pair.second == 23i64
                     && libc::errno_get() == 75i32 => {},

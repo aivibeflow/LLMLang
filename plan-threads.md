@@ -248,6 +248,12 @@ the target's result. The builder refuses a completion borrow at movable
 fiber entry and rejects the wait in a synchronous provider. Queue switching
 remains open.
 
+A separate source case waits from a pinned fiber on a pending stackless
+child in a movable scope. The fiber runs on a scoped OS thread. Its local
+stackless peer cancels the target while the fiber is parked, and the fiber
+observes terminal readiness across the executor boundary. The original
+child handle still claims the cancelled outcome.
+
 ## T13. Add worker pools and movable stackless tasks
 
 **Implement.** Build a pool over T06 and the T08 scheduler, with synchronized queue handoff, admission closure, graceful drain and cancel-and-join shutdown. Define placement and switch failure without moving the current context on failure. Allow only eligible live state to move. Build a separate blocking pool adapter that captures the C result and its applicable errno on the worker before publishing the result. Capture and carry the initiating task and scope plus the invocation identity with the submitted work and completion. Keep that attribution separate from the blocking worker's own TLS and active task. Apply the caller-facing error contract in the originating task. Implement the core LLMLang library primitives used by acceptance programs, including mutex and condition with predicate rechecking, bounded channels, semaphore, monotonic timers, and serialized executor. Define cancel and close behavior for pending operations and expose ownership of any undelivered message.
