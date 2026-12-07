@@ -962,12 +962,16 @@ frames admit scalar parameters and results, scalar locals and calls to
 explicitly movable direct providers. A frame can also call a directly
 bound `safe (value: I64) -> I64` provider whose whole body
 returns its parameter as `{ return value; }`.
-An unlabeled nested block of the form `{ let borrowed = &value; *borrowed }` may read
-an existing scalar through a shared reference. A mutable reference in
-`{ let borrowed = &mut value; *borrowed = replacement; *borrowed }`
-can write one scalar literal or copy one scalar local. Both forms work
-before suspension and after resumption. Each reference stays inside the
-call-free block, and only the copied scalar value leaves it.
+Within the scalar profile, a shared reference to a local can be read with
+`*borrowed`. An exclusive reference can also assign through `*borrowed`.
+The checker follows these uses across statements and nested blocks. Both
+arms of an `if` start with the state after its condition. A use after the
+join requires that neither arm has crossed a potential suspension. This
+lets a reference have its last use before a park even when the binding
+remains in scope. Calls and compound assignments conservatively end the
+availability of existing borrows. References cannot escape through a
+result, alias, or argument. Resource owners, borrowed descriptors, and
+offload receipts keep their separate restrictions.
 `builtin::task_fiber_switch_worker()`
 hands the same stack to the shared movable-task dispatcher. The stack
 resumes on one validated destination OS thread, and the checkpoint

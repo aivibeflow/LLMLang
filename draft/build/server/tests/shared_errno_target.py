@@ -335,6 +335,12 @@ def author_checked_movable_offload(client, packages, archive):
             builtin::task_fiber_offload_libc_i64(move || checked_movable_offload::delegate(libc::errno_get()));
             0i64
         }""", "task offload requires a zero-argument move closure making one direct call"),
+        ("captured-scalar-borrow", """{
+            let scalar = 0i32;
+            let borrowed = &scalar;
+            builtin::task_fiber_offload_libc_i64(move || checked_movable_offload::delegate(borrowed));
+            0i64
+        }""", "movable fiber frames require scalar locals and direct calls"),
         ("returned-borrow", """{
             match stdlib::io::stdin() {
                 Ok(owner) => {

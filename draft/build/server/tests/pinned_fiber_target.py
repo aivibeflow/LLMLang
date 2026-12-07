@@ -141,9 +141,14 @@ def author(client, builtin, libc):
                     && builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_switch_worker() && !builtin::task_fiber_wait_cancel()
                     && !builtin::task_fiber_cancel_current() {
-                    let copied = {
-                        let borrowed = &value;
-                        *borrowed
+                    let destination_view = &value;
+                    let copied = if positive {
+                        if !builtin::task_fiber_yield() { return -103i64; }
+                        value
+                    } else {
+                        let first = *destination_view;
+                        let second = *destination_view;
+                        first + second - value
                     };
                     let copied = pinned_fiber::i64_identity(copied);
                     if !builtin::task_fiber_return_worker() || !builtin::task_fiber_yield()
@@ -151,11 +156,12 @@ def author(client, builtin, libc):
                         return -102i64;
                     }
                     let mut restored = 0i64;
-                    let copied = {
-                        let borrowed = &mut restored;
-                        *borrowed = copied;
-                        *borrowed
-                    };
+                    let restored_view = &mut restored;
+                    *restored_view = copied;
+                    let original = *restored_view;
+                    *restored_view = original + 1i64;
+                    let copied = *restored_view - 1i64;
+                    if !builtin::task_fiber_yield() { return -104i64; }
                     if positive { copied } else { -copied }
                 } else {
                     -100i64
@@ -390,6 +396,15 @@ def author(client, builtin, libc):
                 *borrowed
             };
             value
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-live-after-branch-join", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let borrowed = &input;
+            if input > 0i64 { builtin::task_fiber_yield(); }
+            *borrowed
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("borrow-argument", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let borrowed = &input;
+            pinned_fiber::i64_identity(borrowed)
         }""", "movable fiber frames require scalar locals and direct calls"),
         ("mutable-borrow-block-call", "(input: I64) -> I64 effects(suspends, movable)", """{
             let mut value = input;

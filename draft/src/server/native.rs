@@ -1337,43 +1337,12 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         }
     }
 
-    fn dereferences_local(expr: &Expr, name: &syn::Ident) -> bool {
-        matches!(expr, Expr::Unary(read)
-            if matches!(read.op, syn::UnOp::Deref(_)) && read.attrs.is_empty()
-                && bare_local(&read.expr) == Some(name))
-    }
-
-    fn scoped_scalar_access(block: &syn::ExprBlock, scalar_local: impl Fn(&syn::Ident) -> bool) -> bool {
-        let [syn::Stmt::Local(local), rest @ ..] = block.block.stmts.as_slice() else {
-            return false;
-        };
-        let (syn::Pat::Ident(binding), Some(init)) = (&local.pat, &local.init) else {
-            return false;
-        };
-        let Expr::Reference(borrow) = init.expr.as_ref() else {
-            return false;
-        };
-        if !block.attrs.is_empty() || block.label.is_some() || !local.attrs.is_empty()
-            || init.diverge.is_some() || !binding.attrs.is_empty() || binding.by_ref.is_some()
-            || binding.mutability.is_some() || binding.subpat.is_some()
-            || !borrow.attrs.is_empty() || !bare_local(&borrow.expr).is_some_and(&scalar_local)
-            || !scalar_local(&binding.ident)
-        {
-            return false;
-        }
-        let name = &binding.ident;
-        match (borrow.mutability.is_some(), rest) {
-            (false, [syn::Stmt::Expr(read, None)]) => dereferences_local(read, name),
-            (true, [syn::Stmt::Expr(Expr::Assign(write), Some(_)), syn::Stmt::Expr(read, None)]) => {
-                let scalar_value = match write.right.as_ref() {
-                    Expr::Lit(literal) => literal.attrs.is_empty()
-                        && matches!(literal.lit, syn::Lit::Int(_) | syn::Lit::Bool(_)),
-                    other => bare_local(other).is_some_and(|local| local != name && scalar_local(local)),
-                };
-                write.attrs.is_empty() && dereferences_local(&write.left, name)
-                    && scalar_value && dereferences_local(read, name)
+    fn dereferenced_local(expr: &Expr) -> Option<&syn::Ident> {
+        match expr {
+            Expr::Unary(read) if matches!(read.op, syn::UnOp::Deref(_)) && read.attrs.is_empty() => {
+                bare_local(&read.expr)
             }
-            _ => false,
+            _ => None,
         }
     }
 
@@ -1390,7 +1359,8 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
     fn local_pattern(pattern: &syn::Pat) -> Option<&syn::Ident> {
         match pattern {
             syn::Pat::Ident(ident)
-                if ident.subpat.is_none() && ident.by_ref.is_none() && ident.mutability.is_none() =>
+                if ident.attrs.is_empty() && ident.subpat.is_none()
+                    && ident.by_ref.is_none() && ident.mutability.is_none() =>
             {
                 Some(&ident.ident)
             }
@@ -1412,8 +1382,16 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         }
     }
 
+    #[derive(Clone)]
+    struct Borrow {
+        name: syn::Ident,
+        exclusive: bool,
+        crossed_call: bool,
+    }
+
     struct Scalars {
         valid: bool,
+        borrows: Vec<Borrow>,
         receipt_bindings: Vec<syn::Ident>,
         owners: Vec<syn::Ident>,
         borrowed_descriptors: Vec<syn::Ident>,
@@ -1422,6 +1400,20 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
     impl Scalars {
         fn protected_local(&self, name: &syn::Ident) -> bool {
             self.owners.contains(name) || self.borrowed_descriptors.contains(name)
+        }
+
+        fn borrow(&self, name: &syn::Ident) -> Option<&Borrow> {
+            self.borrows.iter().find(|borrow| &borrow.name == name)
+        }
+
+        fn scalar_place(&self, name: &syn::Ident) -> bool {
+            !self.protected_local(name) && !self.receipt_bindings.contains(name) && self.borrow(name).is_none()
+        }
+
+        fn suspension_boundary(&mut self) {
+            for borrow in &mut self.borrows {
+                borrow.crossed_call = true;
+            }
         }
 
         fn descriptor_owner<'a>(&self, expression: &'a Expr) -> Option<&'a syn::Ident> {
@@ -1440,17 +1432,34 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
     impl VisitMut for Scalars {
         fn visit_block_mut(&mut self, block: &mut syn::Block) {
             let outer_descriptors = self.borrowed_descriptors.len();
+            let outer_borrows = self.borrows.len();
             visit_mut::visit_block_mut(self, block);
+            self.borrows.truncate(outer_borrows);
             self.borrowed_descriptors.truncate(outer_descriptors);
         }
 
         fn visit_local_mut(&mut self, local: &mut syn::Local) {
             if let Some(init) = &local.init {
                 if init.diverge.is_none() && self.descriptor_owner(&init.expr).is_some() {
-                    if let Some(name) = local_pattern(&local.pat).filter(|name| !self.protected_local(name)) {
+                    if let Some(name) = local_pattern(&local.pat).filter(|name| self.scalar_place(name)) {
                         self.borrowed_descriptors.push(name.clone());
                     } else {
                         self.valid = false;
+                    }
+                    return;
+                }
+                if let Expr::Reference(reference) = init.expr.as_ref() {
+                    let name = local_pattern(&local.pat).filter(|name| self.scalar_place(name));
+                    let place = bare_local(&reference.expr).filter(|name| self.scalar_place(name));
+                    match (name, place) {
+                        (Some(name), Some(place)) if name != place && init.diverge.is_none()
+                            && local.attrs.is_empty() && reference.attrs.is_empty() =>
+                        {
+                            self.borrows.push(Borrow {
+                                name: name.clone(), exclusive: reference.mutability.is_some(), crossed_call: false,
+                            });
+                        }
+                        _ => self.valid = false,
                     }
                     return;
                 }
@@ -1458,15 +1467,33 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
             visit_mut::visit_local_mut(self, local);
         }
 
+        fn visit_expr_if_mut(&mut self, expr: &mut syn::ExprIf) {
+            self.visit_expr_mut(&mut expr.cond);
+            let entry = self.borrows.clone();
+            self.visit_block_mut(&mut expr.then_branch);
+            let then = std::mem::replace(&mut self.borrows, entry);
+            if let Some((_, branch)) = &mut expr.else_branch {
+                self.visit_expr_mut(branch);
+            }
+            for (borrow, then_borrow) in self.borrows.iter_mut().zip(then) {
+                borrow.crossed_call |= then_borrow.crossed_call;
+            }
+        }
+
         fn visit_expr_mut(&mut self, expr: &mut Expr) {
             match expr {
-                // The reference is live only inside this call-free block. The
-                // fiber cannot park until after the reference has been consumed.
-                Expr::Block(block) if scoped_scalar_access(block, |name|
-                    !self.protected_local(name) && !self.receipt_bindings.contains(name)) => return,
                 Expr::Call(call) if offload_call(call) => {
                     // The binding resolver checks the exact wrapper and the move
                     // closure's concrete scalar provider and arguments.
+                    if let Some(Expr::Closure(closure)) = call.args.first() {
+                        if let Expr::Call(entry) = closure.body.as_ref() {
+                            self.valid &= entry.args.iter().all(|arg| match arg {
+                                Expr::Path(path) => path.path.get_ident().is_none_or(|name| self.borrow(name).is_none()),
+                                _ => true,
+                            });
+                        }
+                    }
+                    self.suspension_boundary();
                     return;
                 }
                 Expr::Match(receipt) if matches!(receipt.expr.as_ref(), Expr::Call(call) if offload_call(call)) => {
@@ -1474,7 +1501,8 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                     for arm in &mut receipt.arms {
                         let outer_bindings = self.receipt_bindings.len();
                         self.valid &= receipt_arm(&arm.pat, &mut self.receipt_bindings);
-                        self.valid &= self.receipt_bindings[outer_bindings..].iter().all(|name| !self.protected_local(name));
+                        self.valid &= self.receipt_bindings[outer_bindings..].iter().all(|name|
+                            !self.protected_local(name) && self.borrow(name).is_none());
                         if let Some((_, guard)) = &mut arm.guard {
                             self.visit_expr_mut(guard);
                         }
@@ -1486,11 +1514,12 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                 Expr::Match(resource) if matches!(resource.expr.as_ref(), Expr::Call(call)
                     if calls(call, "stdlib::io::stdin") && call.args.is_empty()) =>
                 {
+                    self.suspension_boundary();
                     for arm in &mut resource.arms {
                         let outer_owners = self.owners.len();
                         match &arm.pat {
                             syn::Pat::TupleStruct(ok) if ok.path.is_ident("Ok") && ok.elems.len() == 1 => {
-                                if let Some(owner) = local_pattern(&ok.elems[0]).filter(|name| !self.protected_local(name)) {
+                                if let Some(owner) = local_pattern(&ok.elems[0]).filter(|name| self.scalar_place(name)) {
                                     self.owners.push(owner.clone());
                                 } else {
                                     self.valid = false;
@@ -1521,14 +1550,32 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                         self.valid = false;
                         return;
                     }
+                    // Treat a call as a boundary even while checking arguments.
+                    self.suspension_boundary();
                     for argument in call.args.iter_mut().skip(if exact { 2 } else { 0 }) {
                         self.visit_expr_mut(argument);
                     }
                     return;
                 }
+                Expr::Assign(assign) => {
+                    self.visit_expr_mut(&mut assign.right);
+                    self.valid &= dereferenced_local(&assign.left).and_then(|name| self.borrow(name))
+                        .is_some_and(|borrow| borrow.exclusive && !borrow.crossed_call);
+                    return;
+                }
+                Expr::Unary(read) if matches!(read.op, syn::UnOp::Deref(_)) => {
+                    self.valid &= dereferenced_local(expr).and_then(|name| self.borrow(name))
+                        .is_some_and(|borrow| !borrow.crossed_call);
+                    return;
+                }
+                Expr::Binary(binary) if matches!(binary.op,
+                    syn::BinOp::AddAssign(_) | syn::BinOp::SubAssign(_) | syn::BinOp::MulAssign(_)
+                    | syn::BinOp::DivAssign(_) | syn::BinOp::RemAssign(_) | syn::BinOp::BitXorAssign(_)
+                    | syn::BinOp::BitAndAssign(_) | syn::BinOp::BitOrAssign(_)
+                    | syn::BinOp::ShlAssign(_) | syn::BinOp::ShrAssign(_)) => self.suspension_boundary(),
                 Expr::Lit(literal) if matches!(literal.lit, syn::Lit::Int(_) | syn::Lit::Bool(_)) => {}
                 Expr::Path(path) if path.qself.is_none()
-                    && path.path.get_ident().is_some_and(|name| !self.protected_local(name)) => {}
+                    && path.path.get_ident().is_some_and(|name| !self.protected_local(name) && self.borrow(name).is_none()) => {}
                 Expr::Tuple(tuple) if tuple.elems.is_empty() => {}
                 Expr::Unary(unary) if matches!(unary.op, syn::UnOp::Neg(_) | syn::UnOp::Not(_)) => {}
                 Expr::Binary(_) | Expr::Block(_) | Expr::Group(_) | Expr::If(_) | Expr::Paren(_)
@@ -1540,12 +1587,13 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
 
         fn visit_pat_mut(&mut self, pattern: &mut syn::Pat) {
             self.valid &= matches!(pattern, syn::Pat::Wild(_)) || matches!(pattern, syn::Pat::Ident(binding)
-                if binding.by_ref.is_none() && binding.subpat.is_none() && !self.protected_local(&binding.ident));
+                if binding.by_ref.is_none() && binding.subpat.is_none()
+                    && !self.protected_local(&binding.ident) && self.borrow(&binding.ident).is_none());
         }
     }
 
     let mut scalars = Scalars {
-        valid: true, receipt_bindings: Vec::new(), owners: Vec::new(), borrowed_descriptors: Vec::new(),
+        valid: true, borrows: Vec::new(), receipt_bindings: Vec::new(), owners: Vec::new(), borrowed_descriptors: Vec::new(),
     };
     scalars.visit_block_mut(body);
     if !scalars.valid {
