@@ -12,6 +12,9 @@ use syn::ext::IdentExt;
 use syn::visit_mut::{self, VisitMut};
 use syn::{parse_quote, BinOp, Block, Expr, ExprCall, ExprClosure, Ident, Lit, Member, Pat, Stmt, Type, UnOp};
 
+mod runtime_checked;
+pub(super) use runtime_checked::lower_exact_runtime;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum LocalRegion {
     Admission,
@@ -189,9 +192,14 @@ fn check_candidate(package: &Package, root: &str) -> Result<()> {
 }
 
 fn check_exact_candidate<'a>(package: &Package, graph: &'a Graph, pin: &str) -> Result<&'a ExactLayout> {
+    let root = check_exact_host_record(package, graph, pin)?;
+    check_candidate(package, root.declaration_hash())?;
+    Ok(root)
+}
+
+fn check_exact_host_record<'a>(package: &Package, graph: &'a Graph, pin: &str) -> Result<&'a ExactLayout> {
     let (_, root) = graph.exact_structure_type(pin)
         .ok_or_else(|| validation(format!("missing exact managed record type {pin}")))?;
-    check_candidate(package, root.declaration_hash())?;
     let mut pending = vec![root];
     let mut seen = BTreeSet::new();
     while let Some(layout) = pending.pop() {
@@ -199,8 +207,10 @@ fn check_exact_candidate<'a>(package: &Package, graph: &'a Graph, pin: &str) -> 
             continue;
         }
         let declaration = native_record::declaration(package, layout.declaration_hash())?;
-        if declaration.variants.is_some() || declaration.cleanup.is_some() || declaration.resource.is_some() {
-            return Err(validation("exact managed records do not support variants, cleanup or resource ownership"));
+        if declaration.copy_policy != CopyPolicy::Copyable || declaration.contract_hash.is_some()
+            || declaration.variants.is_some() || declaration.cleanup.is_some() || declaration.resource.is_some()
+        {
+            return Err(validation("exact managed records require copyable records without state attachments, variants, cleanup or resource ownership"));
         }
         let nested = |name| layout.nested_layout_hash(name)
             .and_then(|pin| graph.exact_structure_layout(pin))
@@ -214,8 +224,10 @@ fn check_exact_candidate<'a>(package: &Package, graph: &'a Graph, pin: &str) -> 
             if layout.field_byte_order(&field.name) != ByteOrder::Host {
                 return Err(validation("exact managed regions require host byte order throughout the record"));
             }
-            if matches!(field.kind, MemberType::Structure { .. }) {
-                pending.push(nested(&field.name)?);
+            match &field.kind {
+                MemberType::Structure { .. } => pending.push(nested(&field.name)?),
+                MemberType::Scalar(kind) if kind == "Bool" || llmlang_spg::scalar_integer_kind(kind).is_some() => {}
+                _ => return Err(validation("exact managed records only support fixed-width integer, Boolean and nested record fields")),
             }
         }
     }
@@ -810,7 +822,13 @@ pub(super) fn lower_exact_static(
     let Some(source) = row["canonical_body"].as_str().filter(|body| body.contains("region_admit")) else {
         return Ok(None);
     };
-    if llmlang_spg::structure::managed_region_pins(source).map_err(validation)?.is_empty() {
+    let pins = llmlang_spg::structure::managed_region_pins(source).map_err(validation)?;
+    if pins.is_empty() {
+        return Ok(None);
+    }
+    if pins.iter().all(|(domain, _)| {
+        domain_signature(package, domain).is_ok_and(|signature| signature["compatibility"] == "runtime")
+    }) {
         return Ok(None);
     }
     let (domain, pin) = static_admission(package, row)?
@@ -1198,8 +1216,9 @@ mod exact_tests {
         options: Value,
         resolve: impl Fn(&str) -> Option<&'a ExactLayout>,
     ) -> ExactLayout {
+        let fields = if field.is_array() { field } else { json!([field]) };
         let declaration = serde_json::from_value(json!({
-            "name": name, "parents": [], "fields": [field], "copy_policy": "copyable",
+            "name": name, "parents": [], "fields": fields, "copy_policy": "copyable",
         })).unwrap();
         let row = exact_declaration_row(&declaration, |hash| {
             Ok(package.tables["structures"][hash]["identity_hash"].as_str().unwrap().into())
@@ -1298,5 +1317,105 @@ mod exact_tests {
         let graph = Graph::from_package(&package).unwrap();
         let error = check_exact_candidate(&package, &graph, &root.type_hash().unwrap()).unwrap_err();
         assert!(error.message.contains("host byte order"), "{error}");
+    }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn exact_runtime_managed_body_checks_types_and_observes_rollback() {
+        let mut package = package();
+        let account = stage_record(
+            &mut package, "exact.Account", json!({"name": "balance", "type": "U64"}),
+            json!({}), |_| None,
+        );
+        let ledger = stage_record(
+            &mut package, "exact.Ledger", json!([
+                {"name": "account", "type": {"struct_impl_hash": account.declaration_hash()}},
+                {"name": "proposed", "type": "U64"},
+            ]),
+            json!({"account": {"layout_hash": account.layout_hash()}}),
+            |hash| (hash == account.layout_hash()).then_some(&account),
+        );
+        let result = stage_record(
+            &mut package, "exact.Result", json!([
+                {"name": "status", "type": "I32"}, {"name": "balance", "type": "U64"},
+            ]),
+            json!({}), |_| None,
+        );
+        let state: Signature = serde_json::from_value(json!({
+            "compatibility": "runtime", "roles": [
+                {"name": "account", "shape": {"struct_impl_hash": account.declaration_hash()}},
+            ],
+        })).unwrap();
+        let invariant: Rule = serde_json::from_value(json!({
+            "kind": "invariant", "check_boundary": "transaction_commit",
+            "predicate": {"op": "binary", "operator": "le",
+                "left": {"op": "field", "role": "account", "state": "current", "path": ["balance"]},
+                "right": {"op": "int", "value": 9}
+            },
+        })).unwrap();
+        let domain = package.stage_state_contract(Kind::Domain, &state, &[invariant], &[]).unwrap();
+        let (account, ledger, result) = (
+            account.type_hash().unwrap(), ledger.type_hash().unwrap(), result.type_hash().unwrap(),
+        );
+        let signature = json!({"parameters": [
+            {"name": "proposed", "type": "U64"},
+        ], "result": {"type_hash": result}});
+        let signature_hash = package.stage_function_signature(&signature).unwrap();
+        let source = format!(r#"{{
+            match region_admit("{domain}", "{ledger}", Record_{ledger} {{
+                account: Record_{account} {{ balance: 9u64 }}, proposed: proposed,
+            }}, [("account", "account")]) {{
+                Some(mut region) => {{
+                    let committed = region_update(&mut region, 0i64, |draft, request| {{
+                        draft.account.balance = draft.proposed;
+                        true
+                    }});
+                    Record_{result} {{
+                        status: if committed {{ 0i32 }} else {{ 4i32 }},
+                        balance: region_read(&region, |snapshot| snapshot.account.balance),
+                    }}
+                }},
+                None => Record_{result} {{ status: 4i32, balance: 0u64 }},
+            }}
+        }}"#);
+        let mut row = json!({"function_signature_hash": signature_hash, "canonical_body": source});
+        let graph = Graph::from_package(&package).unwrap();
+        assert!(lower_exact_static(&package, &graph, &row).unwrap().is_none());
+        let body = lower_exact_runtime(&package, &graph, &row, true).unwrap().unwrap();
+        row["canonical_body"] = json!(source.replace("balance: 0u64", "balance: false"));
+        let error = lower_exact_runtime(&package, &graph, &row, true).err()
+            .expect("malformed managed result must fail type checking");
+        assert!(error.message.contains("mismatched types"), "{error}");
+
+        let mut records = native_record::Reachable::default();
+        records.add_exact_signature(&signature, "runtime signature");
+        records.add_exact_source(&source, "runtime body").unwrap();
+        let (definitions, _) = native_record::emit(&package, records, Vec::new(), &BTreeMap::new()).unwrap();
+        let result = native_record::symbol(&result);
+        let function = quote! {
+            fn transfer(proposed: u64) -> #result #body
+
+            fn main() {
+                let accepted = transfer(5);
+                assert_eq!((accepted.status, accepted.balance), (0, 5));
+                let refused = transfer(10);
+                assert_eq!((refused.status, refused.balance), (4, 9));
+            }
+        };
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("runtime.rs");
+        let program = directory.path().join("runtime");
+        std::fs::write(&file, format!("{}\n{}\n{definitions}\n{function}",
+            include_str!("native_runtime.rs"), include_str!("native_region_runtime.rs"))).unwrap();
+        let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+        let output = crate::run_timing::measure("compiler", "runtime managed rollback fixture", || {
+            std::process::Command::new(rustc).args(["--edition=2021", "-C", "opt-level=3"])
+                .arg(&file).arg("-o").arg(&program).output()
+        }).unwrap();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        let status = crate::run_timing::measure("process", "runtime managed rollback fixture", || {
+            std::process::Command::new(program).status()
+        }).unwrap();
+        assert!(status.success(), "{status}");
     }
 }

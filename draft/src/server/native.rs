@@ -2707,6 +2707,11 @@ fn lower_body(
             requirements.managed_regions = true;
             return Ok((body, BTreeSet::new()));
         }
+        if let Some(body) = super::native_region::lower_exact_runtime(package, graph, row, false)? {
+            requirements.requires_std = true;
+            requirements.managed_regions = true;
+            return Ok((body, BTreeSet::new()));
+        }
         let signature = package.function_signature(row).map_err(validation)?;
         let source = row["canonical_body"].as_str()
             .ok_or_else(|| validation("exact-layout functions require a source body"))?;
@@ -3791,6 +3796,36 @@ pub(super) fn compile(
     };
     run_build_tool(compiler.arg("-o").arg(artifact).arg(&source))?;
     Ok(provider)
+}
+
+pub(super) fn check_exact_managed_types(
+    package: &Package,
+    signature: &Value,
+    source: &str,
+    body: &syn::Block,
+) -> Result<()> {
+    let mut records = native_record::Reachable::default();
+    records.add_exact_signature(signature, "managed function signature");
+    records.add_exact_source(source, "managed function body")?;
+    let (definitions, _) = native_record::emit(package, records, Vec::new(), &BTreeMap::new())?;
+    let parameters = signature["parameters"].as_array().expect("canonical parameters")
+        .iter().map(|parameter| {
+            let name = native_record::field_ident(parameter["name"].as_str().expect("parameter name"))?;
+            let ty = library_type(llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION, &parameter["type"], true)?;
+            Ok(quote!(#name: #ty))
+        }).collect::<Result<Vec<_>>>()?;
+    let result = library_type(llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION, &signature["result"], false)?;
+    let function = quote!(pub fn managed_check(#(#parameters),*) -> #result #body);
+    let directory = tempfile::tempdir()?;
+    let source = directory.path().join("managed_check.rs");
+    fs::write(&source, format!("{}\n{}\n{}\n{definitions}\n{function}",
+        include_str!("native_runtime.rs"), include_str!("native_runtime_std.rs"),
+        include_str!("native_region_runtime.rs")))?;
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    run_build_tool(Command::new(rustc).current_dir(directory.path())
+        .args(["--edition=2021", "--target", "x86_64-unknown-linux-gnu", "--crate-type=lib",
+            "--emit=metadata", "-C", "target-cpu=x86-64", "-C", "overflow-checks=yes"])
+        .arg(&source))
 }
 
 fn run_build_tool(command: &mut Command) -> Result<()> {
