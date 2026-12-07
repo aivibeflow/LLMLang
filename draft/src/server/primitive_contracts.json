@@ -61,18 +61,6 @@
       ],
       "effects": []
     },
-    "1e0bf92fdc6bd82227348a6e56d3104e7656bd5b6a5cf7956cfbdf5471cd4420": {
-      "primitive": "builtin__sqrt_f64",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "floating_square_root",
-          "parameter": "value"
-        }
-      ],
-      "effects": []
-    },
     "246151047d45e891e26e882bd08eca0f1754251477376aff2f549c7d32b1c2dd": {
       "primitive": "builtin__is_empty",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -81,18 +69,6 @@
         {
           "kind": "source_operation",
           "operation": "is_empty"
-        }
-      ],
-      "effects": []
-    },
-    "24f25265584203631186d6d83cdca5973fcd74147db921883b3c2059e9f395ba": {
-      "primitive": "builtin__sqrt_f64",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "floating_square_root",
-          "parameter": "value"
         }
       ],
       "effects": []
@@ -182,18 +158,6 @@
       ],
       "effects": []
     },
-    "5bfdd85241489c7abf4441f1abb86bf357da491f0ec79438bf77eae68e0ace65": {
-      "primitive": "builtin__sqrt_f80",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "floating_square_root",
-          "parameter": "value"
-        }
-      ],
-      "effects": []
-    },
     "60ffb59db4af8edb10af4af2b58fc89fb760d5df2f8e5acc8a4b9a26e31f41df": {
       "primitive": "builtin__abs_e5m2",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -254,18 +218,6 @@
       ],
       "effects": []
     },
-    "9364aa34b189bda022efb00a476fb0d87a5169ecdf40369cfbae338caf454ecc": {
-      "primitive": "builtin__sqrt_f64",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "floating_square_root",
-          "parameter": "value"
-        }
-      ],
-      "effects": []
-    },
     "9c84cd41e0172c14105d7e6ee783921f106218b0324fdb0415868db067a1af34": {
       "primitive": "builtin__abs_f64",
       "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
@@ -286,18 +238,6 @@
         {
           "kind": "source_operation",
           "operation": "abs_f32"
-        }
-      ],
-      "effects": []
-    },
-    "a98f5c691ff8f2c4c9c1a03b0e7c5e3ee75ba4944334833d6211b5be598f1a31": {
-      "primitive": "builtin__sqrt_f80",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "floating_square_root",
-          "parameter": "value"
         }
       ],
       "effects": []
@@ -508,18 +448,6 @@
         {
           "kind": "source_operation",
           "operation": "is_nan_f64"
-        }
-      ],
-      "effects": []
-    },
-    "fceed385aa49237438f91b889229bf7bede641f4e6e7b59ff5876df788424dfc": {
-      "primitive": "builtin__sqrt_f80",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "floating_square_root",
-          "parameter": "value"
         }
       ],
       "effects": []

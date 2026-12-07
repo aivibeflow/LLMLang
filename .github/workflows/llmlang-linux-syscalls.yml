@@ -10,7 +10,7 @@ permissions:
 jobs:
   linux-x86-64:
     runs-on: ubuntu-24.04
-    # Allow the native package suite and both historical package migrations to finish.
+    # Allow the native package suite and historical migration checks to finish.
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -72,6 +72,24 @@ jobs:
             llmlang-v9-ui-baseline/draft/build/server/target/debug/llmlang-server \
             draft/build/server/target/debug/llmlang-server llmlang-v9-ui-baseline/draft \
             --old-format 9 --ui-era
+
+      - name: Fetch exact archived square-root fixtures
+        run: |
+          git fetch --no-tags --no-recurse-submodules --depth=1 origin \
+            dbc3c97889e168701c0c4ddded431c6a2d1e3834 \
+            08036374a51bfe46cdd141bec3043a4e41b08635 \
+            f568aaaf90714dd042fa1299bd197480c5cd6921 \
+            4eecc2979853cb449dd296367af32594b800a14a \
+            5b34d8815285ea6dcc7f7e3cc7625abba82f75c1 \
+            0226a91a2610656f6136555cd311a8b1453ef477
+      - name: Compile archived square-root aliases after migration
+        run: |
+          export RUSTUP_TOOLCHAIN=1.85.1
+          python -B draft/build/server/run_timing.py final-sqrt-archive -- \
+            python -B draft/build/server/tests/final_sqrt_archive.py \
+              --server draft/build/server/target/debug/llmlang-server \
+              --f64 draft/src/server/upgrade/f64_sqrt_archived.llm \
+              --f80 draft/src/server/upgrade/f80_sqrt_archived.llm
 
       - name: Save native verification timings
         if: always()

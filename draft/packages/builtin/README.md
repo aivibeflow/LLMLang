@@ -1,6 +1,6 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.31` for LLMLang `2.5.8.1.1`.
+This SPG package is `builtin` version `0.4.32` for LLMLang `2.5.8.1.1`.
 It defines four target interfaces for Linux x86-64.
 It is the package allowed to reference compiler primitives whose names start with
 `builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)

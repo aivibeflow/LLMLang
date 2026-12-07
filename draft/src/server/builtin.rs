@@ -163,15 +163,6 @@ pub(super) fn lower_core(
             let number = args.next().expect("the syscall arity was checked");
             parse_quote!(unsafe { invoke_syscall(#number, [#(#args),*]) })
         }
-        (_, 1) => {
-            let kind = match name {
-                "sqrt_f80" => "F80",
-                "sqrt_f64" => "f64",
-                _ => return None,
-            };
-            let kind = format_ident!("{kind}");
-            parse_quote!(#kind::sqrt(#args))
-        }
         _ => return None,
     })
 }
