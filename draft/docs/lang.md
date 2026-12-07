@@ -462,6 +462,13 @@ with a custom Rust `Copy` type.
 moves the supplied value to the tail of the vector. This operation
 works with affine elements and does not require `Clone`.
 
+The callable-effects profile supports `slice::as_c_str(bytes)` on a shared
+byte slice. It returns `Some` with a borrowed C-string view when the slice
+ends in one NUL byte and contains no earlier NUL. Otherwise it returns
+`None`. This check does not allocate or require UTF-8. A native syscall
+with a C-string operand can borrow the view for the duration of the call.
+The view keeps its source storage borrowed through the last use.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 

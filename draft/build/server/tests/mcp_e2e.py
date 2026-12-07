@@ -2141,6 +2141,9 @@ def exercise(executable, root):
     from c_pointer_target import check_c_pointers
     run_timing.scenario(check_c_pointers, executable, root)
 
+    from borrowed_c_str_target import check_borrowed_c_str
+    run_timing.scenario(check_borrowed_c_str, executable, root)
+
     from c_callback_target import check_c_callbacks
     run_timing.scenario(check_c_callbacks, executable, root)
 

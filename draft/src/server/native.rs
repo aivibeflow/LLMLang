@@ -361,6 +361,7 @@ pub(super) const VECTOR_PUSH: &str = "vector::push";
 fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
         SLICE_LEN => Some(("len", 1)),
+        "slice::as_c_str" => Some(("as_c_str", 1)),
         "slice::split_at_mut" => Some(("split_at_mut_checked", 2)),
         SLICE_SPLIT_FIRST_MUT => Some(("split_first_mut", 1)),
         OPTION_TAKE => Some(("take", 1)),
@@ -1856,6 +1857,15 @@ impl Lower<'_> {
         }
     }
 
+    fn syscall_c_string_borrow(kind: &str, arg: &Expr) -> bool {
+        matches!(kind, "CString" | "Nullable<CString>")
+            && !matches!(arg, Expr::Path(path) if path.path.is_ident("null"))
+            // An explicit C ABI pointer forwards unchanged, leaving EFAULT
+            // handling to the kernel instead of dereferencing the argument.
+            && !matches!(arg, Expr::Cast(cast) if matches!(cast.ty.as_ref(), Type::Ptr(_)))
+            && !matches!(arg, Expr::MethodCall(call) if call.method == "as_ptr")
+    }
+
     fn word(&mut self, kind: &str, arg: &Expr) -> Expr {
         if matches!(arg, Expr::Path(path) if path.path.is_ident("null")) {
             return parse_quote!(0usize);
@@ -1871,15 +1881,8 @@ impl Lower<'_> {
                 parse_quote!((#arg) as usize)
             }
             "CString" => {
-                // A C ABI adapter can forward an explicit raw pointer without reading
-                // the path. The kernel retains responsibility for reporting EFAULT.
-                let address = matches!(arg, Expr::Cast(cast) if matches!(cast.ty.as_ref(), Type::Ptr(_)))
-                    || matches!(arg, Expr::MethodCall(call) if call.method == "as_ptr");
-                if address {
-                    parse_quote!((#arg) as usize)
-                } else {
-                    parse_quote!((#arg).as_ptr() as usize)
-                }
+                debug_assert!(!Self::syscall_c_string_borrow(kind, arg));
+                parse_quote!((#arg) as usize)
             }
             kind if kind.starts_with("MutPtr<") || kind.starts_with("WriteBuffer<") => {
                 // Keep the exclusive reborrow writable until the ABI boundary.
@@ -2192,6 +2195,9 @@ impl VisitMut for Lower<'_> {
             if name == SLICE_LEN {
                 let sequence = &call.args[0];
                 *expr = parse_quote!(<[_]>::len(&(#sequence)[..]));
+            } else if name == "slice::as_c_str" {
+                let bytes = &call.args[0];
+                *expr = parse_quote!(core::ffi::CStr::from_bytes_with_nul(#bytes).ok());
             } else if name == ITERATOR_FROM_FN {
                 let pull = &call.args[0];
                 *expr = parse_quote!(core::iter::from_fn(#pull));
@@ -2348,14 +2354,36 @@ impl VisitMut for Lower<'_> {
                     }
                 }
             }
-            let words: Vec<_> = native
-                .types
-                .iter()
-                .zip(&call.args)
-                .map(|(kind, arg)| self.word(kind, arg))
-                .collect();
+            let mut retain_c_string = false;
+            let mut operands = Vec::new();
+            let mut parameters = Vec::new();
+            let mut words = Vec::new();
+            for (index, (kind, arg)) in native.types.iter().zip(&call.args).enumerate() {
+                let parameter = format_ident!("__llmlang_syscall_arg_{index}");
+                parameters.push(parameter.clone());
+                // Keep a checked C-string operand borrowed while later operands
+                // are evaluated. Convert the borrow to an address at the call.
+                if Self::syscall_c_string_borrow(kind, arg) {
+                    retain_c_string = true;
+                    operands.push(parse_quote!(&(#arg)));
+                    words.push(quote! {
+                        core::convert::AsRef::<core::ffi::CStr>::as_ref(#parameter).as_ptr() as usize
+                    });
+                } else {
+                    operands.push(self.word(kind, arg));
+                    words.push(quote!(#parameter));
+                }
+            }
             let func = native.symbol();
-            *expr = parse_quote!(unsafe { #func(#(#words),*) });
+            *expr = if retain_c_string {
+                parse_quote! {
+                    match (#(#operands,)*) {
+                        (#(#parameters,)*) => unsafe { #func(#(#words),*) }
+                    }
+                }
+            } else {
+                parse_quote!(unsafe { #func(#(#operands),*) })
+            };
             return;
         }
         if let Some(operation) = name.strip_prefix(builtin::PREFIX).and_then(source_operation) {
