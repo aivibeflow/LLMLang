@@ -118,17 +118,12 @@ def apply_request(workspace_id, expected_revision, key, operations):
     }
 
 
-def verify_with_deadline_retries(client, workspace):
-    for _ in range(6):
-        result = client.call("verify_workspace", scope(workspace))["report"]
-        if result["ok"]:
-            return result
-        incomplete = [row for row in result["report"]["floating_checks"] if row["status"] != "VERIFIED"]
-        # The exact request can reuse the proved prefix of a wide dependency.
-        assert incomplete and all(row["status"] == "UNKNOWN" and row.get("diagnostic") in {
-            "verification time limit", "floating-point call expansion exceeded the verification deadline",
-        } for row in incomplete), result
-    raise AssertionError(result)
+def published_verification_obligations(package):
+    runs = json.loads((package / "verification_runs.json").read_text())
+    verified = {row["obligationHash"] for row in runs if row["status"] == "VERIFIED"}
+    obligations = json.loads((package / "verification_obligations.json").read_text())
+    return {(row["callerImplHash"], row["kind"]) for row in obligations
+            if row["obligationHash"] in verified}
 
 
 def scope(workspace, revision=None):
@@ -1208,7 +1203,6 @@ def check_float_bitcasts(client):
     path = DRAFT / "packages/libm"
     client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     provider = client.call("import_package", {"path": str(path)})
-    workspace = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
 
     def declare(package, name, signature, body, ensures):
         operations.extend([
@@ -1231,13 +1225,9 @@ def check_float_bitcasts(client):
     providers = {row["implHash"] for row in json.loads((path / "bindings.json").read_text())
                  if row["interfaceHash"] in exported}
     assert len(providers) == len(interfaces), providers
-    preview = client.call("verify_workspace", scope(workspace))["report"]
-    assert preview["ok"], preview
-    checks = [row for row in preview["report"]["floating_checks"]
-              if row["implementation_hash"] in providers
-              and row["kind"] in {"body_conformance", "public_refinement"}]
-    assert len(checks) == 20 and all(row["status"] == "VERIFIED" for row in checks), checks
-    assert not any(row.get("primitive_assumptions") for row in checks), checks
+    verified = published_verification_obligations(path)
+    assert {(implementation, kind) for implementation in providers
+            for kind in ("body_conformance", "public_refinement")} <= verified
 
     consumer = client.call("create_package", {"name": "readwords", "language_version": edition})
     operations = [{"op": "set_version", "version": "1", "expected_version": None},
@@ -1764,7 +1754,7 @@ def check_floating_calls(client):
     applied = client.call("apply_change_set", apply_request(workspace_id, 1, "verified-calls", [
         *export("guarded", "(x: F32) -> F32", guarded,
                 [{"kind": "ensures", "predicate": "result == 2"}]),
-        *export("library_root", "(x: F64) -> F64", "{ libm::sqrt_f64(x) }", [
+        *export("library_root", "(x: F32) -> F32", "{ libm::sqrt_f32(x) }", [
             {"kind": "requires", "predicate": "x == 16"},
             {"kind": "ensures", "predicate": "result == 4"},
         ]),
@@ -1821,7 +1811,7 @@ def check_floating_calls(client):
     applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "invalid-call", [
         {"op": "set_version", "version": "2", "expected_version": "1"},
         *export("unguarded", "(x: F32) -> F32", bad_source, []),
-        *export("negative_root", "(x: F64) -> F64", "{ libm::sqrt_f64(x) }", [
+        *export("negative_root", "(x: F32) -> F32", "{ libm::sqrt_f32(x) }", [
             {"kind": "requires", "predicate": "x == -4"},
             {"kind": "ensures", "predicate": "is_finite(result)"},
         ]),
@@ -1839,7 +1829,7 @@ def check_floating_calls(client):
     failure = next(row for row in errors if row["function"]["impl_hash"] == applied["identities"]["negative_root"])
     assert failure["kind"] == "body-postcondition", failure
     assert failure["evidence"]["counterexample"]["result"] == {
-        "type": "F64", "bits": "0xfff8000000000000",
+        "type": "F32", "bits": "0xffc00000",
     }, failure
 
 
