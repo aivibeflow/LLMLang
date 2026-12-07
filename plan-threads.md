@@ -152,7 +152,19 @@ checks that a target can settle normally after its observer times out.
 The hosted stackless forced-ready adapter yields once after observing
 readiness and rechecks before delivery. The source fixture distinguishes
 the fast and forced paths and cancels a waiter during the forced yield.
+The timed and untimed fast waits also observe cancellation before reporting
+readiness. The source fixture requests cancellation during the current
+execution interval after a peer has settled. The waiter exits at its next
+wait, and the peer keeps its original outcome.
 General joins remain pending.
+
+The [scoped movable join fixture](draft/build/server/tests/local_tasks_target.py)
+uses a readiness view and an exclusive child handle. It observes terminal
+readiness on a scoped OS thread before starting the first join waiter. The
+first waiter yields on that ready view and a peer cancels it before it can
+take the result. A second waiter takes the original result, and a duplicate
+claim is rejected. This covers the hosted `I64` child profile through fresh
+imports and generated builds at both optimization levels.
 
 The hosted movable scope accepts a monotonic cancellation request through
 one scoped child handle. The handoff fixture checks that a parked child
@@ -508,15 +520,16 @@ primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the
 observations against the allowed model results.
 
-**Process-case regression.** Use an ordinary synchronous `main` that
-explicitly drives structured tasks. For a normal case expect exact
-stdout `ok\n`, empty stderr and exit code 0. For a cancellation case,
-request cancellation after observing a readiness barrier, wait for the
-scope to settle, and expect exact stdout `cleanup\n`, empty stderr and
-an application-selected exit code such as 7. The cleanup callback is
-the only writer of the cleanup marker. Add negative cases for a
-`process_case` on a task contract, an output mismatch and a harness
-timeout. The timeout fails the process case without recording task
-cleanup or cancellation. Verify that omitting `run_process_cases`
-leaves the cases pending and that finite process evidence and formal
-status are reported separately. [Process cases](draft/adr/041-entry-point-process-cases.md)
+**Process-case regression.** The
+[task process cases](draft/build/server/tests/task_process_cases_target.py)
+run through the required native concurrency job. An ordinary synchronous
+`main` drives a scoped pair. The normal case produces exactly `ok\n`
+and exits with code 0. The cancelling peer observes readiness, requests
+cancellation and waits for completion. The cancelled frame's cleanup is
+the sole writer of `cleanup\n`, and the program exits with code 7.
+Both cases have empty stderr and are replayed after fresh import at O0
+and O3. Publication rejects a task contract carrying a process case and
+a mismatched output. The harness kills a separately timed-out process
+and records only the timeout status. Omitting `run_process_cases`
+leaves the cases pending. Verification reports finite process evidence
+separately from formal status. [Process cases](draft/adr/041-entry-point-process-cases.md)
