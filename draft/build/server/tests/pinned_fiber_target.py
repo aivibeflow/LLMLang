@@ -103,11 +103,21 @@ def author(client, builtin, libc):
                     && builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_switch_worker() && !builtin::task_fiber_wait_cancel()
                     && !builtin::task_fiber_cancel_current() {
-                    let copied = pinned_fiber::i64_identity(value);
+                    let copied = {
+                        let borrowed = &value;
+                        *borrowed
+                    };
+                    let copied = pinned_fiber::i64_identity(copied);
                     if !builtin::task_fiber_return_worker() || !builtin::task_fiber_yield()
                         || builtin::task_fiber_switch_worker() || builtin::task_fiber_return_worker() {
                         return -102i64;
                     }
+                    let mut restored = 0i64;
+                    let copied = {
+                        let borrowed = &mut restored;
+                        *borrowed = copied;
+                        *borrowed
+                    };
                     if positive { copied } else { -copied }
                 } else {
                     -100i64
@@ -328,22 +338,6 @@ def author(client, builtin, libc):
             };
             value
         }""", "movable fiber frames require scalar locals and direct calls"),
-        ("borrow-block-after-yield", "(input: I64) -> I64 effects(suspends, movable)", """{
-            builtin::task_fiber_yield();
-            let value = {
-                let borrowed = &input;
-                *borrowed
-            };
-            value
-        }""", "movable fiber frames require scalar locals and direct calls"),
-        ("borrow-block-after-movable-provider", "(input: I64) -> I64 effects(suspends, movable)", """{
-            pinned_fiber::movable_without_transfer();
-            let value = {
-                let borrowed = &input;
-                *borrowed
-            };
-            value
-        }""", "movable fiber frames require scalar locals and direct calls"),
         ("mutable-borrow-block-call", "(input: I64) -> I64 effects(suspends, movable)", """{
             let mut value = input;
             {
@@ -352,11 +346,12 @@ def author(client, builtin, libc):
                 *borrowed
             }
         }""", "movable fiber frames require scalar locals and direct calls"),
-        ("mutable-borrow-block-after-handoff", "(input: I64) -> I64 effects(suspends, movable)", """{
+        ("mutable-borrow-block-live-after-handoff", "(input: I64) -> I64 effects(suspends, movable)", """{
             builtin::task_fiber_switch_worker();
             let mut value = input;
             {
                 let borrowed = &mut value;
+                builtin::task_fiber_yield();
                 *borrowed = 17i64;
                 *borrowed
             }
@@ -403,7 +398,9 @@ def check_pinned_fiber(executable, root):
                 built = client.call("build_package", {
                     "snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
                 })
-                subprocess.run([built["artifact"]], check=True, timeout=10)
+                level = 3 if optimize else 0
+                with run_timing.step("process", f"run-generated-pinned-fiber-O{level}"):
+                    subprocess.run([built["artifact"]], check=True, timeout=10)
 
     runtime = Path(__file__).resolve().parents[3] / "src/server"
     harness = root / "pinned-fiber-runtime.rs"
@@ -414,8 +411,9 @@ def check_pinned_fiber(executable, root):
     )
     rustc = os.environ.get("RUSTC", "rustc")
     for level in ("0", "3"):
-        with run_timing.step("native", f"pinned-fiber-abi-{level}"):
-            binary = root / f"pinned-fiber-abi-{level}"
+        binary = root / f"pinned-fiber-abi-{level}"
+        with run_timing.step("compiler", f"build-pinned-fiber-abi-O{level}"):
             subprocess.run([rustc, "--edition=2021", "--test", "--cfg", "llmlang_stackful", "-C", f"opt-level={level}",
                             harness, "-o", binary], check=True, timeout=30)
+        with run_timing.step("process", f"run-pinned-fiber-abi-O{level}"):
             subprocess.run([binary], check=True, timeout=15)

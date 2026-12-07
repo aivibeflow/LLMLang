@@ -381,13 +381,13 @@ worker with `task_fiber_return_worker`. The native gate checks worker
 identities, stable stack and FLS addresses, and cleanup on the original
 worker. A live FLS borrow or foreign frame prevents the return. The
 compiler requires movable direct providers throughout the suspended
-call chain. A call-free nested block before any potential park can borrow
-an existing scalar and return its copied value. The compiler rejects
-an escaping borrow, any call inside that block, and indirect calls.
-The mutable form also permits one write from a scalar literal or local
-before copying the new value out of the block.
-The exact hosted cancellation exit may precede the block because its
-continuing path does not park. Other calls end the allowed prefix.
+call chain. A call-free nested block can borrow an existing scalar and
+return its copied value before suspension or after resumption. The source
+fixture reads through a shared borrow on the destination worker and
+writes through an exclusive borrow after returning to the original
+worker. The compiler rejects an escaping borrow, any call inside that
+block, and indirect calls. The mutable form permits one write from a
+scalar literal or local before copying the new value out of the block.
 The resolver also admits a directly bound synchronous I64 identity
 helper with an explicit safe signature within a movable frame. The source fixture calls it
 after handoff and rejects an ordinary arithmetic helper outside the

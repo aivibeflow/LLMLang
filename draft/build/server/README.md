@@ -944,14 +944,12 @@ frames admit scalar parameters and results, scalar locals and calls to
 explicitly movable direct providers. A frame can also call a directly
 bound `safe (value: I64) -> I64` provider whose whole body
 returns its parameter as `{ return value; }`.
-Before a call that may park the fiber, an unlabeled
-nested block of the form `{ let borrowed = &value; *borrowed }` may read
+An unlabeled nested block of the form `{ let borrowed = &value; *borrowed }` may read
 an existing scalar through a shared reference. A mutable reference in
 `{ let borrowed = &mut value; *borrowed = replacement; *borrowed }`
-can write one scalar literal or copy one scalar local. Only the copied
-value leaves either block. The exact `builtin::task_fiber_cancel_current()` may
-precede this block because it either exits the frame or continues without
-parking. Other calls conservatively end the allowed prefix.
+can write one scalar literal or copy one scalar local. Both forms work
+before suspension and after resumption. Each reference stays inside the
+call-free block, and only the copied scalar value leaves it.
 `builtin::task_fiber_switch_worker()`
 hands the same stack to the shared movable-task dispatcher. The stack
 resumes on one validated destination OS thread, and the checkpoint
