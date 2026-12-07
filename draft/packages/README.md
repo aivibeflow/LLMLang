@@ -6,12 +6,12 @@ Runnable examples are in [draft/examples](../examples/README.md).
 
 | Package | Version | Dependency |
 | --- | --- | --- |
-| [builtin](builtin/README.md) | `0.4.20` | |
-| [libc](libc/README.md) | `2.5.8.1.1-io.38` | `builtin` `0.4.20`, `syscalls` `v6.12-27`, `stdlib` `0.9.26` |
-| [libm](libm/README.md) | `0.6.20` | `builtin` `0.4.20` |
+| [builtin](builtin/README.md) | `0.4.21` | |
+| [libc](libc/README.md) | `2.5.8.1.1-io.39` | `builtin` `0.4.21`, `syscalls` `v6.12-28`, `stdlib` `0.9.27` |
+| [libm](libm/README.md) | `0.6.21` | `builtin` `0.4.21` |
 | [linux_net](linux_net/README.md) | `0.1.2` | |
-| [syscalls](syscalls/README.md) | `v6.12-27` | `builtin` `0.4.20` |
-| [stdlib](stdlib/README.md) | `0.9.26` | `builtin` `0.4.20`, `syscalls` `v6.12-27` |
+| [syscalls](syscalls/README.md) | `v6.12-28` | `builtin` `0.4.21` |
+| [stdlib](stdlib/README.md) | `0.9.27` | `builtin` `0.4.21`, `syscalls` `v6.12-28` |
 
 Import dependencies before their consumers. Follow the
 [MCP bootstrap guide](../docs/bootstrap.md) for the import steps.

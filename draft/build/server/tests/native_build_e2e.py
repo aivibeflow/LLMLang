@@ -923,7 +923,7 @@ def check_libm(client, directory, qemu=None):
                    for kind in ("f16", "e4m3fn", "e5m2")}
     bitcasts = {f"{direction}_bits_{kind}" for direction in ("from", "to")
                 for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2")}
-    conversions.update(("to_f64_f16", "to_f64_e5m2", "to_f64_e4m3fn"))
+    conversions.update(("to_f64_f16", "to_f64_e5m2", "to_f64_e4m3fn", "from_f64_e5m2"))
     names.update(classification | conversions)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
@@ -942,8 +942,9 @@ def check_libm(client, directory, qemu=None):
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
     small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")
+    harness_names = names - {"sqrt_e4m3fn", "sqrt_e5m2", "from_f64_e5m2"}
     imports = "\n".join(f"use llmlang_native::{exports[f'libm.{name}']} as {name};"
-                        for name in sorted(names) if not name.endswith("_f80"))
+                        for name in sorted(harness_names) if not name.endswith("_f80"))
     imports += f"\nuse llmlang_native::{exports['libm.abs_f80']} as abs_f80;"
     classification_checks = ""
     for kind in ("f32", "f64"):
@@ -1106,7 +1107,7 @@ fn check_f32() {
     let narrow: F32 = libm::sqrtf(libm::from_bits_f32(input));
     let half: F16 = libm::sqrtf16(libm::from_bits_f16(0x4400u16));
     let tiny: F8E4M3FN = libm::ceil_e4m3fn(libm::from_f32_e4m3fn(1.5));
-    let wide: F8E5M2 = libm::round_ties_even_e5m2(builtin::from_f64_e5m2(2.5));
+    let wide: F8E5M2 = libm::round_ties_even_e5m2(libm::from_f64_e5m2(2.5));
     if root == 3.0 && narrow == 4.0 && libm::to_f64_f16(half) == 2.0
         && libm::to_bits_e4m3fn(tiny) == 0x40u8 && libm::to_f32_e5m2(wide) == 2.0
         && builtin::to_f64_f80(libm::sqrtl(builtin::from_f32_f80(9.0))) == 3.0
@@ -2100,7 +2101,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 51 and len(source_exports) == 9, (
+                assert len(declared) == 50 and len(source_exports) == 9, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

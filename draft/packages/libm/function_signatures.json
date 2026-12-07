@@ -29,6 +29,7 @@
 {"functionSignatureContent":"(a: Vector<I32,4>, b: Vector<I32,4>, control: U8) -> Vector<I32,4>","functionSignatureHash":"8a0f7fca836b3c32470790dde6131cac376d9b382404cbfcd47a57e24947d325"},
 {"functionSignatureContent":"(value: F8E4M3FN) -> F64","functionSignatureHash":"8ba8719751d0dafaced06cfd65727d67cab21590a2ad7ec1d01f00b9256dae56"},
 {"functionSignatureContent":"(value: F64) -> F64","functionSignatureHash":"912eee16d35aae69adb2ebc0f773efb851689e5ebc1f5d90fb94adf16f285311"},
+{"functionSignatureContent":"(value: F64) -> F8E5M2","functionSignatureHash":"95d44b5e0504781c74c1c221a43a8128be422e4aa89d73049d1bfd2a4bfd8025"},
 {"functionSignatureContent":"(magnitude: F64, sign: F64) -> F64","functionSignatureHash":"ad36d1ea9e1ca25e2bb32f0994a50c43073fbd82d16b49b6ef7431dd78c92976"},
 {"functionSignatureContent":"(value: U8) -> F8E4M3FN","functionSignatureHash":"ad6e1f66c1248f0e39fdfb4b9fc3651aada2fbf2f16de24c038dc825cf1aab58"},
 {"functionSignatureContent":"(value: F32) -> Bool","functionSignatureHash":"b0f40491efa0cea41086e70facd60943eed651ebf252acff067fea3099edfc12"},
