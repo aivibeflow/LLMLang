@@ -349,6 +349,13 @@ the initialized prefix, and returns `true`. The proof checks an arbitrary
 prefix index and the exact operand of every push. It uses the hosted
 allocation primitives' initialized-prefix semantics.
 
+The `joins_byte_sequences(values, separator)` postcondition verifies
+that an owned byte result preserves input order and inserts a separator
+between successive segments. Empty segments still count when placing
+separators. The provider checks the total size before allocating. The
+hosted `allocation::values(capacity)` operation reserves storage or
+follows the target's allocation failure behavior.
+
 A generic function with one `MutSequence<T>` argument can return
 `Iterator<Exclusive<T>>`. The argument exclusively borrows the slice
 of an array, slice, or vector for the lifetime of the cursor and yielded

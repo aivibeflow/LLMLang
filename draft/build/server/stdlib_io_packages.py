@@ -259,10 +259,7 @@ JOIN_BYTES_BODY = """{
         capacity = capacity + count;
         has_previous = true;
     }
-    let mut output: Allocation<U8> = match allocation::try_values(capacity) {
-        Some(output) => output,
-        None => builtin::trap(),
-    };
+    let mut output: Allocation<U8> = allocation::values(capacity);
     has_previous = false;
     for value in values {
         if has_previous {

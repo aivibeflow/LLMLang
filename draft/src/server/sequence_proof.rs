@@ -1594,10 +1594,7 @@ fn byte_join_conditions(source: &str, values: &str, separator: &str) -> Result<S
             capacity = capacity + count;
             has_previous = true;
         }
-        let mut output: Allocation<U8> = match allocation::try_values(capacity) {
-            Some(output) => output,
-            None => builtin::trap(),
-        };
+        let mut output: Allocation<U8> = allocation::values(capacity);
         has_previous = false;
         for value in #values {
             if has_previous {
@@ -1684,7 +1681,7 @@ fn byte_join_job(
         return Ok(None);
     }
     let version = &package.manifest.language_version;
-    if !["slice::len", "allocation::try_values", "allocation::push", "allocation::into_values"]
+    if !["slice::len", "allocation::values", "allocation::push", "allocation::into_values"]
         .into_iter().all(|op| super::native::collection_operation_is_intrinsic(op, version, catalog))
     {
         return Ok(None);

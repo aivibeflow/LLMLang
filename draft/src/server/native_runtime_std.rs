@@ -16,6 +16,10 @@ mod allocation {
         Some(Allocation { initialized, capacity })
     }
 
+    pub(super) fn llmlang_allocate_values_or_abort<T>(capacity: usize) -> Allocation<T> {
+        Allocation { initialized: Vec::with_capacity(capacity), capacity }
+    }
+
     pub(super) fn llmlang_allocation_push<T>(owner: &mut Allocation<T>, value: T) -> Result<(), T> {
         if owner.initialized.len() == owner.capacity {
             return Err(value);
@@ -57,7 +61,8 @@ mod allocation {
 
 pub use allocation::{Allocation, ByteAllocation};
 use allocation::{
-    llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocation_bytes_mut,
+    llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocate_values_or_abort,
+    llmlang_allocation_bytes_mut,
     llmlang_allocation_capacity, llmlang_allocation_into_values, llmlang_allocation_len,
     llmlang_allocation_pop,
     llmlang_allocation_prefix, llmlang_allocation_push,

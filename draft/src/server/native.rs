@@ -290,6 +290,7 @@ fn allocation_operation(name: &str) -> Option<(&'static str, usize)> {
         "allocation::try_bytes" => Some(("llmlang_allocate_bytes", 1)),
         "allocation::bytes_mut" => Some(("llmlang_allocation_bytes_mut", 1)),
         "allocation::try_values" => Some(("llmlang_allocate_values", 1)),
+        "allocation::values" => Some(("llmlang_allocate_values_or_abort", 1)),
         "allocation::push" => Some(("llmlang_allocation_push", 2)),
         "allocation::pop" => Some(("llmlang_allocation_pop", 1)),
         "allocation::len" => Some(("llmlang_allocation_len", 1)),
