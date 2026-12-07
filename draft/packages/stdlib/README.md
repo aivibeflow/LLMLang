@@ -40,14 +40,29 @@ Construct options with `record::stdlib::OpenOptions { ... }`.
 
 ### Available backend
 
-Version `0.9.7` includes the synchronous file and standard-stream backend for hosted
+Version `0.9.8` includes the synchronous file and standard-stream backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the
 [syscalls](../syscalls/README.md) package, and translates raw results to the
 portable types.
-[builtin 0.4.1](../builtin/README.md) ·
-[syscalls v6.12-8](../syscalls/README.md)
+[builtin 0.4.2](../builtin/README.md) ·
+[syscalls v6.12-9](../syscalls/README.md)
+
+## Sequence search
+
+`stdlib::position(values, predicate)` accepts a shared sequence and a
+predicate that receives a shared reference to each element. It returns
+the index of the first matching element, or `None` when all calls return
+false. It invokes the predicate once per visited element, in slice order,
+and stops immediately after a match. Its checked `first_observation`
+contract records the actual observations of a potentially stateful predicate.
+
+`stdlib::position_iter(iterator, predicate)` advances the supplied
+iterator through the first match or until its first `None` event. The
+predicate receives each yielded element and the returned index is
+relative to the iterator state at the call. Use this interface when
+migrating calls to `builtin::position`.
 
 The [source publisher](../../build/server/stdlib_io_packages.py) authors
 the package through MCP. Publication metadata records the actual verification

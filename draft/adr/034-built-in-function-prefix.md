@@ -24,6 +24,8 @@ target operation whose required behavior and contract cannot be expressed
 through those facilities. Record the effects, target assumptions, and
 exact implementation identity at that boundary. Extend verification for
 expressible package bodies where the proof machinery needs support.
+Keep `builtin` for primitive wrappers. Put general-purpose ordinary
+functions in `stdlib` and specialized ones in their library package.
 
 The native source validator admits calls through bindings and exact
 implementation pins, calls to raw primitives inside `builtin`, and

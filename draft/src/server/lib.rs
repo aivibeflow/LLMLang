@@ -32,6 +32,7 @@ mod scalar_backend;
 mod scalar_frontend;
 mod scalar_replay;
 mod scalar_source;
+mod sequence_proof;
 mod syscall_contracts;
 mod read_prefix;
 mod upgrade;
@@ -1167,6 +1168,7 @@ impl Server {
         let mut state_mutation_jobs = Vec::new();
         let mut managed_region_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
+        let mut sequence_checks = Vec::new();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
         let mut boundaries = primitive_contracts::Boundaries::default();
@@ -1488,6 +1490,8 @@ impl Server {
                             }
                             syscall_checks.push(check);
                         }
+                    } else if let Some(job) = sequence_proof::job(package, hash, &check, rules, &boundaries)? {
+                        sequence_checks.push(job);
                     } else if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);
                     } else if let Some(job) = catalogs.interfaces.get(hash).and_then(|catalog| {
@@ -1565,6 +1569,9 @@ impl Server {
                     }));
                 }
             }
+            if !sequence_checks.is_empty() {
+                self.with_z3_solver(|solver| sequence_proof::solve(&mut sequence_checks, solver))?;
+            }
             if checked.is_empty() && floating_jobs.is_empty() && state_compatibility_jobs.is_empty()
                 && state_composition.is_null()
                 && state_construction_jobs.is_empty()
@@ -1593,6 +1600,7 @@ impl Server {
                     })
                 };
                 syscalls.attach(&mut reply, syscall_checks);
+                sequence_proof::attach(&mut reply, sequence_checks);
                 return Ok(reply);
             }
         }
@@ -1722,6 +1730,7 @@ impl Server {
             }
             reply["report"]["primitive_boundaries"] = json!(boundaries.rows);
             syscalls.attach(&mut reply, syscall_checks);
+            sequence_proof::attach(&mut reply, sequence_checks);
         }
         Ok(reply)
     }

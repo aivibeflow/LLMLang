@@ -63,6 +63,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             snapshots["0009-syscall-hello-world"] = call(client, "import_package", {
                 "path": str(fixtures / "examples/0009-syscall-hello-world"),
             })["snapshot_id"]
+            snapshots["0003-calculator"] = call(client, "import_package", {
+                "path": str(fixtures / "examples/0003-calculator"),
+            })["snapshot_id"]
         hello_path = fixtures / "examples/0001-hello-world"
         hello = call(client, "import_package", {"path": str(hello_path)})["snapshot_id"]
 
@@ -125,6 +128,15 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         before = call(client, "build_package", {"snapshot_id": hello, "target": "linux-x86_64"})
         old_behavior = subprocess.run([before["artifact"]], capture_output=True, timeout=10)
         assert old_behavior.returncode == 0 and old_behavior.stdout == b"Hello, world!\n", old_behavior
+        if ui_era:
+            calculator_input = b"20 / 4\n1 / 0\n"
+            before = call(client, "build_package", {
+                "snapshot_id": snapshots["0003-calculator"], "target": "linux-x86_64",
+            })
+            calculator_before = subprocess.run(
+                [before["artifact"]], input=calculator_input, capture_output=True, timeout=10,
+            )
+            assert calculator_before.returncode == 0 and calculator_before.stdout == b"5\n", calculator_before
 
         request = {"version": "v12", "idempotency_key": "v12"}
         operation = call(client, "upgrade_server", request)
@@ -171,10 +183,17 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 old_tables = catalog["snapshots"][old_id]["tables"]
                 for table in ("function_signatures", "functions", "contracts", "contract_rules",
                               "interfaces", "bindings", "verification_obligations"):
-                    added_calls = 6 if name == "builtin" and table == "verification_obligations" else 0
-                    assert len(migrated["tables"][table]) == len(old_tables[table]) + added_calls, (name, table)
+                    if name == "0003-calculator" and table == "verification_obligations":
+                        continue
+                    delta = 0
+                    if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
+                        delta = -1
+                    elif name == "builtin" and table == "verification_obligations":
+                        delta = 6
+                    assert len(migrated["tables"][table]) == len(old_tables[table]) + delta, (name, table)
                 if name == "builtin":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
+                    assert all("builtin__position" not in body for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
                         assert f"{{ builtin::to_f64_{suffix}(value) as F32 }}" in bodies
@@ -190,7 +209,14 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 result = call(client, "build_package", build)
                 assert Path(result["artifact"]).is_file()
                 print(f"{name} built {mapped[old_id]}")
-                if mapped[old_id] in executables:
+                if name == "0003-calculator":
+                    behavior = subprocess.run(
+                        [result["artifact"]], input=calculator_input, capture_output=True, timeout=10,
+                    )
+                    assert (behavior.returncode, behavior.stdout, behavior.stderr) == (
+                        calculator_before.returncode, calculator_before.stdout, calculator_before.stderr,
+                    ), behavior
+                elif mapped[old_id] in executables:
                     behavior = subprocess.run([result["artifact"]], capture_output=True, timeout=10)
                     assert (behavior.returncode, behavior.stdout, behavior.stderr) == (0, b"Hello, world!\n", b"")
                     print(f"{name} exit={behavior.returncode} stdout={behavior.stdout!r} stderr={behavior.stderr!r}")

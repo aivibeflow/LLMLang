@@ -433,6 +433,37 @@ fn convert_contracts(program: &mut Program, ids: &mut BTreeMap<String, String>) 
     Ok(())
 }
 
+fn retire_archived_position(program: &mut Program) {
+    let wrapper = "103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0";
+    if program.name != BUILTIN || program.tables["functions"].get(wrapper)
+        .is_none_or(|row| row["canonical_body"] != "{\n    builtin__position(value, other)\n}")
+    {
+        return;
+    }
+    let mut interfaces = BTreeSet::new();
+    program.tables.get_mut("bindings").unwrap().retain(|_, row| {
+        if row["impl_hash"] != wrapper {
+            return true;
+        }
+        interfaces.insert(row["interface_hash"].as_str().expect("validated binding").to_owned());
+        false
+    });
+    program.tables.get_mut("interfaces").unwrap().retain(|id, _| !interfaces.contains(id));
+    program.tables.get_mut("functions").unwrap().remove(wrapper);
+}
+
+fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
+    if implementation != "6bcee14e7ca97d42e3641500794e323756c62d259380e2679e158ce73036ef9d" {
+        return body;
+    }
+    // This snapshot predates the ordinary stdlib search package. Its only
+    // position call uses a temporary slice iterator and an equality test.
+    body.replace(
+        "builtin::position(builtin::iter(chunk), |&byte| byte == b'\\n')",
+        "{\n                let mut index: Usize = 0;\n                let length = builtin::len(chunk);\n                while index < length && chunk[index] != b'\\n' {\n                    index = index + 1;\n                }\n                if index < length { Some(index) } else { None }\n            }",
+    )
+}
+
 // The v9 catalog can contain the retired F32 conversion wrappers.
 fn rewrite_small_float_conversion(body: String) -> String {
     let source = body.trim();
@@ -461,6 +492,7 @@ fn convert_functions(
     update_fp8: bool,
     ids: &mut Identities,
 ) -> Result<()> {
+    retire_archived_position(program);
     let combined = server.combined_package(program)?;
     let catalogs = server.native_catalogs(program)?;
     let functions = program.tables.get_mut("functions").unwrap();
@@ -500,7 +532,7 @@ fn convert_functions(
         row["canonical_body"] = if program.name == BUILTIN {
             json!(rewrite_small_float_conversion(body))
         } else {
-            json!(body)
+            json!(rewrite_archived_calculator(&old, body))
         };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.
         let new = if old.starts_with("sha256:") {

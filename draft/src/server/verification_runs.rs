@@ -131,6 +131,7 @@ fn project(
         "floating_checks",
         "syscall_checks",
         "concurrency_checks",
+        "sequence_checks",
     ] {
         for entry in rows(report, section) {
             let (Some(implementation), Some(contract)) = (
@@ -465,6 +466,9 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
         "scalar_tools": report["tools"], "floating_solver": report["floating_solver"]});
     if let Some(solver) = report.get("state_solver") {
         result["state_solver"] = solver.clone();
+    }
+    if let Some(solver) = report.get("sequence_solver") {
+        result["sequence_solver"] = solver.clone();
     }
     if report.get("concurrency_checks").is_some() {
         result["concurrency_model"] = json!(super::concurrency_execution::MODEL_PROFILE);

@@ -9,15 +9,56 @@ from mcp_client import connect_http
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.7"
+VERSION = "0.9.8"
 DEPENDENCIES = {
-    "builtin": "0.4.1",
-    "syscalls": "v6.12-8",
+    "builtin": "0.4.2",
+    "syscalls": "v6.12-9",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
 FILE = "Structure<stdlib.File>"
 FILE_BORROW = json.dumps({"borrow": "exclusive", "type": FILE}, separators=(",", ":"))
+POSITION_BODY = """{
+    let mut index: Usize = 0;
+    let length = builtin::len(value);
+    while index < length {
+        if predicate(&value[index]) { return Some(index); }
+        index = index + 1;
+    }
+    None
+}"""
+POSITION_ITER_BODY = """{
+    let mut index: Usize = 0;
+    for item in value {
+        if predicate(item) { return Some(index); }
+        index = index + 1;
+    }
+    None
+}"""
+
+
+def position_declarations(body=POSITION_BODY, iterator_body=POSITION_ITER_BODY):
+    contract = {"local": "position_contract"}
+    declarations = [
+        {"op": "put_contract", "id": "position_contract", "rules": [
+            {"kind": "ensures", "predicate": "first_observation(value, predicate)"},
+        ]},
+    ]
+    for name, sequence, predicate, source in (
+        ("position", "Sequence<T>", "Shared<T>", body),
+        ("position_iter", "MutIterator<T>", "T", iterator_body),
+    ):
+        interface = f"{name}_interface"
+        signature = f"<T>(value: {sequence}, predicate: CallableMut<{predicate},Bool>) -> Option<Usize>"
+        declarations.extend([
+            {"op": "put_function", "id": name, "signature": signature,
+             "canonical_body": source, "provided_contract": contract},
+            {"op": "put_interface", "id": interface, "name": f"stdlib.{name}",
+             "public_contract": contract},
+            {"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
+             "expected_implementation": None},
+        ])
+    return declarations
 
 # Kernel errors are returned as negative errno values. The common mapping is
 # shared at source generation time to avoid adding public helper interfaces.
@@ -287,6 +328,7 @@ def operations():
         {"op": "bind_structure", "name": "stdlib.File", "structure": {"local": "file"},
          "expected_structure": None, **TARGET},
         *value_declarations(),
+        *position_declarations(),
     ]
     for name, body in bodies().items():
         interface = f"{name}_interface"
