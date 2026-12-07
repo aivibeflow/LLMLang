@@ -1,7 +1,7 @@
 """Prove exact integer widenings into canonical F80 using ordinary package bodies."""
 
-from fp8_widening_target import declare, read_body
-from mcp_e2e import apply_request, scope
+from fp8_widening_target import declare
+from mcp_e2e import DRAFT, apply_request, scope
 
 
 VERSION = {"op": "set_version", "version": "1", "expected_version": None}
@@ -10,7 +10,8 @@ EXACT = "exact(value, result) and (value != 0 or sign_exponent(result) == 0)"
 
 def implementations(package):
     for word in ("U64", "I64"):
-        body = read_body(f"{word.lower()}_to_f80").replace("libm::", f"{package}::")
+        source = DRAFT / "src/server/upgrade" / f"{word.lower()}_to_f80.llm"
+        body = source.read_text(encoding="utf-8").strip().replace("libm::", f"{package}::")
         yield f"from_{word.lower()}_f80", word, body
     for width in (8, 16, 32):
         for family in ("U", "I"):
