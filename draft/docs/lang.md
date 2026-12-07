@@ -498,6 +498,13 @@ error. Invalid buffers or indices violate the conversion requirements and
 cause a panic. `allocation::values(capacity)` uses the host's default
 allocation failure behavior for callers retaining legacy fatal OOM semantics.
 
+The postcondition `owns_c_string(input)` checks the ordinary wrapper.
+It composes verified first-byte and append providers with the checked
+native conversions. After successful reservation, the error preserves the
+input bytes and records the first NUL index. A successful result owns
+the input followed by a single NUL. The allocator keeps its hosted
+failure policy.
+
 `allocation::into_utf8(owner)` consumes an `Allocation<U8>` and
 validates its initialized prefix with the hosted UTF-8 validator.
 Success yields owned `Text` with the same bytes and backing reservation.

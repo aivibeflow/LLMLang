@@ -49,7 +49,7 @@ verified contract gives `Some(result)` for a representable result and
 `stdlib::unsigned_abs(value)` returns the unsigned magnitude of any `I64`.
 The verified `U64` result includes the magnitude of the minimum `I64`.
 
-Version `0.9.27` includes the synchronous file and standard-stream backend for hosted
+Version `0.9.28` includes the synchronous file and standard-stream backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the
@@ -123,7 +123,8 @@ effect of a stateful predicate by calling it once per inspected item.
 
 `stdlib::cstring_from_bytes(bytes)` copies arbitrary bytes and appends the C
 terminator, or returns the owned input copy with the index of the first
-embedded NUL. The checked byte search is also available as `stdlib::first_byte`.
+embedded NUL. The wrapper proof composes the checked byte search and prefix
+copy with the validated native representation conversion.
 
 Use `stdlib::to_owned`, `stdlib::push_str`, and `stdlib::push_char` for
 owned UTF-8 text. `stdlib::to_string` formats a `U64` in decimal. The

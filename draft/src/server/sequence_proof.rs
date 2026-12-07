@@ -1573,6 +1573,42 @@ fn allocation_copy_conditions(source: &str, owner: &str, input: &str) -> Result<
     ))
 }
 
+pub(super) fn proof_provider<'a>(
+    package: &'a Package,
+    catalog: &super::native::Catalog,
+    name: &str,
+) -> Result<(&'a str, Value, &'a Value)> {
+    let pin = super::native::interface_call(name, catalog).map_err(|_| unsupported())?;
+    let (_, implementation) = pin.select(super::native::LINUX_X86_64, &package.tables["functions"])?;
+    let function = &package.tables["functions"][implementation];
+    let provided = &function["provided_contract_hash"];
+    if provided != pin.pin.required_contract_hash.as_str() || function.get("c_import").is_some() {
+        return Err(unsupported());
+    }
+    let mut rules = package.tables["contract_rules"]
+        .values()
+        .filter(|row| row["contract_hash"] == *provided);
+    let rule = rules.next().ok_or_else(unsupported)?;
+    if rules.next().is_some() || rule["kind"] != "ensures" || !rule["check_boundary"].is_null() {
+        return Err(unsupported());
+    }
+    let signature = package
+        .function_signature(function)
+        .map_err(super::validation)?
+        .typed;
+    if signature.get("type_parameters").is_some() || signature.get("callable_kind").is_some() {
+        return Err(unsupported());
+    }
+    Ok((
+        package.tables["functions"]
+            .get_key_value(implementation)
+            .ok_or_else(unsupported)?
+            .0,
+        signature,
+        rule,
+    ))
+}
+
 pub(super) fn buffer_proof_requirements<'a>(
     package: &'a Package,
     emitted: &BTreeSet<&'a str>,
@@ -1593,6 +1629,7 @@ pub(super) fn buffer_proof_requirements<'a>(
                         || predicate.starts_with("appends_utf8(")
                         || predicate.starts_with("appends_utf8_scalar(")
                         || predicate.starts_with(super::errno_framing_proof::PREDICATE)
+                        || predicate.starts_with(super::c_string_proof::PREDICATE)
                 })
         }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
     }).collect()
@@ -1726,24 +1763,29 @@ fn byte_join_conditions(source: &str, values: &str, separator: &str) -> Result<S
     ))
 }
 
+fn abort_assumption<'a>(implementation: &str, boundaries: &'a Boundaries<'_>) -> Option<&'a Value> {
+    let Some(trap) = boundaries.rows.iter().find(|row| {
+        row["status"] == "ASSUMED" && row["primitive"] == "builtin__trap"
+            && row["primitive_contract"]["requires"] == json!([])
+            && row["primitive_contract"]["outcomes"] == json!([{"kind": "aborts_process"}])
+            && records_call_from(row, implementation)
+    }) else { return None; };
+    let Some(trap_impl) = trap["implementation_hash"].as_str() else { return None; };
+    if !boundaries.dependencies.get(implementation).is_some_and(|deps| {
+        deps.len() == 1 && deps.contains(trap_impl)
+    }) {
+        return None;
+    }
+    Some(&trap["primitive_contract_hash"])
+}
+
 fn byte_append_assumption<'a>(
     package: &Package,
     implementation: &str,
     boundaries: &'a Boundaries<'_>,
     catalog: &super::native::Catalog,
 ) -> Result<Option<&'a Value>> {
-    let Some(trap) = boundaries.rows.iter().find(|row| {
-        row["status"] == "ASSUMED" && row["primitive"] == "builtin__trap"
-            && row["primitive_contract"]["requires"] == json!([])
-            && row["primitive_contract"]["outcomes"] == json!([{"kind": "aborts_process"}])
-            && records_call_from(row, implementation)
-    }) else { return Ok(None); };
-    let Some(trap_impl) = trap["implementation_hash"].as_str() else { return Ok(None); };
-    if !boundaries.dependencies.get(implementation).is_some_and(|deps| {
-        deps.len() == 1 && deps.contains(trap_impl)
-    }) {
-        return Ok(None);
-    }
+    let Some(trap) = abort_assumption(implementation, boundaries) else { return Ok(None); };
     let Ok(copy) = super::native::interface_call("stdlib::append_bytes", catalog)
     else { return Ok(None); };
     let (_, copy_impl) = copy.select(super::native::LINUX_X86_64, &package.tables["functions"])?;
@@ -1764,7 +1806,7 @@ fn byte_append_assumption<'a>(
     }) {
         return Ok(None);
     }
-    Ok(Some(&trap["primitive_contract_hash"]))
+    Ok(Some(trap))
 }
 
 fn byte_join_job(
@@ -1806,6 +1848,33 @@ fn byte_join_job(
     };
     result["primitive_assumptions"] = json!([trap_contract]);
     Ok(Some(result))
+}
+
+fn c_string_job(
+    package: &Package,
+    implementation: &str,
+    check: &Value,
+    rule: &Value,
+    signature: &Value,
+    source: &str,
+    boundaries: &Boundaries<'_>,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    if !rule["predicate"].as_str().is_some_and(|predicate| {
+        predicate.starts_with(super::c_string_proof::PREDICATE)
+    }) {
+        return Ok(None);
+    }
+    let Some(trap) = abort_assumption(implementation, boundaries) else { return Ok(None); };
+    let (conditions, providers) = match super::c_string_proof::query(package, signature, rule, source, catalog) {
+        Ok(proof) => proof,
+        Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let mut job = sequence_job(check, implementation, rule, conditions, None);
+    job["primitive_assumptions"] = json!([trap]);
+    job["c_string_providers"] = providers;
+    Ok(Some(job))
 }
 
 fn errno_framing_job(
@@ -2382,6 +2451,9 @@ pub(super) fn job(
     if let ([rule], Some(source)) = (rules, row["canonical_body"].as_str()) {
         if signature.get("type_parameters").is_none() {
             if let Some(catalog) = catalog {
+                if let Some(job) = c_string_job(package, implementation, check, rule, &signature, source, boundaries, catalog)? {
+                    return Ok(Some(job));
+                }
                 if let Some(job) = errno_framing_job(package, implementation, check, rule, &signature, source, boundaries, catalog)? {
                     return Ok(Some(job));
                 }
@@ -2814,6 +2886,20 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
     for index in missing {
         checks[index]["status"] = json!("UNKNOWN");
         checks[index]["reason"] = json!("a required diagnostic provider lacks an exact body proof");
+    }
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        let providers = check["c_string_providers"].as_array()?;
+        (check["status"] == "VERIFIED" && !providers.iter().all(|provider| {
+            checks.iter().any(|receipt| {
+                receipt["status"] == "VERIFIED" && receipt["kind"] == "body_conformance"
+                    && receipt["implementation_hash"] == provider["implementation_hash"]
+                    && receipt["rule_hash"] == provider["rule_hash"]
+            })
+        })).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("a required C-string provider lacks an exact body proof");
     }
     reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
     if reply["ok"] == true {
