@@ -1014,10 +1014,13 @@ fn put(
                 }
                 if let Some(name) = super::builtin::find_builtin(source, |name| {
                     matches!(name, "builtin__to_f64_f16" | "builtin__to_f64_e5m2" | "builtin__to_f64_e4m3fn"
-                        | "builtin__sqrt_e5m2" | "builtin__sqrt_e4m3fn"
-                        | "builtin__from_f64_e5m2" | "builtin__from_f64_e4m3fn" | "builtin__copysign_f80"
+                        | "builtin__sqrt_f16" | "builtin__sqrt_e5m2" | "builtin__sqrt_e4m3fn" | "builtin__sqrt_f32"
+                        | "builtin__from_f64_f16" | "builtin__from_f64_e5m2" | "builtin__from_f64_e4m3fn" | "builtin__copysign_f80"
                         | "builtin__from_f64_f80" | "builtin__from_f32_f80" | "builtin__from_f16_f80"
-                        | "builtin__from_e4m3fn_f80" | "builtin__from_e5m2_f80")
+                        | "builtin__from_e4m3fn_f80" | "builtin__from_e5m2_f80"
+                        | "builtin__to_f64_f80" | "builtin__to_f32_f80" | "builtin__to_f16_f80"
+                        | "builtin__to_e4m3fn_f80" | "builtin__to_e5m2_f80")
+                        || super::builtin::retired_f80_integer_conversion(name)
                 })? {
                     let interface = name.trim_start_matches("builtin__");
                     return Err(crate::validation(format!("{name} has been retired. Use libm::{interface}")));

@@ -272,7 +272,7 @@ flips the sign bit and preserves the remaining bits.
 
 The `libm::from_f32_*` interfaces round directly to `F16`, `F8E4M3FN`,
 or `F8E5M2`. For an `F64` input, use `libm::from_f64_e4m3fn`,
-`libm::from_f64_e5m2`, or `builtin::from_f64_f16` for the corresponding format.
+`libm::from_f64_e5m2`, or `libm::from_f64_f16` for the corresponding format.
 `libm::to_f32_*`, `libm::to_f64_e5m2`, `libm::to_f64_e4m3fn`, and
 `libm::to_f64_f16` widen finite values exactly and preserve signed
 zero and infinities where representable. A widened NaN remains a NaN.
@@ -281,7 +281,7 @@ binary64 canonical quiet NaN payload. Their LLMLang bodies use typed
 `bitcast` and verify the finite and non-finite cases.
 
 For `F80`, `libm::from_<format>_f80` widens and
-`builtin::to_<format>_f80` narrows. The suffixes are `f64`, `f32`,
+`libm::to_<format>_f80` narrows. The suffixes are `f64`, `f32`,
 `f16`, `e4m3fn`, and `e5m2`. Widening preserves every finite value
 exactly. Narrowing rounds once from `F80` to the destination using
 nearest-even rounding, gradual underflow, and the destination's
@@ -290,9 +290,9 @@ where representable. NaN results use the destination's positive
 canonical NaN. For `F32` and `F64` these are `0x7fc00000` and
 `0x7ff8000000000000`, respectively.
 
-The `builtin::from_<integer>_f80` interfaces widen all eight fixed-width
+The `libm::from_<integer>_f80` interfaces widen all eight fixed-width
 integer types exactly. For the reverse direction, the source argument
-of `builtin::to_<integer>_f80` or `builtin::try_to_<integer>_f80` must be
+of `libm::to_<integer>_f80` or `libm::try_to_<integer>_f80` must be
 an explicit `libm::trunc_f80(x)` or `libm::truncl(x)` call. Truncation
 rounds toward zero before either conversion. The destination names are
 `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, and `u64`.
@@ -1891,9 +1891,11 @@ validation checks predicates against the implementation signature.
 | `is_finite(x)` | True for zero, subnormal, or normal values. |
 | `is_nan(x)` | True for the format's NaN encodings. |
 | `abs(x)` | Return the same format with its sign bit cleared. |
-| `exact(x, y)` | The operands are finite and have the same numeric value and sign bit, even across formats. |
+| `exact(x, y)` | Two floating-point operands are finite and have the same value and sign. An `F80` operand and a fixed-width integer must have the same numeric value. |
+| `rounds_to(x, y)` | Check the result bits of direct rounding from `F32` or `F64` to a small float, or from `F80` to a narrower float. The check includes signed zero and the destination NaN encoding. |
 | `sqrt(x)` | Same-format square root rounded once to nearest, ties to even. Preserve signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN. |
 | `fits_<integer>(x)` | The `F80` value is finite, integral, and in the named fixed-width integer's range. |
+| `checked_integral_conversion(x, result)` | A fixed-width integer option is `Some` with the exact value when the `F80` input fits that type. Otherwise the result is `None`. |
 
 Predicates use Boolean operations, same-type comparisons, fixed-width
 integer bit operations `&`, `|`, and `^`, and floating-point `+`, `-`,

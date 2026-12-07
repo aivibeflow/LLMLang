@@ -1003,18 +1003,12 @@ impl Server {
             contract.as_str().is_some_and(|hash| current_errno_contracts.contains(hash))
         }).collect::<BTreeSet<_>>();
         let buffer_requirements = sequence_proof::buffer_proof_requirements(package, &emitted);
+        let integral_admission = float_verification::integral_admission(package, &output.calls)?;
         let requires_proof = || -> Result<bool> {
-            for (hash, calls) in &output.calls {
+            for hash in output.calls.keys() {
                 let body = scalar_source::body(package, &package.tables["functions"][hash])?;
                 if scalar_source::requires_narrowing_proof(&body) {
                     return Ok(true);
-                }
-                for call in calls {
-                    if builtin::proof_only_float_conversion(
-                        &package.tables["functions"][&call.callee_impl_hash],
-                    )? {
-                        return Ok(true);
-                    }
                 }
             }
             Ok(false)
@@ -1024,6 +1018,7 @@ impl Server {
             || !generic_requirements.is_empty() || requires_proof()?;
         let scoped_proof_roots = current_errno_requirements.iter().copied()
             .chain(buffer_requirements.iter().map(|(implementation, _)| *implementation))
+            .chain(integral_admission.roots())
             .collect::<BTreeSet<_>>();
         if needs_existing_proofs || !scoped_proof_roots.is_empty() {
             let roots = if needs_existing_proofs { &emitted } else { &scoped_proof_roots };
@@ -1065,7 +1060,7 @@ impl Server {
             });
             if missing_state_evidence || missing_managed_evidence || missing_generic_evidence
                 || missing_total_evidence || missing_buffer_evidence || missing_errno_evidence
-                || report["ok"] != true || !matches!(
+                || !integral_admission.verified(&report["report"]) || report["ok"] != true || !matches!(
                 report["report"]["status"].as_str(),
                 Some("VERIFIED" | "PARTIALLY_VERIFIED")
             ) {

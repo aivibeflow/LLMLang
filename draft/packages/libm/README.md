@@ -1,11 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.6.25` is an SPG library for LLMLang `2.5.8.1.1`.
-Import [`builtin` version `0.4.25`](../builtin/README.md) first.
+`libm` version `0.6.31` is an SPG library for LLMLang `2.5.8.1.1`.
+Import [`builtin` version `0.4.31`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.6.25`. In an MCP Change Set, pass the imported package
+release `0.6.31`. In an MCP Change Set, pass the imported package
 version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -40,6 +40,10 @@ For `F32` and `F64`, `is_nan_f32` and `is_nan_f64` report whether the input
 is a NaN. `is_finite_f32` and `is_finite_f64` report whether the input is
 finite, including signed zeros and subnormal values.
 
+`libm::sqrt_f32` and `libm::sqrtf` share a verified LLMLang body. On Linux
+x86-64, a NaN result preserves the input NaN sign and payload and sets its
+quiet bit. Negative nonzero numeric inputs return the x86 indefinite NaN.
+
 All seven operations in the table also have `_f16`, `_e4m3fn`, `_e5m2`, and `_f80` exports.
 For example, `libm::sqrt_f16(x)` takes and returns `F16`, and
 `libm::sqrt_e4m3fn(x)` takes and returns `F8E4M3FN`. They follow the behavior
@@ -49,13 +53,22 @@ in the table, rounded in their own format. `F16` has the additional
 `F80` has the aliases `fabsl`, `copysignl`, `truncl`, `floorl`, `ceill`,
 `roundevenl`, and `sqrtl`. Its square root and integral rounding run
 at extended precision, and its sign operations preserve all other bits.
+Each F80 integral rounding alias shares a verified LLMLang body with
+its `_f80` counterpart. The functions preserve signed zero, infinity,
+and the exact input encoding of a NaN.
 Use `libm::copysign_f80(magnitude, sign)` or its alias `libm::copysignl`
 to copy the sign of any canonical F80 encoding, including signed zeros
 and NaNs. Both names share a verified LLMLang body.
 For floating-point inputs, the `libm::from_<format>_f80` functions widen
 `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2` to `F80` in verified LLMLang.
-Use the `builtin` interfaces to narrow, such as
-`builtin::to_f64_f80(libm::sqrtl(9.0f80))`.
+Use `libm::from_<integer>_f80` to widen any fixed-width integer exactly,
+including all values of `I64` and `U64`. Integer zero widens to positive zero.
+The `libm::to_<format>_f80` functions round once to the destination format,
+as in `libm::to_f64_f80(libm::sqrtl(9.0f80))`.
+Use `libm::to_<integer>_f80(libm::trunc_f80(x))` when verification can prove
+the truncated value fits. The matching `libm::try_to_<integer>_f80` returns
+`Some(value)` for a truncated value that fits and `None` otherwise.
+Both accept `libm::truncl(x)` as the explicit truncation argument.
 
 These names are under the `libm` namespace. Each alias shares the
 implementation and public contract of its corresponding function.
@@ -81,7 +94,11 @@ remain deferred.
 ## F32 conversions for small formats
 
 On Linux x86-64, `from_f32_f16`, `to_f32_f16`, and `sqrt_f16`
-use F16C when the CPU and operating system enable it. The square root
+use F16C when the CPU and operating system enable it. The F32-to-F16
+provider admits the F16C proof assumption for the exact audited hardware
+body and its selected, verified `libm::from_f64_f16` fallback.
+The conversion saves and restores MXCSR and uses nearest-even, gradual
+underflow and masked exceptions inside the instruction template. The square root
 uses binary32 arithmetic between the two conversions. The LLMLang
 bodies preserve the library's NaN encodings and signed zeros. Narrowing
 and square root run with nearest-even rounding and restore MXCSR.
@@ -90,7 +107,8 @@ the result is independent of the host denormal-input mode.
 
 The F16 conversion fallback and the FP8 conversions use F64 as an exact
 intermediate for finite F32 and small-format inputs. The F16 square-root
-fallback uses the software binary16 implementation. Software square roots for both
+fallback calls the exact, verified ordinary binary16 square-root provider.
+Software square roots for both
 FP8 formats and F16 round an integer root directly to the target
 format. Software narrowing from F64 rounds the source significand
 once at the destination spacing.

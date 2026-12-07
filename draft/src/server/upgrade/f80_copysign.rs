@@ -1,4 +1,4 @@
-//! Replay the published F80 sign bindings without the retired native wrapper.
+//! Replay published F80 sign bindings and apply exact floating-point migrations for v11.
 
 use super::*;
 
@@ -16,6 +16,7 @@ pub(super) fn raw_wrapper(implementation: &str, body: &str) -> bool {
                 | "003b8a30fbf36664962fc43fa6b3917f67cd1d10f6b62cbcbd59676682b64536"
                 | "6eaf11ebedbf8f1556fe1a19b3bcc4e581097e0fd8186f3f0bf3321eaf56f2a9"
         )
+        || f80_integral::raw_wrapper(implementation, body)
 }
 
 pub(super) fn rewrite(owner: &str, implementation: &str, body: &str) -> Option<String> {
@@ -33,7 +34,7 @@ pub(super) fn rewrite(owner: &str, implementation: &str, body: &str) -> Option<S
         ("2062d0a006e8ffd4c63808f3e04ab8de28e1a388fbc5c448ac7ec2c4d64fc234", ABS_BODY) => {
             Some(format!("{{ let magnitude = value; let sign = 0.0f80; {source} }}"))
         }
-        _ => None,
+        _ => f80_integral::rewrite(implementation, body),
     }
 }
 
@@ -43,7 +44,10 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
     let rewritten: BTreeMap<_, _> = program.tables["functions"]
         .iter()
         .filter_map(|(id, row)| {
-            rewrite(&program.name, id, row["canonical_body"].as_str()?)
+            let body = row["canonical_body"].as_str()?;
+            rewrite(&program.name, id, body)
+                .or_else(|| super::f16::rewrite(&program.name, id, body))
+                .or_else(|| super::IEEE_SQRT.rewrite(&program.name, id, body))
                 .map(|body| (id.clone(), body))
         })
         .collect();
@@ -52,7 +56,13 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
             .iter()
             .filter_map(|(id, row)| {
                 let body = row["canonical_body"].as_str()?;
-                (raw_wrapper(id, body) || super::f80_widenings::raw_wrapper(id, body))
+                (raw_wrapper(id, body)
+                    || super::IEEE_SQRT.raw_wrapper(id, body)
+                    || super::f80_widenings::raw_wrapper(id, body)
+                    || super::f80_narrowing::raw_wrapper(id, body)
+                    || super::f80_integer_narrowings::raw_wrapper(id, body)
+                    || super::f16::raw_wrapper(id, body)
+                    || super::f16::raw_rounding_bitcast(id, body))
                     .then(|| id.clone())
             })
             .collect()
@@ -77,7 +87,7 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
         let functions = package.tables.get_mut("functions").unwrap();
         functions.remove(&old);
         if functions.insert(id.clone(), row).is_some() {
-            return Err(conflict("archived F80 sign functions map to conflicting rows"));
+            return Err(conflict("archived floating-point functions map to conflicting rows"));
         }
         replacements.insert(old, id);
     }

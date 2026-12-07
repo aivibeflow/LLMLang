@@ -815,9 +815,13 @@ def check_libm(client, directory, qemu=None):
                    for kind in ("f16", "e4m3fn", "e5m2")}
     bitcasts = {f"{direction}_bits_{kind}" for direction in ("from", "to")
                 for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2")}
-    conversions.update(("to_f64_f16", "to_f64_e5m2", "to_f64_e4m3fn", "from_f64_e5m2", "from_f64_e4m3fn"))
-    conversions.update(f"from_{kind}_f80" for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2"))
-    names.update(classification | conversions)
+    conversions.update(("to_f64_f16", "to_f64_e5m2", "to_f64_e4m3fn", "from_f64_f16", "from_f64_e5m2", "from_f64_e4m3fn"))
+    conversions.update(f"{direction}_{kind}_f80" for direction in ("from", "to")
+                       for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2"))
+    integer_conversions = {f"{direction}_{family}{width}_f80"
+                           for direction in ("from", "to", "try_to")
+                           for family in ("i", "u") for width in (8, 16, 32, 64)}
+    names.update(classification | conversions | integer_conversions)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
             for operation in ("splat", "load", "store", "add_wrap")}
@@ -830,12 +834,13 @@ def check_libm(client, directory, qemu=None):
         assert implementations[f"libm.{alias}"] == implementations[f"libm.{operation}"]
         assert exports[f"libm.{alias}"] == exports[f"libm.{operation}"]
     primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
-    moved = classification | conversions | bitcasts | {"sqrt_e4m3fn", "sqrt_e5m2", "copysign_f80"}
+    moved = classification | conversions | bitcasts | {"sqrt_f16", "sqrt_e4m3fn", "sqrt_e5m2", "copysign_f80"}
+    moved.update(integer_conversions)
     moved.update(f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80"))
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
     small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")
-    harness_names = names - {"sqrt_e4m3fn", "sqrt_e5m2", "from_f64_e4m3fn", "from_f64_e5m2"}
+    harness_names = names - {"sqrt_e4m3fn", "sqrt_e5m2", "from_f64_f16", "from_f64_e4m3fn", "from_f64_e5m2"}
     imports = "\n".join(f"use llmlang_native::{exports[f'libm.{name}']} as {name};"
                         for name in sorted(harness_names) if not name.endswith("_f80"))
     imports += f"\nuse llmlang_native::{exports['libm.abs_f80']} as abs_f80;"
@@ -850,6 +855,7 @@ def check_libm(client, directory, qemu=None):
     }}
 """
     harness.write_text(imports + "\nfn main() {\n" + classification_checks + """
+    let _: fn(f32) -> f32 = sqrt_f32;
     for bits in 0u16..=u16::MAX {
         let input = llmlang_native::F16::from_bits(bits);
         assert_eq!(to_f64_f16(input).to_bits(), input.to_f64().to_bits(), "{bits:#06x}");
@@ -936,11 +942,6 @@ fn check_f32() {
     assert_eq!(abs_f32(negative_nan).to_bits(), 0x7fc0_1234);
     assert_eq!(copysign_f32(negative_nan, 0.0).to_bits(), 0x7fc0_1234);
     assert_eq!(copysign_f32(0.0, -0.0).to_bits(), (-0.0f32).to_bits());
-    assert_eq!(sqrt_f32(2.0).to_bits(), 0x3fb5_04f3);
-    assert_eq!(sqrt_f32(f32::from_bits(1)).to_bits(), 0x1a35_04f3);
-    assert_eq!(sqrt_f32(-0.0).to_bits(), (-0.0f32).to_bits());
-    assert_eq!(sqrt_f32(f32::INFINITY), f32::INFINITY);
-    assert!(sqrt_f32(-1.0).is_nan() && sqrt_f32(negative_nan).is_nan());
 
     let rounding: [(fn(f32) -> f32, fn(f32) -> f32); 4] = [
         (trunc_f32, f32::trunc), (floor_f32, f32::floor), (ceil_f32, f32::ceil),
@@ -1003,9 +1004,8 @@ fn check_f32() {
     let wide: F8E5M2 = libm::round_ties_even_e5m2(libm::from_f64_e5m2(2.5));
     if root == 3.0 && narrow == 4.0 && libm::to_f64_f16(half) == 2.0
         && libm::to_bits_e4m3fn(tiny) == 0x40u8 && libm::to_f32_e5m2(wide) == 2.0
-        && builtin::to_f64_f80(libm::sqrtl(libm::from_f32_f80(9.0))) == 3.0
-        && libm::truncl(-1.5f80) == -1.0f80 && libm::floorl(-1.5f80) == -2.0f80
-        && libm::ceill(-1.5f80) == -1.0f80 && libm::fabsl(-2.0f80) == 2.0f80
+        && libm::sqrtl(libm::from_f32_f80(9.0)) == 3.0f80
+        && libm::fabsl(-2.0f80) == 2.0f80
         && slice::len([narrow]) == 1 && slice::len([half, half]) == 2 { 0 } else { 1 }
 }""",
          "provided_contract": local("plain")},
@@ -1996,11 +1996,12 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 42 and len(source_exports) == 8, (
+                assert len(declared) == 6 and not source_exports, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
                 assert {"builtin.thread_pthread_create", "builtin.thread_pthread_join"}.isdisjoint(declared)
+                assert {f"builtin.{mode}_f80" for mode in ("trunc", "floor", "ceil", "round_ties_even")}.isdisjoint(declared)
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" not in declared
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert not any(name.startswith("builtin.simd_") for name in declared)

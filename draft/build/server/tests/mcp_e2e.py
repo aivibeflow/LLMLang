@@ -744,7 +744,7 @@ def check_primitive_boundaries(client, snapshot):
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
     accepted = client.call("verify_workspace", scope(workspace))
     report = accepted["report"]["report"]
-    assert report["status"] == "PARTIALLY_VERIFIED" and not report["checks"], report
+    assert report["status"] == "ASSUMPTIONS_RECORDED" and not report["checks"], report
     boundaries = report["primitive_boundaries"]
     registry = json.loads((DRAFT / "src/server/primitive_contracts.json").read_text())["contracts"]
     wrappers = json.loads((DRAFT / "packages/builtin/functions.json").read_text())
@@ -1324,8 +1324,7 @@ def check_floating_contracts(client, state):
     for suffix, kind, operator, bound in [
         ("f16", "F16", "<", 65520), ("e4m3fn", "F8E4M3FN", "<=", 464), ("e5m2", "F8E5M2", "<", 61440),
     ]:
-        provider = "builtin" if suffix == "f16" else "libm"
-        declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ {provider}::from_f64_{suffix}(x) }}",
+        declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ libm::from_f64_{suffix}(x) }}",
                 "is_finite(result)", f"is_finite(x) and abs(x) {operator} {bound}")
         declare(f"widen_{suffix}", f"(x: {kind}) -> F32", f"{{ libm::to_f32_{suffix}(x) }}",
                 "exact(x, result)", "is_finite(x)")
@@ -1340,12 +1339,14 @@ def check_floating_contracts(client, state):
                     libm::from_bits_e4m3fn(0u8)
                 }
             }""", "is_finite(result)")
+    declare("narrow_f16_f32", "(x: F32) -> F16", "{ libm::from_f32_f16(x) }",
+            "rounds_to(x, result)")
     declare("guarded_f16", "(x: F64) -> F16",
             """{
                 if !libm::is_finite_f64(x) || libm::abs_f64(x) >= 65520.0 {
                     return libm::from_bits_f16(0u16);
                 }
-                builtin::from_f64_f16(x)
+                libm::from_f64_f16(x)
             }""", "is_finite(result)")
     declare("separate_rounding", "(a: F32, b: F32, c: F32) -> F32",
             "{ let product = a * b; product + c }", "bits(result) == 0",
@@ -1365,7 +1366,7 @@ def check_floating_contracts(client, state):
     checks = preview["report"]["floating_checks"]
     authored = set(edited["identities"].values())
     assert len([row for row in checks if row["implementation_hash"] in authored
-                and row["kind"] in {"body_conformance", "public_refinement"}]) == 56
+                and row["kind"] in {"body_conformance", "public_refinement"}]) == 58
     assert all(row["status"] == "VERIFIED" for row in checks)
     widen = next(row for row in checks if row["kind"] == "body_conformance"
                  and row["implementation_hash"] == edited["identities"]["widen_f16"])
@@ -1376,6 +1377,14 @@ def check_floating_contracts(client, state):
     assert provider["primitive_contract"]["outcome"] == {
         "kind": "source_operation", "operation": "to_f32_f16",
     }, provider
+    narrowing = next(row for row in checks if row["kind"] == "body_conformance"
+                     and row["implementation_hash"] == edited["identities"]["narrow_f16_f32"])
+    guarded_narrow, = (assumptions[identity] for identity in narrowing["primitive_assumptions"])
+    assert guarded_narrow["primitive"] == "guarded_floating_provider", guarded_narrow
+    assert guarded_narrow["primitive_contract"]["outcome"] == {
+        "kind": "source_operation", "operation": "from_f32_f16",
+    }, guarded_narrow
+    assert bindings["libm.from_f64_f16"] in guarded_narrow["primitive_contract"]["callees"], guarded_narrow
     repeated = client.call("verify_workspace", scope(edited))["report"]["report"]
     assert any(row.get("reused") for row in repeated["floating_checks"]), repeated
     assert all(bool(row.get("reused")) == (not row.get("primitive_assumptions"))
@@ -1383,7 +1392,7 @@ def check_floating_contracts(client, state):
     assert len(preview["report"]["checks"]) == 1
     committed = client.call("commit_workspace", scope(edited))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
-    assert len(built["exports"]) == 29
+    assert len(built["exports"]) == 30
 
     workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
     operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
@@ -1505,24 +1514,7 @@ def check_f80(client, root):
     declare("large", "() -> F80", "{ 1.0e4932f80 }", "is_finite(result) and result > 1.0e308")
     declare("tiny", "() -> F80", "{ 1.0e-4950f80 }", "is_finite(result) and result > 0.0")
     declare("root", "() -> F80", "{ libm::sqrtl(9.0f80) }", "result == 3.0")
-    declare("round", "() -> F80", "{ libm::round_ties_even_f80(2.5f80) }", "result == 2.0")
     declare("sign", "() -> F80", "{ libm::copysignl(2.0f80, -0.0f80) }", "result == -2.0")
-    declare("f64_round_up", "(input: F80) -> F64",
-            "{ builtin::to_f64_f80(1.00000000000000011113f80) }",
-            "bits(result) == 0x3ff0000000000001")
-    declare("f32_round_up", "(input: F80) -> F32",
-            "{ builtin::to_f32_f80(1.0000000596046447754990452172485504434f80) }",
-            "bits(result) == 0x3f800001")
-    declare("f16_round_up", "(input: F80) -> F16",
-            "{ builtin::to_f16_f80(1.0004882812500000001084202172485504434f80) }",
-            "bits(result) == 0x3c01")
-    declare("e4m3_limit", "(input: F80) -> F8E4M3FN",
-            "{ builtin::to_e4m3fn_f80(464.0f80) }", "bits(result) == 0x7e")
-    declare("e4m3_overflow", "(input: F80) -> F8E4M3FN",
-            "{ builtin::to_e4m3fn_f80(464.0000000000000000277555756156289135f80) }",
-            "bits(result) == 0x7f")
-    declare("e5m2_underflow", "(input: F80) -> F8E5M2",
-            "{ builtin::to_e5m2_f80(-1.0e-4950f80) }", "bits(result) == 0x80")
     edited = client.call("apply_change_set", apply_request(workspace_id, 0, "f80", operations))
     committed = client.call("commit_workspace", scope(edited))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
@@ -1559,13 +1551,6 @@ fn main() {
     assert_eq!(rounded, one());
     assert_eq!(tie(), one());
     assert_eq!(root(), add(one(), two()));
-    assert_eq!(round(), two());
-    assert_eq!(f64_round_up(one()).to_bits(), 0x3ff0000000000001);
-    assert_eq!(f32_round_up(one()).to_bits(), 0x3f800001);
-    assert_eq!(f16_round_up(one()).to_bits(), 0x3c01);
-    assert_eq!(e4m3_limit(one()).to_bits(), 0x7e);
-    assert_eq!(e4m3_overflow(one()).to_bits(), 0x7f);
-    assert_eq!(e5m2_underflow(one()).to_bits(), 0x80);
 }
 """, encoding="utf-8")
     artifact = root / "f80-harness"
@@ -1617,19 +1602,19 @@ def check_f80_integer(client, executable, root, state):
              "expected_implementation": None},
         ])
 
-    declare("to_i32", "(value: F80) -> I32", "builtin::to_i32_f80(libm::trunc_f80(value))",
+    declare("to_i32", "(value: F80) -> I32", "libm::to_i32_f80(libm::trunc_f80(value))",
             requires="value >= -2147483648.0 and value < 2147483648.0")
-    declare("negative", "() -> I32", "builtin::to_i32_f80(libm::truncl(-1.75f80))", ensures="result == -1")
-    declare("low_edge", "() -> I8", "builtin::to_i8_f80(libm::trunc_f80(-128.75f80))", ensures="result == -128")
-    declare("negative_unsigned", "() -> U32", "builtin::to_u32_f80(libm::trunc_f80(-0.75f80))",
+    declare("negative", "() -> I32", "libm::to_i32_f80(libm::truncl(-1.75f80))", ensures="result == -1")
+    declare("low_edge", "() -> I8", "libm::to_i8_f80(libm::trunc_f80(-128.75f80))", ensures="result == -128")
+    declare("negative_unsigned", "() -> U32", "libm::to_u32_f80(libm::trunc_f80(-0.75f80))",
             ensures="result == 0")
     declare("max_unsigned", "() -> U64",
-            "builtin::to_u64_f80(libm::trunc_f80(builtin::from_u64_f80(18446744073709551615u64)))",
+            "libm::to_u64_f80(libm::trunc_f80(libm::from_u64_f80(18446744073709551615u64)))",
             ensures="result == 18446744073709551615")
     declare("min_signed", "() -> I64",
-            "builtin::to_i64_f80(libm::trunc_f80(builtin::from_i64_f80(-9223372036854775808i64)))",
+            "libm::to_i64_f80(libm::trunc_f80(libm::from_i64_f80(-9223372036854775808i64)))",
             ensures="result == -9223372036854775808")
-    declare("runtime", "(value: F80) -> Option<I32>", "builtin::try_to_i32_f80(libm::trunc_f80(value))")
+    declare("runtime", "(value: F80) -> Option<I32>", "libm::try_to_i32_f80(libm::trunc_f80(value))")
     declare("one", "() -> F80", "1.75f80")
     declare("overflow", "() -> F80", "2147483648.0f80")
     declare("nan", "() -> F80", "0.0f80 / 0.0f80")
@@ -1662,8 +1647,8 @@ fn main() {
     workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
     workspace_id = workspace["workspace_id"]
     for name, expression in [
-        ("missing_trunc", "builtin::to_i32_f80(value)"),
-        ("uses_floor", "builtin::to_i32_f80(libm::floor_f80(value))"),
+        ("missing_trunc", "libm::to_i32_f80(value)"),
+        ("uses_floor", "libm::to_i32_f80(libm::floor_f80(value))"),
     ]:
         operations = []
         declare(name, "(value: F80) -> I32", expression)
@@ -1683,7 +1668,7 @@ fn main() {
     assert "has no interface: builtin::from_ui64_f80" in rejected["message"], rejected
 
     operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
-    declare("out_of_range", "() -> I8", "builtin::to_i8_f80(libm::trunc_f80(128.0f80))")
+    declare("out_of_range", "() -> I8", "libm::to_i8_f80(libm::trunc_f80(128.0f80))")
     applied = client.call("apply_change_set", apply_request(workspace_id, 0, "out-of-range", operations))
     rejected = client.call("commit_workspace", scope(applied), succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected
@@ -1742,6 +1727,7 @@ def check_floating_calls(client):
          "record is outside"),
         ("host-function-value", "{ (|value| value)(input) }", "require a direct source name"),
         ("primitive-bypass", "{ builtin__sqrt_f32(input) }", "builtin__sqrt_f32"),
+        ("retired-f32-interface", "{ builtin::sqrt_f32(input) }", "has no interface"),
     ]:
         denied = client.call("apply_change_set", apply_request(workspace_id, 1, key, [
             {"op": "put_function", "id": "bypass", "signature": "(input: F32) -> F32",
@@ -1787,9 +1773,7 @@ def check_floating_calls(client):
     assert report["status"] == "PARTIALLY_VERIFIED", report
     assumptions = {row["primitive_contract_hash"]: row for row in report["primitive_boundaries"]}
     roots = [row for row in assumptions.values() if row["primitive"].startswith("builtin__sqrt_")]
-    assert {row["primitive"] for row in roots} == {
-        f"builtin__sqrt_{suffix}" for suffix in ("f64", "f32", "f16")
-    }, assumptions
+    assert {row["primitive"] for row in roots} == {"builtin__sqrt_f64"}, assumptions
     assert all(row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"] == [
         {"kind": "floating_square_root", "parameter": "value"}
     ] for row in roots), assumptions
@@ -1802,10 +1786,19 @@ def check_floating_calls(client):
     assert guarded["primitive_contract"]["outcome"] == {
         "kind": "floating_square_root", "parameter": "value",
     }, guarded
+    libm = DRAFT / "packages/libm"
+    interface, = [row["interfaceHash"] for row in json.loads((libm / "interfaces.json").read_text())
+                  if row["name"] == "libm.sqrt_f16"]
+    portable, = [row["implHash"] for row in json.loads((libm / "bindings.json").read_text())
+                 if row["interfaceHash"] == interface and row["arch"] == "" and row["os"] == ""]
+    assert portable in guarded["primitive_contract"]["callees"], guarded
     for function in ("fp8_root", "e5m2_root"):
         proof = next(row for row in checks if row["kind"] == "body_conformance"
                      and row["implementation_hash"] == applied["identities"][function])
         assert proof["status"] == "VERIFIED" and not proof.get("primitive_assumptions"), proof
+    proof = next(row for row in checks if row["kind"] == "body_conformance"
+                 and row["implementation_hash"] == callee)
+    assert proof["status"] == "VERIFIED" and not proof.get("primitive_assumptions"), proof
     assert any(row["kind"] == "callee_precondition" and row["callee_impl_hash"] == callee
                and row["status"] == "VERIFIED" for row in checks), checks
     committed = client.call("commit_workspace", scope(applied))
@@ -1968,6 +1961,8 @@ def exercise(executable, root):
             assert tool["outputSchema"]["type"] == "object", tool
         run_timing.scenario(check_scalar_builtin_access, client)
         run_timing.scenario(check_retired_io_primitives, client)
+        from f80_narrowing_target import check_retired_f80_narrowing
+        run_timing.scenario(check_retired_f80_narrowing, client)
         published_before_edits = set((state / "packages").iterdir())
         workspace = create(client, "demo")
         args = apply_request(workspace["workspace_id"], workspace["revision"], "first", first_operations())
@@ -2077,20 +2072,39 @@ def exercise(executable, root):
 
     from e4m3fn_narrowing_target import check_e4m3fn_narrowing
     from f80_copysign_target import check_f80_copysign
+    from f80_narrowing_target import check_f80_narrowing, check_published_f80_narrowing
     from f80_widenings_target import check_f80_widenings
     from e5m2_narrowing_target import check_e5m2_narrowing
     from e5m2_sqrt_target import check_e4m3fn_sqrt, check_e5m2_sqrt
+    from f16_narrowing_target import check_f16_narrowing
+    from f16_sqrt_target import check_f16_sqrt
+    from f32_sqrt_core_target import check_f32_sqrt_core
+    from f32_sqrt_target import check_f32_sqrt, check_published_f32_sqrt
     from f16_widening_target import check_f16_widening
+    from f80_integer_option_target import check_f80_integer_option
+    from f80_integral_admission_target import check_f80_integral_admission
     from fp8_widening_target import check_fp8_widening
     with server(executable, root / "small-float-state") as client:
         run_timing.scenario(check_fp8_widening, client, root)
         run_timing.scenario(check_f16_widening, client, root)
+        run_timing.scenario(check_f80_integer_option, client)
+        from f80_integer_narrowing_target import check_f80_integer_narrowing, check_f80_integer_narrowing_provider
+        run_timing.scenario(check_f80_integer_narrowing, client)
+        run_timing.scenario(check_f80_integer_narrowing_provider, client)
+        run_timing.scenario(check_f80_integral_admission, client)
+        run_timing.scenario(check_f16_narrowing, client)
         run_timing.scenario(check_e5m2_sqrt, client)
         run_timing.scenario(check_e4m3fn_sqrt, client)
+        run_timing.scenario(check_f16_sqrt, client)
+        run_timing.scenario(check_f32_sqrt_core, client)
+        run_timing.scenario(check_f32_sqrt, client)
+        run_timing.scenario(check_published_f32_sqrt)
         run_timing.scenario(check_e5m2_narrowing, client)
         run_timing.scenario(check_e4m3fn_narrowing, client)
         run_timing.scenario(check_f80_copysign, client)
         run_timing.scenario(check_f80_widenings, client)
+        run_timing.scenario(check_f80_narrowing, client)
+        run_timing.scenario(check_published_f80_narrowing, client)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:
@@ -2100,6 +2114,12 @@ def exercise(executable, root):
         run_timing.scenario(check_f80, client, root)
         from f80_words_target import check_f80_words
         run_timing.scenario(check_f80_words, client)
+        from f80_integer_widening_target import check_f80_integer_provider, check_f80_integer_widening
+        run_timing.scenario(check_f80_integer_widening, client)
+        run_timing.scenario(check_f80_integer_provider, client)
+        from f80_integral_target import check_f80_integral, check_published_f80_integral_aliases
+        run_timing.scenario(check_f80_integral, client)
+        run_timing.scenario(check_published_f80_integral_aliases)
         integer_state = root / "f80-integer-state"
         with server(executable, integer_state, state_store="json") as integer_client:
             run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state)

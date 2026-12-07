@@ -1,0 +1,55 @@
+{
+    let source = bitcast::<F64, U64>(value);
+    let absolute = source & 0x7fff_ffff_ffff_ffffu64;
+    let sign = if source == absolute { 0u16 } else { 0x8000u16 };
+    let fraction = absolute & 0x000f_ffff_ffff_ffffu64;
+    let significand = fraction | 0x0010_0000_0000_0000u64;
+    let scaled = if absolute < 0x3e60000000000000u64 { 0u64 }
+    else if absolute < 0x3e70000000000000u64 { (significand >> 11) | (if significand & 0x00000000000007ffu64 != 0u64 { 1u64 } else { 0u64 }) }
+    else if absolute < 0x3e80000000000000u64 { (significand >> 10) | (if significand & 0x00000000000003ffu64 != 0u64 { 1u64 } else { 0u64 }) }
+    else if absolute < 0x3e90000000000000u64 { (significand >> 9) | (if significand & 0x00000000000001ffu64 != 0u64 { 1u64 } else { 0u64 }) }
+    else if absolute < 0x3ea0000000000000u64 { (significand >> 8) | (if significand & 0x00000000000000ffu64 != 0u64 { 1u64 } else { 0u64 }) }
+    else if absolute < 0x3eb0000000000000u64 { (significand >> 7) | (if significand & 0x000000000000007fu64 != 0u64 { 1u64 } else { 0u64 }) }
+    else if absolute < 0x3ec0000000000000u64 { (significand >> 6) | (if significand & 0x000000000000003fu64 != 0u64 { 1u64 } else { 0u64 }) }
+    else if absolute < 0x3ed0000000000000u64 { (significand >> 5) | (if significand & 0x000000000000001fu64 != 0u64 { 1u64 } else { 0u64 }) }
+    else if absolute < 0x3ee0000000000000u64 { (significand >> 4) | (if significand & 0x000000000000000fu64 != 0u64 { 1u64 } else { 0u64 }) }
+    else if absolute < 0x3ef0000000000000u64 { (significand >> 3) | (if significand & 0x0000000000000007u64 != 0u64 { 1u64 } else { 0u64 }) }
+    else if absolute < 0x3f00000000000000u64 { (significand >> 2) | (if significand & 0x0000000000000003u64 != 0u64 { 1u64 } else { 0u64 }) }
+    else if absolute < 0x3f10000000000000u64 { (significand >> 1) | (if significand & 0x0000000000000001u64 != 0u64 { 1u64 } else { 0u64 }) }
+    else { fraction };
+    let fraction16 = (if scaled & 0x0000040000000000u64 == 0x0000040000000000u64 { 0x0001u16 } else { 0u16 })
+        | (if scaled & 0x0000080000000000u64 == 0x0000080000000000u64 { 0x0002u16 } else { 0u16 })
+        | (if scaled & 0x0000100000000000u64 == 0x0000100000000000u64 { 0x0004u16 } else { 0u16 })
+        | (if scaled & 0x0000200000000000u64 == 0x0000200000000000u64 { 0x0008u16 } else { 0u16 })
+        | (if scaled & 0x0000400000000000u64 == 0x0000400000000000u64 { 0x0010u16 } else { 0u16 })
+        | (if scaled & 0x0000800000000000u64 == 0x0000800000000000u64 { 0x0020u16 } else { 0u16 })
+        | (if scaled & 0x0001000000000000u64 == 0x0001000000000000u64 { 0x0040u16 } else { 0u16 })
+        | (if scaled & 0x0002000000000000u64 == 0x0002000000000000u64 { 0x0080u16 } else { 0u16 })
+        | (if scaled & 0x0004000000000000u64 == 0x0004000000000000u64 { 0x0100u16 } else { 0u16 })
+        | (if scaled & 0x0008000000000000u64 == 0x0008000000000000u64 { 0x0200u16 } else { 0u16 });
+    let exponent_low = (if absolute & 0x0010000000000000u64 == 0x0010000000000000u64 { 0x0400u16 } else { 0u16 })
+        | (if absolute & 0x0020000000000000u64 == 0x0020000000000000u64 { 0x0800u16 } else { 0u16 })
+        | (if absolute & 0x0040000000000000u64 == 0x0040000000000000u64 { 0x1000u16 } else { 0u16 })
+        | (if absolute & 0x0080000000000000u64 == 0x0080000000000000u64 { 0x2000u16 } else { 0u16 });
+    let exponent = if absolute < 0x3f10000000000000u64 { 0u16 } else if absolute >= 0x4000000000000000u64 { exponent_low | 0x4000u16 } else { exponent_low };
+    let packed = exponent | fraction16;
+    let remainder = scaled & 0x000003ffffffffffu64;
+    let carry = (if packed & 0x0000u16 == 0x0000u16 { 0x0001u16 } else { 0u16 })
+        | (if packed & 0x0001u16 == 0x0001u16 { 0x0002u16 } else { 0u16 })
+        | (if packed & 0x0003u16 == 0x0003u16 { 0x0004u16 } else { 0u16 })
+        | (if packed & 0x0007u16 == 0x0007u16 { 0x0008u16 } else { 0u16 })
+        | (if packed & 0x000fu16 == 0x000fu16 { 0x0010u16 } else { 0u16 })
+        | (if packed & 0x001fu16 == 0x001fu16 { 0x0020u16 } else { 0u16 })
+        | (if packed & 0x003fu16 == 0x003fu16 { 0x0040u16 } else { 0u16 })
+        | (if packed & 0x007fu16 == 0x007fu16 { 0x0080u16 } else { 0u16 })
+        | (if packed & 0x00ffu16 == 0x00ffu16 { 0x0100u16 } else { 0u16 })
+        | (if packed & 0x01ffu16 == 0x01ffu16 { 0x0200u16 } else { 0u16 })
+        | (if packed & 0x03ffu16 == 0x03ffu16 { 0x0400u16 } else { 0u16 })
+        | (if packed & 0x07ffu16 == 0x07ffu16 { 0x0800u16 } else { 0u16 })
+        | (if packed & 0x0fffu16 == 0x0fffu16 { 0x1000u16 } else { 0u16 })
+        | (if packed & 0x1fffu16 == 0x1fffu16 { 0x2000u16 } else { 0u16 })
+        | (if packed & 0x3fffu16 == 0x3fffu16 { 0x4000u16 } else { 0u16 });
+    let nearest = if remainder > 0x0000020000000000u64 || (remainder == 0x0000020000000000u64 && packed & 1u16 != 0u16) { packed ^ carry } else { packed };
+    let rounded = if absolute > 0x7ff0000000000000u64 { 0x7e00u16 } else if absolute >= 0x40effe0000000000u64 { sign | 0x7c00u16 } else { sign | nearest };
+    bitcast::<U16, F16>(rounded)
+}

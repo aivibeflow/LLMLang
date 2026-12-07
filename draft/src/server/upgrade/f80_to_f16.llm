@@ -1,0 +1,37 @@
+{
+    let head = f80::sign_exponent(value);
+    let significand = f80::significand(value);
+    let exponent = head & 0x7fffu16;
+    let sign = if head & 0x8000u16 == 0u16 { 0u64 } else { 0x8000u64 };
+    let encoded = if exponent == 0x7fffu16 && significand != 0x8000000000000000u64 {
+        0x7e00u64
+    } else if exponent > 16398u16 {
+        sign | 0x7c00u64
+    } else if exponent < 16358u16 {
+        sign
+    } else {
+        let extra = if exponent >= 16369u16 { 0u16 } else { 16369u16 - exponent };
+        let shift = (53u16 + extra) as U32;
+        let rounded = if shift == 64u32 {
+            if significand > 0x8000000000000000u64 { 1u64 } else { 0u64 }
+        } else {
+            let unit = 1u64 << shift;
+            let high = significand >> shift;
+            let remainder = significand & (unit - 1u64);
+            let half = unit >> 1u32;
+            if remainder > half || (remainder == half && high & 1u64 != 0u64) {
+                high + 1u64
+            } else {
+                high
+            }
+        };
+        let prefix = if exponent >= 16369u16 {
+            ((exponent - 16369u16) as U64) << 10u32
+        } else {
+            0u64
+        };
+        let magnitude = prefix + rounded;
+        if magnitude >= 0x7c00u64 { sign | 0x7c00u64 } else { sign | magnitude }
+    };
+    bitcast::<U16, F16>(encoded as U16)
+}

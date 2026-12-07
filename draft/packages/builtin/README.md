@@ -1,7 +1,7 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.25` for LLMLang `2.5.8.1.1`.
-It defines 49 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.4.31` for LLMLang `2.5.8.1.1`.
+It defines 6 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations).
 It is the package allowed to reference compiler primitives whose names start with
 `builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)
@@ -19,6 +19,9 @@ absolute value.
 
 The bit constructor and extractor interfaces are in
 [libm](../libm/README.md).
+
+`builtin` 0.4.31 moves F32 square root to `libm::sqrt_f32` and its alias
+`libm::sqrtf`.
 
 Function bodies appear as `canonicalBody` in [`functions.json`](functions.json).
 Their signatures are in [`function_signatures.json`](function_signatures.json).
@@ -38,6 +41,9 @@ The checked addition, subtraction, and multiplication interfaces are in
 `builtin` 0.4.2 removes `builtin::position`. Iterator consumers use
 [`stdlib::position_iter`](../stdlib/README.md#sequence-search).
 
+`builtin` 0.4.27 moves the four F80 integral rounding operations to
+[libm](../libm/README.md).
+
 IPv4 users import [linux_net](../linux_net/README.md) for
 `sockaddr_in_loopback` and `sockaddr_in_size`.
 
@@ -49,15 +55,13 @@ IPv4 users import [linux_net](../linux_net/README.md) for
 The raw `builtin.syscall` and libc runtime bindings target Linux x86-64.
 Import this package before its consumers.
 
-The floating-point `F80` conversions in this package use `to_<format>_f80`.
-Supported suffixes are `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`.
-For example, `builtin::to_f32_f80(x)` rounds an `F80` directly to `F32`.
-Use `libm::from_f64_f80(x)` and the corresponding `libm` functions to widen.
+Use `libm::from_<format>_f80` and `libm::to_<format>_f80` for conversions
+between `F80` and other floating-point types.
 
 
-For fixed-width integer formats, `from_<integer>_f80` widens exactly.
-Use `to_<integer>_f80(libm::trunc_f80(value))` for a proven conversion
-or `try_to_<integer>_f80(libm::trunc_f80(value))` for an explicit runtime
+For fixed-width integer formats, `libm::from_<integer>_f80` widens exactly.
+Use `libm::to_<integer>_f80(libm::trunc_f80(value))` for a proven conversion
+or `libm::try_to_<integer>_f80(libm::trunc_f80(value))` for an explicit runtime
 check that returns an option. Suffixes are `i8`, `i16`, `i32`, `i64`,
 `u8`, `u16`, `u32`, and `u64`.
 

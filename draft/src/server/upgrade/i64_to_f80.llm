@@ -1,0 +1,11 @@
+{
+    let negative = value < 0i64;
+    let word = value as U64;
+    let magnitude = if negative { (word ^ 0xffffffffffffffffu64) + 1u64 } else { word };
+    let widened = libm::from_u64_f80(magnitude);
+    if negative {
+        f80::from_words(f80::sign_exponent(widened) | 0x8000u16, f80::significand(widened))
+    } else {
+        widened
+    }
+}

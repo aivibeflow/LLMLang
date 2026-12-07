@@ -1,0 +1,114 @@
+{
+    let source = bitcast::<F16, U16>(value) as U32;
+    if source & 0x7fffu32 == 0u32 || source == 0x7c00u32 {
+        return value;
+    }
+    if source > 0x7c00u32 {
+        return bitcast::<U16, F16>(0x7e00u16);
+    }
+
+    // Normalize the significand and keep the adjusted exponent unsigned.
+    let exponent = source >> 10u32;
+    let fraction = source & 0x03ffu32;
+    let mantissa_0 = if exponent == 0u32 { fraction } else { fraction | 0x0400u32 };
+    let scale_0 = if exponent == 0u32 { 11u32 } else { exponent + 10u32 };
+    let shift_1 = mantissa_0 < 0x0400u32;
+    let mantissa_1 = if shift_1 { mantissa_0 << 1u32 } else { mantissa_0 };
+    let scale_1 = if shift_1 { scale_0 - 1u32 } else { scale_0 };
+    let shift_2 = mantissa_1 < 0x0400u32;
+    let mantissa_2 = if shift_2 { mantissa_1 << 1u32 } else { mantissa_1 };
+    let scale_2 = if shift_2 { scale_1 - 1u32 } else { scale_1 };
+    let shift_3 = mantissa_2 < 0x0400u32;
+    let mantissa_3 = if shift_3 { mantissa_2 << 1u32 } else { mantissa_2 };
+    let scale_3 = if shift_3 { scale_2 - 1u32 } else { scale_2 };
+    let shift_4 = mantissa_3 < 0x0400u32;
+    let mantissa_4 = if shift_4 { mantissa_3 << 1u32 } else { mantissa_3 };
+    let scale_4 = if shift_4 { scale_3 - 1u32 } else { scale_3 };
+    let shift_5 = mantissa_4 < 0x0400u32;
+    let mantissa_5 = if shift_5 { mantissa_4 << 1u32 } else { mantissa_4 };
+    let scale_5 = if shift_5 { scale_4 - 1u32 } else { scale_4 };
+    let shift_6 = mantissa_5 < 0x0400u32;
+    let mantissa_6 = if shift_6 { mantissa_5 << 1u32 } else { mantissa_5 };
+    let scale_6 = if shift_6 { scale_5 - 1u32 } else { scale_5 };
+    let shift_7 = mantissa_6 < 0x0400u32;
+    let mantissa_7 = if shift_7 { mantissa_6 << 1u32 } else { mantissa_6 };
+    let scale_7 = if shift_7 { scale_6 - 1u32 } else { scale_6 };
+    let shift_8 = mantissa_7 < 0x0400u32;
+    let mantissa_8 = if shift_8 { mantissa_7 << 1u32 } else { mantissa_7 };
+    let scale_8 = if shift_8 { scale_7 - 1u32 } else { scale_7 };
+    let shift_9 = mantissa_8 < 0x0400u32;
+    let mantissa_9 = if shift_9 { mantissa_8 << 1u32 } else { mantissa_8 };
+    let scale_9 = if shift_9 { scale_8 - 1u32 } else { scale_8 };
+    let shift_10 = mantissa_9 < 0x0400u32;
+    let mantissa_10 = if shift_10 { mantissa_9 << 1u32 } else { mantissa_9 };
+    let scale_10 = if shift_10 { scale_9 - 1u32 } else { scale_9 };
+
+    // Incorporate odd powers of two before taking the integer root.
+    let odd = (scale_10 ^ 1u32) & 1u32;
+    let radicand = if odd == 0u32 { mantissa_10 << 10u32 } else { mantissa_10 << 11u32 };
+    let root_0 = 0u32;
+    let remainder_0 = 0u32;
+
+    // Each radix-four step adds one result bit and preserves the square remainder.
+    let expanded_1 = (remainder_0 << 2u32) | ((radicand >> 20u32) & 3u32);
+    let trial_1 = (root_0 << 2u32) | 1u32;
+    let hit_1 = expanded_1 >= trial_1;
+    let root_1 = (root_0 << 1u32) | (if hit_1 { 1u32 } else { 0u32 });
+    let remainder_1 = if hit_1 { expanded_1 - trial_1 } else { expanded_1 };
+    let expanded_2 = (remainder_1 << 2u32) | ((radicand >> 18u32) & 3u32);
+    let trial_2 = (root_1 << 2u32) | 1u32;
+    let hit_2 = expanded_2 >= trial_2;
+    let root_2 = (root_1 << 1u32) | (if hit_2 { 1u32 } else { 0u32 });
+    let remainder_2 = if hit_2 { expanded_2 - trial_2 } else { expanded_2 };
+    let expanded_3 = (remainder_2 << 2u32) | ((radicand >> 16u32) & 3u32);
+    let trial_3 = (root_2 << 2u32) | 1u32;
+    let hit_3 = expanded_3 >= trial_3;
+    let root_3 = (root_2 << 1u32) | (if hit_3 { 1u32 } else { 0u32 });
+    let remainder_3 = if hit_3 { expanded_3 - trial_3 } else { expanded_3 };
+    let expanded_4 = (remainder_3 << 2u32) | ((radicand >> 14u32) & 3u32);
+    let trial_4 = (root_3 << 2u32) | 1u32;
+    let hit_4 = expanded_4 >= trial_4;
+    let root_4 = (root_3 << 1u32) | (if hit_4 { 1u32 } else { 0u32 });
+    let remainder_4 = if hit_4 { expanded_4 - trial_4 } else { expanded_4 };
+    let expanded_5 = (remainder_4 << 2u32) | ((radicand >> 12u32) & 3u32);
+    let trial_5 = (root_4 << 2u32) | 1u32;
+    let hit_5 = expanded_5 >= trial_5;
+    let root_5 = (root_4 << 1u32) | (if hit_5 { 1u32 } else { 0u32 });
+    let remainder_5 = if hit_5 { expanded_5 - trial_5 } else { expanded_5 };
+    let expanded_6 = (remainder_5 << 2u32) | ((radicand >> 10u32) & 3u32);
+    let trial_6 = (root_5 << 2u32) | 1u32;
+    let hit_6 = expanded_6 >= trial_6;
+    let root_6 = (root_5 << 1u32) | (if hit_6 { 1u32 } else { 0u32 });
+    let remainder_6 = if hit_6 { expanded_6 - trial_6 } else { expanded_6 };
+    let expanded_7 = (remainder_6 << 2u32) | ((radicand >> 8u32) & 3u32);
+    let trial_7 = (root_6 << 2u32) | 1u32;
+    let hit_7 = expanded_7 >= trial_7;
+    let root_7 = (root_6 << 1u32) | (if hit_7 { 1u32 } else { 0u32 });
+    let remainder_7 = if hit_7 { expanded_7 - trial_7 } else { expanded_7 };
+    let expanded_8 = (remainder_7 << 2u32) | ((radicand >> 6u32) & 3u32);
+    let trial_8 = (root_7 << 2u32) | 1u32;
+    let hit_8 = expanded_8 >= trial_8;
+    let root_8 = (root_7 << 1u32) | (if hit_8 { 1u32 } else { 0u32 });
+    let remainder_8 = if hit_8 { expanded_8 - trial_8 } else { expanded_8 };
+    let expanded_9 = (remainder_8 << 2u32) | ((radicand >> 4u32) & 3u32);
+    let trial_9 = (root_8 << 2u32) | 1u32;
+    let hit_9 = expanded_9 >= trial_9;
+    let root_9 = (root_8 << 1u32) | (if hit_9 { 1u32 } else { 0u32 });
+    let remainder_9 = if hit_9 { expanded_9 - trial_9 } else { expanded_9 };
+    let expanded_10 = (remainder_9 << 2u32) | ((radicand >> 2u32) & 3u32);
+    let trial_10 = (root_9 << 2u32) | 1u32;
+    let hit_10 = expanded_10 >= trial_10;
+    let root_10 = (root_9 << 1u32) | (if hit_10 { 1u32 } else { 0u32 });
+    let remainder_10 = if hit_10 { expanded_10 - trial_10 } else { expanded_10 };
+    let expanded_11 = (remainder_10 << 2u32) | ((radicand >> 0u32) & 3u32);
+    let trial_11 = (root_10 << 2u32) | 1u32;
+    let hit_11 = expanded_11 >= trial_11;
+    let root_11 = (root_10 << 1u32) | (if hit_11 { 1u32 } else { 0u32 });
+    let remainder_11 = if hit_11 { expanded_11 - trial_11 } else { expanded_11 };
+
+    // The squared rounding midpoint is root² + root + 1/4.
+    let rounded = if remainder_11 > root_11 { root_11 + 1u32 } else { root_11 };
+    let result_exponent = (scale_10 + 5u32) >> 1u32;
+    let encoding = (result_exponent << 10u32) + rounded - 0x0400u32;
+    bitcast::<U16, F16>(encoding as U16)
+}

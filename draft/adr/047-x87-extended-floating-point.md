@@ -80,8 +80,7 @@ foreign argument passing nor a portable wire layout.
 
 ### Explicit floating-point conversions
 
-The `libm` package defines `from_<format>_f80` and `builtin` defines
-`to_<format>_f80` for `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`. Each
+The `libm` package defines `from_<format>_f80` and `to_<format>_f80` for `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`. Each
 pair converts between `F80` and the named format. Widening preserves finite values
 exactly. Narrowing rounds the original value once, with nearest-even
 rounding and gradual underflow, including the overflow thresholds
@@ -94,17 +93,17 @@ for `F64`.
 
 ### Explicit fixed-width integer conversions
 
-The `builtin` interfaces `from_<integer>_f80` convert each signed or
+The `libm` interfaces `from_<integer>_f80` convert each signed or
 unsigned fixed-width integer to `F80` exactly. The suffixes are `i8`,
 `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, and `u64`. The 64-bit
 significand preserves every value of these types, including `U64`'s
 maximum value.
 
-Calls to `to_<integer>_f80` or `try_to_<integer>_f80` must use a direct
+Calls to `libm::to_<integer>_f80` or `libm::try_to_<integer>_f80` must use a direct
 `libm::trunc_f80(x)` or `libm::truncl(x)` argument. The explicit truncation
 rounds toward zero. This syntax also applies to inputs already known
-to be integral. For example, `builtin::to_i32_f80(libm::trunc_f80(-1.75f80))`
-produces `-1`, and `builtin::to_u32_f80(libm::trunc_f80(-0.75f80))` produces
+to be integral. For example, `libm::to_i32_f80(libm::trunc_f80(-1.75f80))`
+produces `-1`, and `libm::to_u32_f80(libm::trunc_f80(-0.75f80))` produces
 zero. A direct `floor_f80` argument does not satisfy the syntax.
 
 The proof-only `to_<integer>_f80` interface has a `requires` rule
@@ -120,9 +119,9 @@ range check. Success returns the same mathematical integer.
 
 The explicit runtime interface `try_to_<integer>_f80` returns
 `Some(integer)` when the same predicate holds and `None` otherwise,
-including on NaN and infinity. It performs the check at runtime. Its
-`Option` result lies outside the draft floating contract fragment,
-which models the proof-only integer conversion and exact widening.
+including on NaN and infinity. The runtime check is ordinary LLMLang.
+The `checked_integral_conversion(value, result)` contract verifies both
+the `Option` variant and its integer payload.
 
 ### Math interfaces
 
@@ -141,10 +140,11 @@ row share the same LLMLang implementation and contract.
 
 The four integral rounding functions return `F80`, retain the sign
 of zero and pass through non-finite encodings. The sign functions
-preserve all other bits. The `copysign_f80` implementation uses the
-canonical word operations in ordinary LLMLang. For the other native
-math providers, the proof route uses the contracts registered for
-those exact primitive implementations.
+preserve all other bits. The `copysign_f80` and integral rounding
+implementations use the canonical word operations in ordinary LLMLang.
+The rounding contracts compare both words, including signed zero and NaN
+payloads. For the native square root provider, the proof route uses the
+contract registered for that primitive implementation.
 
 ## Compiler and proof model
 

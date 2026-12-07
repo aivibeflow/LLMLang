@@ -1,6 +1,6 @@
 //! Compiler declarations and lowering for LLMLang builtin operations.
 
-use super::{invalid, validation, Result, Value};
+use super::{invalid, validation, Result};
 use proc_macro2::{TokenStream, TokenTree};
 use quote::{format_ident, quote};
 use std::collections::BTreeSet;
@@ -103,62 +103,28 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     })
 }
 
-pub(super) fn f80_integer_direction(name: &str) -> Option<&str> {
-    let (direction, kind) = name.strip_suffix("_f80")?.rsplit_once('_')?;
-    if matches!(direction, "from" | "to" | "try_to")
-        && super::scalar_source::rust_integer(kind).is_some()
-    {
-        Some(direction)
-    } else {
-        None
-    }
-}
-
-pub(super) fn proof_only_float_conversion(row: &Value) -> Result<bool> {
-    let Some(source) = row["canonical_body"].as_str() else {
-        return Ok(false);
-    };
-    Ok(primitive_references(source)?
-        .iter()
-        .any(|name| name.strip_prefix(PREFIX).and_then(f80_integer_direction) == Some("to")))
+pub(super) fn retired_f80_integer_conversion(name: &str) -> bool {
+    name.strip_prefix(PREFIX)
+        .and_then(|name| name.strip_suffix("_f80"))
+        .and_then(|name| name.rsplit_once('_'))
+        .is_some_and(|(direction, kind)| {
+            matches!(direction, "from" | "to" | "try_to")
+                && super::scalar_source::rust_integer(kind).is_some()
+        })
 }
 
 fn floating_source_operation(name: &str) -> Option<SourceOperation> {
     let (method, suffix) = name.rsplit_once('_')?;
-    if suffix == "f80" {
-        if let Some(direction) = f80_integer_direction(name) {
-            return Some(SourceOperation {
-                target: format!("F80::{method}"),
-                receiver: Receiver::Value,
-                arity: 1,
-                needs_std: false,
-                floating: direction != "try_to",
-            });
-        }
-        let arity = match method {
-            "trunc" | "floor" | "ceil" | "round_ties_even" | "to_f32" | "to_f64" | "to_f16"
-            | "to_e4m3fn" | "to_e5m2" => 1,
-            _ => return None,
-        };
-        return Some(SourceOperation {
-            target: format!("F80::{method}"),
-            receiver: Receiver::Value,
-            arity,
-            needs_std: false,
-            floating: true,
-        });
-    }
-    let (kind, small) = match suffix {
-        "f32" => ("f32", false),
-        "f64" => ("f64", false),
-        "f16" => ("F16", true),
-        "e4m3fn" => ("F8E4M3FN", true),
-        "e5m2" => ("F8E5M2", true),
+    let kind = match suffix {
+        "f32" => "f32",
+        "f64" => "f64",
+        "f16" => "F16",
+        "e4m3fn" => "F8E4M3FN",
+        "e5m2" => "F8E5M2",
         _ => return None,
     };
-    match (small, method) {
-        (_, "abs") | (false, "is_finite" | "is_nan") => {}
-        (true, "from_f64") if suffix == "f16" => {}
+    match (suffix, method) {
+        (_, "abs") | ("f32" | "f64", "is_finite" | "is_nan") => {}
         _ => return None,
     }
     Some(SourceOperation {
@@ -201,8 +167,6 @@ pub(super) fn lower_core(
             let kind = match name {
                 "sqrt_f80" => "F80",
                 "sqrt_f64" => "f64",
-                "sqrt_f32" => "f32",
-                "sqrt_f16" => "F16",
                 _ => return None,
             };
             let kind = format_ident!("{kind}");

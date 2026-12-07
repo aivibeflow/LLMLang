@@ -1,7 +1,7 @@
 //! Project the checked native floating-point fragment for the proof backend.
 
 use super::{json, native, scalar_source, validation, Package, Result, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use syn::spanned::Spanned;
 use syn::{BinOp, Expr, ExprLit, Lit, Pat, Path, PathArguments, Stmt, UnOp};
 
@@ -10,6 +10,118 @@ type NativeContext<'a> = (
     &'a native::CallBindings,
     &'a BTreeMap<&'a str, Value>,
 );
+
+#[derive(Default)]
+pub(super) struct IntegralAdmission<'a> {
+    providers: BTreeSet<(&'a str, &'a str)>,
+    calls: BTreeSet<(&'a str, &'a str, &'a str, &'a str)>,
+}
+
+impl IntegralAdmission<'_> {
+    pub fn roots(&self) -> impl Iterator<Item = &str> {
+        self.providers.iter().map(|(provider, _)| *provider)
+            .chain(self.calls.iter().map(|(caller, _, _, _)| *caller))
+    }
+
+    pub fn verified(&self, report: &Value) -> bool {
+        let checks = report["floating_checks"].as_array();
+        let proved = |implementation: &str, kind: &str, contract: &str, other: Option<(&str, &str)>| {
+            checks.is_some_and(|checks| checks.iter().any(|check| {
+                check["implementation_hash"] == implementation && check["kind"] == kind
+                    && check["contract_hash"] == contract && check["status"] == "VERIFIED"
+                    && other.is_none_or(|(field, name)| check[field] == name)
+            }))
+        };
+        self.providers.iter().all(|(callee, provided)| proved(callee, "body_conformance", provided, None))
+            && self.calls.iter().all(|(caller, callee, required, provided)| {
+                proved(caller, "callee_precondition", required, Some(("callee_impl_hash", callee)))
+                    && (required == provided
+                        || proved(callee, "call_refinement", required, Some(("caller_impl_hash", caller))))
+            })
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum IntegralConversion {
+    ProofOnly,
+    Checked,
+}
+
+pub(super) fn integral_conversion(
+    package: &Package, row: &Value, contract: &str,
+) -> Result<Option<IntegralConversion>> {
+    if row["canonical_body"].as_str().is_none_or(super::builtin::uses_source_primitive) {
+        return Ok(None);
+    }
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    let (Some(kind), Some([parameter])) = (
+        signature["result"].as_str().and_then(|kind| super::floating_terms::Kind::parse(kind).ok()),
+        signature["parameters"].as_array().map(Vec::as_slice),
+    ) else {
+        return Ok(None);
+    };
+    if parameter["type"] != "F80" {
+        return Ok(None);
+    }
+    let name = parameter["name"].as_str().expect("typed parameter name");
+    let (boundary, operation, parameters, conversion) = if kind.word() {
+        ("requires", format!("fits_{}", kind.0.to_ascii_lowercase()), vec![name], IntegralConversion::ProofOnly)
+    } else if kind.integer_option_payload().is_some() {
+        ("ensures", "checked_integral_conversion".into(), vec![name, "result"], IntegralConversion::Checked)
+    } else {
+        return Ok(None);
+    };
+    let recognized = package.tables["contract_rules"].values().any(|rule| {
+        rule["contract_hash"] == contract && rule["kind"] == boundary
+            && rule["check_boundary"].is_null()
+            && rule["predicate"].as_str().is_some_and(|predicate| {
+                let Ok(Expr::Call(call)) = syn::parse_str::<Expr>(predicate) else { return false; };
+                matches!(&*call.func, Expr::Path(path) if path.qself.is_none() && path.path.is_ident(operation.as_str()))
+                    && call.args.len() == parameters.len()
+                    && call.args.iter().zip(&parameters).all(|(item, name)| {
+                        matches!(item, Expr::Path(path) if path.qself.is_none() && path.path.is_ident(*name))
+                    })
+            })
+    });
+    Ok(recognized.then_some(conversion))
+}
+
+/// Require a proof for resolved F80-to-integer contracts with an explicit range
+/// precondition. A provider and a caller can select different contracts, so
+/// either side may trigger admission and the report must cover the exact edge.
+pub(super) fn integral_admission<'a>(
+    package: &'a Package,
+    calls: &'a super::obligations::CallsByCaller,
+) -> Result<IntegralAdmission<'a>> {
+    let implementations = &package.tables["functions"];
+    let mut admission = IntegralAdmission::default();
+    let mut matches = BTreeMap::new();
+    let mut range_precondition = |implementation: &'a str, contract: &'a str| -> Result<bool> {
+        if let Some(known) = matches.get(&(implementation, contract)) {
+            return Ok(*known);
+        }
+        let matched = integral_conversion(package, &implementations[implementation], contract)?
+            == Some(IntegralConversion::ProofOnly);
+        matches.insert((implementation, contract), matched);
+        Ok(matched)
+    };
+    for (caller, edges) in calls {
+        let supplied = implementations[caller]["provided_contract_hash"].as_str().expect("provided contract");
+        if range_precondition(caller, supplied)? {
+            admission.providers.insert((caller, supplied));
+        }
+        for edge in edges {
+            let callee = edge.callee_impl_hash.as_str();
+            let required = edge.required_contract_hash.as_str();
+            let provided = implementations[callee]["provided_contract_hash"].as_str().expect("provided contract");
+            if range_precondition(callee, required)? || range_precondition(callee, provided)? {
+                admission.calls.insert((caller, callee, required, provided));
+                admission.providers.insert((callee, provided));
+            }
+        }
+    }
+    Ok(admission)
+}
 
 pub(super) fn handles(check: &Value) -> bool {
     matches!(
@@ -55,7 +167,13 @@ fn proof_signature(package: &Package, row: &Value) -> Option<(Value, bool)> {
     for parameter in signature["parameters"].as_array_mut()? {
         normalize(&mut parameter["type"], &mut has_float)?;
     }
-    normalize(&mut signature["result"], &mut has_float)?;
+    let integer_option = signature["result"].as_str()
+        .and_then(|kind| super::floating_terms::Kind::parse(kind).ok())
+        .and_then(super::floating_terms::Kind::integer_option_payload)
+        .is_some();
+    if !integer_option {
+        normalize(&mut signature["result"], &mut has_float)?;
+    }
     Some((signature, has_float))
 }
 
@@ -289,7 +407,7 @@ fn expression(expr: &Expr) -> Option<Value> {
             let target = target.path.get_ident()?.to_string();
             let operation = match target.as_str() {
                 "F32" | "F64" => "float_cast",
-                "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" => "word_widen",
+                "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" => "word_cast",
                 _ => return None,
             };
             Some(json!([operation, target, expression(&cast.expr)?]))
@@ -309,6 +427,10 @@ fn expression(expr: &Expr) -> Option<Value> {
             if super::native::f80_words_operation(&name).is_some() {
                 let args = call.args.iter().map(expression).collect::<Option<Vec<_>>>()?;
                 return Some(json!(["f80_words", name, args]));
+            }
+            if name == "Some" {
+                let value = call.args.first().filter(|_| call.args.len() == 1)?;
+                return Some(json!(["some_integer", expression(value)?]));
             }
             if name == "call" {
                 let mut args = call.args.iter();
@@ -331,17 +453,18 @@ fn expression(expr: &Expr) -> Option<Value> {
         }
         Expr::Binary(binary) if binary.attrs.is_empty() => {
             if matches!(binary.op, BinOp::Shl(_) | BinOp::Shr(_)) {
-                let Expr::Lit(ExprLit { lit: Lit::Int(count), attrs }) = binary.right.as_ref() else {
-                    return None;
-                };
-                if !attrs.is_empty() || !matches!(count.suffix(), "" | "u8" | "u16" | "u32" | "u64"
-                    | "i8" | "i16" | "i32" | "i64")
-                {
-                    return None;
-                }
                 let left_shift = matches!(binary.op, BinOp::Shl(_));
-                return Some(json!(["word_shift", left_shift, expression(&binary.left)?,
-                                   count.base10_parse::<u32>().ok()?]));
+                if let Expr::Lit(ExprLit { lit: Lit::Int(count), attrs }) = binary.right.as_ref() {
+                    if !attrs.is_empty() || !matches!(count.suffix(), "" | "u8" | "u16" | "u32" | "u64"
+                        | "i8" | "i16" | "i32" | "i64")
+                    {
+                        return None;
+                    }
+                    return Some(json!(["word_shift", left_shift, expression(&binary.left)?,
+                                       count.base10_parse::<u32>().ok()?]));
+                }
+                return Some(json!(["dynamic_word_shift", left_shift, expression(&binary.left)?,
+                                   expression(&binary.right)?]));
             }
             let op = match binary.op {
                 BinOp::BitAnd(_) => "&",
