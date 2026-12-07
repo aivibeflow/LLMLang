@@ -2792,7 +2792,11 @@ mod tests {
         assert!(!server.state.snapshots.contains_key(&forged_snapshot));
 
         let builtin = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin");
-        assert_eq!(server.call("import_package", json!({"path": builtin})).unwrap()["version"], "0.4.31");
+        let metadata: PackageMetadata =
+            serde_json::from_slice(&fs::read(builtin.join("package.json")).unwrap()).unwrap();
+        let imported = server.call("import_package", json!({"path": builtin})).unwrap();
+        assert_eq!(imported["version"], json!(metadata.selection.version));
+        assert_eq!(imported["snapshot_id"], json!(metadata.snapshot_id));
     }
 
     #[test]
