@@ -115,9 +115,16 @@ The [pointer-origin fixture](draft/build/server/tests/errno_provenance_target.py
 proves that an ordinary LLMLang C export forwards the current task's
 pointer when supplied and the thread's pointer otherwise. It rejects a
 reversed selection and exercises the C export with live task slots and
-independently live thread slots. The production accessor still needs
-typed acquisition of the two runtime slots and a contract limiting each
-borrow to its owning execution interval.
+independently live thread slots. The C fixture owns the supplied
+storage for the duration of each lookup.
+
+The [current-origin fixture](draft/build/server/tests/libc_errno_origins_target.py)
+uses the same ordinary `errno_location` body with the target slot
+providers in hosted artifacts and an independent executable. It checks
+stable, distinct TLS storage, nested installation and restoration of
+task slots, and the original C signature. The proof records the target
+acquisition assumptions for both slots. Preventing pointer escape in
+arbitrary foreign code remains part of the caller's lifetime contract.
 
 The [hosted C fixture](draft/build/server/tests/libc_io_target.py)
 checks that writing to a pipe with no readers delivers `SIGPIPE` and

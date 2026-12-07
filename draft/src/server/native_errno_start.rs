@@ -22,7 +22,15 @@ fn llmlang_initialize_runtime() {
     }
 }
 
+fn __llmlang_task_errno_slot() -> *mut i32 {
+    core::ptr::null_mut()
+}
+
 fn __llmlang_errno_location() -> *mut i32 {
+    __llmlang_thread_errno_slot()
+}
+
+fn __llmlang_thread_errno_slot() -> *mut i32 {
     let tls: *mut LlmlangInitialTls;
     unsafe {
         core::arch::asm!("mov {}, fs:[0]", out(reg) tls, options(nostack, readonly, preserves_flags));

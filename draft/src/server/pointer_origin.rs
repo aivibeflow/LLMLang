@@ -3,9 +3,12 @@
 //! The abstraction retains each parameter's origin and nullness. The
 //! supplying context remains responsible for slot validity and lifetime.
 
-use super::{validation, Package, Result};
+use super::{
+    primitive_contracts::Boundaries, syscall_contracts::records_call_from, validation, Package,
+    Result,
+};
 use serde_json::{json, Value};
-use syn::{Block, Expr, Stmt, UnOp};
+use syn::{Block, Expr, Pat, Stmt, UnOp};
 
 enum Selector {
     Parameter(usize),
@@ -109,21 +112,162 @@ fn select_origin(source: &str, names: [&str; 2]) -> Option<Selector> {
     selector(tail(&body)?, names, 0)
 }
 
+const CURRENT_ERRNO: &str = "current_errno_origin()";
+const TASK_SLOT: &str = "libc_task_errno_slot";
+const THREAD_SLOT: &str = "libc_thread_errno_slot";
+
+fn acquired_slot(statement: &Stmt) -> Option<(&syn::Ident, &'static str)> {
+    let Stmt::Local(local) = statement else {
+        return None;
+    };
+    let Pat::Ident(binding) = &local.pat else {
+        return None;
+    };
+    let init = local.init.as_ref()?;
+    let Expr::Call(call) = init.expr.as_ref() else {
+        return None;
+    };
+    let Expr::Path(path) = call.func.as_ref() else {
+        return None;
+    };
+    if !local.attrs.is_empty()
+        || !binding.attrs.is_empty()
+        || binding.by_ref.is_some()
+        || binding.mutability.is_some()
+        || binding.subpat.is_some()
+        || init.diverge.is_some()
+        || !call.attrs.is_empty()
+        || !call.args.is_empty()
+        || !path.attrs.is_empty()
+        || path.qself.is_some()
+        || path.path.leading_colon.is_some()
+        || path
+            .path
+            .segments
+            .iter()
+            .any(|segment| !segment.arguments.is_empty())
+    {
+        return None;
+    }
+    let mut segments = path.path.segments.iter();
+    if segments.next()?.ident != "builtin" {
+        return None;
+    }
+    let slot = &segments.next()?.ident;
+    if segments.next().is_some() {
+        return None;
+    }
+    let operation = if slot == TASK_SLOT {
+        TASK_SLOT
+    } else if slot == THREAD_SLOT {
+        THREAD_SLOT
+    } else {
+        return None;
+    };
+    Some((&binding.ident, operation))
+}
+
+fn current_errno(
+    source: &str,
+    implementation: &str,
+    boundaries: &Boundaries<'_>,
+    evidence: &mut Value,
+) -> Option<()> {
+    if source.len() > 8192 {
+        return None;
+    }
+    let body = syn::parse_str::<Block>(source).ok()?;
+    let Expr::Unsafe(unsafe_block) = tail(&body)? else {
+        return None;
+    };
+    if !unsafe_block.attrs.is_empty() {
+        return None;
+    }
+    let [first, second, Stmt::Expr(result, None)] = unsafe_block.block.stmts.as_slice() else {
+        return None;
+    };
+    let (a, operation_a) = acquired_slot(first)?;
+    let (b, operation_b) = acquired_slot(second)?;
+    if a == b || a == "c_is_null" || b == "c_is_null" || operation_a == operation_b {
+        return None;
+    }
+
+    let bindings = [a.to_string(), b.to_string()];
+    let names = [bindings[0].as_str(), bindings[1].as_str()];
+    let selector = selector(result, names, 0)?;
+    let task = usize::from(operation_a != TASK_SLOT);
+    let thread = 1 - task;
+    let assumptions = [
+        (TASK_SLOT, true, "task", "active task execution interval"),
+        (THREAD_SLOT, false, "thread", "current OS thread"),
+    ]
+    .iter()
+    .map(|(operation, nullable, origin, lifetime)| {
+        boundaries.rows.iter().find(|row| {
+            row["status"] == "ASSUMED"
+                && row["primitive"] == format!("builtin__{operation}")
+                && row["primitive_contract"]["operation"] == *operation
+                && row["primitive_contract"]["origin"] == *origin
+                && row["primitive_contract"]["nullable"] == *nullable
+                && row["primitive_contract"]["slot_type"] == "C int"
+                && row["primitive_contract"]["lifetime"] == *lifetime
+                && row["primitive_contract"]["storage"] == "initialized and address-stable"
+                && records_call_from(row, implementation)
+        })?["primitive_contract_hash"]
+            .as_str()
+    })
+    .collect::<Option<Vec<_>>>()?;
+    evidence["primitive_assumptions"] = json!(assumptions);
+    let mut absent = [false; 2];
+    absent[task] = true;
+    compare_origins(
+        evidence,
+        names,
+        &selector,
+        task,
+        [([false, false], task), (absent, thread)],
+    );
+    Some(())
+}
+
+fn compare_origins(
+    evidence: &mut Value,
+    names: [&str; 2],
+    selector: &Selector,
+    primary: usize,
+    cases: impl IntoIterator<Item = ([bool; 2], usize)>,
+) {
+    evidence["status"] = json!("VERIFIED");
+    evidence["primary"] = json!(names[primary]);
+    for (nulls, expected) in cases {
+        let observed = selector.origin(nulls);
+        if observed != expected {
+            evidence["status"] = json!("REJECTED");
+            evidence["counterexample"] = json!({
+                "null_parameters": names.iter().zip(nulls).filter_map(|(name, null)| null.then_some(name)).collect::<Vec<_>>(),
+                "expected_origin": names[expected],
+                "actual_origin": names[observed],
+            });
+            break;
+        }
+    }
+}
+
 pub(super) fn check(
     package: &Package,
     implementation: &str,
     obligation: &Value,
     rules: &[&Value],
+    boundaries: &Boundaries<'_>,
 ) -> Result<Option<Value>> {
     let version = &package.manifest.language_version;
     let row = &package.tables["functions"][implementation];
     let [rule] = rules else {
         return Ok(None);
     };
-    let Some(pred) = rule["predicate"]
-        .as_str()
-        .filter(|predicate| predicate.starts_with("first_pointer_origin("))
-    else {
+    let Some(pred) = rule["predicate"].as_str().filter(|predicate| {
+        *predicate == CURRENT_ERRNO || predicate.starts_with("first_pointer_origin(")
+    }) else {
         return Ok(None);
     };
     if version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -144,6 +288,22 @@ pub(super) fn check(
         || signature.get("type_parameters").is_some()
     {
         return Ok(None);
+    }
+    let mut evidence = obligation.clone();
+    evidence["implementation_hash"] = json!(implementation);
+    evidence["rule_hash"] = rule["rule_hash"].clone();
+    evidence["predicate"] = rule["predicate"].clone();
+    evidence["profile"] = json!("c-pointer-origin/v1");
+    if pred == CURRENT_ERRNO {
+        if signature["result"] != "CMutPtr<I32>" || signature["parameters"] != json!([]) {
+            return Ok(None);
+        }
+        let Some(source) = row["canonical_body"].as_str() else {
+            return Ok(None);
+        };
+        return Ok(
+            current_errno(source, implementation, boundaries, &mut evidence).map(|()| evidence),
+        );
     }
     let Some([first, second]) = signature["parameters"].as_array().map(Vec::as_slice) else {
         return Ok(None);
@@ -174,28 +334,17 @@ pub(super) fn check(
     else {
         return Ok(None);
     };
-    let mut evidence = obligation.clone();
-    evidence["implementation_hash"] = json!(implementation);
-    evidence["rule_hash"] = rule["rule_hash"].clone();
-    evidence["predicate"] = rule["predicate"].clone();
-    evidence["profile"] = json!("c-pointer-origin/v1");
-    evidence["status"] = json!("VERIFIED");
-    // All inputs having these nullness bits follow the same branch and
-    // return exactly the same origin. Non-null addresses need no abstraction
-    // for arithmetic or equality, because neither operation is admitted.
-    for nulls in [[false, false], [false, true], [true, false], [true, true]] {
-        let expected = if nulls[primary] { 1 - primary } else { primary };
-        let observed = selector.origin(nulls);
-        if observed != expected {
-            evidence["status"] = json!("REJECTED");
-            evidence["counterexample"] = json!({
-                "null_parameters": names.iter().zip(nulls).filter_map(|(name, null)| null.then_some(name)).collect::<Vec<_>>(),
-                "expected_origin": names[expected],
-                "actual_origin": names[observed],
-            });
-            break;
-        }
-    }
+    let nulls = [[false, false], [false, true], [true, false], [true, true]];
+    compare_origins(
+        &mut evidence,
+        names,
+        &selector,
+        primary,
+        nulls.into_iter().map(|state| {
+            let expected = if state[primary] { 1 - primary } else { primary };
+            (state, expected)
+        }),
+    );
     Ok(Some(evidence))
 }
 

@@ -175,6 +175,7 @@ pub(super) fn resolve<'a>(
         include_str!("native_local_tasks.rs"),
         include_str!("c_abi.rs"),
         include_str!("native_errno.rs"),
+        include_str!("native_errno_provider.rs"),
         include_str!("native_errno_start.rs"),
         include_str!("native_start.rs"),
     ])?;

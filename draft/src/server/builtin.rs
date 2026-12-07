@@ -1760,6 +1760,8 @@ pub(super) mod errno {
         fn named(name: &str) -> Option<Self> {
             let (name, operands, signature) = match name {
                 "libc_errno_location" => ("libc_errno_location", "", "() -> CMutPtr<I32>"),
+                "libc_task_errno_slot" => ("libc_task_errno_slot", "", "() -> CMutPtr<I32>"),
+                "libc_thread_errno_slot" => ("libc_thread_errno_slot", "", "() -> CMutPtr<I32>"),
                 "libc_errno_get" => ("libc_errno_get", "", "() -> I32"),
                 "libc_errno_set" => ("libc_errno_set", "value", "(value: I32) -> Unit"),
                 _ => return None,
@@ -1778,6 +1780,8 @@ pub(super) mod errno {
         pub fn lower(self, args: &Punctuated<Expr, Token![,]>) -> Expr {
             match self.name {
                 "libc_errno_get" => parse_quote!(unsafe { *__llmlang_errno_location() }),
+                "libc_task_errno_slot" => parse_quote!(__llmlang_task_errno_slot()),
+                "libc_thread_errno_slot" => parse_quote!(__llmlang_thread_errno_slot()),
                 "libc_errno_set" => {
                     let value = &args[0];
                     // Evaluate the source operand before accessing its current context.
@@ -1788,6 +1792,18 @@ pub(super) mod errno {
         }
 
         pub fn evidence(self) -> Value {
+            let slot = match self.name {
+                "libc_task_errno_slot" => Some(("task", true, "active task execution interval")),
+                "libc_thread_errno_slot" => Some(("thread", false, "current OS thread")),
+                _ => None,
+            };
+            if let Some((origin, nullable, lifetime)) = slot {
+                return json!({
+                    "operation": self.name, "slot_type": "C int",
+                    "origin": origin, "nullable": nullable, "lifetime": lifetime,
+                    "storage": "initialized and address-stable",
+                });
+            }
             json!({
                 "operation": self.name, "slot_type": "C int",
                 "storage": "zero-initialized, address-stable current task slot or OS thread fallback",

@@ -1538,7 +1538,7 @@ impl Server {
                         .then(|| record_result::job(package, hash, &check, rules)).transpose()?.flatten()
                     {
                         record_result_jobs.push(job);
-                    } else if let Some(evidence) = pointer_origin::check(package, hash, &check, rules)? {
+                    } else if let Some(evidence) = pointer_origin::check(package, hash, &check, rules, &boundaries)? {
                         pointer_origin_checks.push(evidence);
                     } else if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);

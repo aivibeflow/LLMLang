@@ -2129,6 +2129,10 @@ def exercise(executable, root):
     from shared_errno_target import check_shared_errno
     run_timing.scenario(check_shared_errno, executable, root)
 
+    from libc_errno_origins_target import check_libc_errno_origins
+    with server(executable, root / "libc-errno-origins") as client:
+        run_timing.scenario(check_libc_errno_origins, client, root)
+
     from blocking_offload_target import check_blocking_offload
     run_timing.scenario(check_blocking_offload, executable, root)
 

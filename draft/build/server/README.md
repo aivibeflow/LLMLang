@@ -571,6 +571,15 @@ reports the two parameter origins when a branch disagrees. Pointer
 validity, access permissions and the lifetime of the selected slot
 remain obligations of the supplying context.
 
+For the synchronous zero-argument `errno_location` provider, the
+`current_errno_origin()` contract verifies the same selection over
+the exact registered task and thread slot acquisition operations.
+The verifier records their two runtime assumptions. The task slot
+can be null outside a task and is valid for the active task interval.
+The fallback is initialized, non-null and valid for the current OS
+thread. A C caller uses the returned pointer within its originating
+live context.
+
 Use `c_null()` and `c_null_mut()` where the pointee type is known,
 `c_is_null(p)` to test null, and `c_offset(p, elements)` for a signed
 `I64` offset in elements. Cast a borrow when taking the address of an
