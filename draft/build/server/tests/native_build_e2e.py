@@ -2215,7 +2215,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 reachable_linux = stdlib_io_syscalls[package]
             assert generated == reachable_linux, (package, generated, reachable_linux)
             expected_builtin = builtin_calls | ({"builtin.syscall"} if reachable_linux else set())
-            if {"stdlib.join", "stdlib.to_vec"} & stdlib_calls:
+            if {"stdlib.join", "stdlib.to_vec", "stdlib.cstring_from_bytes"} & stdlib_calls:
                 expected_builtin.add("builtin.trap")
             assert reachable_builtin == expected_builtin, (package, reachable_builtin, expected_builtin)
             payload = bytes(range(256)) * 83 + b"\x00\xff"
