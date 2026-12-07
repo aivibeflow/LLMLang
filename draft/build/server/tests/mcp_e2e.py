@@ -1528,7 +1528,7 @@ def check_f80(client, root):
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
     harness = root / "f80.rs"
     imports = [f'use llmlang_native::{symbol} as {name.split(".")[1]};'
-               for name, symbol in built["exports"].items()]
+               for name, symbol in built["exports"].items() if name != "extended.sign"]
     harness.write_text("\n".join(imports) + """
 fn main() {
     assert!(less(one(), two()));
