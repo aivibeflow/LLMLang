@@ -674,6 +674,8 @@ def _check_composed_parent_observer(executable, root, chained):
         projection_tail = ["base"] if chained else []
         read_path = ["left", *projection_tail, "amount"]
         receiver_path = ".".join(read_path[:-1])
+        alias_path = ["left", "shadow", "amount"] if chained else ["right", "amount"]
+        alias_receiver = ".".join(alias_path[:-1])
         part_literal = f"record::{provider}::Part"
 
         def parent_literal(amount):
@@ -710,13 +712,14 @@ def _check_composed_parent_observer(executable, root, chained):
             }} }}"""), *publish_as("make"),
             function("inspect", receiver, f"{{ {exact_call}&self.{receiver_path}) }}"),
             *publish_as("inspect"),
+            function("inspect_alias", receiver, f"{{ let part = &self.{alias_receiver}; {exact_call}part) }}"),
+            *publish_as("inspect_alias"),
         ]))
         ids = candidate["identities"]
         with run_timing.step("scenario", "parent observer verify cold"):
             verified = client.call("verify_workspace", scope(candidate))
         report = verified["report"]["report"]
         assert verified["report"]["ok"] and not verified["failures"], verified
-        checks = [row for row in report["state_mutation_checks"] if row["implementation_hash"] == ids["inspect"]]
         expected = {((), ids["owner"], ids["owner_rules"])}
         for side in ("left", "right"):
             expected.add(((side, *projection_tail), part, part_rules))
@@ -726,16 +729,25 @@ def _check_composed_parent_observer(executable, root, chained):
         projected = ([{"name": "left", "struct_impl_hash": ids["branch"]},
                       {"name": "base", "struct_impl_hash": part}] if chained
                      else [{"name": "left", "struct_impl_hash": part}])
-        assert len(checks) == len(expected) and {
-            (tuple(row["component_path"]), row["struct_impl_hash"], row["contract_hash"]) for row in checks
-        } == expected, checks
-        assert all(
-            row["status"] == "VERIFIED" and row["check_boundary"] == "observation"
-            and row["declared_boundary"] == "operation_exit" and row["step"] == 1
-            and row["root_struct_impl_hash"] == ids["owner"] and row["callee_impl_hash"] == callee
-            and row["required_contract_hash"] == required and row["reads"] == [read_path]
-            and row["parent_projection"] == projected and row["writes"] == [] for row in checks
-        ), checks
+        alias_projected = ([{"name": "left", "struct_impl_hash": ids["branch"]},
+                            {"name": "shadow", "struct_impl_hash": part}] if chained
+                           else [{"name": "right", "struct_impl_hash": part}])
+        for observer, path, projection_key, projection in (
+            ("inspect", read_path, "parent_projection", projected),
+            ("inspect_alias", alias_path, "component_projection" if chained else "parent_projection", alias_projected),
+        ):
+            checks = [row for row in report["state_mutation_checks"]
+                      if row["implementation_hash"] == ids[observer]]
+            assert len(checks) == len(expected) and {
+                (tuple(row["component_path"]), row["struct_impl_hash"], row["contract_hash"]) for row in checks
+            } == expected, checks
+            assert all(
+                row["status"] == "VERIFIED" and row["check_boundary"] == "observation"
+                and row["declared_boundary"] == "operation_exit" and row["step"] == 1
+                and row["root_struct_impl_hash"] == ids["owner"] and row["callee_impl_hash"] == callee
+                and row["required_contract_hash"] == required and row["reads"] == [path]
+                and row[projection_key] == projection and row["writes"] == [] for row in checks
+            ), checks
         with run_timing.step("scenario", "parent observer verify warm"):
             warm = client.call("verify_workspace", scope(candidate))["report"]["report"]
         assert warm["state_mutation_checks"] == report["state_mutation_checks"], warm
@@ -746,20 +758,17 @@ def _check_composed_parent_observer(executable, root, chained):
         assert warm["reused_state_checks"] == total_state_checks > report["reused_state_checks"], warm
         with run_timing.step("scenario", "parent observer commit consumer"):
             published = client.call("commit_workspace", scope(candidate))
-        saved = [(run, obligation) for run, obligation in published_verification_runs(published["package_path"])
-                 if obligation["kind"] == "structure_contract_check" and obligation["callerImplHash"] == ids["inspect"]]
-        assert all(run["status"] == "VERIFIED" for run, _ in saved), saved
-        assert {obligation["structImplHash"] for _, obligation in saved} == {
-            structure for _, structure, _ in expected
-        }, saved
-        assert len({run["obligationHash"] for run, _ in saved}) == len(checks), saved
+        for observer in ("inspect", "inspect_alias"):
+            saved = [(run, obligation) for run, obligation in published_verification_runs(published["package_path"])
+                     if obligation["kind"] == "structure_contract_check"
+                     and obligation["callerImplHash"] == ids[observer]]
+            assert all(run["status"] == "VERIFIED" for run, _ in saved), saved
+            assert {obligation["structImplHash"] for _, obligation in saved} == {
+                structure for _, structure, _ in expected
+            }, saved
+            assert len({run["obligationHash"] for run, _ in saved}) == len(expected), saved
 
-        if chained:
-            unsupported_body = f"{{ {exact_call}&self.left.shadow) }}"
-            unsupported_kind = "embedded field"
-        else:
-            unsupported_body = f"{{ let part = &self.left; {exact_call}part) }}"
-            unsupported_kind = "local alias"
+        unsupported_body = f"{{ let part = &self.{alias_receiver}; let other = part; {exact_call}other) }}"
         workspace = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
         unsupported = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], workspace["revision"], "unsupported-projection", [
@@ -767,7 +776,7 @@ def _check_composed_parent_observer(executable, root, chained):
                 function("indirect", receiver, unsupported_body),
             ],
         ))
-        with run_timing.step("scenario", f"parent observer reject {unsupported_kind}"):
+        with run_timing.step("scenario", "parent observer reject chained local aliases"):
             refused = client.call("commit_workspace", scope(unsupported), succeeds=False)
         assert refused["code"] == "VerificationFailed", refused
         indirect = unsupported["identities"]["indirect"]
@@ -793,7 +802,8 @@ def _check_composed_parent_observer(executable, root, chained):
                 native = client.call("build_package", {
                     "snapshot_id": published["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
                 })
-            create, inspect = (native["exports"][f"{consumer}.{name}"] for name in ("make", "inspect"))
+            create, inspect, inspect_alias = (native["exports"][f"{consumer}.{name}"]
+                                               for name in ("make", "inspect", "inspect_alias"))
             parent_suffix = ".base" if chained else ""
             other_reads = (
                 "assert_eq!((value.left.shadow.amount, value.right.shadow.amount), (3, 4));"
@@ -802,6 +812,7 @@ def _check_composed_parent_observer(executable, root, chained):
             source.write_text(f"""fn main() {{
                 let value = llmlang_native::{create}();
                 assert_eq!(llmlang_native::{inspect}(&value), 1);
+                assert_eq!(llmlang_native::{inspect_alias}(&value), {3 if chained else 2});
                 assert_eq!((value.left{parent_suffix}.amount, value.right{parent_suffix}.amount), (1, 2));
                 {other_reads}
             }}

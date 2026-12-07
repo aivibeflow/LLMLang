@@ -212,7 +212,7 @@ pub(super) fn composed_mutation(
     })))
 }
 
-/// Model one scalar observation through an explicit shared parent projection.
+/// Model one scalar observation through a shared projection of the receiver.
 pub(super) fn composed_observation(
     package: &Package,
     implementation: &str,
@@ -243,25 +243,23 @@ pub(super) fn composed_observation(
     }
     let Some(body) = row["canonical_body"].as_str().and_then(|source| syn::parse_str::<syn::Block>(source).ok())
     else { return Ok(None) };
-    let [Stmt::Expr(Expr::Call(call), None)] = body.stmts.as_slice() else { return Ok(None) };
+    let Some((call, place)) = composed_observer_call(&body.stmts) else { return Ok(None) };
     let Expr::Path(function) = call.func.as_ref() else { return Ok(None) };
     if function.qself.is_some() || !function.path.is_ident("call") || call.args.len() != 3 {
         return Ok(None);
     }
-    let Expr::Reference(argument) = &call.args[2] else { return Ok(None) };
-    if argument.mutability.is_some() {
-        return Ok(None);
-    }
-    let Some(mut read_path) = observation_parent_path(&argument.expr) else { return Ok(None) };
+    let Some(mut read_path) = receiver_path(place) else { return Ok(None) };
     let mut revision = root.to_owned();
-    let mut parent_declaration = native_record::declaration(package, root)?;
+    let mut declaration = native_record::declaration(package, root)?;
     let mut projection = Vec::new();
+    let mut only_parents = true;
     for alias in &read_path {
-        let Some(parent) = parent_declaration.parents.into_iter().find(|parent| &parent.name == alias) else {
+        let Some(MemberType::Structure { struct_impl_hash }) = native_record::member_type(&declaration, alias) else {
             return Ok(None);
         };
-        revision = parent.struct_impl_hash;
-        parent_declaration = native_record::declaration(package, &revision)?;
+        only_parents &= declaration.parents.iter().any(|parent| &parent.name == alias);
+        revision = struct_impl_hash;
+        declaration = native_record::declaration(package, &revision)?;
         projection.push(json!({"name": alias, "struct_impl_hash": revision}));
     }
     let Ok(pin) = native::direct_pin(call) else { return Ok(None) };
@@ -271,15 +269,15 @@ pub(super) fn composed_observation(
     let Some(callee) = package.tables["functions"].get(&pin.callee_impl_hash) else { return Ok(None) };
     let callee_signature = package.function_signature(callee).map_err(validation)?.typed;
     if callee_signature["result"] != "I64"
-        || !parent_declaration.parents.is_empty()
-        || parent_declaration.fields.iter().any(|field| {
+        || !declaration.parents.is_empty()
+        || declaration.fields.iter().any(|field| {
             !matches!(&field.kind, MemberType::Scalar(kind) if supported_scalar(kind))
         })
     {
         return Ok(None);
     }
     let Some(field) = shared_projection(
-        package, callee, &callee_signature, &revision, &parent_declaration,
+        package, callee, &callee_signature, &revision, &declaration,
     ) else { return Ok(None) };
     read_path.push(field);
     let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, None)? else { return Ok(None) };
@@ -289,28 +287,41 @@ pub(super) fn composed_observation(
     }) {
         return Ok(None);
     }
+    let mut observation = json!({
+        "reads": [read_path], "callee_impl_hash": pin.callee_impl_hash,
+        "required_contract_hash": pin.required_contract_hash,
+    });
+    let projection_key = if only_parents { "parent_projection" } else { "component_projection" };
+    observation[projection_key] = json!(projection);
     Ok(Some(json!({
         "implementation_hash": implementation, "struct_impl_hash": root,
         "signature": {"roles": []},
-        "composed_mutation": {"scopes": scopes, "observe": {
-            "reads": [read_path], "parent_projection": projection,
-            "callee_impl_hash": pin.callee_impl_hash, "required_contract_hash": pin.required_contract_hash,
-        }},
+        "composed_mutation": {"scopes": scopes, "observe": observation},
     })))
 }
 
-/// Recognize a direct parent or two explicit parent segments rooted at `self`.
-fn observation_parent_path(expression: &Expr) -> Option<Vec<String>> {
-    if let Some(alias) = receiver_field(expression) {
-        return Some(vec![alias]);
-    }
-    let Expr::Field(field) = expression else {
-        return None;
+/// Recognize a direct borrow or a single shared loan used as the call argument.
+fn composed_observer_call(statements: &[Stmt]) -> Option<(&syn::ExprCall, &Expr)> {
+    let (call, reference) = match statements {
+        [Stmt::Expr(Expr::Call(call), None)] => {
+            let Expr::Reference(reference) = call.args.iter().nth(2)? else { return None };
+            (call, reference)
+        }
+        [Stmt::Local(local), Stmt::Expr(Expr::Call(call), None)] => {
+            let Pat::Ident(alias) = &local.pat else { return None };
+            let initializer = local.init.as_ref()?;
+            if alias.ident == "self" || alias.by_ref.is_some() || alias.mutability.is_some()
+                || alias.subpat.is_some() || initializer.diverge.is_some()
+                || scalar_name(call.args.iter().nth(2)?)? != alias.ident.to_string()
+            {
+                return None;
+            }
+            let Expr::Reference(reference) = initializer.expr.as_ref() else { return None };
+            (call, reference)
+        }
+        _ => return None,
     };
-    let Member::Named(name) = &field.member else {
-        return None;
-    };
-    Some(vec![receiver_field(&field.base)?, name.to_string()])
+    reference.mutability.is_none().then_some((call, reference.expr.as_ref()))
 }
 
 fn composed_invariant_scopes(
@@ -364,19 +375,10 @@ fn composed_assignment(statements: &[Stmt]) -> Option<(&Expr, &Expr, bool)> {
 }
 
 fn composed_write_path(package: &Package, root: &str, expression: &Expr) -> Result<Option<Vec<String>>> {
-    let mut base = expression;
-    let mut path = Vec::new();
-    while let Expr::Field(field) = base {
-        let Member::Named(name) = &field.member else { return Ok(None) };
-        path.push(name.to_string());
-        base = &field.base;
-    }
-    if path.len() < 2
-        || !matches!(base, Expr::Path(receiver) if receiver.qself.is_none() && receiver.path.is_ident("self"))
-    {
+    let Some(path) = receiver_path(expression) else { return Ok(None) };
+    if path.len() < 2 {
         return Ok(None);
     }
-    path.reverse();
     let (field, components) = path.split_last().expect("field path length checked");
     let mut declaration = native_record::declaration(package, root)?;
     for component in components {
@@ -394,6 +396,23 @@ fn composed_write_path(package: &Package, root: &str, expression: &Expr) -> Resu
         declaration = native_record::declaration(package, &pin)?;
     }
     Ok((field_kind(&declaration, field) == Some("I64")).then_some(path))
+}
+
+fn receiver_path(expression: &Expr) -> Option<Vec<String>> {
+    let mut base = expression;
+    let mut path = Vec::new();
+    while let Expr::Field(field) = base {
+        let Member::Named(name) = &field.member else { return None };
+        path.push(name.to_string());
+        base = &field.base;
+    }
+    if path.is_empty()
+        || !matches!(base, Expr::Path(receiver) if receiver.qself.is_none() && receiver.path.is_ident("self"))
+    {
+        return None;
+    }
+    path.reverse();
+    Some(path)
 }
 
 fn push_component_paths(

@@ -699,8 +699,10 @@ fn evaluate_composed_mutation(
         if let Some(observation) = observation {
             result["declared_boundary"] = rule["check_boundary"].clone();
             result["check_boundary"] = json!("observation");
-            for key in ["reads", "parent_projection", "callee_impl_hash", "required_contract_hash"] {
-                result[key] = observation[key].clone();
+            for key in ["reads", "parent_projection", "component_projection", "callee_impl_hash", "required_contract_hash"] {
+                if let Some(value) = observation.get(key) {
+                    result[key] = value.clone();
+                }
             }
             result["step"] = json!(1);
         } else if let Some(step) = step {
