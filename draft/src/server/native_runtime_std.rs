@@ -68,6 +68,20 @@ use allocation::{
     llmlang_allocation_prefix, llmlang_allocation_push,
 };
 
+fn llmlang_c_string_from_terminated(owner: Allocation<u8>) -> Result<CString, std::ffi::NulError> {
+    let bytes = llmlang_allocation_into_values(owner);
+    Ok(CString::from_vec_with_nul(bytes).expect("C-string buffer must have exactly one final NUL"))
+}
+
+fn llmlang_c_string_nul_error(owner: Allocation<u8>, position: usize) -> Result<CString, std::ffi::NulError> {
+    let bytes = llmlang_allocation_into_values(owner);
+    // NulError has private fields. Pass ownership of the original bytes to its
+    // public constructor, then check the position established by package code.
+    let error = CString::new(bytes).expect_err("C-string error buffer must contain a NUL");
+    assert_eq!(error.nul_position(), position, "C-string error must identify the first NUL");
+    Err(error)
+}
+
 trait LlmlangPush {
     type Item;
     fn push(&mut self, value: Self::Item);

@@ -469,6 +469,16 @@ ends in one NUL byte and contains no earlier NUL. Otherwise it returns
 with a C-string operand can borrow the view for the duration of the call.
 The view keeps its source storage borrowed through the last use.
 
+Hosted packages preserving the legacy `CStringResult` can prepare an
+`Allocation<U8>` and transfer it with `c_string::from_terminated(owner)`.
+This operation verifies the terminal NUL and consumes the buffer. A package
+that finds an embedded NUL can return
+`c_string::nul_error(owner, first_nul)` with the original input bytes.
+The latter checks the index and preserves the byte sequence in the Rust ABI
+error. Invalid buffers or indices violate the conversion requirements and
+cause a panic. `allocation::values(capacity)` uses the host's default
+allocation failure behavior for callers retaining legacy fatal OOM semantics.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 

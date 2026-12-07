@@ -299,7 +299,7 @@ fn registered_thread_operation(name: &str) -> Option<(&'static str, bool)> {
     }
 }
 
-fn allocation_operation(name: &str) -> Option<(&'static str, usize)> {
+fn hosted_storage_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
         "allocation::try_bytes" => Some(("llmlang_allocate_bytes", 1)),
         "allocation::bytes_mut" => Some(("llmlang_allocation_bytes_mut", 1)),
@@ -311,6 +311,8 @@ fn allocation_operation(name: &str) -> Option<(&'static str, usize)> {
         "allocation::capacity" => Some(("llmlang_allocation_capacity", 1)),
         "allocation::prefix" => Some(("llmlang_allocation_prefix", 1)),
         "allocation::into_values" => Some(("llmlang_allocation_into_values", 1)),
+        "c_string::from_terminated" => Some(("llmlang_c_string_from_terminated", 1)),
+        "c_string::nul_error" => Some(("llmlang_c_string_nul_error", 2)),
         _ => None,
     }
 }
@@ -1083,7 +1085,7 @@ impl VisitMut for SourceCalls<'_> {
                     self.error.get_or_insert_with(|| validation(message));
                 }
             } else if let Some(arity) = collection_operation(&name).map(|(_, arity)| arity)
-                .or_else(|| allocation_operation(&name).map(|(_, arity)| arity))
+                .or_else(|| hosted_storage_operation(&name).map(|(_, arity)| arity))
                 .filter(|_| self.catalog.is_some_and(|catalog| {
                     collection_operation_is_intrinsic(&name, self.language_version, catalog)
                 }))
@@ -2170,7 +2172,7 @@ impl VisitMut for Lower<'_> {
             *expr = parse_quote!(__llmlang_pthread::#operation(#operand));
             return;
         }
-        if let Some((operation, arity)) = allocation_operation(&name).filter(|_| {
+        if let Some((operation, arity)) = hosted_storage_operation(&name).filter(|_| {
             self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && !self.calls.contains_key(&name)
         }) {
