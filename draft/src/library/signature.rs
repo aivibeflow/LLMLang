@@ -314,7 +314,7 @@ fn map_type_names(value: &mut Value, map: &mut impl FnMut(NamedType, &str) -> Re
     Ok(())
 }
 
-/// List names whose selected declarations must exist when this signature is authored.
+/// List names whose selected record bindings must exist at signature authoring.
 pub fn authored_structure_names(text: &str) -> Result<BTreeSet<String>> {
     authored_names(text, NamedType::Structure)
 }
@@ -337,7 +337,7 @@ fn authored_names(text: &str, category: NamedType) -> Result<BTreeSet<String>> {
     Ok(names)
 }
 
-/// Resolve the authored structure names before computing the canonical signature identity.
+/// Resolve authored names to declaration or type hashes under the owning edition.
 pub fn parse_authored_function_signature(
     manifest: &Manifest, text: &str, resolve: impl FnMut(&str) -> Result<String>,
 ) -> Result<FunctionSignature> {
@@ -363,6 +363,9 @@ pub fn parse_authored_function_signature_with_constants(
     map_type_names(&mut typed, &mut |kind, name| Ok(Some(match kind {
         NamedType::Structure if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
             json!({"struct_impl_hash": resolve_structure(name)?})
+        }
+        NamedType::Structure if manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION => {
+            json!({"type_hash": resolve_structure(name)?})
         }
         NamedType::Enum if super::constant::supports(&manifest.language_version) => {
             json!({"constant_hash": resolve_constant(name)?})
@@ -495,37 +498,57 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         Ok(())
     }
 
-    fn validate_structure_references(kind: &Value) -> Result<()> {
+    fn validate_structure_references(
+        kind: &Value,
+        record_types: bool,
+        exact_layouts: bool,
+    ) -> Result<()> {
         match kind {
-            Value::String(name) if named_type(name) => {
+            Value::String(name) if record_types && named_type(name) => {
                 return Err(invalid("canonical signatures require exact named type references"));
             }
             Value::Object(fields) => {
-                if let Some(result) = fields.get("result") {
-                    if fields.len() != 1 || !result.as_array().is_some_and(|items| items.len() == 2) {
-                        return Err(invalid("Result requires two type arguments"));
+                if record_types {
+                    if let Some(result) = fields.get("result") {
+                        if fields.len() != 1 || !result.as_array().is_some_and(|items| items.len() == 2) {
+                            return Err(invalid("Result requires two type arguments"));
+                        }
+                    }
+                    if let Some(slice) = fields.get("slice") {
+                        if fields.len() != 1 || slice != "U8" {
+                            return Err(invalid("unsupported slice element type"));
+                        }
                     }
                 }
-                if let Some(slice) = fields.get("slice") {
-                    if fields.len() != 1 || slice != "U8" {
-                        return Err(invalid("unsupported slice element type"));
+                if let Some(pin) = fields.get("type_hash") {
+                    if !exact_layouts || fields.len() != 1
+                        || !pin.as_str().is_some_and(super::structure::exact_digest)
+                    {
+                        return Err(invalid("invalid exact structure type reference"));
                     }
                 }
                 if let Some(pin) = fields.get("struct_impl_hash") {
-                    if fields.len() != 1 || !pin.as_str().is_some_and(|pin| {
-                        pin.len() == 64 && pin.bytes().all(|byte|
-                            byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-                    }) {
+                    if exact_layouts {
+                        return Err(invalid("exact-layout signatures require type hashes"));
+                    }
+                    if record_types && (fields.len() != 1
+                        || !pin.as_str().is_some_and(super::structure::exact_digest))
+                    {
                         return Err(invalid("invalid exact named type reference"));
                     }
                 }
+                if exact_layouts && fields.get("type").is_some_and(|kind| kind.get("type_hash").is_some())
+                    && super::structure::exact_receiver_type(kind).is_none()
+                {
+                    return Err(invalid("borrowed exact structure types require shared or exclusive mode"));
+                }
                 for value in fields.values() {
-                    validate_structure_references(value)?;
+                    validate_structure_references(value, record_types, exact_layouts)?;
                 }
             }
             Value::Array(values) => {
                 for value in values {
-                    validate_structure_references(value)?;
+                    validate_structure_references(value, record_types, exact_layouts)?;
                 }
             }
             _ => {}
@@ -533,21 +556,28 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         Ok(())
     }
 
+    let exact_layouts = manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION;
+    let native_type_edition = if exact_layouts {
+        super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    } else {
+        &manifest.language_version
+    };
+    let callable_effects = native_type_edition == super::CALLABLE_EFFECTS_LANGUAGE_VERSION;
     if typed.get("safety").is_some() {
-        if manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        if !callable_effects
             || typed.get("callable_kind").is_some()
         {
             return Err(invalid("explicit callable safety requires a synchronous callable-effects signature"));
         }
         if typed["safety"] == "safe"
             && (typed["result"] == "AbiResult"
-                || super::c_pointer_signature(&manifest.language_version, typed))
+                || super::c_pointer_signature(native_type_edition, typed))
         {
             return Err(invalid("raw C pointer or kernel ABI signatures cannot be explicitly safe"));
         }
     }
     if typed.get("callable_kind").is_some()
-        && manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && !callable_effects
     {
         return Err(invalid(format!(
             "callable effects are unavailable in LLMLang {}",
@@ -599,32 +629,38 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
             }
         }
     }
-    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+    if callable_effects {
         for (index, parameter) in parameters.iter().enumerate() {
-            if parameter["name"] == "self"
-                && (index != 0 || super::structure::receiver_type(&parameter["type"]).is_none())
-            {
+            if parameter["name"] != "self" {
+                continue;
+            }
+            let receiver = if exact_layouts {
+                super::structure::exact_receiver_type(&parameter["type"])
+            } else {
+                super::structure::receiver_type(&parameter["type"])
+            };
+            if index != 0 || receiver.is_none() {
                 return Err(invalid("self must be the first parameter with an exact owned or borrowed structure type"));
             }
         }
     }
     if let Some((super::SimdType::ReadBlock | super::SimdType::WriteBlock, _, _)) = typed["result"]
         .as_str()
-        .and_then(|name| super::simd_type(&manifest.language_version, name))
+        .and_then(|name| super::simd_type(native_type_edition, name))
     {
         return Err(invalid("SIMD block borrows are parameter types"));
     }
-    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    if callable_effects
         && typed["result"] == "TaskCancelRef"
     {
         return Err(invalid("task cancellation control borrows are parameter types"));
     }
-    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    if callable_effects
         && typed["result"] == "TaskCompletionRef"
     {
         return Err(invalid("task completion view borrows are parameter types"));
     }
-    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    if callable_effects
         && (contains_cancel_request(&typed["result"]) || parameters.iter().any(|parameter| {
             let kind = &parameter["type"];
             contains_cancel_request(kind)
@@ -633,7 +669,7 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
     {
         return Err(invalid("movable fiber cancellation request borrows are synchronous parameter types"));
     }
-    if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+    if callable_effects {
         for (is_borrow, name) in [
             (channel_borrow as fn(&str) -> bool, "task channel"),
             (mutex_borrow, "task mutex"),
@@ -647,7 +683,7 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
             }
         }
     }
-    if matches!(typed["result"].as_str().and_then(|name| super::atomic_type(&manifest.language_version, name)),
+    if matches!(typed["result"].as_str().and_then(|name| super::atomic_type(native_type_edition, name)),
         Some((super::AtomicType::Borrow, _))
     ) {
         return Err(invalid("atomic borrows are parameter types"));
@@ -658,12 +694,10 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         .chain([&typed["result"]])
     {
         validate_constant_references(kind, super::constant::supports(&manifest.language_version))?;
-        if manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-            validate_structure_references(kind)?;
-        }
+        validate_structure_references(kind, callable_effects, exact_layouts)?;
         let Some(kind) = kind.as_str() else { continue };
         if kind.split(['<', '>', ',']).any(|name| name == "CFunction" || super::c_pointer_constructor(name)) {
-            if !super::is_c_indirect_type(&manifest.language_version, kind) {
+            if !super::is_c_indirect_type(native_type_edition, kind) {
                 let name = if kind.starts_with("CFunction") { "C function pointer" } else { "C pointer" };
                 return Err(invalid(format!("unsupported {name} type {kind} in LLMLang {}", manifest.language_version)));
             }
@@ -671,11 +705,11 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
                 return Err(invalid("C pointer signatures require a synchronous function"));
             }
         }
-        if kind == "AtomicOrder" && manifest.language_version != super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        if kind == "AtomicOrder" && !callable_effects {
             return Err(invalid("atomic orders require the callable-effects edition"));
         }
         if kind.split(['<', '>', ',']).any(super::is_atomic_constructor)
-            && super::atomic_type(&manifest.language_version, kind).is_none()
+            && super::atomic_type(native_type_edition, kind).is_none()
         {
             return Err(invalid(format!("unsupported native atomic type {kind} in LLMLang {}", manifest.language_version)));
         }
@@ -693,7 +727,7 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
             .map(str::trim)
             .any(super::is_simd_constructor)
             && !generic_collection
-            && super::simd_type(&manifest.language_version, kind).is_none()
+            && super::simd_type(native_type_edition, kind).is_none()
         {
             return Err(invalid(format!(
                 "unsupported SIMD type {kind} in LLMLang {}",
@@ -704,7 +738,7 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
             if matches!(
                 name,
                 "F16" | "F32" | "F64" | "F80" | "F8E4M3FN" | "F8E5M2" | "E4M3FN" | "E5M2"
-            ) && super::float_kind(&manifest.language_version, name).is_none()
+            ) && super::float_kind(native_type_edition, name).is_none()
             {
                 return Err(invalid(format!(
                     "{name} is unavailable in LLMLang {}",

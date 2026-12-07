@@ -263,8 +263,11 @@ impl CTypeAlias {
 impl CExport {
     pub fn from_value(manifest: &Manifest, value: &Value) -> Result<Self> {
         let export: Self = serde_json::from_value(value.clone())?;
-        if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
-            return Err(invalid("C exports require the callable-effects edition"));
+        if !matches!(
+            manifest.language_version.as_str(),
+            CALLABLE_EFFECTS_LANGUAGE_VERSION | super::EXACT_LAYOUTS_LANGUAGE_VERSION
+        ) {
+            return Err(invalid("C exports require an edition with native C ABI declarations"));
         }
         if export.abi != LINUX_X86_64_C_ABI {
             return Err(invalid("unsupported C export ABI"));

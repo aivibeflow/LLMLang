@@ -376,6 +376,61 @@ message LayoutPadding {
   optional uint64 size = 2;
 }
 
+// Exact structure relationships in the adopting repository profile. Leave
+// legacy messages intact so their canonical encoding can still be checked.
+message ExactStructureRecord {
+  reserved 1, 3;
+  optional string struct_impl_hash = 2;
+  optional string contract_hash = 4;
+  StructureDeclaration canonical_declaration = 5;
+  optional string identity_hash = 6;
+}
+
+message ExactStructureTypeRecord {
+  reserved 1, 3 to 6;
+  optional string type_hash = 2;
+  optional string layout_hash = 7;
+}
+
+message ExactStructureLayoutRecord {
+  reserved 1, 3;
+  optional string layout_hash = 2;
+  TargetAbiProfile target_abi_profile = 4;
+  ExactLayoutDescriptor layout_descriptor = 5;
+  optional string struct_impl_hash = 6;
+}
+
+message ExactLayoutDescriptor {
+  repeated uint64 field_offsets = 1;
+  optional uint64 size = 2;
+  optional uint64 alignment = 3;
+  repeated LayoutPadding internal_padding = 4;
+  optional uint64 trailing_padding = 5;
+  optional uint64 array_stride = 6;
+  map<string, LayoutFieldOptions> fields = 7;
+}
+
+message LayoutFieldOptions {
+  optional FixedByteOrder byte_order = 1;
+  optional string layout_hash = 2;
+}
+
+// Host order is encoded by omitting the field.
+enum FixedByteOrder {
+  FIXED_BYTE_ORDER_UNSPECIFIED = 0;
+  LE = 1;
+  BE = 2;
+  NET = 3;
+}
+
+message ExactStructureBindingRecord {
+  reserved 1, 4 to 6;
+  optional string version_hash = 2;
+  optional string structure_name = 3;
+  TargetAbiProfile target_abi_profile = 7;
+  optional string type_hash = 8;
+}
+
 
 // An operating-system contract pinned to an exact wrapper implementation.
 message SyscallBoundary {

@@ -117,3 +117,24 @@ from 1 through 100. The proof covers all combinations admitted by those
 guards. The C client exercises their boundaries and the largest
 representable credit. For a wrong journal credit, the server rejects
 commit and reports the concrete input, initial state and staged state.
+
+### Transporting record declarations to v16
+
+Run the transport check with servers that support the v15 and v16 package
+profiles, respectively.
+
+```sh
+python3 -B draft/build/server/tests/managed_layout_migration.py "$v15_server" "$v16_server"
+```
+
+The check publishes and imports the original transfer package through MCP,
+reads its seven declared records, and publishes equivalent v16 declarations
+with host-order System V layouts and exact nested layout pins. A fresh MCP
+import must preserve field order, scalar signedness, and each nested
+declaration and layout. An independent C compiler measures size, alignment,
+stride, offsets, and padding for the v15 declarations. The check compares
+those measurements with the imported v16 layout descriptors and refuses a
+ledger that pins a journal layout as its source account. Its coverage is
+limited to the declaration and layout transport. The managed-region
+implementation, domain contracts, and C exports need their own v16
+execution and proof replay.

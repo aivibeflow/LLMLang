@@ -7,6 +7,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     config.btree_map([
         format!("{SPG}.SyscallBoundary.legacy_builtin_implementations"),
         format!("{SPG}.SyscallCommandGroup.commands"),
+        format!("{SPG}.ExactLayoutDescriptor.fields"),
     ]);
     for message in [
         "SyscallBoundary",

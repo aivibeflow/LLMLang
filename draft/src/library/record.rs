@@ -284,8 +284,36 @@ impl Column for wire::ConstantDeclaration {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum WireProfile {
+    V15,
+    V16,
+}
+
+impl WireProfile {
+    pub(crate) fn for_manifest(manifest: &crate::Manifest) -> Self {
+        if manifest.language_version == crate::EXACT_LAYOUTS_LANGUAGE_VERSION {
+            Self::V16
+        } else {
+            Self::V15
+        }
+    }
+
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::V15 => "llmlang.spg.tables.v15",
+            Self::V16 => "llmlang.spg.tables.v16",
+        }
+    }
+}
+
+macro_rules! profile_pattern {
+    () => { _ };
+    ($profile:ident) => { WireProfile::$profile };
+}
+
 macro_rules! table_records {
-    ($($table:literal => $variant:ident($name:ident) [$($primary:ident),+] {
+    ($($table:literal $(/ $profile:ident)? => $variant:ident($name:ident) [$($primary:ident),+] {
         $($field:ident: ($required:literal, $json_name:literal)),* $(,)?
     }),* $(,)?) => {
         pub(crate) enum TableRecord {
@@ -293,9 +321,9 @@ macro_rules! table_records {
         }
 
         impl TableRecord {
-            fn key(table: &str, row: &Value) -> Result<String> {
-                match table {
-                    $($table => {
+            fn key(profile: WireProfile, table: &str, row: &Value) -> Result<String> {
+                match (table, profile) {
+                    $(($table, profile_pattern!($($profile)?)) => {
                         let parts = [$(
                             row[stringify!($primary)].as_str()
                                 .filter(|value| match stringify!($primary) {
@@ -306,6 +334,14 @@ macro_rules! table_records {
                         ),+];
                         let key = parts.join(":");
                         if table == "structure_bindings" {
+                            if profile == WireProfile::V16 {
+                                let target: crate::structure_layout::TargetAbiProfile =
+                                    serde_json::from_value(row["target_abi_profile"].clone())?;
+                                return target.binding_key(
+                                    row["version_hash"].as_str().expect("checked binding version"),
+                                    row["structure_name"].as_str().expect("checked structure name"),
+                                );
+                            }
                             let (arch, os) = super::structure::binding_scope(row)?;
                             if !(arch.is_empty() && os.is_empty()) {
                                 return Ok(format!("{key}:{arch}:{os}"));
@@ -317,7 +353,12 @@ macro_rules! table_records {
                 }
             }
 
+            #[cfg(test)]
             pub(crate) fn new(table: &str, key: &str, row: &Value) -> Result<Self> {
+                Self::new_for(WireProfile::V15, table, key, row)
+            }
+
+            pub(crate) fn new_for(profile: WireProfile, table: &str, key: &str, row: &Value) -> Result<Self> {
                 if key.is_empty() {
                     return Err(invalid("record key is empty"));
                 }
@@ -325,8 +366,8 @@ macro_rules! table_records {
                 for value in fields.values() {
                     validate_logical_value(value, 0)?;
                 }
-                match table {
-                    $($table => {
+                match (table, profile) {
+                    $(($table, profile_pattern!($($profile)?)) => {
                         for field in fields.keys() {
                             if ![$(stringify!($field)),*].contains(&field.as_str()) {
                                 return Err(invalid(format!("{table}: unknown column {field}")));
@@ -349,7 +390,7 @@ macro_rules! table_records {
                                 _ => return Err(invalid("a function requires exactly one source body or C import declaration")),
                             }
                         }
-                        if key != Self::key(table, row)? {
+                        if key != Self::key(profile, table, row)? {
                             return Err(invalid(format!("{table}: row key does not match primary key columns")));
                         }
                         Ok(Self::$variant(wire::$name {
@@ -366,17 +407,22 @@ macro_rules! table_records {
                 }
             }
 
+            #[cfg(test)]
             pub(crate) fn parse(table: &str, raw: &[u8]) -> Result<(Self, String, Value)> {
-                match table {
-                    $($table => {
+                Self::parse_for(WireProfile::V15, table, raw)
+            }
+
+            pub(crate) fn parse_for(profile: WireProfile, table: &str, raw: &[u8]) -> Result<(Self, String, Value)> {
+                match (table, profile) {
+                    $(($table, profile_pattern!($($profile)?)) => {
                         let record = wire::$name::decode(raw).map_err(Error::Protobuf)?;
                         let mut fields = Map::new();
                         $(if let Some(value) = Column::logical(&record.$field)? {
                             fields.insert(stringify!($field).into(), value);
                         })*
                         let row = Value::Object(fields);
-                        let key = Self::key(table, &row)?;
-                        if Self::new(table, &key, &row)?.encode_to_vec() != raw {
+                        let key = Self::key(profile, table, &row)?;
+                        if Self::new_for(profile, table, &key, &row)?.encode_to_vec() != raw {
                             return Err(invalid(format!("{table}: noncanonical Protobuf record")));
                         }
                         Ok((Self::$variant(record), key, row))
@@ -432,12 +478,18 @@ table_records! {
         arch: (true, "arch"),
         os: (true, "os"),
     },
-    "structure_bindings" => StructureBinding(StructureBindingRecord) [version_hash, name] {
+    "structure_bindings" / V15 => StructureBinding(StructureBindingRecord) [version_hash, name] {
         version_hash: (true, "versionHash"),
         name: (true, "name"),
         struct_impl_hash: (true, "structImplHash"),
         arch: (false, "arch"),
         os: (false, "os"),
+    },
+    "structure_bindings" / V16 => ExactStructureBinding(ExactStructureBindingRecord) [version_hash, structure_name] {
+        version_hash: (true, "versionHash"),
+        structure_name: (true, "structureName"),
+        target_abi_profile: (true, "targetAbiProfile"),
+        type_hash: (true, "typeHash"),
     },
     "verification_obligations" => VerificationObligation(VerificationObligationRecord) [obligation_hash] {
         obligation_hash: (true, "obligationHash"),
@@ -485,21 +537,37 @@ table_records! {
         predicate: (false, "predicate"),
         check_boundary: (false, "checkBoundary"),
     },
-    "structures" => Structure(StructureRecord) [struct_impl_hash] {
+    "structures" / V15 => Structure(StructureRecord) [struct_impl_hash] {
         struct_impl_hash: (true, "structImplHash"),
         type_hash: (true, "typeHash"),
         contract_hash: (false, "contractHash"),
         canonical_declaration: (true, "canonicalDeclaration"),
     },
-    "structure_types" => StructureType(StructureTypeRecord) [type_hash] {
+    "structures" / V16 => ExactStructure(ExactStructureRecord) [struct_impl_hash] {
+        struct_impl_hash: (true, "structImplHash"),
+        identity_hash: (true, "identityHash"),
+        contract_hash: (false, "contractHash"),
+        canonical_declaration: (true, "canonicalDeclaration"),
+    },
+    "structure_types" / V15 => StructureType(StructureTypeRecord) [type_hash] {
         type_hash: (true, "typeHash"),
         identity_hash: (true, "identityHash"),
         aggregate_kind: (true, "aggregateKind"),
         ordered_member_types: (true, "orderedMemberTypes"),
     },
-    "structure_layouts" => StructureLayout(StructureLayoutRecord) [layout_hash] {
+    "structure_types" / V16 => ExactStructureType(ExactStructureTypeRecord) [type_hash] {
+        type_hash: (true, "typeHash"),
+        layout_hash: (true, "layoutHash"),
+    },
+    "structure_layouts" / V15 => StructureLayout(StructureLayoutRecord) [layout_hash] {
         layout_hash: (true, "layoutHash"),
         type_hash: (true, "typeHash"),
+        target_abi_profile: (true, "targetAbiProfile"),
+        layout_descriptor: (true, "layoutDescriptor"),
+    },
+    "structure_layouts" / V16 => ExactStructureLayout(ExactStructureLayoutRecord) [layout_hash] {
+        layout_hash: (true, "layoutHash"),
+        struct_impl_hash: (true, "structImplHash"),
         target_abi_profile: (true, "targetAbiProfile"),
         layout_descriptor: (true, "layoutDescriptor"),
     },
@@ -525,5 +593,86 @@ mod tests {
         };
         literal.value = Some(Scalar::SignedValue(0));
         assert!(TableRecord::parse("constants", &record.encode_to_vec()).is_err());
+    }
+
+    #[test]
+    fn exact_record_rows_round_trip_only_under_the_adopting_profile() {
+        use crate::structure_layout::{admit_exact_structure_rows, exact_declaration_row, ExactLayout, TargetAbiProfile};
+
+        let version = "b".repeat(64);
+        let declaration = serde_json::from_value(json!({
+            "name": "example.Address", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "family", "type": "U16"}, {"name": "port", "type": "U16"}],
+        })).unwrap();
+        let structure_row = exact_declaration_row(&declaration, |_| unreachable!()).unwrap();
+        let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
+        let target_abi_profile = TargetAbiProfile {
+            abi: crate::LINUX_X86_64_C_ABI.into(), version: 1,
+        };
+        let layout = ExactLayout::derive_record(
+            &structure, &declaration,
+            target_abi_profile.clone(), serde_json::from_value(json!({"port": {"byte_order": "net"}})).unwrap(),
+            |_| None,
+        ).unwrap();
+        let type_hash = layout.type_hash().unwrap();
+        let binding_key = format!("{version}:example.Address:linux-x86_64-sysv:1");
+        let rows = [
+            ("structures", structure.as_str(), structure_row),
+            ("structure_layouts", layout.layout_hash(), serde_json::to_value(&layout).unwrap()),
+            ("structure_types", type_hash.as_str(), json!({
+                "type_hash": type_hash, "layout_hash": layout.layout_hash(),
+            })),
+            ("structure_bindings", binding_key.as_str(), json!({
+                "version_hash": version, "structure_name": "example.Address", "type_hash": type_hash,
+                "target_abi_profile": target_abi_profile,
+            })),
+        ];
+        let mut tables: crate::Tables = crate::TABLES.into_iter()
+            .map(|table| (table.to_owned(), crate::Rows::new())).collect();
+        tables.get_mut("versions").unwrap().insert(version.clone(), json!({
+            "version_hash": version, "version": "1", "binding_hash": "f".repeat(64),
+        }));
+        for (table, key, row) in rows {
+            let record = TableRecord::new_for(WireProfile::V16, table, key, &row).unwrap();
+            let encoded = record.encode_to_vec();
+            let (_, decoded_key, decoded) = TableRecord::parse_for(WireProfile::V16, table, &encoded).unwrap();
+            assert_eq!(decoded_key, key);
+            assert_eq!(decoded, row);
+            assert!(TableRecord::new(table, key, &row).is_err());
+            assert!(TableRecord::parse(table, &encoded).is_err());
+            tables.get_mut(table).unwrap().insert(decoded_key, decoded);
+        }
+        assert_eq!(admit_exact_structure_rows(&tables).unwrap()[layout.layout_hash()], layout);
+
+        let layout_key = layout.layout_hash();
+        let original = tables["structure_layouts"][layout_key].clone();
+        let mut forged = original.clone();
+        forged["layout_descriptor"]["size"] = json!(8);
+        let record = TableRecord::new_for(WireProfile::V16, "structure_layouts", layout_key, &forged).unwrap();
+        let (_, forged_key, forged) = TableRecord::parse_for(
+            WireProfile::V16, "structure_layouts", &record.encode_to_vec(),
+        ).unwrap();
+        tables.get_mut("structure_layouts").unwrap().insert(forged_key, forged);
+        let error = admit_exact_structure_rows(&tables).unwrap_err();
+        assert!(error.to_string().contains("exact structure layout identity or geometry mismatch"), "{error}");
+        tables.get_mut("structure_layouts").unwrap().insert(layout_key.into(), original);
+
+        let binding = tables.get_mut("structure_bindings").unwrap().get_mut(&binding_key).unwrap();
+        binding["type_hash"] = json!("c".repeat(64));
+        let error = admit_exact_structure_rows(&tables).unwrap_err();
+        assert!(error.to_string().contains("missing exact bound type"), "{error}");
+
+        let legacy = json!({
+            "layout_hash": "d".repeat(64), "type_hash": "e".repeat(64),
+            "target_abi_profile": target_abi_profile,
+            "layout_descriptor": {
+                "field_offsets":[0, 2], "size":4, "alignment":2, "internal_padding":[],
+                "trailing_padding":0, "array_stride":4,
+            },
+        });
+        let key = legacy["layout_hash"].as_str().unwrap();
+        let legacy_encoded = TableRecord::new("structure_layouts", key, &legacy).unwrap().encode_to_vec();
+        assert_eq!(TableRecord::parse("structure_layouts", &legacy_encoded).unwrap().2, legacy);
+        assert!(TableRecord::parse_for(WireProfile::V16, "structure_layouts", &legacy_encoded).is_err());
     }
 }
