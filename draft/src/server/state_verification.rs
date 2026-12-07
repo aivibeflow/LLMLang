@@ -47,20 +47,21 @@ impl ExactConstruction {
             observed["observation"] = exact_observation(call, read, 4);
             if let Some(relative) = write.strip_prefix(path.as_slice()) {
                 let rules = initial["rules"].as_array().expect("exact construction rules");
-                if rules.iter().any(|rule| rule["kind"] == "transition") {
-                    return false;
-                }
                 observed["staged_write"] = json!({
                     "before": initial["construction"]["fields"], "writes": [write], "step": 3,
+                    "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
                 });
                 let Some(field) = observed["construction"]["fields"].get_mut(relative.join(".")) else { return false };
                 *field = value.clone();
-                let write_rules = rules.iter().filter(|rule| rule["check_boundary"] == "write").collect::<Vec<_>>();
-                if !write_rules.is_empty() {
-                    let mut written = observed.clone();
-                    written.as_object_mut().expect("exact check object").remove("observation");
-                    written["rules"] = json!(write_rules);
-                    checks.push(written);
+                // The private observer is a projection, so the written value is also the operation exit state.
+                let mutation_rules = rules.iter()
+                    .filter(|rule| rule["check_boundary"] == "write" || rule["kind"] == "transition")
+                    .collect::<Vec<_>>();
+                if !mutation_rules.is_empty() {
+                    let mut mutation = observed.clone();
+                    mutation.as_object_mut().expect("exact check object").remove("observation");
+                    mutation["rules"] = json!(mutation_rules);
+                    checks.push(mutation);
                 }
             }
             checks.push(observed);
