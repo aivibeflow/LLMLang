@@ -350,6 +350,29 @@ unknown result blocks commit. Runtime compatibility is recorded as
 deferred, and disabled compatibility is recorded as disabled. Each
 individual rule remains due wherever it applies.
 
+### Exact structure layouts
+
+Edition `2.5.9.1.1` uses the v16 repository profile for structural
+packages. Use the existing `put_structure` operation to declare the
+logical record. Then use `put_structure_layout` with its exact
+`structure` reference and `target_abi_profile` set to
+`{"abi":"linux-x86_64-sysv","version":1}`. For example, the
+`fields` array can contain `{"name":"port","options":[{"byte_order":"net"}]}`.
+For an inline component, its option is
+`{"layout_hash":{"local":"component_layout"}}`. Omitting scalar
+options uses host order. The server checks unique field and option names
+and computes the geometry and canonical layout hash.
+
+`put_structure_type` takes the exact `layout` reference.
+`bind_structure_type` selects that type with `chosen_type`, the qualified
+record `name`, and the same `target_abi_profile`. Supply `expected_type`
+as null for an initial selection or the prior exact type hash when
+changing the selection. A local reference can refer to an operation
+later in the same change set. Verification and commit admit the graph
+and publish its typed rows. Reopening an imported workspace shows the
+selected type in `structure_bindings`. Exact-layout native builds require
+the adopting compiler.
+
 ### Qualified structure operations
 
 In edition `2.5.8.1.1`, publish a method as an interface named

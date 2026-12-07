@@ -20,7 +20,7 @@ pub struct TargetAbiProfile {
 }
 
 impl TargetAbiProfile {
-    pub(crate) fn binding_key(&self, version_hash: &str, name: &str) -> Result<String> {
+    pub fn binding_key(&self, version_hash: &str, name: &str) -> Result<String> {
         if self.abi.is_empty() || self.abi.contains(':') || self.version == 0 {
             return Err(invalid("invalid structure binding target ABI profile"));
         }

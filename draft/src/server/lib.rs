@@ -327,9 +327,6 @@ impl Server {
                         format!("expected LLMLang {}", VERSIONS.join(" or ")),
                     ));
                 }
-                if args.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
-                    return Err(ServerError::new("UnsupportedProfile", "exact layout packages support import and inspection"));
-                }
                 let package = Package::empty(Manifest {
                     language_version: args.language_version,
                     language_component_registry_digest:
@@ -447,9 +444,6 @@ impl Server {
             };
         }
         let mut workspace = self.checked_workspace(&revision)?.clone();
-        if workspace.program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
-            return Err(ServerError::new("UnsupportedProfile", "exact layout packages support import and inspection"));
-        }
         let mut package = workspace.program.package();
         let changes = changes::apply(
             &mut package,
@@ -1914,9 +1908,6 @@ impl Server {
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
         let mut workspace = self.checked_workspace(&args)?.clone();
         let program = &workspace.program;
-        if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
-            return Err(ServerError::new("UnsupportedProfile", "exact layout packages support import and inspection"));
-        }
         let version = program
             .selection
             .version
@@ -1925,8 +1916,10 @@ impl Server {
         safe_name(version)?;
         let constants_only = program.tables["functions"].is_empty()
             && program.tables.get("constants").is_some_and(|rows| !rows.is_empty());
+        let structures_only = program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
+            && !program.tables["structure_bindings"].is_empty();
         if program.tables["bindings"].is_empty() && program.selection.entry_point.is_none()
-            && !constants_only
+            && !constants_only && !structures_only
         {
             return Err(validation("package must select an export or entry point"));
         }
@@ -2744,6 +2737,83 @@ mod tests {
 
         let builtin = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin");
         assert_eq!(server.call("import_package", json!({"path": builtin})).unwrap()["version"], "0.4.31");
+    }
+
+    #[test]
+    fn author_and_publish_exact_type_selection() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "exact_socket", "language_version": llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = &workspace["workspace_id"];
+        let target = json!({"abi": "linux-x86_64-sysv", "version": 1});
+        let operations = json!([
+            {"op": "set_version", "version": "1", "expected_version": null},
+            {"op": "bind_structure_type", "name": "exact_socket.Address", "target_abi_profile": target,
+             "chosen_type": {"local": "address_type"}, "expected_type": null},
+            {"op": "put_structure_type", "id": "address_type", "layout": {"local": "address_layout"}},
+            {"op": "put_structure_layout", "id": "address_layout", "structure": {"local": "address"},
+             "target_abi_profile": target, "fields": [
+                {"name": "inner", "options": [{"layout_hash": {"local": "inner_layout"}}]},
+             ]},
+            {"op": "put_structure", "id": "address", "name": "exact_socket.Address", "parents": [],
+             "fields": [{"name": "inner", "type": {"struct_impl_hash": {"local": "inner"}}}], "copy_policy": "copyable"},
+            {"op": "put_structure_layout", "id": "inner_layout", "structure": {"local": "inner"},
+             "target_abi_profile": target, "fields": [{"name": "port", "options": [{"byte_order": "net"}]}]},
+            {"op": "put_structure", "id": "inner", "name": "exact_socket.Inner", "parents": [],
+             "fields": [{"name": "port", "type": "U16"}], "copy_policy": "copyable"},
+        ]);
+        let mut duplicate = operations.clone();
+        duplicate[5]["fields"][0]["options"].as_array_mut().unwrap().push(json!({"byte_order": "le"}));
+        let refusal = server.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0, "idempotency_key": "duplicate-order",
+            "operations": duplicate,
+        })).unwrap_err();
+        assert!(refusal.message.contains("duplicate layout option byte_order"), "{refusal}");
+
+        let authored = server.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0, "idempotency_key": "select-network",
+            "operations": operations,
+        })).unwrap();
+        let selected = &authored["identities"]["address_type"];
+        assert_eq!(&authored["structure_bindings"][0]["type_hash"], selected);
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": authored["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], true, "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let fresh = private_state_directory();
+        let mut server = Server::open(fresh.path()).unwrap();
+        let imported = server.call("import_package", json!({"path": committed["package_path"]})).unwrap();
+        assert_eq!(imported["snapshot_id"], committed["snapshot_id"]);
+        let workspace = server.call("open_workspace", json!({"snapshot_id": imported["snapshot_id"]})).unwrap();
+        assert_eq!(&workspace["structure_bindings"][0]["type_hash"], selected);
+        let inner = authored["identities"]["inner_layout"].as_str().unwrap();
+        let address = authored["identities"]["address_layout"].as_str().unwrap();
+        let snapshot = imported["snapshot_id"].as_str().unwrap();
+        let layout = server.read_resource(&format!("llmlang://snapshot/{snapshot}/object/structure_layouts/{address}")).unwrap();
+        assert_eq!(layout["row"]["layout_descriptor"]["fields"]["inner"]["layout_hash"], inner);
+
+        let next = server.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0, "idempotency_key": "select-host",
+            "operations": [
+                {"op": "set_version", "version": "2", "expected_version": "1"},
+                {"op": "put_structure_layout", "id": "native_inner", "structure": authored["identities"]["inner"],
+                 "target_abi_profile": target},
+                {"op": "put_structure_layout", "id": "native_address", "structure": authored["identities"]["address"],
+                 "target_abi_profile": target,
+                 "fields": [{"name": "inner", "options": [{"layout_hash": {"local": "native_inner"}}]}]},
+                {"op": "put_structure_type", "id": "native_type", "layout": {"local": "native_address"}},
+                {"op": "bind_structure_type", "name": "exact_socket.Address", "target_abi_profile": target,
+                 "chosen_type": {"local": "native_type"}, "expected_type": selected},
+            ],
+        })).unwrap();
+        assert_ne!(&next["structure_bindings"][0]["type_hash"], selected);
+        assert_eq!(next["structure_bindings"][0]["type_hash"], next["identities"]["native_type"]);
+        let next = server.call("commit_workspace", json!({
+            "workspace_id": next["workspace_id"], "expected_revision": next["revision"],
+        })).unwrap();
+        assert_ne!(next["snapshot_id"], imported["snapshot_id"]);
     }
 
     fn builtin_sqrt_consumer(server: &mut Server, version: &str) -> Program {
