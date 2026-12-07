@@ -360,6 +360,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             narrowing = {implementation for implementation, row in old_builtins.items()
                          if row["canonical_body"] == "{\n    builtin__from_f64_e5m2(value)\n}"}
             assert len(narrowing) == 1, narrowing
+            length = {implementation for implementation, row in old_builtins.items()
+                      if row["canonical_body"] == "{\n    builtin__len(value)\n}"}
+            assert length == {"c13a912da278de99b8b893c74af3ea26049c9e556468f48f8766823e38eb6328"}, length
             float_wrappers = bitcasts | widening | sqrt | narrowing
             for name, old_id in snapshots.items():
                 migrated = current[mapped[old_id]]
@@ -372,13 +375,15 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -22 - len(float_wrappers)
+                        delta = -22 - len(float_wrappers | length)
                     elif table == "verification_obligations":
                         # The F16 and E4M3FN F32 narrowings still call their F64 counterparts.
                         delta = 2 if name == "builtin" else 0
-                        delta -= sum(row.get("callee_impl_hash") in float_wrappers
+                        delta -= sum(row.get("callee_impl_hash") in float_wrappers | length
                                      for row in old_tables[table].values())
-                    assert len(migrated["tables"][table]) == len(old_tables[table]) + delta, (name, table)
+                    actual = len(migrated["tables"][table])
+                    expected = len(old_tables[table]) + delta
+                    assert actual == expected, (name, table, actual, expected)
                 if name == "builtin":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
                     retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__filter(", "builtin__join(", "builtin__unsigned_abs",
@@ -386,7 +391,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                                "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul", "builtin__sqrt_e4m3fn", "builtin__sqrt_e5m2",
                                "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(", "builtin__cstring_from_bytes",
                                "builtin__to_owned", "builtin__push_str", "builtin__to_string", "builtin__errno_message(",
-                               "builtin__from_f64_e5m2")
+                               "builtin__from_f64_e5m2", "builtin__len(")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
                     for suffix in ("f16", "e4m3fn"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
@@ -406,6 +411,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     assert not any(f"builtin::to_f64_{suffix}" in body for body in bodies
                                    for suffix in ("f16", "e4m3fn", "e5m2"))
                     assert not any(re.search(r"builtin\s*::\s*(?:from|to)_bits_", body) for body in bodies)
+                assert not any(re.search(r"builtin\s*::\s*len\s*\(", row["canonical_body"])
+                               for row in migrated["tables"]["functions"].values())
                 for row in migrated["tables"]["function_signatures"].values():
                     assert not any(f"UI{width}" in row["function_signature_content"]
                                    for width in (8, 16, 32, 64))

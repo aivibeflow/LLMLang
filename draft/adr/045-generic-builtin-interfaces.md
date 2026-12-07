@@ -71,7 +71,7 @@ same receiver.
 
 ### Resolution and compilation
 
-1. Resolve a source call such as `builtin::len(bytes)` through the
+1. Resolve a source call such as `builtin::is_empty(bytes)` through the
    caller's selected dependency version and exact interface. Select the
    binding for the build target using the existing architecture and OS
    priority rules. Direct implementation pins to registered source
@@ -143,13 +143,13 @@ verification conditions for bounds, cursor progress, observed index order
 and the result from the source. It checks loop entry and preservation
 with an invariant relating the cursor to the observed false prefix.
 LLMLang `2.5.8.1.1` makes the element count available directly as
-`slice::len(value) -> Usize` on an array, slice, or vector. The operation
+`slice::len(value) -> Usize` on an array, slice, vector, or launch argument list. The operation
 evaluates its operand once, borrows a shared slice and reads the length
 from the slice. An explicitly bound `slice.len` interface retains call
 resolution priority. The verifier uses that length for the same slice
-that the loop indexes. Existing source can use the registered `builtin::len`
-wrapper while migrating. Verification records the implementation, contract
-rule, solver and any assumption about the wrapper in the evidence tables.
+that the loop indexes. Verification records the implementation, contract
+rule, and solver in the evidence tables. Archive migration replaces
+authenticated `builtin::len` calls with the direct operation.
 
 The same contract supports an exclusive iterator input and a `for` loop.
 It observes each `next` event and calls the predicate once per yielded

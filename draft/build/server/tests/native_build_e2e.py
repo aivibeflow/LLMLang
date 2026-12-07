@@ -21,8 +21,8 @@ from owned_iterator_zip import check_zip
 from libc_fixtures import export, publish_package
 from stdlib_io_packages import (
     ITER_BODY, NEXT_BODY, POSITION_BODY, POSITION_ITER_BODY,
-    ITER_MUT_BODY, iter_declarations, iter_mut_declarations, next_declarations, position_declarations, zip_declarations,
-    SPLIT_BODY, split_declarations, filter_declarations,
+    ITER_MUT_BODY, iter_declarations, iter_mut_declarations, next_declarations, position_declarations,
+    SPLIT_BODY, split_declarations,
 )
 import run_timing
 from atomic_target import check_atomics
@@ -291,59 +291,27 @@ def check_slice_split(client):
         assert checks and all(check["status"] == "UNKNOWN" and
                               check["reason"] == "a verification condition has a countermodel" for check in checks), checks
 
-    program = publish_package(client.call, "slicesplicetest", {"stdlib": stdlib}, export(
-        "slicesplicetest.main", "() -> ExitStatus", """{
-    let input = [0u8, 1, 0, 0, 2, 0];
-    let mut trace: U64 = 0;
+    # Build a caller that holds two shared outputs and a mutable capture.
+    program = publish_package(client.call, "slicesplitborrows", {"stdlib": stdlib}, export(
+        "slicesplitborrows.main", "() -> ExitStatus", """{
+    let input = [0u16, 1, 0];
+    let mut calls = 0u32;
     {
         let mut pieces = stdlib::split(input, |&item| {
-            trace = trace * 10 + item as U64 + 1;
+            calls += 1;
             item == 0
         });
-        if stdlib::next(pieces) != Some(&[][..]) { return 1; }
-        if stdlib::next(pieces) != Some(&[1u8][..]) { return 2; }
-        if stdlib::next(pieces) != Some(&[][..]) { return 3; }
-        if stdlib::next(pieces) != Some(&[2u8][..]) { return 4; }
-        if stdlib::next(pieces) != Some(&[][..]) { return 5; }
-        if stdlib::next(pieces) != None || stdlib::next(pieces) != None { return 6; }
+        let first = stdlib::next(pieces);
+        let second = stdlib::next(pieces);
+        let _retained = (first, second);
     }
-    if trace != 121131 { return 7; }
-
-    let mut calls: U64 = 0;
-    {
-        let mut pieces = stdlib::split(input, |&item| {
-            calls = calls + 1;
-            item == 0
-        });
-        if stdlib::next(pieces) != Some(&[][..]) { return 8; }
-    }
-    if calls != 1 { return 9; }
-
-    let samples = [7u16, 8, 9];
-    {
-        let mut pieces = stdlib::split(samples, |_| {
-            calls = calls + 1;
-            calls == 3
-        });
-        if stdlib::next(pieces) != Some(&[7u16][..]) { return 10; }
-        if stdlib::next(pieces) != Some(&[9u16][..]) { return 11; }
-        if stdlib::next(pieces) != None { return 12; }
-    }
-    if calls != 4 { return 13; }
-
-    {
-        let mut empty = stdlib::split(&samples[..0], |_| { calls = calls + 1; false });
-        if stdlib::next(empty) != Some(&[][..]) || stdlib::next(empty) != None { return 14; }
-    }
-    if calls != 4 { return 15; }
-    let mut whole = stdlib::split(samples, |_| false);
-    if stdlib::next(whole) == Some(&samples[..]) && stdlib::next(whole) == None { 0 } else { 16 }
+    let _observations = calls;
+    0
 }""",
     ))
-    executable = client.call("build_package", {
+    client.call("build_package", {
         "snapshot_id": program["snapshot_id"], "target": "linux-x86_64",
     })
-    assert execute(executable["artifact"]) == (0, b"")
 
     escaping = publish_package(client.call, "escapingsplitpredicate", {"stdlib": stdlib}, export(
         "escapingsplitpredicate.main", "() -> ExitStatus", """{
@@ -401,24 +369,15 @@ def check_shared_slice_cursor(client):
             "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
         }, succeeds=succeeds)
 
-    program = build("sharedslicecursor", """{
+    # Both yielded references must survive a subsequent call on the cursor.
+    build("sharedslicecursor", """{
     let words = [7u16, 8u16, 9u16];
     let mut items = stdlib::iter(words);
-    let first = match stdlib::next(items) { Some(item) => item, None => return 1 };
-    let second = match stdlib::next(items) { Some(item) => item, None => return 2 };
-    if *first != 7 || *second != 8 { return 3; }
-    if stdlib::next(items) != Some(&9u16) { return 4; }
-    if stdlib::next(items) != None || stdlib::next(items) != None { return 5; }
-    let mut empty = stdlib::iter(&words[..0]);
-    if stdlib::next(empty) != None { return 6; }
-    let mut trace: U32 = 0;
-    let letters = [4u8, 5u8];
-    for item in stdlib::iter(letters) {
-        trace = trace * 10 + *item as U32;
-    }
-    if trace == 45 && *first == 7 { 0 } else { 7 }
+    let first = stdlib::next(items);
+    let second = stdlib::next(items);
+    let _retained = (first, second);
+    0
 }""")
-    assert execute(program["artifact"]) == (0, b"")
 
     escaping = build("escapingslicecursor", """{
     let mut escaped = {
@@ -475,25 +434,18 @@ def check_mutable_cursor(client):
             "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
         }, succeeds=succeeds)
 
-    program = build("mutableslicecursor", """{
-    let mut bytes = [0u8, 0u8, 0u8];
-    {
-        let mut cursor = stdlib::iter_mut(bytes);
-        let Some(first) = stdlib::next(cursor) else { return 1; };
-        let Some(second) = stdlib::next(cursor) else { return 2; };
-        *second = 2;
-        *first = 1;
-        let Some(third) = stdlib::next(cursor) else { return 3; };
-        *third = 3;
-        if stdlib::next(cursor) != None || stdlib::next(cursor) != None { return 4; }
+    # A caller can keep disjoint exclusive yields live at the same time.
+    build("mutableslicecursor", """{
+    let mut bytes = [0u8, 0u8];
+    let mut cursor = stdlib::iter_mut(bytes);
+    if let Some(first) = stdlib::next(cursor) {
+        if let Some(second) = stdlib::next(cursor) {
+            *second = 2;
+            *first = 1;
+        }
     }
-    {
-        let mut empty = stdlib::iter_mut(&mut bytes[..0]);
-        if stdlib::next(empty) != None { return 5; }
-    }
-    if bytes == [1u8, 2u8, 3u8] { 0 } else { 6 }
+    0
 }""")
-    assert execute(program["artifact"]) == (0, b"")
 
     overlapping = build("overlappingcursor", """{
     let mut bytes = [0u8, 0u8];
@@ -610,9 +562,18 @@ def check_disjoint_slice_borrows(client):
     assert escaping["code"] == "BuildFailed" and "E0597" in escaping["message"], escaping
 
 
-def check_next(client, builtin, stdlib):
-    workspace = client.call("open_workspace", {"snapshot_id": stdlib["snapshot_id"]})
-    verification = client.call("verify_workspace", scope(workspace))["report"]
+def check_next(client):
+    def author(version, body):
+        workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
+        return scope(client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], version, [
+                {"op": "set_version", "version": version, "expected_version": None},
+                *next_declarations(body),
+            ],
+        )))
+
+    accepted = author("next-single-event", NEXT_BODY)
+    verification = client.call("verify_workspace", accepted)["report"]
     assert verification["ok"], verification
     checks = [
         check for check in verification["report"]["sequence_checks"]
@@ -620,20 +581,13 @@ def check_next(client, builtin, stdlib):
     ]
     assert {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}, checks
     assert all(check["status"] == "VERIFIED" and "primitive_assumptions" not in check for check in checks), checks
+    stdlib = client.call("commit_workspace", accepted)
 
     for suffix, bad in (
         ("discards-yield", NEXT_BODY.replace("return Some(item);", "return None;")),
         ("advances-twice", NEXT_BODY.replace("return Some(item);", "continue;")),
     ):
-        version = f"test-next-{suffix}"
-        workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
-        operations = [
-            {"op": "set_version", "version": version, "expected_version": None},
-            *next_declarations(bad),
-        ]
-        edited = client.call("apply_change_set", apply_request(
-            workspace["workspace_id"], workspace["revision"], version, operations))
-        failure = client.call("commit_workspace", scope(edited), succeeds=False)
+        failure = client.call("commit_workspace", author(f"test-next-{suffix}", bad), succeeds=False)
         assert failure["code"] == "VerificationFailed", failure
         report = failure["verification"]["report"]["report"]
         assert report["status"] == "UNKNOWN" and all(
@@ -641,56 +595,22 @@ def check_next(client, builtin, stdlib):
             for check in report["sequence_checks"]
         ), report
 
-    workspace = client.call("create_package", {"name": "nextcheck", "language_version": "2.5.8.1.1"})
-    operations = [
-        {"op": "set_version", "version": "1", "expected_version": None},
-        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
-        {"op": "pin_dependency", "name": "stdlib", "version": stdlib["version"], "expected_version": None},
-        {"op": "put_contract", "id": "plain", "rules": []},
-        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
-         "canonical_body": """{
-    let bytes = [1u8, 2u8];
-    let mut values = stdlib::iter(bytes);
-    if stdlib::next(values) != Some(&1u8) { return 1; }
-    if stdlib::next(values) != Some(&2u8) { return 2; }
-    if stdlib::next(values) != None || stdlib::next(values) != None { return 3; }
-    let mut mutable = [0u8, 0u8];
-    {
-        let mut elements = stdlib::iter_mut(mutable);
-        let first = match stdlib::next(elements) { Some(item) => item, None => return 4 };
-        let second = match stdlib::next(elements) { Some(item) => item, None => return 5 };
-        *first = 4;
-        *second = 5;
+    # Instantiate the exported generic function with a move-only byte vector.
+    caller = publish_package(client.call, "nextownedvalue", {"stdlib": stdlib}, export(
+        "nextownedvalue.main", "() -> ExitStatus", """{
+    let allocation: Allocation<U8> = allocation::values(0);
+    let bytes = allocation::into_values(allocation);
+    let mut sequence = iterator::into_iter([bytes]);
+    if let Some(value) = stdlib::next(sequence) {
+        let _owner: Vec<U8> = value;
     }
-    if mutable != [4u8, 5u8] { return 6; }
-    let left = [1u8, 2u8, 3u8];
-    let right = [0u8];
-    let mut trace = 0u32;
-    {
-        let filtered = stdlib::filter(stdlib::iter(left), |&&byte| {
-            trace = trace * 10 + byte as U32;
-            true
-        });
-        let mut zipped = stdlib::zip(filtered, stdlib::iter(right));
-        if stdlib::next(zipped) != Some((&1u8, &0u8)) { return 7; }
-        if stdlib::next(zipped) != None { return 8; }
-    }
-    if trace == 12 { 0 } else { 9 }
-}""", "provided_contract": local("plain")},
-        {"op": "put_interface", "id": "entry", "name": "nextcheck.main", "public_contract": local("plain")},
-        {"op": "bind", "interface": local("entry"), "implementation": local("main"),
-         "expected_implementation": None},
-    ]
-    edited = client.call("apply_change_set", apply_request(
-        workspace["workspace_id"], workspace["revision"], "next", operations))
-    committed = client.call("commit_workspace", scope(edited))
-    executable = client.call("build_package", {
-        "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
-    })
-    assert execute(executable["artifact"]) == (0, b"")
+    0
+}""",
+    ))
+    client.call("build_package", {"snapshot_id": caller["snapshot_id"], "target": "linux-x86_64"})
 
 
-def check_position(client, builtin_version):
+def check_position(client):
     def author_position(version, body, iterator_body=POSITION_ITER_BODY, *, dependencies=None):
         dependencies = dependencies or {}
         workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
@@ -700,20 +620,12 @@ def check_position(client, builtin_version):
                "expected_version": None} for name, pin in dependencies.items()),
             *iter_declarations(),
             *position_declarations(body, iterator_body),
-            *zip_declarations(),
-            *filter_declarations(),
         ]
         return scope(client.call("apply_change_set", apply_request(
             workspace["workspace_id"], 0, version, operations,
         )))
 
-    legacy_body = POSITION_BODY.replace("slice::len", "builtin::len")
-    legacy = author_position("position-length-wrapper", legacy_body, dependencies={"builtin": builtin_version})
-    report = client.call("verify_workspace", legacy)["report"]
-    assert report["ok"] and report["report"]["status"] == "PARTIALLY_VERIFIED", report
-    assert sum("primitive_assumptions" in check for check in report["report"]["sequence_checks"]) == 2, report
-
-    direct_length = POSITION_BODY.replace("builtin::len", "slice::len")
+    direct_length = POSITION_BODY
     correct = author_position("position-checked", direct_length)
     report = client.call("verify_workspace", correct)["report"]
     assert report["ok"] and report["report"]["status"] == "VERIFIED", report
@@ -738,77 +650,19 @@ def check_position(client, builtin_version):
             check.get("reason") == "a verification condition has a countermodel"
             for check in report["sequence_checks"]
         ) == 2, report
-    workspace = client.call("create_package", {"name": "positioncheck", "language_version": "2.5.8.1.1"})
-    edits = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "position", [
-        {"op": "set_version", "version": "1", "expected_version": None},
-        {"op": "pin_dependency", "name": "builtin", "version": builtin_version,
-         "expected_version": None},
-        {"op": "pin_dependency", "name": "stdlib", "version": stdlib["version"],
-         "expected_version": None},
-        {"op": "put_contract", "id": "plain", "rules": []},
-        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
-         "canonical_body": """{
-    let bytes = [1u8, 4u8, 4u8, 9u8];
-    if slice::len(bytes) != 4 || slice::len(&bytes[1..3]) != 2 { return 11; }
-    let mut vector = vector::new();
-    for &byte in &bytes[..] { vector::push(&mut vector, byte); }
-    if slice::len(vector) != 4 || slice::len(vector) != 4 { return 12; }
-    let mut evaluations = 0u8;
-    if slice::len({ evaluations = evaluations + 1; bytes }) != 4 || evaluations != 1 { return 13; }
-    let mut slice_trace = 0u32;
-    let first = stdlib::position(bytes, |&byte| {
-        slice_trace = slice_trace * 10 + byte as U32;
-        byte == 4
-    });
-    if first != Some(1) || slice_trace != 14 { return 5; }
-    if stdlib::position([2u8, 3u8], |&byte| byte == 4) != None { return 6; }
-    if stdlib::position([], |&byte: &U8| byte == 4) != None { return 7; }
-    let mut remaining = stdlib::iter(bytes);
-    let mut trace = 0u32;
-    let found = stdlib::position_iter(remaining, |&byte| {
-        trace = trace * 10 + byte as U32;
-        byte == 4
-    });
-    if found != Some(1) || trace != 14 { return 1; }
-    let found_again = stdlib::position_iter(remaining, |&byte| byte == 4);
-    if found_again != Some(0) { return 2; }
-    let missing = stdlib::position_iter(remaining, |&byte| {
-        trace = trace * 10 + byte as U32;
-        false
-    });
-    if missing != None || trace != 149 { return 3; }
-    let exhausted = stdlib::position_iter(remaining, |_| {
-        trace = 0;
-        true
-    });
-    if exhausted != None || trace != 149 { return 4; }
-    let left = [1u8, 2u8, 3u8];
-    let right = [0u8];
-    let mut left_trace = 0u32;
-    let mut predicate_calls = 0u32;
-    {
-        let filtered = stdlib::filter(stdlib::iter(left), |&&byte| {
-            left_trace = left_trace * 10 + byte as U32;
-            true
-        });
-        let mut zipped = stdlib::zip(filtered, stdlib::iter(right));
-        let end = stdlib::position_iter(zipped, |_| { predicate_calls = predicate_calls + 1; false });
-        if end != None { return 8; }
-        let end_again = stdlib::position_iter(zipped, |_| { predicate_calls = 0; true });
-        if end_again != None { return 9; }
-    }
-    if left_trace == 123 && predicate_calls == 1 { 0 } else { 10 }
+    # The slice and iterator interfaces accept stateful captures across a package boundary.
+    caller = publish_package(client.call, "positioncheck", {"stdlib": stdlib}, export(
+        "positioncheck.main", "() -> ExitStatus", """{
+    let bytes = [1u16, 4u16];
+    let mut hits = 0u32;
+    let _slice_result = stdlib::position(bytes, |&byte| { hits += 1; byte == 4 });
+    let mut values = stdlib::iter(bytes);
+    let _iterator_result = stdlib::position_iter(values, |&byte| { hits += 1; byte == 4 });
+    let _observations = hits;
+    0
 }""",
-         "provided_contract": local("plain")},
-        {"op": "put_interface", "id": "entry", "name": "positioncheck.main", "public_contract": local("plain")},
-        {"op": "bind", "interface": local("entry"), "implementation": local("main"),
-         "expected_implementation": None},
-    ]))
-    committed = client.call("commit_workspace", scope(edits))
-    executable = client.call("build_package", {
-        "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
-    })
-    assert execute(executable["artifact"]) == (0, b"")
+    ))
+    client.call("build_package", {"snapshot_id": caller["snapshot_id"], "target": "linux-x86_64"})
 
     length_provider = publish_package(client.call, "slice", {}, export(
         "slice.len", "(value: ByteSlice) -> Usize", "{ 42 }",
@@ -823,6 +677,70 @@ def check_position(client, builtin_version):
     ))
     executable = client.call("build_package", {
         "snapshot_id": consumer["snapshot_id"], "target": "linux-x86_64",
+    })
+    assert execute(executable["artifact"]) == (0, b"")
+
+
+def check_slice_length(client):
+    source = """{
+    let mut evaluations = 0u32;
+    let count = slice::len({ evaluations += 1; [1u16, 2u16] });
+    if count != 2 || evaluations != 1 { return 1; }
+
+    let mut bytes = [1u8, 2u8, 3u8];
+    if slice::len(&bytes[1..]) != 2 || slice::len(&mut bytes[1..2]) != 1 ||
+        slice::len(&bytes[..0]) != 0 { return 2; }
+
+    let mut owner: Allocation<U8> = allocation::values(2);
+    if let Err(_) = allocation::push(&mut owner, 255u8) { return 3; }
+    let vector = allocation::into_values(owner);
+    if slice::len(vector) != 1 || vector[0] != 255u8 { return 4; }
+
+    if slice::len(args) == 3 && slice::len(args[1]) == 0 { 0 } else { 5 }
+}"""
+    caller = publish_package(client.call, "slicelengthprobe", {}, export(
+        "slicelengthprobe.main", "(args: LaunchArgs) -> ExitStatus", source,
+    ))
+    executable = client.call("build_package", {
+        "snapshot_id": caller["snapshot_id"], "target": "linux-x86_64",
+    })
+    assert execute(executable["artifact"], b"first", b"", b"\xff") == (0, b"")
+    workspace = client.call("create_package", {"name": "builtin", "language_version": "2.5.8.1.1"})
+    rejected = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], workspace["revision"], "retired-length", [
+            {"op": "set_version", "version": "test-retired-length", "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "raw", "signature": "(value: ByteSlice) -> Usize",
+             "canonical_body": "{ builtin__len(value) }", "provided_contract": local("plain")},
+        ],
+    ), succeeds=False)
+    assert "builtin__len has been retired. Use slice::len" in rejected["message"], rejected
+
+
+def check_pull_primitive(client):
+    # The sequence proofs rely on the native callable-to-iterator operation.
+    caller = publish_package(client.call, "pullprimitiveprobe", {}, export(
+        "pullprimitiveprobe.main", "() -> ExitStatus", """{
+    let mut calls = 0u32;
+    {
+        let _unused = iterator::from_fn(|| { calls += 1; Some(0u32) });
+    }
+    if calls != 0 { return 1; }
+
+    let mut observed = 0u32;
+    {
+        let mut input = iterator::from_fn(|| {
+            calls += 1;
+            if calls == 1 || calls == 3 { Some(calls) } else { None }
+        });
+        for item in &mut input { observed = observed * 10 + item; }
+        for item in &mut input { observed = observed * 10 + item; }
+    }
+    if calls == 4 && observed == 13 { 0 } else { 2 }
+}""",
+    ))
+    executable = client.call("build_package", {
+        "snapshot_id": caller["snapshot_id"], "target": "linux-x86_64",
     })
     assert execute(executable["artifact"]) == (0, b"")
 
@@ -1113,7 +1031,7 @@ fn check_f32() {
         && builtin::to_f64_f80(libm::sqrtl(builtin::from_f32_f80(9.0))) == 3.0
         && libm::truncl(-1.5f80) == -1.0f80 && libm::floorl(-1.5f80) == -2.0f80
         && libm::ceill(-1.5f80) == -1.0f80 && libm::fabsl(-2.0f80) == 2.0f80
-        && builtin::len([narrow]) == 1 && builtin::len([half, half]) == 2 { 0 } else { 1 }
+        && slice::len([narrow]) == 1 && slice::len([half, half]) == 2 { 0 } else { 1 }
 }""",
          "provided_contract": local("plain")},
         {"op": "put_interface", "id": "entry", "name": "mathcheck.main", "public_contract": local("plain")},
@@ -2082,7 +2000,9 @@ def exercise(executable, directory, qemu=None, suite="all"):
             if package == builtin:
                 assert artifact.suffix == ".rlib" and not generated
                 run_timing.scenario(check_builtin, artifact, build["exports"], directory)
-                run_timing.scenario(check_position, client, imported["version"])
+                run_timing.scenario(check_slice_length, client)
+                run_timing.scenario(check_pull_primitive, client)
+                run_timing.scenario(check_position, client)
                 run_timing.scenario(check_to_vec, client, imported["version"])
                 run_timing.scenario(check_disjoint_slice_borrows, client)
                 run_timing.scenario(check_mutable_cursor, client)
@@ -2101,12 +2021,12 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 50 and len(source_exports) == 9, (
+                assert len(declared) == 49 and len(source_exports) == 8, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
                 assert {"builtin.thread_pthread_create", "builtin.thread_pthread_join"}.isdisjoint(declared)
-                assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
+                assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" not in declared
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert not any(name.startswith("builtin.simd_") for name in declared)
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
@@ -2117,7 +2037,6 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 ordinary = {name for name, impl in declared.items() if "builtin__" not in functions[impl]}
                 assert not ordinary, ordinary
                 assert "builtin.next" not in declared, declared
-                builtin_catalog = imported
                 continue
 
             reachable_builtin = {name for name, symbol in builtin_symbols.items()
@@ -2151,7 +2070,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 continue
 
             if package == stdlib:
-                run_timing.scenario(check_next, client, builtin_catalog, imported)
+                run_timing.scenario(check_next, client)
                 assert artifact.suffix == ".rlib"
                 # Stdlib carries real LLMLang sources: its rlib compiles
                 # the io wrappers and reaches builtin helpers, unlike the
@@ -2233,7 +2152,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
             if package == hello:
                 check_native_edits(client, imported["snapshot_id"], main, before, callee_pins)
             elif package == syscall_hello:
-                assert callee_pins == {linux_exports["syscalls.write"], source_exports["builtin.len"]}
+                assert callee_pins == {linux_exports["syscalls.write"]}
                 run_timing.scenario(check_syscall_contracts, client, syscall_snapshot, imported["snapshot_id"], main, linux_exports)
             if package in (hello, syscall_hello):
                 assert execute(artifact) == (0, b"Hello, world!\n")

@@ -445,6 +445,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
         return;
     }
     let known = [
+        ("c13a912da278de99b8b893c74af3ea26049c9e556468f48f8766823e38eb6328",
+         "{\n    builtin__len(value)\n}"),
         ("sha256:f07799f88a86e254d4ae5d4c02583270ff21171fbd7e331f387dc15335c5d5d1",
          "{\n    builtin__cstring_from_bytes(bytes)\n}"),
         ("2a57a5508fd4b62f4b5bbf2057230df429f5ef402b21397c8014818b2ea0235f",
@@ -536,6 +538,54 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
     program.tables.get_mut("interfaces").unwrap().retain(|id, _| !interfaces.contains(id));
 }
 
+fn rewrite_archived_slice_lengths(implementation: &str, original: &str, mut body: String) -> Result<String> {
+    let digest = match implementation {
+        "6bcee14e7ca97d42e3641500794e323756c62d259380e2679e158ce73036ef9d" =>
+            "efb4b5db3d814b8a34f618c240df33ac637cf14500d2d331c6dba75f226a3220",
+        "654974e716ea2353560f352cebd33ae6f9af9abc09fbacf85467b1b52427d108" =>
+            "7c5ab427211775c4e7ef55c1f3827692096a47ad6c33f20e593774a7f783a0c1",
+        "b447ffec5ca6633e4f33e971d4f2608e52eaf389fee4b248982c966b9a1d0b18" =>
+            "173666f04964780c45e7af0c5852681e914eeffb6ee314c2291e9b912297d449",
+        "d535e36a55328a11398ea31cd64a7d29a669a4831ea3b0b048184ef549bda30d" =>
+            "8eda987f5fc01577a07c6a61e3c642f7f4f9ea1cf164a588639ed0dbf89e77fe",
+        "ef192c18df51a6172fdeeb54e74a282c4a813f29063b268523758a4f8ec137a1" =>
+            "c28491774f3459315f42e41aac4984606477502bb0606e404876e18c63fda399",
+        "6421e2f38429cf741a6db23ef3b9160ef0bb2b51c033d39bc4900c9c6c924ece" =>
+            "891b393a39e3f2291b5b26721347bf982eb0d3e75e9ad5b76cdd984480daa9a5",
+        _ => return Ok(body),
+    };
+    if format!("{:x}", Sha256::digest(original.as_bytes())) != digest {
+        return Ok(body);
+    }
+
+    #[derive(Default)]
+    struct LengthCalls(Vec<Range<usize>>);
+    impl VisitMut for LengthCalls {
+        fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
+            if let syn::Expr::Path(path) = call.func.as_ref() {
+                if path.qself.is_none() && path.path.leading_colon.is_none()
+                    && path.path.segments.len() == 2
+                    && path.path.segments[0].ident == BUILTIN
+                    && path.path.segments[1].ident == "len"
+                    && path.path.segments.iter().all(|segment| segment.arguments.is_empty())
+                    && call.args.len() == 1
+                {
+                    self.0.push(path.path.span().byte_range());
+                }
+            }
+            visit_mut::visit_expr_call_mut(self, call);
+        }
+    }
+    let mut syntax: syn::Block = syn::parse_str(&body).map_err(validation)?;
+    let mut calls = LengthCalls::default();
+    calls.visit_block_mut(&mut syntax);
+    calls.0.sort_by_key(|range| range.start);
+    for range in calls.0.into_iter().rev() {
+        body.replace_range(range, native::SLICE_LEN);
+    }
+    Ok(body)
+}
+
 pub(super) fn rewrite_archived_errno_message(
     package: &str,
     implementation: &str,
@@ -607,7 +657,7 @@ const ARCHIVED_CALCULATOR_SPLIT: &str = r#"let mut tokens = builtin::filter(buil
 const MIGRATED_CALCULATOR_SPLIT: &str = r#"let mut tokens = [&record[..0]; 3];
         let mut token_count: Usize = 0;
         let mut cursor: Usize = 0;
-        let length = builtin::len(record);
+        let length = slice::len(record);
         while cursor < length {
             if record[cursor] == b' ' || record[cursor] == b'\t' || record[cursor] == b'\r' {
                 cursor = cursor + 1;
@@ -641,7 +691,7 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
     // Test the range before multiplying the prefix or incorporating the digit.
     body.replace(
         "builtin::position(builtin::iter(chunk), |&byte| byte == b'\\n')",
-        "{\n                let mut index: Usize = 0;\n                let length = builtin::len(chunk);\n                while index < length && chunk[index] != b'\\n' {\n                    index = index + 1;\n                }\n                if index < length { Some(index) } else { None }\n            }",
+        "{\n                let mut index: Usize = 0;\n                let length = slice::len(chunk);\n                while index < length && chunk[index] != b'\\n' {\n                    index = index + 1;\n                }\n                if index < length { Some(index) } else { None }\n            }",
     ).replace(
         ARCHIVED_CALCULATOR_SPLIT,
         MIGRATED_CALCULATOR_SPLIT,
@@ -656,7 +706,7 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
         "vector::reserve(&mut record, end);\n                for &byte in &chunk[..end] { vector::push(&mut record, byte); }",
     ).replace(
         "builtin::extend_from_slice(record, chunk);",
-        "vector::reserve(&mut record, builtin::len(chunk));\n            for &byte in chunk { vector::push(&mut record, byte); }",
+        "vector::reserve(&mut record, slice::len(chunk));\n            for &byte in chunk { vector::push(&mut record, byte); }",
     ).replace(
         "builtin::unsigned_abs(value)",
         "{ if value < 0 { (-(value + 1i64) as U64) + 1u64 } else { value as U64 } }",
@@ -684,7 +734,7 @@ fn rewrite_archived_argument_echo(implementation: &str, body: String) -> String 
     let mut previous = false;
     for arg in &args {
         if previous { vector::push(&mut output, b' '); }
-        vector::reserve(&mut output, builtin::len(arg));
+        vector::reserve(&mut output, slice::len(arg));
         for &byte in arg { vector::push(&mut output, byte); }
         previous = true;
     }
@@ -914,7 +964,8 @@ fn convert_functions(
             let body = rewrite_archived_small_float_widening(&old, body);
             let body = rewrite_archived_e5m2_narrowing(&old, body);
             let body = rewrite_archived_errno_message(&program.name, &old, text(&row, "canonical_body")?, body);
-            json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))
+            let body = rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body));
+            json!(rewrite_archived_slice_lengths(&old, text(&row, "canonical_body")?, body)?)
         };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.
         let new = if old.starts_with("sha256:") {

@@ -317,7 +317,8 @@ items, and unrestricted indirect calls are outside the fragment. A unary
 `Callable<T,U>` parameter of a generic function in `builtin` or `stdlib` can be called
 by its parameter name. Generic `Sequence<T>` parameters borrow the input as
 a slice. LLMLang `2.5.8.1.1` provides `slice::len(value)` to read the
-element count of an array, slice, or vector as `Usize`. It evaluates
+element count of an array, slice, vector, or launch argument list as
+`Usize`. It evaluates
 the operand once and borrows it for the call. An explicitly bound
 `slice.len` interface retains call resolution priority.
 `slice::split_at_mut(view, index)` takes an exclusive slice view and a
@@ -544,15 +545,12 @@ validator checks the UTF-8 at runtime.
 
 Compiler source operations use the `builtin::` namespace and resolve through an
 interface binding. Pass the value that the operation acts on as its
-first argument. Sequence and iterator operations are generic. For
-example, the canonical signature of `builtin.len` is
-`<T>(value: Sequence<T>) -> Usize`. The backend borrows the value when
-the operation requires it. Ordinary package operations such as
+first argument. The backend borrows the value when the operation
+requires it. Ordinary package operations such as
 `stdlib::push_value(output, byte)` take a mutable reference.
 
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
-| Array, slice, or vector | `len` measures the element count. |
 | Float | Small formats have `to_f64_*` and `from_f64_*`. FP8 widens through `libm::to_f64_e4m3fn` and `libm::to_f64_e5m2`. The bit reinterpretation interfaces and the `to_f32_*` and `from_f32_*` conversions are in `libm`. |
 
 For an exact C record type, `size_of::<record::package::Type>()` returns its

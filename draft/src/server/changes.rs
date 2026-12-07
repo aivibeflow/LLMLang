@@ -1003,6 +1003,9 @@ fn put(
                 return Err(invalid("a function requires a source body or C import declaration"));
             }
             if let Some(source) = canonical_body.as_str() {
+                if super::builtin::find_builtin(source, |name| name == super::builtin::RETIRED_LEN)?.is_some() {
+                    return Err(crate::validation("builtin__len has been retired. Use slice::len"));
+                }
                 if let Some(name) = super::builtin::find_builtin(source, super::builtin::retired_io)? {
                     return Err(crate::validation(format!("{name} has been retired. Use stdlib.io")));
                 }
