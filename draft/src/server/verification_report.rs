@@ -207,9 +207,13 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
                 "call_refinement" => "required",
                 _ => "provided",
             };
+            let kind = if evidence["predicate"] == super::syscall_contracts::READ_PREFIX {
+                "read-writes-outside-prefix"
+            } else {
+                "syscall-result-domain"
+            };
             failures.push(resolved_failure(
-                package, report, evidence, "syscall-result-domain", role,
-                field(evidence, "contract_hash")?, evidence,
+                package, report, evidence, kind, role, field(evidence, "contract_hash")?, evidence,
             )?);
         }
     }

@@ -763,7 +763,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -1434,7 +1434,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         run_timing.scenario(check_libm, client, directory, qemu)
-        # Stdlib 0.9.5 resolves its Linux backend through the merged syscalls
+        # Stdlib 0.9.6 resolves its Linux backend through the merged syscalls
         # package, which the import loop below registers right before stdlib.
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
@@ -1532,7 +1532,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
 
             if package == stdlib:
                 assert artifact.suffix == ".rlib"
-                # Stdlib 0.9.5 carries real LLMLang sources: its rlib compiles
+                # Stdlib 0.9.6 carries real LLMLang sources: its rlib compiles
                 # the io wrappers and reaches builtin helpers, unlike the
                 # retired 0.6.4 passthrough archive. The deep generated-source,
                 # fault-injection, and consumer checks run in

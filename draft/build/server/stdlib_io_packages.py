@@ -9,7 +9,7 @@ from mcp_client import connect
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.5"
+VERSION = "0.9.6"
 DEPENDENCIES = {
     "builtin": "0.4.0",
     "syscalls": "v6.12-7",
@@ -274,6 +274,9 @@ def operations():
     declarations = [
         {"op": "set_version", "version": VERSION, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_contract", "id": "read_prefix", "rules": [
+            {"kind": "ensures", "predicate": "read_writes_prefix(dst)"},
+        ]},
         *({"op": "pin_dependency", "name": name, "version": version, "expected_version": None}
           for name, version in DEPENDENCIES.items()),
         {"op": "put_structure", "id": "file", "name": "stdlib.File", "parents": [],
@@ -287,13 +290,14 @@ def operations():
     ]
     for name, body in bodies().items():
         interface = f"{name}_interface"
+        contract = {"local": "read_prefix"} if name == "read" else plain
         declarations.extend([
             {"op": "put_function", "id": name, "signature": f"safe {signature[name]}",
              "canonical_body": body,
-             "provided_contract": plain, **TARGET},
+             "provided_contract": contract, **TARGET},
             {"op": "put_interface", "id": interface,
              "name": f"stdlib.File.{name}" if name == "dispose" else f"stdlib.io.{name}",
-             "public_contract": plain},
+             "public_contract": contract},
             {"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
              "expected_implementation": None, **TARGET},
         ])

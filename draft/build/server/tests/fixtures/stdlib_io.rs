@@ -33,18 +33,28 @@ fn transfer(result: Result<(), TransferError>) -> Result<(), (IoError, u64)> {
 fn check_stdio() {
     let mut input = stdin().unwrap();
     let mut output = stdout().unwrap();
-    let mut buffer = [0u8; 127];
+    let untouched = [0xa5u8; 127];
+    let mut buffer = untouched;
     assert_eq!(read(&mut output, &mut buffer), Err(InvalidAccess));
     assert_eq!(write(&mut input, b"x"), Err(InvalidAccess));
     assert_eq!(seek(&mut input, SeekFrom::Current(0)), Err(Unsupported));
+    assert_eq!(read(&mut input, &mut buffer[..0]), Ok(EmptyRequest));
+    assert_eq!(buffer, untouched);
     loop {
+        buffer = untouched;
         match read(&mut input, &mut buffer).unwrap() {
             Bytes(count) => {
-                let bytes = &buffer[..count as usize];
+                let count = count as usize;
+                assert!(count > 0);
+                assert_eq!(buffer[count..], untouched[count..]);
+                let bytes = &buffer[..count];
                 let written = write(&mut output, bytes).unwrap() as usize;
                 assert_eq!(transfer(write_all(&mut output, &bytes[written..])), Ok(()));
             }
-            Eof => break,
+            Eof => {
+                assert_eq!(buffer, untouched);
+                break;
+            }
             EmptyRequest => panic!("nonempty read returned EmptyRequest"),
         }
     }

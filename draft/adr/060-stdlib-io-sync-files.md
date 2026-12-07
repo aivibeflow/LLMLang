@@ -68,9 +68,18 @@ canonical SPG signature encoding to the relevant language components.
 ### Transfers and errors
 
 - An empty `read` returns `EmptyRequest`, an empty `write` returns zero, and an empty `read_exact` or `write_all` succeeds. These cases perform no transfer and do not move the cursor.
-- A nonempty `read` or `write` checks the required access and returns `InvalidAccess` if it is absent. A successful `read` modifies exactly the returned prefix of the destination. A native zero count on a nonempty read returns `Eof` and consumes no bytes. A positive write count reports the accepted source prefix. Zero progress on a successful native write of a nonempty buffer returns `WriteZero`. A native interruption reported before progress returns `Interrupted`. Short success returns the count so the caller can continue from the correct position.
+- A nonempty `read` or `write` checks the required access and returns `InvalidAccess` if it is absent. A successful `Bytes(n)` read stores the `n` bytes supplied by the underlying read in `dst[0..n]` and preserves `dst[n..]`. `Eof` and `EmptyRequest` preserve the entire destination. A native zero count on a nonempty read returns `Eof` and consumes no bytes. A positive write count reports the accepted source prefix. Zero progress on a successful native write of a nonempty buffer returns `WriteZero`. A native interruption reported before progress returns `Interrupted`. Short success returns the count so the caller can continue from the correct position.
 - `read_exact` and `write_all` repeat the corresponding primitive on the remaining slice and retry `Interrupted`. They stop successfully when the slice is exhausted. An early EOF returns `UnexpectedEof` as the cause. Any other error stops the loop and returns its cause and the cumulative count. `read_exact` preserves the previously read prefix. `write_all` does not roll back earlier writes. The count describes reported progress and supplies no atomicity or crash-durability guarantee.
 - Successful writes and closes provide no persistence guarantee.
+
+The `read` interface records `read_writes_prefix(dst)` as an `ensures`
+rule in SPG. For the Linux x86-64 adapter, the verifier checks the native
+wrapper's use of the exact `syscalls.read` and slice-length implementations,
+including the branches translating the result to `Bytes`, `Eof`, or
+`EmptyRequest`. The proof uses the pinned Linux `read` boundary's
+successful byte-count and destination effects as assumptions. The
+condition compares destination bytes before and after the call.
+[Exact read continuation evidence](../../research/runtime-and-systems/RT-10/RT-10-POSIX-READ-CONTINUATION-PROOF-2026-11-25.md)
 
 ### Portable errors
 

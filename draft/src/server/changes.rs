@@ -265,6 +265,13 @@ fn canonical_rule(rule: &Rule) -> Result<Value> {
         }
         super::syscall_contracts::parse_range(range)?;
     }
+    if let Some(value) = predicate.and_then(Value::as_str).filter(|text| {
+        text.trim_start().starts_with("read_writes_prefix(")
+    }) {
+        if !matches!(rule.kind, RuleKind::Ensures) || value != super::syscall_contracts::READ_PREFIX {
+            return Err(invalid("expected read_writes_prefix(dst) in an ensures rule"));
+        }
+    }
     let supported = predicate.is_some_and(|value| value.is_string() || value.is_boolean());
     match (rule.kind, label, predicate, supported) {
         (RuleKind::ProcessCase, None, Some(case), _) => {

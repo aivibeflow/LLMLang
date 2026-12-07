@@ -33,6 +33,7 @@ mod scalar_frontend;
 mod scalar_replay;
 mod scalar_source;
 mod syscall_contracts;
+mod read_prefix;
 mod upgrade;
 mod verification_report;
 mod state_solver;
@@ -1193,6 +1194,46 @@ impl Server {
                     rules_by_contract.entry(id).or_default().push(rule);
                 }
             }
+            let mut prefix_proofs = BTreeMap::new();
+            for (&implementation, checks) in &obligations {
+                let rules = checks.iter().filter_map(|check| {
+                    rules_by_contract.get(check["contract_hash"].as_str()?)
+                }).flatten();
+                let mut has_prefix_rule = false;
+                if !rules.into_iter().all(|rule| {
+                    let prefix = rule["kind"] == "ensures"
+                        && rule["predicate"] == syscall_contracts::READ_PREFIX;
+                    has_prefix_rule |= prefix;
+                    prefix
+                }) || !has_prefix_rule {
+                    continue;
+                }
+                let Some(native_read) = syscalls.read_prefix_assumption(implementation) else {
+                    continue;
+                };
+                let Some(length) = boundaries.rows.iter().find(|row| {
+                    row["status"] == "ASSUMED"
+                        && row["primitive"] == "builtin__len"
+                        && row["primitive_contract"]["requires"] == json!([])
+                        && row["primitive_contract"]["effects"] == json!([])
+                        && row["primitive_contract"]["outcomes"]
+                            == json!([{"kind": "source_operation", "operation": "len"}])
+                        && syscall_contracts::records_call_from(row, implementation)
+                }) else {
+                    continue;
+                };
+                let callees = &edges[implementation];
+                if callees.len() != 2 || !callees.iter().all(|callee| {
+                    native_read["implementation_hash"] == *callee
+                        || length["implementation_hash"] == *callee
+                }) {
+                    continue;
+                }
+                let row = &package.tables["functions"][implementation];
+                if let Some(proof) = read_prefix::check(package, row)? {
+                    prefix_proofs.insert(implementation, (proof, native_read, length));
+                }
+            }
             let mut state_checks = BTreeSet::new();
             if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 if roots.is_none() {
@@ -1270,7 +1311,7 @@ impl Server {
                     let checks = verification_report::structure_checks(
                         package, hash, &rules_by_contract,
                     )?;
-                    if cleanup_scope.contains(hash) || !checks.is_empty() {
+                    if (cleanup_scope.contains(hash) && !prefix_proofs.contains_key(hash)) || !checks.is_empty() {
                         let row = &package.tables["functions"][hash];
                         let signature = package.function_signature(row).map_err(validation)?;
                         let mut records = native_record::Reachable::default();
@@ -1406,7 +1447,28 @@ impl Server {
                         .and_then(|id| rules_by_contract.get(id))
                         .map(Vec::as_slice)
                         .unwrap_or_default();
-                    if let Some(evidence) = syscalls.check(hash, rules, &check)? {
+                    if let Some((proof, native_read, length)) = prefix_proofs.get(hash) {
+                        if let Some(rule) = rules.first() {
+                            check["implementation_hash"] = json!(hash);
+                            check["rule_hash"] = rule["rule_hash"].clone();
+                            check["predicate"] = json!(syscall_contracts::READ_PREFIX);
+                            check["syscall_contract_hash"] = native_read["syscall_contract_hash"].clone();
+                            check["length_primitive_contract_hash"] = length["primitive_contract_hash"].clone();
+                            match proof {
+                                read_prefix::Proof::Proved => {
+                                    check["status"] = json!("PROVED_UNDER_ASSUMPTION");
+                                }
+                                read_prefix::Proof::WritesSuffix { value } => {
+                                    check["status"] = json!("REJECTED");
+                                    check["counterexample"] = json!({
+                                        "dst_len": 2, "bytes_read": 1, "index": 1,
+                                        "value_before": u8::from(*value == 0), "value_after": value,
+                                    });
+                                }
+                            }
+                            syscall_checks.push(check);
+                        }
+                    } else if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);
                     } else if let Some(job) = catalogs.interfaces.get(hash).and_then(|catalog| {
                         concurrency_verification::job(package, hash, &check, rules, &boundaries, catalog)
