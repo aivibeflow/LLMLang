@@ -2103,6 +2103,8 @@ def exercise(executable, root):
         from f80_integer_widening_target import check_f80_integer_provider, check_f80_integer_widening
         run_timing.scenario(check_f80_integer_widening, client)
         run_timing.scenario(check_f80_integer_provider, client)
+        from f80_integral_target import check_f80_integral
+        run_timing.scenario(check_f80_integral, client)
         integer_state = root / "f80-integer-state"
         with server(executable, integer_state, state_store="json") as integer_client:
             run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state)

@@ -243,6 +243,14 @@ impl<'a> Body<'a> {
                 let child = self.expression(formula, child, locals, path, depth + 1)?.term()?;
                 Ok(formula.shift_word(child, left_shift, count)?.into())
             }
+            [tag, left_shift, child, count] if tag == "dynamic_word_shift" => {
+                let left_shift = left_shift.as_bool().ok_or_else(|| invalid("expected shift direction"))?;
+                let child = self.expression(formula, child, locals, path, depth + 1)?.term()?;
+                let count = self.expression(formula, count, locals, path, depth + 1)?.term()?;
+                let (shifted, safe) = formula.dynamic_word_shift(child, left_shift, count)?;
+                self.require_defined(formula, path, safe);
+                Ok(shifted.into())
+            }
             [tag, kind, child] if tag == "float_cast" => {
                 let kind = Kind::parse(text(kind)?)?;
                 let child = self
