@@ -6,6 +6,8 @@
 - **Scope** — Structure declarations and their dependencies in the logical SPG database
 - **Related decisions** — [ADR-021](021-structures-and-data-layout.md) · [ADR-026](026-structure-contracts-and-invariant-verification.md) · [ADR-027](027-scalar-spg-relational-projection.md)
 
+In the edition and repository profile adopting [ADR-068](068-network-byte-order-in-structure-layouts.md), a structure layout references the exact declaration, a structure type references its layout, and structure bindings and canonical signatures reference the concrete type. The projection below describes the preceding profile.
+
 ## Context
 
 The scalar projection can resolve a function and reproduce the evidence for its calls. A function that uses structures also needs to resolve exact declarations, ordered fields, applicable contracts, and any target layout it relies on. ADR-021 permits two declarations to share structural identity and representation while using different field names. ADR-026 gives structure contracts their own obligations and check boundaries. A database key for an exact declaration must distinguish revisions that change those names or contract attachments.

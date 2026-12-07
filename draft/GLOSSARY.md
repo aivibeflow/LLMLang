@@ -26,19 +26,34 @@ The domain-separated content hash of a canonical Structural Identity. Equal Iden
 
 ### Type
 
-A structural Identity extended by canonical requirements that constrain admissible representations or uses of values, such as a representation family, required alignment, or packing constraints. Consumer-specific domain semantics and behavioral expectations remain in consumer contracts unless explicitly defined as type requirements.
+A description of the admissible representation and uses of values.
+In the exact-layout structure profile, a structure type selects a
+layout, which in turn selects an exact declaration. The preceding
+profile starts with structural identity and representation
+requirements. Behavioral expectations belong to applicable contracts.
 
 ### Type Hash
 
-The domain-separated hash of Structural Identity plus canonical Type requirements. One Identity Hash may correspond to multiple Type Hash values when different representation requirements are imposed. A Type Hash does not by itself identify a target-resolved layout or function-call sequence.
+In the exact-layout structure profile, the domain-separated hash of
+the selected Layout Hash. In the preceding profile, it hashes the
+structural identity and canonical type requirements. Function call
+classification is part of the function ABI.
 
 ### Layout
 
-The target-resolved physical representation of a Type, including size, alignment, field offsets, padding, array stride, and ABI-specific aggregate details. Layout is derived by the compiler from the Type and a target ABI profile; it is not an independently declared source-level type.
+The resolved physical representation of a value, including size,
+alignment, field offsets, padding, array stride, and field encodings
+where supported. The layout engine uses the target ABI profile to
+calculate and validate placement.
 
 ### Layout Hash
 
-The hash of a Type Hash, target ABI profile identity/version, and canonical resolved layout descriptor. It identifies one concrete physical representation and does not establish how a function passes that value.
+In the exact-layout structure profile, the hash of the exact
+structure declaration hash, target ABI profile identity and version,
+and canonical layout descriptor. In the preceding profile, the Type
+Hash supplies the type input instead of the declaration hash. The
+layout identifies the stored representation. The function ABI
+defines how the value crosses a call boundary.
 
 ### ABI Profile
 

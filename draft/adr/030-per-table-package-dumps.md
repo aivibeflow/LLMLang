@@ -6,6 +6,8 @@
 - **Scope** — Physical layout of the table-based repository dump profile and options of the persistence library
 - **Related decisions** — [ADR-024](024-package-directory-and-protobuf-dumps.md) · [ADR-027](027-scalar-spg-relational-projection.md) · [ADR-028](028-structure-relational-projection.md) · [ADR-029](029-caller-scoped-verification-obligations.md)
 
+The exact-layout schema in [ADR-068](068-network-byte-order-in-structure-layouts.md) requires a new versioned repository profile. The typed records below describe the existing v15 encoding.
+
 ## Context
 
 ADR-024 defines indexed, independently compressed Protobuf records and leaves their partitioning across files open. The table-based profile needs a deterministic mapping from tables to files. Tests also need a readable representation of the Protobuf messages produced by save and decoded by load so they can compare the two paths.
