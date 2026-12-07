@@ -3,9 +3,12 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdbool.h>
+#include <stdatomic.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <sys/syscall.h>
+#include <time.h>
 #include <unistd.h>
 
 extern int *__llmlang_context_v1_errno_location(void);
@@ -126,6 +129,88 @@ int probe_delegated_blocking_read(int fd)
         matched = read_bytes(fd, &byte, 1) == 1 && byte == 'Q' && *slot == 67 && errno == EDOM;
     }
     return dlclose(library) == 0 && matched ? 1 : -2;
+}
+
+static int cancel_writer = -1;
+static atomic_int cancel_descriptor;
+static atomic_long cancel_worker;
+static atomic_int cancel_result;
+
+int prepare_fiber_cancel_read(int unused)
+{
+    (void)unused;
+    int pair[2];
+    if (pipe(pair) != 0)
+        return -1;
+    if (pair[0] != STDIN_FILENO) {
+        int installed = dup2(pair[0], STDIN_FILENO);
+        close(pair[0]);
+        if (installed != STDIN_FILENO) {
+            close(pair[1]);
+            return -1;
+        }
+    }
+    cancel_writer = pair[1];
+    return 1;
+}
+
+int run_fiber_cancel_read(int descriptor)
+{
+    atomic_store_explicit(&cancel_descriptor, descriptor, memory_order_relaxed);
+    atomic_store_explicit(&cancel_worker, syscall(SYS_gettid), memory_order_release);
+    int result = probe_delegated_blocking_read(descriptor);
+    atomic_store_explicit(&cancel_result, result, memory_order_release);
+    return result;
+}
+
+static bool is_blocked_read(long worker, int descriptor)
+{
+    char path[64];
+    snprintf(path, sizeof path, "/proc/self/task/%ld/syscall", worker);
+    FILE *status = fopen(path, "r");
+    if (status == NULL)
+        return false;
+    long call;
+    unsigned long fd, address, count;
+    int fields = fscanf(status, "%ld %lx %lx %lx", &call, &fd, &address, &count);
+    return fclose(status) == 0 && fields == 4 && call == SYS_read
+        && fd == (unsigned long)descriptor && address != 0 && count == 1;
+}
+
+int wait_fiber_cancel_read(int unused)
+{
+    (void)unused;
+    struct timespec start, now;
+    if (clock_gettime(CLOCK_MONOTONIC, &start) == 0) {
+        do {
+            long worker = atomic_load_explicit(&cancel_worker, memory_order_acquire);
+            int fd = atomic_load_explicit(&cancel_descriptor, memory_order_relaxed);
+            if (worker > 0 && fd >= 3 && is_blocked_read(worker, fd))
+                return 1;
+            const struct timespec delay = { .tv_nsec = 1000000 };
+            nanosleep(&delay, NULL);
+        } while (clock_gettime(CLOCK_MONOTONIC, &now) == 0 && now.tv_sec - start.tv_sec < 4);
+    }
+    close(cancel_writer);
+    return -1;
+}
+
+int release_fiber_cancel_read(int unused)
+{
+    (void)unused;
+    int fd = atomic_load_explicit(&cancel_descriptor, memory_order_relaxed);
+    bool live = atomic_load_explicit(&cancel_result, memory_order_acquire) == 0
+        && fcntl(fd, F_GETFD) == FD_CLOEXEC;
+    bool wrote = write(cancel_writer, "Q", 1) == 1;
+    return close(cancel_writer) == 0 && live && wrote ? 1 : -1;
+}
+
+int verify_fiber_cancel_read_closed(int unused)
+{
+    (void)unused;
+    int fd = atomic_load_explicit(&cancel_descriptor, memory_order_relaxed);
+    return fd >= 3 && atomic_load_explicit(&cancel_result, memory_order_acquire) == 1
+        && fcntl(fd, F_GETFD) == -1 && errno == EBADF ? 1 : -1;
 }
 
 int probe_foreign_handoff(int (*attempt)(void))

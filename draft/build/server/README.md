@@ -1046,6 +1046,15 @@ fiber's slot remains selected when its frames resume. The
 wrapper and the underlying native executor against the generated
 shared object at `O0` and `O3`.
 
+A movable fiber can keep the checked Linux file owner from
+`match stdlib::io::stdin()` live across that operation. Within the
+successful arm, `let descriptor = resource::get(&owner);` copies a
+descriptor for a delegated scalar call and ends the borrow before the
+fiber parks. The checker rejects other uses of that descriptor and
+escape of the owner from the matched arm. The resource-specific
+cleanup uses the existing consuming close on the fiber's normal
+cancellation exit.
+
 Publish with `--host-threads --stackless-handoff` to enable
 `builtin::task_run_movable_i64(task)` and
 `builtin::task_switch_worker().await`. The synchronous driver takes a cold
