@@ -458,13 +458,15 @@ pub(super) fn resource_boundary(
     row: &Value,
     target: native::Target<'_>,
     primitive: &str,
+    name: &str,
     operation: super::native_resource::Operation,
 ) -> Result<()> {
     use super::native_resource::Operation;
-    let (name, number) = match operation {
-        Operation::Acquire => ("openat", 257),
-        Operation::Release => ("close", 3),
-        Operation::Get => return Ok(()),
+    let number = match (operation, name) {
+        (Operation::Acquire, "openat") => 257,
+        (Operation::Acquire, "fcntl") => 72,
+        (Operation::Release, "close") => 3,
+        _ => return Err(validation("invalid syscall for resource operation")),
     };
     let implementation = row["impl_hash"].as_str().unwrap_or_default();
     let registry = catalogs.get(implementation).ok_or_else(|| validation(format!(
@@ -479,6 +481,14 @@ pub(super) fn resource_boundary(
             && row["provided_contract_hash"] == provided_contract_hash.as_str()
             && registry.matches_builtin(primitive_implementation_hash, primitive)
             && match operation {
+                Operation::Acquire if name == "fcntl" => {
+                    matches!(outcome, Outcome::ProfiledCommands { selector, groups, .. }
+                        if selector == "cmd" && groups.iter().any(|group| {
+                            group.commands.get("F_DUPFD_CLOEXEC")
+                                == Some(&super::native_resource::F_DUPFD_CLOEXEC)
+                        }))
+                        && effects.iter().any(|effect| matches!(effect, Effect::ControlDescriptor))
+                }
                 Operation::Acquire => matches!(outcome,
                     Outcome::ValueRange { min_success: 0, max_success: 2147483647,
                         meaning: ValueMeaning::FileDescriptor, can_fail: true })

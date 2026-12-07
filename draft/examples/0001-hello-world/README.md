@@ -1,11 +1,13 @@
 # 0001 — Hello, World!
 
 The function body for [Task 0001](../../../examples/0001-hello-world.md) is in
-[`functions.json`](functions.json). Import `draft/packages/builtin`. Then import and build this package with MCP for `linux-x86_64`.
+[`functions.json`](functions.json). Import `draft/packages/builtin`, `draft/packages/syscalls`, and
+`draft/packages/stdlib` before importing and building this package with MCP
+for `linux-x86_64`.
 
 | Requirements | Implementation |
 |---|---|
-| R-0001-01 to R-0001-03 | `main()` sends the exact UTF-8 greeting and line feed to descriptor 1 through `builtin.write` and returns zero on success. |
+| R-0001-01 to R-0001-03 | `main()` sends the exact UTF-8 greeting and line feed to `stdlib::io::stdout()` through `stdlib::io::write_all` and returns zero on success. |
 | R-0001-04 | `main()` returns 1 if writing fails. |
 | R-0001-05 | The entry point takes no launch arguments and reads no input. |
 

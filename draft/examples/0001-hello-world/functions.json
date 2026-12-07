@@ -1,3 +1,3 @@
 [
-{"arch":"","canonicalBody":"{\n    match builtin::write(1, \"Hello, world!\\n\") {\n        Ok(()) => 0,\n        Err(_) => 1,\n    }\n}","functionSignatureHash":"d2b7b1e4cf2da8dd72357b07d33b41a272c5770015e917ac85fdcd25dd83827c","implHash":"c623ef0207d8e8320caf57aadf42eff9332c33acf4f9fc6f885beb3375bd6f54","os":"","providedContractHash":"4c66a446515e5c5efe5fa031765ec222d3c2cf3d54c1051fa15f241c51fe68f5"}
+{"arch":"","canonicalBody":"{\n    let mut output = match stdlib::io::stdout() {\n        Ok(file) => file,\n        Err(_) => return 1,\n    };\n    match stdlib::io::write_all(&mut output, &b\"Hello, world!\\n\"[..]) {\n        Ok(()) => 0,\n        Err(_) => 1,\n    }\n}\n","functionSignatureHash":"d2b7b1e4cf2da8dd72357b07d33b41a272c5770015e917ac85fdcd25dd83827c","implHash":"d410c6577582f3ae3d005fe518b1a0a328fb5c84887350d0f61c04b7b06026e3","os":"","providedContractHash":"4c66a446515e5c5efe5fa031765ec222d3c2cf3d54c1051fa15f241c51fe68f5"}
 ]

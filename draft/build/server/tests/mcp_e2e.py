@@ -461,6 +461,11 @@ def check_program_contracts(client, state):
         assert pending["formal_status"] == ("PARTIALLY_VERIFIED" if proof_count else "ASSUMPTIONS_RECORDED"), pending
         assert pending["primitive_boundaries"]
         assert all(row["status"] == "ASSUMED" for row in pending["primitive_boundaries"])
+        syscalls = {row["syscall_contract"]["entry"]["syscall"] for row in pending["syscall_boundaries"]}
+        expected_syscalls = {"fcntl", "write"}
+        if name == "0003-calculator":
+            expected_syscalls.add("read")
+        assert expected_syscalls <= syscalls, pending["syscall_boundaries"]
         assert len(pending["checks"]) == proof_count, pending
         assert all(row["body"] == row["refinement"] == "verified" for row in pending["checks"])
         task = (DRAFT.parent / "examples" / f"{name}.md").read_text()
@@ -522,8 +527,8 @@ def check_program_contracts(client, state):
     main = next(row for row in functions if "Reconcile the candidate balances" in row["canonicalBody"])
     binding, = json.loads((DRAFT / "examples/0010-balance-transfer/bindings.json").read_text())
     body = main["canonicalBody"].replace(
-        '("committed", (source_after, destination_after, &entry[..]), 0)',
-        '("committed", (source_after, destination, &entry[..]), 0)',
+        '(&b"committed"[..], (source_after, destination_after, &entry[..]), 0)',
+        '(&b"committed"[..], (source_after, destination, &entry[..]), 0)',
     )
     assert body != main["canonicalBody"]
     workspace_uri = f"llmlang://workspace/{workspace['workspace_id']}"
@@ -547,6 +552,40 @@ def check_program_contracts(client, state):
                for failure in rejected["verification"]["failures"]), rejected
     assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["state"] == "open"
     assert not (state / "packages" / "0010-balance-transfer" / "0.3.0").exists()
+
+
+def check_transitive_cleanup_obligation(client):
+    stdlib = DRAFT / "packages" / "stdlib"
+    version = json.loads((stdlib / "package.json").read_text())["selection"]["version"]
+    stdout, = (row["interfaceHash"] for row in json.loads((stdlib / "interfaces.json").read_text())
+               if row["name"] == "stdlib.io.stdout")
+    stdout_impl, = (row["implHash"] for row in json.loads((stdlib / "bindings.json").read_text())
+                    if row["interfaceHash"] == stdout and (row["arch"], row["os"]) == ("x86_64", "linux"))
+    workspace = client.call("create_package", {"name": "cleanup-scope", "language_version": "2.5.8.1.1"})
+    workspace_id = workspace["workspace_id"]
+    helper = client.call("apply_change_set", apply_request(workspace_id, 0, "plain-cleanup-helper", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "stdlib", "version": version, "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_function", "id": "touch", "signature": "() -> I64",
+         "canonical_body": "{ let _ = stdlib::io::stdout(); 9i64 }",
+         "provided_contract": local("plain")},
+    ]))
+    preview = client.call("verify_workspace", scope(helper))["report"]
+    assert preview["ok"], preview
+
+    helper_impl = helper["identities"]["touch"]
+    helper_contract = helper["identities"]["plain"]
+    claimed = client.call("apply_change_set", apply_request(workspace_id, helper["revision"], "require-proof", [
+        contract("claim", 9),
+        {"op": "put_function", "id": "claimed", "signature": "(arg: ByteSlice) -> I64",
+         "canonical_body": f'{{ return call("{helper_impl}", "{helper_contract}"); }}',
+         "provided_contract": local("claim")},
+    ]))
+    blocked = client.call("verify_workspace", scope(claimed))["report"]
+    assert not blocked["ok"], blocked
+    assert any(row["kind"] == "structure_cleanup" and row["implementation_hash"] == stdout_impl
+               for row in blocked["report"]["unsupported"]), blocked
 
 
 def check_primitive_boundaries(client, snapshot):
@@ -1491,6 +1530,7 @@ def exercise(executable, root):
     with server(executable, state) as client:
         run_timing.scenario(check_documentation, client)
         run_timing.scenario(check_program_contracts, client, state)
+        run_timing.scenario(check_transitive_cleanup_obligation, client)
         run_timing.scenario(check_contract_reuse, client)
         run_timing.scenario(check_source_arithmetic, client)
         templates = client.request("resources/templates/list")["resourceTemplates"]

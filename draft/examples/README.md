@@ -23,10 +23,10 @@ computation functions. [Verify the exact workspace revision](../docs/server.md#v
 ## Native package example
 
 [0001-hello-world](0001-hello-world/README.md) writes its greeting through
-[`builtin.write`](../packages/builtin/README.md).
+`stdlib::io::stdout` and `write_all`. Import `draft/packages/builtin`,
+`draft/packages/syscalls`, and `draft/packages/stdlib` before the example.
 [0009-syscall-hello-world](0009-syscall-hello-world/README.md) writes the same
-greeting through `syscalls.write`. Import `draft/packages/builtin` first, then import `draft/packages/syscalls`
-before the syscall variant.
+greeting directly through `syscalls.write`.
 
 [0003-calculator](0003-calculator/README.md) reads one integer expression
 from standard input and reports its result or diagnostic. Import
