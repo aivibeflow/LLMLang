@@ -61,6 +61,9 @@ def pinned_fiber_wrappers():
     yield ("task_fiber_wait_cancel", "() -> Bool effects(suspends)", "{ builtin__task_fiber_wait_cancel() }")
     yield ("task_fiber_wait_cancel_forced", "() -> Bool effects(suspends)",
            "{ builtin__task_fiber_wait_cancel_forced() }")
+    yield ("task_fiber_wait_completion_for",
+           "(completion: TaskCompletionRef, timeout_ms: U32, force_ready_yield: Bool) -> FiberCompletionWaitOutcome effects(suspends)",
+           "{ builtin__task_fiber_wait_completion_for(completion, timeout_ms, force_ready_yield) }")
     yield ("task_fiber_cancel_current", "() -> Bool effects(suspends)", "{ builtin__task_fiber_cancel_current() }")
     yield ("task_fiber_yield", "() -> Bool effects(suspends)", "{ builtin__task_fiber_yield() }")
     yield ("task_fiber_switch_worker", "() -> Bool effects(suspends, movable)",
@@ -119,7 +122,7 @@ def hosted_thread_wrappers():
 
 def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
             movable_scope=False, fiber_local=False, local_channel=False, local_mutex=False, local_condition=False,
-            local_cancel_channel=False):
+            local_cancel_channel=False, stackful_timer=False, mixed_movable_fiber=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     host_threads |= pinned_fiber
     if libc:
@@ -131,9 +134,17 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             raise ValueError("blocking offload requires hosted threads")
         version += "-offload.2"
     if pinned_fiber:
-        version += "-pinned-fiber.7"
+        version += "-pinned-fiber.8"
         if blocking_offload:
             version += "-fiber-offload.1"
+    if stackful_timer:
+        if not pinned_fiber:
+            raise ValueError("stackful timers require the pinned fiber profile")
+        version += "-stackful-timer.1"
+    if mixed_movable_fiber:
+        if not pinned_fiber:
+            raise ValueError("mixed movable fibers require the pinned fiber profile")
+        version += "-mixed-movable.1"
     if stackless_handoff or movable_scope:
         if not host_threads:
             raise ValueError("stackless handoff requires hosted threads")
@@ -177,6 +188,17 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         declarations.extend(hosted_thread_wrappers())
     if pinned_fiber:
         declarations.extend(pinned_fiber_wrappers())
+    if stackful_timer:
+        declarations.append((
+            "task_fiber_sleep_for", "(duration_ms: U32) -> Bool effects(suspends, movable)",
+            "{ builtin__task_fiber_sleep_for(duration_ms) }",
+        ))
+    if mixed_movable_fiber:
+        declarations.append((
+            "task_run_movable_fiber_with_peer_i64",
+            "(entry: FiberEntryI64, peer: ComputationI64) -> Option<TaskPairI64>",
+            "{ builtin__task_run_movable_fiber_with_peer_i64(entry, peer) }",
+        ))
     if stackless_handoff or movable_scope:
         declarations.extend((
             ("task_run_movable_i64", "(task: ComputationI64) -> Option<I64>",
@@ -301,6 +323,8 @@ def main():
     parser.add_argument("--url", required=True, help="LLMLang daemon MCP endpoint")
     parser.add_argument("--host-threads", action="store_true")
     parser.add_argument("--pinned-fiber", action="store_true")
+    parser.add_argument("--stackful-timer", action="store_true")
+    parser.add_argument("--mixed-movable-fiber", action="store_true")
     parser.add_argument("--stackless-handoff", action="store_true")
     parser.add_argument("--blocking-offload", action="store_true")
     parser.add_argument("--movable-scope", action="store_true")
@@ -310,6 +334,10 @@ def main():
     parser.add_argument("--local-mutex", action="store_true")
     parser.add_argument("--local-condition", action="store_true")
     args = parser.parse_args()
+    if args.stackful_timer and not args.pinned_fiber:
+        parser.error("--stackful-timer requires --pinned-fiber")
+    if args.mixed_movable_fiber and not args.pinned_fiber:
+        parser.error("--mixed-movable-fiber requires --pinned-fiber")
     if args.stackless_handoff and not args.host_threads:
         parser.error("--stackless-handoff requires --host-threads")
     if args.blocking_offload and not args.host_threads:
@@ -338,7 +366,8 @@ def main():
             stackless_handoff=args.stackless_handoff, blocking_offload=args.blocking_offload,
             movable_scope=args.movable_scope, fiber_local=args.fiber_local, local_channel=args.local_channel,
             local_mutex=args.local_mutex, local_condition=args.local_condition,
-            local_cancel_channel=args.local_cancel_channel,
+            local_cancel_channel=args.local_cancel_channel, stackful_timer=args.stackful_timer,
+            mixed_movable_fiber=args.mixed_movable_fiber,
         ), indent=2))
 
 
