@@ -142,8 +142,14 @@ cursor, a fixed length read and conditional return. The verifier derives
 verification conditions for bounds, cursor progress, observed index order
 and the result from the source. It checks loop entry and preservation
 with an invariant relating the cursor to the observed false prefix.
-Verification records the implementation, contract rule, solver and exact
-registered slice length assumption in the existing evidence tables.
+LLMLang `2.5.8.1.1` makes the element count available directly as
+`slice::len(value) -> Usize` on an array, slice, or vector. The operation
+evaluates its operand once, borrows a shared slice and reads the length
+from the slice. An explicitly bound `slice.len` interface retains call
+resolution priority. The verifier uses that length for the same slice
+that the loop indexes. Existing source can use the registered `builtin::len`
+wrapper while migrating. Verification records the implementation, contract
+rule, solver and any assumption about the wrapper in the evidence tables.
 
 The same contract supports an exclusive iterator input and a `for` loop.
 It observes each `next` event and calls the predicate once per yielded

@@ -359,9 +359,18 @@ impl Conditions {
     }
 }
 
-/// Caller must resolve builtin::len to the shared slice length operation and
-/// verify the parameter types and callback ABI before admitting this profile.
-fn first_observation_conditions(source: &str, slice: &str, callback: &str) -> Result<String> {
+enum SliceLength {
+    Intrinsic,
+    Builtin,
+}
+
+/// Caller must verify the parameter types and callback ABI and establish the
+/// selected length operation's semantics before admitting this profile.
+fn first_observation_conditions(
+    source: &str,
+    slice: &str,
+    callback: &str,
+) -> Result<(String, SliceLength)> {
     if source.len() > MAX_SOURCE_BYTES {
         return Err(unsupported());
     }
@@ -401,12 +410,16 @@ fn first_observation_conditions(source: &str, slice: &str, callback: &str) -> Re
             .segments
             .iter()
             .any(|segment| !segment.arguments.is_empty())
-        || super::native::call_spelling(&len_func.path) != "builtin::len"
         || len_call.args.len() != 1
         || !path_is(&len_call.args[0], slice)
     {
         return Err(unsupported());
     }
+    let length_operation = match super::native::call_spelling(&len_func.path).as_str() {
+        super::native::SLICE_LEN => SliceLength::Intrinsic,
+        "builtin::len" => SliceLength::Builtin,
+        _ => return Err(unsupported()),
+    };
     let bindings = Bindings {
         input: Input::Slice {
             name: slice,
@@ -415,13 +428,14 @@ fn first_observation_conditions(source: &str, slice: &str, callback: &str) -> Re
         callback,
         cursor: &cursor,
     };
-    traversal_conditions(
+    let conditions = traversal_conditions(
         &bindings,
         start,
         |head, vcs| bindings.condition(&loop_expr.cond, head, vcs),
         &loop_expr.body,
         result,
-    )
+    )?;
+    Ok((conditions, length_operation))
 }
 
 fn iterator_item<'a>(loop_expr: &'a syn::ExprForLoop, receiver: &str) -> Result<&'a syn::Ident> {
@@ -622,6 +636,7 @@ pub(super) fn job(
     check: &Value,
     rules: &[&Value],
     boundaries: &Boundaries<'_>,
+    catalog: Option<&super::native::Catalog>,
 ) -> Result<Option<Value>> {
     let row = &package.tables["functions"][implementation];
     if check["contract_hash"] != row["provided_contract_hash"]
@@ -701,48 +716,51 @@ pub(super) fn job(
         return Ok(None);
     };
     let dependencies = boundaries.dependencies.get(implementation);
-    let (conditions, length) = match mode {
-        Mode::Slice(callback) => {
-            let length = boundaries.rows.iter().find(|row| {
-                row["status"] == "ASSUMED"
-                    && row["primitive"] == "builtin__len"
-                    && row["primitive_contract"]["requires"] == json!([])
-                    && row["primitive_contract"]["effects"] == json!([])
-                    && row["primitive_contract"]["outcomes"]
-                        == json!([{"kind": "source_operation", "operation": "len"}])
-                    && records_call_from(row, implementation)
-            });
-            let Some(length) = length else {
-                return Ok(None);
-            };
-            let Some(length_impl) = length["implementation_hash"].as_str() else {
-                return Ok(None);
-            };
-            if !dependencies.is_some_and(|deps| deps.len() == 1 && deps.contains(length_impl)) {
-                return Ok(None);
+    let conditions = match mode {
+        Mode::Slice(callback) => match first_observation_conditions(source, input_name, callback) {
+            Ok((conditions, SliceLength::Intrinsic))
+                if dependencies.is_none()
+                    && catalog.is_some_and(|catalog| {
+                        super::native::slice_len_is_intrinsic(
+                            &package.manifest.language_version,
+                            catalog,
+                        )
+                    }) =>
+            {
+                Ok((conditions, None))
             }
-            (
-                first_observation_conditions(source, input_name, callback),
-                Some(length),
-            )
-        }
-        Mode::Iterator(callback) => {
-            if dependencies.is_some() {
-                return Ok(None);
+            Ok((conditions, SliceLength::Builtin)) => {
+                let Some(length) = boundaries.rows.iter().find(|row| {
+                    row["status"] == "ASSUMED"
+                        && row["primitive"] == "builtin__len"
+                        && row["primitive_contract"]["requires"] == json!([])
+                        && row["primitive_contract"]["effects"] == json!([])
+                        && row["primitive_contract"]["outcomes"]
+                            == json!([{"kind": "source_operation", "operation": "len"}])
+                        && records_call_from(row, implementation)
+                }) else {
+                    return Ok(None);
+                };
+                let Some(length_impl) = length["implementation_hash"].as_str() else {
+                    return Ok(None);
+                };
+                if !dependencies.is_some_and(|deps| deps.len() == 1 && deps.contains(length_impl)) {
+                    return Ok(None);
+                }
+                Ok((conditions, Some(length)))
             }
-            (
-                iterator_observation_conditions(source, input_name, callback),
-                None,
-            )
+            Ok(_) => return Ok(None),
+            Err(error) => Err(error),
+        },
+        Mode::Iterator(callback) if dependencies.is_none() => {
+            iterator_observation_conditions(source, input_name, callback).map(|query| (query, None))
         }
-        Mode::Event => {
-            if dependencies.is_some() {
-                return Ok(None);
-            }
-            (first_event_conditions(source, input_name), None)
+        Mode::Event if dependencies.is_none() => {
+            first_event_conditions(source, input_name).map(|query| (query, None))
         }
+        _ => return Ok(None),
     };
-    let conditions = match conditions {
+    let (conditions, length) = match conditions {
         Ok(query) => query,
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -829,12 +847,14 @@ fn checked_slice_observation() {
     }";
     let mut solver = Solver::spawn().unwrap();
     let mut verify = |source: &str| {
-        let script = first_observation_conditions(source, "value", "predicate").unwrap();
+        let (script, _) = first_observation_conditions(source, "value", "predicate").unwrap();
         solver
             .check(&script, &[], false, Instant::now() + Duration::from_secs(5))
             .unwrap()
     };
     assert!(matches!(verify(source), Outcome::Unsat(_)));
+    let direct = source.replace("builtin::len", super::native::SLICE_LEN);
+    assert!(matches!(verify(&direct), Outcome::Unsat(_)));
     for (before, after) in [
         ("index + 1", "index + 2"),
         ("return Some(index);", "return Some(index + 1);"),

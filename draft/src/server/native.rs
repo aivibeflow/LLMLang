@@ -186,6 +186,8 @@ fn identifier(name: &str) -> bool {
 }
 
 pub(super) type Target<'a> = (&'a str, &'a str);
+pub(super) const SLICE_LEN: &str = "slice::len";
+
 pub(super) const LINUX_X86_64: Target<'static> = ("x86_64", "linux");
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize)]
@@ -269,6 +271,11 @@ pub(super) fn check_direct_target(callee: &Value) -> Result<()> {
 }
 
 pub(super) type Catalog = BTreeMap<String, InterfaceBinding>;
+
+pub(super) fn slice_len_is_intrinsic(version: &str, catalog: &Catalog) -> bool {
+    version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && !catalog.values().any(|binding| binding.pin.name == "slice.len")
+}
 #[derive(Default)]
 pub(super) struct CallBindings {
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
@@ -289,6 +296,7 @@ struct SourceCalls<'a> {
     arities: BTreeMap<String, BTreeSet<usize>>,
     resource_boundaries: BTreeMap<String, super::native_resource::Operation>,
     callable_parameters: BTreeSet<String>,
+    slice_len_is_intrinsic: bool,
     atomic_arguments: BTreeMap<String, Vec<Vec<Option<String>>>>,
     thread_arguments: BTreeMap<String, Vec<Vec<host_thread::ArgumentShape>>>,
     direct: BTreeSet<ResolvedCall>,
@@ -930,6 +938,10 @@ impl VisitMut for SourceCalls<'_> {
                         self.error.get_or_insert(error);
                     }
                 }
+            } else if name == SLICE_LEN && self.slice_len_is_intrinsic {
+                if call.args.len() != 1 {
+                    self.error.get_or_insert_with(|| validation("slice::len requires one sequence operand"));
+                }
             } else if vector_conversion(&name).is_some() {
                 if !llmlang_spg::supports_simd(self.language_version) || call.args.len() != 1 {
                     self.error.get_or_insert_with(|| invalid(format!("{name} requires a SIMD edition and one operand")));
@@ -1181,6 +1193,7 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &Ca
     let signature = package.function_signature(row).map_err(validation)?;
     let mut calls = SourceCalls {
         callable_parameters: callable_parameters(&signature.typed),
+        slice_len_is_intrinsic: slice_len_is_intrinsic(&package.manifest.language_version, catalog),
         language_version: &package.manifest.language_version,
         package: (package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION).then_some(package),
         constant_package: llmlang_spg::constant::supports(&package.manifest.language_version).then_some(package),
@@ -1940,6 +1953,16 @@ impl VisitMut for Lower<'_> {
             return;
         };
         let name = call_spelling(&callee.path);
+        if name == SLICE_LEN && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && !self.calls.contains_key(&name)
+        {
+            let Some(sequence) = call.args.first().filter(|_| call.args.len() == 1) else {
+                self.reject("slice::len requires one sequence operand");
+                return;
+            };
+            *expr = parse_quote!(<[_]>::len(&(#sequence)[..]));
+            return;
+        }
         if let Some(lowered) = builtin::lower_simd(&name, call, self.language_version) {
             match lowered {
                 Ok(lowered) => *expr = lowered,

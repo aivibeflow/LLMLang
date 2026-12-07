@@ -236,8 +236,11 @@ Qualified runtime values, host types, attributes, macros, nested
 items, and unrestricted indirect calls are outside the fragment. A unary
 `Callable<T,U>` parameter of a generic function in `builtin` or `stdlib` can be called
 by its parameter name. Generic `Sequence<T>` parameters borrow the input as
-a slice. The native source fragment evaluates `&&` and `||` with
-short-circuit semantics.
+a slice. LLMLang `2.5.8.1.1` provides `slice::len(value)` to read the
+element count of an array, slice, or vector as `Usize`. It evaluates
+the operand once and borrows it for the call. An explicitly bound
+`slice.len` interface retains call resolution priority. The native source fragment
+evaluates `&&` and `||` with short-circuit semantics.
 
 Compiler source operations use the `builtin::` namespace and resolve through an
 interface binding. Pass the value that the operation acts on as its

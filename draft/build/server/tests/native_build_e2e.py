@@ -315,30 +315,40 @@ def check_next(client, builtin, stdlib):
 
 
 def check_position(client, builtin_version):
-    def author_position(version, body=POSITION_BODY, iterator_body=POSITION_ITER_BODY):
+    def author_position(version, body, iterator_body=POSITION_ITER_BODY, *, dependencies=None):
+        dependencies = dependencies or {}
         workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
         operations = [
             {"op": "set_version", "version": version, "expected_version": None},
-            {"op": "pin_dependency", "name": "builtin", "version": builtin_version,
-             "expected_version": None},
+            *({"op": "pin_dependency", "name": name, "version": pin,
+               "expected_version": None} for name, pin in dependencies.items()),
             *position_declarations(body, iterator_body),
         ]
         return scope(client.call("apply_change_set", apply_request(
             workspace["workspace_id"], 0, version, operations,
         )))
 
-    correct = author_position("position-checked")
-    report = client.call("verify_workspace", correct)["report"]
+    legacy_body = POSITION_BODY.replace("slice::len", "builtin::len")
+    legacy = author_position("position-length-wrapper", legacy_body, dependencies={"builtin": builtin_version})
+    report = client.call("verify_workspace", legacy)["report"]
     assert report["ok"] and report["report"]["status"] == "PARTIALLY_VERIFIED", report
+    assert sum("primitive_assumptions" in check for check in report["report"]["sequence_checks"]) == 2, report
+
+    direct_length = POSITION_BODY.replace("builtin::len", "slice::len")
+    correct = author_position("position-checked", direct_length)
+    report = client.call("verify_workspace", correct)["report"]
+    assert report["ok"] and report["report"]["status"] == "VERIFIED", report
     checks = report["report"]["sequence_checks"]
     assert {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}, checks
-    assert len(checks) == 4 and all(check["status"] == "VERIFIED" for check in checks), checks
-    assert sum("primitive_assumptions" in check for check in checks) == 2, checks
+    assert len(checks) == 4 and all(
+        check["status"] == "VERIFIED" and "primitive_assumptions" not in check for check in checks
+    ), checks
     stdlib = client.call("commit_workspace", correct)
 
     cases = (
-        author_position("position-skips-element", body=POSITION_BODY.replace("index + 1", "index + 2")),
-        author_position("position-loses-match", iterator_body=POSITION_ITER_BODY.replace("Some(index)", "None")),
+        author_position("position-skips-element", direct_length.replace("index + 1", "index + 2")),
+        author_position("position-loses-match", direct_length,
+                        iterator_body=POSITION_ITER_BODY.replace("Some(index)", "None")),
     )
     for candidate in cases:
         failure = client.call("commit_workspace", candidate, succeeds=False)
@@ -359,6 +369,11 @@ def check_position(client, builtin_version):
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
          "canonical_body": """{
     let bytes = [1u8, 4u8, 4u8, 9u8];
+    if slice::len(bytes) != 4 || slice::len(&bytes[1..3]) != 2 { return 11; }
+    let vector = builtin::to_vec(bytes);
+    if slice::len(vector) != 4 || slice::len(vector) != 4 { return 12; }
+    let mut evaluations = 0u8;
+    if slice::len({ evaluations = evaluations + 1; bytes }) != 4 || evaluations != 1 { return 13; }
     let mut slice_trace = 0u32;
     let first = stdlib::position(bytes, |&byte| {
         slice_trace = slice_trace * 10 + byte as U32;
@@ -411,6 +426,22 @@ def check_position(client, builtin_version):
     committed = client.call("commit_workspace", scope(edits))
     executable = client.call("build_package", {
         "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
+    })
+    assert execute(executable["artifact"]) == (0, b"")
+
+    length_provider = publish_package(client.call, "slice", {}, export(
+        "slice.len", "(value: ByteSlice) -> Usize", "{ 42 }",
+    ))
+    bound = author_position("position-bound-length", direct_length, dependencies={"slice": length_provider["version"]})
+    report = client.call("verify_workspace", bound)["report"]
+    assert not report["ok"] and report["report"]["status"] == "UNSUPPORTED", report
+
+    consumer = publish_package(client.call, "slicelengthoverride", {"slice": length_provider}, export(
+        "slicelengthoverride.main", "() -> ExitStatus",
+        "{ if slice::len(&[0u8]) == 42 { 0 } else { 1 } }",
+    ))
+    executable = client.call("build_package", {
+        "snapshot_id": consumer["snapshot_id"], "target": "linux-x86_64",
     })
     assert execute(executable["artifact"]) == (0, b"")
 
