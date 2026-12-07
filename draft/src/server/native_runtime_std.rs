@@ -2,23 +2,61 @@ use std::ffi::CString;
 
 type LaunchArgs = Vec<Vec<u8>>;
 
-mod byte_allocation {
-    pub struct ByteAllocation(Vec<u8>);
+mod allocation {
+    pub struct Allocation<T> {
+        initialized: Vec<T>,
+        capacity: usize,
+    }
+
+    pub struct ByteAllocation(Allocation<u8>);
+
+    pub(super) fn llmlang_allocate_values<T>(capacity: usize) -> Option<Allocation<T>> {
+        let mut initialized = Vec::new();
+        initialized.try_reserve_exact(capacity).ok()?;
+        Some(Allocation { initialized, capacity })
+    }
+
+    pub(super) fn llmlang_allocation_push<T>(owner: &mut Allocation<T>, value: T) -> Result<(), T> {
+        if owner.initialized.len() == owner.capacity {
+            return Err(value);
+        }
+        owner.initialized.push(value);
+        Ok(())
+    }
+
+    pub(super) fn llmlang_allocation_pop<T>(owner: &mut Allocation<T>) -> Option<T> {
+        owner.initialized.pop()
+    }
+
+    pub(super) fn llmlang_allocation_len<T>(owner: &Allocation<T>) -> usize {
+        owner.initialized.len()
+    }
+
+    pub(super) fn llmlang_allocation_capacity<T>(owner: &Allocation<T>) -> usize {
+        owner.capacity
+    }
+
+    pub(super) fn llmlang_allocation_prefix<T>(owner: &Allocation<T>) -> &[T] {
+        &owner.initialized
+    }
 
     pub(super) fn llmlang_allocate_bytes(capacity: usize) -> Option<ByteAllocation> {
-        let mut bytes = Vec::new();
-        bytes.try_reserve_exact(capacity).ok()?;
-        bytes.resize(capacity, 0);
+        let mut bytes = llmlang_allocate_values(capacity)?;
+        bytes.initialized.resize(capacity, 0);
         Some(ByteAllocation(bytes))
     }
 
     pub(super) fn llmlang_allocation_bytes_mut(allocation: &mut ByteAllocation) -> &mut [u8] {
-        &mut allocation.0
+        &mut allocation.0.initialized
     }
 }
 
-pub use byte_allocation::ByteAllocation;
-use byte_allocation::{llmlang_allocate_bytes, llmlang_allocation_bytes_mut};
+pub use allocation::{Allocation, ByteAllocation};
+use allocation::{
+    llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocation_bytes_mut,
+    llmlang_allocation_capacity, llmlang_allocation_len, llmlang_allocation_pop,
+    llmlang_allocation_prefix, llmlang_allocation_push,
+};
 
 trait LlmlangPush {
     type Item;

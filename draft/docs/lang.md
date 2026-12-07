@@ -411,6 +411,20 @@ The package can track a logical prefix with `append_initialized_byte`.
 The hosted owner exposes physically initialized bytes and obtains them
 from the process allocator.
 
+The hosted profile also supports an affine `Allocation<T>`. Use
+`allocation::try_values(capacity)` where the result type is known to
+obtain an empty owner. It returns `None` if reservation fails.
+`allocation::capacity(&owner)` reports the fixed element limit.
+`allocation::len(&owner)` and `allocation::prefix(&owner)` expose the
+length and shared slice of initialized elements.
+`allocation::push(&mut owner, value)` moves the value into the next slot
+and returns `Ok(())`. At capacity it returns `Err(value)` to return
+ownership to the caller. `allocation::pop(&mut owner)` moves the last
+initialized value out and returns it as `Some(value)` or returns `None`
+when empty. A live prefix borrow prevents mutation or release of the
+owner. Dropping the owner releases the remaining initialized values
+and the reserved storage.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 

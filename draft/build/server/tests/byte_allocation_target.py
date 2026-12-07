@@ -19,6 +19,20 @@ def publish_allocator(client):
     ]
     for symbol, signature, body in (
         ("allocate", "(capacity: Usize) -> Option<ByteAllocation>", "{ allocation::try_bytes(capacity) }"),
+        ("allocate_values", "(capacity: Usize) -> Option<Allocation<ByteAllocation>>",
+         "{ allocation::try_values(capacity) }"),
+        ("pop_on_exit", "(size: Usize) -> Option<ByteAllocation>", """{
+    let mut values: Allocation<ByteAllocation> = match allocation::try_values(3) {
+        Some(value) => value, None => return None,
+    };
+    for _ in 0..2 {
+        let value = match allocation::try_bytes(size) {
+            Some(value) => value, None => return None,
+        };
+        if let Err(_) = allocation::push(&mut values, value) { return None; }
+    }
+    allocation::pop(&mut values)
+}"""),
         ("release", "(owner: ByteAllocation) -> Unit", "{ }"),
         ("fail_after_allocate", "(capacity: Usize) -> Option<ByteAllocation>", """{
     let _owner = match allocation::try_bytes(capacity) {
@@ -70,13 +84,15 @@ def check_deallocation(artifact, exports):
     allocate = exports["byte_allocator.allocate"]
     release = exports["byte_allocator.release"]
     fail = exports["byte_allocator.fail_after_allocate"]
+    pop_on_exit = exports["byte_allocator.pop_on_exit"]
     with TemporaryDirectory() as directory:
         source = Path(directory, "count_releases.rs")
         executable = Path(directory, "count_releases")
         source.write_text(f"""
 use std::alloc::{{GlobalAlloc, Layout, System}};
 use std::sync::atomic::{{AtomicBool, AtomicUsize, Ordering::SeqCst}};
-use llmlang_native::{{{allocate} as allocate, {release} as release, {fail} as fail}};
+use llmlang_native::{{{allocate} as allocate, {release} as release, {fail} as fail,
+                     {pop_on_exit} as pop_on_exit}};
 
 const SIZE: usize = 15187;
 static ALLOCS: AtomicUsize = AtomicUsize::new(0);
@@ -110,6 +126,11 @@ fn main() {{
     assert!(fail(SIZE).is_none());
     assert_eq!(ALLOCS.load(SeqCst), 2);
     assert_eq!(RELEASES.load(SeqCst), 2);
+    let popped = pop_on_exit(SIZE).expect("popped allocation");
+    assert_eq!(ALLOCS.load(SeqCst), 4);
+    assert_eq!(RELEASES.load(SeqCst), 3);
+    drop(popped);
+    assert_eq!(RELEASES.load(SeqCst), 4);
     REFUSE.store(true, SeqCst);
     assert!(allocate(SIZE).is_none());
     assert_eq!(ALLOCS.load(SeqCst), RELEASES.load(SeqCst));
@@ -169,3 +190,52 @@ def check_byte_allocation(client, storage):
         "snapshot_id": allocator["snapshot_id"], "target": "linux-x86_64",
     })
     check_deallocation(library["artifact"], library["exports"])
+
+
+    typed_setup = """
+    let mut values: Allocation<ByteAllocation> = match byte_allocator::allocate_values(1) {
+        Some(value) => value, None => return 2,
+    };
+"""
+    positive = build(client, "typed_allocation_probe", allocator, storage, typed_setup + """
+    if allocation::capacity(&values) != 1 || allocation::len(&values) != 0 ||
+        slice::len(allocation::prefix(&values)) != 0 { return 3; }
+    allocation::bytes_mut(&mut owner)[0] = 37u8;
+    if let Err(_) = allocation::push(&mut values, owner) { return 4; }
+    let mut extra = match byte_allocator::allocate(2) {
+        Some(value) => value, None => return 5,
+    };
+    allocation::bytes_mut(&mut extra)[0] = 81u8;
+    let mut extra = match allocation::push(&mut values, extra) {
+        Ok(()) => return 6, Err(value) => value,
+    };
+    if allocation::bytes_mut(&mut extra) != &[81u8, 0u8] ||
+        allocation::len(&values) != 1 ||
+        slice::len(allocation::prefix(&values)) != 1 { return 7; }
+    let mut popped = match allocation::pop(&mut values) {
+        Some(value) => value, None => return 8,
+    };
+    if allocation::bytes_mut(&mut popped) != &[37u8, 0u8, 0u8] ||
+        allocation::len(&values) != 0 ||
+        slice::len(allocation::prefix(&values)) != 0 { return 9; }
+    if let Some(_) = allocation::pop(&mut values) { return 10; }
+    if let Some(_) = byte_allocator::allocate_values(18446744073709551615) { return 11; }
+    0
+""")
+    subprocess.run([positive["artifact"]], check=True, timeout=10)
+
+    for name, body, code in (
+        ("typed_allocation_reuse_moved_value", """
+    let _ = allocation::push(&mut values, owner);
+    allocation::bytes_mut(&mut owner)[0] = 99u8;
+    0
+""", "E0382"),
+        ("typed_allocation_mutate_borrowed_prefix", """
+    let view = allocation::prefix(&values);
+    let _ = allocation::push(&mut values, owner);
+    if slice::len(view) != 0 { return 3; }
+    0
+""", "E0502"),
+    ):
+        error = build(client, name, allocator, storage, typed_setup + body, succeeds=False)
+        assert error["code"] == "BuildFailed" and code in error["message"], error
