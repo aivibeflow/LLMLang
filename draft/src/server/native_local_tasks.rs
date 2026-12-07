@@ -528,22 +528,27 @@ mod __llmlang_local_tasks {
         }
     }
 
-    pub async fn task_completion_wait(completion: &TaskCompletion) {
+    async fn wait_for_completion(completion: &TaskCompletion, timeout_ms: Option<u32>) -> bool {
+        task_cancel_checkpoint().await;
         let mut wait = CompletionWait {
             completion,
             registration: None,
-            deadline: None,
+            deadline: timeout_ms.map(TaskDeadline::after),
         };
-        poll_fn(|context| wait.poll(context, Instant::now)).await;
+        let ready = poll_fn(|context| wait.poll(context, Instant::now)).await;
+        drop(wait);
+        // The target may have settled while a cancellation request arrived
+        // on the waiter's executor. Check the waiter before returning either outcome.
+        task_cancel_checkpoint().await;
+        ready
+    }
+
+    pub async fn task_completion_wait(completion: &TaskCompletion) {
+        wait_for_completion(completion, None).await;
     }
 
     pub async fn task_completion_wait_for(completion: &TaskCompletion, timeout_ms: u32) -> bool {
-        let mut wait = CompletionWait {
-            completion,
-            registration: None,
-            deadline: Some(TaskDeadline::after(timeout_ms)),
-        };
-        poll_fn(|context| wait.poll(context, Instant::now)).await
+        wait_for_completion(completion, Some(timeout_ms)).await
     }
 
     pub async fn task_completion_wait_yield_for(completion: &TaskCompletion, timeout_ms: u32) -> bool {
