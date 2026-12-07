@@ -4,6 +4,28 @@ use super::*;
 
 mod unsigned;
 
+const ARCHIVED_SYSCALL_COPY: &str = include_str!("upgrade/syscall_copy.llm");
+
+pub(super) fn archived_syscall_copy_uses_storage(version: &str, body: &str) -> bool {
+    matches!(version,
+        llmlang_spg::LANGUAGE_VERSION | llmlang_spg::SMALL_FLOAT_LANGUAGE_VERSION
+        | llmlang_spg::UNSIGNED_LANGUAGE_VERSION
+    ) && body == ARCHIVED_SYSCALL_COPY.trim_end()
+}
+
+fn restore_archived_syscall_copy(implementation: &str, body: &str) -> Option<&'static str> {
+    let digest = match implementation {
+        "sha256:8442149bb4e8bd39550e33fda538939f41e525c0c8765982efa2dfaec1aa71db" =>
+            "8178733d692d7ada23cbb8f0a9206110200f7e61e4fdae0ff44d04e4b968c14a",
+        "860c60eba591de6867b15a6f828664453b5779ae10ae234d08ab09254d6ef5bf" =>
+            "89d9acdc33d1e9821e4aa693d76966208533f3b9e9bdfe5fbd4df6a339919f17",
+        _ => return None,
+    };
+    (format!("{:x}", Sha256::digest(body.as_bytes())) == digest)
+        .then(|| ARCHIVED_SYSCALL_COPY.trim_end())
+}
+
+
 // Legacy state may store a snapshot ID in a dependency field. Resolve it
 // only while converting an offline copy, then persist the selected version.
 fn legacy_dependency_id(server: &Server, name: &str, pin: &str) -> Result<String> {
@@ -243,14 +265,14 @@ fn convert_implementation_ids(
         }
         let archived_tcp = unsigned::rewrite_archived_tcp_echo(&old, source.clone());
         let moved_tcp = archived_tcp != source;
-        let source = archived_tcp;
-        row["canonical_body"] = json!(source);
+        let archived_copy = restore_archived_syscall_copy(&old, original.as_str().unwrap());
+        row["canonical_body"] = json!(archived_copy.unwrap_or(&archived_tcp));
         let signature = package.function_signature(&row).map_err(validation)?;
         let contract = row["provided_contract_hash"]
             .as_str()
             .ok_or_else(|| validation("missing legacy provided contract"))?;
         let target = llmlang_spg::target_scope(&row).map_err(validation)?;
-        let hash = if moved_tcp {
+        let hash = if moved_tcp || archived_copy.is_some() {
             native::implementation_identity(&program.name, &package, &row, &catalogs.interfaces[&old])?
         } else if old
             == changes::function_identity(&signature.typed, &original, contract, target)?
@@ -570,7 +592,11 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
         )?;
         row["provided_contract_hash"] = json!(contract);
         let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing legacy function body"))?;
-        row["canonical_body"] = json!(unsigned::rewrite_archived_tcp_echo(&old, source.to_owned()));
+        row["canonical_body"] = if let Some(copy) = restore_archived_syscall_copy(&old, source) {
+            json!(copy)
+        } else {
+            json!(unsigned::rewrite_archived_tcp_echo(&old, source.to_owned()))
+        };
         let hash =
             native::implementation_identity(&program.name, &combined, &row, &catalogs.interfaces[&old])?;
         row["impl_hash"] = json!(hash);

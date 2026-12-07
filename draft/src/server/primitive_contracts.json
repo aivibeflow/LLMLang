@@ -466,21 +466,6 @@
       ],
       "effects": []
     },
-    "37f5646ddf7a24fc50bfb8e7f984c5484745b6b32d803a41c3ec3e8e32021812": {
-      "primitive": "builtin__cstring_from_bytes",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "nul_terminated_copy",
-          "parameter": "bytes",
-          "reject_interior_nul": true
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
-    },
     "39709cd8d46ac2605e9f29972abd6276e11bcc6c66206ad156f4b30eeae20f6f": {
       "primitive": "builtin__abs_f16",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -724,21 +709,6 @@
         }
       ],
       "effects": []
-    },
-    "4f0ff137742f813e3866db7a1f2096d716178683c3e211df89a089978116db9c": {
-      "primitive": "builtin__cstring_from_bytes",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "nul_terminated_copy",
-          "parameter": "bytes",
-          "reject_interior_nul": true
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
     },
     "525870b94a558279e6dc534ef7c02618b314ffb8aacb09ce9561fcc52c40cd2b": {
       "primitive": "builtin__sqrt_f32",
@@ -2371,21 +2341,6 @@
         }
       ],
       "effects": []
-    },
-    "f44d5ffa88ee683aa88bf430ad0ce0ecbeddffdb8c2e26f25fbb10f83bdfc8df": {
-      "primitive": "builtin__cstring_from_bytes",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "nul_terminated_copy",
-          "parameter": "bytes",
-          "reject_interior_nul": true
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
     },
     "fa662ec25e164ed2f0b1b5bfcb62f867121ea7a983980789aa011b0ace53c3cd": {
       "primitive": "builtin__from_f64_f16",

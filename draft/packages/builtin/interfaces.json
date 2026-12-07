@@ -1,6 +1,5 @@
 [
 {"interfaceHash":"031f5ce6ed07b751111ea9c65d1b2d45544c749f75b9e909101223ac04696fd0","name":"builtin.to_f16_f80","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
-{"interfaceHash":"03d85aad9d8497b30042d3bbdf0d4b3ab46926d998ea7ea4488633207b94c9b4","name":"builtin.cstring_from_bytes","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"0ae234ce284dce81d19291f5558951bb1b4b95f2da1ab61369b990634ee5ff2d","name":"builtin.to_u32_f80","publicContractHash":"7eabd1d1d34232fb0d82bc30a0bd6e983987c4c8c2ccea61afc93cde54890d19"},
 {"interfaceHash":"128aaf3adf1b57d738e5cc37cd00f66cb51f41248d7261428541af981a088205","name":"builtin.try_to_i8_f80","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"148db29ef6e59217115b6b757d5101e5800420780d5ecbd83ab94ffa46db3246","name":"builtin.trunc_f80","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},

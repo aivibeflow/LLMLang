@@ -10,11 +10,11 @@ from mcp_e2e import apply_request, local, scope, server
 PACKAGES = Path(__file__).resolve().parents[3] / "packages"
 
 BODY = """{
-    match builtin::cstring_from_bytes(b"a\\0b") {
+    match stdlib::cstring_from_bytes(b"a\\0b") {
         Ok(_) => return 1,
         Err(_) => (),
     }
-    let path = match builtin::cstring_from_bytes(&args[0]) {
+    let path = match stdlib::cstring_from_bytes(&args[0]) {
         Ok(value) => value,
         Err(_) => return 2,
     };
@@ -29,29 +29,31 @@ BODY = """{
     let mut storage = [0x55u8; 8];
     let count = {
         let bytes = &mut storage[1..7];
-        let length = builtin::len(bytes);
+        let length = slice::len(bytes);
         unsafe { syscalls::read(fd, bytes, length) }
     };
     if count != 6 || storage[0] != 0x55u8 || storage[7] != 0x55u8 { return 5; }
     if unsafe { syscalls::close(fd) } != 0 { return 6; }
     let bytes = &storage[1..7];
-    if unsafe { syscalls::write(1u32, bytes, builtin::len(bytes)) } != count {
+    if unsafe { syscalls::write(1u32, bytes, slice::len(bytes)) } != count {
         return 7;
     }
     0
 }"""
 
 
-def check_syscall_file_abi(executable, root, edition="2.5.8.1.1"):
+def check_syscall_file_abi(executable, root, edition="2.5.8.1.1", packages=PACKAGES):
+    dependencies = ("builtin", "syscalls", "stdlib")
     with server(executable, root / "syscall-file-abi") as client:
         operations = [
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
         ]
-        for name in ("builtin", "syscalls"):
-            dependency = client.call("import_package", {"path": str(PACKAGES / name)})
-            operations.append({"op": "pin_dependency", "name": name, "version": dependency["version"],
-                               "expected_version": None})
+        for name in dependencies:
+            dependency = client.call("import_package", {"path": str(packages / name)})
+            if name != "builtin":
+                operations.append({"op": "pin_dependency", "name": name, "version": dependency["version"],
+                                   "expected_version": None})
         operations.extend([
             {"op": "put_function", "id": "main", "signature": "(args: LaunchArgs) -> ExitStatus",
              "canonical_body": BODY, "provided_contract": local("plain")},
@@ -67,8 +69,8 @@ def check_syscall_file_abi(executable, root, edition="2.5.8.1.1"):
     with open(path, "wb") as target:
         target.write(payload)
     with server(executable, root / "syscall-file-abi-reload") as client:
-        for name in ("builtin", "syscalls"):
-            client.call("import_package", {"path": str(PACKAGES / name)})
+        for name in dependencies:
+            client.call("import_package", {"path": str(packages / name)})
         reloaded = client.call("import_package", {"path": snapshot["package_path"]})
         assert reloaded["snapshot_id"] == snapshot["snapshot_id"]
         for optimize in (False, True):

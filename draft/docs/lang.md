@@ -414,6 +414,13 @@ It models an initialized prefix in an existing writable slice.
 Allocating storage and tracking which bytes may safely be read through
 a future owned buffer require separate contracts.
 
+For `(bytes: ByteSlice, needle: U8) -> Option<Usize>`,
+`first_byte(bytes, needle)` checks that the result is the index of the
+first matching byte or `None` if no element matches. This profile uses
+the same bounds and traversal checks as `first_observation` and checks
+the comparison against the supplied byte. A C-string builder can use
+the verified function with a zero needle to obtain the first NUL index.
+
 In the hosted byte allocation profile, `allocation::try_bytes(capacity)`
 returns `Some(ByteAllocation)` with exactly that many zeroed bytes, or
 `None` if the capacity is unrepresentable or the host allocator refuses
@@ -461,6 +468,23 @@ with a custom Rust `Copy` type.
 `stdlib::push_value(output, value)` reserves one additional slot and
 moves the supplied value to the tail of the vector. This operation
 works with affine elements and does not require `Clone`.
+
+The callable-effects profile supports `slice::as_c_str(bytes)` on a shared
+byte slice. It returns `Some` with a borrowed C-string view when the slice
+ends in one NUL byte and contains no earlier NUL. Otherwise it returns
+`None`. This check does not allocate or require UTF-8. A native syscall
+with a C-string operand can borrow the view for the duration of the call.
+The view keeps its source storage borrowed through the last use.
+
+Hosted packages preserving the legacy `CStringResult` can prepare an
+`Allocation<U8>` and transfer it with `c_string::from_terminated(owner)`.
+This operation verifies the terminal NUL and consumes the buffer. A package
+that finds an embedded NUL can return
+`c_string::nul_error(owner, first_nul)` with the original input bytes.
+The latter checks the index and preserves the byte sequence in the Rust ABI
+error. Invalid buffers or indices violate the conversion requirements and
+cause a panic. `allocation::values(capacity)` uses the host's default
+allocation failure behavior for callers retaining legacy fatal OOM semantics.
 
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.

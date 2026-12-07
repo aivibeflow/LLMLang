@@ -49,14 +49,14 @@ verified contract gives `Some(result)` for a representable result and
 `stdlib::unsigned_abs(value)` returns the unsigned magnitude of any `I64`.
 The verified `U64` result includes the magnitude of the minimum `I64`.
 
-Version `0.9.21` includes the synchronous file and standard-stream backend for hosted
+Version `0.9.22` includes the synchronous file and standard-stream backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the
 [syscalls](../syscalls/README.md) package, and translates raw results to the
 portable types.
-[builtin 0.4.15](../builtin/README.md) ·
-[syscalls v6.12-22](../syscalls/README.md)
+[builtin 0.4.16](../builtin/README.md) ·
+[syscalls v6.12-23](../syscalls/README.md)
 
 ## Sequence traversal
 
@@ -120,3 +120,7 @@ The `filters_in_order(value, predicate)` contract checks the ordered
 observations of each pull, including which items invoke the predicate
 and where the output iterator stops. The checked body preserves each
 effect of a stateful predicate by calling it once per inspected item.
+
+`stdlib::cstring_from_bytes(bytes)` copies arbitrary bytes and appends the C
+terminator, or returns the owned input copy with the index of the first
+embedded NUL. The checked byte search is also available as `stdlib::first_byte`.

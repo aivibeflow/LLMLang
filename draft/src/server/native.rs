@@ -299,7 +299,15 @@ fn registered_thread_operation(name: &str) -> Option<(&'static str, bool)> {
     }
 }
 
-fn allocation_operation(name: &str) -> Option<(&'static str, usize)> {
+fn archived_copy_storage(version: &str, source: &str, catalog: &Catalog) -> bool {
+    super::upgrade::archived_syscall_copy_uses_storage(version, source)
+        && ["allocation::values", "allocation::push", "c_string::from_terminated", SLICE_LEN]
+            .into_iter().all(|operation| collection_operation_is_intrinsic(
+                operation, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, catalog,
+            ))
+}
+
+fn hosted_storage_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
         "allocation::try_bytes" => Some(("llmlang_allocate_bytes", 1)),
         "allocation::bytes_mut" => Some(("llmlang_allocation_bytes_mut", 1)),
@@ -311,6 +319,8 @@ fn allocation_operation(name: &str) -> Option<(&'static str, usize)> {
         "allocation::capacity" => Some(("llmlang_allocation_capacity", 1)),
         "allocation::prefix" => Some(("llmlang_allocation_prefix", 1)),
         "allocation::into_values" => Some(("llmlang_allocation_into_values", 1)),
+        "c_string::from_terminated" => Some(("llmlang_c_string_from_terminated", 1)),
+        "c_string::nul_error" => Some(("llmlang_c_string_nul_error", 2)),
         _ => None,
     }
 }
@@ -361,6 +371,7 @@ pub(super) const VECTOR_PUSH: &str = "vector::push";
 fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
         SLICE_LEN => Some(("len", 1)),
+        "slice::as_c_str" => Some(("as_c_str", 1)),
         "slice::split_at_mut" => Some(("split_at_mut_checked", 2)),
         SLICE_SPLIT_FIRST_MUT => Some(("split_first_mut", 1)),
         OPTION_TAKE => Some(("take", 1)),
@@ -418,6 +429,7 @@ struct SourceCalls<'a> {
     safe_direct: BTreeSet<ResolvedCall>,
     callable_kind: llmlang_spg::CallableKind,
     error: Option<ServerError>,
+    archived_copy_storage: bool,
     language_version: &'a str,
     package: Option<&'a Package>,
     constant_package: Option<&'a Package>,
@@ -787,7 +799,12 @@ impl VisitMut for SourceCalls<'_> {
             {
                 return;
             }
-            match allocation_type(self.language_version, &spelling) {
+            let storage_version = if self.archived_copy_storage {
+                llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            } else {
+                self.language_version
+            };
+            match allocation_type(storage_version, &spelling) {
                 Ok(Some(_)) => return,
                 Ok(None) => {}
                 Err(error) => {
@@ -1082,9 +1099,11 @@ impl VisitMut for SourceCalls<'_> {
                     self.error.get_or_insert_with(|| validation(message));
                 }
             } else if let Some(arity) = collection_operation(&name).map(|(_, arity)| arity)
-                .or_else(|| allocation_operation(&name).map(|(_, arity)| arity))
+                .or_else(|| hosted_storage_operation(&name).map(|(_, arity)| arity))
                 .filter(|_| self.catalog.is_some_and(|catalog| {
                     collection_operation_is_intrinsic(&name, self.language_version, catalog)
+                        || self.archived_copy_storage
+                            && (name == SLICE_LEN || hosted_storage_operation(&name).is_some())
                 }))
             {
                 if call.args.len() != arity {
@@ -1342,6 +1361,7 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &'a
         .ok_or_else(|| invalid("native implementation requires plain source"))?;
     let signature = package.function_signature(row).map_err(validation)?;
     let mut calls = SourceCalls {
+        archived_copy_storage: archived_copy_storage(&package.manifest.language_version, source, catalog),
         callable_parameters: callable_parameters(&signature.typed),
         catalog: Some(catalog),
         language_version: &package.manifest.language_version,
@@ -1840,6 +1860,7 @@ struct Lower<'a> {
     calls: &'a BTreeMap<String, Call>,
     used: BTreeSet<String>,
     requirements: &'a mut RuntimeRequirements,
+    archived_copy_storage: bool,
     language_version: &'a str,
     package: &'a Package,
     receiver: Option<syn::Ident>,
@@ -1854,6 +1875,15 @@ impl Lower<'_> {
         if self.error.is_none() {
             self.error = Some(invalid(message));
         }
+    }
+
+    fn syscall_c_string_borrow(kind: &str, arg: &Expr) -> bool {
+        matches!(kind, "CString" | "Nullable<CString>")
+            && !matches!(arg, Expr::Path(path) if path.path.is_ident("null"))
+            // An explicit C ABI pointer forwards unchanged, leaving EFAULT
+            // handling to the kernel instead of dereferencing the argument.
+            && !matches!(arg, Expr::Cast(cast) if matches!(cast.ty.as_ref(), Type::Ptr(_)))
+            && !matches!(arg, Expr::MethodCall(call) if call.method == "as_ptr")
     }
 
     fn word(&mut self, kind: &str, arg: &Expr) -> Expr {
@@ -1871,15 +1901,8 @@ impl Lower<'_> {
                 parse_quote!((#arg) as usize)
             }
             "CString" => {
-                // A C ABI adapter can forward an explicit raw pointer without reading
-                // the path. The kernel retains responsibility for reporting EFAULT.
-                let address = matches!(arg, Expr::Cast(cast) if matches!(cast.ty.as_ref(), Type::Ptr(_)))
-                    || matches!(arg, Expr::MethodCall(call) if call.method == "as_ptr");
-                if address {
-                    parse_quote!((#arg) as usize)
-                } else {
-                    parse_quote!((#arg).as_ptr() as usize)
-                }
+                debug_assert!(!Self::syscall_c_string_borrow(kind, arg));
+                parse_quote!((#arg) as usize)
             }
             kind if kind.starts_with("MutPtr<") || kind.starts_with("WriteBuffer<") => {
                 // Keep the exclusive reborrow writable until the ABI boundary.
@@ -1947,7 +1970,12 @@ impl VisitMut for Lower<'_> {
     fn visit_type_mut(&mut self, kind: &mut Type) {
         if let Type::Path(_) = kind {
             let spelling = kind.to_token_stream().to_string().replace(' ', "");
-            match allocation_type(self.language_version, &spelling) {
+            let storage_version = if self.archived_copy_storage {
+                llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            } else {
+                self.language_version
+            };
+            match allocation_type(storage_version, &spelling) {
                 Ok(Some(allocation)) => {
                     self.requirements.requires_std = true;
                     *kind = allocation;
@@ -2167,8 +2195,8 @@ impl VisitMut for Lower<'_> {
             *expr = parse_quote!(__llmlang_pthread::#operation(#operand));
             return;
         }
-        if let Some((operation, arity)) = allocation_operation(&name).filter(|_| {
-            self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        if let Some((operation, arity)) = hosted_storage_operation(&name).filter(|_| {
+            (self.archived_copy_storage || self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION)
                 && !self.calls.contains_key(&name)
         }) {
             if call.args.len() != arity {
@@ -2182,7 +2210,8 @@ impl VisitMut for Lower<'_> {
             return;
         }
         if let Some((method, arity)) = collection_operation(&name).filter(|_| {
-            collection_operation_supported(&name, self.language_version)
+            (collection_operation_supported(&name, self.language_version)
+                || (self.archived_copy_storage && name == SLICE_LEN))
                 && !self.calls.contains_key(&name)
         }) {
             if call.args.len() != arity {
@@ -2192,6 +2221,9 @@ impl VisitMut for Lower<'_> {
             if name == SLICE_LEN {
                 let sequence = &call.args[0];
                 *expr = parse_quote!(<[_]>::len(&(#sequence)[..]));
+            } else if name == "slice::as_c_str" {
+                let bytes = &call.args[0];
+                *expr = parse_quote!(core::ffi::CStr::from_bytes_with_nul(#bytes).ok());
             } else if name == ITERATOR_FROM_FN {
                 let pull = &call.args[0];
                 *expr = parse_quote!(core::iter::from_fn(#pull));
@@ -2348,14 +2380,36 @@ impl VisitMut for Lower<'_> {
                     }
                 }
             }
-            let words: Vec<_> = native
-                .types
-                .iter()
-                .zip(&call.args)
-                .map(|(kind, arg)| self.word(kind, arg))
-                .collect();
+            let mut retain_c_string = false;
+            let mut operands = Vec::new();
+            let mut parameters = Vec::new();
+            let mut words = Vec::new();
+            for (index, (kind, arg)) in native.types.iter().zip(&call.args).enumerate() {
+                let parameter = format_ident!("__llmlang_syscall_arg_{index}");
+                parameters.push(parameter.clone());
+                // Keep a checked C-string operand borrowed while later operands
+                // are evaluated. Convert the borrow to an address at the call.
+                if Self::syscall_c_string_borrow(kind, arg) {
+                    retain_c_string = true;
+                    operands.push(parse_quote!(&(#arg)));
+                    words.push(quote! {
+                        core::convert::AsRef::<core::ffi::CStr>::as_ref(#parameter).as_ptr() as usize
+                    });
+                } else {
+                    operands.push(self.word(kind, arg));
+                    words.push(quote!(#parameter));
+                }
+            }
             let func = native.symbol();
-            *expr = parse_quote!(unsafe { #func(#(#words),*) });
+            *expr = if retain_c_string {
+                parse_quote! {
+                    match (#(#operands,)*) {
+                        (#(#parameters,)*) => unsafe { #func(#(#words),*) }
+                    }
+                }
+            } else {
+                parse_quote!(unsafe { #func(#(#operands),*) })
+            };
             return;
         }
         if let Some(operation) = name.strip_prefix(builtin::PREFIX).and_then(source_operation) {
@@ -2452,10 +2506,13 @@ fn lower_body(
         }), BTreeSet::new()));
     }
     let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
-    let mut body = prepared_body(package, row, &bindings.interfaces[row["impl_hash"].as_str().unwrap()])?;
+    let catalog = &bindings.interfaces[row["impl_hash"].as_str().unwrap()];
+    let mut body = prepared_body(package, row, catalog)?;
+    let source = row["canonical_body"].as_str().expect("native implementation requires plain source");
     let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
     let mut lower = Lower {
         calls: &calls,
+        archived_copy_storage: archived_copy_storage(&package.manifest.language_version, source, catalog),
         used: BTreeSet::new(),
         requirements,
         language_version: &package.manifest.language_version,
@@ -2861,6 +2918,9 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
     match (kind.as_str(), parameter) {
         (Some("Bool"), _) => Ok(parse_quote!(bool)),
         (Some("Usize"), _) => Ok(parse_quote!(Usize)),
+        (Some("Option<Usize>"), false) if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
+            Ok(parse_quote!(Option<Usize>))
+        }
         (Some("AbiResult"), _) => Ok(parse_quote!(AbiResult)),
         (Some("ByteSlice"), true) => Ok(parse_quote!(&[u8])),
         (Some("ByteVec"), false) => Ok(parse_quote!(Vec<u8>)),
@@ -3568,6 +3628,28 @@ mod tests {
                 .as_deref(),
             Some("builtin__trap"),
         );
+    }
+
+    #[test]
+    fn archived_storage_requires_the_exact_body_and_unshadowed_operations() {
+        let version = llmlang_spg::LANGUAGE_VERSION;
+        let source = include_str!("upgrade/syscall_copy.llm").trim_end();
+        let mut catalog = Catalog::new();
+        assert!(archived_copy_storage(version, source, &catalog));
+        assert!(!archived_copy_storage(version, &source.replace("0u8)", "1u8)"), &catalog));
+        assert!(!archived_copy_storage(llmlang_spg::F80_LANGUAGE_VERSION, source, &catalog));
+        catalog.insert("shadowed".into(), InterfaceBinding {
+            associated: false,
+            pin: InterfacePin {
+                name: "allocation.push".into(),
+                version_hash: String::new(),
+                interface_hash: String::new(),
+                required_contract_hash: String::new(),
+            },
+            version: String::new(),
+            implementations: BTreeMap::new(),
+        });
+        assert!(!archived_copy_storage(version, source, &catalog));
     }
 
     #[test]

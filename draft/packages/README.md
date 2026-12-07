@@ -6,12 +6,12 @@ Runnable examples are in [draft/examples](../examples/README.md).
 
 | Package | Version | Dependency |
 | --- | --- | --- |
-| [builtin](builtin/README.md) | `0.4.15` | |
-| [libc](libc/README.md) | `2.5.8.1.1-io.32` | `builtin` `0.4.15`, `syscalls` `v6.12-22` |
-| [libm](libm/README.md) | `0.6.15` | `builtin` `0.4.15` |
+| [builtin](builtin/README.md) | `0.4.16` | |
+| [libc](libc/README.md) | `2.5.8.1.1-io.33` | `builtin` `0.4.16`, `syscalls` `v6.12-23` |
+| [libm](libm/README.md) | `0.6.16` | `builtin` `0.4.16` |
 | [linux_net](linux_net/README.md) | `0.1.2` | |
-| [syscalls](syscalls/README.md) | `v6.12-22` | `builtin` `0.4.15` |
-| [stdlib](stdlib/README.md) | `0.9.21` | `builtin` `0.4.15`, `syscalls` `v6.12-22` |
+| [syscalls](syscalls/README.md) | `v6.12-23` | `builtin` `0.4.16` |
+| [stdlib](stdlib/README.md) | `0.9.22` | `builtin` `0.4.16`, `syscalls` `v6.12-23` |
 
 Import dependencies before their consumers. Follow the
 [MCP bootstrap guide](../docs/bootstrap.md) for the import steps.
