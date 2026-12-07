@@ -817,7 +817,9 @@ def check_libm(client, directory, qemu=None):
                 for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2")}
     conversions.update(("to_f64_f16", "to_f64_e5m2", "to_f64_e4m3fn", "from_f64_e5m2", "from_f64_e4m3fn"))
     conversions.update(f"from_{kind}_f80" for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2"))
-    names.update(classification | conversions)
+    integer_widenings = {f"from_{family}{width}_f80"
+                         for family in ("i", "u") for width in (8, 16, 32, 64)}
+    names.update(classification | conversions | integer_widenings)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
             for operation in ("splat", "load", "store", "add_wrap")}
@@ -831,6 +833,7 @@ def check_libm(client, directory, qemu=None):
         assert exports[f"libm.{alias}"] == exports[f"libm.{operation}"]
     primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
     moved = classification | conversions | bitcasts | {"sqrt_e4m3fn", "sqrt_e5m2", "copysign_f80"}
+    moved.update(integer_widenings)
     moved.update(f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80"))
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
