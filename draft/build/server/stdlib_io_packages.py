@@ -1,6 +1,8 @@
 """Publish the Linux x86-64 stdlib.io package over the merged syscalls package."""
 
 import argparse
+
+from decimal_package import stdlib_decimal_declarations
 import json
 from pathlib import Path
 
@@ -326,6 +328,17 @@ EXTEND_FROM_SLICE_BODY = """{
 }"""
 
 
+OWN_TEXT_BODY = """{
+    let bytes = text::bytes(value);
+    let mut owner: Allocation<U8> = allocation::values(slice::len(bytes));
+    if !stdlib::append_bytes(&mut owner, bytes) { builtin::trap(); }
+    match allocation::into_utf8(owner) {
+        Ok(text) => text,
+        Err(_) => builtin::trap(),
+    }
+}"""
+
+
 def extend_from_slice_declarations(body=EXTEND_FROM_SLICE_BODY):
     contract = {"local": "extend_from_slice_contract"}
     return [
@@ -361,6 +374,43 @@ def push_value_declarations(body=PUSH_VALUE_BODY):
         {"op": "bind", "interface": {"local": "push_value_api"},
          "implementation": {"local": "push_value"}, "expected_implementation": None},
     ]
+
+
+APPEND_TEXT_BODY = """{
+    let bytes = text::bytes(other);
+    let mut owner = text::take_bytes(value);
+    allocation::reserve(&mut owner, slice::len(bytes));
+    if !stdlib::append_bytes(&mut owner, bytes) { builtin::trap(); }
+    *value = match allocation::into_utf8(owner) {
+        Ok(text) => text,
+        Err(_) => builtin::trap(),
+    };
+}"""
+
+
+PUSH_CHAR_BODY = """{
+    let mut buffer = [0u8; 4];
+    let encoded = text::encode_scalar(other, &mut buffer);
+    stdlib::push_str(value, encoded);
+}"""
+
+
+def text_declarations(*, owned=OWN_TEXT_BODY, appended=APPEND_TEXT_BODY, pushed=PUSH_CHAR_BODY):
+    for name, signature, body, predicate in (
+        ("to_owned", "(value: Utf8) -> Text", owned, "owns_utf8_copy(value)"),
+        ("push_str", '(value: "&mut Text", other: Utf8) -> Unit', appended, "appends_utf8(value, other)"),
+        ("push_char", '(value: "&mut Text", other: Char) -> Unit', pushed, "appends_utf8_scalar(value, other)"),
+    ):
+        contract = {"local": name + "_contract"}
+        yield {"op": "put_contract", "id": name + "_contract", "rules": [
+            {"kind": "ensures", "predicate": predicate},
+        ]}
+        yield {"op": "put_function", "id": name, "signature": signature,
+               "canonical_body": body, "provided_contract": contract}
+        yield {"op": "put_interface", "id": name + "_api", "name": "stdlib." + name,
+               "public_contract": contract}
+        yield {"op": "bind", "interface": {"local": name + "_api"},
+               "implementation": {"local": name}, "expected_implementation": None}
 
 
 NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
@@ -786,6 +836,8 @@ def operations():
         *to_vec_declarations(),
         *extend_from_slice_declarations(),
         *push_value_declarations(),
+        *text_declarations(),
+        *stdlib_decimal_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),
     ]

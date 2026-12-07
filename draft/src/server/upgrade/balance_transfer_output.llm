@@ -1,0 +1,26 @@
+    let (source_after, destination_after, ledger) = state;
+    let mut report = [0u8; 82];
+    let mut used: Usize = 0;
+    for &byte in outcome {
+        report[used] = byte;
+        used = used + 1;
+    }
+    for value in [source_after, destination_after, slice::len(ledger) as u64] {
+        let mut digits = [0u8; 20];
+        let mut start: Usize = 20;
+        let mut remaining = value;
+        loop {
+            start = start - 1;
+            digits[start] = b'0' + (remaining % 10u64) as u8;
+            remaining = remaining / 10u64;
+            if remaining == 0 { break; }
+        }
+        report[used] = b' ';
+        used = used + 1;
+        for &byte in &digits[start..] {
+            report[used] = byte;
+            used = used + 1;
+        }
+    }
+    report[used] = b'\n';
+    used = used + 1;

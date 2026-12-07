@@ -277,9 +277,13 @@ pub(super) fn slice_len_is_intrinsic(version: &str, catalog: &Catalog) -> bool {
 }
 
 fn collection_operation_supported(name: &str, version: &str) -> bool {
+    if name == FD_WRITE {
+        return matches!(version, llmlang_spg::LANGUAGE_VERSION | llmlang_spg::UNSIGNED_LANGUAGE_VERSION);
+    }
     version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         || version == llmlang_spg::UNSIGNED_LANGUAGE_VERSION
-            && matches!(name, VECTOR_NEW | VECTOR_RESERVE | VECTOR_PUSH)
+            && matches!(name, VECTOR_NEW | VECTOR_RESERVE | VECTOR_PUSH | SLICE_LEN)
+        || version == llmlang_spg::LANGUAGE_VERSION && name == SLICE_LEN
 }
 
 pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {
@@ -321,26 +325,42 @@ fn hosted_storage_operation(name: &str) -> Option<(&'static str, usize)> {
         "allocation::into_values" => Some(("llmlang_allocation_into_values", 1)),
         "c_string::from_terminated" => Some(("llmlang_c_string_from_terminated", 1)),
         "c_string::nul_error" => Some(("llmlang_c_string_nul_error", 2)),
+        "allocation::into_utf8" => Some(("llmlang_allocation_into_utf8", 1)),
+        "allocation::reserve" => Some(("llmlang_allocation_reserve", 2)),
+        "text::bytes" => Some(("llmlang_text_bytes", 1)),
+        "text::take_bytes" => Some(("llmlang_text_take_bytes", 1)),
+        "text::encode_scalar" => Some(("llmlang_text_encode_scalar", 2)),
         _ => None,
     }
 }
 
-fn uses_allocation_type(spelling: &str) -> bool {
-    spelling
-        .split(|character: char| !character.is_ascii_alphanumeric() && character != '_')
-        .any(|identifier| matches!(identifier, "Allocation" | "ByteAllocation"))
+fn uses_hosted_collection(kind: &Value) -> bool {
+    match kind {
+        Value::String(spelling) => spelling
+            .split(|character: char| !character.is_ascii_alphanumeric() && character != '_')
+            .any(|identifier| matches!(identifier, "Allocation" | "ByteAllocation" | "Text")),
+        Value::Array(values) => values.iter().any(uses_hosted_collection),
+        Value::Object(fields) => fields.values().any(uses_hosted_collection),
+        _ => false,
+    }
 }
 
-fn allocation_type(version: &str, spelling: &str) -> Result<Option<Type>> {
+fn hosted_collection_type(version: &str, spelling: &str) -> Result<Option<Type>> {
     if version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         return Ok(None);
     }
     if let Some(inner) = spelling.strip_prefix("&mut ") {
-        let inner = allocation_type(version, inner)?;
+        let inner = hosted_collection_type(version, inner)?;
         return Ok(inner.map(|kind| parse_quote!(&mut #kind)));
     }
     if spelling == "ByteAllocation" {
         return Ok(Some(parse_quote!(ByteAllocation)));
+    }
+    if spelling == "Char" {
+        return Ok(Some(parse_quote!(char)));
+    }
+    if spelling == "Text" {
+        return Ok(Some(parse_quote!(String)));
     }
     if let Some(element) = spelling
         .strip_prefix("Allocation<")
@@ -353,7 +373,7 @@ fn allocation_type(version: &str, spelling: &str) -> Result<Option<Type>> {
         .strip_prefix("Option<")
         .and_then(|kind| kind.strip_suffix('>'))
     {
-        let inner = allocation_type(version, inner)?;
+        let inner = hosted_collection_type(version, inner)?;
         return Ok(inner.map(|kind| parse_quote!(Option<#kind>)));
     }
     Ok(None)
@@ -364,6 +384,7 @@ pub(super) const SLICE_SPLIT_FIRST_MUT: &str = "slice::split_first_mut";
 pub(super) const OPTION_TAKE: &str = "option::take";
 pub(super) const ITERATOR_INTO_ITER: &str = "iterator::into_iter";
 pub(super) const VALUE_CLONE: &str = "value::clone";
+const FD_WRITE: &str = "fd::write";
 const VECTOR_NEW: &str = "vector::new";
 pub(super) const VECTOR_RESERVE: &str = "vector::reserve";
 pub(super) const VECTOR_PUSH: &str = "vector::push";
@@ -378,6 +399,7 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
         ITERATOR_FROM_FN => Some(("from_fn", 1)),
         ITERATOR_INTO_ITER => Some(("into_iter", 1)),
         VALUE_CLONE => Some(("clone", 1)),
+        FD_WRITE => Some(("write", 2)),
         VECTOR_NEW => Some(("new", 0)),
         VECTOR_RESERVE => Some(("reserve", 2)),
         VECTOR_PUSH => Some(("push", 2)),
@@ -804,7 +826,7 @@ impl VisitMut for SourceCalls<'_> {
             } else {
                 self.language_version
             };
-            match allocation_type(storage_version, &spelling) {
+            match hosted_collection_type(storage_version, &spelling) {
                 Ok(Some(_)) => return,
                 Ok(None) => {}
                 Err(error) => {
@@ -1975,7 +1997,7 @@ impl VisitMut for Lower<'_> {
             } else {
                 self.language_version
             };
-            match allocation_type(storage_version, &spelling) {
+            match hosted_collection_type(storage_version, &spelling) {
                 Ok(Some(allocation)) => {
                     self.requirements.requires_std = true;
                     *kind = allocation;
@@ -2236,6 +2258,10 @@ impl VisitMut for Lower<'_> {
             } else if name == VALUE_CLONE {
                 let value = &call.args[0];
                 *expr = parse_quote!(core::clone::Clone::clone(#value));
+            } else if name == FD_WRITE {
+                let args = &call.args;
+                self.requirements.builtins.insert(builtin::SYSCALL.into());
+                *expr = parse_quote!(llmlang_write_fd(#args));
             } else if matches!(name.as_str(), VECTOR_NEW | VECTOR_RESERVE | VECTOR_PUSH) {
                 self.requirements.requires_std = true;
                 let operation = format_ident!("{method}");
@@ -2890,7 +2916,7 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
         return Ok(parse_quote!(I32));
     }
     if let Some(spelling) = kind.as_str() {
-        if let Some(allocation) = allocation_type(version, spelling)? {
+        if let Some(allocation) = hosted_collection_type(version, spelling)? {
             return Ok(allocation);
         }
     }
@@ -3275,7 +3301,7 @@ pub(super) fn lower(
         };
         for kind in parameters.iter().map(|parameter| &parameter["type"]).chain([&signature["result"]]) {
             requirements.managed_regions |= kind.get("managed_region").is_some();
-            requirements.requires_std |= kind.as_str().is_some_and(uses_allocation_type);
+            requirements.requires_std |= uses_hosted_collection(kind);
         }
         requirements.requires_std |= requirements.managed_regions;
         let parameters = parameters

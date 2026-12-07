@@ -356,6 +356,18 @@ separators. The provider checks the total size before allocating. The
 hosted `allocation::values(capacity)` operation reserves storage or
 follows the target's allocation failure behavior.
 
+The `owns_utf8_copy(value)` predicate describes an owning copy of the
+bytes in an input `Utf8` borrow. The `appends_utf8(value, other)` predicate
+describes extension of an owned `Text` by a borrowed `Utf8` suffix.
+The proof checks the selected input bytes, result length, and preservation
+of the old prefix through the verified byte append. The hosted text
+boundary exposes bytes, transfers the backing allocation, and revalidates
+UTF-8 before publishing the owning result.
+The `appends_utf8_scalar(value, other)` predicate checks an exact
+Unicode scalar append. `text::encode_scalar` borrows a four-byte scratch
+array for the encoded view, which the verified text append consumes
+before the scratch array leaves scope.
+
 A generic function with one `MutSequence<T>` argument can return
 `Iterator<Exclusive<T>>`. The argument exclusively borrows the slice
 of an array, slice, or vector for the lifetime of the cursor and yielded
@@ -486,23 +498,54 @@ error. Invalid buffers or indices violate the conversion requirements and
 cause a panic. `allocation::values(capacity)` uses the host's default
 allocation failure behavior for callers retaining legacy fatal OOM semantics.
 
+`allocation::into_utf8(owner)` consumes an `Allocation<U8>` and
+validates its initialized prefix with the hosted UTF-8 validator.
+Success yields owned `Text` with the same bytes and backing reservation.
+Failure returns the original owner in `Err`, preserving its prefix and
+capacity. The borrow checker prevents either outcome from being reached
+while a borrow of the input is still live.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
+
+For an unsigned field in a `record_result` contract, a source cast
+between fixed-width unsigned types is checked against the destination
+range. The source width comes from a parameter, a suffixed literal,
+or an explicit cast in the operand. The checked arithmetic of the
+operand uses that source width. The contract still specifies the
+field's mathematical value.
+
+The [decimal package authoring example](../build/server/decimal_package.py)
+uses this proof for the 20 positional ASCII bytes of a `U64`, including
+leading zeroes. The ordinary formatter composes the checked digit
+record with a helper that writes its significant suffix. The helper
+uses the contract `writes_trimmed_record_suffix(dst, digits, 48)`.
+For a fixed record with one to twenty byte fields, the contract skips
+leading padding in declaration order, always keeping the last field.
+It writes the remaining fields right-aligned into the destination and
+returns the starting index. With insufficient space for the full
+record, the helper preserves the destination and returns its length.
+The verifier interprets the source guards, indexed writes, and bounded
+loops to check the suffix, destination frame, termination, and
+arithmetic and indexing bounds. For decimal zero this keeps one
+ASCII zero byte.
+
+The package constructs owned `Text` by copying the significant suffix
+into an allocation and transferring it with `allocation::into_utf8`.
+Native regression tests exercise this assembly and the hosted
+validator checks the UTF-8 at runtime.
 
 Compiler source operations use the `builtin::` namespace and resolve through an
 interface binding. Pass the value that the operation acts on as its
 first argument. Sequence and iterator operations are generic. For
 example, the canonical signature of `builtin.len` is
 `<T>(value: Sequence<T>) -> Usize`. The backend borrows the value when
-the operation requires it. A mutating operation such as
-`builtin::push(output, byte)` requires a mutable receiver.
+the operation requires it. Ordinary package operations such as
+`stdlib::push_value(output, byte)` take a mutable reference.
 
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
 | Array, slice, or vector | `len` measures the element count. |
-| Vector | `push` appends a byte to a byte vector. |
-| UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
-| Integer | `to_string` formats a `U64` in decimal. |
 | Float | Small formats have `to_f64_*` and `from_f64_*`. FP8 widens through `libm::to_f64_e4m3fn` and `libm::to_f64_e5m2`. The bit reinterpretation interfaces and the `to_f32_*` and `from_f32_*` conversions are in `libm`. |
 
 For an exact C record type, `size_of::<record::package::Type>()` returns its

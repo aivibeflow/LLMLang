@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 import shutil
@@ -46,6 +47,43 @@ def snapshot_id(program):
     return hashlib.sha256(encoded).hexdigest()
 
 
+BALANCE_CASES = (
+    ((), (2, b"", b"invalid input\n")),
+    ((b"30", b"11", b"5"), (0, b"committed 25 16 1\n", b"")),
+    ((b"5", b"0", b"5"), (0, b"committed 0 5 1\n", b"")),
+    ((b"0", b"11", b"5"), (1, b"insufficient funds 0 11 0\n", b"")),
+    ((b"30", b"18446744073709551615", b"5"), (1, b"balance overflow 30 18446744073709551615 0\n", b"")),
+    ((b"18446744073709551615", b"0", b"1"), (0, b"committed 18446744073709551614 1 1\n", b"")),
+    ((b"18446744073709551616", b"0", b"1"), (2, b"", b"invalid input\n")),
+    ((b"184467440737095516150", b"0", b"1"), (2, b"", b"invalid input\n")),
+    ((b"30", b"11", b"0"), (2, b"", b"invalid input\n")),
+    ((b"30", b"\xff", b"1"), (2, b"", b"invalid input\n")),
+)
+
+
+def balance_outcomes(executable):
+    outcomes = []
+    for args, expected in BALANCE_CASES:
+        result = subprocess.run([executable, *args], capture_output=True, timeout=10)
+        actual = (result.returncode, result.stdout, result.stderr)
+        assert actual == expected, (args, actual, expected)
+        outcomes.append(actual)
+    # The Rust launch runtime may reopen closed standard descriptors. Keep
+    # the descriptor open for reading to reliably exercise a write error.
+    with open(os.devnull, "rb") as readonly:
+        for fd, args in (
+            (1, (b"30", b"11", b"5")),
+            (1, (b"0", b"11", b"5")),
+            (2, ()),
+        ):
+            result = subprocess.run([executable, *args], capture_output=True, timeout=10,
+                                    preexec_fn=lambda: os.dup2(readonly.fileno(), fd))
+            actual = (result.returncode, result.stdout, result.stderr)
+            assert actual == (2, b"", b""), (fd, args, actual)
+            outcomes.append(actual)
+    return outcomes
+
+
 def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     old_release = f"v{old_format}"
     retired_write = {"error": "MissingImplementation", "message": "builtin__write_utf8 has been retired"}
@@ -59,6 +97,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     copy_name = "0005-syscall-copy"
     copy_fixture = fixtures / "examples" / copy_name
     archived_copy = (old_format == 8 or ui_era) and (copy_fixture / "package.json").is_file()
+    balance_name = "0010-balance-transfer"
+    balance = fixtures / "examples" / balance_name
+    archived_balance = (old_format == 8 or ui_era) and (balance / "package.json").is_file()
     with _connect_release([str(old), "--state-dir", str(state)]) as client:
         builtin = call(client, "import_package", {"path": str(builtin_path)})["snapshot_id"]
         snapshots["builtin"] = builtin
@@ -85,6 +126,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             snapshots[tcp_name] = call(client, "import_package", {"path": str(tcp_fixture)})["snapshot_id"]
         if archived_copy:
             snapshots[copy_name] = call(client, "import_package", {"path": str(copy_fixture)})["snapshot_id"]
+        if archived_balance:
+            snapshots[balance_name] = call(client, "import_package", {"path": str(balance)})["snapshot_id"]
+            assert snapshots[balance_name] == json.loads((balance / "package.json").read_text())["snapshot_id"]
         hello_path = fixtures / "examples/0001-hello-world"
         hello = call(client, "import_package", {"path": str(hello_path)})["snapshot_id"]
 
@@ -193,6 +237,12 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 0, b"LLMLang TCP echo\x00\xff\n", b"",
             ), tcp_before
 
+        if archived_balance:
+            before = call(client, "build_package", {
+                "snapshot_id": snapshots[balance_name], "target": "linux-x86_64",
+            })
+            balance_before = balance_outcomes(before["artifact"])
+
         request = {"version": "v12", "idempotency_key": "v12"}
         operation = call(client, "upgrade_server", request)
         assert operation["status"] == "running"
@@ -261,6 +311,16 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             assert (behavior.returncode, behavior.stdout, behavior.stderr) == (
                 tcp_before.returncode, tcp_before.stdout, tcp_before.stderr,
             ), behavior
+        if archived_balance:
+            identifier = mapped[snapshots[balance_name]]
+            body = next(row["canonical_body"] for row in current[identifier]["tables"]["functions"].values()
+                        if "invalid input" in row["canonical_body"])
+            assert "fd::write" in body and not any(op in body for op in (
+                "builtin::write", "builtin::checked_", "builtin::push", "builtin::to_string",
+                ".checked_", ".to_string()", ".push(",
+            )), body
+            result = call(client, "build_package", {"snapshot_id": identifier, "target": "linux-x86_64"})
+            assert balance_outcomes(result["artifact"]) == balance_before
         if ui_era:
             old_builtins = catalog["snapshots"][builtin]["tables"]["functions"]
             bitcasts = {implementation for implementation, row in old_builtins.items()
@@ -283,11 +343,11 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 old_tables = catalog["snapshots"][old_id]["tables"]
                 for table in ("function_signatures", "functions", "contracts", "contract_rules",
                               "interfaces", "bindings", "verification_obligations"):
-                    if name in {"0002-echo", "0003-calculator", "0008-syscall-tcp-echo", copy_name} and table == "verification_obligations":
+                    if name in {"0002-echo", "0003-calculator", "0008-syscall-tcp-echo", copy_name, balance_name} and table == "verification_obligations":
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -18 - len(float_wrappers)
+                        delta = -21 - len(float_wrappers)
                     elif table == "verification_obligations":
                         # The three F32 narrowings still call their F64 counterparts.
                         delta = 3 if name == "builtin" else 0
@@ -299,7 +359,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__filter(", "builtin__join(", "builtin__unsigned_abs",
                                "builtin__size_of", "builtin__sockaddr_in_loopback",
                                "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul", "builtin__sqrt_e5m2",
-                               "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(", "builtin__cstring_from_bytes")
+                               "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(", "builtin__cstring_from_bytes",
+                               "builtin__to_owned", "builtin__push_str", "builtin__to_string")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
@@ -317,7 +378,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 for row in migrated["tables"]["function_signatures"].values():
                     assert not any(f"UI{width}" in row["function_signature_content"]
                                    for width in (8, 16, 32, 64))
-                if name in {"0001-hello-world", tcp_name, copy_name}:
+                if name in {"0001-hello-world", tcp_name, copy_name, balance_name}:
                     continue
                 build = {"snapshot_id": mapped[old_id], "target": "linux-x86_64"}
                 if name == "builtin":

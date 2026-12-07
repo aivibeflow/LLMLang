@@ -72,7 +72,6 @@ pub(super) fn find_builtin(source: &str, matches: impl Fn(&str) -> bool) -> Resu
 enum Receiver {
     Value,
     Shared,
-    Mutable,
     Slice,
 }
 
@@ -86,14 +85,10 @@ pub(super) struct SourceOperation {
 }
 
 pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
-    use Receiver::{Mutable, Shared, Slice, Value};
+    use Receiver::{Shared, Slice, Value};
     let (target, receiver, arity, needs_std) = match name {
         "len" => ("<[_]>::len", Slice, 0, false),
         "is_empty" => ("<[_]>::is_empty", Slice, 0, false),
-        "push" => ("LlmlangPush::push", Mutable, 1, true),
-        "push_str" => ("String::push_str", Mutable, 1, true),
-        "to_owned" => ("llmlang_owned_text", Shared, 0, true),
-        "to_string" => ("llmlang_decimal", Value, 0, true),
         "is_ascii_digit" => ("u8::is_ascii_digit", Shared, 0, false),
         "and_then" => ("Option::and_then", Value, 1, false),
         "ok" => ("Result::ok", Value, 0, false),
@@ -186,7 +181,6 @@ impl SourceOperation {
         let receiver = match self.receiver {
             Receiver::Value => quote!(#receiver),
             Receiver::Shared => quote!(&(#receiver)),
-            Receiver::Mutable => quote!(&mut (#receiver)),
             Receiver::Slice => quote!(&(#receiver)[..]),
         };
         parse_quote!(#target(#receiver #(, #args)*))

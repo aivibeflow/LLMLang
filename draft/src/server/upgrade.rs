@@ -264,15 +264,18 @@ fn convert_implementation_ids(
             }
         }
         let archived_tcp = unsigned::rewrite_archived_tcp_echo(&old, source.clone());
-        let moved_tcp = archived_tcp != source;
-        let archived_copy = restore_archived_syscall_copy(&old, original.as_str().unwrap());
-        row["canonical_body"] = json!(archived_copy.unwrap_or(&archived_tcp));
+        let original_source = original.as_str().unwrap();
+        let replayed = restore_archived_syscall_copy(&old, original_source)
+            .map(str::to_owned)
+            .unwrap_or_else(|| unsigned::rewrite_archived_balance_transfer(&old, original_source, archived_tcp));
+        let rewritten = replayed != source;
+        row["canonical_body"] = json!(replayed);
         let signature = package.function_signature(&row).map_err(validation)?;
         let contract = row["provided_contract_hash"]
             .as_str()
             .ok_or_else(|| validation("missing legacy provided contract"))?;
         let target = llmlang_spg::target_scope(&row).map_err(validation)?;
-        let hash = if moved_tcp || archived_copy.is_some() {
+        let hash = if rewritten {
             native::implementation_identity(&program.name, &package, &row, &catalogs.interfaces[&old])?
         } else if old
             == changes::function_identity(&signature.typed, &original, contract, target)?
@@ -595,7 +598,8 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
         row["canonical_body"] = if let Some(copy) = restore_archived_syscall_copy(&old, source) {
             json!(copy)
         } else {
-            json!(unsigned::rewrite_archived_tcp_echo(&old, source.to_owned()))
+            let archived_tcp = unsigned::rewrite_archived_tcp_echo(&old, source.to_owned());
+            json!(unsigned::rewrite_archived_balance_transfer(&old, source, archived_tcp))
         };
         let hash =
             native::implementation_identity(&program.name, &combined, &row, &catalogs.interfaces[&old])?;

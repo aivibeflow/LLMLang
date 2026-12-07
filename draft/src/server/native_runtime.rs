@@ -90,3 +90,8 @@ unsafe fn raw_syscall(number: usize, args: [usize; 6]) -> isize {
     }
     result
 }
+
+fn llmlang_write_fd(fd: I32, bytes: &[u8]) -> AbiResult {
+    // The slice keeps its initialized bytes readable for this synchronous syscall.
+    unsafe { raw_syscall(1, [fd as usize, bytes.as_ptr() as usize, bytes.len(), 0, 0, 0]) }
+}
