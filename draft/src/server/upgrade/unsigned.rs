@@ -519,10 +519,15 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
         .filter_map(|(id, row)| {
             let body = row["canonical_body"].as_str()?;
             (crate::bitcast::legacy_wrapper(body)
+                || super::f80_copysign::raw_wrapper(id, body)
                 || known.iter().any(|(wrapper, source)| id.as_str() == *wrapper && body == *source))
                 .then(|| id.clone())
         })
         .collect();
+    remove_archived_wrappers(program, &retired);
+}
+
+pub(super) fn remove_archived_wrappers(program: &mut Program, retired: &BTreeSet<String>) {
     let mut interfaces = BTreeSet::new();
     program.tables.get_mut("bindings").unwrap().retain(|_, row| {
         if row["impl_hash"].as_str().is_none_or(|id| !retired.contains(id)) {
@@ -973,6 +978,10 @@ fn convert_functions(
         let body = edits.rewrite(text(&row, "canonical_body")?, ids);
         row["canonical_body"] = if program.name == BUILTIN {
             json!(rewrite_small_float_conversion(&old, body))
+        } else if let Some(body) = super::f80_copysign::rewrite(
+            &program.name, &old, text(&row, "canonical_body")?,
+        ) {
+            json!(body)
         } else if let Some(copy) = super::restore_archived_syscall_copy(
             &old, text(&row, "canonical_body")?,
         ) {

@@ -2,6 +2,7 @@
 
 use super::*;
 
+mod f80_copysign;
 mod unsigned;
 
 const ARCHIVED_SYSCALL_COPY: &str = include_str!("upgrade/syscall_copy.llm");
@@ -139,6 +140,7 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
             }
         }
         if format == 11 {
+            f80_copysign::convert_v11(&mut program)?;
             if program.manifest.dependencies != old.snapshots[old_id].manifest.dependencies {
                 for table in ["verification_obligations", "verification_runs"] {
                     program.tables.get_mut(table).unwrap().clear();
@@ -275,6 +277,7 @@ fn convert_implementation_ids(
             .map(str::to_owned)
             .unwrap_or_else(|| unsigned::rewrite_archived_balance_transfer(&old, original_source, archived_tcp));
         let replayed = unsigned::rewrite_archived_errno_message(&program.name, &old, original_source, replayed);
+        let replayed = f80_copysign::rewrite(&program.name, &old, original_source).unwrap_or(replayed);
         let rewritten = replayed != source;
         row["canonical_body"] = json!(replayed);
         let signature = package.function_signature(&row).map_err(validation)?;
