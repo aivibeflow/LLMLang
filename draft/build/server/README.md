@@ -750,14 +750,21 @@ LLMLang code and the generated C export see the same slot across a
 synchronous callback through an independently linked library.
 Independent executables set up the initial thread's TLS at Linux
 `_start` before calling LLMLang code. The current independent runtime
-covers the initial thread.
+covers the initial thread. Both unoptimized and optimized builds supply
+the compiler's copy, fill, and comparison routines through the
+freestanding startup code and link without a host libc.
 
 The [libc target fixture](tests/libc_io_target.py) checks the selected
 ELF provider, raw error versus libc error conversion, short transfers,
 EOF, successful calls preserving `errno`, and two concurrently live
 host threads with distinct addresses. It also checks a shared artifact
-that contains both calling paths and an independent executable with no
-dynamic libc dependency. The [shared errno fixture](tests/shared_errno_target.py)
+that contains both calling paths. After fresh import, it also builds
+the independent executable at O0 and O3 and runs both artifacts with
+no interpreter, dynamic dependency, or hosted runtime provider. The
+same executable compares 4 KiB byte arrays from runtime input, using
+the freestanding comparison routines to distinguish equality and a
+mismatch near the start or at the last byte.
+The [shared errno fixture](tests/shared_errno_target.py)
 checks the selector before and after suspension in stackless tasks and
 pinned fibers. The hosted executable calls independently compiled C,
 which calls the generated libc and a separate LLMLang callback library
