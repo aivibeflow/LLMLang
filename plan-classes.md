@@ -379,7 +379,12 @@ fixed signed balances and an amount in `1..=100`. The native fixture checks
 admission, both arithmetic steps and publication proofs, then calls the
 export over the entire interval and tests the source guard at O0 and O3.
 A staged credit mismatch yields a concrete publication failure and blocks
-commit. The general CLI uses the runtime-checked transfer above.
+commit. A second verified C ABI export accepts guarded signed source and
+destination balances as inputs. Its proof records each input range, uses
+the initial balances in the arithmetic and publication obligations, and
+reports concrete initial and candidate balances for a journal mismatch.
+The C probe exercises both balance and amount bounds at O0 and O3. The
+general CLI uses the runtime-checked transfer above.
 
 Use the existing suites as entry points. Build the server before running the Python integration clients.
 
