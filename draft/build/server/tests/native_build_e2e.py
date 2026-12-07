@@ -925,7 +925,8 @@ def check_libm(client, directory, qemu=None):
         assert implementations[f"libm.{alias}"] == implementations[f"libm.{operation}"]
         assert exports[f"libm.{alias}"] == exports[f"libm.{operation}"]
     primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
-    moved = classification | conversions | bitcasts | {f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80")}
+    moved = classification | conversions | bitcasts | {"sqrt_e5m2"}
+    moved.update(f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80"))
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
     small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")

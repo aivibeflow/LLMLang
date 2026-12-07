@@ -58,6 +58,10 @@ def check_e5m2_sqrt(client, root):
     signature = "(value: F8E5M2) -> F8E5M2"
     body = (DRAFT / "src/server/upgrade/e5m2_sqrt.llm").read_text(encoding="utf-8").strip()
     version = {"op": "set_version", "version": "1", "expected_version": None}
+    rejected = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "e5m2-sqrt-retired", [
+        version, *declare("sqrt", signature, "{ builtin__sqrt_e5m2(value) }", rules),
+    ]), succeeds=False)
+    assert "Use libm::sqrt_e5m2" in rejected["message"], rejected
     authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "e5m2-sqrt", [
         version, *declare("sqrt", signature, body, rules),
     ]))
