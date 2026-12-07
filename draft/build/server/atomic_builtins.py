@@ -3,9 +3,8 @@
 import argparse
 from hashlib import sha256
 import json
-from pathlib import Path
 
-from mcp_client import connect
+from mcp_client import connect_http
 
 
 EDITION = "2.5.8.1.1"
@@ -299,8 +298,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", type=Path, required=True)
-    parser.add_argument("--state-dir", type=Path, required=True)
+    parser.add_argument("--url", required=True, help="LLMLang daemon MCP endpoint")
     parser.add_argument("--host-threads", action="store_true")
     parser.add_argument("--pinned-fiber", action="store_true")
     parser.add_argument("--stackless-handoff", action="store_true")
@@ -328,7 +326,7 @@ def main():
         parser.error("--local-mutex requires hosted threads")
     if args.local_condition and not (args.host_threads or args.pinned_fiber):
         parser.error("--local-condition requires hosted threads")
-    with connect([args.server, "--state-dir", args.state_dir]) as client:
+    with connect_http(args.url) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
             if reply.get("isError"):

@@ -1,4 +1,4 @@
-"""Exercise llmlang-server through its MCP stdio protocol.
+"""Exercise llmlang-server through MCP Streamable HTTP.
 
 Run with the built server executable as the first argument. The server process
 inherits the verifier and compiler tool paths from the test environment.
@@ -18,7 +18,8 @@ import tempfile
 CLIENT = Path(__file__).resolve().parents[1] / "mcp_client.py"
 DRAFT = CLIENT.parents[2]
 sys.path.insert(0, str(CLIENT.parent))
-from mcp_client import RpcError, connect
+from mcp_client import RpcError, connect_http
+from mcp_test_daemon import daemon
 import run_timing
 
 
@@ -43,8 +44,9 @@ class TestSession:
 
 
 @contextmanager
-def server(executable, state_dir):
-    with connect([executable, "--state-dir", state_dir]) as client:
+def server(executable, state_dir, *, state_store="memory"):
+    args = ["--state-store", state_store, "--state-dir", state_dir]
+    with daemon(executable, *args) as (url, token), connect_http(url, token=token) as client:
         assert {"tools", "resources"} <= client.server["capabilities"].keys(), client.server
         assert client.request("ping") == {}
         yield TestSession(client)
@@ -971,7 +973,7 @@ fn main() {{
     (unchecked / "state.json").write_text(json.dumps({
         "sequence": 0, "snapshots": {identity: program}, "workspaces": {},
     }))
-    with server(executable, unchecked) as fresh:
+    with server(executable, unchecked, state_store="json") as fresh:
         error = fresh.call("build_package", {
             "snapshot_id": identity, "target": "linux-x86_64",
         }, succeeds=False)
@@ -1392,7 +1394,7 @@ fn main() {
     unchecked = root / "unchecked-f80-integer"
     unchecked.mkdir(mode=0o700)
     (unchecked / "state.json").write_text(json.dumps(stored))
-    with server(executable, unchecked) as fresh:
+    with server(executable, unchecked, state_store="json") as fresh:
         error = fresh.call("build_package", {"snapshot_id": identity, "target": "linux-x86_64"}, succeeds=False)
         assert error["code"] == "VerificationFailed", error
     assert not list((unchecked / "artifacts").iterdir())
@@ -1603,6 +1605,35 @@ def check_function_targets(client):
     assert rejected["code"] == "MissingImplementation", rejected
 
 
+def check_persisted_verification(executable, state, tools):
+    with server(executable, state, state_store="json") as client:
+        workspace = create(client, "persisted")
+        applied = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], "incorrect", first_operations(result=41),
+        ))
+        preview = client.call("verify_workspace", scope(applied))["report"]["report"]
+        assert preview["status"] == "REJECTED", preview
+
+    args = ["--state-store", "json", "--state-dir", state]
+    with daemon(executable, *args) as (url, token):
+        with connect_http(url, token=token) as connected:
+            client = TestSession(connected)
+            reopened = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
+            assert reopened["revision"] == applied["revision"]
+            report = client.call("verify_workspace", scope(reopened))["report"]["report"]
+            assert report["status"] == "REJECTED" and report["reused_obligations"] > 0, report
+
+        command = [sys.executable, "-B", CLIENT, "--url", url]
+        env = {**os.environ, "LLMLANG_MCP_TOKEN": token}
+        listed = subprocess.check_output([*command, "tools/list"], env=env, timeout=10)
+        assert json.loads(listed)["tools"] == list(tools.values())
+        saved = subprocess.check_output(
+            [*command, "resources/read", "-"], input=json.dumps({"uri": workspace["resource_uri"]}),
+            env=env, text=True, timeout=10,
+        )
+        assert json.loads(json.loads(saved)["contents"][0]["text"])["revision"] == applied["revision"]
+
+
 def exercise(executable, root):
     state = root / "author"
     with server(executable, state) as client:
@@ -1632,8 +1663,6 @@ def exercise(executable, root):
         assert applied["revision"] == workspace["revision"] + 1, applied
         run_timing.scenario(check_rejected_edits, client, workspace, applied, args)
         identities = applied["identities"]
-        stored = json.loads((state / "state.json").read_bytes())
-        assert stored["workspaces"][workspace["workspace_id"]]["program"]["tables"]["functions"], stored
         workspace_uri = workspace_template.format(workspace_id=workspace["workspace_id"])
         main = read_object(client, f"{workspace_uri}/object/functions/{identities['main']}")
         helper = read_object(client, f"{workspace_uri}/object/functions/{identities['add']}")
@@ -1681,8 +1710,13 @@ def exercise(executable, root):
             workspace["workspace_id"], applied["revision"], "second", second_operations(identities, content_hashes),
         ))
         assert second["identities"]["add_v2"] != identities["add"], second
-        after_edit = json.loads((state / "state.json").read_bytes())
-        assert not after_edit["workspaces"][workspace["workspace_id"]]["program"]["tables"]["verification_runs"]
+        for key in verified["run_ids"]:
+            try:
+                read_object(client, f"{workspace_uri}/object/verification_runs/{key}")
+            except RpcError as error:
+                assert error.error["data"]["code"] == "MissingReference", error.error
+            else:
+                raise AssertionError(f"Invalidated verification run remains visible: {key}")
         new_main = read_object(client, f"{workspace_uri}/object/functions/{second['identities']['main_v2']}")
         assert second["identities"]["add_v2"] in json.dumps(new_main), new_main
 
@@ -1707,30 +1741,16 @@ def exercise(executable, root):
         assert {(row["arch"], row["os"]) for row in removed["exports"]} == {("", ""), ("", "linux")}, removed
         assert not list((state / "packages").iterdir())
         assert not (state / "pending-package").exists()
-        stored = json.loads((state / "state.json").read_bytes())
-        assert stored["workspaces"][workspace["workspace_id"]]["program"]["tables"]["functions"], stored
-
-    with server(executable, state) as client:
-        reopened = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
-        assert reopened["revision"] == removed["revision"]
-        bad_report = client.call("verify_workspace", scope(bad, bad_version["revision"]))["report"]["report"]
-        assert bad_report["status"] == "REJECTED" and bad_report["reused_obligations"] > 0, bad_report
+        remaining = read_object(client, f"{workspace_uri}/object/functions/{second['identities']['main_v2']}")
+        assert remaining["content_hash"] == new_main["content_hash"]
         run_timing.scenario(check_committed_library, client, executable, root)
 
-    # A fresh CLI session discovers the same schemas and reads the saved workspace.
-    command = [sys.executable, "-B", CLIENT]
-    launch = ["--server", executable, "--state-dir", state]
-    listed = subprocess.check_output([*command, "tools/list", *launch], timeout=10)
-    assert json.loads(listed)["tools"] == list(tools.values())
-    saved = subprocess.check_output(
-        [*command, "resources/read", "-", *launch], input=json.dumps({"uri": workspace_uri}),
-        text=True, timeout=10,
-    )
-    assert json.loads(json.loads(saved)["contents"][0]["text"])["revision"] == removed["revision"]
+    run_timing.scenario(check_persisted_verification, executable, root / "persisted", tools)
 
     narrowing_state = root / "narrowing-state"
-    with server(executable, narrowing_state) as client:
+    with server(executable, root / "source-state") as client:
         run_timing.scenario(check_scalar_source, client)
+    with server(executable, narrowing_state, state_store="json") as client:
         run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable)
 
     with server(executable, root / "constructors-state") as client:
@@ -1744,7 +1764,9 @@ def exercise(executable, root):
         run_timing.scenario(check_floating_contracts, client, floating_state)
         run_timing.scenario(check_floating_calls, client)
         run_timing.scenario(check_f80, client, root)
-        run_timing.scenario(check_f80_integer, client, executable, root, floating_state)
+        integer_state = root / "f80-integer-state"
+        with server(executable, integer_state, state_store="json") as integer_client:
+            run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state)
         run_timing.scenario(check_function_targets, client)
         run_timing.scenario(check_callable_effects, client, executable, root)
         run_timing.scenario(check_structure_declarations, client, executable, root)

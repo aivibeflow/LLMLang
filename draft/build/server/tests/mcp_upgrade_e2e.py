@@ -14,7 +14,7 @@ import time
 SERVER = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SERVER))
 
-from mcp_client import connect
+from mcp_supervisor import _connect_release
 
 
 def call(client, name, args, *, error=None, message=None):
@@ -52,7 +52,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     builtin_path = fixtures / ("packages/builtin" if old_format >= 9 else "builtin")
     builtin_version = json.loads((builtin_path / "package.json").read_text())["selection"]["version"]
     snapshots = {}
-    with connect([str(old), "--state-dir", str(state)]) as client:
+    with _connect_release([str(old), "--state-dir", str(state)]) as client:
         builtin = call(client, "import_package", {"path": str(builtin_path)})["snapshot_id"]
         snapshots["builtin"] = builtin
         if ui_era:
@@ -111,7 +111,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     releases.chmod(0o644)
     command = [sys.executable, "-B", str(SERVER / "mcp_supervisor.py"),
                "--state-dir", str(state), "--releases", str(releases)]
-    with connect(command) as client:
+    with _connect_release(command) as client:
         assert "upgrade_server" in {tool["name"] for tool in client.request("tools/list")["tools"]}
         call(client, "upgrade_server", {"version": "unknown", "idempotency_key": "unknown"},
              error="UnknownRelease")
@@ -204,7 +204,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             ],
         })
         saved_workspace = workspace["workspace_id"]
-    with connect(command) as client:
+    with _connect_release(command) as client:
         assert client.server["serverInfo"]["version"] == "v12"
         assert "llmlang://doc/bootstrap.md" in client.server["instructions"]
         assert call(client, "upgrade_server", request) == operation
@@ -224,7 +224,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     scratch = management / interrupted
     scratch.mkdir()
     state.rename(scratch / "previous")
-    with connect(command) as client:
+    with _connect_release(command) as client:
         recovered = call(client, "upgrade_server", {"operation_id": interrupted})
         assert recovered["status"] == "failed" and recovered["error"]["code"] == "UpgradeInterrupted"
         call(client, "build_package", {

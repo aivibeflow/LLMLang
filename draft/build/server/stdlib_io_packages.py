@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from mcp_client import connect
+from mcp_client import connect_http
 
 
 DRAFT = Path(__file__).resolve().parents[2]
@@ -348,10 +348,9 @@ def publish(call):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", required=True, type=Path)
-    parser.add_argument("--state-dir", required=True, type=Path)
+    parser.add_argument("--url", required=True, help="LLMLang daemon MCP endpoint")
     args = parser.parse_args()
-    with connect([args.server, "--state-dir", args.state_dir]) as client:
+    with connect_http(args.url) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
             result = json.loads(reply["content"][0]["text"])

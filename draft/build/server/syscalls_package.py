@@ -32,7 +32,7 @@ import json
 from pathlib import Path
 import shutil
 
-from mcp_client import connect
+from mcp_client import connect_http
 
 
 DRAFT = Path(__file__).resolve().parents[2]
@@ -455,16 +455,14 @@ def dump_mapping(client, destination: Path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", required=True, type=Path)
-    parser.add_argument("--state-dir", required=True, type=Path)
+    parser.add_argument("--url", required=True, help="LLMLang daemon MCP endpoint")
     parser.add_argument("--check", action="store_true",
                         help="verify the published draft/packages/syscalls on a fresh server")
     parser.add_argument("--dump-mapping", type=Path,
                         help="author only, then write the registry re-key mapping to FILE")
     parser.add_argument("--timeout", type=float, default=900)
     args = parser.parse_args()
-    with connect([args.server, "--state-dir", args.state_dir],
-                 timeout=args.timeout) as client:
+    with connect_http(args.url, timeout=args.timeout) as client:
         if args.check:
             smoke(client, DRAFT / "packages")
         elif args.dump_mapping:

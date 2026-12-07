@@ -5,8 +5,6 @@ from contextlib import contextmanager, suppress
 import json
 import math
 import os
-import selectors
-import subprocess
 import sys
 import time
 from urllib.error import HTTPError
@@ -24,62 +22,6 @@ class RpcError(RuntimeError):
     def __init__(self, error):
         super().__init__(error["message"])
         self.error = error
-
-
-class StdioTransport:
-    def __init__(self, process, selector):
-        self._process = process
-        self._selector = selector
-        self._pending = bytearray()
-
-    def _wait(self, stream, event, deadline):
-        self._selector.register(stream, event)
-        try:
-            wait = deadline - time.monotonic()
-            if wait <= 0 or not self._selector.select(wait):
-                raise TimeoutError("MCP stdio deadline exceeded")
-        finally:
-            self._selector.unregister(stream)
-
-    def send(self, message, deadline):
-        stream = self._process.stdin
-        encoded = memoryview((json.dumps(message, allow_nan=False) + "\n").encode("utf-8"))
-        while encoded:
-            self._wait(stream, selectors.EVENT_WRITE, deadline)
-            try:
-                written = os.write(stream.fileno(), encoded)
-            except BlockingIOError:
-                continue
-            encoded = encoded[written:]
-
-    def receive(self, deadline):
-        stream = self._process.stdout
-        while b"\n" not in self._pending:
-            self._wait(stream, selectors.EVENT_READ, deadline)
-            data = os.read(stream.fileno(), 8192)
-            if not data:
-                raise EOFError("MCP server closed stdout")
-            self._pending.extend(data)
-        line, _, self._pending = self._pending.partition(b"\n")
-        return json.loads(line.decode("utf-8"))
-
-    def exchange(self, message, deadline):
-        self.send(message, deadline)
-        if "id" not in message:
-            return None
-        while True:
-            response = self.receive(deadline)
-            if not isinstance(response, dict) or response.get("jsonrpc") != "2.0":
-                raise ValueError("Invalid MCP response")
-            if "method" not in response:
-                return response
-            if "id" in response:
-                reply = {"jsonrpc": "2.0", "id": response["id"]}
-                if response["method"] == "ping":
-                    reply["result"] = {}
-                else:
-                    reply["error"] = {"code": -32601, "message": "Method not found"}
-                self.send(reply, deadline)
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -188,23 +130,6 @@ def validate_timeout(timeout):
 
 
 @contextmanager
-def connect(command, *, timeout=DEFAULT_TIMEOUT):
-    """Launch a compatibility server and open an initialized stdio session."""
-    validate_timeout(timeout)
-    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as process:
-        try:
-            os.set_blocking(process.stdin.fileno(), False)
-            with selectors.DefaultSelector() as selector:
-                yield Client(StdioTransport(process, selector), timeout)
-        finally:
-            process.stdin.close()
-            try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.kill()
-
-
-@contextmanager
 def connect_http(url, *, token=None, timeout=DEFAULT_TIMEOUT):
     """Open an initialized session on a running LLMLang HTTP daemon."""
     validate_timeout(timeout)
@@ -255,16 +180,11 @@ def main():
     parser.add_argument("params", nargs="?", default="{}", help="JSON object or - for stdin")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="request timeout in seconds")
     parser.add_argument("--stdio", action="store_true", help="bridge stdin/stdout to --url")
-    endpoint = parser.add_mutually_exclusive_group(required=True)
-    endpoint.add_argument("--url", help="LLMLang daemon MCP endpoint")
-    endpoint.add_argument("--server", nargs=argparse.REMAINDER,
-                          help="compatibility server command (must come last)")
+    parser.add_argument("--url", required=True, help="LLMLang daemon MCP endpoint")
     args = parser.parse_args()
-    if args.server == []:
-        parser.error("--server requires an executable")
     if args.stdio:
-        if not args.url or args.method is not None:
-            parser.error("--stdio requires --url and takes no method")
+        if args.method is not None:
+            parser.error("--stdio takes no MCP method")
     elif args.method is None:
         parser.error("an MCP method is required unless using --stdio")
     try:
@@ -276,9 +196,7 @@ def main():
             raise ValueError("MCP params must be a JSON object")
         if args.method == "initialize" and params:
             raise ValueError("initialize is automatic and takes no CLI params")
-        session = (connect_http(args.url, timeout=args.timeout) if args.url
-                   else connect(args.server, timeout=args.timeout))
-        with session as client:
+        with connect_http(args.url, timeout=args.timeout) as client:
             result = client.server if args.method == "initialize" else client.request(args.method, **params)
         print(json.dumps(result, indent=2))
         return int(args.method == "tools/call" and result.get("isError", False))
