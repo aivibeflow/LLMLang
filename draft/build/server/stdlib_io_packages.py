@@ -9,10 +9,10 @@ from mcp_client import connect_http
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.8"
+VERSION = "0.9.9"
 DEPENDENCIES = {
-    "builtin": "0.4.2",
-    "syscalls": "v6.12-9",
+    "builtin": "0.4.3",
+    "syscalls": "v6.12-10",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
