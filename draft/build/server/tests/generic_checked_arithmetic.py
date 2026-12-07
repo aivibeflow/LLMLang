@@ -16,12 +16,13 @@ OPERATORS = {"add": "+", "sub": "-", "mul": "*"}
 GENERIC_SIGNATURE = "<T>(value: FixedInteger<T>, other: T) -> Option<T>"
 
 
-def export(name, signature, body, contract):
+def export(name, signature, body, contract, public_contract=None):
     interface = name + "_api"
     return [
         {"op": "put_function", "id": name, "signature": signature,
          "canonical_body": body, "provided_contract": contract},
-        {"op": "put_interface", "id": interface, "name": name, "public_contract": contract},
+        {"op": "put_interface", "id": interface, "name": name,
+         "public_contract": public_contract if public_contract is not None else contract},
         {"op": "bind", "interface": local(interface), "implementation": local(name),
          "expected_implementation": None},
     ]
@@ -37,16 +38,31 @@ def author(client, name, version, operations):
 
 
 def author_generic_provider(client, *, mutant=False):
-    operations = [{"op": "put_contract", "id": "plain", "rules": []}]
+    operations = []
     for operation, operator in OPERATORS.items():
+        expression = f"value {operator} other"
+        contract = f"{operation}_contract"
+        operations.append({"op": "put_contract", "id": contract, "rules": [
+            {"kind": "ensures", "predicate": f"result == {expression}"},
+            {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+            {"kind": "error_guard", "error_label": "ArithmeticOverflow",
+             "predicate": f"{expression} < integer_min or {expression} > integer_max"},
+        ]})
+        public_contract = None
+        if operation == "mul":
+            operations.append({"op": "put_contract", "id": "public_mul", "rules": [
+                {"kind": "ensures", "predicate": True},
+                {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+            ]})
+            public_contract = local("public_mul")
         if mutant and operation == "add":
             operator = "-"
         operations.extend(export(
             f"stdlib.checked_{operation}", GENERIC_SIGNATURE,
-            f"{{ return try_arithmetic(value {operator} other); }}", local("plain"),
+            f"{{ return try_arithmetic(value {operator} other); }}", local(contract), public_contract,
         ))
     version = "test-generic-checked-mutant" if mutant else "test-generic-checked"
-    return client.call("commit_workspace", scope(author(client, "stdlib", version, operations)))
+    return author(client, "stdlib", version, operations)
 
 
 def typed_bounds(kind):
@@ -188,8 +204,27 @@ def check_generic_import(client, provider):
 
 
 def check_generic_checked_arithmetic(client):
-    provider = author_generic_provider(client)
-    evidence = verify_specializations(client, Path(provider["package_path"]))
+    workspace = author_generic_provider(client)
+    revision = scope(workspace)
+    report = client.call("verify_workspace", revision)["report"]["report"]
+    assert report["status"] == "VERIFIED", report
+    inline = report["generic_arithmetic_checks"]
+    assert len(inline) == 6, inline
+    for group in inline:
+        assert group["status"] == "VERIFIED", group
+        assert [row["integer_type"] for row in group["specializations"]] == list(INTEGER_TYPES), group
+
+    provider = client.call("commit_workspace", revision)
+    package = Path(provider["package_path"])
+    portable = json.loads((package / "verification_runs.json").read_text())
+    assert len({row["obligationHash"] for row in portable}) == 6, portable
+    assert all(row["status"] == "VERIFIED" for row in portable), portable
+    for run in portable:
+        evidence = json.loads((package / run["evidenceRef"]).read_text())
+        cases = evidence["outcomes"][run["obligationHash"]]["check"]["specializations"]
+        assert [row["integer_type"] for row in cases] == list(INTEGER_TYPES), cases
+
+    evidence = verify_specializations(client, package)
     assert evidence["status"] == "VERIFIED", evidence
     for result in evidence["providers"].values():
         assert [row["type_arguments"]["T"] for row in result["specializations"]] == list(INTEGER_TYPES)
@@ -198,16 +233,19 @@ def check_generic_checked_arithmetic(client):
     evidence["native_import"] = check_generic_import(client, provider)
 
     mutant = author_generic_provider(client, mutant=True)
-    rejected = verify_specializations(client, Path(mutant["package_path"]))
-    assert rejected["status"] == "REJECTED", rejected
-    addition = rejected["providers"]["stdlib.checked_add"]
+    rejected = client.call("commit_workspace", scope(mutant), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    report = rejected["verification"]["report"]["report"]
+    assert report["status"] == "REJECTED", report
+    implementation = mutant["identities"]["stdlib.checked_add"]
+    addition, = (group for group in report["generic_arithmetic_checks"]
+                 if group["implementation_hash"] == implementation and group["kind"] == "body_conformance")
+    assert addition["status"] == "REJECTED", addition
+    assert [row["integer_type"] for row in addition["specializations"]] == list(INTEGER_TYPES), addition
     for row in addition["specializations"]:
-        assert any(witness["status"] == "confirmed-source" for witness in row["body_counterexamples"]), row
-    evidence["negative_control"] = {
-        "provider_snapshot_id": rejected["provider_snapshot_id"],
-        "status": rejected["status"],
-        "provider": addition,
-    }
+        assert any(witness["status"] == "confirmed-source"
+                   for witness in row["proof"]["body_counterexamples"]), row
+    evidence["negative_control"] = addition
     return evidence
 
 

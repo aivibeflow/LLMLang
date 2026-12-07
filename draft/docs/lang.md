@@ -121,8 +121,15 @@ aggregate JSON includes the exact generic implementation, specialized
 implementations, contracts, and outcomes. Run
 `draft/build/server/tests/generic_checked_arithmetic.py` with the server
 executable and `--evidence-out` to produce the evidence for the fixture.
-Pass `--provider` to check an existing stdlib snapshot. Native package
-verification does not consume this experiment's aggregate evidence.
+Pass `--provider` to independently check an existing stdlib snapshot.
+
+Generic arithmetic contracts can use `integer_min` and `integer_max`
+for the mathematical bounds of `T`. Verification instantiates the
+provided and public contracts over all eight integer types. The
+portable proof records one body outcome and one refinement outcome
+per interface binding, each with the complete set of type cases.
+Building a reachable provider requires those proofs even when
+the snapshot was imported without verification evidence.
 
 ### Fixed-width integer conversions
 

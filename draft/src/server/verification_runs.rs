@@ -20,7 +20,7 @@ fn rows<'a>(report: &'a Value, field: &str) -> impl Iterator<Item = &'a Value> {
     report[field].as_array().into_iter().flatten()
 }
 
-fn scalar_status<'a>(report: &'a Value, check: &Value, part: &str) -> &'a str {
+pub(super) fn scalar_status<'a>(report: &'a Value, check: &Value, part: &str) -> &'a str {
     let status = report["scalar_status"].as_str().unwrap_or("UNKNOWN");
     let domains = if part == "body" {
         &["provided"][..]
@@ -130,6 +130,7 @@ fn project(
         "unsupported",
         "floating_checks",
         "record_result_checks",
+        "generic_arithmetic_checks",
         "syscall_checks",
         "concurrency_checks",
         "sequence_checks",
@@ -165,6 +166,9 @@ fn project(
                 Some("public_refinement") => {
                     if let Some(interface) = entry["interface_hash"].as_str() {
                         public.insert((implementation, interface), check);
+                        if entry.get("specializations").is_some() {
+                            refinements.insert((implementation, contract), check);
+                        }
                     }
                 }
                 Some("callee_precondition") => {
@@ -210,6 +214,10 @@ fn project(
     let mut obligations = BTreeMap::new();
     let mut outcomes = BTreeMap::new();
     let mut add = |mut row: Value, mut context: Value, check: Check<'_>| -> Result<()> {
+        if let Some(specializations) = check.evidence["specializations"].as_array() {
+            context["integer_types"] = json!(specializations.iter()
+                .map(|case| &case["integer_type"]).collect::<Vec<_>>());
+        }
         if check.evidence.get("execution").is_some() && check.evidence.get("model").is_some() {
             for key in ["model", "language_version", "target", "primitive_assumptions"] {
                 context[key] = check.evidence[key].clone();

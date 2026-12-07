@@ -1449,6 +1449,9 @@ fn resolve_source(
         }
         check_direct_target(callee)?;
         let signature = package.function_signature(callee).map_err(validation)?;
+        if generic_arithmetic(package, callee, &signature.typed).is_some() {
+            return Err(validation("generic checked arithmetic calls require a package binding"));
+        }
         if source.offload_direct.contains(pin) {
             check_offload_target(&signature)?;
         }
@@ -2382,7 +2385,7 @@ fn generic_arithmetic_parameter(signature: &Value) -> Option<&str> {
         .then_some(parameter)
 }
 
-fn generic_arithmetic<'a>(package: &Package, row: &Value, signature: &'a Value) -> Option<&'a str> {
+pub(super) fn generic_arithmetic<'a>(package: &Package, row: &Value, signature: &'a Value) -> Option<&'a str> {
     if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         || !row["canonical_body"].as_str().is_some_and(|source| {
             source.contains("try_arithmetic") && !uses_source_primitive(source)
