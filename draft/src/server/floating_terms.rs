@@ -847,6 +847,9 @@ impl Formula {
     }
 
     pub(super) fn f80_words(&mut self, name: &str, values: &[Term]) -> Result<Term> {
+        if values.iter().any(|value| !value.observable) {
+            return Err(invalid("F80 word access requires observable bit encodings"));
+        }
         match (name, values) {
             ("sign_exponent", [value]) if value.kind == Kind("F80") => {
                 Ok(Term::new(Kind("U16"), self.extract(value.bits, 78, 63)))
