@@ -386,6 +386,18 @@ once on each candidate, and yields the first accepted item. A pull
 returns `None` if its input stops before any acceptance. The next pull
 can resume from the retained input position.
 
+For an ordinary function with signature
+`(dst: "&mut [U8]", prefix: Usize, byte: U8) -> Usize`, the sequence
+verifier recognizes the postcondition `append_initialized_byte(dst, prefix, byte)`.
+If `prefix < slice::len(dst)`, a conforming body writes `byte` at
+`dst[prefix]`, preserves every other byte, and returns `prefix + 1`.
+For a full or invalid prefix, the body leaves the slice unchanged and
+returns the input prefix. This profile checks source branches with
+one optional indexed assignment and a return expression per branch.
+It models an initialized prefix in an existing writable slice.
+Allocating storage and tracking which bytes may safely be read through
+a future owned buffer require separate contracts.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 

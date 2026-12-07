@@ -1,10 +1,8 @@
-//! Generate verification conditions for the first successful observation of a traversal.
-//
-// This experimental source profile models a reusable callback as an arbitrary
-// stream of outcomes. It checks bounds, the order and number of calls, the
-// returned index, and termination of the traversal when each callback returns.
-// It does not interpret callback effects: each event represents the actual
-// call, including any external effects, and records the index passed to it.
+//! Generate verification conditions for closed sequence operations.
+//!
+//! Traversal conditions model a reusable callback as a stream of actual
+//! outcomes, including calls with external effects. Byte update conditions
+//! use an array term for the initial slice and symbolic indexed stores.
 
 use super::z3_solver::{Outcome, Solver};
 use super::{
@@ -447,6 +445,125 @@ fn first_observation_conditions(
         result,
     )?;
     Ok((conditions, length_operation))
+}
+
+fn byte_update_branch(
+    block: &Block,
+    bindings: &Bindings<'_>,
+    slice: &str,
+    value: &str,
+    path: &Path,
+    vcs: &mut Conditions,
+) -> Result<()> {
+    let (storage, result) = match block.stmts.as_slice() {
+        [Stmt::Expr(result, None)] => ("storage".into(), result),
+        [Stmt::Expr(Expr::Assign(write), Some(_)), Stmt::Expr(result, None)]
+            if write.attrs.is_empty() =>
+        {
+            let Expr::Index(destination) = write.left.as_ref() else {
+                return Err(unsupported());
+            };
+            if !destination.attrs.is_empty() || !path_is(&destination.expr, slice) {
+                return Err(unsupported());
+            }
+            let index = bindings.index(&destination.index, path, vcs)?;
+            vcs.require(path, &format!("(and (<= 0 {index}) (< {index} len))"));
+            let byte = if path_is(&write.right, value) {
+                "byte".into()
+            } else if let Expr::Lit(literal) = write.right.as_ref() {
+                match &literal.lit {
+                    syn::Lit::Int(byte)
+                        if literal.attrs.is_empty() && matches!(byte.suffix(), "" | "u8") =>
+                    {
+                        byte.base10_parse::<u8>()
+                            .map_err(|_| unsupported())?
+                            .to_string()
+                    }
+                    _ => return Err(unsupported()),
+                }
+            } else {
+                return Err(unsupported());
+            };
+            (format!("(store storage {index} {byte})"), result)
+        }
+        _ => return Err(unsupported()),
+    };
+    let result = bindings.index(result, path, vcs)?;
+    vcs.require(
+        path,
+        &format!(
+            "(and (= {result} (ite (< cursor len) (+ cursor 1) cursor)) \
+                  (= {storage} (ite (< cursor len) (store storage cursor byte) storage)))"
+        ),
+    );
+    Ok(())
+}
+
+fn byte_update_conditions(source: &str, slice: &str, prefix: &str, value: &str) -> Result<String> {
+    if source.len() > MAX_SOURCE_BYTES {
+        return Err(unsupported());
+    }
+    let syntax: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [len, Stmt::Expr(Expr::If(branch), None)] = syntax.stmts.as_slice() else {
+        return Err(unsupported());
+    };
+    let (length, length_expr) = binding(len, false)?;
+    let length = length.to_string();
+    if std::collections::BTreeSet::from([slice, prefix, value, &length]).len() != 4
+        || !branch.attrs.is_empty()
+        || !matches!(
+            slice_length_operation(length_expr, slice)?,
+            SliceLength::Intrinsic
+        )
+    {
+        return Err(unsupported());
+    }
+    let Some((_, otherwise)) = &branch.else_branch else {
+        return Err(unsupported());
+    };
+    let Expr::Block(otherwise) = otherwise.as_ref() else {
+        return Err(unsupported());
+    };
+    if !otherwise.attrs.is_empty() || otherwise.label.is_some() {
+        return Err(unsupported());
+    }
+    let bindings = Bindings {
+        input: Input::Slice {
+            name: slice,
+            length: &length,
+        },
+        callback: "",
+        cursor: prefix,
+    };
+    let mut vcs = Conditions::default();
+    let mut path = Path {
+        cursor: "cursor".into(),
+        calls: String::new(),
+        indices: String::new(),
+        assumptions: vec![],
+    };
+    let guard = bindings.condition(&branch.cond, &mut path, &mut vcs)?;
+    path.assumptions.push(guard.clone());
+    byte_update_branch(
+        &branch.then_branch,
+        &bindings,
+        slice,
+        value,
+        &path,
+        &mut vcs,
+    )?;
+    path.assumptions[0] = format!("(not {guard})");
+    byte_update_branch(&otherwise.block, &bindings, slice, value, &path, &mut vcs)?;
+    Ok(format!(
+        "(define-fun max_usize () Int 18446744073709551615)
+         (declare-const len Int)
+         (declare-const cursor Int)
+         (declare-const byte Int)
+         (declare-const storage (Array Int Int))
+         (assert (and (<= 0 len max_usize) (<= 0 cursor max_usize) (<= 0 byte 255)))
+         (assert (or {}))",
+        vcs.failed_claims.join("\n")
+    ))
 }
 
 fn iterator_item<'a>(loop_expr: &'a syn::ExprForLoop, receiver: &str) -> Result<&'a syn::Ident> {
@@ -1319,8 +1436,7 @@ fn zip_job(
     }
 }
 
-/// Admit only the exact slice or exclusive iterator signature and a mutable
-/// callback. The contract follows actual observations in call order.
+/// Select a supported sequence proof and bind its conditions to the rule.
 pub(super) fn job(
     package: &Package,
     implementation: &str,
@@ -1381,6 +1497,51 @@ pub(super) fn job(
                 return Ok(Some(job));
             }
         }
+    }
+    if signature.get("type_parameters").is_none() {
+        let Some([slice, prefix, byte]) = signature["parameters"].as_array().map(Vec::as_slice)
+        else {
+            return Ok(None);
+        };
+        let (Some(slice_name), Some(prefix_name), Some(byte_name)) = (
+            slice["name"].as_str(),
+            prefix["name"].as_str(),
+            byte["name"].as_str(),
+        ) else {
+            return Ok(None);
+        };
+        let [rule] = rules else {
+            return Ok(None);
+        };
+        if slice["type"] != "&mut [U8]"
+            || prefix["type"] != "Usize"
+            || byte["type"] != "U8"
+            || signature["result"] != "Usize"
+            || rule["kind"] != "ensures"
+            || rule["predicate"]
+                != format!("append_initialized_byte({slice_name}, {prefix_name}, {byte_name})")
+            || !rule["check_boundary"].is_null()
+            || boundaries.dependencies.contains_key(implementation)
+            || !catalog.is_some_and(|catalog| {
+                super::native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+            })
+        {
+            return Ok(None);
+        }
+        let Some(source) = row["canonical_body"].as_str() else {
+            return Ok(None);
+        };
+        return match byte_update_conditions(source, slice_name, prefix_name, byte_name) {
+            Ok(conditions) => Ok(Some(sequence_job(
+                check,
+                implementation,
+                rule,
+                conditions,
+                None,
+            ))),
+            Err(error) if error.code == "UnsupportedProfile" => Ok(None),
+            Err(error) => Err(error),
+        };
     }
     let Some([element]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
         return Ok(None);
@@ -1562,6 +1723,22 @@ pub(super) fn job(
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
     };
+    Ok(Some(sequence_job(
+        check,
+        implementation,
+        rule,
+        conditions,
+        length,
+    )))
+}
+
+fn sequence_job(
+    check: &Value,
+    implementation: &str,
+    rule: &Value,
+    conditions: String,
+    length: Option<&Value>,
+) -> Value {
     let mut job = check.clone();
     job["implementation_hash"] = json!(implementation);
     job["rule_hash"] = rule["rule_hash"].clone();
@@ -1571,7 +1748,7 @@ pub(super) fn job(
         job["primitive_assumptions"] = json!([length["primitive_contract_hash"]]);
     }
     job["conditions"] = json!(conditions);
-    Ok(Some(job))
+    job
 }
 
 pub(super) fn solve(checks: &mut [Value], solver: &mut Solver) -> Result<()> {

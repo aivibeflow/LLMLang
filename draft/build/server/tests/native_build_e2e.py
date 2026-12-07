@@ -26,6 +26,7 @@ from stdlib_io_packages import (
 )
 import run_timing
 from atomic_target import check_atomics
+from byte_prefix_target import check_byte_prefix
 from host_threads_target import check_host_threads
 from syscall_file_abi_target import check_syscall_file_abi
 
@@ -2275,6 +2276,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert execute(artifact) == (0, b"LLMLang TCP echo\x00\xff\n")
             else:
                 assert execute(artifact) == (0, b"")
+        run_timing.scenario(check_byte_prefix, client)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_simd, client, directory, capture, qemu)
         if suite == "all":
