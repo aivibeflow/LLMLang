@@ -1307,7 +1307,8 @@ def check_floating_contracts(client, state):
     for suffix, kind, operator, bound in [
         ("f16", "F16", "<", 65520), ("e4m3fn", "F8E4M3FN", "<=", 464), ("e5m2", "F8E5M2", "<", 61440),
     ]:
-        declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ builtin::from_f64_{suffix}(x) }}",
+        provider = "libm" if suffix == "e5m2" else "builtin"
+        declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ {provider}::from_f64_{suffix}(x) }}",
                 "is_finite(result)", f"is_finite(x) and abs(x) {operator} {bound}")
         declare(f"widen_{suffix}", f"(x: {kind}) -> F32", f"{{ libm::to_f32_{suffix}(x) }}",
                 "exact(x, result)", "is_finite(x)")
@@ -1375,7 +1376,7 @@ def check_floating_contracts(client, state):
             "is_finite(result)", "x == 65520")
     declare("wrong_widen_zero_sign", "(x: F16) -> F32", "{ libm::to_f32_f16(x) }",
             "bits(result) == 0", "bits(x) == 0x8000")
-    declare("overflow_e5m2", "(x: F64) -> F8E5M2", "{ builtin::from_f64_e5m2(x) }",
+    declare("overflow_e5m2", "(x: F64) -> F8E5M2", "{ libm::from_f64_e5m2(x) }",
             "is_finite(result)", "x == 61440")
     declare("spurious_mask", "(value: F16) -> F16", "{ libm::abs_f16(value) }",
             "bits(result) == bits(value)", "bits(value) == 0x8000")
@@ -2057,6 +2058,7 @@ def exercise(executable, root):
     from solver_recovery_target import check_floating_solver_recovery
     run_timing.scenario(check_floating_solver_recovery, executable, root)
 
+    from e5m2_narrowing_target import check_e5m2_narrowing
     from e5m2_sqrt_target import check_e4m3fn_sqrt, check_e5m2_sqrt
     from f16_widening_target import check_f16_widening
     from fp8_widening_target import check_fp8_widening
@@ -2065,6 +2067,7 @@ def exercise(executable, root):
         run_timing.scenario(check_f16_widening, client, root)
         run_timing.scenario(check_e5m2_sqrt, client)
         run_timing.scenario(check_e4m3fn_sqrt, client)
+        run_timing.scenario(check_e5m2_narrowing, client)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:

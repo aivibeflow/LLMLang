@@ -459,6 +459,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__zip(value, other)\n}"),
         ("cacea7c20aac6013085fc9b272274701427bc01bd3b8e50cefb381aefe8de7ad",
          "{\n    builtin__filter(value, other)\n}"),
+        ("1523318bdf84ad4962a0e73d9c55a77196c89734303fee88bc8bc20a215699e1",
+         "{\n    builtin__from_f64_e5m2(value)\n}"),
         ("eb1fcaee226ef4e3b1b7e286a26324c190e7d5657eb7c37a9e29524b2167d972",
          "{\n    builtin__sqrt_e4m3fn(value)\n}"),
         ("dce9704af592879e6ce8b4ba4dd047b28f2c8b61a909d145a94cbada33f39cdd",
@@ -775,6 +777,7 @@ pub(super) fn rewrite_archived_balance_transfer(implementation: &str, original: 
 }
 
 const F16_WIDENING: &str = include_str!("f16_to_f64.llm");
+const E5M2_NARROWING: &str = include_str!("e5m2_from_f64.llm");
 const E5M2_WIDENING: &str = include_str!("e5m2_to_f64.llm");
 const E4M3FN_WIDENING: &str = include_str!("e4m3fn_to_f64.llm");
 
@@ -800,6 +803,21 @@ fn rewrite_archived_small_float_widening(implementation: &str, body: String) -> 
     body.replace(call, widening.trim())
 }
 
+fn rewrite_archived_e5m2_narrowing(implementation: &str, body: String) -> String {
+    let rounding = match implementation {
+        "000aa874c017495c4daa20d7251ab5533e97a17abf4f7304e7c6b278b0ae10d3" => "trunc_f64",
+        "3580155303b82473462ae2b26440c27a3ab290db911ea3e2ae7bef1f0fac1708" => "round_ties_even_f64",
+        "686178dffec792a0b7bd0fe61b40694e5aafa371491abefdd9c34ff6f0f714e1" => "floor_f64",
+        "a228b59d5c3ebd514fa55a02927e42254d9cf6a403d20609c6ae60220afa9c73" => "ceil_f64",
+        _ => return body,
+    };
+    let input = format!("libm::{rounding}(widened)");
+    body.replace(
+        &format!("builtin::from_f64_e5m2({input})"),
+        &format!("{{ let value: F64 = {input}; {} }}", E5M2_NARROWING.trim()),
+    )
+}
+
 fn rewrite_archived_fp8_sqrt(implementation: &str, body: String) -> String {
     let source = match (implementation, body.as_str()) {
         ("6e9d712991a3f876381c6900012fbe073da6080286398f4dfca564524e38ffa7",
@@ -812,7 +830,12 @@ fn rewrite_archived_fp8_sqrt(implementation: &str, body: String) -> String {
 }
 
 // The v9 catalog can contain the retired F32 conversion wrappers.
-fn rewrite_small_float_conversion(body: String) -> String {
+fn rewrite_small_float_conversion(implementation: &str, body: String) -> String {
+    if implementation == "c5c665549aaea6cf0f2730fe52930db16ac1fa38a56491aed756c589eabc837e"
+        && body == "{\n    builtin__from_f32_e5m2(value)\n}"
+    {
+        return format!("{{ let value: F64 = value as F64; {} }}", E5M2_NARROWING.trim());
+    }
     let source = body.trim();
     let Some(call) = source.strip_prefix('{').and_then(|block| block.strip_suffix('}')) else {
         return body;
@@ -827,7 +850,7 @@ fn rewrite_small_float_conversion(body: String) -> String {
         return body;
     }
     match direction {
-        "from" => format!("{{ builtin::from_f64_{suffix}(value as F64) }}"),
+        "from" if suffix != "e5m2" => format!("{{ builtin::from_f64_{suffix}(value as F64) }}"),
         "to" if suffix == "e5m2" => format!("{{ ({}) as F32 }}", E5M2_WIDENING.trim()),
         "to" if suffix == "e4m3fn" => format!("{{ ({}) as F32 }}", E4M3FN_WIDENING.trim()),
         "to" => format!("{{ ({}) as F32 }}", F16_WIDENING.trim()),
@@ -879,7 +902,7 @@ fn convert_functions(
         let (mut row, edits) = pending.remove(&old).unwrap();
         let body = edits.rewrite(text(&row, "canonical_body")?, ids);
         row["canonical_body"] = if program.name == BUILTIN {
-            json!(rewrite_small_float_conversion(body))
+            json!(rewrite_small_float_conversion(&old, body))
         } else if let Some(copy) = super::restore_archived_syscall_copy(
             &old, text(&row, "canonical_body")?,
         ) {
@@ -889,6 +912,7 @@ fn convert_functions(
             let body = rewrite_archived_balance_transfer(&old, text(&row, "canonical_body")?, body);
             let body = rewrite_archived_fp8_sqrt(&old, body);
             let body = rewrite_archived_small_float_widening(&old, body);
+            let body = rewrite_archived_e5m2_narrowing(&old, body);
             let body = rewrite_archived_errno_message(&program.name, &old, text(&row, "canonical_body")?, body);
             json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))
         };
