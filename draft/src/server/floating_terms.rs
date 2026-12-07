@@ -676,6 +676,27 @@ impl Formula {
         Ok(Term::new(Kind("Bool"), compared))
     }
 
+    pub fn checked_unsigned_arithmetic(
+        &mut self,
+        operator: &str,
+        left: Term,
+        right: Term,
+    ) -> Result<(Term, Symbol)> {
+        let kind = left.kind;
+        if kind != right.kind || !kind.word() || kind.signed() {
+            return Err(invalid("checked word arithmetic requires matching unsigned operands"));
+        }
+        let (operation, reference) = match operator {
+            "+" => ("bvadd", left.bits),
+            "-" => ("bvsub", right.bits),
+            _ => return Err(invalid("unsupported checked word arithmetic operator")),
+        };
+        let bits = self.apply(left.bits.sort, operation, &[left.bits, right.bits]);
+        let comparison = if operator == "+" { bits } else { left.bits };
+        let safe = self.apply(Sort::Bool, "bvuge", &[comparison, reference]);
+        Ok((Term::new(kind, bits), safe))
+    }
+
     pub fn negate(&mut self, value: Expr) -> Result<Expr> {
         match value {
             Expr::Literal(mut literal) => {
@@ -905,18 +926,21 @@ impl Formula {
         Ok(Term::new(Kind("Bool"), result))
     }
 
-    pub fn widen_word(&mut self, kind: Kind, value: Term) -> Result<Term> {
+    pub fn cast_word(&mut self, kind: Kind, value: Term) -> Result<Term> {
         if !kind.word() || !value.kind.word() || kind.signed() != value.kind.signed() {
-            return Err(invalid("word widening requires matching signedness"));
+            return Err(invalid("word casts require matching signedness"));
         }
         let width = kind.width()?;
-        let extension = width.checked_sub(value.kind.width()?)
-            .ok_or_else(|| invalid("word narrowing is outside the floating proof fragment"))?;
-        if extension == 0 {
-            return Ok(value);
-        }
-        let operation = if kind.signed() { "sign_extend" } else { "zero_extend" };
-        let bits = self.apply(Sort::Word(width), &format!("(_ {operation} {extension})"), &[value.bits]);
+        let source_width = value.kind.width()?;
+        let operation = match width.cmp(&source_width) {
+            std::cmp::Ordering::Equal => return Ok(value),
+            std::cmp::Ordering::Less => format!("(_ extract {} 0)", width - 1),
+            std::cmp::Ordering::Greater => {
+                let extension = if kind.signed() { "sign_extend" } else { "zero_extend" };
+                format!("(_ {extension} {})", width - source_width)
+            }
+        };
+        let bits = self.apply(Sort::Word(width), &operation, &[value.bits]);
         Ok(Term { kind, bits, observable: value.observable })
     }
 

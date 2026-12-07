@@ -2,7 +2,7 @@
 
 use super::{
     floating_predicate,
-    floating_terms::{invalid, Expr, Formula, Kind, Literal, Symbol, Term},
+    floating_terms::{invalid, Expr, Formula, Kind, Literal, Sort, Symbol, Term},
     Result, ServerError,
 };
 use serde_json::{json, Value as Json};
@@ -61,6 +61,7 @@ pub(super) struct Body<'a> {
     deadline: Instant,
     active: Vec<String>,
     pub constraints: Vec<Symbol>,
+    pub definedness: Vec<Symbol>,
     pub primitive_assumptions: BTreeSet<String>,
     pub preconditions: Vec<Precondition<'a>>,
     pub observations: Vec<Observation>,
@@ -74,10 +75,15 @@ impl<'a> Body<'a> {
             deadline,
             active: Vec::new(),
             constraints: Vec::new(),
+            definedness: Vec::new(),
             primitive_assumptions: BTreeSet::new(),
             preconditions: Vec::new(),
             observations: Vec::new(),
         }
+    }
+
+    fn require_defined(&mut self, formula: &mut Formula, path: Symbol, safe: Symbol) {
+        self.definedness.push(formula.apply(Sort::Bool, "=>", &[path, safe]));
     }
 
     fn bounded(&self, depth: usize) -> Result<()> {
@@ -225,10 +231,10 @@ impl<'a> Body<'a> {
                 }).collect::<Result<Vec<_>>>()?;
                 Ok(formula.f80_words(method, &operands)?.into())
             }
-            [tag, kind, child] if tag == "word_widen" => {
+            [tag, kind, child] if tag == "word_cast" => {
                 let kind = Kind::parse(text(kind)?)?;
                 let child = self.expression(formula, child, locals, path, depth + 1)?.term()?;
-                Ok(formula.widen_word(kind, child)?.into())
+                Ok(formula.cast_word(kind, child)?.into())
             }
             [tag, left_shift, child, count] if tag == "word_shift" => {
                 let left_shift = left_shift.as_bool().ok_or_else(|| invalid("expected shift direction"))?;
@@ -257,7 +263,9 @@ impl<'a> Body<'a> {
                 if self.active.len() > 1 {
                     site["implementation_hash"] = json!(self.active.last());
                 }
-                self.observations.push(Observation { site, path, value });
+                if value.kind.float() {
+                    self.observations.push(Observation { site, path, value });
+                }
                 Ok(value.into())
             }
             [tag, model, site] if tag == "primitive" => {
@@ -324,6 +332,15 @@ impl<'a> Body<'a> {
                     path
                 };
                 let right = self.expression(formula, right, locals, right_path, depth + 1)?;
+                if matches!(operator, "+" | "-") {
+                    let (left, right) = formula.operands(left, right)?;
+                    if left.kind.word() && !left.kind.signed() {
+                        let (value, safe) = formula.checked_unsigned_arithmetic(operator, left, right)?;
+                        self.require_defined(formula, path, safe);
+                        return Ok(value.into());
+                    }
+                    return Ok(formula.binary(operator, left.into(), right.into(), Some(&mut self.constraints))?.into());
+                }
                 Ok(formula
                     .binary(operator, left, right, Some(&mut self.constraints))?
                     .into())

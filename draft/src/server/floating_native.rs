@@ -261,6 +261,19 @@ impl<'a> Job<'a> {
         with_result.insert("result".into(), self.output);
         let mut prover = Prover::new(&mut self.formula, &body, &self.row, solver, deadline)?;
         if checks_body {
+            if !body.definedness.is_empty() {
+                let guarantee = prover.formula.and(&body.definedness);
+                if let Some(failure) = prover.prove(
+                    self.provided_domain,
+                    guarantee,
+                    "word-definedness",
+                    &self.inputs,
+                    None,
+                    None,
+                )? {
+                    return Ok(failure);
+                }
+            }
             let mut required_call = false;
             for precondition in &body.preconditions {
                 if job["kind"] == "callee_precondition" {
