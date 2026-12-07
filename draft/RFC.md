@@ -1891,7 +1891,8 @@ validation checks predicates against the implementation signature.
 | `is_finite(x)` | True for zero, subnormal, or normal values. |
 | `is_nan(x)` | True for the format's NaN encodings. |
 | `abs(x)` | Return the same format with its sign bit cleared. |
-| `exact(x, y)` | The operands are finite and have the same numeric value and sign bit, even across formats. |
+| `exact(x, y)` | Two floating-point operands are finite and have the same value and sign. An `F80` operand and a fixed-width integer must have the same numeric value. |
+| `rounds_to(x, y)` | Check the result bits of direct rounding from `F32` or `F64` to a small float, or from `F80` to a narrower float. The check includes signed zero and the destination NaN encoding. |
 | `sqrt(x)` | Same-format square root rounded once to nearest, ties to even. Preserve signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN. |
 | `fits_<integer>(x)` | The `F80` value is finite, integral, and in the named fixed-width integer's range. |
 | `checked_integral_conversion(x, result)` | A fixed-width integer option is `Some` with the exact value when the `F80` input fits that type. Otherwise the result is `None`. |
