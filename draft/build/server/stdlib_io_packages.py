@@ -218,6 +218,52 @@ def append_byte_declarations(body=APPEND_BYTE_BODY):
     ]
 
 
+JOIN_BYTES_SIGNATURE = "(values: Sequence<ByteVec>, separator: U8) -> ByteVec"
+JOIN_BYTES_BODY = """{
+    let maximum: Usize = !0usize;
+    let mut capacity: Usize = 0;
+    let mut has_previous = false;
+    for value in values {
+        if has_previous {
+            if capacity == maximum { builtin::trap(); }
+            capacity = capacity + 1;
+        }
+        let count = slice::len(value);
+        if count > maximum - capacity { builtin::trap(); }
+        capacity = capacity + count;
+        has_previous = true;
+    }
+    let mut output: Allocation<U8> = match allocation::try_values(capacity) {
+        Some(output) => output,
+        None => builtin::trap(),
+    };
+    has_previous = false;
+    for value in values {
+        if has_previous {
+            if let Err(_) = allocation::push(&mut output, separator) { builtin::trap(); }
+        }
+        for byte in &value[..] {
+            if let Err(_) = allocation::push(&mut output, *byte) { builtin::trap(); }
+        }
+        has_previous = true;
+    }
+    allocation::into_values(output)
+}"""
+
+
+def join_bytes_declarations():
+    contract = {"local": "join_bytes_contract"}
+    return [
+        {"op": "put_contract", "id": "join_bytes_contract", "rules": []},
+        {"op": "put_function", "id": "join_bytes", "signature": JOIN_BYTES_SIGNATURE,
+         "canonical_body": JOIN_BYTES_BODY, "provided_contract": contract},
+        {"op": "put_interface", "id": "join_bytes_api", "name": "stdlib.join",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "join_bytes_api"},
+         "implementation": {"local": "join_bytes"}, "expected_implementation": None},
+    ]
+
+
 NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
 NEXT_BODY = """{
     for item in value {

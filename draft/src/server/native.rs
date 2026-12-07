@@ -295,6 +295,7 @@ fn allocation_operation(name: &str) -> Option<(&'static str, usize)> {
         "allocation::len" => Some(("llmlang_allocation_len", 1)),
         "allocation::capacity" => Some(("llmlang_allocation_capacity", 1)),
         "allocation::prefix" => Some(("llmlang_allocation_prefix", 1)),
+        "allocation::into_values" => Some(("llmlang_allocation_into_values", 1)),
         _ => None,
     }
 }
@@ -2582,6 +2583,13 @@ fn signature_rust_type(
     version: &str, kind: &Value, parameter: bool, variables: &[syn::Ident],
 ) -> Result<Type> {
     if variables.is_empty() {
+        if parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && kind.as_str().is_some_and(|kind| kind.starts_with("Sequence<"))
+        {
+            let kind = syn::parse_str(kind.as_str().expect("concrete sequence spelling"))
+                .map_err(validation)?;
+            return generic_library_type(version, &kind, variables, true);
+        }
         return library_type(version, kind, parameter);
     }
     if !parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {

@@ -40,6 +40,10 @@ mod allocation {
         &owner.initialized
     }
 
+    pub(super) fn llmlang_allocation_into_values<T>(owner: Allocation<T>) -> Vec<T> {
+        owner.initialized
+    }
+
     pub(super) fn llmlang_allocate_bytes(capacity: usize) -> Option<ByteAllocation> {
         let mut bytes = llmlang_allocate_values(capacity)?;
         bytes.initialized.resize(capacity, 0);
@@ -54,7 +58,8 @@ mod allocation {
 pub use allocation::{Allocation, ByteAllocation};
 use allocation::{
     llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocation_bytes_mut,
-    llmlang_allocation_capacity, llmlang_allocation_len, llmlang_allocation_pop,
+    llmlang_allocation_capacity, llmlang_allocation_into_values, llmlang_allocation_len,
+    llmlang_allocation_pop,
     llmlang_allocation_prefix, llmlang_allocation_push,
 };
 
