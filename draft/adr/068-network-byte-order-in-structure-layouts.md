@@ -57,21 +57,30 @@ The layout descriptor has the following members.
 | `field_offsets` | Required ordered list of `U64` byte offsets, one per canonical member. |
 | `size`, `alignment`, `trailing_padding`, `array_stride` | Required `U64` byte counts derived from the target C ABI. |
 | `internal_padding` | Required ordered list of `{offset: U64, size: U64}` byte ranges derived from the target C ABI. |
-| `field_byte_orders` | Optional list of `{field: String, byte_order: FixedByteOrder}`. Each field names an eligible member in the exact declaration. The canonical values are `"le"`, `"be"`, and `"net"`. Omit a `host` entry in the canonical descriptor. |
-| `nested_field_layouts` | Optional list of `{field: String, layout_hash: Hash}`. Each entry names an inline record member and references its exact layout. For a supported inline array of records, the hash selects the element layout. Require an entry for each such member, including members that use host order. |
+| `fields` | Optional `Map<String, FieldLayoutOptions>`. Each key names a direct member of the exact declaration. |
 
-Sort both optional lists by field name in ascending ASCII order and
-omit empty lists. Reject unknown or repeated names, ineligible fields,
-unknown orders, and missing or mismatched nested layout references.
-Byte-order entries name direct scalar fields. Inline records,
-including named parent subobjects, use their own layout for their fields.
-Validate `host` entries before canonicalizing them away. A nested
-layout must refer to the declaration pinned by the member and use the
-same target profile as its containing layout. The inline layout graph
-is acyclic. Use the pinned nested geometry to derive the containing
-geometry. Validate all references, geometry, and computed hashes at
-package admission. Persist these records as typed fields in an
-adopting repository profile.
+`FieldLayoutOptions` supports these properties.
+
+| Property | Logical type and constraint |
+| --- | --- |
+| `byte_order` | Optional `ByteOrder`. Allowed for direct `U16`, `U32`, and `U64` fields. Accept `"le"`, `"be"`, `"net"`, and `"host"`. Absence means `host`. |
+| `layout_hash` | Required `Hash` for an inline record member, including a named parent subobject. For a supported inline array of records, the hash selects the element layout. Only those members use this property. |
+
+Reject unknown or duplicate field names and option keys before
+normalization. Check each option against the declared member type.
+A nested layout must refer to the declaration pinned by the member
+and use the same target profile as its containing layout. Inline
+records use their own layout for their fields. The inline layout
+graph is acyclic. Use the pinned nested geometry to derive the
+containing geometry.
+
+For canonical encoding and hashing, omit an explicit `host` byte
+order after validation, drop field entries with no options, and
+omit an empty `fields` map. Encode map keys in ascending ASCII
+order. Key order in authored input has no effect on identity.
+Validate all references, geometry, and computed hashes at package
+admission. Persist these records as typed fields in an adopting
+repository profile.
 
 ### Hashes and signature resolution
 
@@ -165,9 +174,9 @@ descriptor fragment. `sin_family` uses the default `host` order.
 
 ```json
 {
-  "field_byte_orders": [
-    { "field": "sin_port", "byte_order": "net" }
-  ]
+  "fields": {
+    "sin_port": { "byte_order": "net" }
+  }
 }
 ```
 
@@ -224,8 +233,9 @@ compilation target needs a different layout.
 - Bind two versions of the same name and target to different layouts
   of the same declaration. Confirm that canonical signatures pin the
   respective type and that the declaration hash remains the same.
-- Reject unknown or duplicate field names, missing or stale nested
+- Reject unknown or duplicate field names and option keys, missing or stale nested
   pins, and target profile mismatches. Verify that distinct fixed orders
   retain distinct identities even when their bytes match, including
-  through containing records. Verify that explicit `host` and omission
-  yield the same layout and type identities.
+  through containing records. Verify that map key order, empty field
+  options, and explicit `host` produce the same identities as their
+  canonical equivalents.

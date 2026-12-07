@@ -1968,18 +1968,22 @@ physical representation depends on the selected type and layout.
 `field_offsets: List<U64>`, byte counts `size: U64`,
 `alignment: U64`, `trailing_padding: U64`, `array_stride: U64`,
 and `internal_padding: List<{offset: U64, size: U64}>`. The
-placement and size come from the target C ABI. Two optional lists
-select field representations by name.
+placement and size come from the target C ABI. An optional
+`fields: Map<String, FieldLayoutOptions>` maps direct member names
+in the exact declaration to these properties.
 
-| Member | Logical type and constraint |
+| Property | Logical type and constraint |
 | --- | --- |
-| `field_byte_orders` | `List<{field: String, byte_order: FixedByteOrder}>`. The named field belongs to the exact declaration and has type `U16`, `U32`, or `U64`. The canonical values are `"le"`, `"be"`, and `"net"`. Omit `host` entries. |
-| `nested_field_layouts` | `List<{field: String, layout_hash: Hash}>`. Each hash references the layout of an inline record member, or of the record element of a supported inline array. Require a pin for each such member. Its layout must refer to the member's exact logical declaration and share the containing target profile. The inline layout graph is acyclic. |
+| `byte_order` | Optional `ByteOrder` for direct fields of type `U16`, `U32`, or `U64`. Allowed values are `"le"`, `"be"`, `"net"`, and `"host"`. Absence means `host`. |
+| `layout_hash` | Required `Hash` for an inline record member, including a named parent subobject, or for the element type of a supported inline array of records. Only those members use this property. The layout refers to the member's exact logical declaration and shares the containing target profile. |
 
-Sort both lists by field name in ascending ASCII order and omit
-empty lists. Reject unknown or duplicate names, ineligible fields,
-unknown orders, and invalid nested layout pins. Validate geometry
-using the pinned child layouts. `le` stores the least significant
+Reject unknown or duplicate field names and option keys before
+normalization. Validate options against the member type. The inline
+layout graph is acyclic. Validate geometry using the pinned child
+layouts. For canonical encoding and hashing, omit explicit `host`
+after validation, drop field entries with no options, and omit
+an empty `fields` map. Encode keys in ascending ASCII order.
+Key order in authored input has no effect on identity. `le` stores the least significant
 byte first and `be` stores the most significant byte first. `net`
 stores the same bytes as `be` and retains its own layout identity.
 `host` uses the native byte order of the compilation target.
@@ -2000,8 +2004,8 @@ explicit construction from decoded field values.
 C headers keep the ordinary unsigned C member type. Foreign
 contracts record the required encoding separately from C placement
 and call classification. For example, the layout of `sockaddr_in`
-can contain `{"field": "sin_port", "byte_order": "net"}` in
-`field_byte_orders`, while `sin_family` uses the default `host`
+can contain `{"fields": {"sin_port": {"byte_order": "net"}}}`,
+while `sin_family` uses the default `host`
 order. Assigning `8080` to the port in LLMLang stores bytes `1f 90`. C code writes the
 same bytes with `htons(8080)` and recovers the logical port with
 `ntohs`.
