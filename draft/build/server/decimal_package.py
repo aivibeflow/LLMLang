@@ -133,6 +133,11 @@ def stdlib_decimal_declarations():
     # fixtures. The standard library already has a version and a builtin pin.
     for original in declarations(None, include_text=True):
         operation = dict(original)
+        if operation["op"] == "put_contract" and operation["id"] == "plain":
+            operation["id"] = "decimal_plain"
+        for field in ("public_contract", "provided_contract"):
+            if operation.get(field) == local("plain"):
+                operation[field] = local("decimal_plain")
         if operation["op"] == "put_structure" or operation["op"] == "bind_structure":
             operation["name"] = "stdlib.DecimalDigits"
         if operation["op"] == "put_interface":
