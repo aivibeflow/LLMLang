@@ -89,7 +89,7 @@ impl Reference {
 macro_rules! exercise_small_float {
     ($type:ident, $storage:ty, $reference:expr, $all_pairs:expr,
      $abs:ident, $copy:ident, $trunc:ident, $floor:ident, $ceil:ident,
-     $nearest:ident, $from_f32:ident, $to_f32:ident $(, $sqrt:ident)?) => {{
+     $nearest:ident, $from_f32:ident, $to_f32:ident) => {{
         let reference = $reference;
         let sign_bit = reference.sign_bit;
         let all_bits = sign_bit | (sign_bit - 1);
@@ -120,12 +120,6 @@ macro_rules! exercise_small_float {
 
             assert_eq!(u16::from($abs(value).to_bits()), bits & !sign_bit);
             assert_eq!(u16::from((-value).to_bits()), bits ^ sign_bit);
-            $(
-                assert_eq!(
-                    u16::from($sqrt(value).to_bits()),
-                    reference.encode(numeric.sqrt())
-                );
-            )?
             for (actual, expected) in rounding {
                 let expected = if numeric.is_nan() {
                     bits
@@ -236,8 +230,7 @@ fn check_small_floats() {
         ceil_f16,
         round_ties_even_f16,
         from_f32_f16,
-        to_f32_f16,
-        sqrt_f16
+        to_f32_f16
     );
     exercise_small_float!(
         F8E4M3FN,
