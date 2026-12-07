@@ -1106,9 +1106,6 @@ impl Formula {
             );
             return Ok(Term::new(kind, bits));
         }
-        if kind == Kind("F80") && matches!(method, "trunc" | "floor" | "ceil" | "round_ties_even") {
-            return self.f80_round_integral(operand, method);
-        }
         match method {
             "is_finite" | "is_nan" => return self.predicate(method, &[operand]),
             "abs" if operand.kind.canonical_nan().is_some() => return self.absolute(operand),

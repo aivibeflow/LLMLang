@@ -1998,11 +1998,12 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 42 and len(source_exports) == 8, (
+                assert len(declared) == 30 and len(source_exports) == 8, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
                 assert {"builtin.thread_pthread_create", "builtin.thread_pthread_join"}.isdisjoint(declared)
+                assert {f"builtin.{mode}_f80" for mode in ("trunc", "floor", "ceil", "round_ties_even")}.isdisjoint(declared)
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" not in declared
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert not any(name.startswith("builtin.simd_") for name in declared)

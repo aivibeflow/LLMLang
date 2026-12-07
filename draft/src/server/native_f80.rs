@@ -122,72 +122,31 @@ impl PartialOrd for F80 {
 }
 
 impl F80 {
-    fn is_finite(self) -> bool {
-        self.words().0 & 0x7fff != 0x7fff
-    }
-
-    fn x87_unary(self, control: u16, square_root: bool) -> Self {
-        macro_rules! evaluate {
-            ($instruction:literal) => {{
-                let mut saved = core::mem::MaybeUninit::<[u8; 108]>::uninit();
-                let mut result = Self([0; 10]);
-                // Preserve the host's x87 registers, control and status words.
-                unsafe {
-                    core::arch::asm!(
-                        "fnsave [{saved}]",
-                        "fldcw [{control}]",
-                        "fld tbyte ptr [{operand}]",
-                        $instruction,
-                        "fstp tbyte ptr [{result}]",
-                        "frstor [{saved}]",
-                        saved = in(reg) saved.as_mut_ptr(),
-                        control = in(reg) &control,
-                        operand = in(reg) self.0.as_ptr(),
-                        result = in(reg) result.0.as_mut_ptr(),
-                        options(nostack, preserves_flags),
-                    );
-                }
-                result
-            }};
-        }
-        if square_root {
-            evaluate!("fsqrt")
-        } else {
-            evaluate!("frndint")
-        }
-    }
-
     fn sqrt(self) -> Self {
-        let result = self.x87_unary(0x037f, true);
+        let control = 0x037fu16;
+        let mut saved = core::mem::MaybeUninit::<[u8; 108]>::uninit();
+        let mut result = Self([0; 10]);
+        // Preserve the host's x87 registers, control and status words.
+        unsafe {
+            core::arch::asm!(
+                "fnsave [{saved}]",
+                "fldcw [{control}]",
+                "fld tbyte ptr [{operand}]",
+                "fsqrt",
+                "fstp tbyte ptr [{result}]",
+                "frstor [{saved}]",
+                saved = in(reg) saved.as_mut_ptr(),
+                control = in(reg) &control,
+                operand = in(reg) self.0.as_ptr(),
+                result = in(reg) result.0.as_mut_ptr(),
+                options(nostack, preserves_flags),
+            );
+        }
         if result.is_nan() {
             Self::from_words(0x7fff, 0xc000_0000_0000_0000)
         } else {
             result
         }
-    }
-
-    fn round_integral(self, mode: u16) -> Self {
-        if self.is_finite() {
-            self.x87_unary(0x037f | mode << 10, false)
-        } else {
-            self
-        }
-    }
-
-    fn round_ties_even(self) -> Self {
-        self.round_integral(0)
-    }
-
-    fn floor(self) -> Self {
-        self.round_integral(1)
-    }
-
-    fn ceil(self) -> Self {
-        self.round_integral(2)
-    }
-
-    fn trunc(self) -> Self {
-        self.round_integral(3)
     }
 
     fn from_f64(value: f64) -> Self {

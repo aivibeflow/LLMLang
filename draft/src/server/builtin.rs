@@ -143,7 +143,7 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
             });
         }
         let arity = match method {
-            "trunc" | "floor" | "ceil" | "round_ties_even" | "to_f32" | "to_f64" | "to_f16"
+            "to_f32" | "to_f64" | "to_f16"
             | "to_e4m3fn" | "to_e5m2" => 1,
             _ => return None,
         };
