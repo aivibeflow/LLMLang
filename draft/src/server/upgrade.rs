@@ -200,6 +200,7 @@ fn convert_implementation_ids(
     program: &mut Program,
     migrated: &mut BTreeMap<String, String>,
 ) -> Result<()> {
+    unsigned::retire_archived_builtin_wrappers(program);
     let package = server.combined_package(program)?;
     let catalogs = server.native_catalogs(program)?;
     let functions = program.tables.get_mut("functions").unwrap();
@@ -240,13 +241,18 @@ fn convert_implementation_ids(
                 source.replace_range(range, &format!("\"{new}\""));
             }
         }
+        let archived_tcp = unsigned::rewrite_archived_tcp_echo(&old, source.clone());
+        let moved_tcp = archived_tcp != source;
+        let source = archived_tcp;
         row["canonical_body"] = json!(source);
         let signature = package.function_signature(&row).map_err(validation)?;
         let contract = row["provided_contract_hash"]
             .as_str()
             .ok_or_else(|| validation("missing legacy provided contract"))?;
         let target = llmlang_spg::target_scope(&row).map_err(validation)?;
-        let hash = if old
+        let hash = if moved_tcp {
+            native::implementation_identity(&program.name, &package, &row, &catalogs.interfaces[&old])?
+        } else if old
             == changes::function_identity(&signature.typed, &original, contract, target)?
         {
             changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)?
@@ -440,6 +446,7 @@ fn convert_language(
 }
 
 fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
+    unsigned::retire_archived_builtin_wrappers(program);
     let mut package = program.package();
     let mut contract_ids = BTreeMap::new();
     let mut interface_ids = BTreeMap::new();
@@ -562,6 +569,8 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
                 .ok_or_else(|| validation("missing provided contract"))?,
         )?;
         row["provided_contract_hash"] = json!(contract);
+        let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing legacy function body"))?;
+        row["canonical_body"] = json!(unsigned::rewrite_archived_tcp_echo(&old, source.to_owned()));
         let hash =
             native::implementation_identity(&program.name, &combined, &row, &catalogs.interfaces[&old])?;
         row["impl_hash"] = json!(hash);

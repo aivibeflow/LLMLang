@@ -52,7 +52,7 @@ have a parameterless `main`. All return `ExitStatus`.
 | [0005-syscall-copy](0005-syscall-copy/functions.json) | Copy a file to a new path, close both descriptors, and report I/O errors. |
 | [0006-syscall-pipe-poll](0006-syscall-pipe-poll/functions.json) | Check pipe readiness before and after writing a byte. |
 | [0007-syscall-child](0007-syscall-child/functions.json) | Launch a child, wait for it, and return the child's exit status. |
-| [0008-syscall-tcp-echo](0008-syscall-tcp-echo/functions.json) | Exchange a byte-exact payload on IPv4 loopback. |
+| [0008-syscall-tcp-echo](0008-syscall-tcp-echo/functions.json) | Exchange a byte-exact payload on IPv4 loopback using `linux_net` for the socket address. |
 
 The manifest of each program selects version `v6.12` of `syscalls`.
 A caller of the SPG graph loader registers the dependency graph for that

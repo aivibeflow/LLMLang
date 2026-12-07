@@ -35,6 +35,7 @@ mod scalar_source;
 mod sequence_proof;
 mod syscall_contracts;
 mod read_prefix;
+mod record_result;
 mod upgrade;
 mod verification_report;
 mod state_solver;
@@ -985,6 +986,9 @@ impl Server {
                 managed_requirements.insert(hash);
             }
         }
+        let total_requirements = emitted.iter().copied().filter(|hash| {
+            scalar_source::is_total_source(package, &package.tables["functions"][*hash])
+        }).collect::<BTreeSet<_>>();
         let requires_proof = || -> Result<bool> {
             for (hash, calls) in &output.calls {
                 let body = scalar_source::body(package, &package.tables["functions"][hash])?;
@@ -1001,7 +1005,9 @@ impl Server {
             }
             Ok(false)
         };
-        if output.requires_state_verification || !managed_requirements.is_empty() || requires_proof()? {
+        if output.requires_state_verification || !managed_requirements.is_empty()
+            || !total_requirements.is_empty() || requires_proof()?
+        {
             let report = self.backend("verify", program, package, Some(&emitted))?;
             let missing_state_evidence = output.requires_state_verification
                 && ["state_construction_checks", "state_mutation_checks"].iter().all(|section| {
@@ -1012,7 +1018,16 @@ impl Server {
                     check["implementation_hash"] == *implementation && check["status"] == "VERIFIED"
                 }))
             });
-            if missing_state_evidence || missing_managed_evidence || report["ok"] != true || !matches!(
+            let missing_total_evidence = total_requirements.iter().any(|implementation| {
+                let report = &report["report"];
+                !report["checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+                    check["body"] == "verified" && check["function"].as_str().is_some_and(|name| {
+                        report["identities"][name]["implementation_hash"] == *implementation
+                    })
+                }))
+            });
+            if missing_state_evidence || missing_managed_evidence || missing_total_evidence
+                || report["ok"] != true || !matches!(
                 report["report"]["status"].as_str(),
                 Some("VERIFIED" | "PARTIALLY_VERIFIED")
             ) {
@@ -1021,6 +1036,8 @@ impl Server {
                     "managed publication requires a proof before compilation"
                 } else if output.requires_state_verification {
                     "record state requires a proof before compilation"
+                } else if !total_requirements.is_empty() {
+                    "a total scalar body requires a proof before compilation"
                 } else {
                     "numeric narrowing requires a proof before compilation"
                 };
@@ -1165,6 +1182,7 @@ impl Server {
         let mut state_compatibility_jobs = Vec::new();
         let mut state_composition = Value::Null;
         let mut state_construction_jobs = Vec::new();
+        let mut record_result_jobs = Vec::new();
         let mut state_mutation_jobs = Vec::new();
         let mut managed_region_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
@@ -1495,6 +1513,10 @@ impl Server {
                         catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
                     )? {
                         sequence_checks.push(job);
+                    } else if let Some(job) = (dependencies.is_none())
+                        .then(|| record_result::job(package, hash, &check, rules)).transpose()?.flatten()
+                    {
+                        record_result_jobs.push(job);
                     } else if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);
                     } else if let Some(job) = catalogs.interfaces.get(hash).and_then(|catalog| {
@@ -1530,18 +1552,23 @@ impl Server {
             }
             for &hash in &checked {
                 let body = scalar_source::body(package, &package.tables["functions"][hash])?;
-                if scalar_source::requires_narrowing_proof(&body) {
-                    if let Some(primitives) = boundaries.dependencies.get(hash) {
-                        unsupported.push(json!({
-                            "kind": "narrowing_range",
-                            "implementation_hash": hash,
-                            "contract_hash": package.tables["functions"][hash]["provided_contract_hash"],
-                            "primitive_implementation_hashes": primitives,
-                            "reason": "the integer verifier cannot use native primitive contracts",
-                        }));
-                    } else {
-                        pending.push(hash);
-                    }
+                let kind = if scalar_source::is_total_source(package, &package.tables["functions"][hash]) {
+                    "total_scalar"
+                } else if scalar_source::requires_narrowing_proof(&body) {
+                    "narrowing_range"
+                } else {
+                    continue;
+                };
+                if let Some(primitives) = boundaries.dependencies.get(hash) {
+                    unsupported.push(json!({
+                        "kind": kind,
+                        "implementation_hash": hash,
+                        "contract_hash": package.tables["functions"][hash]["provided_contract_hash"],
+                        "primitive_implementation_hashes": primitives,
+                        "reason": "the integer verifier cannot use native primitive contracts",
+                    }));
+                } else {
+                    pending.push(hash);
                 }
             }
             // A proof can also depend on a callee whose own contract has no rules.
@@ -1578,6 +1605,7 @@ impl Server {
             if checked.is_empty() && floating_jobs.is_empty() && state_compatibility_jobs.is_empty()
                 && state_composition.is_null()
                 && state_construction_jobs.is_empty()
+                && record_result_jobs.is_empty()
                 && state_mutation_jobs.is_empty()
                 && managed_region_jobs.is_empty()
                 && concurrency_jobs.is_empty()
@@ -1620,6 +1648,9 @@ impl Server {
             }
             let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
             view["canonical_body"] = scalar_source::body(package, row)?.into_owned();
+            if scalar_source::is_total_source(package, row) {
+                view["scalar_total"] = json!(true);
+            }
             view["typed_signature"] = package
                 .function_signature(row)
                 .and_then(llmlang_spg::FunctionSignature::into_scalar)
@@ -1664,6 +1695,7 @@ impl Server {
             "state_compatibility_jobs": state_compatibility_jobs,
             "state_composition": state_composition,
             "state_construction_jobs": state_construction_jobs,
+            "record_result_jobs": record_result_jobs,
             "state_mutation_jobs": state_mutation_jobs,
             "managed_region_jobs": managed_region_jobs,
             "concurrency_jobs": concurrency_jobs,
@@ -1710,6 +1742,14 @@ impl Server {
                 })
             {
                 return Err(ServerError::new("ToolError", "backend omitted required concurrency proofs"));
+            }
+            if reply["ok"] == true && !record_result_jobs.is_empty()
+                && reply["report"]["record_result_checks"].as_array().is_none_or(|checks| {
+                    checks.len() != record_result_jobs.len()
+                        || checks.iter().any(|check| check["status"] != "VERIFIED")
+                })
+            {
+                return Err(ServerError::new("ToolError", "backend omitted required record result proofs"));
             }
             if reply["ok"] == true && managed_region_jobs.iter().any(|job| {
                 !reply["report"]["managed_region_checks"].as_array().is_some_and(|checks| {
@@ -2728,6 +2768,56 @@ mod tests {
         assert_eq!(program.tables["functions"], expected_functions);
         assert!(program.tables["verification_runs"].is_empty());
         assert!(reopened.validate(program).is_ok());
+    }
+
+    #[test]
+    fn rejects_unproved_total_scalar_import_at_build() {
+        let author_dir = private_state_directory();
+        let mut author = Server::open(author_dir.path()).unwrap();
+        let workspace = author.call("create_package", json!({
+            "name": "total",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        author.call("apply_change_set", json!({
+            "workspace_id": id,
+            "expected_revision": 0,
+            "idempotency_key": "unchecked-total",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "add_one", "signature": "(value: I64) -> I64",
+                 "canonical_body": "{ total_scalar({ return value + 1; }) }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "api", "name": "total.add_one",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "add_one"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+
+        // Materialize the exact graph without a successful publication or proof receipt.
+        let program = &author.state.workspaces[id].program;
+        let snapshot = snapshot_id(program).unwrap();
+        let path = author_dir.path().join("unchecked");
+        llmlang_spg::save(&path, &program.package(), SaveOptions::default()).unwrap();
+        write_atomic(&path.join("package.json"), &PackageMetadata {
+            name: program.name.clone(),
+            selection: program.selection.clone(),
+            snapshot_id: snapshot.clone(),
+        }).unwrap();
+
+        let build_dir = private_state_directory();
+        let mut fresh = Server::open(build_dir.path()).unwrap();
+        let loaded = fresh.call("import_package", json!({"path": path})).unwrap();
+        assert_eq!(loaded["verification_status"], "unchecked");
+        let failure = fresh.call("build_package", json!({
+            "snapshot_id": snapshot, "target": "linux-x86_64",
+        })).unwrap_err();
+        assert_eq!(failure.code, "VerificationFailed");
+        let report = &failure.verification.unwrap()["report"]["report"];
+        assert_eq!(report["status"], "REJECTED", "{report}");
+        assert!(fs::read_dir(build_dir.path().join("artifacts")).unwrap().next().is_none());
     }
 
     #[test]

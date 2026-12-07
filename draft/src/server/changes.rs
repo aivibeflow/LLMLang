@@ -1030,7 +1030,7 @@ fn put(
                     && !native::uses_native_operation(source, &package.manifest.language_version)
                     && !native_record::uses_source(&package.manifest.language_version, source)
                 {
-                    scalar_source::lower(source)?;
+                    scalar_source::lower(source, &package.manifest.language_version)?;
                 }
             } else {
                 parsed

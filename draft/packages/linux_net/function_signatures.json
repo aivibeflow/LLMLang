@@ -1,0 +1,4 @@
+[
+{"functionSignatureContent":"(port: U16) -> {\"struct_impl_hash\":\"a22a7dc61fd4dca4d50c11e5eca84c619be114ab58d94883fd20ad06095d04ca\"}","functionSignatureHash":"578c1f9a45ef723f8cd65b6b67372d35bb0c91c3633c6b9e966bd1f899108789"},
+{"functionSignatureContent":"() -> U64","functionSignatureHash":"e779f6d7355ad50d2370a849f8dd48a7c8968fa77e5c64d61995ad38d845df87"}
+]

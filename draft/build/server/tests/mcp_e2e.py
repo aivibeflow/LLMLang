@@ -454,6 +454,39 @@ def check_documentation(client):
             raise AssertionError(f"Unavailable document was returned: {path}")
 
 
+def check_unsigned_abs_contract(client, package, snapshot):
+    interfaces = json.loads((package / "interfaces.json").read_text())
+    interface = next(row for row in interfaces if row["name"] == "stdlib.unsigned_abs")
+    bindings = json.loads((package / "bindings.json").read_text())
+    implementation = next(row["implHash"] for row in bindings
+                          if row["interfaceHash"] == interface["interfaceHash"])
+    functions = json.loads((package / "functions.json").read_text())
+    source = next(row["canonicalBody"] for row in functions if row["implHash"] == implementation)
+    mutant_source = source.replace("one_less + 1u64", "one_less")
+    assert mutant_source != source
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    report = client.call("verify_workspace", scope(workspace))["report"]["report"]
+    proof, = (row for row in report["checks"]
+              if report["identities"][row["function"]]["implementation_hash"] == implementation)
+    assert proof["body"] == proof["refinement"] == "verified", proof
+
+    mutant = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "unsigned-abs-off-by-one", [
+            {"op": "set_version", "version": "test-unsigned-abs", "expected_version": workspace["version"]},
+            {"op": "put_function", "id": "mutant", "signature": "(value: I64) -> U64",
+             "canonical_body": mutant_source, "provided_contract": interface["publicContractHash"]},
+            {"op": "bind", "interface": interface["interfaceHash"], "implementation": local("mutant"),
+             "expected_implementation": implementation},
+        ]))
+    rejected = client.call("commit_workspace", scope(mutant), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    failure, = rejected["verification"]["failures"]
+    assert failure["kind"] == "body-postcondition", failure
+    counterexample = failure["evidence"]
+    assert counterexample["status"] == "confirmed-source", counterexample
+    assert counterexample["arguments"]["value"] < 0, counterexample
+
+
 def check_program_contracts(client, state):
     for name in ("builtin", "syscalls", "stdlib"):
         package = DRAFT / "packages" / name
@@ -462,10 +495,12 @@ def check_program_contracts(client, state):
         assert imported["snapshot_id"] == expected["snapshot_id"], imported
         if name == "builtin":
             check_primitive_boundaries(client, imported["snapshot_id"])
+        if name == "stdlib":
+            check_unsigned_abs_contract(client, package, imported["snapshot_id"])
     workspaces = {}
     for name, proof_count in (
         ("0001-hello-world", 0), ("0002-echo", 0),
-        ("0003-calculator", 4), ("0010-balance-transfer", 4),
+        ("0003-calculator", 5), ("0010-balance-transfer", 4),
     ):
         package = DRAFT / "examples" / name
         imported = client.call("import_package", {"path": str(package)})
@@ -806,6 +841,71 @@ def check_committed_library(client, executable, root):
                     "--edition=2021", "--extern", f"llmlang_native={output['artifact']}",
                     "-o", str(harness), str(source)], check=True, timeout=30)
     subprocess.run([harness], check=True, timeout=10)
+
+
+def check_total_scalar(client, executable, root):
+    workspace = client.call("create_package", {"name": "magnitude", "language_version": "2.5.8.1.1"})
+    contract_rules = [{"kind": "ensures",
+                       "predicate": "(value < 0 and result == -value) or (value >= 0 and result == value)"}]
+    body = """{
+        total_scalar({
+            if value >= 0 {
+                let nonnegative: U64 = value;
+                return nonnegative;
+            }
+            let one_less: U64 = 0 - (value + 1);
+            return one_less + 1u64;
+        })
+    }"""
+    declarations = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "magnitude_contract", "rules": contract_rules},
+        {"op": "put_function", "id": "unsigned_abs", "signature": "(value: I64) -> U64",
+         "canonical_body": body, "provided_contract": local("magnitude_contract")},
+        {"op": "put_interface", "id": "magnitude_api", "name": "magnitude.unsigned_abs",
+         "public_contract": local("magnitude_contract")},
+        {"op": "bind", "interface": local("magnitude_api"), "implementation": local("unsigned_abs"),
+         "expected_implementation": None},
+    ]
+    edited = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "total-magnitude", declarations))
+    committed = client.call("commit_workspace", scope(edited))
+    with server(executable, root / "total-scalar-fresh") as fresh:
+        loaded = fresh.call("import_package", {"path": committed["package_path"]})
+        assert loaded["verification_status"] == "unchecked", loaded
+        caller = fresh.call("create_package", {"name": "absolute", "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "pin_dependency", "name": "magnitude", "version": loaded["version"],
+             "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "abs", "signature": "safe (value: I64) -> U64",
+             "canonical_body": "{ magnitude::unsigned_abs(value) }", "provided_contract": local("plain")},
+            {"op": "put_interface", "id": "abs_api", "name": "absolute.abs", "public_contract": local("plain")},
+            {"op": "bind", "interface": local("abs_api"), "implementation": local("abs"),
+             "expected_implementation": None},
+        ]
+        consumer = fresh.call("apply_change_set", apply_request(
+            caller["workspace_id"], 0, "total-caller", operations))
+        snapshot = fresh.call("commit_workspace", scope(consumer))
+        output = fresh.call("build_package", {"snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64"})
+    symbol = output["exports"]["absolute.abs"]
+    source = root / "total-magnitude.rs"
+    source.write_text(f"""
+        fn main() {{
+            for value in [i64::MIN, -1, 0, 1, i64::MAX] {{
+                let magnitude: u64 = llmlang_native::{symbol}(value);
+                assert_eq!(magnitude, value.unsigned_abs());
+            }}
+        }}
+    """)
+    harness = root / "total-magnitude"
+    with run_timing.step("compiler", "total scalar ABI harness"):
+        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", source,
+                        "--extern", f"llmlang_native={output['artifact']}", "-o", harness],
+                       check=True, timeout=30)
+    with run_timing.step("process", "total scalar ABI boundaries"):
+        subprocess.run([harness], check=True, timeout=10)
 
 
 def check_integer_narrowing(client, root, state, executable):
@@ -1750,6 +1850,7 @@ def exercise(executable, root):
     narrowing_state = root / "narrowing-state"
     with server(executable, root / "source-state") as client:
         run_timing.scenario(check_scalar_source, client)
+        run_timing.scenario(check_total_scalar, client, executable, root)
     with server(executable, narrowing_state, state_store="json") as client:
         run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable)
 
@@ -1839,6 +1940,10 @@ def exercise(executable, root):
     run_timing.scenario(check_associated_operations, executable, root)
     from dependent_record_target import check_dependent_records
     run_timing.scenario(check_dependent_records, executable, root)
+    from record_layout_size_target import check_record_layout_size
+    run_timing.scenario(check_record_layout_size, executable, root)
+    from sockaddr_target import check_sockaddr_package
+    run_timing.scenario(check_sockaddr_package, executable, root)
 
     from structure_cleanup_target import check_parent_cleanup, check_structure_cleanup
     run_timing.scenario(check_structure_cleanup, executable, root)

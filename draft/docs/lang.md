@@ -51,6 +51,32 @@ the explicit error statement for the `builtin` package. The server retains
 source text in `canonical_body` and uses its typed lowering for validation,
 verification, and dependency analysis. [MCP example](server.md#verify-a-scalar-workspace)
 
+### Total scalar functions
+
+In LLMLang `2.5.8.1.1`, put a scalar statement block in `total_scalar`
+as the sole expression of the body to export a result with its declared
+scalar type. A function declared `(value: I64) -> U64` then returns `U64`
+directly to a native package caller.
+
+```text
+{
+    total_scalar({
+        if value < 0 {
+            return 0u64;
+        }
+        let nonnegative: U64 = value;
+        return nonnegative;
+    })
+}
+```
+
+This example must establish a valid range for the conversion to compile.
+The verifier checks that each total scalar body succeeds over its full
+input domain and satisfies the provided contract. Provided and public
+contracts accept success postconditions. The build rechecks the proof
+for each reachable total scalar function, including functions from
+imported packages. Use an ordinary native package binding for calls.
+
 ### Fixed-width integer conversions
 
 An immutable binding converts its integer initializer to its annotated type.
@@ -274,13 +300,38 @@ the operation requires it. A mutating operation such as
 | Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
-| Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `unsigned_abs` returns the magnitude of an `I64` as `U64`. `to_string` formats a `U64` in decimal. |
+| Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `to_string` formats a `U64` in decimal. |
 | Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. Small formats have `to_f64_*` and `from_f64_*`. Their `to_f32_*` and `from_f32_*` operations are in `libm`. |
+
+For an exact C record type, `size_of::<record::package::Type>()` returns its
+size in bytes as `U64` on Linux x86-64. The compiler and verifier use the
+record revision's target layout, including internal and trailing padding.
+Native code asserts the emitted type's size, alignment, and member offsets
+against that layout.
+
+A synchronous function returning a flat C record can use a `record_result`
+postcondition. Set the sole `ensures` predicate to a string such as
+`record_result(first = input + 1, second = 0)`. Each field name maps to a
+mathematical integer expression. Expressions can use integer literals,
+named inputs, parentheses, `+`, `-`, `*`, and `/`. Division truncates toward
+zero and returns zero for a zero denominator in the postcondition.
+
+The checked fragment takes unsigned fixed-width integer inputs and returns
+one exact record literal whose fields have unsigned fixed-width integer
+types. The verifier checks the equality for each field and the range and
+nonzero divisor conditions for each program arithmetic expression. The
+record's representation and later operations on it have their own rules.
+Public and required contracts in this fragment must use the exact provided
+contract.
 
 The sum-type constructors are `Some(value)`, `Ok(value)`, and
 `Err(error)`. Use `stdlib::and_then` and `stdlib::ok` for option and
 result conversions, and `stdlib::is_empty` and `stdlib::is_ascii_digit`
-for sequence and byte tests. Use `libm` for absolute value, float
+for sequence and byte tests. Use `stdlib::unsigned_abs` for the
+unsigned magnitude of any `I64`. It returns a `U64`, including for the
+minimum `I64`.
+
+Use `libm` for absolute value, float
 classification, integral rounding, sign copying, and square roots.
 
 ### Small floating-point formats

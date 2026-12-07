@@ -682,8 +682,7 @@ impl VisitMut for SourceCalls<'_> {
             }
         }
         if record.qself.is_some()
-            || !(record.path.is_ident("pollfd")
-                || record.path.is_ident("sockaddr_in"))
+            || !record.path.is_ident("pollfd")
         {
             self.error.get_or_insert_with(|| {
                 invalid("record is outside the LLMLang native source fragment")
@@ -740,7 +739,6 @@ impl VisitMut for SourceCalls<'_> {
                                         | "CString"
                                         | "pollfd"
                                         | "sockaddr"
-                                        | "sockaddr_in"
                                 )
                         }
                         syn::PathArguments::AngleBracketed(_)
@@ -839,14 +837,15 @@ impl VisitMut for SourceCalls<'_> {
                     ));
                 }
             }
+            if let Some((package, record)) = self.package.zip(native_record::size_query(call)) {
+                if let Err(error) = native_record::size_type_hash(package, &record) {
+                    self.error.get_or_insert(error);
+                }
+                return;
+            }
             if path.qself.is_some()
                 || path.path.leading_colon.is_some()
-                || (name != "builtin__size_of"
-                    && path
-                        .path
-                        .segments
-                        .iter()
-                        .any(|part| !part.arguments.is_empty()))
+                || path.path.segments.iter().any(|part| !part.arguments.is_empty())
             {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
@@ -1974,6 +1973,13 @@ impl VisitMut for Lower<'_> {
             self.reject("native source requires direct calls");
             return;
         };
+        if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            if let Some(record) = native_record::size_query(call) {
+                let kind = native_record::symbol(&record);
+                *expr = parse_quote!(core::mem::size_of::<#kind>() as u64);
+                return;
+            }
+        }
         let name = call_spelling(&callee.path);
         if let Some((method, arity)) = slice_operation(&name).filter(|_| {
             self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -2152,7 +2158,7 @@ impl VisitMut for Lower<'_> {
         }
         if name.starts_with(builtin::PREFIX) {
             self.requirements.builtins.insert(name.clone());
-            if let Some(lowered) = builtin::lower_core(&name, &callee.path, &call.args) {
+            if let Some(lowered) = builtin::lower_core(&name, &call.args) {
                 *expr = lowered;
                 return;
             }
@@ -2203,7 +2209,13 @@ fn lower_body(
             require_function_target(callee, target)?;
         }
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
-        return Ok((super::scalar_source::compile(&body)?, resolved));
+        let body = super::scalar_source::compile(&body)?;
+        let body = if super::scalar_source::is_total_source(package, row) {
+            parse_quote!({ (|| -> Result<_, LlmlangError> #body)().unwrap() })
+        } else {
+            body
+        };
+        return Ok((body, resolved));
     }
     let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
     let mut body = prepared_body(package, row, &bindings.interfaces[row["impl_hash"].as_str().unwrap()])?;
@@ -2485,7 +2497,6 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
             Ok(parse_quote!(std::result::Result<CString, std::ffi::NulError>))
         }
         (Some("Never"), false) => Ok(parse_quote!(!)),
-        (Some("sockaddr_in"), false) => Ok(parse_quote!(sockaddr_in)),
         (Some("Utf8"), true) => Ok(parse_quote!(Utf8<'_>)),
         (Some("IoResult"), false) => Ok(parse_quote!(IoResult)),
         (Some("&mut [U8]"), true) => Ok(parse_quote!(&mut [u8])),
@@ -2832,7 +2843,9 @@ pub(super) fn lower(
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
         if super::scalar_source::supported_signature(package, row) {
             checked_arithmetic = true;
-            result = parse_quote!(core::result::Result<#result, LlmlangError>);
+            if !super::scalar_source::is_total_source(package, row) {
+                result = parse_quote!(core::result::Result<#result, LlmlangError>);
+            }
         }
         if suspending {
             result = parse_quote!(core::option::Option<#result>);
@@ -3146,10 +3159,10 @@ mod tests {
             None,
         );
         assert_eq!(
-            builtin::referenced_builtin("{ wrapper::<u32>(qualified::r#builtin__size_of::<u32>()); }")
+            builtin::referenced_builtin("{ wrapper::<u32>(qualified::r#builtin__trap()); }")
                 .unwrap()
                 .as_deref(),
-            Some("builtin__size_of"),
+            Some("builtin__trap"),
         );
     }
 

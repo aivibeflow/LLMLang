@@ -1035,6 +1035,20 @@ impl Cache {
     }
 }
 
+fn evaluate_record_result(job: &Value, solver: &mut Solver, deadline: Instant) -> Result<Vec<Value>> {
+    let mut result = job.clone();
+    let inputs = result.as_object_mut().expect("record result job").remove("record_result")
+        .expect("record result proof input");
+    let models = ["inputs", "result", "expected"].map(|key| {
+        serde_json::from_value::<BTreeMap<String, String>>(inputs[key].clone()).map_err(|error| invalid(error.to_string()))
+    });
+    let [arguments, fields, expected] = models;
+    prove(solver, text(&inputs["script"])?, text(&inputs["guarantee"])?.into(),
+          &[("arguments", &arguments?), ("result", &fields?), ("expected", &expected?)],
+          &mut result, deadline)?;
+    Ok(vec![result])
+}
+
 pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
     let structures = &request["package"]["tables"]["structures"];
     let cache =
@@ -1047,6 +1061,7 @@ pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
     for (section, output, jobs) in [
         ("state_compatibility_jobs", "state_compatibility_checks", &request["state_compatibility_jobs"]),
         ("state_construction_jobs", "state_construction_checks", &request["state_construction_jobs"]),
+        ("record_result_jobs", "record_result_checks", &request["record_result_jobs"]),
         ("state_mutation_jobs", "state_mutation_checks", &request["state_mutation_jobs"]),
         ("managed_region_jobs", "managed_region_checks", &request["managed_region_jobs"]),
         ("state_composition", "state_composition_checks", &composition),
@@ -1070,6 +1085,7 @@ pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
                     evaluate_compatibility(job, structures, solver, deadline)?
                 }
                 "state_construction_jobs" => evaluate_construction(job, solver, deadline)?,
+                "record_result_jobs" => evaluate_record_result(job, solver, deadline)?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
                 _ if job.get("composed_mutation").is_some() => {

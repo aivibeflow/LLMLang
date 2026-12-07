@@ -216,6 +216,7 @@ def check_executable(artifact, debug, freestanding):
 STDLIB_SOURCE_EXPORTS = {
     "stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.ok", "stdlib.and_then",
     "stdlib.position", "stdlib.position_iter", "stdlib.next",
+    "stdlib.unsigned_abs",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -529,9 +530,10 @@ def check_position(client, builtin_version):
 def check_builtin(artifact, exports, directory):
     assert {
         "builtin.syscall", "builtin.errno_message", "builtin.cstring_from_bytes",
-        "builtin.trap", "builtin.sockaddr_in_loopback", "builtin.sockaddr_in_size",
+        "builtin.trap",
     } <= exports.keys(), exports
     assert RETIRED_IO_EXPORTS.isdisjoint(exports), exports
+    assert {"builtin.sockaddr_in_loopback", "builtin.sockaddr_in_size"}.isdisjoint(exports), exports
     formats = (
         ("f16", "F16", "u16", 0x7e00), ("e4m3fn", "F8E4M3FN", "u8", 0x7f),
         ("e5m2", "F8E5M2", "u8", 0x7e),
@@ -575,6 +577,11 @@ def check_stdlib_source(artifact, exports, directory):
     use llmlang_native::{exports['stdlib.is_empty']} as is_empty;
     use llmlang_native::{exports['stdlib.ok']} as ok;
     use llmlang_native::{exports['stdlib.and_then']} as and_then;
+    use llmlang_native::{exports['stdlib.unsigned_abs']} as unsigned_abs;
+    for value in [i64::MIN, -1, 0, 1, i64::MAX] {{
+        let magnitude: u64 = unsigned_abs(value);
+        assert_eq!(magnitude, value.unsigned_abs());
+    }}
     for value in 0..=u8::MAX {{
         assert_eq!(is_ascii_digit(value), value.is_ascii_digit());
     }}
@@ -1051,7 +1058,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -1084,7 +1091,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-10", imported
+    assert imported["version"] == "v6.12-11", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
@@ -1722,6 +1729,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         run_timing.scenario(check_libm, client, directory, qemu)
+        client.call("import_package", {"path": str(PACKAGES / "linux_net")})
+        net_exports = selected_exports(read_package(PACKAGES / "linux_net"))
         # Stdlib resolves its Linux backend through the merged syscalls
         # package, which the import loop below registers right before stdlib.
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
@@ -1773,7 +1782,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 89 and len(source_exports) == 25, (
+                assert len(declared) == 86 and len(source_exports) == 24, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -1878,8 +1887,10 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 re.sub(r"\s*::\s*", ".", name)
                 for name in re.findall(r"\bstdlib(?:\s*::\s*\w+)+(?=\s*\()", body)
             }, (package, stdlib_calls)
+            net_calls = {name for name, impl in net_exports.items() if impl in callee_pins}
+            assert net_calls == set(re.findall(r"\blinux_net\s*::\s*(\w+)\s*\(", body)), (package, net_calls)
             local_calls = callee_pins & functions.keys()
-            assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(stdlib_calls) + len(local_calls)
+            assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(stdlib_calls) + len(net_calls) + len(local_calls)
                     == len(callee_pins)), (package, obligations)
             reachable_linux = linux_calls
             if package in stdlib_io_syscalls:

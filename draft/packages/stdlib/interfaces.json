@@ -16,5 +16,6 @@
 {"interfaceHash":"c41df7acdc7a0156f5d39deca5076a2fa32ce9e903f84b0da8e9d5833938fcd6","name":"stdlib.io.close","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"dfe2932b86bc1bb8def8ab67c371bbc0543e87ac3f3d04070d024ec6b89e88aa","name":"stdlib.io.stdout","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"e0b28c27ee4a9b592ac58a4a1d52532c774ee90708d9442bc8f7b67b5e8c08f6","name":"stdlib.io.open","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
-{"interfaceHash":"e92b27e345422b8e6c3c9ecb37e328b27518bd3832a90a0bebf1599ba1919f78","name":"stdlib.is_empty","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"}
+{"interfaceHash":"e92b27e345422b8e6c3c9ecb37e328b27518bd3832a90a0bebf1599ba1919f78","name":"stdlib.is_empty","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"eadc6c6fe60d73c39e8ede230b2b17056252d8eb78b6c354432a4e6ec48999c3","name":"stdlib.unsigned_abs","publicContractHash":"eea5b395009280156a98d0da9c72acea74ec36aa63b100b049050a65b47c53c3"}
 ]

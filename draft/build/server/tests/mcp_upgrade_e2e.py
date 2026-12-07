@@ -52,6 +52,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     builtin_path = fixtures / ("packages/builtin" if old_format >= 9 else "builtin")
     builtin_version = json.loads((builtin_path / "package.json").read_text())["selection"]["version"]
     snapshots = {}
+    tcp_name = "0008-syscall-tcp-echo"
+    tcp_fixture = fixtures / "examples" / tcp_name
+    archived_tcp = ui_era or (old_format == 8 and (tcp_fixture / "package.json").is_file())
     with _connect_release([str(old), "--state-dir", str(state)]) as client:
         builtin = call(client, "import_package", {"path": str(builtin_path)})["snapshot_id"]
         snapshots["builtin"] = builtin
@@ -66,6 +69,13 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             snapshots["0003-calculator"] = call(client, "import_package", {
                 "path": str(fixtures / "examples/0003-calculator"),
             })["snapshot_id"]
+        if archived_tcp:
+            if not ui_era:
+                syscall_fixture = fixtures / "examples/linux.syscalls"
+                snapshots["linux.syscalls"] = call(client, "import_package", {
+                    "path": str(syscall_fixture),
+                })["snapshot_id"]
+            snapshots[tcp_name] = call(client, "import_package", {"path": str(tcp_fixture)})["snapshot_id"]
         hello_path = fixtures / "examples/0001-hello-world"
         hello = call(client, "import_package", {"path": str(hello_path)})["snapshot_id"]
 
@@ -129,14 +139,26 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         old_behavior = subprocess.run([before["artifact"]], capture_output=True, timeout=10)
         assert old_behavior.returncode == 0 and old_behavior.stdout == b"Hello, world!\n", old_behavior
         if ui_era:
-            calculator_input = b"20 / 4\n1 / 0\n"
+            calculator_cases = (
+                (b"20 / 4\n1 / 0\n", b"5\n"),
+                (b"-9223372036854775808 + 0\n", b"-9223372036854775808\n"),
+            )
             before = call(client, "build_package", {
                 "snapshot_id": snapshots["0003-calculator"], "target": "linux-x86_64",
             })
-            calculator_before = subprocess.run(
-                [before["artifact"]], input=calculator_input, capture_output=True, timeout=10,
-            )
-            assert calculator_before.returncode == 0 and calculator_before.stdout == b"5\n", calculator_before
+            for data, expected in calculator_cases:
+                result = subprocess.run(
+                    [before["artifact"]], input=data, capture_output=True, timeout=10,
+                )
+                assert (result.returncode, result.stdout, result.stderr) == (0, expected, b""), result
+        if archived_tcp:
+            tcp_before = call(client, "build_package", {
+                "snapshot_id": snapshots[tcp_name], "target": "linux-x86_64",
+            })
+            tcp_before = subprocess.run([tcp_before["artifact"]], capture_output=True, timeout=10)
+            assert (tcp_before.returncode, tcp_before.stdout, tcp_before.stderr) == (
+                0, b"LLMLang TCP echo\x00\xff\n", b"",
+            ), tcp_before
 
         request = {"version": "v12", "idempotency_key": "v12"}
         operation = call(client, "upgrade_server", request)
@@ -156,7 +178,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         if old_format < 11:
             assert all(old_id != new_id for old_id, new_id in mapped.items())
         executables = {mapped[old_id] for name, old_id in snapshots.items() if name.startswith("000")}
-        native_smoke = mapped[snapshots["0009-syscall-hello-world"]] if ui_era else None
+        smoke_name = "0009-syscall-hello-world" if ui_era else tcp_name if archived_tcp else None
+        native_smoke = mapped[snapshots[smoke_name]] if smoke_name is not None else None
         assert operation.get("smoke_snapshot_id") == native_smoke, operation
         backup = Path(operation["backup_path"])
         assert (backup / "state.json").read_text() == old_catalog
@@ -175,6 +198,14 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         call(client, "build_package", {
             "snapshot_id": mapped[hello], "target": "linux-x86_64",
         }, **retired_write)
+        if archived_tcp:
+            result = call(client, "build_package", {
+                "snapshot_id": mapped[snapshots[tcp_name]], "target": "linux-x86_64",
+            })
+            behavior = subprocess.run([result["artifact"]], capture_output=True, timeout=10)
+            assert (behavior.returncode, behavior.stdout, behavior.stderr) == (
+                tcp_before.returncode, tcp_before.stdout, tcp_before.stderr,
+            ), behavior
         if ui_era:
             for name, old_id in snapshots.items():
                 migrated = current[mapped[old_id]]
@@ -183,25 +214,26 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 old_tables = catalog["snapshots"][old_id]["tables"]
                 for table in ("function_signatures", "functions", "contracts", "contract_rules",
                               "interfaces", "bindings", "verification_obligations"):
-                    if name == "0003-calculator" and table == "verification_obligations":
+                    if name in {"0003-calculator", "0008-syscall-tcp-echo"} and table == "verification_obligations":
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -2
+                        delta = -5
                     elif name == "builtin" and table == "verification_obligations":
                         delta = 6
                     assert len(migrated["tables"][table]) == len(old_tables[table]) + delta, (name, table)
                 if name == "builtin":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
-                    assert all(all(name not in body for name in ("builtin__position", "builtin__next"))
-                               for body in bodies)
+                    retired = ("builtin__position", "builtin__next", "builtin__unsigned_abs",
+                               "builtin__size_of", "builtin__sockaddr_in_loopback")
+                    assert all(all(primitive not in body for primitive in retired) for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
                         assert f"{{ builtin::to_f64_{suffix}(value) as F32 }}" in bodies
                 for row in migrated["tables"]["function_signatures"].values():
                     assert not any(f"UI{width}" in row["function_signature_content"]
                                    for width in (8, 16, 32, 64))
-                if name == "0001-hello-world":
+                if name in {"0001-hello-world", tcp_name}:
                     continue
                 build = {"snapshot_id": mapped[old_id], "target": "linux-x86_64"}
                 if name == "builtin":
@@ -211,12 +243,13 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 assert Path(result["artifact"]).is_file()
                 print(f"{name} built {mapped[old_id]}")
                 if name == "0003-calculator":
-                    behavior = subprocess.run(
-                        [result["artifact"]], input=calculator_input, capture_output=True, timeout=10,
-                    )
-                    assert (behavior.returncode, behavior.stdout, behavior.stderr) == (
-                        calculator_before.returncode, calculator_before.stdout, calculator_before.stderr,
-                    ), behavior
+                    for data, expected in calculator_cases:
+                        behavior = subprocess.run(
+                            [result["artifact"]], input=data, capture_output=True, timeout=10,
+                        )
+                        assert (behavior.returncode, behavior.stdout, behavior.stderr) == (
+                            0, expected, b"",
+                        ), behavior
                 elif mapped[old_id] in executables:
                     behavior = subprocess.run([result["artifact"]], capture_output=True, timeout=10)
                     assert (behavior.returncode, behavior.stdout, behavior.stderr) == (0, b"Hello, world!\n", b"")

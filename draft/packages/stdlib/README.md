@@ -40,14 +40,17 @@ Construct options with `record::stdlib::OpenOptions { ... }`.
 
 ### Available backend
 
-Version `0.9.9` includes the synchronous file and standard-stream backend for hosted
+`stdlib::unsigned_abs(value)` returns the unsigned magnitude of any `I64`.
+The verified `U64` result includes the magnitude of the minimum `I64`.
+
+Version `0.9.10` includes the synchronous file and standard-stream backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the
 [syscalls](../syscalls/README.md) package, and translates raw results to the
 portable types.
-[builtin 0.4.3](../builtin/README.md) ·
-[syscalls v6.12-10](../syscalls/README.md)
+[builtin 0.4.4](../builtin/README.md) ·
+[syscalls v6.12-11](../syscalls/README.md)
 
 ## Sequence search
 

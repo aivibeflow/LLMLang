@@ -1,5 +1,9 @@
 # 0003 — Integer Calculator
 
+The calculator formats signed results with `stdlib::unsigned_abs`.
+It can print the minimum `I64` because the magnitude is a `U64`.
+
+
 The LLMLang body for [Task 0003](../../../examples/0003-calculator.md) is
 stored as `canonicalBody` in [functions.json](functions.json). The package
 is authored in LLMLang `2.5.8.1.1` and exports a parameterless

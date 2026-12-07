@@ -1,0 +1,4 @@
+[
+{"arch":"x86_64","canonicalBody":"{ total_scalar ({ return size_of :: < Record_a22a7dc61fd4dca4d50c11e5eca84c619be114ab58d94883fd20ad06095d04ca > () ; }) }","functionSignatureHash":"e779f6d7355ad50d2370a849f8dd48a7c8968fa77e5c64d61995ad38d845df87","implHash":"1a2747ef1eb0f81bf586ff125e4da94f17fe6c54dcf4a4a4a4a07fc514d0b15a","os":"linux","providedContractHash":"c9b4280c32e68d204db3f1c6d8d191d826160e77fe25813888aa707fe3a12d04"},
+{"arch":"x86_64","canonicalBody":"{ Record_a22a7dc61fd4dca4d50c11e5eca84c619be114ab58d94883fd20ad06095d04ca { family : 2u16 , port : (port - (port / 256u16) * 256u16) * 256u16 + port / 256u16 , address : 0x0100007fu32 , padding_first : 0u32 , padding_second : 0u32 , } }","functionSignatureHash":"578c1f9a45ef723f8cd65b6b67372d35bb0c91c3633c6b9e966bd1f899108789","implHash":"e2d87546fb7fd3e3dbaad11df18f7f8717b5cc8c691a7d9c88bead4a19a48c38","os":"linux","providedContractHash":"c765b2d24e3c45faa6206689bf092a99a37ed33babafa4dfe5b72c0bde548bf7"}
+]

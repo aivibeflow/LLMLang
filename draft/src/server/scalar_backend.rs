@@ -375,6 +375,11 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
                 let rules = contracts
                     .get(pin)
                     .ok_or_else(|| invalid(format!("missing function contract {pin}")))?;
+                if row["scalar_total"] == true && rules.iter().any(|rule| {
+                    matches!(rule["kind"].as_str(), Some("requires" | "error_declaration"))
+                }) {
+                    return Err(invalid("total scalar contracts cannot declare preconditions or errors"));
+                }
                 slot.insert(
                     clauses(rules, &parameters, result)
                         .and_then(|raw| contract_frontend::compile(&raw))
@@ -489,6 +494,7 @@ pub(super) fn handle(
     for name in [
         "state_compatibility_jobs",
         "state_construction_jobs",
+        "record_result_jobs",
         "state_mutation_jobs",
         "managed_region_jobs",
     ] {
@@ -590,6 +596,10 @@ pub(super) fn handle(
             (
                 "state_construction_checks",
                 "record construction violates a state invariant",
+            ),
+            (
+                "record_result_checks",
+                "record result violates its function postcondition",
             ),
             (
                 "state_mutation_checks",

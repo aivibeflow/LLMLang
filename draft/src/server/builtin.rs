@@ -104,7 +104,6 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
         "to_owned" => ("llmlang_owned_text", Shared, 0, true),
         "to_string" => ("llmlang_decimal", Value, 0, true),
         "is_ascii_digit" => ("u8::is_ascii_digit", Shared, 0, false),
-        "unsigned_abs" => ("i64::unsigned_abs", Value, 0, false),
         "checked_add" => ("LlmlangChecked::checked_add", Shared, 1, false),
         "checked_sub" => ("LlmlangChecked::checked_sub", Shared, 1, false),
         "checked_mul" => ("LlmlangChecked::checked_mul", Shared, 1, false),
@@ -209,20 +208,14 @@ impl SourceOperation {
 
 pub(super) fn lower_core(
     name: &str,
-    path: &syn::Path,
     args: &Punctuated<Expr, Token![,]>,
 ) -> Option<Expr> {
     let name = name.strip_prefix(PREFIX)?;
     let arity = args.len();
     Some(match (name, arity) {
-        ("size_of", 0) => {
-            let generics = &path.segments.last().unwrap().arguments;
-            parse_quote!(core::mem::size_of #generics ())
-        }
         ("trap", 0) => parse_quote!(std::process::abort()),
         ("cstring_from_bytes", 1) => parse_quote!(CString::new(#args)),
         ("errno_message", 1) => parse_quote!(errno_message(#args)),
-        ("sockaddr_in_loopback", 1) => parse_quote!(sockaddr_in::loopback(#args)),
         ("syscall", 7) => {
             let mut args = args.iter();
             let number = args.next().expect("the syscall arity was checked");
@@ -246,10 +239,7 @@ pub(super) fn lower_core(
 }
 
 pub(super) fn permits_freestanding(name: &str) -> bool {
-    matches!(
-        name,
-        SYSCALL | "builtin__size_of" | "builtin__sockaddr_in_loopback"
-    )
+    name == SYSCALL
 }
 
 pub(super) fn c_pointer_intrinsic(name: &str) -> Option<usize> {

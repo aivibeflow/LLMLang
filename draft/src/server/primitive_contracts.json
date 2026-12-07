@@ -237,26 +237,6 @@
         "allocate"
       ]
     },
-    "12cec3682afb7d96ecd22d52bce60e196e317f3baf8df6459eb75c3f414cb5e9": {
-      "primitive": "builtin__sockaddr_in_loopback",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "ipv4_socket_address",
-          "family": 2,
-          "address": [
-            127,
-            0,
-            0,
-            1
-          ],
-          "port_parameter": "port",
-          "port_order": "network"
-        }
-      ],
-      "effects": []
-    },
     "14b6f6d718c0ab0285b2967042bd60b2edefd48f863df17e51ff2abdb5355638": {
       "primitive": "builtin__from_i16_f80",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -473,32 +453,6 @@
         {
           "kind": "source_operation",
           "operation": "ceil_f80"
-        }
-      ],
-      "effects": []
-    },
-    "26f2c668890660eada203dd9d89bcef6759c79a6d909b0189aafb1bc64d3ac08": {
-      "primitive": "builtin__size_of",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "exact_size_in_bytes",
-          "type": "sockaddr_in",
-          "value": 16
-        }
-      ],
-      "effects": []
-    },
-    "2b5598dc59b28df251592a443eb4930e3e83a4bd42be3a9be4770ac81564cb20": {
-      "primitive": "builtin__size_of",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "exact_size_in_bytes",
-          "type": "sockaddr_in",
-          "value": 16
         }
       ],
       "effects": []
@@ -1054,18 +1008,6 @@
         {
           "kind": "source_operation",
           "operation": "to_u64_f80"
-        }
-      ],
-      "effects": []
-    },
-    "4c1635a82f3c4bd0d74747c94c23bc15be229b8ee7c3c859f9acd610f871e948": {
-      "primitive": "builtin__unsigned_abs",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "unsigned_abs"
         }
       ],
       "effects": []
@@ -1764,19 +1706,6 @@
         {
           "kind": "source_operation",
           "operation": "from_u64_f80"
-        }
-      ],
-      "effects": []
-    },
-    "7f01c702dfd350d254b0d0218592930ee5ca5da10cf4f1d7d4e6ef3f8820ba49": {
-      "primitive": "builtin__size_of",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "exact_size_in_bytes",
-          "type": "sockaddr_in",
-          "value": 16
         }
       ],
       "effects": []
@@ -2910,26 +2839,6 @@
       ],
       "effects": []
     },
-    "d342a8c015d870184586a50f007f66e34e477305b4200bf99711e4278840e9b3": {
-      "primitive": "builtin__sockaddr_in_loopback",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "ipv4_socket_address",
-          "family": 2,
-          "address": [
-            127,
-            0,
-            0,
-            1
-          ],
-          "port_parameter": "port",
-          "port_order": "network"
-        }
-      ],
-      "effects": []
-    },
     "d48a72e4923bf22825913b7b8cd637621ee242b9e359b627f9bef70015d3f109": {
       "primitive": "builtin__from_u16_f80",
       "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
@@ -3022,18 +2931,6 @@
         {
           "kind": "source_operation",
           "operation": "round_ties_even_f80"
-        }
-      ],
-      "effects": []
-    },
-    "dd6b64fb399b08eac002dc72f9842dec5608aa07c84b4d84686265eb54c427f5": {
-      "primitive": "builtin__unsigned_abs",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "unsigned_abs"
         }
       ],
       "effects": []
@@ -3234,26 +3131,6 @@
       ],
       "effects": []
     },
-    "eafc80fd07f3f4e42b11177c91342a3f937acb12f13430083bba0b6386cae61b": {
-      "primitive": "builtin__sockaddr_in_loopback",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "ipv4_socket_address",
-          "family": 2,
-          "address": [
-            127,
-            0,
-            0,
-            1
-          ],
-          "port_parameter": "port",
-          "port_order": "network"
-        }
-      ],
-      "effects": []
-    },
     "ec50b5330cac00877aa865840765333c2635ee7e637c58f81779cd9b6fc2fbb4": {
       "primitive": "builtin__to_i8_f80",
       "provided_contract_hash": "5bb49da7dd76ab6b6e66ee895220b382ef25c51476aef3e0e800602721638c24",
@@ -3406,18 +3283,6 @@
       "effects": [
         "allocate"
       ]
-    },
-    "f7c5da6b69679d96708d08202b389a68ce65e59331734e238d26cb81729d00a1": {
-      "primitive": "builtin__unsigned_abs",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "unsigned_abs"
-        }
-      ],
-      "effects": []
     },
     "fa106b8fa54b584d994d3204549115d3acd4a1a899b401d9068a59f5f555e9cb": {
       "primitive": "builtin__from_bits_f32",

@@ -15,15 +15,47 @@ fn diagnostic(span: Span, message: impl std::fmt::Display) -> super::ServerError
     ))
 }
 
-pub(super) fn lower(source: &str) -> Result<Value> {
-    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
-    if syntax.stmts.is_empty() {
-        return Err(diagnostic(
-            syntax.span(),
-            "expected a nonempty function body",
-        ));
+fn total_body(block: &Block) -> Option<&Block> {
+    let [Stmt::Expr(Expr::Call(call), None)] = block.stmts.as_slice() else {
+        return None;
+    };
+    let Expr::Path(path) = call.func.as_ref() else {
+        return None;
+    };
+    if !call.attrs.is_empty() || !path.attrs.is_empty() || path.qself.is_some()
+        || !path.path.is_ident("total_scalar") || call.args.len() != 1
+    {
+        return None;
     }
-    Ok(json!(statements(&syntax)?))
+    let Expr::Block(inner) = call.args.first()? else {
+        return None;
+    };
+    if inner.attrs.is_empty() && inner.label.is_none() {
+        Some(&inner.block)
+    } else {
+        None
+    }
+}
+
+pub(super) fn is_total_source(package: &Package, row: &Value) -> bool {
+    package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && row["canonical_body"].as_str().is_some_and(|source| {
+            source.contains("total_scalar")
+                && syn::parse_str::<Block>(source).ok().is_some_and(|block| total_body(&block).is_some())
+        })
+}
+
+pub(super) fn lower(source: &str, language_version: &str) -> Result<Value> {
+    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let block = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        total_body(&syntax).unwrap_or(&syntax)
+    } else {
+        &syntax
+    };
+    if block.stmts.is_empty() {
+        return Err(diagnostic(block.span(), "expected a nonempty function body"));
+    }
+    Ok(json!(statements(block)?))
 }
 
 /// Is the callable boundary supported by checked scalar lowering?
@@ -35,7 +67,8 @@ pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
     }
     if row["canonical_body"].as_str().is_some_and(|source| {
         super::builtin::uses_source_primitive(source) || super::native::uses_native_operation(source, &package.manifest.language_version)
-            || super::native_record::uses_source(&package.manifest.language_version, source)
+            || (super::native_record::uses_source(&package.manifest.language_version, source)
+                && (!source.contains("size_of") || lower(source, &package.manifest.language_version).is_err()))
     }) {
         return false;
     }
@@ -51,9 +84,40 @@ pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Valu
         let text = source
             .as_str()
             .ok_or_else(|| validation("expected function source"))?;
-        return lower(text).map(Cow::Owned);
+        let mut body = lower(text, &package.manifest.language_version)?;
+        if super::native_record::uses_source(&package.manifest.language_version, text) {
+            let mut combined = package.clone();
+            combined.manifest.dependencies.clear();
+            let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
+            resolve_layout_sizes(&mut body, package, &graph)?;
+        }
+        return Ok(Cow::Owned(body));
     }
     Ok(Cow::Borrowed(source))
+}
+
+fn resolve_layout_sizes(body: &mut Value, package: &Package, graph: &llmlang_spg::Graph) -> Result<()> {
+    if let Some(record) = body.get("exact_layout_size").and_then(Value::as_str) {
+        let kind = super::native_record::size_type_hash(package, record)?;
+        let layout = graph.c_structure_layout(kind)
+            .ok_or_else(|| validation("missing target layout for size_of"))?;
+        *body = json!(["u64", layout.size]);
+    } else {
+        match body {
+            Value::Array(values) => {
+                for value in values {
+                    resolve_layout_sizes(value, package, graph)?;
+                }
+            }
+            Value::Object(values) => {
+                for value in values.values_mut() {
+                    resolve_layout_sizes(value, package, graph)?;
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(())
 }
 
 /// Normalize the structured Change Set shorthand to the source stored in SPG.
@@ -438,6 +502,9 @@ fn expression(expr: &Expr) -> Result<Value> {
                 expression(&binary.left)?,
                 expression(&binary.right)?
             ]))
+        }
+        Expr::Call(call) if super::native_record::size_query(call).is_some() => {
+            Ok(json!({"exact_layout_size": super::native_record::size_query(call)}))
         }
         Expr::Call(call)
             if call.attrs.is_empty()

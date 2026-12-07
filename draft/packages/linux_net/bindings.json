@@ -1,0 +1,4 @@
+[
+{"arch":"x86_64","implHash":"1a2747ef1eb0f81bf586ff125e4da94f17fe6c54dcf4a4a4a4a07fc514d0b15a","interfaceHash":"382541a91ec89cb4179b6a83a384564a88d55758d5146d2703ad8532947de9d9","os":"linux","versionHash":"3820112ed487b0b1ecf2c2fe2e4687001e0b40fd6bdfc43f42cb45dc4c4fea50"},
+{"arch":"x86_64","implHash":"e2d87546fb7fd3e3dbaad11df18f7f8717b5cc8c691a7d9c88bead4a19a48c38","interfaceHash":"5e0c46e07372587141bc7692fbf8853e67c421ceec50ab76bd60a97abf0ec982","os":"linux","versionHash":"3820112ed487b0b1ecf2c2fe2e4687001e0b40fd6bdfc43f42cb45dc4c4fea50"}
+]

@@ -9,15 +9,25 @@ from mcp_client import connect_http
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.9"
+VERSION = "0.9.10"
 DEPENDENCIES = {
-    "builtin": "0.4.3",
-    "syscalls": "v6.12-10",
+    "builtin": "0.4.4",
+    "syscalls": "v6.12-11",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
 FILE = "Structure<stdlib.File>"
 FILE_BORROW = json.dumps({"borrow": "exclusive", "type": FILE}, separators=(",", ":"))
+UNSIGNED_ABS_BODY = """{
+    total_scalar({
+        if value >= 0 {
+            let nonnegative: U64 = value;
+            return nonnegative;
+        }
+        let one_less: U64 = 0 - (value + 1);
+        return one_less + 1u64;
+    })
+}"""
 POSITION_BODY = """{
     let mut index: Usize = 0;
     let length = slice::len(value);
@@ -57,6 +67,22 @@ def next_declarations(body=NEXT_BODY):
         {"op": "put_interface", "id": "next_api", "name": "stdlib.next", "public_contract": contract},
         {"op": "bind", "interface": {"local": "next_api"}, "implementation": {"local": "next"},
          "expected_implementation": None},
+    ]
+
+
+def unsigned_abs_declarations():
+    contract = {"local": "unsigned_abs_contract"}
+    return [
+        {"op": "put_contract", "id": "unsigned_abs_contract", "rules": [
+            {"kind": "ensures",
+             "predicate": "(value < 0 and result == -value) or (value >= 0 and result == value)"},
+        ]},
+        {"op": "put_function", "id": "unsigned_abs", "signature": "(value: I64) -> U64",
+         "canonical_body": UNSIGNED_ABS_BODY, "provided_contract": contract},
+        {"op": "put_interface", "id": "unsigned_abs_api", "name": "stdlib.unsigned_abs",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "unsigned_abs_api"},
+         "implementation": {"local": "unsigned_abs"}, "expected_implementation": None},
     ]
 
 
@@ -353,6 +379,7 @@ def operations():
         *value_declarations(),
         *position_declarations(),
         *next_declarations(),
+        *unsigned_abs_declarations(),
     ]
     for name, body in bodies().items():
         interface = f"{name}_interface"

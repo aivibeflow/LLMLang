@@ -1,0 +1,6 @@
+[
+{"callerImplHash":"e2d87546fb7fd3e3dbaad11df18f7f8717b5cc8c691a7d9c88bead4a19a48c38","kind":"body_conformance","obligationHash":"0daa01be72a13e284dfde2081d24d0598ca4e0b1276d63aa9923945c8cce4aac","verificationContextHash":"72ebb788aea3a14d2c2aaa47a4e0aaeb14d94f7f1cad4d1309abf9e5c47f8310"},
+{"callerImplHash":"1a2747ef1eb0f81bf586ff125e4da94f17fe6c54dcf4a4a4a4a07fc514d0b15a","kind":"body_conformance","obligationHash":"517c3f3a40c9ea8f0a274565e579cbccf7971d179766328e240435af4d05c5f3","verificationContextHash":"c1592fdb8eb6bd2339ca86cbd125d2c5b449b777ee2ad4e8cbe8df9cd893a83f"},
+{"callerImplHash":"e2d87546fb7fd3e3dbaad11df18f7f8717b5cc8c691a7d9c88bead4a19a48c38","kind":"public_refinement","obligationHash":"7fd3458c1f62e57a3c373b653c7cbaa317fac17ac6a35421400cdd088d2e51f1","publicContractHash":"c765b2d24e3c45faa6206689bf092a99a37ed33babafa4dfe5b72c0bde548bf7","verificationContextHash":"9dff9394d83e2ccf8f181ad9ebd7d593ea9af4352844a77f33e17669aa293f3e"},
+{"callerImplHash":"1a2747ef1eb0f81bf586ff125e4da94f17fe6c54dcf4a4a4a4a07fc514d0b15a","kind":"public_refinement","obligationHash":"892aa9ca30a2cdf850815550301470716d1f6a36f6f72ef9a3321cf49a1366d3","publicContractHash":"c9b4280c32e68d204db3f1c6d8d191d826160e77fe25813888aa707fe3a12d04","verificationContextHash":"60d807d33420962cee96008d932724d883381fb82f24fe57df5ec5fffcfd00cc"}
+]

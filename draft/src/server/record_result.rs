@@ -1,0 +1,261 @@
+//! Model closed unsigned-integer expressions in functional postconditions for C records.
+
+use super::{native_record, validation, Package, Result};
+use llmlang_spg::structure::MemberType;
+use serde_json::{json, Value};
+use std::{collections::BTreeMap, fmt::Write};
+use syn::{BinOp, Block, Expr, Lit, Member, Stmt};
+
+fn width(kind: &str) -> Option<u32> {
+    match kind {
+        "U8" => Some(8),
+        "U16" => Some(16),
+        "U32" => Some(32),
+        "U64" => Some(64),
+        _ => None,
+    }
+}
+
+fn maximum(bits: u32) -> u128 {
+    (1u128 << bits) - 1
+}
+
+struct Formula<'a> {
+    arguments: &'a BTreeMap<String, (String, u32)>,
+    bits: u32,
+    safe_arithmetic: Option<&'a mut Vec<String>>,
+}
+
+impl Formula<'_> {
+    fn term(&mut self, expr: &Expr) -> Option<String> {
+        match expr {
+            Expr::Paren(expr) if expr.attrs.is_empty() => self.term(&expr.expr),
+            Expr::Lit(expr) if expr.attrs.is_empty() => {
+                let Lit::Int(value) = &expr.lit else {
+                    return None;
+                };
+                if !value.suffix().is_empty() && value.suffix() != format!("u{}", self.bits) {
+                    return None;
+                }
+                let magnitude = value.base10_parse::<u128>().ok()?;
+                if self.safe_arithmetic.is_some() && magnitude > maximum(self.bits) {
+                    return None;
+                }
+                Some(magnitude.to_string())
+            }
+            Expr::Path(expr) if expr.attrs.is_empty() && expr.qself.is_none() => {
+                let name = expr.path.get_ident()?.to_string();
+                let (symbol, width) = self.arguments.get(&name)?;
+                (self.safe_arithmetic.is_none() || *width == self.bits).then(|| symbol.clone())
+            }
+            Expr::Binary(expr) if expr.attrs.is_empty() => {
+                let operator = match expr.op {
+                    BinOp::Add(_) => "+",
+                    BinOp::Sub(_) => "-",
+                    BinOp::Mul(_) => "*",
+                    BinOp::Div(_) => "div",
+                    _ => return None,
+                };
+                let left = self.term(&expr.left)?;
+                let right = self.term(&expr.right)?;
+                let application = format!("({operator} {left} {right})");
+                if let Some(conditions) = &mut self.safe_arithmetic {
+                    if operator == "div" {
+                        conditions.push(format!("(> {right} 0)"));
+                    }
+                    conditions.push(format!(
+                        "(and (<= 0 {application}) (<= {application} {}))",
+                        maximum(self.bits)
+                    ));
+                    Some(application)
+                } else if operator == "div" {
+                    // Specifications use totalized quotient truncated toward zero.
+                    Some(format!("(ite (= {right} 0) 0 (ite (= (< {left} 0) (< {right} 0)) (div (abs {left}) (abs {right})) (- (div (abs {left}) (abs {right})))))"))
+                } else {
+                    Some(application)
+                }
+            }
+            _ => None,
+        }
+    }
+}
+
+fn fields(predicate: &Value) -> Result<Option<BTreeMap<String, Expr>>> {
+    let Some(source) = predicate
+        .as_str()
+        .filter(|source| source.trim_start().starts_with("record_result("))
+    else {
+        return Ok(None);
+    };
+    let rule = syn::parse_str::<syn::ExprCall>(source).map_err(validation)?;
+    if !rule.attrs.is_empty() || rule.args.is_empty() {
+        return Err(validation(
+            "record_result requires a nonempty field mapping",
+        ));
+    }
+    let mut fields = BTreeMap::new();
+    for argument in rule.args {
+        let Expr::Assign(field) = argument else {
+            return Err(validation(
+                "record_result requires field = value expressions",
+            ));
+        };
+        let Expr::Path(path) = field.left.as_ref() else {
+            return Err(validation("record_result requires a field name"));
+        };
+        let name = path
+            .path
+            .get_ident()
+            .filter(|_| path.qself.is_none() && path.attrs.is_empty() && field.attrs.is_empty())
+            .ok_or_else(|| validation("record_result requires a field name"))?;
+        if fields.insert(name.to_string(), *field.right).is_some() {
+            return Err(validation("record_result repeats a field name"));
+        }
+    }
+    Ok(Some(fields))
+}
+
+pub(super) fn job(
+    package: &Package,
+    implementation: &str,
+    obligation: &Value,
+    rules: &[&Value],
+) -> Result<Option<Value>> {
+    let [rule] = rules else { return Ok(None) };
+    if rule["kind"] != "ensures"
+        || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    {
+        return Ok(None);
+    }
+    let function = &package.tables["functions"][implementation];
+    // Exact equality discharges refinement without reasoning about distinct contracts.
+    if function["provided_contract_hash"] != obligation["contract_hash"] {
+        return Ok(None);
+    }
+    let Some(claim) = fields(&rule["predicate"])? else {
+        return Ok(None);
+    };
+    let signature = package.function_signature(function).map_err(validation)?;
+    let typed = signature.typed;
+    let Some(record) = typed["result"]["struct_impl_hash"].as_str() else {
+        return Ok(None);
+    };
+    if typed.get("type_parameters").is_some()
+        || typed.get("callable_kind").is_some()
+        || typed["safety"] == "unsafe"
+    {
+        return Ok(None);
+    }
+    let declaration = native_record::declaration(package, record)?;
+    if !declaration.parents.is_empty()
+        || declaration.variants.is_some()
+        || declaration.cleanup.is_some()
+        || declaration.resource.is_some()
+        || declaration.contract_hash.is_some()
+    {
+        return Ok(None);
+    }
+    let Some(block) = function["canonical_body"]
+        .as_str()
+        .and_then(|text| syn::parse_str::<Block>(text).ok())
+    else {
+        return Ok(None);
+    };
+    let [Stmt::Expr(Expr::Struct(literal), None)] = block.stmts.as_slice() else {
+        return Ok(None);
+    };
+    if literal.qself.is_some()
+        || literal.rest.is_some()
+        || !literal.attrs.is_empty()
+        || native_record::exact_path(&literal.path).as_deref() != Some(record)
+        || literal.fields.len() != declaration.fields.len()
+    {
+        return Ok(None);
+    }
+    if claim.len() != declaration.fields.len() {
+        return Err(validation("record_result must specify every field"));
+    }
+    let mut script = String::new();
+    let mut arguments = BTreeMap::new();
+    for (index, parameter) in typed["parameters"]
+        .as_array()
+        .expect("decoded parameters")
+        .iter()
+        .enumerate()
+    {
+        let Some(bits) = parameter["type"].as_str().and_then(width) else {
+            return Ok(None);
+        };
+        let name = parameter["name"].as_str().expect("decoded parameter name");
+        let symbol = format!("record_input_{index}");
+        writeln!(
+            script,
+            "(declare-const {symbol} Int)\n(assert (and (<= 0 {symbol}) (<= {symbol} {})))",
+            maximum(bits)
+        )
+        .unwrap();
+        arguments.insert(name.to_owned(), (symbol, bits));
+    }
+    let mut proof = Vec::new();
+    let mut results = BTreeMap::new();
+    let mut expected = BTreeMap::new();
+    for (index, member) in literal.fields.iter().enumerate() {
+        let Member::Named(name) = &member.member else {
+            return Ok(None);
+        };
+        if !member.attrs.is_empty() {
+            return Ok(None);
+        }
+        let name = name.to_string();
+        let Some(field) = declaration.fields.iter().find(|field| field.name == name) else {
+            return Ok(None);
+        };
+        let MemberType::Scalar(kind) = &field.kind else {
+            return Ok(None);
+        };
+        let Some(bits) = width(kind) else {
+            return Ok(None);
+        };
+        let Some(actual) = (Formula {
+            arguments: &arguments,
+            bits,
+            safe_arithmetic: Some(&mut proof),
+        })
+        .term(&member.expr) else {
+            return Ok(None);
+        };
+        let expected_expr = claim.get(&name).ok_or_else(|| {
+            validation(format!(
+                "record_result requires an arithmetic expression for {name}"
+            ))
+        })?;
+        let wanted = Formula {
+            arguments: &arguments,
+            bits,
+            safe_arithmetic: None,
+        }
+        .term(expected_expr)
+        .ok_or_else(|| validation(format!("unsupported record_result arithmetic for {name}")))?;
+        let actual_name = format!("record_actual_{index}");
+        let expected_name = format!("record_expected_{index}");
+        writeln!(script, "(define-fun {actual_name} () Int {actual})\n(define-fun {expected_name} () Int {wanted})").unwrap();
+        proof.push(format!("(= {actual_name} {expected_name})"));
+        results.insert(name.clone(), actual_name);
+        expected.insert(name, expected_name);
+    }
+    let inputs: BTreeMap<_, _> = arguments
+        .into_iter()
+        .map(|(name, (symbol, _))| (name, symbol))
+        .collect();
+    let mut job = obligation.clone();
+    job["implementation_hash"] = json!(implementation);
+    job["struct_impl_hash"] = json!(record);
+    job["signature"] =
+        json!({"roles": [{"name": "result", "shape": {"struct_impl_hash": record}}]});
+    job["rule_hash"] = rule["rule_hash"].clone();
+    job["record_result"] = json!({
+        "script": script, "guarantee": format!("(and {})", proof.join(" ")),
+        "inputs": inputs, "result": results, "expected": expected,
+    });
+    Ok(Some(job))
+}
