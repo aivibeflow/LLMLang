@@ -16,9 +16,10 @@ The suffixes are `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`. Each
 function reinterprets one fixed-width bit pattern with a typed `bitcast`
 and verifies that the output preserves the input bits.
 
-Use `libm::to_f64_e4m3fn(value)` and `libm::to_f64_e5m2(value)` to widen
-FP8 to binary64. These ordinary LLMLang functions preserve finite values
-exactly, including the sign of zero, and retain signed infinity for E5M2.
+Use `libm::to_f64_f16(value)`, `libm::to_f64_e4m3fn(value)`, and
+`libm::to_f64_e5m2(value)` to widen small floats to binary64. These
+ordinary LLMLang functions preserve finite values exactly, including
+the sign of zero, and retain signed infinity for F16 and E5M2.
 Each NaN maps to a binary64 quiet NaN with the same sign and canonical
 payload. The corresponding `builtin` interfaces have moved to `libm`.
 

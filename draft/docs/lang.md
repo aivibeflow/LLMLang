@@ -464,7 +464,7 @@ use functions such as `libm::from_bits_f16(bits)` and
 `libm::to_bits_f16(value)`. Narrowing rounds to nearest, ties to even.
 For example, write `let half: F16 = libm::from_f32_f16(0.5);`.
 Widening through `libm::to_f32_f16(half)` or
-`builtin::to_f64_f16(half)` preserves finite values exactly.
+`libm::to_f64_f16(half)` preserves finite values exactly.
 
 The types support same-type `+`, `-`, `*`, and `/`, unary negation and
 IEEE comparisons. NaNs are unordered and signed zeros compare equal.

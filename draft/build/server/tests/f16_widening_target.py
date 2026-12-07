@@ -23,6 +23,10 @@ def check_f16_widening(client, root):
     signature = "(value: F16) -> F64"
     body = read_body("f16")
     version = {"op": "set_version", "version": "1", "expected_version": None}
+    rejected = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "F16-retired", [
+        version, *declare("widen", signature, "{ builtin__to_f64_f16(value) }", rules),
+    ]), succeeds=False)
+    assert "Use libm::to_f64_f16" in rejected["message"], rejected
     authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "F16-widening", [
         version, *declare("widen", signature, body, rules),
     ]))
