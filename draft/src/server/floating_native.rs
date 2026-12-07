@@ -601,8 +601,10 @@ fn body_job_order(jobs: &[Value]) -> Vec<&Value> {
     // Each job projects the complete resolved call closure. Acyclic
     // callees have a strictly smaller closure than their callers.
     bodies.sort_by_key(|job| job["functions"].as_object().map_or(0, Map::len));
-    let mut bodies = bodies.into_iter();
-    jobs.iter().map(|job| if is_body_job(job) { bodies.next().unwrap() } else { job }).collect()
+    // Prove the closure before standalone call checks or public refinement can
+    // consume the deadline. They can then use the exact checked summaries.
+    bodies.extend(jobs.iter().filter(|job| !is_body_job(job)));
+    bodies
 }
 
 fn remember_verified_body(bodies: &mut VerifiedBodies, row: &Value) {
@@ -660,9 +662,7 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
             let row = if let Some(reason) = &restart_failure {
                 status(checked.row, "UNKNOWN", Some(reason))
             } else {
-                let empty = VerifiedBodies::new();
-                let summaries = if job["kind"] == "body_conformance" { &verified_bodies } else { &empty };
-                let proof = checked.verify(job, solver, deadline, summaries)?;
+                let proof = checked.verify(job, solver, deadline, &verified_bodies)?;
                 if proof["status"] != "VERIFIED"
                     && proof.get("summarized_bodies").is_some()
                     && Instant::now() < deadline
@@ -670,7 +670,18 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
                 {
                     // A proven contract may be too weak for this caller.
                     // Retry the original exact inline proof when time remains.
-                    Job::prepare(job)?.verify(job, solver, deadline, &empty)?
+                    let mut inline = Job::prepare(job)?.verify(job, solver, deadline, &VerifiedBodies::new())?;
+                    if inline["status"] != "VERIFIED" {
+                        inline["summary_attempt"] = json!({
+                            "status": proof["status"],
+                            "failed": proof["failed"],
+                            "diagnostic": proof["diagnostic"],
+                            "rule_hash": proof["rule_hash"],
+                            "predicate": proof["predicate"],
+                            "summarized_bodies": proof["summarized_bodies"],
+                        });
+                    }
+                    inline
                 } else {
                     proof
                 }
