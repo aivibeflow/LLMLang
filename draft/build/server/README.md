@@ -1031,6 +1031,33 @@ worker settles. The [blocking offload fixture](tests/blocking_offload_target.py)
 checks both errno sources through independently compiled C, with a
 sibling releasing the host C call on the initiating thread.
 
+The combined `--host-threads --pinned-fiber --blocking-offload` profile
+also exposes `builtin::task_fiber_offload_libc_i64(move || wrapper(arg))`.
+A checked movable fiber can match its receipt directly and read the
+scalar `value` and `errno` fields. The closure transfers only arguments
+accepted by a concrete synchronous scalar provider. The same provider
+must pass the ordinary movable call checks if the fiber also invokes it
+outside the offload boundary.
+
+The fiber can submit only on its destination after committing a
+handoff. The foreign call runs on a dedicated blocking worker. If
+cancellation is recorded before the fiber takes its receipt, the fiber
+returns from the operation with `None` after the worker settles and can
+observe the request with `task_fiber_cancel_current`. The original
+fiber's slot remains selected when its frames resume. The
+[shared errno fixture](tests/shared_errno_target.py) checks the source
+wrapper and the underlying native executor against the generated
+shared object at `O0` and `O3`.
+
+A movable fiber can keep the checked Linux file owner from
+`match stdlib::io::stdin()` live across that operation. Within the
+successful arm, `let descriptor = resource::get(&owner);` copies a
+descriptor for a delegated scalar call and ends the borrow before the
+fiber parks. The checker rejects other uses of that descriptor and
+escape of the owner from the matched arm. The resource-specific
+cleanup uses the existing consuming close on the fiber's normal
+cancellation exit.
+
 Publish with `--host-threads --stackless-handoff` to enable
 `builtin::task_run_movable_i64(task)` and
 `builtin::task_switch_worker().await`. The synchronous driver takes a cold
