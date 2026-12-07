@@ -58,6 +58,51 @@ pub(super) fn lower(source: &str, language_version: &str) -> Result<Value> {
     Ok(json!(statements(block)?))
 }
 
+// A checked-arithmetic Option is projected to the existing success and
+// ArithmeticOverflow outcomes for proof. The public signature stays Option.
+fn overflow_option_type(signature: &llmlang_spg::FunctionSignature, source: &str) -> Option<String> {
+    let kind = signature.typed["result"].as_str()?
+        .strip_prefix("Option<")?.strip_suffix('>')?;
+    llmlang_spg::scalar_integer_kind(kind)?;
+    if !source.contains("try_arithmetic") {
+        return None;
+    }
+    let syntax: Block = syn::parse_str(source).ok()?;
+    try_arithmetic_operand(&syntax)?;
+    Some(kind.into())
+}
+
+fn project_signature(
+    mut signature: llmlang_spg::FunctionSignature,
+    source: &str,
+) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
+    if let Some(kind) = overflow_option_type(&signature, source) {
+        signature.typed["result"] = json!(kind);
+    }
+    signature.into_scalar()
+}
+
+pub(super) fn is_overflow_option(package: &Package, row: &Value) -> bool {
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        return false;
+    }
+    package.function_signature(row).ok().is_some_and(|signature| {
+        row["canonical_body"].as_str()
+            .is_some_and(|source| overflow_option_type(&signature, source).is_some())
+    })
+}
+
+pub(super) fn proof_signature(
+    package: &Package, row: &Value,
+) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
+    let signature = package.function_signature(row)?;
+    if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        project_signature(signature, row["canonical_body"].as_str().unwrap_or_default())
+    } else {
+        signature.into_scalar()
+    }
+}
+
 /// Is the callable boundary supported by checked scalar lowering?
 pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
     // Archived scalar SIMD wrappers retain their native identities in the
@@ -72,10 +117,7 @@ pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
     }) {
         return false;
     }
-    package
-        .function_signature(row)
-        .and_then(llmlang_spg::FunctionSignature::into_scalar)
-        .is_ok()
+    proof_signature(package, row).is_ok()
 }
 
 pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {
@@ -84,6 +126,9 @@ pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Valu
         let text = source
             .as_str()
             .ok_or_else(|| validation("expected function source"))?;
+        if is_overflow_option(package, row) {
+            return lower_overflow_option(text).map(Cow::Owned);
+        }
         let mut body = lower(text, &package.manifest.language_version)?;
         if super::native_record::uses_source(&package.manifest.language_version, text) {
             let mut combined = package.clone();
@@ -118,6 +163,46 @@ fn resolve_layout_sizes(body: &mut Value, package: &Package, graph: &llmlang_spg
         }
     }
     Ok(())
+}
+
+fn try_arithmetic_operand(block: &Block) -> Option<&Expr> {
+    let [Stmt::Expr(Expr::Return(returned), Some(_))] = block.stmts.as_slice() else {
+        return None;
+    };
+    let Expr::Call(call) = returned.expr.as_deref()? else {
+        return None;
+    };
+    let Expr::Path(path) = call.func.as_ref() else {
+        return None;
+    };
+    if returned.attrs.is_empty() && call.attrs.is_empty() && path.attrs.is_empty()
+        && path.qself.is_none() && path.path.is_ident("try_arithmetic") && call.args.len() == 1
+    {
+        call.args.first()
+    } else {
+        None
+    }
+}
+
+fn lower_overflow_option(source: &str) -> Result<Value> {
+    fn is_arithmetic(value: &Value) -> bool {
+        match value.as_array().map(Vec::as_slice) {
+            Some([tag, _]) => tag == "var" || tag.as_str().and_then(rust_integer).is_some(),
+            Some([tag, operator, left, right]) if tag == "bin" =>
+                matches!(operator.as_str(), Some("+" | "-" | "*"))
+                    && is_arithmetic(left) && is_arithmetic(right),
+            _ => false,
+        }
+    }
+
+    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let operand = try_arithmetic_operand(&syntax)
+        .ok_or_else(|| diagnostic(syntax.span(), "expected return try_arithmetic(expression)"))?;
+    let term = expression(operand)?;
+    if !is_arithmetic(&term) {
+        return Err(diagnostic(operand.span(), "try_arithmetic permits integer operands and +, -, or *"));
+    }
+    Ok(json!([["return", term]]))
 }
 
 /// Normalize the structured Change Set shorthand to the source stored in SPG.

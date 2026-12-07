@@ -907,6 +907,100 @@ def check_total_scalar(client, executable, root):
     with run_timing.step("process", "total scalar ABI boundaries"):
         subprocess.run([harness], check=True, timeout=10)
 
+def check_checked_arithmetic_option(client, root):
+    signature = "(left: I64, right: I64) -> Option<I64>"
+    operators = [("add", "+"), ("sub", "-"), ("mul", "*")]
+    edition = "2.5.8.1.1"
+    workspace = client.call("create_package", {"name": "arithmetic", "language_version": edition})
+    operations = [{"op": "set_version", "version": "1", "expected_version": None}]
+    for name, operator in operators:
+        expression = f"left {operator} right"
+        contract_id = f"{name}_contract"
+        interface = f"{name}_api"
+        operations.extend([
+            {"op": "put_contract", "id": contract_id, "rules": [
+                {"kind": "ensures", "predicate": f"result == {expression}"},
+                {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                {"kind": "error_guard", "error_label": "ArithmeticOverflow",
+                 "predicate": f"{expression} < -9223372036854775808 or {expression} > 9223372036854775807"},
+            ]},
+            {"op": "put_function", "id": name, "signature": signature,
+             "canonical_body": f"{{ return try_arithmetic({expression}); }}",
+             "provided_contract": local(contract_id)},
+            {"op": "put_interface", "id": interface, "name": f"arithmetic.checked_{name}",
+             "public_contract": local(contract_id)},
+            {"op": "bind", "interface": local(interface), "implementation": local(name),
+             "expected_implementation": None},
+        ])
+    applied = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "arithmetic-options", operations))
+    proof = client.call("verify_workspace", scope(applied))["report"]["report"]
+    assert proof["status"] == "VERIFIED", proof
+    assert len(proof["checks"]) == len(operators), proof
+    assert all(row["body"] == row["refinement"] == "verified" for row in proof["checks"]), proof
+    provider = client.call("commit_workspace", scope(applied))
+
+    consumer = client.call("create_package", {"name": "arithmetic_client", "language_version": edition})
+    operations = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "arithmetic", "version": provider["version"],
+         "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+    ]
+    for name, _ in operators:
+        interface = f"{name}_api"
+        operations.extend([
+            {"op": "put_function", "id": name, "signature": signature,
+             "canonical_body": f"{{ arithmetic::checked_{name}(left, right) }}",
+             "provided_contract": local("plain")},
+            {"op": "put_interface", "id": interface, "name": f"arithmetic_client.{name}",
+             "public_contract": local("plain")},
+            {"op": "bind", "interface": local(interface), "implementation": local(name),
+             "expected_implementation": None},
+        ])
+    imported = client.call("apply_change_set", apply_request(
+        consumer["workspace_id"], 0, "import-options", operations))
+    artifact = client.call("commit_workspace", scope(imported))
+    build = client.call("build_package", {
+        "snapshot_id": artifact["snapshot_id"], "target": "linux-x86_64",
+    })
+    harness = root / "checked-arithmetic-option"
+    source = harness.with_suffix(".rs")
+    assertions = []
+    for name, _ in operators:
+        symbol = build["exports"][f"arithmetic_client.{name}"]
+        assertions.append(f"""
+            for left in [i64::MIN, -2, -1, 0, 1, 2, i64::MAX] {{
+                for right in [i64::MIN, -2, -1, 0, 1, 2, i64::MAX] {{
+                    assert_eq!(llmlang_native::{symbol}(left, right), left.checked_{name}(right));
+                }}
+            }}
+        """)
+    source.write_text("fn main() {" + "".join(assertions) + "}\n")
+    with run_timing.step("compiler", "arithmetic option harness"):
+        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", source,
+                        "--extern", f"llmlang_native={build['artifact']}", "-o", harness],
+                       check=True, timeout=30)
+    with run_timing.step("process", "arithmetic option boundaries"):
+        subprocess.run([harness], check=True, timeout=10)
+
+    ids = applied["identities"]
+    for name, operator in operators:
+        mutant = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
+        wrong_operator = "-" if operator == "+" else "+"
+        changed = client.call("apply_change_set", apply_request(
+            mutant["workspace_id"], 0, f"wrong-{name}", [
+                {"op": "set_version", "version": f"wrong-{name}", "expected_version": "1"},
+                {"op": "put_function", "id": "wrong", "signature": signature,
+                 "canonical_body": f"{{ return try_arithmetic(left {wrong_operator} right); }}",
+                 "provided_contract": ids[f"{name}_contract"]},
+                {"op": "bind", "interface": ids[f"{name}_api"], "implementation": local("wrong"),
+                 "expected_implementation": ids[name]},
+            ]))
+        rejected = client.call("verify_workspace", scope(changed))
+        assert rejected["report"]["report"]["status"] == "REJECTED", rejected
+        assert any(row["evidence"]["status"] == "confirmed-source" for row in rejected["failures"]), rejected
+
 
 def check_integer_narrowing(client, root, state, executable):
     workspace = create(client, "narrowing")
@@ -1948,6 +2042,7 @@ def exercise(executable, root):
     with server(executable, root / "source-state") as client:
         run_timing.scenario(check_scalar_source, client)
         run_timing.scenario(check_total_scalar, client, executable, root)
+        run_timing.scenario(check_checked_arithmetic_option, client, root)
     with server(executable, narrowing_state, state_store="json") as client:
         run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable)
 

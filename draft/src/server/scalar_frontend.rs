@@ -190,6 +190,9 @@ impl<'a> Lowerer<'a, '_> {
             if callee["scalar_total"] == true {
                 return Err(invalid("use a native package binding to call a total scalar function"));
             }
+            if callee["scalar_overflow_option"] == true {
+                return Err(invalid("checked scalar calls cannot consume an Option result"));
+            }
             let (params, result) = signature(&callee["typed_signature"])?;
             let arguments = list(&expression["arguments"])?;
             if arguments.len() != params.len() {

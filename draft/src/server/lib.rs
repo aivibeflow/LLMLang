@@ -1652,11 +1652,11 @@ impl Server {
             if scalar_source::is_total_source(package, row) {
                 view["scalar_total"] = json!(true);
             }
-            view["typed_signature"] = package
-                .function_signature(row)
-                .and_then(llmlang_spg::FunctionSignature::into_scalar)
-                .map_err(validation)?
-                .typed;
+            view["typed_signature"] = scalar_source::proof_signature(package, row)
+                .map_err(validation)?.typed;
+            if scalar_source::is_overflow_option(package, row) {
+                view["scalar_overflow_option"] = json!(true);
+            }
         }
         let function_ids: BTreeSet<_> = tables["functions"].keys().cloned().collect();
         tables.get_mut("bindings").unwrap().retain(|_, row| {

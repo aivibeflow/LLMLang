@@ -76,6 +76,29 @@ input domain and satisfies the provided contract. Provided and public
 contracts accept success postconditions. The build rechecks the proof
 for each reachable total scalar function, including functions from
 imported packages. Use an ordinary native package binding for calls.
+### Checked arithmetic returning an option
+
+In LLMLang `2.5.8.1.1`, a function returning `Option<I64>` can convert
+checked arithmetic overflow into `None` with this body.
+
+```text
+{
+    return try_arithmetic(left + right);
+}
+```
+
+The same form works with each supported fixed-width signed and unsigned
+integer type. It evaluates integer parameters and literals with `+`, `-`,
+and `*` in expression order. Every operand and the option payload use the
+same integer type. An out-of-range intermediate result returns `None`,
+including when the complete mathematical expression would fit. A successful
+calculation returns `Some(value)`.
+
+Use `ensures` with `result` as the payload for a successful calculation.
+Declare `ArithmeticOverflow` and use its `error_guard` for the `None` case.
+The scalar verifier checks both outcomes. The native package interface
+returns the declared `Option` directly. This source form accepts a complete
+return statement, and scalar callers cannot consume an option.
 
 ### Fixed-width integer conversions
 

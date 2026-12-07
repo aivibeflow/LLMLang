@@ -2242,6 +2242,10 @@ fn lower_body(
         let body = super::scalar_source::compile(&body)?;
         let body = if super::scalar_source::is_total_source(package, row) {
             parse_quote!({ (|| -> Result<_, LlmlangError> #body)().unwrap() })
+        } else if super::scalar_source::is_overflow_option(package, row) {
+            parse_quote!({
+                core::result::Result::ok((|| -> Result<_, LlmlangError> #body)())
+            })
         } else {
             body
         };
@@ -2873,7 +2877,9 @@ pub(super) fn lower(
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
         if super::scalar_source::supported_signature(package, row) {
             checked_arithmetic = true;
-            if !super::scalar_source::is_total_source(package, row) {
+            if !super::scalar_source::is_total_source(package, row)
+                && !super::scalar_source::is_overflow_option(package, row)
+            {
                 result = parse_quote!(core::result::Result<#result, LlmlangError>);
             }
         }
