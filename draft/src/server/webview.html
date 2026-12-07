@@ -32,11 +32,8 @@
       <label id="workspace-label" hidden>Workspace ID
         <input id="workspace" type="text" spellcheck="false">
       </label>
-      <label><span id="mode-caption">Representation</span>
-        <select id="mode" aria-labelledby="mode-caption">
-          <option value="raw">Raw proto records</option>
-          <option value="inline">Inline references</option>
-        </select>
+      <label class="prettify">
+        <input id="prettify" type="checkbox"> Prettify
       </label>
       <button id="submit" class="primary" type="submit">Load packages</button>
     </form>
@@ -48,9 +45,26 @@
         <p id="package-selection"></p>
       </header>
       <nav class="tabs" aria-label="Package inspection">
-        <button id="records-tab" type="button" aria-controls="records" aria-pressed="true">Contents</button>
+        <button id="record-graph-tab" type="button" aria-controls="record-graph" aria-pressed="true">SPG graph</button>
+        <button id="records-tab" type="button" aria-controls="records" aria-pressed="false">Contents</button>
         <button id="graph-tab" type="button" aria-controls="graph" aria-pressed="false">Call graph</button>
       </nav>
+      <section id="record-graph" class="graph record-graph" aria-labelledby="record-graph-tab" hidden>
+        <div class="graph-controls">
+          <label>Focus table <select id="record-graph-table"></select></label>
+          <p id="record-graph-summary"></p>
+        </div>
+        <div id="record-graph-map" class="record-graph-map"></div>
+        <div id="record-graph-table-links"></div>
+        <section class="graph-records" aria-labelledby="graph-record-list-title">
+          <div class="graph-record-list">
+            <h3 id="graph-record-list-title"></h3>
+            <label>Filter records <input id="graph-record-filter" type="search" placeholder="Name or key"></label>
+            <ul id="graph-record-rows" class="rows" aria-label="Graph records"></ul>
+          </div>
+          <article id="graph-record-detail" class="graph-record-detail" aria-label="Selected graph record"></article>
+        </section>
+      </section>
       <section id="records" class="records" aria-labelledby="records-tab">
         <div class="record-selector">
           <label><span id="table-caption">Table</span>

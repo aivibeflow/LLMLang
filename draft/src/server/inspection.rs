@@ -13,6 +13,8 @@ struct Selection {
     key: Option<String>,
     #[serde(default)]
     mode: Mode,
+    #[serde(default)]
+    include_record_graph: bool,
 }
 
 #[derive(Default, Deserialize)]
@@ -27,6 +29,14 @@ impl Server {
     /// Inspect a selected package or list the server's published snapshots.
     pub(super) fn inspect_spg(&self, input: Value) -> Result<Value> {
         let selection: Selection = serde_json::from_value(input)?;
+        if selection.include_record_graph
+            && (!matches!(selection.mode, Mode::Raw)
+                || selection.table.is_some()
+                || selection.key.is_some()
+                || (selection.snapshot_id.is_none() && selection.workspace_id.is_none()))
+        {
+            return Err(invalid("record graph requires a full raw snapshot or workspace"));
+        }
         let (program, revision) = match (
             selection.snapshot_id.as_deref(),
             selection.workspace_id.as_deref(),
@@ -112,18 +122,66 @@ impl Server {
             tables.insert(name.clone(), Value::Object(projected));
         }
 
+        let dependencies = self.dependency_packages(program)?;
         let mut result = json!({
             "name": program.name,
             "version": program.selection.version,
             "manifest": program.manifest,
             "tables": tables,
-            "call_graph": call_graph(program, self.dependency_packages(program)?.into_values()),
+            "call_graph": call_graph(program, dependencies.values().copied()),
         });
+        if selection.include_record_graph {
+            let graph = self.combined_package(program).and_then(|mut package| resolved_graph(&mut package));
+            match graph {
+                Ok(graph) => result["record_graph"] = record_graph(program, &dependencies, &graph)?,
+                Err(error) if revision.is_some() => result["record_graph_error"] = json!(error.message),
+                Err(error) => return Err(error),
+            }
+        }
         if let Some(revision) = revision {
             result["revision"] = json!(revision);
         }
         Ok(result)
     }
+}
+
+fn record_graph(program: &Program, dependencies: &BTreeMap<String, &Program>, graph: &Graph) -> Result<Value> {
+    let mut edges = Vec::new();
+    let mut dependency_records: BTreeMap<&str, BTreeMap<&str, Value>> = BTreeMap::new();
+    for source in graph.objects() {
+        let record = source.object();
+        if !program.tables[record.table].contains_key(&record.storage_key) {
+            continue;
+        }
+        for (relation, target) in source.outgoing() {
+            let target = target.object();
+            if !program.tables[target.table].contains_key(&target.storage_key) {
+                let entries = dependency_records.entry(target.table).or_default();
+                if let std::collections::btree_map::Entry::Vacant(entry) =
+                    entries.entry(&target.storage_key)
+                {
+                    let (id, dependency, row) = dependencies
+                        .iter()
+                        .find_map(|(id, dependency)| Some((id, dependency, dependency.tables[target.table].get(&target.storage_key)?)))
+                        .ok_or_else(|| validation("record graph target is missing from dependencies"))?;
+                    let row = llmlang_spg::record_proto_json(target.table, &target.storage_key, row)
+                        .map_err(validation)?;
+                    entry.insert(json!({
+                        "package": dependency.name,
+                        "version": dependency.selection.version,
+                        "snapshot_id": id,
+                        "row": row,
+                    }));
+                }
+            }
+            edges.push(json!({
+                "source": {"table": record.table, "key": record.storage_key},
+                "relation": format!("{relation:?}"),
+                "target": {"table": target.table, "key": target.storage_key},
+            }));
+        }
+    }
+    Ok(json!({"edges": edges, "dependency_records": dependency_records}))
 }
 
 /// The combined package already includes the exact pinned dependency rows.

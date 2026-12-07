@@ -59,6 +59,8 @@ input, select, .primary {
 }
 .primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 650; }
 .primary:disabled { opacity: .7; }
+.prettify { display: flex; align-items: center; gap: .4rem; min-height: 2.65rem; }
+.prettify input { width: 1rem; height: 1rem; min-height: 0; margin: 0; accent-color: var(--accent); }
 #status { min-height: 1.5rem; margin-block: .45rem .8rem; color: var(--muted); font-size: .9rem; }
 #status.error { color: var(--error); }
 
@@ -143,6 +145,69 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .graph-node button { color: var(--accent); padding: 0; }
 .graph-arrow { padding-top: 2.15rem; font-weight: 700; color: var(--accent); }
 .calls-table { margin-top: .75rem; overflow: auto; }
+.record-graph-map {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--canvas);
+}
+.record-graph-map svg { display: block; width: 100%; min-width: 49rem; }
+.record-graph-map svg > path { fill: none; stroke: #778eaf; stroke-width: 1.7; }
+.record-graph-map svg > .dim { opacity: .12; }
+.record-graph-map svg > .highlight { stroke: var(--accent); stroke-width: 2.8; }
+.record-graph-map g { cursor: pointer; outline: none; }
+.record-graph-map rect { fill: var(--surface); stroke: #a4b3c8; stroke-width: 1.2; }
+.record-graph-map g:hover rect,
+.record-graph-map g:focus-visible rect,
+.record-graph-map g[aria-pressed="true"] rect { fill: var(--tint); stroke: var(--accent); stroke-width: 2; }
+.record-graph-map text { fill: var(--text); font-size: 14px; font-weight: 650; pointer-events: none; }
+.record-graph-map .graph-count { fill: var(--muted); font-size: 12px; font-weight: 450; }
+#record-graph-table-links { display: flex; flex-wrap: wrap; gap: .4rem; }
+#record-graph-table-links:not(:empty) { margin-top: .65rem; }
+.table-reference {
+  padding: .25rem .5rem;
+  color: var(--accent);
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  font-size: .8rem;
+}
+.graph-records {
+  display: grid;
+  grid-template-columns: minmax(12rem, 26%) minmax(0, 1fr);
+  margin-top: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+.graph-record-list { padding: .8rem; background: var(--canvas); }
+.graph-record-list h3 { overflow-wrap: anywhere; }
+.graph-record-list label { margin-block: .55rem; }
+.graph-record-detail { min-width: 0; padding: .8rem 1rem; }
+.graph-record-detail h3 { overflow-wrap: anywhere; }
+.record-details {
+  margin-block: .8rem;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+}
+.record-details h4, .function-body h4 { margin: 0 0 .35rem; font-size: .9rem; }
+.record-details dl {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: .4rem .85rem;
+  margin: 0;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+.record-details dt { padding-block: .25rem; color: var(--muted); }
+.record-details dd { min-width: 0; margin: 0; }
+.record-details dd > code { display: block; padding-block: .25rem; white-space: pre-wrap; }
+.function-body { margin-top: .85rem; }
+.reference-groups { max-height: 17rem; overflow: auto; }
+.record-details details { margin: .25rem 0 0; }
+.record-details summary { padding: .2rem .35rem; font-size: .85rem; }
+.record-details .graph-link { color: var(--accent); }
+.record-details .graph-link small { display: block; color: var(--muted); }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: .85rem; }
 th, td { padding: .45rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); background: var(--canvas); }
@@ -153,6 +218,10 @@ td code { overflow-wrap: anywhere; }
   .controls .primary { grid-column: span 2; }
 }
 @media (max-width: 38rem) {
+  .tabs { flex-wrap: wrap; }
+  .graph-records { grid-template-columns: minmax(0, 1fr); }
+  .record-details dl { grid-template-columns: minmax(0, 1fr); }
+  .record-details dd { margin-bottom: .35rem; }
   .records { grid-template-columns: minmax(0, 1fr); }
   .record-selector { border-right: 0; border-bottom: 1px solid var(--line); }
   .rows { max-height: 10rem; }

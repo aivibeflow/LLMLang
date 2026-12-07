@@ -629,8 +629,9 @@ fn spg_inspection_tool() -> Value {
             ("mode", json!({"enum": ["raw", "inline"], "default": "raw"})),
             ("table", string()),
             ("key", string()),
+            ("include_record_graph", json!({"type": "boolean", "default": false})),
         ],
-        &["snapshot_id", "workspace_id", "mode", "table", "key"],
+        &["snapshot_id", "workspace_id", "mode", "table", "key", "include_record_graph"],
         false,
     );
     input["dependentRequired"] = json!({"key": ["table"]});
@@ -687,13 +688,15 @@ fn spg_inspection_tool() -> Value {
                 }}),
             ),
             ("call_graph", call_graph),
+            ("record_graph", json!({"type": "object"})),
+            ("record_graph_error", string()),
         ],
-        &["revision"],
+        &["revision", "record_graph", "record_graph_error"],
         true,
     );
     tool(
         "inspect_spg",
-        "List published package snapshots or inspect the SPG tables and call graph of a snapshot or workspace. Inline mode resolves function signatures, contracts, and verification records.",
+        "List published package snapshots or inspect the SPG tables and call graph of a snapshot or workspace. Inline mode resolves function signatures, contracts, and verification records. For a full raw selection, include_record_graph adds typed references between records and their pinned dependency targets.",
         input,
         json!({"type": "object", "oneOf": [
             record(&[("packages", json!({"type": "array", "items": package}))], &[], false),

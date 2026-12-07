@@ -6,7 +6,7 @@ const token = byId("token");
 const source = byId("source");
 const snapshot = byId("snapshot");
 const workspace = byId("workspace");
-const mode = byId("mode");
+const prettify = byId("prettify");
 const submit = byId("submit");
 const results = byId("results");
 const tableSelect = byId("table");
@@ -19,6 +19,8 @@ let inspection;
 let shownSelection;
 let selectedKey;
 let nodes = new Map();
+let recordGraph;
+let activeTab = "record-graph";
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -92,22 +94,63 @@ function jsonText(value) {
   }, 2);
 }
 
-function pre(value, isText = false) {
-  return element("pre", isText ? value : jsonText(value));
+function pre(value) {
+  return element("pre", jsonText(value));
 }
 
-function selection() {
-  const id = (source.value === "snapshot_id" ? snapshot.value : workspace.value).trim();
-  return {[source.value]: id, mode: mode.value};
+function recordData(endpoint, row) {
+  if (!prettify.checked) return row;
+  const targets = new Map();
+  for (const {target} of recordGraph.outgoing.get(endpointId(endpoint)) ?? []) {
+    if (target.table === endpoint.table && target.key === endpoint.key) continue;
+    if (!targets.has(target.key)) {
+      targets.set(target.key, target);
+    } else if (targets.get(target.key)?.table !== target.table) {
+      // A value shared by distinct destination tables has no unique replacement.
+      targets.set(target.key, null);
+    }
+  }
+  if (!targets.size) return row;
+  function replace(value) {
+    if (typeof value === "string") {
+      const target = targets.get(value);
+      // Embed the raw destination without following its references.
+      return target ? graphRecord(target).row : value;
+    }
+    if (Array.isArray(value)) return value.map(replace);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, replace(item)]));
+    }
+    return value;
+  }
+  return replace(row);
+}
+
+function recordOutput(endpoint, row) {
+  if (endpoint.table !== "functions") {
+    return element("pre", jsonText(recordData(endpoint, row)), "record-output");
+  }
+  const {canonicalBody} = row;
+  const body = element("section", undefined, "record-output function-body");
+  body.append(element("h4", "Canonical body"));
+  if (typeof canonicalBody === "string" && canonicalBody.length) {
+    const source = element("pre");
+    source.append(element("code", canonicalBody));
+    body.append(source);
+  } else {
+    body.append(element("p", "No canonical body.", "empty"));
+  }
+  return body;
 }
 
 async function loadInspection() {
   if (busy) return;
   busy = true;
   showSource();
-  const input = selection();
+  const id = (source.value === "snapshot_id" ? snapshot.value : workspace.value).trim();
+  const input = {[source.value]: id};
   const loadingCatalog = source.value === "snapshot_id" && !catalogLoaded;
-  for (const control of [token, source, workspace, mode]) control.disabled = true;
+  for (const control of [token, source, workspace]) control.disabled = true;
   status(loadingCatalog ? "Loading package snapshots…" : "Loading SPG…");
   try {
     if (loadingCatalog) {
@@ -124,16 +167,17 @@ async function loadInspection() {
       catalogLoaded = true;
       status("Select a package snapshot to inspect.");
     } else {
-      inspection = await requestInspection(input);
+      inspection = await requestInspection({...input, include_record_graph: true});
       shownSelection = input;
       renderInspection();
+      showTab(activeTab);
       status("");
     }
   } catch (error) {
     status(error.message, true);
   } finally {
     busy = false;
-    for (const control of [token, source, workspace, mode]) control.disabled = false;
+    for (const control of [token, source, workspace]) control.disabled = false;
     showSource();
   }
 }
@@ -153,6 +197,7 @@ function renderInspection() {
   for (const [table, rows] of Object.entries(inspection.tables)) {
     tableSelect.append(option(`${table} (${Object.keys(rows).length})`, table));
   }
+  renderRecordGraph();
   tableSelect.value = Object.hasOwn(inspection.tables, previousTable) ? previousTable : "";
   renderRows();
 
@@ -180,6 +225,13 @@ function nodeLabel(id) {
 
 function recordLabel(table, key, row) {
   if (table === "functions") return nodeLabel(key);
+  if (table === "bindings") {
+    const hash = row.interfaceHash ?? row.interface_hash;
+    const name = inspection.tables.interfaces[hash]?.name ?? hash;
+    const target = [row.arch, row.os].filter(Boolean).join(" / ") || "Any target";
+    const version = inspection.tables.versions[row.versionHash ?? row.version_hash]?.version;
+    if (name) return [name, version, target].filter(Boolean).join(" · ");
+  }
   return row.name || row.run_id || row.runId || row.kind || key;
 }
 
@@ -240,40 +292,11 @@ function renderRecord() {
     key.textContent = selectedKey;
     key.hidden = false;
   }
-  if (shownSelection.mode === "inline" && table === "functions") {
-    renderInlineFunction(body, row);
-  } else {
-    body.append(pre(row));
-  }
-}
-
-function renderInlineFunction(container, row) {
-  const {function_signature: signature, provided_contract: contract, verifications, ...fields} = row;
-  container.append(element("h4", "Signature"));
-  const text = signature?.text ?? signature;
-  container.append(text == null
-    ? element("p", "No signature in this package.", "empty")
-    : pre(text, typeof text === "string")
+  const endpoint = {table, key: selectedKey};
+  body.append(
+    recordDetails(endpoint, row, openContentsReference),
+    recordOutput(endpoint, row),
   );
-  if (signature?.typed) {
-    const details = element("details");
-    details.append(element("summary", "Typed signature"), pre(signature.typed));
-    container.append(details);
-  }
-  container.append(element("h4", "Provided contract"));
-  container.append(contract
-    ? pre(contract)
-    : element("p", "No provided contract.", "empty")
-  );
-  container.append(element("h4", "Verification"));
-  if (verifications?.length) {
-    container.append(verificationTable(verifications));
-  } else {
-    container.append(element("p", "No recorded obligations.", "empty"));
-  }
-  const details = element("details");
-  details.append(element("summary", "Function fields"), pre(fields));
-  container.append(details);
 }
 
 function dataTable(headers) {
@@ -303,32 +326,11 @@ function tableRow(body, cells) {
   body.append(row);
 }
 
-function verificationTable(verifications) {
-  const {wrapper, body} = dataTable(["Obligation", "Status", "Checked at", "Run ID", "Toolchain"]);
-  for (const {obligation, runs} of verifications) {
-    const reference = element("details");
-    reference.append(
-      element("summary", obligation.kind || "Obligation"),
-      pre(obligation),
-    );
-    if (!runs.length) tableRow(body, [reference, "No run", "—", "—", "—"]);
-    for (const [index, run] of runs.entries()) {
-      tableRow(body, [
-        index === 0 ? reference : "",
-        run.status ?? "—",
-        run.checked_at ?? "—",
-        element("code", run.run_id ?? "—"),
-        element("code", run.toolchain_digest ?? "—"),
-      ]);
-    }
-  }
-  return wrapper;
-}
-
 function showTab(tab) {
-  for (const name of ["records", "graph"]) {
-    byId(name).hidden = name !== tab;
-    byId(name + "-tab").setAttribute("aria-pressed", String(name === tab));
+  activeTab = tab;
+  for (const name of ["record-graph", "records", "graph"]) {
+    byId(name).hidden = name !== activeTab;
+    byId(name + "-tab").setAttribute("aria-pressed", String(name === activeTab));
   }
 }
 
@@ -411,15 +413,333 @@ function renderCallTable() {
   byId("graph-edges").replaceChildren(wrapper);
 }
 
+const dependencyTable = "Pinned dependencies";
+
+function endpointId({table, key}) {
+  return JSON.stringify([table, key]);
+}
+
+function graphRecord({table, key}) {
+  const dependency = inspection.record_graph?.dependency_records[table]?.[key];
+  return {row: dependency?.row ?? inspection.tables[table][key], dependency};
+}
+
+function renderRecordGraph() {
+  const local = Object.entries(inspection.tables);
+  const tables = new Map(local.map(([table, rows]) => [
+    table, Object.keys(rows).map((key) => ({table, key})),
+  ]));
+  const graph = inspection.record_graph;
+  const dependencies = Object.entries(graph?.dependency_records ?? {}).flatMap(([table, rows]) =>
+    Object.keys(rows).map((key) => ({table, key})),
+  );
+  if (dependencies.length) tables.set(dependencyTable, dependencies);
+  const outgoing = new Map();
+  const incoming = new Map();
+  const groups = new Map();
+  for (const edge of graph?.edges ?? []) {
+    for (const [index, endpoint] of [[outgoing, edge.source], [incoming, edge.target]]) {
+      const id = endpointId(endpoint);
+      if (!index.has(id)) index.set(id, []);
+      index.get(id).push(edge);
+    }
+    const from = edge.source.table;
+    const to = graphRecord(edge.target).dependency ? dependencyTable : edge.target.table;
+    const id = JSON.stringify([from, to]);
+    if (!groups.has(id)) groups.set(id, {from, to, count: 0});
+    groups.get(id).count++;
+  }
+  recordGraph = {tables, outgoing, incoming, groups, selected: null};
+  const count = local.reduce((total, [, rows]) => total + Object.keys(rows).length, 0);
+  byId("record-graph-summary").textContent = inspection.record_graph_error
+    ? `References unavailable: ${inspection.record_graph_error}`
+    : `${local.length} tables · ${count} records · ${graph.edges.length} references`;
+  byId("record-graph-table").replaceChildren(
+    option("All tables", ""),
+    ...Array.from(tables, ([table, rows]) => option(`${table} (${rows.length})`, table)),
+  );
+  focusGraphTable("");
+}
+
+function svgElement(tag, attributes, label) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  if (label !== undefined) node.textContent = label;
+  return node;
+}
+
+function renderGraphMap(table) {
+  const {tables, groups} = recordGraph;
+  const columns = 4;
+  const rowGap = 112;
+  const width = 202;
+  const height = 54;
+  const coordinates = new Map(Array.from(tables.keys(), (name, index) => [
+    name, [24 + (index % columns) * 250, 27 + Math.floor(index / columns) * rowGap],
+  ]));
+  const viewHeight = Math.ceil(tables.size / columns) * rowGap;
+  const svg = svgElement("svg", {viewBox: `0 0 1000 ${viewHeight}`, "aria-label": "SPG table relationships"});
+  const defs = svgElement("defs", {});
+  const marker = svgElement("marker", {
+    id: "record-graph-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
+    markerWidth: 6, markerHeight: 6, orient: "auto",
+  });
+  marker.append(svgElement("path", {d: "M 0 0 L 10 5 L 0 10 z", fill: "context-stroke"}));
+  defs.append(marker);
+  svg.append(defs);
+  for (const {from, to, count} of groups.values()) {
+    const [x, y] = coordinates.get(from);
+    const [tx, ty] = coordinates.get(to);
+    const sameRow = y === ty;
+    const start = x + width / 2;
+    const end = tx + width / 2;
+    const direction = ty > y ? 1 : -1;
+    const exit = sameRow || direction > 0 ? y + height : y;
+    const entry = sameRow || direction < 0 ? ty + height : ty;
+    const bend = sameRow ? exit + (from === to ? 34 : 42) : (exit + entry) / 2;
+    const d = from === to
+      ? `M ${start - 24} ${exit} C ${start - 42} ${bend}, ${start + 42} ${bend}, ${start + 24} ${entry}`
+      : `M ${start} ${exit} C ${start} ${bend}, ${end} ${bend}, ${end} ${entry}`;
+    const path = svgElement("path", {
+      d, class: table ? (table === from || table === to ? "highlight" : "dim") : "",
+      "marker-end": "url(#record-graph-arrow)",
+    });
+    path.append(svgElement("title", {}, `${from} → ${to} · ${count} references`));
+    svg.append(path);
+  }
+  for (const [name, rows] of tables) {
+    const [x, y] = coordinates.get(name);
+    const group = svgElement("g", {
+      role: "button", tabindex: "0", "aria-pressed": String(table === name),
+      "aria-label": `${name} · ${rows.length} records`,
+    });
+    const activate = () => {
+      focusGraphTable(name);
+      byId("record-graph-table").focus();
+    };
+    group.addEventListener("click", activate);
+    group.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activate();
+      }
+    });
+    group.append(
+      svgElement("rect", {x, y, width, height, rx: 7}),
+      svgElement("text", {x: x + 12, y: y + 22}, name),
+      svgElement("text", {x: x + 12, y: y + 41, class: "graph-count"}, `${rows.length} records`),
+    );
+    svg.append(group);
+  }
+  byId("record-graph-map").replaceChildren(svg);
+}
+
+function focusGraphTable(table, endpoint = null) {
+  byId("record-graph-table").value = table;
+  byId("graph-record-filter").value = "";
+  recordGraph.selected = endpoint;
+  renderGraphMap(table);
+  const links = byId("record-graph-table-links");
+  links.replaceChildren();
+  for (const {from, to, count} of recordGraph.groups.values()) {
+    if (table && (from === table || to === table)) {
+      const other = from === table ? to : from;
+      const label = from === to ? "Within" : to === table ? "Referenced by" : "References";
+      const control = button(`${label} ${other} · ${count}`, () => {
+        focusGraphTable(other);
+        byId("record-graph-table").focus();
+      }, "table-reference");
+      control.title = `${from} → ${to}`;
+      links.append(control);
+    }
+  }
+  renderGraphRows();
+}
+
+function graphRecordLabel(endpoint) {
+  const {row} = graphRecord(endpoint);
+  return recordLabel(endpoint.table, endpoint.key, row) || endpoint.key;
+}
+
+function renderGraphRows() {
+  const table = byId("record-graph-table").value;
+  const filter = byId("graph-record-filter");
+  const list = byId("graph-record-rows");
+  const heading = byId("graph-record-list-title");
+  const detail = byId("graph-record-detail");
+  list.replaceChildren();
+  detail.replaceChildren();
+  filter.parentElement.hidden = !table;
+  heading.textContent = table || "All tables";
+  if (!table) {
+    for (const [name, rows] of recordGraph.tables) {
+      const item = element("li");
+      item.append(button(`${name} (${rows.length})`, () => {
+        focusGraphTable(name);
+        filter.focus();
+      }));
+      list.append(item);
+    }
+    detail.append(element("h3", "Manifest"), pre(inspection.manifest));
+    return;
+  }
+  const needle = filter.value.toLowerCase();
+  const rows = recordGraph.tables.get(table).filter((endpoint) =>
+    endpoint.key.toLowerCase().includes(needle) || graphRecordLabel(endpoint).toLowerCase().includes(needle),
+  );
+  const selectedId = recordGraph.selected && endpointId(recordGraph.selected);
+  recordGraph.selected = rows.find((row) => endpointId(row) === selectedId) ?? rows[0];
+  for (const endpoint of rows) {
+    const label = graphRecordLabel(endpoint);
+    const item = element("li");
+    const control = button(label === endpoint.key && label.length > 32
+      ? label.slice(0, 20) + "…" : label, () => {
+      recordGraph.selected = endpoint;
+      list.querySelector('[aria-current="true"]')?.removeAttribute("aria-current");
+      control.setAttribute("aria-current", "true");
+      renderGraphRecord();
+    });
+    if (endpoint === recordGraph.selected) control.setAttribute("aria-current", "true");
+    control.title = endpoint.key;
+    if (table === dependencyTable) {
+      control.append(element("small", `${graphRecord(endpoint).dependency.package} · ${endpoint.table}`));
+    }
+    item.append(control);
+    list.append(item);
+  }
+  if (!rows.length) list.append(element("li", "No records found.", "empty"));
+  renderGraphRecord();
+}
+
+function renderGraphRecord() {
+  const detail = byId("graph-record-detail");
+  const endpoint = recordGraph.selected;
+  detail.replaceChildren();
+  if (!endpoint) return;
+  const {row, dependency} = graphRecord(endpoint);
+  detail.append(
+    element("h3", graphRecordLabel(endpoint)),
+    element("p", `${dependency ? `${dependency.package} ${dependency.version} · ` : ""}${endpoint.table}/${endpoint.key}`, "identifier"),
+    recordDetails(endpoint, row, openGraphReference),
+    recordOutput(endpoint, row),
+  );
+}
+
+function recordDetails(endpoint, row, open) {
+  const panel = element("section", undefined, "record-details");
+  panel.append(element("h4", "Record details"));
+  const list = element("dl");
+  const id = endpointId(endpoint);
+  const incoming = (recordGraph.incoming.get(id) ?? []).map(({source, relation}) => ({peer: source, relation}));
+  const outgoing = (recordGraph.outgoing.get(id) ?? []).map(({target, relation}) => ({peer: target, relation}));
+  const displayed = new Set();
+  if (endpoint.table === "functions") {
+    const {canonicalBody, ...fields} = row;
+    const values = recordData(endpoint, fields);
+    for (const [name, raw] of Object.entries(fields)) {
+      const field = element("dd");
+      const matches = outgoing.filter(({peer}) => peer.key === raw && endpointId(peer) !== id);
+      const value = values[name];
+      if (matches.length === 1) {
+        const entry = matches[0];
+        field.append(recordLink(entry, open, typeof value === "string" ? value : undefined));
+        displayed.add(entry);
+      }
+      if (matches.length !== 1 || typeof value !== "string") {
+        field.append(element("code", jsonText(value)));
+      }
+      list.append(element("dt", name), field);
+    }
+  }
+  if (inspection.record_graph_error) {
+    panel.append(element("p", `References unavailable: ${inspection.record_graph_error}`, "empty"));
+  } else {
+    const remaining = outgoing.filter((entry) => !displayed.has(entry));
+    if (remaining.length || !outgoing.length) {
+      appendReferenceRow(list, "References", remaining, open);
+    }
+    appendReferenceRow(list, "Referenced by", incoming, open);
+  }
+  panel.append(list);
+  return panel;
+}
+
+function recordLink({peer, relation}, open, label) {
+  const name = label ?? graphRecordLabel(peer);
+  const text = label === undefined && name === peer.key && name.length > 32
+    ? name.slice(0, 28) + "…" : name;
+  const control = button(text, () => open(peer), "graph-link");
+  control.title = peer.key;
+  control.append(element("small", relation));
+  return control;
+}
+
+function appendReferenceRow(list, label, entries, open) {
+  const field = element("dd");
+  list.append(element("dt", `${label} (${entries.length})`), field);
+  if (!entries.length) {
+    field.append(element("p", "None", "empty"));
+    return;
+  }
+  const groups = new Map();
+  for (const entry of entries) {
+    const {peer} = entry;
+    const owner = graphRecord(peer).dependency;
+    const group = owner ? `${peer.table} · ${owner.package}` : peer.table;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(entry);
+  }
+  field.classList.add("reference-groups");
+  for (const [group, peers] of groups) {
+    const details = element("details");
+    details.open = true;
+    details.append(element("summary", `${group} (${peers.length})`));
+    for (const entry of peers) details.append(recordLink(entry, open));
+    field.append(details);
+  }
+}
+
+function openGraphReference(peer) {
+  const {dependency} = graphRecord(peer);
+  showTab("record-graph");
+  focusGraphTable(dependency ? dependencyTable : peer.table, peer);
+  byId("graph-record-rows").querySelector('[aria-current="true"]')?.focus();
+}
+
+function openContentsReference(peer) {
+  if (graphRecord(peer).dependency) {
+    openGraphReference(peer);
+    return;
+  }
+  tableSelect.value = peer.table;
+  recordFilter.value = "";
+  selectedKey = peer.key;
+  renderRows();
+  byId("rows").querySelector('[aria-current="true"]')?.focus();
+}
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   loadInspection();
 });
 source.addEventListener("change", showSource);
 snapshot.addEventListener("change", showSource);
-mode.addEventListener("change", () => {
-  const id = selection()[source.value];
-  if (shownSelection?.[source.value] === id) loadInspection();
+prettify.addEventListener("change", () => {
+  if (!inspection) return;
+  const contents = selectedKey === undefined || !tableSelect.value
+    ? null : {table: tableSelect.value, key: selectedKey};
+  for (const [id, endpoint, open] of [
+    ["record-body", contents, openContentsReference],
+    ["graph-record-detail", recordGraph.selected, openGraphReference],
+  ]) {
+    if (!endpoint) continue;
+    const {row} = graphRecord(endpoint);
+    if (endpoint.table === "functions") {
+      byId(id).querySelector(".record-details").replaceWith(recordDetails(endpoint, row, open));
+    } else {
+      byId(id).querySelector(".record-output").replaceWith(recordOutput(endpoint, row));
+    }
+  }
 });
 tableSelect.addEventListener("change", () => {
   recordFilter.value = "";
@@ -433,4 +753,7 @@ byId("all-calls").addEventListener("toggle", (event) => {
 });
 byId("records-tab").addEventListener("click", () => showTab("records"));
 byId("graph-tab").addEventListener("click", () => showTab("graph"));
+byId("record-graph-tab").addEventListener("click", () => showTab("record-graph"));
+byId("record-graph-table").addEventListener("change", (event) => focusGraphTable(event.target.value));
+byId("graph-record-filter").addEventListener("input", renderGraphRows);
 showSource();

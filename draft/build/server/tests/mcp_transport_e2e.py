@@ -170,6 +170,31 @@ def check_spg_webview(executable, state):
 
             raw = call("inspect_spg", selection)
             assert inspect(selection) == (200, raw)
+            raw_with_links = {**selection, "include_record_graph": True}
+            view = call("inspect_spg", raw_with_links)
+            assert inspect(raw_with_links) == (200, view)
+            record_graph = view.pop("record_graph")
+            assert view == raw
+            assert inspect({**raw_with_links, "mode": "inline"})[0] == 400
+            assert inspect({**raw_with_links, "table": "functions"})[0] == 400
+            assert any(edge["relation"] == "Signature" for edge in record_graph["edges"])
+            assert any(edge["relation"] == "Obligation" for edge in record_graph["edges"])
+            interface_bindings = {
+                (edge["source"]["key"], edge["target"]["key"])
+                for edge in record_graph["edges"]
+                if edge["source"]["table"] == "bindings" and edge["relation"] == "Interface"
+            }
+            assert interface_bindings == {
+                (key, binding["interfaceHash"]) for key, binding in raw["tables"]["bindings"].items()
+            }
+            external = record_graph["dependency_records"]
+            assert external
+            for edge in record_graph["edges"]:
+                source, target = edge["source"], edge["target"]
+                assert source["key"] in raw["tables"][source["table"]]
+                if target["key"] not in raw["tables"][target["table"]]:
+                    dependency = external[target["table"]][target["key"]]
+                    assert dependency["package"] == "builtin" and dependency["row"]
             graph = raw["call_graph"]
             external_nodes = {node["id"] for node in graph["nodes"] if node["package"] == "builtin"}
             cross_package_call = next(edge for edge in graph["edges"] if edge["callee"] in external_nodes)
