@@ -182,7 +182,7 @@ def check_shared_errno(executable, root):
             with step("command", f"run-shared-errno-{label}"):
                 subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
             check_header_errno_context(root, library, provider, optimize)
-            check_movable_fiber_errno(root, provider, archive, workers, optimize, environment)
+            check_movable_fiber_errno(root, provider, workers, optimize, environment)
             check_checked_movable_errno(root, client, checked_fiber, library, provider, target)
 
 
@@ -256,7 +256,7 @@ def check_header_errno_context(root, library, provider, optimize):
         subprocess.run([binary], check=True, timeout=10)
 
 
-def check_movable_fiber_errno(root, provider, archive, workers, optimize, environment):
+def check_movable_fiber_errno(root, provider, workers, optimize, environment):
     runtime = Path(__file__).resolve().parents[3] / "src/server"
     fixture = Path(__file__).with_name("fixtures") / "movable_shared_errno.rs"
     harness = root / "movable-shared-errno.rs"
@@ -268,6 +268,9 @@ def check_movable_fiber_errno(root, provider, archive, workers, optimize, enviro
         encoding="utf-8",
     )
     level = 3 if optimize else 0
+    with step("compiler", f"cc-movable-fiber-errno-O{level}"):
+        source = fixture.with_name("shared_errno_callback.c")
+        archive = make_archive(root, f"movable_fiber_errno_O{level}", source.read_text(), f"-O{level}")
     binary = root / f"movable-shared-errno-O{level}"
     provider_elf = Path(provider["artifact"])
     compiler = os.environ.get("RUSTC", "rustc")

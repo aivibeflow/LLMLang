@@ -108,6 +108,26 @@ int probe_delegated_errno(int destination)
     return probe_shared_errno(0, EBADF) == 0 ? -3 : -1;
 }
 
+int probe_delegated_blocking_read(int fd)
+{
+    const char *path = getenv("LLMLANG_TEST_LIBC_PATH");
+    void *library = path == NULL ? NULL : dlopen(path, RTLD_NOW | RTLD_LOCAL);
+    if (library == NULL)
+        return -1;
+
+    int *(*locate)(void) = dlsym(library, "llmlang_c_errno_location");
+    ssize_t (*read_bytes)(int, void *, size_t) = dlsym(library, "llmlang_c_read");
+    int *slot = locate == NULL ? NULL : locate();
+    int matched = 0;
+    if (slot != NULL && slot != &errno && *slot == 0 && read_bytes != NULL) {
+        *slot = 67;
+        errno = EDOM;
+        char byte = 0;
+        matched = read_bytes(fd, &byte, 1) == 1 && byte == 'Q' && *slot == 67 && errno == EDOM;
+    }
+    return dlclose(library) == 0 && matched ? 1 : -2;
+}
+
 int probe_foreign_handoff(int (*attempt)(void))
 {
     long before = syscall(SYS_gettid);

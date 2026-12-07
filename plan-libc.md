@@ -299,6 +299,18 @@ request from its live callback is refused and completes before the
 successful handoff. The stackful case exercises the native driver at
 `O0` and `O3`.
 
+The native driver also delegates a failing generated-libc read after
+the stackful handoff. The destination consumes the worker's `EBADF`
+receipt without changing the saved task slot until explicitly
+applying the error. A separate cancellation case observes a delegated
+read blocked in the kernel, requests cancellation, and checks that
+completion and socket cleanup remain pending. After the controller
+releases the read, the destination suppresses the receipt, closes its
+socket once using the task's original errno context, and publishes
+completion. The native driver, C observer and generated libc all run
+at `O0` and `O3`. Publishing a checked LLMLang adapter for the
+stackful submission remains part of this step.
+
 After both handoffs, the independent C probe reads a known pipe byte
 through the generated libc with the task's errno unchanged. A subsequent
 failed read sets `EBADF` in the same task slot. The separate observer ELF
