@@ -700,14 +700,14 @@ fn syscall_contract_rules_link_to_their_package_wrappers() {
 
     let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
     let versions = llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS;
-    let builtin = load_graph(&packages.join("builtin"), versions, GraphLoadOptions::default()).unwrap();
-    let graph = load_graph(&packages.join("syscalls"), versions, GraphLoadOptions {
-        dependencies: BTreeMap::from([(("builtin", "0.4.0"), &builtin)]),
-        ..GraphLoadOptions::default()
-    }).unwrap();
     let package = llmlang_spg::load(
         &packages.join("syscalls"), versions, llmlang_spg::LoadOptions::default(),
     ).unwrap();
+    let builtin = load_graph(&packages.join("builtin"), versions, GraphLoadOptions::default()).unwrap();
+    let graph = load_graph(&packages.join("syscalls"), versions, GraphLoadOptions {
+        dependencies: BTreeMap::from([(("builtin", package.manifest.dependencies["builtin"].as_str()), &builtin)]),
+        ..GraphLoadOptions::default()
+    }).unwrap();
     assert_eq!(package.tables["contract_rules"].len(), 358);
     for row in package.tables["contract_rules"].values() {
         let owner = row["contract_hash"].as_str().unwrap();

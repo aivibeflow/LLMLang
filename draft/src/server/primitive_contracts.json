@@ -113,20 +113,6 @@
       ],
       "effects": []
     },
-    "06e992cb5c0103522dbfc44723c38f7eb54de11ca5e6f01b2ce4569c66a9fc19": {
-      "primitive": "builtin__file_read",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "file_read"
-        }
-      ],
-      "effects": [
-        "read_file"
-      ]
-    },
     "0904b46b834ea8721b4ac496daa0caaee6ca195bc17175ae1feb90a3a26f184a": {
       "primitive": "builtin__from_i8_f80",
       "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
@@ -404,20 +390,6 @@
       ],
       "effects": []
     },
-    "1e3b00a121e670db58f29db630cffe81f950624ddcf897b98fa9e978a91c007b": {
-      "primitive": "builtin__file_open",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "file_open"
-        }
-      ],
-      "effects": [
-        "open_file"
-      ]
-    },
     "1ee2753cfc36843be98cbd9ccb8d5e76aa7f9a48dc6786bc03ca9bcd12f20021": {
       "primitive": "builtin__try_to_i32_f80",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -492,24 +464,6 @@
         }
       ],
       "effects": []
-    },
-    "26535d589087ca4eb8da9a25c434857f86e98cd87b620a93f2b0dbd704127d2b": {
-      "primitive": "builtin__write_utf8",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "utf8_write_result",
-          "descriptor": "fd",
-          "bytes": "utf8",
-          "retry_errno": 4,
-          "no_progress_errno": 5,
-          "partial_write_on_error": true
-        }
-      ],
-      "effects": [
-        "write_descriptor"
-      ]
     },
     "269ad57cc6d3773ddbd05e4fe7ed80c1e2bf8ca6b68d3129cc02af38ad73499a": {
       "primitive": "builtin__ceil_f80",
@@ -1134,20 +1088,6 @@
         "mutate_receiver"
       ]
     },
-    "4905a1f70a3acda1465ece2224b0f78965e5edceef1a5fc2d9e47b7d02636f8e": {
-      "primitive": "builtin__file_read",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "file_read"
-        }
-      ],
-      "effects": [
-        "read_file"
-      ]
-    },
     "4ab69962611922100d302d07f2ffb92647f68752b3db26df3a85ccb6c19daf65": {
       "primitive": "builtin__to_u64_f80",
       "provided_contract_hash": "288013dacbb79f9d1413f8be03c9f45f07a7685283428dd05a2dcc5dbbcfc87f",
@@ -1159,20 +1099,6 @@
         }
       ],
       "effects": []
-    },
-    "4ae1e6114bc65c63b7394987667b04dd96e3ba91c3c624a38c972582163515c6": {
-      "primitive": "builtin__file_seek",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "file_seek"
-        }
-      ],
-      "effects": [
-        "seek_file"
-      ]
     },
     "4c1635a82f3c4bd0d74747c94c23bc15be229b8ee7c3c859f9acd610f871e948": {
       "primitive": "builtin__unsigned_abs",
@@ -1406,38 +1332,6 @@
         }
       ],
       "effects": []
-    },
-    "5d0a5ca1dd424b1d2f29d45492de22819360eec5eb8a7cdabc09dc8f3122a943": {
-      "primitive": "builtin__file_write",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "file_write"
-        }
-      ],
-      "effects": [
-        "write_file"
-      ]
-    },
-    "5d7cdbee617837be1464b9db749eef371238df10f93bd975077d5292c17509e6": {
-      "primitive": "builtin__write_utf8",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "utf8_write_result",
-          "descriptor": "fd",
-          "bytes": "utf8",
-          "retry_errno": 4,
-          "no_progress_errno": 5,
-          "partial_write_on_error": true
-        }
-      ],
-      "effects": [
-        "write_descriptor"
-      ]
     },
     "5d864e789150e83bd8d671cd98445af81ea1f207abe34a55849a9de0ed9ce46f": {
       "primitive": "builtin__ceil_f80",
@@ -1810,24 +1704,6 @@
       ],
       "effects": []
     },
-    "71b0046ff8453a98214db5401b686533716ef6ddd78d4fdd4ccf4e97b94ad609": {
-      "primitive": "builtin__write_utf8",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "utf8_write_result",
-          "descriptor": "fd",
-          "bytes": "utf8",
-          "retry_errno": 4,
-          "no_progress_errno": 5,
-          "partial_write_on_error": true
-        }
-      ],
-      "effects": [
-        "write_descriptor"
-      ]
-    },
     "71e8473d995107307000cae74bc191ac7fc5292bd41e231f254b1550def9d873": {
       "primitive": "builtin__sqrt_f16",
       "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
@@ -2083,20 +1959,6 @@
       ],
       "effects": []
     },
-    "8bbc79789c0d2db4a5c8bac1a7da01ff2b63bd36133d44b989435c67d373f797": {
-      "primitive": "builtin__file_write",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "file_write"
-        }
-      ],
-      "effects": [
-        "write_file"
-      ]
-    },
     "8c724d773e863bd534b53773cae5332840f043058332d5f530b15ab8e8e8ca44": {
       "primitive": "builtin__to_bits_f16",
       "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
@@ -2120,20 +1982,6 @@
         }
       ],
       "effects": []
-    },
-    "8d26e4ed3d09ee1b710d5a24c727846b58b1a22c8f8ca15b8b387eafad9c0917": {
-      "primitive": "builtin__file_close",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "file_close"
-        }
-      ],
-      "effects": [
-        "close_file"
-      ]
     },
     "8f2671c99a2cba7f84825c522f1d97526842faa6600d3f8f02fa94ec4657109b": {
       "primitive": "builtin__from_i8_f80",
@@ -2567,20 +2415,6 @@
       ],
       "effects": []
     },
-    "ac62fa13e9ba749bc43fd6f789c2328b80353ebb789811215404735db3b063c8": {
-      "primitive": "builtin__file_open",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "file_open"
-        }
-      ],
-      "effects": [
-        "open_file"
-      ]
-    },
     "ac67efbe8388de9c622b78ce3c90398326096bdcc2bf77f6308602dcbfcd7b12": {
       "primitive": "builtin__try_to_u32_f80",
       "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
@@ -2700,20 +2534,6 @@
         }
       ],
       "effects": []
-    },
-    "b0c89d1210c1a119ac721b4f3400f49c5ac3c11231a10571f6d75a7b427312b3": {
-      "primitive": "builtin__file_seek",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "file_seek"
-        }
-      ],
-      "effects": [
-        "seek_file"
-      ]
     },
     "b22da379c27eb9b66e88ff34b87a2d291c5329adc555284e8e2e1b32502d5e69": {
       "primitive": "builtin__trap",
@@ -3682,20 +3502,6 @@
         }
       ],
       "effects": []
-    },
-    "f890ce6c3d9584ec1ed7d5265066840ff55dedd8293d36bfa723186cd14c85ae": {
-      "primitive": "builtin__file_close",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "file_close"
-        }
-      ],
-      "effects": [
-        "close_file"
-      ]
     },
     "fa106b8fa54b584d994d3204549115d3acd4a1a899b401d9068a59f5f555e9cb": {
       "primitive": "builtin__from_bits_f32",

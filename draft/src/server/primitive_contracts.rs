@@ -54,13 +54,6 @@ enum Outcome {
         continuation_calls: Vec<u64>,
         continuation_result: i64,
     },
-    Utf8WriteResult {
-        descriptor: String,
-        bytes: String,
-        retry_errno: u32,
-        no_progress_errno: u32,
-        partial_write_on_error: bool,
-    },
     FormattedErrnoBytes {
         parameter: String,
         prefix: String,
@@ -99,16 +92,10 @@ enum PortOrder {
 #[serde(rename_all = "snake_case")]
 enum Effect {
     SelectedSyscall,
-    WriteDescriptor,
     Allocate,
     TerminateProcess,
     ReadBlock,
     MutateReceiver,
-    OpenFile,
-    ReadFile,
-    WriteFile,
-    SeekFile,
-    CloseFile,
 }
 
 #[derive(Default)]
@@ -135,7 +122,6 @@ fn registry() -> Result<&'static Registry> {
 }
 
 pub(super) fn operation(
-    package: &Package,
     row: &Value,
     target: native::Target<'_>,
 ) -> Result<Option<builtin::SourceOperation>> {
@@ -155,7 +141,6 @@ pub(super) fn operation(
     if model.primitive.strip_prefix(builtin::PREFIX) != Some(operation) {
         return Ok(None);
     }
-    builtin::validate_io_primitive(package, row, operation)?;
     Ok(builtin::source_operation(operation))
 }
 
@@ -180,8 +165,6 @@ pub(super) fn resolve<'a>(
         include_str!("native.rs"),
         include_str!("native_runtime.rs"),
         include_str!("native_runtime_std.rs"),
-        include_str!("native_io.rs"),
-        include_str!("native_io_types.rs"),
         include_str!("native_small_float.rs"),
         include_str!("native_f80.rs"),
         include_str!("native_simd.rs"),

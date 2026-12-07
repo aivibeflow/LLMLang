@@ -45,7 +45,7 @@ jobs:
           ref: cdf4bf06adcc488edbf6a8a3d109a1c01b0f6c37
           path: llmlang-v8-baseline
           persist-credentials: false
-      - name: Compare executable behavior across the v8 to v11 upgrade
+      - name: Check v8 catalog migration and retired I/O rejection
         run: |
           export RUSTUP_TOOLCHAIN=1.85.1
           python -B draft/build/server/run_timing.py v8-baseline-build -- cargo build --locked --manifest-path llmlang-v8-baseline/draft/server/Cargo.toml

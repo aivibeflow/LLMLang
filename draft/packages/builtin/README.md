@@ -1,7 +1,7 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.0` for LLMLang `2.5.8.1.1`.
-It defines 97 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.4.1` for LLMLang `2.5.8.1.1`.
+It defines 91 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, and checked integers.
 It is the package allowed to reference compiler primitives whose names start with
@@ -27,15 +27,14 @@ option, and result helpers.
 | Interface | Compiler primitive | Behavior |
 | --- | --- | --- |
 | `builtin.syscall` | `builtin__syscall` | Invokes the native Linux x86-64 ABI with six words. The caller supplies zero for unused words and must meet the chosen syscall's ABI requirements. The result is the raw signed return value, including negative errno. Calls requiring a dedicated continuation return `-ENOSYS`. |
-| `builtin.write` | `builtin__write_utf8` | Writes the entire UTF-8 string to the supplied file descriptor. It retries interrupted writes, completes short writes, and returns `Ok(())` or `Err(errno)` with a positive Linux errno. It adds no newline and leaves the descriptor open. |
 | `builtin.errno_message` | `builtin__errno_message` | Formats a positive Linux errno as diagnostic bytes with a trailing line feed. |
 | `builtin.cstring_from_bytes` | `builtin__cstring_from_bytes` | Copies bytes into a NUL-terminated C string or returns an error for an embedded NUL. |
 | `builtin.trap` | `builtin__trap` | Aborts the process. |
 | `builtin.sockaddr_in_loopback` | `builtin__sockaddr_in_loopback` | Constructs a Linux IPv4 loopback address with a port supplied in host byte order. |
 | `builtin.sockaddr_in_size` | `builtin__size_of` specialized to `sockaddr_in` | Returns the size of `sockaddr_in` for the native ABI. |
 
-The raw `builtin.syscall` binding, hosted file bindings, and libc runtime
-bindings target Linux x86-64. Import this package before its consumers.
+The raw `builtin.syscall` and libc runtime bindings target Linux x86-64.
+Import this package before its consumers.
 
 The `F80` conversions use `from_<format>_f80` and `to_<format>_f80`.
 Supported suffixes are `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`.
@@ -53,8 +52,7 @@ check that returns an option. Suffixes are `i8`, `i16`, `i32`, `i64`,
 Fixed-width SIMD operations are provided by the
 [math library](../libm/README.md#fixed-width-simd).
 
-The hosted Linux x86-64 bindings `builtin.file_open`, `builtin.file_read`,
-`builtin.file_write`, `builtin.file_seek`, and `builtin.file_close` wrap
-the matching `builtin__file_*` primitives. The toolchain records these
-operations as native assumptions. The [standard library](../stdlib/README.md#synchronous-file-io)
-uses these bindings for its regular-file interface.
+`builtin` 0.4.1 removes `builtin.write`, `builtin.file_open`,
+`builtin.file_read`, `builtin.file_write`, `builtin.file_seek`, and
+`builtin.file_close`. File and standard-stream consumers use
+[`stdlib.io`](../stdlib/README.md#synchronous-file-io).

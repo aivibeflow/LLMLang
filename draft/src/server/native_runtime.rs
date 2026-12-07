@@ -84,32 +84,6 @@ impl sockaddr_in {
     }
 }
 
-fn write_utf8(fd: I32, utf8: Utf8<'_>) -> IoResult {
-    let mut remaining = utf8.as_bytes();
-    while !remaining.is_empty() {
-        let written = unsafe {
-            raw_syscall(
-                1,
-                [
-                    fd as usize,
-                    remaining.as_ptr() as usize,
-                    remaining.len(),
-                    0,
-                    0,
-                    0,
-                ],
-            )
-        };
-        match written {
-            n if n == -EINTR => continue,
-            n if n < 0 => return Err(-n as I32),
-            0 => return Err(5), // EIO: the write made no progress.
-            n => remaining = &remaining[n as usize..],
-        }
-    }
-    Ok(())
-}
-
 unsafe fn invoke_syscall(number: Usize, words: [Usize; 6]) -> AbiResult {
     if matches!(number, 15 | 58 | 335) {
         return -38; // ENOSYS: these calls need dedicated continuation profiles.

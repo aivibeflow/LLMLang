@@ -659,9 +659,7 @@ impl VisitMut for SourceCalls<'_> {
         }
         if record.qself.is_some()
             || !(record.path.is_ident("pollfd")
-                || record.path.is_ident("sockaddr_in")
-                || record.path.is_ident("OpenOptions")
-                || record.path.is_ident("TransferError"))
+                || record.path.is_ident("sockaddr_in"))
         {
             self.error.get_or_insert_with(|| {
                 invalid("record is outside the LLMLang native source fragment")
@@ -695,7 +693,6 @@ impl VisitMut for SourceCalls<'_> {
                                 || (self.constant_package.is_some() && llmlang_spg::constant::source_constant_pin(&name).is_some())
                                 || llmlang_spg::float_kind(self.language_version, &name).is_some()
                                 || llmlang_spg::scalar_integer_kind(&name).is_some()
-                                || io_value_type(&name)
                                 || matches!(
                                     name.as_str(),
                                     "Bool"
@@ -790,8 +787,8 @@ impl VisitMut for SourceCalls<'_> {
             || path.path.leading_colon.is_some()
             || path.path.segments.len() > 1)
             && !error_variant
-            && !(path.qself.is_none() && (io_variant(&path.path)
-                || self.package.and_then(|package| native_record::variant_arity(package, &path.path)) == Some(0)))
+            && !(path.qself.is_none()
+                && self.package.and_then(|package| native_record::variant_arity(package, &path.path)) == Some(0))
             && !(path.qself.is_none() && self.constant_package
                 .and_then(|package| super::native_constant::variant_arity(package, &path.path)) == Some(0))
         {
@@ -966,7 +963,6 @@ impl VisitMut for SourceCalls<'_> {
                     self.error.get_or_insert_with(|| invalid(format!("wrong enum constructor arity for {name}")));
                 }
             } else if matches!(name.as_str(), "Some" | "Ok" | "Err")
-                || io_constructor(&name)
                 || self.callable_parameters.contains(&name)
             {
                 if call.args.len() != 1 {
@@ -1062,54 +1058,6 @@ impl VisitMut for SourceCalls<'_> {
             .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
         visit_mut::visit_expr_call_mut(self, call);
     }
-}
-
-fn io_value_type(name: &str) -> bool {
-    matches!(
-        name,
-        "File" | "Path" | "FileAccess" | "FileCreation" | "IoError" | "OpenOptions"
-            | "ReadOutcome" | "SeekFrom" | "TransferError"
-    )
-}
-
-fn io_result_type(name: &str) -> Option<(&str, &str)> {
-    let (value, error) = name
-        .strip_prefix("Result<")?
-        .strip_suffix('>')?
-        .split_once(',')?;
-    matches!(error, "IoError" | "TransferError").then_some((value, error))
-}
-
-fn io_signature_type(name: &str) -> bool {
-    io_value_type(name) || matches!(name, "&Path" | "&mut File") || io_result_type(name).is_some()
-}
-
-fn contains_io_signature_type(kind: &Value) -> bool {
-    kind.as_str().is_some_and(io_signature_type)
-        || kind.get("result").and_then(Value::as_array)
-            .is_some_and(|arguments| arguments.iter().any(contains_io_signature_type))
-}
-
-fn io_constructor(name: &str) -> bool {
-    matches!(
-        name,
-        "SeekFrom::Start" | "SeekFrom::Current" | "SeekFrom::End" | "ReadOutcome::Bytes"
-    )
-}
-
-fn io_variant(path: &syn::Path) -> bool {
-    path.leading_colon.is_none()
-        && path.segments.iter().all(|part| part.arguments.is_empty())
-        && matches!(
-            call_spelling(path).as_str(),
-            "FileAccess::ReadOnly" | "FileAccess::WriteOnly" | "FileAccess::ReadWrite"
-                | "FileCreation::OpenExisting" | "FileCreation::OpenOrCreate" | "FileCreation::CreateNew"
-                | "ReadOutcome::Eof" | "ReadOutcome::EmptyRequest"
-                | "IoError::InvalidInput" | "IoError::InvalidAccess" | "IoError::NotFound"
-                | "IoError::AlreadyExists" | "IoError::PermissionDenied" | "IoError::NotRegularFile"
-                | "IoError::Interrupted" | "IoError::UnexpectedEof" | "IoError::WriteZero"
-                | "IoError::StorageFull" | "IoError::Unsupported" | "IoError::Other"
-        )
 }
 
 fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
@@ -1439,7 +1387,7 @@ fn resolve_source(
         if implicit_resource_cleanup(package, callee)? {
             return Err(validation("resource cleanup is called only by destruction"));
         }
-        if super::primitive_contracts::operation(package, callee, target)?.is_some() {
+        if super::primitive_contracts::operation(callee, target)?.is_some() {
             return Err(validation("source builtins require an interface binding"));
         }
         check_direct_target(callee)?;
@@ -1589,7 +1537,7 @@ fn resolve_source(
                 owner: namespace.to_owned(),
                 ..native_call(name, package, callee)?
             })
-        } else if let Some(operation) = super::primitive_contracts::operation(package, callee, target)? {
+        } else if let Some(operation) = super::primitive_contracts::operation(callee, target)? {
             if source.arities[&source_name]
                 .iter()
                 .any(|count| *count != operation.arity)
@@ -1704,8 +1652,6 @@ struct RuntimeRequirements {
     stackful: bool,
     managed_regions: bool,
     libc_errno: bool,
-    requires_io_types: bool,
-    requires_io: bool,
 }
 
 impl RuntimeRequirements {
@@ -1895,11 +1841,6 @@ impl VisitMut for Lower<'_> {
             self.requirements.local_tasks = true;
             return;
         }
-        if let Some(first) = path.segments.first().map(|segment| segment.ident.to_string()) {
-            self.requirements.requires_io_types |= io_value_type(&first);
-            self.requirements.requires_io |= first == "File";
-            self.requirements.requires_std |= first == "File";
-        }
         if path.segments.first().is_some_and(|segment| {
             matches!(
                 segment.ident.to_string().as_str(),
@@ -2060,7 +2001,6 @@ impl VisitMut for Lower<'_> {
             }
             self.used.insert(name);
             self.requirements.requires_std |= operation.needs_std;
-            self.requirements.requires_io |= operation.needs_io;
             *expr = operation.lower(&call.args);
             return;
         }
@@ -2143,16 +2083,18 @@ impl VisitMut for Lower<'_> {
             return;
         }
         if let Some(operation) = name.strip_prefix(builtin::PREFIX).and_then(source_operation) {
-            if operation.needs_io {
-                self.reject("hosted I/O lowering requires a registered builtin interface binding");
-                return;
-            }
             if call.args.len() != operation.arity {
                 self.reject(format!("{name}: wrong primitive argument count"));
                 return;
             }
             self.requirements.requires_std |= operation.needs_std;
             *expr = operation.lower(&call.args);
+            return;
+        }
+        if builtin::retired_io(&name) {
+            self.error.get_or_insert_with(|| ServerError::new(
+                "MissingImplementation", format!("{name} has been retired. Use stdlib.io"),
+            ));
             return;
         }
         if name.starts_with(builtin::PREFIX) {
@@ -2164,8 +2106,7 @@ impl VisitMut for Lower<'_> {
         }
         match name.as_str() {
             "Some" | "Ok" | "Err" if call.args.len() == 1 => {}
-            _ if (io_constructor(&name) || self.callable_parameters.contains(&name))
-                && call.args.len() == 1 => {}
+            _ if self.callable_parameters.contains(&name) && call.args.len() == 1 => {}
             _ if native_record::variant_arity(self.package, &callee.path) == Some(call.args.len()) => {}
             _ if llmlang_spg::constant::supports(self.language_version)
                 && super::native_constant::variant_arity(self.package, &callee.path) == Some(call.args.len()) => {}
@@ -2456,18 +2397,6 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
     {
         return Ok(parse_quote!(Option<#integer>));
     }
-    if let Some((value, error)) = kind.as_str().and_then(io_result_type).filter(|_| !parameter) {
-        let value = match value {
-            "Unit" => parse_quote!(()),
-            "File" => parse_quote!(File),
-            "ReadOutcome" => parse_quote!(ReadOutcome),
-            "U64" => parse_quote!(u64),
-            _ => return Err(invalid("unsupported native I/O result type")),
-        };
-        let value: Type = value;
-        let error = format_ident!("{error}");
-        return Ok(parse_quote!(Result<#value, #error>));
-    }
     match (kind.as_str(), parameter) {
         (Some("Bool"), _) => Ok(parse_quote!(bool)),
         (Some("Usize"), _) => Ok(parse_quote!(Usize)),
@@ -2481,14 +2410,8 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
         (Some("sockaddr_in"), false) => Ok(parse_quote!(sockaddr_in)),
         (Some("Utf8"), true) => Ok(parse_quote!(Utf8<'_>)),
         (Some("IoResult"), false) => Ok(parse_quote!(IoResult)),
-        (Some("&Path"), true) => Ok(parse_quote!(&Path)),
-        (Some("&mut File"), true) => Ok(parse_quote!(&mut File)),
         (Some("&mut [U8]"), true) => Ok(parse_quote!(&mut [u8])),
         (Some("&[U8]"), true) => Ok(parse_quote!(&[u8])),
-        (Some(name), _) if name != "Path" && io_value_type(name) => {
-            let name = format_ident!("{name}");
-            Ok(parse_quote!(#name))
-        }
         _ => Err(invalid("unsupported native library type")),
     }
 }
@@ -2632,7 +2555,7 @@ pub(super) fn lower(
         {
             continue;
         }
-        if super::primitive_contracts::operation(package, row, target)?.is_some_and(|model| !model.floating)
+        if super::primitive_contracts::operation(row, target)?.is_some_and(|model| !model.floating)
         {
             // Source operations are instantiated in LLMLang callers. The
             // native library export table describes ABI-ready symbols.
@@ -2807,13 +2730,8 @@ pub(super) fn lower(
         let generics = (!variables.is_empty()).then(|| quote!(<#(#variables),*>));
         for kind in parameters.iter().map(|parameter| &parameter["type"]).chain([&signature["result"]]) {
             requirements.managed_regions |= kind.get("managed_region").is_some();
-            requirements.requires_io_types |= contains_io_signature_type(kind);
-            requirements.requires_io |= kind.as_str().is_some_and(|kind| {
-                matches!(kind, "File" | "&mut File")
-                    || io_result_type(kind).is_some_and(|(value, _)| value == "File")
-            });
         }
-        requirements.requires_std |= requirements.requires_io || requirements.managed_regions;
+        requirements.requires_std |= requirements.managed_regions;
         let parameters = parameters
             .iter()
             .map(|parameter| {
@@ -2927,12 +2845,6 @@ pub(super) fn lower(
             }
             .to_string(),
         );
-    }
-    if requirements.requires_io || requirements.requires_io_types {
-        translation_unit.push_str(include_str!("native_io_types.rs"));
-    }
-    if requirements.requires_io {
-        translation_unit.push_str(include_str!("native_io.rs"));
     }
     translation_unit.push_str(&source);
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;

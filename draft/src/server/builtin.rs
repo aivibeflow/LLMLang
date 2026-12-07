@@ -1,6 +1,6 @@
 //! Compiler declarations and lowering for LLMLang builtin operations.
 
-use super::{invalid, native, validation, Package, Result, Value};
+use super::{invalid, validation, Result, Value};
 use proc_macro2::{TokenStream, TokenTree};
 use quote::{format_ident, quote};
 use std::collections::BTreeSet;
@@ -10,6 +10,18 @@ pub(super) const PACKAGE: &str = "builtin";
 pub(super) const PREFIX: &str = "builtin__";
 pub(super) const FAIL: &str = "builtin__fail";
 pub(super) const SYSCALL: &str = "builtin__syscall";
+
+pub(super) fn retired_io(name: &str) -> bool {
+    matches!(
+        name,
+        "builtin__file_open"
+            | "builtin__file_read"
+            | "builtin__file_write"
+            | "builtin__file_seek"
+            | "builtin__file_close"
+            | "builtin__write_utf8"
+    )
+}
 
 pub(super) fn referenced_builtin(source: &str) -> Result<Option<String>> {
     find_builtin(source, |name| name.starts_with(PREFIX))
@@ -71,34 +83,11 @@ pub(super) struct SourceOperation {
     receiver: Receiver,
     pub(super) arity: usize,
     pub(super) needs_std: bool,
-    pub(super) needs_io: bool,
     pub floating: bool,
-}
-
-fn io_source_operation(name: &str) -> Option<SourceOperation> {
-    let (operation, arity) = match name {
-        "file_open" => ("open", 2),
-        "file_read" => ("read", 2),
-        "file_write" => ("write", 2),
-        "file_seek" => ("seek", 2),
-        "file_close" => ("close", 1),
-        _ => return None,
-    };
-    Some(SourceOperation {
-        target: format!("llmlang_io::{operation}"),
-        receiver: Receiver::Value,
-        arity,
-        needs_std: true,
-        needs_io: true,
-        floating: false,
-    })
 }
 
 pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     use Receiver::{Mutable, MutableSlice, Shared, Slice, Value};
-    if let Some(operation) = io_source_operation(name) {
-        return Some(operation);
-    }
     let (target, receiver, arity, needs_std) = match name {
         "len" => ("<[_]>::len", Slice, 0, false),
         "is_empty" => ("<[_]>::is_empty", Slice, 0, false),
@@ -130,7 +119,6 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
         receiver,
         arity: arity + 1,
         needs_std,
-        needs_io: false,
         floating: false,
     })
 }
@@ -164,7 +152,6 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
                 receiver: Receiver::Value,
                 arity: 1,
                 needs_std: false,
-                needs_io: false,
                 floating: direction != "try_to",
             });
         }
@@ -180,7 +167,6 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
             receiver: Receiver::Value,
             arity,
             needs_std: false,
-            needs_io: false,
             floating: true,
         });
     }
@@ -203,7 +189,6 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
         receiver: Receiver::Value,
         arity: 1,
         needs_std: false,
-        needs_io: false,
         floating: true,
     })
 }
@@ -222,41 +207,6 @@ impl SourceOperation {
         };
         parse_quote!(#target(#receiver #(, #args)*))
     }
-}
-
-// Keep the hosted ABI signatures exact at the registered builtin boundary.
-pub(super) fn validate_io_primitive(package: &Package, row: &Value, operation: &str) -> Result<()> {
-    let (signature, arguments) = match operation {
-        "file_open" => (
-            r#"(path: "&Path", options: OpenOptions) -> Result<File,IoError>"#,
-            "path, options",
-        ),
-        "file_read" => (
-            r#"(file: "&mut File", dst: "&mut [U8]") -> Result<ReadOutcome,IoError>"#,
-            "file, dst",
-        ),
-        "file_write" => (
-            r#"(file: "&mut File", src: "&[U8]") -> Result<U64,IoError>"#,
-            "file, src",
-        ),
-        "file_seek" => (
-            r#"(file: "&mut File", from: SeekFrom) -> Result<U64,IoError>"#,
-            "file, from",
-        ),
-        "file_close" => ("(file: File) -> Result<Unit,IoError>", "file"),
-        _ => return Ok(()),
-    };
-    let source = format!("{{ builtin__{operation}({arguments}) }}");
-    let typed = package.function_signature(row).map_err(validation)?.typed;
-    if row["canonical_body"] != source
-        || llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
-        || llmlang_spg::function_signature_text(&typed).map_err(validation)? != signature
-    {
-        return Err(validation(
-            "hosted I/O builtin requires its exact wrapper and Linux x86-64 scope",
-        ));
-    }
-    Ok(())
 }
 
 pub(super) fn lower_core(
@@ -280,7 +230,6 @@ pub(super) fn lower_core(
             let number = args.next().expect("the syscall arity was checked");
             parse_quote!(unsafe { invoke_syscall(#number, [#(#args),*]) })
         }
-        ("write_utf8", 2) => parse_quote!(write_utf8(#args)),
         (_, 1) => {
             let kind = match name {
                 "sqrt_f80" => "F80",
@@ -301,7 +250,7 @@ pub(super) fn lower_core(
 pub(super) fn permits_freestanding(name: &str) -> bool {
     matches!(
         name,
-        SYSCALL | "builtin__size_of" | "builtin__sockaddr_in_loopback" | "builtin__write_utf8"
+        SYSCALL | "builtin__size_of" | "builtin__sockaddr_in_loopback"
     )
 }
 

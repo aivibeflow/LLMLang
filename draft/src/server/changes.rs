@@ -1002,6 +1002,11 @@ fn put(
             if canonical_body.is_null() {
                 return Err(invalid("a function requires a source body or C import declaration"));
             }
+            if let Some(source) = canonical_body.as_str() {
+                if let Some(name) = super::builtin::find_builtin(source, super::builtin::retired_io)? {
+                    return Err(crate::validation(format!("{name} has been retired. Use stdlib.io")));
+                }
+            }
             let mut body = canonical_body.clone();
             if structure_edition(package) {
                 if let Some(source) = body.as_str() {
