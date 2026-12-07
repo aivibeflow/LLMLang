@@ -219,6 +219,13 @@ impl std::fmt::Display for Symbol {
     }
 }
 
+enum Logic {
+    And(Vec<Symbol>),
+    Or(Vec<Symbol>),
+    Not(Symbol),
+    Implication(Symbol, Symbol),
+}
+
 #[derive(Default)]
 pub(super) struct Formula {
     declarations: Vec<(Symbol, Option<String>)>,
@@ -226,7 +233,7 @@ pub(super) struct Formula {
     constants: BTreeMap<Symbol, u128>,
     masks: BTreeMap<Symbol, (Symbol, u128)>,
     equalities: BTreeMap<Symbol, (Symbol, Symbol)>,
-    conjunctions: BTreeMap<Symbol, Vec<Symbol>>,
+    logic: BTreeMap<Symbol, Logic>,
 }
 
 type Environment = BTreeMap<String, Term>;
@@ -258,20 +265,28 @@ impl Formula {
         self.render_assertions(&BTreeMap::new(), terms)
     }
 
-    pub fn assertions_under(
-        &self,
-        assumption: Symbol,
-        terms: impl IntoIterator<Item = Symbol>,
-    ) -> String {
+    pub fn specialize_assertions(&self, terms: impl IntoIterator<Item = Symbol>) -> String {
+        let terms: Vec<_> = terms.into_iter().collect();
         let mut fixed = BTreeMap::<Symbol, (u128, u128)>::new();
-        let mut pending = vec![assumption];
+        let mut pending: Vec<_> = terms.iter().map(|&term| (term, true)).collect();
         let mut visited = BTreeSet::new();
-        while let Some(clause) = pending.pop() {
-            if !visited.insert(clause) {
+        while let Some((clause, truth)) = pending.pop() {
+            if !visited.insert((clause, truth)) {
                 continue;
             }
-            if let Some(children) = self.conjunctions.get(&clause) {
-                pending.extend(children);
+            match (self.logic.get(&clause), truth) {
+                (Some(Logic::And(children)), true) | (Some(Logic::Or(children)), false) => {
+                    pending.extend(children.iter().map(|&child| (child, truth)));
+                }
+                (Some(Logic::Not(child)), _) => pending.push((*child, !truth)),
+                (Some(Logic::Implication(antecedent, conclusion)), false) => {
+                    pending.push((*antecedent, true));
+                    pending.push((*conclusion, false));
+                }
+                _ => {}
+            }
+            if !truth {
+                continue;
             }
             let Some(&(left, right)) = self.equalities.get(&clause) else {
                 continue;
@@ -291,13 +306,13 @@ impl Formula {
                 }
                 let bits = fixed.entry(input).or_default();
                 if value & !mask != 0 || (value ^ bits.1) & mask & bits.0 != 0 {
-                    return self.assertions(terms.into_iter().chain([assumption]));
+                    return self.assertions(terms);
                 }
                 bits.0 |= mask;
                 bits.1 |= value;
             }
         }
-        self.render_assertions(&fixed, terms.into_iter().chain([assumption]))
+        self.render_assertions(&fixed, terms)
     }
 
     fn render_assertions(
@@ -481,9 +496,21 @@ impl Formula {
         let symbol = self.define(output, expression);
         match (operator, values) {
             ("and", _) => {
-                self.conjunctions
+                self.logic
                     .entry(symbol)
-                    .or_insert_with(|| values.to_vec());
+                    .or_insert_with(|| Logic::And(values.to_vec()));
+            }
+            ("or", _) => {
+                self.logic
+                    .entry(symbol)
+                    .or_insert_with(|| Logic::Or(values.to_vec()));
+            }
+            ("not", [child]) => {
+                self.logic.insert(symbol, Logic::Not(*child));
+            }
+            ("=>", [antecedent, conclusion]) => {
+                self.logic
+                    .insert(symbol, Logic::Implication(*antecedent, *conclusion));
             }
             ("=", [left, right]) if matches!(left.sort, Sort::Word(_)) => {
                 self.equalities.insert(symbol, (*left, *right));

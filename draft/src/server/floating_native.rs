@@ -415,9 +415,12 @@ impl<'a, 'b> Prover<'a, 'b> {
         call: Option<&Precondition<'_>>,
     ) -> Result<Option<Value>> {
         let negated = self.formula.not(guarantee);
-        let assertions = self.formula.assertions_under(
-            assumptions,
-            self.body.constraints.iter().copied().chain([negated]),
+        let assertions = self.formula.specialize_assertions(
+            self.body
+                .constraints
+                .iter()
+                .copied()
+                .chain([assumptions, negated]),
         );
         let mut observed = values
             .values()
