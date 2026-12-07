@@ -54,9 +54,29 @@ even, with gradual underflow and IEEE overflow and division by zero.
 Unary negation flips the sign bit. Signed zeros compare equal. NaNs are
 unequal to every value and make all ordered comparisons false.
 Arithmetic that produces NaN returns `0x7fffc000000000000000`. Dynamic
-rounding and exception flags are outside the language surface. Raw
-construction and noncanonical x87 encodings remain open. The type
-does not specify a C ABI, Rust primitive ABI, or wire layout.
+rounding and exception flags are outside the language surface.
+
+### Canonical words
+
+`f80::sign_exponent(value)` returns a `U16` whose high bit is the sign
+and whose low 15 bits are the biased exponent.
+`f80::significand(value)` returns a `U64` whose high bit is the
+explicit integer bit and whose low 63 bits are the fraction.
+`f80::from_words(sign_exponent, significand)` accepts these two
+unsigned words and preserves a canonical encoding exactly, including
+the sign of zero and the sign and payload of a NaN. If the exponent
+is zero the integer bit must be clear. If the exponent is nonzero
+the bit must be set. A mismatched integer bit yields the positive
+canonical quiet NaN, with words `0x7fff` and `0xc000000000000000`.
+
+These words describe the value independently of memory layout.
+On System V AMD64, the C `long double` object has size and alignment
+of 16 bytes. The x87 payload occupies the first ten bytes in
+little-endian order, with the significand first. The six remaining
+bytes are padding, outside the canonical words. LLMLang's ten-byte
+backend representation and its two-word operations define neither
+foreign argument passing nor a portable wire layout.
+[System V AMD64 ABI](https://gitlab.com/x86-psABIs/x86-64-ABI)
 
 ### Explicit floating-point conversions
 
@@ -121,8 +141,9 @@ row share the same LLMLang implementation and contract.
 
 The four integral rounding functions return `F80`, retain the sign
 of zero and pass through non-finite encodings. The sign functions
-preserve all other bits. The math package calls the typed `builtin`
-interfaces, and the proof route uses the contracts registered for
+preserve all other bits. The `copysign_f80` implementation uses the
+canonical word operations in ordinary LLMLang. For the other native
+math providers, the proof route uses the contracts registered for
 those exact primitive implementations.
 
 ## Compiler and proof model
@@ -141,8 +162,9 @@ the supported comparisons, arithmetic, classification, and other
 numeric predicates of the floating fragment. A decimal predicate
 operand can infer `F80` from its context. Cross-format `exact(x, y)`
 compares finite values at full `F80` precision when either operand is
-`F80`. The `bits(x)` predicate requires an existing unsigned word type
-and therefore has no `F80` overload.
+`F80`. The `bits(x)` predicate requires a single unsigned word type.
+For `F80`, `sign_exponent(x)` and `significand(x)` expose the two
+canonical words as `U16` and `U64` in contracts.
 
 The saved x87 state includes the caller's sticky flags and exception masks.
 New arithmetic flags from the local x87 computation are not published to

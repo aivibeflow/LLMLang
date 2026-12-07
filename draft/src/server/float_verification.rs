@@ -306,6 +306,10 @@ fn expression(expr: &Expr) -> Option<Value> {
                 return Some(json!(["bitcast", pair.source, pair.target, expression(&call.args[0])?]));
             }
             let name = path_name(&path.path)?;
+            if super::native::f80_words_operation(&name).is_some() {
+                let args = call.args.iter().map(expression).collect::<Option<Vec<_>>>()?;
+                return Some(json!(["f80_words", name, args]));
+            }
             if name == "call" {
                 let mut args = call.args.iter();
                 let implementation =

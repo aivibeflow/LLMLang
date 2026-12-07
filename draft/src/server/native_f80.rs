@@ -18,6 +18,24 @@ impl F80 {
         (exponent, significand)
     }
 
+    fn sign_exponent(self) -> u16 {
+        self.words().0
+    }
+
+    fn significand(self) -> u64 {
+        self.words().1
+    }
+
+    fn from_canonical_words(sign_exponent: u16, significand: u64) -> Self {
+        let exponent_nonzero = sign_exponent & 0x7fff != 0;
+        let integer_bit = significand & (1 << 63) != 0;
+        if exponent_nonzero == integer_bit {
+            Self::from_words(sign_exponent, significand)
+        } else {
+            Self::from_words(0x7fff, 0xc000_0000_0000_0000)
+        }
+    }
+
     fn is_nan(self) -> bool {
         let (sign_exponent, significand) = self.words();
         sign_exponent & 0x7fff == 0x7fff && significand & 0x7fff_ffff_ffff_ffff != 0
@@ -104,11 +122,6 @@ impl PartialOrd for F80 {
 }
 
 impl F80 {
-    fn copysign(self, sign: Self) -> Self {
-        let (exponent, significand) = self.words();
-        Self::from_words((exponent & 0x7fff) | (sign.words().0 & 0x8000), significand)
-    }
-
     fn is_finite(self) -> bool {
         self.words().0 & 0x7fff != 0x7fff
     }

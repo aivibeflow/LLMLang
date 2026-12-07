@@ -211,6 +211,20 @@ impl<'a> Body<'a> {
                     observable: operand.observable,
                 }.into())
             }
+            [tag, name, args] if tag == "f80_words" => {
+                let name = text(name)?;
+                let (method, kinds) = super::native::f80_words_operation(name)
+                    .ok_or_else(|| invalid("unknown F80 word operation"))?;
+                let args = list(args)?;
+                if args.len() != kinds.len() {
+                    return Err(invalid("wrong F80 word operation arity"));
+                }
+                let operands = args.iter().zip(kinds).map(|(arg, kind)| {
+                    let child = self.expression(formula, arg, locals, path, depth + 1)?;
+                    formula.typed(child, Kind::parse(kind)?)
+                }).collect::<Result<Vec<_>>>()?;
+                Ok(formula.f80_words(method, &operands)?.into())
+            }
             [tag, kind, child] if tag == "word_widen" => {
                 let kind = Kind::parse(text(kind)?)?;
                 let child = self.expression(formula, child, locals, path, depth + 1)?.term()?;

@@ -5,18 +5,6 @@
     "os": "linux"
   },
   "contracts": {
-    "003b8a30fbf36664962fc43fa6b3917f67cd1d10f6b62cbcbd59676682b64536": {
-      "primitive": "builtin__copysign_f80",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "copysign_f80"
-        }
-      ],
-      "effects": []
-    },
     "00f52ddcf1e4ba431d1ae5b8642e315187526d1ed564455ae2fc46640396fdcb": {
       "primitive": "builtin__to_u16_f80",
       "provided_contract_hash": "4aee1f9d7d10dbf208e339330a7882e381ae12efdc173a36f6dd78a0bf254029",
@@ -874,18 +862,6 @@
         {
           "kind": "source_operation",
           "operation": "to_u8_f80"
-        }
-      ],
-      "effects": []
-    },
-    "6eaf11ebedbf8f1556fe1a19b3bcc4e581097e0fd8186f3f0bf3321eaf56f2a9": {
-      "primitive": "builtin__copysign_f80",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "copysign_f80"
         }
       ],
       "effects": []
@@ -1784,18 +1760,6 @@
         {
           "kind": "source_operation",
           "operation": "to_i8_f80"
-        }
-      ],
-      "effects": []
-    },
-    "e1742a8f9d09e73f0d392b847f4831db89a96319c9717fb2aedc6aa604763640": {
-      "primitive": "builtin__copysign_f80",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "copysign_f80"
         }
       ],
       "effects": []

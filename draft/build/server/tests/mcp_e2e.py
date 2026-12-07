@@ -1528,7 +1528,7 @@ def check_f80(client, root):
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
     harness = root / "f80.rs"
     imports = [f'use llmlang_native::{symbol} as {name.split(".")[1]};'
-               for name, symbol in built["exports"].items()]
+               for name, symbol in built["exports"].items() if name != "extended.sign"]
     harness.write_text("\n".join(imports) + """
 fn main() {
     assert!(less(one(), two()));
@@ -1560,7 +1560,6 @@ fn main() {
     assert_eq!(tie(), one());
     assert_eq!(root(), add(one(), two()));
     assert_eq!(round(), two());
-    assert_eq!(sign(), negate(two()));
     assert_eq!(f64_round_up(one()).to_bits(), 0x3ff0000000000001);
     assert_eq!(f32_round_up(one()).to_bits(), 0x3f800001);
     assert_eq!(f16_round_up(one()).to_bits(), 0x3c01);
@@ -2077,6 +2076,7 @@ def exercise(executable, root):
     run_timing.scenario(check_floating_solver_recovery, executable, root)
 
     from e4m3fn_narrowing_target import check_e4m3fn_narrowing
+    from f80_copysign_target import check_f80_copysign
     from e5m2_narrowing_target import check_e5m2_narrowing
     from e5m2_sqrt_target import check_e4m3fn_sqrt, check_e5m2_sqrt
     from f16_widening_target import check_f16_widening
@@ -2088,6 +2088,7 @@ def exercise(executable, root):
         run_timing.scenario(check_e4m3fn_sqrt, client)
         run_timing.scenario(check_e5m2_narrowing, client)
         run_timing.scenario(check_e4m3fn_narrowing, client)
+        run_timing.scenario(check_f80_copysign, client)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:
@@ -2095,6 +2096,8 @@ def exercise(executable, root):
         run_timing.scenario(check_floating_contracts, client, floating_state)
         run_timing.scenario(check_floating_calls, client)
         run_timing.scenario(check_f80, client, root)
+        from f80_words_target import check_f80_words
+        run_timing.scenario(check_f80_words, client)
         integer_state = root / "f80-integer-state"
         with server(executable, integer_state, state_store="json") as integer_client:
             run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state)
