@@ -805,7 +805,12 @@ impl Server {
         let main = format!("{}.main", program.name);
         for binding in local.tables["bindings"].values() {
             let implementation = binding["impl_hash"].as_str().unwrap();
-            let function = &package.tables["functions"][implementation];
+            let function = if local.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+                local.tables["functions"].get(implementation)
+                    .ok_or_else(|| validation("exact-layout function bindings require a local implementation"))?
+            } else {
+                &package.tables["functions"][implementation]
+            };
             if ((binding["arch"] == "" && function["arch"] == "")
                 || (binding["os"] == "" && function["os"] == ""))
                 && native::requires_platform(&program.name, function)?

@@ -93,6 +93,70 @@ fn import_dependencies(server: &mut Server, packages: &[Value]) {
 }
 
 #[test]
+fn exact_import_rejects_binding_to_dependency_private_observer() {
+    let source = private_state_directory();
+    let mut author = Server::open(source.path()).unwrap();
+    let owner = "private_state_owner";
+    let consumer = "state_consumer";
+    let account = format!("{owner}.Account");
+    let target = json!({"abi": llmlang_spg::LINUX_X86_64_C_ABI, "version": 1});
+    let (dependency, dependency_ids) = publish(&mut author, owner, vec![
+        json!({"op": "put_state_contract", "id": "state", "kind": "structure",
+            "state_signature": {"roles": [{"name": "self", "shape": {"fields": [{"path": ["balance"], "type": "I64"}]}}]},
+            "rules": [{"kind": "invariant", "check_boundary": "operation_exit", "predicate": {
+                "op": "binary", "operator": "ge",
+                "left": {"op": "field", "role": "self", "state": "current", "path": ["balance"]},
+                "right": {"op": "int", "value": 0},
+            }}]}),
+        json!({"op": "put_structure", "id": "account", "name": account, "parents": [],
+            "copy_policy": "copyable", "contract_hash": {"local": "state"},
+            "fields": [{"name": "balance", "type": "I64"}]}),
+        json!({"op": "put_structure_layout", "id": "layout", "structure": {"local": "account"},
+            "target_abi_profile": target, "fields": []}),
+        json!({"op": "put_structure_type", "id": "ty", "layout": {"local": "layout"}}),
+        json!({"op": "bind_structure_type", "name": account, "target_abi_profile": target,
+            "chosen_type": {"local": "ty"}, "expected_type": null}),
+        json!({"op": "put_function", "id": "observer", "signature": format!("(value: Structure<{account}>) -> I64"),
+            "canonical_body": "{ value.balance }", "provided_contract": {"local": "plain"},
+            "arch": "x86_64", "os": "linux"}),
+    ]);
+    let mut operations = vec![pin_dependency(owner)];
+    operations.extend(exported(consumer, "read", "() -> I64", "{ 0i64 }"));
+    operations.extend(exported(consumer, "make", &format!("() -> Structure<{account}>"),
+        &format!("{{ record::{owner}::Account {{ balance: 42i64 }} }}")));
+    let (control, ids) = publish(&mut author, consumer, operations);
+    let mut archive = author.state.snapshots[control["snapshot_id"].as_str().unwrap()].clone();
+    let public_binding = archive.tables.get_mut("bindings").unwrap().values_mut()
+        .find(|row| row["impl_hash"] == ids["read"]).unwrap();
+    public_binding["impl_hash"] = dependency_ids["observer"].clone();
+    let version = changes::version_identity("1").unwrap();
+    let binding = changes::binding_identity(&archive.package(), &version).unwrap();
+    archive.tables.get_mut("versions").unwrap().get_mut(&version).unwrap()["binding_hash"] = json!(binding);
+    for table in ["verification_obligations", "verification_runs"] {
+        archive.tables.get_mut(table).unwrap().clear();
+    }
+    let path = source.path().join("private-observer-binding");
+    llmlang_spg::save(&path, &archive.package(), SaveOptions::default()).unwrap();
+    let loaded = llmlang_spg::load(&path, VERSIONS, LoadOptions::default()).unwrap();
+    assert_eq!(loaded.tables, archive.tables);
+    let id = snapshot_id(&archive).unwrap();
+    write_atomic(&path.join("package.json"), &PackageMetadata {
+        name: archive.name, selection: archive.selection, snapshot_id: id.clone(),
+    }).unwrap();
+    let before = archive_bytes(&path);
+
+    let fresh = private_state_directory();
+    let mut reader = Server::open(fresh.path()).unwrap();
+    import_dependencies(&mut reader, &[dependency]);
+    let refusal = reader.call("import_package", json!({"path": path})).unwrap_err();
+    assert_eq!(refusal.code, "ValidationFailed", "{refusal}");
+    assert!(refusal.message.contains("exact-layout function bindings require a local implementation"), "{refusal}");
+    assert!(!reader.state.snapshots.contains_key(&id));
+    assert_eq!(archive_bytes(&path), before);
+    import_dependencies(&mut reader, &[control]);
+}
+
+#[test]
 fn exact_import_rechecks_rebuilt_source_and_transitive_layout_pins() {
     let source = private_state_directory();
     let mut author = Server::open(source.path()).unwrap();
