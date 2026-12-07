@@ -53,7 +53,7 @@ def oracle_predicate(midpoints):
     return f"{signed} or ((bits(value) & {SOURCE_SIGN - 1:#x}) > {SOURCE_INFINITY:#x} and bits(result) == {TARGET_NAN:#x})"
 
 
-def check_narrowing(client, suffix, kind, source, predicate, cases, *, retired=False):
+def check_narrowing(client, suffix, kind, source, predicate, cases):
     rules = [{"kind": "ensures", "predicate": predicate}]
     signature = f"(value: F64) -> {kind}"
     body = source.read_text(encoding="utf-8").strip()
@@ -61,11 +61,10 @@ def check_narrowing(client, suffix, kind, source, predicate, cases, *, retired=F
     package = f"{suffix}_narrowing"
     edition = "2.5.8.1.1"
     workspace = client.call("create_package", {"name": package, "language_version": edition})
-    if retired:
-        rejected = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, f"{suffix}-narrowing-retired", [
-            version, *declare("narrow", signature, f"{{ builtin__from_f64_{suffix}(value) }}", rules),
-        ]), succeeds=False)
-        assert f"Use libm::from_f64_{suffix}" in rejected["message"], rejected
+    rejected = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, f"{suffix}-narrowing-retired", [
+        version, *declare("narrow", signature, f"{{ builtin__from_f64_{suffix}(value) }}", rules),
+    ]), succeeds=False)
+    assert f"Use libm::from_f64_{suffix}" in rejected["message"], rejected
     authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, f"{suffix}-narrowing", [
         version, *declare("narrow", signature, body, rules),
     ]))
@@ -108,4 +107,4 @@ def check_e5m2_narrowing(client):
         ("wrong_exponent_tie", "fraction < 0x000e", "fraction <= 0x000e", exact_bits(Fraction(15, 8))),
         ("wrong_overflow_tie", "        0x7cu8\n", "        0x7bu8\n", midpoints[-1]),
     )
-    check_narrowing(client, "e5m2", "F8E5M2", SOURCE, oracle_predicate(midpoints), cases, retired=True)
+    check_narrowing(client, "e5m2", "F8E5M2", SOURCE, oracle_predicate(midpoints), cases)

@@ -259,8 +259,8 @@ value, and ordered comparisons with a NaN are false. Unary negation
 flips the sign bit and preserves the remaining bits.
 
 The `libm::from_f32_*` interfaces round directly to `F16`, `F8E4M3FN`,
-or `F8E5M2`. For an `F64` input, use `libm::from_f64_e5m2` for `F8E5M2`
-and `builtin::from_f64_*` for the other two formats.
+or `F8E5M2`. For an `F64` input, use `libm::from_f64_e4m3fn`,
+`libm::from_f64_e5m2`, or `builtin::from_f64_f16` for the corresponding format.
 `libm::to_f32_*`, `libm::to_f64_e5m2`, `libm::to_f64_e4m3fn`, and
 `libm::to_f64_f16` widen finite values exactly and preserve signed
 zero and infinities where representable. A widened NaN remains a NaN.

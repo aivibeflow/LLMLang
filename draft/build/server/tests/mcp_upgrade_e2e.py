@@ -358,8 +358,10 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     }}
             assert len(sqrt) == 2, sqrt
             narrowing = {implementation for implementation, row in old_builtins.items()
-                         if row["canonical_body"] == "{\n    builtin__from_f64_e5m2(value)\n}"}
-            assert len(narrowing) == 1, narrowing
+                         if row["canonical_body"] in {
+                             f"{{\n    builtin__from_f64_{suffix}(value)\n}}" for suffix in ("e4m3fn", "e5m2")
+                         }}
+            assert len(narrowing) == 2, narrowing
             length = {implementation for implementation, row in old_builtins.items()
                       if row["canonical_body"] == "{\n    builtin__len(value)\n}"}
             assert length == {"c13a912da278de99b8b893c74af3ea26049c9e556468f48f8766823e38eb6328"}, length
@@ -377,8 +379,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
                         delta = -22 - len(float_wrappers | length)
                     elif table == "verification_obligations":
-                        # The F16 and E4M3FN F32 narrowings still call their F64 counterparts.
-                        delta = 2 if name == "builtin" else 0
+                        # The F32-to-F16 wrapper still calls its F64 counterpart.
+                        delta = 1 if name == "builtin" else 0
                         delta -= sum(row.get("callee_impl_hash") in float_wrappers | length
                                      for row in old_tables[table].values())
                     actual = len(migrated["tables"][table])
@@ -391,12 +393,12 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                                "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul", "builtin__sqrt_e4m3fn", "builtin__sqrt_e5m2",
                                "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(", "builtin__cstring_from_bytes",
                                "builtin__to_owned", "builtin__push_str", "builtin__to_string", "builtin__errno_message(",
-                               "builtin__from_f64_e5m2", "builtin__len(")
+                               "builtin__from_f64_e4m3fn", "builtin__from_f64_e5m2", "builtin__len(")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
-                    for suffix in ("f16", "e4m3fn"):
-                        assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
-                    narrowing_source = SERVER.parents[1] / "src/server/upgrade/e5m2_from_f64.llm"
-                    assert f"{{ let value: F64 = value as F64; {narrowing_source.read_text().strip()} }}" in bodies
+                    assert "{ builtin::from_f64_f16(value as F64) }" in bodies
+                    for suffix in ("e4m3fn", "e5m2"):
+                        narrowing_source = SERVER.parents[1] / "src/server/upgrade" / f"{suffix}_from_f64.llm"
+                        assert f"{{ let value: F64 = value as F64; {narrowing_source.read_text().strip()} }}" in bodies
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         widening_source = SERVER.parents[1] / "src/server/upgrade" / f"{suffix}_to_f64.llm"
                         assert f"{{ ({widening_source.read_text().strip()}) as F32 }}" in bodies
@@ -405,7 +407,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 if name == "libm":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
                     assert any("bitcast::<" in body for body in bodies)
-                    assert not any("builtin::from_f64_e5m2(" in body for body in bodies)
+                    assert not any(f"builtin::from_f64_{suffix}(" in body for body in bodies
+                                   for suffix in ("e4m3fn", "e5m2"))
                     assert not any(f"builtin::sqrt_{suffix}(" in body for body in bodies
                                    for suffix in ("e4m3fn", "e5m2"))
                     assert not any(f"builtin::to_f64_{suffix}" in body for body in bodies
