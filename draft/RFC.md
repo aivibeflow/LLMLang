@@ -1933,6 +1933,58 @@ rechecks current authorization and capacity. Native enforcement
 claims require provider evidence for the actual scope. The initial
 integration targets mediated logical read bytes.
 
+### Proposed per-field network byte order
+
+A C-layout structure field of type `U16`, `U32`, or `U64` can
+declare `byte_order: "net"` in an adopting language edition. The
+annotation is optional and its absence means native byte order.
+`net` stores the most significant byte at the lowest address on
+every target. It preserves the logical unsigned type, C field
+placement and alignment, record size, padding, and stride.
+
+The canonical field declaration supplies the annotation. The
+`structure_layouts` row has required `layout_hash: Hash` as its
+primary key, `type_hash: Hash` as a foreign key to `structure_types`,
+`target_abi_profile: {abi: String, version: U64}`, and
+`layout_descriptor: LayoutDescriptor`. The descriptor retains its
+ordered `field_offsets: List<U64>`, byte counts `size: U64`,
+`alignment: U64`, `trailing_padding: U64`, `array_stride: U64`, and
+`internal_padding: List<{offset: U64, size: U64}>`. An adopting
+repository profile adds two optional typed descriptor members.
+
+| Member | Logical type and constraint |
+| --- | --- |
+| `field_byte_orders` | `List<{field_index: U32, byte_order: Net}>`. The logical spelling of `Net` is `"net"`. Each entry selects one directly annotated field. |
+| `nested_field_layouts` | `List<{field_index: U32, layout_hash: Hash}>`. Each hash references the layout of an inline record member, or of the record element of an admitted inline array. Include an entry when the nested descriptor carries a direct or transitive network encoding. |
+
+Both lists use zero-based member ordinals in the order of
+`field_offsets`. Require strictly increasing indices and omit empty
+lists. Package admission checks the records against the exact
+declaration, selected target profile, and derived nested layouts.
+The annotation changes exact declaration identity while preserving
+structural and logical type identity within the edition. Layout
+resolution uses the exact declaration and target profile. The layout
+hash includes the complete descriptor, including nested layout pins.
+Layout-sensitive code generation, ABI evidence, and proofs depend on
+the selected layout hash.
+
+Initialization and assignment encode the value and preserve bytes
+outside the field. Reads decode the value. Field contracts observe
+logical values, and byte contracts observe the same storage through
+its encoded bytes. Reject ordinary scalar references and typed
+pointers to network-order fields. Whole-record borrows and pointers
+retain their layout. Existing copy and padding rules govern
+same-layout copies. Conversion between different layouts requires
+explicit construction from decoded field values.
+
+C headers keep the ordinary unsigned C member type. Foreign
+contracts record the required encoding separately from C placement
+and call classification. For example, `sockaddr_in.sin_port` uses
+`net`, while `sin_family` uses native order. Assigning `8080`
+to the port in LLMLang stores bytes `1f 90`. C code writes the
+same bytes with `htons(8080)` and recovers the logical port with
+`ntohs`.
+
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
 ## Sources
@@ -1991,5 +2043,6 @@ integration targets mediated logical read bytes.
 - [ADR-065 — Track affine resource authority in contracts (proposed)](adr/065-affine-resource-contracts.md)
 - [ADR-066 — Declare package constants and closed enums (proposed)](adr/066-closed-enums.md)
 - [ADR-067 — Declare UTF-8 string values as named constants (proposed)](adr/067-utf8-constant-values.md)
+- [ADR-068 — Network byte order in structure layouts (proposed)](adr/068-network-byte-order-in-structure-layouts.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
