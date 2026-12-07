@@ -598,10 +598,9 @@ impl Server {
 
     fn validate(&self, program: &Program) -> Result<Package> {
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
-            && (program.selection.entry_point.is_some()
-                || !program.tables["functions"].is_empty() && !program.tables["contract_rules"].is_empty())
+            && program.selection.entry_point.is_some()
         {
-            return Err(ServerError::new("UnsupportedProfile", "exact layout functions require the adopting entry-point and contract model"));
+            return Err(ServerError::new("UnsupportedProfile", "exact layout functions require the adopting entry-point model"));
         }
         let package = self.combined_package(program)?;
         changes::check_identities(&program.package(), &program.selection)?;
@@ -1211,6 +1210,9 @@ impl Server {
             if changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)? != *implementation {
                 return Err(validation("function source identity mismatch"));
             }
+            if native_region::lower_exact_static(package, &graph, row)?.is_some() {
+                continue;
+            }
             let catalog = bindings.interfaces.get(implementation)
                 .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
             let (_, resolved) = native_exact_body::lower(&graph, package, catalog, &signature.typed, source)?;
@@ -1222,7 +1224,12 @@ impl Server {
         for binding in program.tables["bindings"].values().filter(|row| row["arch"] == "x86_64" && row["os"] == "linux") {
             let implementation = binding["impl_hash"].as_str().expect("admitted implementation");
             let interface = binding["interface_hash"].as_str().expect("admitted interface");
-            let name = program.tables["interfaces"][interface]["name"].as_str().expect("admitted interface name");
+            let interface = &program.tables["interfaces"][interface];
+            let public = &interface["public_contract_hash"];
+            if package.tables["contract_rules"].values().any(|rule| &rule["contract_hash"] == public) {
+                return Err(validation("exact-layout interface proof rules require the adopting verifier"));
+            }
+            let name = interface["name"].as_str().expect("admitted interface name");
             roots.push((name, implementation));
         }
         native_exact_body::check_reachable_layouts(&graph, package, &bindings, roots)?;
@@ -1416,24 +1423,32 @@ impl Server {
                     }
                 }
             }
-            if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-                for &hash in &checked {
-                    let row = &package.tables["functions"][hash];
-                    let Some((domain, revision)) = native_region::static_admission(package, row)? else {
-                        continue;
-                    };
-                    state_checks.insert(hash);
-                    let rules = rules_by_contract.get(domain.as_str()).map_or(&[][..], Vec::as_slice);
-                    if let Some(job) = native_region::static_update_job(package, hash, row, &domain, &revision, rules) {
-                        managed_region_jobs.push(job);
+            for &hash in &checked {
+                let row = &package.tables["functions"][hash];
+                let Some((domain, revision)) = native_region::static_admission(package, row)? else {
+                    continue;
+                };
+                state_checks.insert(hash);
+                let rules = rules_by_contract.get(domain.as_str()).map_or(&[][..], Vec::as_slice);
+                if let Some(job) = native_region::static_update_job(package, hash, row, &domain, &revision, rules) {
+                    managed_region_jobs.push(job);
+                } else {
+                    let declaration = if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+                        let layout = package.tables["structure_types"][&revision]["layout_hash"].as_str()
+                            .ok_or_else(|| validation("missing managed region layout"))?;
+                        package.tables["structure_layouts"][layout]["struct_impl_hash"].as_str()
+                            .ok_or_else(|| validation("missing managed region declaration"))?
                     } else {
-                        unsupported.push(json!({
-                            "kind": "managed_region_update", "implementation_hash": hash,
-                            "struct_impl_hash": revision, "contract_hash": domain,
-                            "reason": "static managed publication requires the exact literal update profile and native state solver",
-                        }));
-                    }
+                        &revision
+                    };
+                    unsupported.push(json!({
+                        "kind": "managed_region_update", "implementation_hash": hash,
+                        "struct_impl_hash": declaration, "contract_hash": domain,
+                        "reason": "static managed publication requires the exact literal update profile and native state solver",
+                    }));
                 }
+            }
+            if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 // A behavioral proof can depend on cleanup in its callees.
                 let mut cleanup_scope = BTreeSet::new();
                 let mut pending = obligations.keys().copied().collect::<Vec<_>>();

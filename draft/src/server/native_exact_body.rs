@@ -411,9 +411,12 @@ pub(super) fn check_reachable_layouts<'a>(
         let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing exact-layout function source"))?;
         let catalog = bindings.interfaces.get(&implementation)
             .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
-        let (_, calls) = lower(graph, package, catalog, &signature.typed, source)?;
         reachable.add_exact_signature(&signature.typed, &format!("{path} -> signature"));
         reachable.add_exact_source(source, &format!("{path} -> body"))?;
+        if super::native_region::lower_exact_static(package, graph, row)?.is_some() {
+            continue;
+        }
+        let (_, calls) = lower(graph, package, catalog, &signature.typed, source)?;
         for call in calls {
             let binding = call.binding.expect("admitted exact call binding");
             let callee_path = format!("{path} -> {}", binding.interface.name);

@@ -363,6 +363,11 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
             "writes": [field.split('.').collect::<Vec<_>>()], "arithmetic": arithmetic["value"],
         });
         row[range_key] = job[range_key].clone();
+        for key in ["type_hash", "layout_hash"] {
+            if let Some(value) = job.get(key) {
+                row[key] = value.clone();
+            }
+        }
         prove(solver, &arithmetic_script, guarantee.clone(), models, &mut row, deadline)?;
         if row["status"] == "REJECTED" {
             row["before"] = managed_witness(&job["before"], &row["arguments"])?;
@@ -402,8 +407,10 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
             let mut row = base_result(job, rule, "managed_region_update");
             row["phase"] = json!(phase);
             row["role_mapping"] = job["role_mapping"].clone();
-            if let Some(value) = job.get(range_key) {
-                row[range_key] = value.clone();
+            for key in [range_key, "type_hash", "layout_hash"] {
+                if let Some(value) = job.get(key) {
+                    row[key] = value.clone();
+                }
             }
             prove(solver, &script, guarantee, models, &mut row, deadline)?;
             if row["status"] == "REJECTED" {
