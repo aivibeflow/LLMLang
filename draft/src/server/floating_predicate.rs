@@ -179,6 +179,36 @@ impl Parser<'_, '_> {
             .ok_or_else(|| invalid("invalid floating-point predicate syntax"))
     }
 
+    fn call(&mut self, name: &str, arguments: &[Expr]) -> Result<Term> {
+        match (name, arguments) {
+            ("f16_from_bits" | "f32_from_bits" | "f64_from_bits", [word]) => {
+                let (integer, float) = match name {
+                    "f16_from_bits" => ("U16", "F16"),
+                    "f32_from_bits" => ("U32", "F32"),
+                    _ => ("U64", "F64"),
+                };
+                let word = self.formula.typed(word.clone(), Kind(integer))?;
+                Ok(Term::new(Kind(float), word.bits))
+            }
+            ("shift_left" | "shift_right", [value, Expr::Literal(count)]) if count.integer => {
+                let count = count
+                    .spelling
+                    .parse::<u32>()
+                    .map_err(|_| invalid("expected a nonnegative literal shift count"))?;
+                self.formula
+                    .shift_word(value.clone().term()?, name == "shift_left", count)
+            }
+            _ => {
+                let arguments = arguments
+                    .iter()
+                    .cloned()
+                    .map(Expr::term)
+                    .collect::<Result<Vec<_>>>()?;
+                self.formula.predicate(name, &arguments)
+            }
+        }
+    }
+
     fn expression(&mut self, minimum: u8, depth: usize) -> Result<Expr> {
         if depth > MAX_NESTING {
             return Err(invalid("floating-point predicate nesting limit exceeded"));
@@ -192,7 +222,7 @@ impl Parser<'_, '_> {
                     let mut arguments = Vec::new();
                     if !self.eat(")") {
                         loop {
-                            arguments.push(self.expression(0, depth + 1)?.term()?);
+                            arguments.push(self.expression(0, depth + 1)?);
                             if self.eat(")") {
                                 break;
                             }
@@ -202,7 +232,7 @@ impl Parser<'_, '_> {
                             }
                         }
                     }
-                    self.formula.predicate(&name, &arguments)?.into()
+                    self.call(&name, &arguments)?.into()
                 } else {
                     self.environment
                         .get(&name)

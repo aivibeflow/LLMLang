@@ -1231,6 +1231,16 @@ impl Formula {
         let result = match (name, values) {
             ("bits", [value]) => return self.bits(*value),
             ("sign_exponent" | "significand", _) => return self.f80_words(name, values),
+            ("canonical_bits", [value]) if matches!(value.kind.0, "F32" | "F64") => {
+                let (integer, encoding) = if value.kind.0 == "F32" {
+                    (Kind("U32"), 0x7fc0_0000)
+                } else {
+                    (Kind("U64"), 0x7ff8_0000_0000_0000)
+                };
+                let nan = self.is_nan(*value)?;
+                let canonical = self.bv(integer.width()?, encoding);
+                return Ok(Term::new(integer, self.ite(nan, canonical, value.bits)));
+            }
             ("abs", [value]) => return self.absolute(*value),
             ("sqrt", [value]) => return self.sqrt(*value, None),
             ("trunc" | "floor" | "ceil" | "round_ties_even", [value]) if value.kind == Kind("F80") => {
