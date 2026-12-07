@@ -2713,8 +2713,16 @@ fn lower_body(
     syscalls: &mut BTreeMap<syn::Ident, Syscall>,
     pending: &mut BTreeSet<String>,
     requirements: &mut RuntimeRequirements,
+    exact_graph: Option<&llmlang_spg::Graph>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
+    if let Some(graph) = exact_graph {
+        let signature = package.function_signature(row).map_err(validation)?;
+        let source = row["canonical_body"].as_str()
+            .ok_or_else(|| validation("exact-layout functions require a source body"))?;
+        let body = super::native_exact_body::lower(graph, &signature.typed, source)?;
+        return Ok((body, BTreeSet::new()));
+    }
     if super::scalar_source::supported_signature(package, row) {
         let body = super::scalar_source::body(package, row)?;
         let mut resolved = BTreeSet::new();
@@ -3098,7 +3106,8 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
             return Ok(atomic);
         }
     }
-    if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+    let exact_layouts = version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION;
+    if exact_layouts || version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         if let Some(result) = kind.get("result") {
             let arguments = result.as_array().filter(|items| items.len() == 2)
                 .ok_or_else(|| validation("Result requires two type arguments"))?;
@@ -3113,7 +3122,12 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
                 _ => Err(validation("native slice borrows require a shared or exclusive parameter")),
             };
         }
-        if let Some(record) = native_record::signature_type(kind, parameter)? {
+        let record = if exact_layouts {
+            native_record::exact_signature_type(kind, parameter)?
+        } else {
+            native_record::signature_type(kind, parameter)?
+        };
+        if let Some(record) = record {
             return Ok(record);
         }
     }
@@ -3128,7 +3142,7 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
             _ => Err(invalid("SIMD block borrows are parameter types")),
         };
     }
-    if kind == "Unit" && !parameter && llmlang_spg::supports_simd(version) {
+    if kind == "Unit" && !parameter && (exact_layouts || llmlang_spg::supports_simd(version)) {
         return Ok(parse_quote!(()));
     }
     if kind == "I32" {
@@ -3290,6 +3304,26 @@ pub(super) fn lower(
     let mut main_wrapper = TokenStream::new();
     let mut requirements = RuntimeRequirements::default();
     let mut records = native_record::Reachable::default();
+    let exact_layouts = package.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION;
+    let exact_graph = if exact_layouts {
+        let mut combined = package.clone();
+        combined.manifest.dependencies.clear();
+        let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
+        // This profile admits leaf source bodies. Their exports therefore
+        // identify every supported root before layout-sensitive lowering.
+        for (export, implementation) in exports {
+            let row = &package.tables["functions"][implementation];
+            let signature = package.function_signature(row).map_err(validation)?;
+            records.add_exact_signature(&signature.typed, export);
+            if let Some(source) = row["canonical_body"].as_str() {
+                records.add_exact_source(source, export)?;
+            }
+        }
+        records.check_exact_layouts(&graph)?;
+        Some(graph)
+    } else {
+        None
+    };
     let mut cleanups = BTreeMap::new();
     let mut functions = Vec::new();
     let mut reachable = BTreeMap::new();
@@ -3335,10 +3369,14 @@ pub(super) fn lower(
                 &mut reachable,
                 &mut pending,
                 &mut requirements,
+                exact_graph.as_ref(),
             )?;
             resolved_calls.insert(implementation.clone(), resolved);
             let source = row["canonical_body"].as_str().expect("native main source");
-            if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            if exact_layouts {
+                records.add_exact_signature(&signature, export);
+                records.add_exact_source(source, export)?;
+            } else if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 records.add_source(source)?;
             }
             records.add_constant_source(source)?;
@@ -3440,7 +3478,11 @@ pub(super) fn lower(
         if let Some(import) = c_abi::import_declaration(package, row)? {
             require_function_target(row, target)?;
             let typed = package.function_signature(row).map_err(validation)?.typed;
-            records.add_signature(&typed);
+            if exact_layouts {
+                records.add_exact_signature(&typed, &implementation);
+            } else {
+                records.add_signature(&typed);
+            }
             let kinds = typed["parameters"].as_array().expect("parsed signature").iter()
                 .map(|parameter| &parameter["type"]).chain([&typed["result"]])
                 .cloned().collect::<Vec<_>>();
@@ -3462,6 +3504,7 @@ pub(super) fn lower(
             &mut reachable,
             &mut pending,
             &mut requirements,
+            exact_graph.as_ref(),
         )?;
         let signature = package.function_signature(row).map_err(validation)?;
         let async_prefix = (signature.callable_kind() == llmlang_spg::CallableKind::Async)
@@ -3469,9 +3512,14 @@ pub(super) fn lower(
         let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
         let source = row["canonical_body"].as_str().expect("native function source");
-        records.add_signature(&signature);
-        if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-            records.add_source(source)?;
+        if exact_layouts {
+            records.add_exact_signature(&signature, &implementation);
+            records.add_exact_source(source, &implementation)?;
+        } else {
+            records.add_signature(&signature);
+            if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                records.add_source(source)?;
+            }
         }
         records.add_constant_source(source)?;
         let parameters = signature["parameters"]
@@ -3548,7 +3596,7 @@ pub(super) fn lower(
             })
             .collect::<Result<Vec<_>>>()?;
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
-        if super::scalar_source::supported_signature(package, row) {
+        if !exact_layouts && super::scalar_source::supported_signature(package, row) {
             checked_arithmetic = true;
             if !super::scalar_source::is_total_source(package, row)
                 && !super::scalar_source::is_overflow_option(package, row)
@@ -3650,6 +3698,9 @@ pub(super) fn lower(
         );
     }
     translation_unit.push_str(&source);
+    if exact_layouts {
+        records.resolve_exact_paths(exports, &resolved_calls);
+    }
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;
     translation_unit.push_str(&record_source);
     Ok(Output {
@@ -3796,6 +3847,9 @@ pub(super) fn split_debug(artifact: &Path, name: &str) -> Result<PathBuf> {
     )?;
     Ok(debug)
 }
+
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+mod exact_layout_tests;
 
 #[cfg(test)]
 mod tests {

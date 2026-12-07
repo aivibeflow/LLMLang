@@ -2,10 +2,12 @@
 
 use super::{native, native_constant, validation, Package, Result, ServerError};
 use llmlang_spg::structure::{CopyPolicy, Declaration, MemberType};
+use llmlang_spg::structure_layout::{ByteOrder, ExactLayout};
+use llmlang_spg::{Graph, EXACT_LAYOUTS_LANGUAGE_VERSION};
 use proc_macro2::{Literal, TokenStream};
 use quote::{format_ident, quote};
 use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use syn::{
     parse_quote,
     visit_mut::{self, VisitMut},
@@ -266,6 +268,20 @@ pub(super) fn signature_type(kind: &Value, parameter: bool) -> Result<Option<Typ
     Ok(None)
 }
 
+pub(super) fn exact_signature_type(kind: &Value, parameter: bool) -> Result<Option<Type>> {
+    use llmlang_spg::structure::ReceiverMode::*;
+    let Some((hash, mode)) = llmlang_spg::structure::exact_receiver_type(kind) else {
+        return Ok(None);
+    };
+    let ident = symbol(hash);
+    Ok(Some(match (mode, parameter) {
+        (Owned, _) => parse_quote!(#ident),
+        (Shared, true) => parse_quote!(&#ident),
+        (Exclusive, true) => parse_quote!(&mut #ident),
+        _ => return Err(validation("native exact record borrows require a parameter")),
+    }))
+}
+
 pub(super) fn member_type(declaration: &Declaration, name: &str) -> Option<MemberType> {
     if let Some(parent) = declaration
         .parents
@@ -378,6 +394,7 @@ fn order_members(declaration: &Declaration, record: &mut ExprStruct, omitted: Op
 pub(super) struct Reachable {
     pins: BTreeSet<String>,
     constants: BTreeSet<String>,
+    exact_types: BTreeMap<String, String>,
 }
 
 type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
@@ -388,22 +405,70 @@ impl Reachable {
     }
 
     pub fn add_signature(&mut self, signature: &Value) {
-        fn add(kind: &Value, reachable: &mut Reachable) {
-            match kind {
-                Value::Array(values) => values.iter().for_each(|value| add(value, reachable)),
-                Value::Object(fields) => {
-                    if let Some(hash) = fields.get("struct_impl_hash").and_then(Value::as_str) {
-                        reachable.pins.insert(hash.into());
-                    }
-                    if let Some(hash) = fields.get("constant_hash").and_then(Value::as_str) {
-                        reachable.constants.insert(hash.into());
-                    }
-                    fields.values().for_each(|value| add(value, reachable));
+        self.add_signature_pins(signature, None);
+    }
+
+    pub fn add_exact_signature(&mut self, signature: &Value, path: &str) {
+        self.add_signature_pins(signature, Some(path));
+    }
+
+    fn add_signature_pins(&mut self, kind: &Value, exact_source: Option<&str>) {
+        match kind {
+            Value::Array(values) => values.iter().for_each(|value| self.add_signature_pins(value, exact_source)),
+            Value::Object(fields) => {
+                if let Some(hash) = fields.get("struct_impl_hash").and_then(Value::as_str) {
+                    self.pins.insert(hash.into());
                 }
-                _ => {}
+                if let Some(hash) = fields.get("constant_hash").and_then(Value::as_str) {
+                    self.constants.insert(hash.into());
+                }
+                if let (Some(path), Some(hash)) = (exact_source, fields.get("type_hash").and_then(Value::as_str)) {
+                    self.exact_types.entry(hash.into()).or_insert_with(|| path.into());
+                }
+                fields.values().for_each(|value| self.add_signature_pins(value, exact_source));
+            }
+            _ => {}
+        }
+    }
+
+    pub fn add_exact_source(&mut self, source: &str, path: &str) -> Result<()> {
+        for hash in llmlang_spg::structure::body_record_pins(source).map_err(validation)? {
+            self.exact_types.entry(hash).or_insert_with(|| path.into());
+        }
+        Ok(())
+    }
+
+    pub fn resolve_exact_paths(
+        &mut self,
+        exports: &BTreeMap<String, String>,
+        calls: &super::obligations::CallsByCaller,
+    ) {
+        let mut pending: VecDeque<_> = exports.iter().map(|(name, implementation)| {
+            (implementation.as_str(), name.clone())
+        }).collect();
+        let mut paths = BTreeMap::new();
+        while let Some((implementation, path)) = pending.pop_front() {
+            if paths.contains_key(implementation) {
+                continue;
+            }
+            for call in calls.get(implementation).into_iter().flatten() {
+                let callee = call.callee_impl_hash.as_str();
+                let name = call.binding.as_ref().map_or(callee, |binding| binding.interface.name.as_str());
+                pending.push_back((callee, format!("{path} -> {name}")));
+            }
+            paths.insert(implementation, path);
+        }
+        for path in self.exact_types.values_mut() {
+            if let Some(resolved) = paths.get(path.as_str()) {
+                path.clone_from(resolved);
             }
         }
-        add(signature, self);
+    }
+
+    pub fn check_exact_layouts(&self, graph: &Graph) -> Result<()> {
+        graph.check_exact_type_layouts(self.exact_types.iter().map(|(pin, path)| {
+            (pin.as_str(), path.clone())
+        })).map_err(validation)
     }
 
     pub fn add_source(&mut self, source: &str) -> Result<()> {
@@ -439,6 +504,9 @@ impl Reachable {
         package: &Package,
         cleanups: &BTreeMap<String, String>,
     ) -> Result<(Definitions, BTreeSet<String>, bool)> {
+        if package.manifest.language_version == EXACT_LAYOUTS_LANGUAGE_VERSION {
+            return self.exact_definitions(package);
+        }
         if self.pins.is_empty() {
             return Ok((BTreeMap::new(), self.constants, false));
         }
@@ -515,7 +583,6 @@ impl Reachable {
                 };
                 members.push((name, ty));
             }
-            let field_names = members.iter().map(|(name, _)| name);
             let member_definitions = members.iter().map(|(name, ty)| {
                 let visibility = match &declaration.resource {
                     Some(resource) if *name == resource.field => quote!(),
@@ -530,13 +597,7 @@ impl Reachable {
             let layout = graph
                 .c_structure_layout(type_hash)
                 .ok_or_else(|| validation("missing target layout for record"))?;
-            let size = Literal::u64_unsuffixed(layout.size);
-            let alignment = Literal::u64_unsuffixed(layout.alignment);
-            let offsets = layout
-                .field_offsets
-                .iter()
-                .copied()
-                .map(Literal::u64_unsuffixed);
+            let geometry = check_geometry(&name, members.iter().map(|(name, _)| name), layout);
             let cleanup = cleanups.get(&hash).map(|implementation| {
                 let function = native::source_symbol(implementation);
                 quote! {
@@ -551,11 +612,7 @@ impl Reachable {
                 #derive #[repr(C)]
                 pub struct #name { #(#member_definitions,)* }
                 #cleanup
-                const _: () = {
-                    assert!(core::mem::size_of::<#name>() == #size);
-                    assert!(core::mem::align_of::<#name>() == #alignment);
-                    #(assert!(core::mem::offset_of!(#name, #field_names) == #offsets);)*
-                };
+                #geometry
             };
             let definition = if let Some(resource) = &declaration.resource {
                 let module = format_ident!("llmlang_resource_{hash}");
@@ -613,6 +670,135 @@ impl Reachable {
         }
         Ok((owners, self.constants, requires_state_verification))
     }
+
+    fn exact_definitions(self, package: &Package) -> Result<(Definitions, BTreeSet<String>, bool)> {
+        if !self.pins.is_empty() {
+            return Err(validation("native exact records require type pins"));
+        }
+        if self.exact_types.is_empty() {
+            return Ok((Definitions::new(), self.constants, false));
+        }
+        let mut combined = package.clone();
+        combined.manifest.dependencies.clear();
+        let graph = Graph::from_package(&combined).map_err(validation)?;
+        self.check_exact_layouts(&graph)?;
+        let mut pending = self.exact_types.keys().map(|pin| {
+            graph.exact_structure_type(pin).expect("checked type layout").1
+        }).collect::<Vec<_>>();
+        let mut emitted = BTreeSet::new();
+        let mut definitions = Definitions::new();
+        let mut requires_state_verification = false;
+        while let Some(layout) = pending.pop() {
+            if !emitted.insert(layout.layout_hash()) {
+                continue;
+            }
+            let declaration = declaration(package, layout.declaration_hash())?;
+            if declaration.cleanup.is_some() || declaration.resource.is_some() {
+                return Err(validation("exact records with cleanup or resource ownership require layout-aware lowering"));
+            }
+            requires_state_verification |= declaration.contract_hash.is_some();
+            let owner = declaration.name.rsplit_once('.').expect("admitted qualified declaration").0;
+            let (name, definition) = exact_record_definition(
+                &declaration, layout, &graph, &mut pending,
+            )?;
+            definitions.entry(owner.into()).or_default().push((name, definition));
+        }
+        Ok((definitions, self.constants, requires_state_verification))
+    }
+}
+
+fn check_geometry<'a>(
+    record: &Ident, fields: impl Iterator<Item = &'a Ident>,
+    layout: &llmlang_spg::RecordLayout,
+) -> TokenStream {
+    let size = Literal::u64_unsuffixed(layout.size);
+    let alignment = Literal::u64_unsuffixed(layout.alignment);
+    let offsets = layout.field_offsets.iter().copied().map(Literal::u64_unsuffixed);
+    quote! {
+        const _: () = {
+            assert!(core::mem::size_of::<#record>() == #size);
+            assert!(core::mem::align_of::<#record>() == #alignment);
+            #(assert!(core::mem::offset_of!(#record, #fields) == #offsets);)*
+        };
+    }
+}
+
+fn exact_record_definition<'a>(
+    declaration: &Declaration,
+    layout: &'a ExactLayout,
+    graph: &'a Graph,
+    pending: &mut Vec<&'a ExactLayout>,
+) -> Result<(Ident, TokenStream)> {
+    let name = symbol(&layout.type_hash().map_err(validation)?);
+    let members = declaration.parents.iter().map(|parent| {
+        (parent.name.as_str(), MemberType::Structure { struct_impl_hash: parent.struct_impl_hash.clone() })
+    }).chain(declaration.fields.iter().map(|field| (field.name.as_str(), field.kind.clone())));
+    let mut field_names = Vec::new();
+    let mut member_definitions = TokenStream::new();
+    let mut arguments = Vec::new();
+    let mut initializers = Vec::new();
+    let mut accessors = TokenStream::new();
+    for (index, (field, kind)) in members.enumerate() {
+        let member = field_ident(field)?;
+        let ty = match kind {
+            MemberType::Structure { .. } => {
+                let nested = layout.nested_layout_hash(field).and_then(|hash| graph.exact_structure_layout(hash))
+                    .ok_or_else(|| validation("missing admitted inline record layout"))?;
+                pending.push(nested);
+                let symbol = symbol(&nested.type_hash().map_err(validation)?);
+                parse_quote!(#symbol)
+            }
+            MemberType::Scalar(kind) => native::library_type(EXACT_LAYOUTS_LANGUAGE_VERSION, &Value::String(kind), true)?,
+            MemberType::Constant { .. } => return Err(validation("unsupported exact record member type")),
+        };
+        let arg = format_ident!("value_{index}");
+        arguments.push(quote!(#arg: #ty));
+        match layout.field_byte_order(field) {
+            ByteOrder::Host => {
+                member_definitions.extend(quote!(pub #member: #ty,));
+                initializers.push(quote!(#member: #arg));
+            }
+            byte_order => {
+                let (encode, decode) = match byte_order {
+                    ByteOrder::Le => (format_ident!("to_le"), format_ident!("from_le")),
+                    ByteOrder::Be | ByteOrder::Net => (format_ident!("to_be"), format_ident!("from_be")),
+                    ByteOrder::Host => unreachable!(),
+                };
+                let field_get = format_ident!("__llmlang_get_{member}");
+                let field_set = format_ident!("__llmlang_set_{member}");
+                member_definitions.extend(quote!(#member: #ty,));
+                initializers.push(quote!(#member: #arg.#encode()));
+                accessors.extend(quote! {
+                    pub(crate) fn #field_get(&self) -> #ty {
+                        #ty::#decode(self.#member)
+                    }
+
+                    pub(crate) fn #field_set(&mut self, value: #ty) {
+                        self.#member = value.#encode();
+                    }
+                });
+            }
+        }
+        field_names.push(member);
+    }
+    let derive = (declaration.copy_policy == CopyPolicy::Copyable)
+        .then(|| quote!(#[derive(Clone, Copy)]));
+    let geometry = check_geometry(&name, field_names.iter(), layout.geometry());
+    let definition = quote! {
+        #derive #[repr(C)]
+        pub struct #name { #member_definitions }
+
+        impl #name {
+            pub(crate) fn __llmlang_new(#(#arguments),*) -> Self {
+                Self { #(#initializers,)* }
+            }
+
+            #accessors
+        }
+
+        #geometry
+    };
+    Ok((name, definition))
 }
 
 pub(super) struct Function {
