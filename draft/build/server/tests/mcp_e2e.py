@@ -2069,6 +2069,7 @@ def exercise(executable, root):
     from e5m2_narrowing_target import check_e5m2_narrowing
     from e5m2_sqrt_target import check_e4m3fn_sqrt, check_e5m2_sqrt
     from f16_narrowing_target import check_f16_narrowing
+    from f16_sqrt_target import check_f16_sqrt
     from f16_widening_target import check_f16_widening
     from f80_integer_option_target import check_f80_integer_option
     from f80_integral_admission_target import check_f80_integral_admission
@@ -2084,6 +2085,7 @@ def exercise(executable, root):
         run_timing.scenario(check_f16_narrowing, client)
         run_timing.scenario(check_e5m2_sqrt, client)
         run_timing.scenario(check_e4m3fn_sqrt, client)
+        run_timing.scenario(check_f16_sqrt, client)
         run_timing.scenario(check_e5m2_narrowing, client)
         run_timing.scenario(check_e4m3fn_narrowing, client)
         run_timing.scenario(check_f80_copysign, client)

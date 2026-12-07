@@ -84,9 +84,14 @@ comparisons and the arithmetic above. Typed `bitcast` expressions
 reinterpret the operand's bit vector. Numeric primitives reached through
 registered builtin interfaces use those interfaces' modeled operations.
 Library sign copying uses bit operations expressed in its body.
-The fragment supports widening casts between typed fixed-width words of
-the same signedness. Integer shifts accept nonnegative literal counts
-smaller than the left operand's width. Signed right shifts extend the
+Body casts between typed fixed-width words of the same signedness
+extend the sign or zero bits on widening and keep the low bits on
+narrowing. Body addition and subtraction on matching unsigned words
+use the source's checked arithmetic semantics. Prove that each such
+operation is defined on its execution path before checking the
+function's guarantees. Reject a proof when an admitted execution
+overflows or underflows. Integer shifts accept nonnegative literal
+counts smaller than the left operand's width. Signed right shifts extend the
 sign bit.
 
 For example, a function taking `x: F64` and returning `F8E4M3FN` can
