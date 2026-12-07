@@ -2,6 +2,7 @@
 
 
 ERRNO_MESSAGE_SIGNATURE = "(errno: AbiResult) -> ByteVec"
+ERRNO_MESSAGE_CONTRACT = "formats_errno_diagnostic(errno)"
 ERRNO_MESSAGE_BODY = r'''{
     let prefix = &b"Error: Kernel(Errno("[..];
     let suffix = &b"))\n"[..];
@@ -24,7 +25,9 @@ def errno_message_declarations(body=ERRNO_MESSAGE_BODY):
     contract = {"local": "errno_message_contract"}
     target = {"arch": "x86_64", "os": "linux"}
     return [
-        {"op": "put_contract", "id": "errno_message_contract", "rules": []},
+        {"op": "put_contract", "id": "errno_message_contract", "rules": [
+            {"kind": "ensures", "predicate": ERRNO_MESSAGE_CONTRACT},
+        ]},
         {"op": "put_function", "id": "errno_message", "signature": ERRNO_MESSAGE_SIGNATURE,
          "canonical_body": body, "provided_contract": contract, **target},
         {"op": "put_interface", "id": "errno_message_api", "name": "libc.errno_message",

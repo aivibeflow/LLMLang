@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 from decimal_package import WRITE_CONTRACT, stdlib_decimal_declarations
-from libc_errno_message import ERRNO_MESSAGE_BODY, errno_message_declarations
+from libc_errno_message import ERRNO_MESSAGE_BODY, ERRNO_MESSAGE_CONTRACT, errno_message_declarations
 from mcp_e2e import apply_request, read_object, scope, server
 from run_timing import run, scenario
 
@@ -66,25 +66,45 @@ def check_errno_message(client, root):
     built = client.call("build_package", {
         "snapshot_id": libc["snapshot_id"], "target": "linux-x86_64",
     })
-    check_native(root, built, "shipped", 0)
+    check_native(root, built, "shipped")
     check_callers(client, root, formatter)
-
-    workspace = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
-    mutant = ERRNO_MESSAGE_BODY.replace("errno < 0", "errno <= 0")
-    declarations = errno_message_declarations(mutant)
-    declarations[-1]["expected_implementation"] = formatter
-    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "wrong-sign", [
-        {"op": "set_version", "version": "errno-message-wrong-sign", "expected_version": libc["version"]},
-        *declarations,
-    ]))
-    library = client.call("commit_workspace", scope(edited))
-    built = client.call("build_package", {
-        "snapshot_id": library["snapshot_id"], "target": "linux-x86_64",
-    })
-    check_native(root, built, "wrong-sign", 1)
+    check_framing_proof(client, root, packages["builtin"], stdlib)
 
 
-def check_native(root, built, version, expected):
+def check_framing_proof(client, root, builtin, stdlib):
+    candidates = (
+        ("checked", ERRNO_MESSAGE_BODY),
+        ("wrong-sign", ERRNO_MESSAGE_BODY.replace("errno < 0", "errno <= 0")),
+        ("wrong-suffix", ERRNO_MESSAGE_BODY.replace(r'b"))\n"', r'b")\n"')),
+        ("short-capacity", ERRNO_MESSAGE_BODY.replace(" + slice::len(suffix)", "")),
+    )
+    for version, body in candidates:
+        workspace = client.call("create_package", {"name": "libc", "language_version": "2.5.8.1.1"})
+        edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, version, [
+            {"op": "set_version", "version": f"errno-{version}", "expected_version": None},
+            *({"op": "pin_dependency", "name": name, "version": pin["version"], "expected_version": None}
+              for name, pin in (("builtin", builtin), ("stdlib", stdlib))),
+            *errno_message_declarations(body),
+        ]))
+        if version != "checked":
+            failure = client.call("commit_workspace", scope(edited), succeeds=False)
+            assert failure["code"] == "VerificationFailed", failure
+            report = failure["verification"]["report"]["report"]
+            rows = [row for row in report["sequence_checks"] if row["predicate"] == ERRNO_MESSAGE_CONTRACT]
+            assert rows and all(row["reason"] == "a verification condition has a countermodel" for row in rows), rows
+            continue
+        report = client.call("verify_workspace", scope(edited))["report"]
+        assert report["ok"], report
+        rows = [row for row in report["report"]["sequence_checks"] if row["predicate"] == ERRNO_MESSAGE_CONTRACT]
+        assert {"body_conformance", "public_refinement"} <= {row["kind"] for row in rows}, rows
+        assert all(row["status"] == "VERIFIED" for row in rows), rows
+        assert all(set(row["framing_providers"]) == {"magnitude", "digits", "trim", "append"} for row in rows), rows
+        library = client.call("commit_workspace", scope(edited))
+        built = client.call("build_package", {"snapshot_id": library["snapshot_id"], "target": "linux-x86_64"})
+        check_native(root, built, version)
+
+
+def check_native(root, built, version):
     function = built["exports"]["libc.errno_message"]
     source = root / f"{version}.rs"
     executable = root / version
@@ -115,10 +135,7 @@ fn main() {{
     compiler = os.environ.get("LLMLANG_REAL_RUSTC", os.environ.get("RUSTC", "rustc"))
     subprocess.run([compiler, "--edition=2021", "--extern", f"llmlang_native={built['artifact']}",
                     source, "-o", executable], check=True, timeout=30)
-    observed = subprocess.run([executable], capture_output=True, timeout=10)
-    assert observed.returncode == expected, observed
-    if expected == 1:
-        assert observed.stderr == b"errno formatting mismatch for 0\n", observed
+    subprocess.run([executable], check=True, timeout=10)
 
 
 def build_caller(client, name, errno_message):

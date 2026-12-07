@@ -1592,6 +1592,7 @@ pub(super) fn buffer_proof_requirements<'a>(
                         || predicate.starts_with("owns_utf8_copy(")
                         || predicate.starts_with("appends_utf8(")
                         || predicate.starts_with("appends_utf8_scalar(")
+                        || predicate.starts_with(super::errno_framing_proof::PREDICATE)
                 })
         }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
     }).collect()
@@ -1805,6 +1806,38 @@ fn byte_join_job(
     };
     result["primitive_assumptions"] = json!([trap_contract]);
     Ok(Some(result))
+}
+
+fn errno_framing_job(
+    package: &Package,
+    implementation: &str,
+    check: &Value,
+    rule: &Value,
+    signature: &Value,
+    source: &str,
+    boundaries: &Boundaries<'_>,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    if !rule["predicate"].as_str().is_some_and(|predicate| {
+        predicate.starts_with(super::errno_framing_proof::PREDICATE)
+    }) || !["slice::len", "allocation::values", "allocation::into_values"].into_iter().all(|op| {
+        super::native::collection_operation_is_intrinsic(op, &package.manifest.language_version, catalog)
+    }) {
+        return Ok(None);
+    }
+    let Some(trap) = byte_append_assumption(package, implementation, boundaries, catalog)? else {
+        return Ok(None);
+    };
+    let row = &package.tables["functions"][implementation];
+    let (conditions, providers) = match super::errno_framing_proof::query(package, row, signature, rule, source, catalog) {
+        Ok(proof) => proof,
+        Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let mut job = sequence_job(check, implementation, rule, conditions, None);
+    job["primitive_assumptions"] = json!([trap]);
+    job["framing_providers"] = providers;
+    Ok(Some(job))
 }
 
 fn text_copy_conditions(
@@ -2347,6 +2380,13 @@ pub(super) fn job(
         return Ok(None);
     }
     if let ([rule], Some(source)) = (rules, row["canonical_body"].as_str()) {
+        if signature.get("type_parameters").is_none() {
+            if let Some(catalog) = catalog {
+                if let Some(job) = errno_framing_job(package, implementation, check, rule, &signature, source, boundaries, catalog)? {
+                    return Ok(Some(job));
+                }
+            }
+        }
         if !boundaries.dependencies.contains_key(implementation)
             && catalog.is_some_and(|catalog| {
                 super::native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
@@ -2761,9 +2801,19 @@ pub(super) fn solve(checks: &mut [Value], solver: &mut Solver) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn attach(reply: &mut Value, checks: Vec<Value>) {
+pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
     if checks.is_empty() {
         return;
+    }
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        let providers = check.get("framing_providers")?;
+        (check["status"] == "VERIFIED" && !super::errno_framing_proof::dependencies_verified(
+            &reply["report"], &checks, providers,
+        )).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("a required diagnostic provider lacks an exact body proof");
     }
     reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
     if reply["ok"] == true {
