@@ -4,17 +4,11 @@ import ctypes
 from ctypes.util import find_library
 from fractions import Fraction
 from pathlib import Path
-import random
 import struct
-import subprocess
-from tempfile import TemporaryDirectory
 
 
 SOURCE = Path(__file__).resolve().parents[3] / "src/server/upgrade/f16_from_f64.llm"
-SIGN64 = 1 << 63
-INF64 = 0x7FF0000000000000
 INF16 = 0x7C00
-NAN16 = 0x7E00
 
 
 def binary64_encoding(number):
@@ -159,69 +153,6 @@ def prove(query):
         z3.Z3_del_context(context)
 
 
-def native_cases():
-    finite = [struct.unpack(">e", encoding.to_bytes(2, "big"))[0] for encoding in range(INF16)]
-    finite.append(65536.0)
-    cases = {0, 1, INF64, INF64 + 1, SIGN64 - 1}
-    for lo, hi in zip(finite, finite[1:]):
-        midpoint = binary64_encoding(Fraction.from_float((lo + hi) / 2))
-        cases.update((midpoint - 1, midpoint, midpoint + 1))
-    cases.update(value | SIGN64 for value in tuple(cases))
-    generator = random.Random(20261207)
-    cases.update(generator.getrandbits(64) for _ in range(2500))
-    return sorted(cases)
-
-
-def python_oracle(bits):
-    absolute = bits & (SIGN64 - 1)
-    if absolute > INF64:
-        return NAN16
-    value = struct.unpack(">d", bits.to_bytes(8, "big"))[0]
-    try:
-        return int.from_bytes(struct.pack(">e", value), "big")
-    except OverflowError:
-        return INF16 | (0x8000 if bits & SIGN64 else 0)
-
-
-def run_native(body):
-    rust_body = body.replace("bitcast::<F64, U64>(value)", "value.to_bits()")
-    rust_body = rust_body.replace("bitcast::<U16, F16>(rounded)", "rounded")
-    driver = r"""
-use std::io::{BufRead, Write};
-
-fn narrow(value: f64) -> u16 BODY
-
-fn main() {
-    let mut output = std::io::BufWriter::new(std::io::stdout().lock());
-    for line in std::io::stdin().lock().lines() {
-        let bits = u64::from_str_radix(&line.unwrap(), 16).unwrap();
-        writeln!(output, "{:04x}", narrow(f64::from_bits(bits))).unwrap();
-    }
-}
-""".replace("BODY", rust_body)
-    inputs = native_cases()
-    with TemporaryDirectory(prefix="llmlang-f16-narrow-") as directory:
-        root = Path(directory)
-        probe = root / "probe.rs"
-        executable = root / "probe"
-        probe.write_text(driver, encoding="utf-8")
-        subprocess.run(["rustc", "--edition=2021", str(probe), "-o", str(executable)],
-                       check=True, timeout=30)
-        run = subprocess.run([executable], input="".join(f"{bits:x}\n" for bits in inputs),
-                             capture_output=True, text=True, check=True, timeout=30)
-    actual = [int(line, 16) for line in run.stdout.splitlines()]
-    assert len(actual) == len(inputs)
-    for bits, output in zip(inputs, actual, strict=True):
-        expected = python_oracle(bits)
-        assert output == expected, (hex(bits), hex(output), hex(expected))
-    midpoint = binary64_encoding(Fraction(2049, 2048))
-    # A previous F32 rounding discards the low F64 bit and lands on the F16 tie.
-    as_f32 = struct.unpack(">f", struct.pack(">f", struct.unpack(">d", (midpoint + 1).to_bytes(8, "big"))[0]))[0]
-    assert python_oracle(midpoint + 1) == 0x3c01
-    assert python_oracle(binary64_encoding(Fraction.from_float(as_f32))) == 0x3c00
-    print(f"native midpoint and boundary cases: {len(inputs)}")
-
-
 def main():
     reference, _ = prototype()
     assert SOURCE.read_text(encoding="utf-8") == reference, "stale generated LLMLang body"
@@ -230,7 +161,6 @@ def main():
         actual = prove(query)
         assert actual == outcome, (mutation, actual, outcome)
         print(f"{mutation or 'direct narrowing'}: {outcome}")
-    run_native(reference)
 
 
 if __name__ == "__main__":

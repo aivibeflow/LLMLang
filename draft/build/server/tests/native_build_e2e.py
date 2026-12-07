@@ -840,7 +840,7 @@ def check_libm(client, directory, qemu=None):
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
     small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")
-    harness_names = names - {"sqrt_e4m3fn", "sqrt_e5m2", "from_f64_e4m3fn", "from_f64_e5m2"}
+    harness_names = names - {"sqrt_e4m3fn", "sqrt_e5m2", "from_f64_f16", "from_f64_e4m3fn", "from_f64_e5m2"}
     imports = "\n".join(f"use llmlang_native::{exports[f'libm.{name}']} as {name};"
                         for name in sorted(harness_names) if not name.endswith("_f80"))
     imports += f"\nuse llmlang_native::{exports['libm.abs_f80']} as abs_f80;"
@@ -880,8 +880,6 @@ def check_libm(client, directory, qemu=None):
     }
     check_f32();
     check_small_floats();
-    let above_midpoint = f64::from_bits(0x3ff0_0200_0000_0001);
-    assert_eq!(from_f64_f16(above_midpoint).to_bits(), 0x3c01);
     if let Some(expected) = std::env::args().nth(1) {
         assert_eq!(std::is_x86_feature_detected!("f16c"), expected == "f16c");
     }

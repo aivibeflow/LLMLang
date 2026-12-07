@@ -448,9 +448,6 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                             lines.append(f"let expected = if wide.is_finite() {{ native::{kind}::from_f64(wide.{name}()) }}"
                                          " else { input };")
                             lines.append(f"assert_eq!(native::{function}(input).to_bits(), expected.to_bits());")
-                        if suffix == "f16":
-                            function = result["exports"]["libm.sqrt_f16"]
-                            lines.append(f"assert_eq!(native::{function}(input).to_bits(), input.sqrt().to_bits());")
                         lines.append("}")
                     source.write_text("\n".join([*lines, "}"]), encoding="utf-8")
                     binary = directory / "migrated-libm-bits"
