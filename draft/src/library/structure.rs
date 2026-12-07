@@ -155,12 +155,21 @@ pub enum ReceiverMode {
 }
 
 pub fn receiver_type(kind: &Value) -> Option<(&str, ReceiverMode)> {
-    fn owned(kind: &Value) -> Option<&str> {
+    pinned_receiver_type(kind, "struct_impl_hash")
+}
+
+/// Read a receiver pin using the adopting profile's exact structure type.
+pub fn exact_receiver_type(kind: &Value) -> Option<(&str, ReceiverMode)> {
+    pinned_receiver_type(kind, "type_hash")
+}
+
+fn pinned_receiver_type<'a>(kind: &'a Value, key: &str) -> Option<(&'a str, ReceiverMode)> {
+    let owned = |kind: &'a Value| -> Option<&'a str> {
         kind.as_object()
             .filter(|fields| fields.len() == 1)?
-            .get("struct_impl_hash")?
+            .get(key)?
             .as_str()
-    }
+    };
     if let Some(hash) = owned(kind) {
         return Some((hash, ReceiverMode::Owned));
     }

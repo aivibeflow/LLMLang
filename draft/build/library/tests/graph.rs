@@ -54,6 +54,15 @@ fn exact_layout_archive_selects_the_adopting_graph() {
         "version_hash": version, "structure_name": "example.Address",
         "target_abi_profile": target, "type_hash": ty,
     }));
+    let signature = llmlang_spg::parse_authored_function_signature(
+        &exact.manifest, r#"safe (self: {"borrow":"shared","type":"Structure<example.Address>"}) -> U16"#,
+        |name| {
+            assert_eq!(name, "example.Address");
+            Ok(ty.clone())
+        },
+    ).unwrap();
+    assert_eq!(signature.typed["parameters"][0]["type"]["type"]["type_hash"], ty);
+    let signature_hash = exact.stage_function_signature(&signature.typed).unwrap();
 
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("exact");
@@ -70,6 +79,13 @@ fn exact_layout_archive_selects_the_adopting_graph() {
     assert_eq!(relation, Relation::Structure);
     assert_eq!(record.object().storage_key, structure_hash);
     assert_eq!(graph.exact_structure_layout(hash), Some(&layout));
+    let (definition, selected_layout) = graph.exact_structure_type(ty.object().storage_key.as_str()).unwrap();
+    assert_eq!(definition.struct_impl_hash, structure_hash);
+    assert_eq!(selected_layout, &layout);
+    let signature_node = graph.get("function_signatures", &[&signature_hash]).unwrap();
+    assert!(signature_node.outgoing().any(|(relation, selected)| {
+        relation == Relation::StructureType && selected.object().content_hash == ty.object().content_hash
+    }));
 
     let mut legacy_package = package();
     legacy_package.manifest.language_version = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
@@ -119,6 +135,15 @@ fn exact_layout_archive_selects_the_adopting_graph() {
     assert!(load(&path, &supported, LoadOptions::default()).unwrap_err().to_string()
         .contains("unsupported repository profile"));
 
+    let mut stale = exact.clone();
+    stale.stage_function_signature(&json!({
+        "parameters": [{"name": "addr", "type": {"type_hash": "e".repeat(64)}}], "result": "U16",
+    })).unwrap();
+    let stale_path = directory.path().join("stale");
+    save(&stale_path, &stale, SaveOptions::default()).unwrap();
+    let error = load(&stale_path, &supported, LoadOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("missing StructureType target"), "{error}");
+
     let forged = directory.path().join("forged");
     exact.tables.get_mut("structure_layouts").unwrap().get_mut(hash).unwrap()
         ["layout_descriptor"]["array_stride"] = json!(8);
@@ -131,6 +156,48 @@ fn exact_layout_archive_selects_the_adopting_graph() {
     ] {
         assert!(error.to_string().contains("exact structure layout identity or geometry mismatch"), "{error}");
     }
+}
+
+#[test]
+fn v16_signatures_pin_the_selected_exact_type_and_reject_declaration_pins() {
+    use llmlang_spg::{
+        function_signature_text, parse_authored_function_signature, parse_function_signature,
+        CALLABLE_EFFECTS_LANGUAGE_VERSION, EXACT_LAYOUTS_LANGUAGE_VERSION,
+    };
+
+    let mut catalogue = package();
+    catalogue.manifest.language_version = EXACT_LAYOUTS_LANGUAGE_VERSION.into();
+    let first = "a".repeat(64);
+    let second = "b".repeat(64);
+    let authored = r#"(value: Structure<example.Record>) -> {"result":["Structure<example.Record>","I32"]}"#;
+    let mut signatures = Vec::new();
+    for selected in [&first, &second] {
+        let signature = parse_authored_function_signature(&catalogue.manifest, authored, |name| {
+            assert_eq!(name, "example.Record");
+            Ok(selected.clone())
+        }).unwrap();
+        let pin = json!({"type_hash": selected});
+        assert_eq!(signature.typed["parameters"][0]["type"], pin);
+        assert_eq!(signature.typed["result"]["result"][0], pin);
+        let hash = catalogue.stage_function_signature(&signature.typed).unwrap();
+        let text = function_signature_text(&signature.typed).unwrap();
+        assert_eq!(parse_function_signature(&catalogue.manifest, &text).unwrap(), signature);
+        signatures.push((hash, text));
+    }
+    assert_ne!(signatures[0].0, signatures[1].0);
+    let declaration = signatures[0].1.replace("type_hash", "struct_impl_hash");
+    assert!(parse_function_signature(&catalogue.manifest, &declaration).unwrap_err().to_string()
+        .contains("require type hashes"));
+    let invalid_borrow = format!(r#"(arg: {{"borrow":"global","type":{{"type_hash":"{first}"}}}}) -> Unit"#);
+    assert!(parse_function_signature(&catalogue.manifest, &invalid_borrow).unwrap_err().to_string()
+        .contains("shared or exclusive"));
+    let invalid_hash = signatures[0].1.replace(&first, "stale");
+    assert!(parse_function_signature(&catalogue.manifest, &invalid_hash).unwrap_err().to_string()
+        .contains("invalid exact structure type reference"));
+
+    catalogue.manifest.language_version = CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
+    assert!(parse_function_signature(&catalogue.manifest, &signatures[0].1).is_err());
+    assert!(parse_function_signature(&catalogue.manifest, &declaration).is_ok());
 }
 
 #[test]

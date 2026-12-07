@@ -155,11 +155,26 @@ impl Graph {
     /// Resolve the System V layout of an admitted C record type.
     pub fn c_structure_layout(&self, type_hash: &str) -> Option<&super::RecordLayout> {
         self.c_structure_layouts.get(type_hash)
+            .or_else(|| self.exact_structure_type(type_hash).map(|(_, layout)| layout.geometry()))
     }
 
     /// Resolve an exact, admitted layout and its target ABI.
     pub fn exact_structure_layout(&self, layout_hash: &str) -> Option<&ExactLayout> {
         self.exact_structure_layouts.get(layout_hash)
+    }
+
+    /// Resolve an exact signature type without reselecting a record by name.
+    pub fn exact_structure_type(&self, type_hash: &str) -> Option<(&ExactStructure, &ExactLayout)> {
+        let ty = self.get("structure_types", &[type_hash])?;
+        let Row::ExactStructureType(ty) = &ty.object().row else {
+            return None;
+        };
+        let layout = self.exact_structure_layout(&ty.layout_hash)?;
+        let declaration = self.get("structures", &[layout.declaration_hash()])?;
+        let Row::ExactStructure(declaration) = &declaration.object().row else {
+            return None;
+        };
+        Some((declaration, layout))
     }
 
     /// Traverse all objects, including the selected dependencies.
@@ -596,6 +611,9 @@ impl Graph {
                 _ => None,
             };
             if let Some(signature) = &decoded_signature {
+                if self.manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION {
+                    exact_type_pins(&signature.typed, &mut references.pins)?;
+                }
                 for parameter in signature.typed["parameters"].as_array().into_iter().flatten() {
                     if let Some(handle) = super::signature::managed_read_type(&parameter["type"])? {
                         references.pins.insert((Relation::ManagedDomain, "contracts", handle.domain));
@@ -704,8 +722,8 @@ impl Graph {
         }
         for object in &self.objects {
             let value = match &object.row {
-                Row::Function(_) | Row::SignatureRow(_) | Row::Binding(_) | Row::Export(_) => {
-                    return Err(invalid("function signatures and bindings are unavailable in the exact-layout profile"));
+                Row::Function(_) | Row::Binding(_) | Row::Export(_) => {
+                    return Err(invalid("function bodies and bindings are unavailable in the exact-layout profile"));
                 }
                 Row::ExactStructure(row) => {
                     let mut value = json!({"struct_impl_hash": row.struct_impl_hash, "identity_hash": row.identity_hash,
@@ -939,6 +957,27 @@ fn ir_pins<'a>(
         Value::Array(items) => {
             for child in items {
                 ir_pins(child, pins, calls)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn exact_type_pins<'a>(kind: &'a Value, pins: &mut BTreeSet<Pin<'a>>) -> Result<()> {
+    match kind {
+        Value::Object(fields) => {
+            if let Some(pin) = fields.get("type_hash") {
+                pins.insert((Relation::StructureType, "structure_types", pin_str(pin)?));
+            } else {
+                for child in fields.values() {
+                    exact_type_pins(child, pins)?;
+                }
+            }
+        }
+        Value::Array(children) => {
+            for child in children {
+                exact_type_pins(child, pins)?;
             }
         }
         _ => {}

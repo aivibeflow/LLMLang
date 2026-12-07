@@ -219,6 +219,10 @@ impl ExactLayout {
         &self.layout_hash
     }
 
+    pub fn declaration_hash(&self) -> &str {
+        &self.struct_impl_hash
+    }
+
     pub fn geometry(&self) -> &RecordLayout {
         &self.layout_descriptor.geometry
     }
