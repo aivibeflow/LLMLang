@@ -154,6 +154,14 @@ readiness and rechecks before delivery. The source fixture distinguishes
 the fast and forced paths and cancels a waiter during the forced yield.
 General joins remain pending.
 
+The [scoped movable join fixture](draft/build/server/tests/local_tasks_target.py)
+uses a readiness view and an exclusive child handle. It observes terminal
+readiness on a scoped OS thread before starting the first join waiter. The
+first waiter yields on that ready view and a peer cancels it before it can
+take the result. A second waiter takes the original result, and a duplicate
+claim is rejected. This covers the hosted `I64` child profile through fresh
+imports and generated builds at both optimization levels.
+
 The hosted movable scope accepts a monotonic cancellation request through
 one scoped child handle. The handoff fixture checks that a parked child
 settles as cancelled, a sibling keeps its normal outcome, and admission
