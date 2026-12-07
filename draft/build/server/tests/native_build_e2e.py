@@ -855,6 +855,7 @@ def check_libm(client, directory, qemu=None):
     }}
 """
     harness.write_text(imports + "\nfn main() {\n" + classification_checks + """
+    let _: fn(f32) -> f32 = sqrt_f32;
     for bits in 0u16..=u16::MAX {
         let input = llmlang_native::F16::from_bits(bits);
         assert_eq!(to_f64_f16(input).to_bits(), input.to_f64().to_bits(), "{bits:#06x}");
