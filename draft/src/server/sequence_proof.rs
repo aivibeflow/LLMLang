@@ -20,16 +20,16 @@ const MAX_SOURCE_BYTES: usize = 4096;
 const MAX_SYMBOLIC_STEPS: usize = 128;
 const MAX_INDEX_TERM_BYTES: usize = 4096;
 
-fn unsupported() -> ServerError {
+pub(super) fn unsupported() -> ServerError {
     ServerError::new("UnsupportedProfile", "unsupported checked traversal")
 }
 
-fn path_is(expr: &Expr, name: &str) -> bool {
+pub(super) fn path_is(expr: &Expr, name: &str) -> bool {
     matches!(expr, Expr::Path(path) if path.attrs.is_empty()
         && path.qself.is_none() && path.path.is_ident(name))
 }
 
-fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)> {
+pub(super) fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)> {
     let Stmt::Local(local) = stmt else {
         return Err(unsupported());
     };
@@ -364,7 +364,7 @@ enum SliceLength {
     Builtin,
 }
 
-fn direct_callee(call: &syn::ExprCall, arity: usize) -> Result<String> {
+pub(super) fn direct_callee(call: &syn::ExprCall, arity: usize) -> Result<String> {
     let Expr::Path(function) = call.func.as_ref() else {
         return Err(unsupported());
     };

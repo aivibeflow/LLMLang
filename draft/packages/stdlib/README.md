@@ -76,12 +76,12 @@ elements, excluding those separators. Leading, trailing, and consecutive
 separators produce empty segments. It calls the predicate lazily in input
 order and replaces `builtin::split`.
 
-\`stdlib::zip(left, right)\` yields pairs in order and stops each pull when
-either input returns \`None\`. It only pulls the right input after the left
-input yields a value. \`stdlib::filter(values, predicate)\` calls its predicate
+`stdlib::zip(left, right)` yields pairs in order and stops each pull when
+either input returns `None`. It only pulls the right input after the left
+input yields a value. `stdlib::filter(values, predicate)` calls its predicate
 on each candidate in input order and yields only the matching items.
 Both wrappers preserve the behavior of inputs that can yield again after
-returning \`None\`.
+returning `None`.
 
 ## Sequence search
 
