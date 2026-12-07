@@ -153,6 +153,17 @@ returns false at `Usize`'s maximum index, the checked increment traps.
 The iterator proof treats the effects of each `next` event and predicate
 call as part of that observation, including the terminal `next` event.
 
+An exclusive iterator traversal can declare
+`first_iterator_event(value)` for a `MutIterator<T>` parameter and an
+`Option<T>` result. The contract requires exactly one call that advances
+the borrowed iterator. On a yield, the function transfers the item from
+that call into `Some`. On an empty event it returns `None` with the
+iterator state left by that event. A subsequent call can yield another
+item. The verifier derives the two branches from a `for` loop over the
+exclusive iterator and checks that the yield branch returns its bound
+item before the next iteration. This profile covers normally returning
+iterator steps.
+
 ## Alternatives and validation
 
 A concrete wrapper per type combination makes backend signatures

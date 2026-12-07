@@ -17,7 +17,9 @@ import json
 from mcp_e2e import apply_request, local, read_object, scope, server
 from mcp_upgrade_e2e import snapshot_id
 from libc_fixtures import export, publish_package
-from stdlib_io_packages import POSITION_BODY, POSITION_ITER_BODY, position_declarations
+from stdlib_io_packages import (
+    NEXT_BODY, POSITION_BODY, POSITION_ITER_BODY, next_declarations, position_declarations,
+)
 import run_timing
 from atomic_target import check_atomics
 from host_threads_target import check_host_threads
@@ -213,7 +215,7 @@ def check_executable(artifact, debug, freestanding):
 
 STDLIB_SOURCE_EXPORTS = {
     "stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.ok", "stdlib.and_then",
-    "stdlib.position", "stdlib.position_iter",
+    "stdlib.position", "stdlib.position_iter", "stdlib.next",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -229,6 +231,85 @@ def check_library_cases(artifact, body, directory, name):
         check=True, timeout=30,
     )
     assert execute(program) == (0, b"")
+
+
+
+def check_next(client, builtin, stdlib):
+    workspace = client.call("open_workspace", {"snapshot_id": stdlib["snapshot_id"]})
+    verification = client.call("verify_workspace", scope(workspace))["report"]
+    assert verification["ok"], verification
+    checks = [
+        check for check in verification["report"]["sequence_checks"]
+        if check["predicate"] == "first_iterator_event(value)"
+    ]
+    assert {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}, checks
+    assert all(check["status"] == "VERIFIED" and "primitive_assumptions" not in check for check in checks), checks
+
+    for suffix, bad in (
+        ("discards-yield", NEXT_BODY.replace("return Some(item);", "return None;")),
+        ("advances-twice", NEXT_BODY.replace("return Some(item);", "continue;")),
+    ):
+        version = f"test-next-{suffix}"
+        workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": version, "expected_version": None},
+            *next_declarations(bad),
+        ]
+        edited = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], version, operations))
+        failure = client.call("commit_workspace", scope(edited), succeeds=False)
+        assert failure["code"] == "VerificationFailed", failure
+        report = failure["verification"]["report"]["report"]
+        assert report["status"] == "UNKNOWN" and all(
+            check["reason"] == "a verification condition has a countermodel"
+            for check in report["sequence_checks"]
+        ), report
+
+    workspace = client.call("create_package", {"name": "nextcheck", "language_version": "2.5.8.1.1"})
+    operations = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+        {"op": "pin_dependency", "name": "stdlib", "version": stdlib["version"], "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+         "canonical_body": """{
+    let bytes = [1u8, 2u8];
+    let mut values = builtin::iter(bytes);
+    if stdlib::next(values) != Some(&1u8) { return 1; }
+    if stdlib::next(values) != Some(&2u8) { return 2; }
+    if stdlib::next(values) != None || stdlib::next(values) != None { return 3; }
+    let mut mutable = [0u8, 0u8];
+    {
+        let mut elements = builtin::iter_mut(mutable);
+        if let Some(first) = stdlib::next(elements) { *first = 4; } else { return 4; }
+        if let Some(second) = stdlib::next(elements) { *second = 5; } else { return 5; }
+    }
+    if mutable != [4u8, 5u8] { return 6; }
+    let left = [1u8, 2u8, 3u8];
+    let right = [0u8];
+    let mut trace = 0u32;
+    {
+        let filtered = builtin::filter(builtin::iter(left), |&&byte| {
+            trace = trace * 10 + byte as U32;
+            true
+        });
+        let mut zipped = builtin::zip(filtered, builtin::iter(right));
+        if stdlib::next(zipped) != Some((&1u8, &0u8)) { return 7; }
+        if stdlib::next(zipped) != None || stdlib::next(zipped) != None { return 8; }
+    }
+    if trace == 123 { 0 } else { 9 }
+}""", "provided_contract": local("plain")},
+        {"op": "put_interface", "id": "entry", "name": "nextcheck.main", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("entry"), "implementation": local("main"),
+         "expected_implementation": None},
+    ]
+    edited = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], workspace["revision"], "next", operations))
+    committed = client.call("commit_workspace", scope(edited))
+    executable = client.call("build_package", {
+        "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
+    })
+    assert execute(executable["artifact"]) == (0, b"")
 
 
 def check_position(client, builtin_version):
@@ -1592,6 +1673,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
                              for row in json.loads(before["functions.json"])}
                 ordinary = {name for name, impl in declared.items() if "builtin__" not in functions[impl]}
                 assert not ordinary, ordinary
+                assert "builtin.next" not in declared, declared
+                builtin_catalog = imported
                 continue
 
             reachable_builtin = {name for name, symbol in builtin_symbols.items()
@@ -1625,6 +1708,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 continue
 
             if package == stdlib:
+                run_timing.scenario(check_next, client, builtin_catalog, imported)
                 assert artifact.suffix == ".rlib"
                 # Stdlib carries real LLMLang sources: its rlib compiles
                 # the io wrappers and reaches builtin helpers, unlike the

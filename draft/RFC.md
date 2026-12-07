@@ -1132,6 +1132,14 @@ For `MutIterator<T>`, the same postcondition observes `next` events,
 including the terminal event that yields no item. It allows resumed
 iteration after that event and preserves the checked index increment.
 
+The `first_iterator_event(value)` postcondition for `MutIterator<T>`
+and `Option<T>` requires exactly one advance of the borrowed iterator.
+The result is `Some` containing the item from that advance or `None`
+when it yields no item. Both branches retain the iterator state from
+the advance. The checker derives the branches from a `for` loop over
+the exclusive iterator, including the empty event and the yield branch's
+return before another advance.
+
 A source operation call selects an exact interface revision and binding
 for the target. Resolve the implementation and required contract before
 specialization. Match primitive wrappers, provided contracts and

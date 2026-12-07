@@ -37,6 +37,29 @@ POSITION_ITER_BODY = """{
 }"""
 
 
+NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
+NEXT_BODY = """{
+    for item in value {
+        return Some(item);
+    }
+    None
+}"""
+
+
+def next_declarations(body=NEXT_BODY):
+    contract = {"local": "next_contract"}
+    return [
+        {"op": "put_contract", "id": "next_contract", "rules": [
+            {"kind": "ensures", "predicate": "first_iterator_event(value)"},
+        ]},
+        {"op": "put_function", "id": "next", "signature": NEXT_SIGNATURE,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "next_api", "name": "stdlib.next", "public_contract": contract},
+        {"op": "bind", "interface": {"local": "next_api"}, "implementation": {"local": "next"},
+         "expected_implementation": None},
+    ]
+
+
 def position_declarations(body=POSITION_BODY, iterator_body=POSITION_ITER_BODY):
     contract = {"local": "position_contract"}
     declarations = [
@@ -329,6 +352,7 @@ def operations():
          "expected_structure": None, **TARGET},
         *value_declarations(),
         *position_declarations(),
+        *next_declarations(),
     ]
     for name, body in bodies().items():
         interface = f"{name}_interface"
