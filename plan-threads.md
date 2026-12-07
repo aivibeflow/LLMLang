@@ -297,6 +297,13 @@ The single-worker local executor test records a pending sleep, a peer
 poll while that timer is armed, and the peer's completion after
 cancellation. A guard around each poll checks that the intervals do
 not overlap.
+The [source fixture](draft/build/server/tests/serialized_executor_target.py)
+drives the local scheduler from an ordinary LLMLang entry point. Its two
+tasks record a six-event trace and check the owner of each marked
+interval. The peer runs while the sleeper is pending on a long timer
+and observes cancellation cleanup. A separate run checks the sleeper's
+normal resumption after a short timer. Both tasks compare Linux thread
+IDs with the driver across their observed intervals.
 
 The local native runtime has a one-slot `I64` channel with a single
 sender and receiver. A blocked send retains its input until the slot
@@ -364,6 +371,16 @@ whose predicate still requires waiting, passes the notification to the
 next listener registered before that notification. The notification
 expires when no such listeners remain. New listeners never receive an
 earlier notification. A ready listener consumes once under the guard.
+
+The [local semaphore publisher](draft/build/server/local_semaphore_package.py)
+implements bounded permits and close in LLMLang over the hosted condition.
+The [MCP fixture](draft/build/server/tests/local_semaphore_target.py)
+publishes and imports the package, then cancels an acquirer while queued
+and after notification but before claiming. Another local task takes
+exactly one permit in each case. Without cancellation, the original
+waiter takes it. The fixture also checks closure with a pending acquirer,
+the permit limit, and rejection of a semaphore borrow in a movable task.
+The package uses one local executor's condition handle.
 
 ## T14. Implement movable stackful fibers on the initial target
 

@@ -2202,6 +2202,12 @@ def exercise(executable, root):
     from local_tasks_target import check_local_tasks
     run_timing.scenario(check_local_tasks, executable, root)
 
+    from local_semaphore_target import check_local_semaphore
+    run_timing.scenario(check_local_semaphore, executable, root)
+
+    from serialized_executor_target import check_serialized_executor
+    run_timing.scenario(check_serialized_executor, executable, root)
+
     from pinned_fiber_target import check_pinned_fiber
     run_timing.scenario(check_pinned_fiber, executable, root)
 
