@@ -179,6 +179,16 @@ impl ComparisonCondition {
 }
 
 impl Expression {
+    fn is_narrow_value(&self) -> bool {
+        match self {
+            Self::Read { .. } => true,
+            Self::Arithmetic { op: Arithmetic::Add, left, right } => {
+                matches!(left.as_ref(), Self::Read { .. }) && matches!(right.as_ref(), Self::Read { .. })
+            }
+            _ => false,
+        }
+    }
+
     fn evaluate(
         &self,
         observations: &[(&str, u64)],
@@ -238,6 +248,16 @@ pub(super) struct Execution {
 
 fn i64_cell_bits() -> u8 {
     64
+}
+
+impl Execution {
+    fn encode_cell(&self, value: i64) -> u64 {
+        if self.cell_bits == 32 {
+            u64::from(value as u32)
+        } else {
+            value as u64
+        }
+    }
 }
 
 #[derive(Clone, Serialize)]
@@ -339,21 +359,15 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
     let unsigned = execution.cell_unsigned;
     if narrow_cells {
         let valid_result = match &execution.result {
-            Expression::Read { .. } => true,
-            Expression::Arithmetic {
-                op: Arithmetic::Add,
-                left,
-                right,
-            } => {
-                matches!(left.as_ref(), Expression::Read { .. })
-                    && matches!(right.as_ref(), Expression::Read { .. })
+            Expression::Select { then, otherwise, .. } => {
+                then.is_narrow_value() && otherwise.is_narrow_value()
             }
-            _ => false,
+            value => value.is_narrow_value(),
         };
         if !valid_result {
             let cell_type = if unsigned { "U32" } else { "I32" };
             return Err(format!(
-                "{cell_type} profile requires a widened read or the sum of two widened reads"
+                "{cell_type} result requires a widened read or sum of two widened reads, with optional comparison selection"
             ));
         }
     }
@@ -394,42 +408,32 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
             if op.name.is_empty() || op.name.starts_with("init:") || !names.insert(&op.name) {
                 return Err("event names must be distinct and cannot use the init: prefix".into());
             }
-            if unsigned {
+            if narrow_cells {
+                let cell_type = if unsigned { "U32" } else { "I32" };
+                let fits = |value| {
+                    if unsigned { u32::try_from(value).is_ok() } else { i32::try_from(value).is_ok() }
+                };
                 match &op.kind {
                     Access::Load | Access::Fence => {}
                     Access::Store {
                         value: StoreOperand::Literal(value),
                     } => {
-                        if u32::try_from(*value).is_err() {
-                            return Err(format!("U32 store literal out of range: {}", op.name));
+                        if !fits(*value) {
+                            return Err(format!("{cell_type} store literal out of range: {}", op.name));
                         }
                     }
                     Access::FetchAdd { value } => {
-                        if u32::try_from(*value).is_err() {
-                            return Err(format!("U32 fetch-add delta out of range: {}", op.name));
+                        if !fits(*value) {
+                            return Err(format!("{cell_type} fetch-add delta out of range: {}", op.name));
+                        }
+                    }
+                    Access::CompareExchange(comparison) => {
+                        if !fits(comparison.expected) || !fits(comparison.desired) {
+                            return Err(format!("{cell_type} comparison operand out of range: {}", op.name));
                         }
                     }
                     _ => {
-                        return Err("U32 profile admits only named loads, literal stores, literal fetch-add, and fences".into());
-                    }
-                }
-            } else if narrow_cells {
-                match &op.kind {
-                    Access::Load => {}
-                    Access::Store {
-                        value: StoreOperand::Literal(value),
-                    } => {
-                        if i32::try_from(*value).is_err() {
-                            return Err(format!("I32 store literal out of range: {}", op.name));
-                        }
-                    }
-                    Access::FetchAdd { value } => {
-                        if i32::try_from(*value).is_err() {
-                            return Err(format!("I32 fetch-add delta out of range: {}", op.name));
-                        }
-                    }
-                    _ => {
-                        return Err("I32 profile admits only named loads, literal stores, and literal fetch-add".into())
+                        return Err(format!("{cell_type} profile requires literal operands for stores, fetch-add, and compare-exchange"));
                     }
                 }
             }
@@ -566,13 +570,7 @@ impl Explorer<'_> {
         let value = match &self.events[write].access {
             Access::Store {
                 value: StoreOperand::Literal(value),
-            } => {
-                if self.execution.cell_bits == 32 {
-                    *value as u32 as u64
-                } else {
-                    *value as u64
-                }
-            }
+            } => self.execution.encode_cell(*value),
             Access::ComputedStore { read, arithmetic } => {
                 let source_value =
                     self.write_value(source_by_read[*read], source_by_read, writes, pending)?;
@@ -591,7 +589,7 @@ impl Explorer<'_> {
                 // Equality with the observed value justifies the existence
                 // of this write, even though its value is a literal.
                 self.write_value(source_by_read[write], source_by_read, writes, pending)?;
-                comparison.desired as u64
+                self.execution.encode_cell(comparison.desired)
             }
             _ => unreachable!("modification order contains only validated writes"),
         };
@@ -760,7 +758,7 @@ impl Explorer<'_> {
         }
         for &(id, comparison) in &self.comparisons {
             let old = writes[source_by_read[id]].expect("comparison source has a value");
-            let equal = old == comparison.expected as u64;
+            let equal = old == self.execution.encode_cell(comparison.expected);
             let succeeded = self.successes & (1 << id) != 0;
             if succeeded && !equal || !succeeded && equal && !comparison.weak {
                 return Ok(());
@@ -1029,7 +1027,7 @@ mod tests {
         );
         fixture["result"]["right"] = json!({"constant": 1});
         assert!(matches!(outcomes(&execution(fixture)), Err(reason) if
-            reason == "I32 profile requires a widened read or the sum of two widened reads"));
+            reason == "I32 result requires a widened read or sum of two widened reads, with optional comparison selection"));
     }
 
     #[test]

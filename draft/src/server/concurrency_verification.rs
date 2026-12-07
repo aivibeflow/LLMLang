@@ -148,44 +148,53 @@ fn comparison_condition(
     Some(json!({"comparison": event}))
 }
 
+fn scalar_read(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
+    let value = match expression {
+        Expr::Paren(wrapped) => return scalar_read(&wrapped.expr, bindings),
+        Expr::Path(_) => bindings.get(&name(expression)?)?.clone(),
+        Expr::Field(_) => comparison_projection(expression, bindings)?,
+        _ => return None,
+    };
+    let ThreadBinding::Read(event) = value else {
+        return None;
+    };
+    Some(json!({"read": event}))
+}
+
+fn comparison_result(
+    branch: &syn::ExprIf,
+    bindings: &BTreeMap<String, ThreadBinding>,
+    lower: impl Fn(&Expr, &BTreeMap<String, ThreadBinding>) -> Option<Value>,
+) -> Option<Value> {
+    // Both arms describe values in an already extracted execution.
+    let [Stmt::Expr(then_value, None)] = branch.then_branch.stmts.as_slice() else {
+        return None;
+    };
+    let (_, alternate) = branch.else_branch.as_ref()?;
+    let Expr::Block(alternate) = alternate.as_ref() else {
+        return None;
+    };
+    let [Stmt::Expr(else_value, None)] = alternate.block.stmts.as_slice() else {
+        return None;
+    };
+    if alternate.label.is_some() {
+        return None;
+    }
+    Some(json!({
+        "condition": comparison_condition(&branch.cond, bindings)?,
+        "then": lower(then_value, bindings)?,
+        "else": lower(else_value, bindings)?,
+    }))
+}
+
 fn result_expr(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
     if let Some(value) = integer(expression) {
         return Some(json!({"constant": value}));
     }
     match expression {
-        Expr::Path(_) | Expr::Field(_) => {
-            let value = if matches!(expression, Expr::Path(_)) {
-                bindings.get(&name(expression)?)?.clone()
-            } else {
-                comparison_projection(expression, bindings)?
-            };
-            let ThreadBinding::Read(event) = value else {
-                return None;
-            };
-            Some(json!({"read": event}))
-        }
+        Expr::Path(_) | Expr::Field(_) => scalar_read(expression, bindings),
         Expr::Paren(wrapped) => result_expr(&wrapped.expr, bindings),
-        Expr::If(branch) => {
-            // Both result arms describe values in an already extracted execution.
-            let [Stmt::Expr(then_value, None)] = branch.then_branch.stmts.as_slice() else {
-                return None;
-            };
-            let (_, alternate) = branch.else_branch.as_ref()?;
-            let Expr::Block(alternate) = alternate.as_ref() else {
-                return None;
-            };
-            let [Stmt::Expr(else_value, None)] = alternate.block.stmts.as_slice() else {
-                return None;
-            };
-            if alternate.label.is_some() {
-                return None;
-            }
-            Some(json!({
-                "condition": comparison_condition(&branch.cond, bindings)?,
-                "then": result_expr(then_value, bindings)?,
-                "else": result_expr(else_value, bindings)?,
-            }))
-        }
+        Expr::If(branch) => comparison_result(branch, bindings, result_expr),
         Expr::Binary(binary) => {
             let op = match binary.op {
                 BinOp::Add(_) => "add",
@@ -260,21 +269,41 @@ fn compare_exchange(
     name: &str,
     cells: &BTreeMap<String, i64>,
     required: &mut BTreeSet<&'static str>,
+    narrow: Option<NarrowCell>,
 ) -> Option<Value> {
-    let (primitive, call, weak) = [
-        ("builtin__atomic_compare_exchange_i64", false),
-        ("builtin__atomic_compare_exchange_weak_i64", true),
-    ]
-    .into_iter()
-    .find_map(|(primitive, weak)| {
-        builtin(expression, primitive.strip_prefix("builtin__")?)
-            .map(|call| (primitive, call, weak))
-    })?;
+    let (strong, weak, suffix) = match narrow {
+        None => (
+            "builtin__atomic_compare_exchange_i64",
+            "builtin__atomic_compare_exchange_weak_i64",
+            "i64",
+        ),
+        Some(NarrowCell::I32) => (
+            "builtin__atomic_compare_exchange_i32",
+            "builtin__atomic_compare_exchange_weak_i32",
+            "i32",
+        ),
+        Some(NarrowCell::U32) => (
+            "builtin__atomic_compare_exchange_u32",
+            "builtin__atomic_compare_exchange_weak_u32",
+            "u32",
+        ),
+    };
+    let (primitive, call, weak) = [(strong, false), (weak, true)]
+        .into_iter()
+        .find_map(|(primitive, weak)| {
+            builtin(expression, primitive.strip_prefix("builtin__")?)
+                .map(|call| (primitive, call, weak))
+        })?;
     let [target, expected, desired, success, failure] =
         call.args.iter().collect::<Vec<_>>().try_into().ok()?;
+    let expected = integer_with_suffix(expected, suffix)?;
+    let desired = integer_with_suffix(desired, suffix)?;
+    if narrow.is_some_and(|cell| !cell.accepts(expected) || !cell.accepts(desired)) {
+        return None;
+    }
     let event = json!({
         "kind": "compare_exchange", "name": name, "location": location(target, cells)?,
-        "expected": integer(expected)?, "desired": integer(desired)?,
+        "expected": expected, "desired": desired,
         "success": order(success)?, "failure": order(failure)?, "weak": weak,
     });
     required.insert(primitive);
@@ -300,7 +329,7 @@ fn thread_events(
                 continue;
             }
             let name = format!("{thread}:{binding}");
-            if let Some(event) = compare_exchange(initializer, &name, cells, required) {
+            if let Some(event) = compare_exchange(initializer, &name, cells, required, None) {
                 bindings.insert(binding, ThreadBinding::Comparison(name));
                 event
             } else if let Some(call) = builtin(initializer, "atomic_fetch_add_i64") {
@@ -329,7 +358,8 @@ fn thread_events(
                 fetch_add(event_name, call, cells)?
             } else if let Some(call) = builtin(expression, "atomic_fence") {
                 fence(call, event_name, required)?
-            } else if let Some(event) = compare_exchange(expression, &event_name, cells, required) {
+            } else if let Some(event) = compare_exchange(expression, &event_name, cells, required, None)
+            {
                 event
             } else {
                 let call = builtin(expression, "atomic_store_i64")?;
@@ -423,9 +453,21 @@ fn thread_narrow(
             if cells.contains_key(&binding) || bindings.contains_key(&binding) {
                 return None;
             }
+            if let Some(projection) = comparison_projection(initializer, bindings) {
+                bindings.insert(binding, projection);
+                continue;
+            }
             let event_name = format!("{thread}:{binding}");
-            bindings.insert(binding, ThreadBinding::Read(event_name.clone()));
-            if let Some(call) = builtin(initializer, fetch_add) {
+            let comparison = compare_exchange(initializer, &event_name, cells, required, Some(cell));
+            let binding_value = if comparison.is_some() {
+                ThreadBinding::Comparison(event_name.clone())
+            } else {
+                ThreadBinding::Read(event_name.clone())
+            };
+            bindings.insert(binding, binding_value);
+            if let Some(event) = comparison {
+                event
+            } else if let Some(call) = builtin(initializer, fetch_add) {
                 let [target, delta, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
                 let ordering = order(ordering)?;
                 let delta = integer_with_suffix(delta, suffix)?;
@@ -451,8 +493,11 @@ fn thread_narrow(
                 return None;
             };
             let event_name = format!("{thread}:{index}");
-            if let (NarrowCell::U32, Some(call)) = (cell, builtin(expression, "atomic_fence")) {
+            if let Some(call) = builtin(expression, "atomic_fence") {
                 fence(call, event_name, required)?
+            } else if let Some(event) = compare_exchange(expression, &event_name, cells, required, Some(cell))
+            {
+                event
             } else {
                 let call = builtin(expression, store)?;
                 let [target, value, ordering] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
@@ -487,21 +532,26 @@ fn widened_read(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -
     if target.qself.is_some() || !target.path.is_ident("I64") {
         return None;
     }
-    let ThreadBinding::Read(read) = bindings.get(&name(&cast.expr)?)? else {
-        return None;
-    };
-    Some(json!({"read": read}))
+    scalar_read(&cast.expr, bindings)
 }
 
-fn narrow_result(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
+fn narrow_value(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
     match expression {
-        Expr::Paren(wrapped) => narrow_result(&wrapped.expr, bindings),
+        Expr::Paren(wrapped) => narrow_value(&wrapped.expr, bindings),
         Expr::Binary(binary) if matches!(binary.op, BinOp::Add(_)) => Some(json!({
             "op": "add",
             "left": widened_read(&binary.left, bindings)?,
             "right": widened_read(&binary.right, bindings)?,
         })),
         _ => widened_read(expression, bindings),
+    }
+}
+
+fn narrow_result(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) -> Option<Value> {
+    match expression {
+        Expr::Paren(wrapped) => narrow_result(&wrapped.expr, bindings),
+        Expr::If(branch) => comparison_result(branch, bindings, narrow_value),
+        _ => narrow_value(expression, bindings),
     }
 }
 
