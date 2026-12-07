@@ -104,6 +104,8 @@ def check_exact_layouts(executable, root):
                     word: word,
                 }
             }""", plain),
+            *exported("make_wire_header", "() -> Structure<exact_wire.Header>",
+                      "{ record::exact_wire::Header { port: 0x1234u16, tag: 7u8 } }", plain),
             *exported("read", f"(packet: {shared}) -> U16", "{ packet.header.port }", plain),
             *exported("store", f"(packet: {exclusive}, port: U16) -> Unit", "{ packet.header.port = port; }", plain),
             *exported("constant_port", "() -> U16", """{
@@ -144,7 +146,8 @@ def check_exact_layouts(executable, root):
         assert verified["report"]["ok"], verified
         committed = client.call("commit_workspace", scope(authored))
         check_transitive_conflict(client, committed, ids, shared, host)
-        caller = check_dependency_calls(client, committed, ids, host)
+        caller, caller_ids = check_dependency_calls(client, committed, ids, host)
+        versioned = check_versioned_layouts(client, caller, caller_ids, committed, ids)
 
     source = root / "exact-layout.c"
     source.write_text(r'''
@@ -205,6 +208,8 @@ static void check_sockaddr_in(void)
 int main(void)
 {
     check_sockaddr_in();
+    struct WIRE_HEADER header = llmlang_c_exact_make_wire_header();
+    assert(*(const unsigned char *)&header == 0x12);
     struct ADDRESS packet = llmlang_c_exact_make(0x1234, 7, UINT64_C(0x1122334455667788));
     unsigned char *bytes = (unsigned char *)&packet;
     const unsigned char word[] = {0x88, 0x77, 0x66, 0x55, 0x44, 0x33, 0x22, 0x11};
@@ -228,11 +233,9 @@ int main(void)
         assert snapshot == committed["snapshot_id"], imported
         imported_caller = client.call("import_package", {"path": caller["package_path"]})
         assert imported_caller["snapshot_id"] == caller["snapshot_id"], imported_caller
-        uri = f"llmlang://snapshot/{snapshot}/object"
-        function = read_object(client, f'{uri}/functions/{ids["store"]}')
-        signature = function["row"]["function_signature_hash"]
-        pins = read_object(client, f"{uri}/function_signatures/{signature}")["outgoing"]
-        assert any(pin["uri"] == f'{uri}/structure_types/{ids["address_type"]}' for pin in pins), pins
+        assert_signature_type(client, snapshot, ids["store"], ids["address_type"])
+        assert_signature_type(client, snapshot, ids["make_wire_header"], ids["header_type"])
+        check_versioned_layout_artifacts(client, root, *versioned)
         for optimize in (False, True):
             level = 3 if optimize else 0
             build = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64",
@@ -241,6 +244,7 @@ int main(void)
             with step("compiler", f"independent exact-layout C O{level}"):
                 subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
                                 "-include", build["header"], f'-DADDRESS=llmlang_record_{ids["address_type"]}',
+                                f'-DWIRE_HEADER=llmlang_record_{ids["header_type"]}',
                                 f'-DSOCKET_ADDRESS=llmlang_record_{ids["sockaddr_type"]}',
                                 f'-DIPV4_ADDRESS=llmlang_record_{ids["ipv4_type"]}',
                                 source, build["artifact"], "-o", binary], check=True, timeout=30)
@@ -276,7 +280,7 @@ def check_dependency_calls(client, wire, ids, host):
     )), conflict
     checked = client.call("verify_workspace", scope(edited))
     assert checked["report"]["ok"], checked
-    return client.call("commit_workspace", scope(edited))
+    return client.call("commit_workspace", scope(edited)), edited["identities"]
 
 
 def run_dependency_call(client, snapshot, root, level, optimize):
@@ -322,3 +326,100 @@ def check_transitive_conflict(client, wire, ids, shared, host):
     )), conflict
     committed = client.call("commit_workspace", scope(selected))
     assert committed["version"] == "1", committed
+
+
+def check_versioned_layouts(client, left, left_ids, wire, wire_ids):
+    def author(name, version, operations):
+        workspace = client.call("create_package", {"name": name, "language_version": EDITION})
+        return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
+            {"op": "set_version", "version": version, "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            *operations,
+        ]))
+
+    def depend(name, package):
+        return {"op": "pin_dependency", "name": name, "version": package["version"], "expected_version": None}
+
+    def call_into(ids, name):
+        return f'call("{ids[name]}", "{ids["plain"]}")'
+
+    plain = local("plain")
+    native = author("exact_wire", "2", [
+        structure("header", "Header", [{"name": "port", "type": "U16"}, {"name": "tag", "type": "U8"}]),
+        layout("host_header", "header", []),
+        *select_type("header_type", "Header", "host_header"),
+        *exported("make_native", "() -> Structure<exact_wire.Header>",
+                  "{ record::exact_wire::Header { port: 0x1234u16, tag: 7u8 } }", plain),
+        *exported("native_port", "() -> U16",
+                  "{ let header = record::exact_wire::Header { port: 0x1234u16, tag: 7u8 }; header.port }",
+                  plain, c_symbol=False),
+    ])
+    native_ids = native["identities"]
+    assert native_ids["header"] == wire_ids["header"]
+    assert native_ids["host_header"] != wire_ids["wire_header"]
+    assert native_ids["header_type"] != wire_ids["header_type"]
+    native_package = client.call("commit_workspace", scope(native))
+
+    def intermediate(name, dependency, ids, leaf):
+        edited = author(name, "1", [
+            depend("exact_wire", dependency),
+            *exported("forward", "() -> U16", "{ let port = " + call_into(ids, leaf) + "; port }",
+                      plain, owner=name, c_symbol=False),
+        ])
+        return client.call("commit_workspace", scope(edited)), edited["identities"]
+
+    matching, matching_ids = intermediate("wire_same", wire, wire_ids, "constant_port")
+    different, different_ids = intermediate("wire_other", native_package, native_ids, "native_port")
+    both = author("wire_diamond", "1", [
+        depend("wire_caller", left), depend("wire_same", matching),
+        *exported("both_ports", "() -> U16",
+                  "{ " + call_into(left_ids, "get_port") + "; " + call_into(matching_ids, "forward") + " }",
+                  plain, owner="wire_diamond"),
+    ])
+    error = client.call("apply_change_set", apply_request(both["workspace_id"], both["revision"], "diamond-conflict", [
+        depend("wire_other", different),
+        *exported("other_port", "() -> U16", "{ " + call_into(different_ids, "forward") + " }",
+                  both["identities"]["plain"], owner="wire_diamond"),
+    ]), succeeds=False)
+    assert all(text in error["message"] for text in (
+        "conflicting layouts", native_ids["host_header"], wire_ids["wire_header"],
+        "other_port -> wire_other.forward -> exact_wire.native_port -> body", "both_ports",
+    )), error
+    diamond = client.call("commit_workspace", scope(both))
+    return native_package, native_ids, matching, diamond
+
+
+def check_versioned_layout_artifacts(client, root, native_package, native_ids, matching, diamond):
+    def import_snapshot(package):
+        imported = client.call("import_package", {"path": package["package_path"]})
+        assert imported["snapshot_id"] == package["snapshot_id"], imported
+        return imported["snapshot_id"]
+
+    native = import_snapshot(native_package)
+    import_snapshot(matching)
+    combined = import_snapshot(diamond)
+    assert_signature_type(client, native, native_ids["make_native"], native_ids["header_type"])
+    for snapshot, name, statement in (
+        (native, "native-header", "assert(*(const unsigned char *)&header == 0x34);"),
+        (combined, "diamond-layout", "assert(llmlang_c_exact_both_ports() == 0x1234);"),
+    ):
+        build = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64",
+                                              "artifact_kind": "c_shared", "optimize": True})
+        source = root / f"{name}.c"
+        setup = (f'struct llmlang_record_{native_ids["header_type"]} header = llmlang_c_exact_make_native();'
+                 if snapshot == native else "")
+        source.write_text(f"#include <assert.h>\nint main(void) {{ {setup} {statement} }}\n", encoding="utf-8")
+        binary = root / name
+        with step("compiler", f"independent {name} C O3"):
+            subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-O3",
+                            "-include", build["header"], source, build["artifact"], "-o", binary],
+                           check=True, timeout=30)
+        with step("process", f"independent {name} C O3"):
+            subprocess.run([binary], check=True, timeout=10)
+
+
+def assert_signature_type(client, snapshot, function_hash, type_hash):
+    uri = f"llmlang://snapshot/{snapshot}/object"
+    function = read_object(client, f"{uri}/functions/{function_hash}")["row"]
+    pins = read_object(client, f'{uri}/function_signatures/{function["function_signature_hash"]}')["outgoing"]
+    assert any(pin["uri"] == f"{uri}/structure_types/{type_hash}" for pin in pins), pins
