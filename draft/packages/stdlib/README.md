@@ -12,13 +12,16 @@ platform.
 - `stdlib::ok` consumes a result and returns its success value as an option.
 - `stdlib::and_then` invokes its callback once on `Some` and skips it on `None`.
 
-## Synchronous file I/O
+## Synchronous file and standard-stream I/O
 
 Call `stdlib::io::open`, `read`, `write`, `seek`, `close`,
-`read_exact`, and `write_all` through the `stdlib::io` namespace. The
+`read_exact`, `write_all`, `stdin`, and `stdout` through the `stdlib::io` namespace. The
 [public contract](../../RFC.md#synchronous-file-io) covers access modes,
 progress, EOF, seek, and portable errors.
 The compound operations report the completed prefix when a transfer fails.
+`stdin()` and `stdout()` return owned duplicates of the inherited descriptors.
+Pass them to `read` or `write` when the process uses redirected pipes.
+Closing a duplicate preserves the corresponding process descriptor.
 
 `stdlib.File` is a target-selected move-only record. A successful kernel
 open yields the resource needed to construct it. Moving it transfers
@@ -34,7 +37,7 @@ Construct options with `record::stdlib::OpenOptions { ... }`.
 
 ### Available backend
 
-Version `0.9.3` includes the synchronous regular-file backend for hosted
+Version `0.9.4` includes the synchronous file and standard-stream backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the

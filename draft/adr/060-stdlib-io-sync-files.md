@@ -18,7 +18,7 @@ POSIX compatibility callers need the native return and error conventions.
 ## Decision
 
 `stdlib.io` is the LLMLang standard-library namespace for synchronous byte
-I/O on regular files. Calls can block the calling thread. The first target
+I/O on regular files and inherited standard streams. Calls can block the calling thread. The first target
 profile is hosted Linux x86-64. The POSIX compatibility interface has its own
 contracts for numeric descriptors, flags, return values, and `errno`.
 `stdlib.io` exposes typed results and owned handles. Public standard-library
@@ -36,6 +36,8 @@ canonical SPG signature encoding to the relevant language components.
 | Name | Signature |
 | --- | --- |
 | `open` | `open(path: &Path, options: OpenOptions) -> Result<File, IoError>` |
+| `stdin` | `stdin() -> Result<File, IoError>` |
+| `stdout` | `stdout() -> Result<File, IoError>` |
 | `read` | `read(file: &mut File, dst: &mut [U8]) -> Result<ReadOutcome, IoError>` |
 | `write` | `write(file: &mut File, src: &[U8]) -> Result<U64, IoError>` |
 | `seek` | `seek(file: &mut File, from: SeekFrom) -> Result<U64, IoError>` |
@@ -46,7 +48,7 @@ canonical SPG signature encoding to the relevant language components.
 | Type | Definition |
 | --- | --- |
 | `Path` | A path in the target's native representation. The initial Linux profile accepts byte paths, with no embedded NUL. |
-| `File` | Opaque, noncopyable owner of one live file handle. Opening creates the owner. Borrowing uses the handle without transferring ownership. Closing consumes the owner. |
+| `File` | Opaque, noncopyable owner of one regular-file or standard-stream handle. Borrowing uses the handle without transferring ownership. Closing consumes the owner. |
 | `OpenOptions` | Required fields `access: FileAccess`, `creation: FileCreation`, `truncate: Bool`, and `append: Bool`. |
 | `FileAccess` | `ReadOnly`, `WriteOnly`, or `ReadWrite`. |
 | `FileCreation` | `OpenExisting`, `OpenOrCreate`, or `CreateNew`. |
@@ -58,6 +60,7 @@ canonical SPG signature encoding to the relevant language components.
 ### Opening, seeking, and ownership
 
 - `open` uses normal target path resolution, including the process working directory for a relative path. `OpenExisting` requires an existing entry. `OpenOrCreate` may create a missing entry. `CreateNew` atomically requires a new entry and fails if the name exists. Creation, truncation, and append require writable access. Invalid path representations or option combinations return `InvalidInput`. A successful open yields a regular-file handle with offset zero. Truncation sets the file length to zero during open. In append mode, the operating system selects the end of the file for each underlying write, including each step of `write_all`. New files follow target permission rules. The initial Linux profile requests mode `0666` subject to the process umask and filesystem policy and opens with close-on-exec.
+- `stdin()` and `stdout()` return owned handles for the inherited input and output streams, including pipe redirections. They permit reads and writes, respectively. The Linux backend duplicates descriptor 0 or 1 with `fcntl(F_DUPFD_CLOEXEC, 3)`. The duplicate shares the underlying open file description and its status flags. Closing or dropping the handle closes the duplicate. A missing inherited descriptor returns `InvalidAccess`. A pipe is not seekable, so `seek` returns `Unsupported`. A write to a pipe with no readers follows the process's `SIGPIPE` policy.
 - `seek` sets the current offset from the requested origin and returns the resulting absolute offset. It allows positions past EOF when the target supports them. It does not extend the file. A negative resulting position or an offset outside the target's representable range returns `InvalidInput`.
 - `close` consumes the owner on every outcome. The Linux backend makes a single close attempt. A failed close supplies the error and the descriptor number cannot be retried through this interface. The exclusive borrow restricts access through one `File` value. Other handles or processes can still change the underlying file.
 
@@ -111,8 +114,7 @@ operation. Both close outcomes leave the caller without the handle.
 
 Use `stdlib.io.write` to report the byte count from one write and
 `stdlib.io.write_all` to write the entire source slice or report a failure
-with its completed prefix length. Both operations borrow an owned regular
-file.
+with its completed prefix length. Both operations borrow an owned writable handle.
 
 ## Implementation and validation
 

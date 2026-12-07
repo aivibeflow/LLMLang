@@ -29,7 +29,37 @@ fn transfer(result: Result<(), TransferError>) -> Result<(), (IoError, u64)> {
     result.map_err(|error| (error.cause, error.transferred))
 }
 
+#[cfg(llmlang_uninstrumented_syscalls)]
+fn check_stdio() {
+    let mut input = stdin().unwrap();
+    let mut output = stdout().unwrap();
+    let mut buffer = [0u8; 127];
+    assert_eq!(read(&mut output, &mut buffer), Err(InvalidAccess));
+    assert_eq!(write(&mut input, b"x"), Err(InvalidAccess));
+    assert_eq!(seek(&mut input, SeekFrom::Current(0)), Err(Unsupported));
+    loop {
+        match read(&mut input, &mut buffer).unwrap() {
+            Bytes(count) => {
+                let bytes = &buffer[..count as usize];
+                let written = write(&mut output, bytes).unwrap() as usize;
+                assert_eq!(transfer(write_all(&mut output, &bytes[written..])), Ok(()));
+            }
+            Eof => break,
+            EmptyRequest => panic!("nonempty read returned EmptyRequest"),
+        }
+    }
+    assert_eq!(close(input), Ok(()));
+    assert_eq!(close(output), Ok(()));
+    assert!(stdin().is_ok());
+    assert!(stdout().is_ok());
+}
+
 fn main() {
+    #[cfg(llmlang_uninstrumented_syscalls)]
+    if std::env::args().nth(1).as_deref() == Some("--stdio") {
+        check_stdio();
+        return;
+    }
     let path = b"data-\xff";
     #[cfg(not(llmlang_uninstrumented_syscalls))]
     let c_path = b"data-\xff\0";

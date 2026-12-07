@@ -5,7 +5,7 @@ in LLMLang `2.5.8.1.1`.
 The program body is stored as `canonicalBody` in [functions.json](functions.json).
 The package exports `main(args: LaunchArgs) -> ExitStatus` and pins
 `builtin` version `0.4.0` for writing the report and diagnostics.
-It uses `stdlib` version `0.9.3` for input validation and option handling.
+It uses `stdlib` version `0.9.4` for input validation and option handling.
 
 ## Build and run
 

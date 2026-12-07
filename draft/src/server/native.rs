@@ -894,8 +894,9 @@ impl VisitMut for SourceCalls<'_> {
                             return;
                         }
                         visit_mut::visit_expr_struct_mut(self, record);
-                        self.resource_boundaries.insert("linux::syscalls::openat".into(), operation);
-                        self.resource_boundaries.insert("syscalls::openat".into(), operation);
+                        let source = Operation::acquisition_source(&call.args[1])
+                            .expect("validated resource acquisition");
+                        self.resource_boundaries.insert(source, operation);
                         self.visit_expr_mut(&mut call.args[1]);
                     }
                     Operation::Get => self.visit_expr_mut(&mut call.args[0]),
@@ -1493,7 +1494,7 @@ fn resolve_source(
             }
             let (primitive, _) = syscall_target(namespace, package, callee, bindings, target)?;
             super::syscall_contracts::resource_boundary(
-                &bindings.syscall_contracts, package, callee, target, &primitive, *operation,
+                &bindings.syscall_contracts, package, callee, target, &primitive, name, *operation,
             )?;
         }
         let signature = package.function_signature(callee).map_err(validation)?;
@@ -3212,6 +3213,19 @@ mod tests {
             ))
             .unwrap();
             Operation::Acquire.validate(&acquire).unwrap();
+        }
+        for (arguments, accepted) in [
+            ("0u32, 1030u32, 3u64", true),
+            ("1u32, 1030u32, 3u64", true),
+            ("2u32, 1030u32, 3u64", false),
+            ("0u32, 0u32, 3u64", false),
+            ("0u32, 1030u32, 0u64", false),
+            ("fd, 1030u32, 3u64", false),
+        ] {
+            let acquire = syn::parse_str::<syn::ExprCall>(&format!(
+                "resource::acquire(Record {{ data: 0 }}, unsafe {{ syscalls::fcntl({arguments}) }})"
+            )).unwrap();
+            assert_eq!(Operation::Acquire.validate(&acquire).is_ok(), accepted, "{arguments}");
         }
         for close in ["linux::syscalls::close", "syscalls::close"] {
             let release = syn::parse_str::<syn::ExprCall>(&format!(

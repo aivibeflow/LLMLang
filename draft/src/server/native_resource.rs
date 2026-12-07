@@ -1,7 +1,9 @@
 //! Affine resource contracts at exact native acquisition and release boundaries.
 
 use super::{native, native_record, validation, Package, Result};
-use syn::{Expr, ExprCall, ExprStruct, Pat, Stmt};
+use syn::{Expr, ExprCall, ExprStruct, Lit, Pat, Stmt};
+
+pub(super) const F_DUPFD_CLOEXEC: u32 = 1030;
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Operation {
@@ -17,11 +19,8 @@ impl Operation {
             return Err(validation(format!("resource operation requires {expected} arguments")));
         }
         let valid_arguments = match self {
-            // Both syscall spellings stay valid: "linux::syscalls::*" for
-            // historical bodies and libc test fixtures, "syscalls::*" for the
-            // merged syscall package.
             Self::Acquire => matches!(&call.args[0], Expr::Struct(_))
-                && Self::syscall_expression(&call.args[1], &["linux::syscalls::openat", "syscalls::openat"]).is_some(),
+                && Self::acquisition_source(&call.args[1]).is_some(),
             Self::Get => true,
             Self::Release => match &call.args[1] {
                 Expr::Closure(closure) if closure.inputs.len() == 1 => {
@@ -40,10 +39,37 @@ impl Operation {
         };
         if !valid_arguments {
             return Err(validation(
-                "resource acquisition requires a record and direct unsafe openat. Resource release requires a closure that directly closes its only parameter",
+                "resource acquisition requires a record and direct unsafe openat or F_DUPFD_CLOEXEC for stdin or stdout. Resource release requires a closure that directly closes its only parameter",
             ));
         }
         Ok(())
+    }
+
+    pub(super) fn acquisition_source(expression: &Expr) -> Option<String> {
+        let names = ["linux::syscalls::openat", "syscalls::openat", "syscalls::fcntl"];
+        let call = Self::syscall_expression(expression, &names)?;
+        let Expr::Path(path) = call.func.as_ref() else { return None };
+        let spelling = native::call_spelling(&path.path);
+        if spelling == "syscalls::fcntl" {
+            let mut args = call.args.iter();
+            match (args.next(), args.next(), args.next(), args.next()) {
+                (Some(fd), Some(command), Some(minimum), None)
+                    if matches!(Self::integer_literal(fd), Some(0 | 1))
+                        && Self::integer_literal(command) == Some(u64::from(F_DUPFD_CLOEXEC))
+                        && Self::integer_literal(minimum) == Some(3) => {}
+                _ => return None,
+            }
+        }
+        Some(spelling)
+    }
+
+    fn integer_literal(expression: &Expr) -> Option<u64> {
+        if let Expr::Lit(literal) = expression {
+            if let Lit::Int(integer) = &literal.lit {
+                return integer.base10_parse().ok();
+            }
+        }
+        None
     }
 
     fn syscall_expression<'a>(expression: &'a Expr, expected: &[&str]) -> Option<&'a ExprCall> {

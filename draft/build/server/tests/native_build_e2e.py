@@ -756,7 +756,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -812,7 +812,7 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
     built = client.call("build_package", {
         "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
     })
-    names = ("open", "read", "write", "seek", "close", "read_exact", "write_all")
+    names = ("open", "stdin", "stdout", "read", "write", "seek", "close", "read_exact", "write_all")
     assert set(built["exports"]) == STDLIB_SOURCE_EXPORTS | {"stdlib.io." + name for name in names}
     exports = {name: built["exports"]["stdlib.io." + name] for name in names}
     source = capture.read_text()
@@ -820,7 +820,7 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
     assert ("pub enum IoError" not in source) == package_enums
     for row in syscall_constants:
         assert f"pub const Constant_{row['constantHash']}" in source, row["name"]
-    for syscall in ("openat", "fstat", "stat", "read", "write", "lseek", "close"):
+    for syscall in ("openat", "fstat", "stat", "fcntl", "read", "write", "lseek", "close"):
         assert f"llmlang_syscall_{syscall}__" in source, syscall
 
     structures = json.loads((package / "structures.json").read_text())
@@ -869,6 +869,10 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
                     "-o", executable], check=True, timeout=40)
     subprocess.run([executable], cwd=work, umask=0o027, preexec_fn=limit_file_size, check=True, timeout=10)
 
+    piped = bytes(range(256)) * 137
+    assert execute(executable, "--stdio", data=piped) == (0, piped)
+    assert execute(executable, "--stdio", data=b"") == (0, b"")
+
     optimized = client.call("build_package", {
         "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "optimize": True,
     })
@@ -882,6 +886,8 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
                     harness, "-o", executable], check=True, timeout=40)
     subprocess.run([executable], cwd=optimized_work, umask=0o027, preexec_fn=limit_file_size,
                    check=True, timeout=10)
+
+    assert execute(executable, "--stdio", data=piped) == (0, piped)
 
     # Recompile the same generated source with only the raw syscall boundary
     # replaced to exercise deterministic kernel outcomes.
@@ -1395,7 +1401,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         run_timing.scenario(check_libm, client, directory, qemu)
-        # Stdlib 0.9.3 resolves its Linux backend through the merged syscalls
+        # Stdlib 0.9.4 resolves its Linux backend through the merged syscalls
         # package, which the import loop below registers right before stdlib.
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
@@ -1493,7 +1499,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
 
             if package == stdlib:
                 assert artifact.suffix == ".rlib"
-                # Stdlib 0.9.3 carries real LLMLang sources: its rlib compiles
+                # Stdlib 0.9.4 carries real LLMLang sources: its rlib compiles
                 # the io wrappers and reaches builtin helpers, unlike the
                 # retired 0.6.4 passthrough archive. The deep generated-source,
                 # fault-injection, and consumer checks run in

@@ -459,7 +459,7 @@ package's language version.
 ### Synchronous file I/O
 
 `stdlib.io` is the LLMLang standard-library namespace for synchronous byte
-I/O on regular files. Calls can block the calling thread. The first target
+I/O on regular files and inherited standard streams. Calls can block the calling thread. The first target
 profile is hosted Linux x86-64. The POSIX compatibility interface has its own
 contracts for numeric descriptors, flags, return values, and `errno`.
 `stdlib.io` exposes typed results and owned handles. Public standard-library
@@ -477,6 +477,8 @@ canonical SPG signature encoding to the relevant language components.
 | Name | Signature |
 | --- | --- |
 | `open` | `open(path: &Path, options: OpenOptions) -> Result<File, IoError>` |
+| `stdin` | `stdin() -> Result<File, IoError>` |
+| `stdout` | `stdout() -> Result<File, IoError>` |
 | `read` | `read(file: &mut File, dst: &mut [U8]) -> Result<ReadOutcome, IoError>` |
 | `write` | `write(file: &mut File, src: &[U8]) -> Result<U64, IoError>` |
 | `seek` | `seek(file: &mut File, from: SeekFrom) -> Result<U64, IoError>` |
@@ -487,7 +489,7 @@ canonical SPG signature encoding to the relevant language components.
 | Type | Definition |
 | --- | --- |
 | `Path` | A path in the target's native representation. The initial Linux profile accepts byte paths, with no embedded NUL. |
-| `File` | Opaque, noncopyable owner of one live file handle. Opening creates the owner. Borrowing uses the handle without transferring ownership. Closing consumes the owner. |
+| `File` | Opaque, noncopyable owner of one regular-file or standard-stream handle. Borrowing uses the handle without transferring ownership. Closing consumes the owner. |
 | `OpenOptions` | Required fields `access: FileAccess`, `creation: FileCreation`, `truncate: Bool`, and `append: Bool`. |
 | `FileAccess` | `ReadOnly`, `WriteOnly`, or `ReadWrite`. |
 | `FileCreation` | `OpenExisting`, `OpenOrCreate`, or `CreateNew`. |
@@ -499,6 +501,7 @@ canonical SPG signature encoding to the relevant language components.
 #### Opening, seeking, and ownership
 
 - `open` uses normal target path resolution, including the process working directory for a relative path. `OpenExisting` requires an existing entry. `OpenOrCreate` may create a missing entry. `CreateNew` atomically requires a new entry and fails if the name exists. Creation, truncation, and append require writable access. Invalid path representations or option combinations return `InvalidInput`. A successful open yields a regular-file handle with offset zero. Truncation sets the file length to zero during open. In append mode, the operating system selects the end of the file for each underlying write, including each step of `write_all`. New files follow target permission rules. The initial Linux profile requests mode `0666` subject to the process umask and filesystem policy and opens with close-on-exec.
+- `stdin()` and `stdout()` return owned handles for the inherited input and output streams, including pipe redirections. They permit reads and writes, respectively. The Linux backend duplicates descriptor 0 or 1 with `fcntl(F_DUPFD_CLOEXEC, 3)`. The duplicate shares the underlying open file description and its status flags. Closing or dropping the handle closes the duplicate. A missing inherited descriptor returns `InvalidAccess`. A pipe is not seekable, so `seek` returns `Unsupported`. A write to a pipe with no readers follows the process's `SIGPIPE` policy.
 - `seek` sets the current offset from the requested origin and returns the resulting absolute offset. It allows positions past EOF when the target supports them. It does not extend the file. A negative resulting position or an offset outside the target's representable range returns `InvalidInput`.
 - `close` consumes the owner on every outcome. The Linux backend makes a single close attempt. A failed close supplies the error and the descriptor number cannot be retried through this interface. The exclusive borrow restricts access through one `File` value. Other handles or processes can still change the underlying file.
 
@@ -552,8 +555,7 @@ operation. Both close outcomes leave the caller without the handle.
 
 Use `stdlib.io.write` to report the byte count from one write and
 `stdlib.io.write_all` to write the entire source slice or report a failure
-with its completed prefix length. Both operations borrow an owned regular
-file.
+with its completed prefix length. Both operations borrow an owned writable handle.
 
 The hosted Linux x86-64 `stdlib` 0.7.0 binds all seven operations to
 LLMLang bodies. The implementation uses the existing `syscalls`
@@ -1756,7 +1758,7 @@ The native build for edition `2.5.8.1.1` supports an optional `cleanup` in the c
 
 Destroying a fully initialized owner calls this operation before structural field cleanup. Moving the value transfers the cleanup obligation. Automatic cleanup has no ordinary failure result. An explicit consuming release can report a result and leave its resource in an inert state so the automatic operation skips release. Native lowering uses Rust drop scopes and field destruction in layout declaration order. Abort carries no cleanup guarantee. Required behavioral or state proof checking reports unsupported when the relevant scope contains automatic structure cleanup.
 
-The same native edition implements a bounded resource ownership contract. An optional `resource` declaration payload field is an object containing exactly `field: Identifier` and `profile: ResourceProfile`. It extends the existing structure identity and leaves the structural type and target layout unchanged. The implemented profile is `linux_file_descriptor`. It requires an own `I32` field, forbidden copying, and cleanup. The compiler checks that direct `resource::acquire` and `resource::release` forms select the recorded Linux x86-64 `openat` or `close` implementation and raw syscall primitive. Acquisition evaluates other member initializers before the call and creates one owner only on success. Release requires exclusive access, moves the descriptor to the close attempt, and clears the owner's state before any returned outcome. The resource profile reserves initialization and replacement of the owned field for its checked operations. Only the declaring package can acquire or release through these forms. `resource::get` returns the number through a borrow and preserves ownership. The resource profile requires its implicit cleanup provider to release unconditionally and excludes that provider from ordinary calls and exports. General formal reasoning about resource contracts and effects remains open.
+The same native edition implements a bounded resource ownership contract. An optional `resource` declaration payload field is an object containing exactly `field: Identifier` and `profile: ResourceProfile`. It extends the existing structure identity and leaves the structural type and target layout unchanged. The implemented profile is `linux_file_descriptor`. It requires an own `I32` field, forbidden copying, and cleanup. The compiler checks that direct `resource::acquire` and `resource::release` forms select the recorded Linux x86-64 syscall implementation and raw primitive. Acquisition accepts `openat` or the exact `fcntl` command `F_DUPFD_CLOEXEC` applied to descriptor 0 or 1 with a minimum result descriptor of 3. Release accepts `close`. Acquisition evaluates other member initializers before the call and creates one owner only on success. Release requires exclusive access, moves the descriptor to the close attempt, and clears the owner's state before any returned outcome. The resource profile reserves initialization and replacement of the owned field for its checked operations. Only the declaring package can acquire or release through these forms. `resource::get` returns the number through a borrow and preserves ownership. The resource profile requires its implicit cleanup provider to release unconditionally and excludes that provider from ordinary calls and exports. General formal reasoning about resource contracts and effects remains open.
 
 The draft callable-effects edition distinguishes local unsafe operations from call-site safety. Ordinary synchronous canonical signatures may begin with `safe` or `unsafe`. An explicit unsafe call requires a lexical unsafe block and puts the operation's additional safety premises on the caller. An explicit safe wrapper can establish those premises internally in local unsafe blocks. Raw C pointer and `AbiResult` signatures cannot declare explicit safety. Unqualified signatures retain their edition-specific inference. The prefix is stored in the existing signature text and participates in the signature hash. Target bindings of one interface preserve effective call safety. General safety proof support for unsafe operations remains open.
 

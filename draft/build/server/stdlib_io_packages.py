@@ -9,7 +9,7 @@ from mcp_client import connect
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.3"
+VERSION = "0.9.4"
 DEPENDENCIES = {
     "builtin": "0.4.0",
     "syscalls": "v6.12-7",
@@ -106,6 +106,20 @@ def open_body():
 }}"""
 
 
+def standard_stream_body(fd, access):
+    # F_DUPFD_CLOEXEC duplicates the inherited stream with close-on-exec.
+    # Start at 3 so a closed standard descriptor stays closed.
+    return f"""{{
+    match resource::acquire(
+        record::stdlib::File {{ access: constant::stdlib::FileAccess::{access} }},
+        unsafe {{ syscalls::fcntl({fd}u32, 1030u32, 3u64) }},
+    ) {{
+        Ok(stream) => Ok(stream),
+        Err(error) => Err({error_mapping('error', '-9i64 => constant::stdlib::IoError::InvalidAccess,')}),
+    }}
+}}"""
+
+
 def bodies():
     # The published ABI maps seek errors with more context than other calls.
     seek_errors = """\
@@ -114,6 +128,8 @@ def bodies():
 """
     return {
         "open": open_body(),
+        "stdin": standard_stream_body(0, "ReadOnly"),
+        "stdout": standard_stream_body(1, "WriteOnly"),
         "read": f"""{{
     let count = builtin::len(dst);
     if count == 0 {{ return Ok(constant::stdlib::ReadOutcome::EmptyRequest); }}
@@ -227,6 +243,8 @@ def value_declarations():
 
 def operations():
     signature = {
+        "stdin": f"() -> Result<{FILE},Enum<stdlib.IoError>>",
+        "stdout": f"() -> Result<{FILE},Enum<stdlib.IoError>>",
         "open": f'(path: ByteSlice, options: Structure<stdlib.OpenOptions>) -> Result<{FILE},Enum<stdlib.IoError>>',
         "read": f'(file: {FILE_BORROW}, dst: "&mut [U8]") -> Result<Enum<stdlib.ReadOutcome>,Enum<stdlib.IoError>>',
         "write": f'(file: {FILE_BORROW}, src: "&[U8]") -> Result<U64,Enum<stdlib.IoError>>',
