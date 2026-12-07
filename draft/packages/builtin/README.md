@@ -1,6 +1,6 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.2` for LLMLang `2.5.8.1.1`.
+This SPG package is `builtin` version `0.4.3` for LLMLang `2.5.8.1.1`.
 It defines 90 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, and checked integers.
@@ -59,3 +59,7 @@ Fixed-width SIMD operations are provided by the
 `builtin.file_read`, `builtin.file_write`, `builtin.file_seek`, and
 `builtin.file_close`. File and standard-stream consumers use
 [`stdlib.io`](../stdlib/README.md#synchronous-file-io).
+
+
+Version `0.4.3` removes `builtin.next`. Use the ordinary
+[`stdlib.next`](../stdlib/README.md#sequence-search) interface.
