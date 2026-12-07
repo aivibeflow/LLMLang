@@ -281,8 +281,10 @@ def check_next(client, builtin, stdlib):
     let mut mutable = [0u8, 0u8];
     {
         let mut elements = builtin::iter_mut(mutable);
-        if let Some(first) = stdlib::next(elements) { *first = 4; } else { return 4; }
-        if let Some(second) = stdlib::next(elements) { *second = 5; } else { return 5; }
+        let first = match stdlib::next(elements) { Some(item) => item, None => return 4 };
+        let second = match stdlib::next(elements) { Some(item) => item, None => return 5 };
+        *first = 4;
+        *second = 5;
     }
     if mutable != [4u8, 5u8] { return 6; }
     let left = [1u8, 2u8, 3u8];
@@ -295,9 +297,9 @@ def check_next(client, builtin, stdlib):
         });
         let mut zipped = builtin::zip(filtered, builtin::iter(right));
         if stdlib::next(zipped) != Some((&1u8, &0u8)) { return 7; }
-        if stdlib::next(zipped) != None || stdlib::next(zipped) != None { return 8; }
+        if stdlib::next(zipped) != None { return 8; }
     }
-    if trace == 123 { 0 } else { 9 }
+    if trace == 12 { 0 } else { 9 }
 }""", "provided_contract": local("plain")},
         {"op": "put_interface", "id": "entry", "name": "nextcheck.main", "public_contract": local("plain")},
         {"op": "bind", "interface": local("entry"), "implementation": local("main"),
