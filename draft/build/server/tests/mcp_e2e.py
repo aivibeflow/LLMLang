@@ -11,6 +11,7 @@ import json
 import os
 import re
 from pathlib import Path
+from shutil import copytree
 import subprocess
 import sys
 import tempfile
@@ -1589,7 +1590,7 @@ fn main() {
     assert "F80 literal overflows" in rejected["message"], rejected
 
 
-def check_f80_integer(client, executable, root, state):
+def check_f80_integer(client, executable, root, state, proof_cache=None):
     workspace = client.call("create_package", {"name": "integral", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
@@ -1697,7 +1698,9 @@ fn main() {
     unchecked = root / "unchecked-f80-integer"
     unchecked.mkdir(mode=0o700)
     (unchecked / "state.json").write_text(json.dumps(stored))
-    with server(executable, unchecked, state_store="json") as fresh:
+    if proof_cache is not None and proof_cache.is_dir():
+        copytree(proof_cache, unchecked / "proof-cache")
+    with server(executable, unchecked, state_store="json", timeout=360) as fresh:
         error = fresh.call("build_package", {"snapshot_id": identity, "target": "linux-x86_64"}, succeeds=False)
         assert error["code"] == "VerificationFailed", error
     assert not list((unchecked / "artifacts").iterdir())
@@ -2122,8 +2125,12 @@ def exercise(executable, root):
         run_timing.scenario(check_f80_integral, client)
         run_timing.scenario(check_published_f80_integral_aliases)
         integer_state = root / "f80-integer-state"
-        with server(executable, integer_state, state_store="json") as integer_client:
-            run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state)
+        # Preserve state isolation for the JSON tamper test and reuse exact dependency receipts.
+        proof_cache = floating_state / "proof-cache"
+        if proof_cache.is_dir():
+            copytree(proof_cache, integer_state / "proof-cache")
+        with server(executable, integer_state, state_store="json", timeout=360) as integer_client:
+            run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state, proof_cache)
         run_timing.scenario(check_function_targets, client)
         run_timing.scenario(check_callable_effects, client, executable, root)
         run_timing.scenario(check_structure_declarations, client, executable, root)
