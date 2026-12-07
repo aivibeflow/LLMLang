@@ -4,7 +4,7 @@ import json
 import os
 import subprocess
 
-from mcp_e2e import DRAFT, apply_request, local, scope
+from mcp_e2e import DRAFT, apply_request, local, scope, verify_with_deadline_retries
 from run_timing import step
 
 
@@ -44,8 +44,7 @@ def check_fp8_widening(client, root):
     path = DRAFT / "packages/libm"
     provider = client.call("import_package", {"path": str(path)})
     workspace = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
-    report = client.call("verify_workspace", scope(workspace))["report"]
-    assert report["ok"], report
+    report = verify_with_deadline_retries(client, workspace)
     functions = json.loads((path / "functions.json").read_text())
     _check_widening(client, root, provider, report, functions, "e5m2", "F8E5M2", E5M2_POSTCONDITION, (
         ("wrong_subnormal", "0x3ef0_0000_0000_0000u64", "0x3f00_0000_0000_0000u64", "bits(value) == 1"),

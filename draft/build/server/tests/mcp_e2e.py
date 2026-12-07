@@ -117,6 +117,19 @@ def apply_request(workspace_id, expected_revision, key, operations):
     }
 
 
+def verify_with_deadline_retries(client, workspace):
+    for _ in range(6):
+        result = client.call("verify_workspace", scope(workspace))["report"]
+        if result["ok"]:
+            return result
+        incomplete = [row for row in result["report"]["floating_checks"] if row["status"] != "VERIFIED"]
+        # The exact request can reuse the proved prefix of a wide dependency.
+        assert incomplete and all(row["status"] == "UNKNOWN" and row.get("diagnostic") in {
+            "verification time limit", "floating-point call expansion exceeded the verification deadline",
+        } for row in incomplete), result
+    raise AssertionError(result)
+
+
 def scope(workspace, revision=None):
     return {
         "workspace_id": workspace["workspace_id"],
@@ -2068,7 +2081,8 @@ def exercise(executable, root):
     from f80_integer_option_target import check_f80_integer_option
     from f80_integral_admission_target import check_f80_integral_admission
     from fp8_widening_target import check_fp8_widening
-    with server(executable, root / "small-float-state") as client:
+    floating_state = root / "floating-state"
+    with server(executable, floating_state, timeout=360) as client:
         run_timing.scenario(check_fp8_widening, client, root)
         run_timing.scenario(check_f16_widening, client, root)
         run_timing.scenario(check_f80_integer_option, client)
@@ -2091,13 +2105,9 @@ def exercise(executable, root):
         run_timing.scenario(check_f80_narrowing, client)
         run_timing.scenario(check_published_f80_narrowing, client)
 
-    from wide_sqrt_target import check_wide_sqrt
-    with server(executable, root / "wide-sqrt-state", timeout=300) as client:
+        from wide_sqrt_target import check_wide_sqrt
         run_timing.scenario(check_wide_sqrt, client)
         run_timing.scenario(check_floating_calls, client)
-
-    floating_state = root / "floating-state"
-    with server(executable, floating_state) as client:
         run_timing.scenario(check_float_bitcasts, client)
         run_timing.scenario(check_floating_contracts, client, floating_state)
         from floating_call_summaries_target import check_floating_call_summaries

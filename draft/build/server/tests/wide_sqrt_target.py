@@ -1,7 +1,7 @@
 """Exercise published wide square-root contracts and the commit gate."""
 
 from fp8_widening_target import declare
-from mcp_e2e import DRAFT, apply_request, scope
+from mcp_e2e import DRAFT, apply_request, scope, verify_with_deadline_retries
 
 
 CASES = (
@@ -39,15 +39,7 @@ def check_wide_sqrt(client):
     client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     libm = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
     correct = author(client, "wide_sqrt_consumer", libm, mutate=False)
-    for _ in range(6):
-        report = client.call("verify_workspace", scope(correct))["report"]
-        if report["ok"]:
-            break
-        incomplete = [row for row in report["report"]["floating_checks"] if row["status"] != "VERIFIED"]
-        # The unchanged request can reuse the proved prefix of the wide dependency.
-        assert incomplete and all(row["status"] == "UNKNOWN" and row.get("diagnostic") in {
-            "verification time limit", "floating-point call expansion exceeded the verification deadline",
-        } for row in incomplete), report
+    report = verify_with_deadline_retries(client, correct)
     expected = {correct["identities"][f"sqrt_{suffix}"] for suffix, *_ in CASES}
     assert report["ok"], report
     assert expected <= {row["implementation_hash"] for row in report["report"]["floating_checks"]
