@@ -737,7 +737,7 @@ Preconditions read the parameter names. Postconditions can also read
 | `bits(x)` | The exact unsigned word for `F16`, `F32`, `F64`, or an FP8 value. |
 | `is_finite(x)`, `is_nan(x)` | Classification according to the operand's format. |
 | `abs(x)` | Clear the sign bit. |
-| `exact(x, y)` | Both operands are finite and have the same numeric value and sign, even across formats. |
+| `exact(x, y)` | For two floating-point operands, both are finite and have the same numeric value and sign. For an `F80` and an integer of up to 64 bits, their numeric values are equal. Both `F80` zeros equal integer zero. |
 | `sqrt(x)` | Same-format square root rounded to nearest, ties to even. |
 
 The predicate grammar supports Boolean expressions, same-type
