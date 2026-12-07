@@ -568,7 +568,18 @@ fn evaluate_construction(
         .iter()
         .filter(|rule| rule["kind"] == "invariant")
     {
-        let mut result = base_result(job, rule, "structure_construction");
+        let staged_write = job.get("staged_write");
+        let kind = if staged_write.is_some() && job.get("observation").is_none() {
+            "structure_mutation"
+        } else {
+            "structure_construction"
+        };
+        let mut result = base_result(job, rule, kind);
+        if let Some(write) = staged_write {
+            for key in ["before", "writes", "step"] {
+                result[key] = write[key].clone();
+            }
+        }
         if let Some(observation) = job.get("observation") {
             result["declared_boundary"] = rule["check_boundary"].clone();
             result["check_boundary"] = json!("observation");

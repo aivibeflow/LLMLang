@@ -395,13 +395,27 @@ pub(super) fn private_observer(graph: &Graph, package: &Package, signature: &Val
 {
     let Some([parameter]) = signature["parameters"].as_array().map(Vec::as_slice) else { return Ok(None) };
     let Some(input) = parameter["type"]["type_hash"].as_str() else { return Ok(None) };
-    let Some((root, mut layout)) = graph.exact_structure_type(input) else { return Ok(None) };
+    let Some((root, layout)) = graph.exact_structure_type(input) else { return Ok(None) };
     if root.contract_hash.is_none() || signature["safety"] == "unsafe"
         || signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some()
     {
         return Ok(None);
     }
     let [Stmt::Expr(source @ Expr::Field(_), None)] = block.stmts.as_slice() else { return Ok(None) };
+    let name = parameter["name"].as_str().expect("canonical parameter");
+    let Some(kind) = signature["result"].as_str() else { return Ok(None) };
+    let Some(projection) = exact_scalar_projection(graph, package, layout, name, kind, source)? else { return Ok(None) };
+    Ok(Some(PrivateObserver { input: input.into(), read: projection.path, expression: projection.expression }))
+}
+
+struct ExactScalarProjection {
+    path: Vec<String>,
+    expression: Expr,
+    order: ByteOrder,
+}
+
+fn exact_scalar_projection<'a>(graph: &'a Graph, package: &Package, mut layout: &'a ExactLayout,
+                           local: &str, expected: &str, source: &Expr) -> Result<Option<ExactScalarProjection>> {
     let mut fields = Vec::new();
     let mut base = source;
     while let Expr::Field(field) = base {
@@ -412,8 +426,7 @@ pub(super) fn private_observer(graph: &Graph, package: &Package, signature: &Val
         fields.push(name.unraw().to_string());
         base = &field.base;
     }
-    let name = parameter["name"].as_str().expect("canonical parameter");
-    if !matches!(base, Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() && path.path.is_ident(name)) {
+    if !matches!(base, Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() && path.path.is_ident(local)) {
         return Ok(None);
     }
     fields.reverse();
@@ -422,13 +435,15 @@ pub(super) fn private_observer(graph: &Graph, package: &Package, signature: &Val
         let declaration = native_record::declaration(package, layout.declaration_hash())?;
         let member = native_record::field_ident(field)?;
         match native_record::member_type(&declaration, field) {
-            Some(MemberType::Scalar(kind)) if index + 1 == fields.len() && signature["result"] == kind => {
-                expression = if layout.field_byte_order(field) == ByteOrder::Host {
+            Some(MemberType::Scalar(kind)) if index + 1 == fields.len() && kind == expected => {
+                let order = layout.field_byte_order(field);
+                expression = if order == ByteOrder::Host {
                     parse_quote!(#expression.#member)
                 } else {
                     let getter = format_ident!("__llmlang_get_{field}");
                     parse_quote!(#expression.#getter())
                 };
+                return Ok(Some(ExactScalarProjection { path: fields, expression, order }));
             }
             Some(MemberType::Structure { .. }) if index + 1 < fields.len() => {
                 let Some(nested) = layout.nested_layout_hash(field).and_then(|pin| graph.exact_structure_layout(pin))
@@ -439,7 +454,34 @@ pub(super) fn private_observer(graph: &Graph, package: &Package, signature: &Val
             _ => return Ok(None),
         }
     }
-    Ok(Some(PrivateObserver { input: input.into(), read: fields, expression }))
+    Ok(None)
+}
+
+fn staged_alias<'a>(graph: &Graph, package: &Package, input: &str, owner: &syn::Ident,
+                    alias: &'a syn::Local, write: &'a syn::ExprAssign)
+    -> Result<Option<(&'a syn::Ident, ExactScalarProjection, &'a Expr)>>
+{
+    let (Pat::Type(typed), Some(init)) = (&alias.pat, &alias.init) else { return Ok(None) };
+    let (Pat::Ident(binding), syn::Type::Reference(kind), Expr::Reference(reference), Expr::Unary(deref)) =
+        (&*typed.pat, &*typed.ty, &*init.expr, &*write.left)
+    else { return Ok(None) };
+    if !alias.attrs.is_empty() || !typed.attrs.is_empty() || !binding.attrs.is_empty()
+        || binding.ident == *owner || binding.by_ref.is_some() || binding.mutability.is_some()
+        || binding.subpat.is_some() || init.diverge.is_some() || kind.lifetime.is_some()
+        || kind.mutability.is_none() || !matches!(&*kind.elem, syn::Type::Path(path)
+            if path.qself.is_none() && path.path.get_ident()
+                .is_some_and(|name| llmlang_spg::scalar_integer_kind(&name.to_string()) == Some("i64")))
+        || !reference.attrs.is_empty() || reference.mutability.is_none() || !write.attrs.is_empty()
+        || !deref.attrs.is_empty() || !matches!(deref.op, UnOp::Deref(_))
+        || !matches!(&*deref.expr, Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty()
+                    && path.path.is_ident(&binding.ident))
+    {
+        return Ok(None);
+    }
+    let Some((_, layout)) = graph.exact_structure_type(input) else { return Ok(None) };
+    let Some(place) = exact_scalar_projection(graph, package, layout, &owner.to_string(), "I64", &reference.expr)?
+    else { return Ok(None) };
+    Ok((place.order == ByteOrder::Host).then_some((&binding.ident, place, &*write.right)))
 }
 
 pub(super) struct ClosedObservation {
@@ -457,11 +499,16 @@ pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &V
     {
         return Ok(None);
     }
-    let [Stmt::Local(local), Stmt::Expr(Expr::Call(call), None)] = block.stmts.as_slice() else { return Ok(None) };
+    let (local, staged, call) = match block.stmts.as_slice() {
+        [Stmt::Local(local), Stmt::Expr(Expr::Call(call), None)] => (local, None, call),
+        [Stmt::Local(local), Stmt::Local(alias), Stmt::Expr(Expr::Assign(write), Some(_)),
+         Stmt::Expr(Expr::Call(call), None)] => (local, Some((alias, write)), call),
+        _ => return Ok(None),
+    };
     let (Pat::Ident(binding), Some(init)) = (&local.pat, &local.init) else { return Ok(None) };
     let (Expr::Struct(source), Expr::Path(function)) = (init.expr.as_ref(), call.func.as_ref()) else { return Ok(None) };
     if !local.attrs.is_empty() || !binding.attrs.is_empty() || binding.by_ref.is_some()
-        || binding.mutability.is_some() || binding.subpat.is_some() || init.diverge.is_some()
+        || binding.mutability.is_some() != staged.is_some() || binding.subpat.is_some() || init.diverge.is_some()
         || !call.attrs.is_empty() || function.qself.is_some() || !function.attrs.is_empty()
         || !function.path.is_ident("call") || call.args.len() != 3
         || !matches!(&call.args[2], Expr::Path(value) if value.qself.is_none() && value.attrs.is_empty()
@@ -487,11 +534,23 @@ pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &V
     let Some(observer) = private_observer(graph, package, &callee_signature, &callee_body)? else { return Ok(None) };
     let Some(mut construction) = super::state_verification::exact_literal_construction(graph, package, &observer.input, source)?
     else { return Ok(None) };
-    construction.observe(&pin, &observer.read);
-    let value = &construction.expression;
     let binding = &binding.ident;
     let symbol = native::source_symbol(&pin.callee_impl_hash);
-    Ok(Some(ClosedObservation { body: parse_quote!({ let #binding = #value; #symbol(#binding) }), call: pin, construction }))
+    let body = if let Some((alias, write)) = staged {
+        let Some((alias, place, assigned)) = staged_alias(graph, package, &observer.input, binding, alias, write)?
+        else { return Ok(None) };
+        if !construction.observe_after_i64_write(&pin, &observer.read, &place.path, assigned) {
+            return Ok(None);
+        }
+        let value = &construction.expression;
+        let place = place.expression;
+        parse_quote!({ let mut #binding = #value; let #alias: &mut i64 = &mut #place; *#alias = #assigned; #symbol(#binding) })
+    } else {
+        construction.observe(&pin, &observer.read);
+        let value = &construction.expression;
+        parse_quote!({ let #binding = #value; #symbol(#binding) })
+    };
+    Ok(Some(ClosedObservation { body, call: pin, construction }))
 }
 
 pub(super) fn lower(

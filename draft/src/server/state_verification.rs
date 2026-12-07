@@ -29,12 +29,52 @@ impl ExactConstruction {
 
     pub(super) fn observe(&mut self, call: &ResolvedCall, read: &[String]) {
         for job in &mut self.jobs {
-            job["observation"] = json!({
-                "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
-                "reads": [read], "step": 2,
-            });
+            job["observation"] = exact_observation(call, read, 2);
         }
     }
+
+    pub(super) fn observe_after_i64_write(&mut self, call: &ResolvedCall, read: &[String],
+                                          write: &[String], value: &Expr) -> bool {
+        if !exact_literal(value) {
+            return false;
+        }
+        let Some(value) = literal("I64", value) else { return false };
+        let mut checks = Vec::new();
+        for initial in &self.jobs {
+            let path: Vec<String> = serde_json::from_value(initial["construction"]["component_path"].clone())
+                .expect("exact construction component path");
+            let mut observed = initial.clone();
+            observed["observation"] = exact_observation(call, read, 4);
+            if let Some(relative) = write.strip_prefix(path.as_slice()) {
+                let rules = initial["rules"].as_array().expect("exact construction rules");
+                if rules.iter().any(|rule| rule["kind"] == "transition") {
+                    return false;
+                }
+                observed["staged_write"] = json!({
+                    "before": initial["construction"]["fields"], "writes": [write], "step": 3,
+                });
+                let Some(field) = observed["construction"]["fields"].get_mut(relative.join(".")) else { return false };
+                *field = value.clone();
+                let write_rules = rules.iter().filter(|rule| rule["check_boundary"] == "write").collect::<Vec<_>>();
+                if !write_rules.is_empty() {
+                    let mut written = observed.clone();
+                    written.as_object_mut().expect("exact check object").remove("observation");
+                    written["rules"] = json!(write_rules);
+                    checks.push(written);
+                }
+            }
+            checks.push(observed);
+        }
+        self.jobs.extend(checks);
+        true
+    }
+}
+
+fn exact_observation(call: &ResolvedCall, read: &[String], step: usize) -> Value {
+    json!({
+        "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+        "reads": [read], "step": step,
+    })
 }
 
 /// Admit the same complete literal for lowering and for its construction proof.
