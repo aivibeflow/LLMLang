@@ -1317,7 +1317,11 @@ impl VisitMut for SourceCalls<'_> {
     }
 }
 
-fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
+fn check_movable_body(
+    signature: &Value,
+    body: &mut syn::Block,
+    nonparking_call: &dyn Fn(&syn::Path) -> bool,
+) -> Result<()> {
     fn scalar(kind: &Value) -> bool {
         matches!(kind.as_str(), Some("Bool" | "Unit"))
             || kind.as_str().and_then(llmlang_spg::scalar_integer_kind).is_some()
@@ -1389,7 +1393,8 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         crossed_call: bool,
     }
 
-    struct Scalars {
+    struct Scalars<'a> {
+        nonparking_call: &'a dyn Fn(&syn::Path) -> bool,
         valid: bool,
         borrows: Vec<Borrow>,
         receipt_bindings: Vec<syn::Ident>,
@@ -1397,7 +1402,7 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         borrowed_descriptors: Vec<syn::Ident>,
     }
 
-    impl Scalars {
+    impl Scalars<'_> {
         fn protected_local(&self, name: &syn::Ident) -> bool {
             self.owners.contains(name) || self.borrowed_descriptors.contains(name)
         }
@@ -1429,7 +1434,7 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         }
     }
 
-    impl VisitMut for Scalars {
+    impl VisitMut for Scalars<'_> {
         fn visit_block_mut(&mut self, block: &mut syn::Block) {
             let outer_descriptors = self.borrowed_descriptors.len();
             let outer_borrows = self.borrows.len();
@@ -1550,8 +1555,11 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                         self.valid = false;
                         return;
                     }
-                    // Treat a call as a boundary even while checking arguments.
-                    self.suspension_boundary();
+                    // Keep the boundary before argument analysis for calls that may park.
+                    // For the exact identity, any boundary in an argument is still visited.
+                    if exact || !(self.nonparking_call)(&path.path) {
+                        self.suspension_boundary();
+                    }
                     for argument in call.args.iter_mut().skip(if exact { 2 } else { 0 }) {
                         self.visit_expr_mut(argument);
                     }
@@ -1593,6 +1601,7 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
     }
 
     let mut scalars = Scalars {
+        nonparking_call,
         valid: true, borrows: Vec::new(), receipt_bindings: Vec::new(), owners: Vec::new(), borrowed_descriptors: Vec::new(),
     };
     scalars.visit_block_mut(body);
@@ -1602,7 +1611,9 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
     Ok(())
 }
 
-fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &'a Catalog) -> Result<SourceCalls<'a>> {
+fn source_calls<'a>(
+    owner: &str, package: &'a Package, row: &Value, catalog: &'a Catalog, target: Target<'_>,
+) -> Result<SourceCalls<'a>> {
     let source = row["canonical_body"]
         .as_str()
         .ok_or_else(|| invalid("native implementation requires plain source"))?;
@@ -1639,7 +1650,9 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &'a
                     "task_fiber_switch_worker" | "task_fiber_return_worker" | "task_fiber_offload_libc_i64"
                         | "task_fiber_sleep_for"))
         {
-            check_movable_body(&signature.typed, &mut body)?;
+            check_movable_body(&signature.typed, &mut body, &|path| {
+                named_nonparking_scalar(package, catalog, target, path).unwrap_or(false)
+            })?;
         }
         calls.visit_block_mut(&mut body);
     }
@@ -1734,6 +1747,27 @@ fn is_direct_safe_i64_identity(callee: &Value, signature: &llmlang_spg::Function
             if path.attrs.is_empty() && path.qself.is_none() && path.path.is_ident(name))
 }
 
+fn named_nonparking_scalar(
+    package: &Package, catalog: &Catalog, target: Target<'_>, path: &syn::Path,
+) -> Result<bool> {
+    if target != LINUX_X86_64 || path.leading_colon.is_some()
+        || path.segments.iter().any(|segment| !segment.arguments.is_empty())
+    {
+        return Ok(false);
+    }
+    let name = call_spelling(path);
+    let binding = interface_call(&name, catalog)?;
+    let (namespace, _) = binding.pin.name.rsplit_once('.').unwrap();
+    if namespace == BUILTIN {
+        return Ok(false);
+    }
+    let functions = &package.tables["functions"];
+    let (_, implementation) = binding.select(target, functions)?;
+    let callee = &functions[implementation];
+    let signature = package.function_signature(callee).map_err(validation)?;
+    Ok(is_direct_safe_i64_identity(callee, &signature))
+}
+
 pub(super) fn interface_call<'a>(name: &str, catalog: &'a Catalog) -> Result<&'a InterfaceBinding> {
     let mut matches = catalog.values().filter(|binding| {
         let (namespace, symbol) = binding.pin.name.rsplit_once('.').unwrap();
@@ -1774,7 +1808,7 @@ pub(super) fn implementation_identity_for_body(
     catalog: &Catalog,
     body: &Value,
 ) -> Result<String> {
-    let calls = interface_calls(source_calls(owner, package, row, catalog)?.names, catalog)?;
+    let calls = interface_calls(source_calls(owner, package, row, catalog, LINUX_X86_64)?.names, catalog)?;
     let mut material = json!({
         "typed_signature": package.function_signature(row).map_err(validation)?.typed,
         "canonical_body": body,
@@ -1824,7 +1858,7 @@ fn resolve_source(
         .get(row["impl_hash"].as_str().unwrap())
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let mut calls = BTreeMap::new();
-    let source = source_calls(owner, package, row, catalog)?;
+    let source = source_calls(owner, package, row, catalog, target)?;
     let movable = package.function_signature(row).map_err(validation)?.is_movable_fiber();
     let mut resolved = source.direct;
     for pin in &resolved {
@@ -2096,8 +2130,8 @@ pub(super) fn proof_call_names(
     let catalog = bindings.interfaces
         .get(hash)
         .ok_or_else(|| validation("missing native interface catalog"))?;
-    let source = source_calls(owner, package, row, catalog)?;
     let (target, _) = authoring_resolution(owner, package, row, bindings)?;
+    let source = source_calls(owner, package, row, catalog, target)?;
     interface_calls(source.names, catalog)?
         .into_iter()
         .map(|(name, binding)| {
@@ -3986,11 +4020,11 @@ mod tests {
         });
         let catalog = BTreeMap::new();
         for owner in ["syscalls", "linux.syscalls"] {
-            let calls = source_calls(owner, &package, &row, &catalog).unwrap();
+            let calls = source_calls(owner, &package, &row, &catalog, LINUX_X86_64).unwrap();
             assert_eq!(calls.names, BTreeSet::from(["builtin::syscall".into()]));
             assert!(calls.safe_names.is_empty());
         }
-        let calls = source_calls("other", &package, &row, &catalog).unwrap();
+        let calls = source_calls("other", &package, &row, &catalog, LINUX_X86_64).unwrap();
         assert!(calls.safe_names.contains("builtin::syscall"));
     }
 

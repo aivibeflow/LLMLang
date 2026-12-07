@@ -430,12 +430,13 @@ reads through a shared borrow on the destination worker in the arm that
 can still use it, and performs several accesses through an exclusive
 borrow on the original worker before yielding. References cannot escape
 or be passed to a callable. A borrow is unavailable at an `if` join when
-either arm may have suspended. Calls are treated as potential suspension
-boundaries even when the selected provider is synchronous.
-The resolver also admits a directly bound synchronous I64 identity
-helper with an explicit safe signature within a movable frame. The source fixture calls it
-after handoff and rejects an ordinary arithmetic helper outside the
-recognized body shape.
+either arm may have suspended. One non-parking call is recognized: a named
+binding whose selected Linux x86-64 implementation is a safe synchronous
+I64 identity. The fixture uses shared and exclusive borrows on both sides
+of an identity call. It rejects the same live borrow across a timer,
+including a timer evaluated as part of the identity's argument, and
+rejects an ordinary arithmetic helper outside the recognized body
+shape. Other calls remain potential suspension boundaries.
 The [C archive fixture](draft/build/server/tests/c_import_target.py)
 rejects a movable C import signature and a call to a bound C import
 from a movable frame. The same archive links for synchronous callers.

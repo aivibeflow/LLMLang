@@ -191,7 +191,7 @@ def author(client, builtin, libc):
                         if !builtin::task_fiber_yield() { return -103i64; }
                         value
                     } else {
-                        let first = *destination_view;
+                        let first = pinned_fiber::i64_identity(*destination_view);
                         let second = *destination_view;
                         first + second - value
                     };
@@ -204,7 +204,7 @@ def author(client, builtin, libc):
                     let restored_view = &mut restored;
                     *restored_view = copied;
                     let original = *restored_view;
-                    *restored_view = original + 1i64;
+                    *restored_view = pinned_fiber::i64_identity(original) + 1i64;
                     let copied = *restored_view - 1i64;
                     if !builtin::task_fiber_yield() { return -104i64; }
                     if positive { copied } else { -copied }
@@ -431,6 +431,23 @@ def author(client, builtin, libc):
                 && builtin::task_fiber_yield() { *borrowed } else { -100i64 }
         }""",
          "movable fiber frames require scalar locals and direct calls"),
+        ("identity-before-timer-with-live-borrow", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let borrowed = &input;
+            let first = pinned_fiber::i64_identity(*borrowed);
+            if builtin::task_fiber_sleep_for(2u32) { first + *borrowed } else { -100i64 }
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("identity-argument-park-with-live-borrow", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let borrowed = &input;
+            pinned_fiber::i64_identity({
+                builtin::task_fiber_sleep_for(2u32);
+                *borrowed
+            })
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("different-provider-with-live-borrow", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let borrowed = &input;
+            let first = pinned_fiber::i64_arithmetic(input);
+            first + *borrowed
+        }""", "movable fiber frames require scalar locals and direct calls"),
         ("borrow-block-escape", "(input: I64) -> I64 effects(suspends, movable)", """{
             let escaped = {
                 let borrowed = &input;
@@ -480,6 +497,14 @@ def author(client, builtin, libc):
                 {**function("bad", signature, body), "provided_contract": edited["identities"]["plain"]},
             ]), succeeds=False)
         assert message in bad["message"], bad
+    identities = edited["identities"]
+    rebound = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], edited["revision"], "replace-identity-provider", [
+            {"op": "bind", "interface": identities["i64_identity_api"],
+             "implementation": identities["i64_arithmetic"],
+             "expected_implementation": identities["i64_identity"]},
+        ]), succeeds=False)
+    assert "movable fiber frames require scalar locals and direct calls" in rebound["message"], rebound
     c_export = client.call("apply_change_set", apply_request(
         workspace["workspace_id"], edited["revision"], "movable-c-export", [
             {"op": "put_export", "interface": edited["identities"]["movable_entry_api"],
