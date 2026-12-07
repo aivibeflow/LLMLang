@@ -2,6 +2,7 @@
 
 import json
 import os
+from http.cookies import SimpleCookie
 from pathlib import Path
 import subprocess
 import sys
@@ -134,14 +135,20 @@ def check_spg_webview(executable, state):
     with daemon(executable, "--state-dir", state) as (mcp_url, token):
         inspector_url = mcp_url.removesuffix("/mcp") + "/spg"
 
-        def inspect(arguments, *, bearer=token):
+        def inspection_request(arguments, *, bearer=token, cookie=None, site=None):
             headers = {"Content-Type": "application/json"}
             if bearer is not None:
                 headers["Authorization"] = f"Bearer {bearer}"
-            request = Request(inspector_url + "/api", data=json.dumps(arguments).encode(),
-                              headers=headers)
+            if cookie is not None:
+                headers["Cookie"] = cookie
+            if site is not None:
+                headers["Sec-Fetch-Site"] = site
+            return Request(inspector_url + "/api", data=json.dumps(arguments).encode(),
+                           headers=headers)
+
+        def inspect(arguments, **auth):
             try:
-                with urlopen(request, timeout=15) as response:
+                with urlopen(inspection_request(arguments, **auth), timeout=15) as response:
                     assert response.headers["Cache-Control"] == "no-store"
                     return response.status, json.load(response)
             except HTTPError as error:
@@ -155,7 +162,27 @@ def check_spg_webview(executable, state):
 
         assert inspect({}, bearer=None)[0] == 401
         assert inspect({}, bearer="invalid")[0] == 401
-        assert inspect({}) == (200, {"packages": []})
+        with urlopen(inspection_request({}), timeout=5) as response:
+            assert response.status == 200 and json.load(response) == {"packages": []}
+            cookies = SimpleCookie(response.headers["Set-Cookie"])
+        cookie, = cookies.values()
+        assert cookie.value != token
+        assert cookie["httponly"] and cookie["secure"] and cookie["samesite"] == "Strict"
+        assert cookie["path"] == "/spg/api" and int(cookie["max-age"]) == 30 * 24 * 60 * 60
+        cookie_header = f"{cookie.key}={cookie.value}"
+        assert inspect({}, bearer=None, cookie=cookie_header, site="same-origin") == (200, {"packages": []})
+        assert inspect({}, bearer="invalid", cookie=cookie_header)[0] == 401
+        assert inspect({}, bearer=None, cookie=f"{cookie.key}=invalid")[0] == 401
+        assert inspect({}, bearer=None, cookie=cookie_header, site="same-site")[0] == 401
+        mcp_request = Request(mcp_url, data=b'{}',
+                              headers={"Content-Type": "application/json", "Cookie": cookie_header})
+        try:
+            urlopen(mcp_request, timeout=5).close()
+        except HTTPError as error:
+            with error:
+                assert error.code == 401
+        else:
+            raise AssertionError("MCP accepted an inspector cookie")
 
         with connect_http(mcp_url, token=token, timeout=15) as client:
             def call(name, arguments):
@@ -204,6 +231,25 @@ def check_spg_webview(executable, state):
             assert inspect(inline) == (200, call("inspect_spg", inline))
             assert inspect({**selection, "mode": "unknown"})[0] == 400
             assert inspect({**inline, "key": "missing"})[0] == 404
+
+            for name in ("syscalls", "stdlib"):
+                call("import_package", {"path": str(packages / name)})
+            calculator = call("import_package", {
+                "path": str(packages.parent / "examples" / "0003-calculator"),
+            })
+            snapshot = {"snapshot_id": calculator["snapshot_id"]}
+            calculator_raw = call("inspect_spg", snapshot)
+            assert inspect(snapshot) == (200, calculator_raw)
+            graph = calculator_raw["call_graph"]
+            names = {node["id"]: node["name"] for node in graph["nodes"]}
+            edges = {(names[edge["caller"]], names[edge["callee"]]) for edge in graph["edges"]}
+            assert ("0003-calculator.main", "stdlib.io.write_all") in edges
+            assert ("stdlib.io.write_all", "stdlib.io.write") in edges
+            assert ("stdlib.io.write", "syscalls.write") in edges
+            assert "stdlib.io.read_exact" not in names.values()
+            workspace = call("open_workspace", snapshot)
+            status, open_view = inspect({"workspace_id": workspace["workspace_id"]})
+            assert status == 200 and open_view["call_graph"] == graph
 
 
 def check_store_options(executable, root):

@@ -16,7 +16,7 @@
     <p class="intro">Browse package records, follow function calls, and inspect verification evidence.</p>
     <form id="inspection-form" class="controls" autocomplete="off">
       <label id="token-label">Server token
-        <input id="token" type="password" autocomplete="off" spellcheck="false" required>
+        <input id="token" type="password" autocomplete="off" spellcheck="false">
       </label>
       <label><span id="source-caption">Source</span>
         <select id="source" aria-labelledby="source-caption">
@@ -87,6 +87,12 @@
             <select id="graph-node" aria-labelledby="focus-caption"></select>
           </label>
           <p id="graph-summary"></p>
+        </div>
+        <div class="call-graph-settings">
+          <label class="prettify"><input id="call-expand" type="checkbox" checked> Expand call chains</label>
+          <label>Max depth <input id="call-depth" type="number" min="1" step="1" value="24"></label>
+          <label>Max elements <input id="call-limit" type="number" min="1" step="1" value="2000"></label>
+          <p id="call-graph-extent" role="status"></p>
         </div>
         <div id="graph-detail"></div>
         <details id="all-calls">

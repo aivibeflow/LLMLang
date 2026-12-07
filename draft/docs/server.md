@@ -231,16 +231,19 @@ returns the SPG rows in the same ProtoJSON format as the package's debug
 dumps. In `inline` mode, function rows include their signature as text
 and typed data, their provided contract with rules, and their
 verification obligations with recorded runs. Pass `table` to narrow the
-returned tables, and add `key` to select one row. The call graph covers
-exact call compatibility obligations from the selected package, including
-calls to callees in pinned dependencies.
+returned tables, and add `key` to select one row. The call graph follows
+exact call compatibility obligations from each function in the selected
+package or workspace through reachable callees in pinned dependencies.
 
 ```json
 {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"inspect_spg","arguments":{"workspace_id":"<workspace-id>","mode":"inline","table":"functions"}}}
 ```
 
 In daemon mode, open `http://127.0.0.1:8765/spg` and enter the bearer token
-to browse the same data in a webview.
+to browse the same data in a webview. After a successful request the
+inspector remembers access for 30 days in an HttpOnly, SameSite, Secure
+cookie scoped to `/spg/api`. On later visits, leave **Server token** empty
+to use the cookie. The `/mcp` endpoint still requires the bearer token.
 
 Declare dependencies by package name and exact version in the manifest,
 for example `"dependencies":{"builtin":"0.4.26"}`. Use a Change Set

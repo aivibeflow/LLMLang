@@ -12,6 +12,9 @@ const results = byId("results");
 const tableSelect = byId("table");
 const recordFilter = byId("record-filter");
 const nodeSelect = byId("graph-node");
+const callExpand = byId("call-expand");
+const callDepth = byId("call-depth");
+const callLimit = byId("call-limit");
 
 let catalogLoaded = false;
 let busy = false;
@@ -57,18 +60,22 @@ function showSource() {
   submit.disabled = busy || (snapshots && catalogLoaded && !snapshot.value);
 }
 
-async function requestInspection(input) {
+async function requestInspection(input, bearer) {
+  const headers = {"Content-Type": "application/json"};
+  if (bearer) headers.Authorization = "Bearer " + bearer;
   const response = await fetch("spg/api", {
     method: "POST",
-    headers: {
-      "Authorization": "Bearer " + token.value,
-      "Content-Type": "application/json",
-    },
+    headers,
     body: JSON.stringify(input),
-    credentials: "omit",
+    credentials: "same-origin",
     cache: "no-store",
   });
   const body = await response.text();
+  if (response.status === 401) {
+    throw new Error(bearer
+      ? "The server rejected the token. Paste the current Server token and try again."
+      : "Enter the Server token to sign in.");
+  }
   if (!response.ok) {
     const error = response.headers.get("content-type")?.includes("application/json")
       ? JSON.parse(body)
@@ -152,6 +159,13 @@ function recordOutput(endpoint, row) {
 
 async function loadInspection() {
   if (busy) return;
+  const bearer = token.value.trim().replace(/^Bearer[ \t]+/i, "");
+  if (bearer && !/^[\x21-\x7e]+$/.test(bearer)) {
+    token.setAttribute("aria-invalid", "true");
+    status("Paste the Server token. It must contain only printable ASCII characters with no spaces.", true);
+    token.focus();
+    return;
+  }
   busy = true;
   showSource();
   const id = (source.value === "snapshot_id" ? snapshot.value : workspace.value).trim();
@@ -161,7 +175,7 @@ async function loadInspection() {
   status(loadingCatalog ? "Loading package snapshots…" : "Loading SPG…");
   try {
     if (loadingCatalog) {
-      const {packages} = await requestInspection({});
+      const {packages} = await requestInspection({}, bearer);
       const choices = packages.map((entry) => option(
         `${entry.name} ${entry.version} · ${entry.snapshot_id.slice(0, 12)}`,
         entry.snapshot_id,
@@ -174,7 +188,7 @@ async function loadInspection() {
       catalogLoaded = true;
       status("Select a package snapshot to inspect.");
     } else {
-      inspection = await requestInspection({...input, include_record_graph: true});
+      inspection = await requestInspection({...input, include_record_graph: true}, bearer);
       shownSelection = input;
       renderInspection();
       showTab(activeTab);
@@ -339,6 +353,7 @@ function showTab(tab) {
     byId(name).hidden = name !== activeTab;
     byId(name + "-tab").setAttribute("aria-pressed", String(name === activeTab));
   }
+  if (tab === "graph") centerCallDiagram();
 }
 
 function focusNode(id) {
@@ -347,46 +362,221 @@ function focusNode(id) {
   nodeSelect.focus();
 }
 
-function graphNode(id, isFocused = false) {
-  const node = element("div", undefined, "graph-node");
+const callNodeWidth = 208;
+const callNodeHeight = 66;
+const callNodeGap = 24;
+
+function centerCallDiagram() {
+  const diagram = byId("call-diagram");
+  if (!diagram) return;
+  diagram.scrollLeft = (diagram.scrollWidth - diagram.clientWidth) / 2;
+  const focusY = Number(diagram.querySelector(".call-node.selected rect").getAttribute("y"));
+  diagram.scrollTop = focusY + (callNodeHeight - diagram.clientHeight) / 2;
+}
+
+function callDiagramNode(id, x, y, role) {
   const label = nodeLabel(id);
-  const info = nodes.get(id);
-  if (isFocused) {
-    node.append(element("strong", label));
-  } else {
-    node.append(button(label, () => focusNode(id), "graph-link"));
+  const owner = nodes.get(id)?.package;
+  const focused = role === "Selected function";
+  const external = owner && owner !== inspection.name;
+  const node = svgElement("g", {
+    class: focused ? "call-node selected" : external ? "call-node dependency" : "call-node",
+    role: focused ? "group" : "button",
+    "aria-label": `${role}: ${label}${owner ? ` (${owner})` : ""}`,
+  });
+  if (!focused) {
+    node.setAttribute("tabindex", "0");
+    node.addEventListener("click", () => focusNode(id));
+    node.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        focusNode(id);
+      }
+    });
   }
-  if (info?.package) node.append(element("p", info.package, "empty"));
-  if (isFocused) node.append(element("p", id, "identifier"));
+  const chars = Array.from(label);
+  const lines = [chars.slice(0, 26).join("")];
+  if (chars.length > 26) {
+    lines.push(chars.slice(26, chars.length > 52 ? 51 : 52).join("") + (chars.length > 52 ? "…" : ""));
+  }
+  node.append(
+    svgElement("title", {}, `${label}\n${owner ?? ""}\n${id}`),
+    svgElement("rect", {x: x - callNodeWidth / 2, y, width: callNodeWidth, height: callNodeHeight, rx: 8}),
+  );
+  for (const [index, line] of lines.entries()) {
+    node.append(svgElement("text", {
+      x, y: y + (lines.length === 1 ? 29 : 23 + index * 16), class: "call-node-label",
+    }, line));
+  }
+  if (owner) {
+    node.append(svgElement("text", {x, y: y + 55, class: "call-node-package"}, owner));
+  }
   return node;
 }
 
-function graphColumn(heading, ids) {
-  const column = element("section", undefined, "graph-column");
-  column.append(element("h3", heading));
-  for (const id of new Set(ids)) column.append(graphNode(id));
-  if (!ids.length) column.append(element("p", "None", "empty"));
-  return column;
+function expandedCallGraph(id, sourceEdges, expand, maxDepth, maxElements) {
+  const sides = [-1, 1].map((direction) => ({
+    direction, adjacency: new Map(), seen: new Map(),
+  }));
+  for (const {caller, callee} of sourceEdges) {
+    for (const [side, from, to] of [[sides[0], callee, caller], [sides[1], caller, callee]]) {
+      if (!side.adjacency.has(from)) side.adjacency.set(from, new Map());
+      const neighbors = side.adjacency.get(from);
+      neighbors.set(to, (neighbors.get(to) ?? 0) + 1);
+    }
+  }
+
+  const root = {id, level: 0, index: 0};
+  const points = [root];
+  const links = [];
+  const linked = new Set();
+  let depthLimited = false;
+  let elementLimited = false;
+  const queue = sides.map((side) => {
+    side.seen.set(id, root);
+    return {side, point: root};
+  });
+  for (let cursor = 0; cursor < queue.length; cursor++) {
+    const {side, point} = queue[cursor];
+    for (const [peer, count] of side.adjacency.get(point.id) ?? []) {
+      let neighbor = side.seen.get(peer);
+      if (!neighbor && Math.abs(point.level) >= maxDepth) {
+        depthLimited = true;
+        continue;
+      }
+      const index = neighbor?.index ?? points.length;
+      const fromIndex = side.direction < 0 ? index : point.index;
+      const toIndex = side.direction < 0 ? point.index : index;
+      const key = `${fromIndex}:${toIndex}`;
+      if (linked.has(key)) continue;
+      if (points.length + links.length + (neighbor ? 1 : 2) > maxElements) {
+        elementLimited = true;
+        continue;
+      }
+      if (!neighbor) {
+        neighbor = {id: peer, level: point.level + side.direction, index};
+        side.seen.set(peer, neighbor);
+        points.push(neighbor);
+        if (expand) queue.push({side, point: neighbor});
+      }
+      const [from, to] = side.direction < 0 ? [neighbor, point] : [point, neighbor];
+      links.push({from, to, count});
+      linked.add(key);
+    }
+  }
+  return {points, links, depthLimited, elementLimited};
 }
 
-function graphArrow() {
-  const arrow = element("span", "→", "graph-arrow");
-  arrow.setAttribute("aria-hidden", "true");
-  return arrow;
+function callEdgePath(from, to, width, lane) {
+  if (from.y === to.y) {
+    const y = from.y + callNodeHeight;
+    const start = from === to ? from.x - 26 : from.x;
+    const end = from === to ? to.x + 26 : to.x;
+    const bend = y + 30 + (lane % 3) * 5;
+    return `M ${start} ${y} C ${start} ${bend}, ${end} ${bend}, ${end} ${y}`;
+  }
+  if (to.level - from.level === 1) {
+    const port = Math.max(-84, Math.min(84, (to.x - from.x) * .16));
+    const start = from.x + port;
+    const end = to.x - port;
+    const y = from.y + callNodeHeight;
+    const mid = (y + to.y) / 2;
+    return `M ${start} ${y} C ${start} ${mid}, ${end} ${mid}, ${end} ${to.y}`;
+  }
+  // Route long and backward edges past the intervening ranks.
+  const side = from.x + to.x < width ? -1 : 1;
+  const outside = side < 0 ? 18 + (lane % 4) * 8 : width - 18 - (lane % 4) * 8;
+  const start = from.x + side * callNodeWidth / 2;
+  const end = to.x + side * callNodeWidth / 2;
+  const y = from.y + callNodeHeight / 2;
+  const endY = to.y + callNodeHeight / 2;
+  return `M ${start} ${y} C ${outside} ${y}, ${outside} ${endY}, ${end} ${endY}`;
+}
+
+function callDiagram({points, links}) {
+  const tiers = new Map([[-1, []], [0, []], [1, []]]);
+  for (const point of points) {
+    if (!tiers.has(point.level)) tiers.set(point.level, []);
+    tiers.get(point.level).push(point);
+  }
+  const spacing = callNodeWidth + callNodeGap;
+  let widest = 0;
+  for (const tier of tiers.values()) widest = Math.max(widest, tier.length);
+  const width = Math.max(620, widest * spacing + 96);
+  const center = width / 2;
+  const height = tiers.size * 130 + 30;
+  const svg = svgElement("svg", {
+    width, height, viewBox: `0 0 ${width} ${height}`, role: "group", "aria-label": "Directed call graph",
+  });
+  const marker = svgElement("marker", {
+    id: "call-diagram-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
+    markerWidth: 7, markerHeight: 7, orient: "auto",
+  });
+  marker.append(svgElement("path", {d: "M 0 0 L 10 5 L 0 10 z"}));
+  const defs = svgElement("defs", {});
+  defs.append(marker);
+  svg.append(defs);
+
+  const edges = svgElement("g", {class: "call-diagram-edges"});
+  const cards = svgElement("g", {});
+  const positions = new Map();
+  const levels = Array.from(tiers.keys()).sort((a, b) => a - b);
+  for (const [index, level] of levels.entries()) {
+    const tier = tiers.get(level);
+    const y = 45 + index * 130;
+    const role = level < 0 ? "Caller" : level > 0 ? "Callee" : "Selected function";
+    const heading = level ? `${role}s · depth ${Math.abs(level)} (${tier.length})` : role;
+    cards.append(svgElement("text", {x: center, y: y - 17, class: "call-tier-title"}, heading));
+    if (!tier.length) cards.append(svgElement("text", {x: center, y: y + 34, class: "call-tier-empty"}, "None"));
+    for (const [column, point] of tier.entries()) {
+      const x = center + (column - (tier.length - 1) / 2) * spacing;
+      positions.set(point, {x, y, level});
+      cards.append(callDiagramNode(point.id, x, y, role));
+    }
+  }
+  for (const [lane, {from, to, count}] of links.entries()) {
+    const d = callEdgePath(positions.get(from), positions.get(to), width, lane);
+    const path = svgElement("path", {d, "marker-end": "url(#call-diagram-arrow)"});
+    path.append(svgElement("title", {}, `${nodeLabel(from.id)} → ${nodeLabel(to.id)} · ${count} recorded ${count === 1 ? "relation" : "relations"}`));
+    edges.append(path);
+  }
+  svg.append(edges, cards);
+  return svg;
+}
+
+function callSetting(input) {
+  const value = input.valueAsNumber;
+  if (Number.isSafeInteger(value) && value >= 1) return value;
+  input.value = input.defaultValue;
+  return input.valueAsNumber;
 }
 
 function renderGraphFocus() {
   const detail = byId("graph-detail");
+  const extent = byId("call-graph-extent");
   detail.replaceChildren();
   nodeSelect.disabled = !nodes.size;
+  callDepth.disabled = !callExpand.checked;
   const id = nodeSelect.value;
   if (!id) {
+    extent.textContent = "";
     detail.append(element("p", "This package has no functions.", "empty"));
     return;
   }
-  const flow = element("div", undefined, "graph-flow");
-  const focus = element("section", undefined, "graph-column graph-focus");
-  focus.append(element("h3", "Selected function"), graphNode(id, true));
+  const depth = callExpand.checked ? callSetting(callDepth) : 1;
+  const graph = expandedCallGraph(id, inspection.call_graph.edges, callExpand.checked, depth, callSetting(callLimit));
+  const summary = [`${graph.points.length} nodes`, `${graph.links.length} arrows`];
+  if (graph.depthLimited) summary.push("Depth limit reached");
+  if (graph.elementLimited) summary.push("Element limit reached");
+  extent.textContent = summary.join(" · ");
+  const flow = element("div", undefined, "call-diagram");
+  flow.id = "call-diagram";
+  flow.tabIndex = 0;
+  flow.setAttribute("role", "region");
+  flow.setAttribute("aria-label", "Call graph diagram");
+  flow.append(callDiagram(graph));
+  const focus = element("div", undefined, "call-selected");
+  focus.append(element("p", id, "identifier"));
   if (Object.hasOwn(inspection.tables.functions ?? {}, id)) {
     focus.append(button("Open function record", () => {
       tableSelect.value = "functions";
@@ -395,17 +585,10 @@ function renderGraphFocus() {
       renderRows();
       showTab("records");
       byId("rows").querySelector('[aria-current="true"]')?.focus();
-    }, "graph-link"));
+    }, "table-reference"));
   }
-  const calls = inspection.call_graph.edges;
-  flow.append(
-    graphColumn("Called by", calls.filter((edge) => edge.callee === id).map((edge) => edge.caller)),
-    graphArrow(),
-    focus,
-    graphArrow(),
-    graphColumn("Calls", calls.filter((edge) => edge.caller === id).map((edge) => edge.callee)),
-  );
-  detail.append(flow);
+  detail.append(flow, focus);
+  centerCallDiagram();
 }
 
 function renderCallTable() {
@@ -730,6 +913,7 @@ form.addEventListener("submit", (event) => {
   loadInspection();
 });
 source.addEventListener("change", showSource);
+token.addEventListener("input", () => token.removeAttribute("aria-invalid"));
 snapshot.addEventListener("change", showSource);
 prettify.addEventListener("change", () => {
   if (!inspection) return;
@@ -755,6 +939,15 @@ tableSelect.addEventListener("change", () => {
 });
 recordFilter.addEventListener("input", renderRows);
 nodeSelect.addEventListener("change", renderGraphFocus);
+callExpand.addEventListener("change", renderGraphFocus);
+for (const control of [callDepth, callLimit]) {
+  control.addEventListener("input", () => {
+    if (control.value && control.validity.valid) renderGraphFocus();
+  });
+  control.addEventListener("change", () => {
+    if (!control.value || !control.validity.valid) renderGraphFocus();
+  });
+}
 byId("all-calls").addEventListener("toggle", (event) => {
   if (inspection && event.target.open) renderCallTable();
 });

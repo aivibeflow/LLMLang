@@ -24,11 +24,46 @@ const VERSION: &str = "mcp-protocol-version";
 const IDLE_TIMEOUT: Duration = Duration::from_secs(60 * 60);
 const MAX_SESSIONS: usize = 1024;
 const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
+const SPG_COOKIE_MAX_AGE: u64 = 30 * 24 * 60 * 60;
 
 #[derive(Clone)]
 struct HttpState {
     service: Arc<Mutex<Service>>,
     token_digest: [u8; 32],
+    spg_cookie: SpgCookie,
+}
+
+#[derive(Clone)]
+struct SpgCookie {
+    name: String,
+    value: String,
+}
+
+impl SpgCookie {
+    fn accepts(&self, headers: &HeaderMap) -> bool {
+        if headers.get("sec-fetch-site").is_some_and(|site| site != "same-origin") {
+            return false;
+        }
+        headers
+            .get_all(header::COOKIE)
+            .iter()
+            .filter_map(|header| header.to_str().ok())
+            .flat_map(|header| header.split(';'))
+            .filter_map(|item| item.trim().split_once('='))
+            .any(|(name, value)| {
+                name == self.name && bool::from(self.value.as_bytes().ct_eq(value.as_bytes()))
+            })
+    }
+
+    fn set_header(&self) -> HeaderValue {
+        let mut value = HeaderValue::from_str(&format!(
+            "{}={}; Path=/spg/api; Max-Age={SPG_COOKIE_MAX_AGE}; HttpOnly; SameSite=Strict; Secure",
+            self.name, self.value,
+        ))
+        .expect("SPG cookie uses only ASCII characters");
+        value.set_sensitive(true);
+        value
+    }
 }
 
 struct Service {
@@ -47,6 +82,10 @@ pub(crate) fn serve(adapter: Adapter, address: SocketAddr) -> Result<(), String>
         return Err("LLMLANG_MCP_TOKEN must contain only visible ASCII characters".into());
     }
     let token_digest = Sha256::digest(token.as_bytes()).into();
+    // Derive a credential for the inspector with its own scope and lifetime in the browser.
+    let mut spg_key = Sha256::new();
+    spg_key.update(b"LLMLang SPG cookie v1\0");
+    spg_key.update(token.as_bytes());
     // Read the credential before starting threads and keep it out of toolchain subprocesses.
     env::remove_var("LLMLANG_MCP_TOKEN");
     drop(token);
@@ -58,6 +97,12 @@ pub(crate) fn serve(adapter: Adapter, address: SocketAddr) -> Result<(), String>
     runtime
         .block_on(async move {
             let listener = TcpListener::bind(address).await?;
+            let local_addr = listener.local_addr()?;
+            spg_key.update(local_addr.port().to_be_bytes());
+            let spg_cookie = SpgCookie {
+                name: format!("llmlang_spg_{}", local_addr.port()),
+                value: format!("{:x}", spg_key.finalize()),
+            };
             let mut terminate = signal(SignalKind::terminate())?;
             let mut interrupt = signal(SignalKind::interrupt())?;
             let app = Router::new()
@@ -72,10 +117,11 @@ pub(crate) fn serve(adapter: Adapter, address: SocketAddr) -> Result<(), String>
                         sessions: HashMap::new(),
                     })),
                     token_digest,
+                    spg_cookie,
                 });
             eprintln!(
                 "llmlang-server: listening on http://{}/mcp",
-                listener.local_addr()?
+                local_addr
             );
             axum::serve(listener, app)
                 .with_graceful_shutdown(async move {
@@ -221,7 +267,10 @@ fn web_asset(content_type: &'static str, body: &'static str) -> Response {
 }
 
 async fn inspect_spg(State(state): State<HttpState>, request: Request) -> Response {
-    let response = if authorized(request.headers(), &state.token_digest) {
+    let headers = request.headers();
+    let bearer = authorized(headers, &state.token_digest);
+    let cookie = !headers.contains_key(header::AUTHORIZATION) && state.spg_cookie.accepts(headers);
+    let mut response = if bearer || cookie {
         match Json::<Value>::from_request(request, &state).await {
             Ok(Json(input)) => {
                 let mut service = state.service.lock_owned().await;
@@ -251,6 +300,9 @@ async fn inspect_spg(State(state): State<HttpState>, request: Request) -> Respon
     } else {
         unauthorized()
     };
+    if bearer && response.status().is_success() {
+        response.headers_mut().insert(header::SET_COOKIE, state.spg_cookie.set_header());
+    }
     (
         [
             (header::CACHE_CONTROL, "no-store"),

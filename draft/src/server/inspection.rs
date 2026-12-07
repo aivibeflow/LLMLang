@@ -259,34 +259,58 @@ fn inline_row(package: &Package, program: &Program, node: Node<'_>, row: &Value)
 }
 
 fn call_graph<'a>(program: &'a Program, dependencies: impl Iterator<Item = &'a Program>) -> Value {
-    // Admission validates these rows against resolved source calls. Only use the
-    // selected package's obligations, since dependencies can share a caller hash.
-    let calls: BTreeSet<_> = program.tables["verification_obligations"]
-        .values()
-        .filter(|row| row["kind"] == "call_compatibility")
-        .filter_map(|row| {
-            Some((
-                row["caller_impl_hash"].as_str()?,
-                row["callee_impl_hash"].as_str()?,
-                row["caller_required_contract_hash"].as_str()?,
-            ))
-        })
-        .collect();
+    let packages: Vec<_> = std::iter::once(program).chain(dependencies).collect();
+    let mut owners = BTreeMap::new();
+    for (index, owner) in packages.iter().enumerate() {
+        for id in owner.tables["functions"].keys() {
+            owners.entry(id.as_str()).or_insert(index);
+        }
+    }
+    let mut by_caller: BTreeMap<&str, BTreeSet<(&str, &str)>> = BTreeMap::new();
+    for (index, owner) in packages.iter().enumerate() {
+        // Admission validates obligations against source calls. Shared implementation
+        // hashes use the same package precedence for their edges and node labels.
+        let calls = owner.tables["verification_obligations"]
+            .values()
+            .filter(|row| row["kind"] == "call_compatibility")
+            .filter_map(|row| {
+                Some((
+                    row["caller_impl_hash"].as_str()?,
+                    row["callee_impl_hash"].as_str()?,
+                    row["caller_required_contract_hash"].as_str()?,
+                ))
+            });
+        for (caller, callee, contract) in calls {
+            if owners.get(caller) == Some(&index) {
+                by_caller.entry(caller).or_default().insert((callee, contract));
+            }
+        }
+    }
     let mut ids: BTreeSet<_> = program.tables["functions"]
         .keys()
         .map(String::as_str)
         .collect();
+    let mut pending: Vec<_> = ids.iter().copied().collect();
+    let mut calls = BTreeSet::new();
+    while let Some(caller) = pending.pop() {
+        if let Some(outgoing) = by_caller.get(caller) {
+            for &(callee, contract) in outgoing {
+                calls.insert((caller, callee, contract));
+                if ids.insert(callee) {
+                    pending.push(callee);
+                }
+            }
+        }
+    }
     let edges: Vec<_> = calls
         .into_iter()
         .map(|(caller, callee, contract)| {
-            ids.insert(caller);
-            ids.insert(callee);
             json!({"caller": caller, "callee": callee, "required_contract_hash": contract})
         })
         .collect();
 
     let mut labels = BTreeMap::new();
-    for owner in std::iter::once(program).chain(dependencies) {
+    for owner in packages {
         let mut names: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
         for (id, name) in owner.tables["bindings"].values().filter_map(|binding| {
             let id = binding["impl_hash"]
