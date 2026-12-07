@@ -10,6 +10,7 @@ pub(super) const PACKAGE: &str = "builtin";
 pub(super) const PREFIX: &str = "builtin__";
 pub(super) const FAIL: &str = "builtin__fail";
 pub(super) const SYSCALL: &str = "builtin__syscall";
+pub(super) const RETIRED_LEN: &str = "builtin__len";
 
 pub(super) fn retired_io(name: &str) -> bool {
     matches!(
@@ -87,7 +88,6 @@ pub(super) struct SourceOperation {
 pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     use Receiver::{Shared, Slice, Value};
     let (target, receiver, arity, needs_std) = match name {
-        "len" => ("<[_]>::len", Slice, 0, false),
         "is_empty" => ("<[_]>::is_empty", Slice, 0, false),
         "is_ascii_digit" => ("u8::is_ascii_digit", Shared, 0, false),
         "and_then" => ("Option::and_then", Value, 1, false),

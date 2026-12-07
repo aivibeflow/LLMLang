@@ -1301,7 +1301,7 @@ and a true result at `i`. `None` requires one false result per slice
 element. The checker derives bounds, loop and result obligations from
 source. In LLMLang `2.5.8.1.1`, `slice::len(value)` evaluates the operand
 once and reads the element count as `Usize` through a shared slice of an
-array, slice, or vector. An explicitly bound `slice.len` interface
+array, slice, vector, or launch argument list. An explicitly bound `slice.len` interface
 retains call resolution priority. `slice::split_at_mut(view, index)`
 takes an exclusive slice view and a `Usize` index and returns the two
 disjoint mutable subviews in an option, returning `None` outside
@@ -1310,8 +1310,8 @@ mutable reference and the remaining mutable slice in an option, returning
 `None` on an empty slice. Results borrow from the input view and can
 coexist because the ranges are disjoint.
 
-A proof using the older resolved `builtin::len`
-wrapper records the exact primitive assumption.
+Archive migration replaces authenticated `builtin::len` calls with
+`slice::len`.
 For `MutIterator<T>`, the same postcondition observes `next` events,
 including the terminal event that yields no item. It allows resumed
 iteration after that event and preserves the checked index increment.

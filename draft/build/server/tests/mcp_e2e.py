@@ -661,6 +661,23 @@ def check_stdlib_read_prefix(client):
     assumed_read, = (row for row in accepted["report"]["syscall_boundaries"]
                      if row["syscall_contract"]["entry"]["syscall"] == "read" and row["status"] == "ASSUMED")
     assert all(row["syscall_contract_hash"] == assumed_read["syscall_contract_hash"] for row in checks), checks
+    assert all("length_primitive_contract_hash" not in row for row in checks), checks
+
+    from libc_fixtures import export, publish_package
+    shadow = publish_package(client.call, "slice", {}, export(
+        "slice.len", "(value: ByteSlice) -> Usize", "{ 0 }",
+    ))
+    shadowed = client.call("open_workspace", {"snapshot_id": snapshot})
+    shadowed = client.call("apply_change_set", apply_request(
+        shadowed["workspace_id"], shadowed["revision"], "shadow-read-length", [
+            {"op": "pin_dependency", "name": "slice", "version": shadow["version"],
+             "expected_version": None},
+        ],
+    ))
+    shadow_report = client.call("verify_workspace", scope(shadowed))["report"]
+    assert not shadow_report["ok"], shadow_report
+    assert not any(row.get("predicate") == predicate
+                   for row in shadow_report["report"].get("syscall_checks", [])), shadow_report
 
     body, replacements = re.subn(r"\bOk\s*\(\s*(?:\w+\s*::\s*)+Bytes\s*\(",
                                  lambda match: "if result < count as I64 { dst[result as Usize] = 90u8; } " + match[0],
@@ -1952,6 +1969,7 @@ def exercise(executable, root):
             assert tool["outputSchema"]["type"] == "object", tool
         run_timing.scenario(check_scalar_builtin_access, client)
         run_timing.scenario(check_retired_io_primitives, client)
+        published_before_edits = set((state / "packages").iterdir())
         workspace = create(client, "demo")
         args = apply_request(workspace["workspace_id"], workspace["revision"], "first", first_operations())
         applied = client.call("apply_change_set", args)
@@ -2034,7 +2052,7 @@ def exercise(executable, root):
             }],
         ))
         assert {(row["arch"], row["os"]) for row in removed["exports"]} == {("", ""), ("", "linux")}, removed
-        assert not list((state / "packages").iterdir())
+        assert set((state / "packages").iterdir()) == published_before_edits
         assert not (state / "pending-package").exists()
         remaining = read_object(client, f"{workspace_uri}/object/functions/{second['identities']['main_v2']}")
         assert remaining["content_hash"] == new_main["content_hash"]

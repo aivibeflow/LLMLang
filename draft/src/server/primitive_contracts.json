@@ -1022,18 +1022,6 @@
       ],
       "effects": []
     },
-    "89466ce21b417e935043fb3fd0f0cbfac57b719fd0ad529f1caaaef78a8524f6": {
-      "primitive": "builtin__len",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "len"
-        }
-      ],
-      "effects": []
-    },
     "8984942151d61f44b541717ba296d2fcb944fb92929f3cf1be0871d6a4a1a19f": {
       "primitive": "builtin__from_f64_f80",
       "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
@@ -1198,18 +1186,6 @@
         {
           "kind": "source_operation",
           "operation": "to_u16_f80"
-        }
-      ],
-      "effects": []
-    },
-    "9a782f16b17f611bd074c85a7482fe653a1134592c116320d44b23b2ed419ca7": {
-      "primitive": "builtin__len",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "len"
         }
       ],
       "effects": []
@@ -2068,18 +2044,6 @@
         {
           "kind": "source_operation",
           "operation": "try_to_u8_f80"
-        }
-      ],
-      "effects": []
-    },
-    "fbfc33eb503c36a53f77143d7f3263320a419ce5b1e6eb9646e713913f2b0050": {
-      "primitive": "builtin__len",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "len"
         }
       ],
       "effects": []

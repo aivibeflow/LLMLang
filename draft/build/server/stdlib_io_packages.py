@@ -684,7 +684,7 @@ def bodies():
         "stdout": standard_stream_body(1, "WriteOnly"),
         "stderr": standard_stream_body(2, "WriteOnly"),
         "read": f"""{{
-    let count = builtin::len(dst);
+    let count = slice::len(dst);
     if count == 0 {{ return Ok(constant::stdlib::ReadOutcome::EmptyRequest); }}
     if file.access == constant::stdlib::FileAccess::WriteOnly {{ return Err(constant::stdlib::IoError::InvalidAccess); }}
     let result = unsafe {{ syscalls::read(resource::get(file) as U32, dst, count) }} as I64;
@@ -693,7 +693,7 @@ def bodies():
     Ok(constant::stdlib::ReadOutcome::Bytes(result as U64))
 }}""",
         "write": f"""{{
-    let count = builtin::len(src);
+    let count = slice::len(src);
     if count == 0 {{ return Ok(0u64); }}
     if file.access == constant::stdlib::FileAccess::ReadOnly {{ return Err(constant::stdlib::IoError::InvalidAccess); }}
     let result = unsafe {{ syscalls::write(resource::get(file) as U32, src, count) }} as I64;
@@ -725,7 +725,7 @@ def bodies():
 }""",
         "read_exact": """{
     let mut transferred = 0u64;
-    let length = builtin::len(dst) as U64;
+    let length = slice::len(dst) as U64;
     while transferred < length {
         match stdlib::io::read(file, &mut dst[transferred as Usize..]) {
             Ok(constant::stdlib::ReadOutcome::Bytes(count)) => transferred += count,
@@ -741,7 +741,7 @@ def bodies():
 }""",
         "write_all": """{
     let mut transferred = 0u64;
-    let length = builtin::len(src) as U64;
+    let length = slice::len(src) as U64;
     while transferred < length {
         match stdlib::io::write(file, &src[transferred as Usize..]) {
             Ok(count) => transferred += count,
@@ -861,7 +861,7 @@ def operations():
     # Preserve the portable helpers from stdlib 0.6.3.
     for name, signature, body in (
         ("is_ascii_digit", "(value: U8) -> Bool", "{ value >= 48u8 && value <= 57u8 }"),
-        ("is_empty", "<T>(value: Sequence<T>) -> Bool", "{ builtin::len(value) == 0 }"),
+        ("is_empty", "<T>(value: Sequence<T>) -> Bool", "{ slice::len(value) == 0 }"),
         ("ok", "<T, E>(value: Result<T,E>) -> Option<T>",
          "{ match value { Ok(item) => Some(item), Err(_) => None } }"),
         ("and_then", "<T, U>(value: Option<T>, other: Callable<T,Option<U>>) -> Option<U>",

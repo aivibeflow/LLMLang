@@ -1,7 +1,7 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.21` for LLMLang `2.5.8.1.1`.
-It defines 50 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.4.22` for LLMLang `2.5.8.1.1`.
+It defines 49 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations).
 It is the package allowed to reference compiler primitives whose names start with
 `builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)
@@ -73,3 +73,6 @@ Fixed-width SIMD operations are provided by the
 
 Version `0.4.3` removes `builtin.next`. Use the ordinary
 [`stdlib.next`](../stdlib/README.md#sequence-search) interface.
+
+Use the language operation `slice::len(value)` for the element count of
+an array, slice, vector, or launch argument list.

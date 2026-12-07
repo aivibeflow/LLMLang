@@ -407,11 +407,6 @@ impl Conditions {
     }
 }
 
-enum SliceLength {
-    Intrinsic,
-    Builtin,
-}
-
 pub(super) fn direct_callee(call: &syn::ExprCall, arity: usize) -> Result<String> {
     let Expr::Path(function) = call.func.as_ref() else {
         return Err(unsupported());
@@ -432,19 +427,15 @@ pub(super) fn direct_callee(call: &syn::ExprCall, arity: usize) -> Result<String
     Ok(super::native::call_spelling(&function.path))
 }
 
-fn slice_length_operation(expr: &Expr, slice: &str) -> Result<SliceLength> {
+fn slice_length_operation(expr: &Expr, slice: &str) -> Result<()> {
     let Expr::Call(call) = expr else {
         return Err(unsupported());
     };
     let name = direct_callee(call, 1)?;
-    if !path_is(&call.args[0], slice) {
+    if name != super::native::SLICE_LEN || !path_is(&call.args[0], slice) {
         return Err(unsupported());
     }
-    match name.as_str() {
-        super::native::SLICE_LEN => Ok(SliceLength::Intrinsic),
-        "builtin::len" => Ok(SliceLength::Builtin),
-        _ => Err(unsupported()),
-    }
+    Ok(())
 }
 
 /// Caller must verify the parameter types and any callback ABI and establish the
@@ -453,7 +444,7 @@ fn first_observation_conditions(
     source: &str,
     slice: &str,
     observation: Observation<'_>,
-) -> Result<(String, SliceLength)> {
+) -> Result<String> {
     if source.len() > MAX_SOURCE_BYTES {
         return Err(unsupported());
     }
@@ -481,7 +472,7 @@ fn first_observation_conditions(
     if distinct.len() != 4 {
         return Err(unsupported());
     }
-    let length_operation = slice_length_operation(length_expr, slice)?;
+    slice_length_operation(length_expr, slice)?;
     let bindings = Bindings {
         input: Input::Slice {
             name: slice,
@@ -490,14 +481,13 @@ fn first_observation_conditions(
         observation,
         cursor: &cursor,
     };
-    let conditions = traversal_conditions(
+    traversal_conditions(
         &bindings,
         start,
         |head, vcs| bindings.condition(&loop_expr.cond, head, vcs),
         &loop_expr.body,
         result,
-    )?;
-    Ok((conditions, length_operation))
+    )
 }
 
 fn byte_update_branch(
@@ -564,13 +554,10 @@ fn byte_update_conditions(source: &str, slice: &str, prefix: &str, value: &str) 
     let length = length.to_string();
     if std::collections::BTreeSet::from([slice, prefix, value, &length]).len() != 4
         || !branch.attrs.is_empty()
-        || !matches!(
-            slice_length_operation(length_expr, slice)?,
-            SliceLength::Intrinsic
-        )
     {
         return Err(unsupported());
     }
+    slice_length_operation(length_expr, slice)?;
     let Some((_, otherwise)) = &branch.else_branch else {
         return Err(unsupported());
     };
@@ -897,12 +884,7 @@ fn shared_cursor_conditions(source: &str, input: &str) -> Result<String> {
     }
     let (cursor, start) = binding(init, true)?;
     let (length, length_expr) = binding(len, false)?;
-    if !matches!(
-        slice_length_operation(length_expr, input)?,
-        SliceLength::Intrinsic
-    ) {
-        return Err(unsupported());
-    }
+    slice_length_operation(length_expr, input)?;
     let body = pull_block(&factory.args[0])?;
     let [Stmt::Expr(Expr::If(stop), None), item, Stmt::Expr(Expr::Assign(step), Some(_)), Stmt::Expr(Expr::Call(yielded), None)] =
         body.stmts.as_slice()
@@ -1654,7 +1636,7 @@ fn allocation_copy_job(
         return Ok(None);
     }
     match allocation_copy_conditions(source, owner_name, input_name) {
-        Ok(query) => Ok(Some(sequence_job(check, implementation, rule, query, None))),
+        Ok(query) => Ok(Some(sequence_job(check, implementation, rule, query))),
         Err(error) if error.code == "UnsupportedProfile" => Ok(None),
         Err(error) => Err(error),
     }
@@ -1842,7 +1824,7 @@ fn byte_join_job(
     // A provider with a failed copy proof must fail independently when the
     // verifier traverses the exact ordinary call.
     let mut result = match byte_join_conditions(source, values_name, separator_name) {
-        Ok(query) => sequence_job(check, implementation, rule, query, None),
+        Ok(query) => sequence_job(check, implementation, rule, query),
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
     };
@@ -1871,7 +1853,7 @@ fn c_string_job(
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
     };
-    let mut job = sequence_job(check, implementation, rule, conditions, None);
+    let mut job = sequence_job(check, implementation, rule, conditions);
     job["primitive_assumptions"] = json!([trap]);
     job["c_string_providers"] = providers;
     Ok(Some(job))
@@ -1903,7 +1885,7 @@ fn errno_framing_job(
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
     };
-    let mut job = sequence_job(check, implementation, rule, conditions, None);
+    let mut job = sequence_job(check, implementation, rule, conditions);
     job["primitive_assumptions"] = json!([trap]);
     job["framing_providers"] = providers;
     Ok(Some(job))
@@ -2026,7 +2008,7 @@ fn text_copy_job(
     let Some(trap_contract) = byte_append_assumption(package, implementation, boundaries, catalog)?
     else { return Ok(None); };
     let mut result = match text_copy_conditions(source, value, other) {
-        Ok(query) => sequence_job(check, implementation, rule, query, None),
+        Ok(query) => sequence_job(check, implementation, rule, query),
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
     };
@@ -2112,7 +2094,7 @@ fn text_push_job(
          (assert (and (<= 0 scalar 1114111) (or (< scalar 55296) (> scalar 57343))))
          (assert (distinct scalar {actual}))"
     );
-    Ok(Some(sequence_job(check, implementation, rule, query, None)))
+    Ok(Some(sequence_job(check, implementation, rule, query)))
 }
 
 fn vector_copy_job(
@@ -2235,7 +2217,7 @@ fn vector_copy_job(
            (and (= processed count) (<= 0 probe) (< probe count)
              (not (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))))"
     );
-    let mut job = sequence_job(check, implementation, rule, query, None);
+    let mut job = sequence_job(check, implementation, rule, query);
     job["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
     Ok(Some(job))
 }
@@ -2348,7 +2330,7 @@ fn vector_extend_job(
                           (=> (and (<= initial probe) (< probe used)) (= (contents probe) (appended probe)))
                           (=> (and (<= 0 probe) (< probe count)) (= (trace probe) probe)))))))"
     );
-    Ok(Some(sequence_job(check, implementation, rule, query, None)))
+    Ok(Some(sequence_job(check, implementation, rule, query)))
 }
 
 fn vector_push_job(
@@ -2418,7 +2400,7 @@ fn vector_push_job(
                            (= (after initial) value)
                            (=> (and (<= 0 probe) (< probe initial)) (= (after probe) (before probe))))))"
     );
-    Ok(Some(sequence_job(check, implementation, rule, query, None)))
+    Ok(Some(sequence_job(check, implementation, rule, query)))
 }
 
 /// Select a supported sequence proof and bind its conditions to the rule.
@@ -2465,7 +2447,7 @@ pub(super) fn job(
             })
         {
             if let Some(query) = super::suffix_proof::query(package, &signature, rule, source)? {
-                return Ok(Some(sequence_job(check, implementation, rule, query, None)));
+                return Ok(Some(sequence_job(check, implementation, rule, query)));
             }
         }
     }
@@ -2580,10 +2562,7 @@ pub(super) fn job(
             return match first_observation_conditions(
                 source, slice_name, Observation::ByteEquals(needle_name),
             ) {
-                Ok((conditions, SliceLength::Intrinsic)) => {
-                    Ok(Some(sequence_job(check, implementation, rule, conditions, None)))
-                }
-                Ok((_, SliceLength::Builtin)) => Ok(None),
+                Ok(conditions) => Ok(Some(sequence_job(check, implementation, rule, conditions))),
                 Err(error) if error.code == "UnsupportedProfile" => Ok(None),
                 Err(error) => Err(error),
             };
@@ -2626,7 +2605,6 @@ pub(super) fn job(
                 implementation,
                 rule,
                 conditions,
-                None,
             ))),
             Err(error) if error.code == "UnsupportedProfile" => Ok(None),
             Err(error) => Err(error),
@@ -2719,46 +2697,19 @@ pub(super) fn job(
     };
     let dependencies = boundaries.dependencies.get(implementation);
     let conditions = match mode {
-        Mode::Slice(callback) => match first_observation_conditions(source, input_name, Observation::Callback(callback)) {
-            Ok((conditions, SliceLength::Intrinsic))
-                if dependencies.is_none()
-                    && catalog.is_some_and(|catalog| {
-                        super::native::slice_len_is_intrinsic(
-                            &package.manifest.language_version,
-                            catalog,
-                        )
-                    }) =>
-            {
-                Ok((conditions, None))
-            }
-            Ok((conditions, SliceLength::Builtin)) => {
-                let Some(length) = boundaries.rows.iter().find(|row| {
-                    row["status"] == "ASSUMED"
-                        && row["primitive"] == "builtin__len"
-                        && row["primitive_contract"]["requires"] == json!([])
-                        && row["primitive_contract"]["effects"] == json!([])
-                        && row["primitive_contract"]["outcomes"]
-                            == json!([{"kind": "source_operation", "operation": "len"}])
-                        && records_call_from(row, implementation)
-                }) else {
-                    return Ok(None);
-                };
-                let Some(length_impl) = length["implementation_hash"].as_str() else {
-                    return Ok(None);
-                };
-                if !dependencies.is_some_and(|deps| deps.len() == 1 && deps.contains(length_impl)) {
-                    return Ok(None);
-                }
-                Ok((conditions, Some(length)))
-            }
-            Ok(_) => return Ok(None),
-            Err(error) => Err(error),
-        },
+        Mode::Slice(callback)
+            if dependencies.is_none()
+                && catalog.is_some_and(|catalog| {
+                    super::native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+                }) =>
+        {
+            first_observation_conditions(source, input_name, Observation::Callback(callback))
+        }
         Mode::Iterator(callback) if dependencies.is_none() => {
-            iterator_observation_conditions(source, input_name, callback).map(|query| (query, None))
+            iterator_observation_conditions(source, input_name, callback)
         }
         Mode::Event if dependencies.is_none() => {
-            first_event_conditions(source, input_name).map(|query| (query, None))
+            first_event_conditions(source, input_name)
         }
         Mode::SharedCursor
             if dependencies.is_none()
@@ -2772,7 +2723,7 @@ pub(super) fn job(
                         )
                 }) =>
         {
-            shared_cursor_conditions(source, input_name).map(|query| (query, None))
+            shared_cursor_conditions(source, input_name)
         }
         Mode::MutableCursor
             if dependencies.is_none()
@@ -2789,7 +2740,7 @@ pub(super) fn job(
                     })
                 }) =>
         {
-            mutable_cursor_conditions(source, input_name).map(|query| (query, None))
+            mutable_cursor_conditions(source, input_name)
         }
         Mode::Split(callback)
             if dependencies.is_none()
@@ -2803,11 +2754,11 @@ pub(super) fn job(
                         )
                 }) =>
         {
-            split_conditions(source, input_name, callback).map(|query| (query, None))
+            split_conditions(source, input_name, callback)
         }
         _ => return Ok(None),
     };
-    let (conditions, length) = match conditions {
+    let conditions = match conditions {
         Ok(query) => query,
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -2817,7 +2768,6 @@ pub(super) fn job(
         implementation,
         rule,
         conditions,
-        length,
     )))
 }
 
@@ -2826,16 +2776,11 @@ fn sequence_job(
     implementation: &str,
     rule: &Value,
     conditions: String,
-    length: Option<&Value>,
 ) -> Value {
     let mut job = check.clone();
     job["implementation_hash"] = json!(implementation);
     job["rule_hash"] = rule["rule_hash"].clone();
     job["predicate"] = rule["predicate"].clone();
-    if let Some(length) = length {
-        job["length_primitive_contract_hash"] = length["primitive_contract_hash"].clone();
-        job["primitive_assumptions"] = json!([length["primitive_contract_hash"]]);
-    }
     job["conditions"] = json!(conditions);
     job
 }
@@ -2925,7 +2870,7 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
 #[test]
 #[ignore = "requires Z3"]
 fn checked_slice_observation() {
-    let source = "{ let mut index: Usize = 0; let length = builtin::len(value);
+    let source = "{ let mut index: Usize = 0; let length = slice::len(value);
         while index < length {
             if predicate(&value[index]) { return Some(index); }
             index = index + 1;
@@ -2934,14 +2879,12 @@ fn checked_slice_observation() {
     }";
     let mut solver = Solver::spawn().unwrap();
     let mut verify = |source: &str| {
-        let (script, _) = first_observation_conditions(source, "value", Observation::Callback("predicate")).unwrap();
+        let script = first_observation_conditions(source, "value", Observation::Callback("predicate")).unwrap();
         solver
             .check(&script, &[], false, Instant::now() + Duration::from_secs(5))
             .unwrap()
     };
     assert!(matches!(verify(source), Outcome::Unsat(_)));
-    let direct = source.replace("builtin::len", super::native::SLICE_LEN);
-    assert!(matches!(verify(&direct), Outcome::Unsat(_)));
     for (before, after) in [
         ("index + 1", "index + 2"),
         ("return Some(index);", "return Some(index + 1);"),

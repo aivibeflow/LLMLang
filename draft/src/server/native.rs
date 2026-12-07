@@ -2453,6 +2453,12 @@ impl VisitMut for Lower<'_> {
             ));
             return;
         }
+        if name == builtin::RETIRED_LEN {
+            self.error.get_or_insert_with(|| ServerError::new(
+                "MissingImplementation", "builtin__len has been retired. Use slice::len",
+            ));
+            return;
+        }
         if name.starts_with(builtin::PREFIX) {
             self.requirements.builtins.insert(name.clone());
             if let Some(lowered) = builtin::lower_core(&name, &call.args) {

@@ -1303,27 +1303,20 @@ impl Server {
                 let Some(native_read) = syscalls.read_prefix_assumption(implementation) else {
                     continue;
                 };
-                let Some(length) = boundaries.rows.iter().find(|row| {
-                    row["status"] == "ASSUMED"
-                        && row["primitive"] == "builtin__len"
-                        && row["primitive_contract"]["requires"] == json!([])
-                        && row["primitive_contract"]["effects"] == json!([])
-                        && row["primitive_contract"]["outcomes"]
-                            == json!([{"kind": "source_operation", "operation": "len"}])
-                        && syscall_contracts::records_call_from(row, implementation)
-                }) else {
+                if !catalogs.interfaces.get(implementation).is_some_and(|catalog| {
+                    native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+                }) {
                     continue;
-                };
+                }
                 let callees = &edges[implementation];
-                if callees.len() != 2 || !callees.iter().all(|callee| {
+                if callees.len() != 1 || !callees.iter().all(|callee| {
                     native_read["implementation_hash"] == *callee
-                        || length["implementation_hash"] == *callee
                 }) {
                     continue;
                 }
                 let row = &package.tables["functions"][implementation];
                 if let Some(proof) = read_prefix::check(package, row)? {
-                    prefix_proofs.insert(implementation, (proof, native_read, length));
+                    prefix_proofs.insert(implementation, (proof, native_read));
                 }
             }
             let mut state_checks = BTreeSet::new();
@@ -1542,13 +1535,12 @@ impl Server {
                         .and_then(|id| rules_by_contract.get(id))
                         .map(Vec::as_slice)
                         .unwrap_or_default();
-                    if let Some((proof, native_read, length)) = prefix_proofs.get(hash) {
+                    if let Some((proof, native_read)) = prefix_proofs.get(hash) {
                         if let Some(rule) = rules.first() {
                             check["implementation_hash"] = json!(hash);
                             check["rule_hash"] = rule["rule_hash"].clone();
                             check["predicate"] = json!(syscall_contracts::READ_PREFIX);
                             check["syscall_contract_hash"] = native_read["syscall_contract_hash"].clone();
-                            check["length_primitive_contract_hash"] = length["primitive_contract_hash"].clone();
                             match proof {
                                 read_prefix::Proof::Proved => {
                                     check["status"] = json!("PROVED_UNDER_ASSUMPTION");

@@ -14,7 +14,7 @@ pub(super) enum Proof {
     WritesSuffix { value: u8 },
 }
 
-/// The caller checks the exact resolved `len` and Linux syscall premises.
+/// The caller checks the intrinsic slice length operation and Linux syscall premise.
 pub(super) fn check(package: &Package, row: &Value) -> Result<Option<Proof>> {
     let signature = package.function_signature(row).map_err(validation)?.typed;
     if signature.get("callable_kind").is_some()
@@ -106,7 +106,7 @@ fn prove(package: &Package, signature: &Value, row: &Value) -> Option<Proof> {
     *mapping = parse_quote!(errno_mapping);
 
     let expected: Block = parse_quote!({
-        let count = builtin::len(dst);
+        let count = slice::len(dst);
         if count == 0 { return Ok(#outcome::EmptyRequest); }
         if file.access == #access::WriteOnly { return Err(#error::InvalidAccess); }
         let result = unsafe { syscalls::read(resource::get(file) as U32, dst, count) } as I64;
