@@ -2,6 +2,8 @@
 
 use super::{native_record, native_record::member_type, validation, Package, Result};
 use llmlang_spg::structure::{CopyPolicy, Declaration, MemberType};
+use llmlang_spg::structure_layout::{ByteOrder, ExactLayout};
+use llmlang_spg::{Graph, CALLABLE_EFFECTS_LANGUAGE_VERSION, EXACT_LAYOUTS_LANGUAGE_VERSION};
 use proc_macro2::TokenStream;
 use quote::quote;
 use serde_json::{json, Value};
@@ -184,6 +186,40 @@ fn check_candidate(package: &Package, root: &str) -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn check_exact_candidate<'a>(package: &Package, graph: &'a Graph, pin: &str) -> Result<&'a ExactLayout> {
+    let (_, root) = graph.exact_structure_type(pin)
+        .ok_or_else(|| validation(format!("missing exact managed record type {pin}")))?;
+    check_candidate(package, root.declaration_hash())?;
+    let mut pending = vec![root];
+    let mut seen = BTreeSet::new();
+    while let Some(layout) = pending.pop() {
+        if !seen.insert(layout.layout_hash()) {
+            continue;
+        }
+        let declaration = native_record::declaration(package, layout.declaration_hash())?;
+        if declaration.variants.is_some() || declaration.cleanup.is_some() || declaration.resource.is_some() {
+            return Err(validation("exact managed records do not support variants, cleanup or resource ownership"));
+        }
+        let nested = |name| layout.nested_layout_hash(name)
+            .and_then(|pin| graph.exact_structure_layout(pin))
+            .ok_or_else(|| validation("missing exact nested managed layout"));
+        for parent in &declaration.parents {
+            native_record::field_ident(&parent.name)?;
+            pending.push(nested(&parent.name)?);
+        }
+        for field in &declaration.fields {
+            native_record::field_ident(&field.name)?;
+            if layout.field_byte_order(&field.name) != ByteOrder::Host {
+                return Err(validation("exact managed regions require host byte order throughout the record"));
+            }
+            if matches!(field.kind, MemberType::Structure { .. }) {
+                pending.push(nested(&field.name)?);
+            }
+        }
+    }
+    Ok(root)
 }
 
 type Roles = BTreeMap<String, (Ident, String)>;
@@ -507,6 +543,7 @@ fn snapshot_fields<'a>(package: &Package, snapshot: &'a syn::ExprStruct) -> Resu
 
 fn admit(
     package: &Package,
+    graph: Option<&Graph>,
     domain: &Expr,
     record: &Expr,
     value: &Expr,
@@ -521,8 +558,13 @@ fn admit(
             "managed admission requires an inline candidate of its exact record revision",
         ));
     }
-    check_candidate(package, &root)?;
-    let declaration = native_record::declaration(package, &root)?;
+    let logical = if let Some(graph) = graph {
+        check_exact_candidate(package, graph, &root)?.declaration_hash()
+    } else {
+        check_candidate(package, &root)?;
+        &root
+    };
+    let declaration = native_record::declaration(package, logical)?;
     let mapping = literal_mapping(mapping)?;
     let (hi, lo) = region_brand(&domain, &json!(mapping))?;
     let roles = roles(signature, &declaration, mapping)?;
@@ -746,7 +788,7 @@ pub(super) fn lower(package: &Package, name: &str, call: &ExprCall) -> Result<Ex
     let arguments: Vec<_> = call.args.iter().collect();
     match (name, arguments.as_slice()) {
         ("region_admit", [domain, record, value, mapping]) => {
-            admit(package, domain, record, value, mapping)
+            admit(package, None, domain, record, value, mapping)
         }
         ("region_read", [region, view]) => read(package, region, view),
         ("region_update" | "region_update_shared", [region, input, edit]) => {
@@ -756,9 +798,85 @@ pub(super) fn lower(package: &Package, name: &str, call: &ExprCall) -> Result<Ex
     }
 }
 
+/// Lower the statically verified local publication subset for exact layouts.
+pub(super) fn lower_exact_static(
+    package: &Package,
+    graph: &Graph,
+    row: &Value,
+) -> Result<Option<Block>> {
+    if package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION {
+        return Ok(None);
+    }
+    let Some(source) = row["canonical_body"].as_str().filter(|body| body.contains("region_admit")) else {
+        return Ok(None);
+    };
+    if llmlang_spg::structure::managed_region_pins(source).map_err(validation)?.is_empty() {
+        return Ok(None);
+    }
+    let (domain, pin) = static_admission(package, row)?
+        .ok_or_else(|| validation("exact managed regions require static domain compatibility"))?;
+    let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing managed implementation"))?;
+    let rules = package.tables["contract_rules"].values()
+        .filter(|rule| rule["contract_hash"] == domain)
+        .collect::<Vec<_>>();
+    if static_update_job_in_graph(package, Some(graph), implementation, row, &domain, &pin, &rules).is_none() {
+        // Surface a malformed or non-host layout even when proof matching fails.
+        check_exact_candidate(package, graph, &pin)?;
+        return Err(validation("exact managed publication requires the guarded static update profile"));
+    }
+
+    struct Lower<'a> {
+        package: &'a Package,
+        graph: &'a Graph,
+        error: Option<super::ServerError>,
+    }
+
+    impl VisitMut for Lower<'_> {
+        fn visit_attribute_mut(&mut self, _: &mut syn::Attribute) {
+            self.error.get_or_insert_with(|| validation("attributes are not allowed in an exact managed update"));
+        }
+
+        fn visit_expr_mut(&mut self, expression: &mut Expr) {
+            visit_mut::visit_expr_mut(self, expression);
+            if self.error.is_some() {
+                return;
+            }
+            let Expr::Call(call) = expression else { return };
+            let name = match call.func.as_ref() {
+                Expr::Path(path) if path.qself.is_none() => path.path.get_ident().map(ToString::to_string),
+                _ => None,
+            };
+            let lowered = match name.as_deref() {
+                Some("region_admit") => {
+                    let [domain, pin, value, mapping] = call.args.iter().collect::<Vec<_>>().try_into()
+                        .ok().expect("static managed admission arity");
+                    admit(self.package, Some(self.graph), domain, pin, value, mapping)
+                }
+                Some("region_update") => lower(self.package, "region_update", call),
+                _ => Err(validation("unsupported call in an exact managed update")),
+            };
+            match lowered {
+                Ok(lowered) => *expression = lowered,
+                Err(error) => { self.error.get_or_insert(error); }
+            }
+        }
+    }
+
+    let mut body: Block = syn::parse_str(source).map_err(validation)?;
+    let mut lower = Lower { package, graph, error: None };
+    lower.visit_block_mut(&mut body);
+    if let Some(error) = lower.error {
+        return Err(error);
+    }
+    Ok(Some(body))
+}
+
 /// Identify a static admission independently of whether its body can be proved.
 pub(super) fn static_admission(package: &Package, row: &Value) -> Result<Option<(String, String)>> {
-    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+    if !matches!(
+        package.manifest.language_version.as_str(),
+        CALLABLE_EFFECTS_LANGUAGE_VERSION | EXACT_LAYOUTS_LANGUAGE_VERSION
+    ) {
         return Ok(None);
     }
     let Some(source) = row["canonical_body"].as_str().filter(|body| body.contains("region_admit")) else {
@@ -793,13 +911,14 @@ pub(super) fn literal_snapshot(
     prefix: &str,
     values: &mut BTreeMap<String, i64>,
 ) -> Option<()> {
-    record_snapshot(package, expression, revision, prefix, values, &i64_literal)
+    record_snapshot(package, expression, revision, None, prefix, values, &i64_literal)
 }
 
 fn record_snapshot<T>(
     package: &Package,
     expression: &Expr,
     revision: &str,
+    exact: Option<(&Graph, &ExactLayout)>,
     prefix: &str,
     values: &mut BTreeMap<String, T>,
     scalar: &impl Fn(&Expr) -> Option<T>,
@@ -810,7 +929,8 @@ fn record_snapshot<T>(
     {
         return None;
     }
-    let declaration = native_record::declaration(package, revision).ok()?;
+    let logical = exact.map_or(revision, |(_, layout)| layout.declaration_hash());
+    let declaration = native_record::declaration(package, logical).ok()?;
     if record.fields.len() != declaration.parents.len() + declaration.fields.len() {
         return None;
     }
@@ -820,7 +940,13 @@ fn record_snapshot<T>(
         let path = format!("{prefix}{name}");
         match member_type(&declaration, &name)? {
             MemberType::Structure { struct_impl_hash } => {
-                record_snapshot(package, &field.expr, &struct_impl_hash, &format!("{path}."), values, scalar)?;
+                let (pin, nested) = if let Some((graph, layout)) = exact {
+                    let nested = graph.exact_structure_layout(layout.nested_layout_hash(&name)?)?;
+                    (nested.type_hash().ok()?, Some((graph, nested)))
+                } else {
+                    (struct_impl_hash, None)
+                };
+                record_snapshot(package, &field.expr, &pin, nested, &format!("{path}."), values, scalar)?;
             }
             MemberType::Scalar(kind) if kind == "I64" => {
                 if values.insert(path, scalar(&field.expr)?).is_some() {
@@ -888,6 +1014,30 @@ pub(super) fn static_update_job(
     revision: &str,
     rules: &[&Value],
 ) -> Option<Value> {
+    let exact = if package.manifest.language_version == EXACT_LAYOUTS_LANGUAGE_VERSION {
+        let mut linked = package.clone();
+        linked.manifest.dependencies.clear();
+        Some(Graph::from_package(&linked).ok()?)
+    } else {
+        None
+    };
+    static_update_job_in_graph(package, exact.as_ref(), implementation, row, domain, revision, rules)
+}
+
+fn static_update_job_in_graph(
+    package: &Package,
+    graph: Option<&Graph>,
+    implementation: &str,
+    row: &Value,
+    domain: &str,
+    revision: &str,
+    rules: &[&Value],
+) -> Option<Value> {
+    let exact = if let Some(graph) = graph {
+        Some((graph, check_exact_candidate(package, graph, revision).ok()?))
+    } else {
+        None
+    };
     let signature = package.function_signature(row).ok()?.typed;
     if signature["result"] != "Bool" || signature.get("callable_kind").is_some()
         || signature["safety"] == "unsafe" || rules.is_empty()
@@ -920,6 +1070,9 @@ pub(super) fn static_update_job(
     let [success, failure] = branch.arms.as_slice() else { return None };
     let Pat::TupleStruct(some) = &success.pat else { return None };
     let Pat::Ident(receiver) = some.elems.first()? else { return None };
+    if exact.is_some() && inputs.contains_key(&receiver.ident.unraw().to_string()) {
+        return None;
+    }
     let missing = match &failure.pat {
         Pat::Ident(name) => name.ident == "None" && name.subpat.is_none(),
         Pat::Path(path) => path.qself.is_none() && path.path.is_ident("None"),
@@ -938,7 +1091,7 @@ pub(super) fn static_update_job(
     }
     let mapping = literal_mapping(&admit.args[3]).ok()?;
     let mut before = BTreeMap::new();
-    record_snapshot(package, &admit.args[2], revision, "", &mut before, &|value| {
+    record_snapshot(package, &admit.args[2], revision, exact, "", &mut before, &|value| {
         i64_literal(value).map(|literal| json!(literal))
             .or_else(|| parameter(value).map(|name| json!({"parameter": name})))
     })?;
@@ -1000,11 +1153,16 @@ pub(super) fn static_update_job(
         };
     }
     let mut job = json!({
-        "implementation_hash": implementation, "struct_impl_hash": revision,
+        "implementation_hash": implementation,
+        "struct_impl_hash": exact.map_or(revision, |(_, layout)| layout.declaration_hash()),
         "contract_hash": domain, "role_mapping": mapping,
         "signature": domain_signature(package, domain).ok()?, "rules": rules,
         "before": before, "after": after,
     });
+    if let Some((_, layout)) = exact {
+        job["type_hash"] = json!(revision);
+        job["layout_hash"] = json!(layout.layout_hash());
+    }
     let ranges: Vec<_> = inputs.iter().map(|(name, (low, high))| {
         json!({"parameter": name, "minimum": low, "maximum": high})
     }).collect();
@@ -1017,4 +1175,128 @@ pub(super) fn static_update_job(
         job["arithmetic"] = json!(arithmetic);
     }
     Some(job)
+}
+
+#[cfg(test)]
+mod exact_tests {
+    use super::*;
+    use llmlang_spg::state_contract::{Kind, Rule, Signature};
+    use llmlang_spg::structure_layout::{exact_declaration_row, TargetAbiProfile};
+
+    fn package() -> Package {
+        Package::empty(llmlang_spg::Manifest {
+            language_version: EXACT_LAYOUTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        })
+    }
+
+    fn stage_record<'a>(
+        package: &mut Package,
+        name: &str,
+        field: Value,
+        options: Value,
+        resolve: impl Fn(&str) -> Option<&'a ExactLayout>,
+    ) -> ExactLayout {
+        let declaration = serde_json::from_value(json!({
+            "name": name, "parents": [], "fields": [field], "copy_policy": "copyable",
+        })).unwrap();
+        let row = exact_declaration_row(&declaration, |hash| {
+            Ok(package.tables["structures"][hash]["identity_hash"].as_str().unwrap().into())
+        }).unwrap();
+        let hash = row["struct_impl_hash"].as_str().unwrap().to_owned();
+        package.tables.get_mut("structures").unwrap().insert(hash.clone(), row);
+        let layout = ExactLayout::derive_record(
+            &hash, &declaration,
+            TargetAbiProfile { abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1 },
+            serde_json::from_value(options).unwrap(),
+            resolve,
+        ).unwrap();
+        let ty = layout.type_hash().unwrap();
+        package.tables.get_mut("structure_types").unwrap().insert(ty.clone(), json!({
+            "type_hash": ty, "layout_hash": layout.layout_hash(),
+        }));
+        package.tables.get_mut("structure_layouts").unwrap().insert(
+            layout.layout_hash().into(), serde_json::to_value(&layout).unwrap(),
+        );
+        layout
+    }
+
+    #[test]
+    fn exact_static_managed_jobs_keep_logical_and_physical_pins() {
+        let mut package = package();
+        let nested = stage_record(
+            &mut package, "exact.Account", json!({"name": "balance", "type": "I64"}),
+            json!({}), |_| None,
+        );
+        let root = stage_record(
+            &mut package, "exact.Ledger",
+            json!({"name": "entry", "type": {"struct_impl_hash": nested.declaration_hash()}}),
+            json!({"entry": {"layout_hash": nested.layout_hash()}}),
+            |hash| (hash == nested.layout_hash()).then_some(&nested),
+        );
+        let state: Signature = serde_json::from_value(json!({
+            "compatibility": "static", "roles": [
+                {"name": "account", "shape": {"struct_impl_hash": nested.declaration_hash()}},
+            ],
+        })).unwrap();
+        let invariant: Rule = serde_json::from_value(json!({
+            "kind": "invariant", "check_boundary": "transaction_commit",
+            "predicate": {"op": "binary", "operator": "ge",
+                "left": {"op": "field", "role": "account", "state": "current", "path": ["balance"]},
+                "right": {"op": "int", "value": 0}
+            },
+        })).unwrap();
+        let domain = package.stage_state_contract(Kind::Domain, &state, &[invariant], &[]).unwrap();
+        let ty = root.type_hash().unwrap();
+        let nested_ty = nested.type_hash().unwrap();
+        let signature = package.stage_function_signature(&json!({"parameters": [], "result": "Bool"})).unwrap();
+        let row = json!({
+            "impl_hash": "e".repeat(64), "function_signature_hash": signature,
+            "canonical_body": format!(r#"{{
+                match region_admit("{domain}", "{ty}", Record_{ty} {{
+                    entry: Record_{nested_ty} {{ balance: 13i64 }},
+                }}, [("account", "entry")]) {{
+                    Some(mut region) => region_update(&mut region, 0i64, |draft, request| {{
+                        draft.entry.balance = 21i64;
+                        true
+                    }}),
+                    None => false,
+                }}
+            }}"#),
+        });
+        let graph = Graph::from_package(&package).unwrap();
+        let rules = package.tables["contract_rules"].values().collect::<Vec<_>>();
+        let detected = static_admission(&package, &row).unwrap().unwrap();
+        assert_eq!(detected, (domain.clone(), ty.clone()));
+        let job = static_update_job(&package, row["impl_hash"].as_str().unwrap(), &row, &domain, &ty, &rules).unwrap();
+        assert_eq!(job["struct_impl_hash"], root.declaration_hash());
+        assert_eq!(job["type_hash"], ty);
+        assert_eq!(job["layout_hash"], root.layout_hash());
+        assert_eq!(job["before"], json!({"entry.balance": 13}));
+        assert_eq!(job["after"], json!({"entry.balance": 21}));
+        let body = lower_exact_static(&package, &graph, &row).unwrap().unwrap();
+        let lowered = quote!(#body).to_string();
+        assert!(lowered.contains(&format!("candidate : & Record_{ty}")), "{lowered}");
+        assert!(lowered.contains("__llmlang_region :: admit"), "{lowered}");
+        assert!(lowered.contains("__llmlang_region :: update"), "{lowered}");
+    }
+
+    #[test]
+    fn exact_managed_admission_rejects_fixed_order_of_nested_fields() {
+        let mut package = package();
+        let nested = stage_record(
+            &mut package, "exact.Account", json!({"name": "balance", "type": "U64"}),
+            json!({"balance": {"byte_order": "le"}}), |_| None,
+        );
+        let root = stage_record(
+            &mut package, "exact.Ledger",
+            json!({"name": "entry", "type": {"struct_impl_hash": nested.declaration_hash()}}),
+            json!({"entry": {"layout_hash": nested.layout_hash()}}),
+            |hash| (hash == nested.layout_hash()).then_some(&nested),
+        );
+        let graph = Graph::from_package(&package).unwrap();
+        let error = check_exact_candidate(&package, &graph, &root.type_hash().unwrap()).unwrap_err();
+        assert!(error.message.contains("host byte order"), "{error}");
+    }
 }

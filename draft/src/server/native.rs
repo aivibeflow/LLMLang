@@ -2702,6 +2702,11 @@ fn lower_body(
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
     if let Some(graph) = exact_graph {
+        if let Some(body) = super::native_region::lower_exact_static(package, graph, row)? {
+            requirements.requires_std = true;
+            requirements.managed_regions = true;
+            return Ok((body, BTreeSet::new()));
+        }
         let signature = package.function_signature(row).map_err(validation)?;
         let source = row["canonical_body"].as_str()
             .ok_or_else(|| validation("exact-layout functions require a source body"))?;
