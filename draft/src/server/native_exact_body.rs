@@ -33,7 +33,7 @@ impl<'a> Lower<'a> {
     fn record(&self, pin: &str) -> Result<Record<'a>> {
         let (structure, layout) = self.graph.exact_structure_type(pin)
             .ok_or_else(|| validation(format!("missing exact record type {pin}")))?;
-        let declaration = serde_json::from_value(structure.canonical_declaration.clone())?;
+        let declaration = leaf_declaration(&structure.canonical_declaration)?;
         Ok(Record { declaration, layout })
     }
 
@@ -46,7 +46,7 @@ impl<'a> Lower<'a> {
         let Row::ExactStructure(declaration) = &declaration.object().row else {
             return Err(validation(format!("invalid exact nested declaration for field {name}")));
         };
-        let declaration = serde_json::from_value(declaration.canonical_declaration.clone())?;
+        let declaration = leaf_declaration(&declaration.canonical_declaration)?;
         Ok(Record { declaration, layout })
     }
 
@@ -72,9 +72,6 @@ impl<'a> Lower<'a> {
             .ok_or_else(|| validation("constructor requires an exact record type"))?;
         let selected = self.record(&pin)?;
         let declaration = &selected.declaration;
-        if declaration.contract_hash.is_some() || declaration.cleanup.is_some() || declaration.resource.is_some() {
-            return Err(validation("exact record construction requires an admitted state and cleanup model"));
-        }
         let mut fields = BTreeMap::new();
         for field in &record.fields {
             let Member::Named(name) = &field.member else {
@@ -148,10 +145,6 @@ impl<'a> Lower<'a> {
         if !place.writable || !matches!(kind, MemberType::Scalar(_)) {
             return Err(validation("exact field assignment requires an exclusive record and scalar field"));
         }
-        let declaration = &place.record.declaration;
-        if declaration.contract_hash.is_some() || declaration.cleanup.is_some() || declaration.resource.is_some() {
-            return Err(validation("exact field assignment requires an admitted state and cleanup model"));
-        }
         let (value, _) = self.value(&write.right)?;
         if place.record.layout.field_byte_order(&name) == ByteOrder::Host {
             let member = &field.member;
@@ -161,6 +154,14 @@ impl<'a> Lower<'a> {
             Ok(parse_quote!(#base.#set(#value)))
         }
     }
+}
+
+fn leaf_declaration(value: &Value) -> Result<Declaration> {
+    let declaration: Declaration = serde_json::from_value(value.clone())?;
+    if declaration.contract_hash.is_some() || declaration.cleanup.is_some() || declaration.resource.is_some() {
+        return Err(validation("exact field operations require an admitted state and cleanup model"));
+    }
+    Ok(declaration)
 }
 
 pub(super) fn lower(graph: &Graph, signature: &Value, source: &str) -> Result<Block> {
