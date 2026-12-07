@@ -2218,7 +2218,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
             expected_libc = {"libc.errno_message"} if package.name in {"0004-syscall-echo", "0005-syscall-copy"} else set()
             assert libc_calls == expected_libc, (package, libc_calls)
             local_calls = callee_pins & functions.keys()
-            assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(stdlib_calls) + len(net_calls) + len(local_calls)
+            assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(stdlib_calls) + len(net_calls) + len(libc_calls) + len(local_calls)
                     == len(callee_pins)), (package, obligations)
             reachable_linux = linux_calls
             if package in stdlib_io_syscalls:
