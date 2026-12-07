@@ -312,19 +312,10 @@ fn project<'a>(
                     }
                 }
             }
-            for key in ["type_hash", "layout_hash"] {
-                if let Some(pin) = check.get(key) {
-                    context[key] = pin.clone();
+            for key in ["type_hash", "layout_hash", "required_contract_hash", "parent_projection", "component_projection", "callee_step"] {
+                if let Some(value) = check.get(key) {
+                    context[key] = value.clone();
                 }
-            }
-            if let Some(required) = check.get("required_contract_hash") {
-                context["required_contract_hash"] = required.clone();
-            }
-            if let Some(projection) = check.get("parent_projection") {
-                context["parent_projection"] = projection.clone();
-            }
-            if let Some(step) = check.get("callee_step") {
-                context["callee_step"] = step.clone();
             }
             add(
                 json!({"kind": "structure_contract_check", "caller_impl_hash": implementation,
