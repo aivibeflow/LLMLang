@@ -328,6 +328,7 @@ impl<'a> Job<'a> {
                     return Ok(failure);
                 }
             }
+            let inputs = Formula::input_ids(self.inputs.values().map(|value| value.bits));
             let mut required_call = false;
             for precondition in &body.preconditions {
                 if job["kind"] == "callee_precondition" {
@@ -342,6 +343,13 @@ impl<'a> Job<'a> {
                 let assumptions = prover
                     .formula
                     .and(&[self.provided_domain, precondition.path]);
+                if !body.constraints.is_empty()
+                    && prover.formula.uses_only_inputs(assumptions, &inputs)
+                    && prover.formula.uses_only_inputs(precondition.guarantee, &inputs)
+                    && prover.prove_without_body(assumptions, precondition.guarantee)?
+                {
+                    continue;
+                }
                 if let Some(failure) = prover.prove(
                     assumptions,
                     precondition.guarantee,
