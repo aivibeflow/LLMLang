@@ -1107,6 +1107,9 @@ impl Formula {
             return Err(invalid("integral F80 conversion requires a fixed-width integer target"));
         }
         let width = kind.width()?;
+        if width > 64 {
+            return Err(invalid("F80 integer conversions do not support words wider than 64 bits"));
+        }
         let number = self.as_float(operand)?;
         let magnitude = if kind.signed() {
             self.apply(number.sort, "fp.abs", &[number])
@@ -1149,8 +1152,12 @@ impl Formula {
                 "integer conversion predicate expects an F80 operand",
             ));
         }
+        let width = kind.width()?;
+        if width > 64 {
+            return Err(invalid("F80 integer range checks do not support words wider than 64 bits"));
+        }
         let number = self.as_float(value)?;
-        let limit = 1_i128 << (kind.width()? - u32::from(kind.signed()));
+        let limit = 1_i128 << (width - u32::from(kind.signed()));
         let lo = self.exact_fp_integer(if kind.signed() { -limit } else { 0 }, number.sort);
         let hi = self.exact_fp_integer(limit, number.sort);
         let above = self.apply(Sort::Bool, "fp.geq", &[number, lo]);
@@ -1566,5 +1573,16 @@ mod tests {
         let assertions = formula.specialize_assertions([assumption]);
         assert!(assertions.contains("(declare-const v0 (_ BitVec 16))"));
         assert!(assertions.contains(&format!("(assert {assumption})")));
+    }
+    #[test]
+    fn rejects_u128_in_mixed_f80_integer_predicates() {
+        let mut formula = Formula::default();
+        let floating = Term::new(Kind("F80"), formula.fresh(Sort::Word(79)));
+        let wide = Term::new(Kind("U128"), formula.fresh(Sort::Word(128)));
+
+        assert!(formula.exact(floating, wide).is_err());
+        assert!(formula.exact(wide, floating).is_err());
+        assert!(formula.fits(floating, Kind("U128")).is_err());
+        assert!(formula.integral_word(floating, Kind("U128")).is_err());
     }
 }
