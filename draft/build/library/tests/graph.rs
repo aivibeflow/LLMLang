@@ -42,11 +42,19 @@ fn exact_layout_archive_selects_the_adopting_graph() {
     ).unwrap();
     let hash = layout.layout_hash();
     let ty = layout.type_hash().unwrap();
+    let host = ExactLayout::derive_record(
+        &structure_hash, &declaration, target.clone(), Default::default(), |_| None,
+    ).unwrap();
+    let host_ty = host.type_hash().unwrap();
     let version = "a".repeat(64);
     let key = format!("{version}:example.Address:{LINUX_X86_64_C_ABI}:1");
     insert(&mut exact, "structures", &structure_hash, structure);
     insert(&mut exact, "structure_layouts", hash, serde_json::to_value(&layout).unwrap());
     insert(&mut exact, "structure_types", &ty, json!({"type_hash": ty, "layout_hash": hash}));
+    insert(&mut exact, "structure_layouts", host.layout_hash(), serde_json::to_value(&host).unwrap());
+    insert(&mut exact, "structure_types", &host_ty, json!({
+        "type_hash": host_ty, "layout_hash": host.layout_hash(),
+    }));
     insert(&mut exact, "versions", &version, json!({
         "version_hash": version, "version": "1", "binding_hash": "b".repeat(64),
     }));
@@ -118,6 +126,10 @@ fn exact_layout_archive_selects_the_adopting_graph() {
     ).unwrap();
     insert(&mut client, "structures", &container_hash, container_decl);
     insert(&mut client, "structure_layouts", container_layout.layout_hash(), serde_json::to_value(&container_layout).unwrap());
+    let container_type = container_layout.type_hash().unwrap();
+    insert(&mut client, "structure_types", &container_type, json!({
+        "type_hash": container_type, "layout_hash": container_layout.layout_hash(),
+    }));
     let client_path = directory.path().join("client");
     save(&client_path, &client, SaveOptions::default()).unwrap();
     let linked = load_graph(&client_path, &supported, GraphLoadOptions {
@@ -128,6 +140,17 @@ fn exact_layout_archive_selects_the_adopting_graph() {
     assert!(container_node.outgoing().any(|(relation, nested)| {
         relation == Relation::StructureLayout && nested.object().storage_key == hash
     }));
+    linked.check_exact_type_layouts([
+        (container_type.as_str(), "entry -> consumer".into()),
+        (ty.object().storage_key.as_str(), "entry -> network address".into()),
+    ]).unwrap();
+    let conflict = linked.check_exact_type_layouts([
+        (container_type.as_str(), "entry -> consumer".into()),
+        (host_ty.as_str(), "entry -> host address".into()),
+    ]).unwrap_err().to_string();
+    for expected in [hash, host.layout_hash(), "entry -> consumer -> address", "entry -> host address"] {
+        assert!(conflict.contains(expected), "{conflict}");
+    }
 
     let manifest = fs::read_to_string(path.join("manifest.json")).unwrap();
     assert!(manifest.contains("llmlang.spg.tables.v16"));

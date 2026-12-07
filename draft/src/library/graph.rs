@@ -177,6 +177,19 @@ impl Graph {
         Some((declaration, layout))
     }
 
+    /// Validate the layouts reachable from a build's selected signature and body type pins.
+    pub fn check_exact_type_layouts<'a>(
+        &self,
+        roots: impl IntoIterator<Item = (&'a str, String)>,
+    ) -> Result<()> {
+        let layouts = roots.into_iter().map(|(pin, path)| {
+            let (_, layout) = self.exact_structure_type(pin)
+                .ok_or_else(|| invalid(format!("missing exact structure type {pin} selected by {path}")))?;
+            Ok((layout.layout_hash(), path))
+        }).collect::<Result<Vec<_>>>()?;
+        super::structure_layout::check_layout_closure(layouts, |hash| self.exact_structure_layout(hash))
+    }
+
     /// Traverse all objects, including the selected dependencies.
     pub fn objects(&self) -> impl Iterator<Item = Node<'_>> {
         (0..self.objects.len()).map(|index| Node { graph: self, index })
