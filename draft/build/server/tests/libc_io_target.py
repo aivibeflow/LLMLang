@@ -26,6 +26,7 @@ def check_libc_io(executable, root):
         for snapshot in (*packages.values(), independent, observer, task_local, renamed, erased):
             imported = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
+        independent_text = []
         for optimize in (False, True):
             hosted = fresh.call("build_package", {
                 "snapshot_id": packages["libc"]["snapshot_id"], "target": "linux-x86_64",
@@ -37,10 +38,17 @@ def check_libc_io(executable, root):
             run_interrupted_io(root, hosted, optimize)
             run_posix_cancellation_control(root, hosted, optimize)
             run_atomic_pipe_write(root, hosted, optimize)
-            output = fresh.call("build_package", {
-                "snapshot_id": independent["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
-            })
-            run_independent(output)
+            level = "O3" if optimize else "O0"
+            with step("scenario", f"build independent libc {level}"):
+                output = fresh.call("build_package", {
+                    "snapshot_id": independent["snapshot_id"],
+                    "target": "linux-x86_64", "optimize": optimize,
+                })
+            with step("process", f"run independent libc {level}"):
+                run_independent(output)
+            independent_text.append(subprocess.check_output(
+                ["readelf", "--hex-dump=.text", output["artifact"]], text=True,
+            ))
             tasks = fresh.call("build_package", {
                 "snapshot_id": task_local["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
             })
@@ -51,6 +59,7 @@ def check_libc_io(executable, root):
             })
             run_shared_observer(root, shared)
             check_export_artifacts(root, fresh, hosted, renamed, erased, optimize)
+        assert independent_text[0] != independent_text[1], "the independent optimization flag did not affect code"
     check_pthreads(executable, root, packages)
 
 
@@ -270,17 +279,24 @@ def reject_forged_primitives(client, builtin):
 def author_independent(client, packages):
     workspace = client.call("create_package", {"name": "independent_libc", "language_version": EDITION})
     source = """{
-        let mut buffer = [0u8; 4];
+        let mut buffer = [0u8; 4096];
         let first = &mut buffer[0] as CMutPtr<U8>;
         unsafe {
             let slot = libc::errno_location();
-            if *slot != 0i32 { return 11; }
-            *slot = 76i32;
+            if c_is_null(slot) || *slot != 0i32 || libc::errno_get() != 0i32 { return 11; }
+            libc::errno_set(76i32);
             if syscalls::read(-1i32 as U32, first, 4u64 as Usize) as I64 != -9i64 { return 12; }
-            if *slot != 76i32 { return 13; }
+            if *slot != 76i32 || libc::errno_get() != 76i32 { return 13; }
             if libc::read(-1i32, first, 4u64) != -1i64 || *slot != 9i32 { return 14; }
             *slot = 45i32;
-            if libc::read(0i32, first, 4u64) != 3i64 || *slot != 45i32 { return 15; }
+            let count = libc::read(0i32, first, 4096u64);
+            if (count != 3i64 && count != 4096i64) || *slot != 45i32 { return 15; }
+            let mut expected = [0u8; 4096];
+            expected[0] = 97u8;
+            expected[1] = 98u8;
+            expected[2] = 99u8;
+            if buffer != expected { return 38; }
+            let first = &mut buffer[0] as CMutPtr<U8>;
             if libc::write(1i32, first as CConstPtr<U8>, 3u64) != 3i64 || *slot != 45i32 { return 16; }
             if libc::read(0i32, first, 4u64) != 0i64 || *slot != 45i32 { return 17; }
             if libc::errno_location() != slot { return 18; }
@@ -348,9 +364,16 @@ def run_independent(output):
     artifact = Path(output["artifact"])
     segments = subprocess.check_output(["readelf", "--program-headers", "--wide", artifact], text=True)
     dynamic = subprocess.check_output(["readelf", "--dynamic", "--wide", artifact], text=True)
-    assert "INTERP" not in segments and "(NEEDED)" not in dynamic
-    result = subprocess.run([artifact], input=b"abc", capture_output=True, timeout=10)
-    assert (result.returncode, result.stdout, result.stderr) == (0, b"abc", b""), result
+    assert "INTERP" not in segments and "DYNAMIC" not in segments, segments
+    assert "(NEEDED)" not in dynamic and "runtime_provider" not in output, output
+    for data, status, stdout in (
+        (b"abc", 0, b"abc"),
+        (b"abx", 38, b""),
+        (b"abc" + bytes(4093), 0, b"abc"),
+        (b"abc" + bytes(4092) + b"\xff", 38, b""),
+    ):
+        result = subprocess.run([artifact], input=data, capture_output=True, timeout=10)
+        assert (result.returncode, result.stdout, result.stderr) == (status, stdout, b""), result
 
 
 def run_hosted(root, output, optimize):
