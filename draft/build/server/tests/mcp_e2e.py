@@ -744,7 +744,7 @@ def check_primitive_boundaries(client, snapshot):
     workspace = client.call("open_workspace", {"snapshot_id": snapshot})
     accepted = client.call("verify_workspace", scope(workspace))
     report = accepted["report"]["report"]
-    assert report["status"] == "PARTIALLY_VERIFIED" and not report["checks"], report
+    assert report["status"] == "ASSUMPTIONS_RECORDED" and not report["checks"], report
     boundaries = report["primitive_boundaries"]
     registry = json.loads((DRAFT / "src/server/primitive_contracts.json").read_text())["contracts"]
     wrappers = json.loads((DRAFT / "packages/builtin/functions.json").read_text())
