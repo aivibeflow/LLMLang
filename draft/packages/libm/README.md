@@ -103,7 +103,8 @@ the result is independent of the host denormal-input mode.
 
 The F16 conversion fallback and the FP8 conversions use F64 as an exact
 intermediate for finite F32 and small-format inputs. The F16 square-root
-fallback uses the software binary16 implementation. Software square roots for both
+fallback calls the exact, verified ordinary binary16 square-root provider.
+Software square roots for both
 FP8 formats and F16 round an integer root directly to the target
 format. Software narrowing from F64 rounds the source significand
 once at the destination spacing.

@@ -507,6 +507,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__to_string(value)\n}"),
         ("22ba39e552f669798f15e0a4d901d668a6d1a0c7970bab1d8a3157fcf3418292",
          "{\n    builtin__from_f64_f16(value)\n}"),
+        ("67c947b7ca09e358baf36132cf375a8ff9df0953a0b3dd32e8ab4cf5465b8fc5",
+         "{\n    builtin__sqrt_f16(value)\n}"),
         ("ce2590d36cff8c32799df7e4693d752b6db1bf873006e26049b58409253047f4",
          "{\n    builtin__sockaddr_in_loopback(port)\n}"),
         ("9e0a7538d1db043ad4d11d8b559cb9659135abdbee18201ee0134e2085e07c52",
@@ -902,8 +904,10 @@ fn rewrite_archived_small_float_narrowing(implementation: &str, body: String) ->
     )
 }
 
-fn rewrite_archived_fp8_sqrt(implementation: &str, body: String) -> String {
+fn rewrite_archived_small_float_sqrt(implementation: &str, body: String) -> String {
     let source = match (implementation, body.as_str()) {
+        ("a0472f88218fd0e2b86c028ce81f903fc1fa0cb5e8ded7786e838b6e5907a236",
+         "{\n    builtin::sqrt_f16(value)\n}") => include_str!("f16_sqrt.llm"),
         ("6e9d712991a3f876381c6900012fbe073da6080286398f4dfca564524e38ffa7",
          "{\n    builtin::sqrt_e5m2(value)\n}") => include_str!("e5m2_sqrt.llm"),
         ("8ea6462ebc01e5339ce21802e5c07c4f5bc74a5d11a1e202c1d4fcecc29c55d2",
@@ -1004,7 +1008,7 @@ fn convert_functions(
         } else {
             let body = rewrite_archived_argument_echo(&old, body);
             let body = rewrite_archived_balance_transfer(&old, text(&row, "canonical_body")?, body);
-            let body = rewrite_archived_fp8_sqrt(&old, body);
+            let body = rewrite_archived_small_float_sqrt(&old, body);
             let body = rewrite_archived_small_float_widening(&old, body);
             let body = rewrite_archived_small_float_narrowing(&old, body);
             let body = rewrite_archived_errno_message(&program.name, &old, text(&row, "canonical_body")?, body);

@@ -242,32 +242,8 @@
       ],
       "effects": []
     },
-    "71e8473d995107307000cae74bc191ac7fc5292bd41e231f254b1550def9d873": {
-      "primitive": "builtin__sqrt_f16",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "floating_square_root",
-          "parameter": "value"
-        }
-      ],
-      "effects": []
-    },
     "831dbb6b916b07166f7e10f858b4af88e1ed46b97386114bb49fe7fd2adfb4f5": {
       "primitive": "builtin__sqrt_f32",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "floating_square_root",
-          "parameter": "value"
-        }
-      ],
-      "effects": []
-    },
-    "83870bf01f11a2ea28901f412b2739d9c6688ce956bf87eda9bf98d848bd1ea0": {
-      "primitive": "builtin__sqrt_f16",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
       "requires": [],
       "outcomes": [
@@ -334,18 +310,6 @@
         {
           "kind": "source_operation",
           "operation": "abs_f64"
-        }
-      ],
-      "effects": []
-    },
-    "9d57ae9b259f26e37856351925174a270869cd3b57c83711f4d27e0a92e0ec50": {
-      "primitive": "builtin__sqrt_f16",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "floating_square_root",
-          "parameter": "value"
         }
       ],
       "effects": []
@@ -610,6 +574,22 @@
     }
   },
   "floating_providers": {
+    "077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a": {
+      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "primitives": [
+        "cpu_supports",
+        "register_asm"
+      ],
+      "callees": [
+        "97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f",
+        "b145316b23862d39f67c4828469747d8ea42b863b095b6dd72ae26b4f12d9cc0",
+        "f992d7dfb371f92769929603842f36f7ef46eccb8d163ed5eb6ec4f5271b4af2"
+      ],
+      "outcome": {
+        "kind": "floating_square_root",
+        "parameter": "value"
+      }
+    },
     "35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c": {
       "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
       "primitives": [
@@ -688,22 +668,6 @@
       "outcome": {
         "kind": "source_operation",
         "operation": "to_f32_f16"
-      }
-    },
-    "db285c776ad9852d694293ce8ec60ebf64be72ea7ee36f109c8fdcbf14754bc7": {
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "primitives": [
-        "cpu_supports",
-        "register_asm"
-      ],
-      "callees": [
-        "71e8473d995107307000cae74bc191ac7fc5292bd41e231f254b1550def9d873",
-        "b145316b23862d39f67c4828469747d8ea42b863b095b6dd72ae26b4f12d9cc0",
-        "f992d7dfb371f92769929603842f36f7ef46eccb8d163ed5eb6ec4f5271b4af2"
-      ],
-      "outcome": {
-        "kind": "floating_square_root",
-        "parameter": "value"
       }
     },
     "e9b9789699c6f713dcd5aa6bb28e7ff2dcc151b53dc337d1ce9ac216cfd288b7": {

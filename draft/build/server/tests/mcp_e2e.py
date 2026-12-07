@@ -1773,7 +1773,7 @@ def check_floating_calls(client):
     assumptions = {row["primitive_contract_hash"]: row for row in report["primitive_boundaries"]}
     roots = [row for row in assumptions.values() if row["primitive"].startswith("builtin__sqrt_")]
     assert {row["primitive"] for row in roots} == {
-        f"builtin__sqrt_{suffix}" for suffix in ("f64", "f32", "f16")
+        f"builtin__sqrt_{suffix}" for suffix in ("f64", "f32")
     }, assumptions
     assert all(row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"] == [
         {"kind": "floating_square_root", "parameter": "value"}
@@ -1787,6 +1787,12 @@ def check_floating_calls(client):
     assert guarded["primitive_contract"]["outcome"] == {
         "kind": "floating_square_root", "parameter": "value",
     }, guarded
+    libm = DRAFT / "packages/libm"
+    interface, = [row["interfaceHash"] for row in json.loads((libm / "interfaces.json").read_text())
+                  if row["name"] == "libm.sqrt_f16"]
+    portable, = [row["implHash"] for row in json.loads((libm / "bindings.json").read_text())
+                 if row["interfaceHash"] == interface and row["arch"] == "" and row["os"] == ""]
+    assert portable in guarded["primitive_contract"]["callees"], guarded
     for function in ("fp8_root", "e5m2_root"):
         proof = next(row for row in checks if row["kind"] == "body_conformance"
                      and row["implementation_hash"] == applied["identities"][function])

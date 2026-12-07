@@ -834,7 +834,7 @@ def check_libm(client, directory, qemu=None):
         assert implementations[f"libm.{alias}"] == implementations[f"libm.{operation}"]
         assert exports[f"libm.{alias}"] == exports[f"libm.{operation}"]
     primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
-    moved = classification | conversions | bitcasts | {"sqrt_e4m3fn", "sqrt_e5m2", "copysign_f80"}
+    moved = classification | conversions | bitcasts | {"sqrt_f16", "sqrt_e4m3fn", "sqrt_e5m2", "copysign_f80"}
     moved.update(integer_conversions)
     moved.update(f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80"))
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)

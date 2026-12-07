@@ -11,6 +11,12 @@ def check_f16_sqrt(client):
     body = (DRAFT / "src/server/upgrade/f16_sqrt.llm").read_text(encoding="utf-8").strip()
     rules = [{"kind": "ensures", "predicate": "bits(result) == bits(sqrt(value))"}]
     version = {"op": "set_version", "version": "1", "expected_version": None}
+    retired = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "f16-sqrt-retired", [
+            version, *declare("sqrt", signature, "{ builtin__sqrt_f16(value) }", rules),
+        ],
+    ), succeeds=False)
+    assert "Use libm::sqrt_f16" in retired["message"], retired
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "f16-sqrt", [
         version, *declare("sqrt", signature, body, rules),
     ]))
