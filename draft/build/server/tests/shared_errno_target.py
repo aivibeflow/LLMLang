@@ -276,7 +276,9 @@ def author_checked_movable_offload(client, packages, archive):
                 }
                 _ => return -4i64,
             }
-            if libc::errno_get() == 9i32 { 19i64 } else { -5i64 }
+            let expected = 9i32;
+            let expected = { let borrowed = &expected; *borrowed };
+            if libc::errno_get() == expected { 19i64 } else { -5i64 }
         }"""),
         *export("cancelled_entry", signature, """{
             match stdlib::io::stdin() {
@@ -333,11 +335,40 @@ def author_checked_movable_offload(client, packages, archive):
             builtin::task_fiber_offload_libc_i64(move || checked_movable_offload::delegate(libc::errno_get()));
             0i64
         }""", "task offload requires a zero-argument move closure making one direct call"),
+        ("captured-scalar-borrow", """{
+            let scalar = 0i32;
+            let borrowed = &scalar;
+            builtin::task_fiber_offload_libc_i64(move || checked_movable_offload::delegate(borrowed));
+            0i64
+        }""", "movable fiber frames require scalar locals and direct calls"),
         ("returned-borrow", """{
             match stdlib::io::stdin() {
                 Ok(owner) => {
                     let descriptor = resource::get(&owner);
                     if descriptor == 0i32 { 1i64 } else { 2i64 }
+                }
+                Err(_) => -1i64,
+            }
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("copied-descriptor-through-shared-reference", """{
+            match stdlib::io::stdin() {
+                Ok(owner) => {
+                    let descriptor = resource::get(&owner);
+                    if !builtin::task_fiber_switch_worker() { return -1i64; }
+                    let copied = { let borrowed = &descriptor; *borrowed };
+                    if copied == 0i32 { 1i64 } else { 2i64 }
+                }
+                Err(_) => -1i64,
+            }
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("copied-descriptor-through-exclusive-reference", """{
+            match stdlib::io::stdin() {
+                Ok(owner) => {
+                    let descriptor = resource::get(&owner);
+                    if !builtin::task_fiber_switch_worker() { return -1i64; }
+                    let mut scalar = 0i32;
+                    let copied = { let borrowed = &mut scalar; *borrowed = descriptor; *borrowed };
+                    if copied == 0i32 { 1i64 } else { 2i64 }
                 }
                 Err(_) => -1i64,
             }

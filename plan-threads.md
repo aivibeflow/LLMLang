@@ -236,8 +236,32 @@ The stackless peer can request cancellation after the recursive fiber
 parks. The fiber exits through the same declared frames, whose
 destructors run once on its owner with its task-local errno before
 settlement. The mixed driver also covers cancellation before body entry
-and normal return after a request. Completion waits and queue switching
-remain open.
+and normal return after a request.
+
+The hosted pinned wait borrows a completion view inside the launch scope
+and shares the stackless registration and deadline protocol. The source
+fixture checks fast and forced waits on a settled stackless task and lets
+a stackless observer wait for the fiber to settle. The native fixture also
+parks the fiber on a pending stackless peer and covers deadline, forced
+yield, and simultaneous cancellation and readiness. Neither wait takes
+the target's result. The builder refuses a completion borrow at movable
+fiber entry and rejects the wait in a synchronous provider. Queue switching
+remains open.
+
+A separate source case waits from a pinned fiber on a pending stackless
+child in a movable scope. The fiber runs on a scoped OS thread. Its local
+stackless peer cancels the target while the fiber is parked, and the fiber
+observes terminal readiness across the executor boundary. The original
+child handle still claims the cancelled outcome.
+
+The optional hosted stackful timer shares the stackless monotonic
+deadline queue. The source fixture sleeps on the pinned worker with a
+live stack-local reference and on a movable fiber after handoff. The
+native fixture injects an early wake, checks that the same timer remains
+armed against the new dispatch interval, and then cancels on the
+destination worker. The timer is gone before terminal readiness, and
+the fiber still sees its original task-local errno. Active task-local
+borrows and foreign frames refuse the timer.
 
 ## T13. Add worker pools and movable stackless tasks
 
@@ -417,17 +441,19 @@ worker with `task_fiber_return_worker`. The native gate checks worker
 identities, stable stack and FLS addresses, and cleanup on the original
 worker. A live FLS borrow or foreign frame prevents the return. The
 compiler requires movable direct providers throughout the suspended
-call chain. A call-free nested block before any potential park can borrow
-an existing scalar and return its copied value. The compiler rejects
-an escaping borrow, any call inside that block, and indirect calls.
-The mutable form also permits one write from a scalar literal or local
-before copying the new value out of the block.
-The exact hosted cancellation exit may precede the block because its
-continuing path does not park. Other calls end the allowed prefix.
-The resolver also admits a directly bound synchronous I64 identity
-helper with an explicit safe signature within a movable frame. The source fixture calls it
-after handoff and rejects an ordinary arithmetic helper outside the
-recognized body shape.
+call chain. The scalar borrow checker tracks uses across straight-line
+statements, nested blocks, and both arms of an `if`. The source fixture
+reads through a shared borrow on the destination worker in the arm that
+can still use it, and performs several accesses through an exclusive
+borrow on the original worker before yielding. References cannot escape
+or be passed to a callable. A borrow is unavailable at an `if` join when
+either arm may have suspended. One non-parking call is recognized: a named
+binding whose selected Linux x86-64 implementation is a safe synchronous
+I64 identity. The fixture uses shared and exclusive borrows on both sides
+of an identity call. It rejects the same live borrow across a timer,
+including a timer evaluated as part of the identity's argument, and
+rejects an ordinary arithmetic helper outside the recognized body
+shape. Other calls remain potential suspension boundaries.
 The [C archive fixture](draft/build/server/tests/c_import_target.py)
 rejects a movable C import signature and a call to a bound C import
 from a movable frame. The same archive links for synchronous callers.
@@ -435,7 +461,7 @@ The native test checks worker identities, the address and value of
 task-local errno, and ordered frame destruction on the new worker.
 The source fixture consumes signed integer and Boolean values after
 repeated yields on both sides of the handoff. A pinned entry can use
-a live stack reference after yielding twice. The movable checker
+a live stack reference after a yield and a timed sleep. The movable checker
 rejects the same body, a reference dereferenced after handoff, and
 an indirect callable used after handoff.
 The native probes verify that each yield keeps the current owner, that

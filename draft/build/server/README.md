@@ -1015,6 +1015,39 @@ Frame destructors see the fiber's own errno on the owning thread. The
 dispatcher releases the task context and guarded stack before publishing
 its outcome in `Option<TaskPairOutcomeI64>`.
 
+A pinned driver can borrow one local completion view with an entry of the
+form `|| package::entry(&view)`. The exact provider takes one
+`TaskCompletionRef` and returns `I64` with `effects(suspends)`. The driver
+keeps the borrow scoped until the fiber settles. Movable entries keep the
+zero-argument form.
+
+`builtin::task_fiber_wait_completion_for(completion, timeout_ms, force_ready_yield)`
+uses the same readiness registration and monotonic deadline as a stackless
+wait. `Ready` wins over `TimedOut` when both are observed together. A
+pending cancellation returns `Cancelled` to the calling fiber, which can
+take its explicit cancellation exit. `Unavailable` covers an inactive or
+foreign fiber context, a movable fiber, or an active task-local borrow.
+The forced-ready option yields once and rechecks before returning. The
+completion view never takes the target's result.
+
+Add `--stackful-timer` to the pinned builtin publisher to enable
+`builtin::task_fiber_sleep_for(duration_ms)`. This suspending operation
+is available in pinned and movable fibers. It starts a monotonic
+millisecond deadline and returns `true` after it expires. Zero can
+complete in the current interval. A pending cancellation returns `false`,
+including after an early wake. An inactive fiber, foreign frame, or live
+task-local borrow also returns `false`. The existing pinned profile
+version remains available without the timer option.
+
+Add `--mixed-movable-fiber` to publish
+`builtin::task_run_movable_fiber_with_peer_i64(|| package::entry(), computation)`.
+The driver takes a checked zero-argument movable entry and a transferable
+stackless computation. It joins both on the two OS workers of one executor and
+returns the fiber's value in `first` and the peer's value in `second`. Each task
+can request its own handoff and keeps its own task-local state after resumption.
+The driver has no cancellation handle. Use `--stackless-handoff` when the peer
+needs to call `builtin::task_switch_worker()`.
+
 A synchronous function can run a movable entry with
 `builtin::task_run_movable_fiber_i64(|| package::entry())`.
 After switching to the destination with `builtin::task_fiber_switch_worker()`,
@@ -1024,14 +1057,16 @@ frames admit scalar parameters and results, scalar locals and calls to
 explicitly movable direct providers. A frame can also call a directly
 bound `safe (value: I64) -> I64` provider whose whole body
 returns its parameter as `{ return value; }`.
-Before a call that may park the fiber, an unlabeled
-nested block of the form `{ let borrowed = &value; *borrowed }` may read
-an existing scalar through a shared reference. A mutable reference in
-`{ let borrowed = &mut value; *borrowed = replacement; *borrowed }`
-can write one scalar literal or copy one scalar local. Only the copied
-value leaves either block. The exact `builtin::task_fiber_cancel_current()` may
-precede this block because it either exits the frame or continues without
-parking. Other calls conservatively end the allowed prefix.
+Within the scalar profile, a shared reference to a local can be read with
+`*borrowed`. An exclusive reference can also assign through `*borrowed`.
+The checker follows these uses across statements and nested blocks. Both
+arms of an `if` start with the state after its condition. A use after the
+join requires that neither arm has crossed a potential suspension. This
+lets a reference have its last use before a park even when the binding
+remains in scope. Calls and compound assignments conservatively end the
+availability of existing borrows. References cannot escape through a
+result, alias, or argument. Resource owners, borrowed descriptors, and
+offload receipts keep their separate restrictions.
 `builtin::task_fiber_switch_worker()`
 hands the same stack to the shared movable-task dispatcher. The stack
 resumes on one validated destination OS thread, and the checkpoint
