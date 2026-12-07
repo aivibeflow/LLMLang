@@ -16,6 +16,7 @@ import json
 
 from mcp_e2e import apply_request, local, read_object, scope, server
 from mcp_upgrade_e2e import snapshot_id
+from owned_iterator_filter import check_filter
 from owned_iterator_zip import check_zip
 from libc_fixtures import export, publish_package
 from stdlib_io_packages import (
@@ -2063,6 +2064,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 run_timing.scenario(check_mutable_cursor, client)
                 run_timing.scenario(check_shared_slice_cursor, client)
                 run_timing.scenario(check_zip, client)
+                run_timing.scenario(check_filter, client, executable, Path(directory, "filter"))
                 run_timing.scenario(check_slice_split, client)
                 builtin_symbols = build["exports"]
                 declared = selected_exports(before)

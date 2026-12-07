@@ -2,11 +2,11 @@
 
 import argparse
 from pathlib import Path
+import subprocess
 import tempfile
 
 from mcp_e2e import apply_request, scope, server
 from libc_fixtures import export, publish_package
-from native_build_e2e import execute
 from run_timing import scenario, step
 from stdlib_io_packages import FILTER_BODY, filter_declarations, iter_declarations, next_declarations
 
@@ -106,7 +106,8 @@ def check_consumer(client, stdlib):
         "snapshot_id": program["snapshot_id"], "target": "linux-x86_64",
     })
     with step("process", "filter observer trace"):
-        assert execute(output["artifact"]) == (0, b"")
+        result = subprocess.run([output["artifact"]], capture_output=True, timeout=10)
+        assert (result.returncode, result.stdout, result.stderr) == (0, b"", b""), result
 
 
 def main():
