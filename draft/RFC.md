@@ -311,6 +311,17 @@ saves the caller's x87 state and uses 64-bit significand precision,
 nearest-even rounding, and masked exceptions. It stores an extended
 result and restores the saved state. This implementation defines no
 public C or Rust primitive ABI or wire layout for `F80`.
+`f80::sign_exponent(F80) -> U16` and `f80::significand(F80) -> U64`
+expose the canonical sign and biased exponent word and the explicit
+integer bit and fraction word, respectively.
+`f80::from_words(U16, U64) -> F80` preserves canonical encodings,
+including signed zero and NaN sign and payload. The integer bit must
+be clear when the exponent is zero and set otherwise. An inconsistent
+bit yields the positive canonical quiet NaN `7fff:c000000000000000`.
+The System V AMD64 `long double` memory object has size and alignment
+of 16 bytes. Its first ten bytes are the little-endian significand
+followed by the sign and exponent word. The six padding bytes and
+foreign argument passing are outside the canonical word operations.
 
 The `libm` package exposes same-format `abs` and `copysign` as sign-bit
 operations. Its `trunc`, `floor`, `ceil`, and `round_ties_even` round to
@@ -1691,7 +1702,8 @@ validation checks predicates against the implementation signature.
 
 | Expression | Meaning |
 | --- | --- |
-| `bits(x)` | Exact bit word of the float for formats with an unsigned bit type. `F80` has no `bits` overload. |
+| `bits(x)` | Exact bit word of the float for formats with one unsigned representation word. |
+| `sign_exponent(x)`, `significand(x)` | The canonical `U16` sign/exponent and `U64` significand words of an `F80` value. |
 | `is_finite(x)` | True for zero, subnormal, or normal values. |
 | `is_nan(x)` | True for the format's NaN encodings. |
 | `abs(x)` | Return the same format with its sign bit cleared. |
