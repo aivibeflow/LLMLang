@@ -340,12 +340,17 @@ The `enumerates_slice(value)` postcondition checks this counted cursor.
 It establishes a zero starting index, one sequential element per successful
 step, and repeated `None` with no state change after exhaustion.
 
-A package-owned mutable iterator could store its exclusive remaining slice
-and transfer the tail to the next iterator state on every step. Such a
-cursor needs an element parameter and a borrow lifetime shared by its tail
-and each yielded element. An in-place step also needs a way to move the
-exclusive remainder out of the cursor and replace it. A yielded reference
-must remain valid across subsequent steps on the smaller remainder.
+A generic function with one `MutSequence<T>` argument can return
+`Iterator<Exclusive<T>>`. The argument exclusively borrows the slice
+of an array, slice, or vector for the lifetime of the cursor and yielded
+elements. The elements yielded at distinct indices can be live together.
+`option::take(&mut slot)` moves the previous option value out and leaves
+`None` in the same slot. A mutable pull cursor can use that operation
+to transfer its retained suffix to `slice::split_first_mut`, store the
+new suffix, and return the exclusive element reference. The
+`enumerates_mut_slice(value)` postcondition checks this source fragment
+for ordered yields, separation of the remaining suffix from earlier
+outputs, and exhaustion.
 
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.

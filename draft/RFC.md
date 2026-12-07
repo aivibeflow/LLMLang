@@ -1169,11 +1169,23 @@ disjoint mutable subviews in an option, returning `None` outside
 `0..=len`. `slice::split_first_mut(view)` returns the first element's
 mutable reference and the remaining mutable slice in an option, returning
 `None` on an empty slice. Results borrow from the input view and can
-coexist because the ranges are disjoint. A proof using the older resolved `builtin::len`
+coexist because the ranges are disjoint.
+
+A proof using the older resolved `builtin::len`
 wrapper records the exact primitive assumption.
 For `MutIterator<T>`, the same postcondition observes `next` events,
 including the terminal event that yields no item. It allows resumed
 iteration after that event and preserves the checked index increment.
+
+`MutSequence<T>` exclusively borrows the caller's array, slice, or
+vector as a mutable slice. With this sole input, an ordinary generic
+function can return `Iterator<Exclusive<T>>`. Its cursor and outputs
+borrow from that input. `option::take(&mut slot)` moves the old option
+out of its exclusive slot and leaves `None`. For a mutable slice pull
+body, the `enumerates_mut_slice(value)` verifier composes this move with
+`slice::split_first_mut`. It checks that each successful step returns
+the head element, retains the disjoint suffix, and cannot overlap an
+earlier output. The cursor returns `None` when its suffix is empty.
 
 The `first_iterator_event(value)` postcondition for `MutIterator<T>`
 and `Option<T>` requires exactly one advance of the borrowed iterator.

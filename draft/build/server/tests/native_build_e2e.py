@@ -19,7 +19,7 @@ from mcp_upgrade_e2e import snapshot_id
 from libc_fixtures import export, publish_package
 from stdlib_io_packages import (
     ITER_BODY, NEXT_BODY, POSITION_BODY, POSITION_ITER_BODY,
-    iter_declarations, next_declarations, position_declarations,
+    ITER_MUT_BODY, iter_declarations, iter_mut_declarations, next_declarations, position_declarations,
 )
 import run_timing
 from atomic_target import check_atomics
@@ -305,6 +305,106 @@ def check_shared_slice_cursor(client):
     if stdlib::next(escaped) == Some(&1u8) { 0 } else { 1 }
 }""", succeeds=False)
     assert escaping["code"] == "BuildFailed" and "E0597" in escaping["message"], escaping
+
+
+def check_mutable_cursor(client):
+    def author(version, body):
+        workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": version, "expected_version": None},
+            *iter_mut_declarations(body),
+            *next_declarations(),
+        ]
+        return scope(client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], version, operations,
+        )))
+
+    correct = author("mutable-cursor-checked", ITER_MUT_BODY)
+    report = client.call("verify_workspace", correct)["report"]
+    assert report["ok"] and report["report"]["status"] == "VERIFIED", report
+    checks = [
+        check for check in report["report"]["sequence_checks"]
+        if check["predicate"] == "enumerates_mut_slice(value)"
+    ]
+    assert {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}, checks
+    assert all(check["status"] == "VERIFIED" and "primitive_assumptions" not in check for check in checks), checks
+    stdlib = client.call("commit_workspace", correct)
+
+    for name, body in (
+        ("lost-tail", ITER_MUT_BODY.replace("remaining = Some(tail);", "remaining = None;")),
+        ("lost-item", ITER_MUT_BODY.replace("Some(item)", "None")),
+    ):
+        edited = author(f"mutable-cursor-{name}", body)
+        rejected = client.call("commit_workspace", edited, succeeds=False)
+        assert rejected["code"] == "VerificationFailed", rejected
+        report = rejected["verification"]["report"]["report"]
+        assert report["status"] == "UNKNOWN" and any(
+            check["predicate"] == "enumerates_mut_slice(value)"
+            and check.get("reason") == "a verification condition has a countermodel"
+            for check in report["sequence_checks"]
+        ), report
+
+    def build(name, body, *, succeeds=True):
+        package = publish_package(client.call, name, {"stdlib": stdlib}, export(
+            f"{name}.main", "() -> ExitStatus", body,
+        ))
+        return client.call("build_package", {
+            "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
+        }, succeeds=succeeds)
+
+    program = build("mutableslicecursor", """{
+    let mut bytes = [0u8, 0u8, 0u8];
+    {
+        let mut cursor = stdlib::iter_mut(bytes);
+        let Some(first) = stdlib::next(cursor) else { return 1; };
+        let Some(second) = stdlib::next(cursor) else { return 2; };
+        *second = 2;
+        *first = 1;
+        let Some(third) = stdlib::next(cursor) else { return 3; };
+        *third = 3;
+        if stdlib::next(cursor) != None || stdlib::next(cursor) != None { return 4; }
+    }
+    {
+        let mut empty = stdlib::iter_mut(&mut bytes[..0]);
+        if stdlib::next(empty) != None { return 5; }
+    }
+    if bytes == [1u8, 2u8, 3u8] { 0 } else { 6 }
+}""")
+    assert execute(program["artifact"]) == (0, b"")
+
+    overlapping = build("overlappingcursor", """{
+    let mut bytes = [0u8, 0u8];
+    let mut cursor = stdlib::iter_mut(bytes);
+    let Some(first) = stdlib::next(cursor) else { return 1; };
+    let other = &mut bytes[0];
+    *first = 1;
+    *other = 2;
+    0
+}""", succeeds=False)
+    assert overlapping["code"] == "BuildFailed" and "E0499" in overlapping["message"], overlapping
+
+    escaping = build("escapingmutableslicecursor", """{
+    let mut cursor = {
+        let mut source = [1u8, 2u8];
+        stdlib::iter_mut(source)
+    };
+    let Some(item) = stdlib::next(cursor) else { return 1; };
+    *item = 3;
+    0
+}""", succeeds=False)
+    assert escaping["code"] == "BuildFailed" and "E0597" in escaping["message"], escaping
+
+    escaped_item = build("escapingmutableitem", """{
+    let item = {
+        let mut source = [1u8];
+        let mut cursor = stdlib::iter_mut(source);
+        let Some(item) = stdlib::next(cursor) else { return 1; };
+        item
+    };
+    *item = 3;
+    0
+}""", succeeds=False)
+    assert escaped_item["code"] == "BuildFailed" and "E0597" in escaped_item["message"], escaped_item
 
 
 def check_disjoint_slice_borrows(client):
@@ -1850,6 +1950,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 run_timing.scenario(check_builtin, artifact, build["exports"], directory)
                 run_timing.scenario(check_position, client, imported["version"])
                 run_timing.scenario(check_disjoint_slice_borrows, client)
+                run_timing.scenario(check_mutable_cursor, client)
                 run_timing.scenario(check_shared_slice_cursor, client)
                 builtin_symbols = build["exports"]
                 declared = selected_exports(before)

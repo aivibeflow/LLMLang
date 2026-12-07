@@ -73,6 +73,33 @@ def iter_declarations(body=ITER_BODY):
     ]
 
 
+ITER_MUT_BODY = """{
+    let mut remaining = Some(value);
+    iterator::from_fn(move || {
+        let Some(rest) = option::take(&mut remaining) else { return None; };
+        let Some((item, tail)) = slice::split_first_mut(rest) else { return None; };
+        remaining = Some(tail);
+        Some(item)
+    })
+}"""
+
+
+def iter_mut_declarations(body=ITER_MUT_BODY):
+    contract = {"local": "mut_cursor_contract"}
+    return [
+        {"op": "put_contract", "id": "mut_cursor_contract", "rules": [
+            {"kind": "ensures", "predicate": "enumerates_mut_slice(value)"},
+        ]},
+        {"op": "put_function", "id": "mut_cursor",
+         "signature": "<T>(value: MutSequence<T>) -> Iterator<Exclusive<T>>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "mut_cursor_api", "name": "stdlib.iter_mut",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "mut_cursor_api"},
+         "implementation": {"local": "mut_cursor"}, "expected_implementation": None},
+    ]
+
+
 NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
 NEXT_BODY = """{
     for item in value {
