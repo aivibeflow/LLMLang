@@ -47,6 +47,15 @@ from `BOOGIE` and `Z3` or from `PATH`. Process cases directly supervise the
 compiled executable. Python is used by the bundled MCP client and
 the upgrade supervisor.
 
+### Contract verification tests
+
+For properties stated in a checked contract, verify the correct implementation
+and commit it. Mutate the implementation and check that `commit_workspace`
+returns `VerificationFailed` with evidence for the violated obligation. A
+runtime oracle is unnecessary for properties already covered by the proof.
+Keep runtime tests for behavior outside the contract, such as ownership across
+a native ABI boundary or thread cleanup.
+
 ### Integration run timings
 
 Ordinary integration fixtures use the memory store. Restart and migration

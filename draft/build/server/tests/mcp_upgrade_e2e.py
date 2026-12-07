@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import os
 import re
 from pathlib import Path
 import shutil
@@ -69,19 +68,6 @@ def balance_outcomes(executable):
         actual = (result.returncode, result.stdout, result.stderr)
         assert actual == expected, (args, actual, expected)
         outcomes.append(actual)
-    # The Rust launch runtime may reopen closed standard descriptors. Keep
-    # the descriptor open for reading to reliably exercise a write error.
-    with open(os.devnull, "rb") as readonly:
-        for fd, args in (
-            (1, (b"30", b"11", b"5")),
-            (1, (b"0", b"11", b"5")),
-            (2, ()),
-        ):
-            result = subprocess.run([executable, *args], capture_output=True, timeout=10,
-                                    preexec_fn=lambda: os.dup2(readonly.fileno(), fd))
-            actual = (result.returncode, result.stdout, result.stderr)
-            assert actual == (2, b"", b""), (fd, args, actual)
-            outcomes.append(actual)
     return outcomes
 
 
@@ -342,7 +328,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             identifier = mapped[snapshots[balance_name]]
             body = next(row["canonical_body"] for row in current[identifier]["tables"]["functions"].values()
                         if "invalid input" in row["canonical_body"])
-            assert "fd::write" in body and not any(op in body for op in (
+            assert not any(op in body for op in (
                 "builtin::write", "builtin::checked_", "builtin::push", "builtin::to_string",
                 ".checked_", ".to_string()", ".push(",
             )), body

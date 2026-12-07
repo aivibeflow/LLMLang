@@ -188,8 +188,7 @@ short write advances the slice, `EINTR` retries it, a negative result
 returns its positive errno, and zero progress returns `EIO`.
 The upgrade regression runs the original and migrated executables and
 compares exit status, stdout, and stderr for successful transfers,
-insufficient funds, destination and parse overflow, malformed input, and
-read-only output descriptors.
+insufficient funds, destination and parse overflow, and malformed input.
 
 ## Tools and resources
 

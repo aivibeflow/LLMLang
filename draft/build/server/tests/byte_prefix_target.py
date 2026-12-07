@@ -1,7 +1,5 @@
 """Verify an ordinary package that appends to a logical byte prefix."""
 
-import subprocess
-
 from byte_allocation_target import check_byte_allocation
 from mcp_e2e import apply_request, local, scope
 from stdlib_io_packages import APPEND_BYTE_BODY as BODY, APPEND_BYTE_SIGNATURE
@@ -64,27 +62,18 @@ def check_byte_prefix(client):
         {"op": "pin_dependency", "name": "byte_storage", "version": package["version"],
          "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
-        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
-         "canonical_body": """{
-    let mut dst = [12u8, 41u8, 99u8];
-    let prefix = byte_storage::append(&mut dst, 1, 21u8);
-    if prefix != 2 || dst != [12u8, 21u8, 99u8] { return 1; }
-    let prefix = byte_storage::append(&mut dst, prefix, 53u8);
-    if prefix != 3 || dst != [12u8, 21u8, 53u8] { return 2; }
-    if byte_storage::append(&mut dst, prefix, 255u8) != prefix ||
-        dst != [12u8, 21u8, 53u8] { return 3; }
-    if byte_storage::append(&mut [], 0, 7u8) != 0 { return 4; }
-    if byte_storage::append(&mut dst, 9, 255u8) == 9 &&
-        dst == [12u8, 21u8, 53u8] { 0 } else { 5 }
-}""", "provided_contract": local("plain")},
-        {"op": "put_interface", "id": "entry", "name": "byte_prefix_probe.main",
+        {"op": "put_function", "id": "probe", "signature": signature,
+         "canonical_body": "{ byte_storage::append(dst, prefix, byte) }",
+         "provided_contract": local("plain")},
+        {"op": "put_interface", "id": "entry", "name": "byte_prefix_probe.probe",
          "public_contract": local("plain")},
-        {"op": "bind", "interface": local("entry"), "implementation": local("main"),
+        {"op": "bind", "interface": local("entry"), "implementation": local("probe"),
          "expected_implementation": None},
     ]))
-    committed = client.call("commit_workspace", scope(edited))
-    built = client.call("build_package", {
-        "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
-    })
-    subprocess.run([built["artifact"]], check=True, timeout=10)
+    report = client.call("verify_workspace", scope(edited))["report"]
+    assert report["ok"], report
+    calls = [row for row in report["report"]["sequence_checks"]
+             if row["kind"] == "call_refinement" and row["predicate"] == rules[0]["predicate"]]
+    assert calls and all(row["status"] == "VERIFIED" for row in calls), report
+    client.call("commit_workspace", scope(edited))
     check_byte_allocation(client, package)
