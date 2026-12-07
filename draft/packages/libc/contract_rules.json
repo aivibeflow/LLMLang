@@ -1,5 +1,7 @@
 [
+{"contractHash":"49c248a72ff77b4ba03f3145f657e98c7b3c4768e1be590860212c031848725b","kind":"ensures","predicate":{"expression":"result == (status == 0 and output_present)"},"ruleHash":"26f7b65ab6471b5f9d74e54b4936675386781d5345732727ef12713eedf0732f"},
 {"contractHash":"af3b7977fe7046ac06c5388beb8a304c99adc9fd63708753f0d059021a25e083","kind":"ensures","predicate":{"expression":"writes_current_errno(value)"},"ruleHash":"14bfc89294d0375f9778f93c45c1ae64b280c02b4284f94afcffc73644fca9df"},
+{"contractHash":"dd68274c677e97feefb24002279d701fffdfd5bbd332e4ba5076973980cc3017","kind":"ensures","predicate":{"expression":"((not handle_present or not entry_present) and result == 22) or (handle_present and entry_present and ((has_attributes and result == 95) or (not has_attributes and result == 0)))"},"ruleHash":"a316d87d1fd120ceab9b052e586a0ebf18aa960bda856924e86231ba43911fdc"},
 {"contractHash":"e299c22fb12394631f94858a1f95c9761eed5e2bb4c145783346a9c83ae19638","kind":"ensures","predicate":{"expression":"reads_current_errno()"},"ruleHash":"cc53e9f583c27d8a8354e90b66274aca0dbe5359c7b0c2de2f3414bfa5817331"},
 {"contractHash":"eddd3fa4890dbc2145f1d9d3b0cecd6a032964baa0d118965145198e11ed4a35","kind":"ensures","predicate":{"expression":"current_errno_origin()"},"ruleHash":"05e205bac2a52031e333f7bb8dc2f3ba3b6f848fdff525283796e1f6b700b277"}
 ]
