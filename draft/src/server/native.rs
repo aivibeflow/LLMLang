@@ -2454,6 +2454,9 @@ fn generic_library_type(
     match (segment.ident.to_string().as_str(), args.as_slice()) {
         ("Option", [value]) => Ok(parse_quote!(Option<#value>)),
         ("Result", [value, error]) => Ok(parse_quote!(Result<#value, #error>)),
+        ("Pair", [left, right]) if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
+            Ok(parse_quote!((#left, #right)))
+        }
         ("Sequence", [element]) if parameter => Ok(parse_quote!(&[#element])),
         ("MutSequence", [element])
             if parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
@@ -2497,6 +2500,12 @@ fn signature_rust_type(
         }
     }
     let spelling = kind.as_str().ok_or_else(|| invalid("expected native generic signature type"))?;
+    if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        if let Some(item) = spelling.strip_prefix("Iterator<").and_then(|kind| kind.strip_suffix('>')) {
+            let item = generic_library_type(version, &syn::parse_str(item).map_err(validation)?, variables, false)?;
+            return Ok(parse_quote!(impl core::iter::Iterator<Item = #item>));
+        }
+    }
     let parsed = syn::parse_str(spelling).map_err(validation)?;
     generic_library_type(version, &parsed, variables, parameter)
         .or_else(|_| library_type(version, kind, parameter))
