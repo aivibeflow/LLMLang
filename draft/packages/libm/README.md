@@ -1,11 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.6.18` is an SPG library for LLMLang `2.5.8.1.1`.
-Import [`builtin` version `0.4.18`](../builtin/README.md) first.
+`libm` version `0.6.19` is an SPG library for LLMLang `2.5.8.1.1`.
+Import [`builtin` version `0.4.19`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.6.18`. In an MCP Change Set, pass the imported package
+release `0.6.19`. In an MCP Change Set, pass the imported package
 version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -101,3 +101,7 @@ CPU feature checks and LLMLang fallbacks. `simd_shufps_bits_i32x4`
 selects lanes across two vectors, and `simd_haddpd_bits_i32x4` adds
 the two packed binary64 inputs horizontally while preserving MXCSR.
 See [SIMD types and usage](../../docs/lang.md#fixed-width-simd).
+
+`libm::sqrt_e4m3fn` computes the E4M3FN square root with exact midpoint
+rounding. Both signs of zero are preserved. NaN and negative nonzero inputs
+produce the canonical positive NaN.

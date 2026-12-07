@@ -1773,7 +1773,7 @@ def check_floating_calls(client):
     assumptions = {row["primitive_contract_hash"]: row for row in report["primitive_boundaries"]}
     roots = [row for row in assumptions.values() if row["primitive"].startswith("builtin__sqrt_")]
     assert {row["primitive"] for row in roots} == {
-        f"builtin__sqrt_{suffix}" for suffix in ("f64", "f32", "f16", "e4m3fn")
+        f"builtin__sqrt_{suffix}" for suffix in ("f64", "f32", "f16")
     }, assumptions
     assert all(row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"] == [
         {"kind": "floating_square_root", "parameter": "value"}
@@ -1787,9 +1787,10 @@ def check_floating_calls(client):
     assert guarded["primitive_contract"]["outcome"] == {
         "kind": "floating_square_root", "parameter": "value",
     }, guarded
-    proof = next(row for row in checks if row["kind"] == "body_conformance"
-                 and row["implementation_hash"] == applied["identities"]["e5m2_root"])
-    assert proof["status"] == "VERIFIED" and not proof.get("primitive_assumptions"), proof
+    for function in ("fp8_root", "e5m2_root"):
+        proof = next(row for row in checks if row["kind"] == "body_conformance"
+                     and row["implementation_hash"] == applied["identities"][function])
+        assert proof["status"] == "VERIFIED" and not proof.get("primitive_assumptions"), proof
     assert any(row["kind"] == "callee_precondition" and row["callee_impl_hash"] == callee
                and row["status"] == "VERIFIED" for row in checks), checks
     committed = client.call("commit_workspace", scope(applied))
@@ -2058,13 +2059,14 @@ def exercise(executable, root):
     from solver_recovery_target import check_floating_solver_recovery
     run_timing.scenario(check_floating_solver_recovery, executable, root)
 
-    from e5m2_sqrt_target import check_e5m2_sqrt
+    from e5m2_sqrt_target import check_e4m3fn_sqrt, check_e5m2_sqrt
     from f16_widening_target import check_f16_widening
     from fp8_widening_target import check_fp8_widening
     with server(executable, root / "small-float-state") as client:
         run_timing.scenario(check_fp8_widening, client, root)
         run_timing.scenario(check_f16_widening, client, root)
-        run_timing.scenario(check_e5m2_sqrt, client, root)
+        run_timing.scenario(check_e5m2_sqrt, client)
+        run_timing.scenario(check_e4m3fn_sqrt, client)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:

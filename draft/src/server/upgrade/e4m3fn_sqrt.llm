@@ -1,0 +1,36 @@
+{
+    let source = bitcast::<F8E4M3FN, U8>(value);
+    let result = if source & 0x7fu8 == 0u8 {
+        source
+    } else if source >= 0x7fu8 {
+        0x7fu8
+    } else if source < 8u8 {
+        if source == 1u8 { 0x13u8 }
+        else if source == 2u8 { 0x18u8 }
+        else if source == 3u8 { 0x1au8 }
+        else if source == 4u8 { 0x1bu8 }
+        else if source == 5u8 { 0x1du8 }
+        else if source == 6u8 { 0x1eu8 }
+        else { 0x1fu8 }
+    } else {
+        // The result exponent is floor((exponent - 1) / 2) + 4.
+        let pair = (source & 0x70u8) >> 1u32;
+        let odd_exponent = source & 8u8 != 0u8;
+        let group = if odd_exponent {
+            pair
+        } else {
+            // An even normal exponent is at least two. Subtract eight from its encoded pair.
+            let borrow = if pair & 8u8 != 0u8 { 8u8 }
+                         else if pair & 16u8 != 0u8 { 24u8 }
+                         else { 56u8 };
+            pair ^ borrow
+        };
+        let bias = if group & 32u8 != 0u8 { 64u8 } else { 32u8 };
+        let fraction = source & 7u8;
+        let rounded = if odd_exponent { fraction >> 1u32 }
+                      else if fraction == 0u8 { 3u8 }
+                      else { 4u8 | (fraction >> 1u32) };
+        bias | (group & 24u8) | rounded
+    };
+    bitcast::<U8, F8E4M3FN>(result)
+}
