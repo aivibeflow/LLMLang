@@ -6,6 +6,7 @@ mod boogie_report;
 mod boogie_verify;
 mod c_abi;
 mod contract_frontend;
+mod bitcast;
 mod builtin;
 mod changes;
 mod concurrency_checks;

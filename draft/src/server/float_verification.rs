@@ -299,6 +299,10 @@ fn expression(expr: &Expr) -> Option<Value> {
             if path.qself.is_some() || !path.attrs.is_empty() {
                 return None;
             }
+            if super::bitcast::has_type_arguments(&path.path) {
+                let pair = super::bitcast::Pair::parse(call).ok()?;
+                return Some(json!(["bitcast", pair.source, pair.target, expression(&call.args[0])?]));
+            }
             let name = path_name(&path.path)?;
             if name == "call" {
                 let mut args = call.args.iter();

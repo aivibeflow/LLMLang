@@ -1,13 +1,20 @@
 # LLMLang math library
 
-`libm` version `0.6.4` is an SPG library for LLMLang `2.5.8.1.1`.
-Import [`builtin` version `0.4.4`](../builtin/README.md) first.
+`libm` version `0.6.5` is an SPG library for LLMLang `2.5.8.1.1`.
+Import [`builtin` version `0.4.5`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.6.4`. In an MCP Change Set, pass the imported package
+release `0.6.5`. In an MCP Change Set, pass the imported package
 version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
+
+The math package provides `libm::from_bits_*` and `libm::to_bits_*` as ordinary
+package functions. Where callers previously imported these names from
+`builtin`, pin `libm` and import the names from that package.
+The suffixes are `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`. Each
+function reinterprets one fixed-width bit pattern with a typed `bitcast`
+and verifies that the output preserves the input bits.
 
 The scalar exports below take and return the type in their column. `copysign` takes two
 arguments, magnitude and sign. Each other function takes one argument.

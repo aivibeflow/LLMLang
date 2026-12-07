@@ -201,6 +201,16 @@ impl<'a> Body<'a> {
                     Ok(literal)
                 }
             }
+            [tag, source, target, child] if tag == "bitcast" => {
+                let pair = super::bitcast::Pair::new(text(source)?, text(target)?)?;
+                let child = self.expression(formula, child, locals, path, depth + 1)?;
+                let operand = formula.typed(child, Kind::parse(pair.source)?)?;
+                Ok(Term {
+                    kind: Kind::parse(pair.target)?,
+                    bits: operand.bits,
+                    observable: operand.observable,
+                }.into())
+            }
             [tag, kind, child] if tag == "float_cast" => {
                 let kind = Kind::parse(text(kind)?)?;
                 let child = self

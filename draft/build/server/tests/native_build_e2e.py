@@ -621,6 +621,8 @@ def check_libm(client, directory, qemu=None):
                       for kind in ("f32", "f64")}
     conversions = {f"{direction}_f32_{kind}" for direction in ("from", "to")
                    for kind in ("f16", "e4m3fn", "e5m2")}
+    bitcasts = {f"{direction}_bits_{kind}" for direction in ("from", "to")
+                for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2")}
     names.update(classification | conversions)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
@@ -628,13 +630,13 @@ def check_libm(client, directory, qemu=None):
     simd.update(("simd_add_sat_u8x16", "simd_add_sat_i16x8", "simd_shuffle_i32x4", "simd_extrq_u64"))
     simd.update(("simd_crc32c_u32", "simd_mul_wrap_i32x4", "simd_pshufb_u8x16",
                  "simd_shufps_bits_i32x4", "simd_haddpd_bits_i32x4"))
-    assert set(exports) == {f"libm.{name}" for name in names | aliases.keys() | simd}, exports
+    assert set(exports) == {f"libm.{name}" for name in names | aliases.keys() | simd | bitcasts}, exports
     implementations = selected_exports(original)
     for alias, operation in aliases.items():
         assert implementations[f"libm.{alias}"] == implementations[f"libm.{operation}"]
         assert exports[f"libm.{alias}"] == exports[f"libm.{operation}"]
     primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
-    moved = classification | conversions | {f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80")}
+    moved = classification | conversions | bitcasts | {f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80")}
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
     small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")
@@ -789,12 +791,12 @@ fn check_f32() {
          "canonical_body": """{
     let root: F64 = libm::sqrt_f64(libm::fabs(-9.0));
     let input: U32 = 0x4180_0000u32;
-    let narrow: F32 = libm::sqrtf(builtin::from_bits_f32(input));
-    let half: F16 = libm::sqrtf16(builtin::from_bits_f16(0x4400u16));
+    let narrow: F32 = libm::sqrtf(libm::from_bits_f32(input));
+    let half: F16 = libm::sqrtf16(libm::from_bits_f16(0x4400u16));
     let tiny: F8E4M3FN = libm::ceil_e4m3fn(libm::from_f32_e4m3fn(1.5));
     let wide: F8E5M2 = libm::round_ties_even_e5m2(builtin::from_f64_e5m2(2.5));
     if root == 3.0 && narrow == 4.0 && builtin::to_f64_f16(half) == 2.0
-        && builtin::to_bits_e4m3fn(tiny) == 0x40u8 && libm::to_f32_e5m2(wide) == 2.0
+        && libm::to_bits_e4m3fn(tiny) == 0x40u8 && libm::to_f32_e5m2(wide) == 2.0
         && builtin::to_f64_f80(libm::sqrtl(builtin::from_f32_f80(9.0))) == 3.0
         && libm::truncl(-1.5f80) == -1.0f80 && libm::floorl(-1.5f80) == -2.0f80
         && libm::ceill(-1.5f80) == -1.0f80 && libm::fabsl(-2.0f80) == 2.0f80
@@ -1058,7 +1060,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10", "0.9.11"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -1091,7 +1093,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-11", imported
+    assert imported["version"] == "v6.12-12", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
@@ -1782,7 +1784,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 86 and len(source_exports) == 24, (
+                assert len(declared) == 76 and len(source_exports) == 24, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

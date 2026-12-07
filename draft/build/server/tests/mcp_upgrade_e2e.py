@@ -15,6 +15,7 @@ SERVER = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SERVER))
 
 from mcp_supervisor import _connect_release
+from run_timing import step
 
 
 def call(client, name, args, *, error=None, message=None):
@@ -207,6 +208,11 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 tcp_before.returncode, tcp_before.stdout, tcp_before.stderr,
             ), behavior
         if ui_era:
+            old_builtins = catalog["snapshots"][builtin]["tables"]["functions"]
+            bitcasts = {implementation for implementation, row in old_builtins.items()
+                        if re.fullmatch(r"\{\s+builtin__(?:from|to)_bits_\w+\(value\)\s+\}",
+                                        row["canonical_body"])}
+            assert len(bitcasts) == 10, bitcasts
             for name, old_id in snapshots.items():
                 migrated = current[mapped[old_id]]
                 assert snapshot_id(migrated) == mapped[old_id]
@@ -218,9 +224,11 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -5
-                    elif name == "builtin" and table == "verification_obligations":
-                        delta = 6
+                        delta = -5 - len(bitcasts)
+                    elif table == "verification_obligations":
+                        delta = 6 if name == "builtin" else 0
+                        delta -= sum(row.get("callee_impl_hash") in bitcasts
+                                     for row in old_tables[table].values())
                     assert len(migrated["tables"][table]) == len(old_tables[table]) + delta, (name, table)
                 if name == "builtin":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
@@ -230,6 +238,11 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
                         assert f"{{ builtin::to_f64_{suffix}(value) as F32 }}" in bodies
+                    assert not any(re.search(r"builtin__(?:from|to)_bits_", body) for body in bodies)
+                if name == "libm":
+                    bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
+                    assert any("bitcast::<" in body for body in bodies)
+                    assert not any(re.search(r"builtin\s*::\s*(?:from|to)_bits_", body) for body in bodies)
                 for row in migrated["tables"]["function_signatures"].values():
                     assert not any(f"UI{width}" in row["function_signature_content"]
                                    for width in (8, 16, 32, 64))
@@ -242,6 +255,26 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 result = call(client, "build_package", build)
                 assert Path(result["artifact"]).is_file()
                 print(f"{name} built {mapped[old_id]}")
+                if name == "libm":
+                    source = directory / "migrated_libm_bits.rs"
+                    lines = ["use llmlang_native as native;", "fn main() {"]
+                    for suffix, kind, word in [
+                        ("e4m3fn", "native::F8E4M3FN", 8), ("e5m2", "native::F8E5M2", 8),
+                        ("f16", "native::F16", 16), ("f32", "f32", 32), ("f64", "f64", 64),
+                    ]:
+                        function = result["exports"][f"libm.abs_{suffix}"]
+                        sign = 1 << (word - 1)
+                        for magnitude in (0, 1, sign - 1):
+                            lines.append(f"assert_eq!(native::{function}({kind}::from_bits("
+                                         f"{magnitude | sign:#x})).to_bits(), {magnitude:#x});")
+                    source.write_text("\n".join([*lines, "}"]), encoding="utf-8")
+                    binary = directory / "migrated-libm-bits"
+                    with step("compiler", "rustc migrated libm bit harness"):
+                        subprocess.run(["rustc", "--edition=2021", "--extern",
+                                        f"llmlang_native={result['artifact']}", "-o", binary, source],
+                                       check=True, timeout=30)
+                    with step("process", "migrated libm bit harness"):
+                        subprocess.run([binary], check=True, timeout=10)
                 if name == "0003-calculator":
                     for data, expected in calculator_cases:
                         behavior = subprocess.run(

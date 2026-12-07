@@ -957,8 +957,6 @@ impl Formula {
             return Ok(Term::new(kind, self.ite(finite, result.bits, operand.bits)));
         }
         match method {
-            "from_bits" => return Ok(Term::new(kind, operand.bits)),
-            "to_bits" => return self.bits(operand),
             "is_finite" | "is_nan" => return self.predicate(method, &[operand]),
             "abs" if operand.kind.canonical_nan().is_some() => return self.absolute(operand),
             "abs" => {

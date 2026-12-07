@@ -1082,6 +1082,100 @@ fn main() {{
     assert not list((unchecked / "artifacts").iterdir())
 
 
+def check_float_bitcasts(client, root):
+    edition = "2.5.8.1.1"
+    path = DRAFT / "packages/libm"
+    client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
+    provider = client.call("import_package", {"path": str(path)})
+    workspace = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
+
+    def declare(package, name, signature, body, ensures):
+        operations.extend([
+            {"op": "put_contract", "id": f"{name}_contract",
+             "rules": [{"kind": "ensures", "predicate": ensures}]},
+            {"op": "put_function", "id": name, "signature": signature, "canonical_body": body,
+             "provided_contract": local(f"{name}_contract")},
+            {"op": "put_interface", "id": f"{name}_api", "name": f"{package}.{name}",
+             "public_contract": local(f"{name}_contract")},
+            {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(name),
+             "expected_implementation": None},
+        ])
+
+    pairs = [("e4m3fn", "F8E4M3FN", 8), ("e5m2", "F8E5M2", 8),
+             ("f16", "F16", 16), ("f32", "F32", 32), ("f64", "F64", 64)]
+    providers = {row["implHash"] for row in json.loads((path / "functions.json").read_text())
+                 if "bitcast::<" in row["canonicalBody"]}
+    assert len(providers) == 10, providers
+    preview = client.call("verify_workspace", scope(workspace))["report"]
+    assert preview["ok"], preview
+    checks = [row for row in preview["report"]["floating_checks"]
+              if row["implementation_hash"] in providers
+              and row["kind"] in {"body_conformance", "public_refinement"}]
+    assert len(checks) == 20 and all(row["status"] == "VERIFIED" for row in checks), checks
+    assert not any(row.get("primitive_assumptions") for row in checks), checks
+
+    consumer = client.call("create_package", {"name": "readwords", "language_version": edition})
+    operations = [{"op": "set_version", "version": "1", "expected_version": None},
+                  {"op": "pin_dependency", "name": "libm", "version": provider["version"],
+                   "expected_version": None}]
+    for name, _, width in pairs:
+        declare("readwords", f"roundtrip_{name}", f"(word: U{width}) -> U{width}",
+                f"{{ libm::to_bits_{name}(libm::from_bits_{name}(word)) }}",
+                "result == word")
+    edited = client.call("apply_change_set", apply_request(
+        consumer["workspace_id"], 0, "check-roundtrips", operations,
+    ))
+    committed = client.call("commit_workspace", scope(edited))
+    built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
+    assert len(built["exports"]) == len(pairs), built
+    harness = root / "bitcast.rs"
+    imports = [f'use llmlang_native::{symbol} as {name.split(".")[1]};'
+               for name, symbol in built["exports"].items()]
+    assertions = []
+    for name, _, width in pairs:
+        sign = 1 << (width - 1)
+        patterns = [0, sign, 1, sign | 1, sign - 1, (sign << 1) - 1]
+        assertions.extend(
+            f"    assert_eq!(roundtrip_{name}({word:#x}), {word:#x});"
+            for word in patterns
+        )
+    harness.write_text("\n".join(imports + ["fn main() {", *assertions, "}"]), encoding="utf-8")
+    executable = root / "bitcast-harness"
+    with run_timing.step("compiler", "bitcast Rust harness"):
+        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
+                        f"llmlang_native={built['artifact']}", "-o", executable, harness], check=True, timeout=30)
+    with run_timing.step("process", "bitcast round-trip harness"):
+        subprocess.run([executable], check=True, timeout=10)
+
+    operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
+    for name, kind, width in pairs:
+        word = f"U{width}"
+        declare("readwords", f"wrong_decode_{name}", f"(word: {word}) -> {kind}",
+                f"{{ bitcast::<{word}, {kind}>(word ^ 1u{width}) }}", "bits(result) == word")
+        declare("readwords", f"wrong_encode_{name}", f"(value: {kind}) -> {word}",
+                f"{{ bitcast::<{kind}, {word}>(value) ^ 1u{width} }}", "result == bits(value)")
+    workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
+    edited = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "incorrect-representations", operations,
+    ))
+    rejected = client.call("commit_workspace", scope(edited), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    failures = {failure["function"]["impl_hash"]: failure
+                for failure in rejected["verification"]["failures"]}
+    for name, _, _ in pairs:
+        for direction in ("decode", "encode"):
+            failure = failures[edited["identities"][f"wrong_{direction}_{name}"]]
+            assert failure["kind"] == "body-postcondition", failure
+
+    operations = []
+    declare("readwords", "mismatched_width", "(word: U64) -> F32",
+            "{ bitcast::<U64, F32>(word) }", "bits(result) == 0")
+    rejected = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], edited["revision"], "mismatched-representations", operations,
+    ), succeeds=False)
+    assert rejected["code"] == "ValidationFailed" and "unsupported bitcast pair" in rejected["message"], rejected
+
+
 def check_floating_contracts(client, state):
     primitive_package = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     math_package = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
@@ -1127,7 +1221,7 @@ def check_floating_contracts(client, state):
         declare(label, f"(magnitude: {kind}, sign: {kind}) -> {kind}", source,
                 f"bits(result) == ((bits(magnitude) & {mask:#x}) | (bits(sign) & {sign:#x}))")
         declare(f"reinterpret_{suffix}", f"(word: U{width}) -> {kind}",
-                f"{{ let value: {kind} = builtin::from_bits_{suffix}(word); value }}", "bits(result) == word")
+                f"{{ let value: {kind} = libm::from_bits_{suffix}(word); value }}", "bits(result) == word")
 
     for suffix, kind, operator, bound in [
         ("f16", "F16", "<", 65520), ("e4m3fn", "F8E4M3FN", "<=", 464), ("e5m2", "F8E5M2", "<", 61440),
@@ -1144,13 +1238,13 @@ def check_floating_contracts(client, state):
                 if libm::is_finite_f64(x) && libm::abs_f64(x) <= 464.0 {
                     builtin::from_f64_e4m3fn(x)
                 } else {
-                    builtin::from_bits_e4m3fn(0u8)
+                    libm::from_bits_e4m3fn(0u8)
                 }
             }""", "is_finite(result)")
     declare("guarded_f16", "(x: F64) -> F16",
             """{
                 if !libm::is_finite_f64(x) || libm::abs_f64(x) >= 65520.0 {
-                    return builtin::from_bits_f16(0u16);
+                    return libm::from_bits_f16(0u16);
                 }
                 builtin::from_f64_f16(x)
             }""", "is_finite(result)")
@@ -1169,8 +1263,11 @@ def check_floating_contracts(client, state):
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "float-proof", operations))
     preview = client.call("verify_workspace", scope(edited))["report"]
     assert preview["ok"] and preview["report"]["status"] == "PARTIALLY_VERIFIED", preview
-    assert len(preview["report"]["floating_checks"]) == 56
-    assert all(row["status"] == "VERIFIED" for row in preview["report"]["floating_checks"])
+    checks = preview["report"]["floating_checks"]
+    authored = set(edited["identities"].values())
+    assert len([row for row in checks if row["implementation_hash"] in authored
+                and row["kind"] in {"body_conformance", "public_refinement"}]) == 56
+    assert all(row["status"] == "VERIFIED" for row in checks)
     repeated = client.call("verify_workspace", scope(edited))["report"]["report"]
     assert any(row.get("reused") for row in repeated["floating_checks"]), repeated
     assert all(bool(row.get("reused")) == (not row.get("primitive_assumptions"))
@@ -1526,7 +1623,7 @@ def check_floating_calls(client):
         ("undeclared-method", "{ input.recip() }", "requires a known record receiver type"),
         ("wrong-method-arity", "{ input.to_bits(0) }", "requires a known record receiver type"),
         ("old-constructor", "{ F32::from_bits(0u32) }", "has no interface"),
-        ("wrong-builtin-arity", "{ builtin::to_bits_f32(input, 0) }", "wrong builtin argument count"),
+        ("wrong-builtin-arity", "{ libm::to_bits_f32(input, 0) }", "wrong native argument count"),
         ("wrong-library-arity", "{ libm::abs_f32(input, 0) }", "wrong native argument count"),
         ("host-function", "{ std::convert::identity(input) }", "has no interface"),
         ("host-macro", "{ vec![input][0] }", "macros are unsupported"),
@@ -1862,6 +1959,7 @@ def exercise(executable, root):
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:
+        run_timing.scenario(check_float_bitcasts, client, root)
         run_timing.scenario(check_floating_contracts, client, floating_state)
         run_timing.scenario(check_floating_calls, client)
         run_timing.scenario(check_f80, client, root)

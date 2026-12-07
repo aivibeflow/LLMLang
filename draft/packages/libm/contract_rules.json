@@ -1,1 +1,4 @@
-[]
+[
+{"contractHash":"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46","kind":"ensures","predicate":{"expression":"bits(result) == value"},"ruleHash":"d18f8bcc5a2d948980468e768ab61e0fb53b5cef0f59481f35d33c5e1a53418c"},
+{"contractHash":"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b","kind":"ensures","predicate":{"expression":"result == bits(value)"},"ruleHash":"3548fc5d39b43b5027f3e5107da72b85eb664370eaec5e7baa3dd7b6320cfdf6"}
+]

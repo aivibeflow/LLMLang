@@ -13,13 +13,13 @@ bodies, signatures, and the empty provided function contract transfer
 unchanged from the historical packages; their content hashes differ because
 the edition participates in the contract, signature, and implementation
 identities. Each implementation carries `arch: "x86_64", os: "linux"` and
-every binding references version `v6.12-11` with the same target.
+every binding references version `v6.12-12` with the same target.
 
 The function table contains the same 358 native declarations as the
 historical package, from the pinned
 [archived provider source](https://github.com/aivibeflow/LLMLang/blob/744aaf3f98e357a5375b55a67a538d7295d3608c/packages/linux.syscalls/provider/src/native.llmlang),
 each `canonicalBody` a call to `builtin::syscall`.
-Version `v6.12-11` pins [builtin](../builtin/README.md) `0.4.4`. The `stackless`,
+Version `v6.12-12` pins [builtin](../builtin/README.md) `0.4.5`. The `stackless`,
 `restorer`, and `kernel` entries remain unbound because they use dedicated
 continuation profiles. The 355 unsafe interfaces bind directly to those
 implementations; during lowering, the server converts typed operands to ABI
