@@ -498,10 +498,14 @@ def check_program_contracts(client, state):
         if name == "stdlib":
             check_unsigned_abs_contract(client, package, imported["snapshot_id"])
     workspaces = {}
-    for name, proof_count in (
-        ("0001-hello-world", 0), ("0002-echo", 0),
-        ("0003-calculator", 5), ("0010-balance-transfer", 4),
+    for name, scalar_proof_count, sequence_predicates in (
+        ("0001-hello-world", 0, ()),
+        ("0002-echo", 0, ("appends_bytes_within_capacity(output, input)",
+                         "joins_byte_sequences(values, separator)")),
+        ("0003-calculator", 5, ()),
+        ("0010-balance-transfer", 4, ()),
     ):
+        has_formal_proofs = bool(scalar_proof_count or sequence_predicates)
         package = DRAFT / "examples" / name
         imported = client.call("import_package", {"path": str(package)})
         workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
@@ -510,7 +514,7 @@ def check_program_contracts(client, state):
         pending = result["report"]
         assert not result["ok"] and pending["status"] == "PROCESS_CASES_PENDING", pending
         assert pending["process_status"] == "NOT_RUN"
-        assert pending["formal_status"] == ("PARTIALLY_VERIFIED" if proof_count else "ASSUMPTIONS_RECORDED"), pending
+        assert pending["formal_status"] == ("PARTIALLY_VERIFIED" if has_formal_proofs else "ASSUMPTIONS_RECORDED"), pending
         assert pending["primitive_boundaries"]
         assert all(row["status"] == "ASSUMED" for row in pending["primitive_boundaries"])
         syscalls = {row["syscall_contract"]["entry"]["syscall"] for row in pending["syscall_boundaries"]}
@@ -518,8 +522,14 @@ def check_program_contracts(client, state):
         if name == "0003-calculator":
             expected_syscalls.add("read")
         assert expected_syscalls <= syscalls, pending["syscall_boundaries"]
-        assert len(pending["checks"]) == proof_count, pending
+        assert len(pending["checks"]) == scalar_proof_count, pending
         assert all(row["body"] == row["refinement"] == "verified" for row in pending["checks"])
+        sequence_proofs = pending.get("sequence_checks", [])
+        expected_sequence_proofs = {(kind, predicate) for predicate in sequence_predicates
+                                    for kind in ("body_conformance", "call_refinement")}
+        assert len(sequence_proofs) == len(expected_sequence_proofs), sequence_proofs
+        assert {(row["kind"], row["predicate"]) for row in sequence_proofs
+                if row["status"] == "VERIFIED"} == expected_sequence_proofs, sequence_proofs
         task = (DRAFT.parent / "examples" / f"{name}.md").read_text()
         expected = set(re.findall(r"\*\*(R-[0-9]{4}-[0-9]{2})", task))
         covered = {requirement for row in pending["process_cases"]
@@ -531,7 +541,7 @@ def check_program_contracts(client, state):
         report = client.call("verify_workspace", {**scope(workspace), "run_process_cases": True})["report"]
         assert report["ok"], report
         assert report["report"]["status"] == (
-            "PARTIALLY_VERIFIED_AND_TESTED" if proof_count else "TESTED_WITH_ASSUMPTIONS"
+            "PARTIALLY_VERIFIED_AND_TESTED" if has_formal_proofs else "TESTED_WITH_ASSUMPTIONS"
         ), report
         assert report["report"]["process_status"] == "PASSED"
         assert all(row["status"] == "PASSED" for row in report["report"]["process_cases"])
