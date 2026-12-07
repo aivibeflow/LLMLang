@@ -51,6 +51,32 @@ the explicit error statement for the `builtin` package. The server retains
 source text in `canonical_body` and uses its typed lowering for validation,
 verification, and dependency analysis. [MCP example](server.md#verify-a-scalar-workspace)
 
+### Total scalar functions
+
+In LLMLang `2.5.8.1.1`, put a scalar statement block in `total_scalar`
+as the sole expression of the body to export a result with its declared
+scalar type. A function declared `(value: I64) -> U64` then returns `U64`
+directly to a native package caller.
+
+```text
+{
+    total_scalar({
+        if value < 0 {
+            return 0u64;
+        }
+        let nonnegative: U64 = value;
+        return nonnegative;
+    })
+}
+```
+
+This example must establish a valid range for the conversion to compile.
+The verifier checks that each total scalar body succeeds over its full
+input domain and satisfies the provided contract. Provided and public
+contracts accept success postconditions. The build rechecks the proof
+for each reachable total scalar function, including functions from
+imported packages. Use an ordinary native package binding for calls.
+
 ### Fixed-width integer conversions
 
 An immutable binding converts its integer initializer to its annotated type.

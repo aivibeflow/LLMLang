@@ -2173,7 +2173,13 @@ fn lower_body(
             require_function_target(callee, target)?;
         }
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
-        return Ok((super::scalar_source::compile(&body)?, resolved));
+        let body = super::scalar_source::compile(&body)?;
+        let body = if super::scalar_source::is_total_source(package, row) {
+            parse_quote!({ (|| -> Result<_, LlmlangError> #body)().unwrap() })
+        } else {
+            body
+        };
+        return Ok((body, resolved));
     }
     let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
     let mut body = prepared_body(package, row, &bindings.interfaces[row["impl_hash"].as_str().unwrap()])?;
@@ -2802,7 +2808,9 @@ pub(super) fn lower(
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
         if super::scalar_source::supported_signature(package, row) {
             checked_arithmetic = true;
-            result = parse_quote!(core::result::Result<#result, LlmlangError>);
+            if !super::scalar_source::is_total_source(package, row) {
+                result = parse_quote!(core::result::Result<#result, LlmlangError>);
+            }
         }
         if suspending {
             result = parse_quote!(core::option::Option<#result>);

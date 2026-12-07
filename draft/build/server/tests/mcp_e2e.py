@@ -808,6 +808,71 @@ def check_committed_library(client, executable, root):
     subprocess.run([harness], check=True, timeout=10)
 
 
+def check_total_scalar(client, executable, root):
+    workspace = client.call("create_package", {"name": "magnitude", "language_version": "2.5.8.1.1"})
+    contract_rules = [{"kind": "ensures",
+                       "predicate": "(value < 0 and result == -value) or (value >= 0 and result == value)"}]
+    body = """{
+        total_scalar({
+            if value >= 0 {
+                let nonnegative: U64 = value;
+                return nonnegative;
+            }
+            let one_less: U64 = 0 - (value + 1);
+            return one_less + 1u64;
+        })
+    }"""
+    declarations = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "magnitude_contract", "rules": contract_rules},
+        {"op": "put_function", "id": "unsigned_abs", "signature": "(value: I64) -> U64",
+         "canonical_body": body, "provided_contract": local("magnitude_contract")},
+        {"op": "put_interface", "id": "magnitude_api", "name": "magnitude.unsigned_abs",
+         "public_contract": local("magnitude_contract")},
+        {"op": "bind", "interface": local("magnitude_api"), "implementation": local("unsigned_abs"),
+         "expected_implementation": None},
+    ]
+    edited = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "total-magnitude", declarations))
+    committed = client.call("commit_workspace", scope(edited))
+    with server(executable, root / "total-scalar-fresh") as fresh:
+        loaded = fresh.call("import_package", {"path": committed["package_path"]})
+        assert loaded["verification_status"] == "unchecked", loaded
+        caller = fresh.call("create_package", {"name": "absolute", "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "pin_dependency", "name": "magnitude", "version": loaded["version"],
+             "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "abs", "signature": "safe (value: I64) -> U64",
+             "canonical_body": "{ magnitude::unsigned_abs(value) }", "provided_contract": local("plain")},
+            {"op": "put_interface", "id": "abs_api", "name": "absolute.abs", "public_contract": local("plain")},
+            {"op": "bind", "interface": local("abs_api"), "implementation": local("abs"),
+             "expected_implementation": None},
+        ]
+        consumer = fresh.call("apply_change_set", apply_request(
+            caller["workspace_id"], 0, "total-caller", operations))
+        snapshot = fresh.call("commit_workspace", scope(consumer))
+        output = fresh.call("build_package", {"snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64"})
+    symbol = output["exports"]["absolute.abs"]
+    source = root / "total-magnitude.rs"
+    source.write_text(f"""
+        fn main() {{
+            for value in [i64::MIN, -1, 0, 1, i64::MAX] {{
+                let magnitude: u64 = llmlang_native::{symbol}(value);
+                assert_eq!(magnitude, value.unsigned_abs());
+            }}
+        }}
+    """)
+    harness = root / "total-magnitude"
+    with run_timing.step("compiler", "total scalar ABI harness"):
+        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", source,
+                        "--extern", f"llmlang_native={output['artifact']}", "-o", harness],
+                       check=True, timeout=30)
+    with run_timing.step("process", "total scalar ABI boundaries"):
+        subprocess.run([harness], check=True, timeout=10)
+
+
 def check_integer_narrowing(client, root, state, executable):
     workspace = create(client, "narrowing")
     wid = workspace["workspace_id"]
@@ -1750,6 +1815,7 @@ def exercise(executable, root):
     narrowing_state = root / "narrowing-state"
     with server(executable, root / "source-state") as client:
         run_timing.scenario(check_scalar_source, client)
+        run_timing.scenario(check_total_scalar, client, executable, root)
     with server(executable, narrowing_state, state_store="json") as client:
         run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable)
 

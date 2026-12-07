@@ -375,6 +375,11 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
                 let rules = contracts
                     .get(pin)
                     .ok_or_else(|| invalid(format!("missing function contract {pin}")))?;
+                if row["scalar_total"] == true && rules.iter().any(|rule| {
+                    matches!(rule["kind"].as_str(), Some("requires" | "error_declaration"))
+                }) {
+                    return Err(invalid("total scalar contracts cannot declare preconditions or errors"));
+                }
                 slot.insert(
                     clauses(rules, &parameters, result)
                         .and_then(|raw| contract_frontend::compile(&raw))

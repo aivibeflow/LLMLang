@@ -187,6 +187,9 @@ impl<'a> Lowerer<'a, '_> {
                 .get(&pin)
                 .ok_or_else(|| invalid("unresolved exact scalar call"))?
                 .clone();
+            if callee["scalar_total"] == true {
+                return Err(invalid("use a native package binding to call a total scalar function"));
+            }
             let (params, result) = signature(&callee["typed_signature"])?;
             let arguments = list(&expression["arguments"])?;
             if arguments.len() != params.len() {

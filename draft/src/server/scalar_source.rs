@@ -15,15 +15,47 @@ fn diagnostic(span: Span, message: impl std::fmt::Display) -> super::ServerError
     ))
 }
 
-pub(super) fn lower(source: &str) -> Result<Value> {
-    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
-    if syntax.stmts.is_empty() {
-        return Err(diagnostic(
-            syntax.span(),
-            "expected a nonempty function body",
-        ));
+fn total_body(block: &Block) -> Option<&Block> {
+    let [Stmt::Expr(Expr::Call(call), None)] = block.stmts.as_slice() else {
+        return None;
+    };
+    let Expr::Path(path) = call.func.as_ref() else {
+        return None;
+    };
+    if !call.attrs.is_empty() || !path.attrs.is_empty() || path.qself.is_some()
+        || !path.path.is_ident("total_scalar") || call.args.len() != 1
+    {
+        return None;
     }
-    Ok(json!(statements(&syntax)?))
+    let Expr::Block(inner) = call.args.first()? else {
+        return None;
+    };
+    if inner.attrs.is_empty() && inner.label.is_none() {
+        Some(&inner.block)
+    } else {
+        None
+    }
+}
+
+pub(super) fn is_total_source(package: &Package, row: &Value) -> bool {
+    package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && row["canonical_body"].as_str().is_some_and(|source| {
+            source.contains("total_scalar")
+                && syn::parse_str::<Block>(source).ok().is_some_and(|block| total_body(&block).is_some())
+        })
+}
+
+pub(super) fn lower(source: &str, language_version: &str) -> Result<Value> {
+    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let block = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        total_body(&syntax).unwrap_or(&syntax)
+    } else {
+        &syntax
+    };
+    if block.stmts.is_empty() {
+        return Err(diagnostic(block.span(), "expected a nonempty function body"));
+    }
+    Ok(json!(statements(block)?))
 }
 
 /// Is the callable boundary supported by checked scalar lowering?
@@ -51,7 +83,7 @@ pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Valu
         let text = source
             .as_str()
             .ok_or_else(|| validation("expected function source"))?;
-        return lower(text).map(Cow::Owned);
+        return lower(text, &package.manifest.language_version).map(Cow::Owned);
     }
     Ok(Cow::Borrowed(source))
 }

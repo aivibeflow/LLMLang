@@ -183,7 +183,8 @@ impl<'a> Records<'a> {
             .collect::<Result<_>>()?;
         let result = &typed["result"];
         let c_result = self.check_type(result, aliases.and_then(|aliases| aliases.result))?;
-        let checked_scalar = scalar_source::supported_signature(self.package, function);
+        let checked_scalar = scalar_source::supported_signature(self.package, function)
+            && !scalar_source::is_total_source(self.package, function);
         if function["canonical_body"]
             .as_str()
             .is_some_and(super::builtin::uses_source_primitive)
