@@ -36,6 +36,37 @@ extern "C" fn rust_eh_personality() -> ! {
     exit_process(101)
 }
 
+// LLVM can emit these calls for ordinary copies and initialization.
+// The compiler supplies valid ranges and the System V ABI clears the direction flag.
+// Inline assembly keeps the runtime definitions independent of those calls.
+#[no_mangle]
+unsafe extern "C" fn memcpy(destination: *mut u8, source: *const u8, len: usize) -> *mut u8 {
+    unsafe {
+        asm!(
+            "rep movsb",
+            inout("rdi") destination => _,
+            inout("rsi") source => _,
+            inout("rcx") len => _,
+            options(nostack, preserves_flags),
+        );
+    }
+    destination
+}
+
+#[no_mangle]
+unsafe extern "C" fn memset(destination: *mut u8, value: i32, len: usize) -> *mut u8 {
+    unsafe {
+        asm!(
+            "rep stosb",
+            inout("rdi") destination => _,
+            in("eax") value,
+            inout("rcx") len => _,
+            options(nostack, preserves_flags),
+        );
+    }
+    destination
+}
+
 fn exit_process(status: ExitStatus) -> ! {
     unsafe {
         asm!(
