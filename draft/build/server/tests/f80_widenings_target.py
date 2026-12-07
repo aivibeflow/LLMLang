@@ -1,0 +1,85 @@
+"""Prove direct F80 widening and the refusal to publish inexact bodies."""
+
+from fp8_widening_target import declare
+from mcp_e2e import DRAFT, apply_request, scope
+
+
+SOURCE = DRAFT / "src/server/upgrade/f64_to_f80.llm"
+def widening_postcondition(infinity=None, negative_infinity=None):
+    cases = ["(is_finite(value) and exact(value, result))"]
+    if infinity is not None:
+        cases.extend((
+            f"(bits(value) == {infinity:#x} and sign_exponent(result) == 0x7fff"
+            " and significand(result) == 0x8000000000000000)",
+            f"(bits(value) == {negative_infinity:#x} and sign_exponent(result) == 0xffff"
+            " and significand(result) == 0x8000000000000000)",
+        ))
+    cases.append("(is_nan(value) and sign_exponent(result) == 0x7fff"
+                 " and significand(result) == 0xc000000000000000)")
+    return " or ".join(cases)
+
+
+F64_POSTCONDITION = widening_postcondition(0x7ff0000000000000, 0xfff0000000000000)
+
+
+def check_f80_widenings(client):
+    workspace = client.call("create_package", {"name": "f80_widenings", "language_version": "2.5.8.1.1"})
+    version = {"op": "set_version", "version": "1", "expected_version": None}
+    body = SOURCE.read_text(encoding="utf-8").strip()
+    signature = "(value: F64) -> F80"
+    rules = [{"kind": "ensures", "predicate": F64_POSTCONDITION}]
+    client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
+    math = client.call("import_package", {"path": str(DRAFT / "packages/libm")})
+    operations = [
+        version,
+        {"op": "pin_dependency", "name": "libm", "version": math["version"], "expected_version": None},
+        *declare("from_f64", signature, body, rules),
+    ]
+    smaller = (
+        ("f32", "F32", "value as F64", 0x7f800000, 0xff800000),
+        ("f16", "F16", "libm::to_f64_f16(value)", 0x7c00, 0xfc00),
+        ("e4m3fn", "F8E4M3FN", "libm::to_f64_e4m3fn(value)", None, None),
+        ("e5m2", "F8E5M2", "libm::to_f64_e5m2(value)", 0x7c, 0xfc),
+    )
+    for suffix, kind, widened, infinity, negative_infinity in smaller:
+        operations.extend(declare(
+            f"from_{suffix}", f"(value: {kind}) -> F80", f"{{ f80_widenings::from_f64({widened}) }}",
+            [{"kind": "ensures", "predicate": widening_postcondition(infinity, negative_infinity)}],
+        ))
+    authored = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "F80-widenings", operations,
+    ))
+    report = client.call("verify_workspace", scope(authored))["report"]
+    assert report["ok"], report
+    checked = {(row["implementation_hash"], row["kind"])
+               for row in report["report"]["floating_checks"]
+               if row["status"] == "VERIFIED" and not row.get("primitive_assumptions")}
+    names = ("from_f64", *(f"from_{suffix}" for suffix, *_ in smaller))
+    assert {(authored["identities"][name], kind) for name in names
+            for kind in ("body_conformance", "public_refinement")} <= checked, report
+    client.call("commit_workspace", scope(authored))
+
+    mutations = (
+        ("wrong_nan_sign", "from_words(0x7fffu16,", "from_words(sign | 0x7fffu16,", 0xfff0000000000001),
+        ("wrong_infinity_sign", "sign | 0x7fffu16,", "0x7fffu16,", 0xfff0000000000000),
+        ("wrong_zero_sign", "from_words(sign, 0u64)", "from_words(0u16, 0u64)", 0x8000000000000000),
+        ("wrong_exponent", "absolute < 0x4000", "absolute <= 0x4000", 0x4000000000000000),
+        ("wrong_fraction", "<< 11u32", "<< 10u32", 0x3ff8000000000000),
+        ("wrong_subnormal", "absolute << 12u32", "absolute << 13u32", 1),
+    )
+    invalid = client.call("create_package", {"name": "f80_widenings_invalid", "language_version": "2.5.8.1.1"})
+    operations = [version]
+    for name, old, new, encoding in mutations:
+        assert body.count(old) == 1, old
+        mutated = body.replace(old, new)
+        operations.extend(declare(name, signature, mutated,
+                                  [{"kind": "requires", "predicate": f"bits(value) == {encoding:#x}"}, *rules]))
+    edited = client.call("apply_change_set", apply_request(
+        invalid["workspace_id"], 0, "F64-to-F80-negative-controls", operations,
+    ))
+    refusal = client.call("commit_workspace", scope(edited), succeeds=False)
+    assert refusal["code"] == "VerificationFailed", refusal
+    failed = {row["function"]["impl_hash"] for row in refusal["verification"]["failures"]
+              if row["kind"] == "body-postcondition"}
+    expected = {edited["identities"][name]: name for name, *_ in mutations}
+    assert failed == set(expected), (failed, expected)
