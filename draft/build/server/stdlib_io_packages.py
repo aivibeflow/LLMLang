@@ -20,7 +20,7 @@ FILE = "Structure<stdlib.File>"
 FILE_BORROW = json.dumps({"borrow": "exclusive", "type": FILE}, separators=(",", ":"))
 POSITION_BODY = """{
     let mut index: Usize = 0;
-    let length = builtin::len(value);
+    let length = slice::len(value);
     while index < length {
         if predicate(&value[index]) { return Some(index); }
         index = index + 1;
