@@ -6,11 +6,16 @@ mod unsigned;
 
 const ARCHIVED_SYSCALL_COPY: &str = include_str!("upgrade/syscall_copy.llm");
 
+fn archived_syscall_copy_with_errno() -> &'static str {
+    static BODY: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    BODY.get_or_init(|| unsigned::inline_archived_errno_message(ARCHIVED_SYSCALL_COPY.trim_end(), "-result"))
+}
+
 pub(super) fn archived_syscall_copy_uses_storage(version: &str, body: &str) -> bool {
     matches!(version,
         llmlang_spg::LANGUAGE_VERSION | llmlang_spg::SMALL_FLOAT_LANGUAGE_VERSION
         | llmlang_spg::UNSIGNED_LANGUAGE_VERSION
-    ) && body == ARCHIVED_SYSCALL_COPY.trim_end()
+    ) && (body == ARCHIVED_SYSCALL_COPY.trim_end() || body == archived_syscall_copy_with_errno())
 }
 
 fn restore_archived_syscall_copy(implementation: &str, body: &str) -> Option<&'static str> {
@@ -22,7 +27,7 @@ fn restore_archived_syscall_copy(implementation: &str, body: &str) -> Option<&'s
         _ => return None,
     };
     (format!("{:x}", Sha256::digest(body.as_bytes())) == digest)
-        .then(|| ARCHIVED_SYSCALL_COPY.trim_end())
+        .then(archived_syscall_copy_with_errno)
 }
 
 
@@ -268,6 +273,7 @@ fn convert_implementation_ids(
         let replayed = restore_archived_syscall_copy(&old, original_source)
             .map(str::to_owned)
             .unwrap_or_else(|| unsigned::rewrite_archived_balance_transfer(&old, original_source, archived_tcp));
+        let replayed = unsigned::rewrite_archived_errno_message(&program.name, &old, original_source, replayed);
         let rewritten = replayed != source;
         row["canonical_body"] = json!(replayed);
         let signature = package.function_signature(&row).map_err(validation)?;
@@ -599,7 +605,8 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
             json!(copy)
         } else {
             let archived_tcp = unsigned::rewrite_archived_tcp_echo(&old, source.to_owned());
-            json!(unsigned::rewrite_archived_balance_transfer(&old, source, archived_tcp))
+            let rewritten = unsigned::rewrite_archived_balance_transfer(&old, source, archived_tcp);
+            json!(unsigned::rewrite_archived_errno_message(&program.name, &old, source, rewritten))
         };
         let hash =
             native::implementation_identity(&program.name, &combined, &row, &catalogs.interfaces[&old])?;

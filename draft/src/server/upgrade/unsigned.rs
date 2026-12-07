@@ -449,6 +449,10 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__cstring_from_bytes(bytes)\n}"),
         ("2a57a5508fd4b62f4b5bbf2057230df429f5ef402b21397c8014818b2ea0235f",
          "{\n    builtin__cstring_from_bytes(bytes)\n}"),
+        ("sha256:e146cfe07b2b0f231cdfca119e26f45bfba3b052b2f61fc34c946c2a76b24ef0",
+         "{\n    builtin__errno_message(errno)\n}"),
+        ("164c8bf5fbfb0925983d620d193a6da338244748e79b322168939955c937971a",
+         "{\n    builtin__errno_message(errno)\n}"),
         ("269cf3430c7f07c3bd2196e591b80449a98c08c75d5f5ba9744b096c6150327d",
          "{\n    builtin__join(value, other)\n}"),
         ("4632ee474299e77229f349a695316d2e669e5af4319c0e4aef85d152d9a0673d",
@@ -526,6 +530,39 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
         }
     }
     program.tables.get_mut("interfaces").unwrap().retain(|id, _| !interfaces.contains(id));
+}
+
+pub(super) fn rewrite_archived_errno_message(
+    package: &str,
+    implementation: &str,
+    original: &str,
+    body: String,
+) -> String {
+    use sha2::{Digest, Sha256};
+
+    let (digest, argument) = match (package, implementation) {
+        ("0004-syscall-echo", "sha256:0d09f65a60f7a19e14167fcc5cf5ac451d97ca8c53a5ab142ecce97dbb8c9571") =>
+            ("c912cc63165f9cdf054d6a87ffba9299043d43e5443cb1bd614f828da4fd349a", "-error"),
+        ("0005-syscall-copy", "sha256:8442149bb4e8bd39550e33fda538939f41e525c0c8765982efa2dfaec1aa71db") =>
+            ("8178733d692d7ada23cbb8f0a9206110200f7e61e4fdae0ff44d04e4b968c14a", "-result"),
+        ("0004-syscall-echo", "654974e716ea2353560f352cebd33ae6f9af9abc09fbacf85467b1b52427d108") =>
+            ("7c5ab427211775c4e7ef55c1f3827692096a47ad6c33f20e593774a7f783a0c1", "-error"),
+        ("0005-syscall-copy", "860c60eba591de6867b15a6f828664453b5779ae10ae234d08ab09254d6ef5bf") =>
+            ("89d9acdc33d1e9821e4aa693d76966208533f3b9e9bdfe5fbd4df6a339919f17", "-result"),
+        _ => return body,
+    };
+    if format!("{:x}", Sha256::digest(original.as_bytes())) != digest {
+        return body;
+    }
+    inline_archived_errno_message(&body, argument)
+}
+
+pub(super) fn inline_archived_errno_message(body: &str, argument: &str) -> String {
+    let call = format!("builtin::errno_message({argument})");
+    let value = format!("({argument})");
+    let formatter = include_str!("errno_message.llm").trim()
+        .replace("__archived_errno_value__", &value);
+    body.replace(&call, &formatter)
 }
 
 pub(super) fn rewrite_archived_tcp_echo(implementation: &str, body: String) -> String {
@@ -841,6 +878,7 @@ fn convert_functions(
             } else {
                 rewrite_archived_small_float_widening(&old, body)
             };
+            let body = rewrite_archived_errno_message(&program.name, &old, text(&row, "canonical_body")?, body);
             json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))
         };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.
