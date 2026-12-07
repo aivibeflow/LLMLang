@@ -7,13 +7,14 @@ import subprocess
 import tempfile
 
 from f80_copysign_archive import ARCHIVES, exports, isolated
+from mcp_e2e import server
 
 
 SOURCE = Path(__file__).resolve().parents[3] / "src/server/upgrade/f80_integral.llm"
 NAMES = (("round_ties_even", "roundevenl"), ("floor", "floorl"), ("ceil", "ceill"), ("trunc", "truncl"))
 
 
-def migrate(server, revision, directory):
+def migrate(executable, revision, directory):
     builtin_id, builtin = isolated(revision, "builtin", {f"builtin.{name}_f80" for name, _ in NAMES})
     libm_id, libm = isolated(revision, "libm", {f"libm.{name}"
                              for mode, alias in NAMES for name in (f"{mode}_f80", alias)})
@@ -27,7 +28,7 @@ def migrate(server, revision, directory):
     }))
     version, _ = ARCHIVES[revision]
     result = json.loads(subprocess.check_output([
-        server, f"--migrate-v{version}-copy", "--state-dir", directory,
+        executable, f"--migrate-v{version}-copy", "--state-dir", directory,
     ], timeout=120))
     snapshots = json.loads(state.read_text())["snapshots"]
     ids = result["snapshot_ids"]
@@ -37,6 +38,9 @@ def migrate(server, revision, directory):
     assert result_bodies.keys() == exports(libm).keys(), (revision, result_bodies)
     for (name, _, _), body in result_bodies.items():
         assert body == source.replace("__MODE__", str(mode_by_name[name])), (revision, name, body)
+    with server(executable, directory, state_store="json") as client:
+        built = client.call("build_package", {"snapshot_id": ids[libm_id], "target": "linux-x86_64"})
+        assert Path(built["artifact"]).is_file() and set(built["exports"]) == mode_by_name.keys(), built
     print(f"v{version} {revision}: migrated exact F80 integral bindings and compiled linux-x86_64")
 
 
