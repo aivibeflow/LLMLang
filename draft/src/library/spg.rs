@@ -6,6 +6,7 @@ pub use atomic_type::{atomic_lane, atomic_type, is_atomic_constructor, AtomicLan
 pub use c_abi::{c_function_type, is_c_indirect_type, c_pointer_constructor, c_pointer_signature, c_pointer_type, c_scalar_type, CExport, CImport, CImportLinkage, CParameter, CTypeAlias, CSignature, NamedCParameter, Padding, RecordLayout, LINUX_X86_64_C_ABI};
 pub use c_abi::CTypeAlias as CIntegerAlias;
 pub mod structure;
+pub mod structure_layout;
 pub mod constant;
 pub mod state_contract;
 mod graph;
