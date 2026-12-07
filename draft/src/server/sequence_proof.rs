@@ -975,6 +975,9 @@ fn mutable_cursor_conditions(source: &str, input: &str) -> Result<String> {
           (not (and {yielded} (= {tail_start} {next_start}) (<= {next_start} len)))
           (> {next_start} {tail_start})
           (and (<= 0 earlier) (< earlier cursor) (> (+ earlier 1) cursor))))"
+    ))
+}
+
 fn split_bound(expr: &mut Expr, marker: Expr) -> Result<(Expr, Expr)> {
     let Expr::Reference(reference) = expr else {
         return Err(unsupported());
