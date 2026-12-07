@@ -129,6 +129,58 @@ def check_persistent_restart(executable, state, store):
     assert (state / "state.sqlite3").exists() == (store == "sqlite")
 
 
+def check_spg_webview(executable, state):
+    packages = SERVER_DIR.parents[1] / "packages"
+    with daemon(executable, "--state-dir", state) as (mcp_url, token):
+        inspector_url = mcp_url.removesuffix("/mcp") + "/spg"
+
+        def inspect(arguments, *, bearer=token):
+            headers = {"Content-Type": "application/json"}
+            if bearer is not None:
+                headers["Authorization"] = f"Bearer {bearer}"
+            request = Request(inspector_url + "/api", data=json.dumps(arguments).encode(),
+                              headers=headers)
+            try:
+                with urlopen(request, timeout=15) as response:
+                    assert response.headers["Cache-Control"] == "no-store"
+                    return response.status, json.load(response)
+            except HTTPError as error:
+                with error:
+                    assert error.headers["Cache-Control"] == "no-store"
+                    return error.code, error.read()
+
+        with urlopen(inspector_url, timeout=5) as response:
+            assert response.headers.get_content_type() == "text/html"
+            assert response.headers["Content-Security-Policy"]
+
+        assert inspect({}, bearer=None)[0] == 401
+        assert inspect({}, bearer="invalid")[0] == 401
+        assert inspect({}) == (200, {"packages": []})
+
+        with connect_http(mcp_url, token=token, timeout=15) as client:
+            def call(name, arguments):
+                result = client.call_tool(name, arguments)
+                assert not result.get("isError"), result
+                return result["structuredContent"]
+
+            call("import_package", {"path": str(packages / "builtin")})
+            imported = call("import_package", {"path": str(packages / "libm")})
+            selection = {"snapshot_id": imported["snapshot_id"]}
+            assert inspect({}) == (200, call("inspect_spg", {}))
+
+            raw = call("inspect_spg", selection)
+            assert inspect(selection) == (200, raw)
+            graph = raw["call_graph"]
+            external_nodes = {node["id"] for node in graph["nodes"] if node["package"] == "builtin"}
+            cross_package_call = next(edge for edge in graph["edges"] if edge["callee"] in external_nodes)
+
+            inline = {**selection, "mode": "inline", "table": "functions",
+                      "key": cross_package_call["caller"]}
+            assert inspect(inline) == (200, call("inspect_spg", inline))
+            assert inspect({**selection, "mode": "unknown"})[0] == 400
+            assert inspect({**inline, "key": "missing"})[0] == 404
+
+
 def check_store_options(executable, root):
     def run(*args, store=None):
         env = os.environ.copy()
@@ -170,5 +222,6 @@ if __name__ == "__main__":
         exercise(executable, root / "memory")
         for store in ("json", "sqlite"):
             check_persistent_restart(executable, root / store, store)
+        check_spg_webview(executable, root / "spg")
         check_store_options(executable, root)
-    print("MCP HTTP daemon and client bridge checks passed")
+    print("MCP HTTP daemon, client bridge, and SPG webview checks passed")

@@ -116,6 +116,11 @@ pub type Tables = BTreeMap<String, Rows>;
 pub type Index = BTreeMap<String, u64>;
 pub type Result<T> = std::result::Result<T, Error>;
 
+/// Render a logical row with the same Protobuf JSON mapping as a text dump.
+pub fn record_proto_json(table: &str, key: &str, row: &Value) -> Result<Value> {
+    Ok(Record::new(table, key, row)?.proto_json())
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("{0}")]

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPG Inspector · LLMLang</title>
+  <link rel="stylesheet" href="spg/view.css">
+  <script src="spg/view.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-width site-header-inner"><strong>LLMLang</strong><span>Toolchain server</span></div>
+  </header>
+  <main class="page-width">
+    <h1>SPG Inspector</h1>
+    <p class="intro">Browse package records, follow function calls, and inspect verification evidence.</p>
+    <form id="inspection-form" class="controls" autocomplete="off">
+      <label id="token-label">Server token
+        <input id="token" type="password" autocomplete="off" spellcheck="false" required>
+      </label>
+      <label><span id="source-caption">Source</span>
+        <select id="source" aria-labelledby="source-caption">
+          <option value="snapshot_id">Package snapshot</option>
+          <option value="workspace_id">Workspace</option>
+        </select>
+      </label>
+      <label id="snapshot-label"><span id="snapshot-caption">Snapshot</span>
+        <select id="snapshot" aria-labelledby="snapshot-caption" disabled>
+          <option value="">Load packages</option>
+        </select>
+      </label>
+      <label id="workspace-label" hidden>Workspace ID
+        <input id="workspace" type="text" spellcheck="false">
+      </label>
+      <label><span id="mode-caption">Representation</span>
+        <select id="mode" aria-labelledby="mode-caption">
+          <option value="raw">Raw proto records</option>
+          <option value="inline">Inline references</option>
+        </select>
+      </label>
+      <button id="submit" class="primary" type="submit">Load packages</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="results" aria-labelledby="package-heading" hidden>
+      <header class="package-header">
+        <h2 id="package-heading"></h2>
+        <span id="package-version" class="version"></span>
+        <p id="package-selection"></p>
+      </header>
+      <nav class="tabs" aria-label="Package inspection">
+        <button id="records-tab" type="button" aria-controls="records" aria-pressed="true">Contents</button>
+        <button id="graph-tab" type="button" aria-controls="graph" aria-pressed="false">Call graph</button>
+      </nav>
+      <section id="records" class="records" aria-labelledby="records-tab">
+        <div class="record-selector">
+          <label><span id="table-caption">Table</span>
+            <select id="table" aria-labelledby="table-caption"></select>
+          </label>
+          <label>Filter records
+            <input id="record-filter" type="search" placeholder="Name or key">
+          </label>
+          <ul id="rows" class="rows" aria-label="Records"></ul>
+        </div>
+        <article class="record-view" aria-labelledby="record-heading">
+          <h3 id="record-heading"></h3>
+          <p id="record-key" class="identifier"></p>
+          <div id="record-body"></div>
+        </article>
+      </section>
+      <section id="graph" class="graph" aria-labelledby="graph-tab" hidden>
+        <div class="graph-controls">
+          <label><span id="focus-caption">Focus function</span>
+            <select id="graph-node" aria-labelledby="focus-caption"></select>
+          </label>
+          <p id="graph-summary"></p>
+        </div>
+        <div id="graph-detail"></div>
+        <details id="all-calls">
+          <summary>All calls</summary>
+          <div id="graph-edges"></div>
+        </details>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

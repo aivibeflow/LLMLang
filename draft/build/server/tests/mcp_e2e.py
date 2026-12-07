@@ -1928,7 +1928,79 @@ def check_persisted_verification(executable, state, tools):
         assert json.loads(json.loads(saved)["contents"][0]["text"])["revision"] == applied["revision"]
 
 
+def check_spg_inspection(client, workspace, applied):
+    workspace_id = workspace["workspace_id"]
+    selector = {"workspace_id": workspace_id}
+    identities = applied["identities"]
+    raw = client.call("inspect_spg", selector)
+    assert raw == client.call("inspect_spg", {**selector, "mode": "raw"}), raw
+    assert raw["name"] == "demo" and raw["version"] == "1.0.0", raw
+    assert raw["revision"] == applied["revision"], raw
+    tables = raw["tables"]
+    main_id = identities["main"]
+    main = tables["functions"][main_id]
+    assert main["implHash"] == main_id and main["providedContractHash"] == identities["contract"], main
+    assert "functionSignatureHash" in main and "function_signature" not in main, main
+    graph = raw["call_graph"]
+    assert {node["id"] for node in graph["nodes"]} >= {main_id, identities["add"]}, graph
+    assert any(edge["caller"] == main_id and edge["callee"] == identities["add"]
+               and edge["required_contract_hash"] == identities["contract"]
+               for edge in graph["edges"]), graph
+
+    inline = client.call("inspect_spg", {
+        **selector, "table": "functions", "key": main_id, "mode": "inline",
+    })
+    assert set(inline["tables"]) == {"functions"}, inline
+    assert set(inline["tables"]["functions"]) == {main_id}, inline
+    assert inline["call_graph"] == graph, inline
+    row = inline["tables"]["functions"][main_id]
+    assert row["impl_hash"] == main_id and row["provided_contract_hash"] == identities["contract"], row
+    assert row["function_signature"]["text"] == SIGNATURE, row
+    assert row["provided_contract"]["rules"], row
+    assert any(record["obligation"]["kind"] == "call_compatibility"
+               for record in row["verifications"]), row
+
+    for fields, code in [
+        ({"mode": "unknown"}, "InvalidArguments"),
+        ({"snapshot_id": workspace["base_snapshot"], **selector}, "InvalidArguments"),
+        ({**selector, "key": main_id}, "InvalidArguments"),
+        ({**selector, "table": "functions", "key": "unknown"}, "MissingReference"),
+    ]:
+        rejected = client.call("inspect_spg", fields, succeeds=False)
+        assert rejected["code"] == code, rejected
+    assert client.call("inspect_workspace", selector)["revision"] == applied["revision"]
+
+
+def check_published_spg_inspection(client):
+    packages = DRAFT / "packages"
+    builtin = client.call("import_package", {"path": str(packages / "builtin")})
+    libm_path = packages / "libm"
+    libm = client.call("import_package", {"path": str(libm_path)})
+    catalog = client.call("inspect_spg", {})["packages"]
+    for name, imported in [("builtin", builtin), ("libm", libm)]:
+        assert {"name": name, "version": imported["version"],
+                "snapshot_id": imported["snapshot_id"]} in catalog, catalog
+
+    selector = {"snapshot_id": libm["snapshot_id"], "table": "functions"}
+    raw = client.call("inspect_spg", selector)
+    proto_functions = json.loads((libm_path / "functions.json").read_text())
+    assert raw["tables"]["functions"] == {row["implHash"]: row for row in proto_functions}
+    graph = raw["call_graph"]
+    assert any(node["package"] == "builtin" for node in graph["nodes"]), graph
+
+    records = published_verification_runs(libm_path)
+    function_id = next(obligation["callerImplHash"] for _, obligation in records
+                       if obligation["kind"] == "call_compatibility")
+    inline = client.call("inspect_spg", {**selector, "mode": "inline", "key": function_id})
+    row = inline["tables"]["functions"][function_id]
+    evidence = {run["run_id"] for item in row["verifications"] for run in item["runs"]}
+    assert evidence == {run["runId"] for run, obligation in records
+                        if obligation.get("callerImplHash") == function_id}, row
+
+
 def exercise(executable, root):
+    with server(executable, root / "spg-inspection") as client:
+        run_timing.scenario(check_published_spg_inspection, client)
     state = root / "author"
     with server(executable, state) as client:
         run_timing.scenario(check_documentation, client)
@@ -1942,7 +2014,7 @@ def exercise(executable, root):
                                   if template["name"] == "workspace")
         tools = {tool["name"]: tool for tool in client.request("tools/list")["tools"]}
         names = {
-            "create_package", "open_workspace", "inspect_workspace", "apply_change_set",
+            "create_package", "open_workspace", "inspect_workspace", "inspect_spg", "apply_change_set",
             "verify_workspace", "commit_workspace", "build_package", "import_package",
         }
         assert names <= tools.keys(), tools
@@ -1960,6 +2032,7 @@ def exercise(executable, root):
         assert applied["revision"] == workspace["revision"] + 1, applied
         run_timing.scenario(check_rejected_edits, client, workspace, applied, args)
         identities = applied["identities"]
+        run_timing.scenario(check_spg_inspection, client, workspace, applied)
         workspace_uri = workspace_template.format(workspace_id=workspace["workspace_id"])
         main = read_object(client, f"{workspace_uri}/object/functions/{identities['main']}")
         helper = read_object(client, f"{workspace_uri}/object/functions/{identities['add']}")

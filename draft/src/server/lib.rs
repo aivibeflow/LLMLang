@@ -21,6 +21,7 @@ mod floating_native;
 mod floating_predicate;
 mod floating_terms;
 mod generic_arithmetic;
+mod inspection;
 mod native;
 mod native_record;
 mod native_exact_body;
@@ -358,6 +359,7 @@ impl Server {
                     self.workspace(&args.workspace_id)?,
                 ))
             }
+            "inspect_spg" => self.inspect_spg(args),
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
                 let args: RevisionInput = serde_json::from_value(args)?;
@@ -2346,9 +2348,7 @@ impl Server {
         key: &str,
     ) -> Result<Value> {
         let mut package = self.combined_package(program)?;
-        let dependencies = std::mem::take(&mut package.manifest.dependencies);
-        let graph = Graph::from_package(&package).map_err(validation)?;
-        package.manifest.dependencies = dependencies;
+        let graph = inspection::resolved_graph(&mut package)?;
         let node = graph
             .objects()
             .find(|node| node.object().table == table && node.object().storage_key == key)

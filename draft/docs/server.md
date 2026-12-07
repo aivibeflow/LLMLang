@@ -206,6 +206,7 @@ Read successful values from `result.structuredContent`. The result also includes
 | `import_package` | `path` | Load and validate a source package and register its snapshot. |
 | `open_workspace` | `snapshot_id` | Open an isolated working revision from a known snapshot. |
 | `inspect_workspace` | `workspace_id` | Read the revision, package version, manifest, exports, and entry point. |
+| `inspect_spg` | Optional `snapshot_id` or `workspace_id`, `mode`, `table`, and `key` | List published package snapshots or inspect the SPG tables and call graph for a selected snapshot or workspace. |
 | `apply_change_set` | `workspace_id`, `expected_revision`, `idempotency_key`, `operations` | Resolve the batch and derive call compatibility obligations. Validate the complete candidate SPG before advancing the workspace revision. Returns the new revision, local-to-canonical identity mappings, and affected function identities. |
 | `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Verify the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. When the report produces package rows, `run_ids` lists their keys. |
 | `commit_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Recheck the exact revision. Publish the source-backed package with its verification records when it meets the evidence policy. |
@@ -222,6 +223,24 @@ Call `resources/read` with a URI. Parse the JSON in `result.contents[0].text`.
 | `llmlang://workspace/{workspace_id}/verification/{revision}` | The latest report saved by verification or a commit attempt for that revision. |
 
 For a function use the `functions` table and its implementation identity as `id`. Follow the returned links to inspect signature, call, and contract references. In `put_function`, send `signature` as a string such as `() -> I64`. Optional `arch` and `os` default to the empty string in `put_function`. A binding must repeat every nonempty target field of the function and may further restrict an empty field. The build selects a binding and implementation that both match its target. The server uses the owning manifest's language definition to interpret the canonical text stored in `function_signatures`. A call compatibility obligation records the caller, callee, and caller-required contract. Its presence records an obligation to check. Use percent encoding for URI path segments where needed.
+
+Call `inspect_spg` with `{}` to list published package names, versions,
+and snapshot IDs. Pass a `snapshot_id` to inspect a fixed snapshot or a
+`workspace_id` to inspect its current revision. The default `raw` mode
+returns the SPG rows in the same ProtoJSON format as the package's debug
+dumps. In `inline` mode, function rows include their signature as text
+and typed data, their provided contract with rules, and their
+verification obligations with recorded runs. Pass `table` to narrow the
+returned tables, and add `key` to select one row. The call graph covers
+exact call compatibility obligations from the selected package, including
+calls to callees in pinned dependencies.
+
+```json
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"inspect_spg","arguments":{"workspace_id":"<workspace-id>","mode":"inline","table":"functions"}}}
+```
+
+In daemon mode, open `http://127.0.0.1:8765/spg` and enter the bearer token
+to browse the same data in a webview.
 
 Declare dependencies by package name and exact version in the manifest,
 for example `"dependencies":{"builtin":"0.4.26"}`. Use a Change Set
