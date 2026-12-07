@@ -2115,6 +2115,7 @@ def exercise(executable, root):
         run_timing.scenario(check_f80_integral, client)
         run_timing.scenario(check_published_f80_integral_aliases)
         integer_state = root / "f80-integer-state"
+        integer_state.mkdir(mode=0o700)
         # Preserve state isolation for the JSON tamper test and reuse exact dependency receipts.
         proof_cache = floating_state / "proof-cache"
         if proof_cache.is_dir():
