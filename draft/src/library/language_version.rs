@@ -12,6 +12,7 @@ pub const F80_LANGUAGE_VERSION: &str = "0.5.5.0.0";
 pub const UNSIGNED_LANGUAGE_VERSION: &str = "1.5.6.0.0";
 pub const SIMD_LANGUAGE_VERSION: &str = "1.5.7.0.0";
 pub const CALLABLE_EFFECTS_LANGUAGE_VERSION: &str = "2.5.8.1.1";
+pub const EXACT_LAYOUTS_LANGUAGE_VERSION: &str = "2.5.9.1.1";
 pub const SUPPORTED_LANGUAGE_VERSIONS: &[&str] = &[
     LANGUAGE_VERSION,
     F64_LANGUAGE_VERSION,
@@ -22,6 +23,7 @@ pub const SUPPORTED_LANGUAGE_VERSIONS: &[&str] = &[
     UNSIGNED_LANGUAGE_VERSION,
     SIMD_LANGUAGE_VERSION,
     CALLABLE_EFFECTS_LANGUAGE_VERSION,
+    EXACT_LAYOUTS_LANGUAGE_VERSION,
 ];
 
 /// Resolve a floating-point type under an exact language version.
