@@ -4,7 +4,6 @@ import argparse
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 
@@ -55,31 +54,34 @@ def check_errno_message(client, root):
         packages[name] = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
     stdlib, providers = stdlib_with_decimal_proofs(client, packages["stdlib"])
     libc = packages["libc"]
-    manifest = json.loads((DRAFT / "packages/libc/manifest.json").read_text())
+    package = DRAFT / "packages" / "libc"
+    interface, = (row["interfaceHash"] for row in json.loads((package / "interfaces.json").read_text())
+                  if row["name"] == "libc.errno_message")
+    formatter, = (row["implHash"] for row in json.loads((package / "bindings.json").read_text())
+                  if row["interfaceHash"] == interface)
+    uri = f"llmlang://snapshot/{libc['snapshot_id']}/object/functions/{formatter}"
+    calls = read_object(client, uri)["outgoing"]
+    assert providers <= {edge["uri"].rsplit("/", 1)[-1] for edge in calls
+                         if edge["relation"] == "Callee"}, calls
+    built = client.call("build_package", {
+        "snapshot_id": libc["snapshot_id"], "target": "linux-x86_64",
+    })
+    check_native(root, built, "shipped", 0)
+    check_callers(client, root, formatter)
+
     workspace = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
-    for version, body, expected in (
-        ("errno-message", ERRNO_MESSAGE_BODY, 0),
-        ("errno-message-wrong-sign", ERRNO_MESSAGE_BODY.replace("errno < 0", "errno <= 0"), 1),
-    ):
-        edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, version, [
-            {"op": "set_version", "version": version, "expected_version": libc["version"]},
-            {"op": "pin_dependency", "name": "stdlib", "version": stdlib["version"],
-             "expected_version": manifest["dependencies"].get("stdlib")},
-            *errno_message_declarations(body),
-        ]))
-        library = client.call("commit_workspace", scope(edited))
-        built = client.call("build_package", {
-            "snapshot_id": library["snapshot_id"], "target": "linux-x86_64",
-        })
-        check_native(root, built, version, expected)
-        if expected == 0:
-            formatter = edited["identities"]["errno_message"]
-            uri = f"llmlang://snapshot/{library['snapshot_id']}/object/functions/{formatter}"
-            calls = read_object(client, uri)["outgoing"]
-            assert providers <= {edge["uri"].rsplit("/", 1)[-1] for edge in calls
-                                 if edge["relation"] == "Callee"}, calls
-            check_callers(client, root, library, formatter)
-            workspace = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
+    mutant = ERRNO_MESSAGE_BODY.replace("errno < 0", "errno <= 0")
+    declarations = errno_message_declarations(mutant)
+    declarations[-1]["expected_implementation"] = formatter
+    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "wrong-sign", [
+        {"op": "set_version", "version": "errno-message-wrong-sign", "expected_version": libc["version"]},
+        *declarations,
+    ]))
+    library = client.call("commit_workspace", scope(edited))
+    built = client.call("build_package", {
+        "snapshot_id": library["snapshot_id"], "target": "linux-x86_64",
+    })
+    check_native(root, built, "wrong-sign", 1)
 
 
 def check_native(root, built, version, expected):
@@ -119,36 +121,11 @@ fn main() {{
         assert observed.stderr == b"errno formatting mismatch for 0\n", observed
 
 
-def retarget_caller(client, name, libc, errno_message):
+def build_caller(client, name, errno_message):
     package = DRAFT / "examples" / name
-    imported = client.call("import_package", {"path": str(package)})
-    workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
+    snapshot = client.call("import_package", {"path": str(package)})
     function, = json.loads((package / "functions.json").read_text())
-    binding, = json.loads((package / "bindings.json").read_text())
-    signature, = (row["functionSignatureContent"]
-                  for row in json.loads((package / "function_signatures.json").read_text())
-                  if row["functionSignatureHash"] == function["functionSignatureHash"])
-    implementation = function["implHash"]
-    original = function["canonicalBody"]
-    assert original.count("builtin::errno_message(") == 1
-    body = original.replace("builtin::errno_message(", "libc::errno_message(")
-    body = re.sub(r"(?<![\w:])(read|write|openat|close)\(", r"syscalls::\1(", body)
-    uri = f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{implementation}"
-    expected_hash = read_object(client, uri)["content_hash"]
-    main = {"local": "main"}
-    changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "errno-message", [
-        {"op": "set_version", "version": f"{imported['version'].removesuffix('-join')}-errno-message",
-         "expected_version": imported["version"]},
-        {"op": "pin_dependency", "name": "libc", "version": libc["version"], "expected_version": None},
-        {"op": "put_function", "id": "main", "signature": signature, "canonical_body": body,
-         "provided_contract": function["providedContractHash"], "arch": function["arch"], "os": function["os"]},
-        {"op": "bind", "interface": binding["interfaceHash"], "implementation": main,
-         "expected_implementation": implementation, "arch": binding["arch"], "os": binding["os"]},
-        {"op": "remove_object", "table": "functions", "identity": implementation, "expected_hash": expected_hash},
-    ]))
-    snapshot = client.call("commit_workspace", {**scope(changed), "run_process_cases": True})
-    published_main = changed["identities"]["main"]
-    object_uri = f"llmlang://snapshot/{snapshot['snapshot_id']}/object/functions/{published_main}"
+    object_uri = f"llmlang://snapshot/{snapshot['snapshot_id']}/object/functions/{function['implHash']}"
     callers = read_object(client, object_uri)["outgoing"]
     assert any(link["relation"] == "Callee" and link["uri"].endswith(f"/{errno_message}")
                for link in callers), callers
@@ -156,8 +133,8 @@ def retarget_caller(client, name, libc, errno_message):
     return built["artifact"]
 
 
-def check_callers(client, root, libc, errno_message):
-    echo = retarget_caller(client, "0004-syscall-echo", libc, errno_message)
+def check_callers(client, root, errno_message):
+    echo = build_caller(client, "0004-syscall-echo", errno_message)
     read_end, write_end = os.pipe()
     os.close(read_end)
     try:
@@ -167,7 +144,7 @@ def check_callers(client, root, libc, errno_message):
         os.close(write_end)
     assert (result.returncode, result.stderr) == (1, b"Error: Kernel(Errno(32))\n"), result
 
-    copy = retarget_caller(client, "0005-syscall-copy", libc, errno_message)
+    copy = build_caller(client, "0005-syscall-copy", errno_message)
     source = root / "source"
     source.write_bytes(b"data")
     result = subprocess.run([copy, source, root / "missing" / "destination"], capture_output=True, timeout=10)

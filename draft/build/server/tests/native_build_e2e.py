@@ -30,6 +30,7 @@ from byte_echo_target import check_allocated_echo
 from byte_prefix_target import check_byte_prefix
 from to_vec_target import check_to_vec
 from decimal_target import check_decimal
+from errno_message_target import check_errno_message
 from host_threads_target import check_host_threads
 from owned_text_target import check_owned_text
 from owned_utf8_target import check_owned_utf8
@@ -238,7 +239,7 @@ STDLIB_SOURCE_EXPORTS = {
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close",
                       "builtin.cstring_from_bytes", "builtin.push", "builtin.push_str",
-                      "builtin.to_owned", "builtin.to_string"}
+                      "builtin.to_owned", "builtin.to_string", "builtin.errno_message"}
 
 
 def check_library_cases(artifact, body, directory, name):
@@ -828,7 +829,7 @@ def check_position(client, builtin_version):
 
 def check_builtin(artifact, exports, directory):
     assert {
-        "builtin.syscall", "builtin.errno_message",
+        "builtin.syscall",
         "builtin.trap",
     } <= exports.keys(), exports
     assert RETIRED_IO_EXPORTS.isdisjoint(exports), exports
@@ -2015,9 +2016,10 @@ def exercise(executable, directory, qemu=None, suite="all"):
     builtin = PACKAGES / "builtin"
     dependency = PACKAGES / "syscalls"
     stdlib = PACKAGES / "stdlib"
+    libc = PACKAGES / "libc"
     original_dependencies = {
         path: read_package(path)
-        for path in (builtin, dependency, stdlib)
+        for path in (builtin, dependency, stdlib, libc)
     }
     state = Path(directory, "state")
     if suite == "concurrency":
@@ -2102,7 +2104,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 55 and len(source_exports) == 9, (
+                assert len(declared) == 54 and len(source_exports) == 9, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -2162,6 +2164,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 run_timing.scenario(check_stdlib_source, artifact, build["exports"], directory)
                 stdlib_exports = selected_exports(before)
                 stdlib_catalog = imported
+                client.call("import_package", {"path": str(libc)})
+                libc_exports = selected_exports(original_dependencies[libc])
                 continue
 
             functions = {row["implHash"]: row for row in json.loads(before["functions.json"])}
@@ -2210,6 +2214,9 @@ def exercise(executable, directory, qemu=None, suite="all"):
             }, (package, stdlib_calls)
             net_calls = {name for name, impl in net_exports.items() if impl in callee_pins}
             assert net_calls == set(re.findall(r"\blinux_net\s*::\s*(\w+)\s*\(", body)), (package, net_calls)
+            libc_calls = {name for name, impl in libc_exports.items() if impl in callee_pins}
+            expected_libc = {"libc.errno_message"} if package.name in {"0004-syscall-echo", "0005-syscall-copy"} else set()
+            assert libc_calls == expected_libc, (package, libc_calls)
             local_calls = callee_pins & functions.keys()
             assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(stdlib_calls) + len(net_calls) + len(local_calls)
                     == len(callee_pins)), (package, obligations)
@@ -2221,7 +2228,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 reachable_linux = stdlib_io_syscalls[package]
             assert generated == reachable_linux, (package, generated, reachable_linux)
             expected_builtin = builtin_calls | ({"builtin.syscall"} if reachable_linux else set())
-            if {"stdlib.join", "stdlib.to_vec", "stdlib.cstring_from_bytes"} & stdlib_calls:
+            if libc_calls or {"stdlib.join", "stdlib.to_vec", "stdlib.cstring_from_bytes"} & stdlib_calls:
                 expected_builtin.add("builtin.trap")
             assert reachable_builtin == expected_builtin, (package, reachable_builtin, expected_builtin)
             payload = bytes(range(256)) * 83 + b"\x00\xff"
@@ -2301,6 +2308,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
         run_timing.scenario(check_decimal, client, directory)
         run_timing.scenario(check_owned_utf8, client, directory)
         run_timing.scenario(check_owned_text, client, directory, stdlib_catalog)
+        with tempfile.TemporaryDirectory() as diagnostics:
+            run_timing.scenario(check_errno_message, client, Path(diagnostics))
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_simd, client, directory, capture, qemu)
         if suite == "all":

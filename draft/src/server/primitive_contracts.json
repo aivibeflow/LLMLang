@@ -349,22 +349,6 @@
       ],
       "effects": []
     },
-    "32fef21ec2b031c96754375a6127df5cfcbbb85214462a713e174564ee5d8864": {
-      "primitive": "builtin__errno_message",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "formatted_errno_bytes",
-          "parameter": "errno",
-          "prefix": "Error: Kernel(Errno(",
-          "suffix": "))\n"
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
-    },
     "3326232b0d941d6e5133d0a110ea062f071f0e5f09b5132afe5d22bc51324b61": {
       "primitive": "builtin__from_u64_f80",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -894,22 +878,6 @@
       ],
       "effects": []
     },
-    "6b44b93daf111b82076040c893870bafd9765bd0858d6106aea0fef169a5a4a4": {
-      "primitive": "builtin__errno_message",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "formatted_errno_bytes",
-          "parameter": "errno",
-          "prefix": "Error: Kernel(Errno(",
-          "suffix": "))\n"
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
-    },
     "6d7c23baca8b028bb2ab18233ae1448638a80b5ca49edb56ff591e1e1b779024": {
       "primitive": "builtin__to_f16_f80",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -1305,22 +1273,6 @@
         }
       ],
       "effects": []
-    },
-    "9d1fc8000ccbb51f7e523b5fee9912b8e0c23e372b24adc25af4877d6a85cb75": {
-      "primitive": "builtin__errno_message",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "formatted_errno_bytes",
-          "parameter": "errno",
-          "prefix": "Error: Kernel(Errno(",
-          "suffix": "))\n"
-        }
-      ],
-      "effects": [
-        "allocate"
-      ]
     },
     "9d57ae9b259f26e37856351925174a270869cd3b57c83711f4d27e0a92e0ec50": {
       "primitive": "builtin__sqrt_f16",
