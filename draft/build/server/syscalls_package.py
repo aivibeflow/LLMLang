@@ -280,12 +280,7 @@ def call(client, name, arguments):
 
 
 def install(published: Path, destination: Path):
-    """Copy the published package, including the verification evidence blobs.
-
-    ``verification_runs`` reference ``verification/<sha256>.json`` blobs next
-    to the tables; ``import_package`` validates and copies them, so the
-    checked-in package must carry the directory for consumers to import.
-    """
+    """Copy the published package tables and write its repository metadata."""
     destination.mkdir(parents=True, exist_ok=True)
     copied = []
     for path in sorted(published.rglob("*")):

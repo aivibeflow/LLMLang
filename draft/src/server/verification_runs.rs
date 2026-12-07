@@ -1,14 +1,49 @@
-//! Persist revision-scoped verification attempts and their portable reports.
+//! Persist verification outcomes for revision-scoped obligations.
 
-use super::{hash, validation, Program, Result, Server, ServerError};
+use super::{hash, Program, Result, Server, ServerError};
 use llmlang_spg::Rows;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs::{self, File};
+use std::fs::File;
 use std::path::Path;
 use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
+
+const RUN_COLUMNS: [&str; 5] = [
+    "run_id",
+    "obligation_hash",
+    "status",
+    "toolchain_digest",
+    "checked_at",
+];
+
+pub(super) fn check_layout(program: &Program) -> Result<()> {
+    for row in program.tables["verification_runs"].values() {
+        let current = row.as_object().is_some_and(|fields| {
+            fields.len() == RUN_COLUMNS.len()
+                && RUN_COLUMNS
+                    .iter()
+                    .all(|field| fields.get(*field).is_some_and(Value::is_string))
+        });
+        if !current {
+            return Err(ServerError::new(
+                "UnsupportedProfile",
+                "verification runs use another record layout; migrate an offline state copy with --migrate-v11-copy",
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn migrate_rows(program: &mut Program) -> Result<()> {
+    for row in program.tables.get_mut("verification_runs").unwrap().values_mut() {
+        if let Some(fields) = row.as_object_mut() {
+            fields.retain(|field, _| RUN_COLUMNS.contains(&field.as_str()));
+        }
+    }
+    check_layout(program)
+}
 
 #[derive(Clone, Copy)]
 struct Check<'a> {
@@ -62,17 +97,16 @@ fn obligation(row: &mut Value, context: &Value, input: &str) -> Result<String> {
     Ok(id)
 }
 
-struct Projection {
-    input: String,
+struct Projection<'a> {
     obligations: Rows,
-    outcomes: Rows,
+    outcomes: BTreeMap<String, &'a str>,
 }
 
-fn project(
+fn project<'a>(
     program: &Program,
     dependencies: BTreeMap<String, &Program>,
-    report: &Value,
-) -> Result<Projection> {
+    report: &'a Value,
+) -> Result<Projection<'a>> {
     let mut bodies = BTreeMap::new();
     let mut refinements = BTreeMap::new();
     let mut public = BTreeMap::new();
@@ -214,7 +248,7 @@ fn project(
     ))?;
     let mut obligations = BTreeMap::new();
     let mut outcomes = BTreeMap::new();
-    let mut add = |mut row: Value, mut context: Value, check: Check<'_>| -> Result<()> {
+    let mut add = |mut row: Value, mut context: Value, check: Check<'a>| -> Result<()> {
         if let Some(specializations) = check.evidence["specializations"].as_array() {
             context["integer_types"] = json!(specializations.iter()
                 .map(|case| &case["integer_type"]).collect::<Vec<_>>());
@@ -226,10 +260,7 @@ fn project(
         }
         let id = obligation(&mut row, &context, &input)?;
         obligations.insert(id.clone(), row);
-        outcomes.insert(
-            id,
-            json!({"status": check.status, "context": context, "check": check.evidence}),
-        );
+        outcomes.insert(id, check.status);
         Ok(())
     };
     for (implementation, check) in &bodies {
@@ -388,14 +419,9 @@ fn project(
         } else {
             "UNKNOWN"
         });
-        outcomes.insert(id.clone(), json!({
-            "status": status, "precondition": precondition.map(|check| check.evidence),
-            "precondition_status": precondition_status,
-            "refinement": refinement.map(|check| check.evidence), "refinement_status": refinement_status,
-        }));
+        outcomes.insert(id.clone(), status);
     }
     Ok(Projection {
-        input,
         obligations,
         outcomes,
     })
@@ -408,7 +434,6 @@ pub(super) fn record(
 ) -> Result<()> {
     let report = &verification["report"]["report"];
     let Projection {
-        input,
         obligations,
         outcomes,
     } = project(program, server.dependency_packages(program)?, report)?;
@@ -423,13 +448,6 @@ pub(super) fn record(
         .to_string();
     let toolchain = toolchain(server, report)?;
     let toolchain_digest = hash(&("llmlang-verification-toolchain/v1", &toolchain))?;
-    let evidence = json!({
-        "schema": "llmlang-verification-evidence/v1", "input_digest": input, "toolchain": toolchain,
-        "checked_at": checked_at, "outcomes": outcomes, "verification": verification,
-    });
-    let bytes = serde_json::to_vec(&evidence)?;
-    let evidence_ref = format!("verification/{:x}.json", Sha256::digest(&bytes));
-    copy_blob(&server.root, &evidence_ref, &bytes)?;
 
     program
         .tables
@@ -438,15 +456,17 @@ pub(super) fn record(
         .extend(obligations);
     let runs = program.tables.get_mut("verification_runs").unwrap();
     let mut ids = Vec::new();
-    for (obligation_hash, outcome) in outcomes {
+    for (obligation_hash, status) in outcomes {
         let run_id = hash(&(
-            "llmlang-verification-run/v1",
+            "llmlang-verification-run/v2",
             &obligation_hash,
-            &evidence_ref,
+            status,
+            &toolchain_digest,
+            &checked_at,
         ))?;
         runs.insert(run_id.clone(), json!({
-            "run_id": run_id, "obligation_hash": obligation_hash, "status": outcome["status"],
-            "toolchain_digest": toolchain_digest, "evidence_ref": evidence_ref, "checked_at": checked_at,
+            "run_id": run_id, "obligation_hash": obligation_hash, "status": status,
+            "toolchain_digest": toolchain_digest, "checked_at": checked_at,
         }));
         ids.push(run_id);
     }
@@ -489,44 +509,4 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
         result["z3_toolchain"] = json!(state.as_ref().and_then(|solver| solver.fingerprint.as_ref()));
     }
     Ok(result)
-}
-
-fn copy_blob(root: &Path, reference: &str, bytes: &[u8]) -> Result<()> {
-    use std::io::Write;
-    let directory = root.join("verification");
-    fs::create_dir_all(&directory)?;
-    let mut temp = tempfile::NamedTempFile::new_in(&directory)?;
-    temp.write_all(bytes)?;
-    temp.as_file().sync_all()?;
-    temp.persist(root.join(reference))
-        .map_err(|error| error.error)?;
-    Ok(())
-}
-
-pub(super) fn copy_evidence(program: &Program, from: &Path, to: &Path) -> Result<()> {
-    let references: BTreeSet<_> = program.tables["verification_runs"]
-        .values()
-        .filter_map(|row| row["evidence_ref"].as_str())
-        .collect();
-    for reference in references {
-        let Some(digest) = reference
-            .strip_prefix("verification/")
-            .and_then(|path| path.strip_suffix(".json"))
-        else {
-            continue;
-        };
-        if digest.len() != 64
-            || !digest
-                .bytes()
-                .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
-        {
-            return Err(validation("invalid verification evidence reference"));
-        }
-        let bytes = fs::read(from.join(reference))?;
-        if format!("{:x}", Sha256::digest(&bytes)) != digest {
-            return Err(validation("verification evidence digest mismatch"));
-        }
-        copy_blob(to, reference, &bytes)?;
-    }
-    Ok(())
 }

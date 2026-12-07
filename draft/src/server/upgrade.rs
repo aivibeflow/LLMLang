@@ -147,6 +147,7 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
         } else if !migrate_unsigned {
             convert_implementation_ids(server, &mut program, &mut implementation_ids)?;
         }
+        verification_runs::migrate_rows(&mut program)?;
         server.validate_edit(&mut program)?;
         let id = snapshot_id(&program)?;
         server.check_version(&program, &id)?;
@@ -784,6 +785,53 @@ fn copy_package_entry(source: &Path, destination: &Path) -> Result<()> {
 mod tests {
     use super::*;
     use crate::tests::private_state_directory;
+
+    #[test]
+    fn migrates_existing_verification_runs_on_an_offline_copy() {
+        let directory = private_state_directory();
+        let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+        let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        for dependency in ["builtin", "syscalls"] {
+            server.import(&packages.join(dependency)).unwrap();
+        }
+        let imported = server.import(&packages.join("stdlib")).unwrap();
+        let current_id = imported["snapshot_id"].as_str().unwrap();
+        let mut legacy = server.state.snapshots.remove(current_id).unwrap();
+        let runs = legacy.tables.get_mut("verification_runs").unwrap();
+        let expected = runs.clone();
+        let first = runs.values_mut().next().unwrap();
+        first["obsolete_column"] = json!("value from an old row");
+        let legacy_id = snapshot_id(&legacy).unwrap();
+
+        let path = server.package_path(&legacy).unwrap();
+        fs::create_dir_all(&path).unwrap();
+        write_atomic(
+            &path.join("package.json"),
+            &PackageMetadata {
+                name: legacy.name.clone(),
+                selection: legacy.selection.clone(),
+                snapshot_id: legacy_id.clone(),
+            },
+        )
+        .unwrap();
+        server.state.snapshots.insert(legacy_id.clone(), legacy);
+        write_atomic(&directory.path().join("state.json"), &server.state).unwrap();
+        drop(server);
+
+        let error = Server::open_with_store(directory.path(), StateStore::Json).err().unwrap();
+        assert_eq!(error.code, "UnsupportedProfile");
+        let migrated = Server::migrate(directory.path(), 11).unwrap();
+        assert_eq!(migrated["snapshot_ids"][&legacy_id], current_id);
+        let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        assert_eq!(
+            reopened.state.snapshots[current_id].tables["verification_runs"],
+            expected,
+        );
+        let published: PackageMetadata = read_json(&path.join("package.json")).unwrap();
+        assert_eq!(published.snapshot_id, current_id);
+        let package = llmlang_spg::load(&path, VERSIONS, LoadOptions::default()).unwrap();
+        assert_eq!(package.tables["verification_runs"], expected);
+    }
 
     #[test]
     fn remaps_legacy_native_ids_and_rehashes_exact_callers() {

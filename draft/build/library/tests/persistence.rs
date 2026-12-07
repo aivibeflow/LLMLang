@@ -509,7 +509,7 @@ fn all_tables_round_trip_with_their_own_columns() {
         (
             "verification_runs",
             "run",
-            json!({"run_id": "run", "obligation_hash": OBLIGATION, "status": "proved", "toolchain_digest": TOOLCHAIN, "evidence_ref": "evidence", "checked_at": "2026-11-26T00:00:00Z"}),
+            json!({"run_id": "run", "obligation_hash": OBLIGATION, "status": "proved", "toolchain_digest": TOOLCHAIN, "checked_at": "2026-11-26T00:00:00Z"}),
         ),
     ] {
         package

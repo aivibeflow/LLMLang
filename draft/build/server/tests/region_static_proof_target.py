@@ -7,8 +7,16 @@ import subprocess
 from unittest.mock import patch
 
 from associated_operations_target import EDITION, PLAIN, function, publish_as, version
-from mcp_e2e import apply_request, local, scope, server
+from mcp_e2e import apply_request, local, published_verification_runs, scope, server
 import run_timing
+
+
+def check_published_region_runs(published, ids, expected_count):
+    runs = [run for run, obligation in published_verification_runs(published["package_path"])
+            if obligation["kind"] == "structure_contract_check"
+            and obligation["callerImplHash"] == ids["probe"] and obligation["structImplHash"] == ids["record"]]
+    assert len({run["obligationHash"] for run in runs}) == expected_count, runs
+    assert all(run["status"] == "VERIFIED" for run in runs), runs
 
 
 def author(client, variant, initial=9, credit=7, arithmetic=False, *,
@@ -130,16 +138,7 @@ def check_region_static_proof(executable, root):
                 repeated = client.call("verify_workspace", scope(program))["report"]["report"]
                 assert repeated["managed_region_checks"] == evidence and repeated["reused_state_checks"] >= 3, repeated
                 published = client.call("commit_workspace", scope(program))
-                runs = [json.loads(path.read_text())
-                        for path in (Path(published["package_path"]) / "verification").glob("*.json")]
-                receipts = [outcome for run in runs for outcome in run["outcomes"].values()
-                            if outcome["check"].get("kind") == "managed_region_update"]
-                assert {(receipt["check"]["phase"], receipt["check"]["rule_hash"]) for receipt in receipts} == {
-                    (check["phase"], check["rule_hash"]) for check in evidence
-                }, receipts
-                assert all(receipt["status"] == "VERIFIED"
-                           and receipt["context"]["phase"] == receipt["check"]["phase"]
-                           for receipt in receipts), receipts
+                check_published_region_runs(published, ids, len(evidence))
             else:
                 failure, = verification["failures"]
                 assert failure["evidence"]["implementation_hash"] == ids["probe"], failure
@@ -200,11 +199,7 @@ def check_region_symbolic_proof(executable, root):
                 repeated = client.call("verify_workspace", scope(program))["report"]["report"]
                 assert repeated["managed_region_checks"] == evidence and repeated["reused_state_checks"] >= 3, repeated
                 published = client.call("commit_workspace", scope(program))
-                runs = [json.loads(path.read_text())
-                        for path in (Path(published["package_path"]) / "verification").glob("*.json")]
-                receipts = [outcome for run in runs for outcome in run["outcomes"].values()
-                            if outcome["check"].get("kind") == "managed_region_update"]
-                assert receipts and all(receipt["context"]["input_range"] == bounds for receipt in receipts), receipts
+                check_published_region_runs(published, ids, len(evidence))
                 continue
 
             failures = verified["failures"]

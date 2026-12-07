@@ -1978,9 +1978,7 @@ impl Server {
             selection: program.selection.clone(),
             snapshot_id: id.clone(),
         };
-        let finish_package = write_atomic(&staged.join("package.json"), &metadata)
-            .and_then(|()| verification_runs::copy_evidence(program, &self.root, &staged));
-        if let Err(error) = finish_package {
+        if let Err(error) = write_atomic(&staged.join("package.json"), &metadata) {
             fs::remove_dir_all(&staged)?;
             return Err(error);
         }
@@ -2054,7 +2052,6 @@ impl Server {
         }
         self.check_version(&program, &id)?;
         self.validate(&program)?;
-        verification_runs::copy_evidence(&program, path, &self.root)?;
         let mut next = self.state.clone();
         let version = program.selection.version.clone().expect("checked package version");
         let versions: BTreeSet<_> = next
@@ -2166,7 +2163,6 @@ impl Server {
                 if package != program.package() {
                     return Err(validation("pending package differs from journal"));
                 }
-                verification_runs::copy_evidence(program, &path, &self.root)?;
                 self.store(pending.state)?;
             }
         }
@@ -2381,6 +2377,13 @@ fn check_current_state(state: &State) -> Result<()> {
             "UnsupportedProfile",
             "server state requires migration to SPG v11",
         ));
+    }
+    for program in state
+        .snapshots
+        .values()
+        .chain(state.workspaces.values().map(|workspace| &workspace.program))
+    {
+        verification_runs::check_layout(program)?;
     }
     let versions: BTreeSet<_> = state
         .snapshots
@@ -3080,7 +3083,6 @@ mod tests {
         let destination = server.package_path(&program).unwrap();
         let staged = server.root.join("pending-package");
         llmlang_spg::save(&staged, &package, SaveOptions::default()).unwrap();
-        verification_runs::copy_evidence(&program, &builtin, &staged).unwrap();
         write_atomic(
             &staged.join("package.json"),
             &PackageMetadata {

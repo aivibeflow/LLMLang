@@ -65,7 +65,6 @@ erDiagram
         hash obligation_hash FK
         text status
         hash toolchain_digest
-        text evidence_ref
         timestamp checked_at
     }
     VERSIONS ||--o{ BINDINGS : selects

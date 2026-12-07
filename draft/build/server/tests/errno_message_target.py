@@ -24,7 +24,7 @@ def selected_providers(package, names):
     return providers
 
 
-def check_errno_message(client, _directory=None):
+def check_errno_message(client):
     packages = {}
     for name in ("builtin", "syscalls", "stdlib", "libc"):
         packages[name] = client.call("import_package", {"path": str(DRAFT / "packages" / name)})

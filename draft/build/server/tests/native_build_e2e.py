@@ -30,11 +30,11 @@ from byte_echo_target import check_allocated_echo
 from byte_prefix_target import check_byte_prefix
 from to_vec_target import check_to_vec
 from decimal_target import check_decimal
-from errno_message_target import check_errno_message
 from host_threads_target import check_host_threads
 from owned_text_target import check_owned_text
 from owned_utf8_target import check_owned_utf8
 from syscall_file_abi_target import check_syscall_file_abi
+from errno_message_target import check_errno_message
 
 DRAFT = Path(__file__).resolve().parents[3]
 EXAMPLES = DRAFT / "examples"
@@ -1172,12 +1172,9 @@ def check_native_edits(client, snapshot, main, before, callees):
     package = Path(committed["package_path"])
     process_attempts = {}
     for run in json.loads((package / "verification_runs.json").read_text()):
-        evidence = json.loads((package / run["evidenceRef"]).read_text())
-        outcome = evidence["outcomes"][run["obligationHash"]]
-        rule = outcome.get("context", {}).get("process_rule_hash")
-        if rule is not None:
-            process_attempts.setdefault(rule, []).append(run["status"])
-    assert process_attempts and all(
+        if run["status"] in {"NOT_RUN", "PASSED"}:
+            process_attempts.setdefault(run["obligationHash"], []).append(run["status"])
+    assert len(process_attempts) == len(verification["process_cases"]) and all(
         sorted(attempts) == ["NOT_RUN", "PASSED", "PASSED"]
         for attempts in process_attempts.values()
     ), process_attempts
@@ -2308,10 +2305,9 @@ def exercise(executable, directory, qemu=None, suite="all"):
         run_timing.scenario(check_decimal, client, directory)
         run_timing.scenario(check_owned_utf8, client, directory)
         run_timing.scenario(check_owned_text, client, directory, stdlib_catalog)
-        with tempfile.TemporaryDirectory() as diagnostics:
-            run_timing.scenario(check_errno_message, client, Path(diagnostics))
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_simd, client, directory, capture, qemu)
+        run_timing.scenario(check_errno_message, client)
         if suite == "all":
             check_native_concurrency(client, directory, capture, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())

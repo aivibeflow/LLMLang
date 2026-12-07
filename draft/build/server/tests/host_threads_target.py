@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 
 from atomic_builtins import EDITION, publish
-from mcp_e2e import apply_request, local, scope, server
+from mcp_e2e import apply_request, local, published_verification_runs, scope, server
 import run_timing
 
 
@@ -170,15 +170,10 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     assert repeated["reused_concurrency_checks"] == len(checks), repeated
     assert repeated["concurrency_checks"] == checks, repeated
     committed = client.call("commit_workspace", scope(positive))
-    runs = [json.loads(path.read_text())
-            for path in (Path(committed["package_path"]) / "verification").glob("*.json")]
-    proof = [item for run in runs for item in run["outcomes"].values()
-             if item["check"].get("model") == "llmlang.adr-052.bounded.v1"]
-    assert {item["check"]["kind"] for item in proof} == {"body_conformance", "public_refinement"}, proof
-    for item in proof:
-        assert item["status"] == "PROVED_UNDER_ASSUMPTION", item
-        assert all(item["context"][key] == item["check"][key]
-                   for key in ("model", "target", "language_version", "primitive_assumptions")), item
+    proof = [(run, obligation) for run, obligation in published_verification_runs(committed["package_path"])
+             if obligation["callerImplHash"] == positive["identities"]["probe"]]
+    assert {obligation["kind"] for _, obligation in proof} == {"body_conformance", "public_refinement"}, proof
+    assert all(run["status"] == "PROVED_UNDER_ASSUMPTION" for run, _ in proof), proof
 
     relaxed = author("concurrent_relaxed", source.replace("Acquire", "Relaxed").replace("Release", "Relaxed"))
     rejected = client.call("commit_workspace", scope(relaxed), succeeds=False)

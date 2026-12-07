@@ -107,13 +107,12 @@ message VerificationObligationRecord {
 }
 
 message VerificationRunRecord {
-  reserved 1;
+  reserved 1, 6;
   reserved "key";
   optional string run_id = 2;
   optional string obligation_hash = 3;
   optional string status = 4;
   optional string toolchain_digest = 5;
-  optional string evidence_ref = 6;
   optional string checked_at = 7;
 }
 
