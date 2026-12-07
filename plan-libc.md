@@ -199,6 +199,17 @@ both callers preserve their own host and LLMLang errno values.
 The host-call controls also change host `errno` during creation and join
 and check that the generated adapters restore it.
 
+The [source pthread fixture](draft/build/server/tests/pthread_target.py)
+also calls the adapters from an LLMLang executable. An independently
+compiled worker uses the same runtime provider, observes zero-initialized
+worker errno, updates the caller's context, and returns it through
+`pthread_join`. Rebuilding this executable with the explicit independent
+runtime profile rejects the reachable hosted adapters before linking.
+The [independent I/O fixture](draft/build/server/tests/libc_io_target.py)
+uses that profile for the initial-thread TLS positive case. Worker
+bootstrap, per-thread TLS, and termination and join without a host
+thread runtime remain T06 dependencies.
+
 ## 5. Integrate the single-thread coroutine runtime
 
 **Runtime prerequisite.** [T07–T10](plan-threads.md#t07-check-suspension-and-foreign-call-boundaries) own the compiler's suspension checks, scheduler, stackless lowering, single-thread executor and cancellation semantics. Use those production entry points for this integration gate. The libc work adds a fixture that starts from synchronous `main`, drives the executor, and invokes the synchronous C exports and callbacks. A future async API exposed to C uses explicit task handles.

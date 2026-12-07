@@ -910,7 +910,7 @@ impl Server {
         package: &mut Package,
         target: native::Target<'_>,
     ) -> Result<native::Output> {
-        Ok(self.native_output_for(program, package, target, false)?.0)
+        Ok(self.native_output_for(program, package, target, false, RuntimeProfile::Auto)?.0)
     }
 
     fn native_output_for(
@@ -919,7 +919,14 @@ impl Server {
         package: &mut Package,
         target: native::Target<'_>,
         c_shared: bool,
+        runtime_profile: RuntimeProfile,
     ) -> Result<(native::Output, Option<String>)> {
+        if c_shared && runtime_profile == RuntimeProfile::Independent {
+            return Err(ServerError::new(
+                "UnsupportedProfile",
+                "independent Linux runtime profile requires a native executable",
+            ));
+        }
         let mut exports = BTreeMap::new();
         let mut declarations = BTreeMap::new();
         let mut missing = None;
@@ -978,6 +985,9 @@ impl Server {
             &owners,
             target,
         )?;
+        if runtime_profile == RuntimeProfile::Independent {
+            output.require_independent_runtime()?;
+        }
         // Keep the selected call graph in the build's transient SPG.
         let rows = obligations::rows(package, &output.calls)?;
         obligations::replace(package, rows);
@@ -2076,7 +2086,8 @@ impl Server {
         let staged = area.path().join("program");
         let mut package = self.validate(program)?;
         let c_shared = args.artifact_kind == ArtifactKind::CShared;
-        let (output, header) = self.native_output_for(program, &mut package, target, c_shared)?;
+        let (output, header) =
+            self.native_output_for(program, &mut package, target, c_shared, args.runtime_profile)?;
         let runtime = native::compile(&output, &staged, c_shared, args.optimize, &args.native_archives)?;
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
@@ -2618,6 +2629,8 @@ struct Build {
     #[serde(default)]
     artifact_kind: ArtifactKind,
     #[serde(default)]
+    runtime_profile: RuntimeProfile,
+    #[serde(default)]
     optimize: bool,
     #[serde(default)]
     native_archives: BTreeMap<String, PathBuf>,
@@ -2629,6 +2642,14 @@ enum ArtifactKind {
     #[default]
     Native,
     CShared,
+}
+
+#[derive(Clone, Copy, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum RuntimeProfile {
+    #[default]
+    Auto,
+    Independent,
 }
 
 #[cfg(test)]

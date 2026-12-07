@@ -235,9 +235,16 @@ for a required interface produces `MissingImplementation`. The compiler emits
 only the functions reachable from the selected public bindings. For native
 programs, the bound interface `<package>.main` selects an executable with
 `main() -> ExitStatus` or `main(args: LaunchArgs) -> ExitStatus`. Launch
-arguments retain their original Unix bytes. The native backend covers the
-built-in library, native syscall package, and native examples. Supported
-interface-only packages produce a Rust `rlib`.
+arguments retain their original Unix bytes. Supported interface-only
+packages produce a Rust `rlib`.
+
+Pass `runtime_profile: "independent"`
+to require a freestanding executable. The build returns `UnsupportedProfile`
+when the resolved program needs hosted facilities such as LLMLang OS
+threads or POSIX thread adapters, or the requested artifact is a shared
+library. With the default `runtime_profile: "auto"`, the backend selects
+the runtime from the reachable functions. The independent profile
+currently initializes only the launching OS thread's TLS.
 
 ### Callable and record declarations
 

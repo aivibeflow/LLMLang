@@ -39,6 +39,7 @@ def check_libc_io(executable, root):
             run_atomic_pipe_write(root, hosted, optimize)
             output = fresh.call("build_package", {
                 "snapshot_id": independent["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                "runtime_profile": "independent",
             })
             run_independent(output)
             tasks = fresh.call("build_package", {

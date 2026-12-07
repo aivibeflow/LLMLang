@@ -767,12 +767,13 @@ fn tools() -> Vec<Value> {
             record(
                 &[("snapshot_id", string()), ("target", string()),
                   ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
+                  ("runtime_profile", json!({"enum": ["auto", "independent"]})),
                   ("optimize", json!({"type": "boolean"})),
                   ("native_archives", json!({
                       "type": "object", "propertyNames": {"pattern": "^[0-9a-f]{64}$"},
                       "additionalProperties": {"type": "string"}
                   }))],
-                &["artifact_kind", "optimize", "native_archives"],
+                &["artifact_kind", "runtime_profile", "optimize", "native_archives"],
                 false,
             ),
             record(

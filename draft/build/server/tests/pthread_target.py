@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 
+from c_import_target import binding, declaration, file_digest, make_archive
 from mcp_e2e import apply_request, local, scope, server
 from pthread_packages import declarations
 from run_timing import step
@@ -127,13 +128,42 @@ def check_pthreads(executable, root, packages):
     libc_functions = json.loads((Path(packages["libc"]["package_path"]) / "functions.json").read_text())
     assert all("builtin::thread_pthread_" not in row["canonicalBody"] for row in libc_functions)
     check_pthread_policies(executable, root)
-    with server(executable, root / "libc-pthread") as client:
+    with step("compiler", "cc-source-pthread-worker"):
+        worker = make_archive(root, "source_pthread_worker", """
+#include <stdint.h>
+
+extern int *__llmlang_context_v1_errno_location(void);
+typedef void *(*Entry)(void *);
+
+static void *entry(void *context)
+{
+    int *slot = __llmlang_context_v1_errno_location();
+    int32_t *value = context;
+    if (*slot != 0 || *value != 21)
+        return 0;
+    *slot = 57;
+    *value *= 2;
+    return __llmlang_context_v1_errno_location() == slot && *slot == 57 ? context : 0;
+}
+
+Entry source_pthread_entry(int unused)
+{
+    (void)unused;
+    return entry;
+}
+""")
+    with server(executable, root / "libc-pthread-author") as client:
         for snapshot in packages.values():
             loaded = client.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
         check_affine_join_claim(client, packages["builtin"])
         check_affine_thread_registration(client)
         snapshot = author_thread_probe(client, packages)
+        program = author_pthread_program(client, packages["libc"], worker)
+    with server(executable, root / "libc-pthread-fresh") as client:
+        for package in (*packages.values(), snapshot, program):
+            loaded = client.call("import_package", {"path": package["package_path"]})
+            assert loaded["snapshot_id"] == package["snapshot_id"]
         for optimize in (False, True):
             level = "O3" if optimize else "O0"
             with step("scenario", f"POSIX pthread library build {level}"):
@@ -142,6 +172,45 @@ def check_pthreads(executable, root, packages):
                     "artifact_kind": "c_shared", "optimize": optimize,
                 })
             run_thread_probe(root, output, optimize)
+            arguments = {
+                "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                "native_archives": {file_digest(worker): str(worker)},
+            }
+            rejected = client.call("build_package", {
+                **arguments, "runtime_profile": "independent",
+            }, succeeds=False)
+            assert rejected["code"] == "UnsupportedProfile", rejected
+            assert "reachable hosted OS thread adapters" in rejected["message"], rejected
+            hosted = client.call("build_package", arguments)
+            assert hosted["runtime_provider"] == output["runtime_provider"], hosted
+            with step("command", f"run-source-pthread-program-{level}"):
+                subprocess.run([hosted["artifact"]], check=True, timeout=10)
+
+
+def author_pthread_program(client, libc, worker):
+    callback = declaration("worker", "source_pthread_entry", worker)
+    callback["signature"] = "(unused: I32) -> CFunction<CMutPtr<Void>,CMutPtr<Void>>"
+    callback["c_import"].pop("signature")
+    return publish_package(client.call, "pthread_program", {"libc": libc}, [
+        callback, *binding("worker", target=True),
+        *export("main", "() -> ExitStatus", """{
+            let parent = unsafe { libc::errno_location() };
+            libc::errno_set(72i32);
+            let mut input = 21i32;
+            let address = &mut input as CMutPtr<I32> as CMutPtr<Void>;
+            let mut token = 0u64;
+            let mut result: CMutPtr<Void> = c_null_mut();
+            unsafe {
+                let entry = pthread_program::worker(0i32);
+                if libc::pthread_create(&mut token as CMutPtr<U64>, c_null(), entry, address) != 0i32
+                    || token == 0u64 || libc::errno_get() != 72i32 { return 1; }
+                if libc::pthread_join(token, &mut result as CMutPtr<CMutPtr<Void>>) != 0i32
+                    || result != address || input != 42i32 { return 2; }
+                if libc::errno_location() != parent || *parent != 72i32 { return 3; }
+            }
+            0
+        }"""),
+    ])
 
 
 def author_thread_probe(client, packages):
@@ -342,8 +411,16 @@ int main(int argc, char **argv) {{
     }}
     errno = EDOM;
     /* The C adapter must reject a null output before invoking the callback. */
-    assert(start(NULL, NULL, unexpected_entry, NULL) != 0);
+    assert(start(NULL, NULL, unexpected_entry, NULL) == EINVAL);
+    assert(start(&token, NULL, NULL, NULL) == EINVAL);
+    assert(token == UINT64_MAX);
+    pthread_attr_t unsupported;
+    assert(pthread_attr_init(&unsupported) == 0);
+    errno = EDOM;
+    assert(start(&token, &unsupported, unexpected_entry, NULL) == ENOTSUP);
+    assert(token == UINT64_MAX);
     assert(LLMLANG_ERRNO == 72 && errno == EDOM);
+    assert(pthread_attr_destroy(&unsupported) == 0);
     assert(pthread_key_create(&cleanup_key, cleanup) == 0);
     struct State state = {{
         .lock = PTHREAD_MUTEX_INITIALIZER, .change = PTHREAD_COND_INITIALIZER,
