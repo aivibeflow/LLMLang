@@ -347,7 +347,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -18 - len(float_wrappers)
+                        delta = -21 - len(float_wrappers)
                     elif table == "verification_obligations":
                         # The three F32 narrowings still call their F64 counterparts.
                         delta = 3 if name == "builtin" else 0
@@ -359,7 +359,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__filter(", "builtin__join(", "builtin__unsigned_abs",
                                "builtin__size_of", "builtin__sockaddr_in_loopback",
                                "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul", "builtin__sqrt_e5m2",
-                               "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(", "builtin__cstring_from_bytes")
+                               "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(", "builtin__cstring_from_bytes",
+                               "builtin__to_owned", "builtin__push_str", "builtin__to_string")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
