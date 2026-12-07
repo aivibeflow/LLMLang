@@ -481,7 +481,7 @@ pub(super) fn rewrite_archived_tcp_echo(implementation: &str, body: String) -> S
     let matches_v9 = implementation == "b447ffec5ca6633e4f33e971d4f2608e52eaf389fee4b248982c966b9a1d0b18";
     let matches_v8 = implementation == "sha256:a9a834eaf54ac0e5870962458a3165ec33771b901a7d72e0221f083368439a12"
         && format!("{:x}", Sha256::digest(body.as_bytes()))
-            == "576e9d33d41d244d5aee861a0cd4d15233ab367f1e75b98f0ee67ed9e1d23";
+            == "576e9d33d41d244d5aee861a0cd4d15233ab367f1e75b98ba8f0ee67ed9e1d23";
     if !(matches_v8 || matches_v9) {
         return body;
     }

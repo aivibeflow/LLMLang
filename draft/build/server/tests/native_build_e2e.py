@@ -1807,9 +1807,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 for name in re.findall(r"\bstdlib(?:\s*::\s*\w+)+(?=\s*\()", body)
             }, (package, stdlib_calls)
             net_calls = {name for name, impl in net_exports.items() if impl in callee_pins}
-            assert net_calls == {
-                f"linux_net.{name}" for name in re.findall(r"\blinux_net\s*::\s*(\w+)\s*\(", body)
-            }, (package, net_calls)
+            assert net_calls == set(re.findall(r"\blinux_net\s*::\s*(\w+)\s*\(", body)), (package, net_calls)
             local_calls = callee_pins & functions.keys()
             assert (len(linux_calls) + len(builtin_calls) + len(source_calls) + len(stdlib_calls) + len(net_calls) + len(local_calls)
                     == len(callee_pins)), (package, obligations)
