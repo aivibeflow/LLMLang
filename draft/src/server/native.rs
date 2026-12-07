@@ -281,9 +281,8 @@ fn collection_operation_supported(name: &str, version: &str) -> bool {
         return matches!(version, llmlang_spg::LANGUAGE_VERSION | llmlang_spg::UNSIGNED_LANGUAGE_VERSION);
     }
     version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        || version == llmlang_spg::UNSIGNED_LANGUAGE_VERSION
+        || matches!(version, llmlang_spg::LANGUAGE_VERSION | llmlang_spg::UNSIGNED_LANGUAGE_VERSION)
             && matches!(name, VECTOR_NEW | VECTOR_RESERVE | VECTOR_PUSH | SLICE_LEN)
-        || version == llmlang_spg::LANGUAGE_VERSION && name == SLICE_LEN
 }
 
 pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {

@@ -12,6 +12,7 @@ import tempfile
 import time
 
 SERVER = Path(__file__).resolve().parents[1]
+ERRNO_PROGRAMS = ("0004-syscall-echo", "0005-syscall-copy")
 sys.path.insert(0, str(SERVER))
 
 from mcp_supervisor import _connect_release
@@ -70,6 +71,16 @@ def balance_outcomes(executable):
     return outcomes
 
 
+def check_archived_errno(client, snapshots, mapped, current):
+    for name in ERRNO_PROGRAMS:
+        snapshot = mapped[snapshots[name]]
+        functions = current[snapshot]["tables"]["functions"].values()
+        assert all("builtin::errno_message" not in row["canonical_body"] for row in functions)
+        assert any("vector::reserve" in row["canonical_body"] for row in functions)
+        result = call(client, "build_package", {"snapshot_id": snapshot, "target": "linux-x86_64"})
+        assert result["artifact"]
+
+
 def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     old_release = f"v{old_format}"
     retired_write = {"error": "MissingImplementation", "message": "builtin__write_utf8 has been retired"}
@@ -86,6 +97,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     balance_name = "0010-balance-transfer"
     balance = fixtures / "examples" / balance_name
     archived_balance = (old_format == 8 or ui_era) and (balance / "package.json").is_file()
+    archived_errno = archived_tcp and all((fixtures / "examples" / name / "package.json").is_file()
+                                          for name in ERRNO_PROGRAMS)
     with _connect_release([str(old), "--state-dir", str(state)]) as client:
         builtin = call(client, "import_package", {"path": str(builtin_path)})["snapshot_id"]
         snapshots["builtin"] = builtin
@@ -115,6 +128,13 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         if archived_balance:
             snapshots[balance_name] = call(client, "import_package", {"path": str(balance)})["snapshot_id"]
             assert snapshots[balance_name] == json.loads((balance / "package.json").read_text())["snapshot_id"]
+        if archived_errno:
+            for name in ERRNO_PROGRAMS:
+                if name in snapshots:
+                    continue
+                snapshots[name] = call(client, "import_package", {
+                    "path": str(fixtures / "examples" / name),
+                })["snapshot_id"]
         hello_path = fixtures / "examples/0001-hello-world"
         hello = call(client, "import_package", {"path": str(hello_path)})["snapshot_id"]
 
@@ -254,6 +274,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 (name for name in (copy_name, tcp_name) if name in snapshots),
                 key=snapshots.__getitem__, default=None,
             )
+        if archived_errno:
+            smoke_name = ERRNO_PROGRAMS[0]
         native_smoke = mapped[snapshots[smoke_name]] if smoke_name is not None else None
         assert operation.get("smoke_snapshot_id") == native_smoke, operation
         backup = Path(operation["backup_path"])
@@ -289,6 +311,11 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     "snapshot_id": mapped[snapshots[copy_name]], "target": "linux-x86_64", "optimize": optimize,
                 })
                 assert exercise_files(result["artifact"], directory / f"copy-after-{optimize}") == copy_before
+        if archived_errno:
+            old_formatter = "builtin__errno_message("
+            old_builtins = current[mapped[builtin]]["tables"]["functions"].values()
+            assert all(old_formatter not in row["canonical_body"] for row in old_builtins)
+            check_archived_errno(client, snapshots, mapped, current)
         if archived_tcp:
             result = call(client, "build_package", {
                 "snapshot_id": mapped[snapshots[tcp_name]], "target": "linux-x86_64",
@@ -329,11 +356,11 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 old_tables = catalog["snapshots"][old_id]["tables"]
                 for table in ("function_signatures", "functions", "contracts", "contract_rules",
                               "interfaces", "bindings", "verification_obligations"):
-                    if name in {"0002-echo", "0003-calculator", "0008-syscall-tcp-echo", copy_name, balance_name} and table == "verification_obligations":
+                    if name in {"0002-echo", "0003-calculator", "0008-syscall-tcp-echo", balance_name, *ERRNO_PROGRAMS} and table == "verification_obligations":
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -21 - len(float_wrappers)
+                        delta = -22 - len(float_wrappers)
                     elif table == "verification_obligations":
                         # The three F32 narrowings still call their F64 counterparts.
                         delta = 3 if name == "builtin" else 0
@@ -346,7 +373,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                                "builtin__size_of", "builtin__sockaddr_in_loopback",
                                "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul", "builtin__sqrt_e5m2",
                                "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(", "builtin__cstring_from_bytes",
-                               "builtin__to_owned", "builtin__push_str", "builtin__to_string")
+                               "builtin__to_owned", "builtin__push_str", "builtin__to_string", "builtin__errno_message(")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
@@ -364,7 +391,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 for row in migrated["tables"]["function_signatures"].values():
                     assert not any(f"UI{width}" in row["function_signature_content"]
                                    for width in (8, 16, 32, 64))
-                if name in {"0001-hello-world", tcp_name, copy_name, balance_name}:
+                if name in {"0001-hello-world", tcp_name, balance_name, *ERRNO_PROGRAMS}:
                     continue
                 build = {"snapshot_id": mapped[old_id], "target": "linux-x86_64"}
                 if name == "builtin":

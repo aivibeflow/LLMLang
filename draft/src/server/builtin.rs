@@ -195,7 +195,6 @@ pub(super) fn lower_core(
     let arity = args.len();
     Some(match (name, arity) {
         ("trap", 0) => parse_quote!(std::process::abort()),
-        ("errno_message", 1) => parse_quote!(errno_message(#args)),
         ("syscall", 7) => {
             let mut args = args.iter();
             let number = args.next().expect("the syscall arity was checked");

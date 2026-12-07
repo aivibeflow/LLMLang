@@ -1,6 +1,6 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.17` for LLMLang `2.5.8.1.1`.
+This SPG package is `builtin` version `0.4.18` for LLMLang `2.5.8.1.1`.
 It defines 66 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, and checked integers.
@@ -44,7 +44,6 @@ IPv4 users import [linux_net](../linux_net/README.md) for
 | Interface | Compiler primitive | Behavior |
 | --- | --- | --- |
 | `builtin.syscall` | `builtin__syscall` | Invokes the native Linux x86-64 ABI with six words. The caller supplies zero for unused words and must meet the chosen syscall's ABI requirements. The result is the raw signed return value, including negative errno. Calls requiring a dedicated continuation return `-ENOSYS`. |
-| `builtin.errno_message` | `builtin__errno_message` | Formats a positive Linux errno as diagnostic bytes with a trailing line feed. |
 | `builtin.trap` | `builtin__trap` | Aborts the process. |
 
 The raw `builtin.syscall` and libc runtime bindings target Linux x86-64.

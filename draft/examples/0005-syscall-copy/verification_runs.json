@@ -1,3 +1,4 @@
 [
-{"checkedAt":"1796649710158347362","obligationHash":"357d18995908abf340badbff9a65a4cc84abb439e15ec3b7f69807192db40dac","runId":"1815860ec08942dd0fda3cf4e9a42e5ad24c6bac4c581a0e13e57046b2b1e503","status":"ASSUMED","toolchainDigest":"d77ad96671ef53b420254044fc3edceae4394a032bfd33bf11614410eb02f150"}
+{"checkedAt":"1796651046883498765","obligationHash":"6cb0cb7bca185840550418c58d3ff2203d7af81e46eeef9fcbfd7b4623e8bf20","runId":"9585b19ef55093fc43be03e2ccbfbb23b060863004c2282e1e45a2c1fc8c710b","status":"PROVED_UNDER_ASSUMPTION","toolchainDigest":"fcf2bc5255f89c44f821dac8674a5cb237108ecf506938171808a6a4ab242f8e"},
+{"checkedAt":"1796651046883498765","obligationHash":"1fe64adc1156edf493e9800084727fe006b660e752445145ebdc3411328d3abc","runId":"ac0f7a2e1e33d50f0bfc562941353d56a81f06b60044fbab4b0c955743d5d208","status":"ASSUMED","toolchainDigest":"fcf2bc5255f89c44f821dac8674a5cb237108ecf506938171808a6a4ab242f8e"}
 ]

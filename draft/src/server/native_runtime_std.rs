@@ -111,7 +111,3 @@ fn llmlang_c_string_nul_error(owner: Allocation<u8>, position: usize) -> Result<
     assert_eq!(error.nul_position(), position, "C-string error must identify the first NUL");
     Err(error)
 }
-
-fn errno_message(errno: isize) -> Vec<u8> {
-    format!("Error: Kernel(Errno({errno}))\n").into_bytes()
-}
