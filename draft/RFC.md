@@ -280,7 +280,7 @@ The small-float-to-binary64 functions preserve the sign of a NaN and emit the
 binary64 canonical quiet NaN payload. Their LLMLang bodies use typed
 `bitcast` and verify the finite and non-finite cases.
 
-For `F80`, `builtin::from_<format>_f80` widens and
+For `F80`, `libm::from_<format>_f80` widens and
 `builtin::to_<format>_f80` narrows. The suffixes are `f64`, `f32`,
 `f16`, `e4m3fn`, and `e5m2`. Widening preserves every finite value
 exactly. Narrowing rounds once from `F80` to the destination using

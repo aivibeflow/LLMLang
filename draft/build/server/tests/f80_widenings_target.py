@@ -5,6 +5,8 @@ from mcp_e2e import DRAFT, apply_request, scope
 
 
 SOURCE = DRAFT / "src/server/upgrade/f64_to_f80.llm"
+
+
 def widening_postcondition(infinity=None, negative_infinity=None):
     cases = ["(is_finite(value) and exact(value, result))"]
     if infinity is not None:
@@ -36,12 +38,12 @@ def check_f80_widenings(client):
         *declare("from_f64", signature, body, rules),
     ]
     smaller = (
-        ("f32", "F32", "value as F64", 0x7f800000, 0xff800000),
-        ("f16", "F16", "libm::to_f64_f16(value)", 0x7c00, 0xfc00),
-        ("e4m3fn", "F8E4M3FN", "libm::to_f64_e4m3fn(value)", None, None),
-        ("e5m2", "F8E5M2", "libm::to_f64_e5m2(value)", 0x7c, 0xfc),
+        ("f32", "F32", "value as F64", 0x7f800000, 0xff800000, 0x3f800000),
+        ("f16", "F16", "libm::to_f64_f16(value)", 0x7c00, 0xfc00, 0x3c00),
+        ("e4m3fn", "F8E4M3FN", "libm::to_f64_e4m3fn(value)", None, None, 0x38),
+        ("e5m2", "F8E5M2", "libm::to_f64_e5m2(value)", 0x7c, 0xfc, 0x3c),
     )
-    for suffix, kind, widened, infinity, negative_infinity in smaller:
+    for suffix, kind, widened, infinity, negative_infinity, _ in smaller:
         operations.extend(declare(
             f"from_{suffix}", f"(value: {kind}) -> F80", f"{{ f80_widenings::from_f64({widened}) }}",
             [{"kind": "ensures", "predicate": widening_postcondition(infinity, negative_infinity)}],
@@ -57,7 +59,7 @@ def check_f80_widenings(client):
     names = ("from_f64", *(f"from_{suffix}" for suffix, *_ in smaller))
     assert {(authored["identities"][name], kind) for name in names
             for kind in ("body_conformance", "public_refinement")} <= checked, report
-    client.call("commit_workspace", scope(authored))
+    committed = client.call("commit_workspace", scope(authored))
 
     mutations = (
         ("wrong_nan_sign", "from_words(0x7fffu16,", "from_words(sign | 0x7fffu16,", 0xfff0000000000001),
@@ -68,18 +70,32 @@ def check_f80_widenings(client):
         ("wrong_subnormal", "absolute << 12u32", "absolute << 13u32", 1),
     )
     invalid = client.call("create_package", {"name": "f80_widenings_invalid", "language_version": "2.5.8.1.1"})
-    operations = [version]
+    operations = [
+        version,
+        {"op": "pin_dependency", "name": "libm", "version": math["version"], "expected_version": None},
+        {"op": "pin_dependency", "name": "f80_widenings", "version": committed["version"], "expected_version": None},
+    ]
+    expected_names = {name for name, *_ in mutations}
+    for suffix, kind, widened, infinity, negative_infinity, encoding in smaller:
+        name = f"wrong_{suffix}_sign"
+        wrong_sign = widened.replace("value", "-value")
+        operations.extend(declare(name, f"(value: {kind}) -> F80",
+                                  f"{{ f80_widenings::from_f64({wrong_sign}) }}", [
+            {"kind": "requires", "predicate": f"bits(value) == {encoding:#x}"},
+            {"kind": "ensures", "predicate": widening_postcondition(infinity, negative_infinity)},
+        ]))
+        expected_names.add(name)
     for name, old, new, encoding in mutations:
         assert body.count(old) == 1, old
         mutated = body.replace(old, new)
         operations.extend(declare(name, signature, mutated,
                                   [{"kind": "requires", "predicate": f"bits(value) == {encoding:#x}"}, *rules]))
     edited = client.call("apply_change_set", apply_request(
-        invalid["workspace_id"], 0, "F64-to-F80-negative-controls", operations,
+        invalid["workspace_id"], 0, "F80-widening-negative-controls", operations,
     ))
     refusal = client.call("commit_workspace", scope(edited), succeeds=False)
     assert refusal["code"] == "VerificationFailed", refusal
     failed = {row["function"]["impl_hash"] for row in refusal["verification"]["failures"]
               if row["kind"] == "body-postcondition"}
-    expected = {edited["identities"][name]: name for name, *_ in mutations}
+    expected = {edited["identities"][name]: name for name in expected_names}
     assert failed == set(expected), (failed, expected)

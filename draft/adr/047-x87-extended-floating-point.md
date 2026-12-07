@@ -80,9 +80,9 @@ foreign argument passing nor a portable wire layout.
 
 ### Explicit floating-point conversions
 
-The `builtin` package defines `from_<format>_f80` and `to_<format>_f80`
-for `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`. Each pair converts
-between `F80` and the named format. Widening preserves finite values
+The `libm` package defines `from_<format>_f80` and `builtin` defines
+`to_<format>_f80` for `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`. Each
+pair converts between `F80` and the named format. Widening preserves finite values
 exactly. Narrowing rounds the original value once, with nearest-even
 rounding and gradual underflow, including the overflow thresholds
 defined for each destination. Exactly 464 rounds to 448 in

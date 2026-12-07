@@ -842,6 +842,7 @@ def check_libm(client, directory, qemu=None):
     bitcasts = {f"{direction}_bits_{kind}" for direction in ("from", "to")
                 for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2")}
     conversions.update(("to_f64_f16", "to_f64_e5m2", "to_f64_e4m3fn", "from_f64_e5m2", "from_f64_e4m3fn"))
+    conversions.update(f"from_{kind}_f80" for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2"))
     names.update(classification | conversions)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
@@ -1028,7 +1029,7 @@ fn check_f32() {
     let wide: F8E5M2 = libm::round_ties_even_e5m2(libm::from_f64_e5m2(2.5));
     if root == 3.0 && narrow == 4.0 && libm::to_f64_f16(half) == 2.0
         && libm::to_bits_e4m3fn(tiny) == 0x40u8 && libm::to_f32_e5m2(wide) == 2.0
-        && builtin::to_f64_f80(libm::sqrtl(builtin::from_f32_f80(9.0))) == 3.0
+        && builtin::to_f64_f80(libm::sqrtl(libm::from_f32_f80(9.0))) == 3.0
         && libm::truncl(-1.5f80) == -1.0f80 && libm::floorl(-1.5f80) == -2.0f80
         && libm::ceill(-1.5f80) == -1.0f80 && libm::fabsl(-2.0f80) == 2.0f80
         && slice::len([narrow]) == 1 && slice::len([half, half]) == 2 { 0 } else { 1 }
@@ -2021,7 +2022,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 47 and len(source_exports) == 8, (
+                assert len(declared) == 42 and len(source_exports) == 8, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

@@ -52,7 +52,9 @@ at extended precision, and its sign operations preserve all other bits.
 Use `libm::copysign_f80(magnitude, sign)` or its alias `libm::copysignl`
 to copy the sign of any canonical F80 encoding, including signed zeros
 and NaNs. Both names share a verified LLMLang body.
-Use the `builtin` interfaces for explicit conversions, such as
+For floating-point inputs, the `libm::from_<format>_f80` functions widen
+`f64`, `f32`, `f16`, `e4m3fn`, and `e5m2` to `F80` in verified LLMLang.
+Use the `builtin` interfaces to narrow, such as
 `builtin::to_f64_f80(libm::sqrtl(9.0f80))`.
 
 These names are under the `libm` namespace. Each alias shares the
