@@ -277,6 +277,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     comparison_snapshots = check_atomic_comparisons(client, author)
     sc_comparison_snapshots = check_seq_cst_comparison_failures(client, author)
     projection_snapshots = check_atomic_compare_projections(client, author)
+    pthread_claim_snapshots = check_pthread_claim_model(client, author)
     dependency_snapshots = check_atomic_compare_dependencies(client, author)
     copy_snapshots = check_atomic_copies(client, author)
     i32_snapshots = check_i32_load_store(client, author)
@@ -304,6 +305,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             *comparison_snapshots,
             *sc_comparison_snapshots,
             *projection_snapshots,
+            *pthread_claim_snapshots,
             *dependency_snapshots,
             *copy_snapshots,
             *i32_snapshots,
@@ -669,6 +671,68 @@ def check_atomic_compare_dependencies(client, author):
                 witness = failures[0]["evidence"]["witness"]
                 assert dict(witness["comparisons"]) == {"parent:0": True}, witness
                 assert dict(witness["rf"])["parent:0"] == "init:x", witness
+    return snapshots
+
+
+def check_pthread_claim_model(client, author):
+    # Available is 1. The contenders use distinct post-claim markers so the
+    # worker can detect a second claim after it has already won.
+    exclusive = """{
+        let slot = builtin::atomic_new_i64(1i64);
+        match builtin::thread_run_scoped_i64(|| {
+            let claim = builtin::atomic_compare_exchange_i64(&slot, 1i64, 2i64, AcqRel, Acquire);
+            let owner = builtin::atomic_load_i64(&slot, Relaxed);
+            if claim.success { owner } else { 0i64 }
+        }, || {
+            builtin::atomic_compare_exchange_i64(&slot, 1i64, 3i64, AcqRel, Acquire);
+        }) {
+            Ok(owner) => owner,
+            Err(_) => -1i64,
+        }
+    }"""
+    # The publisher represents completion after native cleanup. The probe
+    # checks visibility of its result when a claimant observes that phase.
+    publication = """{
+        let slot = builtin::atomic_new_i64(0i64);
+        let result = builtin::atomic_new_i64(0i64);
+        match builtin::thread_run_scoped_i64(|| {
+            let claim = builtin::atomic_compare_exchange_i64(&slot, 1i64, 2i64, Acquire, Relaxed);
+            let published = builtin::atomic_load_i64(&result, Relaxed);
+            if claim.success { published } else { -2i64 }
+        }, || {
+            builtin::atomic_store_i64(&result, 42i64, Relaxed);
+            builtin::atomic_store_i64(&slot, 1i64, Release);
+        }) {
+            Ok(value) => value,
+            Err(_) => -1i64,
+        }
+    }"""
+    cases = (
+        ("pthread_claim_exclusive", exclusive, [-1, 0, 2],
+         exclusive.replace("&slot, 1i64, 3i64", "&slot, 2i64, 3i64"), 3),
+        ("pthread_claim_publication", publication, [-2, -1, 42],
+         publication.replace("2i64, Acquire, Relaxed", "2i64, Relaxed, Relaxed"), 0),
+    )
+    snapshots = []
+    for name, body, outcomes, mutation, rejected_result in cases:
+        guarantee = " or ".join(f"result == {value}" for value in outcomes)
+        checked = author(name, body, guarantee)
+        verification = client.call("verify_workspace", scope(checked))["report"]
+        assert verification["ok"], verification
+        checks = verification["report"]["concurrency_checks"]
+        assert checks and all(row["status"] == "VERIFIED" and row["possible_results"] == outcomes
+                              for row in checks), checks
+        bad = author(f"{name}_fault", mutation, guarantee)
+        failure = client.call("commit_workspace", scope(bad), succeeds=False)
+        evidence = failure["verification"]["failures"][0]["evidence"]
+        assert evidence["result"] == rejected_result, evidence
+        witness = evidence["witness"]
+        if name == "pthread_claim_exclusive":
+            assert dict(witness["comparisons"]) == {"parent:0": True, "worker:claim": True}, witness
+        else:
+            assert dict(witness["comparisons"]) == {"worker:claim": True}, witness
+            assert dict(witness["rf"])["worker:published"] == "init:result", witness
+        snapshots.append((client.call("commit_workspace", scope(checked)), f"{name}.probe", outcomes))
     return snapshots
 
 
