@@ -271,6 +271,41 @@ impl Formula {
         self.render_assertions(&fixed, terms)
     }
 
+    pub fn guarded_conjuncts(&mut self, guarantee: Symbol) -> Option<Vec<Symbol>> {
+        let (guard, conclusion) = match self.logic.get(&guarantee)? {
+            Logic::Implication(guard, conclusion) => (*guard, *conclusion),
+            Logic::Or(alternatives) => {
+                let [left, right] = alternatives.as_slice() else {
+                    return None;
+                };
+                match (self.logic.get(left), self.logic.get(right)) {
+                    (Some(Logic::Not(guard)), _) => (*guard, *right),
+                    (_, Some(Logic::Not(guard))) => (*guard, *left),
+                    _ => return None,
+                }
+            }
+            _ => return None,
+        };
+        let Logic::And(children) = self.logic.get(&conclusion)? else {
+            return None;
+        };
+        let mut pending = children.iter().rev().copied().collect::<Vec<_>>();
+        let mut conjuncts = Vec::new();
+        while let Some(clause) = pending.pop() {
+            if let Some(Logic::And(children)) = self.logic.get(&clause) {
+                pending.extend(children.iter().rev().copied());
+            } else {
+                conjuncts.push(clause);
+            }
+        }
+        let guard = self.not(guard);
+        let guarantees = conjuncts
+            .into_iter()
+            .map(|clause| self.or(&[guard, clause]))
+            .collect();
+        Some(guarantees)
+    }
+
     pub fn has_fixed_case(&self, guarantee: Symbol) -> bool {
         let Some(Logic::Or(alternatives)) = self.logic.get(&guarantee) else {
             return false;

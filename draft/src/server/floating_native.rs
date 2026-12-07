@@ -343,13 +343,11 @@ impl<'a> Job<'a> {
                 }
             } else {
                 for (rule, guarantee) in self.provided_guarantees {
-                    if let Some(failure) = prover.prove(
+                    if let Some(failure) = prover.prove_body_guarantee(
                         self.provided_domain,
                         guarantee,
-                        "body-postcondition",
                         &with_result,
-                        Some(rule),
-                        None,
+                        rule,
                     )? {
                         return Ok(failure);
                     }
@@ -440,6 +438,31 @@ impl<'a, 'b> Prover<'a, 'b> {
             observed,
             dense_cases,
         })
+    }
+
+    fn prove_body_guarantee(
+        &mut self,
+        domain: Symbol,
+        guarantee: Symbol,
+        values: &Environment,
+        rule: &Value,
+    ) -> Result<Option<Value>> {
+        let guarantees = self
+            .formula
+            .guarded_conjuncts(guarantee)
+            .unwrap_or_else(|| vec![guarantee]);
+        let mut established = vec![domain];
+        for guarantee in guarantees {
+            let assumptions = self.formula.and(&established);
+            if let Some(failure) =
+                self.prove(assumptions, guarantee, "body-postcondition", values, Some(rule), None)?
+            {
+                return Ok(Some(failure));
+            }
+            // Each preceding guarded conjunct was proved on the same input domain.
+            established.push(guarantee);
+        }
+        Ok(None)
     }
 
     fn prove(
