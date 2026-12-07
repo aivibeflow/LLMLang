@@ -214,11 +214,11 @@ Call `resources/read` with a URI. Parse the JSON in `result.contents[0].text`.
 For a function use the `functions` table and its implementation identity as `id`. Follow the returned links to inspect signature, call, and contract references. In `put_function`, send `signature` as a string such as `() -> I64`. Optional `arch` and `os` default to the empty string in `put_function`. A binding must repeat every nonempty target field of the function and may further restrict an empty field. The build selects a binding and implementation that both match its target. The server uses the owning manifest's language definition to interpret the canonical text stored in `function_signatures`. A call compatibility obligation records the caller, callee, and caller-required contract. Its presence records an obligation to check. Use percent encoding for URI path segments where needed.
 
 Declare dependencies by package name and exact version in the manifest,
-for example `"dependencies":{"builtin":"0.4.10"}`. Use a Change Set
+for example `"dependencies":{"builtin":"0.4.11"}`. Use a Change Set
 operation to add, replace, or remove a dependency.
 
 ```json
-{"op":"pin_dependency","name":"builtin","version":"0.4.10","expected_version":null}
+{"op":"pin_dependency","name":"builtin","version":"0.4.11","expected_version":null}
 ```
 
 Pass the current version as `expected_version` to replace a dependency.
@@ -443,7 +443,7 @@ before publication.
 ### Build an existing native program
 
 1. Call `import_package` for [`draft/packages/builtin`](../packages/builtin/README.md).
-2. Call `import_package` with the absolute path to the checkout's [Linux syscall package](../packages/syscalls/README.md) at `draft/packages/syscalls`. This registers the dependency at version `v6.12-17`.
+2. Call `import_package` with the absolute path to the checkout's [Linux syscall package](../packages/syscalls/README.md) at `draft/packages/syscalls`. This registers the dependency at version `v6.12-18`.
 3. Call `import_package` with the absolute path to `draft/examples/0004-syscall-echo`. Use its returned `snapshot_id` and `target: "linux-x86_64"` in `build_package`.
 4. Run the returned `artifact` and pass input on stdin. For example, `printf '%s\n' 'hello' | /path/to/artifact` prints the input unchanged. Building the dependency snapshot itself produces a Rust `rlib`.
 
