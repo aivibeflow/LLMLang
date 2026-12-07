@@ -75,7 +75,7 @@ def check_f80_widenings(client):
         {"op": "pin_dependency", "name": "libm", "version": math["version"], "expected_version": None},
         {"op": "pin_dependency", "name": "f80_widenings", "version": committed["version"], "expected_version": None},
     ]
-    expected_names = {name for name, *_ in mutations}
+    expected_inputs = {name: ("F64", encoding) for name, _, _, encoding in mutations}
     for suffix, kind, widened, infinity, negative_infinity, encoding in smaller:
         name = f"wrong_{suffix}_sign"
         wrong_sign = widened.replace("value", "-value")
@@ -84,7 +84,7 @@ def check_f80_widenings(client):
             {"kind": "requires", "predicate": f"bits(value) == {encoding:#x}"},
             {"kind": "ensures", "predicate": widening_postcondition(infinity, negative_infinity)},
         ]))
-        expected_names.add(name)
+        expected_inputs[name] = (kind, encoding)
     for name, old, new, encoding in mutations:
         assert body.count(old) == 1, old
         mutated = body.replace(old, new)
@@ -95,7 +95,9 @@ def check_f80_widenings(client):
     ))
     refusal = client.call("commit_workspace", scope(edited), succeeds=False)
     assert refusal["code"] == "VerificationFailed", refusal
-    failed = {row["function"]["impl_hash"] for row in refusal["verification"]["failures"]
+    failed = {row["function"]["impl_hash"]: row for row in refusal["verification"]["failures"]
               if row["kind"] == "body-postcondition"}
-    expected = {edited["identities"][name]: name for name in expected_names}
-    assert failed == set(expected), (failed, expected)
+    assert set(failed) == {edited["identities"][name] for name in expected_inputs}, refusal
+    for name, (kind, encoding) in expected_inputs.items():
+        witness = failed[edited["identities"][name]]["evidence"]["counterexample"]["value"]
+        assert witness["type"] == kind and int(witness["bits"], 16) == encoding, witness

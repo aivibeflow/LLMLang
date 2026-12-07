@@ -51,6 +51,12 @@ def check_f80_copysign(client):
     })
     rejected = client.call("commit_workspace", scope(invalid), succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected
-    failures = {row["function"]["impl_hash"] for row in rejected["verification"]["failures"]
+    failures = {row["function"]["impl_hash"]: row for row in rejected["verification"]["failures"]
                 if row["kind"] == "body-postcondition"}
-    assert failures == {invalid["identities"][name] for name in ("wrong_sign", "wrong_significand")}, rejected
+    assert set(failures) == {invalid["identities"][name] for name in ("wrong_sign", "wrong_significand")}, rejected
+    sign_failure = failures[invalid["identities"]["wrong_sign"]]["evidence"]["counterexample"]
+    sign_bit = 1 << 79
+    assert (int(sign_failure["result"]["bits"], 16) ^ int(sign_failure["sign"]["bits"], 16)) & sign_bit
+    word_failure = failures[invalid["identities"]["wrong_significand"]]["evidence"]["counterexample"]
+    significand = (1 << 64) - 1
+    assert (int(word_failure["result"]["bits"], 16) ^ int(word_failure["magnitude"]["bits"], 16)) & significand == 1
