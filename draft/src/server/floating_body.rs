@@ -281,7 +281,7 @@ impl<'a> Body<'a> {
                 let child = self.expression(formula, child, locals, path, depth + 1)?.term()?;
                 let count = self.expression(formula, count, locals, path, depth + 1)?.term()?;
                 let (shifted, safe) = formula.dynamic_word_shift(child, left_shift, count)?;
-                self.require_defined(formula, path, safe);
+                self.definedness.entry(path).or_default().insert(safe);
                 Ok(shifted.into())
             }
             [tag, kind, child] if tag == "float_cast" => {
