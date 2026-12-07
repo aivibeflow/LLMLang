@@ -16,6 +16,7 @@ pub(super) fn raw_wrapper(implementation: &str, body: &str) -> bool {
                 | "003b8a30fbf36664962fc43fa6b3917f67cd1d10f6b62cbcbd59676682b64536"
                 | "6eaf11ebedbf8f1556fe1a19b3bcc4e581097e0fd8186f3f0bf3321eaf56f2a9"
         )
+        || f80_integral::raw_wrapper(implementation, body)
 }
 
 pub(super) fn rewrite(owner: &str, implementation: &str, body: &str) -> Option<String> {
@@ -33,7 +34,7 @@ pub(super) fn rewrite(owner: &str, implementation: &str, body: &str) -> Option<S
         ("2062d0a006e8ffd4c63808f3e04ab8de28e1a388fbc5c448ac7ec2c4d64fc234", ABS_BODY) => {
             Some(format!("{{ let magnitude = value; let sign = 0.0f80; {source} }}"))
         }
-        _ => None,
+        _ => f80_integral::rewrite(implementation, body),
     }
 }
 

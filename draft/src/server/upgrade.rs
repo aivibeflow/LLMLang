@@ -3,6 +3,7 @@
 use super::*;
 
 mod f80_copysign;
+mod f80_integral;
 mod f80_widenings;
 mod unsigned;
 
