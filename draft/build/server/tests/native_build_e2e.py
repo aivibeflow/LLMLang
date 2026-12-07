@@ -16,10 +16,11 @@ import json
 
 from mcp_e2e import apply_request, local, read_object, scope, server
 from mcp_upgrade_e2e import snapshot_id
+from owned_iterator_zip import check_zip
 from libc_fixtures import export, publish_package
 from stdlib_io_packages import (
     ITER_BODY, NEXT_BODY, POSITION_BODY, POSITION_ITER_BODY,
-    ITER_MUT_BODY, iter_declarations, iter_mut_declarations, next_declarations, position_declarations,
+    ITER_MUT_BODY, iter_declarations, iter_mut_declarations, next_declarations, position_declarations, zip_declarations,
 )
 import run_timing
 from atomic_target import check_atomics
@@ -219,7 +220,7 @@ STDLIB_SOURCE_EXPORTS = {
     "stdlib.position", "stdlib.position_iter",
     "stdlib.checked_add", "stdlib.checked_sub", "stdlib.checked_mul", "stdlib.next",
     "stdlib.unsigned_abs",
-    "stdlib.iter", "stdlib.iter_mut",
+    "stdlib.iter", "stdlib.iter_mut", "stdlib.zip",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -548,7 +549,7 @@ def check_next(client, builtin, stdlib):
             trace = trace * 10 + byte as U32;
             true
         });
-        let mut zipped = builtin::zip(filtered, stdlib::iter(right));
+        let mut zipped = stdlib::zip(filtered, stdlib::iter(right));
         if stdlib::next(zipped) != Some((&1u8, &0u8)) { return 7; }
         if stdlib::next(zipped) != None { return 8; }
     }
@@ -577,6 +578,7 @@ def check_position(client, builtin_version):
                "expected_version": None} for name, pin in dependencies.items()),
             *iter_declarations(),
             *position_declarations(body, iterator_body),
+            *zip_declarations(),
         ]
         return scope(client.call("apply_change_set", apply_request(
             workspace["workspace_id"], 0, version, operations,
@@ -665,7 +667,7 @@ def check_position(client, builtin_version):
             left_trace = left_trace * 10 + byte as U32;
             true
         });
-        let mut zipped = builtin::zip(filtered, stdlib::iter(right));
+        let mut zipped = stdlib::zip(filtered, stdlib::iter(right));
         let end = stdlib::position_iter(zipped, |_| { predicate_calls = predicate_calls + 1; false });
         if end != None { return 8; }
         let end_again = stdlib::position_iter(zipped, |_| { predicate_calls = 0; true });
@@ -1952,6 +1954,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 run_timing.scenario(check_disjoint_slice_borrows, client)
                 run_timing.scenario(check_mutable_cursor, client)
                 run_timing.scenario(check_shared_slice_cursor, client)
+                run_timing.scenario(check_zip, client)
                 builtin_symbols = build["exports"]
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
@@ -1964,7 +1967,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 70 and len(source_exports) == 19, (
+                assert len(declared) == 69 and len(source_exports) == 18, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

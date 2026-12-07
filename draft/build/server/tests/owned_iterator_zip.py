@@ -2,11 +2,11 @@
 
 import argparse
 from pathlib import Path
+import subprocess
 import tempfile
 
 from libc_fixtures import export, publish_package
 from mcp_e2e import apply_request, scope, server
-from native_build_e2e import execute
 from run_timing import scenario
 from stdlib_io_packages import ZIP_BODY, iter_declarations, next_declarations, zip_declarations
 
@@ -73,7 +73,8 @@ def check_zip(client):
     output = client.call("build_package", {
         "snapshot_id": program["snapshot_id"], "target": "linux-x86_64",
     })
-    assert execute(output["artifact"]) == (0, b"")
+    result = subprocess.run([output["artifact"]], capture_output=True, timeout=10)
+    assert (result.returncode, result.stdout, result.stderr) == (0, b"", b""), result
 
 
 def main():

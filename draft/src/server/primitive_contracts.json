@@ -659,18 +659,6 @@
       ],
       "effects": []
     },
-    "3f99c99a665c108d081591f2e93c277fb621e32ee1c6e682993f20b807a57988": {
-      "primitive": "builtin__zip",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "zip"
-        }
-      ],
-      "effects": []
-    },
     "403dde48bc4de0a8cc4ce33f0a18b9937b1d1b4bf00719c6674627be123d3209": {
       "primitive": "builtin__from_e5m2_f80",
       "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
@@ -679,18 +667,6 @@
         {
           "kind": "source_operation",
           "operation": "from_e5m2_f80"
-        }
-      ],
-      "effects": []
-    },
-    "41329c08a5546b4037772d1b84448df6c6b5f50c010a7ff2389b8f60d5706c22": {
-      "primitive": "builtin__zip",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "zip"
         }
       ],
       "effects": []
@@ -951,18 +927,6 @@
         {
           "kind": "source_operation",
           "operation": "floor_f80"
-        }
-      ],
-      "effects": []
-    },
-    "5aa3720051082ec81e8a370c45aee7af05f0c55cc2921b45a3cb7c0d46f1bbb7": {
-      "primitive": "builtin__zip",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "zip"
         }
       ],
       "effects": []

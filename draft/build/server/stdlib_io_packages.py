@@ -482,6 +482,7 @@ def operations():
         *position_declarations(),
         *iter_declarations(),
         *iter_mut_declarations(),
+        *zip_declarations(),
         *next_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),

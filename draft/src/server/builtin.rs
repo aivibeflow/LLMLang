@@ -92,7 +92,6 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
         "is_empty" => ("<[_]>::is_empty", Slice, 0, false),
         "to_vec" => ("<[_]>::to_vec", Slice, 0, true),
         "split" => ("<[u8]>::split", Slice, 1, false),
-        "zip" => ("core::iter::Iterator::zip", Value, 1, false),
         "filter" => ("core::iter::Iterator::filter", Value, 1, false),
         "join" => ("llmlang_join_args", Shared, 1, true),
         "extend_from_slice" => ("Vec::extend_from_slice", Mutable, 1, true),
