@@ -10,6 +10,8 @@ import re
 import subprocess
 import tempfile
 
+from mcp_e2e import server as run_server
+
 REPOSITORY = Path(__file__).resolve().parents[4]
 SOURCE = Path(__file__).resolve().parents[3] / "src/server/upgrade/f80_copysign.llm"
 COLUMNS = {
@@ -145,9 +147,15 @@ def exports(snapshot):
     }
 
 
+F80_RETIRED = {"builtin.copysign_f80"} | {
+    f"builtin.from_{suffix}_f80" for suffix in ("e4m3fn", "e5m2", "f16", "f32", "f64")
+}
+F80_RETAINED = "builtin.from_i8_f80"
+
+
 def exercise(server, revision, directory, source):
     version, selected = ARCHIVES[revision]
-    old_builtin_id, builtin = isolated(revision, "builtin", {"builtin.copysign_f80"})
+    old_builtin_id, builtin = isolated(revision, "builtin", F80_RETIRED | {F80_RETAINED})
     old_libm_id, libm = isolated(revision, "libm", selected)
     state = directory / "state.json"
     (directory / "packages").mkdir()
@@ -159,13 +167,17 @@ def exercise(server, revision, directory, source):
     ], timeout=120))
     snapshots = json.loads(state.read_text())["snapshots"]
     ids = result["snapshot_ids"]
-    assert result["smoke_snapshot_id"] == ids[old_libm_id], (revision, result)
-    assert not exports(snapshots[ids[old_builtin_id]]), revision
+    assert result["smoke_snapshot_id"] == ids[old_builtin_id], (revision, result)
+    retained = {scope: body for scope, body in exports(builtin).items() if scope[0] == F80_RETAINED}
+    assert exports(snapshots[ids[old_builtin_id]]) == retained, revision
     bodies = exports(snapshots[ids[old_libm_id]])
     assert bodies.keys() == exports(libm).keys(), (revision, bodies)
     for (name, _, _), body in bodies.items():
         expected = f"{{ let magnitude = value; let sign = 0.0f80; {source} }}" if name == "libm.fabsl" else source
         assert body == expected, (revision, name, body)
+    with run_server(server, directory, state_store="json") as client:
+        built = client.call("build_package", {"snapshot_id": ids[old_libm_id], "target": "linux-x86_64"})
+        assert Path(built["artifact"]).is_file(), built
     print(f"v{version} {revision}: migrated exact F80 bindings and compiled linux-x86_64")
 
 
