@@ -91,7 +91,6 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     let (target, receiver, arity, needs_std) = match name {
         "len" => ("<[_]>::len", Slice, 0, false),
         "is_empty" => ("<[_]>::is_empty", Slice, 0, false),
-        "iter" => ("<[_]>::iter", Slice, 0, false),
         "iter_mut" => ("<[_]>::iter_mut", MutableSlice, 0, false),
         "to_vec" => ("<[_]>::to_vec", Slice, 0, true),
         "split" => ("<[u8]>::split", Slice, 1, false),

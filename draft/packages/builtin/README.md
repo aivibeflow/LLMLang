@@ -1,7 +1,7 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.6` for LLMLang `2.5.8.1.1`.
-It defines 73 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.4.7` for LLMLang `2.5.8.1.1`.
+It defines 72 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, and checked integers.
 It is the package allowed to reference compiler primitives whose names start with
