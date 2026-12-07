@@ -465,6 +465,12 @@ impl Reachable {
         }
     }
 
+    pub fn check_exact_layouts(&self, graph: &Graph) -> Result<()> {
+        graph.check_exact_type_layouts(self.exact_types.iter().map(|(pin, path)| {
+            (pin.as_str(), path.clone())
+        })).map_err(validation)
+    }
+
     pub fn add_source(&mut self, source: &str) -> Result<()> {
         self.pins
             .extend(llmlang_spg::structure::body_record_pins(source).map_err(validation)?);
@@ -675,9 +681,7 @@ impl Reachable {
         let mut combined = package.clone();
         combined.manifest.dependencies.clear();
         let graph = Graph::from_package(&combined).map_err(validation)?;
-        graph.check_exact_type_layouts(self.exact_types.iter().map(|(pin, path)| {
-            (pin.as_str(), path.clone())
-        })).map_err(validation)?;
+        self.check_exact_layouts(&graph)?;
         let mut pending = self.exact_types.keys().map(|pin| {
             graph.exact_structure_type(pin).expect("checked type layout").1
         }).collect::<Vec<_>>();

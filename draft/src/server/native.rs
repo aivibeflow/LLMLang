@@ -2551,8 +2551,16 @@ fn lower_body(
     syscalls: &mut BTreeMap<syn::Ident, Syscall>,
     pending: &mut BTreeSet<String>,
     requirements: &mut RuntimeRequirements,
+    exact_graph: Option<&llmlang_spg::Graph>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
+    if let Some(graph) = exact_graph {
+        let signature = package.function_signature(row).map_err(validation)?;
+        let source = row["canonical_body"].as_str()
+            .ok_or_else(|| validation("exact-layout functions require a source body"))?;
+        let body = super::native_exact_body::lower(graph, &signature.typed, source)?;
+        return Ok((body, BTreeSet::new()));
+    }
     if super::scalar_source::supported_signature(package, row) {
         let body = super::scalar_source::body(package, row)?;
         let mut resolved = BTreeSet::new();
@@ -3135,6 +3143,25 @@ pub(super) fn lower(
     let mut requirements = RuntimeRequirements::default();
     let mut records = native_record::Reachable::default();
     let exact_layouts = package.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION;
+    let exact_graph = if exact_layouts {
+        let mut combined = package.clone();
+        combined.manifest.dependencies.clear();
+        let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
+        // This profile admits leaf source bodies. Their exports therefore
+        // identify every supported root before layout-sensitive lowering.
+        for (export, implementation) in exports {
+            let row = &package.tables["functions"][implementation];
+            let signature = package.function_signature(row).map_err(validation)?;
+            records.add_exact_signature(&signature.typed, export);
+            if let Some(source) = row["canonical_body"].as_str() {
+                records.add_exact_source(source, export)?;
+            }
+        }
+        records.check_exact_layouts(&graph)?;
+        Some(graph)
+    } else {
+        None
+    };
     let mut cleanups = BTreeMap::new();
     let mut functions = Vec::new();
     let mut reachable = BTreeMap::new();
@@ -3180,6 +3207,7 @@ pub(super) fn lower(
                 &mut reachable,
                 &mut pending,
                 &mut requirements,
+                exact_graph.as_ref(),
             )?;
             resolved_calls.insert(implementation.clone(), resolved);
             let source = row["canonical_body"].as_str().expect("native main source");
@@ -3314,6 +3342,7 @@ pub(super) fn lower(
             &mut reachable,
             &mut pending,
             &mut requirements,
+            exact_graph.as_ref(),
         )?;
         let signature = package.function_signature(row).map_err(validation)?;
         let async_prefix = (signature.callable_kind() == llmlang_spg::CallableKind::Async)
@@ -3405,7 +3434,7 @@ pub(super) fn lower(
             })
             .collect::<Result<Vec<_>>>()?;
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
-        if super::scalar_source::supported_signature(package, row) {
+        if !exact_layouts && super::scalar_source::supported_signature(package, row) {
             checked_arithmetic = true;
             if !super::scalar_source::is_total_source(package, row)
                 && !super::scalar_source::is_overflow_option(package, row)
