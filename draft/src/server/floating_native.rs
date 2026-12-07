@@ -481,6 +481,17 @@ impl<'a, 'b> Prover<'a, 'b> {
         call: Option<&Precondition<'_>>,
     ) -> Result<Option<Value>> {
         let negated = self.formula.not(guarantee);
+        if failure == "provider-guarantee" {
+            let mut terms = self.body.constraints.clone();
+            terms.extend([assumptions, negated]);
+            let projected = self.formula.boolean_assertions(&terms);
+            let deadline = self.deadline.min(Instant::now() + Duration::from_millis(100));
+            // Treating theory predicates as independent increases the number
+            // of models. Only UNSAT proves a refinement in this projection.
+            if matches!(self.solver.check(&projected, &[], false, deadline)?, Outcome::Unsat(_)) {
+                return Ok(None);
+            }
+        }
         let assertions = self.formula.specialize_assertions(
             self.body
                 .constraints

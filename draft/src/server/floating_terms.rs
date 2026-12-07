@@ -279,6 +279,39 @@ impl Formula {
         self.render_assertions(&fixed, terms)
     }
 
+    pub fn boolean_assertions(&self, terms: &[Symbol]) -> String {
+        let mut pending = terms.to_vec();
+        let mut used = BTreeSet::new();
+        while let Some(term) = pending.pop() {
+            if !used.insert(term) {
+                continue;
+            }
+            match self.logic.get(&term) {
+                Some(Logic::And(children) | Logic::Or(children)) => pending.extend(children),
+                Some(Logic::Not(child)) => pending.push(*child),
+                Some(Logic::Implication(antecedent, conclusion)) => {
+                    pending.extend([*antecedent, *conclusion]);
+                }
+                None => {}
+            }
+        }
+        let mut result = String::new();
+        for term in used {
+            let expression = self.declarations[term.id].1.as_deref();
+            if let Some(value) = expression.filter(|value| {
+                self.logic.contains_key(&term) || matches!(*value, "true" | "false")
+            }) {
+                writeln!(result, "(define-fun {term} () Bool {value})").unwrap();
+            } else {
+                writeln!(result, "(declare-const {term} Bool)").unwrap();
+            }
+        }
+        for term in terms {
+            writeln!(result, "(assert {term})").unwrap();
+        }
+        result
+    }
+
     pub fn guarded_conjuncts(&mut self, guarantee: Symbol) -> Option<Vec<Symbol>> {
         let (guard, conclusion) = match self.logic.get(&guarantee)? {
             Logic::Implication(guard, conclusion) => (*guard, *conclusion),
