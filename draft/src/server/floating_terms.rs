@@ -994,9 +994,23 @@ impl Formula {
             return Err(invalid("integral F80 conversion requires a fixed-width integer target"));
         }
         let width = kind.width()?;
-        let conversion = if kind.signed() { "fp.to_sbv" } else { "fp.to_ubv" };
         let number = self.as_float(operand)?;
-        let bits = self.rounded(Sort::Word(width), &format!("(_ {conversion} {width})"), "RTZ", &[number]);
+        let magnitude = if kind.signed() {
+            self.apply(number.sort, "fp.abs", &[number])
+        } else {
+            number
+        };
+        let sort = Sort::Word(width);
+        let word = self.rounded(sort, &format!("(_ fp.to_ubv {width})"), "RTZ", &[magnitude]);
+        // Callers guard the conversion by fits. The magnitude of a signed
+        // minimum is representable in the unsigned word of the same width.
+        let bits = if kind.signed() {
+            let negative = self.apply(Sort::Bool, "fp.isNegative", &[number]);
+            let negated = self.apply(sort, "bvneg", &[word]);
+            self.ite(negative, negated, word)
+        } else {
+            word
+        };
         Ok(Term::new(kind, bits))
     }
 
@@ -1012,7 +1026,7 @@ impl Formula {
         let actual = self.extract(result.bits, width - 1, 0);
         let integer = self.integral_word(operand, kind)?;
         let correct_word = self.equal(actual, integer.bits);
-        let payload = self.apply(Sort::Bool, "=>", &[some, correct_word]);
+        let payload = self.apply(Sort::Bool, "=>", &[fits, correct_word]);
         Ok(self.and(&[correct_tag, payload]))
     }
 
