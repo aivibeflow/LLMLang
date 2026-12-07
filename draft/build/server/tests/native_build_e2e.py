@@ -126,9 +126,10 @@ def check_managed_balance_transfer(executable, root):
     fixture = runpy.run_path(str(example / "managed.py"))
     with server(executable, root / "managed-balance-author") as author:
         committed, result_revision = fixture["publish"](author.call)
-    with server(executable, root / "managed-balance-guarded-refusal") as author:
-        rejected_scope, ids = fixture["author"](author.call, inject_guarded_failure=True)
-        with run_timing.step("scenario", "managed-balance/guarded-proof-refusal"):
+    for mode in ("guarded", "symbolic"):
+        with server(executable, root / f"managed-balance-{mode}-refusal") as author, \
+                run_timing.step("scenario", f"managed-balance/{mode}-proof-refusal"):
+            rejected_scope, ids = fixture["author"](author.call, **{f"inject_{mode}_failure": True})
             rejected = author.call("verify_workspace", rejected_scope)
             assert rejected["report"]["report"]["status"] == "REJECTED", rejected
             failures = rejected["failures"]
@@ -136,12 +137,19 @@ def check_managed_balance_transfer(executable, root):
             for failure in failures:
                 row = failure["evidence"]
                 assert failure["kind"] == "managed-publication-rejected" and row["phase"] == "publication", failure
-                assert row["implementation_hash"] == ids["transfer_guarded"], row
+                assert row["implementation_hash"] == ids[f"transfer_{mode}"], row
                 assert row["contract_hash"] == ids["guarded_domain"], row
                 assert row["struct_impl_hash"] == ids["guarded_ledger"], row
-                amount = row["arguments"]["amount"]
-                assert 1 <= amount <= 100 and row["before"]["journal.entries"] == 0, row
-                assert row["after"] == {"source.balance": 100 - amount, "destination.balance": 50 + amount,
+                arguments = row["arguments"]
+                amount = arguments["amount"]
+                source, destination = (100, 50) if mode == "guarded" else (
+                    arguments["source"], arguments["destination"],
+                )
+                assert 1 <= amount <= 100 and 100 <= source <= 2**63 - 1, row
+                assert 0 <= destination <= 2**63 - 101, row
+                assert row["before"] == {"source.balance": source, "destination.balance": destination,
+                                         "journal.entries": 0, "journal.debit": 0, "journal.credit": 0}, row
+                assert row["after"] == {"source.balance": source - amount, "destination.balance": destination + amount,
                                         "journal.entries": 1, "journal.debit": amount, "journal.credit": 0}, row
             failed_commit = author.call("commit_workspace", rejected_scope, succeeds=False)
             assert failed_commit["code"] == "VerificationFailed", failed_commit
@@ -175,6 +183,15 @@ int main(void)
     assert(!llmlang_c_managed_transfer_guarded(0));
     assert(!llmlang_c_managed_transfer_guarded(101));
     assert(!llmlang_c_managed_transfer_guarded(INT64_MAX));
+
+    assert(llmlang_c_managed_transfer_symbolic(100, 0, 100));
+    assert(llmlang_c_managed_transfer_symbolic(INT64_MAX, INT64_MAX - 100, 100));
+    assert(llmlang_c_managed_transfer_symbolic(101, 200, 17));
+    assert(!llmlang_c_managed_transfer_symbolic(99, 0, 100));
+    assert(!llmlang_c_managed_transfer_symbolic(100, -1, 100));
+    assert(!llmlang_c_managed_transfer_symbolic(100, INT64_MAX - 99, 100));
+    assert(!llmlang_c_managed_transfer_symbolic(100, 0, 0));
+    assert(!llmlang_c_managed_transfer_symbolic(100, 0, 101));
 }
 ''', encoding="utf-8")
     with server(executable, root / "managed-balance-builder") as builder:
@@ -190,6 +207,7 @@ int main(void)
             assert build["exports"] == {
                 "managed_balance_transfer.transfer": "llmlang_c_managed_transfer",
                 "managed_balance_transfer.transfer_guarded": "llmlang_c_managed_transfer_guarded",
+                "managed_balance_transfer.transfer_symbolic": "llmlang_c_managed_transfer_symbolic",
             }
             compile_args = [
                 "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",

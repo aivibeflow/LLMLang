@@ -306,8 +306,10 @@ fn project<'a>(
             if check["kind"] == "managed_region_update" {
                 context["phase"] = check["phase"].clone();
                 context["role_mapping"] = check["role_mapping"].clone();
-                if let Some(range) = check.get("input_range") {
-                    context["input_range"] = range.clone();
+                for key in ["input_range", "input_ranges"] {
+                    if let Some(value) = check.get(key) {
+                        context[key] = value.clone();
+                    }
                 }
             }
             if let Some(required) = check.get("required_contract_hash") {
