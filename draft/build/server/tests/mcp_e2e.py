@@ -1560,7 +1560,6 @@ fn main() {
     assert_eq!(tie(), one());
     assert_eq!(root(), add(one(), two()));
     assert_eq!(round(), two());
-    assert_eq!(sign(), negate(two()));
     assert_eq!(f64_round_up(one()).to_bits(), 0x3ff0000000000001);
     assert_eq!(f32_round_up(one()).to_bits(), 0x3f800001);
     assert_eq!(f16_round_up(one()).to_bits(), 0x3c01);

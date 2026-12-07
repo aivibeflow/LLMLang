@@ -26,6 +26,14 @@ def check_f80_copysign(client):
             workspace["workspace_id"], workspace["revision"], name, operations,
         ))
 
+    raw = client.call("create_package", {"name": "retired_f80_sign_copy", "language_version": "2.5.8.1.1"})
+    refused = client.call("apply_change_set", apply_request(
+        raw["workspace_id"], raw["revision"], "retired-f80-copysign", [
+            version, *declare("retired", SIGNATURE, "{ builtin__copysign_f80(magnitude, sign) }", rules),
+        ],
+    ), succeeds=False)
+    assert "Use libm::copysign_f80" in refused["message"], refused
+
     correct = author("f80_sign_copy", {"copy_sign": body})
     report = client.call("verify_workspace", scope(correct))["report"]
     assert report["ok"], report
