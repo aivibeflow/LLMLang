@@ -75,6 +75,18 @@ impl ReceiptCache {
         digest(json!([self.scope, job]))
     }
 
+    fn guard_key(
+        &self, job_key: &str, assertions: &str, bitvectors: bool, uses_summary: bool,
+    ) -> Option<String> {
+        self.key(&json!([
+            "llmlang-rust-floating-guard-unsat/v1",
+            job_key,
+            bitvectors,
+            uses_summary,
+            format!("{:x}", Sha256::digest(assertions.as_bytes())),
+        ]))
+    }
+
     fn read(&self, key: &str) -> Option<Value> {
         let receipt: Value =
             serde_json::from_slice(&fs::read(self.directory.join(key)).ok()?).ok()?;
@@ -204,6 +216,7 @@ impl<'a> Job<'a> {
     fn verify(
         mut self, job: &'a Value, solver: &mut Solver, deadline: Instant,
         verified_bodies: &'a VerifiedBodies,
+        receipt: Option<(&ReceiptCache, &str)>,
     ) -> Result<Value> {
         let dense_cases = self.dense_case_count() > 0;
         let mut body = Body::new(job, deadline, verified_bodies);
@@ -296,6 +309,7 @@ impl<'a> Job<'a> {
             solver,
             deadline,
             dense_cases,
+            receipt.filter(|_| dense_cases && body.primitive_assumptions.is_empty()),
         )?;
         if checks_body {
             for (&path, obligations) in &body.definedness {
@@ -412,6 +426,7 @@ struct Prover<'a, 'b> {
     deadline: Instant,
     observed: Vec<[Symbol; 4]>,
     dense_cases: bool,
+    receipt: Option<(&'a ReceiptCache, &'a str)>,
 }
 
 impl<'a, 'b> Prover<'a, 'b> {
@@ -422,6 +437,7 @@ impl<'a, 'b> Prover<'a, 'b> {
         solver: &'a mut Solver,
         deadline: Instant,
         dense_cases: bool,
+        receipt: Option<(&'a ReceiptCache, &'a str)>,
     ) -> Result<Self> {
         let observed = body
             .observations
@@ -443,6 +459,7 @@ impl<'a, 'b> Prover<'a, 'b> {
             deadline,
             observed,
             dense_cases,
+            receipt,
         })
     }
 
@@ -545,7 +562,21 @@ impl<'a, 'b> Prover<'a, 'b> {
         let uses_summary = !self.body.summarized_bodies.is_empty();
         let fixed_guard = self.formula.has_fixed_case(guarantee);
         let fixed_input = uses_summary && self.formula.has_fixed_inputs(assumptions);
-        let outcome = if ((self.dense_cases || uses_summary) && fixed_guard) || fixed_input {
+        let bitvectors = ((self.dense_cases || uses_summary) && fixed_guard) || fixed_input;
+        // Exact assertions include the current guard, preceding conjuncts and
+        // body constraints, including any summaries selected for this attempt.
+        let guard_receipt = self.receipt
+            .filter(|_| failure == "body-postcondition" && Instant::now() < self.deadline)
+            .and_then(|(cache, job)| {
+                cache.guard_key(job, &assertions, bitvectors, uses_summary)
+                    .map(|key| (cache, key))
+            });
+        if let Some((cache, key)) = &guard_receipt {
+            if cache.read(key).is_some_and(|row| row == json!({"status":"VERIFIED"})) {
+                return run_timing::measure("backend-detail", "reuse floating guard UNSAT", || Ok(None));
+            }
+        }
+        let outcome = if bitvectors {
             self.solver.check_bitvectors(
                 &assertions,
                 &names,
@@ -558,7 +589,12 @@ impl<'a, 'b> Prover<'a, 'b> {
                 .check(&assertions, &names, false, self.deadline)?
         };
         let model = match outcome {
-            Outcome::Unsat(_) => return Ok(None),
+            Outcome::Unsat(_) => {
+                if let Some((cache, key)) = guard_receipt {
+                    cache.save(&key, &json!({"status":"VERIFIED"}));
+                }
+                return Ok(None);
+            }
             Outcome::Unknown(reason) => {
                 let mut row = status(self.row.clone(), "UNKNOWN", Some(&reason));
                 if let Some(rule) = rule {
@@ -715,7 +751,8 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
             let row = if let Some(reason) = &restart_failure {
                 status(checked.row, "UNKNOWN", Some(reason))
             } else {
-                let proof = checked.verify(job, solver, deadline, &verified_bodies)?;
+                let receipt = cache.as_ref().zip(key.as_deref());
+                let proof = checked.verify(job, solver, deadline, &verified_bodies, receipt)?;
                 if proof["status"] != "VERIFIED"
                     && proof.get("summarized_bodies").is_some()
                     && Instant::now() < deadline
@@ -723,7 +760,8 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
                 {
                     // A proven contract may be too weak for this caller.
                     // Retry the original exact inline proof when time remains.
-                    let mut inline = Job::prepare(job)?.verify(job, solver, deadline, &VerifiedBodies::new())?;
+                    let mut inline = Job::prepare(job)?
+                        .verify(job, solver, deadline, &VerifiedBodies::new(), receipt)?;
                     if inline["status"] != "VERIFIED" {
                         inline["summary_attempt"] = json!({
                             "status": proof["status"],
@@ -753,4 +791,33 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
     } else {
         json!({"ok":true})
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn guard_receipts_require_the_exact_query_and_job() {
+        let directory = tempfile::tempdir().unwrap();
+        let cache = ReceiptCache {
+            directory: directory.path().into(),
+            scope: "trusted scope".into(),
+        };
+        let job = cache.key(&json!({"kind":"body_conformance"})).unwrap();
+        let query = "(declare-const x Bool) (assert x) (assert (not x))";
+        let key = cache.guard_key(&job, query, true, false).unwrap();
+        cache.save(&key, &json!({"status":"VERIFIED"}));
+
+        assert_eq!(cache.read(&key), Some(json!({"status":"VERIFIED"})));
+        assert!(cache.read(&job).is_none());
+        for key in [
+            cache.guard_key(&job, "(assert false)", true, false),
+            cache.guard_key(&job, query, true, true),
+            cache.guard_key(&job, query, false, false),
+            cache.guard_key("different job", query, true, false),
+        ] {
+            assert!(cache.read(&key.unwrap()).is_none());
+        }
+    }
 }
