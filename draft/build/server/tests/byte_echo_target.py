@@ -93,8 +93,9 @@ def check_allocated_echo(client, baseline, baseline_files, baseline_artifact, st
     # Publish a new stdlib version with the same IO layout and dependencies as
     # the active snapshot, so the real caller changes only its buffer path.
     workspace = client.call("open_workspace", {"snapshot_id": stdlib["snapshot_id"]})
+    shipped = Path(__file__).resolve().parents[3] / "packages" / "stdlib" / "interfaces.json"
     already_published = any(row["name"] == "stdlib.append_byte"
-                            for row in json.loads((Path(stdlib["package_path"]) / "interfaces.json").read_text()))
+                            for row in json.loads(shipped.read_text()))
     updated = edit_workspace(client, workspace, "echo-append-byte", [
         {"op": "set_version", "version": "echo-append-byte", "expected_version": workspace["version"]},
         *([] if already_published else append_byte_declarations()),
