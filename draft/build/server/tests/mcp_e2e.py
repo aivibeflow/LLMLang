@@ -501,7 +501,8 @@ def check_program_contracts(client, state):
     for name, scalar_proof_count, sequence_predicates in (
         ("0001-hello-world", 0, ()),
         ("0002-echo", 0, ("appends_bytes_within_capacity(output, input)",
-                         "joins_byte_sequences(values, separator)")),
+                         "joins_byte_sequences(values, separator)",
+                         "moves_to_vector_tail(output, value)")),
         ("0003-calculator", 5, ()),
         ("0010-balance-transfer", 4, ()),
     ):
