@@ -2060,10 +2060,12 @@ def exercise(executable, root):
     from e5m2_narrowing_target import check_e5m2_narrowing
     from e5m2_sqrt_target import check_e4m3fn_sqrt, check_e5m2_sqrt
     from f16_widening_target import check_f16_widening
+    from f80_integer_option_target import check_f80_integer_option
     from fp8_widening_target import check_fp8_widening
     with server(executable, root / "small-float-state") as client:
         run_timing.scenario(check_fp8_widening, client, root)
         run_timing.scenario(check_f16_widening, client, root)
+        run_timing.scenario(check_f80_integer_option, client)
         run_timing.scenario(check_e5m2_sqrt, client)
         run_timing.scenario(check_e4m3fn_sqrt, client)
         run_timing.scenario(check_e5m2_narrowing, client)

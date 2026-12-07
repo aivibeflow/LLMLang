@@ -55,7 +55,13 @@ fn proof_signature(package: &Package, row: &Value) -> Option<(Value, bool)> {
     for parameter in signature["parameters"].as_array_mut()? {
         normalize(&mut parameter["type"], &mut has_float)?;
     }
-    normalize(&mut signature["result"], &mut has_float)?;
+    let integer_option = signature["result"].as_str()
+        .and_then(|kind| super::floating_terms::Kind::parse(kind).ok())
+        .and_then(super::floating_terms::Kind::integer_option_payload)
+        .is_some();
+    if !integer_option {
+        normalize(&mut signature["result"], &mut has_float)?;
+    }
     Some((signature, has_float))
 }
 
@@ -309,6 +315,10 @@ fn expression(expr: &Expr) -> Option<Value> {
             if super::native::f80_words_operation(&name).is_some() {
                 let args = call.args.iter().map(expression).collect::<Option<Vec<_>>>()?;
                 return Some(json!(["f80_words", name, args]));
+            }
+            if name == "Some" {
+                let value = call.args.first().filter(|_| call.args.len() == 1)?;
+                return Some(json!(["some_integer", expression(value)?]));
             }
             if name == "call" {
                 let mut args = call.args.iter();

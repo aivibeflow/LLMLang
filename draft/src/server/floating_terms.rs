@@ -27,8 +27,31 @@ impl std::fmt::Display for Sort {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Kind(pub &'static str);
 
+const INTEGER_OPTIONS: [(Kind, Kind); 8] = [
+    (Kind("Option<I8>"), Kind("I8")),
+    (Kind("Option<I16>"), Kind("I16")),
+    (Kind("Option<I32>"), Kind("I32")),
+    (Kind("Option<I64>"), Kind("I64")),
+    (Kind("Option<U8>"), Kind("U8")),
+    (Kind("Option<U16>"), Kind("U16")),
+    (Kind("Option<U32>"), Kind("U32")),
+    (Kind("Option<U64>"), Kind("U64")),
+];
+
 impl Kind {
+    pub fn integer_option_payload(self) -> Option<Kind> {
+        INTEGER_OPTIONS.iter().find_map(|&(option, payload)| (option == self).then_some(payload))
+    }
+
+    fn integer_option(self) -> Result<Kind> {
+        INTEGER_OPTIONS.iter().find_map(|&(option, payload)| (payload == self).then_some(option))
+            .ok_or_else(|| invalid("floating proofs support options of fixed-width integers"))
+    }
+
     pub fn parse(kind: &str) -> Result<Self> {
+        if let Some((option, _)) = INTEGER_OPTIONS.iter().find(|(option, _)| option.0 == kind) {
+            return Ok(*option);
+        }
         let kind = match kind {
             "Bool" => "Bool",
             "I8" => "I8",
@@ -55,7 +78,9 @@ impl Kind {
     }
 
     pub fn width(self) -> Result<u32> {
-        if let Some((exponent, significand)) = self.ieee() {
+        if let Some(payload) = self.integer_option_payload() {
+            Ok(payload.width()? + 1)
+        } else if let Some((exponent, significand)) = self.ieee() {
             Ok(exponent + significand)
         } else if self.0 == "F8E4M3FN" {
             Ok(8)
@@ -808,6 +833,47 @@ impl Formula {
         Ok(self.apply(Sort::Bool, "fp.eq", &[exact_value, floating_value]))
     }
 
+    pub fn some_integer(&mut self, operand: Term) -> Result<Term> {
+        let kind = operand.kind.integer_option()?;
+        let tag = self.bv(1, 1);
+        let bits = self.apply(Sort::Word(kind.width()?), "concat", &[tag, operand.bits]);
+        Ok(Term::new(kind, bits))
+    }
+
+    pub fn none_integer(&mut self, kind: Kind) -> Result<Term> {
+        if kind.integer_option_payload().is_none() {
+            return Err(invalid("None requires an Option of a fixed-width integer"));
+        }
+        Ok(Term::new(kind, self.bv(kind.width()?, 0)))
+    }
+
+    fn integral_word(&mut self, operand: Term, kind: Kind) -> Result<Term> {
+        if operand.kind != Kind("F80") || !kind.word() {
+            return Err(invalid("integral F80 conversion requires a fixed-width integer target"));
+        }
+        let width = kind.width()?;
+        let conversion = if kind.signed() { "fp.to_sbv" } else { "fp.to_ubv" };
+        let number = self.as_float(operand)?;
+        let bits = self.rounded(Sort::Word(width), &format!("(_ {conversion} {width})"), "RTZ", &[number]);
+        Ok(Term::new(kind, bits))
+    }
+
+    fn checked_integral_conversion(&mut self, operand: Term, result: Term) -> Result<Symbol> {
+        let kind = result.kind.integer_option_payload()
+            .ok_or_else(|| invalid("checked integral conversion expects an Option of a fixed-width integer"))?;
+        let width = kind.width()?;
+        let tag = self.extract(result.bits, width, width);
+        let present = self.bv(1, 1);
+        let some = self.equal(tag, present);
+        let fits = self.fits(operand, kind)?;
+        let correct_tag = self.equal(some, fits);
+        let actual = self.extract(result.bits, width - 1, 0);
+        let integer = self.integral_word(operand, kind)?;
+        let correct_word = self.equal(actual, integer.bits);
+        let payload = self.apply(Sort::Bool, "=>", &[some, correct_word]);
+        Ok(self.and(&[correct_tag, payload]))
+    }
+
     fn fits(&mut self, value: Term, kind: Kind) -> Result<Symbol> {
         if value.kind != Kind("F80") || !kind.word() {
             return Err(invalid(
@@ -977,6 +1043,7 @@ impl Formula {
             ("rounds_to", _) => {
                 return Err(invalid("rounds_to requires F32 or F64 to F16 or FP8, or F80 to a narrower floating format"));
             }
+            ("checked_integral_conversion", [value, result]) => self.checked_integral_conversion(*value, *result)?,
             ("exact", [left, right]) => self.exact(*left, *right)?,
             (name, [value]) if name.starts_with("fits_") => {
                 self.fits(*value, Kind::parse(&name[5..].to_ascii_uppercase())?)?
@@ -1112,20 +1179,7 @@ impl Formula {
             return self.encode(kind, number, None);
         }
         if method.starts_with("to_") && operation.ends_with("_f80") && kind.word() {
-            let width = kind.width()?;
-            let conversion = if kind.signed() {
-                "fp.to_sbv"
-            } else {
-                "fp.to_ubv"
-            };
-            let number = self.as_float(operand)?;
-            let bits = self.rounded(
-                Sort::Word(width),
-                &format!("(_ {conversion} {width})"),
-                "RTZ",
-                &[number],
-            );
-            return Ok(Term::new(kind, bits));
+            return self.integral_word(operand, kind);
         }
         match method {
             "is_finite" | "is_nan" => return self.predicate(method, &[operand]),
@@ -1168,6 +1222,15 @@ pub(super) fn describe(value: Term, model: &BTreeMap<Symbol, Json>) -> Result<Js
     }
     .map_err(|_| bad_model())?;
     let width = value.kind.width()?;
+    if let Some(payload) = value.kind.integer_option_payload() {
+        let payload_width = payload.width()?;
+        if encoding >> payload_width == 0 {
+            return Ok(json!({"type": value.kind.0, "variant": "None"}));
+        }
+        let bits = encoding & ((1u128 << payload_width) - 1);
+        return Ok(json!({"type": value.kind.0, "variant": "Some",
+            "value": {"type": payload.0, "bits": format!("0x{bits:0digits$x}", digits=(payload_width/4) as usize)}}));
+    }
     let (encoding, width) = if value.kind == Kind("F80") {
         let head = encoding >> 63;
         let normal = u128::from(head & 0x7fff != 0);

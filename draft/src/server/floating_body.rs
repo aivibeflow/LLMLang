@@ -173,6 +173,16 @@ impl<'a> Body<'a> {
     ) -> Result<Expr> {
         self.bounded(depth)?;
         match list(node)? {
+            [tag, name] if tag == "name" && name == "None" => {
+                let implementation = self.active.last()
+                    .ok_or_else(|| invalid("None requires a floating proof function result"))?;
+                let kind = Kind::parse(text(&self.functions[implementation]["signature"]["result"])?)?;
+                Ok(formula.none_integer(kind)?.into())
+            }
+            [tag, operand] if tag == "some_integer" => {
+                let operand = self.expression(formula, operand, locals, path, depth + 1)?.term()?;
+                Ok(formula.some_integer(operand)?.into())
+            }
             [tag, name] if tag == "name" => {
                 let name = text(name)?;
                 Ok(locals
