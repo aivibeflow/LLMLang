@@ -2091,6 +2091,10 @@ def exercise(executable, root):
         run_timing.scenario(check_f80_narrowing, client)
         run_timing.scenario(check_published_f80_narrowing, client)
 
+    from wide_sqrt_target import check_wide_sqrt
+    with server(executable, root / "wide-sqrt-state", timeout=300) as client:
+        run_timing.scenario(check_wide_sqrt, client)
+
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:
         run_timing.scenario(check_float_bitcasts, client)
