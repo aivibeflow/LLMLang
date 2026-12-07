@@ -71,9 +71,48 @@ fn exact_layout_archive_selects_the_adopting_graph() {
     assert_eq!(record.object().storage_key, structure_hash);
     assert_eq!(graph.exact_structure_layout(hash), Some(&layout));
 
+    let mut legacy_package = package();
+    legacy_package.manifest.language_version = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
+    let legacy_structure = legacy_package.stage_structure(&declaration).unwrap();
+    let legacy_type = legacy_package.tables["structures"][&legacy_structure]["type_hash"]
+        .as_str().unwrap();
     let legacy = directory.path().join("legacy");
-    save(&legacy, &package(), SaveOptions::default()).unwrap();
-    assert_eq!(load(&legacy, &supported, LoadOptions::default()).unwrap(), package());
+    let supported = [llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, EXACT_LAYOUTS_LANGUAGE_VERSION];
+    save(&legacy, &legacy_package, SaveOptions::default()).unwrap();
+    assert_eq!(load(&legacy, &supported, LoadOptions::default()).unwrap(), legacy_package);
+    let legacy_graph = load_graph(&legacy, &supported, GraphLoadOptions::default()).unwrap();
+    assert_eq!(legacy_graph.c_structure_layout(legacy_type), Some(layout.geometry()));
+
+    let mut client = package();
+    client.manifest.language_version = EXACT_LAYOUTS_LANGUAGE_VERSION.into();
+    client.manifest.dependencies.insert("example".into(), "1".into());
+    let container = serde_json::from_value(json!({
+        "name": "client.Container", "parents": [], "copy_policy": "copyable",
+        "fields": [{"name": "address", "type": {"struct_impl_hash": structure_hash}}],
+    })).unwrap();
+    let container_decl = exact_declaration_row(&container, |pin| {
+        Ok(exact.tables["structures"][pin]["identity_hash"].as_str().unwrap().to_owned())
+    }).unwrap();
+    let container_hash = container_decl["struct_impl_hash"].as_str().unwrap().to_owned();
+    let container_layout = ExactLayout::derive_record(
+        &container_hash, &container,
+        TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 },
+        serde_json::from_value(json!({"address": {"layout_hash": hash}})).unwrap(),
+        |pin| graph.exact_structure_layout(pin),
+    ).unwrap();
+    insert(&mut client, "structures", &container_hash, container_decl);
+    insert(&mut client, "structure_layouts", container_layout.layout_hash(), serde_json::to_value(&container_layout).unwrap());
+    let client_path = directory.path().join("client");
+    save(&client_path, &client, SaveOptions::default()).unwrap();
+    let linked = load_graph(&client_path, &supported, GraphLoadOptions {
+        dependencies: BTreeMap::from([(("example", "1"), &graph)]),
+        ..GraphLoadOptions::default()
+    }).unwrap();
+    let container_node = linked.get("structure_layouts", &[container_layout.layout_hash()]).unwrap();
+    assert!(container_node.outgoing().any(|(relation, nested)| {
+        relation == Relation::StructureLayout && nested.object().storage_key == hash
+    }));
+
     let manifest = fs::read_to_string(path.join("manifest.json")).unwrap();
     assert!(manifest.contains("llmlang.spg.tables.v16"));
     fs::write(path.join("manifest.json"), manifest.replace("tables.v16", "tables.v15")).unwrap();
