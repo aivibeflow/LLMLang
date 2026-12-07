@@ -1139,6 +1139,14 @@ a shared borrow, as in `CallableMut<Shared<T>,Bool>`.
 `MutIterator<T>` exclusively borrows a mutable iterator at a call and
 advances the same iterator when the callee traverses it.
 
+In LLMLang `2.5.8.1.1`, a generic function with one `Sequence<T>`
+argument may return `Iterator<Shared<T>>`. Its opaque iterator state
+borrows the input sequence and yields references tied to that input.
+`iterator::from_fn(pull)` stores a synchronous zero-argument callable
+whose next invocation returns an option. Every iterator step invokes
+the callable once, including steps after `None`. An explicit
+`iterator.from_fn` interface binding has resolution priority.
+
 The `first_observation(value, predicate)` postcondition for a counted slice
 traversal describes the actual callback trace. `Some(i)` requires ordered,
 single calls at indices zero through `i`, with false results before `i`

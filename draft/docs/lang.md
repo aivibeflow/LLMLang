@@ -328,6 +328,15 @@ an empty slice. The returned views borrow through the original mutable
 input. They can be used together. The original slice cannot be used to
 create an overlapping borrow while those views are live.
 
+A generic function with one `Sequence<T>` argument can return
+`Iterator<Shared<T>>`. The iterator borrows the same sequence and its
+elements can outlive an individual step. `iterator::from_fn(pull)` turns
+a zero-argument mutable callable returning `Option<T>` into an iterator.
+Each step calls `pull` exactly once. A pull callable can retain owned
+state between steps and controls what later steps do after `None`.
+For example, a closure can capture a shared sequence and the index of
+its next element. An explicit `iterator.from_fn` binding keeps resolution priority.
+
 A package-owned mutable iterator could store its exclusive remaining slice
 and transfer the tail to the next iterator state on every step. Such a
 cursor needs an element parameter and a borrow lifetime shared by its tail

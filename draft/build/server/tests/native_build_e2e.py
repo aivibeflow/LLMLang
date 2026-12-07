@@ -236,6 +236,58 @@ def check_library_cases(artifact, body, directory, name):
 
 
 
+def check_shared_slice_cursor(client):
+    stdlib = publish_package(client.call, "stdlib", {}, [
+        *next_declarations(),
+        *export("stdlib.iter", "<T>(value: Sequence<T>) -> Iterator<Shared<T>>", """{
+    let mut index: Usize = 0;
+    let length = slice::len(value);
+    iterator::from_fn(move || {
+        if index == length { return None; }
+        let item = &value[index];
+        index = index + 1;
+        Some(item)
+    })
+}"""),
+    ])
+
+    def build(name, body, *, succeeds=True):
+        package = publish_package(client.call, name, {"stdlib": stdlib}, export(
+            f"{name}.main", "() -> ExitStatus", body,
+        ))
+        return client.call("build_package", {
+            "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
+        }, succeeds=succeeds)
+
+    program = build("sharedslicecursor", """{
+    let words = [7u16, 8u16, 9u16];
+    let mut items = stdlib::iter(words);
+    let first = match stdlib::next(items) { Some(item) => item, None => return 1 };
+    let second = match stdlib::next(items) { Some(item) => item, None => return 2 };
+    if *first != 7 || *second != 8 { return 3; }
+    if stdlib::next(items) != Some(&9u16) { return 4; }
+    if stdlib::next(items) != None || stdlib::next(items) != None { return 5; }
+    let mut empty = stdlib::iter(&words[..0]);
+    if stdlib::next(empty) != None { return 6; }
+    let mut trace: U32 = 0;
+    let letters = [4u8, 5u8];
+    for item in stdlib::iter(letters) {
+        trace = trace * 10 + *item as U32;
+    }
+    if trace == 45 && *first == 7 { 0 } else { 7 }
+}""")
+    assert execute(program["artifact"]) == (0, b"")
+
+    escaping = build("escapingslicecursor", """{
+    let mut escaped = {
+        let source = [1u8, 2u8];
+        stdlib::iter(source)
+    };
+    if stdlib::next(escaped) == Some(&1u8) { 0 } else { 1 }
+}""", succeeds=False)
+    assert escaping["code"] == "BuildFailed" and "E0597" in escaping["message"], escaping
+
+
 def check_disjoint_slice_borrows(client):
     def build(name, body, *, succeeds=True):
         package = publish_package(client.call, name, {}, export(
@@ -1773,6 +1825,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 run_timing.scenario(check_builtin, artifact, build["exports"], directory)
                 run_timing.scenario(check_position, client, imported["version"])
                 run_timing.scenario(check_disjoint_slice_borrows, client)
+                run_timing.scenario(check_shared_slice_cursor, client)
                 builtin_symbols = build["exports"]
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
