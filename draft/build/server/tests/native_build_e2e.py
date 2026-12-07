@@ -1465,7 +1465,7 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
     constants = package / "constants.json"
     if package_enums:
         enum_names = {"FileAccess", "FileCreation", "IoError", "ReadOutcome", "SeekFrom"}
-        assert set(aliases) == {"File", "OpenOptions", "TransferError"}
+        assert set(aliases) == {"File", "OpenOptions", "TransferError", "DecimalDigits"}
         manifest = json.loads((package / "manifest.json").read_text())
         assert manifest["profile"] == "llmlang.spg.tables.v15", manifest
         assert manifest["dependencies"]["syscalls"] == syscalls_pin, manifest
@@ -1479,7 +1479,7 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
             for row in constant_rows
         }
         aliases.update(enum_aliases)
-    expected_aliases = {"File"}
+    expected_aliases = {"File", "DecimalDigits"}
     if package_enums:
         expected_aliases.update(("FileAccess", "FileCreation", "IoError", "OpenOptions",
                                  "ReadOutcome", "SeekFrom", "TransferError"))
