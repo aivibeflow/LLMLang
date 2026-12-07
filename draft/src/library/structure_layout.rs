@@ -1,0 +1,716 @@
+//! Exact record layout derivation for the adopting ADR-068 profile.
+//!
+//! The legacy package graph does not read or write these identities.
+
+use super::c_abi::{record_layout, RecordLayout, LINUX_X86_64_C_ABI};
+use super::structure::{exact_digest, Declaration, MemberType};
+use super::{c_scalar_type, invalid, Result, Tables};
+use serde::de::{MapAccess, Visitor};
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+
+#[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TargetAbiProfile {
+    pub abi: String,
+    pub version: u64,
+}
+
+impl TargetAbiProfile {
+    pub fn binding_key(&self, version_hash: &str, name: &str) -> Result<String> {
+        if self.abi.is_empty() || self.abi.contains(':') || self.version == 0 {
+            return Err(invalid("invalid structure binding target ABI profile"));
+        }
+        Ok(format!(
+            "{version_hash}:{name}:{}:{}",
+            self.abi, self.version
+        ))
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ByteOrder {
+    Le,
+    Be,
+    Net,
+    Host,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+struct FieldOptions {
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    byte_order: Option<ByteOrder>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    layout_hash: Option<String>,
+}
+
+fn present<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
+    input: D,
+) -> std::result::Result<Option<T>, D::Error> {
+    T::deserialize(input).map(Some)
+}
+
+/// Authored options. Deserialize the source directly to detect duplicate names.
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize)]
+#[serde(transparent)]
+pub struct FieldLayouts(BTreeMap<String, FieldOptions>);
+
+impl<'de> Deserialize<'de> for FieldLayouts {
+    fn deserialize<D: Deserializer<'de>>(input: D) -> std::result::Result<Self, D::Error> {
+        struct Fields;
+
+        impl<'de> Visitor<'de> for Fields {
+            type Value = FieldLayouts;
+
+            fn expecting(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+                out.write_str("named structure field layout options")
+            }
+
+            fn visit_map<A: MapAccess<'de>>(
+                self,
+                mut map: A,
+            ) -> std::result::Result<Self::Value, A::Error> {
+                let mut fields = BTreeMap::new();
+                while let Some((name, options)) = map.next_entry::<String, FieldOptions>()? {
+                    if fields.insert(name.clone(), options).is_some() {
+                        return Err(serde::de::Error::custom(format!(
+                            "duplicate layout field {name}"
+                        )));
+                    }
+                }
+                Ok(FieldLayouts(fields))
+            }
+        }
+
+        input.deserialize_map(Fields)
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+struct Descriptor {
+    #[serde(flatten)]
+    geometry: RecordLayout,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    fields: BTreeMap<String, FieldOptions>,
+}
+
+/// A derived layout for an admitted declaration and target profile.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct ExactLayout {
+    layout_hash: String,
+    struct_impl_hash: String,
+    target_abi_profile: TargetAbiProfile,
+    layout_descriptor: Descriptor,
+}
+
+impl ExactLayout {
+    /// Derive geometry after logical declaration admission.
+    ///
+    /// The caller must supply the exact declaration identified by the given
+    /// hash. Nested layouts must themselves have been derived and admitted.
+    pub fn derive_record<'a>(
+        struct_impl_hash: &str,
+        declaration: &Declaration,
+        profile: TargetAbiProfile,
+        options: FieldLayouts,
+        resolve_nested: impl Fn(&str) -> Option<&'a Self>,
+    ) -> Result<Self> {
+        if !exact_digest(struct_impl_hash) {
+            return Err(invalid(
+                "exact layout requires a structure declaration digest",
+            ));
+        }
+        if profile.abi != LINUX_X86_64_C_ABI || profile.version != 1 {
+            return Err(invalid("unsupported exact layout target ABI profile"));
+        }
+        let mut options = options.0;
+        let mut fields = BTreeMap::new();
+        let mut dimensions = Vec::new();
+        let names = declaration
+            .parents
+            .iter()
+            .map(|parent| parent.name.as_str())
+            .chain(declaration.fields.iter().map(|field| field.name.as_str()));
+        for (name, member) in names.zip(declaration.record_members()?) {
+            let mut field = options.remove(name).unwrap_or_default();
+            if field.byte_order.is_some()
+                && !matches!(&member, MemberType::Scalar(kind) if matches!(kind.as_str(), "U16" | "U32" | "U64"))
+            {
+                return Err(invalid(format!(
+                    "field {name} does not support a byte order"
+                )));
+            }
+            if field.byte_order == Some(ByteOrder::Host) {
+                field.byte_order = None;
+            }
+            let dimension = match &member {
+                MemberType::Scalar(kind) => {
+                    if field.layout_hash.is_some() {
+                        return Err(invalid(format!(
+                            "scalar field {name} cannot select a nested layout"
+                        )));
+                    }
+                    c_scalar_type(kind)
+                        .map(|(_, size, alignment)| (size, alignment))
+                        .ok_or_else(|| invalid(format!("unsupported exact layout scalar {kind}")))?
+                }
+                MemberType::Structure { struct_impl_hash } => {
+                    let hash = field.layout_hash.as_deref().ok_or_else(|| {
+                        invalid(format!("field {name} requires an exact nested layout"))
+                    })?;
+                    let nested = resolve_nested(hash).ok_or_else(|| {
+                        invalid(format!("field {name} references missing layout {hash}"))
+                    })?;
+                    if nested.layout_hash != hash
+                        || nested.struct_impl_hash != *struct_impl_hash
+                        || nested.target_abi_profile != profile
+                    {
+                        return Err(invalid(format!(
+                            "field {name} layout {hash} does not match declaration {struct_impl_hash} and the containing target ABI"
+                        )));
+                    }
+                    let geometry = nested.geometry();
+                    (geometry.size, geometry.alignment)
+                }
+                MemberType::Constant { .. } => {
+                    return Err(invalid(format!(
+                        "field {name} requires an unsupported exact layout member type"
+                    )));
+                }
+            };
+            dimensions.push(dimension);
+            if field != FieldOptions::default() {
+                fields.insert(name.to_owned(), field);
+            }
+        }
+        if let Some((name, _)) = options.first_key_value() {
+            return Err(invalid(format!("unknown structure layout field {name}")));
+        }
+        let layout_descriptor = Descriptor {
+            geometry: record_layout(dimensions)?,
+            fields,
+        };
+        let layout_hash = exact_hash(
+            "llmlang-structure-layout/v2",
+            &json!([struct_impl_hash, profile, layout_descriptor,]),
+        )?;
+        Ok(Self {
+            layout_hash,
+            struct_impl_hash: struct_impl_hash.into(),
+            target_abi_profile: profile,
+            layout_descriptor,
+        })
+    }
+
+    pub fn layout_hash(&self) -> &str {
+        &self.layout_hash
+    }
+
+    pub fn declaration_hash(&self) -> &str {
+        &self.struct_impl_hash
+    }
+
+    pub fn geometry(&self) -> &RecordLayout {
+        &self.layout_descriptor.geometry
+    }
+
+    /// Resolve the encoding of a direct field of the corresponding declaration.
+    pub fn field_byte_order(&self, field: &str) -> ByteOrder {
+        self.layout_descriptor.fields.get(field)
+            .and_then(|options| options.byte_order)
+            .unwrap_or(ByteOrder::Host)
+    }
+
+    /// Resolve the exact layout selected for an inline record member.
+    pub fn nested_layout_hash(&self, field: &str) -> Option<&str> {
+        self.layout_descriptor.fields.get(field)?.layout_hash.as_deref()
+    }
+
+    pub fn type_hash(&self) -> Result<String> {
+        exact_hash("llmlang-structure-type/v3", &json!([self.layout_hash]))
+    }
+}
+
+fn exact_hash(domain: &str, value: &Value) -> Result<String> {
+    let mut material = Vec::new();
+    super::record::canonical_json(value, &mut material)?;
+    let mut digest = Sha256::new();
+    digest.update(domain);
+    digest.update(b"\0");
+    digest.update(material);
+    Ok(format!("{:x}", digest.finalize()))
+}
+
+/// Derive a declaration row whose logical identity is independent of layouts.
+pub fn exact_declaration_row(
+    declaration: &Declaration,
+    mut identity_of: impl FnMut(&str) -> Result<String>,
+) -> Result<Value> {
+    let shape = declaration
+        .record_members()?
+        .into_iter()
+        .map(|member| {
+            Ok(match member {
+                MemberType::Scalar(kind) => json!(kind),
+                MemberType::Structure { struct_impl_hash } => {
+                    json!({"identity_hash": identity_of(&struct_impl_hash)?})
+                }
+                MemberType::Constant { constant_hash } => json!({"constant_hash": constant_hash}),
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let identity_hash = exact_hash("llmlang-structure-shape/v2", &json!(["struct", shape]))?;
+    let canonical_declaration = serde_json::to_value(declaration)?;
+    let struct_impl_hash = exact_hash(
+        "llmlang-structure-declaration/v2",
+        &json!([canonical_declaration]),
+    )?;
+    let mut row = json!({"struct_impl_hash": struct_impl_hash, "identity_hash": identity_hash,
+        "canonical_declaration": canonical_declaration});
+    if let Some(contract) = &declaration.contract_hash {
+        row["contract_hash"] = json!(contract);
+    }
+    Ok(row)
+}
+
+/// Validate the structural rows in a decoded exact-layout dependency graph.
+///
+/// The caller supplies the linked tables, including pinned declarations,
+/// contracts, constants and versions. Independent layouts of a declaration
+/// may coexist here. Apply the one-layout rule to the selected build roots.
+pub fn admit_exact_structure_rows(tables: &Tables) -> Result<BTreeMap<String, ExactLayout>> {
+    let table = |name| {
+        tables
+            .get(name)
+            .ok_or_else(|| invalid(format!("missing table {name}")))
+    };
+    let declarations = table("structures")?
+        .iter()
+        .map(|(hash, row)| {
+            let declaration: Declaration =
+                serde_json::from_value(row["canonical_declaration"].clone())?;
+            Ok((hash.as_str(), declaration))
+        })
+        .collect::<Result<BTreeMap<_, _>>>()?;
+    let contracts = table("contracts")?;
+    let constants = table("constants")?;
+    let declaration_dependencies = declarations
+        .iter()
+        .map(|(&hash, declaration)| (hash, declaration.dependencies().collect()))
+        .collect();
+    resolve_rows(
+        declaration_dependencies,
+        "structure declaration",
+        |hash, identities: &BTreeMap<String, String>| {
+            let declaration = &declarations[hash];
+            let resolve = |pin: &str| Ok(declarations[pin].clone());
+            declaration.check_copy_policy(resolve, |pin| {
+                let constant = constants
+                    .get(pin)
+                    .ok_or_else(|| invalid(format!("missing enum constant pin {pin}")))?;
+                Ok(serde_json::from_value(
+                    constant["canonical_declaration"].clone(),
+                )?)
+            })?;
+            declaration.check_inherited_field_names(resolve)?;
+            if let Some(contract) = &declaration.contract_hash {
+                if !contracts.contains_key(contract) {
+                    return Err(invalid(format!(
+                        "missing structure contract pin {contract}"
+                    )));
+                }
+            }
+            let expected = exact_declaration_row(declaration, |pin| Ok(identities[pin].clone()))?;
+            if expected["struct_impl_hash"] != hash || tables["structures"][hash] != expected {
+                return Err(invalid(format!(
+                    "exact structure declaration identity mismatch {hash}"
+                )));
+            }
+            Ok(expected["identity_hash"]
+                .as_str()
+                .expect("computed shape identity")
+                .to_owned())
+        },
+    )?;
+
+    let layout_rows = table("structure_layouts")?;
+    let options = layout_rows
+        .iter()
+        .map(|(hash, row)| {
+            let fields = row["layout_descriptor"]
+                .get("fields")
+                .cloned()
+                .unwrap_or_else(|| json!({}));
+            Ok((
+                hash.as_str(),
+                serde_json::from_value::<FieldLayouts>(fields)?,
+            ))
+        })
+        .collect::<Result<BTreeMap<_, _>>>()?;
+    let layout_dependencies = options
+        .iter()
+        .map(|(&hash, fields)| {
+            let dependencies = fields
+                .0
+                .values()
+                .filter_map(|field| field.layout_hash.as_deref());
+            (hash, dependencies.collect())
+        })
+        .collect();
+    let layouts = resolve_rows(layout_dependencies, "structure layout", |hash, layouts| {
+        let row = &layout_rows[hash];
+        let struct_impl_hash = row["struct_impl_hash"]
+            .as_str()
+            .ok_or_else(|| invalid("missing exact structure declaration pin"))?;
+        let declaration = declarations.get(struct_impl_hash).ok_or_else(|| {
+            invalid(format!(
+                "missing exact structure declaration {struct_impl_hash}"
+            ))
+        })?;
+        let layout = ExactLayout::derive_record(
+            struct_impl_hash,
+            declaration,
+            serde_json::from_value(row["target_abi_profile"].clone())?,
+            options[hash].clone(),
+            |pin| layouts.get(pin),
+        )?;
+        if layout.layout_hash != hash || serde_json::to_value(&layout)? != *row {
+            return Err(invalid(format!(
+                "exact structure layout identity or geometry mismatch {hash}"
+            )));
+        }
+        Ok(layout)
+    })?;
+
+    let mut types = BTreeMap::new();
+    for (hash, row) in table("structure_types")? {
+        let pin = row["layout_hash"]
+            .as_str()
+            .ok_or_else(|| invalid("missing exact type layout pin"))?;
+        let layout = layouts
+            .get(pin)
+            .ok_or_else(|| invalid(format!("missing exact type layout {pin}")))?;
+        if layout.type_hash()? != *hash || *row != json!({"type_hash": hash, "layout_hash": pin}) {
+            return Err(invalid(format!(
+                "exact structure type identity mismatch {hash}"
+            )));
+        }
+        types.insert(hash.as_str(), layout);
+    }
+    let versions = table("versions")?;
+    for (key, row) in table("structure_bindings")? {
+        let version_hash = row["version_hash"]
+            .as_str()
+            .ok_or_else(|| invalid("missing structure binding version"))?;
+        let name = row["structure_name"]
+            .as_str()
+            .ok_or_else(|| invalid("missing structure binding name"))?;
+        let type_hash = row["type_hash"]
+            .as_str()
+            .ok_or_else(|| invalid("missing structure binding type"))?;
+        let layout = types
+            .get(type_hash)
+            .ok_or_else(|| invalid(format!("missing exact bound type {type_hash}")))?;
+        let target_abi_profile: TargetAbiProfile =
+            serde_json::from_value(row["target_abi_profile"].clone())?;
+        if !versions.contains_key(version_hash)
+            || declarations[layout.struct_impl_hash.as_str()].name != name
+            || layout.target_abi_profile != target_abi_profile
+            || *key != target_abi_profile.binding_key(version_hash, name)?
+            || *row
+                != json!({"version_hash": version_hash, "structure_name": name,
+                "target_abi_profile": target_abi_profile, "type_hash": type_hash})
+        {
+            return Err(invalid(format!("exact structure binding mismatch {key}")));
+        }
+    }
+    Ok(layouts)
+}
+
+fn resolve_rows<T>(
+    dependencies: BTreeMap<&str, BTreeSet<&str>>,
+    kind: &str,
+    mut admit: impl FnMut(&str, &BTreeMap<String, T>) -> Result<T>,
+) -> Result<BTreeMap<String, T>> {
+    let mut dependents = BTreeMap::<&str, Vec<&str>>::new();
+    let mut remaining = BTreeMap::new();
+    let mut ready = BTreeSet::new();
+    for (&hash, pins) in &dependencies {
+        remaining.insert(hash, pins.len());
+        if pins.is_empty() {
+            ready.insert(hash);
+        }
+        for &pin in pins {
+            if !dependencies.contains_key(pin) {
+                return Err(invalid(format!(
+                    "{kind} {hash} references missing {kind} {pin}"
+                )));
+            }
+            dependents.entry(pin).or_default().push(hash);
+        }
+    }
+    let mut resolved = BTreeMap::new();
+    while let Some(hash) = ready.pop_first() {
+        resolved.insert(hash.to_owned(), admit(hash, &resolved)?);
+        for &dependent in dependents.get(hash).into_iter().flatten() {
+            let count = remaining.get_mut(dependent).expect("known row");
+            *count -= 1;
+            if *count == 0 {
+                ready.insert(dependent);
+            }
+        }
+    }
+    if resolved.len() != dependencies.len() {
+        return Err(invalid(format!("cyclic exact {kind} graph")));
+    }
+    Ok(resolved)
+}
+
+/// Check layouts selected by exact roots in a resolved build.
+///
+/// Each root carries the dependency path that selected it. The caller collects
+/// function and call-edge roots. This function walks pinned inline layouts and
+/// does not inspect unselected catalog rows.
+pub fn check_layout_closure<'a>(
+    roots: impl IntoIterator<Item = (&'a str, String)>,
+    resolve: impl Fn(&str) -> Option<&'a ExactLayout>,
+) -> Result<()> {
+    let mut pending: Vec<_> = roots.into_iter().collect();
+    let mut seen = BTreeSet::new();
+    let mut selected = BTreeMap::new();
+    while let Some((hash, path)) = pending.pop() {
+        if !seen.insert(hash) {
+            continue;
+        }
+        let layout = resolve(hash)
+            .filter(|layout| layout.layout_hash == hash)
+            .ok_or_else(|| invalid(format!("missing exact layout {hash} selected by {path}")))?;
+        let key = (layout.struct_impl_hash.as_str(), &layout.target_abi_profile);
+        if let Some((prior, prior_path)) = selected.insert(key, (hash, path.clone())) {
+            return Err(invalid(format!(
+                "conflicting layouts for declaration {} and ABI {} v{}: {prior} via {prior_path}, {hash} via {path}",
+                key.0, key.1.abi, key.1.version,
+            )));
+        }
+        for (field, options) in &layout.layout_descriptor.fields {
+            if let Some(nested) = &options.layout_hash {
+                pending.push((nested, format!("{path} -> {field}")));
+            }
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::structure::{CopyPolicy, Field, Parent};
+
+    const INNER: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const OUTER: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const OTHER: &str = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+
+    fn profile() -> TargetAbiProfile {
+        TargetAbiProfile {
+            abi: LINUX_X86_64_C_ABI.into(),
+            version: 1,
+        }
+    }
+
+    fn scalar(name: &str, kind: &str) -> Field {
+        Field {
+            name: name.into(),
+            kind: MemberType::Scalar(kind.into()),
+        }
+    }
+
+    fn declaration(name: &str, fields: Vec<Field>) -> Declaration {
+        Declaration {
+            name: format!("example.{name}"),
+            fields,
+            parents: Vec::new(),
+            copy_policy: CopyPolicy::Copyable,
+            contract_hash: None,
+            cleanup: None,
+            resource: None,
+            variants: None,
+        }
+    }
+
+    fn options(source: &str) -> FieldLayouts {
+        serde_json::from_str(source).unwrap()
+    }
+
+    #[test]
+    fn exact_layout_normalizes_host_and_retains_fixed_orders() {
+        let record = declaration(
+            "Socket",
+            vec![
+                scalar("flag", "U8"),
+                scalar("port", "U16"),
+                scalar("id", "U32"),
+            ],
+        );
+        let layout = |source| {
+            ExactLayout::derive_record(INNER, &record, profile(), options(source), |_| None)
+                .unwrap()
+        };
+
+        let host = layout("{}");
+        assert_eq!(
+            host,
+            layout(r#"{"flag":{},"id":{},"port":{"byte_order":"host"}}"#)
+        );
+        assert_eq!(host.geometry().field_offsets, [0, 2, 4]);
+        assert_eq!(host.geometry().size, 8);
+        assert_eq!(host.geometry().alignment, 4);
+        assert_eq!(host.geometry().internal_padding[0].offset, 1);
+        assert_eq!(host.geometry().internal_padding[0].size, 1);
+
+        let network = layout(r#"{"port":{"byte_order":"net"},"id":{"byte_order":"le"}}"#);
+        assert_eq!(
+            network,
+            layout(r#"{"id":{"byte_order":"le"},"port":{"byte_order":"net"}}"#)
+        );
+        let big = layout(r#"{"port":{"byte_order":"be"},"id":{"byte_order":"le"}}"#);
+        assert_eq!(network.geometry(), big.geometry());
+        assert_ne!(network.layout_hash(), big.layout_hash());
+        assert_ne!(network.type_hash().unwrap(), big.type_hash().unwrap());
+        assert_ne!(network.type_hash().unwrap(), host.type_hash().unwrap());
+    }
+
+    #[test]
+    fn exact_layout_rejects_bad_options_before_normalization() {
+        for source in [
+            r#"{"port":{},"port":{}}"#,
+            r#"{"port":{"byte_order":"host","byte_order":"le"}}"#,
+            r#"{"port":{"endianness":"be"}}"#,
+            r#"{"port":{"byte_order":null}}"#,
+        ] {
+            assert!(
+                serde_json::from_str::<FieldLayouts>(source).is_err(),
+                "{source}"
+            );
+        }
+
+        let record = declaration("Socket", vec![scalar("flag", "U8"), scalar("port", "U16")]);
+        let check = |source| {
+            ExactLayout::derive_record(INNER, &record, profile(), options(source), |_| None)
+        };
+        for (source, message) in [
+            (r#"{"unknown":{}}"#, "unknown structure layout field"),
+            (
+                r#"{"flag":{"byte_order":"host"}}"#,
+                "does not support a byte order",
+            ),
+            (
+                r#"{"port":{"layout_hash":"none"}}"#,
+                "cannot select a nested layout",
+            ),
+        ] {
+            let error = check(source).unwrap_err();
+            assert!(error.to_string().contains(message), "{error}");
+        }
+    }
+
+    #[test]
+    fn exact_closure_reports_nested_conflict_and_ignores_catalog_rows() {
+        let inner = declaration("Inner", vec![scalar("value", "U16")]);
+        let first =
+            ExactLayout::derive_record(INNER, &inner, profile(), options("{}"), |_| None).unwrap();
+        let second = ExactLayout::derive_record(
+            INNER,
+            &inner,
+            profile(),
+            options(r#"{"value":{"byte_order":"net"}}"#),
+            |_| None,
+        )
+        .unwrap();
+        let mut outer = declaration("Outer", vec![scalar("suffix", "U8")]);
+        outer.parents.push(Parent {
+            name: "parent".into(),
+            struct_impl_hash: INNER.into(),
+        });
+        let derive_outer = |selected: &ExactLayout| {
+            let nested =
+                serde_json::from_value(json!({"parent": {"layout_hash": selected.layout_hash()}}))
+                    .unwrap();
+            ExactLayout::derive_record(OUTER, &outer, profile(), nested, |_| Some(selected))
+        };
+        let through_first = derive_outer(&first).unwrap();
+        let through_second = derive_outer(&second).unwrap();
+        assert_eq!(through_first.geometry().field_offsets, [0, 2]);
+        assert_eq!(through_first.geometry(), through_second.geometry());
+        assert_ne!(
+            through_first.type_hash().unwrap(),
+            through_second.type_hash().unwrap()
+        );
+
+        let unrelated =
+            ExactLayout::derive_record(OTHER, &inner, profile(), options("{}"), |_| None).unwrap();
+        assert!(derive_outer(&unrelated)
+            .unwrap_err()
+            .to_string()
+            .contains("does not match declaration"));
+        assert!(
+            ExactLayout::derive_record(OUTER, &outer, profile(), options("{}"), |_| None)
+                .unwrap_err()
+                .to_string()
+                .contains("requires an exact nested layout")
+        );
+
+        let layouts = [&first, &second, &through_first, &through_second, &unrelated];
+        let resolve = |hash: &str| {
+            layouts
+                .iter()
+                .copied()
+                .find(|row| row.layout_hash() == hash)
+        };
+        check_layout_closure(
+            [
+                (first.layout_hash(), "entry -> direct".into()),
+                (
+                    through_first.layout_hash(),
+                    "entry -> facade -> provider".into(),
+                ),
+            ],
+            resolve,
+        )
+        .unwrap();
+        check_layout_closure([(through_second.layout_hash(), "entry".into())], resolve).unwrap();
+
+        let error = check_layout_closure(
+            [
+                (first.layout_hash(), "entry -> direct".into()),
+                (
+                    through_second.layout_hash(),
+                    "entry -> facade -> provider".into(),
+                ),
+            ],
+            resolve,
+        )
+        .unwrap_err()
+        .to_string();
+        for expected in [
+            first.layout_hash(),
+            second.layout_hash(),
+            "entry -> direct",
+            "entry -> facade -> provider -> parent",
+        ] {
+            assert!(error.contains(expected), "{error}");
+        }
+    }
+}

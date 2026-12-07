@@ -350,6 +350,45 @@ unknown result blocks commit. Runtime compatibility is recorded as
 deferred, and disabled compatibility is recorded as disabled. Each
 individual rule remains due wherever it applies.
 
+### Exact structure layouts
+
+Edition `2.5.9.1.1` uses the v16 repository profile for structural
+packages. Use the existing `put_structure` operation to declare the
+logical record. Then use `put_structure_layout` with its exact
+`structure` reference and `target_abi_profile` set to
+`{"abi":"linux-x86_64-sysv","version":1}`. For example, the
+`fields` array can contain `{"name":"port","options":[{"byte_order":"net"}]}`.
+For an inline component, its option is
+`{"layout_hash":{"local":"component_layout"}}`. Omitting scalar
+options uses host order. The server checks unique field and option names
+and computes the geometry and canonical layout hash.
+
+`put_structure_type` takes the exact `layout` reference.
+`bind_structure_type` selects that type with `chosen_type`, the qualified
+record `name`, and the same `target_abi_profile`. Supply `expected_type`
+as null for an initial selection or the prior exact type hash when
+changing the selection. A local reference can refer to an operation
+later in the same change set. Verification and commit admit the graph
+and publish its typed rows. Reopening an imported workspace shows the
+selected type in `structure_bindings`.
+
+In the Linux x86-64 System V native profile, use
+`Structure<package.Record>` in a target-specific signature and
+`record::package::Record` for source construction. The server pins
+the selected type in both places. The checked leaf profile supports
+copyable records, fixed-width integer and Boolean values, named
+construction, nested reads and scalar stores through an exclusive
+record parameter. It rejects ordinary field references, type
+mismatches, and functions requiring state, cleanup or callable
+proofs. On export, a record borrow uses a C pointer and retains
+the selected layout. Valid C calls must supply live, correctly owned
+storage for the duration of a borrow.
+
+Verification and native lowering check selected layouts and their
+inline dependencies for conflicts. The native MCP fixture rebuilds an
+imported package at O0 and O3 and compares its network-order record
+bytes with an independently compiled C client.
+
 ### Qualified structure operations
 
 In edition `2.5.8.1.1`, publish a method as an interface named
@@ -912,6 +951,37 @@ The fixture also checks cancellation before body entry, cancellation by
 a sibling after a yield, a parked frame, repeated requests and a normal
 return during cancellation. Scoped join handles and suspending cleanup
 remain pending.
+
+The [serialized execution fixture](tests/serialized_executor_target.py)
+drives the pair from an ordinary LLMLang entry point. It records
+disjoint authored execution intervals, a peer run while a sleeper is
+pending, and either the sleeper's resumption or cleanup after
+cancellation. Each task checks the driver's Linux thread ID through
+`syscalls::gettid`.
+
+### Local semaphores
+
+Publish the hosted builtin with `--host-threads --local-condition`, then
+pass the reported version to `local_semaphore_package.py --builtin-version`.
+Pin the resulting `local_semaphore` package in the consumer.
+
+`local_semaphore::new(initial)` takes a `U32` permit count and returns a
+condition handle for tasks on one local executor. Use the semaphore
+operations for all accesses to that handle. `acquire` waits for a permit
+and takes it under the condition's lock. `try_acquire` checks the same
+count without waiting for a permit. Both return `false` on a closed handle.
+After a successful acquisition, the caller owns the permit and releases it
+when its work settles.
+`release` adds one permit and wakes one waiter. It returns `false` on a
+closed handle or at the `U32` limit. `close` discards available permits and
+wakes pending acquirers. Only the first close returns `true`.
+
+The [MCP fixture](tests/local_semaphore_target.py) cancels a registered
+waiter before and after notification. A competing task takes the only
+published permit after cancellation cleanup. In the control without
+cancellation, the original waiter takes the permit. A native build
+refuses moving a computation that borrows a local semaphore to another
+worker.
 
 ### Pinned stackful tasks
 
