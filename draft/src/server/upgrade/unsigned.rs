@@ -520,6 +520,7 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
             let body = row["canonical_body"].as_str()?;
             (crate::bitcast::legacy_wrapper(body)
                 || super::f80_copysign::raw_wrapper(id, body)
+                || super::f80_widenings::raw_wrapper(id, body)
                 || known.iter().any(|(wrapper, source)| id.as_str() == *wrapper && body == *source))
                 .then(|| id.clone())
         })

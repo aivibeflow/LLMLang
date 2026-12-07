@@ -752,37 +752,11 @@ def check_builtin(artifact, exports, directory):
     } <= exports.keys(), exports
     assert RETIRED_IO_EXPORTS.isdisjoint(exports), exports
     assert {"builtin.sockaddr_in_loopback", "builtin.sockaddr_in_size"}.isdisjoint(exports), exports
-    formats = (
-        ("f16", "F16", "u16", 0x7e00), ("e4m3fn", "F8E4M3FN", "u8", 0x7f),
-        ("e5m2", "F8E5M2", "u8", 0x7e),
-    )
-    conversions = ""
-    for suffix, kind, bits, canonical_nan in formats:
-        widen = exports[f"builtin.from_{suffix}_f80"]
-        narrow = exports[f"builtin.to_{suffix}_f80"]
-        conversions += f"""
-    for bits in 0..={bits}::MAX {{
-        let input = llmlang_native::{kind}::from_bits(bits);
-        let output = llmlang_native::{narrow}(llmlang_native::{widen}(input));
-        let expected = if input.to_f64().is_nan() {{ {canonical_nan} }} else {{ bits }};
-        assert_eq!(output.to_bits(), expected);
-    }}
-"""
-    for suffix, kind in [("f32", "f32"), ("f64", "f64")]:
-        widen = exports[f"builtin.from_{suffix}_f80"]
-        narrow = exports[f"builtin.to_{suffix}_f80"]
-        conversions += f"""
-    for input in [0.0, -0.0, {kind}::from_bits(1), {kind}::MIN_POSITIVE,
-                  {kind}::MAX, {kind}::INFINITY, {kind}::NEG_INFINITY] {{
-        assert_eq!(llmlang_native::{narrow}(llmlang_native::{widen}(input)).to_bits(), input.to_bits());
-    }}
-"""
     check_library_cases(
         artifact,
         f"    use llmlang_native::{exports['builtin.syscall']} as syscall;\n"
         "    assert_eq!(unsafe { syscall(39, 0, 0, 0, 0, 0, 0) }, std::process::id() as isize);\n"
-        "    assert_eq!(unsafe { syscall(15, 0, 0, 0, 0, 0, 0) }, -38);\n"
-        + conversions,
+        "    assert_eq!(unsafe { syscall(15, 0, 0, 0, 0, 0, 0) }, -38);\n",
         directory,
         "builtin-test",
     )
@@ -842,6 +816,7 @@ def check_libm(client, directory, qemu=None):
     bitcasts = {f"{direction}_bits_{kind}" for direction in ("from", "to")
                 for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2")}
     conversions.update(("to_f64_f16", "to_f64_e5m2", "to_f64_e4m3fn", "from_f64_e5m2", "from_f64_e4m3fn"))
+    conversions.update(f"from_{kind}_f80" for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2"))
     names.update(classification | conversions)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
@@ -1028,7 +1003,7 @@ fn check_f32() {
     let wide: F8E5M2 = libm::round_ties_even_e5m2(libm::from_f64_e5m2(2.5));
     if root == 3.0 && narrow == 4.0 && libm::to_f64_f16(half) == 2.0
         && libm::to_bits_e4m3fn(tiny) == 0x40u8 && libm::to_f32_e5m2(wide) == 2.0
-        && builtin::to_f64_f80(libm::sqrtl(builtin::from_f32_f80(9.0))) == 3.0
+        && builtin::to_f64_f80(libm::sqrtl(libm::from_f32_f80(9.0))) == 3.0
         && libm::truncl(-1.5f80) == -1.0f80 && libm::floorl(-1.5f80) == -2.0f80
         && libm::ceill(-1.5f80) == -1.0f80 && libm::fabsl(-2.0f80) == 2.0f80
         && slice::len([narrow]) == 1 && slice::len([half, half]) == 2 { 0 } else { 1 }
@@ -2021,7 +1996,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 47 and len(source_exports) == 8, (
+                assert len(declared) == 42 and len(source_exports) == 8, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

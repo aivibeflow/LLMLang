@@ -709,7 +709,7 @@ exactly when the exponent is zero. A mismatch produces the positive
 canonical quiet NaN. These operations specify numeric words independent
 of native byte or C record layout.
 
-Use `builtin::from_f64_f80(x)` to widen or `builtin::to_f64_f80(x)`
+Use `libm::from_f64_f80(x)` to widen or `builtin::to_f64_f80(x)`
 to round to `F64`. The same naming pattern works for `f32`, `f16`,
 `e4m3fn`, and `e5m2`. Narrowing rounds once in the destination format.
 The math package exposes `F80` operations such as `libm::sqrt_f80(x)`

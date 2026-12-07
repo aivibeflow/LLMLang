@@ -1,11 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.6.24` is an SPG library for LLMLang `2.5.8.1.1`.
-Import [`builtin` version `0.4.24`](../builtin/README.md) first.
+`libm` version `0.6.25` is an SPG library for LLMLang `2.5.8.1.1`.
+Import [`builtin` version `0.4.25`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.6.24`. In an MCP Change Set, pass the imported package
+release `0.6.25`. In an MCP Change Set, pass the imported package
 version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -52,7 +52,9 @@ at extended precision, and its sign operations preserve all other bits.
 Use `libm::copysign_f80(magnitude, sign)` or its alias `libm::copysignl`
 to copy the sign of any canonical F80 encoding, including signed zeros
 and NaNs. Both names share a verified LLMLang body.
-Use the `builtin` interfaces for explicit conversions, such as
+For floating-point inputs, the `libm::from_<format>_f80` functions widen
+`f64`, `f32`, `f16`, `e4m3fn`, and `e5m2` to `F80` in verified LLMLang.
+Use the `builtin` interfaces to narrow, such as
 `builtin::to_f64_f80(libm::sqrtl(9.0f80))`.
 
 These names are under the `libm` namespace. Each alias shares the

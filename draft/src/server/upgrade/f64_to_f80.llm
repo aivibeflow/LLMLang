@@ -1,0 +1,55 @@
+{
+    let source = bitcast::<F64, U64>(value);
+    let absolute = source & 0x7fff_ffff_ffff_ffffu64;
+    let sign = if source == absolute { 0u16 } else { 0x8000u16 };
+    if absolute > 0x7ff0_0000_0000_0000u64 {
+        f80::from_words(0x7fffu16, 0xc000_0000_0000_0000u64)
+    } else if absolute == 0x7ff0_0000_0000_0000u64 {
+        f80::from_words(sign | 0x7fffu16, 0x8000_0000_0000_0000u64)
+    } else if absolute == 0u64 {
+        f80::from_words(sign, 0u64)
+    } else if absolute >= 0x0010_0000_0000_0000u64 {
+        // The bias difference is 15360, a multiple of 1024.
+        let bias = if absolute < 0x4000_0000_0000_0000u64 { 0x3c00u16 } else { 0x4000u16 };
+        let exponent = (if absolute & 0x0010_0000_0000_0000u64 != 0u64 { 1u16 } else { 0u16 })
+                     | (if absolute & 0x0020_0000_0000_0000u64 != 0u64 { 2u16 } else { 0u16 })
+                     | (if absolute & 0x0040_0000_0000_0000u64 != 0u64 { 4u16 } else { 0u16 })
+                     | (if absolute & 0x0080_0000_0000_0000u64 != 0u64 { 8u16 } else { 0u16 })
+                     | (if absolute & 0x0100_0000_0000_0000u64 != 0u64 { 16u16 } else { 0u16 })
+                     | (if absolute & 0x0200_0000_0000_0000u64 != 0u64 { 32u16 } else { 0u16 })
+                     | (if absolute & 0x0400_0000_0000_0000u64 != 0u64 { 64u16 } else { 0u16 })
+                     | (if absolute & 0x0800_0000_0000_0000u64 != 0u64 { 128u16 } else { 0u16 })
+                     | (if absolute & 0x1000_0000_0000_0000u64 != 0u64 { 256u16 } else { 0u16 })
+                     | (if absolute & 0x2000_0000_0000_0000u64 != 0u64 { 512u16 } else { 0u16 });
+        let fraction = (absolute & 0x000f_ffff_ffff_ffffu64) << 11u32;
+        f80::from_words(sign | bias | exponent, 0x8000_0000_0000_0000u64 | fraction)
+    } else {
+        // Bring the leading one of the source subnormal into the explicit integer bit.
+        let mantissa = absolute << 12u32;
+        let shift32 = mantissa & 0xffff_ffff_0000_0000u64 == 0u64;
+        let mantissa = if shift32 { mantissa << 32u32 } else { mantissa };
+        let shift16 = mantissa & 0xffff_0000_0000_0000u64 == 0u64;
+        let mantissa = if shift16 { mantissa << 16u32 } else { mantissa };
+        let shift8 = mantissa & 0xff00_0000_0000_0000u64 == 0u64;
+        let mantissa = if shift8 { mantissa << 8u32 } else { mantissa };
+        let shift4 = mantissa & 0xf000_0000_0000_0000u64 == 0u64;
+        let mantissa = if shift4 { mantissa << 4u32 } else { mantissa };
+        let shift2 = mantissa & 0xc000_0000_0000_0000u64 == 0u64;
+        let mantissa = if shift2 { mantissa << 2u32 } else { mantissa };
+        let shift1 = mantissa & 0x8000_0000_0000_0000u64 == 0u64;
+        let mantissa = if shift1 { mantissa << 1u32 } else { mantissa };
+        let shift = (if shift32 { 32u16 } else { 0u16 }) | (if shift16 { 16u16 } else { 0u16 })
+                  | (if shift8 { 8u16 } else { 0u16 }) | (if shift4 { 4u16 } else { 0u16 })
+                  | (if shift2 { 2u16 } else { 0u16 }) | (if shift1 { 1u16 } else { 0u16 });
+        // The exponent is 15360 - shift. For a nonzero shift below 64,
+        // subtract one and then take its six-bit complement.
+        let exponent = if shift == 0u16 {
+            0x3c00u16
+        } else {
+            let borrow = if shift1 { 1u16 } else if shift2 { 3u16 } else if shift4 { 7u16 }
+                         else if shift8 { 15u16 } else if shift16 { 31u16 } else { 63u16 };
+            0x3bc0u16 | (shift ^ borrow ^ 63u16)
+        };
+        f80::from_words(sign | exponent, mantissa)
+    }
+}

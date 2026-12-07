@@ -3,6 +3,7 @@
 use super::*;
 
 mod f80_copysign;
+mod f80_widenings;
 mod unsigned;
 
 const ARCHIVED_SYSCALL_COPY: &str = include_str!("upgrade/syscall_copy.llm");
