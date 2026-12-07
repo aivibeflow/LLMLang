@@ -269,10 +269,6 @@ impl Formula {
         symbol
     }
 
-    pub fn assertions(&self, terms: impl IntoIterator<Item = Symbol>) -> String {
-        self.render_assertions(&BTreeMap::new(), terms)
-    }
-
     pub fn specialize_assertions(&self, terms: impl IntoIterator<Item = Symbol>) -> String {
         let terms: Vec<_> = terms.into_iter().collect();
         let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();
