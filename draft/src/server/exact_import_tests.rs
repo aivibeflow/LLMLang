@@ -1,0 +1,195 @@
+use super::*;
+use super::tests::private_state_directory;
+
+const CATALOG: &str = "layout_archive";
+const NETWORK: &str = "layout_network";
+const HOST: &str = "layout_host";
+const CONSUMER: &str = "layout_consumer";
+const MISSING_PIN: &str = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+fn publish(server: &mut Server, name: &str, mut operations: Vec<Value>) -> (Value, Value) {
+    let workspace = server.call("create_package", json!({
+        "name": name, "language_version": llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION,
+    })).unwrap();
+    let mut setup = vec![
+        json!({"op": "set_version", "version": "1", "expected_version": null}),
+        json!({"op": "put_contract", "id": "plain", "rules": []}),
+    ];
+    setup.append(&mut operations);
+    let authored = server.call("apply_change_set", json!({
+        "workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"],
+        "idempotency_key": "fixture", "operations": setup,
+    })).unwrap();
+    let scope = json!({"workspace_id": workspace["workspace_id"], "expected_revision": authored["revision"]});
+    let verified = server.call("verify_workspace", scope.clone()).unwrap();
+    assert_eq!(verified["report"]["ok"], true, "{verified}");
+    (server.call("commit_workspace", scope).unwrap(), authored["identities"].clone())
+}
+
+fn pin_dependency(name: &str) -> Value {
+    json!({"op": "pin_dependency", "name": name, "version": "1", "expected_version": null})
+}
+
+fn exported(owner: &str, name: &str, signature: &str, body: &str) -> [Value; 4] {
+    let interface = format!("{name}_api");
+    [
+        json!({"op": "put_function", "id": name, "signature": signature, "canonical_body": body,
+               "provided_contract": {"local": "plain"}, "arch": "x86_64", "os": "linux"}),
+        json!({"op": "put_interface", "id": interface, "name": format!("{owner}.{name}"),
+               "public_contract": {"local": "plain"}}),
+        json!({"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
+               "expected_implementation": null, "arch": "x86_64", "os": "linux"}),
+        json!({"op": "put_export", "interface": {"local": interface},
+               "declaration": {"abi": llmlang_spg::LINUX_X86_64_C_ABI, "symbol": format!("llmlang_c_{owner}_{name}")}}),
+    ]
+}
+
+fn replace_function(program: &mut Program, implementation: &str, source: Value, signature: Value) {
+    let mut package = program.package();
+    let mut row = package.tables.get_mut("functions").unwrap().remove(implementation).unwrap();
+    let contract = row["provided_contract_hash"].as_str().unwrap();
+    let identity = changes::function_identity(&signature, &source, contract, native::LINUX_X86_64).unwrap();
+    row["function_signature_hash"] = json!(package.stage_function_signature(&signature).unwrap());
+    row["impl_hash"] = json!(identity);
+    row["canonical_body"] = source;
+    package.tables.get_mut("functions").unwrap().insert(identity.clone(), row);
+    for binding in package.tables.get_mut("bindings").unwrap().values_mut() {
+        if binding["impl_hash"] == implementation {
+            binding["impl_hash"] = json!(identity);
+        }
+    }
+    let version = changes::version_identity("1").unwrap();
+    let binding = changes::binding_identity(&package, &version).unwrap();
+    package.tables.get_mut("versions").unwrap().get_mut(&version).unwrap()["binding_hash"] = json!(binding);
+    for table in ["verification_obligations", "verification_runs"] {
+        package.tables.get_mut(table).unwrap().clear();
+    }
+    program.tables = package.tables;
+}
+
+fn signature(program: &Program, implementation: &str) -> Value {
+    program.package().function_signature(&program.tables["functions"][implementation]).unwrap().typed
+}
+
+fn direct_call(ids: &Value, name: &str) -> String {
+    format!("{{ call({}, {}) }}", ids[name], ids["plain"])
+}
+
+fn archive_bytes(path: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    fs::read_dir(path).unwrap().map(|entry| {
+        let entry = entry.unwrap();
+        (PathBuf::from(entry.file_name()), fs::read(entry.path()).unwrap())
+    }).collect()
+}
+
+fn import_dependencies(server: &mut Server, packages: &[Value]) {
+    for committed in packages {
+        let path = Path::new(committed["package_path"].as_str().unwrap());
+        let before = archive_bytes(path);
+        let imported = server.call("import_package", json!({"path": path})).unwrap();
+        assert_eq!(imported["snapshot_id"], committed["snapshot_id"]);
+        assert_eq!(archive_bytes(path), before);
+    }
+}
+
+#[test]
+fn exact_import_rechecks_rebuilt_source_and_transitive_layout_pins() {
+    let source = private_state_directory();
+    let mut author = Server::open(source.path()).unwrap();
+    let target = json!({"abi": llmlang_spg::LINUX_X86_64_C_ABI, "version": 1});
+    let (catalog, types) = publish(&mut author, CATALOG, vec![
+        json!({"op": "put_structure", "id": "header", "name": format!("{CATALOG}.Header"), "parents": [],
+               "copy_policy": "copyable", "fields": [{"name": "port", "type": "U16"}]}),
+        json!({"op": "put_structure_layout", "id": "net", "structure": {"local": "header"},
+               "target_abi_profile": target, "fields": [{"name": "port", "options": [{"byte_order": "net"}]}]}),
+        json!({"op": "put_structure_layout", "id": "host", "structure": {"local": "header"},
+               "target_abi_profile": target, "fields": []}),
+        json!({"op": "put_structure_type", "id": "wire_type", "layout": {"local": "net"}}),
+        json!({"op": "put_structure_type", "id": "host_type", "layout": {"local": "host"}}),
+        json!({"op": "bind_structure_type", "name": format!("{CATALOG}.Header"), "target_abi_profile": target,
+               "chosen_type": {"local": "wire_type"}, "expected_type": null}),
+    ]);
+    let provider = |author: &mut Server, name, type_name, port| {
+        let pin = types[type_name].as_str().unwrap();
+        let body = format!("{{ let header = Record_{pin} {{ port: {port}u16 }}; header.port }}");
+        let mut operations = vec![pin_dependency(CATALOG)];
+        operations.extend(exported(name, "read", "() -> U16", &body));
+        publish(author, name, operations)
+    };
+    let (network, network_ids) = provider(&mut author, NETWORK, "wire_type", 4660);
+    let (host, host_ids) = provider(&mut author, HOST, "host_type", 22136);
+    let mut operations = vec![pin_dependency(CATALOG), pin_dependency(NETWORK), pin_dependency(HOST)];
+    operations.extend(exported(CONSUMER, "read_wire", "() -> U16", &direct_call(&network_ids, "read")));
+    operations.extend(exported(CONSUMER, "make_wire", &format!("() -> Structure<{CATALOG}.Header>"),
+        &format!("{{ record::{CATALOG}::Header {{ port: 42u16 }} }}")));
+    let (control, ids) = publish(&mut author, CONSUMER, operations);
+    let original = &author.state.snapshots[control["snapshot_id"].as_str().unwrap()];
+    let make = ids["make_wire"].as_str().unwrap();
+    let read = ids["read_wire"].as_str().unwrap();
+    let dependencies = [catalog, network, host];
+
+    let fresh = private_state_directory();
+    let mut reader = Server::open(fresh.path()).unwrap();
+    import_dependencies(&mut reader, &dependencies);
+    import_dependencies(&mut reader, std::slice::from_ref(&control));
+    let control_path = Path::new(control["package_path"].as_str().unwrap());
+    let before = archive_bytes(control_path);
+    let artifact = reader.call("build_package", json!({
+        "snapshot_id": control["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
+    })).unwrap();
+    assert!(Path::new(artifact["artifact"].as_str().unwrap()).is_file());
+    assert_eq!(archive_bytes(control_path), before);
+
+    let mut unknown_body = original.clone();
+    replace_function(&mut unknown_body, make, json!(format!("{{ Record_{MISSING_PIN} {{ port: 42u16 }} }}")),
+        signature(original, make));
+    let mut wrong_signature = original.clone();
+    let mut wrong_result = signature(original, make);
+    wrong_result["result"]["type_hash"] = types["host_type"].clone();
+    replace_function(&mut wrong_signature, make, original.tables["functions"][make]["canonical_body"].clone(),
+        wrong_result);
+    let mut unknown_call = original.clone();
+    replace_function(&mut unknown_call, read, json!(format!("{{ call(\"{MISSING_PIN}\", {}) }}", ids["plain"])),
+        signature(original, read));
+    let mut layout_conflict = original.clone();
+    replace_function(&mut layout_conflict, read, json!(direct_call(&host_ids, "read")),
+        signature(original, read));
+    // The alternate call uses valid package pins. Derive matching obligations
+    // with that call as the sole build root, then restore the conflicting root.
+    let mut isolated = layout_conflict.clone();
+    isolated.tables.get_mut("bindings").unwrap().retain(|_, row| row["impl_hash"] != make);
+    let linked = author.combined_package(&isolated).unwrap();
+    let calls = author.exact_call_rows(&isolated, &linked).unwrap();
+    assert!(!calls.is_empty());
+    layout_conflict.tables.insert("verification_obligations".into(), calls);
+
+    let net_layout = types["net"].as_str().unwrap();
+    let host_layout = types["host"].as_str().unwrap();
+    for (name, program, expected) in [
+        ("unknown-type", unknown_body, vec!["structure_types", MISSING_PIN]),
+        ("wrong-result", wrong_signature, vec!["exact field value has a different type from its use"]),
+        ("unknown-callee", unknown_call, vec!["unknown exact call implementation"]),
+        ("conflicting-layout", layout_conflict, vec!["conflicting layouts", net_layout, host_layout,
+            "make_wire", "read_wire", "layout_host.read -> body"]),
+    ] {
+        let path = source.path().join(name);
+        llmlang_spg::save(&path, &program.package(), SaveOptions::default()).unwrap();
+        let loaded = llmlang_spg::load(&path, VERSIONS, LoadOptions::default()).unwrap();
+        assert_eq!(loaded.tables, program.tables);
+        let id = snapshot_id(&program).unwrap();
+        write_atomic(&path.join("package.json"), &PackageMetadata {
+            name: program.name, selection: program.selection, snapshot_id: id.clone(),
+        }).unwrap();
+        let before = archive_bytes(&path);
+        let fresh = private_state_directory();
+        let mut reader = Server::open(fresh.path()).unwrap();
+        import_dependencies(&mut reader, &dependencies);
+        let refusal = reader.call("import_package", json!({"path": path})).unwrap_err();
+        assert_eq!(refusal.code, "ValidationFailed", "{name}: {refusal}");
+        for text in expected {
+            assert!(refusal.message.contains(text), "{name}: {refusal}");
+        }
+        assert!(!reader.state.snapshots.contains_key(&id));
+        assert_eq!(archive_bytes(&path), before);
+    }
+}

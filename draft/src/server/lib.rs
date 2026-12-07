@@ -24,6 +24,8 @@ mod generic_arithmetic;
 mod native;
 mod native_record;
 mod native_exact_body;
+#[cfg(test)]
+mod exact_import_tests;
 mod native_region;
 mod native_constant;
 mod native_resource;
