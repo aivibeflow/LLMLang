@@ -322,9 +322,13 @@ impl Formula {
             let Some(Logic::Not(domain)) = self.logic.get(term) else {
                 return false;
             };
-            self.fixed_assertion_bits(&[*domain])
-                .is_some_and(|fixed| fixed.values().any(|(mask, _)| *mask != 0))
+            self.has_fixed_inputs(*domain)
         })
+    }
+
+    pub(super) fn has_fixed_inputs(&self, domain: Symbol) -> bool {
+        self.fixed_assertion_bits(&[domain])
+            .is_some_and(|fixed| fixed.values().any(|(mask, _)| *mask != 0))
     }
 
     fn fixed_assertion_bits(&self, terms: &[Symbol]) -> Option<BTreeMap<Symbol, (u128, u128)>> {
