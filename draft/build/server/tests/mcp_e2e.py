@@ -1324,18 +1324,18 @@ def check_floating_contracts(client, state):
     for suffix, kind, operator, bound in [
         ("f16", "F16", "<", 65520), ("e4m3fn", "F8E4M3FN", "<=", 464), ("e5m2", "F8E5M2", "<", 61440),
     ]:
-        provider = "libm" if suffix == "e5m2" else "builtin"
+        provider = "builtin" if suffix == "f16" else "libm"
         declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ {provider}::from_f64_{suffix}(x) }}",
                 "is_finite(result)", f"is_finite(x) and abs(x) {operator} {bound}")
         declare(f"widen_{suffix}", f"(x: {kind}) -> F32", f"{{ libm::to_f32_{suffix}(x) }}",
                 "exact(x, result)", "is_finite(x)")
 
-    declare("exact_e4m3fn", "(x: F64) -> F8E4M3FN", "{ builtin::from_f64_e4m3fn(x) }",
+    declare("exact_e4m3fn", "(x: F64) -> F8E4M3FN", "{ libm::from_f64_e4m3fn(x) }",
             "exact(x, result)", "x == 448 or x == -448 or x == 0")
     declare("guarded_e4m3fn", "(x: F64) -> F8E4M3FN",
             """{
                 if libm::is_finite_f64(x) && libm::abs_f64(x) <= 464.0 {
-                    builtin::from_f64_e4m3fn(x)
+                    libm::from_f64_e4m3fn(x)
                 } else {
                     libm::from_bits_e4m3fn(0u8)
                 }
@@ -1387,7 +1387,7 @@ def check_floating_contracts(client, state):
 
     workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
     operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
-    declare("lost_value", "(x: F64) -> F8E4M3FN", "{ builtin::from_f64_e4m3fn(x) }",
+    declare("lost_value", "(x: F64) -> F8E4M3FN", "{ libm::from_f64_e4m3fn(x) }",
             "exact(x, result)", "x == 464")
     declare("overflow", "(x: F32) -> F16", "{ libm::from_f32_f16(x) }",
             "is_finite(result)", "x == 65520")
@@ -1411,7 +1411,7 @@ def check_floating_contracts(client, state):
         {"kind": "requires", "predicate": "is_finite(x) and abs(x) <= 464"},
         {"kind": "ensures", "predicate": "is_finite(result)"},
     ]})
-    declare("narrow_provider", "(x: F64) -> F8E4M3FN", "{ builtin::from_f64_e4m3fn(x) }",
+    declare("narrow_provider", "(x: F64) -> F8E4M3FN", "{ libm::from_f64_e4m3fn(x) }",
             "is_finite(result)", "x == 464", public=local("wide_public"))
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "bad-float-proof", operations))
     refused = client.call("commit_workspace", scope(edited), succeeds=False)
@@ -2076,6 +2076,7 @@ def exercise(executable, root):
     from solver_recovery_target import check_floating_solver_recovery
     run_timing.scenario(check_floating_solver_recovery, executable, root)
 
+    from e4m3fn_narrowing_target import check_e4m3fn_narrowing
     from e5m2_narrowing_target import check_e5m2_narrowing
     from e5m2_sqrt_target import check_e4m3fn_sqrt, check_e5m2_sqrt
     from f16_widening_target import check_f16_widening
@@ -2086,6 +2087,7 @@ def exercise(executable, root):
         run_timing.scenario(check_e5m2_sqrt, client)
         run_timing.scenario(check_e4m3fn_sqrt, client)
         run_timing.scenario(check_e5m2_narrowing, client)
+        run_timing.scenario(check_e4m3fn_narrowing, client)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:

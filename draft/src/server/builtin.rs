@@ -160,7 +160,7 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
     };
     match (small, method) {
         (_, "abs") | (false, "is_finite" | "is_nan") => {}
-        (true, "from_f64") if suffix != "e5m2" => {}
+        (true, "from_f64") if suffix == "f16" => {}
         _ => return None,
     }
     Some(SourceOperation {

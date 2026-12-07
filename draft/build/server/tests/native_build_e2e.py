@@ -841,7 +841,7 @@ def check_libm(client, directory, qemu=None):
                    for kind in ("f16", "e4m3fn", "e5m2")}
     bitcasts = {f"{direction}_bits_{kind}" for direction in ("from", "to")
                 for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2")}
-    conversions.update(("to_f64_f16", "to_f64_e5m2", "to_f64_e4m3fn", "from_f64_e5m2"))
+    conversions.update(("to_f64_f16", "to_f64_e5m2", "to_f64_e4m3fn", "from_f64_e5m2", "from_f64_e4m3fn"))
     names.update(classification | conversions)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
@@ -860,7 +860,7 @@ def check_libm(client, directory, qemu=None):
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
     small_float_cases = (Path(__file__).parent / "fixtures/libm_small_float.rs").read_text(encoding="utf-8")
-    harness_names = names - {"sqrt_e4m3fn", "sqrt_e5m2", "from_f64_e5m2"}
+    harness_names = names - {"sqrt_e4m3fn", "sqrt_e5m2", "from_f64_e4m3fn", "from_f64_e5m2"}
     imports = "\n".join(f"use llmlang_native::{exports[f'libm.{name}']} as {name};"
                         for name in sorted(harness_names) if not name.endswith("_f80"))
     imports += f"\nuse llmlang_native::{exports['libm.abs_f80']} as abs_f80;"
@@ -2021,7 +2021,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 49 and len(source_exports) == 8, (
+                assert len(declared) == 48 and len(source_exports) == 8, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

@@ -89,8 +89,8 @@ remain open.
 
 Use the corresponding `libm::from_f32_*` interface to round directly to
 `F16`, `F8E4M3FN` or `F8E5M2`. For `F64` input, use
-`libm::from_f64_e5m2` for `F8E5M2` and `builtin::from_f64_*` for the
-other two formats. Every finite
+`libm::from_f64_e4m3fn`, `libm::from_f64_e5m2`, or
+`builtin::from_f64_f16` for the corresponding format. Every finite
 value in those three destination formats widens exactly through
 `libm::to_f32_*`, `libm::to_f64_e5m2`, `libm::to_f64_e4m3fn`, and
 `libm::to_f64_f16`. Widening also retains signed zero and infinities
@@ -118,8 +118,8 @@ NaN classification where appropriate and leaves the arithmetic NaN sign
 and payload unspecified. Bit reinterpretation and sign-bit operations
 retain their separate bit-level guarantees.
 
-For example, `libm::to_bits_e4m3fn(builtin::from_f64_e4m3fn(464.0))` returns `0x7eu8`,
-`libm::to_bits_e4m3fn(builtin::from_f64_e4m3fn(465.0))` returns `0x7fu8`, and
+For example, `libm::to_bits_e4m3fn(libm::from_f64_e4m3fn(464.0))` returns `0x7eu8`,
+`libm::to_bits_e4m3fn(libm::from_f64_e4m3fn(465.0))` returns `0x7fu8`, and
 `libm::to_bits_e5m2(libm::from_f64_e5m2(61440.0))` returns `0x7cu8`.
 
 ### Math package and implementation boundary
