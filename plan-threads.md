@@ -152,6 +152,10 @@ checks that a target can settle normally after its observer times out.
 The hosted stackless forced-ready adapter yields once after observing
 readiness and rechecks before delivery. The source fixture distinguishes
 the fast and forced paths and cancels a waiter during the forced yield.
+The timed and untimed fast waits also observe cancellation before reporting
+readiness. The source fixture requests cancellation during the current
+execution interval after a peer has settled. The waiter exits at its next
+wait, and the peer keeps its original outcome.
 General joins remain pending.
 
 The [scoped movable join fixture](draft/build/server/tests/local_tasks_target.py)
