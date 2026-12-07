@@ -12,8 +12,20 @@ The Rust sources are in [draft/src/server](../../src/server).
 
 Use Rust 1.85.1 or newer and a C compiler to build the server with its
 bundled SQLite library. Scalar verification uses Boogie with its .NET runtime
-and Z3. Native Linux x86-64 executable builds also use GNU `objcopy`. Run the
-following from the repository root.
+and Z3; the server CI workflow pins Boogie 3.5.5 on .NET 8 and Z3 4.13.3,
+and the version probe rejects older Boogie releases (for example 2.4.1).
+Native Linux x86-64 executable builds also use GNU `objcopy`. Install the
+pinned solver tools the way [the server CI
+workflow](../../.github/workflows/llmlang-server.yml) does:
+
+```sh
+dotnet tool install Boogie --version 3.5.5 --tool-path "$RUNNER_TEMP/boogie"
+python -m pip install z3-solver==4.13.3.0
+```
+
+Run the following from the repository root. Point `BOOGIE` and `Z3` at the
+installed tools (or put them on `PATH`) before building or running the Rust
+test suite.
 
 ```sh
 cargo build --locked --manifest-path draft/build/server/Cargo.toml

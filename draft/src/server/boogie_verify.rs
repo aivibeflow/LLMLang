@@ -241,7 +241,30 @@ pub(super) fn verify(request: &Value, program: &Value, contracts: &Value) -> sup
         "checks": checks, "boogie_source_sha256":format!("{:x}", Sha256::digest(source.as_bytes())),
         "timeout_seconds":TIMEOUT_SECONDS,
     });
-    let (Ok(boogie), Ok(z3)) = (executable("BOOGIE", "boogie"), executable("Z3", "z3")) else {
+    let (boogie, z3) = (executable("BOOGIE", "boogie"), executable("Z3", "z3"));
+    if boogie.is_err() || z3.is_err() {
+        let missing = [
+            ("Boogie", "BOOGIE", "boogie", boogie.is_err()),
+            ("Z3", "Z3", "z3", z3.is_err()),
+        ]
+        .into_iter()
+        .filter(|(_, _, _, absent)| *absent)
+        .map(|(label, variable, name, _)| {
+            format!("{label} was not found through the {variable} environment variable or as {name} on PATH")
+        })
+        .collect::<Vec<_>>()
+        .join("; ");
+        return Ok(verdict(
+            report,
+            "ERROR",
+            &format!(
+                "{missing}; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; \
+                 install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` \
+                 and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does"
+            ),
+        ));
+    }
+    let (Ok(boogie), Ok(z3)) = (boogie, z3) else {
         return Ok(verdict(
             report,
             "ERROR",
@@ -252,7 +275,35 @@ pub(super) fn verify(request: &Value, program: &Value, contracts: &Value) -> sup
     for (label, path) in [("Boogie", &boogie), ("Z3", &z3)] {
         let result = boogie_process::run(&json!({"action":"version", "tool":label}));
         if result["status"] != "complete" || result["returncode"] != 0 {
-            return Ok(tool_error(report, &result));
+            if result["status"] == "timeout" {
+                return Ok(verdict(
+                    report,
+                    "UNKNOWN",
+                    &format!(
+                        "{label} did not answer its version probe within the verification deadline"
+                    ),
+                ));
+            }
+            let detail = match result["status"].as_str() {
+                Some("error") => result["message"].as_str().unwrap_or_default().to_owned(),
+                _ => format!(
+                    "stdout: {:?}, stderr: {:?}",
+                    result["stdout"].as_str().unwrap_or_default().trim(),
+                    result["stderr"].as_str().unwrap_or_default().trim(),
+                ),
+            };
+            return Ok(verdict(
+                report,
+                "ERROR",
+                &format!(
+                    "the {label} version probe failed for {}: {detail}; scalar verification \
+                     requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with \
+                     `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and \
+                     `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does, \
+                     and select them with the BOOGIE and Z3 environment variables or PATH",
+                    path.display(),
+                ),
+            ));
         }
         let version = result["stdout"].as_str().unwrap_or_default().trim();
         let digest = match stable_digest(path) {
