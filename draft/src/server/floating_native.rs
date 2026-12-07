@@ -652,15 +652,6 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
     let mut restart_failure = None;
     let mut verified_bodies = VerifiedBodies::new();
     for job in body_job_order(jobs) {
-        let key = cache.as_ref().and_then(|cache| cache.key(job));
-        if let (Some(cache), Some(key)) = (&cache, &key) {
-            if let Some(mut proof) = cache.read(key) {
-                proof["reused"] = json!(true);
-                remember_verified_body(&mut verified_bodies, &proof);
-                checks.push(proof);
-                continue;
-            }
-        }
         let checked = run_timing::measure(
             "backend-detail",
             "lower floating contract obligations",
@@ -672,10 +663,20 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
                 job["contract_hash"], job["implementation_hash"], error.message,
             ))
         })?;
+        // The size of the proof family is unchanged when a result is cached.
+        let extra_cases = u32::try_from(checked.dense_case_count()).unwrap_or(u32::MAX);
+        deadline = (deadline + EXTRA_CASE_TIME.saturating_mul(extra_cases))
+            .min(started + MAX_FAMILY_TIME);
+        let key = cache.as_ref().and_then(|cache| cache.key(job));
+        if let (Some(cache), Some(key)) = (&cache, &key) {
+            if let Some(mut proof) = cache.read(key) {
+                proof["reused"] = json!(true);
+                remember_verified_body(&mut verified_bodies, &proof);
+                checks.push(proof);
+                continue;
+            }
+        }
         if let Some(solver) = solver.as_deref_mut() {
-            let extra_cases = u32::try_from(checked.dense_case_count()).unwrap_or(u32::MAX);
-            deadline = (deadline + EXTRA_CASE_TIME.saturating_mul(extra_cases))
-                .min(started + MAX_FAMILY_TIME);
             if restart_failure.is_none() && solver.stopped() && Instant::now() < deadline {
                 restart_failure = resume_solver(solver, deadline)
                     .err()

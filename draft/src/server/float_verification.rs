@@ -455,7 +455,7 @@ fn expression(expr: &Expr) -> Option<Value> {
             if matches!(binary.op, BinOp::Shl(_) | BinOp::Shr(_)) {
                 let left_shift = matches!(binary.op, BinOp::Shl(_));
                 if let Expr::Lit(ExprLit { lit: Lit::Int(count), attrs }) = binary.right.as_ref() {
-                    if !attrs.is_empty() || !matches!(count.suffix(), "" | "u8" | "u16" | "u32" | "u64"
+                    if !attrs.is_empty() || !matches!(count.suffix(), "" | "u8" | "u16" | "u32" | "u64" | "u128"
                         | "i8" | "i16" | "i32" | "i64")
                     {
                         return None;
