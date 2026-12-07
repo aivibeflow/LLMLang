@@ -1,0 +1,41 @@
+{
+    let source = bitcast::<F16, U16>(value);
+    let exponent = source & 0x7c00u16;
+    let fraction = source & 0x03ffu16;
+    let sign = ((source & 0x8000u16) as U64) << 48u32;
+    let magnitude = if exponent == 0x7c00u16 {
+        if fraction == 0u16 {
+            0x7ff0_0000_0000_0000u64
+        } else {
+            0x7ff8_0000_0000_0000u64
+        }
+    } else if exponent == 0u16 {
+        if fraction == 0u16 {
+            0u64
+        } else if fraction < 2u16 {
+            0x3e70_0000_0000_0000u64
+        } else if fraction < 4u16 {
+            0x3e80_0000_0000_0000u64 | (((fraction & 1u16) as U64) << 51u32)
+        } else if fraction < 8u16 {
+            0x3e90_0000_0000_0000u64 | (((fraction & 3u16) as U64) << 50u32)
+        } else if fraction < 16u16 {
+            0x3ea0_0000_0000_0000u64 | (((fraction & 7u16) as U64) << 49u32)
+        } else if fraction < 32u16 {
+            0x3eb0_0000_0000_0000u64 | (((fraction & 15u16) as U64) << 48u32)
+        } else if fraction < 64u16 {
+            0x3ec0_0000_0000_0000u64 | (((fraction & 31u16) as U64) << 47u32)
+        } else if fraction < 128u16 {
+            0x3ed0_0000_0000_0000u64 | (((fraction & 63u16) as U64) << 46u32)
+        } else if fraction < 256u16 {
+            0x3ee0_0000_0000_0000u64 | (((fraction & 127u16) as U64) << 45u32)
+        } else if fraction < 512u16 {
+            0x3ef0_0000_0000_0000u64 | (((fraction & 255u16) as U64) << 44u32)
+        } else {
+            0x3f00_0000_0000_0000u64 | (((fraction & 511u16) as U64) << 43u32)
+        }
+    } else {
+        let base = if exponent < 0x4000u16 { 0x3f00_0000_0000_0000u64 } else { 0x4000_0000_0000_0000u64 };
+        base | (((source & 0x3fffu16) as U64) << 42u32)
+    };
+    bitcast::<U64, F64>(sign | magnitude)
+}
