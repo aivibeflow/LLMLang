@@ -27,20 +27,34 @@ def checked_body(word):
     body.extend([
         "    let exponent = head & 0x7fffu16;",
         "    if exponent < 0x3fffu16 || exponent > 0x403eu16 { return None; }",
+    ])
+    if word == "I64":
+        # At exponent 63, the only representable signed value is I64::MIN.
+        body.extend([
+            "    if exponent == 0x403eu16 {",
+            "        if negative && significand == 0x8000000000000000u64 {",
+            "            return Some(0x8000000000000000u64 as I64);",
+            "        }",
+            "        return None;",
+            "    }",
+        ])
+    body.extend([
         "    let shift = 0x403eu16 - exponent;",
         "    let magnitude = significand >> shift;",
         "    if (magnitude << shift) != significand { return None; }",
     ])
     if signed:
         limit = 1 << (width - 1)
+        body.append("    if negative {")
+        if width < 64:
+            body.append(f"        if magnitude > {limit}u64 {{ return None; }}")
         body.extend([
-            "    if negative {",
-            f"        if magnitude > {limit}u64 {{ return None; }}",
             "        let encoded = (magnitude ^ 0xffffffffffffffffu64) + 1u64;",
             f"        return Some({cast(word, 'encoded')});",
             "    }",
-            f"    if magnitude >= {limit}u64 {{ return None; }}",
         ])
+        if width < 64:
+            body.append(f"    if magnitude >= {limit}u64 {{ return None; }}")
     elif width < 64:
         body.append(f"    if magnitude >= {1 << width}u64 {{ return None; }}")
     return "\n".join([*body, f"    Some({cast(word, 'magnitude')})", "}"])

@@ -120,8 +120,10 @@ def isolated(revision, name, selected):
     contracts = {row["provided_contract_hash"] for row in tables["functions"].values()}
     contracts |= {row["public_contract_hash"] for row in tables["interfaces"].values()}
     tables["contracts"] = {key: row for key, row in tables["contracts"].items() if key in contracts}
+    tables["contract_rules"] = {key: row for key, row in tables["contract_rules"].items()
+                                if row["contract_hash"] in contracts}
     for table in set(tables) - {"interfaces", "bindings", "functions", "function_signatures",
-                                "contracts", "versions"}:
+                                "contract_rules", "contracts", "versions"}:
         tables[table] = {}
     if ARCHIVES[revision][0] == 11:
         for version in tables["versions"].values():

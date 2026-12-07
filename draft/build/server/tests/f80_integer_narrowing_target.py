@@ -22,10 +22,17 @@ def edits(client, package, functions):
 
 def check_f80_integer_narrowing(client):
     functions = list(implementations())
-    for start in range(0, len(functions), 4):
-        selected = functions[start:start + 4]
-        edited = edits(client, f"f80_narrowing_{start}", selected)
+    smaller = [entry for entry in functions if not entry[0].endswith("_i64_f80")]
+    batches = [smaller[start:start + 4] for start in range(0, len(smaller), 4)]
+    batches.extend([entry] for entry in functions if entry[0].endswith("_i64_f80"))
+    for number, selected in enumerate(batches):
+        edited = edits(client, f"f80_narrowing_{number}", selected)
         report = client.call("verify_workspace", scope(edited))["report"]
+        if not report["ok"]:
+            incomplete = [row for row in report["report"]["floating_checks"] if row["status"] != "VERIFIED"]
+            assert incomplete and all(row["status"] == "UNKNOWN" and row.get("diagnostic") ==
+                                      "verification time limit" for row in incomplete), report
+            report = client.call("verify_workspace", scope(edited))["report"]
         assert report["ok"], report
         checks = {(row["implementation_hash"], row["kind"])
                   for row in report["report"]["floating_checks"]
@@ -36,7 +43,11 @@ def check_f80_integer_narrowing(client):
 
     mutants = []
     for name, result, body, rules in functions:
-        if result.startswith("Option<"):
+        if result == "Option<I64>":
+            wrong = body.replace("significand == 0x8000000000000000u64",
+                                 "significand >= 0x8000000000000000u64")
+            domain = {"kind": "requires", "predicate": "value == -9223372036854775809.0"}
+        elif result.startswith("Option<"):
             wrong = body.replace("!= significand", "== significand")
             domain = {"kind": "requires", "predicate": "value == 1.5"}
         else:

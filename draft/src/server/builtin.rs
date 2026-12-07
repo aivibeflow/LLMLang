@@ -1,6 +1,6 @@
 //! Compiler declarations and lowering for LLMLang builtin operations.
 
-use super::{invalid, validation, Result, Value};
+use super::{invalid, validation, Result};
 use proc_macro2::{TokenStream, TokenTree};
 use quote::{format_ident, quote};
 use std::collections::BTreeSet;
