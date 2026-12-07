@@ -29,6 +29,12 @@ PUBLISH_OUTPUT = """{
 }"""
 
 
+JOIN_DENIAL = """{ total_scalar({
+    if self_join { return 35i32; }
+    return 3i32;
+}) }"""
+
+
 def local(name):
     return {"local": name}
 
@@ -42,7 +48,7 @@ def policy(name, signature, body, predicate):
     ]
 
 
-def declarations(*, publication=PUBLISH_OUTPUT, validation=CREATE_STATUS):
+def declarations(*, publication=PUBLISH_OUTPUT, validation=CREATE_STATUS, denial=JOIN_DENIAL):
     return [
         *policy("create_status", "(handle_present: Bool, entry_present: Bool, has_attributes: Bool) -> I32",
                 validation,
@@ -51,6 +57,8 @@ def declarations(*, publication=PUBLISH_OUTPUT, validation=CREATE_STATUS):
                 "((has_attributes and result == 95) or (not has_attributes and result == 0)))"),
         *policy("publish_output", "(status: I32, output_present: Bool) -> Bool", publication,
                 "result == (status == 0 and output_present)"),
+        *policy("join_claim_denial", "(self_join: Bool) -> I32", denial,
+                "(self_join and result == 35) or (not self_join and result == 3)"),
     ]
 
 
@@ -66,11 +74,19 @@ def wrappers(ids):
         if {publish_output}, status, true) {{ unsafe {{ *handle = candidate; }} }}
         status
     }}"""
+    denial = f'call("{ids["join_claim_denial"]}", "{ids["join_claim_denial_contract"]}"'
     yield "pthread_join", PTHREAD_JOIN, f"""{{
-        let mut candidate: CMutPtr<Void> = c_null_mut();
-        let status = unsafe {{ builtin::thread_pthread_join(handle, &mut candidate as CMutPtr<CMutPtr<Void>>) }};
-        if {publish_output}, status, !c_is_null(result)) {{ unsafe {{ *result = candidate; }} }}
-        status
+        let claim = match unsafe {{ thread::claim_registered(handle) }} {{
+            Ok(value) => value,
+            Err(JoinClaimError::Missing) => return {denial}, false),
+            Err(JoinClaimError::SelfJoin) => return {denial}, true),
+        }};
+        let pointer = match thread::wait_claimed(claim) {{
+            Ok(value) => value,
+            Err(_) => return 22i32,
+        }};
+        if {publish_output}, 0i32, !c_is_null(result)) {{ unsafe {{ *result = pointer; }} }}
+        0i32
     }}"""
 
 

@@ -285,6 +285,14 @@ pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catal
         })
 }
 
+fn registered_thread_operation(name: &str) -> Option<(&'static str, bool)> {
+    match name {
+        "thread::claim_registered" => Some(("claim_registered", true)),
+        "thread::wait_claimed" => Some(("wait_claimed", false)),
+        _ => None,
+    }
+}
+
 fn allocation_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
         "allocation::try_bytes" => Some(("llmlang_allocate_bytes", 1)),
@@ -875,6 +883,8 @@ impl VisitMut for SourceCalls<'_> {
                 "LlmlangError::ArithmeticOverflow"
                     | "LlmlangError::DivisionByZero"
                     | "LlmlangError::InvalidInput"
+                    | "JoinClaimError::Missing"
+                    | "JoinClaimError::SelfJoin"
                     | "TaskChannelReceiveOutcomeI64::Closed"
                     | "TaskChannelReceiveOutcomeI64::TimedOut"
             );
@@ -1039,6 +1049,23 @@ impl VisitMut for SourceCalls<'_> {
                     Err(error) => {
                         self.error.get_or_insert(error);
                     }
+                }
+            } else if let Some((_, unsafe_call)) = registered_thread_operation(&name).filter(|_| {
+                self.catalog.is_some_and(|catalog| {
+                    collection_operation_is_intrinsic(&name, self.language_version, catalog)
+                })
+            }) {
+                let message = if call.args.len() != 1 {
+                    Some(format!("{name} requires one operand"))
+                } else if self.callable_kind != llmlang_spg::CallableKind::Synchronous {
+                    Some(format!("{name} can block the OS thread and requires a synchronous body"))
+                } else if unsafe_call && self.unsafe_depth == 0 {
+                    Some(format!("{name} requires an unsafe block for the registry join authority"))
+                } else {
+                    None
+                };
+                if let Some(message) = message {
+                    self.error.get_or_insert_with(|| validation(message));
                 }
             } else if let Some(arity) = collection_operation(&name).map(|(_, arity)| arity)
                 .or_else(|| allocation_operation(&name).map(|(_, arity)| arity))
@@ -1973,6 +2000,16 @@ impl VisitMut for Lower<'_> {
         if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
             && path.leading_colon.is_none()
             && path.segments.iter().all(|segment| segment.arguments.is_empty())
+            && matches!(call_spelling(path).as_str(), "JoinClaimError::Missing" | "JoinClaimError::SelfJoin")
+        {
+            *path = parse_quote!(__llmlang_pthread::#path);
+            self.requirements.host_threads = true;
+            self.requirements.host_pthreads = true;
+            return;
+        }
+        if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && path.leading_colon.is_none()
+            && path.segments.iter().all(|segment| segment.arguments.is_empty())
             && matches!(call_spelling(path).as_str(),
                 "TaskChannelSendErrorI64::Closed" | "TaskChannelSendErrorI64::TimedOut"
                     | "TaskChannelSendErrorCancelToken::Closed" | "TaskChannelSendErrorCancelToken::TimedOut"
@@ -2101,6 +2138,21 @@ impl VisitMut for Lower<'_> {
             }
         }
         let name = call_spelling(&callee.path);
+        if let Some((operation, _)) = registered_thread_operation(&name).filter(|_| {
+            self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && !self.calls.contains_key(&name)
+        }) {
+            if call.args.len() != 1 {
+                self.reject(format!("{name} requires one operand"));
+                return;
+            }
+            self.requirements.host_threads = true;
+            self.requirements.host_pthreads = true;
+            let operation = format_ident!("{operation}");
+            let operand = &call.args[0];
+            *expr = parse_quote!(__llmlang_pthread::#operation(#operand));
+            return;
+        }
         if let Some((operation, arity)) = allocation_operation(&name).filter(|_| {
             self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && !self.calls.contains_key(&name)

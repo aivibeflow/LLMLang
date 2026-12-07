@@ -770,6 +770,16 @@ returns `EDEADLK` and preserves the token for a different joiner.
 Detach, cancellation, custom attributes, and interoperability with
 system `pthread_t` values remain outside this hosted profile.
 
+The libc source publisher separates registry claim from blocking wait.
+`thread::claim_registered(id)` requires an unsafe block and authority to
+join the registered thread. It checks for a missing ID or self-join
+before moving a unique join right out of the mutex-protected registry.
+`thread::wait_claimed(claim)` consumes that right after the mutex has
+been released. The claim remains on its original OS thread. Both
+operations require a synchronous body. The ordinary libc body selects
+the POSIX result and writes the caller's result pointer after a
+successful wait.
+
 The [thread adapter fixture](tests/pthread_target.py) checks C and
 LLMLang starts in one shared object, per-thread `errno`, argument and
 result publication, cleanup before join returns, and an injected

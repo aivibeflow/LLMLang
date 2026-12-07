@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 from mcp_e2e import apply_request, scope, server
-from pthread_packages import declarations
+from pthread_packages import declarations, publish as publish_pthread_policy
 from run_timing import step
 from libc_fixtures import ERRNO, PTHREAD_CREATE, PTHREAD_JOIN, export, publish_package
 
@@ -26,6 +26,7 @@ def check_pthread_policies(executable, root):
     mutations = {
         "invalid-start": declarations(validation="{ total_scalar({ return 22i32; }) }"),
         "publish-on-failure": declarations(publication="{ total_scalar({ return output_present; }) }"),
+        "wrong-join-denial": declarations(denial="{ total_scalar({ return 3i32; }) }"),
     }
     with server(executable, root / "pthread-policy") as client:
         for name, rules in mutations.items():
@@ -40,12 +41,44 @@ def check_pthread_policies(executable, root):
                        for row in checked["failures"]), checked
 
 
+def check_affine_join_claim(client, builtin):
+    for name, usage, error, dependencies in (
+        ("claim_probe", """
+    let _first = thread::wait_claimed(claim);
+    let _second = thread::wait_claimed(claim);
+""", "E0382", {}),
+        ("claim_thread_probe", """
+    let _worker = builtin::thread_spawn_i64(move || {
+        let _result = thread::wait_claimed(claim);
+        0i64
+    });
+""", "E0277", {"builtin": builtin}),
+    ):
+        package = publish_package(client.call, name, dependencies, export(
+            f"{name}.invalid_claim", "(id: U64) -> I32", """{
+    let claim = match unsafe { thread::claim_registered(id) } {
+        Ok(value) => value, Err(_) => return 1,
+    };
+""" + usage + """
+    0
+}""",
+        ))
+        rejected = client.call("build_package", {
+            "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
+        }, succeeds=False)
+        assert rejected["code"] == "BuildFailed" and error in rejected["message"], rejected
+
+
 def check_pthreads(executable, root, packages):
     check_pthread_policies(executable, root)
     with server(executable, root / "libc-pthread") as client:
         for snapshot in packages.values():
             loaded = client.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
+        check_affine_join_claim(client, packages["builtin"])
+        packages = {**packages, "libc": publish_pthread_policy(
+            client.call, Path(packages["libc"]["package_path"]), version="libc-affine-claim",
+        )}
         snapshot = author_thread_probe(client, packages)
         for optimize in (False, True):
             level = "O3" if optimize else "O0"
@@ -55,6 +88,7 @@ def check_pthreads(executable, root, packages):
                     "artifact_kind": "c_shared", "optimize": optimize,
                 })
             run_thread_probe(root, output, optimize)
+        return packages["libc"]
 
 
 def author_thread_probe(client, packages):
