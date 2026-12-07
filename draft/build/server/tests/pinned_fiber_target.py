@@ -45,6 +45,44 @@ def author(client, builtin, libc):
             builtin::task_yield().await;
             if libc::errno_get() == 11i32 { 23i64 } else { -4i64 }
         }"""), *bind("peer"),
+        function("completion_entry", "(completion: TaskCompletionRef) -> I64 effects(suspends)", """{
+            if builtin::task_fiber_wait_completion_for(completion, 0u32, false)
+                != FiberCompletionWaitOutcome::Ready { return -1i64; }
+            libc::errno_set(81i32);
+            if builtin::task_fiber_wait_completion_for(completion, 0u32, true)
+                != FiberCompletionWaitOutcome::Ready { return -2i64; }
+            if libc::errno_get() == 81i32 { 31i64 } else { -3i64 }
+        }"""), *bind("completion_entry"),
+        function("completion_observer", "async (fiber: TaskCancelRef) -> I64", """{
+            let completion = match builtin::task_completion(fiber) {
+                Some(completion) => completion,
+                None => return -1i64,
+            };
+            if builtin::task_completion_is_ready(&completion) { return -2i64; }
+            builtin::task_completion_wait(&completion).await;
+            if builtin::task_completion_is_ready(&completion) { 43i64 } else { -3i64 }
+        }"""), *bind("completion_observer"),
+        function("completion_case", "() -> Bool", """{
+            let target = builtin::task_cancel_new();
+            let sibling = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &target, pinned_fiber::peer(), &sibling, pinned_fiber::peer()) {
+                Some(pair) if pair.first == Some(23i64) && pair.second == Some(23i64) => (),
+                _ => return false,
+            };
+            let view = match builtin::task_completion(&target) {
+                Some(view) => view,
+                None => return false,
+            };
+            let fiber = builtin::task_cancel_new();
+            let observer = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_fiber_pair_i64(
+                &fiber, || pinned_fiber::completion_entry(&view),
+                &observer, pinned_fiber::completion_observer(&fiber)) {
+                Some(pair) => pair.first == Some(31i64) && pair.second == Some(43i64),
+                None => false,
+            }
+        }"""), *bind("completion_case"),
         function("optional", "(value: Option<I64>) -> Option<I64> effects(suspends)", """{
             let present = match value { Some(present) => present, None => return None };
             Some(present + 1i64)
@@ -228,6 +266,7 @@ def author(client, builtin, libc):
                 _ => return 11,
             }
             libc::errno_set(75i32);
+            if !pinned_fiber::completion_case() || libc::errno_get() != 75i32 { return 12; }
             match builtin::task_run_fiber_pair_i64(|| pinned_fiber::entry(), pinned_fiber::peer()) {
                 Some(pair) if pair.first == 19i64 && pair.second == 23i64
                     && libc::errno_get() == 75i32 => {},
@@ -262,6 +301,20 @@ def author(client, builtin, libc):
             builtin::task_run_fiber_pair_i64(|| 7i64, pinned_fiber::peer());
             0i64
         }""", "fiber entry requires a zero-argument closure"),
+        ("wrong-scoped-completion-entry", "() -> I64", """{
+            let scalar = 0i64;
+            builtin::task_run_fiber_pair_i64(|| pinned_fiber::borrow_on_owner(&scalar), pinned_fiber::peer());
+            0i64
+        }""", "pinned fiber entry with a capture requires a provider with signature"),
+        ("movable-captured-completion-entry", "() -> I64", """{
+            let scalar = 0i64;
+            builtin::task_run_movable_fiber_i64(|| pinned_fiber::completion_entry(&scalar));
+            0i64
+        }""", "fiber entry requires a zero-argument closure"),
+        ("ordinary-completion-wait", "(completion: TaskCompletionRef) -> I64", """{
+            builtin::task_fiber_wait_completion_for(completion, 0u32, false);
+            0i64
+        }""", "stackful suspension requires a declared suspending caller"),
         ("cancel-outside-effect", "() -> I64", """{
             builtin::task_fiber_cancel_current();
             0i64
@@ -378,6 +431,7 @@ def author(client, builtin, libc):
         "builtin__task_fiber_yield", "builtin__task_run_fiber_pair_i64",
         "builtin__task_run_cancellable_fiber_pair_i64", "builtin__task_fiber_wait_cancel",
         "builtin__task_fiber_cancel_current", "builtin__task_fiber_wait_cancel_forced",
+        "builtin__task_fiber_wait_completion_for",
         "builtin__task_fiber_switch_worker", "builtin__task_fiber_return_worker",
         "builtin__task_run_movable_fiber_i64",
         "builtin__task_request_movable_fiber_cancel", "builtin__task_request_movable_fiber_cancel_after_return",

@@ -935,6 +935,21 @@ Frame destructors see the fiber's own errno on the owning thread. The
 dispatcher releases the task context and guarded stack before publishing
 its outcome in `Option<TaskPairOutcomeI64>`.
 
+A pinned driver can borrow one local completion view with an entry of the
+form `|| package::entry(&view)`. The exact provider takes one
+`TaskCompletionRef` and returns `I64` with `effects(suspends)`. The driver
+keeps the borrow scoped until the fiber settles. Movable entries keep the
+zero-argument form.
+
+`builtin::task_fiber_wait_completion_for(completion, timeout_ms, force_ready_yield)`
+uses the same readiness registration and monotonic deadline as a stackless
+wait. `Ready` wins over `TimedOut` when both are observed together. A
+pending cancellation returns `Cancelled` to the calling fiber, which can
+take its explicit cancellation exit. `Unavailable` covers an inactive or
+foreign fiber context, a movable fiber, or an active task-local borrow.
+The forced-ready option yields once and rechecks before returning. The
+completion view never takes the target's result.
+
 A synchronous function can run a movable entry with
 `builtin::task_run_movable_fiber_i64(|| package::entry())`.
 After switching to the destination with `builtin::task_fiber_switch_worker()`,

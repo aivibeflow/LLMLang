@@ -1004,6 +1004,7 @@ pub(super) mod host_thread {
             "Option<TaskCancel>" => parse_quote!(Option<__llmlang_local_tasks::TaskCancel>),
             "TaskCompletion" => parse_quote!(__llmlang_local_tasks::TaskCompletion),
             "TaskCompletionRef" => parse_quote!(&__llmlang_local_tasks::TaskCompletion),
+            "FiberCompletionWaitOutcome" => parse_quote!(__llmlang_local_tasks::FiberCompletionWaitOutcome),
             "MovableFiberCancelRequestRef" => {
                 parse_quote!(&__llmlang_local_tasks::MovableFiberCancelRequest)
             }
@@ -1085,6 +1086,11 @@ pub(super) mod host_thread {
                     "task_fiber_wait_cancel_forced", &[],
                     "() -> Bool effects(suspends)",
                     "wait_for_fiber_cancellation_and_yield_once_if_already_ready",
+                ),
+                "task_fiber_wait_completion_for" => (
+                    "task_fiber_wait_completion_for", &["completion", "timeout_ms", "force_ready_yield"],
+                    "(completion: TaskCompletionRef, timeout_ms: U32, force_ready_yield: Bool) -> FiberCompletionWaitOutcome effects(suspends)",
+                    "wait_on_completion_readiness_from_a_pinned_fiber_with_deadline_and_cancellation",
                 ),
                 "task_fiber_cancel_current" => (
                     "task_fiber_cancel_current", &[],

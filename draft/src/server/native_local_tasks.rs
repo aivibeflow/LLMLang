@@ -361,6 +361,14 @@ mod __llmlang_local_tasks {
         task: usize,
     }
 
+    #[derive(Debug, Eq, PartialEq)]
+    pub enum FiberCompletionWaitOutcome {
+        Ready,
+        TimedOut,
+        Cancelled,
+        Unavailable,
+    }
+
     pub struct TaskCancel {
         requested: Cell<bool>,
         target: OnceCell<TaskCompletion>,
@@ -1758,6 +1766,53 @@ mod __llmlang_local_tasks {
             wait_cancel(true)
         }
 
+        pub fn task_fiber_wait_completion_for(
+            completion: &TaskCompletion,
+            timeout_ms: u32,
+            mut force_ready_yield: bool,
+        ) -> FiberCompletionWaitOutcome {
+            use FiberCompletionWaitOutcome::{Cancelled, Ready, TimedOut, Unavailable};
+
+            let switch = ACTIVE_FIBER.get();
+            let Some(context) = ACTIVE_TASK.get() else { return Unavailable };
+            if switch.is_null() || FOREIGN.get() || unsafe { context.as_ref() }.placement.get() != Placement::Local
+                || task_has_local_borrow(unsafe { context.as_ref() })
+            {
+                return Unavailable;
+            }
+            let mut wait = CompletionWait {
+                completion,
+                registration: None,
+                deadline: Some(TaskDeadline::after(timeout_ms)),
+            };
+            loop {
+                if task_current_cancel_requested() == Some(true) {
+                    return Cancelled;
+                }
+                let disposition = {
+                    let waker = unsafe { (*switch).waker.as_ref() }.expect("active fiber waker");
+                    wait.poll(&Context::from_waker(waker), Instant::now)
+                };
+                match disposition {
+                    Poll::Pending => unsafe { park(switch) },
+                    Poll::Ready(true) if std::mem::take(&mut force_ready_yield) => {
+                        if !task_fiber_yield() {
+                            return Unavailable;
+                        }
+                    }
+                    Poll::Ready(ready) => {
+                        return if task_current_cancel_requested() == Some(true) {
+                            Cancelled
+                        } else if ready {
+                            Ready
+                        } else {
+                            TimedOut
+                        };
+                    }
+                }
+            }
+        }
+
         #[inline(never)]
         pub fn task_fiber_cancel_current() -> bool {
             active_cancel_request() == Some(true)
@@ -2101,11 +2156,78 @@ mod __llmlang_local_tasks {
                 Computation::Fiber(Box::pin(fiber)), Computation::Stackless(Box::pin(second)),
             ], task_completion(first_control)))
         }
+
+        #[cfg(test)]
+        #[test]
+        fn pinned_fiber_completion_wait_observes_deadline_readiness_and_forced_yield() {
+            use FiberCompletionWaitOutcome::{Ready, TimedOut};
+
+            fn generation() -> u64 {
+                let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
+                context.queue.state.lock().unwrap().slots[context.task].generation
+            }
+
+            let fiber = task_cancel_new();
+            let peer = task_cancel_new();
+            let result = task_run_cancellable_fiber_pair_i64(
+                &fiber,
+                || {
+                    let completion = task_completion(&peer).unwrap();
+                    let first = generation();
+                    assert_eq!(task_fiber_wait_completion_for(&completion, 0, true), TimedOut);
+                    assert_eq!(generation(), first);
+                    assert_eq!(task_fiber_wait_completion_for(&completion, 5000, false), Ready);
+                    assert_eq!(generation(), first + 1);
+                    assert_eq!(task_fiber_wait_completion_for(&completion, 0, true), Ready);
+                    assert_eq!(generation(), first + 2);
+                    assert_eq!(task_fiber_wait_completion_for(&completion, 0, false), Ready);
+                    assert_eq!(generation(), first + 2);
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    Some(7)
+                },
+                &peer,
+                async {
+                    let completion = task_completion(&peer).unwrap();
+                    let state = completion.queue.state.lock().unwrap();
+                    assert_eq!(state.slots[completion.task].completion_waiters.len(), 1);
+                    assert_eq!(state.timers.len(), 1);
+                    11
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: Some(7), second: Some(11) }));
+        }
+
+        #[cfg(test)]
+        #[test]
+        fn cancelling_pinned_completion_wait_keeps_the_target_result() {
+            let fiber = task_cancel_new();
+            let peer = task_cancel_new();
+            let result = task_run_cancellable_fiber_pair_i64(
+                &fiber,
+                || {
+                    let completion = task_completion(&peer).unwrap();
+                    assert_eq!(task_fiber_wait_completion_for(&completion, 5000, false),
+                        FiberCompletionWaitOutcome::Cancelled);
+                    let state = completion.queue.state.lock().unwrap();
+                    assert!(state.timers.is_empty());
+                    assert!(state.slots[completion.task].completion_waiters.is_empty());
+                    drop(state);
+                    assert!(task_fiber_cancel_current());
+                    None
+                },
+                &peer,
+                async {
+                    assert!(task_cancel(&fiber));
+                    43
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(43) }));
+        }
     }
 
     #[cfg(llmlang_stackful)]
     pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel,
-        task_fiber_wait_cancel_forced, task_fiber_yield,
+        task_fiber_wait_cancel_forced, task_fiber_wait_completion_for, task_fiber_yield,
         task_fiber_switch_worker, task_fiber_return_worker, task_run_cancellable_fiber_pair_i64,
         task_request_movable_fiber_cancel, task_request_movable_fiber_cancel_after_return,
         task_run_cancellable_movable_fiber_i64,
