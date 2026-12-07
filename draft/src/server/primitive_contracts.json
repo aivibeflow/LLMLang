@@ -2674,6 +2674,22 @@
         "operation": "to_f32_f16"
       }
     },
+    "9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a": {
+      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "primitives": [
+        "cpu_supports",
+        "register_asm"
+      ],
+      "callees": [
+          "3e1c114f1b552c1d033faf8aab5cd806d80c25289958363d1f8aacc9dc1a0ead",
+        "b145316b23862d39f67c4828469747d8ea42b863b095b6dd72ae26b4f12d9cc0",
+      "cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c"
+      ],
+      "outcome": {
+        "kind": "source_operation",
+        "operation": "to_f32_f16"
+      }
+    },
     "b2ad4319a46142f02df6aa99e60fc72bfe7dfc44db63f690e18d0f97a49fd72d": {
       "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
       "primitives": [
