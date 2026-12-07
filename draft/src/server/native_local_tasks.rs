@@ -1206,10 +1206,16 @@ mod __llmlang_local_tasks {
     type LocalValue = Box<dyn Any + Send>;
     type LocalSlot = Arc<Mutex<Option<LocalValue>>>;
 
+    #[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+    enum LocalIdentity {
+        Native(usize),
+        Constant(&'static str),
+    }
+
     #[derive(Default)]
     struct TaskLocals {
-        slots: RefCell<BTreeMap<usize, LocalSlot>>,
-        initialized: RefCell<Vec<usize>>,
+        slots: RefCell<BTreeMap<LocalIdentity, LocalSlot>>,
+        initialized: RefCell<Vec<LocalIdentity>>,
         active_borrows: Cell<usize>,
         tearing_down: Cell<bool>,
     }
@@ -1217,14 +1223,13 @@ mod __llmlang_local_tasks {
     impl TaskLocals {
         fn with<T: Send + 'static, R>(
             &self,
-            key: &'static FiberLocalKey<T>,
+            identity: LocalIdentity,
+            initialize: impl FnOnce() -> T,
             access: impl FnOnce(&mut T) -> R,
         ) -> Result<R, FiberLocalError> {
             if self.tearing_down.get() {
                 return Err(FiberLocalError::TearingDown);
             }
-            // A static key has one identity and one type for the process lifetime.
-            let identity = std::ptr::from_ref(key).addr();
             let slot = Arc::clone(self.slots.borrow_mut().entry(identity).or_default());
             // No map borrow survives an initializer or callback. A nested access
             // can allocate a different key without moving any lent value.
@@ -1236,7 +1241,7 @@ mod __llmlang_local_tasks {
             self.active_borrows.set(self.active_borrows.get() + 1);
             let _borrow = LocalAccess(&self.active_borrows);
             let value = slot.get_or_insert_with(|| {
-                let value = Box::new((key.initialize)());
+                let value = Box::new(initialize());
                 self.initialized.borrow_mut().push(identity);
                 value
             });
@@ -1287,12 +1292,30 @@ mod __llmlang_local_tasks {
             Self { initialize, invariant: std::marker::PhantomData }
         }
 
-        #[inline(never)]
         pub fn with<R>(&'static self, access: impl FnOnce(&mut T) -> R) -> Result<R, FiberLocalError> {
-            let context = ACTIVE_TASK.get().ok_or(FiberLocalError::NoTask)?;
-            // The interval and scoped callback keep the active context alive.
-            unsafe { context.as_ref() }.locals.with(self, access)
+            // A static key has one identity and one type for the process lifetime.
+            with_task_local(LocalIdentity::Native(std::ptr::from_ref(self).addr()), self.initialize, access)
         }
+    }
+
+    #[inline(never)]
+    fn with_task_local<T: Send + 'static, R>(
+        identity: LocalIdentity,
+        initialize: impl FnOnce() -> T,
+        access: impl FnOnce(&mut T) -> R,
+    ) -> Result<R, FiberLocalError> {
+        let context = ACTIVE_TASK.get().ok_or(FiberLocalError::NoTask)?;
+        // The interval and scoped callback keep the active context alive.
+        unsafe { context.as_ref() }.locals.with(identity, initialize, access)
+    }
+
+    /// Generated callers use the exact, type-checked constant declaration.
+    pub fn task_local_with_constant<T: Send + 'static>(
+        hash: &'static str,
+        initial: T,
+        access: impl FnOnce(&mut T) -> T,
+    ) -> Result<T, FiberLocalError> {
+        with_task_local(LocalIdentity::Constant(hash), || initial, access)
     }
 
     static PRIMARY_LOCAL_I64: FiberLocalKey<i64> = FiberLocalKey::new(|| 0);

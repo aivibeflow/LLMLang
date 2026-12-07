@@ -1011,6 +1011,23 @@ The callback must finish synchronously. Access through the scoped
 parameter is limited to reading and assigning the dereferenced scalar.
 Both values belong to the task and are retained after worker handoff.
 
+Publish with `--host-threads --keyed-fiber-local` for named I64 and U32
+slots. Declare the key with `put_constant`. For example, an I64 constant
+`jobs.RETRIES` with value `0` supplies the initial task-local value.
+
+```text
+builtin::task_local_with_key_i64(constant::jobs::RETRIES, |slot| {
+    *slot = 2i64;
+    *slot
+})
+```
+
+`builtin::task_local_with_key_u32` takes a U32 declaration and returns
+`Result<U32, FiberLocalError>`. Two declarations with equal initial
+values have distinct keys. Callers in different packages share a slot
+when their references resolve to the same constant declaration in the
+same task. Pass the declaration directly to preserve its exact binding.
+
 Publish the hosted builtins with `--blocking-offload` to enable
 `builtin::task_offload_i64(move || wrapper(arg)).await`. The zero-argument
 `move` closure calls one synchronous `I64` function with scalar captures.

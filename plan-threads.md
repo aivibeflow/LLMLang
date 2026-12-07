@@ -220,8 +220,19 @@ two fixed I64 keys to synchronous source callbacks with restricted access
 to the dereferenced scalars. The
 [handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 checks task isolation, refused reentry and preserved FLS through migration.
-It rejects reference escape, suspension and forged wrappers. Declaring
-typed task-local keys in LLMLang source remains pending.
+It rejects reference escape, suspension and forged wrappers.
+
+The opt-in hosted profile also accepts exact named I64 and U32 constant
+declarations as keys for `builtin::task_local_with_key_i64` and
+`builtin::task_local_with_key_u32`. The constant hash selects the task's
+slot, and its typed literal supplies the first value. Equal literals in
+different declarations select distinct slots. The
+[named-key fixture](draft/build/server/tests/keyed_fls_target.py) checks
+cross-package access to one key, isolation between tasks, and preservation
+through handoff, using fresh imports and native O0 and O3 builds.
+Authoring rejects unpinned expressions, mismatched key types, and escaping
+borrows. General owned key values and user-defined initializers and
+destructors in LLMLang source remain pending.
 
 ## T12. Implement pinned stackful fibers
 

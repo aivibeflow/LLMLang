@@ -1036,7 +1036,18 @@ impl VisitMut for SourceCalls<'_> {
                 _ => &[],
             };
             for &(index, operation) in scoped_callbacks {
-                if let Err(error) = host_thread::check_scoped_i64_callback(call.args.iter_mut().nth(index), operation) {
+                if let Err(error) = host_thread::check_scoped_scalar_callback(call.args.iter_mut().nth(index), operation, "I64") {
+                    self.error.get_or_insert(error);
+                }
+            }
+            if let Some((package, scalar)) = self.package.zip(
+                name.strip_prefix("builtin::").and_then(host_thread::fiber_local_key_type)
+            ) {
+                let checked = host_thread::constant_local_seed(package, call.args.first(), scalar)
+                    .and_then(|_| host_thread::check_scoped_scalar_callback(
+                        call.args.iter_mut().nth(1), "task-local", scalar,
+                    ));
+                if let Err(error) = checked {
                     self.error.get_or_insert(error);
                 }
             }
@@ -2513,7 +2524,20 @@ impl VisitMut for Lower<'_> {
             self.requirements.local_tasks |= operation.is_local_task();
             self.requirements.stackful |= operation.is_stackful();
             self.requirements.libc_errno |= operation.uses_libc_errno();
-            *expr = operation.lower(&call.args);
+            if let Some(scalar) = host_thread::fiber_local_key_type(operation.name) {
+                let checked = host_thread::constant_local_seed(self.package, call.args.first(), scalar)
+                    .and_then(|(hash, seed)| {
+                        let callback = call.args.iter().nth(1)
+                            .ok_or_else(|| validation("task-local key requires a scoped callback"))?;
+                        Ok(parse_quote!(__llmlang_local_tasks::task_local_with_constant(#hash, #seed, #callback)))
+                    });
+                match checked {
+                    Ok(lowered) => *expr = lowered,
+                    Err(error) => { self.error.get_or_insert(error); }
+                }
+            } else {
+                *expr = operation.lower(&call.args);
+            }
             return;
         }
         if let Some(Call::Atomic(operation)) = self.calls.get(&name) {
