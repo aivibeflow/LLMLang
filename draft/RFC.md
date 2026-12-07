@@ -29,19 +29,19 @@ flowchart LR
 
 A package is a program for the selected startup mode when the corresponding public interface has a valid binding for the build target in the selected snapshot and its implementation has a permitted signature. The binding pins the implementation by `ImplHash`. Ordinary startup performs the required runtime initialization and calls `main() -> ExitStatus` or `main(args: LaunchArgs) -> ExitStatus`. `LaunchArgs` is an ordered sequence of byte arguments and `ExitStatus` is numeric. Embedding and other modes that transfer control directly invoke `_entry` without additional LLMLang runtime initialization. The startup profile defines the `_entry` signature and calling convention.
 
-For ordinary native startup through `main`, the toolchain generates an internal initializer for the linked application. It contains the stores needed to install the checked initial values for the application package and its linked LLMLang dependencies. The initializer takes no arguments and returns no result. It writes each linked static slot once, including when several dependency paths reach the same package. It performs only stores of values prepared at build time, so package ordering does not affect the result.
+In a profile supporting [package static variables](#package-static-variables), ordinary native startup through `main` uses an internal initializer for the linked application. It contains the stores needed to install the checked initial values for the application package and its linked LLMLang dependencies. The initializer takes no arguments and returns no result. It writes each linked static slot once, including when several dependency paths reach the same package. It performs only stores of values prepared at build time, so package ordering does not affect the result.
 
 The toolchain-generated startup code calls this initializer once per program instance, after the target startup has made the storage writable and before any code that can observe the statics, including runtime hooks and the bound `main` implementation. Startup omits the call when the linked application contains no static slots. A backend may install the same values through the target image when it preserves this observable startup behavior.
 
-In direct-entry mode the target image supplies the checked values before the host or platform transfers control to `_entry`. This preserves the direct-entry contract. Reject a direct-entry build if its target profile cannot make those values available at entry.
+In direct-entry mode for that profile, the target image supplies the checked values before the host or platform transfers control to `_entry`. This preserves the direct-entry contract. Reject a direct-entry build if its target profile cannot make those values available at entry.
 
 ## Language, identity, and contracts
 
-- **Built-in functions.** Every LLMLang built-in function name starts with `builtin__`, with two underscores after `builtin`. For example, the system call built-in is named `builtin__syscall`. Only code in the package named `builtin` may reference or call a built-in function directly. The toolchain checks the owning package of each implementation, including dependency and unbound implementations. The `builtin` library wraps supported primitives in typed interfaces. Consumers call those interfaces through bindings and retain their required contracts. An operation expressible with existing LLMLang types, atomics, and `syscalls` while preserving its required checked contract belongs in a package. A new primitive requires a language-semantic or target operation that those facilities cannot express with the required contract. Its evidence records effects, target assumptions, and exact implementation identity.
+- **Built-in functions.** Every LLMLang built-in function name starts with `builtin__`, with two underscores after `builtin`. For example, the system call built-in is named `builtin__syscall`. Only code in the package named `builtin` may reference or call a built-in function directly. The toolchain checks the owning package of each implementation, including dependency and unbound implementations. The `builtin` library wraps supported primitives in typed interfaces. Consumers call those interfaces through bindings and retain their required contracts. An operation expressible with existing LLMLang types, atomics, and `syscalls` while preserving its required checked contract belongs in a package. A new primitive requires a language-semantic or target operation that those facilities cannot express with the required contract. Its evidence records effects, target assumptions, and exact implementation identity. Extend verification when the checker lacks support for an expressible package body. Keep primitive wrappers in `builtin`, general-purpose package functions in `stdlib`, and specialized functions in their library package.
 - **Source dialects.** A build declares dialect and frontend versions. Conforming dialects lower their supported constructs into the same typed SPG with the same observable semantics, exact call bindings and applicable semantic identities. Source locations and formatting can be retained for tooling. A renderer can emit a dialect for the subset it supports, with a reparse and equivalence check.
 - **Immutable objects and calls.** Changes produce new semantic objects or component versions. `ImplHash` identifies a canonical implementation with its provided contract and hash-relevant dependencies. A caller retains its required contract reference. A direct call pins an exact, platform-independent callee. A qualified public name resolves to an interface revision in a pinned version. The build selects its implementation through a binding for the target. The build rejects missing pins and incompatible calls. Build-time callable compatibility is scoped to one coherent Toolchain version.
 - **Behavioral verification.** A public interface revision specifies the contract callers can rely on. Provider admission checks the callable signature and two distinct obligations. The body must satisfy the provided contract, and that contract must refine the public contract under the owning language definition and applicable assumptions. Evidence binds to the exact revisions.
-- **Structures and managed state.** Structures have named typed fields and a canonical member sequence. Identity Hash describes shape. In the exact-layout model, Layout Hash binds a declaration to its resolved target representation, and Type Hash pins that layout. Function ABI Hash describes the call boundary. Structure and domain contracts add state invariants and permitted transitions. All due obligations must hold together. Inconclusive static compatibility is rejected by default, with explicit profile-dependent options for compatibility analysis that preserve individual invariant obligations. A contract can defer a check to a defined boundary while intermediate state stays private. Managed-state commit publishes the whole verified change or retains the previous state. In the hosted profile, a scoped worker can read a copy of one published version through a shared region borrow. An explicitly shared update reserves the writer for the region, stages the candidate privately, and refuses overlapping writers. Both shared and exclusive update invocations publish at the same synchronization boundary after the edit and due contracts succeed. A synchronous projection can take one shared managed-region parameter with an exact domain, record revision and role mapping. It returns a mapped scalar field from one published version. A single read can also return mapped scalars from that version in an exact copyable record without parent subobjects, cleanup or an attached contract. The signature and admission identities constrain the caller to the same mapping. A synchronous scalar projection can also take one `managed_region` parameter with `mode` equal to `owned` and the same exact pins. The caller moves the handle into the projection, which borrows it for one bounded mapped scalar read and drops it on return. A subsequent use of the moved handle fails native compilation. A safe synchronous function can also directly return its single owned handle by value for a runtime domain contract. The result type has the same exact record, domain and complete role mapping. The caller uses the returned owner. The owned forwarding signature has no C ABI representation. A safe synchronous function with no parameters can return an optional owned handle by directly admitting a complete record literal with explicit `I64` leaves. Its `option` result wraps the exact owned `managed_region` type with the same runtime domain, record revision and role mapping. A failed initial invariant returns `None`. The factory signature has no C ABI representation. The first static managed update profile proves a single exclusive assignment-only update of a known literal `I64` record. Admission invariants and publication rules must be verified before commit or native compilation. The runtime still checks those contracts at the corresponding boundaries. A guarded variant accepts one `I64` input. It can assign the input directly or add or subtract it from the current value of the field being assigned. The profile covers up to two successive arithmetic assignments to that field. Verification covers every value in the leading runtime guard's nonempty interval, proves each result is representable when its step is reached, and reports a concrete input and operands when a check fails. Closed composed constructors with literal `I64` leaves verify the enclosing and component invariants at their exact paths before returning the value. A native operation with a single exclusive receiver can assign one literal `I64` to a scalar field of a direct embedded record or a named parent of a copyable structure. Verification assumes the combined entry invariants and proves the due write and exit invariants with the updated field at its exact path. For a named parent field, the body can instead bind a local mutable borrow and write the literal once through it. Verification uses the borrowed field's exact path. Two direct literal writes can target fields of the same named parent subobject. Write rules cover each consecutive pair of states. Operation-exit rules span entry to the final state. A named parent write also checks each before-and-after transition at its declared boundary for contracts on the enclosing structure or a parent on the written path. Each rule receives a separate proof outcome. Applicable contract guarantees survive supported inheritance, composition, and template specialization.
+- **Structures and managed state.** Structures have named typed fields and a canonical member sequence. Identity Hash describes shape. In the exact-layout model, Layout Hash binds a declaration to its resolved target representation, and Type Hash pins that layout. Function ABI Hash describes the call boundary. Structure and domain contracts add state invariants and permitted transitions. Function contracts govern operation behavior. Verify both the function obligations and the applicable state obligations for every affected instance. Use conservative dependency analysis to find those instances, including updates through aliases and rules spanning several structures. All due obligations must hold together. Inconclusive static compatibility is rejected by default, with explicit profile-dependent options for compatibility analysis that preserve individual invariant obligations. A contract can defer a check to a defined boundary while intermediate state stays private. Applicable invariants must hold whenever a callback or concurrent reader can observe that state. Managed-state commit publishes the whole verified change or retains the previous state. In the default profile, stage irreversible external effects until verification succeeds. In the hosted profile, a scoped worker can read a copy of one published version through a shared region borrow. An explicitly shared update reserves the writer for the region, stages the candidate privately, and refuses overlapping writers. Both shared and exclusive update invocations publish at the same synchronization boundary after the edit and due contracts succeed. A synchronous projection can take one shared managed-region parameter with an exact domain, record revision and role mapping. It returns a mapped scalar field from one published version. A single read can also return mapped scalars from that version in an exact copyable record without parent subobjects, cleanup or an attached contract. The signature and admission identities constrain the caller to the same mapping. A synchronous scalar projection can also take one `managed_region` parameter with `mode` equal to `owned` and the same exact pins. The caller moves the handle into the projection, which borrows it for one bounded mapped scalar read and drops it on return. A subsequent use of the moved handle fails native compilation. A safe synchronous function can also directly return its single owned handle by value for a runtime domain contract. The result type has the same exact record, domain and complete role mapping. The caller uses the returned owner. The owned forwarding signature has no C ABI representation. A safe synchronous function with no parameters can return an optional owned handle by directly admitting a complete record literal with explicit `I64` leaves. Its `option` result wraps the exact owned `managed_region` type with the same runtime domain, record revision and role mapping. A failed initial invariant returns `None`. The factory signature has no C ABI representation. The first static managed update profile proves a single exclusive assignment-only update of a known literal `I64` record. Admission invariants and publication rules must be verified before commit or native compilation. The runtime still checks those contracts at the corresponding boundaries. A guarded variant accepts one `I64` input. It can assign the input directly or add or subtract it from the current value of the field being assigned. The profile covers up to two successive arithmetic assignments to that field. Verification covers every value in the leading runtime guard's nonempty interval, proves each result is representable when its step is reached, and reports a concrete input and operands when a check fails. Closed composed constructors with literal `I64` leaves verify the enclosing and component invariants at their exact paths before returning the value. A native operation with a single exclusive receiver can assign one literal `I64` to a scalar field of a direct embedded record or a named parent of a copyable structure. Verification assumes the combined entry invariants and proves the due write and exit invariants with the updated field at its exact path. For a named parent field, the body can instead bind a local mutable borrow and write the literal once through it. Verification uses the borrowed field's exact path. Two direct literal writes can target fields of the same named parent subobject. Write rules cover each consecutive pair of states. Operation-exit rules span entry to the final state. A named parent write also checks each before-and-after transition at its declared boundary for contracts on the enclosing structure or a parent on the written path. Each rule receives a separate proof outcome. Applicable contract guarantees survive supported inheritance, composition, and template specialization.
 
 ### Composite language version
 
@@ -144,8 +144,10 @@ affected implementation.
 
 An ordinary Linux x86-64 `main` binding can carry finite `process_case`
 rules in its provided or public contract. A case cannot be used in a
-callable contract or as a call requirement. The rule's `predicate` object
-has these fields.
+callable contract or as a call requirement. Store the case in
+`CONTRACT_RULES` under `(contract_hash, rule_hash)`, with no
+`error_label` or `check_boundary`. The ordinary rule hash covers
+`kind = process_case` and the complete predicate.
 
 | Field | Type and constraint |
 | --- | --- |
@@ -153,16 +155,26 @@ has these fields.
 | `requirements` | Nonempty array of distinct nonempty requirement IDs. |
 | `args` | Ordered array of lowercase hexadecimal argument bytes without NUL or the executable name. |
 | `stdin` | Lowercase hexadecimal input bytes. |
-| `stdout_sink` | `capture`, `full`, or `broken_pipe`. |
+| `stdout_sink` | `capture`, `full` for Linux `/dev/full`, or `broken_pipe` for a pipe without a reader. |
 | `stdout` | Lowercase hexadecimal output bytes, required for `capture` and absent otherwise. |
 | `stderr` | Optional lowercase hexadecimal error output, required when expecting exit code zero. |
 | `exit` | Integer in 0–255 or `nonzero`. Failing sinks cannot expect code zero. Only a broken-pipe case with `nonzero` can accept termination by SIGPIPE. |
 
-All byte strings use two digits per byte. The selected entry implementation,
-rule, and compiled revision identify each observation. The client must set
-`run_process_cases: true` to execute candidate code. The report distinguishes
-formal evidence, process observations and native assumptions. A failed or
-unrun required case blocks publication.
+All byte strings use two digits per byte. An empty string represents
+zero bytes. Requirement IDs provide traceability. Both
+`verify_workspace` and `commit_workspace` accept a Boolean
+`run_process_cases` that defaults to false. Applicable cases remain
+pending until execution. With permission and sufficient formal
+evidence under the publication policy, the server compiles the exact
+workspace revision and runs each case under its own user permissions
+in a temporary working directory with an empty environment and limits
+on time and output.
+
+The report records the selected implementation, contract, rule,
+target and observations. It reports `formal_status` and
+`process_status` separately. The aggregate distinguishes finite
+process results, independent formal proofs and native assumptions.
+A failed, timed-out, or unrun required case blocks publication.
 
 The body must conform to its provided contract. At an export or exact call,
 the public or caller-required precondition must imply the provided precondition,
@@ -335,7 +347,7 @@ full OFP8 API coverage, or C floating-point-environment compatibility.
 | Rounding directions | Arithmetic and numeric conversion use nearest-even as specified above. Integral rounding functions select their named direction. LLMLang exposes no dynamic rounding-mode control and provides no guarantee for a caller-supplied non-default environment. The native F32 and F64 paths assume the default rounding direction and gradual underflow. In particular, native SSE operations can be affected by MXCSR rounding, flush-to-zero, or denormals-are-zero settings installed outside LLMLang. |
 | Exception status and traps | LLMLang exposes no sticky flags, flag read or clear API, exception masks, or trap policy. In particular, invalid operation, division by zero, overflow, underflow, and inexact have no specified observable status, including for signaling NaN inputs. There is no guarantee about detecting tininess before or after rounding. An incidental processor flag on a native path is outside the contract. |
 | NaN representation | Bit reinterpretation and sign-bit operations have their stated bit-preservation rules. Integral rounding passes non-finite bits through. Arithmetic and conversion use the stated canonical NaNs for small destinations. Widening NaN guarantees classification, and general F32 and F64 arithmetic does not specify a NaN sign or payload. There is no general signaling-NaN flag or payload propagation guarantee. |
-| Extended precision | F80 uses canonical x87 extended encodings and its own explicit conversion rules. Noncanonical x87 encodings, a public wire representation, and compatibility with a foreign `long double` ABI are outside its contract. See [ADR-047](adr/047-x87-extended-floating-point.md). |
+| Extended precision | F80 uses canonical x87 extended encodings and its own explicit conversion rules. Noncanonical x87 encodings, a public wire representation, and compatibility with a foreign `long double` ABI are outside its contract. |
 | FP8 | OFP8 supplies the E4M3 and E5M2 encodings and conversion rules. LLMLang exposes the non-saturating profile and defines FP8 arithmetic, square root, and F64 conversions separately. No equivalence is promised to a saturating implementation or to another FP8 encoding. |
 | Operation coverage and interoperability | The specified operation set does not include IEEE decimal formats, a complete IEEE operation suite such as `totalOrder` or explicit fused multiply-add, or correctly rounded transcendental functions. C-style aliases provide LLMLang bindings. They do not specify a C ABI, `errno`, interoperability with `fenv.h`, or equivalent constant evaluation, promotions, and intermediate precision in other languages. |
 
@@ -348,15 +360,15 @@ publishing those flags. The x87 F80 arithmetic and math paths restore the
 caller's x87 state. The F32 and F64 square roots lower to scalar SSE
 instructions, whose hardware status effects are outside the LLMLang
 contract. Packed binary64 horizontal addition has its own fixed local
-environment and MXCSR restoration rule. See [ADR-049](adr/049-simd-through-builtin.md).
+environment and MXCSR restoration rule.
 
 Bitwise agreement with another implementation requires matching the
 format, rounding points and directions, underflow and overflow policy,
 and relevant NaN and signed-zero rules. The native execution tests
 exercise the supported target and cases. They do not certify another
 platform, the full standard environments, or another language runtime.
-Proof claims remain limited to the supported fragment in
-[ADR-044](adr/044-floating-point-contract-verification.md).
+Proof claims apply to the supported verification fragment described
+under Floating-point contract verification.
 
 ### Fixed-width vector operations
 
@@ -542,7 +554,6 @@ including the branches translating the result to `Bytes`, `Eof`, or
 `EmptyRequest`. The proof uses the pinned Linux `read` boundary's
 successful byte-count and destination effects as assumptions. The
 condition compares destination bytes before and after the call.
-[ADR-060](adr/060-stdlib-io-sync-files.md)
 
 #### Portable errors
 
@@ -589,31 +600,27 @@ Use `stdlib.io.write` to report the byte count from one write and
 `stdlib.io.write_all` to write the entire source slice or report a failure
 with its completed prefix length. Both operations borrow an owned writable handle.
 
-The hosted Linux x86-64 `stdlib` 0.7.0 binds all seven operations to
-LLMLang bodies. The implementation uses the existing `syscalls`
-bindings through the common syscall primitive and translates kernel errors
-into portable results. A target-bound `stdlib.File` structure owns the
-descriptor and releases it through its synchronous cleanup operation.
-Explicit close consumes the owner and makes a single close attempt.
-Version 0.9.0 stores its tagged I/O value types in the package constants table.
-Earlier structure-backed enum declarations remain readable under their original profile.
-The historical 0.6.0 package uses five typed builtin interfaces and a
-native owner.
+The hosted Linux x86-64 implementation uses LLMLang package bodies and the
+existing `syscalls` bindings. The library translates kernel results into
+portable results. A target-bound `stdlib.File` structure owns the descriptor.
+Its resource declaration controls acquisition and release, and its
+synchronous cleanup covers early exits after acquisition. Explicit close
+consumes the owner and makes a single close attempt. Version 0.9.0 stores
+its tagged I/O value types in the package constants table. Earlier
+structure-backed enum declarations remain readable under their original profile.
+The historical `stdlib` 0.6.0 provider used five typed builtin interfaces
+and a native owner.
 
-The historical 0.6.0 provider used the Linux libc ABI and captured failure
-information at the native boundary. Native lowering delegates the move and
-borrow checks for `File` to Rust. End-to-end validation covers file access and creation
-modes, empty transfers and EOF, short progress and interruption, failure
-after a successful prefix, seek and append behavior, and owner consumption
-after both close outcomes. It also covers normalization of known and
-unmapped native errors, including errors returned through `TransferError`.
-The native owner is temporary. A LLMLang class will take over when the
-language can express private move-only state and consuming cleanup.
+End-to-end validation covers file access and creation modes, empty transfers
+and EOF, short progress and interruption, failure after a successful prefix,
+seek and append behavior, owner consumption after both close outcomes, and
+normalization of known and unmapped native errors, including those returned
+through `TransferError`.
 
 ## Development and storage
 
-- **Git and semantic merge.** Git versions and distributes the authoritative program inputs. The content-addressed semantic store is reconstructible from the checkout and declared dependencies. Git IDs describe physical history, semantic hashes describe logical content, and action keys describe computations and their inputs. Merge compares base, ours, and theirs as semantic states. A Git driver can invoke the merge, and repository-wide validation gates acceptance. Ambiguous or invalid merges produce diagnostics.
-- **Toolchain and agent access.** The transport-neutral Toolchain API owns semantic operations, errors and policy. Workspaces isolate changes against a base Snapshot. Change Sets carry typed operations, expected hashes, provenance and validation evidence. Optimistic concurrency rejects stale writes. The Toolchain enforces authorization and acceptance and starts as a modular monolith. MCP exposes operations and read-only views. Agent-facing SPG objects use JSON by default and refer to other graph objects by ID.
+- **Git and semantic merge.** Git versions and distributes the authoritative program inputs. The content-addressed semantic store is reconstructible from the checkout and declared dependencies. Git IDs describe physical history, semantic hashes describe logical content, and action keys describe computations and their inputs. Merge compares base, ours, and theirs as semantic states. The Git driver requires local setup and a diagnostic command. Repository-wide validation gates acceptance. Ambiguous or invalid merges produce diagnostics.
+- **Toolchain and agent access.** The transport-neutral Toolchain API owns semantic operations, errors and policy. Workspaces isolate changes against a base Snapshot. Change Sets carry typed operations, exact targets, expected hashes, provenance, idempotency keys and validation evidence. Optimistic concurrency rejects stale writes. Source-text import passes through parsing, semantic diff and conflict validation. Canonical export detects concurrent external edits before it publishes a consistent file generation. The Toolchain enforces authorization and acceptance and starts as a modular monolith. MCP exposes operations and read-only views. Agent-facing SPG objects use JSON by default and refer to other graph objects by ID.
 
 ### MVP package authoring through MCP
 
@@ -626,11 +633,17 @@ version. The matching version supplies the public interface and target
 bindings used to resolve calls. A published pair identifies one immutable
 selection. The same rules apply through transitive dependencies. The
 consumer and each dependency must use the same language component registry
-digest. Language editions must match except that edition `2.5.8.1.1` can link
-registered `builtin` versions `0.3.1` and `0.3.4`, and `linux.syscalls`
-versions `v6.12-2` and `v6.12-5` from edition `1.5.7.0.0`. The server validates the shipped
-snapshot identities and resolves linked signatures under their original
-edition. The compatibility profile carries function contracts and ordinary call
+digest. Language editions must match. The registered cross-edition
+exception permits edition `2.5.8.1.1` to link these system-package
+versions from edition `1.5.7.0.0`.
+
+| Package | Registered legacy versions |
+| --- | --- |
+| `builtin` | `0.3.1`, `0.3.4`, `0.3.5` |
+| `linux.syscalls` | `v6.12-2`, `v6.12-5`, `v6.12-6` |
+
+The server validates the shipped snapshot identities and resolves linked
+signatures under their original edition. The compatibility profile carries function contracts and ordinary call
 obligations. Structure and state declarations, foreign declarations, and stored
 proof runs require their native edition. Local functions use their own edition
 for signatures. A missing pair
@@ -643,10 +656,10 @@ historical `linux.syscalls` `v6.12-6` package from edition `1.5.7.0.0`
 and the `linux.syscalls.constants` `1.0.0` package from edition
 `2.5.8.1.1` were merged into `syscalls` `v6.12-6` published in edition
 `2.5.8.1.1`, combining the `syscalls.<op>` interfaces with the
-`syscalls.LINUX_*` constants. `stdlib` `0.9.2` pins `builtin` `0.3.5`
-and `syscalls` `v6.12-6`. The server still resolves the historical
-`linux.syscalls` name for the whitelisted legacy pins `v6.12-2`,
-`v6.12-5`, and `v6.12-6` as the upgrade path.
+`syscalls.LINUX_*` constants. The historical `stdlib` `0.9.2` release
+pinned `builtin` `0.3.5` and `syscalls` `v6.12-6`. The server continues
+to resolve the registered versions under the historical
+`linux.syscalls` name for upgrades.
 
 `pin_dependency` takes `name` and `version` strings and a required
 `expected_version` field. Null requires absence and a string must match
@@ -670,17 +683,19 @@ under the current runtime and harness.
 ### Repository package format
 
 A program package is a Git-tracked directory with a separate package manifest
-and declared dependencies. The manifest selects the package's language
-definition with two required string fields.
+and declared dependencies. The manifest selects the repository encoding
+and language definition.
 
 | Field | Meaning |
 | --- | --- |
-| `language_version` | Exact dot-separated version tuple for the identified registry snapshot. |
-| `language_component_registry_digest` | Digest identifying the ordered language component registry snapshot. |
-| `dependencies` | JSON object whose keys are package name strings and whose values are exact published version strings. Each dependency name has one entry and the object can be empty. |
+| `profile` | Required repository profile identifier. The current native loader requires `llmlang.spg.tables.v15`. |
+| `language_version` | Required exact dot-separated version tuple for the identified registry snapshot. |
+| `language_component_registry_digest` | Required digest identifying the ordered language component registry snapshot. |
+| `dependencies` | JSON object whose keys are package names and whose values are exact published versions. Each name has one entry. The writer emits an empty object for a package without dependencies, and the loader treats omission as empty. |
 
-The loader resolves the two language-definition fields before interpreting language-dependent records.
-Each dependency supplies its own manifest. Missing fields, unknown registry
+The loader validates the profile and resolves the two language-definition
+fields before interpreting language-dependent records. Each dependency
+supplies its own manifest. Missing required fields, unknown registry
 digests, malformed tuples, and unsupported combinations reject the load.
 The repository profile defines the physical encodings, file names, and
 deterministic record order. Repository profile `llmlang.spg.tables.v15`
@@ -712,13 +727,13 @@ packages in the current repository profile.
 
 Each table in that profile has one binary dump and one companion index, including empty tables. A dump stores the table's Protobuf records in independently compressed frames, initially using LZ4. The index maps each Content Hash to the zero-based byte offset of its frame. The companion dump identifies the data file, and the frame header supplies the compressed length. The loader can consult a validated cache by hash before reading the payload. On a miss, it checks the frame bounds, decodes the record, and verifies its hash. Scanning verified records can reconstruct the index. A fixed repository profile produces identical package bytes for identical logical content.
 
-The function signature table has its own dump and companion index. In repository profile v15, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. The corresponding ProtoJSON field is a JSON string. Scalar structured bodies stay in memory. Server state migration to canonical signature strings rebuilds function rows with verified references and checks the reconstructed signatures, implementation identities, and bindings before publishing regenerated packages.
+The function signature table has its own dump and companion index. In repository profile v15, a source implementation stores its block in the Protobuf `string` field `FunctionRecord.canonical_body`. A C import stores its declaration in `c_import`. The corresponding ProtoJSON field is a JSON string. Scalar structured bodies stay in memory. Server state migration to canonical signature strings rebuilds function rows with verified references and checks the reconstructed signatures, implementation identities, and bindings before publishing regenerated packages.
 
 The persistence library accepts `write_text_dump` on save and load. It defaults to `false`. When enabled, save exports the same Protobuf messages used to write each binary table, and load exports the validated decoded messages. Both emit one additional ProtoJSON file per table in record order. Load writes the text files to a separate output location. Text exports leave canonical package bytes and semantic identities unchanged.
 
 ```mermaid
 flowchart LR
-    P["Package manifest: language version and registry digest"] --> L["Validated load"]
+    P["Package manifest: repository profile, language version, and registry digest"] --> L["Validated load"]
     D["One framed Protobuf dump per table"] --> L
     I["One hash-to-offset index per table"] --> L
     L --> S["Typed SPG and relational projection"]
@@ -741,7 +756,7 @@ Code that can name an exact structure revision may project its fields and parent
 
 Each `FUNCTIONS` row references one `FUNCTION_SIGNATURES` row through `function_signature_hash`. The signature row stores `function_signature_content` as canonical text encoding ordered parameter names and types, the result type, and exact type references. Its primary key is a digest computed under the applicable signature encoding. Its SHA-256 input concatenates the ASCII domain `llmlang-function-signature/v2`, the owning language version, the registry digest and the canonical UTF-8 signature text, with one zero byte between adjacent parts. In this input only, the registry digest consists of the ASCII literal `sha256:` followed by the 64 lowercase hexadecimal digits from the manifest. This preserves the existing digest calculation. The signature text carries the parameter and result syntax, and the manifest supplies the grammar and type rules. Several functions can share one signature row. Reusing a hash requires a byte-for-byte match. Publish each function and its signature reference atomically.
 
-`FUNCTIONS.canonical_body` in a stored package contains only the function's source block as a UTF-8 string. Verification obligations record resolved call pins. The Toolchain resolves the signature from the package or its pinned dependencies, verifies the hash and canonical text, and parses the text into a typed signature with validated type references. A missing signature or unresolved pin rejects the import. The recovered signature supplies parameter declarations for body checking and callable compatibility and participates in computing `ImplHash` from the reconstructed canonical implementation. The provided contract reference resolves to a function contract.
+A stored `FUNCTIONS` row has exactly one of `canonical_body`, the function's UTF-8 source block, and `c_import`, its typed C import declaration. Verification obligations record resolved call pins. The Toolchain resolves the signature from the package or its pinned dependencies, verifies the hash and canonical text, and parses the text into a typed signature with validated type references. A missing signature or unresolved pin rejects the import. The recovered signature supplies parameter declarations for body checking and callable compatibility and participates in computing `ImplHash` from the reconstructed canonical implementation. The provided contract reference resolves to a function contract.
 
 Each `INTERFACES` row stores a public name and a `public_contract_hash`
 foreign key to a function contract. Its `interface_hash` identifies those
@@ -779,7 +794,7 @@ The Toolchain derives call dependencies from canonical function bodies. Verifica
 
 Every obligation requires `caller_impl_hash`. Call compatibility additionally requires `callee_impl_hash` and `caller_required_contract_hash`. Public refinement additionally requires `public_contract_hash`. Structure contract checks additionally require `struct_impl_hash`. Body conformance has no additional subject or contract reference. Kind-specific fields are absent for other obligation kinds. An obligation with no applicable result has unchecked status for admission.
 
-The logical schema below covers fourteen core and static variable tables. The profile-specific export table is specified separately below. PK and FK denote primary and foreign keys. Multiple PK labels form a composite key. `hash` identifies a digest, `ir` a typed intermediate representation, and collection fields hold the listed values. Fields are required unless marked optional or restricted to an obligation or rule kind.
+The diagram covers fourteen tables in the current repository profile. The fifteenth table, `exports`, is specified separately below. PK and FK denote primary and foreign keys. Multiple PK labels form a composite key. `hash` identifies a digest, `ir` a typed intermediate representation, and collection fields hold the listed values. Fields are required unless marked optional or restricted to an obligation or rule kind.
 
 ```mermaid
 erDiagram
@@ -797,7 +812,8 @@ erDiagram
     FUNCTIONS {
         hash impl_hash PK
         hash function_signature_hash FK
-        string canonical_body "source block only"
+        string canonical_body "source implementations only"
+        ir c_import "C imports only"
         hash provided_contract_hash FK
         text arch
         text os
@@ -876,13 +892,11 @@ erDiagram
         ir target_abi_profile "includes profile version"
         ir layout_descriptor
     }
-    STATIC_VARIABLES {
-        hash static_variable_hash PK
-        ascii_string name UK
-        hash struct_impl_hash FK
-        ascii_string canonical_initializer
+    CONSTANTS {
+        hash constant_hash PK
+        text name
+        ir canonical_declaration
     }
-    STRUCTURES ||..o{ STATIC_VARIABLES : types
     STRUCTURE_BINDINGS {
         hash version_hash PK,FK
         text name PK
@@ -944,13 +958,15 @@ physical representation depends on the selected type and layout.
 
 A build's resolved dependency closure may contain at most one
 `layout_hash` for each `(struct_impl_hash, target_abi_profile)` pair.
-Check all reachable exact layout pins, including nested layouts and
-transitive package dependencies. Multiple paths may select the same
-hash. Different hashes for one pair cause build rejection before
-verification or code generation consumes the closure. Report both
-hashes and the dependency paths that selected them. The package
-catalog may hold alternatives for independent builds. Rows outside
-the resolved closure have no effect on the check.
+Check every exact layout reachable from the build's entry points and
+included exports. Follow pins in function signatures and bodies, nested
+layouts, and transitive package dependencies. Multiple paths may select
+the same hash. Different hashes for one pair cause build rejection
+before verification or code generation consumes the closure, including
+when the paths use different package versions or produce the same bytes.
+Report both hashes and the dependency paths that selected them. The
+package catalog may hold alternatives for independent builds. Rows
+outside the resolved closure have no effect on the check.
 
 `LayoutDescriptor` contains ordered member offsets
 `field_offsets: List<U64>`, byte counts `size: U64`,
@@ -986,8 +1002,11 @@ its encoded bytes. Reject ordinary scalar references and typed
 pointers to fixed-order fields, including when their bytes match
 native order. Existing borrow and pointer rules apply to `host`.
 Whole-record borrows and pointers retain their layout. Existing
-copy and padding rules govern same-layout copies. Conversion between different layouts requires
-explicit construction from decoded field values.
+copy and padding rules govern same-layout copies. To convert between
+admitted types with different layouts in one build, explicitly construct
+a record of the destination type from decoded field values. This rule
+applies after checking the build closure. Two layouts of the same
+declaration for one target profile still require separate builds.
 
 C headers keep the ordinary unsigned C member type. Foreign
 contracts record the required encoding separately from C placement
@@ -1057,7 +1076,10 @@ Repository profile selection is independent of the language edition.
 #### Typed table records
 
 The draft native server currently writes profile `llmlang.spg.tables.v15`.
-This profile contains all 15 tables, including empty `exports` and `constants` tables. The exact-layout structure model requires a separate versioned profile.
+This profile contains 15 tables. It includes `exports` and `constants`
+even when they are empty. The exact-layout structure model and the
+package static variables table require a profile that adopts the
+respective feature.
 Every table record uses explicit Protobuf fields. Structured columns use
 named messages and closed `oneof` variants. Unknown logical fields and
 noncanonical Protobuf records are rejected.
@@ -1065,7 +1087,7 @@ noncanonical Protobuf records are rejected.
 | Table | Structured columns in v15 |
 | --- | --- |
 | `exports` | Required `declaration: CExportDeclaration`. |
-| `functions` | Optional `c_import: CImportDeclaration`, present for a C import in place of `canonical_body`. |
+| `functions` | Exactly one of `canonical_body: string` for source and `c_import: CImportDeclaration` for a C import. |
 | `contracts` | Optional `state_signature: StateSignature` and ordered `review_records: repeated ContractReview`. A state role shape selects a view or an exact structure implementation. |
 | `contract_rules` | Optional `predicate: RulePredicate`. Its `oneof` selects a Boolean, expression, state predicate, process case, or conversion check. A state predicate selects a Boolean, signed integer, field observation, negation, or binary expression. |
 | `structures` | Required `canonical_declaration: StructureDeclaration`, with named fields, parents, copy policy, and optional contract, cleanup, resource, and variants. |
@@ -1095,9 +1117,11 @@ rows.
 
 #### Package static variables
 
-Each package declares its package-wide storage exclusively in
-`static_variables`, with one row and one explicit initializer per
-variable. Names resolve only inside their owning package. The package's
+The accepted package static variables design requires a language edition
+and repository profile that support it. The current native v15 profile
+has no static table. In an adopting profile, each package declares its
+package-wide storage exclusively in `static_variables`, with one row
+and one explicit initializer per variable. Names resolve only inside their owning package. The package's
 function revisions share that table. Native exports expose functions
 under their contracts and keep static symbols internal. An eligible
 variable type resolves to a concrete structure declaration.
@@ -1116,7 +1140,10 @@ Ordinary structure functions update that state under applicable
 structure contracts at their declared check boundaries. Ownership,
 memory access and synchronization follow the ownership and memory model.
 
-`static_variables` is a canonical package table and a derived SPG relation scoped to its owning package. All fields are required.
+`static_variables` is a canonical package table and a derived SPG relation
+scoped to its owning package. All fields in the initial declaration-pin
+schema are required. A profile adopting exact layout bindings must also
+define how a static selects its exact type and layout.
 
 | Column | Type | Constraints |
 | --- | --- | --- |
@@ -1147,9 +1174,10 @@ with one nonempty value must use a registered value from that column.
 
 `FUNCTIONS` also has two required string columns, `arch` and `os`, with
 the same registration and wildcard rules. Its primary key remains
-`impl_hash`. The remaining required columns are the foreign keys
-`function_signature_hash` and `provided_contract_hash`, and the source
-string `canonical_body`. The `FunctionRecord` fields for `arch` and `os`
+`impl_hash`. The foreign keys `function_signature_hash` and
+`provided_contract_hash` are required for both source implementations
+and C imports. A source row supplies `canonical_body`. A C import row
+supplies `c_import`. The `FunctionRecord` fields for `arch` and `os`
 are 7 and 8. Both participate in the row Content Hash. Restricted
 implementations include both columns in their implementation identity.
 Portable implementations retain the existing identity encoding.
@@ -1233,6 +1261,15 @@ The obligation hash identifies the verification context. Run rows record
 historical outcomes. Detailed diagnostics are available through verifier
 responses and workspace reports. Import and publication use the package
 tables, and proof reuse uses separately validated server receipts.
+
+The Protobuf field 6 formerly carried a report locator and is now
+reserved. Packages using that record must be migrated or republished
+with regenerated run table indexes and snapshot identities. The
+`--migrate-v11-copy` operation on offline JSON server state verifies
+the old snapshot identities, normalizes run records, and rebuilds
+package tables and snapshot metadata. A migrated run can retain its
+original `run_id`. Repository package migration preserves exact
+dependency versions.
 
 The native source boundary admits a closed set of expressions, types
 and constructors. Operations over sequences, iterators, bytes, text,
@@ -1349,22 +1386,125 @@ generic Rust exports do not provide C ABI entry points.
 The SPG records binding provenance. Backend-inferred builtin type
 arguments are local to code generation.
 
-- **Verification routes.** Typed obligations retain backend-independent meaning. The initial routes are Boogie with Z3 for supported automated obligations, Lean for supported kernel-checked proofs and cvc5 with Logos for supported certificate checks. TLA+ remains a candidate for bounded concurrent and progress models. Evidence records source and dependency revisions, assumptions, profile and tool versions. Reports distinguish proved and conditional claims, source-confirmed counterexamples, inconclusive or unsupported cases, tool errors and bounded results.
-- **Compiler bootstrap.** Stage 0 is a Rust compiler for a declared LLMLang subset that emits Rust. It translates the LLMLang compiler sources for the Stage 1 build. Stage 1 rebuilds the same sources to obtain Stage 2. The bootstrap suite checks the self-hosted stages and their outputs.
-- **Native interoperability.** LLMLang declares the C ABI through typed imports and exports. The toolchain implements target representation, calling conventions, symbols, and generated entry code. Project-provided libraries and their C-facing adapters have LLMLang bodies in packages. Hosted providers can bootstrap incomplete profiles. External libraries and independently built conformance fixtures use explicit provider, ABI, and linkage declarations. Verify representation, callable ABI, and provider provenance. Behavioral conformance requires its own evidence.
-- **Embedded library contracts.** A supported shared-library build embeds `llmlang_contract` by default, with an explicit per-output opt-out. Its records describe each implemented public interface revision and its target ABI binding. The initial carriers are an ELF note, a PE resource, and a Mach-O section in each applicable slice. Embed before signing and check the final artifact so consumers can inspect contracts without running library code.
+### Verification routes
+
+Typed obligations retain backend-independent meaning. Select an eligible
+route per obligation using its versioned capabilities and the type of
+evidence required by policy. Check that the translated claim corresponds
+to the source obligation before admitting its evidence.
+
+| Obligation | Route and scope |
+| --- | --- |
+| Preconditions, postconditions, arithmetic, and overflow | Boogie generates verification conditions from the supported sequential scalar code and its numeric model. Z3 solves them. |
+| Loop invariants, read/write frames, and termination | Extend the Boogie and Z3 route after the scalar fragment. Use declared invariants and frames where relevant, and an explicit bounded-below, strictly decreasing measure for termination. |
+| Modular calls | Check the caller using the required callee contract, and check the exact provider separately. Use Lean when the composition proof must be kernel-checked. |
+| Semantic equivalence, translation, and ordered effects | Use Lean against the reference semantics for a supported fragment. |
+| Ownership, cleanup, recursive termination, and resource bounds | Extend the Lean route as semantic and cost models become available. |
+| Arithmetic or relational claims requiring certificates | Use cvc5 and Logos for supported formulas, binding the checked certificate to the exact query. |
+| Concurrent behavior and progress | Evaluate TLA+ as a candidate with explicit model bounds and scheduling assumptions. |
+
+Record the exact subject, numeric or execution profile, assumptions,
+provider and dependency identities, backend and translator versions,
+and evidence artifact. Report a claim as proved once all mandatory
+obligations and assumptions are discharged. Report open assumptions
+as conditional when the implication has been checked. Confirm a
+counterexample against the source semantics before reporting a source
+violation. Use `UNKNOWN` for inconclusive checks, including solver
+limits, `UNSUPPORTED` when no eligible route exists, and `ERROR` for
+tool or pipeline failures. Record the bounds of finite-model evidence.
+Independent translation validation, adapter coverage and comparative
+performance are subject to validation for each supported route.
+
+### Compiler bootstrap
+
+Stage 0 is a Rust compiler for a declared LLMLang subset that emits
+Rust. Build it from the checkout with Cargo and pinned host inputs.
+Document a build command that works offline once those inputs have
+been prepared. Reject unsupported constructs before code generation.
+Stage 0 translates the LLMLang compiler sources to Rust. Build that
+output and the runtime with the pinned Rust toolchain and platform
+linker to obtain Stage 1. Stage 1 rebuilds the same LLMLang source
+revision to obtain Stage 2. Compare their conformance results and the
+Rust both emit from the same compiler sources under identical inputs.
+A later revision must fit the preceding compiler's supported profile
+or provide an explicit intermediate revision.
+
+### Native interoperability
+
+LLMLang declares the platform C ABI through typed imports and exports. The
+target profile identifies the operating system, architecture, ABI, binary
+format, and applicable SDK, toolchain, and deployment constraints. Publish
+support per target, direction, and linking mode. Record the exact provider
+and artifact identities in build and verification evidence.
+
+Resolve imported declarations to the selected OS or third-party library's
+symbols using explicit provider, ABI, and linkage information. Include a
+symbol version in the binding when relevant. Use the foreign declarations
+for signatures and layout and express behavioral claims in explicit
+contracts or assumptions. The current archive import encoding identifies
+the provider by archive SHA-256.
+
+Compile explicitly exported interfaces with ABI-representable parameters
+and results or explicit adapters. Produce static archives and shared
+libraries for the modes the profile supports. Emit public declarations,
+such as C headers, and publish link requirements, runtime dependencies,
+and their initialization and cleanup requirements. The toolchain
+implements representation, calling conventions, symbols, and generated
+entry code. Project-provided libraries and their C-facing adapters have
+LLMLang bodies in packages. Hosted providers can bootstrap incomplete
+profiles. External libraries and independent conformance fixtures use
+explicit foreign imports.
+
+Check symbols, calling conventions, sizes, alignment, layouts, and
+argument and result representations. Specify ownership, allocator
+pairing, lifetimes, error handling, and callbacks where applicable, and
+define how panics and foreign exceptions are contained or translated.
+Reject unsupported signatures and incompatible target or ABI selections.
+Binary compatibility and behavioral conformance require separate evidence.
+
+Before claiming support, exercise an actual OS library and a controlled
+native library from LLMLang. Build an independent C consumer of the
+LLMLang library and exercise each claimed static or shared mode, including
+the platform loader for shared artifacts. Inspect the exact artifacts and
+test incompatible conventions or layouts, missing symbols, and invalid
+ownership transfers where applicable. Record the target, SDK, toolchain,
+artifact identities, and results.
+
+### Embedded library contracts
+
+By default, each supported shared-library output embeds one index named
+`llmlang_contract`, with one record per public interface revision
+implemented by that artifact. Each record identifies the revision,
+contains its public contract and the definitions needed to interpret it
+offline, and records the target ABI binding. Derive the index from the
+same declarations and interface inventory as the artifact.
+
+The target stores the index in an ELF note on Linux, a PE `RCDATA` resource
+on Windows, or a Mach-O section on macOS. Each slice of a universal
+Mach-O library carries its own index. Embed the index before signing and
+verify it after all release transformations. An enabled build fails if
+the target lacks embedding support, the inventory is incomplete, or the
+final metadata is missing or invalid.
+
+Build authors can opt out per shared-library output. The option affects
+artifact bytes and the build cache key. The public exports, ABI and
+contract identities are independent of this option. An extracted record
+describes the publisher's contract. Conformance evidence is checked
+separately. The current native server supports C export artifacts.
+The portable embedding and final-artifact validation path remain
+conformance work.
 
 ### Native compiler primitive contracts
 
 The toolchain embeds a registry for the Linux x86-64 primitives implemented
-by the native emitter. Its JSON root has string `schema` equal to
-`llmlang-primitive-contracts/v1`, `target` with string `arch` and `os`,
-and a `contracts` map keyed by wrapper `ImplHash`. Each entry has a primitive
-name `primitive`, digest `provided_contract_hash`, arrays `requires` and
-`outcomes` of tagged facts, and an `effects` array of strings. The effect
-tags specify selected syscall effects, descriptor writes, allocation,
-receiver mutation, or process termination. Facts identify operands by the wrapper's canonical
-signature names.
+by the native emitter. Its JSON root has required string `schema` equal
+to `llmlang-primitive-contracts/v1`, required `target` with strings
+`arch` and `os`, and required `contracts` keyed by wrapper `ImplHash`.
+An optional `floating_providers` map uses the same key and defaults to
+empty. A primitive entry requires string `primitive`, digest
+`provided_contract_hash`, arrays `requires` and `outcomes` of tagged
+facts, and an `effects` array of strings. Facts identify operands by
+the wrapper's canonical signature names.
 
 | Fact `kind` | Operands |
 | --- | --- |
@@ -1387,30 +1527,74 @@ file. Reading may modify the destination prefix and advance the cursor.
 Writing may modify the file and advance the cursor. Seeking may change the
 cursor. Closing consumes the owner on every outcome.
 
-A native primitive requires an exact registry match on target, wrapper and
-provided contract. The revision report's `primitive_boundaries` rows
-identify the primitive, target, wrapper, provided contract, runtime source
-digest, and the resolved direct call obligations. Each modeled boundary
-exposes its primitive contract and digest with status `ASSUMED`. The
-digest binds the model to the wrapper, runtime sources, target and language
-definition. The runtime digest hashes the compact JSON tuple of
-`llmlang-primitive-runtime/v3` followed by the UTF-8 source texts of
-`native.rs`, `native_runtime.rs`, `native_runtime_std.rs`,
-`native_io.rs`, `native_small_float.rs`, `native_f80.rs`, and `native_simd.rs`,
-in that order.
-An unmatched primitive reports `UNSUPPORTED` and blocks
+A registry boundary matches the exact target, wrapper implementation,
+primitive, and provided contract. Resolve callers through the same call
+obligations used for compilation. The revision report's
+`primitive_boundaries` array contains rows with `kind` equal to
+`primitive_conformance`, the exact wrapper `implementation_hash`,
+provided `contract_hash`, `primitive`, `target`, runtime source digest
+`primitive_runtime_digest`, and `calls` containing the applicable SPG
+call-compatibility rows. A modeled row has `status: ASSUMED` and includes
+`primitive_contract` and `primitive_contract_hash`. A boundary without
+an applicable model has `status: UNSUPPORTED` and a `reason`, and blocks
 publication. Scalar failure has checked language semantics.
 
+The accepted identity rule uses SHA-256 over compact JSON, with
+lexicographically ordered object keys. Digest strings use
+`sha256:` followed by lowercase hexadecimal. For a registered primitive
+the ordered tuple contains the registry schema, target, wrapper
+implementation hash, runtime source digest, language version, language
+registry digest, and the registry entry.
+
+The current native server computes the runtime source digest from a
+compact JSON array beginning with `llmlang-primitive-runtime/v3`, followed
+by the UTF-8 contents of these source files in order:
+
+1. `native.rs`
+2. `native_runtime.rs`
+3. `native_runtime_std.rs`
+4. `native_small_float.rs`
+5. `native_f80.rs`
+6. `native_simd.rs`
+7. `builtin.rs`
+8. `native_atomic_runtime.rs`
+9. `native_host_thread.rs`
+10. `native_pthread.rs`
+11. `native_local_tasks.rs`
+12. `c_abi.rs`
+13. `native_errno.rs`
+14. `native_errno_provider.rs`
+15. `native_errno_start.rs`
+16. `native_start.rs`
+
+The original registry decision used the same domain and the first six
+sources listed above, with `native_io.rs` immediately after
+`native_runtime_std.rs`. Reproduce historical evidence using the input
+sequence for the toolchain that issued it.
+
 Boogie does not consume native primitive facts as axioms. The floating
-proof route uses exact registered square-root and floating source
-operations with a single supported outcome and empty `requires` and
-`effects`.
-It also admits an audited complete floating provider keyed by its
-implementation hash when the target, provided contract, native primitive
-set and resolved callee implementations match the registry. The report
-records a `guarded_floating_provider` assumption alongside the assembly
-and CPU-feature boundaries. Other assembly and feature queries supply
-no floating proof model.
+proof route uses an exact registered square-root or supported floating
+source operation with one supported outcome and empty `requires` and
+`effects`. It lists the exact model digests in `primitive_assumptions`.
+
+A `floating_providers` entry contains a `provided_contract_hash` digest,
+sorted sets `primitives` and `callees` of primitive names and callee
+implementation hashes, respectively, and one floating `outcome` fact.
+An audited complete provider model requires an exact match of the target,
+implementation, provided contract, primitive set, and resolved callee set.
+The report adds a `guarded_floating_provider` assumption alongside the
+individual assembly and CPU-feature boundaries. Assembly and feature
+queries alone supply no floating proof model. The ordered digest tuple
+contains `llmlang-guarded-floating-provider/v1`, target, implementation
+hash, runtime source digest, language version, language registry digest,
+and the complete provider entry.
+
+For the guarded provider digest, the current server serializes the final
+tuple element as a Rust struct, in the order `provided_contract_hash`,
+`primitives`, `callees`, `outcome`. This observed byte encoding differs
+from the accepted object-key ordering and must be preserved when
+reproducing digests issued by that server.
+
 A required proof reaching a primitive outside its route's model is
 unsupported. With no missing required checks, an open native boundary
 results in `ASSUMPTIONS_RECORDED` or `PARTIALLY_VERIFIED` if all formal
@@ -1951,11 +2135,22 @@ and C ABI and `errno` compatibility for `libm`.
 Open work for `F80` includes other targets, raw bit interfaces, and
 verification of the explicit runtime conversion's `Option` result.
 
-Concurrent execution remains open. The proposed memory model uses affine
-ownership, shared and exclusive borrows, structural `Send` and `Sync`,
-and explicit atomic ordering and fences. Safe shared mutation requires
-synchronization. Concurrent proofs and target lowering need evidence for
-publication, coherence, and the exact synchronization operations.
+The general concurrent execution model remains open. The proposed memory
+model uses affine ownership, shared and exclusive borrows, structural `Send`
+and `Sync`, and explicit atomic ordering and fences. Safe shared mutation
+requires synchronization. Concurrent proofs and target lowering need evidence
+for publication, coherence, and the exact synchronization operations.
+
+The hosted Linux x86-64 implementation supports bounded profiles for OS
+threads and TLS, `pthread_create` and `pthread_join` adapters, and local
+stackless execution with cancellation and task-local `errno`. It also
+supports pinned stackful tasks and explicit worker transfer for checked
+movable frames. The server documents these profiles and their executable
+acceptance checks.
+[Hosted threads and TLS](build/server/README.md#hosted-threads-and-thread-local-storage) ·
+[Hosted pthread adapters](build/server/README.md#hosted-pthread-adapters) ·
+[Stackless tasks](build/server/README.md#local-executor-for-stackless-tasks) ·
+[Stackful tasks](build/server/README.md#pinned-stackful-tasks)
 
 The proposed runtime uses OS threads and a shared executor interface for
 stackless computations and stackful fibers. It separates wait readiness,
@@ -1966,13 +2161,12 @@ The proposed package implementations own thread and task lifecycles,
 join, synchronization, scheduling, and TLS and FLS values. The target
 boundary supplies typed operations for entering a new stack with TLS,
 accessing target TLS, and switching stackful contexts.
-Initial stackful execution stays on its owning thread. Stack transfer
-requires separately validated backend and live-state support. Live C
-frames cannot cross suspension. These choices remain proposals pending
-review and implementation evidence. Accept the memory model before
-the runtime and object model. Synchronous structure work can proceed
-independently of coroutine implementation. Suspension integration uses
-the accepted task and effect rules. Ordinary `main` remains
+A pinned stackful task stays on its owning thread. Stack transfer requires
+separately validated backend and live-state support. Live C frames cannot
+cross suspension. Review the memory model before accepting the general
+runtime and object model. Synchronous structure work can proceed independently
+of coroutine implementation. Suspension integration depends on the task and
+effect rules. Ordinary `main` remains
 synchronous. It can drive tasks through an explicit runtime call.
 Process cases retain their selected-entry attachment and observe
 process results independently of task cancellation and formal proof.
@@ -1981,19 +2175,14 @@ intervals, cleanup, and worker migration. Delegated work preserves the
 originating context and an exact invocation identity until terminal
 settlement. Resource policies and enforcement remain open.
 
-Structure authoring and object behavior remain open. The proposed
-extension adds version-selected structure authoring and state contracts
-through MCP, explicit receiver modes and method call syntax, checked
-initialization, structural drop, and cross-package field access. A
-class-like structure defines admissible states and permitted transitions
-through its state contract. Function contracts define the expected
-behavior of ordinary functions and methods. Verification checks function
-behavior and the applicable state obligations for the instances each call
-affects. Observation and transaction boundaries cover updates through
-aliases and callbacks and across suspension. Composition and explicit
-parent subobjects preserve applicable state obligations. These semantics
-remain proposed pending review and implementation evidence. General proof
-support for implicit cleanup effects remains open.
+A structure state contract defines admissible states and permitted transitions.
+Function contracts define the behavior of ordinary functions and methods.
+Verify both sets of obligations for affected instances at the applicable
+check boundaries. Composition and parent subobjects preserve the applicable
+state guarantees. The hosted profile implements bounded examples of checked
+construction, parent writes and managed-region publication. The general
+object model still requires decisions on method syntax, tracking effects and
+aliases across calls and suspension, and proof support for implicit cleanup.
 
 The native build for edition `2.5.8.1.1` supports an optional `cleanup` in the canonical structure declaration payload and in MCP `put_structure`. The payload contains the qualified `name`, ordered `fields` entries with `name` and `type`, ordered `parents` entries with `name` and exact `struct_impl_hash`, required `copy_policy`, and optional `contract_hash`, `cleanup`, and `resource`. The cleanup value is an unqualified operation identifier and requires `copy_policy: forbidden`. Its presence affects `StructImplHash` and leaves the structural type and layout unchanged. The declaring package's version and target binding select the associated function. Lowering requires a locally defined, safe, synchronous, concrete source provider with one exclusive `self` for the exact revision and result `Unit`. Neither the public nor the provided function contract may impose a precondition. A missing or incompatible selected provider prevents lowering a reachable record.
 
