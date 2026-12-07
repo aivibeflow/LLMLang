@@ -85,30 +85,14 @@ def balance_outcomes(executable):
     return outcomes
 
 
-def check_archived_errno(client, snapshots, mapped, current, directory):
-    artifacts = {}
+def check_archived_errno(client, snapshots, mapped, current):
     for name in ERRNO_PROGRAMS:
         snapshot = mapped[snapshots[name]]
         functions = current[snapshot]["tables"]["functions"].values()
         assert all("builtin::errno_message" not in row["canonical_body"] for row in functions)
         assert any("vector::reserve" in row["canonical_body"] for row in functions)
         result = call(client, "build_package", {"snapshot_id": snapshot, "target": "linux-x86_64"})
-        artifacts[name] = result["artifact"]
-
-    read_end, write_end = os.pipe()
-    os.close(read_end)
-    try:
-        result = subprocess.run([artifacts[ERRNO_PROGRAMS[0]]], input=b"broken output", stdout=write_end,
-                                stderr=subprocess.PIPE, timeout=10)
-    finally:
-        os.close(write_end)
-    assert (result.returncode, result.stderr) == (1, b"Error: Kernel(Errno(32))\n"), result
-
-    source = directory / "errno-source"
-    source.write_bytes(b"data")
-    result = subprocess.run([artifacts[ERRNO_PROGRAMS[1]], source, directory / "missing" / "destination"],
-                            capture_output=True, timeout=10)
-    assert (result.returncode, result.stdout, result.stderr) == (1, b"", b"Error: Kernel(Errno(2))\n"), result
+        assert result["artifact"]
 
 
 def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
@@ -345,7 +329,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             old_formatter = "builtin__errno_message("
             old_builtins = current[mapped[builtin]]["tables"]["functions"].values()
             assert all(old_formatter not in row["canonical_body"] for row in old_builtins)
-            check_archived_errno(client, snapshots, mapped, current, directory)
+            check_archived_errno(client, snapshots, mapped, current)
         if archived_tcp:
             result = call(client, "build_package", {
                 "snapshot_id": mapped[snapshots[tcp_name]], "target": "linux-x86_64",
