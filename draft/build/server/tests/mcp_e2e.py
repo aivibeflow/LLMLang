@@ -1969,6 +1969,7 @@ def exercise(executable, root):
             assert tool["outputSchema"]["type"] == "object", tool
         run_timing.scenario(check_scalar_builtin_access, client)
         run_timing.scenario(check_retired_io_primitives, client)
+        published_before_edits = set((state / "packages").iterdir())
         workspace = create(client, "demo")
         args = apply_request(workspace["workspace_id"], workspace["revision"], "first", first_operations())
         applied = client.call("apply_change_set", args)
@@ -2051,7 +2052,7 @@ def exercise(executable, root):
             }],
         ))
         assert {(row["arch"], row["os"]) for row in removed["exports"]} == {("", ""), ("", "linux")}, removed
-        assert not list((state / "packages").iterdir())
+        assert set((state / "packages").iterdir()) == published_before_edits
         assert not (state / "pending-package").exists()
         remaining = read_object(client, f"{workspace_uri}/object/functions/{second['identities']['main_v2']}")
         assert remaining["content_hash"] == new_main["content_hash"]
