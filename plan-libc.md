@@ -308,8 +308,15 @@ completion and socket cleanup remain pending. After the controller
 releases the read, the destination suppresses the receipt, closes its
 socket once using the task's original errno context, and publishes
 completion. The native driver, C observer and generated libc all run
-at `O0` and `O3`. Publishing a checked LLMLang adapter for the
-stackful submission remains part of this step.
+at `O0` and `O3`.
+
+The combined hosted fiber and blocking profile publishes the checked
+`task_fiber_offload_libc_i64` wrapper through MCP. The rebuilt
+LLMLang executable tests receipt delivery and explicit errno
+application after the handoff. Verification rejects borrowing or
+staging another call inside the delegated closure and rejects a
+separate inline use of a provider that the movable frame can access
+only through this boundary.
 
 After both handoffs, the independent C probe reads a known pipe byte
 through the generated libc with the task's errno unchanged. A subsequent

@@ -449,6 +449,7 @@ struct SourceCalls<'a> {
     closure_direct: BTreeSet<ResolvedCall>,
     offload_names: BTreeSet<String>,
     offload_direct: BTreeSet<ResolvedCall>,
+    offload_entry: bool,
     closure_depth: usize,
     fiber_entry: bool,
     movable_fiber_entry: bool,
@@ -983,6 +984,7 @@ impl VisitMut for SourceCalls<'_> {
     fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
         let fiber_entry = std::mem::take(&mut self.fiber_entry);
         let movable_fiber_entry = std::mem::take(&mut self.movable_fiber_entry);
+        let offload_entry = std::mem::take(&mut self.offload_entry);
         if let Expr::Path(path) = call.func.as_ref() {
             let name = call_spelling(&path.path);
             if bitcast::has_type_arguments(&path.path) {
@@ -1038,7 +1040,9 @@ impl VisitMut for SourceCalls<'_> {
                     self.error.get_or_insert(error);
                 }
             }
-            let is_offload = matches!(name.as_str(), "builtin::task_offload_i64" | "builtin::task_offload_libc_i64");
+            let stackful_offload = name == "builtin::task_fiber_offload_libc_i64";
+            let is_offload = stackful_offload
+                || matches!(name.as_str(), "builtin::task_offload_i64" | "builtin::task_offload_libc_i64");
             if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && builtin::region_intrinsic(&name)
             {
@@ -1120,7 +1124,7 @@ impl VisitMut for SourceCalls<'_> {
                             if movable_fiber_entry {
                                 self.movable_fiber_direct_entries.insert(pin.clone());
                             }
-                        } else {
+                        } else if !offload_entry {
                             self.ordinary_direct.insert(pin.clone());
                         }
                         if call.args.len() == 3 && !call.args.iter().nth(2).is_some_and(explicit_f80_truncation) {
@@ -1223,7 +1227,7 @@ impl VisitMut for SourceCalls<'_> {
                     if movable_fiber_entry {
                         self.movable_fiber_entries.insert(name.clone());
                     }
-                } else {
+                } else if !offload_entry {
                     self.ordinary_names.insert(name.clone());
                 }
                 if call.args.len() == 1 && !call.args.first().is_some_and(explicit_f80_truncation) {
@@ -1283,6 +1287,10 @@ impl VisitMut for SourceCalls<'_> {
                     && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 {
                     self.visit_fiber_entry(argument, movable_entry);
+                } else if stackful_offload && index == 0 {
+                    self.offload_entry = true;
+                    self.visit_expr_mut(argument);
+                    self.offload_entry = false;
                 } else {
                     self.visit_expr_mut(argument);
                 }
@@ -1354,9 +1362,33 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         }
     }
 
+    fn offload_call(call: &syn::ExprCall) -> bool {
+        matches!(call.func.as_ref(), Expr::Path(path)
+            if path.qself.is_none() && path.path.leading_colon.is_none()
+                && call_spelling(&path.path) == "builtin::task_fiber_offload_libc_i64")
+    }
+
+    fn receipt_arm(pattern: &syn::Pat, bindings: &mut Vec<syn::Ident>) -> bool {
+        match pattern {
+            syn::Pat::Wild(_) => true,
+            syn::Pat::Ident(ident) => ident.ident == "None" && ident.subpat.is_none()
+                && ident.by_ref.is_none() && ident.mutability.is_none(),
+            syn::Pat::TupleStruct(some) if some.path.is_ident("Some") && some.elems.len() == 1 => {
+                let syn::Pat::Ident(ident) = &some.elems[0] else { return false };
+                if ident.subpat.is_some() || ident.by_ref.is_some() || ident.mutability.is_some() {
+                    return false;
+                }
+                bindings.push(ident.ident.clone());
+                true
+            }
+            _ => false,
+        }
+    }
+
     struct Scalars {
         valid: bool,
         seen_potential_park: bool,
+        receipt_bindings: Vec<syn::Ident>,
     }
 
     impl VisitMut for Scalars {
@@ -1365,6 +1397,27 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                 // The reference is created and consumed inside a call-free
                 // block. Only its scalar value can leave the block.
                 Expr::Block(block) if !self.seen_potential_park && scoped_scalar_access(block) => return,
+                Expr::Call(call) if offload_call(call) => {
+                    // The binding resolver checks the exact wrapper and the move
+                    // closure's concrete scalar provider and arguments.
+                    self.seen_potential_park = true;
+                    return;
+                }
+                Expr::Match(receipt) if matches!(receipt.expr.as_ref(), Expr::Call(call) if offload_call(call)) => {
+                    self.visit_expr_mut(&mut receipt.expr);
+                    for arm in &mut receipt.arms {
+                        let outer_bindings = self.receipt_bindings.len();
+                        self.valid &= receipt_arm(&arm.pat, &mut self.receipt_bindings);
+                        if let Some((_, guard)) = &mut arm.guard {
+                            self.visit_expr_mut(guard);
+                        }
+                        self.visit_expr_mut(&mut arm.body);
+                        self.receipt_bindings.truncate(outer_bindings);
+                    }
+                    return;
+                }
+                Expr::Field(field) if bare_local(&field.base).is_some_and(|id| self.receipt_bindings.contains(id))
+                    && matches!(&field.member, syn::Member::Named(name) if name == "value" || name == "errno") => {}
                 Expr::Call(call) => {
                     let Expr::Path(path) = call.func.as_ref() else { self.valid = false; return };
                     let exact = path.path.is_ident("call");
@@ -1401,7 +1454,7 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         }
     }
 
-    let mut scalars = Scalars { valid: true, seen_potential_park: false };
+    let mut scalars = Scalars { valid: true, seen_potential_park: false, receipt_bindings: Vec::new() };
     scalars.visit_block_mut(body);
     if !scalars.valid {
         return Err(validation("movable fiber frames require scalar locals and direct calls"));
@@ -1443,7 +1496,7 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &'a
         if signature.is_movable_fiber()
             && !host_thread::primitive(package, row, LINUX_X86_64)?
                 .is_some_and(|primitive| matches!(primitive.name,
-                    "task_fiber_switch_worker" | "task_fiber_return_worker"))
+                    "task_fiber_switch_worker" | "task_fiber_return_worker" | "task_fiber_offload_libc_i64"))
         {
             check_movable_body(&signature.typed, &mut body)?;
         }
@@ -1639,7 +1692,8 @@ fn resolve_source(
         if source.offload_direct.contains(pin) {
             check_offload_target(&signature)?;
         }
-        if (movable || source.movable_fiber_direct_entries.contains(pin)) && !signature.is_movable_fiber() {
+        let delegated = source.offload_direct.contains(pin) && !source.ordinary_direct.contains(pin);
+        if (movable && !delegated || source.movable_fiber_direct_entries.contains(pin)) && !signature.is_movable_fiber() {
             return Err(validation("movable fiber requires an explicitly movable direct provider"));
         }
         if source.safe_direct.contains(pin)
@@ -1704,7 +1758,8 @@ fn resolve_source(
             check_offload_target(&signature)?;
         }
         let movable_entry = source.movable_fiber_entries.contains(&source_name);
-        if (movable || movable_entry) && !signature.is_movable_fiber() {
+        let delegated = source.offload_names.contains(&source_name) && !source.ordinary_names.contains(&source_name);
+        if (movable && !delegated || movable_entry) && !signature.is_movable_fiber() {
             // These exact runtime calls use the selected context on either worker.
             // Scalar errno access never lends the slot or crosses a foreign frame.
             let transfer_safe_operation = movable && !movable_entry && namespace == BUILTIN
