@@ -37,10 +37,13 @@ def author(client, name, invalid=False):
         callers = [
             *declare("bad_precondition", SIGNATURE, call("identity"), rules(f"({ONE}) or ({TWO})")),
             *declare("bad_provider", SIGNATURE, call("wrong"), rules(ONE)),
+            *declare("bad_input_cut", SIGNATURE, call("identity"),
+                     rules(ONE, f"not ({ONE}) or (({TWO}) and {EXACT})")),
         ]
     else:
         callers = [
-            *declare("summarized", SIGNATURE, call("identity"), rules(ONE)),
+            *declare("summarized", SIGNATURE, call("identity"),
+                     rules(ONE, f"not ({ONE}) or (({ONE}) and {EXACT})")),
             *declare("named_summary", SIGNATURE, "{ identity(value) }", rules(ONE)),
             *declare("inline_fallback", SIGNATURE, call("weak"), rules(ONE)),
         ]
@@ -83,3 +86,11 @@ def check_floating_call_summaries(client):
     assert (edit["identities"]["bad_precondition"], "callee-precondition") in failures, refused
     assert (helpers["identities"]["wrong"], "body-postcondition") in failures, refused
     assert (edit["identities"]["bad_provider"], "body-postcondition") in failures, refused
+    input_cut = next(row["evidence"] for row in refused["verification"]["failures"]
+                     if row["function"]["impl_hash"] == edit["identities"]["bad_input_cut"])
+    assert input_cut["failed"] == "body-postcondition", input_cut
+    assert input_cut["summary_attempt"]["summarized_bodies"] == {
+        helpers["identities"]["identity"]: helpers["identities"]["identity_contract"]
+    }, input_cut
+    assert all(input_cut["counterexample"][name]["bits"] == "0x3ff0000000000000"
+               for name in ("value", "result")), input_cut
