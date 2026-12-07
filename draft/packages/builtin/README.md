@@ -1,7 +1,7 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.31` for LLMLang `2.5.8.1.1`.
-It defines four target interfaces for Linux x86-64.
+This SPG package is `builtin` version `0.4.32` for LLMLang `2.5.8.1.1`.
+It defines five interfaces for Linux x86-64, including native F80 square root.
 It is the package allowed to reference compiler primitives whose names start with
 `builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)
 
@@ -11,9 +11,9 @@ and joining.
 Use `libc::errno_location`, `libc::errno_get`, and `libc::errno_set`
 for ordinary library access to the selected slot.
 
-[`interfaces.json`](interfaces.json) lists the four interfaces. Floating-point
-operations, including square root, conversions, and bit access, are in
-[libm](../libm/README.md).
+[`interfaces.json`](interfaces.json) lists the five interfaces. Use
+[libm](../libm/README.md) for floating-point operations. Its F80 square-root
+aliases call the native `builtin.sqrt_f80` primitive.
 
 Function bodies appear as `canonicalBody` in [`functions.json`](functions.json).
 Their signatures are in [`function_signatures.json`](function_signatures.json).
@@ -43,6 +43,7 @@ IPv4 users import [linux_net](../linux_net/README.md) for
 | --- | --- | --- |
 | `builtin.syscall` | `builtin__syscall` | Invokes the native Linux x86-64 ABI with six words. The caller supplies zero for unused words and must meet the chosen syscall's ABI requirements. The result is the raw signed return value, including negative errno. Calls requiring a dedicated continuation return `-ENOSYS`. |
 | `builtin.trap` | `builtin__trap` | Aborts the process. |
+| `builtin.sqrt_f80` | `builtin__sqrt_f80` | Computes an extended-precision square root. |
 | `builtin.libc_task_errno_slot` | `builtin__libc_task_errno_slot` | Gets the errno slot for the active task, if available. |
 | `builtin.libc_thread_errno_slot` | `builtin__libc_thread_errno_slot` | Gets the errno slot for the current host thread. |
 

@@ -13,7 +13,7 @@ mod unsigned;
 
 const IEEE_SQRT: ieee_sqrt::Sources<'static> = ieee_sqrt::Sources {
     f32: Some(include_str!("upgrade/f32_sqrt.llm")),
-    f64: None,
+    f64: Some(include_str!("upgrade/f64_sqrt_archived.llm")),
 };
 
 const ARCHIVED_SYSCALL_COPY: &str = include_str!("upgrade/syscall_copy.llm");

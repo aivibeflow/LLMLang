@@ -1513,6 +1513,7 @@ def check_f80(client, root):
     declare("tie", "() -> F80", f"{{ {tie}f80 }}", "result == 1.0")
     declare("large", "() -> F80", "{ 1.0e4932f80 }", "is_finite(result) and result > 1.0e308")
     declare("tiny", "() -> F80", "{ 1.0e-4950f80 }", "is_finite(result) and result > 0.0")
+    declare("root", "() -> F80", "{ libm::sqrtl(9.0f80) }", "result == 3.0")
     declare("sign", "() -> F80", "{ libm::copysignl(2.0f80, -0.0f80) }", "result == -2.0")
     edited = client.call("apply_change_set", apply_request(workspace_id, 0, "f80", operations))
     committed = client.call("commit_workspace", scope(edited))
@@ -1549,6 +1550,7 @@ fn main() {
     assert_eq!(observed, altered);
     assert_eq!(rounded, one());
     assert_eq!(tie(), one());
+    assert_eq!(root(), add(one(), two()));
 }
 """, encoding="utf-8")
     artifact = root / "f80-harness"

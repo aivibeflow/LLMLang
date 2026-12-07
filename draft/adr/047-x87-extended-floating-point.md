@@ -140,11 +140,11 @@ row share the same LLMLang implementation and contract.
 
 The four integral rounding functions return `F80`, retain the sign
 of zero and pass through non-finite encodings. The sign functions
-preserve all other bits. The square root, sign copy, and integral rounding
+preserve all other bits. The `copysign_f80` and integral rounding
 implementations use the canonical word operations in ordinary LLMLang.
-The square root contract proves nearest-even rounding directly in `F80`.
 The rounding contracts compare both words, including signed zero and NaN
-payloads.
+payloads. For the native square root provider, the proof route uses the
+contract registered for that primitive implementation.
 
 ## Compiler and proof model
 
@@ -182,4 +182,4 @@ SPG tests check version-gated parsing and signature identity round trips.
 
 Native tests enumerate round trips through each small-format encoding.
 MCP tests check destination midpoint rounding and verify calls through the
-published square-root, sign-copy, and integral-rounding contracts.
+registered square-root, sign-copy, and integral-rounding models.

@@ -1,11 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.6.31` is an SPG library for LLMLang `2.5.8.1.1`.
-Import [`builtin` version `0.4.31`](../builtin/README.md) first.
+`libm` version `0.6.32` is an SPG library for LLMLang `2.5.8.1.1`.
+Import [`builtin` version `0.4.32`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.6.31`. In an MCP Change Set, pass the imported package
+release `0.6.32`. In an MCP Change Set, pass the imported package
 version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -40,10 +40,11 @@ For `F32` and `F64`, `is_nan_f32` and `is_nan_f64` report whether the input
 is a NaN. `is_finite_f32` and `is_finite_f64` report whether the input is
 finite, including signed zeros and subnormal values.
 
-Each square-root format has a verified LLMLang body shared by its aliases.
-On Linux x86-64, `F32` and `F64` preserve an input NaN’s sign and payload and
-set its quiet bit. Negative nonzero numeric inputs return the x86 indefinite
-NaN. `F80` returns its positive canonical quiet NaN for both cases.
+The binary32 and binary64 aliases share verified LLMLang bodies for their
+respective formats. On Linux x86-64, both preserve an input NaN’s sign and
+payload and set its quiet bit. Negative nonzero numeric inputs return the x86
+indefinite NaN. The F80 aliases share the native extended-precision square root,
+which returns the positive canonical quiet NaN for both cases.
 
 All seven operations in the table also have `_f16`, `_e4m3fn`, `_e5m2`, and `_f80` exports.
 For example, `libm::sqrt_f16(x)` takes and returns `F16`, and

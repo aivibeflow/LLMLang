@@ -8,10 +8,6 @@ CASES = (
     ("f64", "F64", "libm::sqrt_f64", "exact(result, sqrt(value))",
      "bitcast::<U64, F64>(bitcast::<F64, U64>(root) ^ 1u64)",
      "0x4010000000000000", "0x4000000000000001"),
-    ("f80", "F80", "libm::sqrtl",
-     "sign_exponent(result) == sign_exponent(sqrt(value)) and significand(result) == significand(sqrt(value))",
-     "f80::from_words(f80::sign_exponent(root) ^ 1u16, f80::significand(root))",
-     "0x40018000000000000000", "0x40018000000000000000"),
 )
 
 
@@ -23,11 +19,7 @@ def author(client, package, libm, *, mutate):
     ]
     for suffix, kind, provider, guarantee, mutation, input_bits, _ in CASES:
         body = f"{{ let root = {provider}(value); {mutation if mutate else 'root'} }}"
-        if kind == "F80":
-            head, significand = input_bits[:6], "0x" + input_bits[6:]
-            domain = f"sign_exponent(value) == {head} and significand(value) == {significand}"
-        else:
-            domain = f"bits(value) == {input_bits}"
+        domain = f"bits(value) == {input_bits}"
         operations.extend(declare(f"sqrt_{suffix}", f"(value: {kind}) -> {kind}", body, [
             {"kind": "requires", "predicate": domain},
             {"kind": "ensures", "predicate": guarantee},

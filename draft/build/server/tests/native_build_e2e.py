@@ -836,7 +836,7 @@ def check_libm(client, directory, qemu=None):
     primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
     moved = classification | conversions | bitcasts | {"sqrt_f16", "sqrt_e4m3fn", "sqrt_e5m2", "copysign_f80"}
     moved.update(integer_conversions)
-    moved.update({"sqrt_f64", "sqrt_f80"})
+    moved.add("sqrt_f64")
     moved.update(f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80"))
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
@@ -1994,13 +1994,13 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 4 and not source_exports, (
+                assert len(declared) == 5 and not source_exports, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
                 assert {"builtin.thread_pthread_create", "builtin.thread_pthread_join"}.isdisjoint(declared)
                 assert {f"builtin.{mode}_f80" for mode in ("trunc", "floor", "ceil", "round_ties_even")}.isdisjoint(declared)
-                assert set(declared) == {"builtin.syscall", "builtin.trap", *libc_runtime}, declared
+                assert set(declared) == {"builtin.syscall", "builtin.trap", "builtin.sqrt_f80", *libc_runtime}, declared
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert not any(name.startswith("builtin.simd_") for name in declared)
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
