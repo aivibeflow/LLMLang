@@ -163,11 +163,12 @@ component invariant at entry. The fixture checks refusal for a violated
 component or enclosing invariant, and executes the successful update after
 fresh import at O0 and O3.
 
-For a qualified parent `I64` field, one local mutable borrow can carry the
-same literal assignment. Verification reports the original path and applies
-the enclosing and parent rules, including a transition rule. The fixture
-runs the accepted case after fresh import at O0 and O3 and verifies refusals
-for a violating value, a reborrow and a borrow of an embedded field.
+One local mutable borrow can carry a literal assignment to an `I64` field
+reached through parent projections or embedded components. Verification
+reports the original path and applies the enclosing and component rules.
+The fixture checks an embedded transition rule, runs accepted direct and
+alias writes after fresh import at O0 and O3, and verifies refusals for a
+violating value and a reborrow.
 
 The [exact observer fixture](draft/build/server/tests/state_observation_target.py)
 checks a whole-receiver shared reborrow at an exact synchronous call in a flat
