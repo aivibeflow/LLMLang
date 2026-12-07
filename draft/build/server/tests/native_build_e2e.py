@@ -1661,7 +1661,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 90 and len(source_exports) == 26, (
+                assert len(declared) == 89 and len(source_exports) == 25, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -1800,7 +1800,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
             elif package == calculator:
-                assert {"stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stderr"} <= stdlib_calls
+                assert {"stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stderr", "stdlib.next"} <= stdlib_calls
                 assert len(local_calls) == 4
                 run_timing.scenario(check_calculator, artifact)
             elif package == balance_transfer:
