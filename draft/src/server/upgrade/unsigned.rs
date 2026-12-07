@@ -449,6 +449,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__to_f64_e5m2(value)\n}"),
         ("3ae2a849fb0fdd970fc40c8a0bd04a2615ad18691bb52d9438971637e6af3873",
          "{\n    builtin__iter(value)\n}"),
+        ("b0bea99908b189c98bbbb03ebf54a57dda99edb3e558b0f98e172a5b4810c852",
+         "{\n    builtin__iter_mut(value)\n}"),
         ("103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0",
          "{\n    builtin__position(value, other)\n}"),
         ("e9c5ac3aa6100cb08e54ebcd0c32322935eff01493817844c2ea2d1a29e4ff0d",
@@ -527,6 +529,7 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
     }
     // This snapshot predates the ordinary stdlib search package. Its only
     // position call uses a temporary slice iterator and an equality test.
+    // The mutable zip visits two fixed operand slots with [left, right].
     // Its checked arithmetic parses decimal digits between 0 and 9.
     // Test the range before multiplying the prefix or incorporating the digit.
     body.replace(
@@ -535,6 +538,9 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
     ).replace(
         "builtin::next(tokens)",
         "'next_token: { for item in &mut tokens { break 'next_token Some(item); } None }",
+    ).replace(
+        "for (operand, token) in builtin::zip(builtin::iter_mut(operands), [left, right]) {",
+        "let mut operand_index: Usize = 0;\n        for token in [left, right] {\n            let operand = &mut operands[operand_index];\n            operand_index = operand_index + 1;",
     ).replace(
         "builtin::unsigned_abs(value)",
         "{ if value < 0 { (-(value + 1i64) as U64) + 1u64 } else { value as U64 } }",

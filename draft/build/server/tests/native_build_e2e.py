@@ -219,7 +219,7 @@ STDLIB_SOURCE_EXPORTS = {
     "stdlib.position", "stdlib.position_iter",
     "stdlib.checked_add", "stdlib.checked_sub", "stdlib.checked_mul", "stdlib.next",
     "stdlib.unsigned_abs",
-    "stdlib.iter",
+    "stdlib.iter", "stdlib.iter_mut",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -533,7 +533,7 @@ def check_next(client, builtin, stdlib):
     if stdlib::next(values) != None || stdlib::next(values) != None { return 3; }
     let mut mutable = [0u8, 0u8];
     {
-        let mut elements = builtin::iter_mut(mutable);
+        let mut elements = stdlib::iter_mut(mutable);
         let first = match stdlib::next(elements) { Some(item) => item, None => return 4 };
         let second = match stdlib::next(elements) { Some(item) => item, None => return 5 };
         *first = 4;
@@ -1964,7 +1964,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 71 and len(source_exports) == 20, (
+                assert len(declared) == 70 and len(source_exports) == 19, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -2105,10 +2105,12 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
             elif package == calculator:
+                assert "stdlib.iter_mut" in stdlib_calls
                 assert {"stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stderr", "stdlib.next"} <= stdlib_calls
                 assert len(local_calls) == 4
                 run_timing.scenario(check_calculator, artifact)
             elif package == balance_transfer:
+                assert "stdlib.iter_mut" in stdlib_calls
                 assert {"stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.and_then",
                         "stdlib.io.stderr"} <= stdlib_calls
                 assert len(local_calls) == 3 and main["implHash"] not in local_calls

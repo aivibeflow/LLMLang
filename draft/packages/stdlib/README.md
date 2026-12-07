@@ -65,6 +65,12 @@ shared references in order. It replaces `builtin::iter`. The
 `enumerates_slice` contract verifies the cursor's initial state,
 its exact element and advance at each step, and stable exhaustion.
 
+`stdlib::iter_mut(values)` exclusively borrows a mutable sequence and
+yields its elements in order. Each step transfers the remaining suffix
+to the cursor and returns an exclusive borrow of the head. References
+to different yielded elements can be live together. Use this function
+when migrating calls to `builtin::iter_mut`.
+
 ## Sequence search
 
 `stdlib::position(values, predicate)` accepts a shared sequence and a
