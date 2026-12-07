@@ -680,6 +680,13 @@ fn first_event_conditions(source: &str, iterator: &str) -> Result<String> {
     ))
 }
 
+pub(super) fn iterator_pull_block(factory: &syn::ExprCall) -> Result<&Block> {
+    if direct_callee(factory, 1)? != super::native::ITERATOR_FROM_FN {
+        return Err(unsupported());
+    }
+    pull_block(&factory.args[0])
+}
+
 fn pull_block(expr: &Expr) -> Result<&Block> {
     let Expr::Closure(pull) = expr else {
         return Err(unsupported());
@@ -1162,6 +1169,21 @@ pub(super) fn job(
     {
         if let Some(source) = row["canonical_body"].as_str() {
             return zip_job(&signature, source, implementation, check, rules);
+        }
+    }
+    if !boundaries.dependencies.contains_key(implementation)
+        && catalog.is_some_and(|catalog| {
+            super::native::collection_operation_is_intrinsic(
+                super::native::ITERATOR_FROM_FN,
+                &package.manifest.language_version,
+                catalog,
+            )
+        })
+    {
+        if let Some(source) = row["canonical_body"].as_str() {
+            if let Some(job) = super::filter_proof::job(&signature, source, implementation, check, rules)? {
+                return Ok(Some(job));
+            }
         }
     }
     let Some([element]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {

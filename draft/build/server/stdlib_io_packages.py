@@ -128,6 +128,33 @@ def zip_declarations(body=ZIP_BODY):
     ]
 
 
+FILTER_BODY = """{
+    let mut value = value;
+    let mut predicate = predicate;
+    iterator::from_fn(move || {
+        for item in &mut value {
+            if predicate(&item) { return Some(item); }
+        }
+        None
+    })
+}"""
+
+
+def filter_declarations(body=FILTER_BODY):
+    contract = {"local": "filter_contract"}
+    return [
+        {"op": "put_contract", "id": "filter_contract", "rules": [
+            {"kind": "ensures", "predicate": "filters_in_order(value, predicate)"},
+        ]},
+        {"op": "put_function", "id": "filter",
+         "signature": "<T>(value: Iterator<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<T>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "filter_api", "name": "stdlib.filter", "public_contract": contract},
+        {"op": "bind", "interface": {"local": "filter_api"}, "implementation": {"local": "filter"},
+         "expected_implementation": None},
+    ]
+
+
 NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
 NEXT_BODY = """{
     for item in value {
@@ -483,6 +510,7 @@ def operations():
         *iter_declarations(),
         *iter_mut_declarations(),
         *zip_declarations(),
+        *filter_declarations(),
         *next_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),

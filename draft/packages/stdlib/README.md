@@ -94,3 +94,17 @@ The [source publisher](../../build/server/stdlib_io_packages.py) authors
 the package through MCP. Publication metadata records the actual verification
 run, so two publications can have different snapshot identifiers. Superseded
 historical snapshots remain recoverable from Git history.
+
+### Iterator filtering
+
+`stdlib::filter(value, predicate)` owns its input iterator and predicate.
+Creating it performs no pulls. Each pull gives the predicate a shared
+reference to each item it encounters, in source order, and yields the
+first item accepted by the predicate. The pull stops at the first
+`None` from the source. A later pull can observe an item if the source
+resumes after `None`.
+
+The `filters_in_order(value, predicate)` contract checks the ordered
+observations of each pull, including which items invoke the predicate
+and where the output iterator stops. The checked body preserves each
+effect of a stateful predicate by calling it once per inspected item.
