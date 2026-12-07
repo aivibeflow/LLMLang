@@ -18,11 +18,15 @@ def rounding_body(name):
 
 
 def rounding_rules(name):
-    return [{
-        "kind": "ensures",
-        "predicate": (f"sign_exponent(result) == sign_exponent({name}(value))"
-                      f" and significand(result) == significand({name}(value))"),
-    }]
+    exact = (f"sign_exponent(result) == sign_exponent({name}(value))"
+             f" and significand(result) == significand({name}(value))")
+    exponent = "(sign_exponent(value) & 0x7fff)"
+    # These four ranges cover all inputs and give the solver smaller exact checks.
+    guards = (f"{exponent} < 0x3fff",
+              f"{exponent} >= 0x3fff and {exponent} < 0x401e",
+              f"{exponent} >= 0x401e and {exponent} < 0x403e",
+              f"{exponent} >= 0x403e")
+    return [{"kind": "ensures", "predicate": f"not ({guard}) or ({exact})"} for guard in guards]
 
 
 def declarations(namespace="libm"):
