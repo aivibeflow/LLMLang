@@ -2,15 +2,23 @@ use super::{
     content_hash, invalid, open_dump, read_frame, read_index, read_manifest, Manifest, Package,
     Result, HEADER, MAGIC, TABLES,
 };
+use super::record::WireProfile;
+use super::structure_layout::{ExactLayout, TargetAbiProfile};
 use serde::Deserialize;
-use serde_json::Value;
+use serde_json::{json, Value};
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Seek, SeekFrom};
 use std::path::Path;
 use std::sync::Arc;
 
+macro_rules! profile_pattern {
+    () => { _ };
+    ($profile:ident) => { WireProfile::$profile };
+}
+
 macro_rules! rows {
-    ($($table:literal => $name:ident { $($field:ident: $type:ty),* $(,)? }),* $(,)?) => {
+    ($($table:literal $(/ $profile:ident)? => $name:ident { $($field:ident: $type:ty),* $(,)? }),* $(,)?) => {
         $(#[derive(Debug, Deserialize)]
         #[serde(deny_unknown_fields)]
         pub struct $name { $(pub $field: $type),* })*
@@ -19,9 +27,9 @@ macro_rules! rows {
         pub enum Row { $($name($name)),* }
 
         impl Row {
-            fn parse(table: &str, value: Value) -> Result<Self> {
-                Ok(match table {
-                    $($table => Self::$name(serde_json::from_value(value)
+            fn parse(profile: WireProfile, table: &str, value: Value) -> Result<Self> {
+                Ok(match (table, profile) {
+                    $(($table, profile_pattern!($($profile)?)) => Self::$name(serde_json::from_value(value)
                         .map_err(|error| invalid(format!("{table}: {error}")))?),)*
                     _ => return Err(invalid(format!("unknown SPG table {table}"))),
                 })
@@ -54,19 +62,32 @@ rows! {
         error_label: Option<String>, predicate: Option<Value>, check_boundary: Option<Value>,
     },
     "bindings" => Binding { version_hash: String, interface_hash: String, arch: String, os: String, impl_hash: String },
-    "structures" => Structure {
+    "structures" / V15 => Structure {
         struct_impl_hash: String, type_hash: String, contract_hash: Option<String>, canonical_declaration: Value,
     },
-    "structure_types" => StructureType {
+    "structures" / V16 => ExactStructure {
+        struct_impl_hash: String, identity_hash: String, contract_hash: Option<String>,
+        canonical_declaration: Value,
+    },
+    "structure_types" / V15 => StructureType {
         type_hash: String, identity_hash: String, aggregate_kind: String,
         ordered_member_types: Vec<Value>,
     },
-    "structure_layouts" => StructureLayout {
+    "structure_types" / V16 => ExactStructureType { type_hash: String, layout_hash: String },
+    "structure_layouts" / V15 => StructureLayout {
         layout_hash: String, type_hash: String, target_abi_profile: Value, layout_descriptor: Value,
     },
-    "structure_bindings" => StructureBinding {
+    "structure_layouts" / V16 => ExactStructureLayout {
+        layout_hash: String, struct_impl_hash: String, target_abi_profile: TargetAbiProfile,
+        layout_descriptor: Value,
+    },
+    "structure_bindings" / V15 => StructureBinding {
         version_hash: String, name: String, struct_impl_hash: String,
         arch: Option<String>, os: Option<String>,
+    },
+    "structure_bindings" / V16 => ExactStructureBinding {
+        version_hash: String, structure_name: String, target_abi_profile: TargetAbiProfile,
+        type_hash: String,
     },
     "verification_obligations" => VerificationObligation {
         obligation_hash: String, kind: String, caller_impl_hash: String,
@@ -102,6 +123,7 @@ pub enum Relation {
     ManagedDomain,
     Structure,
     StructureType,
+    StructureLayout,
     Constant,
     Caller,
     Callee,
@@ -125,6 +147,7 @@ pub struct Graph {
     incoming: Vec<Vec<Edge>>,
     calls: Vec<Vec<(usize, usize)>>,
     c_structure_layouts: BTreeMap<String, super::RecordLayout>,
+    exact_structure_layouts: BTreeMap<String, ExactLayout>,
     legacy_signatures: BTreeSet<String>,
 }
 
@@ -132,6 +155,39 @@ impl Graph {
     /// Resolve the System V layout of an admitted C record type.
     pub fn c_structure_layout(&self, type_hash: &str) -> Option<&super::RecordLayout> {
         self.c_structure_layouts.get(type_hash)
+            .or_else(|| self.exact_structure_type(type_hash).map(|(_, layout)| layout.geometry()))
+    }
+
+    /// Resolve an exact, admitted layout and its target ABI.
+    pub fn exact_structure_layout(&self, layout_hash: &str) -> Option<&ExactLayout> {
+        self.exact_structure_layouts.get(layout_hash)
+    }
+
+    /// Resolve an exact signature type without reselecting a record by name.
+    pub fn exact_structure_type(&self, type_hash: &str) -> Option<(&ExactStructure, &ExactLayout)> {
+        let ty = self.get("structure_types", &[type_hash])?;
+        let Row::ExactStructureType(ty) = &ty.object().row else {
+            return None;
+        };
+        let layout = self.exact_structure_layout(&ty.layout_hash)?;
+        let declaration = self.get("structures", &[layout.declaration_hash()])?;
+        let Row::ExactStructure(declaration) = &declaration.object().row else {
+            return None;
+        };
+        Some((declaration, layout))
+    }
+
+    /// Validate the layouts reachable from a build's selected signature and body type pins.
+    pub fn check_exact_type_layouts<'a>(
+        &self,
+        roots: impl IntoIterator<Item = (&'a str, String)>,
+    ) -> Result<()> {
+        let layouts = roots.into_iter().map(|(pin, path)| {
+            let (_, layout) = self.exact_structure_type(pin)
+                .ok_or_else(|| invalid(format!("missing exact structure type {pin} selected by {path}")))?;
+            Ok((layout.layout_hash(), path))
+        }).collect::<Result<Vec<_>>>()?;
+        super::structure_layout::check_layout_closure(layouts, |hash| self.exact_structure_layout(hash))
     }
 
     /// Traverse all objects, including the selected dependencies.
@@ -218,6 +274,7 @@ pub fn load_graph(
     options: GraphLoadOptions<'_>,
 ) -> Result<Graph> {
     let manifest = read_manifest(path, supported_versions)?;
+    let profile = WireProfile::for_manifest(&manifest);
     let mut graph = Graph::empty(manifest);
 
     let mut dependencies = Vec::new();
@@ -294,7 +351,9 @@ pub fn load_graph(
                         .iter()
                         .find_map(|graph| graph.by_content_hash(table, hash))
                 });
-            let object = if let Some(node) = cached.filter(|_| table != "constants") {
+            let must_read = table == "constants" || (profile == WireProfile::V16
+                && matches!(table, "structures" | "structure_types" | "structure_layouts" | "structure_bindings"));
+            let object = if let Some(node) = cached.filter(|_| !must_read) {
                 Arc::clone(node.object())
             } else {
                 if dump.is_none() {
@@ -316,7 +375,7 @@ pub fn load_graph(
                         table,
                         content_hash: hash.clone(),
                         storage_key: frame.key,
-                        row: Row::parse(table, frame.row)?,
+                        row: Row::parse(profile, table, frame.row)?,
                     })
                 }
             };
@@ -369,6 +428,7 @@ impl Graph {
             incoming: Vec::new(),
             calls: Vec::new(),
             c_structure_layouts: BTreeMap::new(),
+            exact_structure_layouts: BTreeMap::new(),
             legacy_signatures: BTreeSet::new(),
         }
     }
@@ -385,6 +445,7 @@ impl Graph {
             return Err(invalid("expected the declared SPG tables"));
         }
         let mut graph = Self::empty(package.manifest.clone());
+        let profile = WireProfile::for_manifest(&package.manifest);
         graph.legacy_signatures.clone_from(&package.legacy_signatures);
         for table in TABLES {
             let rows = package
@@ -392,7 +453,7 @@ impl Graph {
                 .get(table)
                 .ok_or_else(|| invalid(format!("missing SPG table {table}")))?;
             for (key, value) in rows {
-                let row = Row::parse(table, value.clone())?;
+                let row = Row::parse(profile, table, value.clone())?;
                 if row.primary_key().join(":") != *key {
                     return Err(invalid(format!(
                         "{table}: row key does not match primary key columns"
@@ -426,7 +487,7 @@ impl Graph {
             return Err(invalid(format!("{}: empty primary key", object.table)));
         }
         let index = self.objects.len();
-        let key: Vec<_> = key.into_iter().map(str::to_owned).collect();
+        let key: Vec<_> = key.into_iter().map(Cow::into_owned).collect();
         let primary_key = (object.table, key);
         if let Some(&existing) = self.primary.get(&primary_key) {
             // A contract may have distinct request and review metadata in each package.
@@ -452,9 +513,16 @@ impl Graph {
     }
 
     fn resolve(&mut self) -> Result<()> {
-        if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-            super::state_contract::validate_graph(self)?;
-            self.c_structure_layouts = super::structure::resolve_graph(self)?;
+        match self.manifest.language_version.as_str() {
+            super::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
+                super::state_contract::validate_graph(self)?;
+                self.c_structure_layouts = super::structure::resolve_graph(self)?;
+            }
+            super::EXACT_LAYOUTS_LANGUAGE_VERSION => {
+                self.exact_structure_layouts = self.admit_exact_structures()?;
+                super::state_contract::validate_graph(self)?;
+            }
+            _ => {}
         }
         self.incoming.resize_with(self.objects.len(), Vec::new);
         let mut bound_names = BTreeMap::new();
@@ -524,7 +592,12 @@ impl Graph {
                     for hash in &body_constants {
                         references.pins.insert((Relation::Constant, "constants", hash));
                     }
-                    if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                    if self.manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION {
+                        body_records = super::structure::body_record_pins(source)?;
+                        for hash in &body_records {
+                            references.pins.insert((Relation::StructureType, "structure_types", hash));
+                        }
+                    } else if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                         body_records = super::structure::body_record_pins(source)?;
                         for hash in &body_records {
                             references.pins.insert((Relation::Structure, "structures", hash));
@@ -556,6 +629,9 @@ impl Graph {
                 _ => None,
             };
             if let Some(signature) = &decoded_signature {
+                if self.manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION {
+                    exact_type_pins(&signature.typed, &mut references.pins)?;
+                }
                 for parameter in signature.typed["parameters"].as_array().into_iter().flatten() {
                     if let Some(handle) = super::signature::managed_read_type(&parameter["type"])? {
                         references.pins.insert((Relation::ManagedDomain, "contracts", handle.domain));
@@ -656,6 +732,42 @@ impl Graph {
         }
         Ok(())
     }
+
+    fn admit_exact_structures(&self) -> Result<BTreeMap<String, ExactLayout>> {
+        let mut tables = super::Tables::new();
+        for table in ["structures", "structure_layouts", "structure_types", "structure_bindings", "versions", "contracts", "constants"] {
+            tables.insert(table.into(), super::Rows::new());
+        }
+        for object in &self.objects {
+            let value = match &object.row {
+                Row::Function(row) if row.c_import.is_some() => {
+                    return Err(invalid("C imports require an exact-layout foreign admission model"));
+                }
+                Row::ExactStructure(row) => {
+                    let mut value = json!({"struct_impl_hash": row.struct_impl_hash, "identity_hash": row.identity_hash,
+                        "canonical_declaration": row.canonical_declaration});
+                    if let Some(contract) = &row.contract_hash {
+                        let declaration = serde_json::from_value(row.canonical_declaration.clone())?;
+                        super::state_contract::check_structure_attachment(self, contract, &declaration)?;
+                        value["contract_hash"] = json!(contract);
+                    }
+                    value
+                }
+                Row::ExactStructureLayout(row) => json!({"layout_hash": row.layout_hash,
+                    "struct_impl_hash": row.struct_impl_hash, "target_abi_profile": row.target_abi_profile,
+                    "layout_descriptor": row.layout_descriptor}),
+                Row::ExactStructureType(row) => json!({"type_hash": row.type_hash, "layout_hash": row.layout_hash}),
+                Row::ExactStructureBinding(row) => json!({"version_hash": row.version_hash,
+                    "structure_name": row.structure_name, "target_abi_profile": row.target_abi_profile,
+                    "type_hash": row.type_hash}),
+                Row::Version(_) | Row::Contract(_) => Value::Null,
+                Row::Constant(row) => json!({"canonical_declaration": row.canonical_declaration}),
+                _ => continue,
+            };
+            tables.get_mut(object.table).expect("exact admission table").insert(object.storage_key.clone(), value);
+        }
+        super::structure_layout::admit_exact_structure_rows(&tables)
+    }
 }
 
 type Pin<'a> = (Relation, &'static str, &'a str);
@@ -667,8 +779,8 @@ struct References<'a> {
 }
 
 impl Row {
-    fn primary_key(&self) -> Vec<&str> {
-        match self {
+    fn primary_key(&self) -> Vec<Cow<'_, str>> {
+        let key: Vec<&str> = match self {
             Self::Version(r) => vec![&r.version_hash],
             Self::Interface(r) => vec![&r.interface_hash],
             Self::Constant(r) => vec![&r.constant_hash],
@@ -679,17 +791,25 @@ impl Row {
             Self::ContractRule(r) => vec![&r.contract_hash, &r.rule_hash],
             Self::Binding(r) => vec![&r.version_hash, &r.interface_hash, &r.arch, &r.os],
             Self::Structure(r) => vec![&r.struct_impl_hash],
+            Self::ExactStructure(r) => vec![&r.struct_impl_hash],
             Self::StructureType(r) => vec![&r.type_hash],
+            Self::ExactStructureType(r) => vec![&r.type_hash],
             Self::StructureLayout(r) => vec![&r.layout_hash],
+            Self::ExactStructureLayout(r) => vec![&r.layout_hash],
             Self::StructureBinding(r) => {
                 match (&r.arch, &r.os) {
                     (Some(arch), Some(os)) => vec![&r.version_hash, &r.name, arch, os],
                     _ => vec![&r.version_hash, &r.name],
                 }
             }
+            Self::ExactStructureBinding(r) => {
+                return vec![Cow::Borrowed(&r.version_hash), Cow::Borrowed(&r.structure_name),
+                    Cow::Borrowed(&r.target_abi_profile.abi), Cow::Owned(r.target_abi_profile.version.to_string())];
+            }
             Self::VerificationObligation(r) => vec![&r.obligation_hash],
             Self::VerificationRun(r) => vec![&r.run_id],
-        }
+        };
+        key.into_iter().map(Cow::Borrowed).collect()
     }
 
     fn references(&self) -> Result<References<'_>> {
@@ -751,6 +871,27 @@ impl Row {
                 }
             }
             Self::StructureLayout(r) => add(StructureType, "structure_types", &r.type_hash),
+            Self::ExactStructure(r) => {
+                if let Some(hash) = &r.contract_hash {
+                    add(OwningContract, "contracts", hash);
+                }
+                ir_pins(&r.canonical_declaration, &mut pins, &mut calls)?;
+            }
+            Self::ExactStructureLayout(r) => {
+                add(Structure, "structures", &r.struct_impl_hash);
+                if let Some(fields) = r.layout_descriptor["fields"].as_object() {
+                    for field in fields.values() {
+                        if let Some(hash) = field.get("layout_hash") {
+                            add(StructureLayout, "structure_layouts", pin_str(hash)?);
+                        }
+                    }
+                }
+            }
+            Self::ExactStructureType(r) => add(StructureLayout, "structure_layouts", &r.layout_hash),
+            Self::ExactStructureBinding(r) => {
+                add(Version, "versions", &r.version_hash);
+                add(StructureType, "structure_types", &r.type_hash);
+            }
             Self::StructureBinding(r) => {
                 if !matches!((&r.arch, &r.os), (None, None))
                     && !matches!((&r.arch, &r.os), (Some(arch), Some(os)) if
@@ -834,6 +975,27 @@ fn ir_pins<'a>(
         Value::Array(items) => {
             for child in items {
                 ir_pins(child, pins, calls)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn exact_type_pins<'a>(kind: &'a Value, pins: &mut BTreeSet<Pin<'a>>) -> Result<()> {
+    match kind {
+        Value::Object(fields) => {
+            if let Some(pin) = fields.get("type_hash") {
+                pins.insert((Relation::StructureType, "structure_types", pin_str(pin)?));
+            } else {
+                for child in fields.values() {
+                    exact_type_pins(child, pins)?;
+                }
+            }
+        }
+        Value::Array(children) => {
+            for child in children {
+                exact_type_pins(child, pins)?;
             }
         }
         _ => {}
