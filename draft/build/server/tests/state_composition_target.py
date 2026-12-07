@@ -130,6 +130,11 @@ def check_composed_constructor(executable, root):
                  "fields": []},
                 {"op": "bind_structure", "name": "constructor_part.Branch", "structure": local("branch"),
                  "expected_structure": None},
+                {"op": "put_structure", "id": "embedded_branch", "name": "constructor_part.EmbeddedBranch",
+                 "copy_policy": "copyable", "parents": [],
+                 "fields": [{"name": "base", "type": {"struct_impl_hash": local("part")}}]},
+                {"op": "bind_structure", "name": "constructor_part.EmbeddedBranch",
+                 "structure": local("embedded_branch"), "expected_structure": None},
                 {"op": "put_structure", "id": "apex", "name": "constructor_part.Apex",
                  "copy_policy": "copyable", "parents": [{"name": "branch", "struct_impl_hash": local("branch")}],
                  "fields": []},
@@ -145,10 +150,11 @@ def check_composed_constructor(executable, root):
         part_pair = edited["identities"]["part_pair"]
         part_rules = edited["identities"]["part_rules"]
         branch = edited["identities"]["branch"]
+        embedded_branch = edited["identities"]["embedded_branch"]
         apex = edited["identities"]["apex"]
         set_one = edited["identities"]["set_one"]
         required = edited["identities"]["plain"]
-        parent_call = f'call("{set_one}", "{required}", &mut self.left)'
+        parent_call = f'let part = &mut self.left; call("{set_one}", "{required}", part)'
         published = []
 
         for variant, left, right, update, status, expected_path in (
@@ -160,7 +166,8 @@ def check_composed_constructor(executable, root):
             ("update_component", "0i64", "0i64", "self.left.amount = -1i64", "REJECTED", ["left"]),
             ("update_enclosing", "0i64", "0i64", "self.right.amount = 1i64", "REJECTED", []),
             ("update_computed", "0i64", "0i64", "self.left.amount = 1i64 + 1i64", "UNSUPPORTED", None),
-            ("update_transition", "0i64", "0i64", "self.left.amount = 1i64", "UNSUPPORTED", None),
+            ("update_transition", "0i64", "0i64", "self.left.amount = 1i64", "VERIFIED", None),
+            ("update_transition_rejected", "0i64", "0i64", "self.left.amount = 0i64", "REJECTED", []),
             ("parent_updated", "0i64", "0i64", "self.left.amount = 1i64", "VERIFIED", None),
             ("parent_exact_call", "0i64", "0i64", parent_call, "UNSUPPORTED", None),
             ("parent_component", "0i64", "0i64", "self.left.amount = -1i64", "REJECTED", ["left"]),
@@ -184,7 +191,14 @@ def check_composed_constructor(executable, root):
             ("deep_alias_reborrow", "0i64", "0i64",
              "let slot = &mut self.left.branch.base.amount; let other = &mut *slot; *other = 1i64",
              "UNSUPPORTED", None),
-            ("alias_embedded", "0i64", "0i64", "let slot = &mut self.left.amount; *slot = 1i64", "UNSUPPORTED", None),
+            ("alias_embedded", "0i64", "0i64", "let slot = &mut self.left.amount; *slot = 1i64", "VERIFIED", None),
+            ("embedded_nested_alias", "0i64", "0i64", "let slot = &mut self.left.base.amount; *slot = 1i64",
+             "VERIFIED", None),
+            ("embedded_nested_violation", "0i64", "0i64", "let slot = &mut self.left.base.amount; *slot = -1i64",
+             "REJECTED", ["left", "base"]),
+            ("embedded_nested_write", "0i64", "0i64", "self.left.base.amount = 1i64", "VERIFIED", None),
+            ("embedded_nested_reborrow", "0i64", "0i64",
+             "let slot = &mut self.left.base.amount; let other = &mut *slot; *other = 1i64", "UNSUPPORTED", None),
             ("deep_transition_sequence_ok", "0i64", "0i64",
              "self.left.branch.base.amount = 1i64; self.left.branch.base.amount = 2i64", "VERIFIED", None),
             ("deep_transition_sequence_write", "0i64", "0i64",
@@ -201,22 +215,25 @@ def check_composed_constructor(executable, root):
             workspace = client.call("create_package", {"name": name, "language_version": EDITION})
             deep = variant.startswith("deep_")
             pair = variant.startswith("parent_two_fields_")
-            transition_case = pair or variant == "update_transition" or variant.startswith("deep_transition_")
+            transition_case = pair or variant.startswith(("update_transition", "deep_transition_"))
             sequence = variant.startswith("deep_transition_sequence_")
             write_steps = 2 if sequence or pair else 1
             transition_pair = sequence or variant.startswith("deep_transition_pair")
             transition_count = int(transition_case) + int(transition_pair)
-            transition_boundary = "write" if transition_pair or variant == "deep_transition_violation" else "operation_exit"
+            transition_boundary = "write" if transition_pair or variant in (
+                "update_transition_rejected", "deep_transition_violation",
+            ) else "operation_exit"
             diamond = deep or variant.startswith("diamond_")
             inherited = diamond or variant.startswith("parent_")
+            embedded_nested = variant.startswith("embedded_nested_")
             leaf_pin = part_pair if pair else part
-            component_pin = apex if deep else branch if diamond else leaf_pin
+            component_pin = apex if deep else branch if diamond else embedded_branch if embedded_nested else leaf_pin
             parents = [{"name": alias, "struct_impl_hash": component_pin}
                        for alias in ("left", "right")] if inherited else []
             fields = [] if inherited else [
-                {"name": alias, "type": {"struct_impl_hash": part}} for alias in ("left", "right")
+                {"name": alias, "type": {"struct_impl_hash": component_pin}} for alias in ("left", "right")
             ]
-            suffix = ["branch", "base"] if deep else ["base"] if diamond else []
+            suffix = ["branch", "base"] if deep else ["base"] if diamond or embedded_nested else []
             left_path = ["left", *suffix, "amount"]
             right_path = ["right", *suffix, "amount"]
             reserve_path = ["left", *suffix, "reserve"]
@@ -228,9 +245,10 @@ def check_composed_constructor(executable, root):
             extra = ", reserve: 0i64" if pair else ""
             left_init = f"record::constructor_part::{leaf_name} {{ amount: {left}{extra} }}"
             right_init = f"record::constructor_part::{leaf_name} {{ amount: {right}{extra} }}"
-            if diamond:
-                left_init = f"record::constructor_part::Branch {{ base: {left_init} }}"
-                right_init = f"record::constructor_part::Branch {{ base: {right_init} }}"
+            if diamond or embedded_nested:
+                branch_name = "EmbeddedBranch" if embedded_nested else "Branch"
+                left_init = f"record::constructor_part::{branch_name} {{ base: {left_init} }}"
+                right_init = f"record::constructor_part::{branch_name} {{ base: {right_init} }}"
             if deep:
                 left_init = f"record::constructor_part::Apex {{ branch: {left_init} }}"
                 right_init = f"record::constructor_part::Apex {{ branch: {right_init} }}"
@@ -674,6 +692,8 @@ def _check_composed_parent_observer(executable, root, chained):
         projection_tail = ["base"] if chained else []
         read_path = ["left", *projection_tail, "amount"]
         receiver_path = ".".join(read_path[:-1])
+        alias_path = ["left", "shadow", "amount"] if chained else ["right", "amount"]
+        alias_receiver = ".".join(alias_path[:-1])
         part_literal = f"record::{provider}::Part"
 
         def parent_literal(amount):
@@ -710,13 +730,14 @@ def _check_composed_parent_observer(executable, root, chained):
             }} }}"""), *publish_as("make"),
             function("inspect", receiver, f"{{ {exact_call}&self.{receiver_path}) }}"),
             *publish_as("inspect"),
+            function("inspect_alias", receiver, f"{{ let part = &self.{alias_receiver}; {exact_call}part) }}"),
+            *publish_as("inspect_alias"),
         ]))
         ids = candidate["identities"]
         with run_timing.step("scenario", "parent observer verify cold"):
             verified = client.call("verify_workspace", scope(candidate))
         report = verified["report"]["report"]
         assert verified["report"]["ok"] and not verified["failures"], verified
-        checks = [row for row in report["state_mutation_checks"] if row["implementation_hash"] == ids["inspect"]]
         expected = {((), ids["owner"], ids["owner_rules"])}
         for side in ("left", "right"):
             expected.add(((side, *projection_tail), part, part_rules))
@@ -726,16 +747,25 @@ def _check_composed_parent_observer(executable, root, chained):
         projected = ([{"name": "left", "struct_impl_hash": ids["branch"]},
                       {"name": "base", "struct_impl_hash": part}] if chained
                      else [{"name": "left", "struct_impl_hash": part}])
-        assert len(checks) == len(expected) and {
-            (tuple(row["component_path"]), row["struct_impl_hash"], row["contract_hash"]) for row in checks
-        } == expected, checks
-        assert all(
-            row["status"] == "VERIFIED" and row["check_boundary"] == "observation"
-            and row["declared_boundary"] == "operation_exit" and row["step"] == 1
-            and row["root_struct_impl_hash"] == ids["owner"] and row["callee_impl_hash"] == callee
-            and row["required_contract_hash"] == required and row["reads"] == [read_path]
-            and row["parent_projection"] == projected and row["writes"] == [] for row in checks
-        ), checks
+        alias_projected = ([{"name": "left", "struct_impl_hash": ids["branch"]},
+                            {"name": "shadow", "struct_impl_hash": part}] if chained
+                           else [{"name": "right", "struct_impl_hash": part}])
+        for observer, path, projection_key, projection in (
+            ("inspect", read_path, "parent_projection", projected),
+            ("inspect_alias", alias_path, "component_projection" if chained else "parent_projection", alias_projected),
+        ):
+            checks = [row for row in report["state_mutation_checks"]
+                      if row["implementation_hash"] == ids[observer]]
+            assert len(checks) == len(expected) and {
+                (tuple(row["component_path"]), row["struct_impl_hash"], row["contract_hash"]) for row in checks
+            } == expected, checks
+            assert all(
+                row["status"] == "VERIFIED" and row["check_boundary"] == "observation"
+                and row["declared_boundary"] == "operation_exit" and row["step"] == 1
+                and row["root_struct_impl_hash"] == ids["owner"] and row["callee_impl_hash"] == callee
+                and row["required_contract_hash"] == required and row["reads"] == [path]
+                and row[projection_key] == projection and row["writes"] == [] for row in checks
+            ), checks
         with run_timing.step("scenario", "parent observer verify warm"):
             warm = client.call("verify_workspace", scope(candidate))["report"]["report"]
         assert warm["state_mutation_checks"] == report["state_mutation_checks"], warm
@@ -746,20 +776,17 @@ def _check_composed_parent_observer(executable, root, chained):
         assert warm["reused_state_checks"] == total_state_checks > report["reused_state_checks"], warm
         with run_timing.step("scenario", "parent observer commit consumer"):
             published = client.call("commit_workspace", scope(candidate))
-        saved = [(run, obligation) for run, obligation in published_verification_runs(published["package_path"])
-                 if obligation["kind"] == "structure_contract_check" and obligation["callerImplHash"] == ids["inspect"]]
-        assert all(run["status"] == "VERIFIED" for run, _ in saved), saved
-        assert {obligation["structImplHash"] for _, obligation in saved} == {
-            structure for _, structure, _ in expected
-        }, saved
-        assert len({run["obligationHash"] for run, _ in saved}) == len(checks), saved
+        for observer in ("inspect", "inspect_alias"):
+            saved = [(run, obligation) for run, obligation in published_verification_runs(published["package_path"])
+                     if obligation["kind"] == "structure_contract_check"
+                     and obligation["callerImplHash"] == ids[observer]]
+            assert all(run["status"] == "VERIFIED" for run, _ in saved), saved
+            assert {obligation["structImplHash"] for _, obligation in saved} == {
+                structure for _, structure, _ in expected
+            }, saved
+            assert len({run["obligationHash"] for run, _ in saved}) == len(expected), saved
 
-        if chained:
-            unsupported_body = f"{{ {exact_call}&self.left.shadow) }}"
-            unsupported_kind = "embedded field"
-        else:
-            unsupported_body = f"{{ let part = &self.left; {exact_call}part) }}"
-            unsupported_kind = "local alias"
+        unsupported_body = f"{{ let part = &self.{alias_receiver}; let other = part; {exact_call}other) }}"
         workspace = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
         unsupported = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], workspace["revision"], "unsupported-projection", [
@@ -767,7 +794,7 @@ def _check_composed_parent_observer(executable, root, chained):
                 function("indirect", receiver, unsupported_body),
             ],
         ))
-        with run_timing.step("scenario", f"parent observer reject {unsupported_kind}"):
+        with run_timing.step("scenario", "parent observer reject chained local aliases"):
             refused = client.call("commit_workspace", scope(unsupported), succeeds=False)
         assert refused["code"] == "VerificationFailed", refused
         indirect = unsupported["identities"]["indirect"]
@@ -793,7 +820,8 @@ def _check_composed_parent_observer(executable, root, chained):
                 native = client.call("build_package", {
                     "snapshot_id": published["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
                 })
-            create, inspect = (native["exports"][f"{consumer}.{name}"] for name in ("make", "inspect"))
+            create, inspect, inspect_alias = (native["exports"][f"{consumer}.{name}"]
+                                               for name in ("make", "inspect", "inspect_alias"))
             parent_suffix = ".base" if chained else ""
             other_reads = (
                 "assert_eq!((value.left.shadow.amount, value.right.shadow.amount), (3, 4));"
@@ -802,6 +830,7 @@ def _check_composed_parent_observer(executable, root, chained):
             source.write_text(f"""fn main() {{
                 let value = llmlang_native::{create}();
                 assert_eq!(llmlang_native::{inspect}(&value), 1);
+                assert_eq!(llmlang_native::{inspect_alias}(&value), {3 if chained else 2});
                 assert_eq!((value.left{parent_suffix}.amount, value.right{parent_suffix}.amount), (1, 2));
                 {other_reads}
             }}
