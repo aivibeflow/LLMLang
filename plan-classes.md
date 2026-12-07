@@ -410,6 +410,33 @@ client runs the verified transfer at O0 and O3 after fresh import.
 Verification presents a concrete staged journal for a wrong credit and
 blocks publication.
 
+The same v16 fixture exercises runtime publication through the exact host
+layouts. A second runtime domain adds a transition that limits the
+destination balance after commit to 75. A transfer of 25 from balances 100
+and 50 commits at the limit. A transfer of 26 commits under the ordinary
+domain and is refused under the limited domain. Both calls stage a matching
+journal credit without activating fault injection. The refused call returns
+the original balances and empty journal. Both optimization levels use a
+freshly imported snapshot and the build preserves its package bytes.
+
+### C11 acceptance evidence
+
+| Gate | Scenario | Evidence |
+| --- | --- | --- |
+| C01–C03 and C08, declaration and layout round trip | Verify and import the seven v16 declarations, retaining signedness, offsets and nested pins. Reject a journal layout selected for an account member. Exercise same-type parent subobjects in the v15 dependent-record fixture. | [Managed layout migration](draft/build/server/tests/managed_layout_migration.py) · [Dependent record fixture](draft/build/server/tests/dependent_record_target.py) |
+| C04, receiver behavior | Qualified and dot calls select the same provider and evaluate an effectful receiver once. Bound methods retain separate receivers, and incompatible exact revisions fail. | [Associated operations fixture](draft/build/server/tests/associated_operations_target.py) |
+| C05, construction proof | An exact record with a known balance passes its invariant. A negative balance yields a concrete state witness and blocks commit. A dynamic initializer requires additional proof. | [Exact construction fixture](draft/build/server/tests/exact_construction_target.py) |
+| C06, observation and write boundaries | A projected call observes staged state at entry. The invalid midpoint blocks publication even when both exits pass. A separate case fails the caller transition while the narrower callee transition passes. | [Projected call fixture](draft/build/server/tests/state_exclusive_call_target.py) · [Merged PR #927](https://github.com/aivibeflow/LLMLang/pull/927) |
+| C07 and C11, managed publication | The v15 C client exercises static symbolic balances and a bad journal yields a solver witness. An unsupported static update blocks commit. The v16 C client observes the guarded transfer and both runtime rollback paths at O0 and O3. | [Native package suite](draft/build/server/tests/native_build_e2e.py) · [Static region proof fixture](draft/build/server/tests/region_static_proof_target.py) · [Merged PR #931](https://github.com/aivibeflow/LLMLang/pull/931) · [Exact managed transfer fixture](draft/build/server/tests/exact_managed_transfer_target.py) |
+
+The layout migration compares declaration metadata with independently
+compiled C geometry. The exact managed transfer exercises actual calls
+across the System V C ABI and checks the published fields. Its guarded
+proof covers the fixed signed balance profile. Runtime compatibility runs
+the declared domain checks on the unsigned transfer's admitted state and
+candidate. Concurrent readers, suspension and broader receiver effects
+have their own gates in C06 and C07.
+
 Use the existing suites as entry points. Build the server before running the Python integration clients.
 
 ```sh

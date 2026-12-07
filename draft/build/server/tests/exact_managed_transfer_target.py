@@ -9,6 +9,20 @@ from mcp_e2e import apply_request, local, read_object, scope, server
 from run_timing import step
 
 
+def runtime_transfer(name, body, plain):
+    interface = f"{name}_api"
+    return [
+        {"op": "put_function", "id": name, "provided_contract": plain, "arch": "x86_64", "os": "linux",
+         "signature": f"(source: U64, destination: U64, amount: U64, inject_failure: Bool) -> Structure<{PACKAGE}.TransferResult>",
+         "canonical_body": body},
+        {"op": "put_interface", "id": interface, "name": f"{PACKAGE}.transfer_{name}", "public_contract": plain},
+        {"op": "bind", "interface": local(interface), "implementation": local(name),
+         "expected_implementation": None, "arch": "x86_64", "os": "linux"},
+        {"op": "put_export", "interface": local(interface),
+         "declaration": {"abi": "linux-x86_64-sysv", "symbol": f"llmlang_c_exact_managed_transfer_{name}"}},
+    ]
+
+
 def author(client, managed, shapes, credit):
     workspace = client.call("create_package", {"name": PACKAGE, "language_version": EXACT_EDITION})
     identifier = workspace["workspace_id"]
@@ -24,11 +38,17 @@ def author(client, managed, shapes, credit):
             component = "Journal" if role["name"] == "journal" else "Account"
             role["shape"]["struct_impl_hash"] = ids[prefix + component]
         domains.append(domain)
+    runtime = domains[-1]
+    limited_domain = {**runtime, "id": "limited_domain", "rules": [*runtime["rules"], {
+        "kind": "transition", "check_boundary": "transaction_commit",
+        "predicate": managed["binary"]("le", managed["field"]("destination", "balance", "after"), managed["integer"](75)),
+    }]}
     contract = client.call("apply_change_set", apply_request(identifier, declarations["revision"], "logical-domain", [
-        *domains, {"op": "put_contract", "id": "plain", "rules": []},
+        *domains, limited_domain, {"op": "put_contract", "id": "plain", "rules": []},
     ]))
     domain_hash = contract["identities"]["guarded_domain"]
     runtime_domain = contract["identities"]["domain"]
+    limited = contract["identities"]["limited_domain"]
     plain = contract["identities"]["plain"]
     configured = client.call("apply_change_set", apply_request(identifier, contract["revision"], "checked-transfer", [
         {"op": "put_function", "id": "transfer", "signature": "(amount: I64) -> Bool",
@@ -39,17 +59,11 @@ def author(client, managed, shapes, credit):
          "expected_implementation": None, "arch": "x86_64", "os": "linux"},
         {"op": "put_export", "interface": local("api"),
          "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_exact_managed_transfer"}},
-        {"op": "put_function", "id": "runtime", "provided_contract": plain, "arch": "x86_64", "os": "linux",
-         "signature": f"(source: U64, destination: U64, amount: U64, inject_failure: Bool) -> Structure<{PACKAGE}.TransferResult>",
-         "canonical_body": managed["transfer_body"](runtime_domain, ids["Ledger_type"])},
-        {"op": "put_interface", "id": "runtime_api", "name": f"{PACKAGE}.transfer_runtime", "public_contract": plain},
-        {"op": "bind", "interface": local("runtime_api"), "implementation": local("runtime"),
-         "expected_implementation": None, "arch": "x86_64", "os": "linux"},
-        {"op": "put_export", "interface": local("runtime_api"),
-         "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_exact_managed_transfer_runtime"}},
+        *runtime_transfer("runtime", managed["transfer_body"](runtime_domain, ids["Ledger_type"]), plain),
+        *runtime_transfer("limited", managed["transfer_body"](limited, ids["Ledger_type"]), plain),
     ]))
-    return configured, {**ids, "domain": domain_hash, "runtime_domain": runtime_domain,
-                        "transfer": configured["identities"]["transfer"]}
+    return configured, {**ids, **configured["identities"], "domain": domain_hash,
+                        "runtime_domain": runtime_domain, "limited_domain": limited}
 
 
 def assert_pins(row, ids):
@@ -61,7 +75,7 @@ def assert_pins(row, ids):
 
 
 def check_exact_managed_transfer(executable, root):
-    from native_build_e2e import check_balance_transfer
+    from native_build_e2e import check_balance_transfer, read_package
     from run_timing import scenario
 
     root = root / "exact-managed-transfer"
@@ -79,8 +93,8 @@ def check_exact_managed_transfer(executable, root):
             assert check["status"] == "VERIFIED", check
             assert_pins(check, ids)
         compatibility = proof["report"]["state_compatibility_checks"]
-        assert any(row["contract_hash"] == ids["runtime_domain"] and row["status"] == "DEFERRED"
-                   for row in compatibility), compatibility
+        deferred = {row["contract_hash"] for row in compatibility if row["status"] == "DEFERRED"}
+        assert deferred == {ids["runtime_domain"], ids["limited_domain"]}, compatibility
         committed = client.call("commit_workspace", scope(authored))
 
     with server(executable, root / "exact-transfer-refusal") as client:
@@ -124,8 +138,24 @@ int main(void)
     assert(rolled_back.llmlang_field_source == 100 && rolled_back.llmlang_field_destination == 50);
     assert(rolled_back.llmlang_field_entries == 0);
     assert(rolled_back.llmlang_field_debit == 0 && rolled_back.llmlang_field_credit == 0);
+
+    struct TRANSFER_RESULT at_limit = llmlang_c_exact_managed_transfer_limited(100, 50, 25, false);
+    assert(at_limit.llmlang_field_status == 0 && at_limit.llmlang_field_entries == 1);
+    assert(at_limit.llmlang_field_source == 75 && at_limit.llmlang_field_destination == 75);
+    assert(at_limit.llmlang_field_debit == 25 && at_limit.llmlang_field_credit == 25);
+
+    struct TRANSFER_RESULT ordinary = llmlang_c_exact_managed_transfer_runtime(100, 50, 26, false);
+    assert(ordinary.llmlang_field_status == 0 && ordinary.llmlang_field_entries == 1);
+    assert(ordinary.llmlang_field_source == 74 && ordinary.llmlang_field_destination == 76);
+    assert(ordinary.llmlang_field_debit == 26 && ordinary.llmlang_field_credit == 26);
+    struct TRANSFER_RESULT above_limit = llmlang_c_exact_managed_transfer_limited(100, 50, 26, false);
+    assert(above_limit.llmlang_field_status == 4 && above_limit.llmlang_field_entries == 0);
+    assert(above_limit.llmlang_field_source == 100 && above_limit.llmlang_field_destination == 50);
+    assert(above_limit.llmlang_field_debit == 0 && above_limit.llmlang_field_credit == 0);
 }
 ''', encoding="utf-8")
+    package = Path(committed["package_path"])
+    original = read_package(package)
     with server(executable, root / "exact-transfer-fresh") as client:
         imported = client.call("import_package", {"path": committed["package_path"]})
         snapshot = imported["snapshot_id"]
@@ -133,6 +163,10 @@ int main(void)
         function = read_object(client, f'llmlang://snapshot/{snapshot}/object/functions/{ids["transfer"]}')
         assert any(edge["uri"].endswith(f'/structure_types/{ids["GuardedLedger_type"]}')
                    for edge in function["outgoing"]), function
+        limited = read_object(client, f'llmlang://snapshot/{snapshot}/object/functions/{ids["limited"]}')
+        assert {edge["uri"].rsplit("/object/", 1)[-1] for edge in limited["outgoing"]} >= {
+            f'contracts/{ids["limited_domain"]}', f'structure_types/{ids["Ledger_type"]}',
+        }, limited
         for optimize in (False, True):
             level = 3 if optimize else 0
             built = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64",
@@ -149,3 +183,4 @@ int main(void)
             with step("process", f"independent exact managed transfer C O{level}"):
                 subprocess.run([binary], check=True, timeout=10)
             scenario(check_balance_transfer, cli)
+    assert read_package(package) == original
