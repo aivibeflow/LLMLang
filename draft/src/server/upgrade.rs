@@ -8,7 +8,13 @@ mod f80_integral;
 mod f80_narrowing;
 mod f80_integer_narrowings;
 mod f80_widenings;
+mod ieee_sqrt;
 mod unsigned;
+
+const IEEE_SQRT: ieee_sqrt::Sources<'static> = ieee_sqrt::Sources {
+    f32: Some(include_str!("upgrade/f32_sqrt.llm")),
+    f64: None,
+};
 
 const ARCHIVED_SYSCALL_COPY: &str = include_str!("upgrade/syscall_copy.llm");
 
@@ -284,6 +290,7 @@ fn convert_implementation_ids(
         let replayed = unsigned::rewrite_archived_errno_message(&program.name, &old, original_source, replayed);
         let replayed = f80_copysign::rewrite(&program.name, &old, original_source)
             .or_else(|| f16::rewrite(&program.name, &old, original_source))
+            .or_else(|| IEEE_SQRT.rewrite(&program.name, &old, original_source))
             .unwrap_or(replayed);
         let rewritten = replayed != source;
         row["canonical_body"] = json!(replayed);

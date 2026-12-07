@@ -45,7 +45,9 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
         .iter()
         .filter_map(|(id, row)| {
             let body = row["canonical_body"].as_str()?;
-            rewrite(&program.name, id, body).or_else(|| super::f16::rewrite(&program.name, id, body))
+            rewrite(&program.name, id, body)
+                .or_else(|| super::f16::rewrite(&program.name, id, body))
+                .or_else(|| super::IEEE_SQRT.rewrite(&program.name, id, body))
                 .map(|body| (id.clone(), body))
         })
         .collect();
@@ -55,6 +57,7 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
             .filter_map(|(id, row)| {
                 let body = row["canonical_body"].as_str()?;
                 (raw_wrapper(id, body)
+                    || super::IEEE_SQRT.raw_wrapper(id, body)
                     || super::f80_widenings::raw_wrapper(id, body)
                     || super::f80_narrowing::raw_wrapper(id, body)
                     || super::f80_integer_narrowings::raw_wrapper(id, body)

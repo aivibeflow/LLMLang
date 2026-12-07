@@ -521,6 +521,7 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
             (crate::bitcast::legacy_wrapper(body)
                 || super::f16::raw_wrapper(id, body)
                 || super::f80_copysign::raw_wrapper(id, body)
+                || super::IEEE_SQRT.raw_wrapper(id, body)
                 || super::f80_widenings::raw_wrapper(id, body)
                 || super::f80_narrowing::raw_wrapper(id, body)
                 || super::f80_integer_narrowings::raw_wrapper(id, body)
@@ -984,6 +985,10 @@ fn convert_functions(
         ) {
             json!(body)
         } else if let Some(body) = super::f16::rewrite(
+            &program.name, &old, text(&row, "canonical_body")?,
+        ) {
+            json!(body)
+        } else if let Some(body) = super::IEEE_SQRT.rewrite(
             &program.name, &old, text(&row, "canonical_body")?,
         ) {
             json!(body)
