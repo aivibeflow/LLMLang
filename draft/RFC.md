@@ -934,15 +934,23 @@ The logical shape hash derives from ordered logical member types.
 The declaration hash derives from the canonical declaration. The
 layout hash derives from the declaration hash, target ABI profile,
 and canonical layout descriptor. The type hash derives from its exact
-layout hash. Use distinct versioned hash domains. This dependency
-order lets a single declaration support several layouts even within
-one target profile. Changing a selected layout changes the layout
-and type hashes. Name resolution uses the package version and target
+layout hash. Use distinct versioned hash domains. Changing a selected
+layout changes the layout and type hashes. Name resolution uses the package version and target
 profile. Canonical signatures with these type references are
 target-specific. Layout-sensitive code generation, ABI evidence, and
 proofs depend on the exact selected layout. An attached structure
 contract describes `self` through its logical shape. A proof about
 physical representation depends on the selected type and layout.
+
+A build's resolved dependency closure may contain at most one
+`layout_hash` for each `(struct_impl_hash, target_abi_profile)` pair.
+Check all reachable exact layout pins, including nested layouts and
+transitive package dependencies. Multiple paths may select the same
+hash. Different hashes for one pair cause build rejection before
+verification or code generation consumes the closure. Report both
+hashes and the dependency paths that selected them. The package
+catalog may hold alternatives for independent builds. Rows outside
+the resolved closure have no effect on the check.
 
 `LayoutDescriptor` contains ordered member offsets
 `field_offsets: List<U64>`, byte counts `size: U64`,

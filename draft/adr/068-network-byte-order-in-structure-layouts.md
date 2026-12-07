@@ -101,13 +101,32 @@ The canonical hash inputs, in dependency order, are:
    commits to the target profile and exact declaration through that
    reference.
 
-Use versioned, distinct hash domains for the adopting schema. Several
-layouts can refer to one declaration under the same target profile.
+Use versioned, distinct hash domains for the adopting schema.
 The binding selects one exact type for that name, version and profile.
 Changing only a field's byte order changes `layout_hash` and
 `type_hash`, while preserving `struct_impl_hash` and `identity_hash`.
 Explicit `host` and an omitted entry have the same canonical layout.
 `be` and `net` retain distinct layouts even when their bytes match.
+
+### One layout per declaration in a build
+
+The resolved dependency closure for a build may contain at most one
+`layout_hash` per pair `(struct_impl_hash, target_abi_profile)`.
+Check every layout reachable from the build's entry points and
+included exports, including pins in function bodies, nested layouts,
+and layouts reached through transitive package dependencies.
+Multiple references to the same hash are valid. If two reachable paths select different
+hashes for the same pair, reject the build before verification or code
+generation consumes that closure. Report both hashes and the
+dependency paths that selected them. Preserve the exact pins from
+both paths regardless of package version or byte-level equivalence.
+
+The package catalog can retain different layouts for the same pair.
+Independent builds may select different layouts, and different
+target ABI profiles are separate keys. Rows outside the resolved
+build closure have no effect on the check.
+
+### Function signatures and contracts
 
 A name in an authored function signature resolves against the binding
 for the selected package version and target profile. The canonical
@@ -241,8 +260,12 @@ records, select the exact type when those features are enabled.
   independent C compiler. Exchange a port in both directions with
   independently built C code and check the raw bytes and `sin_family`.
 - Bind two versions of the same name and target to different layouts
-  of the same declaration. Confirm that canonical signatures pin the
-  respective type and that the declaration hash remains the same.
+  of the same declaration. Build each version independently and check
+  its signature pin. Where two dependency paths select the same
+  layout hash, accept the combined build. Where they select the two
+  different layouts for the same declaration and target, reject
+  the combined build. Include a conflict reached through a nested
+  record and confirm unrelated catalog rows do not trigger rejection.
 - Reject unknown or duplicate field names and option keys, missing or stale nested
   pins, and target profile mismatches. Verify that distinct fixed orders
   retain distinct identities even when their bytes match, including
