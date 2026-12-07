@@ -505,10 +505,6 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__push_str(value, other)\n}"),
         ("3f33cfde1f552b6f86b600a76e1d823fa50d830dc369acac038205aca3739b26",
          "{\n    builtin__to_string(value)\n}"),
-        ("22ba39e552f669798f15e0a4d901d668a6d1a0c7970bab1d8a3157fcf3418292",
-         "{\n    builtin__from_f64_f16(value)\n}"),
-        ("67c947b7ca09e358baf36132cf375a8ff9df0953a0b3dd32e8ab4cf5465b8fc5",
-         "{\n    builtin__sqrt_f16(value)\n}"),
         ("ce2590d36cff8c32799df7e4693d752b6db1bf873006e26049b58409253047f4",
          "{\n    builtin__sockaddr_in_loopback(port)\n}"),
         ("9e0a7538d1db043ad4d11d8b559cb9659135abdbee18201ee0134e2085e07c52",
@@ -523,6 +519,7 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
         .filter_map(|(id, row)| {
             let body = row["canonical_body"].as_str()?;
             (crate::bitcast::legacy_wrapper(body)
+                || super::f16::raw_wrapper(id, body)
                 || super::f80_copysign::raw_wrapper(id, body)
                 || super::f80_widenings::raw_wrapper(id, body)
                 || super::f80_narrowing::raw_wrapper(id, body)
@@ -849,11 +846,6 @@ const E4M3FN_WIDENING: &str = include_str!("e4m3fn_to_f64.llm");
 
 fn rewrite_archived_small_float_widening(implementation: &str, body: String) -> String {
     let (call, widening) = match implementation {
-        "40c094d16b6aebc3799c30e09a62a47fc3a06e5e60250efff3bb967cf6e288db"
-        | "6f56148bf509c6e92fb6ce80b32a757365be663f456110792e20b98a5fa633ee"
-        | "7ee87403d29124aae047a023c599e421ce5996ddccecbf18598ef510ed23724e"
-        | "d11bf13c7e794efa5e02ffd71a957a8169ad2f38237a2272cab08da74de52d81" =>
-            ("builtin::to_f64_f16(value)", F16_WIDENING),
         "000aa874c017495c4daa20d7251ab5533e97a17abf4f7304e7c6b278b0ae10d3"
         | "3580155303b82473462ae2b26440c27a3ab290db911ea3e2ae7bef1f0fac1708"
         | "686178dffec792a0b7bd0fe61b40694e5aafa371491abefdd9c34ff6f0f714e1"
@@ -871,14 +863,6 @@ fn rewrite_archived_small_float_widening(implementation: &str, body: String) -> 
 
 fn rewrite_archived_small_float_narrowing(implementation: &str, body: String) -> String {
     let (rounding, suffix, narrowing) = match implementation {
-        "40c094d16b6aebc3799c30e09a62a47fc3a06e5f6db499c6a5b511a038204c1883" =>
-            ("round_ties_even_f64", "f16", F16_NARROWING),
-        "6f56148bf509c6e92fb6ce80b32a757365be663f456110792e20b98a5fa633ee" =>
-            ("trunc_f64", "f16", F16_NARROWING),
-        "7ee87403d29124aae047a023c599e421ce5996ddccecbf18598ef510ed23724e" =>
-            ("floor_f64", "f16", F16_NARROWING),
-        "d11bf13c7e794efa5e02ffd71a957a8169ad2f38237a2272cab08da74de52d81" =>
-            ("ceil_f64", "f16", F16_NARROWING),
         "000aa874c017495c4daa20d7251ab5533e97a17abf4f7304e7c6b278b0ae10d3" =>
             ("trunc_f64", "e5m2", E5M2_NARROWING),
         "3580155303b82473462ae2b26440c27a3ab290db911ea3e2ae7bef1f0fac1708" =>
@@ -906,8 +890,6 @@ fn rewrite_archived_small_float_narrowing(implementation: &str, body: String) ->
 
 fn rewrite_archived_small_float_sqrt(implementation: &str, body: String) -> String {
     let source = match (implementation, body.as_str()) {
-        ("a0472f88218fd0e2b86c028ce81f903fc1fa0cb5e8ded7786e838b6e5907a236",
-         "{\n    builtin::sqrt_f16(value)\n}") => include_str!("f16_sqrt.llm"),
         ("6e9d712991a3f876381c6900012fbe073da6080286398f4dfca564524e38ffa7",
          "{\n    builtin::sqrt_e5m2(value)\n}") => include_str!("e5m2_sqrt.llm"),
         ("8ea6462ebc01e5339ce21802e5c07c4f5bc74a5d11a1e202c1d4fcecc29c55d2",
@@ -998,6 +980,10 @@ fn convert_functions(
         row["canonical_body"] = if program.name == BUILTIN {
             json!(rewrite_small_float_conversion(&old, body))
         } else if let Some(body) = super::f80_copysign::rewrite(
+            &program.name, &old, text(&row, "canonical_body")?,
+        ) {
+            json!(body)
+        } else if let Some(body) = super::f16::rewrite(
             &program.name, &old, text(&row, "canonical_body")?,
         ) {
             json!(body)

@@ -44,7 +44,8 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
     let rewritten: BTreeMap<_, _> = program.tables["functions"]
         .iter()
         .filter_map(|(id, row)| {
-            rewrite(&program.name, id, row["canonical_body"].as_str()?)
+            let body = row["canonical_body"].as_str()?;
+            rewrite(&program.name, id, body).or_else(|| super::f16::rewrite(&program.name, id, body))
                 .map(|body| (id.clone(), body))
         })
         .collect();
@@ -56,7 +57,8 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
                 (raw_wrapper(id, body)
                     || super::f80_widenings::raw_wrapper(id, body)
                     || super::f80_narrowing::raw_wrapper(id, body)
-                    || super::f80_integer_narrowings::raw_wrapper(id, body))
+                    || super::f80_integer_narrowings::raw_wrapper(id, body)
+                    || super::f16::raw_wrapper(id, body))
                     .then(|| id.clone())
             })
             .collect()

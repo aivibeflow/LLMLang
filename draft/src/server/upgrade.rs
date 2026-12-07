@@ -2,6 +2,7 @@
 
 use super::*;
 
+mod f16;
 mod f80_copysign;
 mod f80_integral;
 mod f80_narrowing;
@@ -281,7 +282,9 @@ fn convert_implementation_ids(
             .map(str::to_owned)
             .unwrap_or_else(|| unsigned::rewrite_archived_balance_transfer(&old, original_source, archived_tcp));
         let replayed = unsigned::rewrite_archived_errno_message(&program.name, &old, original_source, replayed);
-        let replayed = f80_copysign::rewrite(&program.name, &old, original_source).unwrap_or(replayed);
+        let replayed = f80_copysign::rewrite(&program.name, &old, original_source)
+            .or_else(|| f16::rewrite(&program.name, &old, original_source))
+            .unwrap_or(replayed);
         let rewritten = replayed != source;
         row["canonical_body"] = json!(replayed);
         let signature = package.function_signature(&row).map_err(validation)?;
