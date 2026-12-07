@@ -354,9 +354,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             assert len(widening) == 3, widening
             sqrt = {implementation for implementation, row in old_builtins.items()
                     if row["canonical_body"] in {
-                        f"{{\n    builtin__sqrt_{suffix}(value)\n}}" for suffix in ("f16", "e4m3fn", "e5m2")
+                        f"{{\n    builtin__sqrt_{suffix}(value)\n}}" for suffix in ("f32", "f16", "e4m3fn", "e5m2")
                     }}
-            assert len(sqrt) == 3, sqrt
+            assert len(sqrt) == 4, sqrt
             narrowing = {implementation for implementation, row in old_builtins.items()
                          if row["canonical_body"] in {
                              f"{{\n    builtin__from_f64_{suffix}(value)\n}}" for suffix in ("f16", "e4m3fn", "e5m2")
@@ -366,6 +366,14 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                       if row["canonical_body"] == "{\n    builtin__len(value)\n}"}
             assert length == {"c13a912da278de99b8b893c74af3ea26049c9e556468f48f8766823e38eb6328"}, length
             float_wrappers = bitcasts | widening | sqrt | narrowing
+            old_libm = catalog["snapshots"][snapshots["libm"]]["tables"]["functions"]
+            f16_rounding = {implementation for implementation, row in old_libm.items()
+                            if "builtin::from_f64_f16(" in row["canonical_body"]
+                            and "builtin::is_finite_f64(" in row["canonical_body"]}
+            assert len(f16_rounding) == 4, f16_rounding
+            finite_f64 = {implementation for implementation, row in old_builtins.items()
+                          if row["canonical_body"] == "{\n    builtin__is_finite_f64(value)\n}"}
+            assert len(finite_f64) == 1, finite_f64
             for name, old_id in snapshots.items():
                 migrated = current[mapped[old_id]]
                 assert snapshot_id(migrated) == mapped[old_id]
@@ -379,8 +387,12 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
                         delta = -22 - len(float_wrappers | length)
                     elif table == "verification_obligations":
-                        delta -= sum(row.get("callee_impl_hash") in float_wrappers | length
-                                     for row in old_tables[table].values())
+                        delta -= sum(
+                            row.get("callee_impl_hash") in float_wrappers | length
+                            or (name == "libm" and row.get("caller_impl_hash") in f16_rounding
+                                and row.get("callee_impl_hash") in finite_f64)
+                            for row in old_tables[table].values()
+                        )
                     actual = len(migrated["tables"][table])
                     expected = len(old_tables[table]) + delta
                     assert actual == expected, (name, table, actual, expected)
@@ -389,7 +401,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__filter(", "builtin__join(", "builtin__unsigned_abs",
                                "builtin__size_of", "builtin__sockaddr_in_loopback",
                                "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul",
-                               "builtin__sqrt_f16", "builtin__sqrt_e4m3fn", "builtin__sqrt_e5m2",
+                               "builtin__sqrt_f32", "builtin__sqrt_f16", "builtin__sqrt_e4m3fn", "builtin__sqrt_e5m2",
                                "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(", "builtin__cstring_from_bytes",
                                "builtin__to_owned", "builtin__push_str", "builtin__to_string", "builtin__errno_message(",
                                "builtin__from_f64_f16", "builtin__from_f64_e4m3fn", "builtin__from_f64_e5m2", "builtin__len(")
@@ -408,7 +420,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     assert not any(f"builtin::from_f64_{suffix}(" in body for body in bodies
                                    for suffix in ("f16", "e4m3fn", "e5m2"))
                     assert not any(f"builtin::sqrt_{suffix}(" in body for body in bodies
-                                   for suffix in ("f16", "e4m3fn", "e5m2"))
+                                   for suffix in ("f32", "f16", "e4m3fn", "e5m2"))
                     assert not any(f"builtin::to_f64_{suffix}" in body for body in bodies
                                    for suffix in ("f16", "e4m3fn", "e5m2"))
                     assert not any(re.search(r"builtin\s*::\s*(?:from|to)_bits_", body) for body in bodies)
