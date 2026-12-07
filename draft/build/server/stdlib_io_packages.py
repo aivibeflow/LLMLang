@@ -218,6 +218,32 @@ def append_byte_declarations(body=APPEND_BYTE_BODY):
     ]
 
 
+COPY_BYTES_BODY = """{
+    let room = allocation::capacity(output) - allocation::len(output);
+    if slice::len(input) > room { return false; }
+    for byte in input {
+        if let Err(_) = allocation::push(output, *byte) { return false; }
+    }
+    true
+}"""
+
+
+def copy_bytes_declarations(body=COPY_BYTES_BODY):
+    contract = {"local": "copy_bytes_contract"}
+    return [
+        {"op": "put_contract", "id": "copy_bytes_contract", "rules": [{
+            "kind": "ensures", "predicate": "appends_bytes_within_capacity(output, input)",
+        }]},
+        {"op": "put_function", "id": "copy_bytes",
+         "signature": '(output: "&mut Allocation<U8>", input: Sequence<U8>) -> Bool',
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "copy_bytes_api", "name": "stdlib.append_bytes",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "copy_bytes_api"},
+         "implementation": {"local": "copy_bytes"}, "expected_implementation": None},
+    ]
+
+
 JOIN_BYTES_SIGNATURE = "(values: Sequence<ByteVec>, separator: U8) -> ByteVec"
 JOIN_BYTES_BODY = """{
     let maximum: Usize = !0usize;
@@ -242,9 +268,7 @@ JOIN_BYTES_BODY = """{
         if has_previous {
             if let Err(_) = allocation::push(&mut output, separator) { builtin::trap(); }
         }
-        for byte in &value[..] {
-            if let Err(_) = allocation::push(&mut output, *byte) { builtin::trap(); }
-        }
+        if !stdlib::append_bytes(&mut output, value) { builtin::trap(); }
         has_previous = true;
     }
     allocation::into_values(output)

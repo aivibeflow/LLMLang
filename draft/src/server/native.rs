@@ -310,6 +310,10 @@ fn allocation_type(version: &str, spelling: &str) -> Result<Option<Type>> {
     if version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         return Ok(None);
     }
+    if let Some(inner) = spelling.strip_prefix("&mut ") {
+        let inner = allocation_type(version, inner)?;
+        return Ok(inner.map(|kind| parse_quote!(&mut #kind)));
+    }
     if spelling == "ByteAllocation" {
         return Ok(Some(parse_quote!(ByteAllocation)));
     }

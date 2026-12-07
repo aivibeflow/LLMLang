@@ -7,9 +7,9 @@ import subprocess
 import tempfile
 
 from libc_fixtures import export, publish_package
-from mcp_e2e import server
+from mcp_e2e import apply_request, scope, server
 from run_timing import run, scenario
-from stdlib_io_packages import join_bytes_declarations
+from stdlib_io_packages import COPY_BYTES_BODY, copy_bytes_declarations, join_bytes_declarations
 
 
 BUILTIN = Path(__file__).resolve().parents[3] / "packages" / "builtin"
@@ -17,11 +17,32 @@ BUILTIN = Path(__file__).resolve().parents[3] / "packages" / "builtin"
 
 def check_byte_join(client, directory):
     builtin = client.call("import_package", {"path": str(BUILTIN)})
-    stdlib = publish_package(client.call, "stdlib", {"builtin": builtin}, join_bytes_declarations())
+    stdlib = publish_package(client.call, "stdlib", {"builtin": builtin}, [
+        *copy_bytes_declarations(), *join_bytes_declarations(),
+    ])
+    mutant = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
+    updates = client.call("apply_change_set", apply_request(mutant["workspace_id"], 0, "wrong-byte", [
+        {"op": "set_version", "version": "mutated-copy", "expected_version": None},
+        *copy_bytes_declarations(COPY_BYTES_BODY.replace("output, *byte", "output, 0u8")),
+    ]))
+    failure = client.call("commit_workspace", scope(updates), succeeds=False)
+    assert failure["code"] == "VerificationFailed", failure
+    checks = failure["verification"]["report"]["report"]["sequence_checks"]
+    assert checks and all(check["reason"] == "a verification condition has a countermodel"
+                          for check in checks), checks
     caller = publish_package(client.call, "bytejoin", {"stdlib": stdlib}, export(
         "bytejoin.main", "(values: LaunchArgs) -> ExitStatus", r"""{
+    let mut copy: Allocation<U8> = match allocation::try_values(4) {
+        Some(copy) => copy,
+        None => return 1,
+    };
+    if !stdlib::append_bytes(&mut copy, b"a\xff") { return 2; }
+    if stdlib::append_bytes(&mut copy, b"xyz") { return 3; }
+    if allocation::prefix(&copy) != b"a\xff" { return 4; }
+    if !stdlib::append_bytes(&mut copy, b"\x00z") { return 5; }
+    if allocation::prefix(&copy) != b"a\xff\x00z" { return 6; }
     let output = stdlib::join(values, 0x80u8);
-    if &output[..] == b"\x80\xff\x80\x80\xfe" { 0 } else { 1 }
+    if &output[..] == b"\x80\xff\x80\x80\xfe" { 0 } else { 7 }
 }"""))
     binary = client.call("build_package", {
         "snapshot_id": caller["snapshot_id"], "target": "linux-x86_64",

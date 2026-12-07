@@ -340,6 +340,15 @@ The `enumerates_slice(value)` postcondition checks this counted cursor.
 It establishes a zero starting index, one sequential element per successful
 step, and repeated `None` with no state change after exhaustion.
 
+The `appends_bytes_within_capacity(output, input)` postcondition
+verifies a copy into an exclusive `Allocation<U8>` from a shared
+`Sequence<U8>`. The function returns `false` before changing the
+allocation if the complete input would exceed its remaining capacity.
+If the input fits, it appends exactly the input bytes in order, preserves
+the initialized prefix, and returns `true`. The proof checks an arbitrary
+prefix index and the exact operand of every push. It uses the hosted
+allocation primitives' initialized-prefix semantics.
+
 A generic function with one `MutSequence<T>` argument can return
 `Iterator<Exclusive<T>>`. The argument exclusively borrows the slice
 of an array, slice, or vector for the lifetime of the cursor and yielded

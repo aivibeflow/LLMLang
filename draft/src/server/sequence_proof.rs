@@ -1436,6 +1436,109 @@ fn zip_job(
     }
 }
 
+/// Verify a bounded append from a shared byte slice. The copy loop visits
+/// each byte once, so an arbitrary projection suffices for its frame rule.
+fn allocation_copy_conditions(source: &str, owner: &str, input: &str) -> Result<String> {
+    use quote::ToTokens;
+    use syn::parse_quote;
+
+    if source.len() > MAX_SOURCE_BYTES || owner == input
+        || [owner, input].iter().any(|name| matches!(*name, "room" | "byte" | "Err"))
+    {
+        return Err(unsupported());
+    }
+    let owner: syn::Ident = syn::parse_str(owner).map_err(|_| unsupported())?;
+    let input: syn::Ident = syn::parse_str(input).map_err(|_| unsupported())?;
+    let mut body: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [_, _, Stmt::Expr(Expr::ForLoop(copy), None), _] = body.stmts.as_mut_slice() else {
+        return Err(unsupported());
+    };
+    let [Stmt::Expr(Expr::If(push), None)] = copy.body.stmts.as_mut_slice() else {
+        return Err(unsupported());
+    };
+    let Expr::Let(binding) = push.cond.as_mut() else {
+        return Err(unsupported());
+    };
+    let Expr::Call(call) = binding.expr.as_mut() else {
+        return Err(unsupported());
+    };
+    let Some(value) = call.args.iter_mut().nth(1) else {
+        return Err(unsupported());
+    };
+    let value = std::mem::replace(value, parse_quote!(__copied_byte));
+    let expected: Block = parse_quote!({
+        let room = allocation::capacity(#owner) - allocation::len(#owner);
+        if slice::len(#input) > room { return false; }
+        for byte in #input {
+            if let Err(_) = allocation::push(#owner, __copied_byte) { return false; }
+        }
+        true
+    });
+    if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(unsupported());
+    }
+    let value = match value {
+        Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Deref(_))
+            && path_is(&value.expr, "byte") => "(source processed)".to_owned(),
+        Expr::Lit(value) if value.attrs.is_empty() => {
+            let syn::Lit::Int(value) = value.lit else { return Err(unsupported()); };
+            if !matches!(value.suffix(), "" | "u8") { return Err(unsupported()); }
+            value.base10_parse::<u8>().map_err(|_| unsupported())?.to_string()
+        }
+        _ => return Err(unsupported()),
+    };
+    // Preflight rejects before mutation. For a successful prefix, each
+    // iteration has room for one more item and preserves every earlier item.
+    Ok(format!(
+        "(declare-const capacity Int)
+         (declare-const initial Int)
+         (declare-const count Int)
+         (declare-const processed Int)
+         (declare-const probe Int)
+         (declare-fun before (Int) Int)
+         (declare-fun source (Int) Int)
+         (declare-fun prefix (Int) Int)
+         (define-fun len () Int (+ initial processed))
+         (define-fun after ((i Int)) Int (ite (= i len) {value} (prefix i)))
+         (assert (and (<= 0 initial capacity 18446744073709551615)
+                      (<= 0 processed count) (<= count (- capacity initial))))
+         (assert (<= 0 (source processed) 255))
+         (assert (=> (<= 0 probe (- initial 1)) (= (prefix probe) (before probe))))
+         (assert (=> (<= initial probe (- len 1)) (= (prefix probe) (source (- probe initial)))))
+         (assert (or
+           (and (< processed count)
+             (not (and (< len capacity) (= (after len) (source processed))
+                       (=> (<= 0 probe (- initial 1)) (= (after probe) (before probe)))
+                       (=> (<= initial probe (- len 1)) (= (after probe) (source (- probe initial)))))))
+           (and (= processed count) (not (= len (+ initial count))))))"
+    ))
+}
+
+fn allocation_copy_job(
+    signature: &Value,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    source: &str,
+) -> Result<Option<Value>> {
+    let (Some([owner, input]), [rule]) = (signature["parameters"].as_array().map(Vec::as_slice), rules)
+    else { return Ok(None); };
+    let (Some(owner_name), Some(input_name)) = (owner["name"].as_str(), input["name"].as_str())
+    else { return Ok(None); };
+    if owner["type"] != "&mut Allocation<U8>" || input["type"] != "Sequence<U8>"
+        || signature["result"] != "Bool" || rule["kind"] != "ensures"
+        || rule["predicate"] != format!("appends_bytes_within_capacity({owner_name}, {input_name})")
+        || !rule["check_boundary"].is_null()
+    {
+        return Ok(None);
+    }
+    match allocation_copy_conditions(source, owner_name, input_name) {
+        Ok(query) => Ok(Some(sequence_job(check, implementation, rule, query, None))),
+        Err(error) if error.code == "UnsupportedProfile" => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 /// Select a supported sequence proof and bind its conditions to the rule.
 pub(super) fn job(
     package: &Package,
@@ -1499,6 +1602,20 @@ pub(super) fn job(
         }
     }
     if signature.get("type_parameters").is_none() {
+        if !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| {
+                ["slice::len", "allocation::capacity", "allocation::len", "allocation::push"]
+                    .into_iter().all(|op| super::native::collection_operation_is_intrinsic(
+                        op, &package.manifest.language_version, catalog,
+                    ))
+            })
+        {
+            if let Some(source) = row["canonical_body"].as_str() {
+                if let Some(job) = allocation_copy_job(&signature, implementation, check, rules, source)? {
+                    return Ok(Some(job));
+                }
+            }
+        }
         let Some([slice, prefix, byte]) = signature["parameters"].as_array().map(Vec::as_slice)
         else {
             return Ok(None);
