@@ -24,6 +24,18 @@ and keep the backend listener on loopback.
 Clients with the token share the authority of the server OS user. Package
 and artifact paths are local to the daemon.
 
+### Discover the daemon endpoint
+
+When the daemon starts with an explicit `--state-dir PATH`, it writes
+`<state-dir>/endpoint` with owner-only mode `0600` and removes the file on
+graceful shutdown. The file holds one JSON object with the `url` of the
+MCP endpoint, the daemon's `pid`, and the raw bearer `token`. Launchers
+and clients read this file to discover a running daemon instead of
+hard-coding a URL and token, and the owner-only permissions keep the token
+private to the server OS user. Without an explicit `--state-dir` the
+daemon publishes no endpoint file, so hand `--url` and the token to
+clients directly.
+
 The server verifies scalar contracts with the Boogie and Z3 executables and
 checks floating-point and state obligations through a supervised Z3 SMT-LIB
 session. Set `RUSTC` or provide `rustc` on `PATH` for builds. Set `BOOGIE`
@@ -80,8 +92,10 @@ the transport session.
 
 ### Stdio bridge
 
-For a stdio client connecting to a running daemon, set `command` to
-`python3` with these arguments in order.
+The server is a daemon-only MCP endpoint over Streamable HTTP. A client
+that only speaks stdio connects through the bundled bridge, which forwards
+each MCP message to the daemon over HTTP and closes the session when
+stdin reaches EOF.
 
 ```json
 [
@@ -92,8 +106,14 @@ For a stdio client connecting to a running daemon, set `command` to
 ]
 ```
 
-Provide `LLMLANG_MCP_TOKEN` in the bridge environment. The bridge forwards
-the client's MCP session and closes it when stdin reaches EOF.
+Provide `LLMLANG_MCP_TOKEN` in the bridge environment. A launcher that
+knows only a state directory passes `--state-dir PATH --server BIN`
+instead of `--url`: the bridge then ensures the daemon for that directory,
+reusing the live endpoint discovered through the endpoint file or starting
+a detached daemon from BIN before forwarding stdio traffic. Several
+bridges and [supervisors](#upgrade-through-mcp) can serve the same daemon
+at once; each stdio peer gets its own MCP session on the shared HTTP
+daemon.
 [Client CLI and API](../build/server/README.md#python-mcp-client)
 
 ### Read the documentation
@@ -112,9 +132,16 @@ resources use `text/markdown`, and workspace and snapshot resources use
 
 ## Upgrade through MCP
 
-The Python upgrade supervisor migrates JSON state between releases and
-keeps its MCP connection open during the upgrade. Stop any server using
-the state directory before handing that directory to the supervisor.
+The Python upgrade supervisor is a stdio MCP endpoint backed by the shared
+daemon for its `--state-dir`. It migrates JSON state between releases,
+keeps its MCP connection open during the upgrade, and coordinates with
+every other client of the same daemon. The supervisor manages the daemon
+through the bundled client's daemon manager: it reuses the live endpoint
+discovered through the endpoint file or starts a detached daemon, and it
+forces the JSON state store for every daemon and migration it starts,
+because the upgrade journal and the `--migrate-vN-copy` tooling are
+defined on JSON catalogs. Several supervisors and HTTP bridges can serve
+one daemon at the same time.
 
 ```sh
 python3 /path/to/LLMLang/draft/build/server/mcp_supervisor.py \
@@ -163,6 +190,20 @@ it restores the previous binary and directory. A supervisor restart recovers
 an interrupted switch from the adjacent upgrade journal. The retained backup
 contains the previous state and its verification history. An edited in-memory
 scalar workspace or an uncommitted edited native workspace blocks the upgrade.
+
+Other clients of the same daemon observe the upgrade through their own
+transports and recover without operator action. While an upgrade is
+pending or running, another supervisor's `upgrade_server` call and its
+forwarded tool traffic report `UpgradeInProgress`, and a direct HTTP
+bridge sees the stopped daemon as connection errors surfaced as JSON-RPC
+`-32000`. After the new daemon activates, the next request from a
+connected client meets HTTP 404 for the lost session and the bundled
+transports re-initialize transparently. The cross-client guard refuses a
+migration route with `UnsavedWork` when any workspace of the daemon —
+including workspaces opened by clients that never connected through this
+supervisor — is edited but uncommitted; same-format routes copy the
+catalog verbatim and keep open workspaces.
+
 The current release migrates server state formats 6 through 11 to format
 12. Format 12 rewrites legacy dependency pins to their selected package
 versions.

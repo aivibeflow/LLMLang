@@ -161,6 +161,13 @@ The CLI prints complete MCP results, including tool error results, to stdout.
 It prints JSON-RPC errors to stderr and exits with status 1 for either kind
 of error. Use `--timeout` to change the 180-second request timeout.
 
+Pass `--state-dir PATH --server BIN` instead of `--url` to let the client
+manage the daemon: it reuses the live endpoint discovered through the
+state directory's endpoint file or starts a detached daemon from BIN whose
+output goes to `<state-dir>/server.log`. The endpoint file records the
+URL, process ID, and token with owner-only mode `0600`.
+[Endpoint discovery](../../docs/server.md#discover-the-daemon-endpoint)
+
 Each invocation opens its own MCP session on the same daemon. For related
 requests in the same session, import `connect_http` with `draft/build/server`
 on Python's module search path.
@@ -177,22 +184,30 @@ with connect_http("http://127.0.0.1:8765/mcp") as client:
 
 ## Stdio bridge
 
-For a client that uses stdio, start the HTTP daemon separately and configure
-the client to launch the bridge with the daemon's URL and token.
+The server is daemon-only over Streamable HTTP. For a client that uses
+stdio, start the HTTP daemon separately and configure the client to launch
+the bridge with the daemon's URL and token.
 
 ```sh
 python3 draft/build/server/mcp_client.py --stdio --url http://127.0.0.1:8765/mcp
 ```
 
 The bridge forwards MCP messages to the daemon over HTTP and closes the
-session when stdin reaches EOF.
+session when stdin reaches EOF. A launcher that knows only a state
+directory passes `--state-dir PATH --server BIN` in place of `--url`; the
+bridge then ensures the daemon for that directory before forwarding stdio
+traffic. Several bridges and
+[supervisors](../../docs/server.md#upgrade-through-mcp) can share one
+daemon; each stdio peer gets its own MCP session.
 
 ## Package lifecycle
 
-The `atomic_builtins.py` and `stdlib_io_packages.py`
-publishers connect to the running daemon with `--url` and
-`LLMLANG_MCP_TOKEN`. They write packages under the daemon's working
-directory. Choose `json` or `sqlite` when starting the daemon to retain
+The `atomic_builtins.py` and `stdlib_io_packages.py` publishers connect
+through the bundled client's daemon manager: pass `--state-dir PATH
+--server BIN` and each script ensures the daemon for that directory, then
+writes packages under the daemon's working directory. A manager-started
+daemon uses the default memory store, so each publication is one-shot per
+catalog; choose `json` or `sqlite` when starting your own daemon to retain
 snapshot registrations after restart.
 
 Use `tools/list` to discover the input and output schemas. Start with
@@ -490,7 +505,7 @@ reuse after consumption.
 ### Hosted threads and thread-local storage
 
 Publish the Linux x86-64 `builtin` snapshot with
-`python3 draft/build/server/atomic_builtins.py --url http://127.0.0.1:8765/mcp --host-threads`.
+`python3 draft/build/server/atomic_builtins.py --state-dir /path/to/private/llmlang-state --server draft/build/server/target/debug/llmlang-server --host-threads`.
 Pin the resulting snapshot in a package using edition `2.5.8.1.1`.
 
 - `builtin::thread_spawn_i64(move || body)` transfers an owned entry.
@@ -1031,7 +1046,7 @@ worker.
 ### Pinned stackful tasks
 
 Publish the Linux x86-64 hosted builtin with `atomic_builtins.py
---url http://127.0.0.1:8765/mcp --pinned-fiber`. A synchronous LLMLang function can drive a pinned
+--state-dir /path/to/private/llmlang-state --server draft/build/server/target/debug/llmlang-server --pinned-fiber`. A synchronous LLMLang function can drive a pinned
 fiber and a cold stackless peer with
 `builtin::task_run_fiber_pair_i64(|| package::entry(), peer)`. The first
 argument is a zero-argument closure calling one exact provider with
@@ -1363,7 +1378,8 @@ the running daemon, then add its returned snapshot ID as the
 
 ```sh
 python3 -B draft/build/server/atomic_builtins.py \
-  --url http://127.0.0.1:8765/mcp
+  --state-dir /path/to/private/llmlang-state \
+  --server draft/build/server/target/debug/llmlang-server
 ```
 
 In source, `builtin::atomic_new_u32(0u32)` constructs an owned cell.
