@@ -10,7 +10,7 @@ use quote::format_ident;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use syn::ext::IdentExt;
-use syn::{parse_quote, Block, Expr, ExprField, ExprStruct, Member, Pat, Stmt};
+use syn::{parse_quote, Block, Expr, ExprField, ExprStruct, Member, Pat, Stmt, UnOp};
 
 #[derive(Clone)]
 struct Record<'a> {
@@ -28,6 +28,7 @@ struct Place<'a> {
 #[derive(Clone)]
 enum Kind<'a> {
     Scalar(String),
+    ScalarReference { kind: String, exclusive: bool },
     Record(Place<'a>),
 }
 
@@ -51,6 +52,7 @@ struct Lower<'a> {
     catalog: &'a native::Catalog,
     locals: BTreeMap<String, Kind<'a>>,
     calls: BTreeSet<ResolvedCall>,
+    borrows_host_field: bool,
 }
 
 impl<'a> Lower<'a> {
@@ -206,9 +208,52 @@ impl<'a> Lower<'a> {
                 let (value, place) = self.value(&group.expr)?;
                 Ok((parse_quote!((#value)), place))
             }
-            Expr::Reference(_) => Err(validation("ordinary references to exact fields require host byte order")),
+            Expr::Reference(reference) if reference.attrs.is_empty() => self.borrow_field(reference),
+            Expr::Unary(unary) if unary.attrs.is_empty() && matches!(unary.op, UnOp::Deref(_)) => {
+                let (reference, kind, _) = self.dereference(&unary.expr)?;
+                Ok((parse_quote!(*#reference), Kind::Scalar(kind)))
+            }
             _ => Err(validation("unsupported exact-layout expression")),
         }
+    }
+
+    fn borrow_field(&mut self, reference: &syn::ExprReference) -> Result<(Expr, Kind<'a>)> {
+        let Expr::Field(field) = reference.expr.as_ref() else {
+            return Err(validation("exact field references require a scalar field of a local record"));
+        };
+        let mut projection = reference.expr.as_ref();
+        while let Expr::Field(field) = projection {
+            if !field.attrs.is_empty() {
+                return Err(validation("exact field references require a scalar field of a local record"));
+            }
+            projection = &field.base;
+        }
+        if !matches!(projection, Expr::Path(path) if path.path.get_ident().is_some() && path.qself.is_none()) {
+            return Err(validation("exact field references require a scalar field of a local record"));
+        }
+        let (base, place, name, kind) = self.field(field)?;
+        let MemberType::Scalar(kind) = kind else {
+            return Err(validation("exact field references require a scalar field"));
+        };
+        if place.record.layout.field_byte_order(&name) != ByteOrder::Host {
+            return Err(validation("ordinary references to exact fields require host byte order"));
+        }
+        let mutability = reference.mutability;
+        let exclusive = mutability.is_some();
+        if exclusive && !place.writable {
+            return Err(validation("exclusive field reference requires writable exact record storage"));
+        }
+        let member = &field.member;
+        self.borrows_host_field = true;
+        Ok((parse_quote!(& #mutability #base.#member), Kind::ScalarReference { kind, exclusive }))
+    }
+
+    fn dereference(&mut self, expression: &Expr) -> Result<(Expr, String, bool)> {
+        let (reference, kind) = self.value(expression)?;
+        let Kind::ScalarReference { kind, exclusive } = kind else {
+            return Err(validation("exact dereference requires a host scalar field reference"));
+        };
+        Ok((reference, kind, exclusive))
     }
 
     fn call(&mut self, call: &syn::ExprCall) -> Result<(Expr, Kind<'a>)> {
@@ -273,6 +318,17 @@ impl<'a> Lower<'a> {
     }
 
     fn assignment(&mut self, write: &syn::ExprAssign) -> Result<Expr> {
+        if let Expr::Unary(target) = write.left.as_ref() {
+            if target.attrs.is_empty() && matches!(target.op, UnOp::Deref(_)) {
+                let (reference, kind, exclusive) = self.dereference(&target.expr)?;
+                if !exclusive {
+                    return Err(validation("exact dereference assignment requires an exclusive field reference"));
+                }
+                let (value, actual) = self.value(&write.right)?;
+                actual.check(&Kind::Scalar(kind))?;
+                return Ok(parse_quote!(*#reference = #value));
+            }
+        }
         let Expr::Field(field) = write.left.as_ref() else {
             return Err(validation("exact-layout assignment requires a scalar field"));
         };
@@ -328,7 +384,7 @@ fn literal_kind(literal: &syn::Lit) -> Result<&'static str> {
 
 pub(super) fn lower(
     graph: &Graph, package: &Package, catalog: &native::Catalog,
-    signature: &Value, source: &str,
+    signature: &Value, source: &str, check_borrows: bool,
 ) -> Result<(Block, BTreeSet<ResolvedCall>)> {
     let mut block: Block = syn::parse_str(source).map_err(validation)?;
     if let Some(construction) = super::state_verification::exact_construction(graph, package, signature, &block)? {
@@ -336,7 +392,10 @@ pub(super) fn lower(
         let arguments = construction.arguments;
         return Ok((parse_quote!({ #symbol::__llmlang_new(#(#arguments),*) }), BTreeSet::new()));
     }
-    let mut lower = Lower { graph, package, catalog, locals: BTreeMap::new(), calls: BTreeSet::new() };
+    let mut lower = Lower {
+        graph, package, catalog, locals: BTreeMap::new(), calls: BTreeSet::new(),
+        borrows_host_field: false,
+    };
     for parameter in signature["parameters"].as_array().expect("canonical parameters") {
         let name = parameter["name"].as_str().expect("canonical parameter");
         native_record::field_ident(name)?;
@@ -364,6 +423,9 @@ pub(super) fn lower(
                     return Err(validation("exact-layout locals require a distinct direct binding"));
                 }
                 let (expression, mut kind) = lower.value(&init.expr)?;
+                if matches!(kind, Kind::ScalarReference { .. }) && !matches!(&*init.expr, Expr::Reference(_)) {
+                    return Err(validation("exact field references require a direct local borrow binding"));
+                }
                 *init.expr = expression;
                 if let Kind::Record(place) = &mut kind {
                     if place.borrowed {
@@ -383,14 +445,25 @@ pub(super) fn lower(
                 *expression = value;
                 if semicolon.is_none() {
                     result = kind;
-                } else if matches!(kind, Kind::Record(place) if place.borrowed) {
+                } else if matches!(&kind, Kind::Record(place) if place.borrowed) {
                     return Err(validation("exact field operations cannot consume a record borrow"));
+                } else if matches!(kind, Kind::ScalarReference { .. }) {
+                    return Err(validation("exact field references may only be dereferenced or bound locally"));
                 }
             }
             _ => return Err(validation("unsupported exact-layout statement")),
         }
     }
     result.check(&expected)?;
+    if lower.borrows_host_field {
+        if !lower.calls.is_empty() {
+            return Err(validation("exact field borrows require a leaf function without calls"));
+        }
+        if check_borrows {
+            // Check overlapping field projections and live loans before publication.
+            native::check_exact_types(package, signature, source, &block, false)?;
+        }
+    }
     Ok((block, lower.calls))
 }
 
@@ -423,7 +496,7 @@ pub(super) fn check_reachable_layouts<'a>(
         {
             continue;
         }
-        let (_, calls) = lower(graph, package, catalog, &signature.typed, source)?;
+        let (_, calls) = lower(graph, package, catalog, &signature.typed, source, false)?;
         for call in calls {
             let binding = call.binding.expect("admitted exact call binding");
             let callee_path = format!("{path} -> {}", binding.interface.name);

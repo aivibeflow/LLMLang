@@ -2718,7 +2718,7 @@ fn lower_body(
         let implementation = row["impl_hash"].as_str().expect("admitted implementation");
         let catalog = bindings.interfaces.get(implementation)
             .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
-        let (body, resolved) = super::native_exact_body::lower(graph, package, catalog, &signature.typed, source)?;
+        let (body, resolved) = super::native_exact_body::lower(graph, package, catalog, &signature.typed, source, false)?;
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((body, resolved));
     }
@@ -3804,9 +3804,19 @@ pub(super) fn check_exact_managed_types(
     source: &str,
     body: &syn::Block,
 ) -> Result<()> {
+    check_exact_types(package, signature, source, body, true)
+}
+
+pub(super) fn check_exact_types(
+    package: &Package,
+    signature: &Value,
+    source: &str,
+    body: &syn::Block,
+    managed: bool,
+) -> Result<()> {
     let mut records = native_record::Reachable::default();
-    records.add_exact_signature(signature, "managed function signature");
-    records.add_exact_source(source, "managed function body")?;
+    records.add_exact_signature(signature, "exact function signature");
+    records.add_exact_source(source, "exact function body")?;
     let (definitions, _) = native_record::emit(package, records, Vec::new(), &BTreeMap::new())?;
     let parameters = signature["parameters"].as_array().expect("canonical parameters")
         .iter().map(|parameter| {
@@ -3815,12 +3825,13 @@ pub(super) fn check_exact_managed_types(
             Ok(quote!(#name: #ty))
         }).collect::<Result<Vec<_>>>()?;
     let result = library_type(llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION, &signature["result"], false)?;
-    let function = quote!(pub fn managed_check(#(#parameters),*) -> #result #body);
+    let function = quote!(pub fn check_exact_body(#(#parameters),*) -> #result #body);
     let directory = tempfile::tempdir()?;
-    let source = directory.path().join("managed_check.rs");
-    fs::write(&source, format!("{}\n{}\n{}\n{definitions}\n{function}",
-        include_str!("native_runtime.rs"), include_str!("native_runtime_std.rs"),
-        include_str!("native_region_runtime.rs")))?;
+    let source = directory.path().join("check_exact_body.rs");
+    let runtime = include_str!("native_runtime.rs");
+    let hosted = if managed { include_str!("native_runtime_std.rs") } else { "" };
+    let regions = if managed { include_str!("native_region_runtime.rs") } else { "" };
+    fs::write(&source, format!("{runtime}\n{hosted}\n{regions}\n{definitions}\n{function}"))?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     run_build_tool(Command::new(rustc).current_dir(directory.path())
         .args(["--edition=2021", "--target", "x86_64-unknown-linux-gnu", "--crate-type=lib",

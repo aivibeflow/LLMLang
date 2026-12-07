@@ -1217,7 +1217,7 @@ impl Server {
             }
             let catalog = bindings.interfaces.get(implementation)
                 .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
-            let (_, resolved) = native_exact_body::lower(&graph, package, catalog, &signature.typed, source)?;
+            let (_, resolved) = native_exact_body::lower(&graph, package, catalog, &signature.typed, source, true)?;
             if !resolved.is_empty() {
                 calls.insert(implementation.clone(), resolved);
             }
