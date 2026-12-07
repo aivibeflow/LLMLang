@@ -7,15 +7,37 @@ import subprocess
 from mcp_e2e import apply_request, local, scope, server
 
 
+FIRST_BYTE = """{
+    let mut index: Usize = 0;
+    let length = slice::len(bytes);
+    while index < length {
+        if bytes[index] == needle { return Some(index); }
+        index = index + 1;
+    }
+    None
+}"""
+
+
+def first_byte_declarations(name, body=FIRST_BYTE):
+    contract = local("first_byte_contract")
+    return [
+        {"op": "put_contract", "id": "first_byte_contract", "rules": [
+            {"kind": "ensures", "predicate": "first_byte(bytes, needle)"},
+        ]},
+        {"op": "put_function", "id": "first_byte", "signature": "(bytes: ByteSlice, needle: U8) -> Option<Usize>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "first_byte_api", "name": f"{name}.first_byte",
+         "public_contract": contract},
+        {"op": "bind", "interface": local("first_byte_api"), "implementation": local("first_byte"),
+         "expected_implementation": None},
+    ]
+
+
 COPY = """{
     let mut buffer: Allocation<U8> = allocation::values(slice::len(input) + 1);
-    let mut nul_position: Option<Usize> = None;
+    let nul_position = owned_c_string::first_byte(input, 0u8);
     for index in 0..slice::len(input) {
-        let byte = input[index];
-        if byte == 0u8 {
-            if let None = nul_position { nul_position = Some(index); }
-        }
-        let _ = allocation::push(&mut buffer, byte);
+        let _ = allocation::push(&mut buffer, input[index]);
     }
     match nul_position {
         Some(position) => c_string::nul_error(buffer, position),
@@ -130,14 +152,38 @@ fn main() {
 """
 
 
+def check_first_byte_rejections(client):
+    for name, body in (
+        ("wrong_byte", FIRST_BYTE.replace("== needle", "!= needle")),
+        ("wrong_position", FIRST_BYTE.replace("Some(index)", "Some(index + 1)")),
+        ("skipped_byte", FIRST_BYTE.replace("index = index + 1", "index = index + 2")),
+    ):
+        workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
+        declarations = [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            *first_byte_declarations(name, body),
+        ]
+        applied = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], 0, name, declarations,
+        ))
+        failure = client.call("commit_workspace", scope(applied), succeeds=False)
+        assert failure["code"] == "VerificationFailed", failure
+        checks = failure["verification"]["report"]["report"]["sequence_checks"]
+        assert len(checks) == 2 and all(
+            item.get("reason") == "a verification condition has a countermodel" for item in checks
+        ), checks
+
+
 def check_owned_c_string(executable, root):
     name = "owned_c_string"
     plain = local("plain")
     with server(executable, root / "owned-c-string-author") as client:
+        check_first_byte_rejections(client)
         workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
         declarations = [
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
+            *first_byte_declarations(name),
         ]
         for symbol, signature, body in (
             ("from_bytes", "(input: ByteSlice) -> CStringResult", COPY),
@@ -164,6 +210,12 @@ def check_owned_c_string(executable, root):
         applied = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], 0, name, declarations,
         ))
+        verification = client.call("verify_workspace", scope(applied))["report"]
+        assert verification["ok"], verification
+        checked = verification["report"]["sequence_checks"]
+        assert {"body_conformance", "public_refinement", "call_refinement"} == {
+            rule["kind"] for rule in checked
+        } and all(rule["status"] == "VERIFIED" for rule in checked), checked
         snapshot = client.call("commit_workspace", scope(applied))
     with server(executable, root / "owned-c-string-fresh") as client:
         imported = client.call("import_package", {"path": snapshot["package_path"]})

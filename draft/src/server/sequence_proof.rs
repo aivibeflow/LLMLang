@@ -62,9 +62,15 @@ enum Input<'a> {
     Iterator { item: &'a str },
 }
 
+#[derive(Clone, Copy)]
+enum Observation<'a> {
+    Callback(&'a str),
+    ByteEquals(&'a str),
+}
+
 struct Bindings<'a> {
     input: Input<'a>,
-    callback: &'a str,
+    observation: Observation<'a>,
     cursor: &'a str,
 }
 
@@ -140,10 +146,40 @@ impl Bindings<'_> {
         }
     }
 
+    fn slice_element_index(
+        &self, value: &Expr, slice: &str, path: &Path, vcs: &mut Conditions,
+    ) -> Result<String> {
+        let Expr::Index(element) = value else {
+            return Err(unsupported());
+        };
+        if !element.attrs.is_empty() || !path_is(&element.expr, slice) {
+            return Err(unsupported());
+        }
+        let index = self.index(&element.index, path, vcs)?;
+        vcs.require(path, &format!("(and (<= 0 {index}) (< {index} len))"));
+        Ok(index)
+    }
+
+    fn observation_at(&self, call: &str, index: &str) -> String {
+        match self.observation {
+            Observation::Callback(_) => format!("(select outcomes {call})"),
+            Observation::ByteEquals(_) => format!("(= (select bytes {index}) needle)"),
+        }
+    }
+
+    fn observe(&self, path: &mut Path, index: &str) -> String {
+        let observed = self.observation_at(&path.calls, index);
+        path.indices = format!("(store {} {} {index})", path.indices, path.calls);
+        path.calls = format!("(+ {} 1)", path.calls);
+        observed
+    }
+
     fn condition(&self, expr: &Expr, path: &mut Path, vcs: &mut Conditions) -> Result<String> {
         if let Expr::Call(call) = expr {
-            if !call.attrs.is_empty() || call.args.len() != 1 || !path_is(&call.func, self.callback)
-            {
+            let Observation::Callback(callback) = self.observation else {
+                return Err(unsupported());
+            };
+            if !call.attrs.is_empty() || call.args.len() != 1 || !path_is(&call.func, callback) {
                 return Err(unsupported());
             }
             let argument = &call.args[0];
@@ -152,19 +188,10 @@ impl Bindings<'_> {
                     let Expr::Reference(element) = argument else {
                         return Err(unsupported());
                     };
-                    let Expr::Index(element_index) = element.expr.as_ref() else {
-                        return Err(unsupported());
-                    };
-                    if !element.attrs.is_empty()
-                        || element.mutability.is_some()
-                        || !element_index.attrs.is_empty()
-                        || !path_is(&element_index.expr, name)
-                    {
+                    if !element.attrs.is_empty() || element.mutability.is_some() {
                         return Err(unsupported());
                     }
-                    let index = self.index(&element_index.index, path, vcs)?;
-                    vcs.require(path, &format!("(and (<= 0 {index}) (< {index} len))"));
-                    index
+                    self.slice_element_index(&element.expr, name, path, vcs)?
                 }
                 Input::Iterator { item } if path_is(argument, item) => {
                     // The loop item is the value produced by the head's
@@ -173,14 +200,35 @@ impl Bindings<'_> {
                 }
                 Input::Iterator { .. } => return Err(unsupported()),
             };
-            let observed = format!("(select outcomes {})", path.calls);
-            path.indices = format!("(store {} {} {index})", path.indices, path.calls);
-            path.calls = format!("(+ {} 1)", path.calls);
-            return Ok(observed);
+            return Ok(self.observe(path, &index));
         }
         let Expr::Binary(bin) = expr else {
             return Err(unsupported());
         };
+        if let (Observation::ByteEquals(needle), Input::Slice { name, .. }) =
+            (self.observation, self.input)
+        {
+            if bin.attrs.is_empty() && matches!(bin.op, BinOp::Eq(_) | BinOp::Ne(_)) {
+                let element = if path_is(&bin.right, needle) {
+                    Some(&bin.left)
+                } else if path_is(&bin.left, needle) {
+                    Some(&bin.right)
+                } else {
+                    None
+                };
+                if let Some(element) = element {
+                    let index = self.slice_element_index(element, name, path, vcs)?;
+                    // Each recorded outcome denotes element equality with the
+                    // unchanged needle. The traversal proof checks its index.
+                    let equals = self.observe(path, &index);
+                    return Ok(if matches!(bin.op, BinOp::Ne(_)) {
+                        format!("(not {equals})")
+                    } else {
+                        equals
+                    });
+                }
+            }
+        }
         if !bin.attrs.is_empty()
             || !(self.has_usize_operand(&bin.left) || self.has_usize_operand(&bin.right))
         {
@@ -290,9 +338,10 @@ impl Bindings<'_> {
             };
             format!(
                 "(and (<= 0 {index}) {found} (= {} (+ {index} 1))
-                 (= (select {} {index}) {index}) (select outcomes {index}) {})",
+                 (= (select {} {index}) {index}) {} {})",
                 path.calls,
                 path.indices,
+                self.observation_at(&index, &index),
                 self.false_prefix(&path.indices, &index)
             )
         };
@@ -307,7 +356,8 @@ impl Bindings<'_> {
         };
         format!(
             "(forall ((j Int)) (=> (and (<= 0 j) (< j {count}))
-                 (and {yielded} (= (select {indices} j) j) (not (select outcomes j)))))"
+                 (and {yielded} (= (select {indices} j) j) (not {}))))",
+            self.observation_at("j", "j")
         )
     }
 
@@ -397,12 +447,12 @@ fn slice_length_operation(expr: &Expr, slice: &str) -> Result<SliceLength> {
     }
 }
 
-/// Caller must verify the parameter types and callback ABI and establish the
+/// Caller must verify the parameter types and any callback ABI and establish the
 /// selected length operation's semantics before admitting this profile.
 fn first_observation_conditions(
     source: &str,
     slice: &str,
-    callback: &str,
+    observation: Observation<'_>,
 ) -> Result<(String, SliceLength)> {
     if source.len() > MAX_SOURCE_BYTES {
         return Err(unsupported());
@@ -423,8 +473,11 @@ fn first_observation_conditions(
     let (length, length_expr) = binding(len, false)?;
     let cursor = cursor.to_string();
     let length = length.to_string();
+    let comparator = match observation {
+        Observation::Callback(name) | Observation::ByteEquals(name) => name,
+    };
     let distinct =
-        std::collections::BTreeSet::from([slice, callback, cursor.as_str(), length.as_str()]);
+        std::collections::BTreeSet::from([slice, comparator, cursor.as_str(), length.as_str()]);
     if distinct.len() != 4 {
         return Err(unsupported());
     }
@@ -434,7 +487,7 @@ fn first_observation_conditions(
             name: slice,
             length: &length,
         },
-        callback,
+        observation,
         cursor: &cursor,
     };
     let conditions = traversal_conditions(
@@ -532,7 +585,7 @@ fn byte_update_conditions(source: &str, slice: &str, prefix: &str, value: &str) 
             name: slice,
             length: &length,
         },
-        callback: "",
+        observation: Observation::Callback(""),
         cursor: prefix,
     };
     let mut vcs = Conditions::default();
@@ -902,7 +955,7 @@ fn shared_cursor_conditions(source: &str, input: &str) -> Result<String> {
     }
     let initial = Bindings {
         input: Input::Iterator { item: "" },
-        callback: "",
+        observation: Observation::Callback(""),
         cursor: "",
     };
     let cursor = Bindings {
@@ -910,7 +963,7 @@ fn shared_cursor_conditions(source: &str, input: &str) -> Result<String> {
             name: input,
             length: &length_name,
         },
-        callback: "",
+        observation: Observation::Callback(""),
         cursor: &cursor_name,
     };
     let mut vcs = Conditions::default();
@@ -1318,7 +1371,7 @@ fn iterator_observation_conditions(source: &str, iterator: &str, callback: &str)
     }
     let bindings = Bindings {
         input: Input::Iterator { item: &item },
-        callback,
+        observation: Observation::Callback(callback),
         cursor: &cursor,
     };
     traversal_conditions(
@@ -1342,7 +1395,7 @@ fn traversal_conditions(
     let initial = Bindings {
         cursor: "",
         input: no_lengths,
-        callback: "",
+        observation: Observation::Callback(""),
     };
     let mut initial_path = Path {
         cursor: String::new(),
@@ -1374,12 +1427,18 @@ fn traversal_conditions(
         matches!(bindings.input, Input::Iterator { .. }),
         &mut vcs,
     )?;
+    let observations = match bindings.observation {
+        Observation::Callback(_) => "(declare-const outcomes (Array Int Bool))",
+        Observation::ByteEquals(_) => {
+            "(declare-const bytes (Array Int (_ BitVec 8))) (declare-const needle (_ BitVec 8))"
+        }
+    };
     Ok(format!(
         "(define-fun max_usize () Int 18446744073709551615)
         (declare-const len Int)
         (declare-const cursor Int)
         (declare-const calls Int)
-        (declare-const outcomes (Array Int Bool))
+        {observations}
         (declare-const yielded (Array Int Bool))
         (declare-const indices (Array Int Int))
         (assert (and (<= 0 len) (<= len max_usize)))
@@ -2147,6 +2206,39 @@ pub(super) fn job(
                 }
             }
         }
+        if let Some([slice, needle]) = signature["parameters"].as_array().map(Vec::as_slice) {
+            let (Some(slice_name), Some(needle_name), [rule]) = (
+                slice["name"].as_str(), needle["name"].as_str(), rules,
+            ) else {
+                return Ok(None);
+            };
+            if slice["type"] != "ByteSlice"
+                || needle["type"] != "U8"
+                || signature["result"] != "Option<Usize>"
+                || rule["kind"] != "ensures"
+                || rule["predicate"] != format!("first_byte({slice_name}, {needle_name})")
+                || !rule["check_boundary"].is_null()
+                || boundaries.dependencies.contains_key(implementation)
+                || !catalog.is_some_and(|catalog| {
+                    super::native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+                })
+            {
+                return Ok(None);
+            }
+            let Some(source) = row["canonical_body"].as_str() else {
+                return Ok(None);
+            };
+            return match first_observation_conditions(
+                source, slice_name, Observation::ByteEquals(needle_name),
+            ) {
+                Ok((conditions, SliceLength::Intrinsic)) => {
+                    Ok(Some(sequence_job(check, implementation, rule, conditions, None)))
+                }
+                Ok((_, SliceLength::Builtin)) => Ok(None),
+                Err(error) if error.code == "UnsupportedProfile" => Ok(None),
+                Err(error) => Err(error),
+            };
+        }
         let Some([slice, prefix, byte]) = signature["parameters"].as_array().map(Vec::as_slice)
         else {
             return Ok(None);
@@ -2278,7 +2370,7 @@ pub(super) fn job(
     };
     let dependencies = boundaries.dependencies.get(implementation);
     let conditions = match mode {
-        Mode::Slice(callback) => match first_observation_conditions(source, input_name, callback) {
+        Mode::Slice(callback) => match first_observation_conditions(source, input_name, Observation::Callback(callback)) {
             Ok((conditions, SliceLength::Intrinsic))
                 if dependencies.is_none()
                     && catalog.is_some_and(|catalog| {
@@ -2469,7 +2561,7 @@ fn checked_slice_observation() {
     }";
     let mut solver = Solver::spawn().unwrap();
     let mut verify = |source: &str| {
-        let (script, _) = first_observation_conditions(source, "value", "predicate").unwrap();
+        let (script, _) = first_observation_conditions(source, "value", Observation::Callback("predicate")).unwrap();
         solver
             .check(&script, &[], false, Instant::now() + Duration::from_secs(5))
             .unwrap()

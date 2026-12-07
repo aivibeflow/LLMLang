@@ -414,6 +414,13 @@ It models an initialized prefix in an existing writable slice.
 Allocating storage and tracking which bytes may safely be read through
 a future owned buffer require separate contracts.
 
+For `(bytes: ByteSlice, needle: U8) -> Option<Usize>`,
+`first_byte(bytes, needle)` checks that the result is the index of the
+first matching byte or `None` if no element matches. This profile uses
+the same bounds and traversal checks as `first_observation` and checks
+the comparison against the supplied byte. A C-string builder can use
+the verified function with a zero needle to obtain the first NUL index.
+
 In the hosted byte allocation profile, `allocation::try_bytes(capacity)`
 returns `Some(ByteAllocation)` with exactly that many zeroed bytes, or
 `None` if the capacity is unrepresentable or the host allocator refuses

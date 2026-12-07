@@ -2891,6 +2891,9 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
     match (kind.as_str(), parameter) {
         (Some("Bool"), _) => Ok(parse_quote!(bool)),
         (Some("Usize"), _) => Ok(parse_quote!(Usize)),
+        (Some("Option<Usize>"), false) if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
+            Ok(parse_quote!(Option<Usize>))
+        }
         (Some("AbiResult"), _) => Ok(parse_quote!(AbiResult)),
         (Some("ByteSlice"), true) => Ok(parse_quote!(&[u8])),
         (Some("ByteVec"), false) => Ok(parse_quote!(Vec<u8>)),
