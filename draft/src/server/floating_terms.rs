@@ -226,12 +226,19 @@ enum Logic {
     Implication(Symbol, Symbol),
 }
 
+#[derive(Clone, Copy)]
+enum WordProjection {
+    Extract { source: Symbol, low: u32 },
+    Concat { high: Symbol, low: Symbol },
+}
+
 #[derive(Default)]
 pub(super) struct Formula {
     declarations: Vec<(Symbol, Option<String>)>,
     terms: BTreeMap<(Sort, String), Symbol>,
     constants: BTreeMap<Symbol, u128>,
     masks: BTreeMap<Symbol, (Symbol, u128)>,
+    projections: BTreeMap<Symbol, WordProjection>,
     equalities: BTreeMap<Symbol, (Symbol, Symbol)>,
     logic: BTreeMap<Symbol, Logic>,
 }
@@ -354,18 +361,49 @@ impl Formula {
                     };
                     (expression, u128::MAX >> (128 - width))
                 });
-                if self.declarations[input.id].1.is_some() {
-                    continue;
-                }
-                let bits = fixed.entry(input).or_default();
-                if value & !mask != 0 || (value ^ bits.1) & mask & bits.0 != 0 {
+                if value & !mask != 0 || !self.fix_projected_bits(input, mask, value, &mut fixed) {
                     return None;
                 }
-                bits.0 |= mask;
-                bits.1 |= value;
             }
         }
         Some(fixed)
+    }
+
+    fn fix_projected_bits(
+        &self,
+        input: Symbol,
+        mask: u128,
+        value: u128,
+        fixed: &mut BTreeMap<Symbol, (u128, u128)>,
+    ) -> bool {
+        if mask == 0 {
+            return true;
+        }
+        match self.projections.get(&input).copied() {
+            Some(WordProjection::Extract { source, low }) => {
+                self.fix_projected_bits(source, mask << low, value << low, fixed)
+            }
+            Some(WordProjection::Concat { high, low }) => {
+                let Sort::Word(width) = low.sort else {
+                    unreachable!("concat consumes words");
+                };
+                let low_mask = u128::MAX >> (128 - width);
+                self.fix_projected_bits(high, mask >> width, value >> width, fixed)
+                    && self.fix_projected_bits(low, mask & low_mask, value & low_mask, fixed)
+            }
+            None if self.declarations[input.id].1.is_none() => {
+                let bits = fixed.entry(input).or_default();
+                if (value ^ bits.1) & mask & bits.0 != 0 {
+                    return false;
+                }
+                bits.0 |= mask;
+                bits.1 |= value;
+                true
+            }
+            // The unreduced assumption is still asserted, including the
+            // portions of the expression that do not project input bits.
+            None => true,
+        }
     }
 
     fn render_assertions(
@@ -568,6 +606,12 @@ impl Formula {
             ("=", [left, right]) if matches!(left.sort, Sort::Word(_)) => {
                 self.equalities.insert(symbol, (*left, *right));
             }
+            ("concat", [high, low]) => {
+                self.projections.insert(
+                    symbol,
+                    WordProjection::Concat { high: *high, low: *low },
+                );
+            }
             ("bvand", [left, right]) => {
                 for (operand, literal) in [(*left, *right), (*right, *left)] {
                     if let Some(&mask) = self.constants.get(&literal) {
@@ -606,11 +650,14 @@ impl Formula {
     }
 
     fn extract(&mut self, value: Symbol, high: u32, low: u32) -> Symbol {
-        self.apply(
+        let symbol = self.apply(
             Sort::Word(high - low + 1),
             &format!("(_ extract {high} {low})"),
             &[value],
-        )
+        );
+        self.projections
+            .insert(symbol, WordProjection::Extract { source: value, low });
+        symbol
     }
 
     fn magnitude(&mut self, value: Term) -> Result<Symbol> {
@@ -1292,19 +1339,19 @@ impl Formula {
         if width != source_width && kind.signed() != value.kind.signed() {
             return Err(invalid("width-changing word casts require matching signedness"));
         }
-        let operation = match width.cmp(&source_width) {
+        let bits = match width.cmp(&source_width) {
             std::cmp::Ordering::Equal => return Ok(Term { kind, ..value }),
-            std::cmp::Ordering::Less => format!("(_ extract {} 0)", width - 1),
+            std::cmp::Ordering::Less => self.extract(value.bits, width - 1, 0),
             std::cmp::Ordering::Greater => {
                 let extension = if kind.signed() {
                     "sign_extend"
                 } else {
                     "zero_extend"
                 };
-                format!("(_ {extension} {})", width - source_width)
+                let operation = format!("(_ {extension} {})", width - source_width);
+                self.apply(Sort::Word(width), &operation, &[value.bits])
             }
         };
-        let bits = self.apply(Sort::Word(width), &operation, &[value.bits]);
         Ok(Term {
             kind,
             bits,
@@ -1468,4 +1515,50 @@ pub(super) fn describe(value: Term, model: &BTreeMap<Symbol, Json>) -> Result<Js
     Ok(
         json!({"type": value.kind.0, "bits": format!("0x{encoding:0digits$x}", digits=(width/4) as usize)}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn specializes_masked_extracts_and_concatenated_word_projections() {
+        let mut formula = Formula::default();
+        let raw = formula.fresh(Sort::Word(79));
+        let high = formula.extract(raw, 78, 63);
+        let fraction = formula.extract(raw, 62, 0);
+        let other = formula.fresh(Sort::Word(1));
+        let combined = formula.apply(Sort::Word(64), "concat", &[other, fraction]);
+        let mask = formula.bv(64, 0xe000_0000_0000_0000);
+        let masked = formula.apply(Sort::Word(64), "bvand", &[combined, mask]);
+        let value = formula.bv(64, 0xa000_0000_0000_0000);
+        let masked_equal = formula.equal(masked, value);
+        let exponent = formula.bv(16, 0);
+        let high_equal = formula.equal(high, exponent);
+        let assumption = formula.and(&[high_equal, masked_equal]);
+
+        let assertions = formula.specialize_assertions([assumption]);
+        assert!(assertions.contains("(declare-const v0_free_0 (_ BitVec 61))"));
+        assert!(assertions.contains("(define-fun v0 () (_ BitVec 79) (concat (_ bv1 18) v0_free_0))"));
+        assert!(assertions.contains(&format!("(define-fun {other} () (_ BitVec 1) (_ bv1 1))")));
+        assert!(assertions.contains(&format!("(assert {assumption})")));
+    }
+
+    #[test]
+    fn preserves_conflicting_projected_constraints_for_the_solver() {
+        let mut formula = Formula::default();
+        let input = formula.fresh(Sort::Word(16));
+        let low = formula.extract(input, 3, 0);
+        let high = formula.extract(input, 7, 4);
+        let octet = formula.apply(Sort::Word(8), "concat", &[high, low]);
+        let zero = formula.bv(4, 0);
+        let low_zero = formula.equal(low, zero);
+        let one = formula.bv(8, 1);
+        let octet_one = formula.equal(octet, one);
+        let assumption = formula.and(&[low_zero, octet_one]);
+
+        let assertions = formula.specialize_assertions([assumption]);
+        assert!(assertions.contains("(declare-const v0 (_ BitVec 16))"));
+        assert!(assertions.contains(&format!("(assert {assumption})")));
+    }
 }
