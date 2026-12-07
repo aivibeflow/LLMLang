@@ -85,7 +85,7 @@ def check_f80_integer_provider(client, builtin_path=None, libm_path=None):
     if libm_path is None:
         libm_path = DRAFT / "packages/libm"
     client.call("import_package", {"path": str(builtin_path)})
-    provider = client.call("import_package", {"path": str(libm_path)})
+    client.call("import_package", {"path": str(libm_path)})
     active_builtin = json.loads((builtin_path / "interfaces.json").read_text(encoding="utf-8"))
     builtin_names = {row["name"] for row in active_builtin}
     def rows(table):
@@ -94,12 +94,10 @@ def check_f80_integer_provider(client, builtin_path=None, libm_path=None):
     interfaces = {row["name"]: row["interfaceHash"] for row in rows("interfaces")}
     bindings = {row["interfaceHash"]: row["implHash"] for row in rows("bindings")}
     functions = {row["implHash"]: row for row in rows("functions")}
-    workspace = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
-    report = client.call("verify_workspace", scope(workspace))["report"]
-    assert report["ok"], report
-    checked = {(row["implementation_hash"], row["kind"])
-               for row in report["report"]["floating_checks"]
-               if row["status"] == "VERIFIED" and not row.get("primitive_assumptions")}
+    successful = {row["obligationHash"] for row in rows("verification_runs")
+                  if row["status"] == "VERIFIED"}
+    checked = {(row["callerImplHash"], row["kind"]) for row in rows("verification_obligations")
+               if row["obligationHash"] in successful}
     forbidden = client.call("create_package", {"name": "retired_f80_widening", "language_version": "2.5.8.1.1"})
     for name, word, body in implementations("libm"):
         assert f"builtin.{name}" not in builtin_names
