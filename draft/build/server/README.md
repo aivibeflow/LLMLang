@@ -913,6 +913,37 @@ a sibling after a yield, a parked frame, repeated requests and a normal
 return during cancellation. Scoped join handles and suspending cleanup
 remain pending.
 
+The [serialized execution fixture](tests/serialized_executor_target.py)
+drives the pair from an ordinary LLMLang entry point. It records
+disjoint authored execution intervals, a peer run while a sleeper is
+pending, and either the sleeper's resumption or cleanup after
+cancellation. Each task checks the driver's Linux thread ID through
+`syscalls::gettid`.
+
+### Local semaphores
+
+Publish the hosted builtin with `--host-threads --local-condition`, then
+pass the reported version to `local_semaphore_package.py --builtin-version`.
+Pin the resulting `local_semaphore` package in the consumer.
+
+`local_semaphore::new(initial)` takes a `U32` permit count and returns a
+condition handle for tasks on one local executor. Use the semaphore
+operations for all accesses to that handle. `acquire` waits for a permit
+and takes it under the condition's lock. `try_acquire` checks the same
+count without waiting for a permit. Both return `false` on a closed handle.
+After a successful acquisition, the caller owns the permit and releases it
+when its work settles.
+`release` adds one permit and wakes one waiter. It returns `false` on a
+closed handle or at the `U32` limit. `close` discards available permits and
+wakes pending acquirers. Only the first close returns `true`.
+
+The [MCP fixture](tests/local_semaphore_target.py) cancels a registered
+waiter before and after notification. A competing task takes the only
+published permit after cancellation cleanup. In the control without
+cancellation, the original waiter takes the permit. A native build
+refuses moving a computation that borrows a local semaphore to another
+worker.
+
 ### Pinned stackful tasks
 
 Publish the Linux x86-64 hosted builtin with `atomic_builtins.py
