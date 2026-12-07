@@ -40,9 +40,10 @@ For `F32` and `F64`, `is_nan_f32` and `is_nan_f64` report whether the input
 is a NaN. `is_finite_f32` and `is_finite_f64` report whether the input is
 finite, including signed zeros and subnormal values.
 
-`libm::sqrt_f32` and `libm::sqrtf` share a verified LLMLang body. On Linux
-x86-64, a NaN result preserves the input NaN sign and payload and sets its
-quiet bit. Negative nonzero numeric inputs return the x86 indefinite NaN.
+Each square-root format has a verified LLMLang body shared by its aliases.
+On Linux x86-64, `F32` and `F64` preserve an input NaN’s sign and payload and
+set its quiet bit. Negative nonzero numeric inputs return the x86 indefinite
+NaN. `F80` returns its positive canonical quiet NaN for both cases.
 
 All seven operations in the table also have `_f16`, `_e4m3fn`, `_e5m2`, and `_f80` exports.
 For example, `libm::sqrt_f16(x)` takes and returns `F16`, and

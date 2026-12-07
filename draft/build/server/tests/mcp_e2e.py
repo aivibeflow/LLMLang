@@ -18,7 +18,7 @@ import tempfile
 CLIENT = Path(__file__).resolve().parents[1] / "mcp_client.py"
 DRAFT = CLIENT.parents[2]
 sys.path.insert(0, str(CLIENT.parent))
-from mcp_client import RpcError, connect_http
+from mcp_client import DEFAULT_TIMEOUT, RpcError, connect_http
 from mcp_test_daemon import daemon
 import run_timing
 
@@ -44,9 +44,9 @@ class TestSession:
 
 
 @contextmanager
-def server(executable, state_dir, *, state_store="memory"):
+def server(executable, state_dir, *, state_store="memory", timeout=DEFAULT_TIMEOUT):
     args = ["--state-store", state_store, "--state-dir", state_dir]
-    with daemon(executable, *args) as (url, token), connect_http(url, token=token) as client:
+    with daemon(executable, *args) as (url, token), connect_http(url, token=token, timeout=timeout) as client:
         assert {"tools", "resources"} <= client.server["capabilities"].keys(), client.server
         assert client.request("ping") == {}
         yield TestSession(client)
