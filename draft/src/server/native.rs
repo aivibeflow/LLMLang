@@ -1,7 +1,7 @@
 //! Lower a package to a temporary Rust translation unit for Linux x86-64.
 
 use super::{
-    builtin::{self, atomic, c_pointer_intrinsic, cpu_feature, errno, f80_integer_direction, host_thread,
+    builtin::{self, atomic, c_pointer_intrinsic, cpu_feature, errno, host_thread,
         register_asm_name, register_asm_template,
         source_operation, uses_cpu_supports, uses_source_primitive, uses_vector_conversion,
         uses_register_asm, vector_conversion, SourceOperation},
@@ -564,8 +564,7 @@ pub(super) fn uses_native_operation(source: &str, language_version: &str) -> boo
             matches!(path, [TokenTree::Ident(owner), TokenTree::Punct(first),
                 TokenTree::Punct(second), TokenTree::Ident(name)]
                 if first.as_char() == ':' && second.as_char() == ':'
-                    && ((owner == BUILTIN && (f80_integer_direction(&name.to_string()).is_some()
-                            || name.to_string().starts_with("atomic_")))
+                    && ((owner == BUILTIN && name.to_string().starts_with("atomic_"))
                         || (owner == "libm" && name.to_string().starts_with("simd_"))))
         }) || native_interfaces && nodes.windows(5).any(|path| {
             matches!(path, [TokenTree::Ident(_), TokenTree::Punct(first),
@@ -1013,11 +1012,6 @@ impl VisitMut for SourceCalls<'_> {
                     self.visit_expr_mut(operand);
                 }
                 return;
-            }
-            if name.strip_prefix("builtin::").and_then(f80_integer_direction).is_some()
-                && !call.args.first().is_some_and(explicit_f80_truncation)
-            {
-                self.error.get_or_insert_with(|| invalid(EXPLICIT_F80_TRUNCATION));
             }
             if let Some((package, record)) = self.package.zip(native_record::size_query(call)) {
                 if let Err(error) = native_record::size_type_hash(package, &record) {

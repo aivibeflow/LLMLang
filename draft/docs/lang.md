@@ -717,10 +717,10 @@ and its alias `libm::sqrtl(x)`.
 For fixed-width integers, `libm::from_i32_f80(x)` and its other
 integer-width variants widen exactly. To convert in the other direction,
 write the truncation explicitly. For example,
-`builtin::to_i32_f80(libm::trunc_f80(-1.75f80))` produces `-1`.
+`libm::to_i32_f80(libm::trunc_f80(-1.75f80))` produces `-1`.
 The verifier must prove that the result of truncation is in range.
 For an explicit runtime check, use
-`builtin::try_to_i32_f80(libm::trunc_f80(x))`, which returns
+`libm::try_to_i32_f80(libm::trunc_f80(x))`, which returns
 `Some(value)` when conversion succeeds and `None` otherwise.
 [F80 semantics](../adr/047-x87-extended-floating-point.md)
 
@@ -737,6 +737,7 @@ Preconditions read the parameter names. Postconditions can also read
 | `bits(x)` | The exact unsigned word for `F16`, `F32`, `F64`, or an FP8 value. |
 | `is_finite(x)`, `is_nan(x)` | Classification according to the operand's format. |
 | `abs(x)` | Clear the sign bit. |
+| `checked_integral_conversion(x, result)` | A fixed-width integer option contains the exact integer when the `F80` input fits. Other inputs produce `None`. |
 | `exact(x, y)` | For two floating-point operands, both are finite and have the same numeric value and sign. For an `F80` and an integer of up to 64 bits, their numeric values are equal. Both `F80` zeros equal integer zero. |
 | `sqrt(x)` | Same-format square root rounded to nearest, ties to even. |
 

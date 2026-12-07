@@ -103,47 +103,18 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     })
 }
 
-pub(super) fn retired_f80_integer_widening(name: &str) -> bool {
-    name.strip_prefix("builtin__from_")
+pub(super) fn retired_f80_integer_conversion(name: &str) -> bool {
+    name.strip_prefix(PREFIX)
         .and_then(|name| name.strip_suffix("_f80"))
-        .and_then(super::scalar_source::rust_integer)
-        .is_some()
-}
-
-pub(super) fn f80_integer_direction(name: &str) -> Option<&str> {
-    let (direction, kind) = name.strip_suffix("_f80")?.rsplit_once('_')?;
-    if matches!(direction, "to" | "try_to")
-        && super::scalar_source::rust_integer(kind).is_some()
-    {
-        Some(direction)
-    } else {
-        None
-    }
-}
-
-pub(super) fn proof_only_float_conversion(row: &Value) -> Result<bool> {
-    let Some(source) = row["canonical_body"].as_str() else {
-        return Ok(false);
-    };
-    Ok(primitive_references(source)?
-        .iter()
-        .any(|name| name.strip_prefix(PREFIX).and_then(f80_integer_direction) == Some("to")))
+        .and_then(|name| name.rsplit_once('_'))
+        .is_some_and(|(direction, kind)| {
+            matches!(direction, "from" | "to" | "try_to")
+                && super::scalar_source::rust_integer(kind).is_some()
+        })
 }
 
 fn floating_source_operation(name: &str) -> Option<SourceOperation> {
     let (method, suffix) = name.rsplit_once('_')?;
-    if suffix == "f80" {
-        if let Some(direction) = f80_integer_direction(name) {
-            return Some(SourceOperation {
-                target: format!("F80::{method}"),
-                receiver: Receiver::Value,
-                arity: 1,
-                needs_std: false,
-                floating: direction != "try_to",
-            });
-        }
-        return None;
-    }
     let (kind, small) = match suffix {
         "f32" => ("f32", false),
         "f64" => ("f64", false),

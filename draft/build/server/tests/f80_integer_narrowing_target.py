@@ -1,8 +1,10 @@
 """Prove all sixteen F80 integer converters and refuse each incorrect body."""
 
+import json
+
 from f80_integer_narrowing_package import implementations
 from fp8_widening_target import declare
-from mcp_e2e import apply_request, scope
+from mcp_e2e import DRAFT, apply_request, scope
 
 
 VERSION = {"op": "set_version", "version": "1", "expected_version": None}
@@ -56,3 +58,26 @@ def check_f80_integer_narrowing(client):
         assert counterexample["type"] == result, counterexample
         if result.startswith("Option<"):
             assert counterexample["variant"] == "Some", counterexample
+
+
+def check_f80_integer_narrowing_provider(client):
+    def rows(package, table):
+        path = DRAFT / "packages" / package / f"{table}.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    builtin = {row["name"] for row in rows("builtin", "interfaces")}
+    interfaces = {row["name"]: row for row in rows("libm", "interfaces")}
+    bindings = {row["interfaceHash"]: row["implHash"] for row in rows("libm", "bindings")}
+    functions = {row["implHash"]: row for row in rows("libm", "functions")}
+    forbidden = client.call("create_package", {"name": "retired_f80_narrowing", "language_version": "2.5.8.1.1"})
+    for name, result, body, _ in implementations():
+        assert f"builtin.{name}" not in builtin
+        interface = interfaces[f"libm.{name}"]
+        implementation = functions[bindings[interface["interfaceHash"]]]
+        assert implementation["canonicalBody"] == body
+        assert implementation["providedContractHash"] == interface["publicContractHash"]
+        rejected = client.call("apply_change_set", apply_request(forbidden["workspace_id"], 0, name, [
+            VERSION,
+            *declare(name, f"(value: F80) -> {result}", f"{{ builtin__{name}(value) }}", []),
+        ]), succeeds=False)
+        assert rejected["code"] == "ValidationFailed" and f"Use libm::{name}" in rejected["message"], rejected

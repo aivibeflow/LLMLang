@@ -57,8 +57,8 @@ between `F80` and other floating-point types.
 
 
 For fixed-width integer formats, `libm::from_<integer>_f80` widens exactly.
-Use `to_<integer>_f80(libm::trunc_f80(value))` for a proven conversion
-or `try_to_<integer>_f80(libm::trunc_f80(value))` for an explicit runtime
+Use `libm::to_<integer>_f80(libm::trunc_f80(value))` for a proven conversion
+or `libm::try_to_<integer>_f80(libm::trunc_f80(value))` for an explicit runtime
 check that returns an option. Suffixes are `i8`, `i16`, `i32`, `i64`,
 `u8`, `u16`, `u32`, and `u64`.
 

@@ -99,11 +99,11 @@ unsigned fixed-width integer to `F80` exactly. The suffixes are `i8`,
 significand preserves every value of these types, including `U64`'s
 maximum value.
 
-Calls to `to_<integer>_f80` or `try_to_<integer>_f80` must use a direct
+Calls to `libm::to_<integer>_f80` or `libm::try_to_<integer>_f80` must use a direct
 `libm::trunc_f80(x)` or `libm::truncl(x)` argument. The explicit truncation
 rounds toward zero. This syntax also applies to inputs already known
-to be integral. For example, `builtin::to_i32_f80(libm::trunc_f80(-1.75f80))`
-produces `-1`, and `builtin::to_u32_f80(libm::trunc_f80(-0.75f80))` produces
+to be integral. For example, `libm::to_i32_f80(libm::trunc_f80(-1.75f80))`
+produces `-1`, and `libm::to_u32_f80(libm::trunc_f80(-0.75f80))` produces
 zero. A direct `floor_f80` argument does not satisfy the syntax.
 
 The proof-only `to_<integer>_f80` interface has a `requires` rule
@@ -119,9 +119,9 @@ range check. Success returns the same mathematical integer.
 
 The explicit runtime interface `try_to_<integer>_f80` returns
 `Some(integer)` when the same predicate holds and `None` otherwise,
-including on NaN and infinity. It performs the check at runtime. Its
-`Option` result lies outside the draft floating contract fragment,
-which models the proof-only integer conversion and exact widening.
+including on NaN and infinity. The runtime check is ordinary LLMLang.
+The `checked_integral_conversion(value, result)` contract verifies both
+the `Option` variant and its integer payload.
 
 ### Math interfaces
 

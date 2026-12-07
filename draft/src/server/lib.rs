@@ -1005,17 +1005,10 @@ impl Server {
         let buffer_requirements = sequence_proof::buffer_proof_requirements(package, &emitted);
         let integral_admission = float_verification::integral_admission(package, &output.calls)?;
         let requires_proof = || -> Result<bool> {
-            for (hash, calls) in &output.calls {
+            for hash in output.calls.keys() {
                 let body = scalar_source::body(package, &package.tables["functions"][hash])?;
                 if scalar_source::requires_narrowing_proof(&body) {
                     return Ok(true);
-                }
-                for call in calls {
-                    if builtin::proof_only_float_conversion(
-                        &package.tables["functions"][&call.callee_impl_hash],
-                    )? {
-                        return Ok(true);
-                    }
                 }
             }
             Ok(false)

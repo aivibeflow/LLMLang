@@ -292,7 +292,7 @@ canonical NaN. For `F32` and `F64` these are `0x7fc00000` and
 
 The `libm::from_<integer>_f80` interfaces widen all eight fixed-width
 integer types exactly. For the reverse direction, the source argument
-of `builtin::to_<integer>_f80` or `builtin::try_to_<integer>_f80` must be
+of `libm::to_<integer>_f80` or `libm::try_to_<integer>_f80` must be
 an explicit `libm::trunc_f80(x)` or `libm::truncl(x)` call. Truncation
 rounds toward zero before either conversion. The destination names are
 `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, and `u64`.
@@ -1894,6 +1894,7 @@ validation checks predicates against the implementation signature.
 | `exact(x, y)` | The operands are finite and have the same numeric value and sign bit, even across formats. |
 | `sqrt(x)` | Same-format square root rounded once to nearest, ties to even. Preserve signed zero and positive infinity where representable. Negative nonzero inputs and NaNs yield NaN. |
 | `fits_<integer>(x)` | The `F80` value is finite, integral, and in the named fixed-width integer's range. |
+| `checked_integral_conversion(x, result)` | A fixed-width integer option is `Some` with the exact value when the `F80` input fits that type. Otherwise the result is `None`. |
 
 Predicates use Boolean operations, same-type comparisons, fixed-width
 integer bit operations `&`, `|`, and `^`, and floating-point `+`, `-`,

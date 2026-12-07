@@ -1593,19 +1593,19 @@ def check_f80_integer(client, executable, root, state):
              "expected_implementation": None},
         ])
 
-    declare("to_i32", "(value: F80) -> I32", "builtin::to_i32_f80(libm::trunc_f80(value))",
+    declare("to_i32", "(value: F80) -> I32", "libm::to_i32_f80(libm::trunc_f80(value))",
             requires="value >= -2147483648.0 and value < 2147483648.0")
-    declare("negative", "() -> I32", "builtin::to_i32_f80(libm::truncl(-1.75f80))", ensures="result == -1")
-    declare("low_edge", "() -> I8", "builtin::to_i8_f80(libm::trunc_f80(-128.75f80))", ensures="result == -128")
-    declare("negative_unsigned", "() -> U32", "builtin::to_u32_f80(libm::trunc_f80(-0.75f80))",
+    declare("negative", "() -> I32", "libm::to_i32_f80(libm::truncl(-1.75f80))", ensures="result == -1")
+    declare("low_edge", "() -> I8", "libm::to_i8_f80(libm::trunc_f80(-128.75f80))", ensures="result == -128")
+    declare("negative_unsigned", "() -> U32", "libm::to_u32_f80(libm::trunc_f80(-0.75f80))",
             ensures="result == 0")
     declare("max_unsigned", "() -> U64",
-            "builtin::to_u64_f80(libm::trunc_f80(libm::from_u64_f80(18446744073709551615u64)))",
+            "libm::to_u64_f80(libm::trunc_f80(libm::from_u64_f80(18446744073709551615u64)))",
             ensures="result == 18446744073709551615")
     declare("min_signed", "() -> I64",
-            "builtin::to_i64_f80(libm::trunc_f80(libm::from_i64_f80(-9223372036854775808i64)))",
+            "libm::to_i64_f80(libm::trunc_f80(libm::from_i64_f80(-9223372036854775808i64)))",
             ensures="result == -9223372036854775808")
-    declare("runtime", "(value: F80) -> Option<I32>", "builtin::try_to_i32_f80(libm::trunc_f80(value))")
+    declare("runtime", "(value: F80) -> Option<I32>", "libm::try_to_i32_f80(libm::trunc_f80(value))")
     declare("one", "() -> F80", "1.75f80")
     declare("overflow", "() -> F80", "2147483648.0f80")
     declare("nan", "() -> F80", "0.0f80 / 0.0f80")
@@ -1638,8 +1638,8 @@ fn main() {
     workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
     workspace_id = workspace["workspace_id"]
     for name, expression in [
-        ("missing_trunc", "builtin::to_i32_f80(value)"),
-        ("uses_floor", "builtin::to_i32_f80(libm::floor_f80(value))"),
+        ("missing_trunc", "libm::to_i32_f80(value)"),
+        ("uses_floor", "libm::to_i32_f80(libm::floor_f80(value))"),
     ]:
         operations = []
         declare(name, "(value: F80) -> I32", expression)
@@ -1659,7 +1659,7 @@ fn main() {
     assert "has no interface: builtin::from_ui64_f80" in rejected["message"], rejected
 
     operations = [{"op": "set_version", "version": "2", "expected_version": "1"}]
-    declare("out_of_range", "() -> I8", "builtin::to_i8_f80(libm::trunc_f80(128.0f80))")
+    declare("out_of_range", "() -> I8", "libm::to_i8_f80(libm::trunc_f80(128.0f80))")
     applied = client.call("apply_change_set", apply_request(workspace_id, 0, "out-of-range", operations))
     rejected = client.call("commit_workspace", scope(applied), succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected
@@ -2067,8 +2067,9 @@ def exercise(executable, root):
         run_timing.scenario(check_fp8_widening, client, root)
         run_timing.scenario(check_f16_widening, client, root)
         run_timing.scenario(check_f80_integer_option, client)
-        from f80_integer_narrowing_target import check_f80_integer_narrowing
+        from f80_integer_narrowing_target import check_f80_integer_narrowing, check_f80_integer_narrowing_provider
         run_timing.scenario(check_f80_integer_narrowing, client)
+        run_timing.scenario(check_f80_integer_narrowing_provider, client)
         run_timing.scenario(check_f80_integral_admission, client)
         run_timing.scenario(check_e5m2_sqrt, client)
         run_timing.scenario(check_e4m3fn_sqrt, client)

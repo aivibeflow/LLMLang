@@ -1020,7 +1020,7 @@ fn put(
                         | "builtin__from_e4m3fn_f80" | "builtin__from_e5m2_f80"
                         | "builtin__to_f64_f80" | "builtin__to_f32_f80" | "builtin__to_f16_f80"
                         | "builtin__to_e4m3fn_f80" | "builtin__to_e5m2_f80")
-                        || super::builtin::retired_f80_integer_widening(name)
+                        || super::builtin::retired_f80_integer_conversion(name)
                 })? {
                     let interface = name.trim_start_matches("builtin__");
                     return Err(crate::validation(format!("{name} has been retired. Use libm::{interface}")));

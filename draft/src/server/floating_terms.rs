@@ -1169,18 +1169,6 @@ impl Formula {
             ));
         }
         let operand = local("value")?;
-        if method.starts_with("from_") && operation.ends_with("_f80") && operand.kind.word() {
-            let conversion = if operand.kind.signed() {
-                "(_ to_fp 15 64)"
-            } else {
-                "(_ to_fp_unsigned 15 64)"
-            };
-            let number = self.rounded(Sort::Float(15, 64), conversion, "RNE", &[operand.bits]);
-            return self.encode(kind, number, None);
-        }
-        if method.starts_with("to_") && operation.ends_with("_f80") && kind.word() {
-            return self.integral_word(operand, kind);
-        }
         match method {
             "is_finite" | "is_nan" => return self.predicate(method, &[operand]),
             "abs" if operand.kind.canonical_nan().is_some() => return self.absolute(operand),

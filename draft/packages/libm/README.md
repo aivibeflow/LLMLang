@@ -61,6 +61,10 @@ Use `libm::from_<integer>_f80` to widen any fixed-width integer exactly,
 including all values of `I64` and `U64`. Integer zero widens to positive zero.
 The `libm::to_<format>_f80` functions round once to the destination format,
 as in `libm::to_f64_f80(libm::sqrtl(9.0f80))`.
+Use `libm::to_<integer>_f80(libm::trunc_f80(x))` when verification can prove
+the truncated value fits. The matching `libm::try_to_<integer>_f80` returns
+`Some(value)` for a truncated value that fits and `None` otherwise.
+Both accept `libm::truncl(x)` as the explicit truncation argument.
 
 These names are under the `libm` namespace. Each alias shares the
 implementation and public contract of its corresponding function.
