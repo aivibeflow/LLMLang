@@ -793,6 +793,17 @@ pub(super) fn literal_snapshot(
     prefix: &str,
     values: &mut BTreeMap<String, i64>,
 ) -> Option<()> {
+    record_snapshot(package, expression, revision, prefix, values, &i64_literal)
+}
+
+fn record_snapshot<T>(
+    package: &Package,
+    expression: &Expr,
+    revision: &str,
+    prefix: &str,
+    values: &mut BTreeMap<String, T>,
+    scalar: &impl Fn(&Expr) -> Option<T>,
+) -> Option<()> {
     let Expr::Struct(record) = expression else { return None };
     if record.qself.is_some() || record.rest.is_some()
         || native_record::exact_path(&record.path).as_deref() != Some(revision)
@@ -809,10 +820,10 @@ pub(super) fn literal_snapshot(
         let path = format!("{prefix}{name}");
         match member_type(&declaration, &name)? {
             MemberType::Structure { struct_impl_hash } => {
-                literal_snapshot(package, &field.expr, &struct_impl_hash, &format!("{path}."), values)?;
+                record_snapshot(package, &field.expr, &struct_impl_hash, &format!("{path}."), values, scalar)?;
             }
             MemberType::Scalar(kind) if kind == "I64" => {
-                if values.insert(path, i64_literal(&field.expr)?).is_some() {
+                if values.insert(path, scalar(&field.expr)?).is_some() {
                     return None;
                 }
             }
@@ -868,7 +879,7 @@ fn i64_range_guard(guard: &syn::ExprIf, input: &Ident) -> Option<(i64, i64)> {
     (low <= high).then_some((low, high))
 }
 
-/// Extract one publication from an exact record literal and optional input guard.
+/// Extract one publication from an exact record literal and guarded scalar inputs.
 pub(super) fn static_update_job(
     package: &Package,
     implementation: &str,
@@ -885,16 +896,26 @@ pub(super) fn static_update_job(
     }
     let body: Block = syn::parse_str(row["canonical_body"].as_str()?).ok()?;
     let parameters = signature["parameters"].as_array()?;
-    let (branch, input) = match (parameters.as_slice(), body.stmts.as_slice()) {
-        ([], [Stmt::Expr(Expr::Match(branch), None)]) => (branch, None),
-        ([parameter], [Stmt::Expr(Expr::If(guard), _), Stmt::Expr(Expr::Match(branch), None)])
-            if parameter["type"] == "I64" =>
-        {
+    let (Stmt::Expr(Expr::Match(branch), None), guards) = body.stmts.split_last()? else {
+        return None;
+    };
+    if parameters.len() != guards.len() {
+        return None;
+    }
+    let inputs: BTreeMap<_, _> = parameters.iter().zip(guards)
+        .map(|(parameter, guard)| {
+            let Stmt::Expr(Expr::If(guard), _) = guard else { return None };
+            if parameter["type"] != "I64" { return None; }
             let name = native_record::field_ident(parameter["name"].as_str()?).ok()?;
             let (low, high) = i64_range_guard(guard, &name)?;
-            (branch, Some((name, low, high)))
-        }
-        _ => return None,
+            Some((name.unraw().to_string(), (low, high)))
+        })
+        .collect::<Option<_>>()?;
+    let parameter = |expression: &Expr| {
+        let Expr::Path(path) = expression else { return None };
+        if path.qself.is_some() { return None; }
+        let name = path.path.get_ident()?.unraw().to_string();
+        inputs.contains_key(&name).then_some(name)
     };
     let [success, failure] = branch.arms.as_slice() else { return None };
     let Pat::TupleStruct(some) = &success.pat else { return None };
@@ -917,7 +938,10 @@ pub(super) fn static_update_job(
     }
     let mapping = literal_mapping(&admit.args[3]).ok()?;
     let mut before = BTreeMap::new();
-    literal_snapshot(package, &admit.args[2], revision, "", &mut before)?;
+    record_snapshot(package, &admit.args[2], revision, "", &mut before, &|value| {
+        i64_literal(value).map(|literal| json!(literal))
+            .or_else(|| parameter(value).map(|name| json!({"parameter": name})))
+    })?;
 
     let operation = match success.body.as_ref() {
         Expr::Block(block) => tail(&block.block)?,
@@ -927,12 +951,12 @@ pub(super) fn static_update_job(
     if update.args.len() != 3 {
         return None;
     }
-    if !input.as_ref().map_or_else(
-        || i64_literal(&update.args[1]).is_some(),
-        |(name, _, _)| local(&update.args[1], name),
-    ) {
-        return None;
-    }
+    let request = if inputs.is_empty() {
+        i64_literal(&update.args[1])?;
+        None
+    } else {
+        Some(parameter(&update.args[1])?)
+    };
     let Expr::Reference(handle) = &update.args[0] else { return None };
     if handle.mutability.is_none() || !local(&handle.expr, &receiver.ident) {
         return None;
@@ -944,18 +968,17 @@ pub(super) fn static_update_job(
     if writes.is_empty() || !matches!(&result.lit, Lit::Bool(value) if value.value()) {
         return None;
     }
-    let mut after: BTreeMap<_, _> = before.iter()
-        .map(|(field, value)| (field.clone(), json!(value))).collect();
+    let mut after = before.clone();
     let mut arithmetic = Vec::new();
     for (index, statement) in writes.iter().enumerate() {
         let Stmt::Expr(Expr::Assign(write), Some(_)) = statement else { return None };
         let path = scalar_path(&write.left, arguments[0])?;
         let current = after.get_mut(&path)?;
-        *current = match (&input, write.right.as_ref()) {
-            (Some((name, _, _)), value) if local(value, arguments[1]) => {
-                json!({"parameter": name.unraw().to_string()})
+        *current = match (&request, write.right.as_ref()) {
+            (Some(name), value) if local(value, arguments[1]) => {
+                json!({"parameter": name})
             }
-            (Some((name, _, _)), Expr::Binary(binary))
+            (Some(name), Expr::Binary(binary))
                 if scalar_path(&binary.left, arguments[0]).as_deref() == Some(path.as_str())
                     && local(&binary.right, arguments[1]) =>
             {
@@ -968,7 +991,7 @@ pub(super) fn static_update_job(
                     return None;
                 }
                 let value = json!({
-                    "operator": operator, "base": current.clone(), "parameter": name.unraw().to_string(),
+                    "operator": operator, "base": current.clone(), "parameter": name,
                 });
                 arithmetic.push(json!({"step": index + 1, "field": path, "value": value}));
                 value
@@ -982,8 +1005,13 @@ pub(super) fn static_update_job(
         "signature": domain_signature(package, domain).ok()?, "rules": rules,
         "before": before, "after": after,
     });
-    if let Some((name, low, high)) = input {
-        job["input_range"] = json!({"parameter": name.unraw().to_string(), "minimum": low, "maximum": high});
+    let ranges: Vec<_> = inputs.iter().map(|(name, (low, high))| {
+        json!({"parameter": name, "minimum": low, "maximum": high})
+    }).collect();
+    match ranges.as_slice() {
+        [] => {}
+        [range] => job["input_range"] = range.clone(),
+        _ => job["input_ranges"] = Value::Array(ranges),
     }
     if !arithmetic.is_empty() {
         job["arithmetic"] = json!(arithmetic);
