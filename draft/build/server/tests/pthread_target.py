@@ -13,14 +13,17 @@ from libc_fixtures import ERRNO, PTHREAD_CREATE, PTHREAD_JOIN, export, publish_p
 
 def run_posix_cancellation_control(root, output, optimize):
     source = Path(__file__).with_name("fixtures") / "posix_cancel_io.c"
-    binary = root / "posix_cancel_io"
+    level = "O3" if optimize else "O0"
+    binary = root / f"posix_cancel_io_{level}"
     library = Path(output["artifact"])
-    subprocess.run([
-        "cc", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror",
-        "-O2" if optimize else "-O0", "-pthread", "-include", output["header"],
-        source, library, "-o", binary,
-    ], check=True, timeout=30)
-    subprocess.run([binary], check=True, timeout=10)
+    with step("compiler", f"cc-posix-cancel-io-{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror",
+            f"-{level}", "-pthread", "-include", output["header"],
+            source, library, "-o", binary,
+        ], check=True, timeout=30)
+    with step("command", f"run-posix-cancel-io-{level}"):
+        subprocess.run([binary], check=True, timeout=10)
 
 
 def check_pthread_policies(executable, root):

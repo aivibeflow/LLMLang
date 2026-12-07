@@ -1446,49 +1446,53 @@ mod __llmlang_local_tasks {
         entry: impl FnOnce() -> R + Send + 'static,
         thread_errno_slot: fn() -> *mut i32,
     ) -> Option<BlockingResultI64> {
+        let (queue, task, invocation) = submit_offload(entry, thread_errno_slot)?;
+        poll_fn(|_| queue.state.lock().unwrap().blocking_receipt(task, invocation)).await
+    }
+
+    fn submit_offload<R: BlockingValue>(
+        entry: impl FnOnce() -> R + Send + 'static,
+        thread_errno_slot: fn() -> *mut i32,
+    ) -> Option<(Arc<Queue>, usize, u64)> {
         if FOREIGN.get() {
             return None;
         }
-        // The current interval owns the context until this poll returns.
-        // Keep only owned handles across suspension.
-        let (queue, task, invocation) = {
-            let context = unsafe { ACTIVE_TASK.get()?.as_ref() };
-            let blocking = context.blocking.as_ref()?;
-            let queue = blocking.queue.upgrade()?;
-            let pool = match blocking.pool.get() {
-                Some(pool) => pool,
-                None => {
-                    assert!(blocking.pool.set(BlockingPool::new()?).is_ok());
-                    blocking.pool.get().unwrap()
-                }
-            };
-            let task = blocking.task;
-            let invocation = queue.state.lock().unwrap().start_blocking(task)?;
-            let worker_queue = Arc::downgrade(&queue);
-            let job = Box::new(move || {
-                let _foreign = enter_foreign();
-                // The blocking pool enters foreign code on a dedicated OS worker.
-                let slot = thread_errno_slot();
-                let previous = unsafe { slot.replace(0) };
-                let receipt = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    let result = entry();
-                    let errno = unsafe { *slot };
-                    result.into_value().map(|value| BlockingResultI64 { value, errno })
-                })).ok().flatten();
-                unsafe { slot.write(previous) };
-                if let Some(queue) = worker_queue.upgrade() {
-                    if queue.state.lock().unwrap().finish_blocking(task, invocation, receipt) {
-                        // A movable queue can have waiters for different placements.
-                        queue.changed.notify_all();
-                    }
-                }
-            });
-            if pool.sender.as_ref().unwrap().try_send(job).is_err() {
-                queue.state.lock().unwrap().finish_blocking(task, invocation, None);
+        // Return only owned handles to callers that suspend.
+        let context = unsafe { ACTIVE_TASK.get()?.as_ref() };
+        let blocking = context.blocking.as_ref()?;
+        let queue = blocking.queue.upgrade()?;
+        let pool = match blocking.pool.get() {
+            Some(pool) => pool,
+            None => {
+                assert!(blocking.pool.set(BlockingPool::new()?).is_ok());
+                blocking.pool.get().unwrap()
             }
-            (queue, task, invocation)
         };
-        poll_fn(|_| queue.state.lock().unwrap().blocking_receipt(task, invocation)).await
+        let task = blocking.task;
+        let invocation = queue.state.lock().unwrap().start_blocking(task)?;
+        let worker_queue = Arc::downgrade(&queue);
+        let job = Box::new(move || {
+            let _foreign = enter_foreign();
+            // The blocking pool enters foreign code on a dedicated OS worker.
+            let slot = thread_errno_slot();
+            let previous = unsafe { slot.replace(0) };
+            let receipt = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let result = entry();
+                let errno = unsafe { *slot };
+                result.into_value().map(|value| BlockingResultI64 { value, errno })
+            })).ok().flatten();
+            unsafe { slot.write(previous) };
+            if let Some(queue) = worker_queue.upgrade() {
+                if queue.state.lock().unwrap().finish_blocking(task, invocation, receipt) {
+                    // A movable queue can have waiters for different placements.
+                    queue.changed.notify_all();
+                }
+            }
+        });
+        if pool.sender.as_ref().unwrap().try_send(job).is_err() {
+            queue.state.lock().unwrap().finish_blocking(task, invocation, None);
+        }
+        Some((queue, task, invocation))
     }
 
     pub fn task_run_pair_i64<'a>(
@@ -1733,6 +1737,36 @@ mod __llmlang_local_tasks {
             true
         }
 
+        /// A migrated fiber retains its stack until the blocking worker settles.
+        /// Cancellation recorded before the receipt is taken suppresses delivery.
+        #[inline(never)]
+        pub fn task_fiber_offload_with_errno_i64<R: BlockingValue>(
+            entry: impl FnOnce() -> R + Send + 'static,
+            thread_errno_slot: fn() -> *mut i32,
+        ) -> Option<BlockingResultI64> {
+            let switch = ACTIVE_FIBER.get();
+            if switch.is_null()
+                || !ACTIVE_TASK.get().is_some_and(|context| {
+                    let context = unsafe { context.as_ref() };
+                    context.placement.get() == Placement::Destination && !task_has_local_borrow(context)
+                })
+            {
+                return None;
+            }
+            let (queue, task, invocation) = submit_offload(entry, thread_errno_slot)?;
+            loop {
+                {
+                    let mut state = queue.state.lock().unwrap();
+                    if let Poll::Ready(receipt) = state.blocking_receipt(task, invocation) {
+                        return if state.slots[task].cancel_requested { None } else { receipt };
+                    }
+                }
+                // Worker completion wakes the existing scheduler interval.
+                // Never retain its mutex guard or any reference to the task context.
+                unsafe { park(switch) };
+            }
+        }
+
         fn active_cancel_request() -> Option<bool> {
             if ACTIVE_FIBER.get().is_null() || FOREIGN.get() {
                 return None;
@@ -1963,7 +1997,7 @@ mod __llmlang_local_tasks {
             run_movable(
                 || Some([MovableTask::new(MovableFiber(Fiber::new(entry).ok()?))]),
                 Some(|| Stack::check_target().is_ok()),
-                false,
+                true,
                 None,
             ).map(|[value]| value.expect("checked movable fiber has no cancellation exit"))
         }
@@ -1989,7 +2023,7 @@ mod __llmlang_local_tasks {
             run_movable(
                 || Some([MovableTask::new(MovableFiber(Fiber::new(entry).ok()?))]),
                 Some(|| Stack::check_target().is_ok()),
-                false,
+                true,
                 Some(MovableAdmission { target: &control.target, publish }),
             ).map(|[value]| value)
         }
@@ -2233,6 +2267,7 @@ mod __llmlang_local_tasks {
     #[cfg(llmlang_stackful)]
     pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel,
         task_fiber_wait_cancel_forced, task_fiber_wait_completion_for, task_fiber_yield,
+        task_fiber_offload_with_errno_i64,
         task_fiber_switch_worker, task_fiber_return_worker, task_run_cancellable_fiber_pair_i64,
         task_request_movable_fiber_cancel, task_request_movable_fiber_cancel_after_return,
         task_run_cancellable_movable_fiber_i64,
