@@ -478,11 +478,18 @@ literals or earlier named loads with optional checked I64 literal
 arithmetic. Addition accepts the literal on either side. Subtraction
 takes the load value on the left. The profile also supports literal
 fetch-add in Relaxed, Acquire, Release, AcqRel, and SeqCst order,
-release and acquire fences, and checked scalar result arithmetic. It
+Acquire, Release, AcqRel, and SeqCst fences, and checked scalar result arithmetic. It
 admits at most six atomic events. The fixture checks the acquire and
 release halves of AcqRel fetch-add in separate publication cases. In a
 store-buffering fixture, the SeqCst fetch-add prevents both threads from
 observing the initial values. The AcqRel control permits this outcome.
+The SC fence fixture combines the worker's observation with one I64
+observation the parent copies to a caller-owned scalar before join
+returns. Two SC fences, or one SC fence paired with SC atomics on the
+other thread, exclude the jointly stale result. The AcqRel controls admit
+it. The fixture compares full result sets and witnesses with the
+independent Python memory model and executes freshly imported builds at
+O0 and O3.
 The fixture also checks that a relaxed fetch-add relays a release to an
 acquire and that a
 same-value relaxed store between the release and the fetch-add breaks the

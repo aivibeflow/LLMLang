@@ -1248,9 +1248,16 @@ The server extracts one straight-line `thread_run_scoped_i64` call over
 separately declared local `I64` atomic cells for an ordinary result
 guarantee, with at most six atomic events in the two threads. It checks
 named loads, literal stores, fetch-add with a literal delta, strong and
-weak compare exchange with literal operands, standalone release and
-acquire fences, the child's checked result arithmetic, and the declared
-start-failure value. The fetch-add orders in this profile are Relaxed,
+weak compare exchange with literal operands, standalone fences,
+checked result arithmetic, and the declared start-failure value. The
+successful result may also use one named I64 observation copied to a
+caller-owned scalar as the parent closure's last statement. The worker
+must return a named observation in this form. The SC order covers SC
+atomics and fences, including the coherence constraints that connect
+them through weaker atomic operations. The
+[store-buffering fixture](tests/host_threads_target.py) compares exact
+outcome sets and selected witnesses with the Python reference model.
+The fetch-add orders in this profile are Relaxed,
 Acquire, Release, AcqRel, and SeqCst. A fetch-add wraps at 64 bits. Its
 named result observes the immediately preceding write in modification
 order. A successful comparison adds one RMW to modification order. Its
