@@ -2,6 +2,7 @@
 {"functionSignatureContent":"safe (self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae\"}}) -> Unit","functionSignatureHash":"046f61201de4356c3453724e9b961961ff4f8baa572891bb28eeb9824b428d58"},
 {"functionSignatureContent":"safe (file: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae\"}}, dst: \"&mut [U8]\") -> {\"result\":[\"Unit\",{\"struct_impl_hash\":\"8d4877a2a761915f823c768bbc0aec04b211a6fb56f1257baec5ca1f6b39eb8f\"}]}","functionSignatureHash":"104a3a35517645651a349cb51651445c26a874144e984de4abf5bbc916e40113"},
 {"functionSignatureContent":"(dst: \"&mut [U8]\", prefix: Usize, byte: U8) -> Usize","functionSignatureHash":"115ca49d8d7a4f25d6982e5e48b9f6a8356919242d11039e3c5fa36c0a8d023c"},
+{"functionSignatureContent":"<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit","functionSignatureHash":"1c868a1b9c782b1736a53640039707febbb1019c304390a71cac47c544fe0fb0"},
 {"functionSignatureContent":"(value: U8) -> Bool","functionSignatureHash":"276b14046a7131ada78ed7f7f3a8234b520a4819641039144f99cbae99f84d6d"},
 {"functionSignatureContent":"<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<Sequence<T>>","functionSignatureHash":"2793b198e132b7c9991adcca29a2f6bfe01b3c3ac0acfe76ed200eeb1e4c28ae"},
 {"functionSignatureContent":"<T>(value: MutSequence<T>) -> Iterator<Exclusive<T>>","functionSignatureHash":"3ac8781153377436fa6118276d8420c43a286fa9ea9005a780f6fddce88ceddc"},
@@ -22,7 +23,9 @@
 {"functionSignatureContent":"<T>(value: MutIterator<T>) -> Option<T>","functionSignatureHash":"b5dc63f6819a35b43a268538d90be780a4a6ddd08d4e02056ec3b28e66ff9e21"},
 {"functionSignatureContent":"<T>(value: FixedInteger<T>, other: T) -> Option<T>","functionSignatureHash":"ca0777d86677a433c0d954d30869b3d0035fc8e4553fee8eea322d80ead47adf"},
 {"functionSignatureContent":"<T, U>(left: Iterator<T>, right: IntoIterator<U>) -> Iterator<Pair<T,U>>","functionSignatureHash":"cce6bf8129e75eee369d96d6847f8d81f67c04ec45e61c4ba98aca59ca5847fc"},
+{"functionSignatureContent":"<T>(output: MutVector<T>, value: T) -> Unit","functionSignatureHash":"ce24e1f1be9278e71215da70f87cd544b29f9f68b4fd8c489ec4af59b2e6f8b8"},
 {"functionSignatureContent":"safe (file: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae\"}}, src: \"&[U8]\") -> {\"result\":[\"Unit\",{\"struct_impl_hash\":\"8d4877a2a761915f823c768bbc0aec04b211a6fb56f1257baec5ca1f6b39eb8f\"}]}","functionSignatureHash":"e0d017fe3c3759e78280b0c2dbcd34ccbc4b73ff8072975527d17da9325e1ef4"},
 {"functionSignatureContent":"<T>(value: MutIterator<T>, predicate: CallableMut<T,Bool>) -> Option<Usize>","functionSignatureHash":"e3a09e87207719bd4d9e02bfb7821844192b458b7cfb3285020d07c8a5be998a"},
+{"functionSignatureContent":"<T>(value: CloneSequence<T>) -> Vector<T>","functionSignatureHash":"e4cba34dc9aac60b92da6b8798ad5d8a28b66dd19335857acf4d2ed1a7d1147f"},
 {"functionSignatureContent":"<T>(value: Sequence<T>) -> Iterator<Shared<T>>","functionSignatureHash":"fa0fb8070860526f506a30f4c0a84a4c9624e72bd4bb013f7303c4c6d978c473"}
 ]
