@@ -2263,6 +2263,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
     from exact_construction_target import check_exact_construction
     from exact_c_abi_target import check_exact_c_abi
     from exact_host_borrow_target import check_exact_host_borrows
+    from exact_parent_layout_target import check_exact_parent_layout
     from exact_layout_target import check_exact_layouts
     from exact_managed_transfer_target import check_exact_managed_transfer
     from exact_private_observation_target import check_exact_private_observation
@@ -2272,6 +2273,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
     run_timing.scenario(check_exact_layouts, executable, Path(directory))
     run_timing.scenario(check_exact_c_abi, executable, Path(directory))
     run_timing.scenario(check_exact_host_borrows, executable, Path(directory))
+    run_timing.scenario(check_exact_parent_layout, executable, Path(directory))
     run_timing.scenario(check_exact_state_contracts, executable, Path(directory))
     run_timing.scenario(check_exact_construction, executable, Path(directory))
     run_timing.scenario(check_exact_composed_construction, executable, Path(directory))

@@ -23,7 +23,14 @@ struct Record<'a> {
 struct Place<'a> {
     record: Record<'a>,
     writable: bool,
-    borrowed: bool,
+    origin: RecordOrigin,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum RecordOrigin {
+    Owned,
+    Borrowed,
+    ParentSubobject,
 }
 
 #[derive(Clone)]
@@ -34,11 +41,19 @@ enum Kind<'a> {
 }
 
 impl Kind<'_> {
+    fn reject_parent_value(&self) -> Result<()> {
+        if matches!(self, Self::Record(place) if place.origin == RecordOrigin::ParentSubobject) {
+            return Err(validation("a parent subobject cannot be used as an independent record value"));
+        }
+        Ok(())
+    }
+
     fn check(&self, expected: &Self) -> Result<()> {
+        self.reject_parent_value()?;
         let matches = match (self, expected) {
             (Self::Scalar(actual), Self::Scalar(expected)) => actual == expected,
             (Self::Record(actual), Self::Record(expected)) => {
-                actual.borrowed == expected.borrowed
+                actual.origin == expected.origin
                     && actual.record.layout.layout_hash() == expected.record.layout.layout_hash()
             }
             _ => false,
@@ -64,7 +79,7 @@ impl<'a> Lower<'a> {
             return Ok(Kind::Record(Place {
                 record: self.record(pin)?,
                 writable: borrowed.is_some_and(|mode| mode == "exclusive"),
-                borrowed: borrowed.is_some(),
+                origin: if borrowed.is_some() { RecordOrigin::Borrowed } else { RecordOrigin::Owned },
             }));
         }
         let scalar = value.as_str().unwrap_or_default();
@@ -140,7 +155,7 @@ impl<'a> Lower<'a> {
         let pin = native_record::exact_path(&record.path)
             .ok_or_else(|| validation("constructor requires an exact record type"))?;
         let selected = self.record(&pin)?;
-        let place = Place { record: selected, writable: true, borrowed: false };
+        let place = Place { record: selected, writable: true, origin: RecordOrigin::Owned };
         let declaration = &place.record.declaration;
         let mut fields = BTreeMap::new();
         for field in &record.fields {
@@ -174,7 +189,9 @@ impl<'a> Lower<'a> {
             .ok_or_else(|| validation(format!("unknown exact record field {name}")))? {
             MemberType::Scalar(kind) => Ok(Kind::Scalar(kind)),
             MemberType::Structure { .. } => Ok(Kind::Record(Place {
-                record: self.nested_record(place.record.layout, name)?, writable: place.writable, borrowed: false,
+                record: self.nested_record(place.record.layout, name)?,
+                writable: place.writable,
+                origin: RecordOrigin::Owned,
             })),
             MemberType::Constant { .. } => Err(validation("unsupported exact-layout field type")),
         }
@@ -203,7 +220,13 @@ impl<'a> Lower<'a> {
                 } else {
                     parse_quote!(#base.#member)
                 };
-                Ok((value, self.member_kind(&place, &name)?))
+                let mut kind = self.member_kind(&place, &name)?;
+                if let Kind::Record(projected) = &mut kind {
+                    if place.record.declaration.parents.iter().any(|parent| parent.name == name) {
+                        projected.origin = RecordOrigin::ParentSubobject;
+                    }
+                }
+                Ok((value, kind))
             }
             Expr::Paren(group) if group.attrs.is_empty() => {
                 let (value, place) = self.value(&group.expr)?;
@@ -303,14 +326,14 @@ impl<'a> Lower<'a> {
         for (argument, formal) in call.args.iter().skip(2).zip(parameters) {
             let (expression, actual) = self.value(argument)?;
             let expected = self.kind(&formal["type"])?;
-            if matches!(expected, Kind::Record(Place { borrowed: true, .. })) {
+            if matches!(expected, Kind::Record(Place { origin: RecordOrigin::Borrowed, .. })) {
                 return Err(validation("exact calls currently require owned record arguments"));
             }
             actual.check(&expected)?;
             arguments.push(expression);
         }
         let result = self.kind(&signature.typed["result"])?;
-        if matches!(result, Kind::Record(Place { borrowed: true, .. })) {
+        if matches!(result, Kind::Record(Place { origin: RecordOrigin::Borrowed, .. })) {
             return Err(validation("exact calls cannot return borrowed records"));
         }
         let symbol = native::source_symbol(&selected.callee_impl_hash);
@@ -583,7 +606,7 @@ pub(super) fn lower(
         lower.locals.insert(name.into(), kind);
     }
     let expected = lower.kind(&signature["result"])?;
-    if matches!(&expected, Kind::Record(place) if place.borrowed) {
+    if matches!(&expected, Kind::Record(place) if place.origin == RecordOrigin::Borrowed) {
         return Err(validation("exact field operations cannot return a borrowed record"));
     }
     let mut result = Kind::Scalar("Unit".into());
@@ -600,12 +623,13 @@ pub(super) fn lower(
                     return Err(validation("exact-layout locals require a distinct direct binding"));
                 }
                 let (expression, mut kind) = lower.value(&init.expr)?;
+                kind.reject_parent_value()?;
                 if matches!(kind, Kind::ScalarReference { .. }) && !matches!(&*init.expr, Expr::Reference(_)) {
                     return Err(validation("exact field references require a direct local borrow binding"));
                 }
                 *init.expr = expression;
                 if let Kind::Record(place) = &mut kind {
-                    if place.borrowed {
+                    if place.origin == RecordOrigin::Borrowed {
                         return Err(validation("exact field operations require direct record borrows"));
                     }
                     place.writable = binding.mutability.is_some();
@@ -622,10 +646,14 @@ pub(super) fn lower(
                 *expression = value;
                 if semicolon.is_none() {
                     result = kind;
-                } else if matches!(&kind, Kind::Record(place) if place.borrowed) {
-                    return Err(validation("exact field operations cannot consume a record borrow"));
-                } else if matches!(kind, Kind::ScalarReference { .. }) {
-                    return Err(validation("exact field references may only be dereferenced or bound locally"));
+                } else {
+                    kind.reject_parent_value()?;
+                    if matches!(&kind, Kind::Record(place) if place.origin == RecordOrigin::Borrowed) {
+                        return Err(validation("exact field operations cannot consume a record borrow"));
+                    }
+                    if matches!(kind, Kind::ScalarReference { .. }) {
+                        return Err(validation("exact field references may only be dereferenced or bound locally"));
+                    }
                 }
             }
             _ => return Err(validation("unsupported exact-layout statement")),

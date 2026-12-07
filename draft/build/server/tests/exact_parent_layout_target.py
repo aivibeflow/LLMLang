@@ -1,0 +1,192 @@
+"""Compare ordered exact parent subobjects against independently declared C records."""
+
+import subprocess
+
+from exact_layout_target import EDITION, TARGET, exported
+from mcp_e2e import apply_request, local, read_object, scope, server
+from run_timing import step
+
+
+PACKAGE = "exact_parents"
+OWNED = f"Structure<{PACKAGE}.Diamond>"
+SHARED = '{"borrow":"shared","type":"' + OWNED + '"}'
+EXCLUSIVE = '{"borrow":"exclusive","type":"' + OWNED + '"}'
+
+
+def record(identifier, name, fields, parents=(), order=()):
+    layout = f"{identifier}_layout"
+    kind = f"{identifier}_type"
+    options = [{"name": alias, "options": [{"layout_hash": local(f"{parent}_layout")}]}
+               for alias, parent in parents]
+    options.extend({"name": field, "options": [{"byte_order": encoding}]} for field, encoding in order)
+    return [
+        {"op": "put_structure", "id": identifier, "name": f"{PACKAGE}.{name}",
+         "parents": [{"name": alias, "struct_impl_hash": local(parent)} for alias, parent in parents],
+         "fields": [{"name": field, "type": kind} for field, kind in fields], "copy_policy": "copyable"},
+        {"op": "put_structure_layout", "id": layout, "structure": local(identifier),
+         "target_abi_profile": TARGET, "fields": options},
+        {"op": "put_structure_type", "id": kind, "layout": local(layout)},
+        {"op": "bind_structure_type", "name": f"{PACKAGE}.{name}", "target_abi_profile": TARGET,
+         "chosen_type": local(kind), "expected_type": None},
+    ]
+
+
+def check_exact_parent_layout(executable, root):
+    plain = local("plain")
+    with server(executable, root / "exact-parents-author") as client:
+        workspace = client.call("create_package", {"name": PACKAGE, "language_version": EDITION})
+        workspace_id = workspace["workspace_id"]
+        authored = client.call("apply_change_set", apply_request(workspace_id, 0, "diamond", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            *record("base", "Base", [("port", "U16"), ("counter", "U32")], order=[("port", "net")]),
+            *record("left", "Left", [("left_tag", "U8")], parents=[("base", "base")]),
+            *record("right", "Right", [("right_tag", "U16")], parents=[("base", "base")]),
+            *record("diamond", "Diamond", [("revision", "U64")], parents=[("z_left", "left"), ("a_right", "right")]),
+            *exported("make_diamond", f"(left: U16, right: U16) -> {OWNED}", f"""{{
+                record::{PACKAGE}::Diamond {{
+                    revision: 99u64,
+                    a_right: record::{PACKAGE}::Right {{
+                        right_tag: 51u16, base: record::{PACKAGE}::Base {{ port: right, counter: 42u32 }},
+                    }},
+                    z_left: record::{PACKAGE}::Left {{
+                        left_tag: 53u8, base: record::{PACKAGE}::Base {{ port: left, counter: 17u32 }},
+                    }},
+                }}
+            }}""", plain, owner=PACKAGE),
+            *exported("read_left_port", f"(value: {SHARED}) -> U16",
+                      "{ value.z_left.base.port }", plain, owner=PACKAGE),
+            *exported("read_right_port", f"(value: {SHARED}) -> U16",
+                      "{ value.a_right.base.port }", plain, owner=PACKAGE),
+            *exported("write_left_port", f"(value: {EXCLUSIVE}, port: U16) -> Unit",
+                      "{ value.z_left.base.port = port; }", plain, owner=PACKAGE),
+            *exported("write_right_counter", f"(value: {EXCLUSIVE}, next: U32) -> U32",
+                      "{ let counter = &mut value.a_right.base.counter; let prior = *counter; *counter = next; prior }",
+                      plain, owner=PACKAGE),
+            *exported("construct_independent_base", f"(value: {SHARED}) -> Structure<{PACKAGE}.Base>",
+                      f"{{ record::{PACKAGE}::Base {{ port: value.z_left.base.port, counter: value.z_left.base.counter }} }}",
+                      plain, owner=PACKAGE),
+        ]))
+        ids = authored["identities"]
+        for name, signature, body, diagnostic in (
+            ("ambiguous_port", f"(value: {SHARED}) -> U16", "{ value.port }", "unknown exact record field port"),
+            ("return_parent", f"(value: {OWNED}) -> Structure<{PACKAGE}.Base>", "{ value.z_left.base }",
+             "a parent subobject cannot be used as an independent record value"),
+            ("bind_parent", f"(value: {SHARED}) -> U16", "{ let parent = value.a_right; parent.base.port }",
+             "a parent subobject cannot be used as an independent record value"),
+            ("implicit_upcast", f"(value: {OWNED}) -> Structure<{PACKAGE}.Left>", "{ value }",
+             "exact field value has a different type from its use"),
+            ("borrow_fixed", f"(value: {SHARED}) -> U16",
+             "{ let field = &value.a_right.base.port; *field }", "require host byte order"),
+        ):
+            refused = client.call("apply_change_set", apply_request(workspace_id, authored["revision"], name, [
+                *exported(name, signature, body, ids["plain"], owner=PACKAGE, c_symbol=False),
+            ]), succeeds=False)
+            assert diagnostic in refused["message"], refused
+        refused = client.call("apply_change_set", apply_request(workspace_id, authored["revision"], "redefined", [
+            {"op": "put_structure", "id": "redefined", "name": f"{PACKAGE}.Redefined",
+             "parents": [{"name": "diamond", "struct_impl_hash": ids["diamond"]}],
+             "fields": [{"name": "port", "type": "U16"}], "copy_policy": "copyable"},
+        ]), succeeds=False)
+        assert "redefines inherited field port" in refused["message"], refused
+        refused = client.call("apply_change_set", apply_request(workspace_id, authored["revision"], "wrong-parent-layout", [
+            {"op": "put_structure_layout", "id": "wrong", "structure": ids["diamond"], "target_abi_profile": TARGET,
+             "fields": [{"name": "z_left", "options": [{"layout_hash": ids["right_layout"]}]},
+                        {"name": "a_right", "options": [{"layout_hash": ids["right_layout"]}]}]},
+        ]), succeeds=False)
+        assert "does not match declaration" in refused["message"], refused
+        verified = client.call("verify_workspace", scope(authored))
+        assert verified["report"]["ok"], verified
+        committed = client.call("commit_workspace", scope(authored))
+
+    source = root / "exact-parents.c"
+    source.write_text(r"""
+#include <arpa/inet.h>
+#include <assert.h>
+#include <string.h>
+
+struct native_base { uint16_t port; uint32_t counter; };
+struct native_left { struct native_base base; uint8_t left_tag; };
+struct native_right { struct native_base base; uint16_t right_tag; };
+struct native_diamond { struct native_left z_left; struct native_right a_right; uint64_t revision; };
+
+#define RECORD(generated, native) \
+    _Static_assert(sizeof(struct generated) == sizeof(struct native), #native " size"); \
+    _Static_assert(_Alignof(struct generated) == _Alignof(struct native), #native " alignment")
+#define MEMBER(generated, native, field) \
+    _Static_assert(offsetof(struct generated, llmlang_field_ ## field) == offsetof(struct native, field), \
+                   #native "." #field " offset")
+RECORD(BASE, native_base);
+RECORD(LEFT, native_left);
+RECORD(RIGHT, native_right);
+RECORD(DIAMOND, native_diamond);
+MEMBER(BASE, native_base, port);
+MEMBER(BASE, native_base, counter);
+MEMBER(LEFT, native_left, base);
+MEMBER(LEFT, native_left, left_tag);
+MEMBER(RIGHT, native_right, base);
+MEMBER(RIGHT, native_right, right_tag);
+MEMBER(DIAMOND, native_diamond, z_left);
+MEMBER(DIAMOND, native_diamond, a_right);
+MEMBER(DIAMOND, native_diamond, revision);
+
+int main(void)
+{
+    struct DIAMOND value = llmlang_c_exact_make_diamond(0x1234, 0xabcd);
+    struct native_diamond mirror;
+    memcpy(&mirror, &value, sizeof(mirror));
+    assert(mirror.z_left.left_tag == 53 && mirror.a_right.right_tag == 51 && mirror.revision == 99);
+    assert(ntohs(mirror.z_left.base.port) == 0x1234 && ntohs(mirror.a_right.base.port) == 0xabcd);
+    assert(mirror.z_left.base.counter == 17 && mirror.a_right.base.counter == 42);
+
+    mirror.a_right.base.port = htons(0xdcba);
+    memcpy(&value, &mirror, sizeof(value));
+    assert(llmlang_c_exact_read_left_port(&value) == 0x1234);
+    assert(llmlang_c_exact_read_right_port(&value) == 0xdcba);
+    const struct BASE copy = llmlang_c_exact_construct_independent_base(&value);
+    assert(ntohs(copy.llmlang_field_port) == 0x1234 && copy.llmlang_field_counter == 17);
+
+    unsigned char expected[sizeof(value)];
+    memcpy(expected, &value, sizeof(expected));
+    const size_t port_offset = offsetof(struct native_diamond, z_left)
+        + offsetof(struct native_left, base) + offsetof(struct native_base, port);
+    const uint16_t wire_port = htons(0x2468);
+    memcpy(expected + port_offset, &wire_port, sizeof(wire_port));
+    llmlang_c_exact_write_left_port(&value, 0x2468);
+    assert(memcmp(expected, &value, sizeof(value)) == 0);
+    const size_t counter_offset = offsetof(struct native_diamond, a_right)
+        + offsetof(struct native_right, base) + offsetof(struct native_base, counter);
+    const uint32_t next_counter = UINT32_C(0xfedcba98);
+    memcpy(expected + counter_offset, &next_counter, sizeof(next_counter));
+    assert(llmlang_c_exact_write_right_counter(&value, next_counter) == 42);
+    assert(memcmp(expected, &value, sizeof(value)) == 0);
+}
+""", encoding="utf-8")
+    with server(executable, root / "exact-parents-fresh") as client:
+        imported = client.call("import_package", {"path": committed["package_path"]})
+        snapshot = imported["snapshot_id"]
+        assert snapshot == committed["snapshot_id"], imported
+        uri = f"llmlang://snapshot/{snapshot}/object/structure_layouts"
+        for key, selections in (
+            ("diamond", {"z_left": "left", "a_right": "right"}),
+            ("left", {"base": "base"}),
+            ("right", {"base": "base"}),
+        ):
+            node = read_object(client, f'{uri}/{ids[f"{key}_layout"]}')
+            fields = node["row"]["layout_descriptor"]["fields"]
+            assert {alias: fields[alias]["layout_hash"] for alias in selections} == {
+                alias: ids[f"{parent}_layout"] for alias, parent in selections.items()
+            }, node
+        tags = [f'-D{name.upper()}=llmlang_record_{ids[f"{name}_type"]}'
+                for name in ("base", "left", "right", "diamond")]
+        for optimize in (False, True):
+            level = 3 if optimize else 0
+            built = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64",
+                                                  "artifact_kind": "c_shared", "optimize": optimize})
+            binary = root / f"exact-parents-O{level}"
+            with step("compiler", f"independent exact parent C O{level}"):
+                subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
+                                "-include", built["header"], *tags, source, built["artifact"], "-o", binary],
+                               check=True, timeout=30)
+            with step("process", f"independent exact parent C O{level}"):
+                subprocess.run([binary], check=True, timeout=10)
