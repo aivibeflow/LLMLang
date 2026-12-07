@@ -12,7 +12,7 @@ use super::{
     ServerError,
 };
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 use syn::{BinOp, Block, Expr, Pat, Stmt};
 
@@ -20,16 +20,16 @@ const MAX_SOURCE_BYTES: usize = 4096;
 const MAX_SYMBOLIC_STEPS: usize = 128;
 const MAX_INDEX_TERM_BYTES: usize = 4096;
 
-fn unsupported() -> ServerError {
+pub(super) fn unsupported() -> ServerError {
     ServerError::new("UnsupportedProfile", "unsupported checked traversal")
 }
 
-fn path_is(expr: &Expr, name: &str) -> bool {
+pub(super) fn path_is(expr: &Expr, name: &str) -> bool {
     matches!(expr, Expr::Path(path) if path.attrs.is_empty()
         && path.qself.is_none() && path.path.is_ident(name))
 }
 
-fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)> {
+pub(super) fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)> {
     let Stmt::Local(local) = stmt else {
         return Err(unsupported());
     };
@@ -364,7 +364,7 @@ enum SliceLength {
     Builtin,
 }
 
-fn direct_callee(call: &syn::ExprCall, arity: usize) -> Result<String> {
+pub(super) fn direct_callee(call: &syn::ExprCall, arity: usize) -> Result<String> {
     let Expr::Path(function) = call.func.as_ref() else {
         return Err(unsupported());
     };
@@ -450,6 +450,13 @@ fn first_observation_conditions(
 }
 
 fn iterator_item<'a>(loop_expr: &'a syn::ExprForLoop, receiver: &str) -> Result<&'a syn::Ident> {
+    if !path_is(&loop_expr.expr, receiver) {
+        return Err(unsupported());
+    }
+    loop_binding(loop_expr)
+}
+
+fn loop_binding(loop_expr: &syn::ExprForLoop) -> Result<&syn::Ident> {
     let Pat::Ident(item) = loop_expr.pat.as_ref() else {
         return Err(unsupported());
     };
@@ -459,11 +466,142 @@ fn iterator_item<'a>(loop_expr: &'a syn::ExprForLoop, receiver: &str) -> Result<
         || item.by_ref.is_some()
         || item.mutability.is_some()
         || item.subpat.is_some()
-        || !path_is(&loop_expr.expr, receiver)
     {
         return Err(unsupported());
     }
     Ok(&item.ident)
+}
+
+fn borrowed_receiver(loop_expr: &syn::ExprForLoop, left: &str, right: &str) -> Result<bool> {
+    let Expr::Reference(reference) = loop_expr.expr.as_ref() else {
+        return Err(unsupported());
+    };
+    if !reference.attrs.is_empty() || reference.mutability.is_none() {
+        return Err(unsupported());
+    }
+    if path_is(&reference.expr, left) {
+        Ok(true)
+    } else if path_is(&reference.expr, right) {
+        Ok(false)
+    } else {
+        Err(unsupported())
+    }
+}
+
+/// Check which input events a pull observes and whether its tuple keeps the
+/// two yielded values in input order. The inputs may yield again after None.
+fn zip_conditions(source: &str, left: &str, right: &str) -> Result<String> {
+    if source.len() > MAX_SOURCE_BYTES || left == right {
+        return Err(unsupported());
+    }
+    let block: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [first, second, Stmt::Expr(Expr::Call(factory), None)] = block.stmts.as_slice() else {
+        return Err(unsupported());
+    };
+    let (left_binding, left_value) = binding(first, true)?;
+    let (right_binding, right_value) = binding(second, true)?;
+    let Expr::Call(conversion) = right_value else {
+        return Err(unsupported());
+    };
+    if left_binding != left
+        || !path_is(left_value, left)
+        || right_binding != right
+        || direct_callee(conversion, 1)? != super::native::ITERATOR_INTO_ITER
+        || !path_is(&conversion.args[0], right)
+    {
+        return Err(unsupported());
+    }
+    if direct_callee(factory, 1)? != super::native::ITERATOR_FROM_FN {
+        return Err(unsupported());
+    }
+    let Expr::Closure(pull) = &factory.args[0] else {
+        return Err(unsupported());
+    };
+    let Expr::Block(body) = pull.body.as_ref() else {
+        return Err(unsupported());
+    };
+    if !pull.attrs.is_empty()
+        || pull.asyncness.is_some()
+        || pull.constness.is_some()
+        || pull.movability.is_some()
+        || pull.lifetimes.is_some()
+        || !matches!(pull.output, syn::ReturnType::Default)
+        || pull.capture.is_none()
+        || !pull.inputs.is_empty()
+        || body.label.is_some()
+        || !body.attrs.is_empty()
+    {
+        return Err(unsupported());
+    }
+    let [Stmt::Expr(Expr::ForLoop(outer), None), Stmt::Expr(empty, None)] =
+        body.block.stmts.as_slice()
+    else {
+        return Err(unsupported());
+    };
+    let [Stmt::Expr(Expr::ForLoop(inner), None), Stmt::Expr(Expr::Return(shorter), Some(_))] =
+        outer.body.stmts.as_slice()
+    else {
+        return Err(unsupported());
+    };
+    if !path_is(empty, "None")
+        || !shorter.attrs.is_empty()
+        || !shorter
+            .expr
+            .as_deref()
+            .is_some_and(|expr| path_is(expr, "None"))
+    {
+        return Err(unsupported());
+    }
+    let first_item = loop_binding(outer)?.to_string();
+    let second_item = loop_binding(inner)?.to_string();
+    if BTreeSet::from([left, right, first_item.as_str(), second_item.as_str()]).len() != 4 {
+        return Err(unsupported());
+    }
+    let first_is_left = borrowed_receiver(outer, left, right)?;
+    let second_is_left = borrowed_receiver(inner, left, right)?;
+    if first_is_left == second_is_left {
+        return Err(unsupported());
+    }
+    let [Stmt::Expr(Expr::Return(result), Some(_))] = inner.body.stmts.as_slice() else {
+        return Err(unsupported());
+    };
+    if !result.attrs.is_empty() {
+        return Err(unsupported());
+    }
+    let result = result.expr.as_deref().ok_or_else(unsupported)?;
+    let correct_pair = if path_is(result, "None") {
+        false
+    } else {
+        let Expr::Call(some) = result else {
+            return Err(unsupported());
+        };
+        let Some(Expr::Tuple(pair)) = some.args.first() else {
+            return Err(unsupported());
+        };
+        if direct_callee(some, 1)? != "Some" || !pair.attrs.is_empty() || pair.elems.len() != 2 {
+            return Err(unsupported());
+        }
+        let (a, b) = if first_is_left {
+            (&first_item, &second_item)
+        } else {
+            (&second_item, &first_item)
+        };
+        path_is(&pair.elems[0], a) && path_is(&pair.elems[1], b)
+    };
+    // The outer loop consumes one event even on None. It enters the inner
+    // loop exactly on Some. Both loops exit at the first event.
+    let first_yields = if first_is_left {
+        "left_yields"
+    } else {
+        "right_yields"
+    };
+    Ok(format!(
+        "(declare-const left_yields Bool)
+         (declare-const right_yields Bool)
+         (assert (or (not {first_is_left})
+                     (not (= left_yields {first_yields}))
+                     (and left_yields right_yields (not {correct_pair}))))"
+    ))
 }
 
 #[derive(Clone, Copy)]
@@ -542,6 +680,36 @@ fn first_event_conditions(source: &str, iterator: &str) -> Result<String> {
     ))
 }
 
+pub(super) fn iterator_pull_block(factory: &syn::ExprCall) -> Result<&Block> {
+    if direct_callee(factory, 1)? != super::native::ITERATOR_FROM_FN {
+        return Err(unsupported());
+    }
+    pull_block(&factory.args[0])
+}
+
+fn pull_block(expr: &Expr) -> Result<&Block> {
+    let Expr::Closure(pull) = expr else {
+        return Err(unsupported());
+    };
+    let Expr::Block(body) = pull.body.as_ref() else {
+        return Err(unsupported());
+    };
+    if !pull.attrs.is_empty()
+        || pull.lifetimes.is_some()
+        || pull.constness.is_some()
+        || pull.movability.is_some()
+        || pull.asyncness.is_some()
+        || pull.capture.is_none()
+        || !pull.inputs.is_empty()
+        || !matches!(pull.output, syn::ReturnType::Default)
+        || !body.attrs.is_empty()
+        || body.label.is_some()
+    {
+        return Err(unsupported());
+    }
+    Ok(&body.block)
+}
+
 /// One pull step preserves the cursor invariant and increments exactly when
 /// it yields the shared element at the current index.
 fn shared_cursor_conditions(source: &str, input: &str) -> Result<String> {
@@ -565,27 +733,9 @@ fn shared_cursor_conditions(source: &str, input: &str) -> Result<String> {
     ) {
         return Err(unsupported());
     }
-    let Expr::Closure(pull) = &factory.args[0] else {
-        return Err(unsupported());
-    };
-    let Expr::Block(body) = pull.body.as_ref() else {
-        return Err(unsupported());
-    };
-    if !pull.attrs.is_empty()
-        || pull.lifetimes.is_some()
-        || pull.constness.is_some()
-        || pull.movability.is_some()
-        || pull.asyncness.is_some()
-        || pull.capture.is_none()
-        || !pull.inputs.is_empty()
-        || !matches!(pull.output, syn::ReturnType::Default)
-        || !body.attrs.is_empty()
-        || body.label.is_some()
-    {
-        return Err(unsupported());
-    }
+    let body = pull_block(&factory.args[0])?;
     let [Stmt::Expr(Expr::If(stop), None), item, Stmt::Expr(Expr::Assign(step), Some(_)), Stmt::Expr(Expr::Call(yielded), None)] =
-        body.block.stmts.as_slice()
+        body.stmts.as_slice()
     else {
         return Err(unsupported());
     };
@@ -677,6 +827,350 @@ fn shared_cursor_conditions(source: &str, input: &str) -> Result<String> {
         (assert (and (<= 0 len) (<= len max_usize)))
         (assert (or {}))",
         vcs.failed_claims.join("\n")
+    ))
+}
+
+fn option_binding(stmt: &Stmt) -> Result<(&Pat, &Expr)> {
+    let Stmt::Local(local) = stmt else {
+        return Err(unsupported());
+    };
+    let (Pat::TupleStruct(pattern), Some(init)) = (&local.pat, &local.init) else {
+        return Err(unsupported());
+    };
+    let Some((_, on_empty)) = &init.diverge else {
+        return Err(unsupported());
+    };
+    let Expr::Block(on_empty) = on_empty.as_ref() else {
+        return Err(unsupported());
+    };
+    let [Stmt::Expr(Expr::Return(done), Some(_))] = on_empty.block.stmts.as_slice() else {
+        return Err(unsupported());
+    };
+    if !local.attrs.is_empty()
+        || !pattern.attrs.is_empty()
+        || pattern.qself.is_some()
+        || !pattern.path.is_ident("Some")
+        || pattern.elems.len() != 1
+        || !on_empty.attrs.is_empty()
+        || on_empty.label.is_some()
+        || !done.attrs.is_empty()
+        || !done
+            .expr
+            .as_deref()
+            .is_some_and(|expr| path_is(expr, "None"))
+    {
+        return Err(unsupported());
+    }
+    Ok((&pattern.elems[0], &init.expr))
+}
+
+fn plain_pattern_name(pattern: &Pat) -> Result<&syn::Ident> {
+    let Pat::Ident(name) = pattern else {
+        return Err(unsupported());
+    };
+    if !name.attrs.is_empty()
+        || name.by_ref.is_some()
+        || name.mutability.is_some()
+        || name.subpat.is_some()
+    {
+        return Err(unsupported());
+    }
+    Ok(&name.ident)
+}
+
+/// Compose the exact option move and exclusive split. The active slot holds
+/// the suffix [cursor, len). A yielded element owns [cursor, cursor + 1),
+/// which cannot overlap the new slot or any earlier yielded element.
+fn mutable_cursor_conditions(source: &str, input: &str) -> Result<String> {
+    if source.len() > MAX_SOURCE_BYTES {
+        return Err(unsupported());
+    }
+    let syntax: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [init, Stmt::Expr(Expr::Call(factory), None)] = syntax.stmts.as_slice() else {
+        return Err(unsupported());
+    };
+    let (slot, start) = binding(init, true)?;
+    let Expr::Call(start) = start else {
+        return Err(unsupported());
+    };
+    if direct_callee(factory, 1)? != super::native::ITERATOR_FROM_FN
+        || direct_callee(start, 1)? != "Some"
+        || !path_is(&start.args[0], input)
+        || !matches!(init, Stmt::Local(local) if matches!(local.pat, Pat::Ident(_)))
+    {
+        return Err(unsupported());
+    }
+    let body = pull_block(&factory.args[0])?;
+    let [taken, split, Stmt::Expr(Expr::Assign(save), Some(_)), Stmt::Expr(result, None)] =
+        body.stmts.as_slice()
+    else {
+        return Err(unsupported());
+    };
+    let (remaining, take) = option_binding(taken)?;
+    let (pair, split) = option_binding(split)?;
+    let Pat::Tuple(pair) = pair else {
+        return Err(unsupported());
+    };
+    let mut fields = pair.elems.iter();
+    let (Some(item), Some(tail), None) = (fields.next(), fields.next(), fields.next()) else {
+        return Err(unsupported());
+    };
+    let (Expr::Call(take), Expr::Call(split)) = (take, split) else {
+        return Err(unsupported());
+    };
+    if !pair.attrs.is_empty()
+        || direct_callee(take, 1)? != super::native::OPTION_TAKE
+        || direct_callee(split, 1)? != super::native::SLICE_SPLIT_FIRST_MUT
+    {
+        return Err(unsupported());
+    }
+    let Expr::Reference(slot_borrow) = &take.args[0] else {
+        return Err(unsupported());
+    };
+    let slot = slot.to_string();
+    let remaining = plain_pattern_name(remaining)?.to_string();
+    let item = plain_pattern_name(item)?.to_string();
+    let tail = plain_pattern_name(tail)?.to_string();
+    let names = [input, &slot, &remaining, &item, &tail];
+    if names
+        .iter()
+        .collect::<std::collections::BTreeSet<_>>()
+        .len()
+        != names.len()
+        || names.iter().any(|name| matches!(*name, "None" | "Some"))
+        || !slot_borrow.attrs.is_empty()
+        || slot_borrow.mutability.is_none()
+        || !path_is(&slot_borrow.expr, &slot)
+        || !path_is(&split.args[0], &remaining)
+        || !save.attrs.is_empty()
+        || !path_is(&save.left, &slot)
+    {
+        return Err(unsupported());
+    }
+    let is_present = |expr: &Expr, name: &str| -> Result<bool> {
+        if path_is(expr, "None") {
+            return Ok(false);
+        }
+        let Expr::Call(some) = expr else {
+            return Err(unsupported());
+        };
+        if direct_callee(some, 1)? != "Some" || !path_is(&some.args[0], name) {
+            return Err(unsupported());
+        }
+        Ok(true)
+    };
+    let restored = is_present(&save.right, &tail)?;
+    let yielded = is_present(result, &item)?;
+    // The empty branches consume the only slot and leave None. On success
+    // verify exact progress, preservation of a nonempty suffix and separation
+    // from an arbitrary previously yielded element.
+    let next_start = "(+ cursor 1)";
+    let tail_start = if restored { next_start } else { "len" };
+    Ok(format!(
+        "(declare-const len Int)
+        (declare-const cursor Int)
+        (declare-const earlier Int)
+        (assert (and (<= 0 cursor) (< cursor len)))
+        (assert (or
+          (not (and {yielded} (= {tail_start} {next_start}) (<= {next_start} len)))
+          (> {next_start} {tail_start})
+          (and (<= 0 earlier) (< earlier cursor) (> (+ earlier 1) cursor))))"
+    ))
+}
+
+fn split_bound(expr: &mut Expr, marker: Expr) -> Result<(Expr, Expr)> {
+    let Expr::Reference(reference) = expr else {
+        return Err(unsupported());
+    };
+    let Expr::Index(index) = reference.expr.as_mut() else {
+        return Err(unsupported());
+    };
+    let Expr::Range(range) = index.index.as_mut() else {
+        return Err(unsupported());
+    };
+    let (Some(left), Some(right)) = (&mut range.start, &mut range.end) else {
+        return Err(unsupported());
+    };
+    Ok((
+        std::mem::replace(left.as_mut(), marker.clone()),
+        std::mem::replace(right.as_mut(), marker),
+    ))
+}
+
+fn split_term(expr: &Expr, terms: &mut Vec<String>) -> Result<String> {
+    let term = if path_is(expr, "start") {
+        "start".into()
+    } else if path_is(expr, "end") {
+        "end".into()
+    } else if path_is(expr, "length") {
+        "len".into()
+    } else {
+        match expr {
+            Expr::Lit(literal) if literal.attrs.is_empty() => {
+                let syn::Lit::Int(value) = &literal.lit else {
+                    return Err(unsupported());
+                };
+                if !matches!(value.suffix(), "" | "usize") {
+                    return Err(unsupported());
+                }
+                value
+                    .base10_parse::<u64>()
+                    .map_err(|_| unsupported())?
+                    .to_string()
+            }
+            Expr::Paren(expr) if expr.attrs.is_empty() => return split_term(&expr.expr, terms),
+            Expr::Binary(bin) if bin.attrs.is_empty() && matches!(bin.op, BinOp::Add(_)) => {
+                format!(
+                    "(+ {} {})",
+                    split_term(&bin.left, terms)?,
+                    split_term(&bin.right, terms)?
+                )
+            }
+            _ => return Err(unsupported()),
+        }
+    };
+    if terms.len() > MAX_SYMBOLIC_STEPS || term.len() > MAX_INDEX_TERM_BYTES {
+        return Err(unsupported());
+    }
+    terms.push(format!("(<= {term} max_usize)"));
+    Ok(term)
+}
+
+/// Check the lazy split loop by induction on the current segment start and
+/// scan position. The one predicate call in its loop body observes that
+/// element, and its Boolean result can depend on all preceding calls.
+fn split_conditions(source: &str, value: &str, predicate: &str) -> Result<String> {
+    use quote::ToTokens;
+    use syn::parse_quote;
+
+    if source.len() > MAX_SOURCE_BYTES
+        || value == predicate
+        || [value, predicate].iter().any(|name| {
+            matches!(
+                *name,
+                "length" | "start" | "end" | "done" | "segment" | "Some" | "None"
+            )
+        })
+    {
+        return Err(unsupported());
+    }
+    let value: syn::Ident = syn::parse_str(value).map_err(|_| unsupported())?;
+    let predicate: syn::Ident = syn::parse_str(predicate).map_err(|_| unsupported())?;
+    let mut body: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [_, _, _, Stmt::Expr(Expr::Call(factory), None)] = body.stmts.as_mut_slice() else {
+        return Err(unsupported());
+    };
+    let Some(Expr::Closure(pull)) = factory.args.first_mut() else {
+        return Err(unsupported());
+    };
+    let Expr::Block(pull_body) = pull.body.as_mut() else {
+        return Err(unsupported());
+    };
+    let [_, _, Stmt::Expr(Expr::While(scan), None), Stmt::Expr(Expr::Assign(finish), Some(_)), Stmt::Expr(Expr::Call(tail), None)] =
+        pull_body.block.stmts.as_mut_slice()
+    else {
+        return Err(unsupported());
+    };
+    let [Stmt::Expr(Expr::If(found), None), Stmt::Expr(Expr::Assign(advance), Some(_))] =
+        scan.body.stmts.as_mut_slice()
+    else {
+        return Err(unsupported());
+    };
+    let Expr::Call(call) = found.cond.as_mut() else {
+        return Err(unsupported());
+    };
+    let Some(Expr::Reference(checked)) = call.args.first_mut() else {
+        return Err(unsupported());
+    };
+    let Expr::Index(checked) = checked.expr.as_mut() else {
+        return Err(unsupported());
+    };
+    let [Stmt::Local(segment), Stmt::Expr(Expr::Assign(consume), Some(_)), _] =
+        found.then_branch.stmts.as_mut_slice()
+    else {
+        return Err(unsupported());
+    };
+    let Some(segment) = segment.init.as_mut() else {
+        return Err(unsupported());
+    };
+    let Some(tail) = tail.args.first_mut() else {
+        return Err(unsupported());
+    };
+    let marker: Expr = parse_quote!(__split_term);
+    let callback_index = std::mem::replace(checked.index.as_mut(), marker.clone());
+    let scan_advance = std::mem::replace(advance.right.as_mut(), marker.clone());
+    let consume_advance = std::mem::replace(consume.right.as_mut(), marker.clone());
+    let finish_value = std::mem::replace(finish.right.as_mut(), marker.clone());
+    let (segment_start, segment_end) = split_bound(segment.expr.as_mut(), marker.clone())?;
+    let (tail_start, tail_end) = split_bound(tail, marker)?;
+
+    let expected: Block = parse_quote!({
+        let length = slice::len(#value);
+        let mut start: Usize = 0;
+        let mut done = false;
+        iterator::from_fn(move || {
+            if done { return None; }
+            let mut end: Usize = start;
+            while end < length {
+                if #predicate(&#value[__split_term]) {
+                    let segment = &#value[__split_term..__split_term];
+                    start = __split_term;
+                    return Some(segment);
+                }
+                end = __split_term;
+            }
+            done = __split_term;
+            Some(&#value[__split_term..__split_term])
+        })
+    });
+    if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(unsupported());
+    }
+
+    let mut scan = vec![];
+    let element = split_term(&callback_index, &mut scan)?;
+    scan.push(format!("(and (= {element} end) (< {element} len))"));
+    let mut hit = vec![];
+    let first = split_term(&segment_start, &mut hit)?;
+    let last = split_term(&segment_end, &mut hit)?;
+    let resume = split_term(&consume_advance, &mut hit)?;
+    hit.push(format!(
+        "(and (= {first} start) (= {last} end) (= {resume} (+ end 1)) (<= {resume} len))"
+    ));
+    let mut miss = vec![];
+    let next = split_term(&scan_advance, &mut miss)?;
+    miss.push(format!("(and (= {next} (+ end 1)) (<= {next} len))"));
+    let mut exhausted = vec![];
+    let first = split_term(&tail_start, &mut exhausted)?;
+    let last = split_term(&tail_end, &mut exhausted)?;
+    let Expr::Lit(literal) = finish_value else {
+        return Err(unsupported());
+    };
+    let syn::Lit::Bool(finished) = literal.lit else {
+        return Err(unsupported());
+    };
+    if !literal.attrs.is_empty() {
+        return Err(unsupported());
+    }
+    exhausted.push(format!(
+        "(and (= {first} start) (= {last} len) {})",
+        finished.value
+    ));
+    Ok(format!(
+        "(define-fun max_usize () Int 18446744073709551615)
+        (declare-const len Int)
+        (declare-const start Int)
+        (declare-const end Int)
+        (declare-const matched Bool)
+        (assert (and (<= 0 start) (<= start end) (<= end len) (<= len max_usize)))
+        (assert (or (and (< end len) (not (and true {})))
+                    (and (< end len) matched (not (and true {})))
+                    (and (< end len) (not matched) (not (and true {})))
+                    (and (= end len) (not (and true {})))))",
+        scan.join(" "),
+        hit.join(" "),
+        miss.join(" "),
+        exhausted.join(" ")
     ))
 }
 
@@ -777,6 +1271,54 @@ fn traversal_conditions(
     ))
 }
 
+fn zip_job(
+    signature: &Value,
+    source: &str,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+) -> Result<Option<Value>> {
+    let Some([a, b]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let (Some(a), Some(b)) = (a.as_str(), b.as_str()) else {
+        return Ok(None);
+    };
+    let Some([left, right]) = signature["parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    if left["type"] != format!("Iterator<{a}>")
+        || right["type"] != format!("IntoIterator<{b}>")
+        || signature["result"] != format!("Iterator<Pair<{a},{b}>>")
+    {
+        return Ok(None);
+    }
+    let (Some(left), Some(right)) = (left["name"].as_str(), right["name"].as_str()) else {
+        return Ok(None);
+    };
+    let [rule] = rules else {
+        return Ok(None);
+    };
+    if rule["kind"] != "ensures"
+        || rule["predicate"] != format!("pairs_in_order({left}, {right})")
+        || !rule["check_boundary"].is_null()
+    {
+        return Ok(None);
+    }
+    match zip_conditions(source, left, right) {
+        Ok(conditions) => {
+            let mut job = check.clone();
+            job["implementation_hash"] = json!(implementation);
+            job["rule_hash"] = rule["rule_hash"].clone();
+            job["predicate"] = rule["predicate"].clone();
+            job["conditions"] = json!(conditions);
+            Ok(Some(job))
+        }
+        Err(error) if error.code == "UnsupportedProfile" => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 /// Admit only the exact slice or exclusive iterator signature and a mutable
 /// callback. The contract follows actual observations in call order.
 pub(super) fn job(
@@ -805,6 +1347,41 @@ pub(super) fn job(
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
     }
+    if signature["type_parameters"]
+        .as_array()
+        .is_some_and(|parameters| parameters.len() == 2)
+        && boundaries.dependencies.get(implementation).is_none()
+        && catalog.is_some_and(|catalog| {
+            super::native::collection_operation_is_intrinsic(
+                super::native::ITERATOR_FROM_FN,
+                &package.manifest.language_version,
+                catalog,
+            ) && super::native::collection_operation_is_intrinsic(
+                super::native::ITERATOR_INTO_ITER,
+                &package.manifest.language_version,
+                catalog,
+            )
+        })
+    {
+        if let Some(source) = row["canonical_body"].as_str() {
+            return zip_job(&signature, source, implementation, check, rules);
+        }
+    }
+    if !boundaries.dependencies.contains_key(implementation)
+        && catalog.is_some_and(|catalog| {
+            super::native::collection_operation_is_intrinsic(
+                super::native::ITERATOR_FROM_FN,
+                &package.manifest.language_version,
+                catalog,
+            )
+        })
+    {
+        if let Some(source) = row["canonical_body"].as_str() {
+            if let Some(job) = super::filter_proof::job(&signature, source, implementation, check, rules)? {
+                return Ok(Some(job));
+            }
+        }
+    }
     let Some([element]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
         return Ok(None);
     };
@@ -824,6 +1401,8 @@ pub(super) fn job(
     enum Mode<'a> {
         Event,
         SharedCursor,
+        MutableCursor,
+        Split(&'a str),
         Iterator(&'a str),
         Slice(&'a str),
     }
@@ -835,6 +1414,21 @@ pub(super) fn job(
             && signature["result"] == format!("Iterator<Shared<{element}>>") =>
         {
             Mode::SharedCursor
+        }
+        [_] if input["type"] == format!("MutSequence<{element}>")
+            && signature["result"] == format!("Iterator<Exclusive<{element}>>") =>
+        {
+            Mode::MutableCursor
+        }
+        [_, callback]
+            if signature["result"] == format!("Iterator<Sequence<{element}>>")
+                && input["type"] == format!("Sequence<{element}>")
+                && callback["type"] == format!("CallableMut<Shared<{element}>,Bool>") =>
+        {
+            let Some(name) = callback["name"].as_str() else {
+                return Ok(None);
+            };
+            Mode::Split(name)
         }
         [_, callback] if signature["result"] == "Option<Usize>" => {
             let Some(name) = callback["name"].as_str() else {
@@ -855,6 +1449,8 @@ pub(super) fn job(
     let predicate = match mode {
         Mode::Event => format!("first_iterator_event({input_name})"),
         Mode::SharedCursor => format!("enumerates_slice({input_name})"),
+        Mode::MutableCursor => format!("enumerates_mut_slice({input_name})"),
+        Mode::Split(callback) => format!("splits_slice({input_name}, {callback})"),
         Mode::Iterator(callback) | Mode::Slice(callback) => {
             format!("first_observation({input_name}, {callback})")
         }
@@ -927,6 +1523,37 @@ pub(super) fn job(
                 }) =>
         {
             shared_cursor_conditions(source, input_name).map(|query| (query, None))
+        }
+        Mode::MutableCursor
+            if dependencies.is_none()
+                && catalog.is_some_and(|catalog| {
+                    let version = &package.manifest.language_version;
+                    [
+                        super::native::ITERATOR_FROM_FN,
+                        super::native::SLICE_SPLIT_FIRST_MUT,
+                        super::native::OPTION_TAKE,
+                    ]
+                    .into_iter()
+                    .all(|op| {
+                        super::native::collection_operation_is_intrinsic(op, version, catalog)
+                    })
+                }) =>
+        {
+            mutable_cursor_conditions(source, input_name).map(|query| (query, None))
+        }
+        Mode::Split(callback)
+            if dependencies.is_none()
+                && catalog.is_some_and(|catalog| {
+                    let version = &package.manifest.language_version;
+                    super::native::slice_len_is_intrinsic(version, catalog)
+                        && super::native::collection_operation_is_intrinsic(
+                            super::native::ITERATOR_FROM_FN,
+                            version,
+                            catalog,
+                        )
+                }) =>
+        {
+            split_conditions(source, input_name, callback).map(|query| (query, None))
         }
         _ => return Ok(None),
     };

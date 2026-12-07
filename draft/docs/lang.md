@@ -340,12 +340,51 @@ The `enumerates_slice(value)` postcondition checks this counted cursor.
 It establishes a zero starting index, one sequential element per successful
 step, and repeated `None` with no state change after exhaustion.
 
-A package-owned mutable iterator could store its exclusive remaining slice
-and transfer the tail to the next iterator state on every step. Such a
-cursor needs an element parameter and a borrow lifetime shared by its tail
-and each yielded element. An in-place step also needs a way to move the
-exclusive remainder out of the cursor and replace it. A yielded reference
-must remain valid across subsequent steps on the smaller remainder.
+A generic function with one `MutSequence<T>` argument can return
+`Iterator<Exclusive<T>>`. The argument exclusively borrows the slice
+of an array, slice, or vector for the lifetime of the cursor and yielded
+elements. The elements yielded at distinct indices can be live together.
+`option::take(&mut slot)` moves the previous option value out and leaves
+`None` in the same slot. A mutable pull cursor can use that operation
+to transfer its retained suffix to `slice::split_first_mut`, store the
+new suffix, and return the exclusive element reference. The
+`enumerates_mut_slice(value)` postcondition checks this source fragment
+for ordered yields, separation of the remaining suffix from earlier
+outputs, and exhaustion.
+
+A parameter of type `Iterator<T>` consumes an iterator as a value.
+`IntoIterator<T>` consumes any iterable with elements of type `T`.
+`iterator::into_iter(value)` converts it to its owning iterator, with
+resolution priority for an explicit `iterator.into_iter` binding.
+An ordinary generic function can return `Iterator<Pair<T,U>>`. A pull
+closure may capture iterators passed by value, including iterators that
+borrow their input. The output retains those input borrows.
+`pairs_in_order(left, right)` checks that the provider converts the right
+input once during construction. Each pull then advances the left iterator
+first and advances the right one only when the left yields. It returns a
+pair in left-to-right order when both steps yield. A pull that encounters
+`None` returns `None`. A later pull still observes the original inputs.
+
+For a shared sequence and a mutable Boolean predicate over its elements,
+a generic function can return `Iterator<Sequence<T>>`. Each yielded
+segment borrows the original sequence. The iterator retains the predicate
+and shares the caller's borrow lifetime for the input and captured values.
+The `splits_slice(value, predicate)` postcondition checks a lazy splitting
+cursor. A step calls the predicate once per scanned element, in input
+order, through the first separator it observes. The checked trace
+records the actual outcomes of normally returning calls. It yields the preceding
+segment, leaving out the separator. Exhaustion produces the final
+segment exactly once, including an empty segment when the input ends
+with a separator or starts empty. Leading and consecutive separators
+likewise produce empty segments.
+
+A generic function with an owned `Iterator<T>` and a
+`CallableMut<Shared<T>,Bool>` can return an `Iterator<T>` that retains
+both values. The `filters_in_order(value, predicate)` postcondition
+checks that the closure advances in input order, calls the predicate
+once on each candidate, and yields the first accepted item. A pull
+returns `None` if its input stops before any acceptance. The next pull
+can resume from the retained input position.
 
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
@@ -360,9 +399,7 @@ the operation requires it. A mutating operation such as
 
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
-| Array, slice, or vector | `len` measures the element count. `iter_mut` visits elements in order by mutable reference. Use `stdlib::iter` for shared references. `to_vec` copies the elements into an owned vector. |
-| Byte slice | `split` yields slices between bytes matching a predicate. Leading, trailing, and adjacent delimiters yield empty slices. |
-| Iterator | `zip` pairs elements until either iterator ends. `filter` yields matching elements. `next` advances by one element or returns `None`. `position` advances through the first match and returns its relative index, or `None`. |
+| Array, slice, or vector | `len` measures the element count. `to_vec` copies the elements into an owned vector. |
 | Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |

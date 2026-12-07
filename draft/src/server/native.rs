@@ -286,13 +286,18 @@ pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catal
 }
 
 pub(super) const ITERATOR_FROM_FN: &str = "iterator::from_fn";
+pub(super) const SLICE_SPLIT_FIRST_MUT: &str = "slice::split_first_mut";
+pub(super) const OPTION_TAKE: &str = "option::take";
+pub(super) const ITERATOR_INTO_ITER: &str = "iterator::into_iter";
 
 fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
         SLICE_LEN => Some(("len", 1)),
         "slice::split_at_mut" => Some(("split_at_mut_checked", 2)),
-        "slice::split_first_mut" => Some(("split_first_mut", 1)),
+        SLICE_SPLIT_FIRST_MUT => Some(("split_first_mut", 1)),
+        OPTION_TAKE => Some(("take", 1)),
         ITERATOR_FROM_FN => Some(("from_fn", 1)),
+        ITERATOR_INTO_ITER => Some(("into_iter", 1)),
         _ => None,
     }
 }
@@ -2037,6 +2042,12 @@ impl VisitMut for Lower<'_> {
             } else if name == ITERATOR_FROM_FN {
                 let pull = &call.args[0];
                 *expr = parse_quote!(core::iter::from_fn(#pull));
+            } else if name == OPTION_TAKE {
+                let slot = &call.args[0];
+                *expr = parse_quote!(core::option::Option::take(#slot));
+            } else if name == ITERATOR_INTO_ITER {
+                let value = &call.args[0];
+                *expr = parse_quote!(core::iter::IntoIterator::into_iter(#value));
             } else {
                 let method = format_ident!("{method}");
                 let args = &call.args;
@@ -2342,6 +2353,7 @@ fn mutable_callable_type(kind: &str) -> bool {
 #[derive(Clone, Copy)]
 enum ArgumentBorrow {
     Slice,
+    MutableSlice,
     Exclusive,
     Shared,
 }
@@ -2352,6 +2364,8 @@ fn borrowed_parameters(signature: &Value) -> BTreeMap<usize, ArgumentBorrow> {
             let kind = parameter["type"].as_str()?;
             let borrow = if kind.starts_with("Sequence<") {
                 ArgumentBorrow::Slice
+            } else if kind.starts_with("MutSequence<") {
+                ArgumentBorrow::MutableSlice
             } else if kind.starts_with("MutIterator<") {
                 ArgumentBorrow::Exclusive
             } else if kind.starts_with("FixedInteger<") {
@@ -2370,6 +2384,7 @@ fn adapt_arguments<'a>(
 ) -> impl Iterator<Item = TokenStream> + 'a {
     arguments.enumerate().map(|(index, argument)| match borrowed_arguments.get(&index) {
         Some(ArgumentBorrow::Slice) => quote!(&(#argument)[..]),
+        Some(ArgumentBorrow::MutableSlice) => quote!(&mut (#argument)[..]),
         Some(ArgumentBorrow::Exclusive) => quote!(&mut (#argument)),
         Some(ArgumentBorrow::Shared) => quote!(&(#argument)),
         None => quote!(#argument),
@@ -2444,7 +2459,15 @@ fn generic_library_type(
     match (segment.ident.to_string().as_str(), args.as_slice()) {
         ("Option", [value]) => Ok(parse_quote!(Option<#value>)),
         ("Result", [value, error]) => Ok(parse_quote!(Result<#value, #error>)),
+        ("Pair", [left, right]) if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
+            Ok(parse_quote!((#left, #right)))
+        }
         ("Sequence", [element]) if parameter => Ok(parse_quote!(&[#element])),
+        ("MutSequence", [element])
+            if parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
+        {
+            Ok(parse_quote!(&mut [#element]))
+        }
         ("MutIterator", [element]) if parameter => {
             Ok(parse_quote!(&mut impl core::iter::Iterator<Item = #element>))
         }
@@ -2458,8 +2481,17 @@ fn generic_library_type(
     }
 }
 
-fn shared_iterator_item(kind: &Value) -> Option<&str> {
-    kind.as_str()?.strip_prefix("Iterator<Shared<")?.strip_suffix(">>")
+fn borrowed_iterator_item(kind: &Value) -> Option<(&str, bool)> {
+    let kind = kind.as_str()?.strip_suffix(">>")?;
+    if let Some(item) = kind.strip_prefix("Iterator<Shared<") {
+        Some((item, false))
+    } else {
+        kind.strip_prefix("Iterator<Exclusive<").map(|item| (item, true))
+    }
+}
+
+fn slice_iterator_item(kind: &Value) -> Option<&str> {
+    kind.as_str()?.strip_prefix("Iterator<Sequence<")?.strip_suffix(">>")
 }
 
 fn signature_rust_type(
@@ -2469,13 +2501,31 @@ fn signature_rust_type(
         return library_type(version, kind, parameter);
     }
     if !parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-        if let Some(item) = shared_iterator_item(kind) {
+        if let Some(item) = slice_iterator_item(kind) {
+            let item = variables.iter().find(|variable| *variable == item)
+                .ok_or_else(|| validation("a slice iterator requires a bound element type"))?;
+            return Ok(parse_quote!(impl core::iter::Iterator<Item = &'slice [#item]> + 'slice));
+        }
+        if let Some((item, exclusive)) = borrowed_iterator_item(kind) {
             let item = variables.iter().find(|variable| *variable == item)
                 .ok_or_else(|| validation("a borrowed iterator requires a bound element type"))?;
-            return Ok(parse_quote!(impl core::iter::Iterator<Item = &#item> + '_));
+            let mutable = exclusive.then(|| quote!(mut));
+            return Ok(parse_quote!(impl core::iter::Iterator<Item = &#mutable #item> + '_));
         }
     }
     let spelling = kind.as_str().ok_or_else(|| invalid("expected native generic signature type"))?;
+    if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        if let Some(item) = spelling.strip_prefix("IntoIterator<").filter(|_| parameter)
+            .and_then(|kind| kind.strip_suffix('>'))
+        {
+            let item = generic_library_type(version, &syn::parse_str(item).map_err(validation)?, variables, false)?;
+            return Ok(parse_quote!(impl core::iter::IntoIterator<Item = #item>));
+        }
+        if let Some(item) = spelling.strip_prefix("Iterator<").and_then(|kind| kind.strip_suffix('>')) {
+            let item = generic_library_type(version, &syn::parse_str(item).map_err(validation)?, variables, false)?;
+            return Ok(parse_quote!(impl core::iter::Iterator<Item = #item>));
+        }
+    }
     let parsed = syn::parse_str(spelling).map_err(validation)?;
     generic_library_type(version, &parsed, variables, parameter)
         .or_else(|_| library_type(version, kind, parameter))
@@ -2503,10 +2553,22 @@ pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Re
         signature_rust_type(version, &parameter["type"], true, &variables)?;
     }
     signature_rust_type(version, &signature["result"], false, &variables)?;
-    if let Some(element) = shared_iterator_item(&signature["result"]) {
+    if let Some((element, exclusive)) = borrowed_iterator_item(&signature["result"]) {
         let parameters = signature["parameters"].as_array().expect("typed generic signature");
-        if !matches!(parameters.as_slice(), [value] if value["type"] == format!("Sequence<{element}>")) {
-            return Err(validation("a borrowed iterator result requires one Sequence parameter with the same element type"));
+        let sequence = if exclusive { "MutSequence" } else { "Sequence" };
+        if !matches!(parameters.as_slice(), [value] if value["type"] == format!("{sequence}<{element}>")) {
+            return Err(validation(format!(
+                "a borrowed iterator result requires one {sequence} parameter with the same element type",
+            )));
+        }
+    }
+    if let Some(element) = slice_iterator_item(&signature["result"]) {
+        let parameters = signature["parameters"].as_array().expect("typed generic signature");
+        if !matches!(parameters.as_slice(), [value, predicate]
+            if value["type"] == format!("Sequence<{element}>")
+                && predicate["type"] == format!("CallableMut<Shared<{element}>,Bool>"))
+        {
+            return Err(validation("a slice iterator result requires a matching Sequence and a mutable Boolean predicate"));
         }
     }
     Ok(())
@@ -2934,7 +2996,11 @@ pub(super) fn lower(
             parameter["type"] == "MovableFiberCancelRequestRef");
         let receiver = native_record::receiver_binding(package, row)?;
         let variables = generic_variables(&signature)?;
-        let generics = if let Some(variable) = generic_arithmetic(package, row, &signature) {
+        let slice_item = slice_iterator_item(&signature["result"])
+            .and_then(|item| variables.iter().find(|variable| *variable == item));
+        let generics = if slice_item.is_some() {
+            Some(quote!(<'slice, #(#variables),*>))
+        } else if let Some(variable) = generic_arithmetic(package, row, &signature) {
             checked_arithmetic = true;
             let name = format_ident!("{variable}");
             Some(quote!(<#name: LlmlangChecked<Integer = #name> + Copy>))
@@ -2947,8 +3013,13 @@ pub(super) fn lower(
         requirements.requires_std |= requirements.managed_regions;
         let parameters = parameters
             .iter()
-            .map(|parameter| {
-                let kind = signature_rust_type(version, &parameter["type"], true, &variables)?;
+            .enumerate()
+            .map(|(index, parameter)| {
+                let kind = match (slice_item, index) {
+                    (Some(item), 0) => parse_quote!(&'slice [#item]),
+                    (Some(item), 1) => parse_quote!(impl FnMut(&#item) -> bool + 'slice),
+                    _ => signature_rust_type(version, &parameter["type"], true, &variables)?,
+                };
                 let name = parameter["name"].as_str().unwrap_or("");
                 if name == "self" {
                     if let Some((binding, mode)) = &receiver {

@@ -14,6 +14,7 @@ mod concurrency_execution;
 mod concurrency_verification;
 mod f80_literal;
 mod float_verification;
+mod filter_proof;
 mod floating_body;
 mod floating_native;
 mod floating_predicate;

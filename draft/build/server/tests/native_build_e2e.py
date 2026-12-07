@@ -16,10 +16,13 @@ import json
 
 from mcp_e2e import apply_request, local, read_object, scope, server
 from mcp_upgrade_e2e import snapshot_id
+from owned_iterator_filter import check_filter
+from owned_iterator_zip import check_zip
 from libc_fixtures import export, publish_package
 from stdlib_io_packages import (
     ITER_BODY, NEXT_BODY, POSITION_BODY, POSITION_ITER_BODY,
-    iter_declarations, next_declarations, position_declarations,
+    ITER_MUT_BODY, iter_declarations, iter_mut_declarations, next_declarations, position_declarations, zip_declarations,
+    SPLIT_BODY, split_declarations, filter_declarations,
 )
 import run_timing
 from atomic_target import check_atomics
@@ -219,7 +222,7 @@ STDLIB_SOURCE_EXPORTS = {
     "stdlib.position", "stdlib.position_iter",
     "stdlib.checked_add", "stdlib.checked_sub", "stdlib.checked_mul", "stdlib.next",
     "stdlib.unsigned_abs",
-    "stdlib.iter",
+    "stdlib.iter", "stdlib.iter_mut", "stdlib.zip", "stdlib.split", "stdlib.filter",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -236,6 +239,112 @@ def check_library_cases(artifact, body, directory, name):
     )
     assert execute(program) == (0, b"")
 
+
+
+def check_slice_split(client):
+    def author(version, source):
+        workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": version, "expected_version": None},
+            *next_declarations(),
+            *split_declarations(source),
+        ]
+        return scope(client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], version, operations,
+        )))
+
+    def split_checks(report):
+        return [check for check in report["sequence_checks"]
+                if check["predicate"] == "splits_slice(value, predicate)"]
+
+    accepted = author("split-segments", SPLIT_BODY)
+    report = client.call("verify_workspace", accepted)["report"]
+    assert report["ok"] and report["report"]["status"] == "VERIFIED", report
+    checks = split_checks(report["report"])
+    assert {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}, checks
+    assert all(check["status"] == "VERIFIED" and "primitive_assumptions" not in check for check in checks), checks
+    stdlib = client.call("commit_workspace", accepted)
+
+    for name, incorrect in (
+        ("wrong-element", SPLIT_BODY.replace("predicate(&value[end])", "predicate(&value[end + 1])")),
+        ("skip-scan", SPLIT_BODY.replace("end = end + 1", "end = end + 2")),
+        ("wrong-tail", SPLIT_BODY.replace("value[start..length]", "value[start + 1..length]")),
+        ("repeat-tail", SPLIT_BODY.replace("done = true", "done = false")),
+    ):
+        result = client.call("commit_workspace", author(f"split-{name}", incorrect), succeeds=False)
+        assert result["code"] == "VerificationFailed", result
+        checks = split_checks(result["verification"]["report"]["report"])
+        assert checks and all(check["status"] == "UNKNOWN" and
+                              check["reason"] == "a verification condition has a countermodel" for check in checks), checks
+
+    program = publish_package(client.call, "slicesplicetest", {"stdlib": stdlib}, export(
+        "slicesplicetest.main", "() -> ExitStatus", """{
+    let input = [0u8, 1, 0, 0, 2, 0];
+    let mut trace: U64 = 0;
+    {
+        let mut pieces = stdlib::split(input, |&item| {
+            trace = trace * 10 + item as U64 + 1;
+            item == 0
+        });
+        if stdlib::next(pieces) != Some(&[][..]) { return 1; }
+        if stdlib::next(pieces) != Some(&[1u8][..]) { return 2; }
+        if stdlib::next(pieces) != Some(&[][..]) { return 3; }
+        if stdlib::next(pieces) != Some(&[2u8][..]) { return 4; }
+        if stdlib::next(pieces) != Some(&[][..]) { return 5; }
+        if stdlib::next(pieces) != None || stdlib::next(pieces) != None { return 6; }
+    }
+    if trace != 121131 { return 7; }
+
+    let mut calls: U64 = 0;
+    {
+        let mut pieces = stdlib::split(input, |&item| {
+            calls = calls + 1;
+            item == 0
+        });
+        if stdlib::next(pieces) != Some(&[][..]) { return 8; }
+    }
+    if calls != 1 { return 9; }
+
+    let samples = [7u16, 8, 9];
+    {
+        let mut pieces = stdlib::split(samples, |_| {
+            calls = calls + 1;
+            calls == 3
+        });
+        if stdlib::next(pieces) != Some(&[7u16][..]) { return 10; }
+        if stdlib::next(pieces) != Some(&[9u16][..]) { return 11; }
+        if stdlib::next(pieces) != None { return 12; }
+    }
+    if calls != 4 { return 13; }
+
+    {
+        let mut empty = stdlib::split(&samples[..0], |_| { calls = calls + 1; false });
+        if stdlib::next(empty) != Some(&[][..]) || stdlib::next(empty) != None { return 14; }
+    }
+    if calls != 4 { return 15; }
+    let mut whole = stdlib::split(samples, |_| false);
+    if stdlib::next(whole) == Some(&samples[..]) && stdlib::next(whole) == None { 0 } else { 16 }
+}""",
+    ))
+    executable = client.call("build_package", {
+        "snapshot_id": program["snapshot_id"], "target": "linux-x86_64",
+    })
+    assert execute(executable["artifact"]) == (0, b"")
+
+    escaping = publish_package(client.call, "escapingsplitpredicate", {"stdlib": stdlib}, export(
+        "escapingsplitpredicate.main", "() -> ExitStatus", """{
+    let values = [1u8];
+    let mut pieces = {
+        let mut calls = 0u8;
+        stdlib::split(values, |_| { calls = calls + 1; false })
+    };
+    if stdlib::next(pieces) == Some(&values[..]) { 0 } else { 1 }
+}""",
+    ))
+    result = client.call("build_package", {
+        "snapshot_id": escaping["snapshot_id"], "target": "linux-x86_64",
+    }, succeeds=False)
+    assert result["code"] == "BuildFailed" and "E0597" in result["message"], result
 
 
 def check_shared_slice_cursor(client):
@@ -305,6 +414,106 @@ def check_shared_slice_cursor(client):
     if stdlib::next(escaped) == Some(&1u8) { 0 } else { 1 }
 }""", succeeds=False)
     assert escaping["code"] == "BuildFailed" and "E0597" in escaping["message"], escaping
+
+
+def check_mutable_cursor(client):
+    def author(version, body):
+        workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": version, "expected_version": None},
+            *iter_mut_declarations(body),
+            *next_declarations(),
+        ]
+        return scope(client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], version, operations,
+        )))
+
+    correct = author("mutable-cursor-checked", ITER_MUT_BODY)
+    report = client.call("verify_workspace", correct)["report"]
+    assert report["ok"] and report["report"]["status"] == "VERIFIED", report
+    checks = [
+        check for check in report["report"]["sequence_checks"]
+        if check["predicate"] == "enumerates_mut_slice(value)"
+    ]
+    assert {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}, checks
+    assert all(check["status"] == "VERIFIED" and "primitive_assumptions" not in check for check in checks), checks
+    stdlib = client.call("commit_workspace", correct)
+
+    for name, body in (
+        ("lost-tail", ITER_MUT_BODY.replace("remaining = Some(tail);", "remaining = None;")),
+        ("lost-item", ITER_MUT_BODY.replace("Some(item)", "None")),
+    ):
+        edited = author(f"mutable-cursor-{name}", body)
+        rejected = client.call("commit_workspace", edited, succeeds=False)
+        assert rejected["code"] == "VerificationFailed", rejected
+        report = rejected["verification"]["report"]["report"]
+        assert report["status"] == "UNKNOWN" and any(
+            check["predicate"] == "enumerates_mut_slice(value)"
+            and check.get("reason") == "a verification condition has a countermodel"
+            for check in report["sequence_checks"]
+        ), report
+
+    def build(name, body, *, succeeds=True):
+        package = publish_package(client.call, name, {"stdlib": stdlib}, export(
+            f"{name}.main", "() -> ExitStatus", body,
+        ))
+        return client.call("build_package", {
+            "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
+        }, succeeds=succeeds)
+
+    program = build("mutableslicecursor", """{
+    let mut bytes = [0u8, 0u8, 0u8];
+    {
+        let mut cursor = stdlib::iter_mut(bytes);
+        let Some(first) = stdlib::next(cursor) else { return 1; };
+        let Some(second) = stdlib::next(cursor) else { return 2; };
+        *second = 2;
+        *first = 1;
+        let Some(third) = stdlib::next(cursor) else { return 3; };
+        *third = 3;
+        if stdlib::next(cursor) != None || stdlib::next(cursor) != None { return 4; }
+    }
+    {
+        let mut empty = stdlib::iter_mut(&mut bytes[..0]);
+        if stdlib::next(empty) != None { return 5; }
+    }
+    if bytes == [1u8, 2u8, 3u8] { 0 } else { 6 }
+}""")
+    assert execute(program["artifact"]) == (0, b"")
+
+    overlapping = build("overlappingcursor", """{
+    let mut bytes = [0u8, 0u8];
+    let mut cursor = stdlib::iter_mut(bytes);
+    let Some(first) = stdlib::next(cursor) else { return 1; };
+    let other = &mut bytes[0];
+    *first = 1;
+    *other = 2;
+    0
+}""", succeeds=False)
+    assert overlapping["code"] == "BuildFailed" and "E0499" in overlapping["message"], overlapping
+
+    escaping = build("escapingmutableslicecursor", """{
+    let mut cursor = {
+        let mut source = [1u8, 2u8];
+        stdlib::iter_mut(source)
+    };
+    let Some(item) = stdlib::next(cursor) else { return 1; };
+    *item = 3;
+    0
+}""", succeeds=False)
+    assert escaping["code"] == "BuildFailed" and "E0597" in escaping["message"], escaping
+
+    escaped_item = build("escapingmutableitem", """{
+    let item = {
+        let mut source = [1u8];
+        let mut cursor = stdlib::iter_mut(source);
+        let Some(item) = stdlib::next(cursor) else { return 1; };
+        item
+    };
+    *item = 3;
+    0
+}""", succeeds=False)
+    assert escaped_item["code"] == "BuildFailed" and "E0597" in escaped_item["message"], escaped_item
 
 
 def check_disjoint_slice_borrows(client):
@@ -433,7 +642,7 @@ def check_next(client, builtin, stdlib):
     if stdlib::next(values) != None || stdlib::next(values) != None { return 3; }
     let mut mutable = [0u8, 0u8];
     {
-        let mut elements = builtin::iter_mut(mutable);
+        let mut elements = stdlib::iter_mut(mutable);
         let first = match stdlib::next(elements) { Some(item) => item, None => return 4 };
         let second = match stdlib::next(elements) { Some(item) => item, None => return 5 };
         *first = 4;
@@ -444,11 +653,11 @@ def check_next(client, builtin, stdlib):
     let right = [0u8];
     let mut trace = 0u32;
     {
-        let filtered = builtin::filter(stdlib::iter(left), |&&byte| {
+        let filtered = stdlib::filter(stdlib::iter(left), |&&byte| {
             trace = trace * 10 + byte as U32;
             true
         });
-        let mut zipped = builtin::zip(filtered, stdlib::iter(right));
+        let mut zipped = stdlib::zip(filtered, stdlib::iter(right));
         if stdlib::next(zipped) != Some((&1u8, &0u8)) { return 7; }
         if stdlib::next(zipped) != None { return 8; }
     }
@@ -477,6 +686,8 @@ def check_position(client, builtin_version):
                "expected_version": None} for name, pin in dependencies.items()),
             *iter_declarations(),
             *position_declarations(body, iterator_body),
+            *zip_declarations(),
+            *filter_declarations(),
         ]
         return scope(client.call("apply_change_set", apply_request(
             workspace["workspace_id"], 0, version, operations,
@@ -561,11 +772,11 @@ def check_position(client, builtin_version):
     let mut left_trace = 0u32;
     let mut predicate_calls = 0u32;
     {
-        let filtered = builtin::filter(stdlib::iter(left), |&&byte| {
+        let filtered = stdlib::filter(stdlib::iter(left), |&&byte| {
             left_trace = left_trace * 10 + byte as U32;
             true
         });
-        let mut zipped = builtin::zip(filtered, stdlib::iter(right));
+        let mut zipped = stdlib::zip(filtered, stdlib::iter(right));
         let end = stdlib::position_iter(zipped, |_| { predicate_calls = predicate_calls + 1; false });
         if end != None { return 8; }
         let end_again = stdlib::position_iter(zipped, |_| { predicate_calls = 0; true });
@@ -1138,7 +1349,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10", "0.9.11", "0.9.12", "0.9.13", "0.9.14"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10", "0.9.11", "0.9.12", "0.9.13", "0.9.14", "0.9.15"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -1171,7 +1382,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-15", imported
+    assert imported["version"] == "v6.12-16", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
@@ -1850,7 +2061,11 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 run_timing.scenario(check_builtin, artifact, build["exports"], directory)
                 run_timing.scenario(check_position, client, imported["version"])
                 run_timing.scenario(check_disjoint_slice_borrows, client)
+                run_timing.scenario(check_mutable_cursor, client)
                 run_timing.scenario(check_shared_slice_cursor, client)
+                run_timing.scenario(check_zip, client)
+                run_timing.scenario(check_filter, client, executable, Path(directory, "filter"))
+                run_timing.scenario(check_slice_split, client)
                 builtin_symbols = build["exports"]
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
@@ -1863,7 +2078,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 71 and len(source_exports) == 20, (
+                assert len(declared) == 67 and len(source_exports) == 16, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -2004,10 +2219,12 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
             elif package == calculator:
+                assert "stdlib.iter_mut" in stdlib_calls
                 assert {"stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stderr", "stdlib.next"} <= stdlib_calls
                 assert len(local_calls) == 4
                 run_timing.scenario(check_calculator, artifact)
             elif package == balance_transfer:
+                assert "stdlib.iter_mut" in stdlib_calls
                 assert {"stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.and_then",
                         "stdlib.io.stderr"} <= stdlib_calls
                 assert len(local_calls) == 3 and main["implHash"] not in local_calls

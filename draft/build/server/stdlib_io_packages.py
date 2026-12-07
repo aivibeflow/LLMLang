@@ -9,10 +9,10 @@ from mcp_client import connect_http
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.14"
+VERSION = "0.9.15"
 DEPENDENCIES = {
-    "builtin": "0.4.8",
-    "syscalls": "v6.12-15",
+    "builtin": "0.4.9",
+    "syscalls": "v6.12-16",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
@@ -69,6 +69,124 @@ def iter_declarations(body=ITER_BODY):
          "canonical_body": body, "provided_contract": contract},
         {"op": "put_interface", "id": "cursor_api", "name": "stdlib.iter", "public_contract": contract},
         {"op": "bind", "interface": {"local": "cursor_api"}, "implementation": {"local": "cursor"},
+         "expected_implementation": None},
+    ]
+
+
+ITER_MUT_BODY = """{
+    let mut remaining = Some(value);
+    iterator::from_fn(move || {
+        let Some(rest) = option::take(&mut remaining) else { return None; };
+        let Some((item, tail)) = slice::split_first_mut(rest) else { return None; };
+        remaining = Some(tail);
+        Some(item)
+    })
+}"""
+
+
+def iter_mut_declarations(body=ITER_MUT_BODY):
+    contract = {"local": "mut_cursor_contract"}
+    return [
+        {"op": "put_contract", "id": "mut_cursor_contract", "rules": [
+            {"kind": "ensures", "predicate": "enumerates_mut_slice(value)"},
+        ]},
+        {"op": "put_function", "id": "mut_cursor",
+         "signature": "<T>(value: MutSequence<T>) -> Iterator<Exclusive<T>>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "mut_cursor_api", "name": "stdlib.iter_mut",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "mut_cursor_api"},
+         "implementation": {"local": "mut_cursor"}, "expected_implementation": None},
+    ]
+
+
+ZIP_BODY = """{
+    let mut left = left;
+    let mut right = iterator::into_iter(right);
+    iterator::from_fn(move || {
+        for a in &mut left {
+            for b in &mut right { return Some((a, b)); }
+            return None;
+        }
+        None
+    })
+}"""
+
+
+SPLIT_BODY = """{
+    let length = slice::len(value);
+    let mut start: Usize = 0;
+    let mut done = false;
+    iterator::from_fn(move || {
+        if done { return None; }
+        let mut end: Usize = start;
+        while end < length {
+            if predicate(&value[end]) {
+                let segment = &value[start..end];
+                start = end + 1;
+                return Some(segment);
+            }
+            end = end + 1;
+        }
+        done = true;
+        Some(&value[start..length])
+    })
+}"""
+
+
+def zip_declarations(body=ZIP_BODY):
+    contract = {"local": "zip_contract"}
+    return [
+        {"op": "put_contract", "id": "zip_contract", "rules": [
+            {"kind": "ensures", "predicate": "pairs_in_order(left, right)"},
+        ]},
+        {"op": "put_function", "id": "zip",
+         "signature": "<T, U>(left: Iterator<T>, right: IntoIterator<U>) -> Iterator<Pair<T,U>>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "zip_api", "name": "stdlib.zip", "public_contract": contract},
+        {"op": "bind", "interface": {"local": "zip_api"}, "implementation": {"local": "zip"},
+         "expected_implementation": None},
+    ]
+
+
+FILTER_BODY = """{
+    let mut value = value;
+    let mut predicate = predicate;
+    iterator::from_fn(move || {
+        for item in &mut value {
+            if predicate(&item) { return Some(item); }
+        }
+        None
+    })
+}"""
+
+
+def filter_declarations(body=FILTER_BODY):
+    contract = {"local": "filter_contract"}
+    return [
+        {"op": "put_contract", "id": "filter_contract", "rules": [
+            {"kind": "ensures", "predicate": "filters_in_order(value, predicate)"},
+        ]},
+        {"op": "put_function", "id": "filter",
+         "signature": "<T>(value: Iterator<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<T>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "filter_api", "name": "stdlib.filter", "public_contract": contract},
+        {"op": "bind", "interface": {"local": "filter_api"}, "implementation": {"local": "filter"},
+         "expected_implementation": None},
+    ]
+
+
+def split_declarations(body=SPLIT_BODY):
+    contract = {"local": "split_contract"}
+    return [
+        {"op": "put_contract", "id": "split_contract", "rules": [
+            {"kind": "ensures", "predicate": "splits_slice(value, predicate)"},
+        ]},
+        {"op": "put_function", "id": "split", "signature":
+         "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<Sequence<T>>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "split_api", "name": "stdlib.split", "public_contract": contract},
+        {"op": "bind", "interface": {"local": "split_api"}, "implementation": {"local": "split"},
          "expected_implementation": None},
     ]
 
@@ -426,6 +544,10 @@ def operations():
         *value_declarations(),
         *position_declarations(),
         *iter_declarations(),
+        *iter_mut_declarations(),
+        *zip_declarations(),
+        *filter_declarations(),
+        *split_declarations(),
         *next_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),

@@ -1154,6 +1154,25 @@ the callable once, including steps after `None`. An explicit
 against its input slice. The verifier establishes its initial state and
 shows that each pull returns the current element and advances one index,
 or returns `None` with an exhausted cursor.
+A generic function with one `Sequence<T>` and one
+`CallableMut<Shared<T>,Bool>` parameter may also return
+`Iterator<Sequence<T>>`. The resulting subviews borrow the input, and the
+captured callback must remain valid while the iterator uses it.
+`splits_slice(value, predicate)` describes an ordered, lazy split that
+scans each observed element once. A positive predicate result ends a
+segment and consumes the separator. The cursor yields the final segment
+once, even when it is empty, then returns `None` on all later steps.
+
+An `Iterator<T>` parameter takes ownership of an iterator. An
+`IntoIterator<T>` parameter takes ownership of an iterable and
+`iterator::into_iter` converts it to its iterator unless a package
+binding wins resolution. A returned iterator can yield `Pair<T,U>` and
+capture iterators received by value. Any borrows in those inputs remain
+live in the returned iterator. The `pairs_in_order(left, right)`
+postcondition checks one construction-time conversion of the right
+input, and per-pull observation of the left input before the right.
+The right advances only after a left yield. A pull returns the ordered
+pair when both yield and returns `None` when either step returns `None`.
 
 The `first_observation(value, predicate)` postcondition for a counted slice
 traversal describes the actual callback trace. `Some(i)` requires ordered,
@@ -1169,11 +1188,23 @@ disjoint mutable subviews in an option, returning `None` outside
 `0..=len`. `slice::split_first_mut(view)` returns the first element's
 mutable reference and the remaining mutable slice in an option, returning
 `None` on an empty slice. Results borrow from the input view and can
-coexist because the ranges are disjoint. A proof using the older resolved `builtin::len`
+coexist because the ranges are disjoint.
+
+A proof using the older resolved `builtin::len`
 wrapper records the exact primitive assumption.
 For `MutIterator<T>`, the same postcondition observes `next` events,
 including the terminal event that yields no item. It allows resumed
 iteration after that event and preserves the checked index increment.
+
+`MutSequence<T>` exclusively borrows the caller's array, slice, or
+vector as a mutable slice. With this sole input, an ordinary generic
+function can return `Iterator<Exclusive<T>>`. Its cursor and outputs
+borrow from that input. `option::take(&mut slot)` moves the old option
+out of its exclusive slot and leaves `None`. For a mutable slice pull
+body, the `enumerates_mut_slice(value)` verifier composes this move with
+`slice::split_first_mut`. It checks that each successful step returns
+the head element, retains the disjoint suffix, and cannot overlap an
+earlier output. The cursor returns `None` when its suffix is empty.
 
 The `first_iterator_event(value)` postcondition for `MutIterator<T>`
 and `Option<T>` requires exactly one advance of the borrowed iterator.

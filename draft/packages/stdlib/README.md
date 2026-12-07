@@ -49,14 +49,14 @@ verified contract gives `Some(result)` for a representable result and
 `stdlib::unsigned_abs(value)` returns the unsigned magnitude of any `I64`.
 The verified `U64` result includes the magnitude of the minimum `I64`.
 
-Version `0.9.14` includes the synchronous file and standard-stream backend for hosted
+Version `0.9.15` includes the synchronous file and standard-stream backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the
 [syscalls](../syscalls/README.md) package, and translates raw results to the
 portable types.
-[builtin 0.4.8](../builtin/README.md) ·
-[syscalls v6.12-15](../syscalls/README.md)
+[builtin 0.4.9](../builtin/README.md) ·
+[syscalls v6.12-16](../syscalls/README.md)
 
 ## Sequence traversal
 
@@ -64,6 +64,24 @@ portable types.
 shared references in order. It replaces `builtin::iter`. The
 `enumerates_slice` contract verifies the cursor's initial state,
 its exact element and advance at each step, and stable exhaustion.
+
+`stdlib::iter_mut(values)` exclusively borrows a mutable sequence and
+yields its elements in order. Each step transfers the remaining suffix
+to the cursor and returns an exclusive borrow of the head. References
+to different yielded elements can be live together. Use this function
+when migrating calls to `builtin::iter_mut`.
+
+`stdlib::split(values, predicate)` yields the segments between matching
+elements, excluding those separators. Leading, trailing, and consecutive
+separators produce empty segments. It calls the predicate lazily in input
+order and replaces `builtin::split`.
+
+`stdlib::zip(left, right)` yields pairs in order and stops each pull when
+either input returns `None`. It only pulls the right input after the left
+input yields a value. `stdlib::filter(values, predicate)` calls its predicate
+on each candidate in input order and yields only the matching items.
+Both wrappers preserve the behavior of inputs that can yield again after
+returning `None`.
 
 ## Sequence search
 
@@ -88,3 +106,17 @@ The [source publisher](../../build/server/stdlib_io_packages.py) authors
 the package through MCP. Publication metadata records the actual verification
 run, so two publications can have different snapshot identifiers. Superseded
 historical snapshots remain recoverable from Git history.
+
+### Iterator filtering
+
+`stdlib::filter(value, predicate)` owns its input iterator and predicate.
+Creating it performs no pulls. Each pull gives the predicate a shared
+reference to each item it encounters, in source order, and yields the
+first item accepted by the predicate. The pull stops at the first
+`None` from the source. A later pull can observe an item if the source
+resumes after `None`.
+
+The `filters_in_order(value, predicate)` contract checks the ordered
+observations of each pull, including which items invoke the predicate
+and where the output iterator stops. The checked body preserves each
+effect of a stateful predicate by calling it once per inspected item.

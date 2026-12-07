@@ -445,10 +445,18 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
         return;
     }
     let known = [
+        ("4632ee474299e77229f349a695316d2e669e5af4319c0e4aef85d152d9a0673d",
+         "{\n    builtin__zip(value, other)\n}"),
+        ("cacea7c20aac6013085fc9b272274701427bc01bd3b8e50cefb381aefe8de7ad",
+         "{\n    builtin__filter(value, other)\n}"),
         ("c99d42027740d20d1082390a8e3424db075b6e936afbeca015101e848591f66b",
          "{\n    builtin__to_f64_e5m2(value)\n}"),
         ("3ae2a849fb0fdd970fc40c8a0bd04a2615ad18691bb52d9438971637e6af3873",
          "{\n    builtin__iter(value)\n}"),
+        ("b0bea99908b189c98bbbb03ebf54a57dda99edb3e558b0f98e172a5b4810c852",
+         "{\n    builtin__iter_mut(value)\n}"),
+        ("a629c67e21ac966280000b9021406f812f5e9624969c3d08332d11ca75c7cedd",
+         "{\n    builtin__split(value, other)\n}"),
         ("103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0",
          "{\n    builtin__position(value, other)\n}"),
         ("e9c5ac3aa6100cb08e54ebcd0c32322935eff01493817844c2ea2d1a29e4ff0d",
@@ -521,20 +529,57 @@ pub(super) fn rewrite_archived_tcp_echo(implementation: &str, body: String) -> S
     }
 }
 
+const ARCHIVED_CALCULATOR_SPLIT: &str = r#"let mut tokens = builtin::filter(builtin::split(record, |&byte| byte == b' ' || byte == b'\t' || byte == b'\r'), |token| !builtin::is_empty(token));
+        let (Some(left), Some(operator), Some(right), None) =
+            (builtin::next(tokens), builtin::next(tokens), builtin::next(tokens), builtin::next(tokens))
+        else {
+            break 'calculate (None, invalid);
+        };"#;
+
+const MIGRATED_CALCULATOR_SPLIT: &str = r#"let mut tokens = [&record[..0]; 3];
+        let mut token_count: Usize = 0;
+        let mut cursor: Usize = 0;
+        let length = builtin::len(record);
+        while cursor < length {
+            if record[cursor] == b' ' || record[cursor] == b'\t' || record[cursor] == b'\r' {
+                cursor = cursor + 1;
+                continue;
+            }
+            if token_count == 3 {
+                break 'calculate (None, invalid);
+            }
+            let start = cursor;
+            while cursor < length && record[cursor] != b' ' && record[cursor] != b'\t' && record[cursor] != b'\r' {
+                cursor = cursor + 1;
+            }
+            tokens[token_count] = &record[start..cursor];
+            token_count = token_count + 1;
+        }
+        if token_count != 3 {
+            break 'calculate (None, invalid);
+        }
+        let [left, operator, right] = tokens;"#;
+
 fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
     if implementation != "6bcee14e7ca97d42e3641500794e323756c62d259380e2679e158ce73036ef9d" {
         return body;
     }
     // This snapshot predates the ordinary stdlib search package. Its only
     // position call uses a temporary slice iterator and an equality test.
+    // The mutable zip visits two fixed operand slots with [left, right].
+    // Replace its split/filter/next chain with a scan of the same three
+    // ASCII separators and preserve exactly three nonempty tokens.
     // Its checked arithmetic parses decimal digits between 0 and 9.
     // Test the range before multiplying the prefix or incorporating the digit.
     body.replace(
         "builtin::position(builtin::iter(chunk), |&byte| byte == b'\\n')",
         "{\n                let mut index: Usize = 0;\n                let length = builtin::len(chunk);\n                while index < length && chunk[index] != b'\\n' {\n                    index = index + 1;\n                }\n                if index < length { Some(index) } else { None }\n            }",
     ).replace(
-        "builtin::next(tokens)",
-        "'next_token: { for item in &mut tokens { break 'next_token Some(item); } None }",
+        ARCHIVED_CALCULATOR_SPLIT,
+        MIGRATED_CALCULATOR_SPLIT,
+    ).replace(
+        "for (operand, token) in builtin::zip(builtin::iter_mut(operands), [left, right]) {",
+        "let mut operand_index: Usize = 0;\n        for token in [left, right] {\n            let operand = &mut operands[operand_index];\n            operand_index = operand_index + 1;",
     ).replace(
         "builtin::unsigned_abs(value)",
         "{ if value < 0 { (-(value + 1i64) as U64) + 1u64 } else { value as U64 } }",
