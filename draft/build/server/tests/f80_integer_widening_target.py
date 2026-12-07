@@ -83,7 +83,12 @@ def check_f80_integer_provider(client, builtin_path=None, libm_path=None):
     provider = client.call("import_package", {"path": str(libm_path)})
     active_builtin = json.loads((builtin_path / "interfaces.json").read_text(encoding="utf-8"))
     builtin_names = {row["name"] for row in active_builtin}
-    functions = json.loads((libm_path / "functions.json").read_text(encoding="utf-8"))
+    def rows(table):
+        return json.loads((libm_path / f"{table}.json").read_text(encoding="utf-8"))
+
+    interfaces = {row["name"]: row["interfaceHash"] for row in rows("interfaces")}
+    bindings = {row["interfaceHash"]: row["implHash"] for row in rows("bindings")}
+    functions = {row["implHash"]: row for row in rows("functions")}
     workspace = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
     report = client.call("verify_workspace", scope(workspace))["report"]
     assert report["ok"], report
@@ -93,7 +98,8 @@ def check_f80_integer_provider(client, builtin_path=None, libm_path=None):
     forbidden = client.call("create_package", {"name": "retired_f80_widening", "language_version": "2.5.8.1.1"})
     for name, word, body in implementations("libm"):
         assert f"builtin.{name}" not in builtin_names
-        implementation, = (row["implHash"] for row in functions if row["canonicalBody"] == body)
+        implementation = bindings[interfaces[f"libm.{name}"]]
+        assert functions[implementation]["canonicalBody"] == body, (name, word)
         assert {(implementation, kind) for kind in ("body_conformance", "public_refinement")} <= checked
         rejected = client.call("apply_change_set", apply_request(forbidden["workspace_id"], 0, name, [
             VERSION,
