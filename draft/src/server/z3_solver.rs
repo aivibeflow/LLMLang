@@ -169,20 +169,33 @@ impl Solver {
         assertions: &str,
         values: &[&str],
         deadline: Instant,
+        dense_cases: bool,
+        uses_summary: bool,
     ) -> Result<Outcome> {
-        self.check_using(
-            assertions,
-            values,
-            false,
-            deadline,
-            MAX_SPECIALIZED_CHECK,
+        let check = if uses_summary {
+            // Eliminate equalities for fresh summary outputs before lowering
+            // floating operations, while they are still in their source roles.
+            concat!(
+                "(check-sat-using (or-else ",
+                " (try-for (then simplify propagate-values solve-eqs",
+                " (using-params simplify :bv_extract_prop true) fpa2bv",
+                " (using-params simplify :bv_extract_prop true) bit-blast aig sat) 3500)",
+                " smt))",
+            )
+        } else {
             concat!(
                 "(check-sat-using (or-else ",
                 " (try-for (then (using-params simplify :bv_extract_prop true) fpa2bv",
                 " (using-params simplify :bv_extract_prop true) bit-blast aig sat) 5000)",
                 " (then simplify fpa2bv simplify bit-blast aig sat)))",
-            ),
-        )
+            )
+        };
+        let maximum = if dense_cases {
+            MAX_SPECIALIZED_CHECK
+        } else {
+            MAX_CHECK
+        };
+        self.check_using(assertions, values, false, deadline, maximum, check)
     }
 
     fn check_using(

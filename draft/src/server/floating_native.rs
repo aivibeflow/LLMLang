@@ -498,13 +498,20 @@ impl<'a, 'b> Prover<'a, 'b> {
         }
         let names = observed.iter().map(ToString::to_string).collect::<Vec<_>>();
         let names = names.iter().map(String::as_str).collect::<Vec<_>>();
-        let outcome = if self.dense_cases && self.formula.has_fixed_case(guarantee) {
-            self.solver
-                .check_bitvectors(&assertions, &names, self.deadline)?
-        } else {
-            self.solver
-                .check(&assertions, &names, false, self.deadline)?
-        };
+        let uses_summary = !self.body.summarized_bodies.is_empty();
+        let outcome =
+            if (self.dense_cases || uses_summary) && self.formula.has_fixed_case(guarantee) {
+                self.solver.check_bitvectors(
+                    &assertions,
+                    &names,
+                    self.deadline,
+                    self.dense_cases,
+                    uses_summary,
+                )?
+            } else {
+                self.solver
+                    .check(&assertions, &names, false, self.deadline)?
+            };
         let model = match outcome {
             Outcome::Unsat(_) => return Ok(None),
             Outcome::Unknown(reason) => {
