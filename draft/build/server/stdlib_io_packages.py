@@ -341,6 +341,28 @@ def extend_from_slice_declarations(body=EXTEND_FROM_SLICE_BODY):
     ]
 
 
+PUSH_VALUE_SIGNATURE = "<T>(output: MutVector<T>, value: T) -> Unit"
+PUSH_VALUE_BODY = """{
+    vector::reserve(output, 1);
+    vector::push(output, value);
+}"""
+
+
+def push_value_declarations(body=PUSH_VALUE_BODY):
+    contract = {"local": "push_value_contract"}
+    return [
+        {"op": "put_contract", "id": "push_value_contract", "rules": [{
+            "kind": "ensures", "predicate": "moves_to_vector_tail(output, value)",
+        }]},
+        {"op": "put_function", "id": "push_value", "signature": PUSH_VALUE_SIGNATURE,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "push_value_api", "name": "stdlib.push_value",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "push_value_api"},
+         "implementation": {"local": "push_value"}, "expected_implementation": None},
+    ]
+
+
 NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
 NEXT_BODY = """{
     for item in value {
@@ -704,6 +726,7 @@ def operations():
         *join_bytes_declarations(),
         *to_vec_declarations(),
         *extend_from_slice_declarations(),
+        *push_value_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),
     ]

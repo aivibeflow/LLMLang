@@ -458,6 +458,10 @@ the existing prefix. Rust's historical slice extension has the same
 specialization caveat as the historical conversion when called directly
 with a custom Rust `Copy` type.
 
+`stdlib::push_value(output, value)` reserves one additional slot and
+moves the supplied value to the tail of the vector. This operation
+works with affine elements and does not require `Clone`.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 

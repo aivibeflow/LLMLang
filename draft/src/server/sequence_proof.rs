@@ -1529,6 +1529,7 @@ pub(super) fn buffer_proof_requirements<'a>(
                         || predicate.starts_with("copies_sequence(")
                         || predicate.starts_with("clones_sequence(")
                         || predicate.starts_with("appends_clones_in_order(")
+                        || predicate.starts_with("moves_to_vector_tail(")
                 })
         }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
     }).collect()
@@ -1969,6 +1970,76 @@ fn vector_extend_job(
     Ok(Some(sequence_job(check, implementation, rule, query, None)))
 }
 
+fn vector_push_job(
+    version: &str,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    signature: &Value,
+    source: &str,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    use quote::ToTokens;
+    use super::native::{collection_operation_is_intrinsic, VECTOR_PUSH, VECTOR_RESERVE};
+    use syn::parse_quote;
+
+    let Some([item]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let Some([vector, value]) = signature["parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let (Some(item), Some(dst), Some(input)) = (
+        item.as_str(), vector["name"].as_str(), value["name"].as_str(),
+    ) else {
+        return Ok(None);
+    };
+    let [rule] = rules else { return Ok(None); };
+    if vector["type"] != format!("MutVector<{item}>")
+        || value["type"] != item || signature["result"] != "Unit"
+        || rule["kind"] != "ensures" || rule["predicate"] != format!("moves_to_vector_tail({dst}, {input})")
+        || !rule["check_boundary"].is_null() || source.len() > MAX_SOURCE_BYTES || dst == input
+        || ![VECTOR_RESERVE, VECTOR_PUSH]
+            .into_iter().all(|op| collection_operation_is_intrinsic(op, version, catalog))
+    {
+        return Ok(None);
+    }
+    let dst: syn::Ident = syn::parse_str(dst).map_err(|_| unsupported())?;
+    let input: syn::Ident = syn::parse_str(input).map_err(|_| unsupported())?;
+    let Ok(body) = syn::parse_str::<Block>(source) else { return Ok(None); };
+    let append: Block = parse_quote!({
+        vector::reserve(#dst, 1);
+        vector::push(#dst, #input);
+    });
+    let overwrite: Block = parse_quote!({
+        vector::reserve(#dst, 1);
+        #dst[0] = #input;
+    });
+    let body = body.to_token_stream().to_string();
+    let (slot, written_length) = if body == append.to_token_stream().to_string() {
+        ("initial", "(+ initial 1)")
+    } else if body == overwrite.to_token_stream().to_string() {
+        ("0", "initial")
+    } else {
+        return Ok(None);
+    };
+    // Reservation itself preserves the old vector. The unchanged value is
+    // consumed once when the checked operation writes to the selected cell.
+    let query = format!(
+        "(declare-sort Element 0)
+         (declare-const initial Int)
+         (declare-const probe Int)
+         (declare-const value Element)
+         (declare-fun before (Int) Element)
+         (define-fun after ((i Int)) Element (ite (= i {slot}) value (before i)))
+         (assert (and (<= 0 initial) (< initial 18446744073709551615)))
+         (assert (not (and (= {written_length} (+ initial 1))
+                           (= (after initial) value)
+                           (=> (and (<= 0 probe) (< probe initial)) (= (after probe) (before probe))))))"
+    );
+    Ok(Some(sequence_job(check, implementation, rule, query, None)))
+}
+
 /// Select a supported sequence proof and bind its conditions to the rule.
 pub(super) fn job(
     package: &Package,
@@ -2034,6 +2105,11 @@ pub(super) fn job(
     if let (Some(source), Some(catalog)) = (row["canonical_body"].as_str(), catalog) {
         if !boundaries.dependencies.contains_key(implementation) {
             if let Some(job) = vector_extend_job(
+                &package.manifest.language_version, implementation, check, rules, &signature, source, catalog,
+            )? {
+                return Ok(Some(job));
+            }
+            if let Some(job) = vector_push_job(
                 &package.manifest.language_version, implementation, check, rules, &signature, source, catalog,
             )? {
                 return Ok(Some(job));
