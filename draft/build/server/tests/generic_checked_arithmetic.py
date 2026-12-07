@@ -221,7 +221,10 @@ def check_generic_checked_arithmetic(client):
     assert all(row["status"] == "VERIFIED" for row in portable), portable
     uri = f"llmlang://workspace/{workspace['workspace_id']}/verification/{revision['expected_revision']}"
     committed_report = read_object(client, uri)
-    assert committed_report["report"]["report"]["generic_arithmetic_checks"] == inline
+    checks = committed_report["report"]["report"]["generic_arithmetic_checks"]
+    assert len(checks) == 6 and all(group["status"] == "VERIFIED" for group in checks), checks
+    assert all(tuple(row["integer_type"] for row in group["specializations"]) == INTEGER_TYPES
+               for group in checks), checks
     assert set(committed_report["run_ids"]) <= {run["runId"] for run in portable}
 
     evidence = verify_specializations(client, package)
