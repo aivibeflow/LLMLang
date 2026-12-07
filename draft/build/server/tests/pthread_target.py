@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 from mcp_e2e import apply_request, scope, server
-from pthread_packages import declarations, publish as publish_pthread_policy
+from pthread_packages import declarations
 from run_timing import step
 from libc_fixtures import ERRNO, PTHREAD_CREATE, PTHREAD_JOIN, export, publish_package
 
@@ -76,9 +76,6 @@ def check_pthreads(executable, root, packages):
             loaded = client.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
         check_affine_join_claim(client, packages["builtin"])
-        packages = {**packages, "libc": publish_pthread_policy(
-            client.call, Path(packages["libc"]["package_path"]), version="libc-affine-claim",
-        )}
         snapshot = author_thread_probe(client, packages)
         for optimize in (False, True):
             level = "O3" if optimize else "O0"
@@ -88,7 +85,6 @@ def check_pthreads(executable, root, packages):
                     "artifact_kind": "c_shared", "optimize": optimize,
                 })
             run_thread_probe(root, output, optimize)
-        return packages["libc"]
 
 
 def author_thread_probe(client, packages):
