@@ -1527,6 +1527,7 @@ pub(super) fn buffer_proof_requirements<'a>(
                     predicate.starts_with("appends_bytes_within_capacity(")
                         || predicate.starts_with("joins_byte_sequences(")
                         || predicate.starts_with("copies_sequence(")
+                        || predicate.starts_with("clones_sequence(")
                 })
         }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
     }).collect()
@@ -1754,9 +1755,12 @@ fn vector_copy_job(
         return Ok(None);
     };
     let [rule] = rules else { return Ok(None); };
-    if input["type"] != format!("CopySequence<{item}>")
+    let clone_bound = input["type"] == format!("CloneSequence<{item}>");
+    let copy_bound = input["type"] == format!("CopySequence<{item}>");
+    let predicate = if clone_bound { "clones_sequence" } else { "copies_sequence" };
+    if !(clone_bound || copy_bound)
         || signature["result"] != format!("Vector<{item}>")
-        || rule["kind"] != "ensures" || rule["predicate"] != format!("copies_sequence({name})")
+        || rule["kind"] != "ensures" || rule["predicate"] != format!("{predicate}({name})")
         || !rule["check_boundary"].is_null()
         || source.len() > MAX_SOURCE_BYTES || matches!(name, "output" | "element" | "Err")
         || !["slice::len", "allocation::values", "allocation::push", "allocation::into_values"]
@@ -1764,6 +1768,11 @@ fn vector_copy_job(
                 op, &package.manifest.language_version, catalog,
             ))
     {
+        return Ok(None);
+    }
+    if clone_bound && !super::native::collection_operation_is_intrinsic(
+        super::native::VALUE_CLONE, &package.manifest.language_version, catalog,
+    ) {
         return Ok(None);
     }
     let Some(trap) = boundaries.rows.iter().find(|row| {
@@ -1800,8 +1809,15 @@ fn vector_copy_job(
         return Ok(None);
     }
     let spelling = value.to_token_stream().to_string();
-    let element: Expr = parse_quote!(*element);
-    let first: Expr = parse_quote!(#input[0]);
+    let (element, first, model) = if clone_bound {
+        let element: Expr = parse_quote!(value::clone(element));
+        let first: Expr = parse_quote!(value::clone(&#input[0]));
+        (element, first, "(clone_at ordinal (input source_index))")
+    } else {
+        let element: Expr = parse_quote!(*element);
+        let first: Expr = parse_quote!(#input[0]);
+        (element, first, "(input source_index)")
+    };
     let index = if spelling == element.to_token_stream().to_string() {
         "processed"
     } else if spelling == first.to_token_stream().to_string() {
@@ -1809,24 +1825,32 @@ fn vector_copy_job(
     } else {
         return Ok(None);
     };
-    // Model elements as opaque values. Reserving the exact slice length makes
-    // push infallible in each iteration after the hosted reservation succeeds.
-    // The projected output cell checks the append frame for an arbitrary index.
+    // Opaque clone returns may depend on the input and the call ordinal.
+    // The source shape admits one clone inside each push, no clones on
+    // reservation failure, and no further calls after an unwinding clone.
+    // Each successful push preserves all earlier cells of both projections.
     let query = format!(
         "(declare-sort Element 0)
          (declare-const count Int)
          (declare-const processed Int)
          (declare-const probe Int)
          (declare-fun input (Int) Element)
+         (declare-fun clone_at (Int Element) Element)
          (declare-fun prefix (Int) Element)
-         (define-fun after ((i Int)) Element (ite (= i processed) (input {index}) (prefix i)))
+         (declare-fun trace (Int) Int)
+         (define-fun model ((ordinal Int) (source_index Int)) Element {model})
+         (define-fun after ((i Int)) Element (ite (= i processed) (model processed {index}) (prefix i)))
+         (define-fun after_trace ((i Int)) Int (ite (= i processed) {index} (trace i)))
          (assert (and (<= 0 processed count) (<= count 18446744073709551615)))
-         (assert (=> (and (<= 0 probe) (< probe processed)) (= (prefix probe) (input probe))))
+         (assert (=> (and (<= 0 probe) (< probe processed))
+           (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))
          (assert (or
            (and (< processed count)
              (not (and (<= (+ processed 1) count)
-                       (=> (and (<= 0 probe) (<= probe processed)) (= (after probe) (input probe))))))
-           (and (= processed count) (<= 0 probe) (< probe count) (not (= (prefix probe) (input probe))))))"
+                       (=> (and (<= 0 probe) (<= probe processed))
+                           (and (= (after probe) (model probe probe)) (= (after_trace probe) probe))))))
+           (and (= processed count) (<= 0 probe) (< probe count)
+             (not (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))))"
     );
     let mut job = sequence_job(check, implementation, rule, query, None);
     job["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);

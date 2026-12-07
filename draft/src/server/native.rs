@@ -347,6 +347,7 @@ pub(super) const ITERATOR_FROM_FN: &str = "iterator::from_fn";
 pub(super) const SLICE_SPLIT_FIRST_MUT: &str = "slice::split_first_mut";
 pub(super) const OPTION_TAKE: &str = "option::take";
 pub(super) const ITERATOR_INTO_ITER: &str = "iterator::into_iter";
+pub(super) const VALUE_CLONE: &str = "value::clone";
 
 fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
@@ -356,6 +357,7 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
         OPTION_TAKE => Some(("take", 1)),
         ITERATOR_FROM_FN => Some(("from_fn", 1)),
         ITERATOR_INTO_ITER => Some(("into_iter", 1)),
+        VALUE_CLONE => Some(("clone", 1)),
         _ => None,
     }
 }
@@ -2187,6 +2189,9 @@ impl VisitMut for Lower<'_> {
             } else if name == ITERATOR_INTO_ITER {
                 let value = &call.args[0];
                 *expr = parse_quote!(core::iter::IntoIterator::into_iter(#value));
+            } else if name == VALUE_CLONE {
+                let value = &call.args[0];
+                *expr = parse_quote!(core::clone::Clone::clone(#value));
             } else {
                 let method = format_ident!("{method}");
                 let args = &call.args;
@@ -2501,7 +2506,7 @@ fn borrowed_parameters(signature: &Value) -> BTreeMap<usize, ArgumentBorrow> {
     signature["parameters"].as_array().into_iter().flatten().enumerate()
         .filter_map(|(index, parameter)| {
             let kind = parameter["type"].as_str()?;
-            let borrow = if kind.starts_with("Sequence<") || kind.starts_with("CopySequence<") {
+            let borrow = if ["Sequence<", "CopySequence<", "CloneSequence<"].into_iter().any(|prefix| kind.starts_with(prefix)) {
                 ArgumentBorrow::Slice
             } else if kind.starts_with("MutSequence<") {
                 ArgumentBorrow::MutableSlice
@@ -2605,7 +2610,7 @@ fn generic_library_type(
             Ok(parse_quote!((#left, #right)))
         }
         ("Sequence", [element]) if parameter => Ok(parse_quote!(&[#element])),
-        ("CopySequence", [element])
+        ("CopySequence" | "CloneSequence", [element])
             if parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
         {
             Ok(parse_quote!(&[#element]))
@@ -3163,11 +3168,16 @@ pub(super) fn lower(
         let slice_item = slice_iterator_item(&signature["result"])
             .and_then(|item| variables.iter().find(|variable| *variable == item));
         let generic_parameters = variables.iter().map(|variable| {
-            let copy_sequence = format!("CopySequence<{variable}>");
-            if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-                && parameters.iter().any(|parameter| parameter["type"] == copy_sequence)
-            {
+            let sequence_requires = |capability| {
+                version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                    && parameters.iter().any(|parameter| {
+                        parameter["type"] == format!("{capability}Sequence<{variable}>")
+                    })
+            };
+            if sequence_requires("Copy") {
                 quote!(#variable: Copy)
+            } else if sequence_requires("Clone") {
+                quote!(#variable: Clone)
             } else {
                 quote!(#variable)
             }

@@ -287,23 +287,28 @@ def join_bytes_declarations(body=JOIN_BYTES_BODY):
     ]
 
 
-TO_VEC_SIGNATURE = "<T>(value: CopySequence<T>) -> Vector<T>"
+TO_VEC_SIGNATURE = "<T>(value: CloneSequence<T>) -> Vector<T>"
 TO_VEC_BODY = """{
     let mut output = allocation::values(slice::len(value));
     for element in value {
-        if let Err(_) = allocation::push(&mut output, *element) { builtin::trap(); }
+        if let Err(_) = allocation::push(&mut output, value::clone(element)) { builtin::trap(); }
     }
     allocation::into_values(output)
 }"""
 
 
-def to_vec_declarations(body=TO_VEC_BODY):
+def to_vec_declarations(body=TO_VEC_BODY, *, copy_only=False):
     contract = {"local": "to_vec_contract"}
+    signature = TO_VEC_SIGNATURE
+    predicate = "clones_sequence(value)"
+    if copy_only:
+        signature = signature.replace("CloneSequence", "CopySequence")
+        predicate = "copies_sequence(value)"
     return [
         {"op": "put_contract", "id": "to_vec_contract", "rules": [{
-            "kind": "ensures", "predicate": "copies_sequence(value)",
+            "kind": "ensures", "predicate": predicate,
         }]},
-        {"op": "put_function", "id": "to_vec", "signature": TO_VEC_SIGNATURE,
+        {"op": "put_function", "id": "to_vec", "signature": signature,
          "canonical_body": body, "provided_contract": contract},
         {"op": "put_interface", "id": "to_vec_api", "name": "stdlib.to_vec",
          "public_contract": contract},

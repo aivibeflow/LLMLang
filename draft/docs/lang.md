@@ -441,12 +441,15 @@ when empty. A live prefix borrow prevents mutation or release of the
 owner. Dropping the owner releases the remaining initialized values
 and the reserved storage.
 
-A generic native parameter `CopySequence<T>` takes a shared slice and
-requires `T: Copy`. A caller may pass an array, a slice, or a vector.
-A generic `Vector<T>` result owns its elements. The ordinary
-`stdlib::to_vec` copies the input elements in order into a newly
-allocated vector while preserving the original sequence. The historical
-`builtin::to_vec` also accepts elements with `Clone` alone.
+The generic parameters `CopySequence<T>` and `CloneSequence<T>` take
+shared slices and require `T: Copy` or `T: Clone`, respectively. A
+caller may pass an array, a slice, or a vector. A `Vector<T>` result
+owns its elements. The ordinary `stdlib::to_vec` reserves a fresh
+vector and applies `value::clone` once per input element in order.
+LLMLang derives ordinary cloning for native Copyable records. The
+historical intrinsic uses Rust's slice specialization, which can omit
+calls to a custom Rust `Clone` implementation on a `Copy` type when
+consumed directly from a Rust host.
 
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
