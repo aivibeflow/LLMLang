@@ -739,6 +739,7 @@ Preconditions read the parameter names. Postconditions can also read
 | `abs(x)` | Clear the sign bit. |
 | `checked_integral_conversion(x, result)` | A fixed-width integer option contains the exact integer when the `F80` input fits. Other inputs produce `None`. |
 | `exact(x, y)` | For two floating-point operands, both are finite and have the same numeric value and sign. For an `F80` and an integer of up to 64 bits, their numeric values are equal. Both `F80` zeros equal integer zero. |
+| `rounds_to(x, y)` | An `F32` or `F64` source rounds directly to `F16` or either FP8 format. An `F80` source rounds directly to any narrower float format. The contract checks result bits, including the sign of zero and the destination's canonical NaN. |
 | `sqrt(x)` | Same-format square root rounded to nearest, ties to even. |
 
 The predicate grammar supports Boolean expressions, same-type
