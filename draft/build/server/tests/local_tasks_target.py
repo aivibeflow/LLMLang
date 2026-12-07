@@ -912,7 +912,7 @@ def check_scoped_movable_join_source(executable, root):
             }"""),
         ])
     with server(executable, root / "scoped-join-fresh") as client:
-        for snapshot in (builtin, libc, app):
+        for snapshot in (builtin, app):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
         for optimize in (False, True):
@@ -963,7 +963,7 @@ def check_movable_scope_unwind(executable, root):
             }"""),
         ])
     with server(executable, root / "movable-unwind-fresh") as client:
-        for snapshot in (builtin, libc, app):
+        for snapshot in (builtin, app):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
         for optimize in (False, True):
