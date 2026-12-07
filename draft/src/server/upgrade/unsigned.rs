@@ -562,14 +562,10 @@ pub(super) fn inline_archived_errno_message(body: &str, argument: &str) -> Strin
     let value = format!("({argument})");
     let formatter = include_str!("errno_message.llm").trim()
         .replace("__archived_errno_value__", &value);
-    let body = body.replace(&call, &formatter);
-    if implementation.starts_with("sha256:") {
-        body.replace("args.len()", "slice::len(args)")
-            .replace("buffer.len()", "slice::len(buffer)")
-            .replace("diagnostic.len()", "slice::len(diagnostic)")
-    } else {
-        body
-    }
+    body.replace(&call, &formatter)
+        .replace("args.len()", "slice::len(args)")
+        .replace("buffer.len()", "slice::len(buffer)")
+        .replace("diagnostic.len()", "slice::len(diagnostic)")
 }
 
 pub(super) fn rewrite_archived_tcp_echo(implementation: &str, body: String) -> String {
