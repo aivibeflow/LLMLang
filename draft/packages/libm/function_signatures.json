@@ -25,6 +25,7 @@
 {"functionSignatureContent":"(value: F8E4M3FN) -> F32","functionSignatureHash":"529080c96826a017cf8d4d6bd59cd516d73f5a3a0fc62713fe2558b71865beb4"},
 {"functionSignatureContent":"(accumulator: U32, word: U32) -> U32","functionSignatureHash":"6a0153751d6b3540b53e2b9d8fbb5ec68f71d77b97f33a7372a5cf4ecc324cbd"},
 {"functionSignatureContent":"(destination: WriteBlock<I32,4>, value: Vector<I32,4>) -> Unit","functionSignatureHash":"7f0cf062c7d0d06ca0f5809a01a437c874107b1a84878c5580d928fc197e9f8d"},
+{"functionSignatureContent":"(value: F16) -> F64","functionSignatureHash":"8a0641e85f7a740d15864385a7dc73f9c53ebf30d52c0da9c5c705104f1266d5"},
 {"functionSignatureContent":"(a: Vector<I32,4>, b: Vector<I32,4>, control: U8) -> Vector<I32,4>","functionSignatureHash":"8a0f7fca836b3c32470790dde6131cac376d9b382404cbfcd47a57e24947d325"},
 {"functionSignatureContent":"(value: F8E4M3FN) -> F64","functionSignatureHash":"8ba8719751d0dafaced06cfd65727d67cab21590a2ad7ec1d01f00b9256dae56"},
 {"functionSignatureContent":"(value: F64) -> F64","functionSignatureHash":"912eee16d35aae69adb2ebc0f773efb851689e5ebc1f5d90fb94adf16f285311"},
