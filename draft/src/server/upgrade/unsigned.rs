@@ -449,6 +449,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__zip(value, other)\n}"),
         ("cacea7c20aac6013085fc9b272274701427bc01bd3b8e50cefb381aefe8de7ad",
          "{\n    builtin__filter(value, other)\n}"),
+        ("7afd1f1895ffe848d6701dd6960705922a4e5f6db499c6a5b511a038204c1883",
+         "{\n    builtin__to_f64_f16(value)\n}"),
         ("e81a78554a3d381a73d1029d83abea4d74a2895e13f800907238acb182a59819",
          "{\n    builtin__to_f64_e4m3fn(value)\n}"),
         ("c99d42027740d20d1082390a8e3424db075b6e936afbeca015101e848591f66b",
@@ -609,11 +611,17 @@ fn rewrite_archived_balance_transfer(implementation: &str, body: String) -> Stri
     )
 }
 
+const F16_WIDENING: &str = include_str!("f16_to_f64.llm");
 const E5M2_WIDENING: &str = include_str!("e5m2_to_f64.llm");
 const E4M3FN_WIDENING: &str = include_str!("e4m3fn_to_f64.llm");
 
-fn rewrite_archived_fp8_widening(implementation: &str, body: String) -> String {
+fn rewrite_archived_small_float_widening(implementation: &str, body: String) -> String {
     let (call, widening) = match implementation {
+        "40c094d16b6aebc3799c30e09a62a47fc3a06e5e60250efff3bb967cf6e288db"
+        | "6f56148bf509c6e92fb6ce80b32a757365be663f456110792e20b98a5fa633ee"
+        | "7ee87403d29124aae047a023c599e421ce5996ddccecbf18598ef510ed23724e"
+        | "d11bf13c7e794efa5e02ffd71a957a8169ad2f38237a2272cab08da74de52d81" =>
+            ("builtin::to_f64_f16(value)", F16_WIDENING),
         "000aa874c017495c4daa20d7251ab5533e97a17abf4f7304e7c6b278b0ae10d3"
         | "3580155303b82473462ae2b26440c27a3ab290db911ea3e2ae7bef1f0fac1708"
         | "686178dffec792a0b7bd0fe61b40694e5aafa371491abefdd9c34ff6f0f714e1"
@@ -648,7 +656,7 @@ fn rewrite_small_float_conversion(body: String) -> String {
         "from" => format!("{{ builtin::from_f64_{suffix}(value as F64) }}"),
         "to" if suffix == "e5m2" => format!("{{ ({}) as F32 }}", E5M2_WIDENING.trim()),
         "to" if suffix == "e4m3fn" => format!("{{ ({}) as F32 }}", E4M3FN_WIDENING.trim()),
-        "to" => format!("{{ builtin::to_f64_{suffix}(value) as F32 }}"),
+        "to" => format!("{{ ({}) as F32 }}", F16_WIDENING.trim()),
         _ => body,
     }
 }
@@ -700,7 +708,7 @@ fn convert_functions(
             json!(rewrite_small_float_conversion(body))
         } else {
             let body = rewrite_archived_balance_transfer(&old, body);
-            let body = rewrite_archived_fp8_widening(&old, body);
+            let body = rewrite_archived_small_float_widening(&old, body);
             json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))
         };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.

@@ -1,11 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.6.11` is an SPG library for LLMLang `2.5.8.1.1`.
-Import [`builtin` version `0.4.11`](../builtin/README.md) first.
+`libm` version `0.6.12` is an SPG library for LLMLang `2.5.8.1.1`.
+Import [`builtin` version `0.4.12`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.6.11`. In an MCP Change Set, pass the imported package
+release `0.6.12`. In an MCP Change Set, pass the imported package
 version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -16,9 +16,10 @@ The suffixes are `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`. Each
 function reinterprets one fixed-width bit pattern with a typed `bitcast`
 and verifies that the output preserves the input bits.
 
-Use `libm::to_f64_e4m3fn(value)` and `libm::to_f64_e5m2(value)` to widen
-FP8 to binary64. These ordinary LLMLang functions preserve finite values
-exactly, including the sign of zero, and retain signed infinity for E5M2.
+Use `libm::to_f64_f16(value)`, `libm::to_f64_e4m3fn(value)`, and
+`libm::to_f64_e5m2(value)` to widen small floats to binary64. These
+ordinary LLMLang functions preserve finite values exactly, including
+the sign of zero, and retain signed infinity for F16 and E5M2.
 Each NaN maps to a binary64 quiet NaN with the same sign and canonical
 payload. The corresponding `builtin` interfaces have moved to `libm`.
 

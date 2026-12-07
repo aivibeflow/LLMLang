@@ -1370,6 +1370,15 @@ def check_floating_contracts(client, state):
     assert len([row for row in checks if row["implementation_hash"] in authored
                 and row["kind"] in {"body_conformance", "public_refinement"}]) == 56
     assert all(row["status"] == "VERIFIED" for row in checks)
+    widen = next(row for row in checks if row["kind"] == "body_conformance"
+                 and row["implementation_hash"] == edited["identities"]["widen_f16"])
+    assumptions = {row["primitive_contract_hash"]: row for row in preview["report"]["primitive_boundaries"]
+                   if row.get("primitive_contract_hash")}
+    provider, = (assumptions[identity] for identity in widen["primitive_assumptions"])
+    assert provider["primitive"] == "guarded_floating_provider", provider
+    assert provider["primitive_contract"]["outcome"] == {
+        "kind": "source_operation", "operation": "to_f32_f16",
+    }, provider
     repeated = client.call("verify_workspace", scope(edited))["report"]["report"]
     assert any(row.get("reused") for row in repeated["floating_checks"]), repeated
     assert all(bool(row.get("reused")) == (not row.get("primitive_assumptions"))
@@ -1385,6 +1394,8 @@ def check_floating_contracts(client, state):
             "exact(x, result)", "x == 464")
     declare("overflow", "(x: F32) -> F16", "{ libm::from_f32_f16(x) }",
             "is_finite(result)", "x == 65520")
+    declare("wrong_widen_zero_sign", "(x: F16) -> F32", "{ libm::to_f32_f16(x) }",
+            "bits(result) == 0", "bits(x) == 0x8000")
     declare("overflow_e5m2", "(x: F64) -> F8E5M2", "{ builtin::from_f64_e5m2(x) }",
             "is_finite(result)", "x == 61440")
     declare("spurious_mask", "(value: F16) -> F16", "{ libm::abs_f16(value) }",
@@ -1412,6 +1423,7 @@ def check_floating_contracts(client, state):
     for name, result_type, result_bits in [
         ("lost_value", "F8E4M3FN", "0x7e"), ("overflow", "F16", "0x7c00"),
         ("overflow_e5m2", "F8E5M2", "0x7c"),
+        ("wrong_widen_zero_sign", "F32", "0x80000000"),
         ("spurious_mask", "F16", "0x0000"),
     ]:
         failure = failures[edited["identities"][name]]
@@ -2062,9 +2074,11 @@ def exercise(executable, root):
     from solver_recovery_target import check_floating_solver_recovery
     run_timing.scenario(check_floating_solver_recovery, executable, root)
 
+    from f16_widening_target import check_f16_widening
     from fp8_widening_target import check_fp8_widening
-    with server(executable, root / "fp8-widening-state") as client:
+    with server(executable, root / "small-float-widening-state") as client:
         run_timing.scenario(check_fp8_widening, client, root)
+        run_timing.scenario(check_f16_widening, client, root)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:

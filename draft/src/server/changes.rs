@@ -1010,7 +1010,7 @@ fn put(
                     return Err(crate::validation(format!("{name} has been retired. Use bitcast")));
                 }
                 if let Some(name) = super::builtin::find_builtin(source, |name| {
-                    matches!(name, "builtin__to_f64_e5m2" | "builtin__to_f64_e4m3fn")
+                    matches!(name, "builtin__to_f64_f16" | "builtin__to_f64_e5m2" | "builtin__to_f64_e4m3fn")
                 })? {
                     let interface = name.trim_start_matches("builtin__");
                     return Err(crate::validation(format!("{name} has been retired. Use libm::{interface}")));

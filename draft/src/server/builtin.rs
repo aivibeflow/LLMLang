@@ -170,7 +170,6 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
         (_, "abs")
         | (false, "is_finite" | "is_nan")
         | (true, "from_f64") => {}
-        (true, "to_f64") if suffix == "f16" => {}
         _ => return None,
     }
     Some(SourceOperation {
