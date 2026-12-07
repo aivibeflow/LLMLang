@@ -1138,15 +1138,7 @@ impl Formula {
             }
             _ => {}
         }
-        let nan = if operation.ends_with("_f80")
-            && (method.starts_with("from_") || method.starts_with("to_"))
-        {
-            match kind.0 {
-                "F32" => Some(self.bv(32, 0x7fc00000)),
-                "F64" => Some(self.bv(64, 0x7ff8000000000000)),
-                _ => None,
-            }
-        } else if matches!(method, "from_f32" | "from_f64" | "to_f32" | "to_f64") {
+        let nan = if matches!(method, "from_f32" | "from_f64" | "to_f32" | "to_f64") {
             if matches!(kind.0, "F16" | "F8E4M3FN" | "F8E5M2") {
                 None
             } else {

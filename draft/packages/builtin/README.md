@@ -52,10 +52,8 @@ IPv4 users import [linux_net](../linux_net/README.md) for
 The raw `builtin.syscall` and libc runtime bindings target Linux x86-64.
 Import this package before its consumers.
 
-The floating-point `F80` conversions in this package use `to_<format>_f80`.
-Supported suffixes are `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`.
-For example, `builtin::to_f32_f80(x)` rounds an `F80` directly to `F32`.
-Use `libm::from_f64_f80(x)` and the corresponding `libm` functions to widen.
+Use `libm::from_<format>_f80` and `libm::to_<format>_f80` for conversions
+between `F80` and other floating-point types.
 
 
 For fixed-width integer formats, `libm::from_<integer>_f80` widens exactly.

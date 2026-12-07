@@ -53,7 +53,9 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
             .iter()
             .filter_map(|(id, row)| {
                 let body = row["canonical_body"].as_str()?;
-                (raw_wrapper(id, body) || super::f80_widenings::raw_wrapper(id, body))
+                (raw_wrapper(id, body)
+                    || super::f80_widenings::raw_wrapper(id, body)
+                    || super::f80_narrowing::raw_wrapper(id, body))
                     .then(|| id.clone())
             })
             .collect()

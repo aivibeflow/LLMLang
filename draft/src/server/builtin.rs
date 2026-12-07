@@ -142,18 +142,7 @@ fn floating_source_operation(name: &str) -> Option<SourceOperation> {
                 floating: direction != "try_to",
             });
         }
-        let arity = match method {
-            "to_f32" | "to_f64" | "to_f16"
-            | "to_e4m3fn" | "to_e5m2" => 1,
-            _ => return None,
-        };
-        return Some(SourceOperation {
-            target: format!("F80::{method}"),
-            receiver: Receiver::Value,
-            arity,
-            needs_std: false,
-            floating: true,
-        });
+        return None;
     }
     let (kind, small) = match suffix {
         "f32" => ("f32", false),

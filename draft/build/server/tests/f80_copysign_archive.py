@@ -148,7 +148,8 @@ def exports(snapshot):
 
 
 F80_RETIRED = {"builtin.copysign_f80"} | {
-    f"builtin.from_{suffix}_f80" for suffix in ("e4m3fn", "e5m2", "f16", "f32", "f64")
+    f"builtin.{direction}_{suffix}_f80" for direction in ("from", "to")
+    for suffix in ("e4m3fn", "e5m2", "f16", "f32", "f64")
 }
 F80_RETAINED = "builtin.try_to_i8_f80"
 

@@ -1,7 +1,7 @@
 """Verify direct F80 narrowing and reject incorrectly rounded implementations."""
 
 from fp8_widening_target import declare
-from mcp_e2e import DRAFT, apply_request, scope
+from mcp_e2e import DRAFT, apply_request, local, scope
 
 
 FORMATS = (
@@ -62,3 +62,17 @@ def check_f80_narrowing(client):
     assert observed == expected, (observed, expected)
     assert any(row["function"]["impl_hash"] == mutated["identities"]["unguarded_shift"]
                and row["kind"] == "word-definedness" for row in refused["verification"]["failures"]), refused
+
+def check_retired_f80_narrowing(client):
+    workspace = client.call("create_package", {"name": "builtin", "language_version": "2.5.8.1.1"})
+    workspace_id = workspace["workspace_id"]
+    for suffix, kind, _ in FORMATS:
+        name = f"to_{suffix}_f80"
+        result = client.call("apply_change_set", apply_request(workspace_id, 0, name, [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "retired", "signature": f"(value: F80) -> {kind}",
+             "canonical_body": f"{{ builtin__{name}(value) }}", "provided_contract": local("plain")},
+        ]), succeeds=False)
+        assert result["code"] == "ValidationFailed", result
+        assert result["message"] == f"builtin__{name} has been retired. Use libm::{name}", result
+    assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == 0

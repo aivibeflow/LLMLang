@@ -1506,22 +1506,6 @@ def check_f80(client, root):
     declare("tiny", "() -> F80", "{ 1.0e-4950f80 }", "is_finite(result) and result > 0.0")
     declare("root", "() -> F80", "{ libm::sqrtl(9.0f80) }", "result == 3.0")
     declare("sign", "() -> F80", "{ libm::copysignl(2.0f80, -0.0f80) }", "result == -2.0")
-    declare("f64_round_up", "(input: F80) -> F64",
-            "{ builtin::to_f64_f80(1.00000000000000011113f80) }",
-            "bits(result) == 0x3ff0000000000001")
-    declare("f32_round_up", "(input: F80) -> F32",
-            "{ builtin::to_f32_f80(1.0000000596046447754990452172485504434f80) }",
-            "bits(result) == 0x3f800001")
-    declare("f16_round_up", "(input: F80) -> F16",
-            "{ builtin::to_f16_f80(1.0004882812500000001084202172485504434f80) }",
-            "bits(result) == 0x3c01")
-    declare("e4m3_limit", "(input: F80) -> F8E4M3FN",
-            "{ builtin::to_e4m3fn_f80(464.0f80) }", "bits(result) == 0x7e")
-    declare("e4m3_overflow", "(input: F80) -> F8E4M3FN",
-            "{ builtin::to_e4m3fn_f80(464.0000000000000000277555756156289135f80) }",
-            "bits(result) == 0x7f")
-    declare("e5m2_underflow", "(input: F80) -> F8E5M2",
-            "{ builtin::to_e5m2_f80(-1.0e-4950f80) }", "bits(result) == 0x80")
     edited = client.call("apply_change_set", apply_request(workspace_id, 0, "f80", operations))
     committed = client.call("commit_workspace", scope(edited))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
@@ -1558,12 +1542,6 @@ fn main() {
     assert_eq!(rounded, one());
     assert_eq!(tie(), one());
     assert_eq!(root(), add(one(), two()));
-    assert_eq!(f64_round_up(one()).to_bits(), 0x3ff0000000000001);
-    assert_eq!(f32_round_up(one()).to_bits(), 0x3f800001);
-    assert_eq!(f16_round_up(one()).to_bits(), 0x3c01);
-    assert_eq!(e4m3_limit(one()).to_bits(), 0x7e);
-    assert_eq!(e4m3_overflow(one()).to_bits(), 0x7f);
-    assert_eq!(e5m2_underflow(one()).to_bits(), 0x80);
 }
 """, encoding="utf-8")
     artifact = root / "f80-harness"
@@ -1966,6 +1944,8 @@ def exercise(executable, root):
             assert tool["outputSchema"]["type"] == "object", tool
         run_timing.scenario(check_scalar_builtin_access, client)
         run_timing.scenario(check_retired_io_primitives, client)
+        from f80_narrowing_target import check_retired_f80_narrowing
+        run_timing.scenario(check_retired_f80_narrowing, client)
         published_before_edits = set((state / "packages").iterdir())
         workspace = create(client, "demo")
         args = apply_request(workspace["workspace_id"], workspace["revision"], "first", first_operations())
