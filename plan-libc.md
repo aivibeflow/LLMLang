@@ -133,6 +133,12 @@ task slots. The checker rejects a store of a constant in place of its
 argument, and a separate build test rejects an unchecked imported
 provider that claims the scoped contract.
 
+Blocking offload captures the error from the dedicated worker's thread
+slot, then restores its prior value. The fixture executes the current
+library and offload path with an interposer that traps calls to the old
+shared selector symbol. A separate C check exercises that symbol for
+independently linked ABI observers.
+
 The [hosted C fixture](draft/build/server/tests/libc_io_target.py)
 checks that writing to a pipe with no readers delivers `SIGPIPE` and
 returns `-1` with `EPIPE`. It runs the generated shared-library export

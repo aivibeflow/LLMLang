@@ -21,6 +21,7 @@ pub extern "C" fn __llmlang_context_v1_thread_errno_slot() -> *mut i32 {
     THREAD_ERRNO.with(UnsafeCell::get)
 }
 
+// Shared-context ABI used by independently linked observers.
 #[no_mangle]
 pub extern "C" fn __llmlang_context_v1_errno_location() -> *mut i32 {
     let task = __llmlang_context_v1_task_errno_slot();

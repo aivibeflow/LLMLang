@@ -659,7 +659,8 @@ pending.
 Import the checked-in [libc package](../../packages/libc/README.md) and
 its dependencies through MCP. The package uses the registered Linux
 x86-64 `syscalls` catalog for kernel I/O and the `builtin` package
-for `errno` and pthread entry points.
+for target slot lookups and pthread entry points. The `libc` package
+selects the current slot and provides ordinary scalar access.
 
 Pin the published `libc` snapshot to call `libc::openat`, `libc::read`,
 `libc::write`, `libc::close`, `libc::dup`, `libc::dup3`,

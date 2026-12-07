@@ -1530,8 +1530,6 @@ fn resolve_source(
                         host_thread::primitive(package, callee, target)?
                             .is_some_and(|primitive| primitive.name == name)
                     }
-                    "libc_errno_get" | "libc_errno_set" => errno::primitive(package, callee, target)?
-                        .is_some_and(|primitive| primitive.name == name),
                     _ => false,
                 };
             let scalar_identity = movable && !movable_entry && namespace != BUILTIN
@@ -1600,9 +1598,9 @@ fn resolve_source(
             && namespace == BUILTIN && name.starts_with("libc_")
         {
             let primitive = errno::primitive(package, callee, target)?
-                .filter(|primitive| primitive.name == name)
+                .filter(|primitive| primitive.name() == name)
                 .ok_or_else(|| validation(format!("{source_name} requires its exact libc primitive")))?;
-            if source.arities[&source_name].iter().any(|count| *count != primitive.arity()) {
+            if source.arities[&source_name].iter().any(|count| *count != 0) {
                 return Err(validation(format!("{source_name}: wrong libc primitive argument count")));
             }
             Call::Errno(primitive)
@@ -2090,7 +2088,7 @@ impl VisitMut for Lower<'_> {
         if let Some(Call::Errno(operation)) = self.calls.get(&name) {
             self.used.insert(name);
             self.requirements.libc_errno = true;
-            *expr = operation.lower(&call.args);
+            *expr = operation.lower();
             return;
         }
         if let Some(Call::HostThread(operation)) = self.calls.get(&name) {

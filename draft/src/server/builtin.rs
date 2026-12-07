@@ -1577,7 +1577,7 @@ pub(super) mod host_thread {
                 })
             } else if self.uses_libc_errno() {
                 parse_quote!(__llmlang_local_tasks::task_offload_with_errno_i64(
-                    #(#args),*, crate::__llmlang_errno_location
+                    #(#args),*, crate::__llmlang_thread_errno_slot
                 ))
             } else if matches!(
                 self.name,
@@ -1745,68 +1745,48 @@ pub(super) mod errno {
     use super::{primitive_references, PREFIX as BUILTIN_PREFIX};
     use crate::{changes, native, validation, Package, Result, Value};
     use serde_json::json;
-    use syn::{parse_quote, punctuated::Punctuated, Expr, Token};
+    use syn::{parse_quote, Expr};
 
     pub(crate) const PREFIX: &str = "builtin__libc_";
 
     #[derive(Clone, Copy, Debug)]
-    pub(crate) struct Primitive {
-        pub name: &'static str,
-        operands: &'static str,
-        signature: &'static str,
+    pub(crate) enum Primitive {
+        TaskSlot,
+        ThreadSlot,
     }
 
     impl Primitive {
         fn named(name: &str) -> Option<Self> {
-            let (name, operands, signature) = match name {
-                "libc_errno_location" => ("libc_errno_location", "", "() -> CMutPtr<I32>"),
-                "libc_task_errno_slot" => ("libc_task_errno_slot", "", "() -> CMutPtr<I32>"),
-                "libc_thread_errno_slot" => ("libc_thread_errno_slot", "", "() -> CMutPtr<I32>"),
-                "libc_errno_get" => ("libc_errno_get", "", "() -> I32"),
-                "libc_errno_set" => ("libc_errno_set", "value", "(value: I32) -> Unit"),
-                _ => return None,
-            };
-            Some(Self {
-                name,
-                operands,
-                signature,
-            })
+            match name {
+                "libc_task_errno_slot" => Some(Self::TaskSlot),
+                "libc_thread_errno_slot" => Some(Self::ThreadSlot),
+                _ => None,
+            }
         }
 
-        pub fn arity(self) -> usize {
-            usize::from(self.name == "libc_errno_set")
+        pub fn name(self) -> &'static str {
+            match self {
+                Self::TaskSlot => "libc_task_errno_slot",
+                Self::ThreadSlot => "libc_thread_errno_slot",
+            }
         }
 
-        pub fn lower(self, args: &Punctuated<Expr, Token![,]>) -> Expr {
-            match self.name {
-                "libc_errno_get" => parse_quote!(unsafe { *__llmlang_errno_location() }),
-                "libc_task_errno_slot" => parse_quote!(__llmlang_task_errno_slot()),
-                "libc_thread_errno_slot" => parse_quote!(__llmlang_thread_errno_slot()),
-                "libc_errno_set" => {
-                    let value = &args[0];
-                    // Evaluate the source operand before accessing its current context.
-                    parse_quote!({ let value: i32 = #value; unsafe { *__llmlang_errno_location() = value; } })
-                }
-                _ => parse_quote!(__llmlang_errno_location()),
+        pub fn lower(self) -> Expr {
+            match self {
+                Self::TaskSlot => parse_quote!(__llmlang_task_errno_slot()),
+                Self::ThreadSlot => parse_quote!(__llmlang_thread_errno_slot()),
             }
         }
 
         pub fn evidence(self) -> Value {
-            let slot = match self.name {
-                "libc_task_errno_slot" => Some(("task", true, "active task execution interval")),
-                "libc_thread_errno_slot" => Some(("thread", false, "current OS thread")),
-                _ => None,
+            let (origin, nullable, lifetime) = match self {
+                Self::TaskSlot => ("task", true, "active task execution interval"),
+                Self::ThreadSlot => ("thread", false, "current OS thread"),
             };
-            if let Some((origin, nullable, lifetime)) = slot {
-                return json!({
-                    "operation": self.name, "slot_type": "C int",
-                    "origin": origin, "nullable": nullable, "lifetime": lifetime,
-                    "storage": "initialized and address-stable",
-                });
-            }
             json!({
-                "operation": self.name, "slot_type": "C int",
-                "storage": "zero-initialized, address-stable current task slot or OS thread fallback",
+                "operation": self.name(), "slot_type": "C int",
+                "origin": origin, "nullable": nullable, "lifetime": lifetime,
+                "storage": "initialized and address-stable",
             })
         }
     }
@@ -1829,9 +1809,9 @@ pub(super) mod errno {
                 .expect("libc primitive prefix"),
         )
         .ok_or_else(|| validation(format!("unsupported libc primitive {name}")))?;
-        let expected_body = format!("{{ {name}({}) }}", operation.operands);
+        let expected_body = format!("{{ {name}() }}");
         let expected_signature =
-            llmlang_spg::parse_function_signature(&package.manifest, operation.signature)
+            llmlang_spg::parse_function_signature(&package.manifest, "() -> CMutPtr<I32>")
                 .map_err(validation)?
                 .typed;
         let provided = changes::contract_identity(
@@ -1855,7 +1835,7 @@ pub(super) mod errno {
         {
             return Err(validation(format!(
                 "libc primitive {} requires its exact registered Linux x86-64 declaration",
-                operation.name
+                operation.name()
             )));
         }
         if target != native::LINUX_X86_64 {

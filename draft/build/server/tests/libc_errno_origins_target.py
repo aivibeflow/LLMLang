@@ -1,5 +1,6 @@
 """Verify the ordinary libc selector against the real hosted and FS slot providers."""
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -27,7 +28,10 @@ def author_location(client, builtin, version, source, **access):
 
 
 def check_libc_errno_origins(client, root):
-    runtime = publish_builtins(client.call, host_threads=True, pinned_fiber=True, stackless_handoff=True)
+    runtime = publish_builtins(
+        client.call, host_threads=True, pinned_fiber=True, stackless_handoff=True,
+        blocking_offload=True,
+    )
     workspace = client.call("open_workspace", {"snapshot_id": runtime["snapshot_id"]})
     runtime_with_slots = client.call("apply_change_set", apply_request(
         workspace["workspace_id"], workspace["revision"], "scoped-errno-runtime", [
@@ -37,6 +41,7 @@ def check_libc_errno_origins(client, root):
         ],
     ))
     builtin = client.call("commit_workspace", scope(runtime_with_slots))
+    reject_retired_errno_wrappers(client, builtin)
     edited = author_location(client, builtin, "errno-origins", LOCATION)
     verification = client.call("verify_workspace", scope(edited))
     report = verification["report"]["report"]
@@ -115,6 +120,26 @@ def check_libc_errno_origins(client, root):
         subprocess.run([built["artifact"]], check=True, timeout=10)
 
     check_movable_errno_access(client, builtin, libc)
+    check_blocking_errno_access(client, root, builtin, libc)
+
+
+def reject_retired_errno_wrappers(client, builtin):
+    workspace = client.call("open_workspace", {"snapshot_id": builtin["snapshot_id"]})
+    for suffix, signature, args in (
+        ("location", SIGNATURE, ""),
+        ("get", "() -> I32", ""),
+        ("set", "(value: I32) -> Unit", "value"),
+    ):
+        symbol = f"builtin__libc_errno_{suffix}"
+        failure = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], f"retired-{suffix}", [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "retired", "signature": signature,
+                 "canonical_body": f"{{ {symbol}({args}) }}", "provided_contract": local("plain"),
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        ), succeeds=False)
+        assert failure["code"] == "ValidationFailed" and symbol in failure["message"], failure
 
 
 def check_movable_errno_access(client, builtin, libc):
@@ -153,3 +178,47 @@ def check_movable_errno_access(client, builtin, libc):
         ],
     ), succeeds=False)
     assert failure["code"] == "ValidationFailed" and "movable" in failure["message"], failure
+
+
+def check_blocking_errno_access(client, root, builtin, libc):
+    program = publish_package(client.call, "scoped_blocking_errno", {"builtin": builtin, "libc": libc}, [
+        *export("worker", "(error: I32) -> I64", """{
+            if libc::errno_get() != 0i32 { return -1i64; }
+            libc::errno_set(error);
+            if libc::errno_get() == error { 19i64 } else { -2i64 }
+        }"""),
+        *export("offload", "async () -> I64", """{
+            libc::errno_set(87i32);
+            let mut error = 91i32;
+            while error < 100i32 {
+                match builtin::task_offload_libc_i64(move || scoped_blocking_errno::worker(error)).await {
+                    Some(receipt) if receipt.value == 19i64 && receipt.errno == error
+                        && libc::errno_get() == 87i32 => {},
+                    _ => return -3i64,
+                }
+                error = error + 1i32;
+            }
+            9i64
+        }"""),
+        *export("peer", "async () -> I64", "{ 17i64 }"),
+        *export("main", "() -> ExitStatus", """{
+            libc::errno_set(73i32);
+            match builtin::task_run_pair_i64(scoped_blocking_errno::offload(), scoped_blocking_errno::peer()) {
+                Some(pair) if pair.first == 9i64 && pair.second == 17i64
+                    && libc::errno_get() == 73i32 => 0,
+                _ => 1,
+            }
+        }"""),
+    ])
+    shim = root / "liberrno_legacy_trap.so"
+    source = Path(__file__).with_name("fixtures") / "libc_errno_legacy_trap.c"
+    with step("compiler", "cc legacy errno ABI trap"):
+        subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-fPIC",
+                        "-shared", source, "-o", shim], check=True, timeout=30)
+    for optimize in (False, True):
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+        })
+        with step("process", "run blocking errno receipt"):
+            subprocess.run([built["artifact"]], check=True, timeout=10,
+                           env={**os.environ, "LD_PRELOAD": str(shim)})

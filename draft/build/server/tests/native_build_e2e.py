@@ -2072,7 +2072,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 libc_runtime = {f"builtin.{operation}": declared[f"builtin.{operation}"] for operation in (
-                    "libc_errno_location", "libc_errno_get", "libc_errno_set",
+                    "libc_task_errno_slot", "libc_thread_errno_slot",
                     "thread_pthread_create", "thread_pthread_join",
                 )}
                 assert libc_runtime.keys().isdisjoint(builtin_symbols)

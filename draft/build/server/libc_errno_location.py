@@ -14,12 +14,17 @@ LOCATION = """{
 }"""
 
 
-def slot_declarations(plain):
+def slot_specs():
     for name in (TASK_SLOT, THREAD_SLOT):
+        yield name, SIGNATURE, f"{{ builtin__{name}() }}"
+
+
+def slot_declarations(plain):
+    for name, signature, body in slot_specs():
         interface = f"{name}_interface"
         yield {
-            "op": "put_function", "id": name, "signature": SIGNATURE,
-            "canonical_body": f"{{ builtin__{name}() }}", "provided_contract": plain,
+            "op": "put_function", "id": name, "signature": signature,
+            "canonical_body": body, "provided_contract": plain,
             **TARGET,
         }
         yield {

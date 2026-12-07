@@ -834,7 +834,7 @@ impl Server {
             let libc_interface = package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && program.name == BUILTIN && short_name.starts_with("libc_");
             if (libc_wrapper.is_some() || libc_interface)
-                && (program.name != BUILTIN || libc_wrapper.map(|wrapper| wrapper.name) != Some(short_name))
+                && (program.name != BUILTIN || libc_wrapper.map(|wrapper| wrapper.name()) != Some(short_name))
             {
                 return Err(validation("libc interfaces require the exact matching builtin wrapper"));
             }

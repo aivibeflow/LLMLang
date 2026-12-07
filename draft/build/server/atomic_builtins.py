@@ -4,6 +4,7 @@ import argparse
 from hashlib import sha256
 import json
 
+from libc_errno_location import slot_specs
 from mcp_client import connect_http
 
 
@@ -119,19 +120,13 @@ def hosted_thread_wrappers():
            "{ builtin__thread_local_with_i64(initialize, callback) }")
 
 
-def libc_wrappers():
-    yield ("libc_errno_location", "() -> CMutPtr<I32>", "{ builtin__libc_errno_location() }")
-    yield ("libc_errno_get", "() -> I32", "{ builtin__libc_errno_get() }")
-    yield ("libc_errno_set", "(value: I32) -> Unit", "{ builtin__libc_errno_set(value) }")
-
-
 def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
             movable_scope=False, fiber_local=False, local_channel=False, local_mutex=False, local_condition=False,
             local_cancel_channel=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     host_threads |= pinned_fiber
     if libc:
-        version = "2.5.8.1.1-libc-threads.13" if host_threads else "2.5.8.1.1-libc.10"
+        version = "2.5.8.1.1-libc-threads.14" if host_threads else "2.5.8.1.1-libc.11"
     else:
         version = "2.5.8.1.1-host-threads.5" if host_threads else VERSION
     if blocking_offload:
@@ -277,7 +272,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
              "{ builtin__task_condition_notify_one_i64(condition) }"),
         ))
     if libc:
-        declarations.extend(libc_wrappers())
+        declarations.extend(slot_specs())
     for name, signature, body in declarations:
         interface = f"{name}_interface"
         operations.extend([

@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 extern int *__llmlang_context_v1_swap_errno(int *slot);
+extern int *__llmlang_context_v1_errno_location(void);
 
 struct worker {
     int *parent_slot;
@@ -36,10 +37,12 @@ int main(void)
     int nested_errno = 0;
     int *thread_slot = llmlang_c_errno_location();
     assert(thread_slot && *thread_slot == 0);
+    assert(__llmlang_context_v1_errno_location() == thread_slot);
     *thread_slot = 19;
     assert(llmlang_c_errno_get() == 19);
     assert(__llmlang_context_v1_swap_errno(&task_errno) == NULL);
     assert(llmlang_c_errno_location() == &task_errno);
+    assert(__llmlang_context_v1_errno_location() == &task_errno);
     llmlang_c_errno_set(INT32_MIN);
     assert(__llmlang_context_v1_swap_errno(&nested_errno) == &task_errno);
     assert(llmlang_c_errno_location() == &nested_errno);
