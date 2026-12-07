@@ -14,7 +14,7 @@ pub(super) fn symbol(hash: &str) -> Ident {
     format_ident!("Constant_{hash}")
 }
 
-fn declaration(package: &Package, hash: &str) -> Result<Declaration> {
+pub(super) fn declaration(package: &Package, hash: &str) -> Result<Declaration> {
     let row = package.tables.get("constants").and_then(|rows| rows.get(hash))
         .ok_or_else(|| validation(format!("missing constant pin {hash}")))?;
     serde_json::from_value(row["canonical_declaration"].clone()).map_err(validation)

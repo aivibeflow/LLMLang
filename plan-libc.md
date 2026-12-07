@@ -318,6 +318,16 @@ staging another call inside the delegated closure and rejects a
 separate inline use of a provider that the movable frame can access
 only through this boundary.
 
+The checked LLMLang fiber also retains the affine descriptor returned by
+`stdlib::io::stdin()` across its worker handoff. Its scoped requester
+observes the generated-libc read blocked in the kernel, records
+cancellation, and confirms that the duplicate is live before releasing
+the call. The cancelled frame retains its original errno value and
+exits through the ordinary resource cleanup. The caller observes a
+settled cancellation and `EBADF` for the closed duplicate. This check
+relies on the independent C probe using the descriptor only during its
+call and on the raw Linux syscall contract for `close`.
+
 After both handoffs, the independent C probe reads a known pipe byte
 through the generated libc with the task's errno unchanged. A subsequent
 failed read sets `EBADF` in the same task slot. The separate observer ELF

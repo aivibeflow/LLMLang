@@ -1362,10 +1362,25 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         }
     }
 
-    fn offload_call(call: &syn::ExprCall) -> bool {
+    fn calls(call: &syn::ExprCall, name: &str) -> bool {
         matches!(call.func.as_ref(), Expr::Path(path)
             if path.qself.is_none() && path.path.leading_colon.is_none()
-                && call_spelling(&path.path) == "builtin::task_fiber_offload_libc_i64")
+                && call_spelling(&path.path) == name)
+    }
+
+    fn offload_call(call: &syn::ExprCall) -> bool {
+        calls(call, "builtin::task_fiber_offload_libc_i64")
+    }
+
+    fn local_pattern(pattern: &syn::Pat) -> Option<&syn::Ident> {
+        match pattern {
+            syn::Pat::Ident(ident)
+                if ident.subpat.is_none() && ident.by_ref.is_none() && ident.mutability.is_none() =>
+            {
+                Some(&ident.ident)
+            }
+            _ => None,
+        }
     }
 
     fn receipt_arm(pattern: &syn::Pat, bindings: &mut Vec<syn::Ident>) -> bool {
@@ -1374,11 +1389,8 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
             syn::Pat::Ident(ident) => ident.ident == "None" && ident.subpat.is_none()
                 && ident.by_ref.is_none() && ident.mutability.is_none(),
             syn::Pat::TupleStruct(some) if some.path.is_ident("Some") && some.elems.len() == 1 => {
-                let syn::Pat::Ident(ident) = &some.elems[0] else { return false };
-                if ident.subpat.is_some() || ident.by_ref.is_some() || ident.mutability.is_some() {
-                    return false;
-                }
-                bindings.push(ident.ident.clone());
+                let Some(ident) = local_pattern(&some.elems[0]) else { return false };
+                bindings.push(ident.clone());
                 true
             }
             _ => false,
@@ -1389,9 +1401,49 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
         valid: bool,
         seen_potential_park: bool,
         receipt_bindings: Vec<syn::Ident>,
+        owners: Vec<syn::Ident>,
+        borrowed_descriptors: Vec<syn::Ident>,
+    }
+
+    impl Scalars {
+        fn protected_local(&self, name: &syn::Ident) -> bool {
+            self.owners.contains(name) || self.borrowed_descriptors.contains(name)
+        }
+
+        fn descriptor_owner<'a>(&self, expression: &'a Expr) -> Option<&'a syn::Ident> {
+            let Expr::Call(call) = expression else { return None };
+            if !calls(call, "resource::get") || call.args.len() != 1 {
+                return None;
+            }
+            let Expr::Reference(reference) = &call.args[0] else { return None };
+            if reference.mutability.is_some() {
+                return None;
+            }
+            bare_local(&reference.expr).filter(|name| self.owners.contains(name))
+        }
     }
 
     impl VisitMut for Scalars {
+        fn visit_block_mut(&mut self, block: &mut syn::Block) {
+            let outer_descriptors = self.borrowed_descriptors.len();
+            visit_mut::visit_block_mut(self, block);
+            self.borrowed_descriptors.truncate(outer_descriptors);
+        }
+
+        fn visit_local_mut(&mut self, local: &mut syn::Local) {
+            if let Some(init) = &local.init {
+                if init.diverge.is_none() && self.descriptor_owner(&init.expr).is_some() {
+                    if let Some(name) = local_pattern(&local.pat).filter(|name| !self.protected_local(name)) {
+                        self.borrowed_descriptors.push(name.clone());
+                    } else {
+                        self.valid = false;
+                    }
+                    return;
+                }
+            }
+            visit_mut::visit_local_mut(self, local);
+        }
+
         fn visit_expr_mut(&mut self, expr: &mut Expr) {
             match expr {
                 // The reference is created and consumed inside a call-free
@@ -1408,6 +1460,7 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                     for arm in &mut receipt.arms {
                         let outer_bindings = self.receipt_bindings.len();
                         self.valid &= receipt_arm(&arm.pat, &mut self.receipt_bindings);
+                        self.valid &= self.receipt_bindings[outer_bindings..].iter().all(|name| !self.protected_local(name));
                         if let Some((_, guard)) = &mut arm.guard {
                             self.visit_expr_mut(guard);
                         }
@@ -1416,9 +1469,39 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                     }
                     return;
                 }
+                Expr::Match(resource) if matches!(resource.expr.as_ref(), Expr::Call(call)
+                    if calls(call, "stdlib::io::stdin") && call.args.is_empty()) =>
+                {
+                    self.seen_potential_park = true;
+                    for arm in &mut resource.arms {
+                        let outer_owners = self.owners.len();
+                        match &arm.pat {
+                            syn::Pat::TupleStruct(ok) if ok.path.is_ident("Ok") && ok.elems.len() == 1 => {
+                                if let Some(owner) = local_pattern(&ok.elems[0]).filter(|name| !self.protected_local(name)) {
+                                    self.owners.push(owner.clone());
+                                } else {
+                                    self.valid = false;
+                                }
+                            }
+                            syn::Pat::TupleStruct(error) if error.path.is_ident("Err")
+                                && matches!(error.elems.first(), Some(syn::Pat::Wild(_)))
+                                && error.elems.len() == 1 => {}
+                            syn::Pat::Wild(_) => {}
+                            _ => self.valid = false,
+                        }
+                        self.valid &= arm.guard.is_none();
+                        self.visit_expr_mut(&mut arm.body);
+                        self.owners.truncate(outer_owners);
+                    }
+                    return;
+                }
                 Expr::Field(field) if bare_local(&field.base).is_some_and(|id| self.receipt_bindings.contains(id))
                     && matches!(&field.member, syn::Member::Named(name) if name == "value" || name == "errno") => {}
                 Expr::Call(call) => {
+                    if calls(call, "stdlib::io::stdin") || calls(call, "resource::get") {
+                        self.valid = false;
+                        return;
+                    }
                     let Expr::Path(path) = call.func.as_ref() else { self.valid = false; return };
                     let exact = path.path.is_ident("call");
                     if path.qself.is_some() || !exact && path.path.segments.len() == 1 {
@@ -1438,7 +1521,8 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
                     return;
                 }
                 Expr::Lit(literal) if matches!(literal.lit, syn::Lit::Int(_) | syn::Lit::Bool(_)) => {}
-                Expr::Path(path) if path.qself.is_none() && path.path.get_ident().is_some() => {}
+                Expr::Path(path) if path.qself.is_none()
+                    && path.path.get_ident().is_some_and(|name| !self.protected_local(name)) => {}
                 Expr::Tuple(tuple) if tuple.elems.is_empty() => {}
                 Expr::Unary(unary) if matches!(unary.op, syn::UnOp::Neg(_) | syn::UnOp::Not(_)) => {}
                 Expr::Binary(_) | Expr::Block(_) | Expr::Group(_) | Expr::If(_) | Expr::Paren(_)
@@ -1450,11 +1534,14 @@ fn check_movable_body(signature: &Value, body: &mut syn::Block) -> Result<()> {
 
         fn visit_pat_mut(&mut self, pattern: &mut syn::Pat) {
             self.valid &= matches!(pattern, syn::Pat::Wild(_)) || matches!(pattern, syn::Pat::Ident(binding)
-                if binding.by_ref.is_none() && binding.subpat.is_none());
+                if binding.by_ref.is_none() && binding.subpat.is_none() && !self.protected_local(&binding.ident));
         }
     }
 
-    let mut scalars = Scalars { valid: true, seen_potential_park: false, receipt_bindings: Vec::new() };
+    let mut scalars = Scalars {
+        valid: true, seen_potential_park: false, receipt_bindings: Vec::new(),
+        owners: Vec::new(), borrowed_descriptors: Vec::new(),
+    };
     scalars.visit_block_mut(body);
     if !scalars.valid {
         return Err(validation("movable fiber frames require scalar locals and direct calls"));
@@ -1777,7 +1864,12 @@ fn resolve_source(
                 && signature.typed["safety"] == "safe"
                 && callee["provided_contract_hash"] == contract.as_str()
                 && super::pointer_origin::scoped_access_contract(package, contract);
-            if !transfer_safe_operation && !scalar_identity && !scoped_errno_access {
+            let movable_stdio = movable && !movable_entry && source_name == "stdlib::io::stdin"
+                && namespace == "stdlib.io" && name == "stdin" && target == LINUX_X86_64
+                && callee.get("c_import").is_none()
+                && callee["provided_contract_hash"] == contract.as_str()
+                && super::native_resource::movable_stdio_result(package, &signature.typed)?;
+            if !transfer_safe_operation && !scalar_identity && !scoped_errno_access && !movable_stdio {
                 return Err(validation("movable fiber requires an explicitly movable direct provider"));
             }
         }
