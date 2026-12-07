@@ -65,6 +65,30 @@ def check_f80_integral(client):
         rejected = client.call("commit_workspace", scope(mutated), succeeds=False)
         assert rejected["code"] == "VerificationFailed", rejected
         checks = rejected["verification"]["report"]["report"]["floating_checks"]
-        assert any(row["implementation_hash"] == mutated["identities"]["mutant"]
-                   and row["kind"] == "body_conformance" and row.get("failed") == reason
-                   and row.get("counterexample") for row in checks), (fault, checks)
+        failures = [row for row in checks if row["implementation_hash"] == mutated["identities"]["mutant"]
+                    and row["kind"] == "body_conformance" and row.get("failed") == reason]
+        assert len(failures) == 1, (fault, checks)
+        check_counterexample(fault, failures[0]["counterexample"])
+
+
+def check_counterexample(fault, witness):
+    value = int(witness["value"]["bits"], 16)
+    head, significand = value >> 64, value & 0xffffffffffffffff
+    exponent = head & 0x7fff
+    if fault == "unsafe-shift":
+        assert 0x3fff <= exponent < 0x403e and 0x407e - exponent >= 64, witness
+        return
+
+    result = int(witness["result"]["bits"], 16)
+    if fault == "wrong-tie":
+        assert 0x3fff <= exponent < 0x403e, witness
+        unit = 1 << (0x403e - exponent)
+        assert significand & (unit - 1) == unit >> 1, witness
+    elif fault == "lost-zero-sign":
+        assert head & 0x8000 and exponent < 0x3fff and significand and result == 0, witness
+    elif fault == "lost-nan-payload":
+        assert exponent == 0x7fff and significand & 0x7fffffffffffffff, witness
+        assert result >> 64 == head and result & 0xffffffffffffffff == 0xc000000000000000, witness
+        assert result != value, witness
+    else:
+        raise AssertionError(f"unexpected rounding fixture {fault}")
