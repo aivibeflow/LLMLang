@@ -1,4 +1,4 @@
-//! Replay the published F80 sign bindings without the retired native wrapper.
+//! Replay published F80 sign bindings and apply exact floating-point migrations for v11.
 
 use super::*;
 
@@ -83,7 +83,7 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
         let functions = package.tables.get_mut("functions").unwrap();
         functions.remove(&old);
         if functions.insert(id.clone(), row).is_some() {
-            return Err(conflict("archived F80 sign functions map to conflicting rows"));
+            return Err(conflict("archived floating-point functions map to conflicting rows"));
         }
         replacements.insert(old, id);
     }
