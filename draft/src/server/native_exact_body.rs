@@ -1,6 +1,7 @@
 //! Lower logical fields of admitted exact-layout records.
 
-use super::{native, native_record, obligations::{ResolvedBinding, ResolvedCall}, validation, Package, Result};
+use super::{native, native_record, obligations::{ResolvedBinding, ResolvedCall}, state_verification::ExactConstruction,
+            validation, Package, Result};
 use llmlang_spg::{
     structure::{CopyPolicy, Declaration, MemberType},
     structure_layout::{ByteOrder, ExactLayout},
@@ -382,11 +383,129 @@ fn literal_kind(literal: &syn::Lit) -> Result<&'static str> {
     Ok(kind)
 }
 
+pub(super) struct PrivateObserver {
+    input: String,
+    read: Vec<String>,
+    expression: Expr,
+}
+
+/// A private observer can only project one scalar from its sole owned state value.
+pub(super) fn private_observer(graph: &Graph, package: &Package, signature: &Value, block: &Block)
+    -> Result<Option<PrivateObserver>>
+{
+    let Some([parameter]) = signature["parameters"].as_array().map(Vec::as_slice) else { return Ok(None) };
+    let Some(input) = parameter["type"]["type_hash"].as_str() else { return Ok(None) };
+    let Some((root, mut layout)) = graph.exact_structure_type(input) else { return Ok(None) };
+    if root.contract_hash.is_none() || signature["safety"] == "unsafe"
+        || signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some()
+    {
+        return Ok(None);
+    }
+    let [Stmt::Expr(source @ Expr::Field(_), None)] = block.stmts.as_slice() else { return Ok(None) };
+    let mut fields = Vec::new();
+    let mut base = source;
+    while let Expr::Field(field) = base {
+        let Member::Named(name) = &field.member else { return Ok(None) };
+        if !field.attrs.is_empty() {
+            return Ok(None);
+        }
+        fields.push(name.unraw().to_string());
+        base = &field.base;
+    }
+    let name = parameter["name"].as_str().expect("canonical parameter");
+    if !matches!(base, Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() && path.path.is_ident(name)) {
+        return Ok(None);
+    }
+    fields.reverse();
+    let mut expression = base.clone();
+    for (index, field) in fields.iter().enumerate() {
+        let declaration = native_record::declaration(package, layout.declaration_hash())?;
+        let member = native_record::field_ident(field)?;
+        match native_record::member_type(&declaration, field) {
+            Some(MemberType::Scalar(kind)) if index + 1 == fields.len() && signature["result"] == kind => {
+                expression = if layout.field_byte_order(field) == ByteOrder::Host {
+                    parse_quote!(#expression.#member)
+                } else {
+                    let getter = format_ident!("__llmlang_get_{field}");
+                    parse_quote!(#expression.#getter())
+                };
+            }
+            Some(MemberType::Structure { .. }) if index + 1 < fields.len() => {
+                let Some(nested) = layout.nested_layout_hash(field).and_then(|pin| graph.exact_structure_layout(pin))
+                else { return Ok(None) };
+                layout = nested;
+                expression = parse_quote!(#expression.#member);
+            }
+            _ => return Ok(None),
+        }
+    }
+    Ok(Some(PrivateObserver { input: input.into(), read: fields, expression }))
+}
+
+pub(super) struct ClosedObservation {
+    pub body: Block,
+    pub call: ResolvedCall,
+    pub construction: ExactConstruction,
+}
+
+/// Observe a freshly initialized local value through one exact private projection.
+pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &Value, block: &Block)
+    -> Result<Option<ClosedObservation>>
+{
+    if !signature["parameters"].as_array().is_some_and(Vec::is_empty) || signature["safety"] == "unsafe"
+        || signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some()
+    {
+        return Ok(None);
+    }
+    let [Stmt::Local(local), Stmt::Expr(Expr::Call(call), None)] = block.stmts.as_slice() else { return Ok(None) };
+    let (Pat::Ident(binding), Some(init)) = (&local.pat, &local.init) else { return Ok(None) };
+    let (Expr::Struct(source), Expr::Path(function)) = (init.expr.as_ref(), call.func.as_ref()) else { return Ok(None) };
+    if !local.attrs.is_empty() || !binding.attrs.is_empty() || binding.by_ref.is_some()
+        || binding.mutability.is_some() || binding.subpat.is_some() || init.diverge.is_some()
+        || !call.attrs.is_empty() || function.qself.is_some() || !function.attrs.is_empty()
+        || !function.path.is_ident("call") || call.args.len() != 3
+        || !matches!(&call.args[2], Expr::Path(value) if value.qself.is_none() && value.attrs.is_empty()
+                     && value.path.is_ident(&binding.ident))
+    {
+        return Ok(None);
+    }
+    let pin = native::direct_pin(call)?;
+    let Some(callee) = package.tables["functions"].get(&pin.callee_impl_hash) else { return Ok(None) };
+    if callee["provided_contract_hash"] != pin.required_contract_hash || callee.get("c_import").is_some()
+        || package.tables["contracts"][&pin.required_contract_hash]["contract_kind"] != "function"
+        || package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == pin.required_contract_hash)
+        || package.tables["bindings"].values().any(|row| row["impl_hash"] == pin.callee_impl_hash)
+    {
+        return Ok(None);
+    }
+    let callee_signature = package.function_signature(callee).map_err(validation)?.typed;
+    if callee_signature["result"] != signature["result"] {
+        return Ok(None);
+    }
+    let Some(callee_body) = callee["canonical_body"].as_str().and_then(|source| syn::parse_str(source).ok())
+    else { return Ok(None) };
+    let Some(observer) = private_observer(graph, package, &callee_signature, &callee_body)? else { return Ok(None) };
+    let Some(mut construction) = super::state_verification::exact_literal_construction(graph, package, &observer.input, source)?
+    else { return Ok(None) };
+    construction.observe(&pin, &observer.read);
+    let value = &construction.expression;
+    let binding = &binding.ident;
+    let symbol = native::source_symbol(&pin.callee_impl_hash);
+    Ok(Some(ClosedObservation { body: parse_quote!({ let #binding = #value; #symbol(#binding) }), call: pin, construction }))
+}
+
 pub(super) fn lower(
     graph: &Graph, package: &Package, catalog: &native::Catalog,
     signature: &Value, source: &str, check_borrows: bool,
 ) -> Result<(Block, BTreeSet<ResolvedCall>)> {
     let mut block: Block = syn::parse_str(source).map_err(validation)?;
+    if let Some(observer) = private_observer(graph, package, signature, &block)? {
+        let expression = observer.expression;
+        return Ok((parse_quote!({ #expression }), BTreeSet::new()));
+    }
+    if let Some(observation) = closed_observation(graph, package, signature, &block)? {
+        return Ok((observation.body, BTreeSet::from([observation.call])));
+    }
     if let Some(construction) = super::state_verification::exact_construction(graph, package, signature, &block)? {
         let expression = construction.expression;
         return Ok((parse_quote!({ #expression }), BTreeSet::new()));
@@ -497,8 +616,8 @@ pub(super) fn check_reachable_layouts<'a>(
         }
         let (_, calls) = lower(graph, package, catalog, &signature.typed, source, false)?;
         for call in calls {
-            let binding = call.binding.expect("admitted exact call binding");
-            let callee_path = format!("{path} -> {}", binding.interface.name);
+            let name = call.binding.as_ref().map_or(call.callee_impl_hash.as_str(), |binding| binding.interface.name.as_str());
+            let callee_path = format!("{path} -> {name}");
             pending.push((call.callee_impl_hash, callee_path));
         }
     }

@@ -1208,6 +1208,12 @@ impl Server {
             if changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)? != *implementation {
                 return Err(validation("function source identity mismatch"));
             }
+            if program.tables["bindings"].values().any(|binding| binding["impl_hash"] == *implementation) {
+                let block = syn::parse_str(source).map_err(validation)?;
+                if native_exact_body::private_observer(&graph, package, &signature.typed, &block)?.is_some() {
+                    return Err(validation("exact state observers require a private implementation"));
+                }
+            }
             if native_region::lower_exact_static(package, &graph, row)?.is_some() {
                 guarded_results.insert(implementation.as_str());
                 continue;
@@ -1221,6 +1227,9 @@ impl Server {
             let catalog = bindings.interfaces.get(implementation)
                 .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
             let (_, resolved) = native_exact_body::lower(&graph, package, catalog, &signature.typed, source, true)?;
+            if resolved.iter().any(|call| call.binding.is_none() && !program.tables["functions"].contains_key(&call.callee_impl_hash)) {
+                return Err(validation("exact state observation requires a local private implementation"));
+            }
             if !resolved.is_empty() {
                 calls.insert(implementation.clone(), resolved);
             }
@@ -1464,12 +1473,15 @@ impl Server {
                 for &hash in &checked {
                     let row = &package.tables["functions"][hash];
                     let signature = package.function_signature(row).map_err(validation)?;
-                    if signature.typed["result"].get("type_hash").is_none() {
-                        continue;
-                    }
                     let Some(block) = row["canonical_body"].as_str().and_then(|source| syn::parse_str(source).ok())
                     else { continue };
-                    if let Some(construction) = state_verification::exact_construction(&graph, package, &signature.typed, &block)? {
+                    let construction = if signature.typed["result"].get("type_hash").is_some() {
+                        state_verification::exact_construction(&graph, package, &signature.typed, &block)?
+                    } else {
+                        native_exact_body::closed_observation(&graph, package, &signature.typed, &block)?
+                            .map(|observation| observation.construction)
+                    };
+                    if let Some(construction) = construction {
                         state_construction_jobs.extend(construction.jobs(hash));
                         state_checks.insert(hash);
                     }

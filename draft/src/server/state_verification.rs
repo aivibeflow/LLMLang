@@ -26,19 +26,34 @@ impl ExactConstruction {
         }
         self.jobs
     }
+
+    pub(super) fn observe(&mut self, call: &ResolvedCall, read: &[String]) {
+        for job in &mut self.jobs {
+            job["observation"] = json!({
+                "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+                "reads": [read], "step": 2,
+            });
+        }
+    }
 }
 
 /// Admit the same complete literal for lowering and for its construction proof.
 pub(super) fn exact_construction(
     graph: &Graph, package: &Package, signature: &Value, block: &syn::Block,
 ) -> Result<Option<ExactConstruction>> {
-    let Some(pin) = signature["result"]["type_hash"].as_str() else { return Ok(None) };
     if !signature["parameters"].as_array().is_some_and(Vec::is_empty)
         || signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some()
     {
         return Ok(None);
     }
+    let Some(pin) = signature["result"]["type_hash"].as_str() else { return Ok(None) };
     let [Stmt::Expr(Expr::Struct(source), None)] = block.stmts.as_slice() else { return Ok(None) };
+    exact_literal_construction(graph, package, pin, source)
+}
+
+pub(super) fn exact_literal_construction(
+    graph: &Graph, package: &Package, pin: &str, source: &syn::ExprStruct,
+) -> Result<Option<ExactConstruction>> {
     let Some((_, root_layout)) = graph.exact_structure_type(pin) else { return Ok(None) };
     let mut model = ExactLiteralModel { graph, package, root: root_layout, root_type_hash: pin, jobs: Vec::new() };
     let Some((expression, _)) = model.record(pin, source, &[])? else { return Ok(None) };

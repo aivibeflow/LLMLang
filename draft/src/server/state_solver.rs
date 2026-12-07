@@ -569,6 +569,13 @@ fn evaluate_construction(
         .filter(|rule| rule["kind"] == "invariant")
     {
         let mut result = base_result(job, rule, "structure_construction");
+        if let Some(observation) = job.get("observation") {
+            result["declared_boundary"] = rule["check_boundary"].clone();
+            result["check_boundary"] = json!("observation");
+            for key in ["callee_impl_hash", "required_contract_hash", "reads", "step"] {
+                result[key] = observation[key].clone();
+            }
+        }
         for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash"] {
             if let Some(pin) = job.get(key) {
                 result[key] = pin.clone();
